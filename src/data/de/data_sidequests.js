@@ -6757,7 +6757,7 @@ export const sidequests = [
     kind: "text",
     char: "Chantal",
     title: "Die Achtsamkeits-Ecke",
-    text: "Im Flur der zweiten Etage entsteht etwas: Chantal drapiert eine Lichterkette um einen Sessel, dazu ein Schild ('ACHTSAMKEITS-ECKE - hier darfst du SEIN') und eine Duftkerze. Die Lichterkette bezieht ihren Strom aus einer Steckdose im geöffneten Netzwerkschrank. Der Etagen-Switch daneben ist aus. Die halbe Etage ist offline. Chantal strahlt: 'Schön, oder?'",
+    text: "Im Flur der dritten Etage entsteht etwas: Chantal drapiert eine Lichterkette um einen Sessel, dazu ein Schild ('ACHTSAMKEITS-ECKE - hier darfst du SEIN') und eine Duftkerze. Die Lichterkette bezieht ihren Strom aus einer Steckdose im geöffneten Netzwerkschrank. Der Etagen-Switch daneben ist aus. Die halbe Etage ist offline. Chantal strahlt: 'Schön, oder?'",
     opts: [
         {
             t: "Switch rein, Lichterkette raus",
@@ -6818,7 +6818,7 @@ export const sidequests = [
         {
             t: "Eine offizielle Ladestation aufstellen",
             m: 20, l: -10, a: 5, b: -5,
-            r: "Du besorgst eine Steckdosenleiste mit eigenem Stromkreis, montierst sie GEGENÜBER dem Netzwerkschrank und beschriftest sie: 'Ladepunkt 2. OG'. Die Geräte ziehen freiwillig um. Menschen folgen Infrastruktur wie Wasser dem Gefälle. Man muss das Gefälle nur richtig bauen."
+            r: "Du besorgst eine Steckdosenleiste mit eigenem Stromkreis, montierst sie GEGENÜBER dem Netzwerkschrank und beschriftest sie: 'Ladepunkt 3. OG'. Die Geräte ziehen freiwillig um. Menschen folgen Infrastruktur wie Wasser dem Gefälle. Man muss das Gefälle nur richtig bauen."
         },
         {
             t: "Die Lavalampe konfiszieren",

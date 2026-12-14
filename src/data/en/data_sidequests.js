@@ -6805,7 +6805,7 @@ export const sidequests = [
     kind: "text",
     char: "Chantal",
     title: "The Mindfulness Corner",
-    text: "Something is taking shape in the second-floor corridor: Chantal is draping a string of fairy lights round an armchair, with a sign ('MINDFULNESS CORNER - here you may simply BE') and a scented candle. The fairy lights draw their power from a socket in the opened network cabinet. The floor switch next to it is off. Half the floor is offline. Chantal beams: 'Lovely, isn't it?'",
+    text: "Something is taking shape in the third-floor corridor: Chantal is draping a string of fairy lights round an armchair, with a sign ('MINDFULNESS CORNER - here you may simply BE') and a scented candle. The fairy lights draw their power from a socket in the opened network cabinet. The floor switch next to it is off. Half the floor is offline. Chantal beams: 'Lovely, isn't it?'",
     opts: [
         {
             t: "Switch back in, fairy lights out",
@@ -6866,7 +6866,7 @@ export const sidequests = [
         {
             t: "Put up an official charging station",
             m: 20, l: -10, a: 5, b: -5,
-            r: "You obtain an extension lead on its own circuit, mount it OPPOSITE the network cabinet and label it: 'Charging Point, Second Floor'. The devices move over voluntarily. People follow infrastructure the way water follows a slope. You only have to build the slope properly."
+            r: "You obtain an extension lead on its own circuit, mount it OPPOSITE the network cabinet and label it: 'Charging Point, Third Floor'. The devices move over voluntarily. People follow infrastructure the way water follows a slope. You only have to build the slope properly."
         },
         {
             t: "Confiscate the lava lamp",

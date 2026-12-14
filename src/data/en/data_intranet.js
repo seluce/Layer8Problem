@@ -216,7 +216,7 @@ export const intranet = {
             id: "feed_licht", reqStory: "path_licht_hart",
             author: "Chantal", handle: "@HR_FeelGood",
             initials: "CH", tone: "#f472b6",
-            text: "The mindfulness corner on the second floor was taken down today for 'infrastructural reasons'. I don't want to point the finger at anybody. I only want to put on record that the energy on this floor has been measurably different ever since. 🕯️"
+            text: "The mindfulness corner on the third floor was taken down today for 'infrastructural reasons'. I don't want to point the finger at anybody. I only want to put on record that the energy on this floor has been measurably different ever since. 🕯️"
         },
         {
             id: "feed_phoenix", reqStory: "path_phoenix_storno",

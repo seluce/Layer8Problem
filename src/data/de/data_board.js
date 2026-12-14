@@ -198,7 +198,7 @@ export const board = [
         id: "board_vibes", kind: "note", paper: "#fdf2f8", tilt: "-1deg", pin: "#ec4899",
         reqStory: "path_licht_hart",
         title: "RIP ACHTSAMKEITS-ECKE", titleTone: "#db2777",
-        body: "Manche Menschen haben Angst vor Energie. <br>Die Ecke im 2. OG war ein <strong>Safe Space</strong>. Jetzt ist sie wieder ein Flur mit einem Netzwerkschrank.<br>#officevibes #rip",
+        body: "Manche Menschen haben Angst vor Energie. <br>Die Ecke im 3. OG war ein <strong>Safe Space</strong>. Jetzt ist sie wieder ein Flur mit einem Netzwerkschrank.<br>#officevibes #rip",
         sign: "- Marketing"
     },
     {

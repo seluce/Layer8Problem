@@ -188,7 +188,7 @@ export const intranet = {
             id: "feed_licht", reqStory: "path_licht_hart",
             author: "Chantal", handle: "@HR_FeelGood",
             initials: "CH", tone: "#f472b6",
-            text: "Die Achtsamkeits-Ecke im 2. OG wurde heute aus 'infrastrukturellen Gründen' zurückgebaut. Ich möchte niemanden beschuldigen. Ich möchte nur festhalten, dass die Energie dieser Etage seitdem messbar anders ist. 🕯️"
+            text: "Die Achtsamkeits-Ecke im 3. OG wurde heute aus 'infrastrukturellen Gründen' zurückgebaut. Ich möchte niemanden beschuldigen. Ich möchte nur festhalten, dass die Energie dieser Etage seitdem messbar anders ist. 🕯️"
         },
         {
             id: "feed_phoenix", reqStory: "path_phoenix_storno",
