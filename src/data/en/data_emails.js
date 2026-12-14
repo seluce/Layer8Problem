@@ -471,6 +471,7 @@ export const emails = [
 	},
 	{
 		id: "mail_chain_letter",
+		blockStory: "path_bernd_snitch",
 		sender: "Bernd (Sales)",
 		senderId: "bernd_sales",
 		subj: "FWD: FWD: Read this or bad luck!!!",
@@ -665,6 +666,7 @@ export const emails = [
     },
     {
         id: "mail_noise_1",
+        blockStory: "path_bernd_snitch",
         sender: "Bernd (Sales)",
         senderId: "bernd_sales",
         subj: "Your music...",
@@ -677,6 +679,7 @@ export const emails = [
     },
     {
         id: "mail_noise_2",
+        blockStory: "path_bernd_snitch",
         linked: true,
         sender: "Bernd (Sales)",
         senderId: "bernd_sales",
@@ -960,6 +963,7 @@ export const emails = [
     },
     {
         id: "mail_video_2",
+        blockStory: "path_bernd_snitch",
         linked: true,
         sender: "Bernd (Sales)",
         senderId: "bernd_sales",
@@ -1233,6 +1237,7 @@ export const emails = [
     },
     {
         id: "mail_lights_1",
+        blockStory: "path_bernd_snitch",
         sender: "Smart Office App",
         senderId: "smart_office_app",
         subj: "Lighting control: beta test",
@@ -1257,6 +1262,7 @@ export const emails = [
     },
     {
         id: "mail_lights_dark",
+        blockStory: "path_bernd_snitch",
         linked: true,
         sender: "Bernd (Sales)",
         senderId: "bernd_sales",
@@ -1317,6 +1323,7 @@ export const emails = [
     },
     {
         id: "mail_coffee_decaf_2",
+        blockStory: "path_bernd_snitch",
         linked: true,
         sender: "Bernd (Sales)",
         senderId: "bernd_sales",
@@ -2014,6 +2021,7 @@ export const emails = [
 
 {
     id: "mail_allhands_lasagne",
+    blockStory: "path_bernd_snitch",
     sender: "Bernd (Sales)",
     senderId: "bernd_sales",
     subj: "WHO has taken my lasagne out of the fridge???",
@@ -2040,6 +2048,7 @@ export const emails = [
 },
 {
     id: "mail_allhands_lasagne_2",
+    blockStory: "path_bernd_snitch",
     linked: true,
     sender: "Jürgen (Sales)",
     senderId: "juergen_sales",

@@ -1,3 +1,8 @@
+[Unreleased]
+
+Bug fixes:
+* Bernd from sales stays gone once you have reported him and security has walked him out: no more coffee scenes, mails or chats from him.
+
 [7.2.2] - 2026-11-25
 
 GlobalCorp FM keeps to the working day.

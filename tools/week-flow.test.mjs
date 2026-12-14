@@ -2247,6 +2247,68 @@ await ok('reqWeekDayMin opens from the given day on, not only on it', () => {
     state.week.dayIndex = 4;
     assert.equal(engine.storyGateOpen(ev), true);               // Thursday too: min, not only
 });
+await ok('blockStory ends an event once its flag is set, in both modes', () => {
+    // The other way round from reqStory: Bernd's scenes, mails and chat
+    // stop once he has been reported (path_bernd_snitch). Until then the
+    // game could follow his dismissal with his complaint about the music.
+    resetState();
+    const ev = { id: 'tst', blockStory: 'tst_gone' };
+    assert.equal(engine.storyGateOpen(ev), true);               // before: open
+    engine.setStoryFlag('tst_gone');
+    assert.equal(engine.storyGateOpen(ev), false);              // day mode: shut
+    resetState();
+    engine.startWeek('easy');
+    engine.setStoryFlag('tst_gone');
+    engine.advanceWeekNight();
+    assert.equal(engine.storyGateOpen(ev), false);              // the next morning of a week too
+    assert.equal(engine.storyGateOpen({ ...ev, reqStory: 'tst_other' }), false);
+});
+await ok('A dismissed colleague sends no mail, not even the reply to an answer given before', async () => {
+    resetState();
+    await ensure('emails');
+    store.set(KEYS.seenFirstMail, 'true');
+    const blocked = DB.emails.filter(e => e.blockStory);
+    assert.ok(blocked.length, 'no mail carries blockStory - this check has no subject any more');
+    engine.setStoryFlag('path_bernd_snitch');
+    // the reply, arriving through nextEmail after the answer
+    state.isEmailOpen = false;
+    await engine.triggerEmail('mail_noise_2');
+    assert.equal(state.isEmailOpen, false, 'a blocked linked mail opened');
+    assert.equal(state.emailPending, false, 'the blocked mail kept the mail system waiting');
+    // the draw: everything else read, so only a blocked one would be left
+    state.usedEmails = new Set(DB.emails.filter(e => !e.blockStory).map(e => e.id));
+    await engine.triggerEmail();
+    assert.ok(state.isEmailOpen && !state.email?.blockStory, `the draw opened ${state.email?.id}`);
+    clearTimeout(state.emailTimer); clearInterval(state.emailTimer);
+});
+await ok("Every mail Bernd from sales sends ends with his dismissal", async () => {
+    // senderId, not the display name: the name is prose and differs by
+    // language. A new mail from him needs the block, or it arrives the day
+    // after the security carried him out.
+    await ensure('emails');
+    const missing = DB.emails.filter(e => e.senderId === 'bernd_sales' && e.blockStory !== 'path_bernd_snitch').map(e => e.id);
+    assert.ok(DB.emails.some(e => e.senderId === 'bernd_sales'), 'no mail from bernd_sales - this check has no subject any more');
+    assert.deepEqual(missing, []);
+});
+await ok('Every draw that may meet a blockStory asks the gate for every event', () => {
+    // lint-data allows the field only in the pools listed there; the draws
+    // of those pools must ask storyGateOpen for ALL their events, not only
+    // for continuations, or the block is quietly ignored.
+    const src = readFileSync(new URL('../src/engine/engine_events.js', import.meta.url), 'utf-8');
+    const lint = readFileSync(new URL('./lint-data.mjs', import.meta.url), 'utf-8');
+    const allowed = [...lint.matchAll(/^\s+(\w+):\s+\[[^\]]*'blockStory'[^\]]*\]/gm)].map(m => m[1]).sort();
+    assert.deepEqual(allowed, ['bossfights', 'calls', 'coffee', 'server', 'sidequests']);
+    assert.match(lint, /MAIL_KEYS\s*=\s*\[[^\]]*'blockStory'/, 'mails no longer allowed - drop the mail half of this check');
+    const actions = src.match(/let pool = DB\[type\]\.filter\(ev => \{([\s\S]*?)\}\);/);
+    const side = src.match(/let pool = DB\.sidequests\.filter\(ev => \{([\s\S]*?)\}\);/);
+    for (const [name, m] of [['coffee/server/calls', actions], ['sidequests', side]]) {
+        assert.ok(m, `the ${name} draw was not found`);
+        assert.match(m[1], /if \(!this\.storyGateOpen\(ev\)\) return false;/, `the ${name} draw asks the gate only sometimes`);
+    }
+    const mails = [...src.matchAll(/DB\.emails\.filter\(e =>([\s\S]{0,120}?)\);/g)];
+    assert.equal(mails.length, 2, `expected 2 mail draws, found ${mails.length}`);
+    for (const m of mails) assert.match(m[1], /storyGateOpen\(e\)/, 'a mail draw skips the story gate');
+});
 await ok('Day mode never satisfies a time predicate', () => {
     resetState();                                               // week.active false
     engine.setStoryFlag('tst_ketchup');

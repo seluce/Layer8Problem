@@ -3869,6 +3869,7 @@ export const sidequests = [
     },
     { 
         id: "sq_moral_bernd", 
+        blockStory: "path_bernd_snitch",
         kind: "phone", 
         appName: "Teams", 
         title: "Bernd (Vertrieb)", 

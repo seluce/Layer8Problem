@@ -419,6 +419,7 @@ export const emails = [
 	},
 	{ 
 		id: "mail_chain_letter",
+		blockStory: "path_bernd_snitch",
 		sender: "Bernd (Vertrieb)", 
 		senderId: "bernd_sales",
 		subj: "FWD: FWD: Unbedingt lesen sonst Unglück!!!",
@@ -613,6 +614,7 @@ export const emails = [
     },
     {
         id: "mail_noise_1",
+        blockStory: "path_bernd_snitch",
         sender: "Bernd (Vertrieb)",
         senderId: "bernd_sales",
         subj: "Deine Musik...",
@@ -625,6 +627,7 @@ export const emails = [
     },
     {
         id: "mail_noise_2",
+        blockStory: "path_bernd_snitch",
         linked: true,
         sender: "Bernd (Vertrieb)",
         senderId: "bernd_sales",
@@ -909,6 +912,7 @@ export const emails = [
     },
     {
         id: "mail_video_2",
+        blockStory: "path_bernd_snitch",
         linked: true,
         sender: "Bernd (Vertrieb)",
         senderId: "bernd_sales",
@@ -1183,6 +1187,7 @@ export const emails = [
 
     {
         id: "mail_lights_1",
+        blockStory: "path_bernd_snitch",
         sender: "Smart Office App",
         senderId: "smart_office_app",
         subj: "Lichtsteuerung: Beta Test",
@@ -1207,6 +1212,7 @@ export const emails = [
     },
     {
         id: "mail_lights_dark",
+        blockStory: "path_bernd_snitch",
         linked: true,
         sender: "Bernd (Vertrieb)",
         senderId: "bernd_sales",
@@ -1267,6 +1273,7 @@ export const emails = [
     },
     {
         id: "mail_coffee_decaf_2",
+        blockStory: "path_bernd_snitch",
         linked: true,
         sender: "Bernd (Vertrieb)",
         senderId: "bernd_sales",
@@ -1964,6 +1971,7 @@ export const emails = [
 
 {
     id: "mail_allhands_lasagne",
+    blockStory: "path_bernd_snitch",
     sender: "Bernd (Vertrieb)",
     senderId: "bernd_sales",
     subj: "WER hat meine Lasagne aus dem Kühlschrank genommen???",
@@ -1990,6 +1998,7 @@ export const emails = [
 },
 {
     id: "mail_allhands_lasagne_2",
+    blockStory: "path_bernd_snitch",
     linked: true,
     sender: "Jürgen (Vertrieb)",
     senderId: "juergen_sales",

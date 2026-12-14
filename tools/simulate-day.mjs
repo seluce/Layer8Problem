@@ -257,8 +257,10 @@ function playDay(diffCfg, stratName) {
     else if (mood < 0.3) { s.fl += 15; s.time += 30; s.tickets += 1; }
     clampStats(s);
 
+    // engine_events.storyGateOpen: the flag it needs, not the flag that ends it
+    const gateOpen = (ev) => (!ev.reqStory || s.flags.has(ev.reqStory)) && !(ev.blockStory && s.flags.has(ev.blockStory));
     const poolFor = (type) => DB[type].filter(ev =>
-        !s.used.has(ev.id) && (!ev.reqStory || s.flags.has(ev.reqStory)) && !ev.webOnly);
+        !s.used.has(ev.id) && gateOpen(ev) && !ev.webOnly);
 
     while (true) {
         // Action choice per player type
@@ -328,9 +330,9 @@ function playDay(diffCfg, stratName) {
                     // simulate-week.mjs. Inside, find() drained the queue
                     // against the wrong candidates and almost never matched.
                     const wanted = s.linkedMail.shift();
-                    mail = DB.emails.find(e => e.id === wanted);
+                    mail = DB.emails.find(e => e.id === wanted && gateOpen(e));
                 } else {
-                    const mp = DB.emails.filter(e => !e.linked && !s.usedMails.has(e.id));
+                    const mp = DB.emails.filter(e => !e.linked && !s.usedMails.has(e.id) && gateOpen(e));
                     if (mp.length) mail = rnd(mp);
                 }
                 if (mail) {

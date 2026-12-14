@@ -178,26 +178,30 @@ export const events = {
         }
         // -------------------------------
 		
-		this.playAudio('email');
-        this.state.emailPending = false; 
+        this.state.emailPending = false;
+        if(!DB.emails) return;
 
-        if(!DB.emails) return; 
-        
+        // The story gate, which no mail asked before blockStory: a mail from
+        // a colleague who has been dismissed does not come, and neither does
+        // the reply he sends to an answer given before (a linked one). Chosen
+        // before the chime, so a mail that does not come is not announced.
         let email;
         if (forcedId) {
             email = DB.emails.find(e => e.id === forcedId);
+            if (email && !this.storyGateOpen(email)) email = null;
         } else {
             let availableEmails = DB.emails.filter(e => 
-                !this.state.usedEmails.has(e.id) && !e.linked
+                !this.state.usedEmails.has(e.id) && !e.linked && this.storyGateOpen(e)
             );
             if(availableEmails.length === 0) {
                 this.state.usedEmails.clear(); 
-                availableEmails = DB.emails.filter(e => !e.linked);
+                availableEmails = DB.emails.filter(e => !e.linked && this.storyGateOpen(e));
             }
             email = availableEmails[Math.floor(Math.random() * availableEmails.length)];
         }
 
         if (!email) return;
+        this.playAudio('email');
 
         // The first mail of a career gets a word of warning first, and opens
         // from its continuation - with the flag already set, that second pass
@@ -394,8 +398,16 @@ export const events = {
      * Both are unsatisfiable outside a running week, so dated chain parts
      * are week-exclusive without any mode flag - and same-day follow-ups
      * with an age are excluded by definition.
+     *
+     * blockStory is the other way round: once that flag is set, the event
+     * never comes again. Bernd's scenes, mails and chat carry the flag of
+     * his dismissal, which until then could be followed by his complaint
+     * about the music. Only the pools whose draws ask this function for
+     * EVERY event may carry it (lint-data section 9); the mail draw asks
+     * since it does.
      */
     storyGateOpen: function(ev) {
+        if (ev.blockStory && this.state.storyFlags[ev.blockStory]) return false;
         if (ev.reqStory && !this.state.storyFlags[ev.reqStory]) return false;
         if (ev.reqStoryAge != null) {
             const set = this.state.storyFlags[ev.reqStory];

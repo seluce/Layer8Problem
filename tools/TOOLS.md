@@ -64,7 +64,8 @@ What it finds — throughout, things that fail **quietly** at runtime:
   to a `reqStory` is a second gate since the engine asks both, so a threshold
   pointing the other way is content nobody can reach
 - story flags that are demanded but never set (dead content) — and, the other
-  way round, flags that are set with no taker (a dead end)
+  way round, flags that are set with no taker (a dead end); a `blockStory`
+  counts as a demand, and one naming the event's own `reqStory` is an error
 - chains: `next` into the void, unreachable nodes and results, dead ends
 - **lock-out:** an event all of whose options need an item
 - the number grid (steps of five), `m < 2`, "Gratis-Vorspuler" (a lot of time,

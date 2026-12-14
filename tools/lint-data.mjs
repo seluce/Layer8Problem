@@ -10,7 +10,9 @@
  *  - duplicate event ids (usedIDs is ONE global set across all pools)
  *  - loot/req/rem pointing at items that do not exist
  *  - char/reqRep/rep names missing from DB.chars
- *  - story flags that are required but never set (= dead content)
+ *  - story flags that are required but never set (= dead content), and a
+ *    blockStory that names one (= a block that never closes) or the event's
+ *    own reqStory (= an event that never comes)
  *  - reqStory on the bulletin board and in the intranet, same check
  *  - markup in fields that are rendered as plain text (would be readable)
  *  - chain events: next going nowhere, unreachable nodes/results, dead ends
@@ -207,6 +209,7 @@ for (const p of POOLS) {
     if (p === 'sidequests' && ev.kind !== 'text' && ev.kind !== 'phone')
       warn(`${ctx}: kind missing or unknown ("${ev.kind}") - errands need "text" or "phone"`);
     if (ev.reqStory) (flagsReq.get(ev.reqStory) ?? flagsReq.set(ev.reqStory, []).get(ev.reqStory)).push(ctx);
+    blockCheck(ev, ctx);
     if (ev.char && !charNames.has(ev.char)) err(`${ctx}: char "${ev.char}" is not in DB.chars`);
     // Node-level chars (phone chats): a node's own char must exist too.
     // `char: null` is legitimate - it forces the anonymous initial inside
@@ -641,6 +644,16 @@ for (const [pageName, src] of Object.entries(DB.intranet ?? {})) {
 }
 
 /* ---------- 3) Emails ---------- */
+// blockStory names a flag after which the event or mail no longer comes
+// (engine_events.storyGateOpen). A flag nobody sets is a block that never
+// closes, the same dead letter as a reqStory nobody sets, so it goes on the
+// same list; and the event's own reqStory would lock it for good.
+function blockCheck(ev, ctx) {
+  if (ev.blockStory == null) return;
+  if (typeof ev.blockStory !== 'string') return err(`${ctx}: blockStory must be one flag name`);
+  if (ev.blockStory === ev.reqStory) err(`${ctx}: blockStory and reqStory name the same flag "${ev.blockStory}" - the event can never come`);
+  (flagsReq.get(ev.blockStory) ?? flagsReq.set(ev.blockStory, []).get(ev.blockStory)).push(`${ctx} (blockStory)`);
+}
 const mailIdSeen = new Map();
 const subjSeen = new Map();
 for (const e of DB.emails) {
@@ -649,6 +662,7 @@ for (const e of DB.emails) {
   else mailIdSeen.set(e.id, (mailIdSeen.get(e.id) ?? 0) + 1);
   if (!e.subj) err(`${ctx}: no subj - the mail would have no subject in the inbox`);
   else subjSeen.set(e.subj, (subjSeen.get(e.subj) ?? 0) + 1);
+  blockCheck(e, ctx);
   for (const o of e.opts ?? []) {
     checkOpt(o, ctx);
     if (o.next) noteFlag(o.next, ctx);
@@ -1115,11 +1129,14 @@ for (const ev of DB.emails) {
 // chain applies the values of the RESULT it ends in.
 const EVENT_KEYS = {
   _common:    ['id', 'char', 'title', 'text', 'opts', 'startNode', 'nodes', 'results'],
-  bossfights: ['timer', 'fail', 'reqStory', 'reqStoryAge'],   // gated in engine_events since 6.2.1; reqWeekDayMin deliberately not blessed yet
-  calls:      ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly'],
-  coffee:     ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly'],
-  server:     ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly'],
-  sidequests: ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'kind', 'appName'],
+  // blockStory only where every draw asks storyGateOpen for every event:
+  // the reputation and lunch draws ask it for continuations alone, so a
+  // block there would be quietly ignored on the events that need it
+  bossfights: ['timer', 'fail', 'reqStory', 'reqStoryAge', 'blockStory'],   // gated in engine_events since 6.2.1; reqWeekDayMin deliberately not blessed yet
+  calls:      ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory'],
+  coffee:     ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory'],
+  server:     ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory'],
+  sidequests: ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'kind', 'appName', 'blockStory'],
   // Deliberately WITHOUT reqStoryAge/reqWeekDayMin: the encounter pool is
   // reserved for the quest items, and those have to stay reachable. Every
   // filler chain added here lowers the chance of the item events being drawn
@@ -1145,7 +1162,7 @@ const FAIL_KEYS     = OPT_KEYS.filter(k => k !== 't');
 // keys the CC list off it. Before it existed the component matched the sender
 // PROSE ("buchhaltung", "sicherheit"), which works for exactly as long as the
 // pool is German — see the mail block in UEBERGABE.md.
-const MAIL_KEYS     = ['id', 'sender', 'senderId', 'subj', 'body', 'opts', 'linked'];
+const MAIL_KEYS     = ['id', 'sender', 'senderId', 'subj', 'body', 'opts', 'linked', 'blockStory'];
 const MAIL_OPT_KEYS = ['t', 'r', 'm', 'l', 'a', 'b', 'rep', 'loot', 'ignoreEmail', 'nextEmail'];
 
 const checkKeys = (obj, allowed, ctx, what) => {

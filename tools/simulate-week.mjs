@@ -369,8 +369,9 @@ function playWeekDay(s, cfg, strat, dayIndex) {
 
         if (!ev) {
             // Mirrors engine_events.storyGateOpen: flag set, old enough,
-            // late enough in the week (Dreiteiler predicates).
+            // late enough in the week (Dreiteiler predicates), not ended.
             const gateOpen = (e) =>
+                !(e.blockStory && s.flags.has(e.blockStory)) &&
                 (!e.reqStory || s.flags.has(e.reqStory)) &&
                 (e.reqStoryAge == null || s.dayIndex - (s.flags.get(e.reqStory) ?? 99) >= e.reqStoryAge) &&
                 (e.reqWeekDayMin == null || s.dayIndex >= e.reqWeekDayMin);
@@ -442,6 +443,8 @@ function playWeekDay(s, cfg, strat, dayIndex) {
             const chance = Math.min(0.35, 0.15 * s.mult + s.tickets * 0.04);
             if (Math.random() < chance) {
                 let mail = null;
+                // the mail draw asks the story gate too; a mail has no reqStory
+                const mailOpen = (e) => !(e.blockStory && s.flags.has(e.blockStory));
                 if (s.linkedMail.length) {
                     // shift() OUTSIDE the predicate. Inside, find() ran it once
                     // per candidate: the first mail in the pool was held against
@@ -450,12 +453,12 @@ function playWeekDay(s, cfg, strat, dayIndex) {
                     // So the 63 linked mails, 39% of the pool, never played in
                     // any balance number taken before 6.4.
                     const wanted = s.linkedMail.shift();
-                    mail = DB.emails.find(e => e.id === wanted);
+                    mail = DB.emails.find(e => e.id === wanted && mailOpen(e));
                 } else {
-                    let mp = DB.emails.filter(e => !e.linked && !s.usedMails.has(e.id));
+                    let mp = DB.emails.filter(e => !e.linked && !s.usedMails.has(e.id) && mailOpen(e));
                     if (!mp.length) {                       // engine: exhausted set clears
                         s.usedMails.clear();
-                        mp = DB.emails.filter(e => !e.linked);
+                        mp = DB.emails.filter(e => !e.linked && mailOpen(e));
                     }
                     mail = rnd(mp);
                 }
