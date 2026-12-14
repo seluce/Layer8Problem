@@ -2715,7 +2715,7 @@ export const coffee = [
                 t: "Steal only the coffee", 
                 next: "path_cat_gossip", 
                 m: 5, l: -10, a: -5, b: 0, 
-                r: "You fill your cup with the good 'Arabica Gold'. Sabine from Reception heads you off at the door. She grins knowingly. She saw you." 
+                r: "You fill your cup with the good 'Arabica Gold'. Sabine from HR heads you off at the door. She grins knowingly. She saw you." 
             }
         ]
     },

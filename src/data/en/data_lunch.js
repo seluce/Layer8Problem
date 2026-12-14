@@ -250,7 +250,7 @@ export const lunch = [
 	{
 		id: "lunch_boring_cake",
 		title: "LUNCH: THE DRY CAKE",
-		text: "Sabine from Accounts herds everybody into the kitchen. 'I have baked! Vegan courgette cake, no sugar!' She expects everyone to sing 'Happy Birthday'. The silence is excruciating.",
+		text: "Sabine from HR herds everybody into the kitchen. 'I have baked! Vegan courgette cake, no sugar!' She expects everyone to sing 'Happy Birthday'. The silence is excruciating.",
 		opts: [
 			{
 				t: "Eat a slice and fake an 'mmm'",

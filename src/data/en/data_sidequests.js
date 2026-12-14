@@ -3015,7 +3015,7 @@ export const sidequests = [
                 next: "path_intern_choc", 
                 rep: { "Kevin": 15 },
                 m: 10, l: 0, a: -10, b: 0, 
-                r: "You press the chocolate into his hand. The chewing calms him at once and he stops crying." 
+                r: "You press the chocolate into his hand. The chewing calms him at once and he stops crying. Kevin is leaning on the banister above and has seen all of it. As you pass him, he holds the door open for you without a word." 
             },
             { 
                 t: "Reach deep into the bag of tricks for a recovery", 
@@ -4686,7 +4686,7 @@ export const sidequests = [
         startNode: "root", 
         nodes: { 
             "root": { 
-                text: "[Image received: Gabi with a cocktail at the lake] Gabi: 'Do you think I can put this in my story or will the boss see it? I am supposed to be off sick today 🤫'", 
+                text: "[Image received: Gabi with a cocktail at the lake] Gabi: 'Do you think I can put this in my story or will the boss see it? I went home sick earlier 🤫'", 
                 opts: [ 
                     { t: "Go on, post it! The boss cannot even spell Insta.", next: "encourage" }, 
                     { t: "Are you mad? Do not do that, it means summary dismissal.", next: "warn" }, 
@@ -7817,7 +7817,7 @@ export const sidequests = [
             t: "Hold the door. It will be fine.",
             m: 5, l: 5, a: 0, b: 5,
             next: "sq_berater_drin",
-            r: "'Many thanks.' He walks purposefully down the corridor, turns into Room 2.11 and closes the door quietly. Purposefully. Into a building he supposedly does not know."
+            r: "'Many thanks.' He walks purposefully down the corridor, turns into Room 1.14 and closes the door quietly. Purposefully. Into a building he supposedly does not know."
         }
     ]
 },
@@ -7832,14 +7832,14 @@ export const sidequests = [
     startNode: "root",
     nodes: {
         root: {
-            text: "Gabi: 'Tell me. Did YOU let a man in grey in?'\n\nGabi: 'He has been sitting in 2.11 since yesterday. With a laptop. He fetches coffee in the mornings and greets everybody by their first name.'\n\nGabi: 'Nobody knows who he belongs to. EVERYBODY thinks he belongs to somebody else.'",
+            text: "Gabi: 'Tell me. Did YOU let a man in grey in?'\n\nGabi: 'He has been sitting in 1.14 since yesterday. With a laptop. He fetches coffee in the mornings and greets everybody by their first name.'\n\nGabi: 'Nobody knows who he belongs to. EVERYBODY thinks he belongs to somebody else.'",
             opts: [
                 { t: "'He says he is from the Transformation Project.'", next: "projekt" },
                 { t: "'Never seen him.'", next: "end_leugnen" }
             ]
         },
         projekt: {
-            text: "Gabi: 'There is no Transformation Project.'\n\nGabi: 'I checked the room bookings. 2.11 is booked as free.'\n\nGabi: 'He has put a meeting in for tomorrow. Title: \"Kick-off\". Four people have already accepted.'",
+            text: "Gabi: 'There is no Transformation Project.'\n\nGabi: 'I checked the room bookings. 1.14 is booked as free.'\n\nGabi: 'He has put a meeting in for tomorrow. Title: \"Kick-off\". Four people have already accepted.'",
             opts: [
                 { t: "[Tell the registration desk]", next: "end_melden" },
                 { t: "[Watch for now. Perhaps it will sort itself out.]", next: "end_beobachten" }
@@ -7848,11 +7848,11 @@ export const sidequests = [
     },
     results: {
         end_melden: {
-            txt: "Gabi: 'I am in. I will send security up.'\n\nGabi: 'If he REALLY is from something, it was not you. 🙃'\n\nSecurity finds Room 2.11 empty. On the table: a flipchart with three circles and the word SYNERGY.",
+            txt: "Gabi: 'I am in. I will send security up.'\n\nGabi: 'If he REALLY is from something, it was not you. 🙃'\n\nSecurity finds Room 1.14 empty. On the table: a flipchart with three circles and the word SYNERGY.",
             m: 10, l: 0, a: 5, b: -10
         },
         end_beobachten: {
-            txt: "Gabi: 'YOU want to watch. He has a name badge by now.'\n\nGabi: 'Self-laminated. I recognise our laminator.'\n\nYou resolve to walk past 2.11 tomorrow. Purely by chance.",
+            txt: "Gabi: 'YOU want to watch. He has a name badge by now.'\n\nGabi: 'Self-laminated. I recognise our laminator.'\n\nYou resolve to walk past 1.14 tomorrow. Purely by chance.",
             m: 5, l: 5, a: 0, b: 5
         },
         end_leugnen: {
@@ -7866,8 +7866,8 @@ export const sidequests = [
     kind: "text",
     reqStory: "sq_berater_drin",
     reqStoryAge: 2,
-    title: "Kick-Off in 2.11",
-    text: "You see it through the glass panel of Room 2.11 as you pass: the man in grey is standing at the flipchart, six people are sitting round the table, on the paper three circles and the word SYNERGY. Two of the six are taking notes. One is from Management.",
+    title: "Kick-Off in 1.14",
+    text: "You see it through the glass panel of Room 1.14 as you pass: the man in grey is standing at the flipchart, six people are sitting round the table, on the paper three circles and the word SYNERGY. Two of the six are taking notes. One is from Management.",
     opts: [
         {
             t: "Go in and put the pass question in front of everyone",

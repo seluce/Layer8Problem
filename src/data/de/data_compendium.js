@@ -635,7 +635,7 @@ export const compendium = [
     {
         id: "raum_211",
         cat: "place",
-        name: "Raum 2.11",
+        name: "Raum 1.14",
         role: "Besprechungsraum, laut Belegung frei",
         summary: "Ein Raum, der offiziell leer steht und trotzdem nie leer ist. Wer hier sitzt, gehört dazu — das genügt diesem Haus als Nachweis.",
         seen: ["sq_berater_1", "sq_berater_2", "sq_berater_3"],

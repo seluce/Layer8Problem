@@ -2683,7 +2683,7 @@ export const coffee = [
                 t: "Nur den Kaffee klauen", 
                 next: "path_cat_gossip", 
                 m: 5, l: -10, a: -5, b: 0, 
-                r: "Du füllst deinen Becher mit dem guten 'Arabica Gold'. Sabine vom Empfang fängt dich an der Tür ab. Sie grinst wissend. Sie hat dich gesehen." 
+                r: "Du füllst deinen Becher mit dem guten 'Arabica Gold'. Sabine von HR fängt dich an der Tür ab. Sie grinst wissend. Sie hat dich gesehen." 
             }
         ]
     },

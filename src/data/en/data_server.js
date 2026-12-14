@@ -1493,7 +1493,7 @@ export const server = [
                 loot: "headphones", 
                 next: "found_headphones_2",
                 m: 5, l: 5, a: 0, b: 0, 
-                r: "Bose noise-cancelling. Very smart. They are still slightly warm and smell faintly of hair gel. Free is free, though." 
+                r: "Sennheisers, noise-cancelling. Very smart. They are still slightly warm and smell faintly of hair gel. Free is free, though." 
             }
         ]
     },
@@ -2733,7 +2733,6 @@ export const server = [
         opts: [
             { 
                 t: "'We do have to work, though.'", 
-				rep: { "Dr. Wichtig": -5 },
                 m: 5, l: 0, a: 5, b: 5, 
                 r: "'Boss, I need to get at Port 43.' He glares at you. 'Do not dare destroy the symmetry!' Wonderful. Now the rack is useless." 
             },

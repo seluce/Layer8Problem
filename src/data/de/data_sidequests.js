@@ -2967,7 +2967,7 @@ export const sidequests = [
                 next: "path_intern_choc", 
                 rep: { "Kevin": 15 },
                 m: 10, l: 0, a: -10, b: 0, 
-                r: "Du drückst ihm die Schokolade in die Hand. Das Kauen beruhigt ihn sofort und er hört auf zu weinen." 
+                r: "Du drückst ihm die Schokolade in die Hand. Das Kauen beruhigt ihn sofort und er hört auf zu weinen. Oben am Geländer lehnt Kevin und hat alles gesehen. Als du an ihm vorbeikommst, hält er dir wortlos die Tür auf." 
             },
             { 
                 t: "Für die Recovery tief in die Trickkiste greifen", 
@@ -4638,7 +4638,7 @@ export const sidequests = [
         startNode: "root", 
         nodes: { 
             "root": { 
-                text: "[Bild empfangen: Gabi mit Cocktail am Baggersee] Gabi: 'Glaubst du, ich kann das in meine Story posten oder sieht der Chef das? Bin ja heute eigentlich krank gemeldet 🤫'", 
+                text: "[Bild empfangen: Gabi mit Cocktail am Baggersee] Gabi: 'Glaubst du, ich kann das in meine Story posten oder sieht der Chef das? Hab mich vorhin krankgemeldet 🤫'", 
                 opts: [ 
                     { t: "Klar, hau raus! Der Chef weiß nicht mal, wie man Insta buchstabiert.", next: "encourage" }, 
                     { t: "Bist du irre? Lass das bloß sein, das gibt ne fristlose Kündigung.", next: "warn" }, 
@@ -7769,7 +7769,7 @@ export const sidequests = [
             t: "Die Tür aufhalten. Wird schon stimmen.",
             m: 5, l: 5, a: 0, b: 5,
             next: "sq_berater_drin",
-            r: "'Vielen Dank.' Er geht zielstrebig den Flur hinunter, biegt in Raum 2.11 ab und schließt leise die Tür. Zielstrebig. In ein Gebäude, das er angeblich nicht kennt."
+            r: "'Vielen Dank.' Er geht zielstrebig den Flur hinunter, biegt in Raum 1.14 ab und schließt leise die Tür. Zielstrebig. In ein Gebäude, das er angeblich nicht kennt."
         }
     ]
 },
@@ -7784,14 +7784,14 @@ export const sidequests = [
     startNode: "root",
     nodes: {
         root: {
-            text: "Gabi: 'Sag mal. Hast DU einen Mann in Grau reingelassen?'\n\nGabi: 'Er sitzt seit gestern in 2.11. Mit Laptop. Er holt sich morgens Kaffee und grüßt alle mit Vornamen.'\n\nGabi: 'Niemand weiß, zu wem er gehört. ALLE denken, er gehört zu jemand anderem.'",
+            text: "Gabi: 'Sag mal. Hast DU einen Mann in Grau reingelassen?'\n\nGabi: 'Er sitzt seit gestern in 1.14. Mit Laptop. Er holt sich morgens Kaffee und grüßt alle mit Vornamen.'\n\nGabi: 'Niemand weiß, zu wem er gehört. ALLE denken, er gehört zu jemand anderem.'",
             opts: [
                 { t: "'Er sagt, er ist vom Transformationsprojekt.'", next: "projekt" },
                 { t: "'Nie gesehen.'", next: "end_leugnen" }
             ]
         },
         projekt: {
-            text: "Gabi: 'Es gibt kein Transformationsprojekt.'\n\nGabi: 'Ich hab die Raumbelegung geprüft. 2.11 ist als frei gebucht.'\n\nGabi: 'Er hat für morgen einen Termin eingestellt. Titel: \"Kick-off\". Vier Leute haben schon zugesagt.'",
+            text: "Gabi: 'Es gibt kein Transformationsprojekt.'\n\nGabi: 'Ich hab die Raumbelegung geprüft. 1.14 ist als frei gebucht.'\n\nGabi: 'Er hat für morgen einen Termin eingestellt. Titel: \"Kick-off\". Vier Leute haben schon zugesagt.'",
             opts: [
                 { t: "[Der Anmeldung Bescheid geben]", next: "end_melden" },
                 { t: "[Erst mal beobachten. Vielleicht regelt es sich.]", next: "end_beobachten" }
@@ -7800,11 +7800,11 @@ export const sidequests = [
     },
     results: {
         end_melden: {
-            txt: "Gabi: 'Mach ich mit. Ich schick den Sicherheitsdienst hoch.'\n\nGabi: 'Falls er WIRKLICH von irgendwas ist, warst du das nicht. 🙃'\n\nDer Sicherheitsdienst findet Raum 2.11 leer. Auf dem Tisch: ein Flipchart mit drei Kreisen und dem Wort SYNERGIE.",
+            txt: "Gabi: 'Mach ich mit. Ich schick den Sicherheitsdienst hoch.'\n\nGabi: 'Falls er WIRKLICH von irgendwas ist, warst du das nicht. 🙃'\n\nDer Sicherheitsdienst findet Raum 1.14 leer. Auf dem Tisch: ein Flipchart mit drei Kreisen und dem Wort SYNERGIE.",
             m: 10, l: 0, a: 5, b: -10
         },
         end_beobachten: {
-            txt: "Gabi: 'DU willst beobachten. Er hat inzwischen ein Namensschild.'\n\nGabi: 'Selbst laminiert. Ich erkenne unser Laminiergerät.'\n\nDu beschließt, morgen mal an 2.11 vorbeizugehen. Rein zufällig.",
+            txt: "Gabi: 'DU willst beobachten. Er hat inzwischen ein Namensschild.'\n\nGabi: 'Selbst laminiert. Ich erkenne unser Laminiergerät.'\n\nDu beschließt, morgen mal an 1.14 vorbeizugehen. Rein zufällig.",
             m: 5, l: 5, a: 0, b: 5
         },
         end_leugnen: {
@@ -7818,8 +7818,8 @@ export const sidequests = [
     kind: "text",
     reqStory: "sq_berater_drin",
     reqStoryAge: 2,
-    title: "Kick-off in 2.11",
-    text: "Im Vorbeigehen siehst du es durch die Glasscheibe von Raum 2.11: Der Herr in Grau steht am Flipchart, sechs Leute sitzen um den Tisch, auf dem Papier drei Kreise und das Wort SYNERGIE. Zwei der sechs machen sich Notizen. Einer ist aus der Geschäftsleitung.",
+    title: "Kick-off in 1.14",
+    text: "Im Vorbeigehen siehst du es durch die Glasscheibe von Raum 1.14: Der Herr in Grau steht am Flipchart, sechs Leute sitzen um den Tisch, auf dem Papier drei Kreise und das Wort SYNERGIE. Zwei der sechs machen sich Notizen. Einer ist aus der Geschäftsleitung.",
     opts: [
         {
             t: "Reingehen und die Ausweisfrage stellen, vor allen",

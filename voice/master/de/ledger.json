@@ -4340,11 +4340,11 @@
   "voice": "kkJxCnlRCckmfFvzDW5Q"
  },
  "coffee/cof_catering_1/opts/2/r": {
-  "sha": "d144745c2707",
+  "sha": "bf72470ca387",
+  "spk": "bf72470ca387",
   "model": "eleven_v4_turbo",
-  "chars": 140,
-  "spk": "d144745c2707",
-  "voice": "kkJxCnlRCckmfFvzDW5Q"
+  "voice": "kkJxCnlRCckmfFvzDW5Q",
+  "chars": 135
  },
  "coffee/cof_catering_2a/text": {
   "sha": "fd9c830ba2ee",
@@ -8483,11 +8483,11 @@
   "voice": "kkJxCnlRCckmfFvzDW5Q"
  },
  "server/srv_found_stuff/opts/1/r": {
-  "sha": "d62c6991c6da",
+  "sha": "b2fbb5910a5c",
+  "spk": "b2fbb5910a5c",
   "model": "eleven_v4_turbo",
-  "chars": 122,
-  "spk": "d62c6991c6da",
-  "voice": "kkJxCnlRCckmfFvzDW5Q"
+  "voice": "kkJxCnlRCckmfFvzDW5Q",
+  "chars": 132
  },
  "server/srv_found_stuff_2a/text": {
   "sha": "947b1ca4f6db",
@@ -21453,11 +21453,11 @@
   "voice": "kkJxCnlRCckmfFvzDW5Q"
  },
  "sidequests/sq_crying_intern_1/opts/0/r": {
-  "sha": "f2a2fee589c1",
+  "sha": "3934fee45659",
+  "spk": "3934fee45659",
   "model": "eleven_v4_turbo",
-  "chars": 99,
-  "spk": "f2a2fee589c1",
-  "voice": "kkJxCnlRCckmfFvzDW5Q"
+  "voice": "kkJxCnlRCckmfFvzDW5Q",
+  "chars": 212
  },
  "sidequests/sq_crying_intern_1/opts/1/r": {
   "sha": "b8662618109e",
@@ -24210,11 +24210,11 @@
   "voice": "kkJxCnlRCckmfFvzDW5Q"
  },
  "sidequests/sq_berater_1/opts/2/r": {
-  "sha": "abd6c9648b4d",
+  "sha": "d64eb4afbd19",
+  "spk": "d64eb4afbd19",
   "model": "eleven_v4_turbo",
-  "chars": 162,
-  "spk": "abd6c9648b4d",
-  "voice": "kkJxCnlRCckmfFvzDW5Q"
+  "voice": "kkJxCnlRCckmfFvzDW5Q",
+  "chars": 162
  },
  "sidequests/sq_berater_1/opts/1/r": {
   "sha": "b92ffb7f4a7b",
@@ -24224,11 +24224,11 @@
   "voice": "kkJxCnlRCckmfFvzDW5Q"
  },
  "sidequests/sq_berater_3/text": {
-  "sha": "f6f2681e08ad",
+  "sha": "c94eeabbe1da",
+  "spk": "c94eeabbe1da",
   "model": "eleven_v4_turbo",
-  "chars": 256,
-  "spk": "f6f2681e08ad",
-  "voice": "kkJxCnlRCckmfFvzDW5Q"
+  "voice": "kkJxCnlRCckmfFvzDW5Q",
+  "chars": 256
  },
  "sidequests/sq_berater_3/opts/0/r": {
   "sha": "cedcdd8b28d5",
@@ -26268,11 +26268,11 @@
   "voice": "kkJxCnlRCckmfFvzDW5Q"
  },
  "lunch/lunch_boring_cake/text": {
-  "sha": "564a07e4700a",
+  "sha": "f54fd350613b",
+  "spk": "f54fd350613b",
   "model": "eleven_v4_turbo",
-  "chars": 188,
-  "spk": "564a07e4700a",
-  "voice": "kkJxCnlRCckmfFvzDW5Q"
+  "voice": "kkJxCnlRCckmfFvzDW5Q",
+  "chars": 194
  },
  "lunch/lunch_boring_cake/opts/0/r": {
   "sha": "3e5ddbd76a18",

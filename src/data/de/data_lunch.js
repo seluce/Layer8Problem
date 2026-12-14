@@ -234,7 +234,7 @@ export const lunch = [
 		{
 			id: "lunch_boring_cake",
 			title: "MITTAG: TROCKENER KUCHEN",
-			text: "Sabine aus der Buchhaltung nötigt alle in die Kaffeeküche. 'Ich habe gebacken! Veganen Zucchini-Kuchen ohne Zucker!' Sie erwartet, dass alle 'Happy Birthday' singen. Es ist peinlich still.",
+			text: "Sabine aus der Personalabteilung nötigt alle in die Kaffeeküche. 'Ich habe gebacken! Veganen Zucchini-Kuchen ohne Zucker!' Sie erwartet, dass alle 'Happy Birthday' singen. Es ist peinlich still.",
 			opts: [
 				{ 
 					t: "Stück essen & 'Mmmh' heucheln", 

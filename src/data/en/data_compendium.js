@@ -51,7 +51,7 @@
  *            still uses the British address without a full stop (Mr
  *            Blaschke, Ms Sonntag), exactly as GLOSSAR §4 has it.
  *   places   English throughout - they are descriptions, not names:
- *   matters  The Server Room, The Lift, Room 2.11, Emergency Plan 2009.
+ *   matters  The Server Room, The Lift, Room 1.14, Emergency Plan 2009.
  *   jokes    English where the meaning IS the name, because leaving it
  *            German would leave the joke untranslated: Herr Aluhut becomes
  *            Mr Tinfoil, Der Baron von Gier becomes Baron von Greed, Die
@@ -670,7 +670,7 @@ export const compendium = [
     {
         id: "raum_211",
         cat: "place",
-        name: "Room 2.11",
+        name: "Room 1.14",
         role: "Meeting room, free according to the bookings",
         summary: "A room that officially stands empty and is never empty. Whoever is sitting in here belongs — and that is proof enough for this building.",
         seen: ["sq_berater_1", "sq_berater_2", "sq_berater_3"],
