@@ -102,14 +102,12 @@ export const compendium = [
         name: "Bernd",
         role: "Vertrieb, bis zu seinem letzten Tag",
         summary: "Der Kollege, an dem sich zeigt, wie weit dieses Haus jemanden fallen lässt, bevor es nachfragt. Am Ende war es nicht weit genug.",
-        seen: ["srv_bernd_1", "cof_milk_1", "cof_sugar_1", "sq_moral_bernd", "sq_bernd_schreibtisch"],
+        seen: ["srv_bernd_1", "cof_milk_1", "cof_sugar_1", "sq_moral_bernd"],
         notes: [
             { seen: "cof_milk_1",           text: "Griff nach der letzten H-Milch, nach dem letzten Zucker, nach dem letzten von allem. In der Teeküche war er berechenbar." },
             { seen: "srv_bernd_1",          text: "Saß irgendwann weinend zwischen den warmen Racks, mit einer Flasche Whisky und dem Satz, dass alles weg sei. Er hatte recht, nur die Reihenfolge stimmte nicht." },
             { flag: "path_bernd_snitch",    text: "Ein anonymer Anruf bei der Personalabteilung genügt. Zwei Minuten später trägt die Security ihn hinaus, und er ruft dabei etwas auf Latein." },
-            { seen: "sq_moral_bernd",       text: "Bot fünfzig Euro bar für das Löschen einer Mail. Der Preis für ein Gewissen war ihm nie peinlich, nur die Summe." },
-            { seen: "sq_bernd_schreibtisch", text: "Sein Platz wurde geräumt, während sein Rechner noch lief. Zwei Kartons, ein Locher, eine Tasse mit Fußballwappen." },
-            { seen: "sq_bernd_schreibtisch", text: "Der Karton mit den privaten Sachen steht acht Monate im Lager. Abgeholt wird er nie, weggeworfen aber auch nicht." }
+            { seen: "sq_moral_bernd",       text: "Bot fünfzig Euro bar für das Löschen einer Mail. Der Preis für ein Gewissen war ihm nie peinlich, nur die Summe." }
         ]
     },
     {

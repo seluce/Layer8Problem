@@ -2,6 +2,11 @@
 
 Bug fixes:
 * Bernd from sales stays gone once you have reported him and security has walked him out: no more coffee scenes, mails or chats from him.
+* The colleague who left in February, whose computer the new man in sales inherits, is now Detlef. He used to be Bernd, who is still in the building.
+* Sabine works in HR in every scene; two had her at reception or in accounts.
+* The headphones found in the server room are Sennheisers both when found and when their owner claims them.
+* Telling the head of IT that his tidy rack still has to be worked on no longer costs you goodwill with Dr Wichtig, who was not there.
+* Kevin now watches from the banister when the crying intern gets your chocolate, which is why he thinks better of you. Gabi calls in sick after her morning at reception rather than for the whole day, and the meeting room is 1.14 instead of 2.11.
 
 [7.2.2] - 2026-11-25
 

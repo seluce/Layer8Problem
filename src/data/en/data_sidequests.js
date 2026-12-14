@@ -7635,7 +7635,7 @@ export const sidequests = [
         reqStory: "path_bernd_rechner",
         kind: "text",
         title: "A Desk Is Cleared",
-        text: "In Sales the new colleague is standing at Bernd's old desk. Two boxes, a hole punch, a coffee mug with a football crest, a photograph.\n\n'I am supposed to tidy up here. But the machine is on, and there are all sorts of files on it that are not mine.'",
+        text: "In Sales the new colleague is standing at Detlef's old desk. Two boxes, a hole punch, a coffee mug with a football crest, a photograph.\n\n'I am supposed to tidy up here. But the machine is on, and there are all sorts of files on it that are not mine.'",
         opts: [
             {
                 t: "Let him decide for himself",
@@ -7647,17 +7647,17 @@ export const sidequests = [
                 t: "Back the data up and rebuild the machine",
                 m: 45, l: -25, a: 5, b: -20,
                 rep: { "Frau Elster": 10, "Markus": 5 },
-                r: "You pull Bernd's files onto a network drive, document the process and rebuild the device cleanly. Half the afternoon has gone, and in return the workplace now belongs to somebody."
+                r: "You pull Detlef's files onto a network drive, document the process and rebuild the device cleanly. Half the afternoon has gone, and in return the workplace now belongs to somebody."
             },
             {
                 t: "Only swap the login over",
                 m: 20, l: -10, a: 0, b: -5,
-                r: "New account, old machine, old files. It is quick, it works, and in six months somebody will ask why Bernd's tax papers are sitting in a Sales folder."
+                r: "New account, old machine, old files. It is quick, it works, and in six months somebody will ask why Detlef's tax papers are sitting in a Sales folder."
             },
             {
                 t: "Set the box of personal things aside",
                 m: 15, l: -5, a: 5, b: -5,
-                r: "You pack the mug, the photograph and the hole punch into one of the boxes and write Bernd's name on it. The box then stands in the stores for eight months. It is never collected, and it is never thrown out either."
+                r: "You pack the mug, the photograph and the hole punch into one of the boxes and write Detlef's name on it. The box then stands in the stores for eight months. It is never collected, and it is never thrown out either."
             }
         ]
     },

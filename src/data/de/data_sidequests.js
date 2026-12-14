@@ -7587,7 +7587,7 @@ export const sidequests = [
         reqStory: "path_bernd_rechner",
         kind: "text",
         title: "Ein Schreibtisch wird geräumt",
-        text: "Im Vertrieb steht der neue Kollege vor Bernds altem Platz. Zwei Kartons, ein Locher, eine Kaffeetasse mit Fußballwappen, ein Foto.\n\n'Ich soll hier aufräumen. Aber der Rechner ist an, und da sind lauter Dateien drauf, die nicht mir gehören.'",
+        text: "Im Vertrieb steht der neue Kollege vor Detlefs altem Platz. Zwei Kartons, ein Locher, eine Kaffeetasse mit Fußballwappen, ein Foto.\n\n'Ich soll hier aufräumen. Aber der Rechner ist an, und da sind lauter Dateien drauf, die nicht mir gehören.'",
         opts: [
             {
                 t: "Ihn selbst entscheiden lassen",
@@ -7599,17 +7599,17 @@ export const sidequests = [
                 t: "Die Daten sichern und den Rechner neu aufsetzen",
                 m: 45, l: -25, a: 5, b: -20,
                 rep: { "Frau Elster": 10, "Markus": 5 },
-                r: "Du ziehst Bernds Dateien auf ein Netzlaufwerk, dokumentierst den Vorgang und setzt das Gerät sauber neu auf. Der halbe Nachmittag ist weg, dafür gehört der Arbeitsplatz jetzt jemandem."
+                r: "Du ziehst Detlefs Dateien auf ein Netzlaufwerk, dokumentierst den Vorgang und setzt das Gerät sauber neu auf. Der halbe Nachmittag ist weg, dafür gehört der Arbeitsplatz jetzt jemandem."
             },
             {
                 t: "Nur die Anmeldung tauschen",
                 m: 20, l: -10, a: 0, b: -5,
-                r: "Neues Konto, alter Rechner, alte Dateien. Es ist schnell, es funktioniert, und in einem halben Jahr wird jemand fragen, warum in einem Vertriebsordner Bernds Steuerunterlagen liegen."
+                r: "Neues Konto, alter Rechner, alte Dateien. Es ist schnell, es funktioniert, und in einem halben Jahr wird jemand fragen, warum in einem Vertriebsordner Detlefs Steuerunterlagen liegen."
             },
             {
                 t: "Die Kiste mit den privaten Sachen beiseitestellen",
                 m: 15, l: -5, a: 5, b: -5,
-                r: "Du packst Tasse, Foto und Locher in einen der Kartons und schreibst Bernds Namen drauf. Der Karton steht danach acht Monate im Lager. Abgeholt wird er nie, weggeworfen aber auch nicht."
+                r: "Du packst Tasse, Foto und Locher in einen der Kartons und schreibst Detlefs Namen drauf. Der Karton steht danach acht Monate im Lager. Abgeholt wird er nie, weggeworfen aber auch nicht."
             }
         ]
     },
