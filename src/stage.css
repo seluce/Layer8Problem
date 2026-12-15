@@ -3,9 +3,9 @@
    and the tools along the top, the scene's card along the foot, and between
    two scenes the signs on the things themselves.
 
-   Two marks on the body carry all of it. `stage-live`: this look is on.
-   `stage-day`: the stage has a day to show; before one - the start screens,
-   the boot lines - the picture stays dark. `stage-boot` is the boot lines'.
+   A few marks on the body carry all of it. `stage-live`: this look is on.
+   `stage-day`: the stage plays a day. `stage-front`: no day yet, the house
+   stands behind the start screens. `stage-boot`: the boot lines run.
 
    WHY A FILE OF ITS OWN, AND OUTSIDE EVERY LAYER. The containers in
    index.html belong to both looks and carry the classic one's utilities.
@@ -48,6 +48,7 @@ body.stage-live {
     --px-rust: #8f3f2a;
     --px-gold: #ffd166;
     --px-led: #5dff8a;
+    --px-halgerd: #4fd6e8;
     --px-slot: #39425f;
     --px-font: 'GlobalCorp Pixel', 'JetBrains Mono', monospace;
     --px-edge: 1.25rem;
@@ -56,7 +57,11 @@ body.stage-live {
     color: var(--px-cream);
 }
 body.stage-live #stage-frame { display: block; position: fixed; inset: 0; z-index: 0; visibility: hidden; }
-body.stage-day #stage-frame { visibility: visible; }
+body.stage-day #stage-frame, body.stage-front #stage-frame { visibility: visible; }
+/* Before the day there is nothing to read off the bars, and the start screens
+   stand on the house instead of on black. */
+body.stage-live.stage-front :is(#stats-header, #panel-tools, #stage-watch) { display: none; }
+body.stage-front [role="dialog"] { background-color: rgb(10 12 22 / 0.3); }
 body.stage-live #stage-canvas { display: block; width: 100%; height: 100%; }
 
 /* ---------- the parts ---------- */
@@ -100,11 +105,7 @@ body.stage-live #stats-header {
 .px-bar-al i.on { background: #f08a3c; }
 .px-bar-cr i.on { background: #e2504a; }
 .px-value { min-width: 3.25rem; font: 700 1rem/1 var(--px-font); color: var(--px-cream); }
-/* The two one-time saves hang towards each other's outside, so that they never
-   meet: aggro's ends with its bar, the radar's begins with its own. */
-.px-mark { position: absolute; right: 0; top: calc(100% + 1.125rem); padding: 0.25rem 0.5rem 0.375rem; }
-.px-stat:last-child .px-mark { right: auto; left: 0; }
-.px-tickets.px-alarm, .px-stat.px-alarm > :not(.px-mark) { animation: px-alarm 1s steps(2, jump-none) infinite; }
+.px-tickets.px-alarm, .px-stat.px-alarm { animation: px-alarm 1s steps(2, jump-none) infinite; }
 @keyframes px-alarm { 0% { opacity: 1; } 100% { opacity: 0.45; } }
 
 /* The side panel comes apart: its buttons are the tools at the top right,
@@ -144,15 +145,16 @@ body.stage-live #inv-badge { position: absolute; right: 0; bottom: 0; }
 .px-lamp.px-asked { background: var(--px-gold); }
 .px-lamp.px-onair { background: #ff4a3d; animation: px-alarm 1.2s steps(2, jump-none) infinite; }
 
-/* The headline runs along a lit strip under the status bar, and only while
-   there is one. */
+/* Under the status bar: the one-time saves that are spent, as signs, and
+   beside them the headline along a lit strip while there is one. One line
+   that shares itself out, so neither can lie on the other. */
 body.stage-live #terminal-header-right {
     position: fixed; inset: auto; top: calc(var(--px-edge) + 4rem); left: var(--px-edge); z-index: 19;
     width: min(44rem, 100vw - 2 * var(--px-edge));
     font: 400 1rem/1 var(--px-font); text-shadow: none; color: var(--px-gold);
 }
-/* lower while one of the two signs hangs under the bars */
-body.stage-live:has(.px-mark) #terminal-header-right { top: calc(var(--px-edge) + 6.25rem); }
+.px-mark { flex: none; height: 2rem; padding: 0 0.625rem 0.125rem; pointer-events: auto; text-shadow: none; }
+.px-mark-icon { width: 1.125rem; height: 1.125rem; }
 body.stage-live #terminal-header-right .news-fade { height: 2rem; padding: 0 0.75rem; background: #0c1018; box-shadow: 0 0 0 4px var(--px-ink); }
 body.stage-live #terminal-header-right .news-fade span { color: var(--px-gold); font-weight: 400; letter-spacing: 0; }
 
@@ -249,6 +251,16 @@ body.stage-live #action-bar { position: fixed; inset: 0; z-index: 12; display: b
 .px-thing-below .px-thing-sign { bottom: auto; top: calc(100% + 0.75rem); color: #1f6b3f; }
 .px-thing:hover, .px-thing:focus-visible { z-index: 3; }
 .px-thing:hover .px-thing-sign, .px-thing:focus-visible .px-thing-sign { color: var(--px-ink); background: #fff6dc; }
+/* Folded, a sign is its key alone, in the colour of what can be pressed. */
+.px-folded { padding: 0; background: none; box-shadow: none; gap: 0; }
+.px-folded .px-thing-name { display: none; }
+.px-folded .px-key { background: var(--px-gold); color: var(--px-ink); }
+.px-thing-below .px-folded .px-key { background: #8fe0a8; }
+.px-thing:hover .px-folded, .px-thing:focus-visible .px-folded { padding: 0.375rem 0.625rem 0.5rem; background: #fff6dc; gap: 0.5rem; box-shadow: 0 -3px 0 0 var(--px-ink), 0 3px 0 0 var(--px-ink), -3px 0 0 0 var(--px-ink), 3px 0 0 0 var(--px-ink), inset 0 -3px 0 0 #cdbf9c; }
+.px-thing:hover .px-thing-name, .px-thing:focus-visible .px-thing-name { display: inline; }
+.px-arrow { display: none; width: 0.875rem; height: 0.625rem; background: var(--px-gold); clip-path: polygon(0 0, 100% 0, 50% 100%); filter: drop-shadow(0 2px 0 var(--px-ink)); }
+.px-folded .px-arrow { display: block; }
+.px-thing:hover .px-arrow, .px-thing:focus-visible .px-arrow { display: none; }
 /* The two doors keep their names to themselves until somebody is there; a
    small light on the thing says that there is something. */
 .px-thing-quiet { z-index: 2; }
@@ -261,6 +273,31 @@ body.stage-live #action-bar { position: fixed; inset: 0; z-index: 12; display: b
 #px-radio { z-index: 2; }
 .px-thing-urgent .px-thing-sign { background: #ffd7cf; color: #8c1d14; animation: px-nudge 1s steps(2, jump-none) infinite; }
 @keyframes px-nudge { 0% { margin-bottom: 0; } 100% { margin-bottom: 4px; } }
+/* The tutorial: what it is about stands in its light, the others wait. Its
+   rings on the bars and the tools are the classic look's marks, which the
+   boxes' own shadows would swallow. */
+.px-thing-off { opacity: 0.45; cursor: not-allowed; }
+.px-thing-off:hover::before { display: none; }
+.px-thing-lesson { z-index: 3; }
+.px-thing-lesson::before { box-shadow: 0 0 0 4px var(--px-halgerd); animation: px-alarm 1s steps(2, jump-none) infinite; }
+body.stage-live .ring-cyan-500 { outline: 4px solid var(--px-halgerd); outline-offset: 4px; }
+body.stage-live #tut-pointer { width: 22rem; }
+body.stage-live #tut-pointer > div:first-child {
+    padding: 1rem 1.125rem 1.125rem; border: 0; border-radius: 0; background: var(--px-box); text-align: left;
+    box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink),
+                inset 0 4px 0 0 var(--px-halgerd), inset 0 -4px 0 0 var(--px-lo);
+}
+body.stage-live #tut-pointer-title { margin-bottom: 0.5rem; color: var(--px-halgerd); font: 700 1rem/1.2 var(--px-font); letter-spacing: 0; }
+body.stage-live #tut-pointer-desc { color: var(--px-cream); font-size: 0.9375rem; line-height: 1.5; }
+body.stage-live #tut-pointer-desc > span { margin-top: 0.875rem; padding-top: 0; border: 0; }
+body.stage-live #tut-advance-btn {
+    min-height: 2.5rem; padding: 0.375rem 0.75rem 0.5rem; border: 0; border-radius: 0; background: var(--px-slot); color: var(--px-cream);
+    box-shadow: 0 -3px 0 0 var(--px-ink), 0 3px 0 0 var(--px-ink), -3px 0 0 0 var(--px-ink), 3px 0 0 0 var(--px-ink);
+    font: 700 1rem/1 var(--px-font);
+}
+body.stage-live #tut-advance-btn:is(:hover, :focus-visible) { background: #4a5578; }
+body.stage-live #tut-arrow { background: var(--px-box); border: 0; box-shadow: 0 0 0 4px var(--px-ink); }
+
 .px-corner {
     position: absolute; left: var(--px-edge); bottom: var(--px-edge); pointer-events: auto;
     display: flex; align-items: center; gap: 0.625rem; height: 3rem; padding: 0 0.875rem; color: var(--px-cream); font: 700 1rem/1 var(--px-font);
@@ -274,7 +311,7 @@ body.stage-live #inventory-grid {
 }
 /* The strip stands while the floor does, as the signs do. In a scene the
    backpack among the tools opens the same things. */
-body.stage-live:not(:has(#px-watch)) #inventory-grid { display: none; }
+body.stage-live:not(:has(.px-thing)) #inventory-grid { display: none; }
 body.stage-live #inventory-grid .inv-slot { width: 2.75rem; height: 2.75rem; border-radius: 0; }
 body.stage-live #inventory-grid .inv-slot.empty { background: #2a3149; border-color: #39425f; }
 
@@ -310,6 +347,22 @@ body.stage-live #smartphone:has(#app-actions), body.stage-live #smartphone:has(#
     animation: px-phone 0.3s steps(8);
 }
 body.stage-live #smartphone:not(:has(#app-actions)):has(#phone-notification) { height: 17rem; }
+/* and what stands on it: its own colours, our letters and edges */
+body.stage-live #smartphone * { border-radius: 0; }
+body.stage-live #smartphone :is(.bg-slate-800, .bg-slate-900) { background-color: var(--px-lo); }
+body.stage-live #smartphone .bg-indigo-600 { padding: 0.625rem 0.75rem; font: 700 1rem/1 var(--px-font); box-shadow: 0 4px 0 0 var(--px-ink); }
+body.stage-live #smartphone :is(.bg-slate-700, .bg-blue-600) { box-shadow: 0 -3px 0 0 var(--px-ink), 0 3px 0 0 var(--px-ink), -3px 0 0 0 var(--px-ink), 3px 0 0 0 var(--px-ink); }
+body.stage-live #smartphone .bg-slate-700 { background-color: var(--px-slot); }
+body.stage-live #smartphone .text-\[0\.625rem\] { font-size: 0.75rem; }
+body.stage-live #smartphone .rounded-full.overflow-hidden { width: 2.5rem; height: 2.5rem; box-shadow: 0 0 0 3px var(--px-ink); }
+body.stage-live #smartphone #app-actions { gap: 0.75rem; padding: 0.875rem 0.75rem 1rem; border-top: 4px solid var(--px-ink); }
+body.stage-live #smartphone #app-actions button {
+    border: 0; padding: 0.5rem 0.625rem; background: #2a3150; color: var(--px-cream); font-size: 0.875rem; font-weight: 700;
+    box-shadow: 0 -3px 0 0 var(--px-ink), 0 3px 0 0 var(--px-ink), -3px 0 0 0 var(--px-ink), 3px 0 0 0 var(--px-ink), inset 0 3px 0 0 var(--px-hi);
+}
+body.stage-live #smartphone #app-actions button:is(:hover, :focus-visible):not(:disabled) { background: #4a3a22; box-shadow: 0 0 0 3px var(--px-gold); }
+body.stage-live #smartphone .text-5xl { font: 700 3rem/1 var(--px-font); color: var(--px-led); }
+body.stage-live #smartphone #phone-notification { border: 0; background: var(--px-box); font-family: var(--px-font); box-shadow: 0 0 0 3px var(--px-ink), 0 0 0 6px #d94141; }
 @keyframes px-phone { 0% { transform: translateX(26rem); } 100% { transform: none; } }
 
 /* The log is a drawer under the tools. Closed it is still read out: it is the
@@ -324,25 +377,86 @@ body.stage-live #log-feed {
 body.stage-live #log-feed.hidden { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 body.stage-live #achievement-container { bottom: auto; top: calc(var(--px-edge) + 4.75rem); right: var(--px-edge); }
 
-/* The windows keep their layout and take the frame, and the floor stays in
-   sight behind them. The board, the notebook, the chronicle and the vending
-   machine are drawn things of their own and stay as they are. */
+/* ---------- the mail ---------- */
+.px-mail { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 48rem; max-height: calc(100dvh - 3rem); padding: 0.75rem 0 0; font-family: inherit; }
+.px-mail > :not(.px-fuse) { margin: 0 1.25rem; }
+.px-fuse-mail { width: 100%; background: #f0b443; animation: px-burn linear forwards; }
+@keyframes px-burn { 0% { width: 100%; } 100% { width: 0%; } }
+.px-mail-bar { display: flex; align-items: center; gap: 0.625rem; min-height: 3.25rem; font: 700 1rem/1 var(--px-font); color: var(--px-cream); text-transform: uppercase; }
+.px-mail-clock { margin-left: auto; font-size: 1rem; }
+.px-mail-head { display: flex; gap: 1rem; align-items: center; padding: 0.75rem 1rem; background: #d9cca8; color: #3a3140; }
+.px-mail-face { flex: none; display: flex; align-items: center; justify-content: center; width: 3.5rem; height: 3.5rem; overflow: hidden; background: var(--px-slot); color: var(--px-cream); font: 700 1.5rem/1 var(--px-font); box-shadow: 0 0 0 3px var(--px-ink); }
+.px-mail-face img { width: 100%; height: 100%; object-fit: cover; }
+.px-mail-head dl { flex: 1; min-width: 0; display: grid; gap: 0.1875rem; font-size: 0.9375rem; }
+.px-mail-head dl > div { display: flex; gap: 0.625rem; min-width: 0; }
+.px-mail-head dt { flex: none; width: 5.5rem; font: 400 1rem/1.4 var(--px-font); color: #6b5f52; }
+.px-mail-head dd { flex: 1; min-width: 0; margin: 0; overflow-wrap: break-word; }
+.px-mail-sender, .px-mail-subject { font-weight: 800; }
+.px-mail-letter { flex: 1 1 auto; min-height: 4rem; overflow-y: auto; padding: 1.125rem 1.25rem 1.25rem; background: var(--px-cream); color: #2b2433; font-size: 1.0625rem; line-height: 1.5; overflow-wrap: break-word; hyphens: auto; box-shadow: 0 4px 0 0 #cdbf9c; }
+.px-mail-foot { flex: none; padding: 1.25rem 3px 1.375rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.px-option-bin { background: #3a2a3a; }
+.px-mail-sent { display: flex; align-items: center; gap: 0.75rem; min-width: 0; padding: 0.5rem 0.75rem; background: var(--px-ink); color: var(--px-gold); font-weight: 800; }
+.px-mail-binned { color: #ff9a8a; }
+.px-mail-end { display: flex; align-items: center; gap: 1rem; justify-content: space-between; }
+.px-mail-end .px-pills { margin-top: 0; }
+.px-mail-end .px-go { align-self: center; font-size: 1rem; min-height: 2.75rem; padding: 0.5rem 1.25rem; }
+
+/* ---------- the windows ---------- */
+/* One skin for all of them, hung on what they have in common: the panel, its
+   dark header bar, the bordered cards and the buttons. The notebook, the
+   noticeboard, the chronicle, the vending machine and the intranet are drawn
+   things of their own and keep their paper, their cork and their browser. */
 body.stage-live [role="dialog"].fixed { background-color: rgba(9, 11, 20, 0.66); }
-body.stage-live [role="dialog"] .neon-box, body.stage-live #email-modal > div {
-    border: 0; border-radius: 0; background-color: var(--px-box);
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div, [aria-labelledby="vending-title"] > div) {
+    border-width: 0; border-radius: 0; background: var(--px-box);
     box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink),
                 inset 0 4px 0 0 var(--px-hi), inset 0 -4px 0 0 var(--px-lo);
 }
-
-/* A notice keeps the colour of what it says around it. */
-body.stage-live #modal-overlay > div { border-width: 4px; border-radius: 0; box-shadow: 0 0 0 4px var(--px-ink); }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is(*, *::before, *::after) { border-radius: 0; }
+body.stage-live [role="dialog"] .neon-box > .bg-slate-950:first-child { margin-top: 4px; padding: 0.75rem 1.25rem; background: var(--px-lo); }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is(h1, h2, h3, h4) { font-family: var(--px-font); font-weight: 700; letter-spacing: 0; line-height: 1.2; }
+body.stage-live :is([role="dialog"] .neon-box h2, #vending-title) { color: var(--px-cream); background: none; font: 700 1.25rem/1.2 var(--px-font); letter-spacing: 0; }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .uppercase { font-family: var(--px-font); letter-spacing: 0; line-height: 1.2; }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is(.text-xs, [class*="text-[0.6"]).uppercase { font-size: 0.875rem; }
+body.stage-live [role="dialog"] .neon-box > .bg-slate-950:first-child span { font-size: 0.75rem; }
+/* the classic look's smallest print is too fine beside these letters */
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) [class*="text-[0.6"]:not(.uppercase) { font-size: 0.75rem; }
+/* cards, wells and rules */
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .border { border-width: 3px; border-color: var(--px-ink); }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .border-b { border-bottom-width: 3px; border-color: var(--px-ink); }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .border-t { border-top-width: 3px; border-color: var(--px-ink); }
+/* what can be pressed stands out of the panel, and says so under the mouse */
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) button:is(.border, [data-modal-continue]) {
+    border: 0; transform: none;
+    box-shadow: 0 -3px 0 0 var(--px-ink), 0 3px 0 0 var(--px-ink), -3px 0 0 0 var(--px-ink), 3px 0 0 0 var(--px-ink),
+                inset 0 3px 0 0 rgba(255, 255, 255, 0.14), inset 0 -3px 0 0 rgba(0, 0, 0, 0.28);
+}
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) button:is(.border, [data-modal-continue]):not(:disabled):is(:hover, :focus-visible) { outline: 3px solid var(--px-gold); outline-offset: 0; }
+body.stage-live #modal-overlay [data-modal-continue] { margin-top: 1rem; background: #4a3a22; color: var(--px-gold); font-family: var(--px-font); font-size: 1.125rem; }
+body.stage-live [role="dialog"] .neon-box :is(select, input:not([type="checkbox"]):not([type="range"]), textarea) {
+    border: 0; background-color: var(--px-ink); color: var(--px-cream); font-family: var(--px-font); font-size: 1rem; box-shadow: 0 0 0 3px var(--px-slot);
+}
+/* a notice keeps the colour of what it says along its upper edge */
+body.stage-live #modal-overlay > div { border-top-width: 6px; }
+body.stage-live .achievement-toast {
+    border: 0; border-radius: 0; background: var(--px-box);
+    box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink), inset 0 4px 0 0 var(--px-gold);
+}
+body.stage-live .achievement-toast .ach-icon { border: 0; border-radius: 0; background: var(--px-ink); }
+body.stage-live .achievement-toast :is(.ach-label, .ach-title) { font-family: var(--px-font); letter-spacing: 0; }
+body.stage-live .achievement-toast .ach-label { font-size: 0.8125rem; }
+body.stage-live .achievement-toast .ach-title { font-size: 1rem; color: var(--px-cream); }
 
 /* ---------- the boot lines ---------- */
-body.stage-boot #stage-frame { visibility: hidden; }
+/* A little screen at the foot, while Müller comes in behind it (stageArrive).
+   As high from the first line on as with all of them. */
 body.stage-boot #stats-header, body.stage-boot #panel-tools, body.stage-boot #terminal-header-right { display: none; }
 body.stage-boot #terminal-content {
-    position: fixed; inset: 0; max-width: none; padding: 0 12vw; display: flex; flex-direction: column; justify-content: center; gap: 0.5rem;
-    color: var(--px-led); font: 400 1rem/1.5 var(--px-font);
+    position: fixed; left: 50%; right: auto; top: auto; bottom: var(--px-edge); transform: translateX(-50%);
+    width: min(58rem, calc(100vw - 2 * var(--px-edge))); max-width: none; height: auto; min-height: 16rem; max-height: none; padding: 1.25rem 1.5rem;
+    display: flex; flex-direction: column; justify-content: flex-start; gap: 0.125rem;
+    background: #0d1512; color: var(--px-led); font: 400 1rem/1.5 var(--px-font);
+    box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink), inset 0 0 0 4px #1c2c24;
 }
 
 /* ---------- narrower windows ---------- */

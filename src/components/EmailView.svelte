@@ -20,6 +20,7 @@
 
     import { t } from '../i18n/i18n.svelte.js';
     import ResultPills from './ResultPills.svelte';
+    import StageMail from './stage/StageMail.svelte';
     const mail = $derived(state.email ?? {});
     const paragraphs = $derived((mail.body ?? '').split('\n'));
 
@@ -118,7 +119,9 @@
   Only rendered while the window is open. Otherwise the countdown animation
   would run behind a hidden overlay and be half gone by the time it appears.
 -->
-{#if state.isEmailOpen}
+{#if state.isEmailOpen && state.stageLive}
+<StageMail {mail} {paragraphs} {timestamp} {initial} {cc} {options} {outcome} {sent} {choose} {focusOnShow} />
+{:else if state.isEmailOpen}
 <!-- Capped at the screen: the outcome makes the window taller than the
      replies did, and the overlay does not scroll. The letter's body is the
      part that gives way and scrolls; the outcome below it never does. -->

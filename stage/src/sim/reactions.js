@@ -201,6 +201,8 @@ export function stepReactions(dt) {
   for (let i = reactQueue.length - 1; i >= 0; i--) if (reactQueue[i].at <= reactState.clock) reactQueue.splice(i, 1)[0].f();
   for (const c of [...PEOPLE, CH.dog, ...housePeople(), ...Object.values(WALKERS)]) {
     if (!c) continue;
+    // on the IT floor anger leaves the skin by itself (sim/loop.js)
+    if (c.red > 0 && !c.holdRed && !PEOPLE.includes(c)) c.red = Math.max(0, c.red - dt * 0.3);
     if (c.gestT > 0 && (c.gestT -= dt) <= 0) { c.gest = null; c.gestProp = null; }
     if (!c.emoteReal) continue;
     c.emoteT -= dt; c.emoteAge += dt;

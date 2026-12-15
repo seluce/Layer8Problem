@@ -10,7 +10,7 @@
     import { state, TICKET_WARNING } from '../../engine/engine_state.svelte.js';
     import { t } from '../../i18n/i18n.svelte.js';
 
-    let { clock, day, ticketText, flText, alText, crText, valveSpent, warned } = $props();
+    let { clock, day, ticketText, flText, alText, crText } = $props();
 
     // Twelve segments. A value above zero lights at least one, and only a
     // full hundred lights the last: 99 is not over yet.
@@ -18,13 +18,12 @@
     const lit = (value) => value >= 100 ? SEGMENTS : value <= 0 ? 0 : Math.min(SEGMENTS - 1, Math.max(1, Math.round(value / 100 * SEGMENTS)));
 
     // i18n-uses: stat.lazy, stat.aggro, stat.radar
-    // i18n-uses: header.valveSpent, header.warned, dayReport.valveUsed, team.reprimanded
     const bars = $derived([
         { id: 'fl', img: 'ui_lazy',  name: 'stat.lazy',  value: state.fl, text: flText, tone: 'px-bar-fl' },
         { id: 'al', img: 'ui_angry', name: 'stat.aggro', value: state.al, text: alText, tone: 'px-bar-al',
-          alarm: state.visualFX && state.al >= 80, mark: valveSpent ? 'header.valveSpent' : null, why: 'dayReport.valveUsed' },
+          alarm: state.visualFX && state.al >= 80 },
         { id: 'cr', img: 'ui_eye',   name: 'stat.radar', value: state.cr, text: crText, tone: 'px-bar-cr',
-          alarm: state.visualFX && state.cr >= 80, mark: warned ? 'header.warned' : null, why: 'team.reprimanded' }
+          alarm: state.visualFX && state.cr >= 80 }
     ]);
 </script>
 
@@ -48,9 +47,6 @@
                 {#each { length: SEGMENTS } as _, i}<i class:on={i < lit(bar.value)}></i>{/each}
             </span>
             <span id="val-{bar.id}" class="px-value">{bar.text}</span>
-            <!-- The one-time save, once it is spent, hangs under its bar as a
-                 sign: see StatsHeader for why it is said at all. -->
-            {#if bar.mark}<span class="px-sign px-mark" title={t(bar.why)}>{t(bar.mark)}</span>{/if}
         </div>
     {/each}
 </div>

@@ -141,12 +141,18 @@ check('the house\'s stepper goes round the reception desk', () => {
 // ---------- the places ----------
 // a place inside what stands is somewhere somebody sits, queues or works: a
 // new one is decided here, not found by a walk that ends in a desk
-const IN_FURNITURE = ['barrier', 'beanbag', 'canteenTable1', 'canteenTable2', 'ceoSeat', 'chantalSeat', 'councilTable', 'counter', 'eastSeat1', 'eastSeat2', 'egonSeat', 'elsterSeat', 'gabiSeat', 'galaBuffet', 'hrSeat', 'kevinSeat', 'kitchenDoorway', 'lenaSeat', 'markusSeat', 'meetingTable', 'muellerSeat', 'oldCopier', 'openSeat1', 'openSeat2', 'openSeat3', 'parking', 'parkingCeo', 'printer', 'receptionDesk', 'torbenBeanbag', 'torbenDesk', 'anteDesk'].sort();
+const IN_FURNITURE = ['barrier', 'beanbag', 'canteenTable1', 'canteenTable2', 'ceoSeat', 'chantalSeat', 'councilTable', 'counter', 'eastSeat1', 'eastSeat2', 'egonSeat', 'elsterSeat', 'gabiSeat', 'galaBuffet', 'hrSeat', 'kevinSeat', 'kitchenDoorway', 'lenaSeat', 'markusSeat', 'meetingTable', 'muellerSeat', 'oldCopier', 'openSeat1', 'openSeat2', 'openSeat3', 'parking', 'parkingCeo', 'printer', 'receptionDesk', 'torbenBeanbag', 'torbenDesk', 'wcDoor', 'anteDesk'].sort();
 check('the places inside furniture are seats, counters, tables and machines, and no others', () => {
   const was = env.deco; env.deco = true;
   const found = Object.entries(PLACES).filter(([, p]) => blocksOn(p.floor).some(b => inBlock(b, p.x, p.y))).map(([k]) => k).sort();
   env.deco = was;
   assert.deepEqual(found, IN_FURNITURE);
+});
+check('in the game the little tree stands clear of the toilet door and of the lift', () => {
+  WY.WAYS.wc = true;
+  const inside = ['wcDoor', 'wcQueue', 'kitchenDoorway', 'kdoor', 'elev', 'elevWait', 'elevPanel'].filter(k => blocksOn('og2').some(b => inBlock(b, PLACES[k].x, PLACES[k].y)));
+  WY.WAYS.wc = false;
+  assert.deepEqual(inside, []);
 });
 
 // where a scene's room decides who stands (STAND_AT) nobody stands in

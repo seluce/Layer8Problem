@@ -151,7 +151,7 @@ export function holdInScene(s, floor) {
   if (p) for (const list of [CAB.queue, CAB.riders]) for (let i = list.length - 1; i >= 0; i--) if (list[i].p === p) list.splice(i, 1);
   if (floor === 'og2' && c) {
     Object.assign(c, { x: s.x, y: s.y, dir: s.dir, sit: s.sit, pose: s.pose || (s.sit ? 'type' : 'idle'), visible: true, off: false, inElev: false, atElev: false,
-      path: [], arrive: null, untilF: null, actWait: 0, actCont: null, lift: 0, liftT: 0, gossip: null });
+      path: [], arrive: null, untilF: null, actWait: 0, actCont: null, lift: 0, liftT: 0, gossip: null, wc: false, reads: false });
     c.act = holdAct();
     if (s.talk) c.talk = TALKS;
     SCENE.people.push({ id: s.id, where: 'it', floor, pre, spot: s });
@@ -160,7 +160,7 @@ export function holdInScene(s, floor) {
   if (!p) return;
   // nobody walks out of a set, so the cut has to know where to put them back
   const was = isSet(floor) ? { floor: p.floor, x: p.x, y: p.y, dir: p.dir, sit: p.sit, pose: p.pose, visible: p.visible, state: p.state, plan: p.plan.slice() } : null;
-  Object.assign(p, { floor, x: s.x, y: s.y, dir: s.dir, sit: s.sit, pose: s.pose || (s.sit ? 'type' : 'idle'), visible: true, state: 'scene', plan: [], path: [], wait: 0, inCab: false });
+  Object.assign(p, { floor, x: s.x, y: s.y, dir: s.dir, sit: s.sit, pose: s.pose || (s.sit ? 'type' : 'idle'), visible: true, state: 'scene', plan: [], path: [], wait: 0, inCab: false, wc: false, reads: false });
   if (c) Object.assign(c, { visible: false, off: true, path: [], arrive: null, untilF: null, actWait: 0, actCont: null, act: holdAct() });
   if (s.talk) p.talk = TALKS;
   SCENE.people.push({ id: s.id, where: 'house', floor, pre, was, spot: s });
@@ -365,9 +365,15 @@ export function closeScene() {
 }
 
 /** Keep a held person where the scene put them. A lift ride they were taken
- *  out of still runs on its timers and would set them down at the lift. */
+ *  out of still runs on its timers and would set them down at the lift. Who
+ *  walks within the scene (sim/acts.js) is let go of until they are there. */
 export function pin(e) {
   const s = e.spot, c = CH[e.id], p = HOUSE[e.id];
+  if (e.walks || e.hidden) {
+    if (e.where === 'it') Object.assign(c, { visible: !e.hidden, off: false, inElev: false, atElev: false, arrive: null });
+    else Object.assign(p, { floor: e.floor, visible: !e.hidden, state: 'scene', plan: [] });
+    return;
+  }
   if (e.where === 'it') Object.assign(c, { x: s.x, y: s.y, visible: true, off: false, inElev: false, atElev: false, path: [], arrive: null, sit: s.sit });
   else {
     Object.assign(p, { floor: e.floor, x: s.x, y: s.y, visible: true, state: 'scene', path: [], plan: [] });

@@ -145,8 +145,18 @@ FACE_PORT = [
     (lambda old: line(old, "  if (c.id === 'markus'"), line(FIGURES, "  if (c.id === 'markus'")),
     ("  if (c.blink > 0 || c.pose === 'sleep') for (const ex of [8, 11]) put(hl + ex, ht + 6, 1, 1, skin);\n", "  face(c, hl, ht, pal, skin);\n"),
 ]
+# The five-column M and W, the line under FINGER WEG as long as it now is, and
+# DOOM and PROBLEM a pixel to the left so that they fit their signs.
+ROOMS = (ROOT / 'src/art/rooms.js').read_text()
+SIGN_PORT = [
+    ("    if (ch === ' ') { cx += 3; continue; }\n", "    if (ch === ' ') { cx += 3; continue; }\n" + line(ROOMS, "    if (WIDE[ch]) {") + '\n'),
+    ("function text3(ctx, s, x, y, col) {\n", bare(line(ROOMS, 'export const WIDE = ')) + "\nfunction text3(ctx, s, x, y, col) {\n"),
+    ("R(538, 86, 38, 1, '#d94141');", "R(538, 86, 40, 1, '#d94141');"),
+    ("text3(lx, 'DOOM', X + 1,", "text3(lx, 'DOOM', X,"),
+    ("text3(lx, 'PROBLEM', 401,", "text3(lx, 'PROBLEM', 400,"),
+]
 def port_walk(old, name):
-    for a, b in WALK_PORT + DESK_PORT + BODY_PORT + WAYS_PORT + TABLE_PORT + BENCH_PORT + FACE_PORT:
+    for a, b in WALK_PORT + DESK_PORT + BODY_PORT + WAYS_PORT + TABLE_PORT + BENCH_PORT + FACE_PORT + SIGN_PORT:
         if callable(a): a = a(old)
         assert old.count(a) == 1, (name, a[:60], old.count(a))
         old = old.replace(a, b)
@@ -157,7 +167,7 @@ for name, page in [('week', 'index.html'), ('monday', 'monday.html')]:
     for a, b in MACHINE_ENGLISH:
         assert old.count(a) == 1, (name, a); old = old.replace(a, b)
     old = port_walk(old, name)
-    for once in ('function face(', 'function armsFor(', 'function arm(', 'function cutTorso(', 'const SHOULDER = ', 'const HANDSET = ', 'const ARM_SWING = ', 'const PRESSED = ', 'const BLOCKS = ', 'function wayAround(', "onWay(c, 'og2')", 'ktable: [168, 136],', 'function cornerBench(', 'const KBENCH = ', 'W.cake = env.time;', 'function standTable(', 'const KTABLE = '):
+    for once in ('function face(', 'function armsFor(', 'function arm(', 'function cutTorso(', 'const SHOULDER = ', 'const HANDSET = ', 'const ARM_SWING = ', 'const PRESSED = ', 'const BLOCKS = ', 'function wayAround(', "onWay(c, 'og2')", 'ktable: [168, 136],', 'function cornerBench(', 'const KBENCH = ', 'W.cake = env.time;', 'function standTable(', 'const KTABLE = ', 'const WIDE = '):
         assert old.count(once) == 1, (name, once, old.count(once))
     i = old.index('<script>')
     (HERE / f'old_{name}.html').write_text(old[:i] + SHIM + '\n' + old[i:i + 8] + fx_patch.FX_JS + '\n' + old[i + 8:])

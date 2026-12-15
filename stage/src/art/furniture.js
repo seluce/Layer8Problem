@@ -3,7 +3,7 @@ import { WW } from '../sim/world.js';
 import { W, env } from '../sim/state.js';
 import { INK, PLANT, PLANT_PAL, lx } from './sprites.js';
 import { HANDSET, chair, poseOf } from './figures.js';
-import { BAYER, FONT, G, PANES, R, box, bx, cityOf, clouds, drawWindow, grid0, skyOf, text3 } from './rooms.js';
+import { BAYER, FONT, G, PANES, R, WIDE, box, bx, cityOf, clouds, drawWindow, grid0, signWidth, skyOf, text3 } from './rooms.js';
 
 // Painters for the floors beyond the IT floor, in its style and its numbers:
 // the slab spanAt 18, the ceiling void to 40, panels to 44, the wall to 112 (G),
@@ -151,7 +151,7 @@ export function bookshelf(x, w, top, seed = 2) {
 }
 export function poster(x, y, w, h, fill, lines, ink = INK) {
   box(x, y, w, h, fill);
-  lines.forEach((s, i) => text3(bx, s, x + Math.max(2, Math.floor((w - s.length * 4 + 1) / 2)), y + 3 + i * 7, ink));
+  lines.forEach((s, i) => text3(bx, s, x + Math.max(2, Math.floor((w - signWidth(s) + 1) / 2)), y + 3 + i * 7, ink));
 }
 export function goldFrame(x, y, w, h, inside) { box(x, y, w, h, '#c9a227'); R(x + 2, y + 2, w - 4, h - 4, inside); }
 export function portrait(x, y) {
@@ -185,13 +185,13 @@ export function noteText(paint, s, x, y, col) {
   let cx = x;
   for (const ch of s) {
     if (ch === ' ') { cx += 3; continue; }
-    const g = NOTE_GLYPHS[ch] || FONT[ch];
-    if (g) for (let i = 0; i < 15; i++) if (g[i] === '1') paint(cx + (i % 3), y + Math.floor(i / 3), 1, 1, col);
-    cx += ch === '.' ? 2 : 4;
+    const g = NOTE_GLYPHS[ch] || WIDE[ch] || FONT[ch], w = WIDE[ch] ? 5 : 3;
+    if (g) for (let i = 0; i < g.length; i++) if (g[i] === '1') paint(cx + (i % w), y + Math.floor(i / w), 1, 1, col);
+    cx += ch === '.' ? 2 : w + 1;
   }
   return cx;
 }
-export const noteWidth = s => [...s].reduce((w, ch) => w + (ch === ' ' ? 3 : ch === '.' ? 2 : 4), 0) - 1;
+export const noteWidth = s => [...s].reduce((w, ch) => w + (ch === ' ' ? 3 : ch === '.' ? 2 : WIDE[ch] ? 6 : 4), 0) - 1;
 /** The plate beside the stairwell door: the floor counted by the layers of the OSI model. */
 export function layerPlate(x, layer, paint = R) {
   paint(x, 64, 9, 7, INK); paint(x + 1, 65, 7, 5, '#3b4250');
@@ -221,6 +221,15 @@ export function coolingDials(x, lines) {
   for (const [dx, col] of [[6, '#3b82c4'], [17, '#d94141']]) { box(x + dx, 96, 5, 5, '#5c6474'); R(x + dx + 1, 97, 3, 3, col); }
 }
 export function wallClock(x, y) { box(x - 4, y - 4, 9, 9, '#f4f4ef'); R(x, y - 2, 1, 3, INK); R(x, y, 2, 1, INK); }
+// the time clock by the lift: a dial, the slot under it and its little lamp,
+// and the rack with everybody's card below. Its hands and its lamp are drawn
+// live (render/house.js drawTimeClock).
+export function timeClock(x, y) {
+  box(x, y, 13, 18, '#8a6a46'); R(x + 1, y + 1, 11, 1, '#a8825a');
+  R(x + 3, y + 2, 7, 9, INK); R(x + 2, y + 3, 9, 7, INK); R(x + 3, y + 3, 7, 7, '#f4f4ef');
+  R(x + 3, y + 13, 7, 2, INK); R(x + 4, y + 13, 5, 1, '#c9cfd6');
+  box(x, y + 20, 13, 11, '#5c6474'); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) R(x + 2 + j * 3, y + 22 + i * 3, 2, 2, (i + j) % 4 === 2 ? '#3b4250' : '#e9e4d6');
+}
 export function bench(x, w = 30) { R(x, 108, w, 3, INK); R(x + 1, 109, w - 2, 1, '#8a6a46'); R(x + 2, 111, 2, 10, INK); R(x + w - 4, 111, 2, 10, INK); R(x, 100, w, 2, '#6b5038'); }
 export function bin(x) { box(x, 108, 9, 13, '#5c6474'); R(x + 1, 109, 7, 1, '#7d848f'); }
 export function fireExtinguisher(x) { box(x, 98, 6, 14, '#c0392b'); R(x + 1, 95, 4, 3, INK); R(x + 1, 101, 4, 3, '#f4f4ef'); }
@@ -253,7 +262,7 @@ export function buckets(x) { for (const [dx, col] of [[0, '#f4f4ef'], [11, '#e0a
 export function counterBack(x0, x1) {
   box(x0, 66, x1 - x0, 20, '#cfd6dc'); for (let x = x0 + 10; x < x1 - 6; x += 22) { box(x, 70, 14, 10, '#f4f4ef'); R(x + 2, 72, 10, 3, ['#c0884a', '#3f9a63', '#d94141'][(x / 22 | 0) % 3]); }
 }
-export function neon(x, y, s, col = '#ff6bd5') { const w = s.length * 4 + 5; box(x, y, w, 11, '#2a1f33'); text3(bx, s, x + 3, y + 3, col); }
+export function neon(x, y, s, col = '#ff6bd5') { const w = signWidth(s) + 5; box(x, y, w, 11, '#2a1f33'); text3(bx, s, x + 3, y + 3, col); }
 export function logoWall(x, y) {
   box(x, y, 64, 15, '#28365a'); R(x + 4, y + 4, 7, 7, '#c0504d'); R(x + 6, y + 6, 3, 3, '#f6d98a');
   text3(bx, 'GLOBALCORP', x + 14, y + 5, '#f6d98a');

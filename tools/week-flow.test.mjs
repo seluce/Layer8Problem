@@ -8612,10 +8612,10 @@ console.log('The pixel stage:');
     // A stage that writes down what it is told, in the shape of
     // stage/src/embed.js.
     const told = [];
-    let minute = 450;
+    let minute = 450, coming = false;
     const recording = {
         gameStage: {
-            startDay: (o) => { told.push(['startDay', o]); minute = 450; },
+            startDay: (o) => { told.push(['startDay', o]); minute = 450; coming = false; },
             values: (v) => told.push(['values', v]),
             endDay: () => told.push(['endDay']),
             event: (step, id, info) => told.push(['event', step, id, info]),
@@ -8625,16 +8625,21 @@ console.log('The pixel stage:');
         playStage: (on) => told.push(['play', on]),
         stageMinute: () => minute,
         jumpStage: (m) => { told.push(['jump', m]); minute += m; },
-        leapStage: (m, close = null) => { told.push(['leap', m, close]); minute += m; },
+        leapStage: (m, close = null) => { told.push(['leap', m, close]); minute += m; coming = false; },
         watchStage: (how) => told.push(['watch', how]),
         stageLanguage: (l) => told.push(['lang', l]),
         mountStage: () => {},
+        // Müller on his way in: until somebody goes on, or a day begins anew
+        frontStage: () => told.push(['front']),
+        arriveStage: () => { told.push(['arrive']); coming = true; minute = 480; },
+        stageArriving: () => coming,
+        stageClockIn: (m, mood) => told.push(['clockIn', m, mood]),
     };
     const steps = (kind) => told.filter(c => c[0] === kind);
     const fresh = () => {
         resetState();
         told.length = 0;
-        Object.assign(stageRun, { mod: recording, loading: null, day: false, open: null, pick: null });
+        Object.assign(stageRun, { mod: recording, loading: null, day: false, front: false, open: null, pick: null });
         state.stageEnabled = true; state.stageWatching = null; state.stageScene = null;
     };
 
@@ -8653,14 +8658,15 @@ console.log('The pixel stage:');
         // An event: its place and cast, then the answer with the option's
         // own numbers - and the minutes pass when the player goes on.
         const ev = DB.reputation.find(e => e.char && e.opts?.length > 1);
+        state.time += 15;                              // whatever moved the clock meanwhile
         engine.stageOpen(ev, 'rep');
         const open = steps('event').at(-1);
         assert.deepEqual(open.slice(1, 3), ['open', ev.id]);
         assert.equal(open[3].pool, 'reputation', 'the terminal\'s type went to the stage instead of the pool');
         assert.equal(open[3].char, ev.char);
-        // From its 7:30 to wherever the morning left the game's clock (a
-        // mood may cost time).
-        assert.equal(steps('jump')[0]?.[1], state.time - 450, 'the stage did not catch up with the game\'s clock');
+        // From the 8:00 Müller came in at to wherever the game's clock is (a
+        // mood may cost time, too).
+        assert.equal(steps('jump')[0]?.[1], state.time - 480, 'the stage did not catch up with the game\'s clock');
         assert.ok(told.indexOf(steps('jump')[0]) < told.indexOf(open), 'the minutes were played over the scene that had opened');
         assert.deepEqual(state.stageScene, { char: ev.char, type: 'rep' }, 'the result would not know whose portrait it shows');
 
@@ -8768,6 +8774,53 @@ console.log('The pixel stage:');
         const needed = new Set([...bridge.matchAll(/gameStage\.(\w+)/g)].map(m => m[1]));
         assert.deepEqual([...needed].filter(n => !offered.has(n)), [], 'the bridge asks gameStage for what it does not carry');
         assert.ok(needed.size >= 6);
+    });
+
+    await ok('Müller comes to work behind the boot lines, and clocks in with the morning screen', () => {
+        fresh();
+        state.time = 480;
+        engine.stageNewDay();                          // the first day of a session has no boot lines
+        assert.equal(steps('arrive').length, 1, 'the first morning begins without him coming in');
+        engine.stageFollow('morning');
+        assert.deepEqual(steps('clockIn').at(-1), ['clockIn', 480, state.lastMoodId ?? null]);
+        // Nothing to catch up with, and he is on his way all the same: the
+        // rest of it passes in the dark.
+        engine.stageFollow('idle');
+        assert.deepEqual(steps('leap').at(-1), ['leap', 0, null], 'the day began with Müller still in the lift');
+
+        // A restart: the boot lines begin the new day, the morning screen
+        // after them does not begin it again.
+        told.length = 0;
+        engine.stageFollow('boot');
+        assert.equal(state.stageLive, true);
+        assert.deepEqual([steps('startDay').length, steps('arrive').length], [1, 1]);
+        state.lastMoodId = 'mood_aggro_1';
+        engine.stageNewDay();
+        state.time = 510;                              // he overslept (the mood `lazy`)
+        engine.stageFollow('morning');
+        assert.deepEqual([steps('startDay').length, steps('arrive').length], [1, 1], 'he came in twice');
+        assert.deepEqual(steps('clockIn').at(-1), ['clockIn', 510, 'mood_aggro_1']);
+        engine.stageFollow('idle');
+        assert.deepEqual(steps('leap').at(-1), ['leap', 30, null]);
+        // and a stage that is switched off brings nobody in
+        state.stageEnabled = false; told.length = 0;
+        engine.stageFollow('boot');
+        assert.equal(steps('arrive').length, 0);
+        state.stageEnabled = true;
+    });
+
+    await ok('The house stands behind the start screen, and goes when the day begins', () => {
+        fresh();
+        state.morningMoodShown = false;
+        engine.stageSync(); engine.stageSync();
+        assert.equal(steps('front').length, 1, 'the house was built anew, or not at all');
+        assert.deepEqual(steps('play').at(-1), ['play', true], 'it stands there without moving');
+        assert.equal(stageRun.day, false, 'the start screen counts as a day');
+        state.time = 480;
+        engine.stageNewDay();
+        assert.deepEqual([stageRun.front, stageRun.day], [false, true]);
+        engine.stageSync();
+        assert.equal(steps('front').length, 1, 'the start screen\'s house came back over the day');
     });
 
     await ok('A chat in the phone is a scene too, and is over with the chat', async () => {
@@ -8904,14 +8957,67 @@ console.log('The pixel stage:');
         }
     });
 
+    await ok('Every window wears the pixel frame, or is a thing of its own', () => {
+        // The skin hangs on .neon-box inside a dialog; a window without it
+        // would stand there in the classic look.
+        const page = srcOf('index.html').replace(/<!--[\s\S]*?-->/g, '');
+        const bare = [...page.matchAll(/<div id="([\w-]+)" role="dialog"[^>]*>([\s\S]*?)(?=<div id="[\w-]+" role="dialog"|$)/g)]
+            .filter(([, , inside]) => !/^\s*<div class="neon-box /.test(inside)).map(m => m[1]);
+        // the notice is skinned by its id, the mail draws its own (StageMail),
+        // the notebook and the noticeboard are paper and cork
+        assert.deepEqual(bare.sort(), ['board-modal', 'email-modal', 'knowledge-modal', 'modal-overlay']);
+        const css = srcOf('src/stage.css');
+        assert.match(css, /\[role="dialog"\] \.neon-box, #modal-overlay > div/);
+    });
+
+    await ok('The mail in the pixel look: the same marks, and the right faces', () => {
+        const part = srcOf('src/components/stage/StageMail.svelte');
+        // the number keys look into #email-actions; a continue button in there
+        // would be an answer, and without its mark the confirm key finds none
+        const [answered, open] = part.slice(part.indexOf('{#if outcome}')).split('{:else}\n    <div id="email-actions"');
+        assert.ok(open, 'the replies have lost their id');
+        assert.match(answered, /<button[^>]*\bdata-continue\b/);
+        assert.doesNotMatch(open, /data-continue/);
+        assert.match(open, /<button/);
+        // whose face goes with which address: by ids that are in the data
+        const faces = Object.fromEntries([...part.match(/const FACES = \{([^}]+)\}/)[1].matchAll(/(\w+): '(\w+)'/g)].map(m => [m[1], m[2]]));
+        const senders = new Set(DB.emails.map(e => e.senderId));
+        assert.deepEqual(Object.keys(faces).filter(id => !senders.has(id)), [], 'no mail comes from these');
+        // the stage sends the same colleague to the keyboard
+        const cast = srcOf('stage/src/sim/senders.js');
+        for (const [, id, who] of cast.matchAll(/^  (\w+): \{ cast: '(\w+)' \}/gm)) assert.equal(faces[id], who, `${id} has another face in the letter`);
+    });
+
+    await ok('The signs fold down to their keys after the first action, and the headline has its line to itself', () => {
+        fresh();
+        state.time = 480;
+        engine.stageNewDay();
+        assert.equal(state.stageNames, true, 'the day begins with four letters nobody has explained');
+        engine.stageOpen({ id: 'cof_note' }, 'coffee');
+        assert.equal(state.stageNames, false);
+        const signs = srcOf('src/components/stage/StageSigns.svelte');
+        assert.match(signs, /class:px-folded=\{[^}]*!game\.stageNames[^}]*\}/);
+        // folded, the name is gone from the picture but not from the button
+        assert.match(signs, /aria-label=\{t\(thing\.label\)\}/);
+        // "reprimanded" and "valve used" stand in the headline's own row: hung
+        // on the bars, they lay over it
+        assert.doesNotMatch(srcOf('src/components/stage/StageHud.svelte'), /px-mark/);
+        assert.equal(srcOf('src/components/TerminalHeader.svelte').split('px-sign px-mark').length, 3);
+        assert.match(srcOf('src/stage.css'), /\.px-mark \{ flex: none;(?![^}]*position)/);
+    });
+
     await ok('The pixel look\'s stylesheet touches nothing of the classic one', () => {
         // It stands outside every layer, so a rule without the mark would
         // outrank the classic look's utilities on every page.
         const css = srcOf('src/stage.css').replace(/\/\*[\s\S]*?\*\//g, '');
         const OWN = /^(?:html(?:\.[\w-]+|:is\([^)]*\)) )?(?:body\.stage-|\.px-|#px-|#stage-|\.stage-)/;
         const stray = [];
-        // split on commas outside brackets: `:is(.a, .b)` is one selector
-        const split = (list) => list.split(/,(?![^(]*\))/).map(x => x.trim()).filter(Boolean);
+        // split on commas outside brackets, however deep: `:is(.a, .b:not(.c), .d)` is one selector
+        const split = (list) => {
+            const out = ['']; let deep = 0;
+            for (const ch of list) { deep += (ch === '(') - (ch === ')'); if (ch === ',' && !deep) out.push(''); else out[out.length - 1] += ch; }
+            return out.map(x => x.trim()).filter(Boolean);
+        };
         for (const [, head] of css.matchAll(/([^{}]+)\{/g)) {
             const sel = head.trim();
             if (sel.startsWith('@') || /^[\d.]+%$/.test(sel)) continue;
@@ -8941,7 +9047,7 @@ console.log('The pixel stage:');
         // The reset forgets the choice, so the release reaches this player.
         engine.toggleStage(engine.stageDefault(), false);
         assert.equal(store.has(KEYS.stage), false, 'the reset kept the player\'s choice');
-        Object.assign(stageRun, { mod: null, day: false, open: null, pick: null });
+        Object.assign(stageRun, { mod: null, day: false, front: false, open: null, pick: null });
         state.stageEnabled = false; state.stageLive = false;
     });
 }

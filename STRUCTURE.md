@@ -678,17 +678,42 @@ the stage where the game stands.
 on, it fills the window and the interface stands on it; switched off, in a
 window of 1024 px or less, and during the tutorial, the classic look stands
 there unchanged (`stageFits`). The scene components (`EventView`,
-`ResultView`, `MorningView`, `StatsHeader`, `ActionBar`) work their values out
-once and hand them to a twin in `src/components/stage/`. `src/stage.css` puts
+`ResultView`, `MorningView`, `StatsHeader`, `ActionBar`, `EmailView`) work
+their values out once and hand them to a twin in `src/components/stage/`. `src/stage.css` puts
 the containers of `index.html` where the pixel look wants them, by their ids
 and only under `body.stage-live`. Its letters are our own drawing
-(`tools/make-pixel-font.mjs`).
+(`tools/make-pixel-font.mjs`). The windows have no twin: the same markup takes
+one frame from there, through `.neon-box` inside a dialog. Notebook, noticeboard,
+intranet and chronicle keep their own material.
 
 In the other direction the stage reports two things: where on the screen the
 coffee machine, the lift, the stairs, Müller's desk and the two doors are while
-the camera rests (`state.stageHome`, where `StageSigns` lays its buttons), and
-what the camera is over while the player looks around (`state.stageWatching`,
+the camera rests (`state.stageHome`, where `StageSigns` lays its buttons, folded
+down to their keys after the day's first action), and what the camera is over while the player looks around (`state.stageWatching`,
 `StageWatch`). The game's clock stands meanwhile and a mail waits.
+
+Between two scenes the game's clock stands, and people get on with their day
+all the same: `stage/src/sim/everyday.js` has them look at their phones, fetch
+coffee, talk and go to the toilet, with dice of its own. It runs in the game
+only, so the stage's recorded days never see it.
+
+**The morning and the start screen.** While the boot lines run and the morning
+screen stands there, Müller comes to work (`stage/src/sim/arrival.js`): from
+his car past Gabi to the time clock, and up in the lift. The morning screen
+puts his card in (`stageClockIn`); whoever goes on before he is at his desk
+passes the rest in the dark. Behind the start screen the house lives on a
+bright morning of its own (`frontStage`, `body.stage-front`), which the first
+day replaces.
+
+**What an event tells is played.** While an event stands on the screen, its
+script runs behind it: the excavator comes for the hole, the raccoon sits on
+the switch, the rack leans. `stage/src/staging/acts-*.js` holds one line per
+event - who walks where and does what, the things and strangers it brings, and
+a part of its own for an answer; `stage/src/sim/acts.js` plays them and says how
+a line is read, `stage/src/art/site.js` and `effects.js` draw what is not
+furniture. An event without a line still lives: whoever is in it talks in turns,
+looks about and paces. `stage/tools/bench/acts.test.mjs` plays every script with
+every answer.
 
 `STAGE_RELEASED` in the bridge decides the default for a player who never
 touched the switch.

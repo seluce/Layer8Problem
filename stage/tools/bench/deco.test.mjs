@@ -128,5 +128,24 @@ check('nor where a moment plays', () => {
   assert.deepEqual(bad, []);
 });
 
+// ---------- the lettering ----------
+const { FONT, WIDE, signWidth } = await import('../../src/art/rooms.js');
+check('an M, a W and an H are three letters', () => {
+  // three columns left one pixel between them: "=WARM" read "=HARM"
+  for (const ch of ['M', 'W']) assert.equal(WIDE[ch]?.length, 25, `${ch} is back in three columns`);
+  assert.ok([...WIDE.M].filter((c, i) => c !== WIDE.W[i]).length >= 6);
+  assert.equal(signWidth('WARM H'), 6 + 4 + 4 + 6 + 3 + 4);
+});
+check('every poster is as wide as its words, in both languages', () => {
+  const art = fs.readFileSync(new URL('../../src/art/floors.js', import.meta.url), 'utf8');
+  const words = ['de', 'en'].map(l => fs.readFileSync(new URL(`../../src/text/${l}.js`, import.meta.url), 'utf8'));
+  const found = [...art.matchAll(/poster\([^,]+, \d+, (\d+), \d+, '[^']+', \[tx\('([\w.]+)'\)\]/g)];
+  assert.ok(found.length >= 5, `${found.length} posters`);
+  for (const [, w, key] of found) for (const t of words) {
+    const s = t.match(new RegExp(`'${key.replace('.', '\\.')}': "([^"]*)"`))[1];
+    assert.ok(signWidth(s) - 1 <= w - 2, `${key}: "${s}" takes ${signWidth(s) - 1} of ${w - 2}`);
+  }
+});
+
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
 process.exit(failures ? 1 : 0);

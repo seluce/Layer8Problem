@@ -80,8 +80,10 @@ export const PLACES = {
   // the IT floor: kitchen
   fridge: og2(42, 124), fridgeMop: og2(56, 127), sink: og2(62, 125), coffee: og2(118, 124), ktable: og2(168, 136),
   micro: og2(172, 124), bin: og2(222, 126), milk: og2(232, 129), kwin: og2(242, 127), kbench: og2(234, 137), kitchenDoorway: og2(288, 119), kdoor: og2(292, 118),
+  // the toilet's door beside the kitchen (art/rooms.js WC), and where the next one waits
+  wcDoor: og2(280, 116), wcQueue: og2(292, 124),
   // corridor
-  elev: og2(333, 114), elevIn: og2(333, 106), elevWait: og2(338, 122), elevPanel: og2(356, 121), ctrA: og2(362, 132),
+  elev: og2(333, 114), elevIn: og2(333, 106), elevWait: og2(338, 122), elevPanel: og2(356, 121), ctrA: og2(362, 132), hallMid: og2(416, 138), boardFront: og2(408, 128),
   board: og2(377, 118), dogBed: og2(400, 134), ladder: og2(407, 130), printer: og2(413, 124), printer2: og2(432, 128), ctrB: og2(440, 135),
   cooler: og2(447, 124), gossip: og2(447, 124), stairs: og2(473, 114), stairsIn: og2(473, 106),
   ficusLook: og2(482, 125), ficusSwat: og2(486, 127), ficusPhoto: og2(486, 128), ficusPot: og2(492, 127), plant: og2(494, 125), ficusStrip: og2(508, 127),

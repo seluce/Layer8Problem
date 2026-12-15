@@ -8,6 +8,7 @@ import { STAGE_COFFEE } from './coffee.js';
 import { STAGE_SERVER } from './server.js';
 import { STAGE_CALLS } from './calls.js';
 import { STAGE_REPUTATION } from './reputation.js';
+import { STAGE_LESSON } from './acts-lesson.js';
 
 // Where an event plays and who is in it (PLAN.md, step 3).
 //
@@ -85,7 +86,7 @@ export function elsewhere(v) {
 /** The staging of one event: its own line, else where its person works,
  *  else its gala station, else the pool's default. */
 export function stagingFor(pool, id, { char = null, loc = null } = {}) {
-  const own = STAGING[pool]?.[id];
+  const own = STAGING[pool]?.[id] ?? STAGE_LESSON[id];
   // over the telephone the event's person is not in the room
   const person = pool in POOL_MEDIUM ? null : REP_NAMES[char] || CHAR_EXTRA[char] || null;
   // at the gala the station comes first: Markus at the bar is not in his office

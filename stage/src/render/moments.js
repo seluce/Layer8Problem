@@ -2,6 +2,7 @@ import { tx } from '../core/text.js';
 import { PLACES } from '../sim/places.js';
 import { momentNow } from '../sim/moments.js';
 import { INK } from '../art/sprites.js';
+import { signWidth } from '../art/rooms.js';
 import { lrect } from '../art/furniture.js';
 
 // The pictures of the floors' rare moments (sim/moments.js says which one
@@ -113,7 +114,7 @@ export const MOMENT_DRAW = {
     // neon(96, 58, sign): the letters from the fifth on go out, the first four stay
     const s = tx('sign.mindset'), keep = 4;
     if (s.length <= keep + 1) return;
-    const off = (from, to) => lrect(99 + from * 4, 61, (to - from) * 4, 5, '#2a1f33');
+    const off = (from, to) => lrect(99 + signWidth(s.slice(0, from)), 61, signWidth(s.slice(from, to)), 5, '#2a1f33');
     const fl = Math.floor(a * 14) % 3 === 0;
     if (a < 0.8) { if (fl) off(s.length - 1, s.length); }
     else if (a < 1.6) { if (fl) off(keep, s.length); else off(s.length - 1, s.length); }

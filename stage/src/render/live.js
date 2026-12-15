@@ -10,9 +10,10 @@ import { walkersOn } from '../sim/walkons.js';
 import { GALA } from '../sim/gala.js';
 import { GUEST_DOORS, guestsIn } from '../sim/guests.js';
 import { SCENE } from '../sim/scene.js';
+import { wcBusy, wcDoorOpen } from '../sim/everyday.js';
 import { INK, lx } from '../art/sprites.js';
-import { chair, drawChar, drawEmote, poseOf } from '../art/figures.js';
-import { FONT, bg, drawBackground, text3 } from '../art/rooms.js';
+import { chair, depthOf, drawChar, drawEmote, poseOf } from '../art/figures.js';
+import { FONT, WC, bg, drawBackground, text3 } from '../art/rooms.js';
 import { PHONE_AT, deskPhone, drawItem, tableCake } from '../art/furniture.js';
 import { P } from '../art/floors.js';
 import { drawHouse } from '../art/building.js';
@@ -104,7 +105,7 @@ export function coffeeDisplay(t) {
   const X = 109, Y = 88;
   if (W.power > 0) return;
   if (W.coffee === 'doom') {
-    if (Math.floor(t / 1.4) % 2 === 0) text3(lx, 'DOOM', X + 1, Y + 1, '#e0443a');
+    if (Math.floor(t / 1.4) % 2 === 0) text3(lx, 'DOOM', X, Y + 1, '#e0443a');
     else for (let x = 0; x < 17; x++) {
       const h = 1 + Math.floor((Math.sin(x * 1.7 + t * 9) + Math.sin(x * 0.6 - t * 5)) * 1.3 + 2.5);
       for (let y = 0; y < h; y++) rect(X + x, Y + 6 - y, 1, 1, y > h - 2 ? '#ffd166' : y > h - 4 ? '#f77f3a' : '#b3261e');
@@ -227,6 +228,17 @@ export function elevator(t) {
   if (w > 0) { rect(318, 64, w, 48, '#b3bcc6'); rect(318 + w - 1, 64, 1, 48, '#8f99a4'); rect(348 - w, 64, w, 48, '#b3bcc6'); rect(348 - w, 64, 1, 48, '#8f99a4'); }
 }
 
+/** The toilet's door (art/rooms.js WC): the bolt red while somebody is in
+ *  there, the leaf swung in while they go through. */
+export function wcDoorNow() {
+  const { x } = WC, open = wcDoorOpen();
+  if (open > 0) {
+    const leaf = Math.round(14 * (1 - open * 0.72));
+    rect(x + 2, 68, 14, 44, '#dfe9ee'); rect(x + 2, 68, 14, 3, '#f7fbff'); for (let y = 76; y < 110; y += 6) rect(x + 2, y, 14, 1, '#c3d2da'); rect(x + 2, 108, 14, 4, '#93a4ad');
+    rect(x + 2, 68, leaf, 44, '#c9cfd6'); rect(x + 2 + leaf, 68, 1, 44, '#8f99a4');
+  } else rect(x + 12, 89, 2, 2, wcBusy() ? '#d94141' : '#3f9a63');
+}
+
 /** Who a scene brings up from the house or on from outside (sim/scene.js):
  *  on the IT floor they are drawn with its own people. */
 export const itGuests = () => [...housePeople().filter(p => p.extra && p.visible && p.floor === 'og2'), ...walkersOn('og2')];
@@ -264,14 +276,16 @@ export function drawLive(t) {
   }
   if (W.coat) { rect(822, 71, 7, 20, INK); rect(823, 72, 5, 18, '#7a6650'); rect(824, 74, 3, 1, '#5a4a38'); }
   if (W.items.catpic) { rect(729, 83, 11, 10, INK); rect(730, 84, 9, 8, '#f4f4ef'); rect(732, 87, 5, 3, '#e08a3a'); rect(732, 86, 1, 1, '#e08a3a'); rect(736, 86, 1, 1, '#e08a3a'); }
+  if (WC.on) wcDoorNow();
   hooks.traceBack?.(t);
   elevator(t);
   // everything that stands on the floor, by depth
   const items = [];
-  for (const c of chars) if (c.visible && !c.inElev && !c.upstairs) items.push([c.y + (c.sit ? 0 : 0.2) + (c.under ? -2 : 0), () => drawChar(c, t)]);
+  for (const c of chars) if (c.visible && !c.inElev && !c.upstairs) items.push([depthOf(c) + (c.sit ? 0 : 0.2) + (c.under ? -2 : 0), () => drawChar(c, t)]);
   const guests = itGuests();
-  for (const p of guests) items.push([p.y + (p.sit ? 0 : 0.2), () => drawChar(p, t)]);
-  for (const d of DESKS) { items.push([d.y - 0.5, () => chair(d.x, d.y, 1)]); items.push([d.y + 0.5, () => drawDesk(d, t)]); }
+  for (const p of guests) items.push([depthOf(p) + (p.sit ? 0 : 0.2), () => drawChar(p, t)]);
+  // the chair turns with whoever sits in it
+  for (const d of DESKS) { items.push([d.y - 0.5, () => chair(d.x, d.y, chars.find(c => c.visible && c.sit && Math.abs(c.x - d.x) < 4)?.dir ?? 1)]); items.push([d.y + 0.5, () => drawDesk(d, t)]); }
   // a trace may draw the table in its own state and take this one out (render/marks.js)
   items.push(Object.assign([KTABLE.y + 0.5, () => drawItem(KTABLE)], { piece: 'ktable' }));
   // Gabi's cake, on whatever table stands there today (render/marks.js)
@@ -280,6 +294,8 @@ export function drawLive(t) {
   for (const b of KBENCH) items.push([b.y + 0.5, () => drawItem(b)]);
   if (W.ladder) items.push([129.5, () => { for (const x of [403, 411]) { rect(x, 100, 2, 30, INK); rect(x, 101, 1, 28, '#c9a14a'); } for (let y = 104; y < 130; y += 5) rect(404, y, 8, 1, '#c9a14a'); }]);
   hooks.traceItems?.(items, t);
+  // what an event brings with it for as long as it stands (art/site.js)
+  items.push(...(hooks.actItems?.('og2', t) ?? []));
   items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());
   lx.save(); lx.beginPath(); lx.rect(0, 0, WW, 18); lx.clip();
   for (const c of chars) if (c.upstairs && c.visible) drawChar(c, t);
@@ -466,8 +482,10 @@ export function render(t) {
 export const INSET = { w: 84, h: 52, share: 0.25, pad: 0.02, rise: 45, lead: 12, ease: 0.25, corner: 'tr' };
 export const pip = { line: null, a: 0, t: 0 };
 export function insetView(l) {
-  const x0 = Math.max(X_LEFT, Math.min(X_RIGHT - INSET.w, l.x + (l.people ? INSET.lead : 0) - INSET.w / 2));
-  return { x0, y0: worldY(l.floor, l.y) - INSET.rise, vw: INSET.w, vh: INSET.h, s: out.width * INSET.share / INSET.w, set: null, b: BUILDING };
+  // a line may ask for a wider look (`w`): the picture stays as big, the world in it gets smaller
+  const w = l.w ?? INSET.w, k = w / INSET.w;
+  const x0 = Math.max(X_LEFT, Math.min(X_RIGHT - w, l.x + (l.people ? INSET.lead : 0) - w / 2));
+  return { x0, y0: worldY(l.floor, l.y) - INSET.rise * k, vw: w, vh: INSET.h * k, s: out.width * INSET.share / w, set: null, b: BUILDING };
 }
 /** Whether the picture holds them already; then the corner stays empty. */
 export function inPicture(v, l) {

@@ -57,8 +57,12 @@ export const director = {
   // chooses what to do next (src/embed.js stageHome). Nothing draws it away;
   // an event's scene still does.
   home: null,
+  // an event's scene stands: no line of the day, however loud, takes the
+  // picture from what is being read, and no long look at it runs out
+  staged: false,
+  at: null,
   offer(x, weight, text, who) {
-    if (!this.on || this.home || S.mode !== 'life') return;
+    if (!this.on || this.home || this.staged || S.mode !== 'life') return;
     if (weight < 2 && this.hold > 0) return;
     if (weight < 3 && this.hold > 4) return;
     this.follow = who && CH[who] ? CH[who] : null;
@@ -77,6 +81,7 @@ export const director = {
   // (render/live.js inset).
   scene(p, other = null, cast = []) {
     if (!this.on) return;
+    this.staged = true;
     const set = SETS[p.floor], both = !set && twoShot(p, other);
     // who stands in the scene: alone he is nearer, a group is held whole
     const xs = cast.map(s => s.x).filter(x => x != null), spread = xs.length > 1 ? Math.max(...xs) - Math.min(...xs) : 0;
@@ -87,9 +92,15 @@ export const director = {
     this.z = set ? 320 / set.w : both ? Math.min(SCENE_FRAME.z, 320 / (Math.abs(other.x - p.x) + other.span + TWO_SHOT_ROOM))
       : group ? Math.min(SCENE_FRAME.z, 320 / (spread + SCENE_FRAME.room)) : SCENE_FRAME.solo;
     this.y = worldY(p.floor, set ? 104 : 114);
-    cut(() => setCam(x, this.y, this.z, 2.5, true));
+    this.at = [x, this.y, this.z];
+    cut(() => setCam(...this.at, 2.5, true));
   },
-  sceneEnd() { this.hold = Math.min(this.hold, 2.5); },
+  // a played scene needs more of the room than its people (sim/acts.js view)
+  view(floor, x, z, y = 104) { if (!this.on) return; this.at = [x, worldY(floor, y), z]; if (fade.dir <= 0) setCam(...this.at, 1.4); },
+  // a played scene looks somewhere else for a moment (sim/acts.js shots), and back
+  shot(floor, x, z, y = 112) { if (this.on) cut(() => setCam(x, worldY(floor, y), z, 2.5, true)); },
+  sceneAgain() { if (this.on && this.at) cut(() => setCam(...this.at, 2.5, true)); },
+  sceneEnd() { this.staged = false; this.hold = Math.min(this.hold, 2.5); },
   // a guest is at something on another floor (sim/guests.js): the courier at
   // reception, Herr Blaschke at the fuse box; or one of the floors' rare
   // moments begins (sim/moments.js). A look, if nothing holds the camera
@@ -97,7 +108,7 @@ export const director = {
   glance(g) {
     // a rare moment does not wait out the pause the guests' looks keep: it
     // comes seldom, and is over soon
-    if (!this.on || this.home || S.mode !== 'life' || GALA.on || this.hold > 0 || (this.glanceIn > 0 && !g.rare) || fade.dir !== 0) return false;
+    if (!this.on || this.home || this.staged || S.mode !== 'life' || GALA.on || this.hold > 0 || (this.glanceIn > 0 && !g.rare) || fade.dir !== 0) return false;
     this.follow = null; this.focus = `${g.floor}:${roomAt(g.floor, g.x)}`; this.hold = g.lookHold ?? GLANCE_HOLD; this.glanceIn = GLANCE_EVERY;
     // a guest is seen whole; a moment (sim/moments.js) says how near, and how long
     cut(() => setCam(g.x, worldY(g.floor, g.lookY ?? 110), g.lookZ ?? 1.35, 2.5, true));
@@ -107,6 +118,7 @@ export const director = {
     if (!this.on || this.home || S.mode !== 'life') return;
     this.hold -= dt;
     if (this.glanceIn > 0) this.glanceIn -= dt;
+    if (this.staged) return;
     const f = this.follow;
     if (f && this.hold > 0 && fade.dir === 0) {
       if (!f.visible || f.off || f.inElev) { this.follow = null; this.hold = Math.min(this.hold, 1.2); }

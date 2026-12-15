@@ -145,6 +145,8 @@ export const ARM_SWING = [-3, -3, -2, -1, 0, 1, 2, 3, 3, 3, 2, 1, 0, -1, -2, -3]
  *  has one, is measured the same way. */
 export function armsFor(c, t, moving) {
   if (moving) {
+    // along the corridor with the eyes on the phone
+    if (c.reads) return { front: [8, -5 + (Math.floor(t * 3) % 5 === 0 ? 1 : 0)], back: [HANG[0] - ARM_SWING[walkFrame(c)], HANG[1]], prop: 'phone' };
     if (c.prop === 'box') return { front: [7, 2], back: [4, 2], prop: 'box' };
     const sw = ARM_SWING[walkFrame(c)], lift = Math.abs(sw) > 2 ? 1 : 0, held = c.carry || c.prop || null;
     // a hand that carries something keeps it still; the other one swings
@@ -188,6 +190,14 @@ export function armsFor(c, t, moving) {
     case 'drink': return { front: [5, -6], back: FAR_HANG, prop: held };
     case 'show': return { front: [8, -6], elbow: [6, 1], back: FAR_HANG, prop: held };
     case 'look': return { front: [5, 4], back: FAR_HANG, prop: held };
+    // what only a played scene asks for (sim/acts.js): a jackhammer in both
+    // hands, a broom, a hand scratching the head, arms wrapped round oneself
+    // in the cold, both hands against something heavy
+    case 'drill': { const b = Math.round(Math.sin(t * 38)); return { front: [8, 4 + b], back: [5, 4 + b], prop: 'jack' }; }
+    case 'sweep': { const b = Math.round(Math.sin(t * 5) * 2); return { front: [6 + b, 3], back: [4 + b, 6], prop: 'broom' }; }
+    case 'scratch': return { front: [3 + Math.round(Math.sin(t * 9)), -14], elbow: [7, -6], back: FAR_HANG, prop: held };
+    case 'shiver': { const b = Math.round(Math.sin(t * 24)); return { front: [6 + b, 2], back: [5 - b, 4] }; }
+    case 'push': return { front: [10, 0], back: [9, 2] };
     // seated, the hands rest in the lap; what is pressed to the body stays there
     default: if (PRESSED[held]) return { ...PRESSED[held], back: c.sit ? [4, 7] : FAR_HANG, prop: held };
       return { front: held ? [3, 7] : c.sit ? [4, 7] : HANG, back: c.sit ? [4, 7] : FAR_HANG, prop: held };
@@ -309,6 +319,8 @@ export function prop(kind, hx, hy, skin) {
     case 'paper': put(hx, hy - 6, 6, 8, INK); put(hx + 1, hy - 5, 4, 6, '#e9e4d6'); put(hx + 1, hy - 4, 4, 1, '#8a8f99'); put(hx + 1, hy - 2, 3, 1, '#8a8f99'); break;
     case 'bucket': put(hx - 2, hy - 3, 8, 7, INK); put(hx - 1, hy - 2, 6, 5, '#8a96a8'); put(hx - 1, hy - 2, 6, 1, '#5aa9ff'); break;
     // the game's items, held up when an answer uses, takes or gives one (ITEM_PROP)
+    case 'jack': put(hx - 4, hy - 1, 9, 3, INK); put(hx - 3, hy, 7, 1, '#5c6474'); put(hx - 2, hy + 1, 6, 8, INK); put(hx - 1, hy + 2, 4, 6, '#f2b21c'); put(hx - 1, hy + 5, 4, 1, '#c98d10'); put(hx, hy + 9, 2, 6, INK); break;
+    case 'broom': for (let i = 0; i < 18; i++) put(hx - 3 + Math.round(i / 3), hy - 6 + i, 1, 1, i % 9 ? '#a5774a' : '#c9995f'); put(hx - 1, hy + 11, 9, 4, INK); put(hx, hy + 12, 7, 3, '#d8b04a'); break;
     case 'hammer': put(hx + 1, hy - 6, 3, 9, INK); put(hx + 2, hy - 5, 1, 7, '#a5774a'); put(hx - 1, hy - 9, 7, 4, INK); put(hx, hy - 8, 5, 2, '#8a96a8'); break;
     case 'tape': put(hx, hy - 4, 6, 6, INK); put(hx + 1, hy - 3, 4, 4, '#8a8f98'); put(hx + 2, hy - 2, 2, 2, '#3a3f48'); break;
     case 'donut': put(hx, hy - 4, 6, 6, INK); put(hx + 1, hy - 3, 4, 4, '#f49ac8'); put(hx + 2, hy - 2, 2, 2, '#c08a52'); break;
@@ -402,13 +414,18 @@ export function face(c, hl, ht, pal, skin) {
   if (shut) for (const ex of [8, 11]) put(hl + ex, ht + 6, 1, 1, skin);
 }
 
+/** The floor line a figure is shown on: the simulation's, and what it gives
+ *  way by (sim/aside.js). Whoever sorts by depth sorts by this. */
+export const depthOf = c => c.y + (c.ay || 0);
 export function drawChar(c, t) {
-  if (!c.visible) return;
+  // behind the toilet door (sim/everyday.js) nobody is seen
+  if (!c.visible || c.wc) { c.head = null; return; }
   if (c.id === 'dog') return drawDog(c, t);
   const pal = PAL[c.id], moving = c.path.length > 0;
-  const x = Math.round(c.x), y = Math.round(c.y);
+  const x = Math.round(c.x + (c.ax || 0)), y = Math.round(depthOf(c));
   const frame = walkFrame(c);
-  const sitDrop = c.sit ? 3 : 0;
+  // sitting on the floor (sim/acts.js), the legs out in front
+  const ground = c.sit && c.ground, sitDrop = ground ? 9 : c.sit ? 3 : 0;
   // `feet` is the ground they stand on; the body above them sinks with the step
   const feet = y - Math.round(c.lift || 0) + Math.round(c.bob), Y = feet + (moving && !c.sit ? WALK_SINK[frame] : 0);
   mirror(x, c.dir < 0);
@@ -420,12 +437,16 @@ export function drawChar(c, t) {
   const skin = tint ? tint('S', pal.S) : pal.S;
   const arms = armsFor(c, t, moving);
   const U = Y + sitDrop;
-  if (!c.sit && !c.lift) shadow(x, y);
+  if ((!c.sit || ground) && !c.lift) shadow(x, y);
   const hand = c.hands || skin;
   const near = x + SHOULDER.near, far = x + SHOULDER.far, sh = U + SHOULDER.y;
   if (arms.back) arm(far, sh, far + arms.back[0], sh + arms.back[1], pal.armF, hand);
   if (HAIRBACK[c.id]) grid(HAIRBACK[c.id], pal, x - 10, U - 28);
-  if (c.sit) {
+  if (ground) {
+    put(x - 4, Y - 5, 11, 6, INK); put(x - 3, Y - 4, 9, 4, pal.P);
+    put(x + 5, Y - 4, 10, 5, INK); put(x + 5, Y - 3, 8, 3, pal.P);
+    put(x + 13, Y - 7, 4, 8, INK); put(x + 14, Y - 6, 2, 6, pal.K);
+  } else if (c.sit) {
     put(x - 4, Y - 11, 11, 5, INK); put(x - 3, Y - 10, 9, 3, pal.P);
     put(x + 4, Y - 8, 4, 8, INK); put(x + 5, Y - 7, 2, 6, pal.P);
     put(x + 4, Y - 2, 6, 3, INK); put(x + 5, Y - 1, 4, 1, pal.K);

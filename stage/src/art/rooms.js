@@ -15,11 +15,17 @@ export const FONT = {
   '-': '000000111000000', '?': '111001010000010', 'Ü': '101000101101111',
   5: '111100111001111', 6: '111100111101111', 7: '111001001001001', 8: '111101111101111', 9: '111101111001111'
 };
+// M and W have five columns: in three they were one pixel away from an H, and
+// "=WARM" on the heating read "=HARM".
+export const WIDE = { M: '1000111011101011000110001', W: '1000110001101011010101010' };
+/** What a sign's letters take, with the gap after the last one. */
+export const signWidth = s => [...s].reduce((w, ch) => w + (ch === ' ' ? 3 : ch === ':' ? 2 : WIDE[ch] ? 6 : 4), 0);
 export function text3(ctx, s, x, y, col) {
   ctx.fillStyle = col;
   let cx = x;
   for (const ch of s) {
     if (ch === ' ') { cx += 3; continue; }
+    if (WIDE[ch]) { for (let i = 0; i < 25; i++) if (WIDE[ch][i] === '1') ctx.fillRect(cx + (i % 5), y + Math.floor(i / 5), 1, 1); cx += 6; continue; }
     if (ch === ':') { ctx.fillRect(cx, y + 1, 1, 1); ctx.fillRect(cx, y + 3, 1, 1); cx += 2; continue; }
     const g = FONT[ch];
     if (!g) { cx += 4; continue; }
@@ -173,7 +179,7 @@ export function corridorAndIT(ph) {
   box(534, 63, 52, 28, '#f4f6f7'); R(535, 90, 50, 2, '#9aa3ad');
   text3(bx, 'SRV', 538, 67, '#3b6ea8'); R(537, 66, 14, 1, '#3b6ea8'); R(537, 72, 14, 1, '#3b6ea8'); R(537, 66, 1, 7, '#3b6ea8'); R(550, 66, 1, 7, '#3b6ea8');
   R(552, 69, 8, 1, '#3b6ea8'); R(558, 68, 1, 3, '#3b6ea8'); text3(bx, tx('sign.wifi'), 562, 67, '#3b6ea8');
-  text3(bx, tx('sign.hands_off'), 538, 80, '#d94141'); R(538, 86, 38, 1, '#d94141');
+  text3(bx, tx('sign.hands_off'), 538, 80, '#d94141'); R(538, 86, 40, 1, '#d94141');
   box(592, 58, 36, 15, '#1a1e26');
   box(652, 61, 52, 19, '#f6f1e4'); R(653, 62, 50, 1, '#ffffff'); text3(bx, tx('sign.no_coffee'), 656, 64, '#7a3b2a'); text3(bx, tx('sign.no_support'), 654, 71, '#d94141');
   box(712, 62, 15, 17, '#f4f4ef'); R(713, 63, 13, 4, '#d94141'); text3(bx, tx('sign.december'), 714, 63, '#ffffff');
@@ -190,10 +196,22 @@ export function corridorAndIT(ph) {
   grid0(PLANT, PLANT_PAL, 882, 104);
 }
 
+// The IT floor's toilet, beside the kitchen where the pipes are: the house had
+// one on the ground floor and nobody up here ever went (the second play test).
+// Only in the game (src/embed.js sets it before the first picture), so that the
+// director page goes on showing the floor the old pages are held against; the
+// little tree makes room for the door and stands by the lift then.
+export const WC = { on: false, x: 271 };
+export function drawWc() {
+  const { x } = WC;
+  box(x, 66, 18, 46, '#9aa4ae'); box(x + 2, 68, 14, 44, '#c9cfd6'); R(x + 4, 70, 10, 40, '#d6dadd'); R(x + 5, 106, 8, 3, '#b3bcc6');
+  box(x + 2, 55, 14, 9, '#28365a'); text3(bx, 'WC', x + 4, 57, '#f4f4ef');
+}
+
 export function decoration() {
   // December: a garland along the ceiling edge (its bulbs are live), a small tree by the stairs
   for (let x = 2; x < WW; x += 2) R(x, 45 + Math.round(Math.sin(x / 9) * 1.2 + 1), 1, 1, '#2f6b3a');
-  const treeX = 280, treeY = 121;
+  const treeX = WC.on ? 310 : 280, treeY = 121;
   R(treeX - 1, treeY - 3, 3, 3, '#6b4a2f');
   for (let i = 0; i < 6; i++) { const w = 3 + i * 2; R(treeX - Math.floor(w / 2), treeY - 20 + i * 3, w, 3, i % 2 ? '#2f6b3a' : '#3f8a4a'); }
   R(treeX, treeY - 22, 1, 2, '#f2c230'); R(treeX - 1, treeY - 21, 3, 1, '#f2c230');
@@ -271,7 +289,8 @@ export function drawBackground(time) {
   box(212, 108, 11, 13, '#5a6470'); R(213, 109, 9, 1, '#7b8693');
   R(213, 105, 4, 4, '#e9dcc3'); R(216, 104, 3, 5, '#d9534f'); R(218, 106, 4, 3, '#f1f1ea');
 
-  if (env.deco) decoration(); else grid0(PLANT, PLANT_PAL, 264, 104);
+  if (WC.on) drawWc();
+  if (env.deco) decoration(); else if (!WC.on) grid0(PLANT, PLANT_PAL, 264, 104);
 }
 export function grid0(g, pal, left, top) {
   for (let r = 0; r < g.length; r++) for (let i = 0; i < g[r].length; i++) { const col = pal[g[r][i]]; if (col) R(left + i, top + r, 1, 1, col); }

@@ -23,8 +23,9 @@ import { findEventById } from './recipe.js';
  * pixel ones), the ids the keyboard and the floating numbers need are the
  * same, and src/stage.css puts the containers of index.html where the look
  * wants them. The classic look stays as it is: for whoever switches the stage
- * off, on a window too narrow to stand an interface on a picture
- * (stageFits), and during the tutorial, whose pointer is anchored to it.
+ * off, and on a window too narrow to stand an interface on a picture
+ * (stageFits). The tutorial runs in either: its bubble looks for the button it
+ * points at by id, and the ids are the same.
  *
  * HOW THE CLOCK FOLLOWS. The game's clock moves on an answer (advanceClock);
  * the stage passes those minutes in the dark of a cut once the player goes
@@ -36,7 +37,8 @@ import { findEventById } from './recipe.js';
  *
  * WHAT THE ENGINE TELLS IT, by id only (CLAUDE.md: nothing language-dependent
  * is a comparison value):
- *   stageNewDay()      the morning screen of a new day  (triggerMorningMood)
+ *   stageNewDay()      the morning screen of a new day  (triggerMorningMood);
+ *                      after a restart the boot lines began it (stageFollow)
  *   stageOpen()        an event opens                   (renderTerminal,
  *                      triggerBossFight, handleSideQuest for a chat)
  *   stagePick()        which option or result was taken (chooseOption,
@@ -60,10 +62,11 @@ import { findEventById } from './recipe.js';
  */
 
 /**
- * Off for every new player until the operator releases the stage
- * (15.12.2026); meanwhile it can be switched on in the settings.
+ * What a player gets who has never touched the switch: the pixel look, since
+ * the operator released it (15.12.2026). A narrow window keeps the classic one
+ * whatever stands here (stageFits).
  */
-export const STAGE_RELEASED = false;
+export const STAGE_RELEASED = true;
 
 // The game's pools by the type the terminal shows them under. Everything
 // else is its own pool already (coffee, server, calls, lunch, party).
@@ -78,6 +81,7 @@ export const stageRun = {
     mod: null,          // stage/src/embed.js, once loaded
     loading: null,      // the import under way
     day: false,         // a stage day is running
+    front: false,       // the house stands behind the start screen, no day yet
     open: null,         // the id of the scene open on the stage
     pick: null,         // { index } or { result } of the option just taken
     measure: null,      // the ResizeObserver behind stageMeasure()
@@ -94,11 +98,10 @@ export const stage = {
         return STAGE_RELEASED;
     },
 
-    /** Whether the pixel look may be on right now: switched on, the window
-     *  wide enough, and no lesson running - the tutorial's pointer is
-     *  anchored to the classic look. */
+    /** Whether the pixel look may be on right now: switched on, and the
+     *  window wide enough. */
     stageFits: function() {
-        return !!this.state.stageEnabled && !this.phoneLayout() && !this.lesson?.isActive;
+        return !!this.state.stageEnabled && !this.phoneLayout();
     },
 
     /** At boot: the player's choice, or the default. */
@@ -161,28 +164,38 @@ export const stage = {
             const { activeEvent, currentEventId, currentEventType } = this.state;
             if (activeEvent && currentEventId) this.stageOpen(findEventById(DB, currentEventId), currentEventType);
         }
+        // nothing to play yet: the house behind the start screen
+        if (!run.day && !run.front) {
+            run.front = true;
+            try { run.mod.frontStage?.(); } catch (err) { console.error('The stage has no house to show:', err); }
+        }
         this.stageShow(true);
     },
 
     /** Whether the game is inside a working day the stage can show. */
     stageDayOn: function() {
-        return !!this.state.morningMoodShown && !this.lesson?.isActive;
+        return !!this.state.morningMoodShown;
     },
 
     /**
      * Puts the pixel look on or takes it off, all of it at once: the state
      * the components branch on, the mark src/stage.css reads, the frames.
-     * Before the day's first picture - the start screens, the boot lines -
-     * the look is already on and the canvas stays dark.
+     * Before the day's first picture - the start screens - the look is
+     * already on, with the house behind them and no bars over it.
      */
     stageShow: function(on) {
+        const changed = this.state.stageLive !== !!on;
         this.state.stageLive = !!on;
-        stageRun.mod?.playStage(!!on && stageRun.day);
+        stageRun.mod?.playStage(!!on && (stageRun.day || stageRun.front));
         if (!on || !stageRun.day) { this.state.stageHome = null; this.state.stageWatching = null; }
         const marks = globalThis.document?.body?.classList;
         marks?.toggle('stage-live', !!on);
         marks?.toggle('stage-day', !!on && stageRun.day);
+        marks?.toggle('stage-front', !!on && !stageRun.day && stageRun.front);
         this.stageMeasure();
+        // The bars and the buttons of the other look are new elements: a lesson
+        // under way has to light them again and point at them.
+        if (changed) this.lesson?.relook?.();
     },
 
     /**
@@ -204,19 +217,36 @@ export const stage = {
                 run: week.active ? `week${stats.weeksStarted ?? 0}` : `day${stats.daysStarted ?? 0}`,
                 seen: [...this.state.usedIDs],
             });
-            stageRun.day = true; stageRun.open = null;
+            stageRun.day = true; stageRun.front = false; stageRun.open = null;
+            // the things to press say what they are until the day's first
+            // action; after that their keys are enough (StageSigns)
+            this.state.stageNames = true;
             this.stageValues();
             if (jump) mod.jumpStage(this.stageBehind());
         } catch (err) { console.error('The stage could not start the day:', err); }
     },
 
-    /** The morning screen of a new day (triggerMorningMood). Not in the
-     *  tutorial: its pointer is anchored to the terminal as it is without
-     *  the stage, and the day after it is picked up at the next idle. */
-    stageNewDay: function() {
+    /**
+     * Müller comes to work: the day begins on the stage with him on his way
+     * in, behind the boot lines if there are any and behind the morning
+     * screen. He clocks in once that has come (stageFollow), and whoever
+     * starts the day earlier than he is at his desk does not wait for him.
+     */
+    stageArrive: function() {
         if (!stageRun.mod || !this.stageFits()) return;
         this.stageBeginDay(false);
+        if (!stageRun.day) return;
+        try { stageRun.mod.arriveStage(); }
+        catch (err) { console.error('The stage lost Müller on his way in:', err); }
         this.stageShow(true);
+    },
+
+    /** The morning screen of a new day (triggerMorningMood). After the boot
+     *  lines Müller is on his way already. The tutorial's day has no morning:
+     *  it starts where it stands (tutorial.run, stageSync). */
+    stageNewDay: function() {
+        if (stageRun.day && stageRun.mod?.stageArriving()) return;
+        this.stageArrive();
     },
 
     /** The minutes the game is ahead of the stage. Never negative: a stage
@@ -237,6 +267,7 @@ export const stage = {
             const behind = this.stageBehind();
             if (behind > 0) run.mod.jumpStage(behind);
             run.open = ev.id;
+            this.state.stageNames = false;
             this.state.stageScene = { char: ev.char ?? null, type };
             run.mod.gameStage.event('open', ev.id, {
                 pool: POOL_OF_TYPE[type] ?? type, char: ev.char ?? null, loc: ev.loc ?? null
@@ -274,15 +305,19 @@ export const stage = {
     /** What the terminal shows now (_setTerminal). Idle is the player going
      *  on: the scene is over and the minutes it cost pass in the dark of one
      *  cut - or, with no stage day yet, one starts where the game stands: a
-     *  day restored from the save comes back straight to the idle screen, and
-     *  so does the end of the tutorial. The boot lines end the day before. */
+     *  day restored from the save comes back straight to the idle screen. The
+     *  boot lines end the day before and bring Müller in for the next one; the
+     *  morning screen lets him clock in. */
     stageFollow: function(mode) {
         const run = stageRun;
         globalThis.document?.body?.classList?.toggle('stage-boot', mode === 'boot');
-        if (mode === 'boot' && run.day) {
+        if (mode === 'boot') {
+            const was = run.day;
             run.day = false; run.open = null;
-            this.stageShow(this.stageFits());
+            this.stageArrive();
+            if (was && !run.day) this.stageShow(this.stageFits());
         }
+        if (mode === 'morning' && run.day) run.mod.stageClockIn?.(this.state.time, this.state.lastMoodId ?? null);
         // once the new screen has been drawn and has a height
         setTimeout(() => this.stageMeasure(), 0);
         if (mode !== 'idle') return;
@@ -292,7 +327,7 @@ export const stage = {
         }
         try {
             const behind = this.stageBehind();
-            if (run.open || behind > 0) run.mod.leapStage(behind, run.open);
+            if (run.open || behind > 0 || run.mod.stageArriving?.()) run.mod.leapStage(behind, run.open);
             run.open = null; this.state.stageScene = null;
         } catch (err) { console.error('The stage lost the clock:', err); }
     },
@@ -413,10 +448,10 @@ export const stage = {
 
     // ---------------------------------------------------------- watching
     /** Whether the player may put the work down and look around: nothing is
-     *  open, nothing is ringing. */
+     *  open, nothing is ringing, no lesson wants something pressed. */
     stageMayWatch: function() {
         const s = this.state;
-        return !!s.stageLive && stageRun.day && !s.activeEvent && !s.isEmailOpen && !s.pendingEnd
+        return !!s.stageLive && !this.lesson?.isActive && stageRun.day && !s.activeEvent && !s.isEmailOpen && !s.pendingEnd
             && s.terminal?.mode === 'idle' && !this.windowOverTerminal();
     },
 

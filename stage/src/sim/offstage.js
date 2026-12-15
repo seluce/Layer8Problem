@@ -1,3 +1,4 @@
+import { hooks } from '../core/hooks.js';
 import { rng } from '../core/util.js';
 import { countStride, endStride } from '../core/stride.js';
 import { WW } from './world.js';
@@ -182,7 +183,8 @@ export function think(p, dt) {
     return;
   }
   // at the place: now and then an errand
-  if (ERRANDS[p.id] && houseRng() < dt * 0.012) {
+  // (in the game sim/everyday.js finds them more to do than this)
+  if (!hooks.everyday && ERRANDS[p.id] && houseRng() < dt * 0.012) {
     const e = housePick(ERRANDS[p.id]);
     p.plan = planTo(p, e).concat([['emote', housePick(['...', '?', 'idea', 'note'])], ['wait', 3 + houseRng() * 6]], goHome({ id: p.id, floor: placeNamed(e).floor }));
   }
@@ -198,6 +200,12 @@ export function nextHouseStep(p) {
   else if (k === 'wait') p.wait = a;
   else if (k === 'emote') { p.emote = a; p.emoteT = 2; p.emoteAge = 0; if (p.emoteReal) p.emoteReal = false; }
   else if (k === 'hide') { p.visible = false; p.state = a; p.upSince = env.time; }
+  // four more for the game's everyday (sim/everyday.js): which way to look,
+  // what the hands do without getting up, something to call, something to wait for
+  else if (k === 'face') p.dir = a;
+  else if (k === 'hands') { p.pose = a; if (b !== undefined) p.prop = b; }
+  else if (k === 'do') a(p);
+  else if (k === 'until') { if (!a() && b > 0) { p.plan.unshift(['until', a, b - 0.25]); p.wait = 0.25; } }
   else if (k === 'pose') { const [, , inHand, dir, sit] = st; p.pose = a; p.prop = inHand ?? null; if (dir) p.dir = dir; p.sit = !!sit; }
 }
 

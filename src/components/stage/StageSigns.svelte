@@ -3,11 +3,19 @@
   lift, the stairs, Müller's phone, and once found the noticeboard and his
   screen, with the radio beside it.
 
-  Each is one real button lying over the thing itself, with a sign hung above
-  it - so Tab reaches it, a screen reader names it, and the whole thing reacts
-  to the mouse and not only the word. Where they lie comes from the stage
+  Each is one real button lying over the thing itself - so Tab reaches it, a
+  screen reader names it, and the whole thing reacts to the mouse. Above it
+  hangs its key and nothing else: the four full signs of the first version
+  lay over half the floor (second play test). The name unfolds under the mouse
+  or the focus, stands by itself until the day's first action, and for the
+  telephone once the tickets get dangerous. Without the key badges a small
+  arrow marks the thing. Where they lie comes from the stage
   (state.stageHome, in CSS pixels), which says so only while the camera rests
   on the floor; in between there is nothing to press and nothing here.
+
+  In the tutorial they stand as well, all but the one it is about locked and
+  dimmed, and that one says its name: the same two fields of the state the
+  classic bar is drawn from (ActionBar.svelte).
 
   The four actions keep the ids of the action bar, whose place they take.
 -->
@@ -18,7 +26,8 @@
 
     let { keyLabel } = $props();
 
-    const open = $derived(!!game.stageHome && !game.buttonsDisabled && !game.activeEvent
+    const lesson = $derived(game.tutorialStep !== null);
+    const open = $derived(!!game.stageHome && (!game.buttonsDisabled || lesson) && !game.activeEvent
                           && game.terminal.mode === 'idle' && !game.stageWatching);
 
     // i18n-uses: action.coffee, action.sidequest, action.server, action.calls
@@ -26,18 +35,18 @@
     const FM_TAG = { ready: 'fm.ready', asked: 'fm.asked', onair: 'fm.onAir' };
     const things = $derived.by(() => {
         const key = (bind) => game.showHotkeys ? keyLabel(bind) : '';
-        const doors = game.isPartyMode ? [] : game.archive.doors ?? [];
+        const doors = game.isPartyMode || lesson ? [] : game.archive.doors ?? [];
         return [
             { id: 'btn-coffee',    at: 'coffee',    label: 'action.coffee',    key: key('actCoffee'), press: () => engine.trigger('coffee') },
             { id: 'btn-sidequest', at: 'sidequest', label: 'action.sidequest', key: key('actQuest'),  press: () => engine.trigger('sidequest') },
             { id: 'btn-server',    at: 'server',    label: 'action.server',    key: key('actServer'), press: () => engine.trigger('server') },
             { id: 'btn-calls',     at: 'calls',     label: 'action.calls',     key: key('actCall'),   press: () => engine.trigger('calls'),
-              urgent: game.tickets >= TICKET_WARNING },
+              urgent: game.tickets >= TICKET_WARNING, open: game.tickets >= TICKET_WARNING },
             // Two more windows, behind the things they belong to; their signs
             // show once the mouse or the focus is there.
             doors.includes('board')    && { id: 'px-board',    at: 'board',    label: 'nav.board',    quiet: true, press: () => engine.openBoard() },
             doors.includes('intranet') && { id: 'px-intranet', at: 'intranet', label: 'nav.intranet', quiet: true, press: () => engine.openIntranet() },
-            FM_TAG[game.fmStation] && { id: 'px-radio', at: 'radio', label: FM_TAG[game.fmStation], key: key('radio'), below: true, fm: true, press: () => engine.askRadio() },
+            FM_TAG[game.fmStation] && { id: 'px-radio', at: 'radio', label: FM_TAG[game.fmStation], key: key('radio'), below: true, fm: true, open: game.fmStation !== 'ready', press: () => engine.askRadio() },
         ].filter(Boolean);
     });
 
@@ -59,19 +68,23 @@
         {@const place = game.stageHome[thing.at]}
         <button type="button" id={thing.id} class="px-thing"
                 class:px-thing-quiet={thing.quiet} class:px-thing-below={thing.below} class:px-thing-urgent={thing.urgent}
-                data-fm-station={thing.fm ? '' : undefined}
+                class:px-thing-lesson={lesson && thing.id === game.tutorialUnlocked} class:px-thing-off={lesson && thing.id !== game.tutorialUnlocked}
+                disabled={lesson && thing.id !== game.tutorialUnlocked}
+                data-fm-station={thing.fm ? '' : undefined} aria-label={t(thing.label)}
                 style="left: {place.x}px; top: {place.y}px; width: {place.w}px; height: {place.h}px"
                 onclick={(e) => { thing.press(); if (thing.fm) e.currentTarget.blur(); }}>
-            <span class="px-sign px-thing-sign" bind:offsetWidth={sizes[thing.id]}
+            <span class="px-sign px-thing-sign" class:px-folded={!thing.quiet && !thing.open && !(lesson ? thing.id === game.tutorialUnlocked : game.stageNames)} bind:offsetWidth={sizes[thing.id]}
                   style="margin-left: {shift(place, sizes[thing.id])}px">
-                {t(thing.label)}
-                {#if thing.key}<kbd class="px-key">{thing.key}</kbd>{/if}
+                <span class="px-thing-name">{t(thing.label)}</span>
+                {#if thing.key}<kbd class="px-key">{thing.key}</kbd>{:else if !thing.quiet}<i class="px-arrow" aria-hidden="true"></i>{/if}
             </span>
         </button>
     {/each}
 
-    <button type="button" id="px-watch" class="px-box px-corner" onclick={() => engine.stageWatch({ who: 'mueller' })}>
-        <img src="assets/img/ui/ui_eye.webp" alt="" class="px-hud-icon">
-        {t('stage.watch')}
-    </button>
+    {#if !lesson}
+        <button type="button" id="px-watch" class="px-box px-corner" onclick={() => engine.stageWatch({ who: 'mueller' })}>
+            <img src="assets/img/ui/ui_eye.webp" alt="" class="px-hud-icon">
+            {t('stage.watch')}
+        </button>
+    {/if}
 {/if}

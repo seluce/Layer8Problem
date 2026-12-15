@@ -1,7 +1,7 @@
 import { tx } from '../core/text.js';
 import { GALA, GALA_STAFF } from '../sim/gala.js';
 import { CX, INK, hexRgb, lx, mirror, put } from './sprites.js';
-import { R, box, bx, text3 } from './rooms.js';
+import { R, box, bx, signWidth, text3 } from './rooms.js';
 import { addItems, ashtray, lrect, plantAt } from './furniture.js';
 
 // The ground floor on the evening of the Synergy Gala (sim/gala.js). What
@@ -77,8 +77,8 @@ export function paintGala() {
   balloons(156, 80, ['#d94141', '#f2c230', '#4f81bd']); balloons(296, 78, ['#3f9a63', '#d94141', '#f2c230']);
   // the card at the bowl that is only for management, and its white carpet
   const lines = tx('sign.vip').split('|');
-  box(256, 92, 44, 16, '#f4f4ef');
-  lines.forEach((s, i) => { let w = 0; for (const ch of s) w += ch === ' ' ? 3 : 4; text3(bx, s, 278 - Math.floor(w / 2), 95 + i * 6, '#c0392b'); });
+  box(254, 92, 48, 16, '#f4f4ef');
+  lines.forEach((s, i) => text3(bx, s, 278 - Math.floor(signWidth(s) / 2), 95 + i * 6, '#c0392b'));
   R(281, 125, 19, 12, INK); R(282, 126, 17, 10, '#f4f4f6');
   // the foyer's neon tube, the lounge's floor lamp, the canopy outside
   R(NEON_X - 2, 45, 44, 2, '#9aa3ad');
@@ -205,8 +205,7 @@ addItems({
     lrect(x, y - 32, 62, 26, INK); lrect(x + 1, y - 31, 60, 24, body);
     lrect(x + 61, y - 24, 18, 18, INK); lrect(x + 62, y - 23, 16, 16, body); lrect(x + 64, y - 22, 12, 7, '#9fc6e0');
     lrect(x + 1, y - 13, 77, 2, '#c0884a');
-    let w = 0; for (const ch of label) w += ch === ' ' ? 3 : 4;
-    text3(lx, label, x + 31 - Math.floor(w / 2), y - 25, '#4a3a28');
+    text3(lx, label, x + 31 - Math.floor(signWidth(label) / 2), y - 25, '#4a3a28');
     for (const wx of [8, 58]) { lrect(x + wx, y - 9, 12, 9, INK); lrect(x + wx + 4, y - 6, 4, 3, '#9aa3ad'); }
     lrect(x + 76, y - 12, 3, 3, '#f6e27a');
   }

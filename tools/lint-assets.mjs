@@ -182,6 +182,13 @@ const RUNTIME_PATTERNS = [
             .match(/const PEOPLE = \[([^\]]+)\]/)?.[1].match(/\w+/g) ?? [],
         buildPath: (v) => `assets/img/chars/${v}.webp`,
     },
+    {
+        where: 'src/components/stage/StageMail.svelte',
+        what: 'assets/img/chars/{face}.webp',
+        candidates: () => [...(source('src/components/stage/StageMail.svelte')
+            .match(/const FACES = \{([^}]+)\}/)?.[1] ?? '').matchAll(/: '(\w+)'/g)].map(m => m[1]),
+        buildPath: (v) => `assets/img/chars/${v}.webp`,
+    },
 ];
 
 let builtCount = 0;

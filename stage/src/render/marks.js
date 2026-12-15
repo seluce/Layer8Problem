@@ -59,7 +59,7 @@ WAYS.things = thingBlocks;
  *  kicked in, the third floor's sit-stand desk, Müller's car in the car park
  *  (art/things.js). The floor tags such an item with `piece`: the IT floor
  *  in render/live.js, the others in art/floors.js (render/house.js). */
-export const replacedPieces = () => new Set(shownThings().map(m => THINGS[m.thing].replaces).filter(Boolean));
+export const replacedPieces = () => new Set([...shownThings().map(m => THINGS[m.thing].replaces).filter(Boolean), ...(hooks.actReplaces?.() ?? [])]);
 /** The y of the kitchen table's top today: the table's own, the top of what
  *  a trace draws in its place (`top`), or null where that is no table to
  *  put anything on (kicked in). Gabi's cake stands on it (render/live.js),

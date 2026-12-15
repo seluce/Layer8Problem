@@ -1,0 +1,234 @@
+// The played scenes (src/sim/acts.js, src/staging/acts*.js), through the
+// game's own entry and without a browser: every script is run from its
+// opening into each of its answers, and drawn.
+// node tools/bench/acts.test.mjs   (exit code 1 on a failure)
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+let a = 11 >>> 0;
+Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+// a canvas that draws nothing, and frames that come when they are asked for
+const noop = () => {};
+const grad = { addColorStop: noop };
+const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'createImageData' || k === 'getImageData' ? (w, h) => ({ data: new Uint8ClampedArray(Math.max(1, w * h * 4)) }) : /Gradient|Pattern/.test(String(k)) ? () => grad : k === 'measureText' ? () => ({ width: 10 }) : noop), set: (o, k, v) => { o[k] = v; return true; } });
+const el = () => ({ width: 640, height: 360, clientWidth: 640, style: {}, getContext: () => ctx, getBoundingClientRect: () => ({ width: 640, height: 360 }), addEventListener: noop, classList: { add: noop, remove: noop, toggle: noop }, append: noop });
+let frame = null, now = 0;
+globalThis.window = { addEventListener: noop, devicePixelRatio: 1 };
+globalThis.document = { createElement: el, getElementById: el };
+globalThis.ResizeObserver = class { observe() {} disconnect() {} };
+globalThis.requestAnimationFrame = f => { frame = f; return 1; };
+globalThis.cancelAnimationFrame = noop;
+
+const { CH, HELD } = await import('../../src/sim/state.js');
+const { HOUSE, AWAY } = await import('../../src/sim/offstage.js');
+const { SCENE } = await import('../../src/sim/scene.js');
+const { WALKERS, WALKONS } = await import('../../src/sim/walkons.js');
+const { FLOORS, PLACES, PLACE_ROWS, SETS, isSet, worldY } = await import('../../src/sim/places.js');
+const { WW } = await import('../../src/sim/world.js');
+const { BOX } = await import('../../src/week/calendar.js');
+const { hooks } = await import('../../src/core/hooks.js');
+const { GESTURES, REACT_KINDS } = await import('../../src/sim/reactions.js');
+const { ACT, ACTS, actExtras, actThings, openAct, thingX } = await import('../../src/sim/acts.js');
+const { STAGE_ACTS } = await import('../../src/staging/acts.js');
+const { STAGING, stagingFor } = await import('../../src/staging/index.js');
+const { SITE_THINGS } = await import('../../src/art/site.js');
+const { EFFECTS } = await import('../../src/art/effects.js');
+const { PAL } = await import('../../src/art/sprites.js');
+const { cam } = await import('../../src/render/live.js');
+const { gameStage, mountStage, playStage, jumpStage, leapStage } = await import('../../src/embed.js');
+
+let failures = 0;
+const check = (name, f) => { try { f(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message.split('\n').slice(0, 14).join(' | ')); } };
+const run = (secs, each = noop) => { for (let i = 0; i < secs * 20; i++) { now += 50; frame(now); each(i / 20); } };
+
+const GAME = new URL('../../../src/', import.meta.url);
+const { POOL_NAMES } = await import(new URL('data.js', GAME));
+const events = new Map();
+for (const pool of POOL_NAMES) for (const e of [(await import(new URL(`data/de/data_${pool}.js`, GAME)))[pool]].flat()) if (e?.id) events.set(e.id, { pool, e });
+// the tutorial's, which belong to no pool: each under the button it explains
+for (const e of (await import(new URL('data/de/data_tutorial.js', GAME))).tutorial) events.set(e.id, { pool: { sidequest: 'sidequests' }[e.type] ?? e.type, e });
+
+console.log('\nNobody plays until the game says so');
+check('without ACTS.on a scene is set and not played', () => { SCENE.id = 'sq_noise_1'; openAct('sq_noise_1'); assert.equal(ACT.id, null); SCENE.id = null; });
+
+mountStage(el());
+playStage(true);
+gameStage.startDay({ dayIndex: 3 });
+jumpStage(150);
+
+console.log('\nThe scripts');
+const lines = Object.entries(STAGE_ACTS);
+const parts = lines.flatMap(([id, row]) => [[id, '', row], ...Object.entries(row.after || {}).map(([k, p]) => [id, `/${k}`, p])]);
+const steps = parts.flatMap(([id, k, p]) => Object.entries(p.play || {}).flatMap(([who, list]) => list.map((st, i) => ({ at: `${id}${k} ${who}[${i}]`, st, id, who, p }))));
+check('every script belongs to an event of the game', () => assert.deepEqual(lines.filter(([id]) => !events.has(id)).map(([id]) => id), []));
+check('every answer it has a part for is one the event gives', () => {
+  const bad = lines.flatMap(([id, row]) => { const e = events.get(id)?.e; return Object.keys(row.after || {}).filter(k => !(k === 'fail' ? e?.fail : e?.opts ? e.opts[+k] : e?.results?.[k])).map(k => `${id}/${k}`); });
+  assert.deepEqual(bad, []);
+});
+const WORDS = { glide: ['number'], go: ['number', 'number?'], to: ['number', 'number'], put: ['number', 'number?'], home: [], face: ['any'], sit: [], ground: [], stand: [], hide: [], show: [], pose: ['string', 'any?'], gest: ['string', 'number?', 'string?'], speed: ['number'], say: ['number'], emote: ['string', 'number?'], wait: ['number'], again: [] };
+check('every step is a word with its numbers', () => {
+  const ok = (v, want) => (want.endsWith('?') && v === undefined) || want.startsWith('any') || typeof v === want.replace('?', '');
+  assert.deepEqual(steps.filter(({ st: [k, ...v] }) => !WORDS[k] || v.length > WORDS[k].length || WORDS[k].some((w, i) => !ok(v[i], w))).map(s => `${s.at} ${JSON.stringify(s.st)}`), []);
+});
+const figures = readFileSync(new URL('../../src/art/figures.js', import.meta.url), 'utf8');
+const poses = new Set(['idle', ...[...figures.slice(figures.indexOf('export function armsFor'), figures.indexOf('export const HANDSET')).matchAll(/case '(\w+)'/g)].map(m => m[1])]);
+const props = new Set([...figures.slice(figures.indexOf('export function prop(')).matchAll(/case '(\w+)'/g)].map(m => m[1]));
+check('every pose, gesture, face and thing in a hand is drawn', () => {
+  const bad = steps.flatMap(({ at, st: [k, u, v, w] }) => [
+    k === 'pose' && !poses.has(u) && `${at} pose ${u}`, k === 'pose' && typeof v === 'string' && !props.has(v) && `${at} holds ${v}`,
+    k === 'gest' && !GESTURES.includes(u) && `${at} gesture ${u}`, k === 'gest' && w && !props.has(w) && `${at} shows ${w}`, k === 'emote' && !REACT_KINDS.includes(u) && `${at} face ${u}`].filter(Boolean));
+  for (const [id, k, p] of parts) for (const [who, x] of Object.entries({ ...p.extras, ...p.people })) if ((x.pose && !poses.has(x.pose)) || (x.prop && !props.has(x.prop))) bad.push(`${id}${k} ${who}`);
+  assert.deepEqual(bad, []);
+});
+check('who plays is in the scene: Müller, its cast, or somebody the script brings', () => {
+  const bad = new Set();
+  for (const { id, who, p, at } of steps) {
+    const { pool, e } = events.get(id), st = stagingFor(pool, id, { char: e.char, loc: e.loc }), row = STAGE_ACTS[id];
+    const there = new Set(['mueller', ...st.cast, ...st.walkOn, ...(st.caller ? [st.caller.id] : []), ...st.far.map(f => f.id), ...Object.keys({ ...row.extras, ...row.people, ...p.extras, ...p.people })]);
+    if (!there.has(who)) bad.add(at.replace(/\[.*/, ''));
+  }
+  assert.deepEqual([...bad], []);
+});
+check('every extra has a figure, every person is one of the house, every thing a painter', () => {
+  const bad = parts.flatMap(([id, k, p]) => [...Object.entries(p.extras || {}).filter(([, x]) => !PAL[x.look]).map(([who, x]) => `${id}${k} ${who}: ${x.look}`),
+    ...Object.keys(p.people || {}).filter(who => !CH[who] && !HOUSE[who]).map(who => `${id}${k} ${who}`), ...(p.things || []).filter(th => !SITE_THINGS[th.k] && !EFFECTS[th.k]).map(th => `${id}${k} ${th.k}`)]);
+  assert.deepEqual(bad, []);
+});
+check('every painter is used, and no name stands twice', () => {
+  const used = new Set(parts.flatMap(([, , p]) => (p.things || []).map(th => th.k)));
+  assert.deepEqual([...Object.keys(SITE_THINGS), ...Object.keys(EFFECTS)].filter((k, i, all) => !used.has(k) || all.indexOf(k) !== i), []);
+});
+check('everything is on a floor of the house, inside it', () => {
+  const bad = parts.flatMap(([id, k, p]) => [...Object.values({ ...p.extras, ...p.people }), ...(p.things || []), ...(p.shots || []), ...(p.line ? [p.line] : []), ...(p.view ? [{ floor: 'ug', ...p.view }] : [])].filter(o => !(FLOORS.includes(o.floor) || isSet(o.floor)) || !(o.x >= 0 && o.x <= (SETS[o.floor]?.w ?? WW))).map(o => `${id}${k} ${o.k ?? o.look ?? 'shot'} ${o.floor} ${o.x}`));
+  assert.deepEqual(bad, []);
+});
+check('nothing stands after a list starts over: it would never be played', () => {
+  assert.deepEqual(steps.filter(({ p, who, st }) => st[0] === 'again' && p.play[who].at(-1) !== st).map(s => s.at), []);
+});
+check('a list that starts over takes time on the way', () => {
+  const bad = parts.flatMap(([id, k, p]) => Object.entries(p.play || {}).filter(([, l]) => l.some(s => s[0] === 'again') && !l.some(s => ['wait', 'say'].includes(s[0])) && new Set(l.filter(s => ['go', 'to'].includes(s[0])).map(String)).size < 2).map(([who]) => `${id}${k} ${who}`));
+  assert.deepEqual(bad, []);
+});
+
+check('a script names where it plays: a place with one spot, not a row of them', () => {
+  const rows = lines.filter(([id, r]) => (r.things || r.extras) && PLACE_ROWS[stagingFor(events.get(id).pool, id, events.get(id).e).at]);
+  assert.deepEqual(rows.map(([id]) => id), []);
+});
+
+console.log('\nPlayed from beginning to end');
+const open = id => { const { pool, e } = events.get(id); gameStage.event('open', id, { pool, char: e.char, loc: e.loc }); };
+const lost = [], jumps = [], errors = [], stuck = [], unseen = [];
+/** Looked for from one shot of a scene to the next: what stands on a floor
+ *  the camera visits has to be in one of its pictures. */
+function picture(what, secs, part) {
+  const want = [...(part?.things || []).filter(th => !['glow', 'alarm', 'dust', 'smoulder'].includes(th.k)).map((th, i) => ({ n: `${th.k}${i}`, floor: th.floor, at: () => { const q = ACT.things.find(u => u.k === th.k && u.x === th.x); return q ? thingX(q) : th.x; }, w: th.w ?? (th.n ?? 0) * (th.step ?? 30) })),
+    ...Object.entries(part?.extras || {}).map(([id, x]) => ({ n: id, floor: x.floor, at: () => ACT.players.find(a => a.id === id)?.p.x ?? x.x, w: 0 }))];
+  const seen = new Set(), step = watch(what);
+  run(secs, () => {
+    step();
+    const line = SCENE.line;
+    for (const q of want) { const x = q.at(), half = 400 / 4.2 * 2.3 / cam.z * 0.5 * 1.9; if ((Math.abs(cam.x - x) < half || Math.abs(cam.x - x - q.w) < half || Math.abs(cam.x - x - q.w / 2) < half) && Math.abs(cam.y - worldY(q.floor, 110)) < 40) seen.add(q.n); if (line && line.floor === q.floor && Math.abs((line.x ?? x) - x) < 70) seen.add(q.n); }
+  });
+  for (const q of want) if (!seen.has(q.n)) unseen.push(`${what} ${q.n}`);
+}
+const all = () => [...ACT.players.filter(p => p.p.visible).map(p => [p.id, p.p, p.floor])];
+function watch(what) {
+  const last = new Map();
+  return () => {
+    for (const [id, p, floor] of all()) {
+      if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || p.x < 10 || p.x > (SETS[floor]?.w ?? WW) - 10 || p.y < 100 || p.y > 186) lost.push(`${what} ${id} ${Math.round(p.x)}/${Math.round(p.y)}`);
+      const q = last.get(id);
+      if (q && Math.abs(p.x - q) > p.speed * 0.05 + 1.5) jumps.push(`${what} ${id} ${Math.round(q)} -> ${Math.round(p.x)}`);
+      last.set(id, p.x);
+    }
+    for (const floor of FLOORS) for (const th of actThings(floor)) if (!Number.isFinite(thingX(th))) lost.push(`${what} ${th.k}`);
+  };
+}
+for (const [id, row] of lines) {
+  const keys = Object.keys(row.after || {});
+  for (const k of keys.length ? keys : [null]) {
+    try {
+      open(id); run(0.4); picture(id, 9, row);
+      if (k !== null) { gameStage.event(k === 'fail' ? 'fail' : 'answer', id, Number.isNaN(+k) ? { result: k } : { index: +k }); run(0.1); picture(`${id}/${k}`, 11, row.after[k]); for (const p of ACT.players) if (p.walking && !p.p.path.length) stuck.push(`${id}/${k} ${p.id}`); }
+      leapStage(5, id); run(1.2);
+      if (ACT.id || SCENE.id || ACT.players.length) stuck.push(`${id}/${k} stands on`);
+      run(0.5);
+    } catch (e) { errors.push(`${id}/${k}: ${e.message}`); }
+  }
+}
+check(`all ${lines.length} scripts and their ${parts.length - lines.length} answers run and draw`, () => assert.deepEqual(errors.slice(0, 8), []));
+check('nobody leaves the house, or the ground', () => assert.deepEqual([...new Set(lost.map(s => s.split(' ').slice(0, 2).join(' ')))], []));
+check('nobody jumps from one place to another in sight', () => assert.deepEqual([...new Set(jumps)].slice(0, 12), []));
+check('what is played is in the picture: every thing and everybody brought in, opening and answer', () => assert.deepEqual([...new Set(unseen)], []));
+check('every act ends with its scene', () => assert.deepEqual(stuck, []));
+
+console.log('\nWhat a scene leaves behind');
+const before = () => JSON.stringify([CH.mueller.speed, CH.kevin.speed, HOUSE.wichtig.speed, HOUSE.egon.speed]);
+const speeds = before();
+open('boss_tiktok'); run(3); gameStage.event('answer', 'boss_tiktok', { index: 2 }); run(4); leapStage(5, 'boss_tiktok'); run(1.5);
+check('speeds, hands and voices are as they were', () => { assert.equal(before(), speeds); assert.ok([...Object.values(CH), ...Object.values(HOUSE)].every(c => !(c.talk > 60))); });
+open('boss_fire'); run(2); gameStage.event('answer', 'boss_fire', { index: 0 }); run(3);
+check('who is out on the asphalt is not in the basement', () => { assert.equal(HOUSE.mueller.visible, false); assert.ok(actExtras('eg').some(p => p.id === 'mueller')); });
+leapStage(10, 'boss_fire'); run(1.5);
+check('and is seen again after it', () => assert.ok(CH.mueller.visible || HOUSE.mueller.visible || HOUSE.mueller.inCab || HOUSE.mueller.state === 'stairs' || HOUSE.mueller.state === 'up'));
+open('boss_water_leak'); run(1); gameStage.event('fail', 'boss_water_leak'); run(1);
+const dark = HELD.power; leapStage(5, 'boss_water_leak'); run(1.5);
+check('a power cut lasts as long as its scene', () => { assert.equal(dark, true); assert.equal(HELD.power, false); });
+open('cof_newbie_1'); run(6); leapStage(5, 'cof_newbie_1'); run(1.5);
+check('a walk-on has his voice back', () => assert.equal(WALKERS.newbie.talk, WALKONS.newbie.talk));
+
+console.log('\nWithout a script');
+const plain = [...events].find(([id, { pool }]) => pool === 'sidequests' && !STAGE_ACTS[id] && STAGING.sidequests[id]?.cast?.length === 1 && STAGING.sidequests[id].at === 'muellerSeat')[0];
+const spoke = new Map(); let both = 0, silence = 0;
+open(plain); run(1);
+run(60, () => { const t = ACT.players.filter(p => p.p.talk > 0).map(p => p.id); if (t.length > 1) both++; if (!t.length) silence++; t.forEach(id => spoke.set(id, (spoke.get(id) || 0) + 1)); });
+check(`two who stand together talk in turns (${plain})`, () => { assert.equal(both, 0); assert.equal(spoke.size, 2, [...spoke.keys()].join()); assert.ok([...spoke.values()].every(n => n > 60)); assert.ok(silence > 60 && silence < 800, `${silence}`); });
+leapStage(5, plain); run(1.5);
+open('call_werner_blind'); run(1); spoke.clear(); both = 0;
+run(60, () => { const t = ACT.players.filter(p => p.p.talk > 0).map(p => p.id); if (t.length > 1) both++; t.forEach(id => spoke.set(id, 1)); });
+check('a caller nobody sees: Müller says his piece and listens', () => { assert.equal(both, 0); assert.ok(spoke.has('mueller')); });
+leapStage(5, 'call_werner_blind'); run(1.5);
+const rung = [...events].find(([id, { pool }]) => pool === 'calls' && typeof STAGING.calls[id]?.caller === 'string')[0];
+open(rung); run(1); spoke.clear(); both = 0;
+run(60, () => { const t = ACT.players.filter(p => p.p.talk > 0).map(p => p.id); if (t.length > 1) both++; t.forEach(id => spoke.set(id, (spoke.get(id) || 0) + 1)); });
+check(`a caller who is seen: one speaks and the other listens (${rung})`, () => { assert.equal(both, 0); assert.equal(spoke.size, 2); assert.ok([...spoke.values()].every(n => n > 60)); });
+leapStage(5, rung); run(1.5);
+const alone = [...events].find(([id, { pool }]) => pool === 'sidequests' && !STAGE_ACTS[id] && STAGING.sidequests[id]?.at === 'ctrB' && !STAGING.sidequests[id].cast?.length && !STAGING.sidequests[id].walkOn)[0];
+open(alone); run(1);
+const seen = new Set(), xs = new Set(), m0 = ACT.players.find(p => p.id === 'mueller');
+run(60, () => { seen.add(m0.p.dir); xs.add(Math.round(m0.p.x)); });
+check(`whoever is alone looks about, and paces a little (${alone})`, () => { assert.equal(seen.size, 2); assert.ok(Math.max(...xs) - Math.min(...xs) >= 8 && Math.max(...xs) - Math.min(...xs) <= 62, `${Math.min(...xs)}..${Math.max(...xs)}`); });
+leapStage(5, alone); run(1.5);
+
+console.log('\nThe ground and the picture');
+open('boss_generator_test'); run(4);
+const y0 = cam.y; let moved = 0; run(1, () => { if (cam.y !== y0) moved++; });
+check('the shaking is the picture\'s, the camera keeps its place', () => { assert.ok(ACT.shake > 0); assert.equal(moved, 0); });
+leapStage(5, 'boss_generator_test'); run(1.5);
+open('sq_noise_1'); run(3.2);
+check('the picture goes out to the site, and comes back', () => { assert.ok(Math.abs(cam.x - 600) < 30, `${cam.x}`); run(7); assert.ok(Math.abs(cam.x - 790) < 30, `${cam.x}`); });
+gameStage.event('answer', 'sq_noise_1', { index: 1 }); run(9);
+check('with the headphones on he sits at his desk again', () => { assert.ok(CH.mueller.sit); assert.equal(Math.round(CH.mueller.x), 690); assert.ok(['type', 'lean', 'idle'].includes(CH.mueller.pose), CH.mueller.pose); });
+
+leapStage(5, 'sq_noise_1'); run(1.5);
+
+open('sq_boss_fight_hallway_1'); run(1.5);
+hooks.offer(870, 3, '', 'egon'); run(2);
+check('a loud line of the day does not take the picture from a scene', () => assert.ok(Math.abs(cam.x - 440) < 30, `${cam.x}`));
+run(700);
+check('a scene nobody answers for ten minutes keeps its picture', () => assert.ok(Math.abs(cam.x - 440) < 2 && Math.abs(cam.z - 2) < 0.05, `${cam.x} ${cam.z}`));
+leapStage(5, 'sq_boss_fight_hallway_1'); run(1.5);
+
+open('srv_bernd_1'); run(1); gameStage.event('answer', 'srv_bernd_1', { index: 1 }); run(4);
+const down = HOUSE.mueller.ground; leapStage(5, 'srv_bernd_1'); run(1.5);
+check('whoever sat down on the floor is up again after it', () => { assert.equal(down, true); assert.ok(!HOUSE.mueller.ground && !Object.values(WALKERS).some(w => w.ground)); });
+open('srv_red_1'); run(1); HOUSE.mueller.red = 0.5; run(3);
+check('anger leaves a face on every floor', () => assert.equal(HOUSE.mueller.red, 0));
+leapStage(5, 'srv_red_1'); run(1.5);
+
+// the carton in the corridor reaches up to a grown man's chest
+const hidden = Object.values(STAGING).flatMap(pool => Object.entries(pool)).filter(([, s]) => s.at && PLACES[s.at]?.floor === 'og2').filter(([, s]) => { const { x, y } = PLACES[s.at]; return y < BOX.y && x > BOX.x && x < BOX.x + BOX.w; }).map(([id, s]) => `${id} ${s.at}`);
+check('no scene stands behind the carton in the corridor', () => assert.deepEqual(hidden, []));
+
+console.log(failures ? `\n${failures} failed` : '\nall passed');
+process.exit(failures ? 1 : 0);

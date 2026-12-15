@@ -92,6 +92,17 @@
         </button>
     {/if}
 
+    <!-- The pixel look's two one-time saves, once they are spent: signs at the
+         head of the line the headline runs in. Under their bars, where they
+         hung first, they lay on the headline. The classic look says it beside
+         the bar itself (StatsHeader.svelte). -->
+    {#if state.stageLive && state.rageWarningReceived}
+        <span class="px-sign px-mark"><img src="assets/img/ui/ui_angry.webp" alt="" class="px-mark-icon">{t('dayReport.valveUsed')}</span>
+    {/if}
+    {#if state.stageLive && state.chefWarningReceived}
+        <span class="px-sign px-mark"><img src="assets/img/ui/ui_eye.webp" alt="" class="px-mark-icon">{t('team.reprimanded')}</span>
+    {/if}
+
     <div class="flex-1 min-w-0 text-right">
         {#if news}
             {#key news}

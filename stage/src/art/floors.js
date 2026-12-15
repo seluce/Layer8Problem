@@ -3,9 +3,10 @@ import { tx } from '../core/text.js';
 import { WW } from '../sim/world.js';
 import { PLACES } from '../sim/places.js';
 import { GALA } from '../sim/gala.js';
+import { TIME_CLOCK } from '../sim/arrival.js';
 import { INK, hexRgb } from './sprites.js';
 import { BAYER, G, PANES, R, box, bx, cityOf, clouds, skyOf, text3 } from './rooms.js';
-import { PATIO, netCabinet, patioFrame, patioPane, patioView, alarmPad, antenna, aquarium, ashtray, bench, bin, bookshelf, buckets, cabinet, ceiling, coolingDials, coolingUnit, counterBack, cutWall, fireExtinguisher, flipchart, floorStrip, folderShelf, fuseBox, goldFrame, hazard, hoistDoor, hvac, kanban, ladderStatic, layerPlate, liftFrame, logoWall, neon, outerWall, pegboard, pillar, pinboard, plantAt, portrait, poster, rackStatic, railing, roomDoor, screenTV, sheeting, slab, stairDoor, stickyNote, streetLamp, wainscot, wall, wallClock, wcDoor, windowAt } from './furniture.js';
+import { PATIO, netCabinet, patioFrame, patioPane, patioView, alarmPad, antenna, aquarium, ashtray, bench, bin, bookshelf, buckets, cabinet, ceiling, coolingDials, coolingUnit, counterBack, cutWall, fireExtinguisher, flipchart, floorStrip, folderShelf, fuseBox, goldFrame, hazard, hoistDoor, hvac, kanban, ladderStatic, layerPlate, liftFrame, logoWall, neon, outerWall, pegboard, pillar, pinboard, plantAt, portrait, poster, rackStatic, railing, roomDoor, screenTV, sheeting, slab, stairDoor, stickyNote, streetLamp, wainscot, wall, wallClock, wcDoor, windowAt, timeClock } from './furniture.js';
 import { paintGala } from './gala.js';
 
 // The seven floors around the IT floor: what each room looks like, which
@@ -97,7 +98,7 @@ export const STOREYS = {
       floorStrip([fspan(0, 300, 'carpet', '#8f96a8', '#868d9f'), fspan(300, 520, 'tile', '#98a096', '#8f978d'), fspan(520, 720, 'carpet', '#9a8f7a', '#8f846f'), fspan(720, WW, 'wood', '#b59a6a', '#a88d5e')], 6);
       outerWall(0, -1);
       cabinet(18); cabinet(P.hrCabinet.x + 2); windowAt(126, ph);
-      poster(52, 62, 64, 12, '#f4f4ef', [tx('sign.family')], '#c0392b');
+      poster(48, 62, 72, 12, '#f4f4ef', [tx('sign.family')], '#c0392b');
       flipchart(208); pinboard(254, 64, 9);
       liftFrame(); stairDoor(); layerPlate(447, 6); goldFrame(374, 62, 22, 26, '#f4f4ef'); R(380, 66, 10, 10, '#efc4a0'); R(379, 76, 12, 9, '#3b82c4');
       text3(bx, tx('sign.employee'), 360, 90, '#5c6474'); plantAt(P.og4Plant.x - 6); bench(404, 26);
@@ -188,6 +189,7 @@ export const STOREYS = {
       liftFrame(); stairDoor(); layerPlate(447, 2);
       // the alarm code, the one the events keep (GLOSSAR: 4711), on a note beside the panel
       alarmPad(495, 76); stickyNote(492, 63, ['4711']);
+      timeClock(TIME_CLOCK.x, TIME_CLOCK.y);
       wcDoor(P.galaToilet.x - 8); logoWall(380, 58); if (!gala) { plantAt(500); bench(486, 22); }
       text3(bx, tx('sign.welcome'), 384, 76, '#7d848f');
       // the car park: pillars under the building, the street behind

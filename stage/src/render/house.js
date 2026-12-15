@@ -1,14 +1,17 @@
+import { hooks } from '../core/hooks.js';
+import { hhmm } from '../core/util.js';
 import { tx } from '../core/text.js';
 import { WW } from '../sim/world.js';
 import { FLOORS, FLOOR_Y, ST, STREET_Y, X_LEFT, X_RIGHT, Y_BOTTOM, Y_TOP, slotOf, worldY } from '../sim/places.js';
-import { env } from '../sim/state.js';
+import { clock, env } from '../sim/state.js';
 import { WEATHER } from '../sim/weather.js';
 import { CAB, HOIST_CAGE, STAIR_DOORS, housePeople } from '../sim/offstage.js';
 import { walkersOn } from '../sim/walkons.js';
 import { GALA } from '../sim/gala.js';
 import { guestsIn } from '../sim/guests.js';
-import { drawInto, lo, lx } from '../art/sprites.js';
-import { drawChar, drawEmote } from '../art/figures.js';
+import { ARRIVAL, CLOCK_IN, TIME_CLOCK } from '../sim/arrival.js';
+import { INK, drawInto, lo, lx } from '../art/sprites.js';
+import { depthOf, drawChar, drawEmote } from '../art/figures.js';
 import { dressExtras, dressGalaStaff, dressWalkOns } from '../art/cast.js';
 import { text3 } from '../art/rooms.js';
 import { drawItem, layerPlate, lrect } from '../art/furniture.js';
@@ -91,12 +94,15 @@ export function drawFloorLive(f, t) {
   const items = (gala ? galaItems() : storey.items.filter(it => !gone.has(it.piece))).map(it => [it.y, () => drawItem(it, people)]);
   if (gala) for (const s of STAFF) items.push([s.y, () => drawChar(s, t)]);
   const walkers = walkersOn(f);
-  for (const w of walkers) items.push([w.y, () => drawChar(w, t)]);
-  for (const p of people) items.push([p.y + (p.sit ? 0 : 0.2), () => drawChar(p, t)]);
+  for (const w of walkers) items.push([depthOf(w), () => drawChar(w, t)]);
+  for (const p of people) items.push([depthOf(p) + (p.sit ? 0 : 0.2), () => drawChar(p, t)]);
   // a rare moment of this floor, among its furniture and people (render/moments.js)
   items.push(...momentsOn(f));
   // what decisions left on this floor (src/traces/marks.js)
   items.push(...markItems(f, t));
+  // what an event brings with it for as long as it stands (art/site.js)
+  items.push(...(hooks.actItems?.(f, t) ?? []));
+  if (f === 'eg') items.push([0, () => drawTimeClock()]);
   // the light in room 1.14, on the wall behind whoever passes
   if (f === 'og1') items.push([0, () => room114(t)]);
   // rain down the glass and through the open walls, and in front of all on the roof
@@ -107,6 +113,19 @@ export function drawFloorLive(f, t) {
   items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());
   if (gala) drawGalaOver(t);
   for (const p of [...people, ...walkers]) if (p.emote && p.head) drawEmote(p.head[0], p.head[1], p.emote, p.emoteAge);
+}
+
+// The time clock's hands, and what it answers when Müller's card goes in in
+// the morning (sim/arrival.js): the lamp, and the minute on a little sign.
+const STAMP_SHOWS = 2.6;
+export function drawTimeClock() {
+  const { x, y } = TIME_CLOCK, cx = x + 6, cy = y + 6, hand = (turn, long, col) => { for (let i = 1; i <= long; i++) lrect(cx + Math.round(Math.sin(turn * Math.PI * 2) * i), cy - Math.round(Math.cos(turn * Math.PI * 2) * i), 1, 1, col); };
+  hand(env.time / 720, 2, INK); hand(env.time / 60, 3, '#5c6474'); lrect(cx, cy, 1, 1, '#d94141');
+  const age = ARRIVAL.stamped === null ? Infinity : clock - ARRIVAL.stamped, lit = age < STAMP_SHOWS;
+  lrect(x + 10, y + 11, 2, 2, lit ? '#5dff8a' : '#1f5a32');
+  if (!lit) return;
+  const s = hhmm(ARRIVAL.minute ?? CLOCK_IN), w = 21, up = Math.min(3, Math.floor(age * 12));
+  lrect(x - 4, y - 11 - up, w, 9, INK); lrect(x - 3, y - 10 - up, w - 2, 7, '#12321f'); text3(lx, s, x - 2, y - 9 - up, '#5dff8a');
 }
 
 // Room 1.14 (art/floors.js, roomDoor), where the man in grey moved in: its

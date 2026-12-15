@@ -12,6 +12,7 @@ src/sim/places.js
 src/sim/state.js
 src/sim/blocks.js
 src/sim/ways.js
+src/sim/aside.js
 src/week/calendar.js
 src/sim/weather.js
 src/week/demo.js
@@ -42,6 +43,7 @@ src/traces/index.js
 src/week/week.js
 src/sim/loop.js
 src/sim/offstage.js
+src/sim/arrival.js
 src/sim/walkons.js
 src/sim/marked.js
 src/sim/reactions.js
@@ -54,11 +56,20 @@ src/staging/coffee.js
 src/staging/server.js
 src/staging/calls.js
 src/staging/reputation.js
+src/staging/acts-kit.js
+src/staging/acts-lesson.js
 src/staging/index.js
+src/staging/acts-bossfights.js
+src/staging/acts-coffee.js
+src/staging/acts-server.js
+src/staging/acts-sidequests.js
+src/staging/acts.js
 src/sim/gala.js
 src/sim/guests.js
 src/sim/moments.js
 src/sim/scene.js
+src/sim/everyday.js
+src/sim/acts.js
 src/sim/senders.js
 src/sim/day.js
 src/stage.js
@@ -69,6 +80,8 @@ src/art/rooms.js
 src/art/furniture.js
 src/art/things.js
 src/art/gala.js
+src/art/effects.js
+src/art/site.js
 src/art/floors.js
 src/art/sets.js
 src/art/building.js

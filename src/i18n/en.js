@@ -460,6 +460,9 @@ export const en = {
     // Looking around the building in the pixel look, while the game's clock
     // stands (components/stage/StageWatch.svelte).
     'stage.watch':                 'Look around',
+    'stage.mail.inbox':            'Inbox',
+    'stage.mail.from':             'From:',
+    'stage.mail.subject':          'Subject:',
     'stage.watch.tour':            'Tour',
     'stage.watch.back':            'Back to work',
     'stage.watch.floors':          'Floors',

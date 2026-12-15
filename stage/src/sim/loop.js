@@ -79,6 +79,8 @@ export function update(dt) {
   // the rest of the house, if the page or the game wired it (it only reads what happens here)
   hooks.house?.(dt);
   hooks.guests?.(dt);
+  // what people do between two appointments, only in the game (sim/everyday.js)
+  hooks.everyday?.(dt);
   hooks.scene?.(dt);
   hooks.gala?.(dt);
   stepParts(dt);

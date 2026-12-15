@@ -688,6 +688,8 @@ export const state = $state({
     stageHome: null,
     stageWatching: null,
     stageScene: null,
+    // the four things to press still say what they are (StageSigns)
+    stageNames: false,
 
     // Which weekday a new day starts on, or 'ask' for the picker. The odd one
     // out among the settings: a hard reset removes it, because it is a decision

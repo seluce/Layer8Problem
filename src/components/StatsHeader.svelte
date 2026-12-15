@@ -61,7 +61,7 @@
 </script>
 
 {#if state.stageLive}
-<StageHud {clock} {day} {ticketText} {flText} {alText} {crText} {valveSpent} {warned} />
+<StageHud {clock} {day} {ticketText} {flText} {alText} {crText} />
 {:else}
 
 <!--

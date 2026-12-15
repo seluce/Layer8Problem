@@ -25,11 +25,19 @@
   {@html}. It is authored text, never player input.
 -->
 <script>
+    import { tick } from 'svelte';
     import { state } from '../engine/engine_state.svelte.js';
     import { tutorial } from '../tutorial.js';
 
     import { t } from '../i18n/i18n.svelte.js';
     const tip = $derived(state.tutorialPointer);
+
+    // The pixel look moves what the bubble points at: the picture settles a
+    // little after it has cut, and another window shape frames it anew. There
+    // is nothing to scroll there, which is all updatePosition() heard of.
+    $effect(() => {
+        if (state.stageHome) tick().then(() => tutorial.updatePosition());
+    });
 </script>
 
 <div id="tut-pointer"

@@ -26,6 +26,7 @@ const tutorial = {
     step: 0,
     askButtonsMarkup: null,   // the question's two buttons, kept while the closing screen is up
     pointerTimeout: null,
+    waitTimeout: null,        // looking for a button that is not there yet, see pointAt()
     unsubscribe: [],   // how to stop listening again; see listen()
     currentTarget: null,
     scrollAttached: false,
@@ -166,11 +167,10 @@ const tutorial = {
         
         this.isActive = true;
         this.step = 1;
-        // The lesson points at the classic look (engine_stage.stageFits).
-        engine.stageSync();
-        
+
         engine.state.activeEvent = false; 
         engine.state.morningMoodShown = true; 
+        engine.stageSync();        // the pixel look gives the lesson a day to stand in
         
         engine.state.activeNews = { k: 'tutorial.ticker' };
         if (typeof engine.renderHeader === 'function') engine.renderHeader();
@@ -209,8 +209,7 @@ const tutorial = {
         engine.state.tutorialStep = null;
         engine.state.morningMoodShown = false;
         engine.state.activeEvent = false;
-        engine.stageSync();        // the lesson is over: whichever look the player has
-        
+
         engine.state.activeNews = null;
         if (typeof engine.renderHeader === 'function') engine.renderHeader();
 
@@ -305,13 +304,36 @@ const tutorial = {
     // the bubble.
     highlightAction: function(id, titleKey, descKey) {
         engine.state.tutorialUnlocked = id;
+        this.pointAt(id, titleKey, descKey);
+    },
 
-        let btn = document.getElementById(id);
-        if(btn) {
-            setTimeout(() => {
-                this.showPointer(btn, titleKey, descKey, false);
-            }, 50);
-        }
+    /**
+     * Points at one of the four actions as soon as it can be pointed at.
+     *
+     * In the pixel look they hang on the stage and are there only while its
+     * camera rests on the floor (components/stage/StageSigns.svelte): after an
+     * answer the picture cuts and rides home first, and a step that looked for
+     * its button once found nothing and left the player without a word.
+     */
+    pointAt: function(id, titleKey, descKey) {
+        clearTimeout(this.waitTimeout);
+        const look = () => {
+            if (!this.isActive || engine.state.tutorialUnlocked !== id || this.modalOpen()) return;
+            const btn = document.getElementById(id);
+            if (btn) this.showPointer(btn, titleKey, descKey, false);
+            else this.waitTimeout = setTimeout(look, 150);
+        };
+        this.waitTimeout = setTimeout(look, 50);
+    },
+
+    /** The look changed under a running lesson (engine_stage.stageShow): every
+     *  element it lit and pointed at is another one now. Not over an open
+     *  scene - the step comes back by itself when that is done. */
+    relook: function() {
+        if (!this.isActive) return;
+        tick().then(() => {
+            if (this.isActive && !engine.state.activeEvent && this.step < 10) this.applyStepLogic();
+        });
     },
 
     // The team button. It lives in index.html and belongs to no component, so
@@ -433,7 +455,16 @@ const tutorial = {
         // No pointer, hidden tutorial or missing target -> nothing to position
         if (!pointer || !this.currentTarget || pointer.classList.contains('hidden')) return;
 
-        const rect = this.currentTarget.getBoundingClientRect();
+        // The stage takes its buttons away with every cut and hangs new ones
+        // up: the same id, another element. None there for a moment - then the
+        // bubble stays where it was.
+        if (!this.currentTarget.isConnected) {
+            const again = document.getElementById(this.currentTarget.id);
+            if (!again) return;
+            this.currentTarget = again;
+        }
+
+        const rect = this.targetBox(this.currentTarget);
         const ptrWidth = pointer.offsetWidth;
         const ptrHeight = pointer.offsetHeight;
         
@@ -473,7 +504,19 @@ const tutorial = {
         }
     },
 
+    /** The target's box, with the sign that hangs over it in the pixel look:
+     *  the bubble keeps clear of both. */
+    targetBox: function(el) {
+        const box = el.getBoundingClientRect();
+        const sign = el.querySelector('.px-thing-sign')?.getBoundingClientRect();
+        if (!sign?.width) return box;
+        const left = Math.min(box.left, sign.left), right = Math.max(box.right, sign.right);
+        const top = Math.min(box.top, sign.top), bottom = Math.max(box.bottom, sign.bottom);
+        return { left, right, top, bottom, width: right - left, height: bottom - top };
+    },
+
     hidePointer: function() {
+        clearTimeout(this.waitTimeout);
         engine.state.tutorialPointer.faded = true;
         this.pointerTimeout = setTimeout(() => {
             engine.state.tutorialPointer.visible = false;
@@ -513,7 +556,6 @@ const tutorial = {
         engine.state.tutorialUnlocked = null;
 
         engine.softReset();
-        engine.stageSync();        // after it: the lesson's day is not one to show
     },
 
     debug: function() {

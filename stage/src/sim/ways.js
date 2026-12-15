@@ -23,14 +23,16 @@ export const WALL = 112.5, FRONT = 172;
 // the gala dresses the ground floor anew (sim/gala.js says when); what a
 // decision leaves standing comes and goes with it (render/marks.js puts in
 // `things`, a floor's blocks of the trace things shown right now)
-export const WAYS = { gala: false, things: null };
+export const WAYS = { gala: false, things: null, wc: false };
 // the ladder in front of the printer while it stands (render/live.js draws it)
 export const LADDER = [403, 413, 125.5, 130];
 
 export const grown = ([a, b, back, front]) => [a - RX, b + RX, back - RY, front + RY];
 export const cache = {};
 export function blocksOn(floor) {
-  const key = floor === 'og2' && env.deco ? 'og2.deco' : floor === 'eg' && WAYS.gala ? 'eg.gala' : floor;
+  // in the game the little tree stands by the lift, out of the toilet door (art/rooms.js WC)
+  if (floor === 'og2' && WAYS.wc) cache['og2.wc'] ||= BLOCKS['og2.deco'].map(b => grown(b[0] === 274 ? [304, 317, 0, 121] : b));
+  const key = floor === 'og2' && WAYS.wc ? 'og2.wc' : floor === 'og2' && env.deco ? 'og2.deco' : floor === 'eg' && WAYS.gala ? 'eg.gala' : floor;
   const list = cache[key] ||= (BLOCKS[key] || []).map(grown);
   const more = WAYS.things?.(floor) || [];
   if (floor === 'og2' && W.ladder) more.push(LADDER);

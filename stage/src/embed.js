@@ -1,13 +1,22 @@
 import { hooks } from './core/hooks.js';
 import { lang, setLang, tx } from './core/text.js';
 import { WW } from './sim/world.js';
-import { FLOORS, drawnRooms, floorOfY, isSet, roomAt, setAt, worldY } from './sim/places.js';
+import { FLOORS, LIFT_A, STAIRWELL, drawnRooms, floorOfY, isSet, roomAt, setAt, worldY } from './sim/places.js';
 import { CH, DESKS, chars, clock, env } from './sim/state.js';
 import { POKE, emote } from './sim/life.js';
-import { HOUSE } from './sim/offstage.js';
+import { HOUSE, housePeople } from './sim/offstage.js';
+import { WAYS } from './sim/ways.js';
+import { stepAside } from './sim/aside.js';
+import { walkersOn } from './sim/walkons.js';
+import { resetEveryday, stepEveryday } from './sim/everyday.js';
+import { ARRIVAL, CLOCK_IN, COMES_AT, arrivalFloor, beginArrival, clockIn, resetArrival, settleArrival, stepArrival } from './sim/arrival.js';
+import { ACT, ACTS, actReplaces, answerAct, clearActs, openAct, stepActs } from './sim/acts.js';
+import { actItems, dressActs } from './art/site.js';
+import { WC } from './art/rooms.js';
+import { WEATHER, beginWeather } from './sim/weather.js';
 import { stepFrame } from './sim/loop.js';
 import { advance, endDay, event, idle, keepValues, mail, radio, startDay, values } from './stage.js';
-import { attach, cam, cut, fade, frame, out, render, resize, setCam, toOut, view } from './render/live.js';
+import { attach, cam, camT, cut, fade, frame, out, render, resize, setCam, toOut, view } from './render/live.js';
 import { TRACE_DRAWING } from './render/traces.js';
 import { director, updateView } from './render/camera.js';
 
@@ -50,8 +59,15 @@ let stageViewer = null, stageSeen = '';
 // dark finds the leap done first: the minutes before the scene that follows.
 const landed = f => (...args) => { stageLand(); return f(...args); };
 export const gameStage = {
-  startDay: landed((...a) => { startDay(...a); stageWatching = null; stageGoHome(); }),
-  event: landed((step, ...a) => { if (step === 'open') { stageWatching = null; director.home = null; } return event(step, ...a); }),
+  startDay: landed((...a) => { hooks.everyday = dt => { stepEveryday(dt); stepArrival(); stepActs(dt); }; resetArrival(); startDay(...a); resetEveryday(); stageWatching = null; stageGoHome(); }),
+  event: landed((step, id, info = {}) => {
+    if (step === 'open') { stageWatching = null; settleArrival(stepFrame); stageComing = null; director.home = null; }
+    if (step === 'open' || step === 'close') clearActs();
+    event(step, id, info);
+    // and from here on it is played (sim/acts.js)
+    if (step === 'open') openAct(id);
+    else if (step === 'answer' || step === 'fail') answerAct(step === 'fail' ? 'fail' : info.result ?? info.index);
+  }),
   endDay: landed(() => { stageWatching = null; director.home = null; director.hold = 0; endDay(); }),
   mail, radio, values, idle
 };
@@ -60,6 +76,9 @@ export const gameStage = {
 export function mountStage(canvas) {
   if (stageCanvas === canvas) return;
   Object.assign(hooks, TRACE_DRAWING);
+  WC.on = WAYS.wc = ACTS.on = true;
+  dressActs();
+  Object.assign(hooks, { actItems, actReplaces, sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain() });
   frame.on = true;
   attach(canvas);
   stageCanvas = canvas;
@@ -92,21 +111,36 @@ function stageFrame(now) {
   if (!stageRunning) return;
   const dt = Math.min(0.05, (now - stageLast) / 1000); stageLast = now;
   if (stageWatching) stageWatchStep(dt);
+  else if (stageComing !== null) stageRideIn(dt);
+  else if (stageFront !== null) stageFrontStep(dt);
   stepFrame(dt);
   keepValues();
+  stepAside(dt, stageCrowd());
   updateView(dt);
   if (fade.v > 0.6) stageTakeEdges();
   else { const k = 1 - Math.exp(-7 * dt); for (const e of Object.keys(stageCover)) { const to = stageCover[e] * stageRatio; frame[e] += (to - frame[e]) * k; if (Math.abs(to - frame[e]) < 0.5) frame[e] = to; } }
+  const jolt = stageJolt();
+  cam.y += jolt;
   render(clock);
+  cam.y -= jolt;
   stageTell();
   stageFrameId = requestAnimationFrame(stageFrame);
 }
+
+/** How far the ground has the picture just now: a played scene may shake
+ *  (sim/acts.js), for whoever has not asked their system for calm. */
+const stageCalm = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+const stageJolt = () => (ACT.shake && !stageCalm?.matches ? Math.sin(clock * 47) * (0.6 + 0.4 * Math.sin(clock * 3.1)) * 0.4 * ACT.shake : 0);
+
+/** Everybody seen on a floor, floor by floor, for who gives way to whom. */
+const stageCrowd = () => FLOORS.map(f => [f, [...(f === 'og2' ? chars.filter(c => c.id !== 'dog' && c.visible && !c.off && !c.inElev && !c.upstairs && !c.wc) : []),
+  ...housePeople().filter(p => p.visible && p.floor === f && !p.inCab && !p.wc && (f !== 'og2' || p.extra)), ...walkersOn(f)]]);
 
 // ---------- time ----------
 /** The minute the stage has been told to reach: where its clock stands, or
  *  where a leap under way will bring it. The game leaps by the difference to
  *  its own clock, whichever path moved that. */
-export function stageMinute() { return Math.max(env.time, env.target) + (stageLeap?.minutes ?? 0); }
+export function stageMinute() { return Math.max(env.time, env.target, ARRIVAL.on ? CLOCK_IN : 0) + (stageLeap?.minutes ?? 0); }
 
 /** Play `minutes` at once and without drawing: a stage switched on in the
  *  middle of a day, or a day restored from the save, stands where the game
@@ -130,12 +164,63 @@ function stageLand() {
   const l = stageLeap;
   if (!l) return;
   stageLeap = null;
+  settleArrival(stepFrame);
   if (l.close) event('close', l.close);
   if (l.minutes > 0) jumpStage(l.minutes);
 }
 function stageGoHome() {
+  stageComing = stageFront = null;
   Object.assign(director, { home: STAGE_HOME, follow: null });
   setCam(STAGE_HOME.x, STAGE_HOME.y, STAGE_HOME.z, 2.5, true);
+}
+
+// ---------- before the day ----------
+// Behind the start screen: the house on a bright morning, whoever is in
+// already at what they do, and the camera going slowly up and down it. No day
+// of the game's - the next gameStage.startDay() begins that.
+let stageFront = null;                // seconds since, while the start screen stands there
+const FRONT = { time: 545, z: 0.36, top: 'og5', foot: 'eg', secs: 90 };
+export function frontStage() {
+  gameStage.startDay({ dayIndex: 3, mood: 'mood_lazy_6' });
+  jumpStage(FRONT.time - env.time);
+  stageFront = 0;
+  setCam(WW / 2, worldY(FRONT.foot, 70), FRONT.z, 2.5, true);
+}
+function stageFrontStep(dt) {
+  stageFront += dt;
+  const up = (1 - Math.cos(stageFront / FRONT.secs * Math.PI * 2)) / 2, low = worldY(FRONT.foot, 70);
+  setCam(WW / 2, low + (worldY(FRONT.top, 110) - low) * up, FRONT.z, 2.5);
+}
+
+// ---------- the morning ----------
+// Müller comes to work while the boot lines run and the morning screen stands
+// there (sim/arrival.js). The picture comes down from the whole house to him
+// and goes along, up the shaft as well.
+let stageComing = null;               // seconds since it began, while the camera is with him
+/** Begins a day with Müller on his way in. After gameStage.startDay(). */
+export function arriveStage() {
+  jumpStage(Math.max(0, COMES_AT - env.time));
+  beginArrival();
+  stageComing = 0; stageFront = null;
+  Object.assign(director, { home: STAGE_HOME, follow: null });
+  setCam(WW / 2, worldY('og2', 60), 0.16, 2.5, true);
+}
+/** The morning screen has come, at the game's `minute`, with the `mood` that
+ *  may name the weather: his card can go in. */
+export function stageClockIn(minute, mood = null) {
+  clockIn(minute);
+  if (mood && WEATHER.mood !== mood) { WEATHER.mood = mood; beginWeather(); }
+}
+/** Whether he is still on his way: going on then passes the rest in the dark. */
+export const stageArriving = () => ARRIVAL.on;
+function stageRideIn(dt) {
+  // at his desk: the picture draws back to the floor the day begins on
+  if (!ARRIVAL.on) { stageComing = null; director.follow = null; setCam(STAGE_HOME.x, STAGE_HOME.y, STAGE_HOME.z, 1.2); return; }
+  stageComing += dt;
+  const at = stageFind('mueller'), n = arrivalFloor(), f = FLOORS[Math.floor(n)], g = FLOORS[Math.ceil(n)];
+  const y = worldY(f, 108) + (worldY(g, 108) - worldY(f, 108)) * (n - Math.floor(n));
+  director.follow = at?.p ?? null;
+  setCam(at ? at.p.x + at.p.dir * 22 : ARRIVAL.stairs ? STAIRWELL : LIFT_A, y, 1.2, stageComing < 4 ? 1.1 : 2.4);
 }
 
 // ---------- what hangs on the picture ----------
@@ -164,9 +249,10 @@ export function stagePlaces() {
 /** Calls `f({ home, places, watching })` whenever the picture has come to rest
  *  somewhere else, and with `home` false while it is not the resting view. */
 export function onStageView(f) { stageViewer = f; stageSeen = ''; }
+const stageStands = () => Math.abs(cam.x - camT.x) < 0.5 && Math.abs(cam.y - camT.y) < 0.5 && Math.abs(cam.z - camT.z) < 0.002;
 function stageTell() {
   if (!stageViewer) return;
-  const still = fade.dir <= 0 && fade.v < 0.85 && !!director.home && !stageWatching && Object.keys(stageCover).every(k => Math.abs(frame[k] - stageCover[k] * stageRatio) < 1);
+  const still = fade.dir <= 0 && fade.v < 0.85 && !!director.home && !stageWatching && stageComing === null && stageFront === null && stageStands() && Object.keys(stageCover).every(k => Math.abs(frame[k] - stageCover[k] * stageRatio) < 1);
   const name = stageWatching ? stageWhere() : null;
   const key = still ? `home ${out.width} ${out.height} ${stageRatio} ${Object.values(frame).join()}` : name ? `watch ${JSON.stringify(name)}` : 'away';
   if (key === stageSeen) return;
@@ -189,8 +275,8 @@ let stageWatching = null;             // { who } or { floor, room } or { auto },
  *  street has them. */
 function stageFind(id) {
   const c = CH[id], p = HOUSE[id];
-  if (c?.visible && !c.off && !c.inElev) return { floor: 'og2', p: c };
-  return p?.visible && !p.inCab ? { floor: p.floor, p } : null;
+  if (c?.visible && !c.off) return c.inElev || c.wc ? null : { floor: 'og2', p: c };
+  return p?.visible && !p.inCab && !p.wc ? { floor: p.floor, p } : null;
 }
 const roomOn = (floor, id) => drawnRooms(floor).find(r => r[0] === id) ?? drawnRooms(floor)[0];
 
