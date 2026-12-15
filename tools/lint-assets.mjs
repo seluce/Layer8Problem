@@ -152,6 +152,36 @@ const RUNTIME_PATTERNS = [
         candidates: () => PARTY_POOLS,
         buildPath: (v) => `assets/img/party/${v}.webp`,
     },
+    // The pixel look's twins (src/components/stage/). An event's icon reaches
+    // StageEvent as the `style` EventView looked up, so the values are read
+    // where they are written.
+    {
+        where: 'src/components/stage/StageEvent.svelte',
+        what: 'assets/img/actions/{style.img}.webp',
+        candidates: () => [...source('src/components/EventView.svelte')
+            .matchAll(/img:\s*'(act_[A-Za-z0-9_-]+)'/g)].map(m => m[1]),
+        buildPath: (v) => `assets/img/actions/${v}.webp`,
+    },
+    {
+        where: 'src/components/stage/StageEvent.svelte',
+        what: 'assets/img/party/{o.opt.checkPool}.webp',
+        candidates: () => PARTY_POOLS,
+        buildPath: (v) => `assets/img/party/${v}.webp`,
+    },
+    {
+        where: 'src/components/stage/StageHud.svelte',
+        what: 'assets/img/ui/{bar.img}.webp',
+        candidates: () => [...source('src/components/stage/StageHud.svelte')
+            .matchAll(/img:\s*'([A-Za-z0-9_-]+)'/g)].map(m => m[1]),
+        buildPath: (v) => `assets/img/ui/${v}.webp`,
+    },
+    {
+        where: 'src/components/stage/StageWatch.svelte',
+        what: 'assets/img/chars/{who}.webp',
+        candidates: () => source('src/components/stage/StageWatch.svelte')
+            .match(/const PEOPLE = \[([^\]]+)\]/)?.[1].match(/\w+/g) ?? [],
+        buildPath: (v) => `assets/img/chars/${v}.webp`,
+    },
 ];
 
 let builtCount = 0;

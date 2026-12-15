@@ -50,8 +50,8 @@ public/
   assets/               copied verbatim, see below
   licenses/             the font licences, shipped with the fonts
 
-stage/                  the pixel stage: the IT floor drawn behind the
-                        terminal, see "The pixel stage" below
+stage/                  the pixel stage: the house drawn behind the
+                        interface, see "The pixel stage" below
   src/                  its modules; embed.js is the game's one entry
   tools/                its benches and checkers, run from stage/
   index.html            the director page, to watch and stage scenes
@@ -65,6 +65,7 @@ tools/
   simulate-week.mjs     week simulation, npm run sim:week
   master-music.mjs      the house band from music/ to public/audio/music/,
                         npm run music:master
+  make-pixel-font.mjs   the pixel look's letters, drawn in the file itself
   report-prose.mjs      prose and style report, node tools/report-prose.mjs [pool]
   scan-fields.mjs       every text field of both trees, with no word floor
   make-steam-presence.mjs      friends-list strings for Steamworks
@@ -665,16 +666,30 @@ has loaded, every call in the bridge does nothing.
 The bridge tells the stage what happened, by id only: a new morning, an event
 opening (with its pool, character and station), the option or result taken
 with its numbers, the terminal going idle, a mail arriving, answered, run out
-or closed, GlobalCorp FM on air, the end of the day, a language switch. The
-stage keeps its own clock and catches up with the game's whenever the terminal
-goes idle or a scene opens - so it follows the clock without listening to it.
-Nothing of it goes into a save; a restored day starts the stage where the game
-stands.
+or closed, the three bars and the tickets, GlobalCorp FM on air, the end of the
+day, a language switch. The stage keeps its own clock. Once the player goes on
+from a result, the minutes it cost pass in the dark of one cut (`leapStage`),
+and everybody stands where they are by then; so the stage follows the clock
+without listening to it. Nothing of it goes into a save; a restored day starts
+the stage where the game stands.
 
-`state.stageEnabled` is the switch (Display tab, `KEYS.stage`);
-`state.stageLive` says whether a stage day is showing, and the terminal's
-cards follow that: with the stage on, they stand along the foot of the
-terminal on a wide screen, and the stage is a band above them on a phone.
+**Two looks, one game.** `state.stageEnabled` is the switch (Display tab,
+`KEYS.stage`), `state.stageLive` says which look is on screen. With the stage
+on, it fills the window and the interface stands on it; switched off, in a
+window of 1024 px or less, and during the tutorial, the classic look stands
+there unchanged (`stageFits`). The scene components (`EventView`,
+`ResultView`, `MorningView`, `StatsHeader`, `ActionBar`) work their values out
+once and hand them to a twin in `src/components/stage/`. `src/stage.css` puts
+the containers of `index.html` where the pixel look wants them, by their ids
+and only under `body.stage-live`. Its letters are our own drawing
+(`tools/make-pixel-font.mjs`).
+
+In the other direction the stage reports two things: where on the screen the
+coffee machine, the lift, the stairs, Müller's desk and the two doors are while
+the camera rests (`state.stageHome`, where `StageSigns` lays its buttons), and
+what the camera is over while the player looks around (`state.stageWatching`,
+`StageWatch`). The game's clock stands meanwhile and a mail waits.
+
 `STAGE_RELEASED` in the bridge decides the default for a player who never
 touched the switch.
 

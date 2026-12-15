@@ -1,0 +1,72 @@
+<!--
+  An event in the pixel look: a card along the foot of the window, the scene
+  it tells of above it. Portrait, text, options - the order it is read in.
+
+  Everything the card shows is worked out in EventView.svelte, which draws the
+  classic card from the same values; this one only lays them out. The options
+  carry data-option like theirs do, so the number keys find them.
+-->
+<script>
+    import { state } from '../../engine/engine_state.svelte.js';
+    import { engine } from '../../engine.js';
+    import { t, tf } from '../../i18n/i18n.svelte.js';
+    import ReadButton from '../ReadButton.svelte';
+    import StagePortrait from './StagePortrait.svelte';
+
+    let { ev, style, paragraphs, portrait, initials, options, showExcuse, canRead } = $props();
+
+    // The longest scenes step down a size before the card takes the window:
+    // half of all texts are under 200 characters, one in a hundred over 370.
+    const long = $derived((ev.text ?? '').length > 380);
+</script>
+
+<div class="px-box px-card fade-in">
+    {#if ev.type === 'boss'}
+        <!-- The emergency's clock burns along the card's top edge. The width
+             comes from state, see EventView. -->
+        <div class="px-fuse"><div class="px-fuse-left" class:px-fuse-low={state.bossBarPercent < 30} style="width: {state.bossBarPercent}%"></div></div>
+    {/if}
+
+    <StagePortrait person={portrait} name={ev.charName} {initials}
+                   img="assets/img/actions/{style.img}.webp" icon={style.icon} />
+
+    <div class="px-prose">
+        <div class="px-head">
+            <span class="px-kind {style.color}">{t(style.name)}</span>
+            {#if ev.followUp}<span class="px-tag">{t('event.followUp')}</span>{/if}
+            {#if showExcuse || canRead}
+                <span class="px-aside">
+                    {#if showExcuse}
+                        <button type="button" onclick={() => engine.openExcuseModal()}>{tf('event.useExcuse', { left: state.excusesLeft })}</button>
+                    {/if}
+                    {#if canRead}<ReadButton />{/if}
+                </span>
+            {/if}
+        </div>
+        <h2 class="px-title">{ev.title}</h2>
+        <p class="px-text" class:px-text-long={long}>{#each paragraphs as line, i}{#if i > 0}<br>{/if}{line}{/each}</p>
+    </div>
+
+    <div class="px-options" class:px-options-many={options.length > 4}>
+        {#each options as o (o.index)}
+            <button data-option class="px-option" disabled={!!o.locked}
+                    onclick={() => engine.chooseOption(o.opt, o.index)}>
+                {#if o.locked}
+                    <img src="assets/img/ui/ui_locked.webp" alt={t('common.locked')} class="px-option-icon"
+                         onerror={(e) => e.currentTarget.outerHTML = '🔒'}>
+                {:else if o.key}
+                    <kbd class="px-key">{o.key}</kbd>
+                {/if}
+                {#if o.opt.checkPool && !o.locked}
+                    <img src="assets/img/party/{o.opt.checkPool}.webp" alt="" class="px-option-icon"
+                         onerror={(e) => e.currentTarget.remove()}>
+                {/if}
+                <span class="px-option-text">{o.opt.t}
+                    {#if o.locked}<span class="px-option-why">{o.locked}</span>{/if}
+                </span>
+                {#if o.consumes}<span class="px-option-cost">−{o.consumes}</span>{/if}
+                {#if o.continues}<span class="px-option-more" aria-hidden="true">...</span>{/if}
+            </button>
+        {/each}
+    </div>
+</div>

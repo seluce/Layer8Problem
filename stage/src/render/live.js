@@ -43,7 +43,35 @@ window.addEventListener('resize', resize);
 export const cam = { x: 160, y: 100, z: 1, ride: 0 }, camT = { x: 160, y: 100, z: 1, k: 2.5 };
 export function setCam(x, y, z, k = 2.5, snap = false) { Object.assign(camT, { x, y, z, k }); if (snap) Object.assign(cam, { x, y, z }); }
 export const BUILDING = { x0: X_LEFT, y0: Y_TOP, x1: X_RIGHT, y1: Y_BOTTOM };
+// In the game the picture fills the window, whatever its shape, and the
+// interface stands on it: `frame` is how much of each edge it covers, in
+// canvas pixels. The camera then means the middle of what is left free, so a
+// card along the foot lifts the scene instead of covering it, and it comes
+// only as near as 320 by 180 of the world, divided by the zoom, still go into
+// the free part (FIT: in height a little less, floor and ceiling are what
+// goes first). Off - the director's page, the benches - the picture is the
+// 16:9 it always was.
+export const frame = { on: false, top: 0, right: 0, bottom: 0, left: 0 };
+export const FIT = 0.9;
+const EARTH = 20;                     // rows of bare earth at the foot of the house
+function frameView() {
+  const fw = Math.max(80, out.width - frame.left - frame.right), fh = Math.max(60, out.height - frame.top - frame.bottom);
+  const set = setAt(cam.y), b = set ? setBounds(set) : BUILDING;
+  // never so far back that the picture is wider than the house and its street
+  const s = Math.max(set ? 0 : out.width / (b.x1 - b.x0), Math.min(fw * cam.z / 320, fh * cam.z / (180 * FIT)));
+  const vw = out.width / s, vh = out.height / s;
+  // What a card covers along the foot may lie outside the world: below the
+  // basement there is more earth (render). Nothing else may, for neither the
+  // bar at the top nor the phone covers the whole edge it stands at.
+  const along = (c, lead, free, size, lo, hi) => (free >= hi - lo ? (lo + hi) / 2 - lead - free / 2 : Math.max(lo - lead, Math.min(hi - lead - free, c - lead - free / 2)));
+  const aside = along(cam.x + cam.ride, frame.left / s, fw / s, vw, b.x0, b.x1);
+  const x0 = set ? aside : Math.max(b.x0, Math.min(b.x1 - vw, aside));
+  const down = along(cam.y, frame.top / s, fh / s, vh, b.y0, b.y1);
+  const y0 = set ? down : Math.max(b.y0, down);
+  return { x0, y0, vw, vh, s, set, b };
+}
 export function view() {
+  if (frame.on) return frameView();
   const vw = 320 / cam.z, vh = 180 / cam.z;
   // the world is the whole building, or the set the camera was cut to (a
   // room below it that no view of the house reaches); a view wider than
@@ -231,7 +259,7 @@ export function drawLive(t) {
   if (W.printer === 'jam') { rect(415, 95, 9, 6, INK); rect(416, 96, 7, 4, '#f4f4ef'); rect(417, 97, 4, 1, '#8a8f99'); }
   if (W.power <= 0) {
     text3(lx, 'TICKETS', 594, 60, '#7fe3ff');
-    if (Math.floor(clock / 3) % 2) text3(lx, '#4711', 594, 66, '#f2a23a'); else text3(lx, 'OPEN ' + Math.round(vals.tickets), 594, 66, Math.round(vals.tickets) > 6 ? '#ff6b5a' : '#7fe3ff');
+    if (Math.floor(clock / 3) % 2) text3(lx, '#4711', 594, 66, '#f2a23a'); else text3(lx, 'OPEN ' + (W.hideTickets ? '?' : Math.round(vals.tickets)), 594, 66, !W.hideTickets && Math.round(vals.tickets) > 6 ? '#ff6b5a' : '#7fe3ff');
     for (let y = 77; y < 116; y += 6) { rect(864, y, 1, 1, Math.sin(t * 7 + y) > 0 ? '#5dff8a' : '#1f5a32'); rect(867, y, 1, 1, Math.sin(t * 5 + y * 3) > 0.3 ? '#f2a23a' : '#5a3a10'); }
   }
   if (W.coat) { rect(822, 71, 7, 20, INK); rect(823, 72, 5, 18, '#7a6650'); rect(824, 74, 3, 1, '#5a4a38'); }
@@ -365,12 +393,20 @@ export function render(t) {
   ox.fillStyle = '#0d1222'; ox.fillRect(0, 0, out.width, out.height);
   ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = 'high';
   ox.drawImage(mid, 0, 0, iw * Kp, ih * Kp, (sx0 - v.x0) * v.s, (sy0 - v.y0) * v.s, iw * v.s, ih * v.s);
+  // a card along the foot lifts a scene in the basement: more of the earth
+  // under it, the last rows of the house again and again
+  const deeper = frame.on && !v.set && v.y0 + v.vh > Y_BOTTOM;
+  if (deeper) {
+    ox.imageSmoothingEnabled = false;
+    for (let y = Y_BOTTOM; y < v.y0 + v.vh; y += EARTH) ox.drawImage(wo, sx0 - b.x0, Y_BOTTOM - EARTH - b.y0, iw, EARTH, (sx0 - v.x0) * v.s, (y - v.y0) * v.s, iw * v.s, EARTH * v.s + 1);
+    ox.imageSmoothingEnabled = true;
+  }
   drawSoft(v);
 
   const L = [...lightsNow(t), ...houseLights(v, t), ...(v.set ? setLights(v.set, t) : [])], margin = 160;
   lmx.globalCompositeOperation = 'source-over'; lmx.clearRect(0, 0, lm.width, lm.height);
   lmx.fillStyle = `rgba(6,9,24,${darkNow()})`;
-  const [wx0, wy0] = v.set ? toOut(b.x0, b.y0, v) : toOut(-6, worldY('roof', 112), v), [wx1, wy1] = v.set ? toOut(b.x1, b.y1, v) : toOut(WW + 6, Y_BOTTOM, v);
+  const [wx0, wy0] = v.set ? toOut(b.x0, b.y0, v) : toOut(-6, worldY('roof', 112), v), [wx1, wy1] = v.set ? toOut(b.x1, b.y1, v) : toOut(WW + 6, deeper ? v.y0 + v.vh : Y_BOTTOM, v);
   lmx.fillRect(wx0 / 2, wy0 / 2, (wx1 - wx0) / 2, (wy1 - wy0) / 2);
   lmx.globalCompositeOperation = 'destination-out';
   const vis = l => l.x + l.r > v.x0 - margin && l.x - l.r < v.x0 + v.vw + margin && l.y + l.r > v.y0 - margin && l.y - l.r < v.y0 + v.vh + margin;
@@ -455,7 +491,7 @@ export function drawInset(v, t) {
   mx.imageSmoothingEnabled = false;
   mx.drawImage(wo, sx - b.x0, sy - b.y0, iw, ih, 0, 0, iw * K, ih * K);
   const pw = Math.round(pv.vw * pv.s), ph = Math.round(pv.vh * pv.s), pad = Math.round(out.width * INSET.pad);
-  const X = INSET.corner[1] === 'l' ? pad : out.width - pad - pw, Y = INSET.corner[0] === 'b' ? out.height - pad - ph : pad;
+  const X = INSET.corner[1] === 'l' ? frame.left + pad : out.width - frame.right - pad - pw, Y = INSET.corner[0] === 'b' ? out.height - frame.bottom - pad - ph : frame.top + pad;
   const edge = Math.max(2, Math.round(out.width / 420));
   ox.save();
   ox.globalCompositeOperation = 'source-over'; ox.globalAlpha = pip.a;
@@ -469,6 +505,9 @@ export function drawInset(v, t) {
   ox.restore();
 }
 
-// a cut: the picture dips to black, the callback moves the camera (or the scene) unseen
-export const fade = { v: 0, dir: 0, cb: null };
-export function cut(f) { fade.dir = 1; fade.cb = f; }
+// a cut: the picture dips to black, the callback moves the camera (or the
+// scene) unseen. `out` and `in` are its two halves in seconds; a cut that
+// passes time (src/embed.js leapStage) is slower than one that changes place.
+export const CUT = { out: 0.12, in: 0.22 };
+export const fade = { v: 0, dir: 0, cb: null, ...CUT };
+export function cut(f, pace = CUT) { fade.dir = 1; fade.cb = f; fade.out = pace.out; fade.in = pace.in; }

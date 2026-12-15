@@ -166,6 +166,8 @@ const tutorial = {
         
         this.isActive = true;
         this.step = 1;
+        // The lesson points at the classic look (engine_stage.stageFits).
+        engine.stageSync();
         
         engine.state.activeEvent = false; 
         engine.state.morningMoodShown = true; 
@@ -207,6 +209,7 @@ const tutorial = {
         engine.state.tutorialStep = null;
         engine.state.morningMoodShown = false;
         engine.state.activeEvent = false;
+        engine.stageSync();        // the lesson is over: whichever look the player has
         
         engine.state.activeNews = null;
         if (typeof engine.renderHeader === 'function') engine.renderHeader();
@@ -510,6 +513,7 @@ const tutorial = {
         engine.state.tutorialUnlocked = null;
 
         engine.softReset();
+        engine.stageSync();        // after it: the lesson's day is not one to show
     },
 
     debug: function() {

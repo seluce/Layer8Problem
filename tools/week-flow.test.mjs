@@ -2,7 +2,7 @@
 // modules, with the UI and audio layers stubbed out.
 // Run: node --conditions browser --import ./test/register.mjs test/week-flow.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 // --- browser shims -----------------------------------------------------------
@@ -149,6 +149,8 @@ const engine = {
     // the real one rather than a stub that would answer whatever suits. It
     // only answers honestly because isOverlayOpen above does.
     windowOverTerminal: ui.windowOverTerminal,
+    // Whether the window is a phone's: the pixel look asks it.
+    PHONE_LAYOUT: ui.PHONE_LAYOUT, phoneLayout: ui.phoneLayout,
     // The two windows the side panel keeps once a scene has opened them
     // (7.1). The real ones: they touch the state, the archive and the stubbed
     // overlay. Only the intranet's page is left out - it needs the DOM - and
@@ -4518,6 +4520,19 @@ await ok('The day starter is a registered timer', () => {
     assert.equal(state.bootTimer, null, 'clearDayTimers cannot reach it');
 });
 
+await ok('A headline ends with the clock that takes it down', () => {
+    // Up to the pixel look nobody saw it: the classic line has no ground, so a
+    // headline that had run through stood there as nothing. With its clock
+    // stopped at the end of the day it stayed until the next one, and the
+    // pixel look showed its empty strip over the end screen.
+    resetState();
+    state.activeNews = { msg: 'probe headline' };
+    state.newsTimer = setTimeout(() => {}, 60000);
+    engine.clearDayTimers();
+    assert.equal(state.newsTimer, null);
+    assert.equal(state.activeNews, null, 'the headline outlives the clock that removes it');
+});
+
 await ok('A browser that refuses its storage still boots', async () => {
     // Some browsers throw on the mere mention of localStorage: site data
     // blocked, some private modes, third-party storage blocked for a game
@@ -8508,8 +8523,8 @@ console.log('GlobalCorp FM:');
         // A live region standing at all times: one that comes with its text
         // is not reliably read. So outside the sign's own {#if}.
         const region = header.indexOf('<span class="sr-only" role="status">{say}</span>');
-        assert.ok(region > 0, 'the station has no live region');
-        assert.ok(region < header.indexOf('{#if look}'), 'the live region comes and goes with the sign');
+        assert.ok(region > 0 && header.includes('{#if look '), 'the station has no live region');
+        assert.ok(region < header.indexOf('{#if look '), 'the live region comes and goes with the sign');
         // It says ready and asked, never ON AIR, which the spot says itself.
         const say = header.slice(header.indexOf('const say = $derived('), header.indexOf('function press'));
         assert.match(say, /station === 'ready'/);
@@ -8601,7 +8616,7 @@ console.log('The pixel stage:');
     const recording = {
         gameStage: {
             startDay: (o) => { told.push(['startDay', o]); minute = 450; },
-            advance: (m) => { told.push(['advance', m]); minute += m; },
+            values: (v) => told.push(['values', v]),
             endDay: () => told.push(['endDay']),
             event: (step, id, info) => told.push(['event', step, id, info]),
             mail: (step, id, sender) => told.push(['mail', step, id, sender]),
@@ -8610,6 +8625,8 @@ console.log('The pixel stage:');
         playStage: (on) => told.push(['play', on]),
         stageMinute: () => minute,
         jumpStage: (m) => { told.push(['jump', m]); minute += m; },
+        leapStage: (m, close = null) => { told.push(['leap', m, close]); minute += m; },
+        watchStage: (how) => told.push(['watch', how]),
         stageLanguage: (l) => told.push(['lang', l]),
         mountStage: () => {},
     };
@@ -8618,7 +8635,7 @@ console.log('The pixel stage:');
         resetState();
         told.length = 0;
         Object.assign(stageRun, { mod: recording, loading: null, day: false, open: null, pick: null });
-        state.stageEnabled = true;
+        state.stageEnabled = true; state.stageWatching = null; state.stageScene = null;
     };
 
     await ok('The stage follows the day by ids: open, answer, idle, mail, evening', async () => {
@@ -8634,7 +8651,7 @@ console.log('The pixel stage:');
         assert.equal(state.stageLive, true, 'the terminal was not switched to the stage');
 
         // An event: its place and cast, then the answer with the option's
-        // own numbers - and the minutes are played when the player goes on.
+        // own numbers - and the minutes pass when the player goes on.
         const ev = DB.reputation.find(e => e.char && e.opts?.length > 1);
         engine.stageOpen(ev, 'rep');
         const open = steps('event').at(-1);
@@ -8643,7 +8660,9 @@ console.log('The pixel stage:');
         assert.equal(open[3].char, ev.char);
         // From its 7:30 to wherever the morning left the game's clock (a
         // mood may cost time).
-        assert.equal(steps('advance')[0]?.[1], state.time - 450, 'the stage did not catch up with the game\'s clock');
+        assert.equal(steps('jump')[0]?.[1], state.time - 450, 'the stage did not catch up with the game\'s clock');
+        assert.ok(told.indexOf(steps('jump')[0]) < told.indexOf(open), 'the minutes were played over the scene that had opened');
+        assert.deepEqual(state.stageScene, { char: ev.char, type: 'rep' }, 'the result would not know whose portrait it shows');
 
         const opt = { r: 'Test.', m: 20, l: 5, a: -3, b: 0, rep: { [ev.char]: 1 }, rem: 'stress_ball' };
         engine.stagePick({ index: 1 });
@@ -8653,8 +8672,11 @@ console.log('The pixel stage:');
         assert.deepEqual(answer[3], { index: 1, m: 20, l: 5, a: -3, b: 0, rep: opt.rep, loot: false, item: 'stress_ball' });
 
         engine.stageFollow('idle');
-        assert.deepEqual(steps('event').at(-1).slice(1, 3), ['close', ev.id], 'going on did not close the scene');
-        assert.equal(steps('advance').at(-1)[1], 20, 'the stage did not play the answer\'s minutes');
+        // In one go and in the dark: closed and fast-forwarded in the open,
+        // everybody raced home past the player (the play test of 15.12.2026).
+        assert.deepEqual(steps('leap').at(-1), ['leap', 20, ev.id], 'going on did not close the scene and pass the answer\'s minutes');
+        assert.equal(steps('event').filter(c => c[1] === 'close').length, 0, 'the scene was closed in the open');
+        assert.equal(state.stageScene, null);
 
         // An emergency that runs out is a fail, not an answer.
         engine.stageOpen({ id: 'boss_probe' }, 'boss');
@@ -8710,6 +8732,11 @@ console.log('The pixel stage:');
             [ev, 'triggerEmail', "stageMail?.('arrive')"],
             [ev, 'resolveEmail', "stageMail?.(timeout ? 'expire' : 'answer')"],
             [ev, 'closeEmail', "stageMail?.('close')"],
+            [ev, 'handleSideQuest', "stageOpen?.(ev, 'sidequest')"],
+            [ev, 'handlePhoneChoice', 'stagePick?.({ result: nextId })'],
+            [ev, 'handlePhoneChoice', 'stageAnswer?.(res)'],
+            [ev, 'handlePhoneChoice', "stageFollow?.('idle')"],
+            [ui, 'updateUI', 'stageValues?.()'],
             [core, 'init', 'stageBoot?.('],
             [core, 'finishGame', 'stageEndDay?.('],
             [ui, '_setTerminal', 'stageFollow?.(extra?.mode)'],
@@ -8718,6 +8745,9 @@ console.log('The pixel stage:');
         ];
         const missing = WHERE.filter(([src, fn, call]) => !bodyOf(src, fn).includes(call)).map(([, fn, call]) => `${fn}: ${call}`);
         assert.deepEqual(missing, [], 'the stage is not told here');
+        // A chat ends in two ways, and the terminal was idle behind it.
+        assert.equal(bodyOf(ev, 'handlePhoneChoice').split("stageFollow?.('idle')").length - 1, 2,
+            'one way out of a chat leaves its scene standing');
         assert.match(srcOf('src/engine.js'), /onLanguageChange\(\(\) => \{[^}]*engine\.stageLanguage\(\)/, 'a language switch does not reach the stage');
     });
 
@@ -8731,11 +8761,170 @@ console.log('The pixel stage:');
         const missing = [...asked].filter(n => !exported.has(n));
         assert.deepEqual(missing, [], 'the bridge calls what the stage does not export');
         assert.ok(asked.size >= 5, 'the bridge reads no stage functions - the pattern above broke');
-        const facade = embed.match(/export const gameStage = \{([^}]*)\}/)?.[1] ?? '';
-        const offered = new Set(facade.split(',').map(s => s.trim()).filter(Boolean));
+        // The facade's members, at its own depth: `name: ...` or a bare name.
+        const from = embed.indexOf('export const gameStage = {');
+        const facade = embed.slice(from, embed.indexOf('\n};', from)).split('\n').slice(1);
+        const offered = new Set(facade.flatMap(l => /^  \w+:/.test(l) ? [l.match(/^  (\w+):/)[1]] : l.split(',').map(x => x.trim()).filter(Boolean)));
         const needed = new Set([...bridge.matchAll(/gameStage\.(\w+)/g)].map(m => m[1]));
         assert.deepEqual([...needed].filter(n => !offered.has(n)), [], 'the bridge asks gameStage for what it does not carry');
         assert.ok(needed.size >= 6);
+    });
+
+    await ok('A chat in the phone is a scene too, and is over with the chat', async () => {
+        await ensure('sidequests');
+        fresh();
+        state.time = 480;
+        engine.stageNewDay();
+        const ev = DB.sidequests.find(e => e.kind === 'phone' && e.char && engine.storyGateOpen(e));
+        const rest = DB.sidequests.splice(0, DB.sidequests.length, ev);
+        try { engine.handleSideQuest(); } finally { DB.sidequests.splice(0, 1, ...rest); }
+        assert.deepEqual(steps('event').at(-1)?.slice(1, 3), ['open', ev.id], 'the stage does not know who is writing');
+        // A mail answered meanwhile closes over an idle terminal: a leap here
+        // takes the camera off Müller and his phone, with the chat still open.
+        state.terminal.mode = 'idle';
+        state.email = { id: 'probe_mail' };
+        state.time += 2;
+        const before = steps('leap').length;
+        engine.stageMail('close');
+        state.email = null;
+        assert.equal(steps('leap').length, before, 'the mail took the camera out of the chat');
+        // Over on a timer; the terminal was idle behind it all along, so
+        // nothing else would tell the stage. The mail's minutes come with it.
+        state.time += 10;
+        engine.stageFollow('idle');
+        assert.deepEqual(steps('leap').at(-1), ['leap', 12, ev.id]);
+        state.activeEvent = false;
+    });
+
+    await ok('The stage knows how Müller is doing', () => {
+        fresh();
+        state.time = 480;
+        engine.stageNewDay();
+        Object.assign(state, { fl: 12, al: 88, cr: 40, tickets: 7 });
+        state.archive.doors = ['board'];
+        state.inventory = [{ id: 'mixtape' }];
+        engine.stageValues();
+        assert.deepEqual(steps('values').at(-1)[1], { l: 12, a: 88, b: 40, tickets: 7, hideTickets: false,
+            found: { board: true, intranet: false }, items: { stapler: false, mixtape: true, catpic: false } });
+        state.archive.doors = ['intranet']; state.inventory = []; state.blindTickets = true;
+        engine.stageValues();
+        state.blindTickets = false;
+        assert.equal(steps('values').at(-1)[1].hideTickets, true, 'the board in the IT room tells what the setting hides');
+        assert.deepEqual(steps('values').at(-1)[1].found, { board: false, intranet: true });
+        assert.equal(steps('values').at(-1)[1].items.mixtape, false);
+        // and what it reads by name is there to be read
+        for (const id of ['golden_stapler', 'mixtape', 'cat_pic']) assert.ok(DB.items[id], `no item ${id}`);
+    });
+
+    await ok('Looking around: only between two scenes, and the work waits meanwhile', async () => {
+        fresh();
+        state.time = 480;
+        engine.stageNewDay();
+        state.terminal = { mode: 'idle' };
+        state.activeEvent = true;
+        engine.stageWatch({ who: 'kevin' });
+        assert.equal(state.stageWatching, null, 'the player left an open event standing');
+        state.activeEvent = false;
+        engine.stageWatch({ who: 'kevin' });
+        assert.deepEqual(state.stageWatching, { who: 'kevin' });
+        assert.deepEqual(steps('watch').at(-1), ['watch', { who: 'kevin' }]);
+
+        // A mail waits for the player to come back, as for any window.
+        clearTimeout(state.emailDelayTimer);
+        await engine.triggerEmail('mail_cake_1');
+        assert.equal(state.isEmailOpen, false, 'a mail dropped onto somebody who is looking around');
+        assert.ok(state.emailDelayTimer, 'the mail was lost instead of waiting');
+        clearTimeout(state.emailDelayTimer); state.emailDelayTimer = null;
+
+        engine.stageWatch(null);
+        assert.equal(state.stageWatching, null);
+        assert.deepEqual(steps('watch').at(-1), ['watch', null]);
+
+        // The keys: the four actions are off the screen meanwhile, and Escape
+        // comes back before it opens the menu.
+        const shell = srcOf('src/engine.js');
+        assert.match(shell, /!engine\.windowOverTerminal\(\) && !engine\.state\.stageWatching\)/, 'Q/W/E/R start an event behind the watching');
+        const esc = shell.indexOf('engine.stageWatch(null)'), menu = shell.indexOf("else if (isVisible('settings-modal'))");
+        assert.ok(esc > 0 && menu > esc, 'Escape opens the menu over the watching');
+    });
+
+    await ok('The pixel look is on only where it fits, and a scene survives the change', () => {
+        fresh();
+        state.time = 480;
+        engine.stageNewDay();
+        assert.equal(state.stageLive, true);
+        const phoneLayout = engine.phoneLayout, lesson = engine.lesson;
+        const ev = DB.coffee.find(e => e.opts?.length);
+        state.activeEvent = true; state.currentEventId = ev.id; state.currentEventType = 'coffee';
+        engine.stageOpen(ev, 'coffee');
+        engine.phoneLayout = () => true;
+        engine.stageSync();
+        assert.equal(state.stageLive, false, 'a narrow window kept the pixel look');
+        engine.phoneLayout = phoneLayout;
+        state.morningMoodShown = true;
+        told.length = 0;
+        engine.stageSync();
+        assert.equal(state.stageLive, true);
+        assert.deepEqual(steps('event').at(-1)?.slice(1, 3), ['open', ev.id], 'back in the middle of an event, the stage shows an empty floor');
+        engine.lesson = { isActive: true };
+        engine.stageSync();
+        assert.equal(state.stageLive, false, 'the tutorial points at the classic look');
+        engine.lesson = lesson;
+        state.activeEvent = false; state.currentEventId = null; state.morningMoodShown = false;
+        // and the tutorial says so at both of its ends
+        const lessons = srcOf('src/tutorial.js');
+        assert.ok(lessons.split('engine.stageSync()').length - 1 >= 3, 'the tutorial does not hand the look back');
+    });
+
+    await ok('The pixel look answers to the same keys and the same names', () => {
+        const part = (f) => srcOf(`src/components/stage/${f}.svelte`);
+        // What the keyboard looks for (src/engine.js), and the numbers that
+        // float off the bars (engine_ui.showFloatingText).
+        assert.match(part('StageEvent'), /<button data-option /, 'the number keys find no answers');
+        for (const f of ['StageResult', 'StageMorning']) assert.match(part(f), /<button data-continue /, `${f}: the confirm key finds no button`);
+        for (const f of ['StageRadio', 'StageSigns']) assert.match(part(f), /data-fm-station/, `${f}: Space would press the terminal past the radio`);
+        assert.match(part('StageHud'), /id="val-\{bar\.id\}"/);
+        for (const id of ['fl', 'al', 'cr']) assert.ok(part('StageHud').includes(`id: '${id}'`), `no bar ${id}`);
+        const bar = srcOf('src/components/ActionBar.svelte');
+        for (const [, id] of bar.matchAll(/id: '(btn-\w+)'/g)) assert.ok(part('StageSigns').includes(`'${id}'`), `the pixel look has no ${id}`);
+
+        // Where the signs hang and whom one can go along with, by the names
+        // the stage uses: an unknown one is a button without a place.
+        const embed = srcOf('stage/src/embed.js');
+        const things = embed.slice(embed.indexOf('export const STAGE_THINGS'), embed.indexOf('\n};', embed.indexOf('export const STAGE_THINGS')));
+        const places = new Set([...things.matchAll(/^  (\w+):/gm)].map(m => m[1]));
+        const asked = [...part('StageSigns').matchAll(/\bat: '(\w+)'/g)].map(m => m[1]);
+        assert.equal(asked.length, 7);
+        assert.deepEqual(asked.filter(a => !places.has(a)), []);
+        const people = part('StageWatch').match(/const PEOPLE = \[([^\]]+)\]/)[1].match(/\w+/g);
+        const words = ['de', 'en'].map(l => srcOf(`stage/src/text/${l}.js`));
+        for (const who of people) {
+            assert.ok(existsSync(new URL(`../public/assets/img/chars/${who}.webp`, import.meta.url)), `no portrait of ${who}`);
+            assert.ok(words.every(w => w.includes(`'label.${who}'`)), `the stage has no name for ${who} in one of the languages`);
+        }
+    });
+
+    await ok('The pixel look\'s stylesheet touches nothing of the classic one', () => {
+        // It stands outside every layer, so a rule without the mark would
+        // outrank the classic look's utilities on every page.
+        const css = srcOf('src/stage.css').replace(/\/\*[\s\S]*?\*\//g, '');
+        const OWN = /^(?:html(?:\.[\w-]+|:is\([^)]*\)) )?(?:body\.stage-|\.px-|#px-|#stage-|\.stage-)/;
+        const stray = [];
+        // split on commas outside brackets: `:is(.a, .b)` is one selector
+        const split = (list) => list.split(/,(?![^(]*\))/).map(x => x.trim()).filter(Boolean);
+        for (const [, head] of css.matchAll(/([^{}]+)\{/g)) {
+            const sel = head.trim();
+            if (sel.startsWith('@') || /^[\d.]+%$/.test(sel)) continue;
+            for (const one of split(sel)) if (!OWN.test(one)) stray.push(one);
+        }
+        assert.deepEqual(stray, [], 'these reach the classic look');
+        // and the containers it takes apart are there, by the ids it knows
+        const page = srcOf('index.html');
+        const wanted = new Set([...css.matchAll(/body\.stage-live #([\w-]+)/g)].map(m => m[1]));
+        const drawn = ['app-actions', 'phone-notification', 'px-watch', 'inv-badge', 'news-fade'];
+        const gone = [...wanted].filter(id => !drawn.includes(id) && !page.includes(`id="${id}"`));
+        assert.deepEqual(gone, [], 'index.html has none of these');
+        assert.ok(wanted.size > 10);
     });
 
     await ok('Switched off, the stage hears nothing and the reset hands it back to the default', () => {

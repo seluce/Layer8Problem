@@ -14,6 +14,7 @@
     import { renderRecipe } from '../engine/recipe.js';
     import ReadButton from './ReadButton.svelte';
     import ResultPills from './ResultPills.svelte';
+    import StageResult from './stage/StageResult.svelte';
 
     const view = $derived(state.terminal.result ?? {});
 
@@ -33,48 +34,36 @@
             href: /^https?:\/\//.test(chunk) ? chunk : null
         }))
     );
-
-    // With the pixel stage on, the result stands along the terminal's foot
-    // and the faces it puts on show above it (EventView.svelte has the reason).
-    const CARD       = 'w-full max-w-2xl text-left fade-in my-auto shrink-0 mx-auto p-4 md:p-6';
-    const CARD_STAGE = 'w-full max-w-2xl lg:max-w-3xl text-left fade-in my-auto lg:mb-0 shrink-0 mx-auto p-4 lg:p-3';
-    const onStage = $derived(state.stageLive);
-    const HEAD       = 'flex items-center gap-3 mb-4 border-b border-slate-600 pb-3';
-    const HEAD_STAGE = 'flex items-center gap-3 mb-4 lg:mb-2 border-b border-slate-600 pb-3 lg:pb-2';
-    const BOX       = 'bg-black/40 p-5 rounded-lg border-l-4 border-emerald-500/60 shadow-inner';
-    const BOX_STAGE = 'bg-black/40 p-5 lg:p-3 rounded-lg border-l-4 border-emerald-500/60 shadow-inner';
-    const TEXT       = 'italic text-slate-300 text-lg leading-relaxed font-serif break-words hyphens-auto';
-    const TEXT_STAGE = 'italic text-slate-300 text-lg lg:text-base leading-relaxed font-serif break-words hyphens-auto';
-    const PILLS       = 'flex flex-wrap items-center gap-2 mt-4';
-    const PILLS_STAGE = 'flex flex-wrap items-center gap-2 mt-4 lg:mt-2';
-    const GO       = 'text-white w-full py-3.5 mt-6 rounded-lg font-bold uppercase tracking-wider transition-all shadow-lg';
-    const GO_STAGE = 'text-white w-full py-3.5 lg:py-2.5 mt-6 lg:mt-3 rounded-lg font-bold uppercase tracking-wider transition-all shadow-lg';
 </script>
 
-<div class="{onStage ? CARD_STAGE : CARD}
-            bg-slate-900 border border-emerald-500/40 rounded-xl
+{#if state.stageLive}
+<StageResult {view} {parts} {canRead} />
+{:else}
+<div class="w-full max-w-2xl text-left fade-in my-auto shrink-0 mx-auto
+            bg-slate-900 border border-emerald-500/40 rounded-xl p-4 md:p-6
             shadow-[0_0_12px_rgba(16,185,129,0.12)]">
 
-    <div class={onStage ? HEAD_STAGE : HEAD}>
+    <div class="flex items-center gap-3 mb-4 border-b border-slate-600 pb-3">
         <img src="assets/img/ui/ui_result.webp" alt=""
              width="28" height="28" class="w-7 h-7 shrink-0 select-none"
              onerror={(e) => e.currentTarget.outerHTML = '<span class="text-2xl shrink-0">📋</span>'}>
         <span class="text-emerald-500 font-black uppercase tracking-widest text-sm">{t('result.title')}</span>
     </div>
 
-    <div class={onStage ? BOX_STAGE : BOX}>
-        <p class={onStage ? TEXT_STAGE : TEXT}>{#each parts as part}{#if part.href}<a href={part.href} target="_blank" rel="noopener noreferrer" class="text-blue-400 underline hover:text-blue-300 not-italic">{part.text}</a>{:else}{part.text}{/if}{/each}</p>
+    <div class="bg-black/40 p-5 rounded-lg border-l-4 border-emerald-500/60 shadow-inner">
+        <p class="italic text-slate-300 text-lg leading-relaxed font-serif break-words hyphens-auto">{#each parts as part}{#if part.href}<a href={part.href} target="_blank" rel="noopener noreferrer" class="text-blue-400 underline hover:text-blue-300 not-italic">{part.text}</a>{:else}{part.text}{/if}{/each}</p>
     </div>
 
     <!-- items-center: the button is a little taller than a pill, and the
          default stretch would have grown every pill to its height. -->
-    <div class={onStage ? PILLS_STAGE : PILLS}>
+    <div class="flex flex-wrap items-center gap-2 mt-4">
         <ResultPills m={view.m} tickets={view.tickets} l={view.l} a={view.a} b={view.b} />
         {#if canRead}<span class="ml-auto"><ReadButton /></span>{/if}
     </div>
 
     <button data-continue onclick={() => engine.runAction({ fn: view.action })}
-            class="{view.buttonColor} {onStage ? GO_STAGE : GO}">
+            class="{view.buttonColor} text-white w-full py-3.5 mt-6 rounded-lg font-bold uppercase tracking-wider transition-all shadow-lg">
         {t(view.buttonKey ?? 'terminal.btn.continue')}
     </button>
 </div>
+{/if}

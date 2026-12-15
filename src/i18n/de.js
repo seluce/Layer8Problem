@@ -121,7 +121,8 @@ export const de = {
     'set.scanlines.title':       'Bildschirm-Textur',
     'set.scanlines.desc':        'Feine Rasterlinien und ein leichtes Glimmen, wie auf einem alten Röhrenmonitor. Aus ist die Fläche ruhig und glatt.',
     'set.stage.title':           'Pixelbühne',
-    'set.stage.desc':            'Hinter dem Terminal lebt die IT-Etage: wer wo sitzt, wo die Szene spielt und was eine Entscheidung tagelang im Büro hinterlässt. Aus ist das Terminal wie gewohnt.',
+    'set.stage.desc':            'Die IT-Etage füllt das ganze Fenster: wer wo sitzt, wo die Szene spielt und was eine Entscheidung tagelang im Büro hinterlässt. Aus gilt die klassische Ansicht mit dem Terminal.',
+    'set.stage.narrow':          'Ohne Wirkung: Dafür muss dein Fenster breiter sein.',
     'set.defaultDiff.title':     'Arbeitstag vorwählen',
     'set.defaultDiff.desc':      'Ein Arbeitstag startet gleich in dieser Stufe, ohne die Tageswahl davor.',
     'set.defaultWeek.title':     'Arbeitswoche vorwählen',
@@ -467,6 +468,14 @@ export const de = {
     'fm.say.ready':                'GlobalCorp FM: Spot bereit.',
     'fm.say.readyKey':             'GlobalCorp FM: Spot bereit. Taste {key} spielt ihn.',
     'fm.say.asked':                'GlobalCorp FM: Der Spot läuft, sobald der Sprecher fertig ist.',
+
+    // Looking around the building in the pixel look, while the game's clock
+    // stands (components/stage/StageWatch.svelte).
+    'stage.watch':                 'Zuschauen',
+    'stage.watch.tour':            'Rundgang',
+    'stage.watch.back':            'Zurück zur Arbeit',
+    'stage.watch.floors':          'Stockwerke',
+    'stage.watch.lost':            '{name} ist gerade unterwegs',
 
     // The small read-aloud button beside the excuse. It carries an icon and
     // no text, so these two are its tooltip and its screen-reader name - what

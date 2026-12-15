@@ -1,0 +1,392 @@
+/* THE PIXEL LOOK (src/engine/engine_stage.js, components/stage/)
+   The stage fills the window and the interface stands on it: the status bar
+   and the tools along the top, the scene's card along the foot, and between
+   two scenes the signs on the things themselves.
+
+   Two marks on the body carry all of it. `stage-live`: this look is on.
+   `stage-day`: the stage has a day to show; before one - the start screens,
+   the boot lines - the picture stays dark. `stage-boot` is the boot lines'.
+
+   WHY A FILE OF ITS OWN, AND OUTSIDE EVERY LAYER. The containers in
+   index.html belong to both looks and carry the classic one's utilities.
+   Unlayered CSS outranks every layer, so this file takes them apart and puts
+   them where the picture wants them, and with the mark gone the classic look
+   stands there untouched: nothing in it knows about this one.
+
+   Sizes are in rem like everywhere (the text size setting is the root's font
+   size). The frame is drawn with shadows and not with a border: four strips
+   that do not meet leave the corners out, which is what makes a box look
+   drawn in pixels. */
+
+/* Our own letters, see tools/make-pixel-font.mjs. One em is eight pixels of
+   the drawing: 1rem, 1.5rem and 2rem keep them square. */
+@font-face {
+    font-family: 'GlobalCorp Pixel';
+    src: url('./assets/fonts/globalcorp-pixel-regular.woff') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'GlobalCorp Pixel';
+    src: url('./assets/fonts/globalcorp-pixel-bold.woff') format('woff');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+#stage-frame, .stage-only { display: none; }
+
+body.stage-live {
+    --px-ink: #14141f;
+    --px-box: #1f2438;
+    --px-hi: #3d4666;
+    --px-lo: #161a2a;
+    --px-cream: #f3ead2;
+    --px-mute: #aeb6cf;
+    --px-sign: #efe6cf;
+    --px-rust: #8f3f2a;
+    --px-gold: #ffd166;
+    --px-led: #5dff8a;
+    --px-slot: #39425f;
+    --px-font: 'GlobalCorp Pixel', 'JetBrains Mono', monospace;
+    --px-edge: 1.25rem;
+    padding: 0;
+    background-color: #0d0f18;
+    color: var(--px-cream);
+}
+body.stage-live #stage-frame { display: block; position: fixed; inset: 0; z-index: 0; visibility: hidden; }
+body.stage-day #stage-frame { visibility: visible; }
+body.stage-live #stage-canvas { display: block; width: 100%; height: 100%; }
+
+/* ---------- the parts ---------- */
+.px-box {
+    background: var(--px-box);
+    box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink),
+                inset 0 4px 0 0 var(--px-hi), inset 0 -4px 0 0 var(--px-lo);
+}
+.px-sign {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.375rem 0.625rem 0.5rem;
+    background: var(--px-sign); color: var(--px-rust);
+    box-shadow: 0 -3px 0 0 var(--px-ink), 0 3px 0 0 var(--px-ink), -3px 0 0 0 var(--px-ink), 3px 0 0 0 var(--px-ink),
+                inset 0 -3px 0 0 #cdbf9c;
+    font: 700 1rem/1 var(--px-font); white-space: nowrap;
+}
+.px-key {
+    display: inline-flex; align-items: center; justify-content: center;
+    flex: none; min-width: 1.5rem; padding: 0.25rem 0.375rem 0.3125rem;
+    background: var(--px-slot); color: var(--px-cream);
+    box-shadow: 0 -2px 0 0 var(--px-ink), 0 2px 0 0 var(--px-ink), -2px 0 0 0 var(--px-ink), 2px 0 0 0 var(--px-ink);
+    font: 700 1rem/1 var(--px-font); pointer-events: none; user-select: none;
+}
+
+/* ---------- along the top ---------- */
+body.stage-live #stats-header {
+    position: fixed; top: var(--px-edge); left: var(--px-edge); z-index: 20;
+    display: flex; gap: 0.875rem; width: auto; height: auto; margin: 0;
+}
+.px-hud-box { display: flex; align-items: center; gap: 0.625rem; height: 3rem; padding: 0 0.75rem; }
+.px-hud-icon { width: 1.625rem; height: 1.625rem; flex: none; user-select: none; }
+.px-day { font: 700 1.5rem/1 var(--px-font); color: var(--px-mute); display: inline-flex; align-items: baseline; gap: 0.375rem; }
+.px-day small { font-size: 1rem; font-weight: 400; }
+.px-clock { font: 700 1.5rem/1 var(--px-font); color: var(--px-led); background: #0c1410; padding: 0.375rem 0.5rem 0.4375rem; }
+.px-tickets { font: 700 1.5rem/1 var(--px-font); color: var(--px-cream); }
+.px-bars { gap: 1.25rem; }
+.px-stat { position: relative; display: flex; align-items: center; gap: 0.5rem; }
+.px-bar { display: flex; gap: 2px; padding: 4px; background: var(--px-ink); }
+.px-bar i { width: 6px; height: 0.75rem; background: #2b3148; }
+.px-bar-fl i.on { background: #37c98b; }
+.px-bar-al i.on { background: #f08a3c; }
+.px-bar-cr i.on { background: #e2504a; }
+.px-value { min-width: 3.25rem; font: 700 1rem/1 var(--px-font); color: var(--px-cream); }
+/* The two one-time saves hang towards each other's outside, so that they never
+   meet: aggro's ends with its bar, the radar's begins with its own. */
+.px-mark { position: absolute; right: 0; top: calc(100% + 1.125rem); padding: 0.25rem 0.5rem 0.375rem; }
+.px-stat:last-child .px-mark { right: auto; left: 0; }
+.px-tickets.px-alarm, .px-stat.px-alarm > :not(.px-mark) { animation: px-alarm 1s steps(2, jump-none) infinite; }
+@keyframes px-alarm { 0% { opacity: 1; } 100% { opacity: 0.45; } }
+
+/* The side panel comes apart: its buttons are the tools at the top right,
+   its slots the strip at the foot, its log a drawer behind its own button. */
+body.stage-live #main-row, body.stage-live #side-column, body.stage-live #side-panel { display: contents; }
+body.stage-live #panel-tools {
+    position: fixed; top: var(--px-edge); right: var(--px-edge); z-index: 20;
+    display: flex; flex-wrap: nowrap; gap: 0; margin: 0; padding: 0; border: 0;
+    background: var(--px-box);
+    box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink),
+                inset 0 4px 0 0 var(--px-hi), inset 0 -4px 0 0 var(--px-lo);
+}
+body.stage-live #panel-tools [role="button"], body.stage-live #panel-tools button {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    width: 2.875rem; height: 3rem; padding: 0; margin: 0; border-radius: 0; background: none;
+    pointer-events: auto; cursor: pointer; transition: none;
+}
+body.stage-live #panel-tools [role="button"]:hover, body.stage-live #panel-tools button:hover { background: rgba(255, 255, 255, 0.08); }
+body.stage-live #panel-tools [role="button"] > span:not([id]), body.stage-live #panel-tools button > span:not(.px-tip):not(.px-lamp) { overflow: visible; font-size: 0; gap: 0; }
+body.stage-live #panel-tools img { display: block; width: 1.75rem; height: 1.75rem; }
+body.stage-live #log-arrow { display: none; }
+/* The label is the tool's name for a screen reader at all times, and for
+   everybody else while the mouse or the focus is on it. */
+body.stage-live #panel-tools [data-i18n], body.stage-live #panel-tools button img + span, .px-tip {
+    position: absolute; right: 0; top: calc(100% + 0.75rem); z-index: 1;
+    padding: 0.375rem 0.625rem 0.5rem; background: var(--px-sign); color: var(--px-rust);
+    box-shadow: 0 -3px 0 0 var(--px-ink), 0 3px 0 0 var(--px-ink), -3px 0 0 0 var(--px-ink), 3px 0 0 0 var(--px-ink);
+    font: 700 1rem/1.4 var(--px-font); white-space: nowrap; text-align: right;
+    opacity: 0; pointer-events: none;
+}
+body.stage-live #panel-tools :is([role="button"], button):is(:hover, :focus-visible) :is([data-i18n], img + span, .px-tip) { opacity: 1; }
+body.stage-live #inv-badge { position: absolute; right: 0; bottom: 0; }
+.px-tool-icon { width: 2rem; height: 2rem; }
+.px-tool[aria-disabled="true"] .px-tool-icon { filter: saturate(0.35) brightness(0.8); }
+.px-lamp { position: absolute; right: 0.375rem; top: 0.5rem; width: 0.5rem; height: 0.5rem; background: #4a5270; box-shadow: 0 0 0 2px var(--px-ink); }
+.px-lamp.px-ready { background: var(--px-gold); animation: px-alarm 1.2s steps(2, jump-none) infinite; }
+.px-lamp.px-asked { background: var(--px-gold); }
+.px-lamp.px-onair { background: #ff4a3d; animation: px-alarm 1.2s steps(2, jump-none) infinite; }
+
+/* The headline runs along a lit strip under the status bar, and only while
+   there is one. */
+body.stage-live #terminal-header-right {
+    position: fixed; inset: auto; top: calc(var(--px-edge) + 4rem); left: var(--px-edge); z-index: 19;
+    width: min(44rem, 100vw - 2 * var(--px-edge));
+    font: 400 1rem/1 var(--px-font); text-shadow: none; color: var(--px-gold);
+}
+/* lower while one of the two signs hangs under the bars */
+body.stage-live:has(.px-mark) #terminal-header-right { top: calc(var(--px-edge) + 6.25rem); }
+body.stage-live #terminal-header-right .news-fade { height: 2rem; padding: 0 0.75rem; background: #0c1018; box-shadow: 0 0 0 4px var(--px-ink); }
+body.stage-live #terminal-header-right .news-fade span { color: var(--px-gold); font-weight: 400; letter-spacing: 0; }
+
+/* ---------- the card along the foot ---------- */
+body.stage-live #terminal {
+    position: fixed; inset: auto 0 0 0; z-index: 10; display: block; min-height: 0; padding: 0 !important;
+    overflow: visible; background: none; border: 0; box-shadow: none; pointer-events: none;
+}
+body.stage-live #terminal-content {
+    position: absolute; left: 0; right: 0; bottom: 0; display: block; min-height: 0;
+    width: auto; max-width: 104rem; margin: 0 auto; padding: 0 clamp(1.25rem, 3.5vw, 4rem) 1.5rem;
+    opacity: 1; text-align: left; background: none; border: 0; box-shadow: none;
+}
+body.stage-live #terminal-content:empty { padding: 0; }
+.px-card {
+    position: relative; pointer-events: auto;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, clamp(21rem, 35%, 34rem));
+    gap: 1.625rem; align-items: start; padding: 1.5rem 1.625rem;
+    /* A last resort, for the largest text in the smallest window that gets
+       this look: there two of 1,164 scenes are taller, nowhere else one. */
+    max-height: calc(100vh - 8rem); overflow-y: auto;
+}
+.px-card-result { grid-template-columns: auto minmax(0, 1fr) auto; }
+/* the gala's foyer: six stations, two in a row */
+.px-card:has(.px-options-many) { grid-template-columns: auto minmax(0, 1fr) minmax(0, 48%); }
+.px-portrait { display: flex; flex-direction: column; align-items: center; padding: 4px; }
+.px-portrait-box {
+    width: 8.75rem; height: 8.75rem; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background: var(--px-slot); box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink);
+}
+.px-portrait-face { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); }
+.px-portrait-icon { width: 5rem; height: 5rem; }
+.px-portrait-initials { font: 700 3rem/1 var(--px-font); color: var(--px-cream); }
+/* Over the portrait's lower edge, and the column is as wide as the name. */
+.px-portrait-name { position: relative; margin-top: -0.75rem; max-width: 12rem; white-space: normal; text-align: center; }
+
+.px-prose { min-width: 0; }
+.px-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; min-height: 1.75rem; margin-bottom: 0.25rem; }
+.px-kind { font: 700 1rem/1 var(--px-font); text-transform: uppercase; }
+.px-tag { padding: 0.1875rem 0.375rem 0.25rem; background: var(--px-ink); color: var(--px-mute); font: 400 1rem/1 var(--px-font); }
+.px-aside { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; }
+.px-aside button {
+    min-height: 1.75rem; padding: 0.25rem 0.625rem; border: 0; border-radius: 0; background: var(--px-slot); color: var(--px-cream);
+    box-shadow: 0 -2px 0 0 var(--px-ink), 0 2px 0 0 var(--px-ink), -2px 0 0 0 var(--px-ink), 2px 0 0 0 var(--px-ink);
+    font: 400 1rem/1 var(--px-font); white-space: nowrap;
+}
+.px-aside button:hover { background: #4a5578; }
+.px-title { margin: 0 0 0.5rem; color: var(--px-gold); font: 700 1.5rem/1.35 var(--px-font); overflow-wrap: break-word; }
+.px-text { color: var(--px-cream); font-size: 1.0625rem; line-height: 1.5; overflow-wrap: break-word; hyphens: auto; }
+.px-text-long { font-size: 0.9375rem; line-height: 1.45; }
+.px-link { color: #8cc2ff; text-decoration: underline; }
+.px-terms { margin-top: 0.875rem; padding: 0.5rem 0.75rem; background: var(--px-ink); color: var(--px-mute); font-size: 0.9375rem; }
+
+.px-options { display: flex; flex-direction: column; gap: 0.75rem; padding: 3px; min-width: 0; }
+.px-options-many { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.px-option {
+    display: flex; align-items: center; gap: 0.75rem; width: 100%; min-width: 0; min-height: 2.875rem; padding: 0.5rem 0.75rem;
+    background: #2c3350; color: var(--px-cream); text-align: left; font-weight: 800; font-size: 1rem; line-height: 1.3;
+    box-shadow: 0 -3px 0 0 var(--px-ink), 0 3px 0 0 var(--px-ink), -3px 0 0 0 var(--px-ink), 3px 0 0 0 var(--px-ink), inset 0 3px 0 0 #444e75;
+}
+.px-option:hover:not(:disabled), .px-option:focus-visible, .px-go:hover, .px-go:focus-visible {
+    background: #4a3a22;
+    box-shadow: 0 -3px 0 0 #f0b443, 0 3px 0 0 #f0b443, -3px 0 0 0 #f0b443, 3px 0 0 0 #f0b443;
+}
+.px-option:disabled { cursor: not-allowed; background: #1a1e2f; color: var(--px-mute); }
+.px-option-icon { width: 1.5rem; height: 1.5rem; flex: none; }
+.px-option-text { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.px-option-why { display: block; margin-top: 0.125rem; color: #ff9a8a; font-weight: 400; font-size: 0.875rem; }
+.px-option-cost { flex: none; padding: 0.1875rem 0.375rem 0.25rem; background: var(--px-ink); color: var(--px-gold); font: 400 1rem/1 var(--px-font); }
+.px-option-more { flex: none; color: #8cc2ff; font: 700 1rem/1 var(--px-font); }
+.px-go {
+    align-self: end; display: flex; align-items: center; justify-content: center; gap: 1rem; min-height: 3.5rem; padding: 0.75rem 1.25rem; margin: 3px;
+    background: #3b4a7a; color: #fff; font: 700 1.5rem/1.1 var(--px-font); max-width: 28rem;
+    box-shadow: 0 -3px 0 0 var(--px-ink), 0 3px 0 0 var(--px-ink), -3px 0 0 0 var(--px-ink), 3px 0 0 0 var(--px-ink), inset 0 3px 0 0 #5a6ba6;
+}
+.px-pills { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: 0.875rem; }
+.px-pills > span { border: 0; border-radius: 0; background: var(--px-ink); padding: 0.4375rem 0.625rem 0.5rem; font: 700 1rem/1 var(--px-font); }
+.px-pills > span > span { font-family: inherit; }
+
+/* an emergency's clock, burning along the card's upper edge */
+.px-fuse { position: absolute; inset: 0 0 auto 0; height: 0.75rem; background: #3a1418; }
+.px-fuse-left { height: 100%; background: #e2504a; transition: width 75ms linear; }
+.px-fuse-low { animation: px-alarm 0.5s steps(2, jump-none) infinite; }
+
+/* ---------- between two scenes ---------- */
+body.stage-live #action-bar { position: fixed; inset: 0; z-index: 12; display: block; height: auto !important; pointer-events: none; }
+.px-thing { position: absolute; pointer-events: auto; cursor: pointer; }
+.px-thing::before { content: ''; position: absolute; inset: -4px; }
+.px-thing:hover::before, .px-thing:focus-visible::before {
+    border: 3px solid var(--px-gold); box-shadow: 0 0 0 3px rgba(20, 20, 31, 0.8), 0 0 24px 4px rgba(255, 209, 102, 0.45);
+}
+.px-thing:focus-visible { outline: none; }
+.px-thing-sign { position: absolute; left: 50%; bottom: calc(100% + 0.625rem); transform: translateX(-50%); }
+.px-thing-below .px-thing-sign { bottom: auto; top: calc(100% + 0.75rem); color: #1f6b3f; }
+.px-thing:hover, .px-thing:focus-visible { z-index: 3; }
+.px-thing:hover .px-thing-sign, .px-thing:focus-visible .px-thing-sign { color: var(--px-ink); background: #fff6dc; }
+/* The two doors keep their names to themselves until somebody is there; a
+   small light on the thing says that there is something. */
+.px-thing-quiet { z-index: 2; }
+.px-thing-quiet .px-thing-sign { opacity: 0; pointer-events: none; }
+.px-thing-quiet:hover .px-thing-sign, .px-thing-quiet:focus-visible .px-thing-sign { opacity: 1; }
+.px-thing-quiet::after {
+    content: ''; position: absolute; right: -2px; top: -2px; width: 8px; height: 8px; background: var(--px-gold);
+    box-shadow: 0 -2px 0 0 var(--px-ink), 0 2px 0 0 var(--px-ink), -2px 0 0 0 var(--px-ink), 2px 0 0 0 var(--px-ink);
+}
+#px-radio { z-index: 2; }
+.px-thing-urgent .px-thing-sign { background: #ffd7cf; color: #8c1d14; animation: px-nudge 1s steps(2, jump-none) infinite; }
+@keyframes px-nudge { 0% { margin-bottom: 0; } 100% { margin-bottom: 4px; } }
+.px-corner {
+    position: absolute; left: var(--px-edge); bottom: var(--px-edge); pointer-events: auto;
+    display: flex; align-items: center; gap: 0.625rem; height: 3rem; padding: 0 0.875rem; color: var(--px-cream); font: 700 1rem/1 var(--px-font);
+}
+.px-corner:hover { background: #2c3350; }
+body.stage-live #inventory-grid {
+    position: fixed; right: var(--px-edge); bottom: var(--px-edge); z-index: 13; margin: 0;
+    display: flex; gap: 0.375rem; padding: 0.5rem; background: var(--px-box);
+    box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink),
+                inset 0 4px 0 0 var(--px-hi), inset 0 -4px 0 0 var(--px-lo);
+}
+/* The strip stands while the floor does, as the signs do. In a scene the
+   backpack among the tools opens the same things. */
+body.stage-live:not(:has(#px-watch)) #inventory-grid { display: none; }
+body.stage-live #inventory-grid .inv-slot { width: 2.75rem; height: 2.75rem; border-radius: 0; }
+body.stage-live #inventory-grid .inv-slot.empty { background: #2a3149; border-color: #39425f; }
+
+/* ---------- looking around ---------- */
+#stage-watch { position: absolute; left: 50%; bottom: var(--px-edge); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 1rem; max-width: calc(100vw - 2 * var(--px-edge)); }
+#stage-watch > *, .px-floors { pointer-events: auto; }
+.px-where { padding: 0.375rem 0.75rem 0.5rem; background: #0c1018; color: var(--px-gold); box-shadow: 0 0 0 4px var(--px-ink); font: 700 1rem/1 var(--px-font); }
+.px-watch, .px-rooms { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.875rem; }
+.px-who { width: 3.25rem; height: 3.25rem; flex: none; overflow: hidden; background: var(--px-slot); box-shadow: 0 0 0 3px var(--px-ink); }
+.px-who img { width: 100%; height: 100%; object-fit: cover; }
+.px-who:hover, .px-who.on { box-shadow: 0 0 0 4px var(--px-gold); }
+.px-room {
+    padding: 0.5rem 0.75rem 0.625rem; background: #2c3350; color: var(--px-cream); font: 700 1rem/1 var(--px-font); white-space: nowrap;
+    box-shadow: 0 -3px 0 0 var(--px-ink), 0 3px 0 0 var(--px-ink), -3px 0 0 0 var(--px-ink), 3px 0 0 0 var(--px-ink);
+}
+.px-room:hover { background: #3b4468; }
+.px-room.on { background: #f0b443; color: var(--px-ink); }
+.px-back { align-self: center; min-height: 2.75rem; padding: 0.5rem 0.875rem; font-size: 1rem; white-space: nowrap; max-width: none; }
+.px-floors { position: absolute; right: var(--px-edge); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem 0.625rem; }
+.px-floor { min-width: 2.25rem; height: 2.25rem; padding: 0 0.375rem; background: var(--px-slot); color: var(--px-cream); box-shadow: 0 0 0 3px var(--px-ink); font: 700 1rem/1 var(--px-font); }
+.px-floor:hover { background: #4a5578; }
+.px-floor.on { background: #f0b443; color: var(--px-ink); }
+
+/* ---------- the phone, the log, the rest ---------- */
+/* The phone comes in at the side when it has something to say. */
+body.stage-live #smartphone { display: none; }
+body.stage-live #smartphone:has(#app-actions), body.stage-live #smartphone:has(#phone-notification) {
+    position: fixed; right: var(--px-edge); top: calc(var(--px-edge) + 4.75rem); bottom: auto; z-index: 15;
+    display: flex; width: 23rem; height: min(40rem, 100vh - 8rem); min-height: 0;
+    background: #0c1018; border: 0;
+    box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink),
+                0 -8px 0 0 var(--px-hi), 0 8px 0 0 var(--px-hi), -8px 0 0 0 var(--px-hi), 8px 0 0 0 var(--px-hi);
+    animation: px-phone 0.3s steps(8);
+}
+body.stage-live #smartphone:not(:has(#app-actions)):has(#phone-notification) { height: 17rem; }
+@keyframes px-phone { 0% { transform: translateX(26rem); } 100% { transform: none; } }
+
+/* The log is a drawer under the tools. Closed it is still read out: it is the
+   one live region that says what a choice came to. */
+body.stage-live #log-feed {
+    position: fixed; right: var(--px-edge); top: calc(var(--px-edge) + 4.25rem); z-index: 21;
+    display: block; width: 30rem; max-width: calc(100vw - 2 * var(--px-edge)); height: auto; max-height: 50vh; margin: 0; padding: 0.875rem 1rem;
+    background: var(--px-box); border: 0; font-size: 0.8125rem; color: var(--px-mute);
+    box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink),
+                inset 0 4px 0 0 var(--px-hi), inset 0 -4px 0 0 var(--px-lo);
+}
+body.stage-live #log-feed.hidden { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+body.stage-live #achievement-container { bottom: auto; top: calc(var(--px-edge) + 4.75rem); right: var(--px-edge); }
+
+/* The windows keep their layout and take the frame, and the floor stays in
+   sight behind them. The board, the notebook, the chronicle and the vending
+   machine are drawn things of their own and stay as they are. */
+body.stage-live [role="dialog"].fixed { background-color: rgba(9, 11, 20, 0.66); }
+body.stage-live [role="dialog"] .neon-box, body.stage-live #email-modal > div {
+    border: 0; border-radius: 0; background-color: var(--px-box);
+    box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink),
+                inset 0 4px 0 0 var(--px-hi), inset 0 -4px 0 0 var(--px-lo);
+}
+
+/* A notice keeps the colour of what it says around it. */
+body.stage-live #modal-overlay > div { border-width: 4px; border-radius: 0; box-shadow: 0 0 0 4px var(--px-ink); }
+
+/* ---------- the boot lines ---------- */
+body.stage-boot #stage-frame { visibility: hidden; }
+body.stage-boot #stats-header, body.stage-boot #panel-tools, body.stage-boot #terminal-header-right { display: none; }
+body.stage-boot #terminal-content {
+    position: fixed; inset: 0; max-width: none; padding: 0 12vw; display: flex; flex-direction: column; justify-content: center; gap: 0.5rem;
+    color: var(--px-led); font: 400 1rem/1.5 var(--px-font);
+}
+
+/* ---------- narrower windows ---------- */
+@media (max-width: 1560px) {
+    body.stage-live { --px-edge: 1rem; }
+    body.stage-live #stats-header { gap: 0.75rem; }
+    .px-hud-box { padding: 0 0.5rem; gap: 0.5rem; }
+    .px-hud-icon { width: 1.375rem; height: 1.375rem; }
+    .px-bars { gap: 0.625rem; }
+    .px-stat { gap: 0.25rem; }
+    .px-bar { gap: 1px; padding: 3px; }
+    .px-bar i { width: 4px; }
+    .px-value { min-width: 2.75rem; }
+    body.stage-live #panel-tools [role="button"], body.stage-live #panel-tools button { width: 2.5rem; }
+    .px-portrait-box { width: 7rem; height: 7rem; }
+    .px-card { gap: 1.125rem; padding: 1.125rem 1.25rem; }
+    .px-text { font-size: 1rem; line-height: 1.45; }
+    .px-text-long { font-size: 0.875rem; }
+    .px-options { gap: 0.625rem; }
+    .px-option { min-height: 2.5rem; padding: 0.375rem 0.625rem; font-size: 0.9375rem; }
+    .px-watch { gap: 0.625rem; }
+    .px-who { width: 2.75rem; height: 2.75rem; }
+}
+/* Five days, nine tools and three bars do not fit beside each other in a
+   small window, less so in larger letters. The numbers say it alone then, and
+   the day its name. */
+@media (max-width: 1850px) {
+    html:is(.text-size-large, .text-size-xlarge) .px-bar i { width: 4px; }
+    html:is(.text-size-large, .text-size-xlarge) .px-bars { gap: 0.625rem; }
+    html:is(.text-size-large, .text-size-xlarge) .px-stat { gap: 0.25rem; }
+    html:is(.text-size-large, .text-size-xlarge) .px-hud-box { padding: 0 0.5rem; }
+}
+@media (max-width: 1400px) {
+    html:is(.text-size-large, .text-size-xlarge) .px-bars:not(.px-blind) .px-bar { display: none; }
+    html:is(.text-size-large, .text-size-xlarge) .px-blind .px-value { display: none; }
+}
+@media (max-width: 1279px) {
+    .px-bars:not(.px-blind) .px-bar, .px-blind .px-value, .px-day small { display: none; }
+    .px-value { min-width: 0; }
+    .px-hud-box { padding: 0 0.375rem; gap: 0.375rem; }
+    body.stage-live #panel-tools [role="button"], body.stage-live #panel-tools button { width: 2rem; }
+    body.stage-live #panel-tools img { width: 1.5rem; height: 1.5rem; }
+    .px-tool-icon { width: 1.625rem; height: 1.625rem; }
+}
+@media (max-width: 1100px) {
+    html.text-size-xlarge body.stage-live #panel-tools :is([role="button"], button) { width: 1.8125rem; }
+}

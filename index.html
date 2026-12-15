@@ -229,18 +229,19 @@
 		</div>
 	</div>
 	
+    <!-- The pixel stage (src/engine/engine_stage.js, stage/): the whole
+         window, under everything else. Not there in the classic look;
+         src/stage.css arranges the containers below for the pixel one, by
+         the ids they carry. -->
+    <div id="stage-frame" aria-hidden="true"><canvas id="stage-canvas"></canvas></div>
+
     <!-- Rendered by src/components/StatsHeader.svelte. The grid classes stay
          here so the component can render the five boxes directly into it. -->
     <div id="stats-header" class="grid grid-cols-2 lg:grid-cols-5 gap-2 lg:gap-4 h-auto lg:h-24 mb-4 shrink-0"></div>
 
-    <div class="flex-1 flex flex-col lg:flex-row gap-4 min-h-0 mb-4 overflow-hidden">
+    <div id="main-row" class="flex-1 flex flex-col lg:flex-row gap-4 min-h-0 mb-4 overflow-hidden">
 
-        <!-- isolate: the pixel stage's frame sits at z-index -1, under the
-             content and above this panel's own background. -->
-        <div id="terminal" class="flex-2 neon-box panel-sunken terminal-screen p-4 md:p-6 overflow-y-auto flex flex-col relative isolate min-h-[300px] shrink-0">
-            <!-- The pixel stage (src/engine/engine_stage.js, stage/), drawn
-                 behind the content while it runs; app.css sizes it. -->
-            <div id="stage-frame" aria-hidden="true"><canvas id="stage-canvas"></canvas></div>
+        <div id="terminal" class="flex-2 neon-box panel-sunken terminal-screen p-4 md:p-6 overflow-y-auto flex flex-col relative min-h-[300px] shrink-0">
             <!-- Above the terminal's content and see-through for the pointer: the
                  content's opacity makes it a layer that painted over the
                  station button's hit area, and the line itself must not
@@ -251,7 +252,7 @@
             <div id="terminal-content" class="flex-1 flex flex-col justify-center items-center text-center opacity-60"></div>
         </div>
 
-        <div class="flex-1 flex flex-col gap-4 min-w-0 lg:min-w-[350px] h-full overflow-hidden">
+        <div id="side-column" class="flex-1 flex flex-col gap-4 min-w-0 lg:min-w-[350px] h-full overflow-hidden">
             
             <div id="smartphone" class="flex-2 shrink-0 min-h-[300px] flex flex-col">
                 <!-- Rendered by src/components/PhoneView.svelte -->
@@ -265,7 +266,7 @@
                      the room left over between them. Three equal ones cut
                      "EINSTELLUNGEN" by 4 px at 375 and by 23 at 320, while the
                      column beside it had room to spare. -->
-                <div class="grid grid-cols-[repeat(3,auto)] justify-between gap-y-1.5 items-center [&>*]:min-w-0
+                <div id="panel-tools" class="grid grid-cols-[repeat(3,auto)] justify-between gap-y-1.5 items-center [&>*]:min-w-0
                             sm:flex sm:flex-wrap sm:gap-x-4 sm:gap-y-1
                             border-b border-slate-800 pb-1.5 sm:pb-1 mb-2 shrink-0">
                     <div class="contents">
@@ -296,9 +297,14 @@
                         </div>
                     </div>
 
+                    <!-- GlobalCorp FM in the pixel look:
+                         src/components/stage/StageRadio.svelte -->
+                    <div id="panel-radio" class="contents"></div>
+
                     <!-- col-start-3: the right edge on a phone, also when the found
                          windows (7.1) push it into a row of its own. -->
                     <span data-action="toggleLog" role="button" tabindex="0" class="text-[0.625rem] text-slate-400 font-bold cursor-pointer lg:pointer-events-none lg:cursor-default flex items-center gap-1 col-start-3 justify-self-end sm:justify-self-auto sm:ml-auto">
+                        <img src="assets/img/ui/ui_result.webp" alt="" class="stage-only">
                         <span data-i18n="nav.log">LOG</span> <span id="log-arrow" class="text-[0.625rem] lg:hidden">▼</span>
                     </span>
                 </div>
@@ -793,6 +799,7 @@
                     <span data-i18n="settings.quit">Quit the game</span>
                 </button>
             </div>
+            <p id="menu-version" class="text-[0.625rem] text-slate-400 text-right"></p>
         </div>
 
         <!-- Save game: export, import and the hard reset, as cards in the

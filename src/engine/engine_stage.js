@@ -1,8 +1,11 @@
 import { KEYS } from './keys.js';
 import { language } from '../i18n/i18n.svelte.js';
+import { DB } from '../data.js';
+import { findEventById } from './recipe.js';
 
 /**
- * The pixel stage behind the terminal (stage/ in the repository).
+ * The pixel look: the stage (stage/ in the repository) fills the window and
+ * the interface stands on it.
  *
  * The floor of GlobalCorp drawn as it lives: people at their desks, the
  * coffee machine, the scene of the event that is open, the faces an answer
@@ -15,32 +18,50 @@ import { language } from '../i18n/i18n.svelte.js';
  * stage/src/embed.js, a chunk of its own, so a player who never turns it on
  * never downloads it. Until it has loaded every call here does nothing.
  *
+ * TWO LOOKS, ONE GAME. `state.stageLive` says which one is on screen. The
+ * components draw the same scene either way (components/stage/ holds the
+ * pixel ones), the ids the keyboard and the floating numbers need are the
+ * same, and src/stage.css puts the containers of index.html where the look
+ * wants them. The classic look stays as it is: for whoever switches the stage
+ * off, on a window too narrow to stand an interface on a picture
+ * (stageFits), and during the tutorial, whose pointer is anchored to it.
+ *
  * HOW THE CLOCK FOLLOWS. The game's clock moves on an answer (advanceClock);
- * the stage plays those minutes when the player goes on, in two to four
- * seconds. So nothing here listens to the clock. Whenever the terminal goes
- * idle or a new scene opens, the stage is advanced by the difference between
- * the game's time and its own (stageCatchUp), whatever moved it - an answer,
- * a mail, the lunch break, the meeting.
+ * the stage passes those minutes in the dark of a cut once the player goes
+ * on (leapStage), and everybody stands where they are by then. So nothing
+ * here listens to the clock. Whenever the terminal goes idle or a new scene
+ * opens, the stage is brought on by the difference between the game's time
+ * and its own (stageBehind), whatever moved it - an answer, a mail, the lunch
+ * break, the meeting.
  *
  * WHAT THE ENGINE TELLS IT, by id only (CLAUDE.md: nothing language-dependent
  * is a comparison value):
  *   stageNewDay()      the morning screen of a new day  (triggerMorningMood)
- *   stageOpen()        an event opens                   (renderTerminal, triggerBossFight)
+ *   stageOpen()        an event opens                   (renderTerminal,
+ *                      triggerBossFight, handleSideQuest for a chat)
  *   stagePick()        which option or result was taken (chooseOption,
- *                      handleChainChoice), or an emergency run out
- *   stageAnswer()      the answer, with its numbers     (resolveTerminal)
- *   stageFollow()      what the terminal now shows      (_setTerminal)
+ *                      handleChainChoice, handlePhoneChoice), or an
+ *                      emergency run out
+ *   stageAnswer()      the answer, with its numbers     (resolveTerminal,
+ *                      handlePhoneChoice)
+ *   stageFollow()      what the terminal now shows      (_setTerminal, and
+ *                      handlePhoneChoice once a chat is over)
  *   stageMail()        a mail arrives, is answered, runs out, closes
  *   stageRadio()       GlobalCorp FM on air or off      (radioSync)
+ *   stageValues()      the three bars, the tickets, what has been found
+ *                      (updateUI)
  *   stageEndDay()      the day is over                  (finishGame)
- *   stageLanguage()    the language switched           (engine.js)
+ *   stageLanguage()    the language switched            (engine.js)
+ *
+ * AND WHAT THE STAGE TELLS THE INTERFACE: where on the screen the things are
+ * that can be pressed (state.stageHome, for components/stage/StageSigns), and
+ * where the camera is while the player watches (state.stageWatching). The
+ * interface in turn says how much of each edge it covers (stageMeasure).
  */
 
 /**
  * Off for every new player until the operator releases the stage
- * (15.12.2026); meanwhile it can be switched on in the settings. Once
- * released it comes on by default wherever the terminal is wide enough to
- * carry it, and stays off on a phone, where the card would cover it.
+ * (15.12.2026); meanwhile it can be switched on in the settings.
  */
 export const STAGE_RELEASED = false;
 
@@ -59,13 +80,25 @@ export const stageRun = {
     day: false,         // a stage day is running
     open: null,         // the id of the scene open on the stage
     pick: null,         // { index } or { result } of the option just taken
+    measure: null,      // the ResizeObserver behind stageMeasure()
 };
+
+// What stands on the picture and covers a part of it, by the edge it stands
+// at (stageMeasure).
+const STAGE_COVERS = { top: 'stats-header', card: 'terminal-content', phone: 'smartphone', watch: 'stage-watch' };
 
 export const stage = {
 
     /** On or off for a player who has not chosen. */
     stageDefault: function() {
-        return STAGE_RELEASED && !this.phoneLayout();
+        return STAGE_RELEASED;
+    },
+
+    /** Whether the pixel look may be on right now: switched on, the window
+     *  wide enough, and no lesson running - the tutorial's pointer is
+     *  anchored to the classic look. */
+    stageFits: function() {
+        return !!this.state.stageEnabled && !this.phoneLayout() && !this.lesson?.isActive;
     },
 
     /** At boot: the player's choice, or the default. */
@@ -73,6 +106,8 @@ export const stage = {
         let saved = null;
         try { saved = localStorage.getItem(KEYS.stage); } catch { /* the default stands */ }
         this.state.stageEnabled = saved === null ? this.stageDefault() : saved === 'true';
+        // A window drawn narrower than the pixel look needs, or wide again.
+        globalThis.window?.matchMedia?.(this.PHONE_LAYOUT).addEventListener?.('change', () => this.stageSync());
         this.stageSync();
     },
 
@@ -90,14 +125,13 @@ export const stage = {
     },
 
     /**
-     * Brings the stage in line with the switch and the day: loads it the
-     * first time it is wanted, starts the day the game is in, and runs or
-     * stops the frames. Safe to call at any time and as often as wanted.
+     * Brings the stage in line with the switch, the window and the day: loads
+     * it the first time it is wanted, starts the day the game is in, and runs
+     * or stops the frames. Safe to call at any time and as often as wanted.
      */
     stageSync: function() {
         const run = stageRun;
-        if (!this.state.stageEnabled) {
-            run.mod?.playStage(false);
+        if (!this.stageFits()) {
             run.day = false; run.open = null;
             this.stageShow(false);
             return;
@@ -110,6 +144,8 @@ export const stage = {
                 run.mod = mod;
                 mod.mountStage(canvas);
                 mod.stageLanguage(language());
+                mod.onStageView?.(view => this.stageSeen(view));
+                this.stageWire(canvas);
                 this.stageSync();
             }).catch(err => {
                 console.error('The stage did not load:', err);
@@ -119,8 +155,13 @@ export const stage = {
         // A day the game is in and the stage is not: switched on in the
         // middle of it, or restored from the save. It starts where the
         // game stands, without the catch-up being played out.
-        if (!run.day && this.stageDayOn()) this.stageBeginDay(true);
-        this.stageShow(run.day);
+        if (!run.day && this.stageDayOn()) {
+            this.stageBeginDay(true);
+            // and the scene the player is in the middle of, if it is one
+            const { activeEvent, currentEventId, currentEventType } = this.state;
+            if (activeEvent && currentEventId) this.stageOpen(findEventById(DB, currentEventId), currentEventType);
+        }
+        this.stageShow(true);
     },
 
     /** Whether the game is inside a working day the stage can show. */
@@ -128,11 +169,20 @@ export const stage = {
         return !!this.state.morningMoodShown && !this.lesson?.isActive;
     },
 
-    /** The canvas and the terminal's layout follow `on`; the frames too. */
+    /**
+     * Puts the pixel look on or takes it off, all of it at once: the state
+     * the components branch on, the mark src/stage.css reads, the frames.
+     * Before the day's first picture - the start screens, the boot lines -
+     * the look is already on and the canvas stays dark.
+     */
     stageShow: function(on) {
         this.state.stageLive = !!on;
-        stageRun.mod?.playStage(!!on);
-        globalThis.document?.body?.classList.toggle('stage-live', !!on);
+        stageRun.mod?.playStage(!!on && stageRun.day);
+        if (!on || !stageRun.day) { this.state.stageHome = null; this.state.stageWatching = null; }
+        const marks = globalThis.document?.body?.classList;
+        marks?.toggle('stage-live', !!on);
+        marks?.toggle('stage-day', !!on && stageRun.day);
+        this.stageMeasure();
     },
 
     /**
@@ -155,7 +205,8 @@ export const stage = {
                 seen: [...this.state.usedIDs],
             });
             stageRun.day = true; stageRun.open = null;
-            if (jump) mod.jumpStage(Math.max(0, this.state.time - mod.stageMinute()));
+            this.stageValues();
+            if (jump) mod.jumpStage(this.stageBehind());
         } catch (err) { console.error('The stage could not start the day:', err); }
     },
 
@@ -163,17 +214,16 @@ export const stage = {
      *  tutorial: its pointer is anchored to the terminal as it is without
      *  the stage, and the day after it is picked up at the next idle. */
     stageNewDay: function() {
-        if (!stageRun.mod || !this.state.stageEnabled || this.lesson?.isActive) return;
+        if (!stageRun.mod || !this.stageFits()) return;
         this.stageBeginDay(false);
-        this.stageShow(stageRun.day);
+        this.stageShow(true);
     },
 
-    /** The minutes the game is ahead of the stage, played now. */
-    stageCatchUp: function() {
-        const run = stageRun;
-        if (!run.day || this.state.isEmailOpen) return;
-        const behind = this.state.time - run.mod.stageMinute();
-        if (behind > 0) run.mod.gameStage.advance(behind);
+    /** The minutes the game is ahead of the stage. Never negative: a stage
+     *  somebody has been watching runs a little ahead (embed.js WATCH_LEAD),
+     *  and the next answers take that back. */
+    stageBehind: function() {
+        return Math.max(0, this.state.time - stageRun.mod.stageMinute());
     },
 
     /** An event opens: the stage cuts to its place with its people. */
@@ -181,9 +231,13 @@ export const stage = {
         const run = stageRun;
         if (!run.day || !ev?.id) return;
         try {
+            this.state.stageWatching = null;
             if (run.open && run.open !== ev.id) run.mod.gameStage.event('close', run.open);
-            this.stageCatchUp();
+            // unseen: the scene opens with a cut of its own
+            const behind = this.stageBehind();
+            if (behind > 0) run.mod.jumpStage(behind);
             run.open = ev.id;
+            this.state.stageScene = { char: ev.char ?? null, type };
             run.mod.gameStage.event('open', ev.id, {
                 pool: POOL_OF_TYPE[type] ?? type, char: ev.char ?? null, loc: ev.loc ?? null
             });
@@ -217,36 +271,68 @@ export const stage = {
         } catch (err) { console.error('The stage missed an answer:', err); }
     },
 
-    /** What the terminal shows now (_setTerminal). Idle closes the scene
-     *  and plays the minutes the answer cost - or, with no stage day yet,
-     *  starts one where the game stands: a day restored from the save comes
-     *  back straight to the idle screen, and so does the end of the tutorial. */
+    /** What the terminal shows now (_setTerminal). Idle is the player going
+     *  on: the scene is over and the minutes it cost pass in the dark of one
+     *  cut - or, with no stage day yet, one starts where the game stands: a
+     *  day restored from the save comes back straight to the idle screen, and
+     *  so does the end of the tutorial. The boot lines end the day before. */
     stageFollow: function(mode) {
         const run = stageRun;
+        globalThis.document?.body?.classList?.toggle('stage-boot', mode === 'boot');
+        if (mode === 'boot' && run.day) {
+            run.day = false; run.open = null;
+            this.stageShow(this.stageFits());
+        }
+        // once the new screen has been drawn and has a height
+        setTimeout(() => this.stageMeasure(), 0);
         if (mode !== 'idle') return;
         if (!run.day) {
-            if (run.mod && this.state.stageEnabled && this.stageDayOn()) this.stageSync();
+            if (run.mod && this.stageFits() && this.stageDayOn()) this.stageSync();
             return;
         }
         try {
-            if (run.open) { run.mod.gameStage.event('close', run.open); run.open = null; }
-            this.stageCatchUp();
+            const behind = this.stageBehind();
+            if (run.open || behind > 0) run.mod.leapStage(behind, run.open);
+            run.open = null; this.state.stageScene = null;
         } catch (err) { console.error('The stage lost the clock:', err); }
     },
 
-    /** A mail: 'arrive', 'answer', 'expire' or 'close'. Its minutes come
-     *  with the next catch-up, once the window has gone. */
+    /** A mail: 'arrive', 'answer', 'expire' or 'close'. Its minutes pass
+     *  once the window has gone. */
     stageMail: function(step) {
         const run = stageRun, mail = this.state.email;
         if (!run.day || !mail?.id) return;
         try {
             run.mod.gameStage.mail(step, mail.id, mail.senderId ?? null);
-            if (step === 'close' && this.state.terminal?.mode === 'idle') {
-                // the window is about to go; the clock is the game's already
-                const behind = this.state.time - run.mod.stageMinute();
-                if (behind > 0) run.mod.gameStage.advance(behind);
+            if (step === 'close' && !run.open && this.state.terminal?.mode === 'idle') {
+                // The window is about to go; the clock is the game's already.
+                // Not over a chat, which leaves the terminal idle: the leap
+                // would take the camera off Müller and his phone. Its own end
+                // catches up with the mail's minutes too (stageFollow).
+                const behind = this.stageBehind();
+                if (behind > 0) run.mod.leapStage(behind);
             }
         } catch (err) { console.error('The stage missed a mail:', err); }
+    },
+
+    /**
+     * Where the player stands, for Müller's face and the boss's walks: the
+     * three bars, the open tickets, which of the two doors are known and which
+     * trophies stand on the desk.
+     */
+    stageValues: function() {
+        const run = stageRun, s = this.state;
+        if (!run.day) return;
+        const doors = s.archive?.doors ?? [], has = id => !!s.inventory?.some(i => i.id === id);
+        try {
+            run.mod.gameStage.values({
+                l: s.fl, a: s.al, b: s.cr, tickets: s.tickets,
+                // the board in the IT room keeps to the setting too
+                hideTickets: !!s.blindTickets,
+                found: { board: doors.includes('board'), intranet: doors.includes('intranet') },
+                items: { stapler: has('golden_stapler'), mixtape: has('mixtape'), catpic: has('cat_pic') }
+            });
+        } catch { /* only the picture */ }
     },
 
     /** GlobalCorp FM on air: the radio on Müller's desk plays along. */
@@ -258,6 +344,7 @@ export const stage = {
     /** The game's day is over: the stage plays its evening on its own. */
     stageEndDay: function() {
         if (!stageRun.day) return;
+        this.state.stageWatching = null;
         try { stageRun.mod.gameStage.endDay(); } catch (err) { console.error('The stage missed the evening:', err); }
     },
 
@@ -265,4 +352,93 @@ export const stage = {
     stageLanguage: function() {
         stageRun.mod?.stageLanguage(language());
     },
+
+    // ------------------------------------------------------- the picture
+    /**
+     * Tells the stage how much of each edge the interface covers, so that the
+     * camera frames what is left: the bar at the top, the card along the foot
+     * as tall as this scene's text makes it, the phone while it is up.
+     * Between two scenes the picture has the whole window - the signs hang on
+     * it, and what stands in its corners covers other floors.
+     */
+    stageMeasure: function() {
+        const mod = stageRun.mod, doc = globalThis.document;
+        if (!mod?.stageEdges || !doc?.getElementById || !this.state.stageLive) return;
+        const size = id => { const el = doc.getElementById(STAGE_COVERS[id]); return { w: el?.offsetWidth ?? 0, h: el?.offsetHeight ?? 0 }; };
+        const gap = parseFloat(getComputedStyle(doc.documentElement).fontSize) || 16;
+        const edges = { top: 0, right: 0, bottom: 0, left: 0 };
+        const phone = size('phone'), watching = !!this.state.stageWatching;
+        const idle = this.state.terminal?.mode === 'idle' && !watching;
+        if (!idle || phone.w) edges.top = size('top').h + gap;
+        if (watching) edges.bottom = size('watch').h + gap;
+        else if (!idle) edges.bottom = size('card').h + gap;
+        if (phone.w) edges.right = phone.w + gap * 2;
+        mod.stageEdges(edges);
+    },
+
+    /** Once, when the stage has loaded: what changes the frame, and the mouse. */
+    stageWire: function(canvas) {
+        if (stageRun.measure || typeof ResizeObserver === 'undefined') return;
+        stageRun.measure = new ResizeObserver(() => this.stageMeasure());
+        for (const id of ['top', 'card', 'phone']) {
+            const el = document.getElementById(STAGE_COVERS[id]);
+            if (el) stageRun.measure.observe(el);
+        }
+        const at = (e) => {
+            const box = canvas.getBoundingClientRect();
+            return stageRun.mod.stageHit(e.clientX - box.left, e.clientY - box.top);
+        };
+        // The mouse's own extra: whoever is clicked starts, and while the
+        // player watches, the camera goes along with them or to that room.
+        // Nothing the game needs hangs on it - the actions are buttons.
+        canvas.addEventListener('click', (e) => {
+            if (!this.state.stageLive || !stageRun.day) return;
+            const hit = at(e);
+            if (!hit) return;
+            if (this.state.stageWatching) this.stageWatch(hit.who ? { who: hit.who } : hit);
+            else if (hit.who) stageRun.mod.pokeStage(hit.who);
+        });
+        canvas.addEventListener('mousemove', (e) => {
+            const hit = stageRun.day ? at(e) : null;
+            canvas.style.cursor = hit?.who || (hit && this.state.stageWatching) ? 'pointer' : '';
+        });
+    },
+
+    /** The stage reports: resting on the floor, with where the things to
+     *  press are on the screen, or somewhere else. */
+    stageSeen: function({ home, places, watching }) {
+        this.state.stageHome = home ? places : null;
+        if (this.state.stageWatching && watching) this.state.stageWatching = watching;
+    },
+
+    // ---------------------------------------------------------- watching
+    /** Whether the player may put the work down and look around: nothing is
+     *  open, nothing is ringing. */
+    stageMayWatch: function() {
+        const s = this.state;
+        return !!s.stageLive && stageRun.day && !s.activeEvent && !s.isEmailOpen && !s.pendingEnd
+            && s.terminal?.mode === 'idle' && !this.windowOverTerminal();
+    },
+
+    /**
+     * Looking around while the game's clock stands: along with somebody
+     * (`{ who }`, a stage id), on a floor and in a room (`{ floor, room }`),
+     * or wherever there is something to see (`{ auto: true }`). `null` is
+     * back to work. A mail waits meanwhile, as it does for any window the
+     * player opened (triggerEmail).
+     */
+    stageWatch: function(how) {
+        const mod = stageRun.mod;
+        if (how && !this.state.stageWatching && !this.stageMayWatch()) return;
+        if (!how && !this.state.stageWatching) return;
+        this.state.stageWatching = how ? { ...how } : null;
+        if (how) this.state.stageHome = null;
+        mod?.watchStage(how);
+        setTimeout(() => this.stageMeasure(), 0);
+    },
+
+    /** The floors from the top down with their rooms, by id, and a name the
+     *  stage already carries in both languages. */
+    stageFloors: function() { return stageRun.mod?.stageHouse() ?? []; },
+    stageName: function(key) { return stageRun.mod?.stageWord(key) ?? ''; },
 };

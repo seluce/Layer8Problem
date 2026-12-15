@@ -233,5 +233,20 @@ check('the station on air lights the radio on Müller\'s desk, and off puts it o
   assert.equal(log.length, lines); assert.equal(env.time, t);
 });
 
+// The numbers are the game's: the stage's own routines count along (Chantal
+// hands in a ticket), and the board would say something else than the bar.
+check('the board counts the game\'s tickets, whatever the routines add', () => {
+  const { W, vals } = state;
+  const before = vals.tickets;
+  stage.keepValues(); assert.equal(vals.tickets, before, 'kept a number nobody has given');
+  stage.values({ l: 10, a: 20, b: 30, tickets: 3, hideTickets: true });
+  vals.tickets++; vals.a += 2;
+  stage.keepValues();
+  assert.deepEqual([vals.l, vals.a, vals.b, vals.tickets], [10, 20, 30, 3]);
+  assert.equal(W.hideTickets, true);
+  stage.values({ tickets: 4 }); assert.equal(vals.tickets, 4); assert.equal(W.hideTickets, true, 'a number given alone shows the count again');
+  stage.values({ hideTickets: false }); assert.equal(W.hideTickets, false); assert.equal(vals.tickets, 4);
+});
+
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
 process.exit(failures ? 1 : 0);

@@ -276,31 +276,6 @@
             linear-gradient(180deg, #0e1727 0%, #0a111d 100%);
     }
 
-    /* THE PIXEL STAGE (src/engine/engine_stage.js, stage/)
-       Behind the terminal's content while a day runs and the stage is on.
-       The picture stays 16:9, the frame the stage's camera is made for. On
-       a wide terminal it fills the width from the top and the cards stand
-       over its lower edge; on a phone it is a band above them. Its size
-       comes from the frame (container units), never from the canvas: the
-       canvas's bitmap follows its CSS size, and an auto size would follow
-       the bitmap - each resize a little larger than the last. */
-    #stage-frame { display: none; }
-    body.stage-live #stage-frame {
-        display: block; position: relative; width: 100%; aspect-ratio: 16 / 9;
-        flex-shrink: 0; margin-bottom: 0.75rem; border-radius: 0.5rem; overflow: hidden;
-    }
-    body.stage-live #stage-canvas { display: block; width: 100%; height: 100%; }
-    @media (min-width: 64rem) {
-        body.stage-live #stage-frame {
-            position: absolute; inset: 0; z-index: -1; aspect-ratio: auto;
-            margin: 0; border-radius: 0; container-type: size;
-        }
-        body.stage-live #stage-canvas {
-            width: min(100cqw, 100cqh * 16 / 9); height: min(100cqh, 100cqw * 9 / 16);
-            margin: 0 auto;
-        }
-    }
-
     /* The status line on the screen (version number or the broadcast
        ticker) sits directly on scanlines and glow. A subtle dark
        underlay lifts the text off the background without emphasising

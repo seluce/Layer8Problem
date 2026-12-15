@@ -29,20 +29,8 @@
 </script>
 
 {#if state.terminal.mode === 'idle' && state.stageLive}
-    <!--
-      With the pixel stage on, the floor is the idle screen. The prompt
-      becomes a line along the foot, out of the way of whoever walks past;
-      on a phone the stage is a band above it and it stands where it was.
-    -->
-    <div class="my-auto lg:mb-0 flex items-center gap-3 text-left bg-slate-900/90 border border-slate-700 rounded-lg px-4 py-2 shadow-lg">
-        <img src="assets/img/actions/{idle.img}.webp" alt=""
-             width="32" height="32" class="w-8 h-8 shrink-0 select-none"
-             onerror={(e) => e.currentTarget.outerHTML = `<span class="text-2xl shrink-0">${idle.icon}</span>`}>
-        <div class="flex flex-col min-w-0">
-            <span class="font-bold {idle.tone}">{t(idle.title)}</span>
-            <span class="text-sm">{t(idle.sub)}</span>
-        </div>
-    </div>
+    <!-- Nothing: with the pixel stage on, the floor itself asks what comes
+         next, and the four actions hang in it (stage/StageSigns.svelte). -->
 {:else if state.terminal.mode === 'idle'}
     <!--
       Responsive sizes on purpose. The old code wrote fixed text-6xl / text-2xl

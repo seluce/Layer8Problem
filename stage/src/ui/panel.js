@@ -41,5 +41,3 @@ export function syncUI() {
   document.querySelectorAll('[data-toggle]').forEach(b => { b.classList.toggle('on', !!on[b.dataset.toggle]); b.setAttribute('aria-pressed', on[b.dataset.toggle] ? 'true' : 'false'); });
   document.querySelectorAll('[data-weather]').forEach(b => { const now = b.dataset.weather === WEATHER.now; b.classList.toggle('on', now); b.setAttribute('aria-pressed', now ? 'true' : 'false'); });
 }
-// poking things
-export const POKE = { mueller: 'sweat', kevin: 'idea', chantal: 'heart', elster: 'anger', markus: 'money', gabi: '!', egon: '...', wichtig: '?', dog: 'heart' };

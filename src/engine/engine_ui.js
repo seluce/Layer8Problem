@@ -329,6 +329,7 @@ export const ui = {
         this.checkAchievements();
         this.checkEndConditions();
         this.updatePhoneVisibility();
+        this.stageValues?.();
     },
     
     // --- VISUAL FEEDBACK: item flies into the backpack ---
@@ -346,9 +347,11 @@ export const ui = {
         const targetX = targetRect.left + (targetRect.width / 2);
         const targetY = targetRect.top + (targetRect.height / 2);
 
-        // Start point, roughly 60px above the backpack
+        // Start point, roughly 60px above the backpack - or below it in the
+        // pixel look, where the backpack stands at the window's top edge.
+        const drop = this.state.stageLive ? -60 : 60;
         const startX = targetX;
-        const startY = targetY - 60;
+        const startY = targetY - drop;
 
         // 2. Create the ghost image
         const ghost = document.createElement('img');
@@ -371,7 +374,7 @@ export const ui = {
         setTimeout(() => {
             // Drops 60px onto the button while shrinking and fading out
             ghost.style.opacity = '0'; 
-            ghost.style.transform = `translateY(60px) scale(0.1)`;
+            ghost.style.transform = `translateY(${drop}px) scale(0.1)`;
         }, 10);
 
         // 4. Clean up and bump the backpack icon.
@@ -1506,7 +1509,9 @@ export const ui = {
         // 3. Work out the start position
         const rect = target.getBoundingClientRect();
         floatEl.style.left = (rect.left + rect.width / 2) + 'px';
-        floatEl.style.top = (rect.top - 10) + 'px';
+        // In the pixel look the bars stand at the window's top edge, with no
+        // room above them: the number rises towards its bar from below.
+        floatEl.style.top = (this.state.stageLive ? rect.bottom + 48 : rect.top - 10) + 'px';
         floatEl.style.transform = 'translate(-50%, 0) scale(1)';
         floatEl.style.opacity = '1';
 
@@ -2066,6 +2071,12 @@ export const ui = {
         // -------------------------------------------------------------
 
         this.dressResetButtons();
+
+        // The version, at the menu's foot: the pixel look has no line above
+        // the terminal to carry it, and here somebody writing a bug report
+        // looks for it.
+        const version = document.getElementById('menu-version');
+        if (version) version.textContent = `TicketSystem ${this.VERSION}`;
 
         // The first tile goes back to where the menu was opened from: the
         // desk during a day, the start screen before one. "Back to work"

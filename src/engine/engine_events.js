@@ -172,7 +172,9 @@ export const events = {
         // finished day. It keeps its place (emailPending) and asks again on
         // a timer every day restart clears. A notice is not such a window:
         // a mail still drops onto that.
-        if (this.windowOverTerminal()) {
+        // Looking around the building (engine_stage.stageWatch) is the same
+        // kind of away, though no window stands there.
+        if (this.windowOverTerminal() || this.state.stageWatching) {
             this.state.emailDelayTimer = setTimeout(() => this.triggerEmail(forcedId), this.MAIL_WAIT_MS);
             return;
         }
@@ -1124,6 +1126,8 @@ export const events = {
             this.state.currentEventType = 'sidequest';   // the pool it came from
             this.updatePresence('sidequest');
             this.applyPassiveItems(ev.char);
+            // The pixel stage shows Müller with the phone, and who is writing.
+            this.stageOpen?.(ev, 'sidequest');
 
             // Show the notification
             this.state.phone.notification = true;
@@ -2257,6 +2261,7 @@ export const events = {
                 this.closePhone();
                 this.state.activeEvent = false;
                 this.disableButtons(false);
+                this.stageFollow?.('idle');
             }, 2000);
             return;
         }
@@ -2264,6 +2269,8 @@ export const events = {
         // FALL A: STORY ENDE (Result)
         if (ev.results && ev.results[nextId]) {
             let res = ev.results[nextId];
+            this.stagePick?.({ result: nextId });
+            this.stageAnswer?.(res);
 
             // The authored removal, finally applied - and BEFORE the loot, so
             // the freed slot is there for it. res.rem was never read anywhere:
@@ -2351,6 +2358,9 @@ export const events = {
                     } else {
                         this.state.activeEvent = false;
                         this.disableButtons(false);
+                        // The terminal was idle behind the chat all along, so
+                        // nothing else tells the stage that this is over.
+                        this.stageFollow?.('idle');
                         this.checkRandomEmail(); 
                     }
                 }, readTime); 

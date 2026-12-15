@@ -25,6 +25,7 @@ import { storageLost } from './storage_guard.js';
 import { mount } from 'svelte';
 
 import './app.css';
+import './stage.css';
 import './tutorial.js';
 import { engine } from './engine.js';
 import { wireActions } from './actions.js';
@@ -53,6 +54,7 @@ import InventoryFull from './components/InventoryFull.svelte';
 import SettingsView  from './components/SettingsView.svelte';
 import AchievementToasts from './components/AchievementToasts.svelte';
 import TerminalHeader from './components/TerminalHeader.svelte';
+import StageRadio from './components/stage/StageRadio.svelte';
 import BoardView from './components/BoardView.svelte';
 import VendingView from './components/VendingView.svelte';
 import IntranetView from './components/intranet/IntranetView.svelte';
@@ -91,6 +93,7 @@ mount(InventoryFull,  { target: document.getElementById('full-inventory-grid') }
 mount(SettingsView,   { target: document.getElementById('settings-list') });
 mount(AchievementToasts, { target: document.getElementById('achievement-container') });
 mount(TerminalHeader, { target: document.getElementById('terminal-header-right') });
+mount(StageRadio,     { target: document.getElementById('panel-radio') });
 mount(BoardView,      { target: document.getElementById('board-notes') });
 mount(IntranetView,   { target: document.getElementById('intranet-root') });
 mount(VendingView,    { target: document.getElementById('vending-root') });

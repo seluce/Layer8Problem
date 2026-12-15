@@ -677,11 +677,17 @@ export const state = $state({
     scanlines: localStorage.getItem(KEYS.scanlines) !== 'false',
     autoChart: localStorage.getItem(KEYS.autoChart) === 'true',
     screenShake: localStorage.getItem(KEYS.screenShake) !== 'false',
-    // The pixel stage: switched on (set at boot by engine_stage.stageBoot(),
-    // the stored choice or the default) and actually showing a day, which
-    // is what the terminal's cards follow.
+    // The pixel look (engine_stage.js): switched on (set at boot by
+    // stageBoot(), the stored choice or the default), and on screen, which is
+    // what the components branch on. Then what the stage tells them: where the
+    // things to press are while the camera rests (null otherwise), whom or
+    // what the player is watching, and whose scene is open, for the portrait
+    // beside its result. None of it is in the save.
     stageEnabled: false,
     stageLive: false,
+    stageHome: null,
+    stageWatching: null,
+    stageScene: null,
 
     // Which weekday a new day starts on, or 'ask' for the picker. The odd one
     // out among the settings: a hard reset removes it, because it is a decision

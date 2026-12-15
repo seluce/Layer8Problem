@@ -1,5 +1,5 @@
 import { hooks } from './core/hooks.js';
-import { CH, W, env, inbox } from './sim/state.js';
+import { CH, W, env, inbox, vals } from './sim/state.js';
 import { WEATHER, beginWeather } from './sim/weather.js';
 import { emote } from './sim/life.js';
 import { markAnswer, markClose, markNewDay, markOpen } from './traces/marks.js';
@@ -117,6 +117,29 @@ export function event(step, eventId, info = {}) {
   } else if (step === 'close') { markClose(eventId); closeScene(); current.event = null; }
 }
 export const current = { event: null };
+
+/** Where the player stands: laziness, aggro and the boss radar from 0 to 100
+ *  and the open tickets, as the game keeps them. Müller nods off, turns red,
+ *  the boss comes downstairs, the ticket board counts - all of it was there
+ *  for the director page's sliders and never moved in the game. `found` says
+ *  which of the two doors the player knows (the noticeboard, the intranet),
+ *  `items` which of the three trophies stand on Müller's desk, `hideTickets`
+ *  that the player has the count switched off: the board then asks, too. */
+const told = {};
+export function values({ l, a, b, tickets, found, items, hideTickets } = {}) {
+  for (const [k, v] of Object.entries({ l, a, b, tickets })) if (Number.isFinite(v)) told[k] = v;
+  if (hideTickets !== undefined) W.hideTickets = !!hideTickets;
+  keepValues();
+  if (found) Object.assign(W.found, found);
+  if (items) Object.assign(W.items, items);
+}
+
+/** The numbers are the game's. The stage's own routines count along - Chantal
+ *  hands in a ticket, a kicked printer is one - which is right on the
+ *  director page, where nobody else does; in the game the board in the IT room
+ *  would say something else than the bar above it. Called after every step
+ *  (src/embed.js); without `values` there is nothing to keep. */
+export function keepValues() { Object.assign(vals, told); }
 
 /** GlobalCorp FM goes on air or off (the game's station, engine_radio.js): the
  *  radio on Müller's desk lights up and plays while it is on (render/live.js).

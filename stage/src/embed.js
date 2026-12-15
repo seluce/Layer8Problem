@@ -1,63 +1,112 @@
 import { hooks } from './core/hooks.js';
-import { lang, setLang } from './core/text.js';
-import { clock, env } from './sim/state.js';
+import { lang, setLang, tx } from './core/text.js';
+import { WW } from './sim/world.js';
+import { FLOORS, drawnRooms, floorOfY, isSet, roomAt, setAt, worldY } from './sim/places.js';
+import { CH, DESKS, chars, clock, env } from './sim/state.js';
+import { POKE, emote } from './sim/life.js';
+import { HOUSE } from './sim/offstage.js';
 import { stepFrame } from './sim/loop.js';
-import { advance, endDay, event, idle, mail, radio, startDay } from './stage.js';
-import { attach, render, resize, setCam } from './render/live.js';
+import { advance, endDay, event, idle, keepValues, mail, radio, startDay, values } from './stage.js';
+import { attach, cam, cut, fade, frame, out, render, resize, setCam, toOut, view } from './render/live.js';
 import { TRACE_DRAWING } from './render/traces.js';
-import { VIEWS, director, updateView } from './render/camera.js';
+import { director, updateView } from './render/camera.js';
 
 // The stage inside the game. The game loads this module and nothing else of
-// the stage (src/engine/stage_bridge.js in the repository): what main.js does
+// the stage (src/engine/engine_stage.js in the repository): what main.js does
 // for the director page, without its buttons, its log and its sliders.
 //
 // mountStage() hands over the canvas, playStage() runs or stops the frames.
-// What the day needs - startDay(), advance(), event(), mail() - is stage.js's,
-// handed on unchanged in `gameStage`. Whatever main.js registers for the
-// picture has to be registered here too, or the game shows less than the
-// page: tools/bench/stage.test.mjs holds the two entries together.
+// What the day needs - startDay(), event(), mail() - is stage.js's, handed on
+// in `gameStage`. Whatever main.js registers for the picture has to be
+// registered here too, or the game shows less than the page:
+// tools/bench/stage.test.mjs holds the two entries together.
+//
+// THE PICTURE FILLS THE WINDOW and the interface stands on it. The game says
+// how much of each edge it covers (stageEdges), the camera frames what is
+// left, and stagePlaces() tells the game where on the screen the things are
+// that its signs hang on.
+//
+// BETWEEN TWO SCENES the camera rests on the IT floor (STAGE_HOME), where the
+// player chooses what comes next. An answer's minutes are not played out at
+// speed any more - everybody raced home - but pass in the dark of a cut:
+// leapStage().
 //
 // The names below are the stage's alone on purpose: tools/reimport.py takes a
 // top-level name that another module also uses for an import.
 
-export const gameStage = { startDay, advance, endDay, event, mail, radio, idle };
+/** The view the player chooses from: the kitchen, the corridor and the IT
+ *  room in one picture, a strip of the floors above and below. */
+export const STAGE_HOME = { x: 436, y: 100, z: 0.43 };
+/** The dark of passing time, slower than a cut to another place. */
+export const LEAP_PACE = { out: 0.2, in: 0.42 };
 
 let stageCanvas = null, stageRunning = false, stageLast = 0, stageFrameId = 0, stageWatch = null;
+let stageLeap = null;                 // { minutes, close } waiting for the dark
+let stageRatio = 1;                   // canvas pixels per CSS pixel
+const stageCover = { top: 0, right: 0, bottom: 0, left: 0 };
+let stageViewer = null, stageSeen = '';
+
+// An event or the end of the day arriving while the picture is still going
+// dark finds the leap done first: the minutes before the scene that follows.
+const landed = f => (...args) => { stageLand(); return f(...args); };
+export const gameStage = {
+  startDay: landed((...a) => { startDay(...a); stageWatching = null; stageGoHome(); }),
+  event: landed((step, ...a) => { if (step === 'open') { stageWatching = null; director.home = null; } return event(step, ...a); }),
+  endDay: landed(() => { stageWatching = null; director.home = null; director.hold = 0; endDay(); }),
+  mail, radio, values, idle
+};
 
 /** Draw on `canvas` from now on. Once per page; the canvas stays the stage's. */
 export function mountStage(canvas) {
   if (stageCanvas === canvas) return;
   Object.assign(hooks, TRACE_DRAWING);
+  frame.on = true;
   attach(canvas);
   stageCanvas = canvas;
   stageWatch?.disconnect();
-  // the terminal changes size with the window and with the phone beside it
-  stageWatch = new ResizeObserver(() => resize());
+  stageWatch = new ResizeObserver(stageFit);
   stageWatch.observe(canvas);
-  setCam(...VIEWS.all, 2.5, true); director.hold = 4;
+  stageFit();
+  stageGoHome();
 }
+function stageFit() {
+  resize();
+  stageRatio = out.width / Math.max(1, stageCanvas.clientWidth);
+  stageTakeEdges();
+}
+const stageTakeEdges = () => { for (const k of Object.keys(stageCover)) frame[k] = stageCover[k] * stageRatio; };
+
+/** How much of each edge the interface covers, in CSS pixels. The camera
+ *  glides to the new frame, or takes it in the dark of a cut. */
+export function stageEdges(edges) { Object.assign(stageCover, edges); }
 
 /** Run the frames, or stop them: a stage switched off costs nothing. */
 export function playStage(on) {
   if (on === stageRunning || !stageCanvas) return;
   stageRunning = on;
-  if (on) { stageLast = performance.now(); stageFrameId = requestAnimationFrame(stageFrame); }
+  if (on) { stageFit(); stageLast = performance.now(); stageFrameId = requestAnimationFrame(stageFrame); }
   else cancelAnimationFrame(stageFrameId);
 }
 
 function stageFrame(now) {
   if (!stageRunning) return;
   const dt = Math.min(0.05, (now - stageLast) / 1000); stageLast = now;
+  if (stageWatching) stageWatchStep(dt);
   stepFrame(dt);
+  keepValues();
   updateView(dt);
+  if (fade.v > 0.6) stageTakeEdges();
+  else { const k = 1 - Math.exp(-7 * dt); for (const e of Object.keys(stageCover)) { const to = stageCover[e] * stageRatio; frame[e] += (to - frame[e]) * k; if (Math.abs(to - frame[e]) < 0.5) frame[e] = to; } }
   render(clock);
+  stageTell();
   stageFrameId = requestAnimationFrame(stageFrame);
 }
 
+// ---------- time ----------
 /** The minute the stage has been told to reach: where its clock stands, or
- *  where a catch-up under way will bring it. The game advances by the
- *  difference to its own clock, whichever path moved that. */
-export function stageMinute() { return Math.max(env.time, env.target); }
+ *  where a leap under way will bring it. The game leaps by the difference to
+ *  its own clock, whichever path moved that. */
+export function stageMinute() { return Math.max(env.time, env.target) + (stageLeap?.minutes ?? 0); }
 
 /** Play `minutes` at once and without drawing: a stage switched on in the
  *  middle of a day, or a day restored from the save, stands where the game
@@ -67,5 +116,145 @@ export function jumpStage(minutes) {
   for (let i = 0; i < 40000 && !idle(); i++) stepFrame(0.05);
 }
 
+/** Time passes: the picture goes dark, the scene `close` is over, `minutes`
+ *  go by unseen, and the floor stands there again with everybody where they
+ *  are by then. Whoever is still on the way walks the rest at a walk. */
+export function leapStage(minutes = 0, close = null) {
+  if (stageLeap) { stageLeap.minutes += Math.max(0, minutes); stageLeap.close ??= close; return; }
+  stageLeap = { minutes: Math.max(0, minutes), close };
+  // home first: the minutes are played with the director awake, and what it
+  // finds worth a cut on the way would take the camera off the floor again
+  cut(() => { if (!stageWatching) stageGoHome(); stageLand(); }, LEAP_PACE);
+}
+function stageLand() {
+  const l = stageLeap;
+  if (!l) return;
+  stageLeap = null;
+  if (l.close) event('close', l.close);
+  if (l.minutes > 0) jumpStage(l.minutes);
+}
+function stageGoHome() {
+  Object.assign(director, { home: STAGE_HOME, follow: null });
+  setCam(STAGE_HOME.x, STAGE_HOME.y, STAGE_HOME.z, 2.5, true);
+}
+
+// ---------- what hangs on the picture ----------
+const [, muellerDesk] = DESKS, deskAt = (dx, dy, w, h) => [muellerDesk.x + dx, muellerDesk.y + dy, w, h];
+/** The things on the IT floor the player can press, as [x, y, w, h] in its
+ *  own numbers: where the game hangs its signs and takes a click. */
+export const STAGE_THINGS = {
+  coffee: [100, 78, 36, 30],
+  sidequest: [317, 63, 32, 50],
+  server: [460, 66, 26, 47],
+  // the whole desk with him at it, so that its sign hangs above his head;
+  // his screen and the radio lie on it and are pressed for themselves
+  calls: [680, 84, 52, 35],
+  board: [362, 70, 32, 25],
+  intranet: deskAt(12, -35, 22, 18),
+  radio: deskAt(33, -23, 10, 9)
+};
+/** Where they are on the screen now, in CSS pixels from the canvas's corner. */
+export function stagePlaces() {
+  const v = view();
+  return Object.fromEntries(Object.entries(STAGE_THINGS).map(([id, [x, y, w, h]]) => {
+    const [X, Y] = toOut(x, y, v);
+    return [id, { x: X / stageRatio, y: Y / stageRatio, w: w * v.s / stageRatio, h: h * v.s / stageRatio }];
+  }));
+}
+/** Calls `f({ home, places, watching })` whenever the picture has come to rest
+ *  somewhere else, and with `home` false while it is not the resting view. */
+export function onStageView(f) { stageViewer = f; stageSeen = ''; }
+function stageTell() {
+  if (!stageViewer) return;
+  const still = fade.dir <= 0 && fade.v < 0.85 && !!director.home && !stageWatching && Object.keys(stageCover).every(k => Math.abs(frame[k] - stageCover[k] * stageRatio) < 1);
+  const name = stageWatching ? stageWhere() : null;
+  const key = still ? `home ${out.width} ${out.height} ${stageRatio} ${Object.values(frame).join()}` : name ? `watch ${JSON.stringify(name)}` : 'away';
+  if (key === stageSeen) return;
+  stageSeen = key;
+  stageViewer({ home: still, places: still ? stagePlaces() : null, watching: name });
+}
+
+// ---------- watching ----------
+// The player leaves the game standing and looks around: along with somebody,
+// from room to room, or wherever the director goes. The game's clock stands
+// meanwhile, and with it everything that has an hour - after a minute they
+// would all sit at their desks and type. So the stage runs a little ahead, a
+// minute for every WATCH_PACE seconds and WATCH_LEAD at most; the game's next
+// answers take that back (stageMinute is what it measures against).
+export const WATCH_PACE = 6, WATCH_LEAD = 45;
+const ROOM_AIR = 34;
+let stageWatching = null;             // { who } or { floor, room } or { auto }, and `ahead`
+
+/** Where somebody is right now, on any floor, or null while a lift or the
+ *  street has them. */
+function stageFind(id) {
+  const c = CH[id], p = HOUSE[id];
+  if (c?.visible && !c.off && !c.inElev) return { floor: 'og2', p: c };
+  return p?.visible && !p.inCab ? { floor: p.floor, p } : null;
+}
+const roomOn = (floor, id) => drawnRooms(floor).find(r => r[0] === id) ?? drawnRooms(floor)[0];
+
+/** Start watching, or go on somewhere else: `{ who }` a stage id, `{ floor,
+ *  room }` by their ids (`room` left out: the one the camera is over),
+ *  `{ auto: true }` the director's choice. `null` ends it. */
+export function watchStage(how) {
+  const ahead = stageWatching?.ahead ?? 0;
+  if (!how) { if (stageWatching) { stageWatching = null; cut(stageGoHome); } return; }
+  stageLand();
+  stageWatching = { ...how, ahead };
+  if (how.auto) { Object.assign(director, { home: null, follow: null, hold: 0, pan: 0, focus: '' }); return; }
+  director.home = STAGE_HOME; director.follow = null;
+  if (how.floor) {
+    const [id, a, b] = how.room ? roomOn(how.floor, how.room) : roomOn(how.floor, roomAt(how.floor, cam.x));
+    stageWatching.room = id;
+    const to = [(a + b) / 2, worldY(how.floor, 106), Math.min(1.5, 320 / (b - a + ROOM_AIR))];
+    if (floorOfY(cam.y) === how.floor && !setAt(cam.y) && Math.abs(to[0] - cam.x) < 420) setCam(...to, 3.2); else cut(() => setCam(...to, 2.5, true));
+  } else stageWatchStep(0, true);
+}
+function stageWatchStep(dt, fresh = false) {
+  const w = stageWatching;
+  if (dt > 0 && w.ahead < WATCH_LEAD && idle()) { const step = dt / WATCH_PACE; w.ahead += step; env.target = env.time + step; env.ff = 1; }
+  if (!w.who) return;
+  const at = stageFind(w.who);
+  w.lost = !at;
+  if (!at || fade.dir > 0) { if (!at) director.follow = null; return; }
+  const to = [Math.max(60, Math.min(WW - 60, at.p.x + at.p.dir * 18)), worldY(at.floor, 110), 1.15];
+  if (fresh || w.floor !== at.floor) { w.floor = at.floor; director.follow = at.p; cut(() => setCam(...to, 2.5, true)); return; }
+  director.follow = at.p;
+  setCam(...to, 1.8);
+}
+/** What the camera is over, by id, for the line that names it. */
+function stageWhere() {
+  const floor = floorOfY(view().y0 + view().vh / 2), w = stageWatching;
+  return { who: w.who ?? null, lost: !!w.lost, auto: !!w.auto, floor: w.auto || w.who ? (w.floor ?? (isSet(floor) ? null : floor)) : w.floor, room: w.who || w.auto ? null : w.room };
+}
+/** Every floor with its rooms, from the top down, by id. */
+export const stageHouse = () => FLOORS.map(f => ({ floor: f, rooms: drawnRooms(f).map(r => r[0]) }));
+
+/** What a click at (x, y), CSS pixels from the canvas's corner, is on:
+ *  `{ who }` somebody the game knows, else `{ floor, room }`. */
+export function stageHit(x, y) {
+  const v = view(), wx = v.x0 + x * stageRatio / v.s, wy = v.y0 + y * stageRatio / v.s;
+  if (v.set) return null;
+  const floor = floorOfY(wy), air = Math.max(9, 14 / (v.s / stageRatio));
+  const near = Object.keys(POKE).map(id => [id, stageFind(id)]).filter(([, at]) => at?.floor === floor).map(([id, at]) => {
+    const top = worldY(floor, at.p.y) - (id === 'dog' ? 18 : 38), low = worldY(floor, at.p.y) + 3;
+    return [id, wy >= top && wy <= low ? Math.abs(wx - at.p.x) : 99];
+  }).filter(([, d]) => d < air).sort((a, b) => a[1] - b[1])[0];
+  if (near) return { who: near[0] };
+  if (wx < 0 || wx > WW) return null;
+  return { floor, room: roomAt(floor, wx) };
+}
+/** Somebody is poked: a bubble, and a start. */
+export function pokeStage(id) {
+  const at = stageFind(id);
+  if (!at) return;
+  emote(at.p, POKE[id] ?? '!', 1.6);
+  if (chars.includes(at.p)) at.p.jump = 0.2;
+}
+
+/** A name the stage already has in both languages (`label.kevin`, `room.it`,
+ *  `floor.og2`, `where.og2`), so the game's watching bar keeps no second copy. */
+export const stageWord = key => tx(key);
 /** The game's language: signs, names and the stage's own lines follow it. */
 export function stageLanguage(code) { if (code !== lang()) setLang(code); }

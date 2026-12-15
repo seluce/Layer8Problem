@@ -696,6 +696,19 @@ station ID (`fm_jingle`): it plays on the radio's element at the narrator's
 knob, so it is levelled to the spots it opens (-20.7 LUFS, their median)
 rather than to the band. `--cue=fm_jingle` masters it alone.
 
+## 7c. `make-pixel-font.mjs` — the letters of the pixel look
+
+```bash
+node tools/make-pixel-font.mjs            # writes both weights
+node tools/make-pixel-font.mjs --sheet    # and prints every glyph
+```
+
+Writes `src/assets/fonts/globalcorp-pixel-regular.woff` and `-bold.woff` from
+the letters drawn in the file as rows of `#` and `.`. Our own drawing, five
+pixels by seven, so there is no licence to ship with it. Run it after changing
+a letter and commit both files. One em is eight pixels of the drawing: at
+1rem, 1.5rem and 2rem they stay square on the screen.
+
 ## 8. `npm test` — the five test suites, in both languages
 
 ```

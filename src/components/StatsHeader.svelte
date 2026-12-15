@@ -13,6 +13,7 @@
     import { state, TICKET_WARNING, formatClock } from '../engine/engine_state.svelte.js';
 
     import { t } from '../i18n/i18n.svelte.js';
+    import StageHud from './stage/StageHud.svelte';
     const clock = $derived(formatClock(state.time));
 
     // Blind mode hides the numbers but not the bars — that is the point of it:
@@ -56,7 +57,12 @@
     // i18n-uses: week.short.thu, week.short.fri
     const WEEK_SHORT = ['week.short.mon', 'week.short.tue', 'week.short.wed',
                         'week.short.thu', 'week.short.fri'];
+    const day = $derived(state.week.active ? { name: t(WEEK_SHORT[state.week.dayIndex - 1]), index: state.week.dayIndex } : null);
 </script>
+
+{#if state.stageLive}
+<StageHud {clock} {day} {ticketText} {flText} {alText} {crText} {valveSpent} {warned} />
+{:else}
 
 <!--
   Two readings side by side in week mode: the clock and the weekday. A grid
@@ -145,3 +151,4 @@
         <div id="bar-cr" class="h-full bg-red-600 transition-all duration-800 ease-out" style="width: {bar(state.cr)}%"></div>
     </div>
 </div>
+{/if}

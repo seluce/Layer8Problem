@@ -71,7 +71,9 @@
 
 <div class="flex items-center gap-3 w-full min-w-0">
     <span class="sr-only" role="status">{say}</span>
-    {#if look}
+    <!-- In the pixel look the station is a radio among the tools
+         (stage/StageRadio.svelte), and the version stands in the menu. -->
+    {#if look && !state.stageLive}
         <!-- A real button in every state; idle it does nothing and says why.
              The padding is the hit area, the negative margin gives the line
              its height back: 14 px of text is a thin strip for a thumb, and
@@ -108,7 +110,7 @@
                     </div>
                 </div>
             {/key}
-        {:else}
+        {:else if !state.stageLive}
             <!-- One line, cut short rather than broken: on a phone the
                  station's longest state leaves it a hundred pixels. -->
             <span class="news-fade block truncate">TicketSystem {engine.VERSION}</span>

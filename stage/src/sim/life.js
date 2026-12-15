@@ -30,6 +30,8 @@ export function go(c, sp, then, jitter = 0) {
 }
 export function emote(c, kind, s = 2.2) { c.emote = kind; c.emoteAge = 0; c.emoteT = s; if (c.emoteReal) c.emoteReal = false; }
 export function say(c, s = 1.6) { c.talk = s; }
+/** What each of them says to being poked: a click on the figure. */
+export const POKE = { mueller: 'sweat', kevin: 'idea', chantal: 'heart', elster: 'anger', markus: 'money', gabi: '!', egon: '...', wichtig: '?', dog: 'heart' };
 // a log line keeps its key and values; `text` words it in the language of the moment
 export function note(key, x, weight = 1, who = null, vars = null) {
   const e = { time: env.time, key, vars, x, weight, who, get text() { return tx(this.key, this.vars); } };

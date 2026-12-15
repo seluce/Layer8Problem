@@ -5,7 +5,7 @@ import { floorOfY, roomAt, roomName } from './sim/places.js';
 import { S, W, chars, clock, env, vals } from './sim/state.js';
 import { DAY, dayName, setDay } from './week/calendar.js';
 import { WEATHER, beginWeather, weatherSays } from './sim/weather.js';
-import { emote } from './sim/life.js';
+import { POKE, emote } from './sim/life.js';
 import { applyPhase, stepFrame } from './sim/loop.js';
 import { resetHouse, stepHouse } from './sim/offstage.js';
 import { stepMarks } from './sim/marked.js';
@@ -22,7 +22,7 @@ import { VIEWS, director, updateView } from './render/camera.js';
 import { choose, flashEl, next, tag, trigger } from './scene/monday.js';
 import { PAGE_DAY } from './ui/page.js';
 import { buildHist, flagsFromChoices, pick, remember, syncHist } from './ui/history.js';
-import { POKE, SLIDERS, TOGGLES, applyMemo, markView, renderLog, syncUI, whereEl } from './ui/panel.js';
+import { SLIDERS, TOGGLES, applyMemo, markView, renderLog, syncUI, whereEl } from './ui/panel.js';
 
 // ---------- the boss upstairs, the schedule, the Kevin scene, the loop ----------
 Object.assign(hooks, TRACE_DRAWING);

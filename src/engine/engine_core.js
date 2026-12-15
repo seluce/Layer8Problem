@@ -1446,6 +1446,9 @@ export const core = {
             clearInterval(this.state[key]);
             this.state[key] = null;
         }
+        // The headline goes with the clock that would have taken it down, or
+        // it stands until the next day: an empty strip over the end screen.
+        this.state.activeNews = null;
     },
 
     // Restarts the workday without touching settings, archive or difficulty.

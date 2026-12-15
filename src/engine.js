@@ -266,7 +266,10 @@ document.addEventListener('keydown', (event) => {
         // tiles first: one level up, the way it leads from the statistics or
         // the leaderboard back into the menu. It used to close the whole menu
         // from a page, and from a window opened on that page it went back.
-        if (isVisible('settings-modal')) {
+        if (!isVisible('settings-modal') && engine.state.stageWatching) {
+            // Looking around the building: Escape is back to work.
+            engine.stageWatch(null);
+        } else if (isVisible('settings-modal')) {
             if (engine.menuPage() !== 'menu-main-view') engine.showMenuPage('menu-main-view');
             else engine.closeSettings();
         } else {
@@ -421,8 +424,10 @@ document.addEventListener('keydown', (event) => {
     // Only while no event, no open mail and no window is up. The scroll lock
     // alone did not say so: the noticeboard opens without it, and Q started a
     // coffee break behind the board.
+    // Nor while the player looks around the building: the four signs are off
+    // the screen then, and the way back is Escape or its button.
     if (!engine.state.activeEvent && !engine.state.isEmailOpen && !document.body.classList.contains('overflow-hidden')
-        && !engine.windowOverTerminal()) {
+        && !engine.windowOverTerminal() && !engine.state.stageWatching) {
         // preventDefault spelled out rather than wrapped: i18n.test.mjs reads
         // the four trigger() calls out of this file to hold the friends-list
         // activities against PRESENCE_TYPES, and a wrapper hides them from it.

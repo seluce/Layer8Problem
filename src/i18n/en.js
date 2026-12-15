@@ -113,7 +113,8 @@ export const en = {
     'set.scanlines.title':       'Screen texture',
     'set.scanlines.desc':        'Fine scanlines and a faint glow, like an old tube monitor. Off, the surface is calm and flat.',
     'set.stage.title':           'Pixel stage',
-    'set.stage.desc':            'The IT floor lives behind the terminal: who sits where, where the scene plays, and what a decision leaves in the office for days. Off, the terminal is as it always was.',
+    'set.stage.desc':            'The IT floor fills the whole window: who sits where, where the scene plays, and what a decision leaves in the office for days. Off, you get the classic view with the terminal.',
+    'set.stage.narrow':          'No effect: your window has to be wider for this.',
     'set.defaultDiff.title':     'Preselect the workday',
     'set.defaultDiff.desc':      'A workday starts straight at this level, without the day chooser first.',
     'set.defaultWeek.title':     'Preselect the week',
@@ -455,6 +456,14 @@ export const en = {
     'fm.say.ready':                'GlobalCorp FM: spot ready.',
     'fm.say.readyKey':             'GlobalCorp FM: spot ready. Press {key} to play it.',
     'fm.say.asked':                'GlobalCorp FM: the spot plays once the narrator has finished.',
+
+    // Looking around the building in the pixel look, while the game's clock
+    // stands (components/stage/StageWatch.svelte).
+    'stage.watch':                 'Look around',
+    'stage.watch.tour':            'Tour',
+    'stage.watch.back':            'Back to work',
+    'stage.watch.floors':          'Floors',
+    'stage.watch.lost':            '{name} is on the move',
 
     // The small read-aloud button beside the excuse. It carries an icon and
     // no text, so these two are its tooltip and its screen-reader name - what

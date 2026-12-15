@@ -11,8 +11,8 @@ import { cam, camT, cut, fade, setCam } from './live.js';
 // house: the whole building, every floor stacked (variant A); the others look at the IT floor
 export const VIEWS = { house: [450, 0, 0.1226], all: [450, 95, 0.36], kitchen: [150, 104, 1.08], corridor: [410, 104, 1.35], it: [712, 104, 0.9], mueller: [700, 118, 2.2] };
 export function updateView(dt) {
-  if (fade.dir > 0) { fade.v += dt / 0.12; if (fade.v >= 1) { fade.v = 1; fade.dir = -1; const cb = fade.cb; fade.cb = null; if (cb) cb(); } }
-  else if (fade.dir < 0) { fade.v -= dt / 0.22; if (fade.v <= 0) { fade.v = 0; fade.dir = 0; } }
+  if (fade.dir > 0) { fade.v += dt / fade.out; if (fade.v >= 1) { fade.v = 1; fade.dir = -1; const cb = fade.cb; fade.cb = null; if (cb) cb(); } }
+  else if (fade.dir < 0) { fade.v -= dt / fade.in; if (fade.v <= 0) { fade.v = 0; fade.dir = 0; } }
   director.idle(dt);
   const k = 1 - Math.exp(-camT.k * dt);
   cam.x += (camT.x - cam.x) * k; cam.y += (camT.y - cam.y) * k; cam.z += (camT.z - cam.z) * k;
@@ -53,8 +53,12 @@ export const GLANCE_HOLD = 7, GLANCE_EVERY = 50;
 // ---------- the director: which happening deserves the camera ----------
 export const director = {
   on: true, focus: 'it', hold: 0, last: '', pan: 0, glanceIn: 0,
+  // In the game, between two scenes: a view the camera keeps while the player
+  // chooses what to do next (src/embed.js stageHome). Nothing draws it away;
+  // an event's scene still does.
+  home: null,
   offer(x, weight, text, who) {
-    if (!this.on || S.mode !== 'life') return;
+    if (!this.on || this.home || S.mode !== 'life') return;
     if (weight < 2 && this.hold > 0) return;
     if (weight < 3 && this.hold > 4) return;
     this.follow = who && CH[who] ? CH[who] : null;
@@ -93,14 +97,14 @@ export const director = {
   glance(g) {
     // a rare moment does not wait out the pause the guests' looks keep: it
     // comes seldom, and is over soon
-    if (!this.on || S.mode !== 'life' || GALA.on || this.hold > 0 || (this.glanceIn > 0 && !g.rare) || fade.dir !== 0) return false;
+    if (!this.on || this.home || S.mode !== 'life' || GALA.on || this.hold > 0 || (this.glanceIn > 0 && !g.rare) || fade.dir !== 0) return false;
     this.follow = null; this.focus = `${g.floor}:${roomAt(g.floor, g.x)}`; this.hold = g.lookHold ?? GLANCE_HOLD; this.glanceIn = GLANCE_EVERY;
     // a guest is seen whole; a moment (sim/moments.js) says how near, and how long
     cut(() => setCam(g.x, worldY(g.floor, g.lookY ?? 110), g.lookZ ?? 1.35, 2.5, true));
     return true;
   },
   idle(dt) {
-    if (!this.on || S.mode !== 'life') return;
+    if (!this.on || this.home || S.mode !== 'life') return;
     this.hold -= dt;
     if (this.glanceIn > 0) this.glanceIn -= dt;
     const f = this.follow;
