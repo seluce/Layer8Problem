@@ -64,6 +64,14 @@ export const ACTS_COFFEE = {
     view: MACHINE, play: { egon: [['go', 4], ['face', 1], ['pose', 'tinker'], ['wait', 3], ['pose', 'yell', null], ['say', 2], ['pose', 'tinker'], ['wait', 2], ['pose', 'show', 'ram'], ['wait', 1.6], ['again']], mueller: [['go', 18], ['face', -1], ['wait', 3], ['pose', 'scratch'], ['wait', 1.4], ['pose', 'idle'], ['wait', 2], ['again']] },
     after: { 0: { shake: 0.3, play: { egon: [['face', 1], ['emote', 'anger', 2.6], ['pose', 'kick', 'hammer'], ['wait', 0.6], ['pose', 'idle', 'hammer'], ['wait', 0.4], ['again']] } }, 2: { play: { mueller: [['go', 8], ['face', -1], ['pose', 'show', 'ram'], ['wait', 8]], egon: [['pose', 'tinker'], ['wait', 5], ['gest', 'thumbs', 1.6], ['wait', 1.8], ['again']] } } }
   },
+  // the list of HR, and two men who come for it
+  cof_lore_2c: {
+    play: { kevin: [['pose', 'show', 'folder'], ['say', 2.6], ['gest', 'cheer', 1.2, 'folder'], ['wait', 1.4], ['again']] },
+    after: {
+      0: { view: { x: 150, z: 1.75 }, extras: { guard1: onIt('security', 284, 128, { dir: -1, speed: 44 }), guard2: onIt('security', 298, 134, { dir: -1, speed: 44 }) }, play: { mueller: [['pose', 'phone'], ['say', 2], ['pose', 'cross']], guard1: [['wait', 1.6], ['to', 160, 128], ['face', -1], ['pose', 'point'], ['wait', 2.2], ['pose', 'idle'], ['face', 1], ['to', 286, 128], ['hide']], guard2: [['wait', 1.6], ['to', 178, 134], ['wait', 2.4], ['face', 1], ['to', 300, 134], ['hide']], kevin: [['pose', 'show', 'folder'], ['wait', 2.6], ['emote', '!', 2], ['pose', 'idle', 'folder'], ['wait', 2.6], ['emote', 'sad', 3], ['speed', 44], ['to', 284, 138], ['hide']] } },
+      1: { play: { kevin: [['emote', 'sweat', 2], ['pose', 'carry', 'folder'], ['wait', 1.6], ['say', 1], ['speed', 70], ['to', 288, 130], ['hide']] } }
+    }
+  },
   // Christmas, in July
   cof_advent_july: {
     things: [thing('box', 'og2', 100, 140)], play: { chantal: [['go', -10, 2], ['face', -1], ['pose', 'wash', 'lights'], ['wait', 1.4], ['face', 1], ['pose', 'show', 'lights'], ['say', 2.6], ['wait', 1], ['again']] },

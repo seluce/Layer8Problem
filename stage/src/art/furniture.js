@@ -215,9 +215,10 @@ export function alarmPad(x, y) {
   for (let i = 0; i < 9; i++) R(x + 2 + (i % 3) * 2, y + 5 + Math.floor(i / 3) * 2, 1, 1, '#5c6474');
   R(x + 8, y + 5, 1, 1, '#d94141');
 }
-/** Two dials on the cooling unit, blue and red, and what somebody wrote above them. */
-export function coolingDials(x, lines) {
-  stickyNote(x + 3, 80, lines, '#f4f4ef');
+/** Two dials on the cooling unit, blue and red, and what somebody wrote above
+ *  them, once the player has read it (sim/known.js). */
+export function coolingDials(x, lines, read = true) {
+  if (read) stickyNote(x + 3, 80, lines, '#f4f4ef');
   for (const [dx, col] of [[6, '#3b82c4'], [17, '#d94141']]) { box(x + dx, 96, 5, 5, '#5c6474'); R(x + dx + 1, 97, 3, 3, col); }
 }
 export function wallClock(x, y) { box(x - 4, y - 4, 9, 9, '#f4f4ef'); R(x, y - 2, 1, 3, INK); R(x, y, 2, 1, INK); }
@@ -352,12 +353,12 @@ export const ITEM_DRAW = {
     const { x, y } = it, top = it.top || '#b08a5e';
     if (it.riser) {
       const T = sitStandDesk(x, Math.floor(y), 0);
-      deskScreen(x, T, it.screen); lrect(x + 8, T - 1, 9, 1, '#d6dadd'); deskPhone(x, Math.floor(y), handsetLifted(x, people));
+      deskScreen(x, T, it.screen); if (it.prog) paintScreen?.(it, x + 14, T - 18, people); lrect(x + 8, T - 1, 9, 1, '#d6dadd'); deskPhone(x, Math.floor(y), handsetLifted(x, people));
       return;
     }
     lrect(x + 5, y - 15, 38, 4, INK); lrect(x + 6, y - 14, 36, 2, top); lrect(x + 6, y - 12, 36, 1, '#8a6a46');
     lrect(x + 7, y - 11, 3, 11, INK); lrect(x + 8, y - 11, 1, 10, '#6b5038'); lrect(x + 38, y - 11, 3, 11, INK); lrect(x + 39, y - 11, 1, 10, '#6b5038');
-    if (it.screen !== false) { lrect(x + 21, y - 19, 4, 4, '#3b4250'); lrect(x + 17, y - 16, 12, 1, '#3b4250'); lrect(x + 13, y - 34, 20, 16, INK); lrect(x + 14, y - 33, 18, 14, it.screen || '#24324a'); }
+    if (it.screen !== false) { lrect(x + 21, y - 19, 4, 4, '#3b4250'); lrect(x + 17, y - 16, 12, 1, '#3b4250'); lrect(x + 13, y - 34, 20, 16, INK); lrect(x + 14, y - 33, 18, 14, it.screen || '#24324a'); if (it.prog) paintScreen?.(it, x + 14, Math.floor(y - 33), people); }
     lrect(x + 8, y - 16, 9, 1, '#d6dadd');
     deskPhone(x, y, handsetLifted(x, people));
     if (it.mug) { lrect(x + 34, y - 21, 6, 6, INK); lrect(x + 35, y - 20, 4, 4, it.mug); }
@@ -426,6 +427,10 @@ export function addItems(draw, depth) {
   Object.assign(ITEM_DRAW, draw); Object.assign(ITEM_DEPTH, depth);
 }
 /** `people`: who is on the item's floor, for the desk whose handset somebody has lifted. */
+// every desk of the other floors names whose programs run on it (`prog`,
+// art/screens.js, which is told here because it stands above this module)
+let paintScreen = null;
+export const tellScreens = f => { paintScreen = f; };
 export function drawItem(it, people) { ITEM_DRAW[it.k]?.(it, people); }
 // ---------- the canteen's door to the courtyard (sq_drafty_door) ----------
 // A sliding glass door in the canteen's back wall, right of the window: an

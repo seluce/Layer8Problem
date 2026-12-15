@@ -31,6 +31,8 @@ import { STAGE_LESSON } from './acts-lesson.js';
 //          and which way they face; 'sit' for the hands seats them there
 //   far    who else the text shows away from Müller, written the same way;
 //          'beside' is the visitor's spot next to the caller
+//   empty  the text has the room empty: nobody is seen in it but the scene's
+//          own people (true: the room it plays in; or the rooms, by id)
 //   inset  a place the text looks at with nobody there (the fridge that calls)
 //   weather what the text says it is like outside, from the scene on:
 //          'rain', 'clear', 'cloudy', or 'dry' for not raining (sim/weather.js)
@@ -93,6 +95,6 @@ export function stagingFor(pool, id, { char = null, loc = null } = {}) {
   const place = own?.at || (loc && GALA_PLACE[loc]) || (person && CHAR_HOME[person]) || POOL_PLACE[pool] || 'muellerSeat';
   const cast = own?.cast || (person ? [person] : []);
   const medium = own && 'medium' in own ? own.medium : POOL_MEDIUM[pool] || null;
-  return { at: place, cast, sits: own?.sits || [], react: own?.react || null, dark: !!own?.dark, dim: !!own?.dim, blackout: !!own?.blackout, marks: own?.marks || null, walkOn: own?.walkOn || [], dress: own?.dress || null, away: own?.away || [], showOut: own?.showOut || null,
+  return { at: place, cast, sits: own?.sits || [], react: own?.react || null, dark: !!own?.dark, dim: !!own?.dim, blackout: !!own?.blackout, marks: own?.marks || null, walkOn: own?.walkOn || [], dress: own?.dress || null, away: own?.away || [], showOut: own?.showOut || null, empty: own?.empty || null,
     medium, caller: elsewhere(own?.caller)[0] || null, far: elsewhere(own?.far), inset: own?.inset || null, weather: own?.weather || null, mood: own?.mood || null, own: !!own };
 }

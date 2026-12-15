@@ -1,5 +1,14 @@
 [Unreleased]
 
+GlobalCorp gets a building.
+
+The pixel look:
+* The whole house now stands behind the game, drawn in pixels: seven floors, the lift, the weather, and everybody going about their day. Your event plays where it happens, with the people it is about.
+* Many events are acted out, emergencies above all, and the answer you pick has its own ending. Whoever an answer brings into the room walks in, and displays show what the text says they show.
+* Coffee, errands, server room and phone hang on the things themselves. Between two events you can sit back, watch the building and follow a colleague through it, the lift included.
+* What you decide can stay behind in the office for days.
+* It is on by default in windows wider than 1024 pixels, the tutorial included. The classic view with the terminal is one switch away (Options, Display), at any time and in the middle of an event. Phones keep the classic view.
+
 Bug fixes:
 * Bernd from sales stays gone once you have reported him and security has walked him out: no more coffee scenes, mails or chats from him.
 * The colleague who left in February, whose computer the new man in sales inherits, is now Detlef. He used to be Bernd, who is still in the building.

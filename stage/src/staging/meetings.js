@@ -14,7 +14,7 @@ export const STAGE_MEETINGS = {
   meet_neuling_1: { at: 'meetingTable' },
   meet_umfrage_1: { at: 'meetingScreen', cast: ['hrclerk'], react: { res_stichprobe: { hrclerk: '...' }, res_app: { hrclerk: 'heart' } } },
   meet_video_1: { at: 'meetingScreen' },
-  meet_leer_1: { at: 'meetingTable' },
+  meet_leer_1: { at: 'meetingTable', empty: true },
   meet_audit_1: { at: 'meetingTable', cast: ['elster'], react: { res_fragezeichen: { elster: '?' }, res_weiter: { elster: '?' } } },
   meet_ki_1: { at: 'meetingScreen' },
   meet_kultur_1: { at: 'meetingTable' }

@@ -218,6 +218,8 @@ check('every state the code gives the coffee machine is a known one', () => {
   const set = new Set();
   // src/staging names the game's pool `coffee` and its place: not the machine
   for (const f of srcFiles.filter(f => !f.includes('/staging/'))) for (const m of readFileSync(f, 'utf8').matchAll(/coffee(?: ===? |: )'([a-z]+)'/g)) set.add(m[1]);
+  // what is painted on its display, whatever an event writes there (src/staging/displays.js)
+  for (const m of readFileSync(srcFiles.find(f => f.endsWith('/render/live.js')), 'utf8').matchAll(/\bstate === '([a-z]+)'/g)) if (m[1] !== 'text') set.add(m[1]);
   assert.ok(set.size >= 6, `only ${set.size} found: is the pattern still right?`);
   assert.deepEqual([...set].filter(s => !COFFEE_STATES.includes(s)), []);
 });

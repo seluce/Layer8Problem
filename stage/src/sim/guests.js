@@ -58,12 +58,12 @@ export const ROUNDS = {
     onDays([MON], roundAt(490, ['coffee', 9, 'show', 'card', { dx: 22, dir: -1, talk: true }])),
     onDays([FRI], roundAt(932, ['coffee', 6, 'inspect', null, { dx: 22, dir: -1, emote: 'note' }]))] },
   security: { days: [WED], rounds: [
-    roundAt(903, ['barrier', 6, 'inspect', null, { dx: -14 }], ['serverDoor', 7, 'selfie', null, { dx: -10 }])] },
+    roundAt(903, ['barrier', 6, 'inspect', null, { dx: -96, dir: 1 }], ['serverDoor', 7, 'selfie', null, { dx: -10 }])] },
   oldadmin: { days: [FRI], rounds: [
     roundAt(636, ['racks', 12, 'look', null, { dx: -22, dy: 6, emote: 'heart' }], ['workbench', 8, 'idle', null, { dx: 40, dy: 6, talk: true }])] },
   blaschke: { carries: 'clipboard', rounds: [
     onDays([TUE, THU], roundAt(495, ['fuseBox', 9, 'inspect', 'clipboard', { dy: 4, emote: 'note' }], ['roofHvac', 9, 'inspect', 'clipboard', { dy: 2 }])),
-    onDays([MON], roundAt(888, ['barrier', 6, 'inspect', 'clipboard', { dx: -14 }]))] },
+    onDays([MON], roundAt(888, ['barrier', 6, 'inspect', 'clipboard', { dx: -96, dir: 1 }]))] },
   cleaner: { carries: 'bucket', rounds: [
     roundAt(1000, ['canteenTable2', 5, 'wash', null, { dx: -30 }], ['bin', 5, 'wash', null, { dx: -8 }], ['ctrB', 4, 'wash'], ['itDoorIn', 4, 'wash', null, { dx: 14 }])] },
 
@@ -120,8 +120,10 @@ export const ROUNDS = {
     roundAt(840, ['counter', 7, 'drink', 'mug', { dx: 30, dy: 6, dir: -1, talk: true }]),
     roundAt(912, ['smokers', 8, 'idle', 'mug', { dx: 10, dir: -1, talk: true }])] },
   logistics: { carries: 'clipboard', in: 440, out: 1000, home: ['parking', 'write', 'clipboard', { dx: 30, dy: -8, dir: 1 }], rounds: [
-    roundAt(475, ['barrier', 7, 'point', null, { dx: -16, dir: 1 }]),
-    roundAt(790, ['barrier', 6, 'wave', null, { dx: -16, dir: 1, emote: 'sweat' }])] }
+    // never to the barrier itself: it stands at the picture's edge, and
+    // whoever turns round there seems to have forgotten why they came
+    roundAt(475, ['parkingCeo', 7, 'point', null, { dx: 52, dy: -2, dir: -1 }]),
+    roundAt(790, ['receptionDesk', 6, 'show', 'clipboard', { dx: 50, dy: -4, dir: -1, emote: 'sweat' }])] }
 };
 export const GUEST_IDS = Object.keys(ROUNDS);
 /** Who waits for the lift even for a floor or two: those with their hands

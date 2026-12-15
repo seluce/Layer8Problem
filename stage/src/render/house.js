@@ -3,30 +3,34 @@ import { hhmm } from '../core/util.js';
 import { tx } from '../core/text.js';
 import { WW } from '../sim/world.js';
 import { FLOORS, FLOOR_Y, ST, STREET_Y, X_LEFT, X_RIGHT, Y_BOTTOM, Y_TOP, slotOf, worldY } from '../sim/places.js';
-import { clock, env } from '../sim/state.js';
+import { clock, dialTime, env } from '../sim/state.js';
 import { WEATHER } from '../sim/weather.js';
 import { CAB, HOIST_CAGE, STAIR_DOORS, housePeople } from '../sim/offstage.js';
 import { walkersOn } from '../sim/walkons.js';
 import { GALA } from '../sim/gala.js';
 import { guestsIn } from '../sim/guests.js';
 import { ARRIVAL, CLOCK_IN, TIME_CLOCK } from '../sim/arrival.js';
-import { INK, drawInto, lo, lx } from '../art/sprites.js';
+import { shownInScene } from '../sim/scene.js';
+import { ACT } from '../sim/acts.js';
+import { INK, drawInto, faintly, lo, lx } from '../art/sprites.js';
 import { depthOf, drawChar, drawEmote } from '../art/figures.js';
 import { dressExtras, dressGalaStaff, dressWalkOns } from '../art/cast.js';
 import { text3 } from '../art/rooms.js';
-import { drawItem, layerPlate, lrect } from '../art/furniture.js';
+import { drawItem, layerPlate, lrect, tellScreens } from '../art/furniture.js';
 import { STAFF, drawGalaOver, drawGalaUnder, galaItems, galaLampOn, galaLights } from '../art/gala.js';
 import { RACK_X, STOREYS } from '../art/floors.js';
+import { houseScreen } from '../art/screens.js';
 import { GLASS, HOIST, house } from '../art/building.js';
 import { markItems, replacedPieces } from './marks.js';
 import { momentsOn } from './moments.js';
+import { glossFloor, onFeet } from './gloss.js';
 
 // The world canvas: the building, with the IT floor's canvas laid into its
 // band and every other floor's live layer drawn over it. Only what the
 // camera sees is drawn; the IT floor itself is drawn by drawLive as before
 // and copied in unchanged, so the identity check on lo still holds.
 
-dressExtras(); dressGalaStaff(); dressWalkOns();
+dressExtras(); dressGalaStaff(); dressWalkOns(); tellScreens(houseScreen);
 export const wo = document.createElement('canvas');
 wo.width = X_RIGHT - X_LEFT; wo.height = Y_BOTTOM - Y_TOP;
 export const wctx = wo.getContext('2d');
@@ -46,12 +50,16 @@ export function houseLampOn(f, room) {
 
 export const cabFloor = () => (CAB.to === null ? FLOORS[Math.round(CAB.pos)] : null);
 export const MARTEN_SHOWS = 3, MARTEN_ODDS = 80;
+/** The racks' two rows of lamps, [lit, dark] each, as the scene's text has
+ *  them (staging/displays.js): all red, all green, none, or anyhow. */
+const RACK_LAMPS = { red: [['#ff5a4a', '#6a1d17'], ['#ff5a4a', '#6a1d17']], green: [['#5dff8a', '#5dff8a'], ['#5dff8a', '#5dff8a']], dead: [['#14161b', '#14161b'], ['#14161b', '#14161b']], wild: [['#ff5a4a', '#5dff8a'], ['#f2a23a', '#ff5a4a']] };
+const RACK_GLOW = { red: '255,90,74', dead: null };
 export function drawFloorLive(f, t) {
-  const storey = STOREYS[f];
+  const storey = STOREYS[f], [left, right] = RACK_LAMPS[ACT.shows.racks] ?? [['#5dff8a', '#1f5a32'], ['#f2a23a', '#5a3a10']];
   for (const [x, room] of storey.lamps) lrect(x - 26, 47, 52, 2, houseLampOn(f, room) ? '#fffbe6' : '#7d848f');
   if (f === 'ug') for (const x of RACK_X) for (let y = 73; y < 116; y += 6) {
-    lrect(x + 18, y, 1, 1, Math.sin(t * 6 + y + x) > 0 ? '#5dff8a' : '#1f5a32');
-    lrect(x + 21, y, 1, 1, Math.sin(t * 4.3 + y * 2 + x) > 0.4 ? '#f2a23a' : '#5a3a10');
+    lrect(x + 18, y, 1, 1, left[Math.sin(t * 6 + y + x) > 0 ? 0 : 1]);
+    lrect(x + 21, y, 1, 1, right[Math.sin(t * 4.3 + y * 2 + x) > 0.4 ? 0 : 1]);
   }
   if (f === 'ug') {
     // H.A.L.G.E.R.D. watches: the lens on the last rack follows Müller through
@@ -88,14 +96,17 @@ export function drawFloorLive(f, t) {
   // the evening of the gala dresses the ground floor (art/gala.js)
   const gala = f === 'eg' && GALA.on;
   if (gala) drawGalaUnder(t);
-  const people = housePeople().filter(p => p.visible && p.floor === f);
+  // a scene whose text has the room empty has it empty (sim/scene.js)
+  const shown = p => shownInScene(p, f);
+  const people = housePeople().filter(p => p.visible && p.floor === f && shown(p) > 0);
   // a piece a trace draws in its own state is left out (render/marks.js)
   const gone = replacedPieces();
   const items = (gala ? galaItems() : storey.items.filter(it => !gone.has(it.piece))).map(it => [it.y, () => drawItem(it, people)]);
   if (gala) for (const s of STAFF) items.push([s.y, () => drawChar(s, t)]);
-  const walkers = walkersOn(f);
-  for (const w of walkers) items.push([depthOf(w), () => drawChar(w, t)]);
-  for (const p of people) items.push([depthOf(p) + (p.sit ? 0 : 0.2), () => drawChar(p, t)]);
+  const walkers = walkersOn(f).filter(w => shown(w) > 0);
+  glossFloor(f, [...people, ...walkers, ...(hooks.actExtras?.(f) ?? [])].filter(p => onFeet(p) && shown(p) >= 1), t, X_LEFT, FLOOR_Y[f] - Y_TOP);
+  for (const w of walkers) items.push([depthOf(w), () => faintly(shown(w), () => drawChar(w, t))]);
+  for (const p of people) items.push([depthOf(p) + (p.sit ? 0 : 0.2), () => faintly(shown(p), () => drawChar(p, t))]);
   // a rare moment of this floor, among its furniture and people (render/moments.js)
   items.push(...momentsOn(f));
   // what decisions left on this floor (src/traces/marks.js)
@@ -112,7 +123,7 @@ export function drawFloorLive(f, t) {
   }
   items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());
   if (gala) drawGalaOver(t);
-  for (const p of [...people, ...walkers]) if (p.emote && p.head) drawEmote(p.head[0], p.head[1], p.emote, p.emoteAge);
+  for (const p of [...people, ...walkers]) if (p.emote && p.head && shown(p) >= 1) drawEmote(p.head[0], p.head[1], p.emote, p.emoteAge);
 }
 
 // The time clock's hands, and what it answers when Müller's card goes in in
@@ -120,7 +131,7 @@ export function drawFloorLive(f, t) {
 const STAMP_SHOWS = 2.6;
 export function drawTimeClock() {
   const { x, y } = TIME_CLOCK, cx = x + 6, cy = y + 6, hand = (turn, long, col) => { for (let i = 1; i <= long; i++) lrect(cx + Math.round(Math.sin(turn * Math.PI * 2) * i), cy - Math.round(Math.cos(turn * Math.PI * 2) * i), 1, 1, col); };
-  hand(env.time / 720, 2, INK); hand(env.time / 60, 3, '#5c6474'); lrect(cx, cy, 1, 1, '#d94141');
+  hand(dialTime() / 720, 2, INK); hand(dialTime() / 60, 3, '#5c6474'); lrect(cx, cy, 1, 1, '#d94141');
   const age = ARRIVAL.stamped === null ? Infinity : clock - ARRIVAL.stamped, lit = age < STAMP_SHOWS;
   lrect(x + 10, y + 11, 2, 2, lit ? '#5dff8a' : '#1f5a32');
   if (!lit) return;
@@ -225,7 +236,7 @@ export function houseLights(v, t = 0) {
     if (f === 'og2') continue;
     for (const [x, room] of STOREYS[f].lamps) if (houseLampOn(f, room)) lamps.push({ x, y: worldY(f, 54), r: 150, cut: 0.9, glow: 0.07, c: '255,244,214' });
     if (f === 'eg' && GALA.on) for (const l of galaLights(t)) lamps.push({ ...l, y: worldY(f, l.y) });
-    if (f === 'ug') for (const x of RACK_X) lamps.push({ x: x + 13, y: worldY(f, 92), r: 24, cut: 0.45, glow: 0.12, c: '93,255,138' });
+    if (f === 'ug' && RACK_GLOW[ACT.shows.racks] !== null) for (const x of RACK_X) lamps.push({ x: x + 13, y: worldY(f, 92), r: 24, cut: 0.45, glow: 0.12, c: RACK_GLOW[ACT.shows.racks] ?? '93,255,138' });
     if (f === 'og1') lamps.push({ x: ROOM_114.x + 13, y: worldY(f, 110), r: 26, cut: 0.6, glow: 0.2, c: '255,226,150' });
   }
   return lamps;

@@ -88,19 +88,25 @@ export function nextStep(c) {
 }
 
 // arriving and leaving: the elevator doors and the stair door
+const HOLDS = new WeakMap();          // how often a scene has taken hold of them
+export const takenHold = c => { HOLDS.set(c, (HOLDS.get(c) ?? 0) + 1); };
 export function elevatorRide(c, dir, done) {
   const e = W.elev;
   if (dir === 'in' && !c.atElev) { c.path = [{ x: SP.elev[0] + (Math.random() - 0.5) * 6, y: SP.elev[1] + 3 }]; c.arrive = () => { c.atElev = true; c.dir = -1; c.pose = 'idle'; elevatorRide(c, dir, done); }; return; }
   c.atElev = false;
   e.moving = Math.max(e.moving, 1.4);
-  later(1.4, () => {
+  // A scene may take hold of them while the doors are at it: from then on the
+  // lift only shuts. It used to walk whoever had just come into the next
+  // scene back into the cabin.
+  const held = HOLDS.get(c), go = (s, f) => later(s, () => { if (HOLDS.get(c) === held) f(); else { e.moving = 0; e.want = 0; } });
+  go(1.4, () => {
     e.moving = 0; e.open = 0.01; e.want = 1;
     if (dir === 'out') {
       Object.assign(c, { x: SP.elevIn[0], y: SP.elevIn[1], visible: true, off: false, inElev: true, dir: 1, sit: false });
-      later(0.9, () => { c.inElev = false; c.path = [{ x: SP.elev[0], y: SP.elev[1] + 4 }]; c.arrive = () => { later(1.2, () => { e.want = 0; }); done(); }; });
+      go(0.9, () => { c.inElev = false; c.path = [{ x: SP.elev[0], y: SP.elev[1] + 4 }]; c.arrive = () => { later(1.2, () => { e.want = 0; }); done(); }; });
     } else {
       c.path = [{ x: SP.elev[0], y: SP.elev[1] }]; c.arrive = () => {
-        later(0.5, () => { c.inElev = true; c.path = [{ x: SP.elevIn[0], y: SP.elevIn[1] }]; c.arrive = () => { c.dir = 1; later(0.6, () => { e.want = 0; later(0.8, () => { c.visible = false; c.off = true; c.inElev = false; e.moving = 1.4; done(); }); }); }; });
+        go(0.5, () => { c.inElev = true; c.path = [{ x: SP.elevIn[0], y: SP.elevIn[1] }]; c.arrive = () => { c.dir = 1; go(0.6, () => { e.want = 0; go(0.8, () => { c.visible = false; c.off = true; c.inElev = false; e.moving = 1.4; done(); }); }); }; });
       };
     }
   });

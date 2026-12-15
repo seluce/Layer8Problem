@@ -78,7 +78,7 @@ export const roomAt = (floor, x) => { const d = drawnRooms(floor); return (d.fin
 export const og2 = (x, y) => ({ floor: 'og2', x, y });
 export const PLACES = {
   // the IT floor: kitchen
-  fridge: og2(42, 124), fridgeMop: og2(56, 127), sink: og2(62, 125), coffee: og2(118, 124), ktable: og2(168, 136),
+  fridge: og2(42, 124), fridgeMop: og2(56, 127), sink: og2(62, 125), coffee: og2(118, 124), coffeeSide: og2(92, 125), ktable: og2(168, 136),
   micro: og2(172, 124), bin: og2(222, 126), milk: og2(232, 129), kwin: og2(242, 127), kbench: og2(234, 137), kitchenDoorway: og2(288, 119), kdoor: og2(292, 118),
   // the toilet's door beside the kitchen (art/rooms.js WC), and where the next one waits
   wcDoor: og2(280, 116), wcQueue: og2(292, 124),

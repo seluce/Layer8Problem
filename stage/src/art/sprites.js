@@ -446,3 +446,6 @@ export function grid(g, pal, left, top, tint) {
 }
 
 export function mirror(x, flip) { CX = x; FL = flip; }
+
+/** Draws somebody only so far there: a scene's empty room (sim/scene.js). */
+export function faintly(much, draw) { if (much >= 1) { draw(); return; } lx.globalAlpha = much; draw(); lx.globalAlpha = 1; }

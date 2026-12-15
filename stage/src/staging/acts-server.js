@@ -8,6 +8,17 @@ const YELLOW = { col: '#d9a520', lit: '#ffe08a' }, FIBRE = thing('cable', 'ug', 
 const ROBOT = [['pose', 'cheer'], ['go', 6], ['face', -1], ['pose', 'point'], ['wait', 0.5], ['go', -6], ['face', 1], ['pose', 'reach'], ['wait', 0.5], ['again']];
 
 export const ACTS_SERVER = {
+  // everything is red, and Kevin knows why: turbo mode
+  srv_ceo_visit: {
+    play: { wichtig: [['pose', 'point'], ['say', 2.4], ['pose', 'cross'], ['wait', 3], ['again']] },
+    after: {
+      0: {
+        people: { kevin: { floor: 'ug', x: 534, y: 130, dir: 1 } }, view: { x: 612, z: 1.8 },
+        play: { kevin: [['speed', 44], ['to', 586, 130], ['face', 1], ['pose', 'point'], ['say', 2.8], ['gest', 'cheer', 1.4], ['say', 2], ['pose', 'idle'], ['wait', 2], ['gest', 'thumbs', 1.6], ['wait', 3]], wichtig: [['pose', 'idle'], ['wait', 1.2], ['face', 'kevin'], ['face', -1], ['wait', 4], ['gest', 'cheer', 1.6], ['say', 1.8]], mueller: [['wait', 4], ['emote', 'sweat', 2.6], ['pose', 'scratch'], ['wait', 2], ['pose', 'idle']] }
+      },
+      1: { play: { mueller: [['face', 1], ['pose', 'push'], ['wait', 0.5], ['pose', 'idle'], ['wait', 0.4], ['pose', 'push'], ['wait', 0.5], ['pose', 'idle'], ['wait', 0.4], ['pose', 'push'], ['wait', 0.5], ['pose', 'idle'], ['face', 'wichtig'], ['say', 1]], wichtig: [['pose', 'idle'], ['wait', 3.2], ['gest', 'thumbs', 1.8], ['say', 2]] } }
+    }
+  },
   // a crunch underfoot, and half the network is gone
   srv_cable_1: {
     things: [FIBRE, thing('zap', 'ug', 690, 138, { depth: 150, lasts: 2 }), thing('beat', 'ug', 662, 84, { w: 14, h: 24, col: '#ff5a4a', hz: 1.2, depth: 123 })], play: { mueller: [['put', -20, 4], ['go', 8, 8], ['emote', '!', 2], ['wait', 1.6], ['pose', 'scratch'], ['wait', 1.6], ['pose', 'idle'], ['go', 0, 6], ['face', 1], ['wait', 1], ['again']] },
@@ -138,6 +149,12 @@ export const ACTS_SERVER = {
   srv_dust_disaster_1: {
     things: [thing('dust', 'ug', 668, 100, { w: 22, much: 0.2 })], play: { mueller: [['go', 6], ['face', 1], ['pose', 'inspect'], ['wait', 2], ['pose', 'idle'], ['emote', '...', 2], ['wait', 1], ['go', 0], ['face', 1], ['again']] },
     after: { 0: { things: [thing('cloud', 'ug', 664, 118, { late: 0.6, lasts: 8, r: 46, cols: ['#8a8680', '#a5a19a', '#6f6b66'], depth: 700 })], play: { mueller: [['pose', 'push', 'can'], ['wait', 3], ['pose', 'shiver', null], ['wait', 1.4], ['pose', 'idle'], ['go', -14], ['face', 1], ['emote', 'sweat', 2]] } }, 1: { play: { mueller: [['go', 10], ['face', 1], ['pose', 'write'], ['wait', 2.4], ['pose', 'idle'], ['go', 2], ['face', 1], ['emote', 'heart', 2.4]] } } }
+  },
+  // the dials on the wall, and the note over them: he stands beside it, or he
+  // covers what the text reads out
+  srv_label_fail: {
+    play: { mueller: [['put', -26, 2], ['face', 1], ['pose', 'inspect'], ['wait', 2.6], ['pose', 'scratch'], ['wait', 1.8], ['pose', 'idle'], ['emote', '?', 2], ['wait', 2], ['again']] },
+    after: { 0: { play: { mueller: [['gest', 'shrug', 1.4], ['wait', 1.6], ['speed', 30], ['go', -110]] } }, 1: { play: { mueller: [['go', -14, 2], ['face', 1], ['pose', 'tinker'], ['wait', 3], ['pose', 'idle'], ['emote', '!', 2]] } } }
   },
   // in tears between the warm racks, with a bottle
   srv_bernd_1: {

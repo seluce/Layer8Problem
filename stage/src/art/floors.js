@@ -2,6 +2,7 @@ import { rng } from '../core/util.js';
 import { tx } from '../core/text.js';
 import { WW } from '../sim/world.js';
 import { PLACES } from '../sim/places.js';
+import { knows } from '../sim/known.js';
 import { GALA } from '../sim/gala.js';
 import { TIME_CLOCK } from '../sim/arrival.js';
 import { INK, hexRgb } from './sprites.js';
@@ -86,7 +87,7 @@ export const STOREYS = {
       R(822, 136, 50, 1, '#3f9a63'); R(P.ceoGolf.x + 8, 118, 1, 18, INK); R(P.ceoGolf.x + 9, 118, 6, 4, '#d94141'); R(P.ceoGolf.x + 7, 136, 3, 1, INK); hoistDoor();
     },
     items: [
-      { k: 'chair', x: P.anteDesk.x, y: P.anteDesk.y - 0.5 }, { k: 'desk', x: P.anteDesk.x, y: P.anteDesk.y + 0.5, screen: '#f4f6f7' },
+      { k: 'chair', x: P.anteDesk.x, y: P.anteDesk.y - 0.5 }, { k: 'desk', x: P.anteDesk.x, y: P.anteDesk.y + 0.5, prog: 'ante', screen: '#f4f6f7' },
       { k: 'chair', x: P.ceoSeat.x, y: P.ceoSeat.y - 0.5, dir: -1 }, { k: 'bossdesk', x: P.ceoSeat.x - 28, y: P.ceoSeat.y + 12 }
     ],
     lamps: [[92, 'anteroom'], [232, 'anteroom'], [412, 'corridor'], [612, 'ceo'], [772, 'ceo']]
@@ -106,7 +107,7 @@ export const STOREYS = {
       kanban(P.torbenBoard.x - 26, 60); poster(812, 58, 44, 12, '#2f9e5b', [tx('sign.fail_fast')], '#eafff1'); plantAt(872); R(730, 118, 34, 3, '#6b9a8a');
     },
     items: [
-      { k: 'chair', x: P.hrSeat.x, y: P.hrSeat.y - 0.5 }, { k: 'desk', x: P.hrSeat.x, y: P.hrSeat.y + 0.5, screen: '#2f5f9e' },
+      { k: 'chair', x: P.hrSeat.x, y: P.hrSeat.y - 0.5 }, { k: 'desk', x: P.hrSeat.x, y: P.hrSeat.y + 0.5, prog: 'hrclerk', screen: '#2f5f9e' },
       { k: 'chair', x: P.councilTable.x - 20, y: P.councilTable.y - 1 }, { k: 'chair', x: P.councilTable.x + 22, y: P.councilTable.y - 1, dir: -1 },
       { k: 'table', x: P.councilTable.x - 16, y: P.councilTable.y, w: 32, on: [[6, '#f4f4ef'], [20, '#7a3b2a']] },
       { k: 'chair', x: 636, y: P.trainingSeats.y, dir: -1 }, { k: 'chair', x: 660, y: P.trainingSeats.y, dir: -1 }, { k: 'chair', x: 684, y: P.trainingSeats.y, dir: -1 },
@@ -128,14 +129,14 @@ export const STOREYS = {
       netCabinet(R); R(401, 106, 7, 2, '#2f9e5b'); R(413, 106, 7, 2, '#3b82c4'); plantAt(430);
       wallClock(646, 60); cabinet(668); pinboard(612, 66, 13);
       // the intern's password, named after his hamster (GLOSSAR: Puschel123), pinned up for all to read
-      stickyNote(613, 72, ['Puschel', '123'], '#f4f4ef'); R(626, 72, 1, 1, '#d94141');
+      if (knows('hamster')) { stickyNote(613, 72, ['Puschel', '123'], '#f4f4ef'); R(626, 72, 1, 1, '#d94141'); }
       sheeting(770, 812); ladderStatic(852); buckets(816); R(760, 118, 140, 3, '#7d776b'); hoistDoor();
     },
     items: [
       // the second east desk is the sick colleague's sit-stand desk (`riser`),
       // which a trace draws going up and stuck (`piece`, render/marks.js)
       ...['openSeat1', 'openSeat2', 'openSeat3', 'eastSeat1', 'eastSeat2'].flatMap((s, i) => [
-        { k: 'chair', x: P[s].x, y: P[s].y - 0.5 }, { k: 'desk', x: P[s].x, y: P[s].y + 0.5, screen: ['#24324a', '#2f5f9e', '#0c0f14', '#24324a', '#3b4250'][i], mug: i === 1 ? '#c0392b' : null, ...(s === 'eastSeat2' ? { riser: true, piece: 'sitStandDesk' } : {}) }]),
+        { k: 'chair', x: P[s].x, y: P[s].y - 0.5 }, { k: 'desk', x: P[s].x, y: P[s].y + 0.5, prog: ['clerk1', 'clerk2', 'open3', 'east1', 'east2'][i], screen: ['#24324a', '#2f5f9e', '#0c0f14', '#24324a', '#3b4250'][i], mug: i === 1 ? '#c0392b' : null, ...(s === 'eastSeat2' ? { riser: true, piece: 'sitStandDesk' } : {}) }]),
       { k: 'copier', x: P.oldCopier.x - 16, y: P.oldCopier.y }, { k: 'sawhorse', x: P.renovation.x - 20, y: P.renovation.y + 8 }
     ],
     lamps: [[72, 'open_plan'], [232, 'open_plan'], [412, 'corridor'], [592, 'open_plan_east'], [712, 'open_plan_east']]
@@ -158,13 +159,13 @@ export const STOREYS = {
       box(860, 92, 26, 29, '#d9dde2'); R(861, 93, 24, 4, '#b9c0c7'); R(863, 99, 9, 4, '#2a3039'); R(878, 99, 3, 2, '#d94141');
     },
     items: [
-      { k: 'chair', x: P.lenaSeat.x, y: P.lenaSeat.y - 0.5 }, { k: 'desk', x: P.lenaSeat.x, y: P.lenaSeat.y + 0.5, screen: '#9fd3ef' },
-      { k: 'chair', x: P.chantalSeat.x, y: P.chantalSeat.y - 0.5 }, { k: 'desk', x: P.chantalSeat.x, y: P.chantalSeat.y + 0.5, top: '#f08fb8', screen: '#f6c1d9', mug: '#f4f4ef' },
+      { k: 'chair', x: P.lenaSeat.x, y: P.lenaSeat.y - 0.5 }, { k: 'desk', x: P.lenaSeat.x, y: P.lenaSeat.y + 0.5, prog: 'lena', screen: '#9fd3ef' },
+      { k: 'chair', x: P.chantalSeat.x, y: P.chantalSeat.y - 0.5 }, { k: 'desk', x: P.chantalSeat.x, y: P.chantalSeat.y + 0.5, prog: 'chantal', top: '#f08fb8', screen: '#f6c1d9', mug: '#f4f4ef' },
       { k: 'beanbag', x: P.beanbag.x - 10, y: P.beanbag.y },
       { k: 'chair', x: P.meetingTable.x - 30, y: P.meetingTable.y - 1 }, { k: 'chair', x: P.meetingTable.x + 30, y: P.meetingTable.y - 1, dir: -1 },
       { k: 'table', x: P.meetingTable.x - 26, y: P.meetingTable.y, w: 52, on: [[10, '#f4f4ef'], [34, '#7a3b2a']] },
-      { k: 'chair', x: P.elsterSeat.x, y: P.elsterSeat.y - 0.5 }, { k: 'desk', x: P.elsterSeat.x, y: P.elsterSeat.y + 0.5, screen: '#2f9e5b' },
-      { k: 'chair', x: P.markusSeat.x, y: P.markusSeat.y - 0.5 }, { k: 'desk', x: P.markusSeat.x, y: P.markusSeat.y + 0.5, screen: '#24324a', mug: '#2f5f9e' }
+      { k: 'chair', x: P.elsterSeat.x, y: P.elsterSeat.y - 0.5 }, { k: 'desk', x: P.elsterSeat.x, y: P.elsterSeat.y + 0.5, prog: 'elster', screen: '#2f9e5b' },
+      { k: 'chair', x: P.markusSeat.x, y: P.markusSeat.y - 0.5 }, { k: 'desk', x: P.markusSeat.x, y: P.markusSeat.y + 0.5, prog: 'markus', screen: '#24324a', mug: '#2f5f9e' }
     ],
     lamps: [[72, 'marketing'], [232, 'marketing'], [412, 'corridor'], [580, 'meeting'], [708, 'accounts'], [832, 'sales']]
   },
@@ -188,7 +189,7 @@ export const STOREYS = {
       PANES.push({ x0: PATIO.x, x1: PATIO.x + PATIO.w, top: PATIO.top, bottom: PATIO.ground });
       liftFrame(); stairDoor(); layerPlate(447, 2);
       // the alarm code, the one the events keep (GLOSSAR: 4711), on a note beside the panel
-      alarmPad(495, 76); stickyNote(492, 63, ['4711']);
+      alarmPad(495, 76); if (knows('alarm')) stickyNote(492, 63, ['4711']);
       timeClock(TIME_CLOCK.x, TIME_CLOCK.y);
       wcDoor(P.galaToilet.x - 8); logoWall(380, 58); if (!gala) { plantAt(500); bench(486, 22); }
       text3(bx, tx('sign.welcome'), 384, 76, '#7d848f');
@@ -228,7 +229,7 @@ export const STOREYS = {
       for (let x = 536; x < 716; x += 30) rackStatic(x);
       coolingUnit(P.cooling.x - 14);
       // the colour-blind electrician's note over the dials (GLOSSAR: BLAU heizt), and the basement code by the reader (0000)
-      coolingDials(P.cooling.x - 14, [tx('sign.note_blue'), '=WARM']); stickyNote(497, 81, ['0000']);
+      coolingDials(P.cooling.x - 14, [tx('sign.note_blue'), '=WARM'], knows('blue')); if (knows('cellar')) stickyNote(497, 81, ['0000']);
       poster(598, 50, 48, 12, '#c0392b', [tx('sign.server_room')], '#f4f4ef');
       folderShelf(770, 40, 52, 12); folderShelf(812, 36, 52, 14); ladderStatic(856); R(862, 106, 20, 15, '#a08a62'); R(864, 102, 16, 4, '#8a7350');
     },

@@ -124,6 +124,9 @@ export const poseOf = c => (c.gestT > 0 && c.gest && c.pose !== 'sleep' ? c.gest
 // the shoulder that hit the door, on the arm that cranked fifty drives
 export const PRESSED = { coolpack: { front: [2, 3], elbow: [5, 5] } };
 export const heldBy = c => (c.gestT > 0 && c.gestProp ? c.gestProp : c.carry || c.prop || null);
+/** What a played scene has put into a hand (sim/acts.js) is seen in it whatever
+ *  the pose: pushing, reaching and cheering are empty-handed otherwise. */
+export const scriptedProp = c => (c.gestT > 0 ? null : c.shows || null);
 /** Which of the sixteen walk frames a figure shows. The frame follows the
  *  ground it has covered (core/stride.js), not the clock:
  *  one frame for every pixel the figure moves on screen, at any speed and
@@ -483,7 +486,8 @@ export function drawChar(c, t) {
       return null;
     };
     arm(near, sh, hx, hy, mix(pal.arm, '#ffffff', SLEEVE_LIGHT), hand, under, arms.elbow && [near + arms.elbow[0], sh + arms.elbow[1]]);
-    if (arms.prop) prop(arms.prop, hx, hy, skin);
+    const inHand = arms.prop || (moving ? null : scriptedProp(c));
+    if (inHand) prop(inHand, hx, hy, skin);
     c.mug = [FL ? 2 * CX - hx - 4 : hx + 3, hy - 3];
   }
   hooks.decoChar?.(c, x, Y, U, hl, ht, t);

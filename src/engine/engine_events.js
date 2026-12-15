@@ -2323,7 +2323,8 @@ export const events = {
         
         // --- Fast chat handling, case A ---
             let typingTime = this.state.fastChat ? 0 : 1500;
-            let readTime = this.state.fastChat ? 3000 : 4500;
+            // Where the picture plays this outcome, the chat waits for it.
+            let readTime = Math.max(this.state.fastChat ? 3000 : 4500, this.stageHolds?.() ?? 0);
             let loadingId = null;   // set when the typing bubble is shown
 
             // Only render when fast chat is off

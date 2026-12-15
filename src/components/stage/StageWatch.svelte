@@ -9,7 +9,7 @@
 <script>
     import { state } from '../../engine/engine_state.svelte.js';
     import { engine } from '../../engine.js';
-    import { t, tf } from '../../i18n/i18n.svelte.js';
+    import { t } from '../../i18n/i18n.svelte.js';
     import { language } from '../../i18n/i18n.svelte.js';
 
     const PEOPLE = ['mueller', 'kevin', 'chantal', 'elster', 'markus', 'gabi', 'egon', 'wichtig'];
@@ -19,9 +19,11 @@
     const floors = $derived(now ? engine.stageFloors() : []);
     const rooms = $derived(floors.find(f => f.floor === now?.floor)?.rooms ?? []);
 
-    const where = $derived(!now ? '' : now.who && now.lost ? tf('stage.watch.lost', { name: name(`label.${now.who}`) })
-                         : [now.who ? name(`label.${now.who}`) : now.room ? name(`room.${now.room}`) : t('stage.watch.tour'),
-                            now.floor ? name(`where.${now.floor}`) : ''].filter(Boolean).join(' · '));
+    // behind a door no floor shows them: the lift, the stairs, the toilet, out
+    // i18n-uses: stage.watch.lift, stage.watch.stairs, stage.watch.wc, stage.watch.out
+    const HIDDEN = { lift: 'stage.watch.lift', stairs: 'stage.watch.stairs', wc: 'stage.watch.wc', out: 'stage.watch.out' };
+    const where = $derived(!now ? '' : [now.who ? name(`label.${now.who}`) : now.room ? name(`room.${now.room}`) : t('stage.watch.tour'),
+                            now.who && now.lost ? t(HIDDEN[now.lost]) : now.floor ? name(`where.${now.floor}`) : ''].filter(Boolean).join(' · '));
 </script>
 
 {#if now}

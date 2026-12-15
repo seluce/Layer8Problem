@@ -93,7 +93,7 @@ BODY_PORT = [
     ("  } else grid(moving ? LEGS[WALK[frame]] : c.pose === 'kick' ? LEGS.kick : LEGS.stand, pal, x - 7, feet - 11);\n  grid(TORSO[c.id], pal, x - 5, U - 21);\n",
      '  }\n' + cut(FIGURES, '  const legs = c.sit ? null', "  if (c.id === 'chantal' && !c.sit) grid(SKIRT")),
     ("    const hx = x + 2 + arms.front[0], hy = U - 19 + arms.front[1];\n    arm(x + 2, U - 19, hx, hy, pal.arm, hand);\n",
-     cut(FIGURES, '    const hx = near + arms.front[0]', '    if (arms.prop) prop(')),
+     cut(FIGURES, '    const hx = near + arms.front[0]', '    const inHand = ')),
 ]
 # The ways round what stands (PLAN.md, „Wege um Möbel“) are the fifth: the
 # prototype walked straight through the printer, the water cooler and the

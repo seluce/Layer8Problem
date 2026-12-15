@@ -5,6 +5,11 @@ import { keepFresh, onFresh } from '../core/fresh.js';
 // 'game' stands until advance() raises env.target, then catches up at env.ff
 // minutes per second. See stage.js.
 export const env = { time: 450, rain: false, dark: 0.8, deco: true, speed: 1, paused: false, bgKey: '', clock: 'auto', target: 450, ff: 1 };
+// What the clocks on the walls show. In the game that is the game's own
+// minute: an answer books its minutes at once, the house plays them only when
+// the player goes on, and until then the kitchen would contradict the header.
+export const DIAL = { minute: null };
+export const dialTime = () => DIAL.minute ?? env.time;
 // what the game hands over and the world does not own: the open mail
 export const inbox = { mail: null };
 // every face the coffee machine's display can show (render/live.js draws each)

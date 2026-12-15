@@ -34,6 +34,7 @@ const { STAGING, stagingFor } = await import('../../src/staging/index.js');
 const { SITE_THINGS } = await import('../../src/art/site.js');
 const { EFFECTS } = await import('../../src/art/effects.js');
 const { PAL } = await import('../../src/art/sprites.js');
+const { armsFor, scriptedProp } = await import('../../src/art/figures.js');
 const { cam } = await import('../../src/render/live.js');
 const { gameStage, mountStage, playStage, jumpStage, leapStage } = await import('../../src/embed.js');
 
@@ -79,6 +80,10 @@ check('every pose, gesture, face and thing in a hand is drawn', () => {
     k === 'gest' && !GESTURES.includes(u) && `${at} gesture ${u}`, k === 'gest' && w && !props.has(w) && `${at} shows ${w}`, k === 'emote' && !REACT_KINDS.includes(u) && `${at} face ${u}`].filter(Boolean));
   for (const [id, k, p] of parts) for (const [who, x] of Object.entries({ ...p.extras, ...p.people })) if ((x.pose && !poses.has(x.pose)) || (x.prop && !props.has(x.prop))) bad.push(`${id}${k} ${who}`);
   assert.deepEqual(bad, []);
+});
+check('what a script puts into a hand is seen there, whatever the pose', () => {
+  const bad = steps.filter(({ st: [k, u, v] }) => k === 'pose' && typeof v === 'string').filter(({ st: [, u, v] }) => { const c = { pose: u, prop: v, shows: v }; return (armsFor(c, 0.3, false).prop || scriptedProp(c)) !== v; });
+  assert.deepEqual(bad.map(s => `${s.at} ${s.st}`), []);
 });
 check('who plays is in the scene: Müller, its cast, or somebody the script brings', () => {
   const bad = new Set();

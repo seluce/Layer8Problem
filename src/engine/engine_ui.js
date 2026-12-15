@@ -1476,6 +1476,7 @@ export const ui = {
 
         const target = document.getElementById(elementId);
         if (!target) return;
+        if (this.state.stageLive) return this.showFloatingSign(target, value);
 
         // 1. Create the element (prefixed with + or -)
         const floatEl = document.createElement('div');
@@ -1509,9 +1510,7 @@ export const ui = {
         // 3. Work out the start position
         const rect = target.getBoundingClientRect();
         floatEl.style.left = (rect.left + rect.width / 2) + 'px';
-        // In the pixel look the bars stand at the window's top edge, with no
-        // room above them: the number rises towards its bar from below.
-        floatEl.style.top = (this.state.stageLive ? rect.bottom + 48 : rect.top - 10) + 'px';
+        floatEl.style.top = (rect.top - 10) + 'px';
         floatEl.style.transform = 'translate(-50%, 0) scale(1)';
         floatEl.style.opacity = '1';
 
@@ -1532,6 +1531,27 @@ export const ui = {
         }, 3000);
     },
     
+    /**
+     * The same number in the pixel look: a small sign hanging from the box of
+     * the bars, under the bar it belongs to. It is a child of that box, not
+     * of the page - measured off the window it hung in the middle of the
+     * picture, and a jolt of the page took it along. A second one for the
+     * same bar hangs below the first.
+     */
+    showFloatingSign: function(target, value) {
+        const stat = target.closest('.px-stat'), box = stat?.parentElement;
+        if (!box) return;
+        const above = box.querySelectorAll(`.px-float[data-of="${target.id}"]`).length;
+        const sign = document.createElement('span');
+        sign.className = 'px-float';
+        sign.dataset.of = target.id;
+        sign.textContent = this.state.blindStats ? '?' : `${value > 0 ? '+' : ''}${value}`;
+        sign.style.left = `${stat.offsetLeft + stat.offsetWidth / 2}px`;
+        sign.style.setProperty('--px-below', above);
+        box.appendChild(sign);
+        setTimeout(() => sign.remove(), 3000);
+    },
+
     /**
      * A decision landed hard - say so, on every channel the player left on.
      *

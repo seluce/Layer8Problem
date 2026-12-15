@@ -478,7 +478,10 @@ export const de = {
     'stage.watch.tour':            'Rundgang',
     'stage.watch.back':            'Zurück zur Arbeit',
     'stage.watch.floors':          'Stockwerke',
-    'stage.watch.lost':            '{name} ist gerade unterwegs',
+    'stage.watch.lift':            'im Aufzug',
+    'stage.watch.stairs':          'im Treppenhaus',
+    'stage.watch.wc':              'auf der Toilette',
+    'stage.watch.out':             'außer Haus',
 
     // The small read-aloud button beside the excuse. It carries an icon and
     // no text, so these two are its tooltip and its screen-reader name - what

@@ -9,6 +9,7 @@ src/text/en.js
 src/core/text.js
 src/sim/world.js
 src/sim/places.js
+src/sim/known.js
 src/sim/state.js
 src/sim/blocks.js
 src/sim/ways.js
@@ -64,6 +65,8 @@ src/staging/acts-coffee.js
 src/staging/acts-server.js
 src/staging/acts-sidequests.js
 src/staging/acts.js
+src/staging/displays.js
+src/staging/comes.js
 src/sim/gala.js
 src/sim/guests.js
 src/sim/moments.js
@@ -78,6 +81,7 @@ src/art/figures.js
 src/art/cast.js
 src/art/rooms.js
 src/art/furniture.js
+src/art/screens.js
 src/art/things.js
 src/art/gala.js
 src/art/effects.js
@@ -87,6 +91,7 @@ src/art/sets.js
 src/art/building.js
 src/render/marks.js
 src/render/moments.js
+src/render/gloss.js
 src/render/house.js
 src/render/sets.js
 src/render/live.js

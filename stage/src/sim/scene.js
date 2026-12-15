@@ -1,12 +1,12 @@
 import { hooks } from '../core/hooks.js';
 import { keepFresh } from '../core/fresh.js';
 import { WW } from './world.js';
-import { PLACES, SETS, isSet, placeOf, roomAt, slotOf } from './places.js';
-import { CH, HELD } from './state.js';
+import { PLACES, SETS, drawnRooms, isSet, placeOf, roomAt, slotOf } from './places.js';
+import { CH, HELD, clock, env } from './state.js';
 import { inFront } from './ways.js';
 import { weatherSays } from './weather.js';
-import { run } from './life.js';
-import { AWAY, CAB, DAYTIME, HOME, HOUSE, STANDS, goHome, goUp, homePlace, planTo } from './offstage.js';
+import { run, takenHold } from './life.js';
+import { AWAY, CAB, DAYTIME, HOME, HOUSE, STANDS, goHome, goUp, homePlace, nextCall, planTo } from './offstage.js';
 import { WALKERS, WALKONS, inScene } from './walkons.js';
 import { GALA, galaAct, galaSpot, markGala, standAtGala } from './gala.js';
 import { guestsAside, guestsBack, leaveHouse, releaseGuest, takeGuest } from './guests.js';
@@ -24,7 +24,7 @@ import { guestsAside, guestsBack, leaveHouse, releaseGuest, takeGuest } from './
 // Only the game opens scenes. The recorded days never do, so the golden
 // record and the one-process proof are untouched by anything here.
 
-export const SCENE = { id: null, at: null, floor: null, people: [], returns: [], aside: [], walkOn: [], dress: null, medium: null, line: null, out: null, moods: [] };
+export const SCENE = { id: null, at: null, floor: null, people: [], returns: [], aside: [], walkOn: [], dress: null, medium: null, line: null, out: null, moods: [], empty: [] };
 // What Müller holds or reads while the scene stands (a staging line's
 // `medium`, or its pool's: staging/index.js POOL_MEDIUM). The key is what a
 // line may say, the value the pose it gives him, if it gives one; what his
@@ -148,6 +148,7 @@ export function lineOf(there) {
 export function holdInScene(s, floor) {
   const c = CH[s.id], p = HOUSE[s.id];
   const pre = c ? { x: c.x, y: c.y, dir: c.dir, sit: c.sit, pose: c.pose, prop: c.prop, onFloor: !c.off && c.visible && !c.inElev, rest: restOf(c) } : null;
+  if (c) takenHold(c);
   if (p) for (const list of [CAB.queue, CAB.riders]) for (let i = list.length - 1; i >= 0; i--) if (list[i].p === p) list.splice(i, 1);
   if (floor === 'og2' && c) {
     Object.assign(c, { x: s.x, y: s.y, dir: s.dir, sit: s.sit, pose: s.pose || (s.sit ? 'type' : 'idle'), visible: true, off: false, inElev: false, atElev: false,
@@ -173,7 +174,7 @@ export const TALKS = 3600;
 export const PLACE_POSES = { racks: ['idle', 'inspect', 'cross', 'look'], rackFront: ['type', 'type', 'inspect'], cooling: ['inspect', 'idle', 'cross'] };
 
 /** Open the scene of an event: `at` a place, `cast` stage ids. */
-export function openScene({ id = null, at: placeName, cast = [], sits = [], dim = false, blackout = false, marks = null, walkOn = [], dress = null, away = [], medium = null, caller = null, far = [], inset = null, weather = null, mood = null }) {
+export function openScene({ id = null, at: placeName, cast = [], sits = [], dim = false, blackout = false, marks = null, walkOn = [], dress = null, away = [], medium = null, caller = null, far = [], inset = null, weather = null, mood = null, empty = null }) {
   const place = placeOf(placeName, id);
   if (!place) return false;
   if (SCENE.id) closeScene();
@@ -182,7 +183,7 @@ export function openScene({ id = null, at: placeName, cast = [], sits = [], dim 
   // who it brings on and how its room is dressed (a set's `dress`) last as
   // long as the scene; a gala scene may dim the hall for itself (the slow
   // song), and closeScene() lights it again. Its marks stay the evening.
-  Object.assign(SCENE, { id, at: placeName, floor: place.floor, walkOn: [...walkOn], dress, medium, line: null });
+  Object.assign(SCENE, { id, at: placeName, floor: place.floor, walkOn: [...walkOn], dress, medium, line: null, empty: emptied(empty, place) });
   // who is on a round of their own through the house comes off it (sim/guests.js)
   for (const w of walkOn) if (WALKERS[w]) { takeGuest(WALKERS[w]); WALKERS[w].on = true; }
   GALA.dim = dim;
@@ -238,6 +239,27 @@ export function openScene({ id = null, at: placeName, cast = [], sits = [], dim 
 export function backSteps(pre) {
   return [['go', [pre.x, pre.y]], ['face', pre.dir], pre.sit ? ['sit', pre.dir, pre.pose] : ['pose', pre.pose], ['prop', pre.prop]];
 }
+// ---------- nobody there ----------
+// 'The room is empty', the text says, and somebody sat at the next desk. A
+// staging line's `empty` has the scene's room to itself while it stands (or the
+// rooms it names): whoever is not in the scene is not drawn in there. They are
+// where their day has them and go on with it - only the picture does without
+// them. Whoever steps into the room meanwhile is gone within a moment: faded by
+// the way they have come, somebody who stopped in the doorway stood there as a
+// ghost for as long as the text was read.
+const GONE_IN = 0.3, seenOf = new WeakMap();
+const emptied = (empty, place) => (!empty || isSet(place.floor) ? [] : drawnRooms(place.floor).filter(([room]) => (empty === true ? room === roomAt(place.floor, place.x) : empty.includes(room))).map(([, a, b]) => [a, b]));
+/** How much of `p` the scene leaves to be seen on `floor`, from 0 to 1. */
+export function shownInScene(p, floor) {
+  if (!SCENE.empty.length || floor !== SCENE.floor || p.id === 'mueller' || SCENE.people.some(e => e.id === p.id) || SCENE.walkOn.includes(p.walkOn)) return 1;
+  const want = SCENE.empty.some(([a, b]) => p.x > a && p.x < b) ? 0 : 1, was = seenOf.get(p);
+  // the scene's first look at them is in the dark of the cut: no fading there
+  if (!was || was.of !== SCENE.empty || clock < was.at) { seenOf.set(p, { of: SCENE.empty, at: clock, much: want }); return want; }
+  const step = (clock - was.at) / GONE_IN;
+  was.at = clock; was.much = want > was.much ? Math.min(want, was.much + step) : Math.max(want, was.much - step);
+  return was.much;
+}
+
 /** What somebody of the IT floor was in the middle of when a scene took
  *  them: the step under way and those after it, to finish afterwards. A
  *  visit cut short used to end where it was cut, and they stood there until
@@ -277,7 +299,10 @@ export function releaseFromScene(e) {
   } else if (c && DAYTIME[e.id]?.[0] === null) {
     // Müller and Kevin have no place downstairs: before their day starts, or
     // after it, they go back out, and the house brings them in as it would
-    p.state = 'free'; p.plan = walkOut(p); c.act = null;
+    // (in the game straight up, if they are about to be called: out to the
+    // street and back in again was a walk for nothing)
+    const due = nextCall(e.id) - env.time;
+    p.state = 'free'; p.plan = hooks.everyday && due > 0 && due < 30 ? goUp(p) : walkOut(p); c.act = null;
   } else {
     p.state = 'free';
     if (c) c.act = null;
@@ -345,7 +370,7 @@ export function closeScene() {
   HELD.power = false;
   dropMoods();
   const pair = SCENE.out;
-  Object.assign(SCENE, { walkOn: [], dress: null, medium: null, line: null, out: null });
+  Object.assign(SCENE, { walkOn: [], dress: null, medium: null, line: null, out: null, empty: [] });
   if (pair) AWAY.add(pair[0]);
   // a walk-on who telephoned in this scene comes on with empty hands in the next
   // and who was on a round goes on with their day from where the scene leaves them;

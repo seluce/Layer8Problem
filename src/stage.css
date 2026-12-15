@@ -63,6 +63,8 @@ body.stage-day #stage-frame, body.stage-front #stage-frame { visibility: visible
 body.stage-live.stage-front :is(#stats-header, #panel-tools, #stage-watch) { display: none; }
 body.stage-front [role="dialog"] { background-color: rgb(10 12 22 / 0.3); }
 body.stage-live #stage-canvas { display: block; width: 100%; height: 100%; }
+/* a jolt of the page goes 8 px to either side: without this the bare window shows there */
+body.stage-live.animate-shake #stage-canvas { transform: scale(1.02); }
 
 /* ---------- the parts ---------- */
 .px-box {
@@ -97,7 +99,21 @@ body.stage-live #stats-header {
 .px-day small { font-size: 1rem; font-weight: 400; }
 .px-clock { font: 700 1.5rem/1 var(--px-font); color: var(--px-led); background: #0c1410; padding: 0.375rem 0.5rem 0.4375rem; }
 .px-tickets { font: 700 1.5rem/1 var(--px-font); color: var(--px-cream); }
-.px-bars { gap: 1.25rem; }
+.px-bars { position: relative; gap: 1.25rem; }
+/* what an answer just did to a bar, hanging from the box under that bar */
+.px-float {
+    position: absolute; z-index: 1; top: calc(100% + 0.75rem + var(--px-below, 0) * 2.25rem); transform: translateX(-50%);
+    padding: 0.25rem 0.5rem 0.375rem; background: var(--px-ink); font: 700 1.25rem/1 var(--px-font); white-space: nowrap;
+    pointer-events: none; animation: px-float 3s steps(24, jump-none) both;
+}
+.px-float[data-of="val-fl"] { color: #4fe0a0; }
+.px-float[data-of="val-al"] { color: #ffa257; }
+.px-float[data-of="val-cr"] { color: #ff7a6e; }
+@keyframes px-float {
+    0% { opacity: 0; translate: 0 1rem; }
+    8%, 75% { opacity: 1; translate: 0 0; }
+    100% { opacity: 0; translate: 0 -0.75rem; }
+}
 .px-stat { position: relative; display: flex; align-items: center; gap: 0.5rem; }
 .px-bar { display: flex; gap: 2px; padding: 4px; background: var(--px-ink); }
 .px-bar i { width: 6px; height: 0.75rem; background: #2b3148; }
@@ -124,7 +140,7 @@ body.stage-live #panel-tools [role="button"], body.stage-live #panel-tools butto
     pointer-events: auto; cursor: pointer; transition: none;
 }
 body.stage-live #panel-tools [role="button"]:hover, body.stage-live #panel-tools button:hover { background: rgba(255, 255, 255, 0.08); }
-body.stage-live #panel-tools [role="button"] > span:not([id]), body.stage-live #panel-tools button > span:not(.px-tip):not(.px-lamp) { overflow: visible; font-size: 0; gap: 0; }
+body.stage-live #panel-tools [role="button"] > span:not([id]):not([data-i18n]), body.stage-live #panel-tools button > span:not(.px-tip):not(.px-lamp) { overflow: visible; font-size: 0; gap: 0; }
 body.stage-live #panel-tools img { display: block; width: 1.75rem; height: 1.75rem; }
 body.stage-live #log-arrow { display: none; }
 /* The label is the tool's name for a screen reader at all times, and for
@@ -415,6 +431,8 @@ body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div, [aria-label
 body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is(*, *::before, *::after) { border-radius: 0; }
 body.stage-live [role="dialog"] .neon-box > .bg-slate-950:first-child { margin-top: 4px; padding: 0.75rem 1.25rem; background: var(--px-lo); }
 body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is(h1, h2, h3, h4) { font-family: var(--px-font); font-weight: 700; letter-spacing: 0; line-height: 1.2; }
+/* names in the team: a size that leaves room for the day's change and the tier */
+body.stage-live #team-grid h3 { font-size: 1.125rem; }
 body.stage-live :is([role="dialog"] .neon-box h2, #vending-title) { color: var(--px-cream); background: none; font: 700 1.25rem/1.2 var(--px-font); letter-spacing: 0; }
 body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .uppercase { font-family: var(--px-font); letter-spacing: 0; line-height: 1.2; }
 body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is(.text-xs, [class*="text-[0.6"]).uppercase { font-size: 0.875rem; }
@@ -422,7 +440,10 @@ body.stage-live [role="dialog"] .neon-box > .bg-slate-950:first-child span { fon
 /* the classic look's smallest print is too fine beside these letters */
 body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) [class*="text-[0.6"]:not(.uppercase) { font-size: 0.75rem; }
 /* cards, wells and rules */
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .border { border-width: 3px; border-color: var(--px-ink); }
+/* (a level is six pixels high: three of frame above and below leave none of it) */
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .border:not([class*="h-1.5"], [class*="h-3.5"]) { border-width: 3px; border-color: var(--px-ink); }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is([class*="h-1.5"], [class*="h-3.5"]).border { border: 0; background: var(--px-ink); }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) [class*="h-1.5"].border { height: 0.625rem; }
 body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .border-b { border-bottom-width: 3px; border-color: var(--px-ink); }
 body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .border-t { border-top-width: 3px; border-color: var(--px-ink); }
 /* what can be pressed stands out of the panel, and says so under the mouse */

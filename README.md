@@ -98,6 +98,9 @@ and you lose the whole week.
 - **German and English**, in full — not just the menus, but every single event.
   You can switch mid-game: the save file does not depend on the language, so the
   week carries on exactly where it was.
+- **A whole building behind it** — seven floors in pixels, with everybody going
+  about their day, and your event played where it happens. Prefer plain text? The
+  classic terminal view is one switch away.
 - **Read out loud** — every scene and every outcome, in both languages, by a
   synthetic voice (the credits say which). Choose what it reads and how fast,
   or switch it off and let a button read a single scene when you want one.

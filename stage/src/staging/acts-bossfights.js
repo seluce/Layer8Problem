@@ -146,7 +146,7 @@ export const ACTS_BOSSFIGHTS = {
   boss_audit: {
     extras: { inspector: onUg('auditor', 616, 132, { dir: 1, prop: 'clipboard', talks: true }) }, play: { inspector: [['say', 2], ['pose', 'look'], ['wait', 2.4], ['pose', 'idle'], ['gest', 'point', 1.6], ['say', 1.6]], mueller: [['face', -1], ['wait', 1.6], ['pose', 'scratch'], ['wait', 1.6], ['pose', 'idle'], ['face', 1], ['pose', 'reach'], ['wait', 1.2], ['pose', 'idle'], ['face', -1], ['gest', 'shrug', 1.8]] },
     after: {
-      0: { play: { mueller: [['face', -1], ['gest', 'show', 2, 'manual'], ['wait', 2.6], ['pose', 'cross']], inspector: [['wait', 1], ['pose', 'look', 'manual'], ['wait', 3.4], ['pose', 'thumbs', 'clipboard'], ['say', 2], ['pose', 'idle']] } },
+      0: { play: { mueller: [['face', -1], ['gest', 'show', 2, 'manual'], ['wait', 2.6], ['pose', 'cross']], inspector: [['wait', 1], ['pose', 'look', 'manual'], ['wait', 3.4], ['gest', 'thumbs', 1.6], ['say', 2], ['pose', 'idle', 'clipboard']] } },
       1: { play: { mueller: [['gest', 'show', 1.6, 'mug'], ['say', 1.6], ['to', 560, 130]], inspector: [['wait', 1.8], ['face', -1], ['to', 534, 130]] } },
       2: { things: alarmAt(600), play: { mueller: [['pose', 'push'], ['wait', 0.7], ['pose', 'idle'], ['face', -1], ['emote', 'note', 2.4]], inspector: [['emote', '!', 2], ['wait', 1], ...runTo(420, 130)] } },
       fail: { silent: true, play: { inspector: [['pose', 'write', 'clipboard'], ['wait', 12], ['again']], mueller: [['pose', 'idle'], ['wait', 2], ['emote', 'sweat', 3], ['wait', 3], ['again']] } }
@@ -177,7 +177,7 @@ export const ACTS_BOSSFIGHTS = {
       0: { things: [thing('drip', 'ug', 664, 118, { every: 0.6, col: '#b07a4a', depth: 124 }), thing('bucket', 'ug', 657, 133, { full: true, late: 2 })], play: { mueller: [['go', -40], ['wait', 0.4], ['pose', 'push'], ['go', 6], ['wait', 0.6], ['pose', 'idle'], ['go', 0], ['face', 1], ['gest', 'thumbs', 2]] } },
       1: { people: { egon: { floor: 'ug', x: 470, y: 130, dir: 1 } }, things: [thing('drip', 'ug', 664, 92, { every: 0.4, col: '#b07a4a', depth: 124 }), thing('zap', 'ug', 668, 100, { depth: 123, lasts: 5 }), thing('dead', 'ug', 656, 121, { n: 2, late: 3 })], play: { mueller: [['pose', 'yell'], ['say', 1.6], ['pose', 'scratch'], ['wait', 3], ['pose', 'shrug']], egon: [['wait', 1.6], ['to', 612, 130], ['face', 1], ['pose', 'reach'], ['wait', 2], ['pose', 'idle'], ['gest', 'shrug', 2]] } },
       2: { things: [thing('drip', 'ug', 664, 92, { every: 0.4, col: '#b07a4a', lasts: 2.4, depth: 124 }), thing('puddle', 'ug', 670, 136, { w: 60, col: '150,95,50', depth: 100 })], play: { mueller: [['go', 14], ['pose', 'reach', 'tape'], ['wait', 2.8], ['pose', 'shiver', null], ['wait', 2], ['gest', 'thumbs', 2]] } },
-      3: { things: [thing('drip', 'ug', 664, 92, { every: 0.5, col: '#b07a4a', depth: 124 }), thing('dead', 'ug', 656, 121, { late: 4 })], play: { mueller: [['go', 10], ['face', 1], ['pose', 'tinker', 'cable'], ['wait', 2], ['go', 40], ['face', 1], ['pose', 'tinker', 'cable'], ['wait', 2], ['pose', 'cross', null]] } },
+      3: { things: [thing('drip', 'ug', 664, 92, { every: 0.5, col: '#b07a4a', depth: 124 }), thing('dead', 'ug', 656, 121, { late: 4 })], play: { mueller: [['go', 10], ['face', 1], ['pose', 'reach', 'cable'], ['wait', 2], ['go', 40], ['face', 1], ['pose', 'reach', 'cable'], ['wait', 2], ['pose', 'cross', null]] } },
       fail: { things: [thing('zap', 'ug', 668, 100, { depth: 123, lasts: 2 }), thing('dead', 'ug', 536, 121, { n: 6, late: 1.2 })], play: { mueller: [['wait', 1.2], ['pose', 'scratch']] } }
     }
   },

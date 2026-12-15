@@ -3,23 +3,27 @@ import { hhmm } from '../core/util.js';
 import { lang } from '../core/text.js';
 import { WW, phase } from '../sim/world.js';
 import { X_LEFT, X_RIGHT, Y_BOTTOM, Y_TOP, isSet, roomAt, setAt, setBounds, worldY } from '../sim/places.js';
-import { CH, DESKS, KBENCH, KTABLE, W, chars, clock, env, inbox, motes, parts, vals, wichtigNear } from '../sim/state.js';
+import { CH, DESKS, KBENCH, KTABLE, W, chars, clock, dialTime, env, inbox, motes, parts, vals, wichtigNear } from '../sim/state.js';
 import { WEATHER, WEATHER_DIM } from '../sim/weather.js';
 import { CAB, cabOpenAt, housePeople } from '../sim/offstage.js';
 import { walkersOn } from '../sim/walkons.js';
 import { GALA } from '../sim/gala.js';
 import { GUEST_DOORS, guestsIn } from '../sim/guests.js';
-import { SCENE } from '../sim/scene.js';
+import { SCENE, shownInScene } from '../sim/scene.js';
+import { ACT } from '../sim/acts.js';
+import { knownKey, knows } from '../sim/known.js';
 import { wcBusy, wcDoorOpen } from '../sim/everyday.js';
-import { INK, lx } from '../art/sprites.js';
+import { INK, faintly, lx } from '../art/sprites.js';
 import { chair, depthOf, drawChar, drawEmote, poseOf } from '../art/figures.js';
-import { FONT, WC, bg, drawBackground, text3 } from '../art/rooms.js';
+import { FONT, WC, bg, drawBackground, signWidth, text3 } from '../art/rooms.js';
 import { PHONE_AT, deskPhone, drawItem, tableCake } from '../art/furniture.js';
+import { PROGRAMS, PROGRAMS_LIVE, PROGRAM_GLOW, deskProgram } from '../art/screens.js';
 import { P } from '../art/floors.js';
 import { drawHouse } from '../art/building.js';
 import { tableTop } from './marks.js';
 import { drawWorld, houseLampOn, houseLights, wo } from './house.js';
 import { drawSet, setLights, so } from './sets.js';
+import { bloom, glossFloor, onFeet } from './gloss.js';
 
 // ---------- live world, particles, camera, light ----------
 FONT['#'] = '101111101111101';
@@ -101,26 +105,39 @@ export function lampOn(room) {
   return true;
 }
 
+/** What the machine shows: what the scene's text says (staging/displays.js),
+ *  or what the day has made of it. */
+export const coffeeShows = () => ACT.shows.coffee?.like ?? (ACT.shows.coffee ? 'text' : W.coffee);
+/** A text on its 17 pixels: standing if it fits, else running through. */
+function coffeeText({ de, en, col, blink }, X, Y, t) {
+  const s = lang() === 'en' ? en : de, w = signWidth(s) - 1;
+  rect(X - 1, Y - 1, 19, 9, '#0b0f12');
+  if (blink && t % 1.2 > 0.9) return;
+  lx.save(); lx.beginPath(); lx.rect(X, Y, 17, 7); lx.clip();
+  text3(lx, s, w <= 17 ? X + Math.floor((17 - w) / 2) : X + 17 - Math.floor((t * 14) % (w + 22)), Y + 1, col);
+  lx.restore();
+}
 export function coffeeDisplay(t) {
-  const X = 109, Y = 88;
+  const X = 109, Y = 88, state = coffeeShows();
   if (W.power > 0) return;
-  if (W.coffee === 'doom') {
+  if (state === 'text') { coffeeText(ACT.shows.coffee, X, Y, t); return; }
+  if (state === 'doom') {
     if (Math.floor(t / 1.4) % 2 === 0) text3(lx, 'DOOM', X, Y + 1, '#e0443a');
     else for (let x = 0; x < 17; x++) {
       const h = 1 + Math.floor((Math.sin(x * 1.7 + t * 9) + Math.sin(x * 0.6 - t * 5)) * 1.3 + 2.5);
       for (let y = 0; y < h; y++) rect(X + x, Y + 6 - y, 1, 1, y > h - 2 ? '#ffd166' : y > h - 4 ? '#f77f3a' : '#b3261e');
     }
-  } else if (W.coffee === 'btc') {
+  } else if (state === 'btc') {
     text3(lx, 'BTC', X, Y + 1, '#f7931a');
     for (let i = 0; i < 5; i++) { const h = 1 + ((i * 2 + Math.floor(t * 5)) % 6); rect(X + 12 + i, Y + 7 - h, 1, h, '#5dff8a'); }
-  } else if (W.coffee === 'safe') text3(lx, 'SAFE', X + 1, Y + 1, '#5dff8a');
-  else if (W.coffee === 'empty') { if (Math.floor(t * 2) % 2) text3(lx, 'FILL', X + 1, Y + 1, '#ff6b5a'); }
-  else if (W.coffee === 'bsod') { rect(X - 1, Y - 1, 19, 9, '#1f4fbf'); text3(lx, ':(', X + 1, Y + 1, '#ffffff'); if (Math.floor(t / 2) % 2) text3(lx, '404', X + 8, Y + 1, '#ffffff'); }
-  else if (W.coffee === 'melt') {
+  } else if (state === 'safe') text3(lx, 'SAFE', X + 1, Y + 1, '#5dff8a');
+  else if (state === 'empty') { if (Math.floor(t * 2) % 2) text3(lx, 'FILL', X + 1, Y + 1, '#ff6b5a'); }
+  else if (state === 'bsod') { rect(X - 1, Y - 1, 19, 9, '#1f4fbf'); text3(lx, ':(', X + 1, Y + 1, '#ffffff'); if (Math.floor(t / 2) % 2) text3(lx, '404', X + 8, Y + 1, '#ffffff'); }
+  else if (state === 'melt') {
     rect(X - 1, Y - 1, 19, 9, '#2a0806');
     for (let x = 0; x < 17; x++) { const h = 2 + Math.floor((Math.sin(x * 1.3 + t * 11) + Math.sin(x * 0.7 - t * 6)) * 1.4 + 2.5); for (let y = 0; y < h; y++) rect(X + x, Y + 6 - y, 1, 1, y > h - 2 ? '#ffd166' : '#ff5a2a'); }
   }
-  else if (W.coffee === 'dead') rect(X - 1, Y - 1, 19, 9, '#07090c');
+  else if (state === 'dead') rect(X - 1, Y - 1, 19, 9, '#07090c');
   else text3(lx, 'OK', X + 5, Y + 1, '#5dff8a');
   hooks.traceDisplay?.(X, Y, t);
 }
@@ -156,10 +173,12 @@ export const SCREENS = {
   }
 };
 // a scene that has him read something has the machine on, whatever the hour
-export const muellerScreenOn = () => W.muellerPC || !!SCREENS[SCENE.medium];
-export const screenShows = () => (SCREENS[SCENE.medium] ? SCENE.medium : inbox.mail ? 'mail' : null);
+export const muellerScreenOn = () => W.muellerPC || !!SCREENS[SCENE.medium] || !!ACT.shows.screen;
+export const screenShows = () => (ACT.shows.screen ?? (SCREENS[SCENE.medium] ? SCENE.medium : inbox.mail ? 'mail' : null));
 // the light each of them throws on his face (lightsNow)
 export const SCREEN_GLOW = { mail: '205,222,245', tickets: '242,190,120', alert: '255,96,80', calendar: '235,225,225' };
+
+const deskGlow = owner => { if (owner === 'kevin' && !PROGRAMS_LIVE.on) return wichtigNear() ? '120,230,150' : '120,200,140'; const runs = (owner === 'mueller' && screenShows()) || deskProgram(owner), c = SCREEN_GLOW[runs] ?? PROGRAM_GLOW[runs]; return c === undefined ? '120,230,150' : c; };
 
 export function screen(d, t) {
   const x = d.x + 14, y = d.y - 33, w = 18, h = 14;
@@ -168,19 +187,13 @@ export function screen(d, t) {
   if (!on || W.power > 0) { rect(x, y, w, h, '#0c0f14'); return; }
   if (kevin) {
     const k = CH.kevin;
-    if (wichtigNear()) { rect(x, y, w, h, '#f4f6f7'); rect(x, y, w, 2, '#2f9e5b'); for (let i = 3; i < h; i += 2) rect(x, y + i, w, 1, '#c9d2da'); for (let i = 4; i < w; i += 5) rect(x + i, y + 2, 1, h - 2, '#c9d2da'); return; }
-    if (k.pose === 'sleep' || !k.visible) { rect(x, y, w, h, '#0c0f14'); const bx2 = Math.abs(((t * 6) % (2 * (w - 3))) - (w - 3)), by2 = Math.abs(((t * 4) % (2 * (h - 3))) - (h - 3)); rect(x + Math.round(bx2), y + Math.round(by2), 3, 3, '#7f5af0'); return; }
-    rect(x, y, w, 6, '#7fb6e6'); rect(x, y + 6, w, 2, '#4caf50'); rect(x, y + 8, w, 6, '#8a5a3a');
-    for (let i = 0; i < w; i += 3) rect(x + i, y + 9 + (i % 2), 1, 1, '#6a4128');
-    rect(x + 4 + Math.round(Math.sin(t * 2) * 3) + 4, y + 3, 2, 3, '#3b82c4'); rect(x + 12, y + 2, 3, 3, '#f6e27a');
+    PROGRAMS[k.pose === 'sleep' || !k.visible ? 'saver' : deskProgram('kevin')](x, y, t);
     return;
   }
   const shows = screenShows();
-  if (shows) return SCREENS[shows](x, y, w, h, t);
-  rect(x, y, w, h, '#0b1410');
-  if (W.catKeys) { for (let r = 0; r < 3; r++) text3(lx, 'SSSS', x + 1, y + 1 + r * 5 - (r === 2 ? 1 : 0), '#5dff8a'); return; }
-  for (let r = 0; r < 6; r++) { const ln = 3 + Math.floor((Math.sin(r * 3.1 + Math.floor(t * 2)) + 1) * 6); rect(x + 1, y + 1 + r * 2, ln, 1, '#4ade80'); }
-  if (Math.floor(t * 2) % 2) rect(x + 1, y + 12, 2, 1, '#4ade80');
+  if (shows) return SCREENS[shows] ? SCREENS[shows](x, y, w, h, t) : PROGRAMS[shows](x, y, t);
+  if (W.catKeys) { rect(x, y, w, h, '#0b1410'); for (let r = 0; r < 3; r++) text3(lx, 'SSSS', x + 1, y + 1 + r * 5 - (r === 2 ? 1 : 0), '#5dff8a'); return; }
+  PROGRAMS[deskProgram('mueller')](x, y, t);
   if (W.found.intranet) { rect(x + w - 5, y + 1, 4, 3, '#3b82c4'); rect(x + w - 4, y + 2, 2, 1, '#ffffff'); }
 }
 
@@ -248,13 +261,13 @@ export function drawLive(t) {
   for (const [x, room] of [[124, 'kitchen'], [386, 'corridor'], [576, 'it'], [746, 'it']]) rect(x, 47, 52, 2, lampOn(room) ? '#fffbe6' : '#7d848f');
   if (env.deco) for (let x = 6, i = 0; x < WW; x += 12, i++) rect(x, 46 + Math.round(Math.sin(x / 9) * 1.2 + 1), 1, 1, ['#ff5a4a', '#f2c230', '#5dff8a', '#5aa9ff'][(i + Math.floor(t * 1.5)) % 4]);
   rect(39, 79, 60, 1, W.lights.kitchen ? '#fff1c2' : '#9aa1a8'); rect(151, 79, 60, 1, W.lights.kitchen ? '#fff1c2' : '#9aa1a8');
-  const m = env.time % 60, h = (env.time / 60) % 12, am = m / 60 * Math.PI * 2 - Math.PI / 2, ah = h / 12 * Math.PI * 2 - Math.PI / 2;
+  const m = dialTime() % 60, h = (dialTime() / 60) % 12, am = m / 60 * Math.PI * 2 - Math.PI / 2, ah = h / 12 * Math.PI * 2 - Math.PI / 2;
   line(125, 55, Math.round(125 + Math.cos(am) * 4), Math.round(55 + Math.sin(am) * 4), INK);
   line(125, 55, Math.round(125 + Math.cos(ah) * 2.5), Math.round(55 + Math.sin(ah) * 2.5), '#7a3b2a');
   coffeeDisplay(t);
   if (W.piOn) rect(146, 102, 1, 1, Math.floor(t * 3) % 2 ? '#ff4d4d' : '#5dff8a');
   rect(33, 83, 1, 1, W.fridgeOff ? '#3a3f46' : (Math.floor(t * 0.7) % 2 ? '#5dff8a' : '#2f9e5b'));
-  if (W.power <= 0) text3(lx, hhmm(env.time), 171, 96, '#5dff8a');
+  if (W.power <= 0) text3(lx, hhmm(dialTime()), 171, 96, '#5dff8a');
   if (W.cables) {
     for (const [col, y0, x1] of [['#d9534f', 91, 139], ['#f2c230', 94, 141], ['#3b82c4', 97, 143]])
       for (let i = 0; i <= 14; i++) { const u = i / 14; rect(Math.round(128 + (x1 - 128) * u), Math.round(y0 + (101 - y0) * u + Math.sin(u * Math.PI) * 2), 1, 1, col); }
@@ -271,7 +284,7 @@ export function drawLive(t) {
   if (W.printer === 'jam') { rect(415, 95, 9, 6, INK); rect(416, 96, 7, 4, '#f4f4ef'); rect(417, 97, 4, 1, '#8a8f99'); }
   if (W.power <= 0) {
     text3(lx, 'TICKETS', 594, 60, '#7fe3ff');
-    if (Math.floor(clock / 3) % 2) text3(lx, '#4711', 594, 66, '#f2a23a'); else text3(lx, 'OPEN ' + (W.hideTickets ? '?' : Math.round(vals.tickets)), 594, 66, !W.hideTickets && Math.round(vals.tickets) > 6 ? '#ff6b5a' : '#7fe3ff');
+    if (Math.floor(clock / 3) % 2) text3(lx, knows('alarm') ? '#4711' : '#0815', 594, 66, '#f2a23a'); else text3(lx, 'OPEN ' + (W.hideTickets ? '?' : Math.round(vals.tickets)), 594, 66, !W.hideTickets && Math.round(vals.tickets) > 6 ? '#ff6b5a' : '#7fe3ff');
     for (let y = 77; y < 116; y += 6) { rect(864, y, 1, 1, Math.sin(t * 7 + y) > 0 ? '#5dff8a' : '#1f5a32'); rect(867, y, 1, 1, Math.sin(t * 5 + y * 3) > 0.3 ? '#f2a23a' : '#5a3a10'); }
   }
   if (W.coat) { rect(822, 71, 7, 20, INK); rect(823, 72, 5, 18, '#7a6650'); rect(824, 74, 3, 1, '#5a4a38'); }
@@ -281,9 +294,12 @@ export function drawLive(t) {
   elevator(t);
   // everything that stands on the floor, by depth
   const items = [];
-  for (const c of chars) if (c.visible && !c.inElev && !c.upstairs) items.push([depthOf(c) + (c.sit ? 0 : 0.2) + (c.under ? -2 : 0), () => drawChar(c, t)]);
-  const guests = itGuests();
-  for (const p of guests) items.push([depthOf(p) + (p.sit ? 0 : 0.2), () => drawChar(p, t)]);
+  // a scene whose text has the room empty has it empty (sim/scene.js)
+  const shown = p => shownInScene(p, 'og2');
+  for (const c of chars) if (c.visible && !c.inElev && !c.upstairs && shown(c) > 0) items.push([depthOf(c) + (c.sit ? 0 : 0.2) + (c.under ? -2 : 0), () => faintly(shown(c), () => drawChar(c, t))]);
+  const guests = itGuests().filter(p => shown(p) > 0);
+  glossFloor('og2', [...chars, ...guests, ...(hooks.actExtras?.('og2') ?? [])].filter(p => onFeet(p) && shown(p) >= 1), t);
+  for (const p of guests) items.push([depthOf(p) + (p.sit ? 0 : 0.2), () => faintly(shown(p), () => drawChar(p, t))]);
   // the chair turns with whoever sits in it
   for (const d of DESKS) { items.push([d.y - 0.5, () => chair(d.x, d.y, chars.find(c => c.visible && c.sit && Math.abs(c.x - d.x) < 4)?.dir ?? 1)]); items.push([d.y + 0.5, () => drawDesk(d, t)]); }
   // a trace may draw the table in its own state and take this one out (render/marks.js)
@@ -302,7 +318,7 @@ export function drawLive(t) {
   lx.restore();
   if (W.plane) { const p = W.plane; rect(Math.round(p.x), Math.round(p.y), 4, 1, '#f4f4ef'); rect(Math.round(p.x) + 1, Math.round(p.y) - 1, 2, 1, '#d6dadd'); }
   hooks.traceFront?.(t);
-  for (const c of [...chars, ...guests]) if (c.visible && c.emote && c.head) drawEmote(c.head[0], c.head[1], c.emote, c.emoteAge || 0);
+  for (const c of [...chars, ...guests]) if (c.visible && c.emote && c.head && shown(c) >= 1) drawEmote(c.head[0], c.head[1], c.emote, c.emoteAge || 0);
   if (W.radio > 0 && Math.floor(t * 2) % 2) drawEmote(728, 98, 'note', 1);
 }
 
@@ -355,10 +371,10 @@ export function lightsNow(t) {
   if (W.lights.kitchen && W.power <= 0) L.push({ x: 70, y: 84, r: 56, cut: 0.72, glow: 0.1, c: '255,232,170' }, { x: 180, y: 84, r: 50, cut: 0.72, glow: 0.1, c: '255,232,170' });
   if (W.power <= 0) {
     for (const d of DESKS) if (phoneLamp(d, t)) L.push({ x: d.x + PHONE_AT[0] + 4, y: d.y + PHONE_AT[1], r: 9, cut: 0.3, glow: 0.55, c: '255,70,60' });
-    for (const d of DESKS) if (d.owner === 'kevin' ? W.kevinPC : muellerScreenOn()) L.push({ x: d.x + 23, y: d.y - 26, r: 36, cut: 0.6, glow: 0.18, c: d.owner === 'kevin' ? (wichtigNear() ? '120,230,150' : '120,200,140') : SCREEN_GLOW[screenShows()] || '120,230,150' });
-    const dc = W.coffee === 'doom' || W.coffee === 'melt' ? '255,92,60' : W.coffee === 'btc' ? '247,147,26' : W.coffee === 'empty' ? '255,90,80' : W.coffee === 'bsod' ? '90,140,255' : '93,255,138';
-    if (W.coffee === 'melt') L.push({ x: 117, y: 95, r: 70, cut: 0.6, glow: 0.22 + Math.sin(t * 3) * 0.04, c: '255,70,40' });
-    if (W.coffee !== 'dead') L.push({ x: 117, y: 91, r: 34, cut: 0.5, glow: 0.18, c: dc });
+    for (const d of DESKS) if (d.owner === 'kevin' ? W.kevinPC : muellerScreenOn()) { const c = deskGlow(d.owner); if (c) L.push({ x: d.x + 23, y: d.y - 26, r: 36, cut: 0.6, glow: 0.18, c }); }
+    const state = coffeeShows(), dc = state === 'text' ? ACT.shows.coffee.col.match(/\w\w/g).map(h => parseInt(h, 16)).join() : state === 'doom' || state === 'melt' ? '255,92,60' : state === 'btc' ? '247,147,26' : state === 'empty' ? '255,90,80' : state === 'bsod' ? '90,140,255' : '93,255,138';
+    if (state === 'melt') L.push({ x: 117, y: 95, r: 70, cut: 0.6, glow: 0.22 + Math.sin(t * 3) * 0.04, c: '255,70,40' });
+    if (state !== 'dead') L.push({ x: 117, y: 91, r: 34, cut: 0.5, glow: 0.18, c: dc });
     if (W.piOn) L.push({ x: 146, y: 102, r: 8, cut: 0.4, glow: 0.4, c: Math.floor(t * 3) % 2 ? '255,77,77' : '93,255,138' });
     L.push({ x: 180, y: 98, r: 13, cut: 0.4, glow: 0.16, c: '93,255,138' });
     L.push({ x: 610, y: 65, r: 30, cut: 0.5, glow: 0.16, c: '127,227,255' });
@@ -393,7 +409,7 @@ export const darkNow = () => env.dark + (phase(env.time) === 'night' ? 0 : WEATH
 export function render(t) {
   // the signs on the walls are words, so the language belongs in the key too
   // and the gala, which repaints the ground floor
-  const key = phase(env.time) + env.deco + lang() + (GALA.on ? 'gala' : '') + WEATHER.now;
+  const key = phase(env.time) + env.deco + lang() + (GALA.on ? 'gala' : '') + WEATHER.now + knownKey();
   if (env.bgKey !== key) { drawBackground(env.time); drawHouse(env.time); env.bgKey = key; }
   drawLive(t);
   const v = view(), b = v.b;
@@ -457,6 +473,7 @@ export function render(t) {
   }
   drawSparks(v);
   drawSoft(v, true);
+  bloom(ox, out);
   const ph = phase(env.time);
   ox.globalCompositeOperation = ph === 'night' ? 'multiply' : 'soft-light';
   ox.fillStyle = ph === 'night' ? 'rgba(120,138,210,0.45)' : (TINT[WEATHER.now] || TINT.clear)[ph];

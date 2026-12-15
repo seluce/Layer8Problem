@@ -7,7 +7,7 @@ import { onIt, thing } from './acts-kit.js';
 
 export const STAGE_LESSON = {
   tut_coffee_1: { at: 'coffee' },
-  tut_sq_1: { at: 'ktable' },
+  tut_sq_1: { at: 'ktable', empty: true },
   tut_srv_1: { at: 'rackFront' }
 };
 
@@ -31,7 +31,7 @@ export const ACTS_LESSON = {
       1: {
         extras: { hears1: onIt('clerk1', 262, 134, { dir: -1, speed: 44, talks: true }), hears2: onIt('hrclerk', 276, 140, { dir: -1, speed: 44, talks: true }) },
         play: {
-          mueller: [['go', 16, 6], ['face', 1], ['pose', 'drink', 'mug'], ['wait', 1.6], ['pose', 'chat', 'mug'], ['emote', 'anger', 2], ['say', 3], ['pose', 'drink', 'mug'], ['wait', 1.4], ['pose', 'chat', 'mug'], ['say', 3]],
+          mueller: [['go', 16, 6], ['face', 1], ['pose', 'drink', 'mug'], ['wait', 1.6], ['pose', 'idle', 'mug'], ['emote', 'anger', 2], ['say', 3], ['pose', 'drink', 'mug'], ['wait', 1.4], ['pose', 'idle', 'mug'], ['say', 3]],
           hears1: [['to', 170, 132], ['face', -1], ['pose', 'cross'], ['wait', 4], ['gest', 'shrug', 1.6]], hears2: [['to', 190, 140], ['face', -1], ['wait', 3], ['emote', '...', 2]]
         }
       }
@@ -52,7 +52,7 @@ export const ACTS_LESSON = {
   },
   // cold, dark and at peace
   tut_srv_1: {
-    things: [thing('frost', 'ug', 560, 136, { w: 190, depth: 100 })], play: { mueller: [['put', -70, 4], ['speed', 24], ['go', 0, 4], ['face', 1], ['wait', 2.4], ['pose', 'shiver'], ['wait', 1.4], ['pose', 'idle'], ['face', -1], ['wait', 3], ['emote', 'note', 2.4], ['wait', 4], ['again']] },
+    play: { mueller: [['put', -70, 4], ['speed', 24], ['go', 0, 4], ['face', 1], ['wait', 2.4], ['pose', 'shiver'], ['wait', 1.4], ['pose', 'idle'], ['face', -1], ['wait', 3], ['emote', 'note', 2.4], ['wait', 4], ['again']] },
     after: {
       0: { play: { mueller: [['go', 8, -2], ['face', -1], ['pose', 'lean'], ['wait', 2], ['emote', 'note', 3]] } },
       1: { things: [thing('box', 'ug', 662, 142, { depth: 143 })], play: { mueller: [['go', 8, 6], ['face', 1], ['pose', 'tinker'], ['wait', 2.4], ['pose', 'wash'], ['wait', 1.6], ['pose', 'show', 'paper'], ['emote', 'idea', 2.6]] } }

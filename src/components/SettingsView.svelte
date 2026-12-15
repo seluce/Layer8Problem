@@ -219,10 +219,9 @@
                     { kind: 'toggle', icon: '🗜️', img: 'set_compact', title: t('set.compact.title'),
                       desc: t('set.compact.desc'),
                       get: () => game.compactMode, set: (v) => engine.toggleCompactMode(v) },
-                    // The pixel look (engine_stage.js). No `img` yet: the emoji
-                    // stands until it has a drawing. A narrow window keeps the
-                    // classic one whatever the switch says.
-                    { kind: 'toggle', icon: '🏢', title: t('set.stage.title'),
+                    // The pixel look (engine_stage.js). A narrow window keeps
+                    // the classic one whatever the switch says.
+                    { kind: 'toggle', icon: '🏢', img: 'set_stage', title: t('set.stage.title'),
                       desc: t('set.stage.desc'),
                       inactive: () => !wide,
                       inactiveNote: t('set.stage.narrow'),

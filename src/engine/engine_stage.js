@@ -75,6 +75,9 @@ const POOL_OF_TYPE = { rep: 'reputation', sidequest: 'sidequests', boss: 'bossfi
 // The day mode is one weekday, the one its card names (i18n diff.*.name).
 const DAY_MODE_WEEKDAY = { hard: 1, normal: 3, easy: 5 };
 
+// The minute by which Müller sits at his desk in the stage's own morning.
+const STAGE_AT_DESK = 500;
+
 // The stage's own bookkeeping. Outside state on purpose: none of it belongs
 // in a save, and a reactive copy of a module namespace would be a trap.
 export const stageRun = {
@@ -84,6 +87,7 @@ export const stageRun = {
     front: false,       // the house stands behind the start screen, no day yet
     open: null,         // the id of the scene open on the stage
     pick: null,         // { index } or { result } of the option just taken
+    answer: null,       // [event id, step, info] of the last answer: a look switched on over its result plays it
     measure: null,      // the ResizeObserver behind stageMeasure()
 };
 
@@ -162,7 +166,12 @@ export const stage = {
             this.stageBeginDay(true);
             // and the scene the player is in the middle of, if it is one
             const { activeEvent, currentEventId, currentEventType } = this.state;
+            const answer = run.answer;
             if (activeEvent && currentEventId) this.stageOpen(findEventById(DB, currentEventId), currentEventType);
+            if (run.open && answer?.[0] === run.open) {
+                run.answer = answer;
+                try { run.mod.gameStage.event(answer[1], answer[0], answer[2]); } catch (err) { console.error('The stage missed an answer:', err); }
+            }
         }
         // nothing to play yet: the house behind the start screen
         if (!run.day && !run.front) {
@@ -222,7 +231,12 @@ export const stage = {
             // action; after that their keys are enough (StageSigns)
             this.state.stageNames = true;
             this.stageValues();
-            if (jump) mod.jumpStage(this.stageBehind());
+            if (jump) {
+                // Around eight he is only on his way in, and the floor he
+                // switches the light on in is dark: the tutorial's first look.
+                if (this.state.time < STAGE_AT_DESK) mod.seatStage();
+                mod.jumpStage(this.stageBehind());
+            }
         } catch (err) { console.error('The stage could not start the day:', err); }
     },
 
@@ -259,6 +273,7 @@ export const stage = {
     /** An event opens: the stage cuts to its place with its people. */
     stageOpen: function(ev, type) {
         const run = stageRun;
+        run.answer = null;
         if (!run.day || !ev?.id) return;
         try {
             this.state.stageWatching = null;
@@ -290,15 +305,18 @@ export const stage = {
     stageAnswer: function(opt) {
         const run = stageRun;
         const { fail = false, ...pick } = run.pick ?? {}; run.pick = null;
-        if (!run.day || !run.open) return;
         const num = k => (typeof opt?.[k] === 'number' ? opt[k] : 0);
+        const step = fail ? 'fail' : 'answer', info = {
+            ...pick,
+            m: num('m'), l: num('l'), a: num('a'), b: num('b'),
+            rep: opt?.rep ?? null, loot: !!opt?.loot,
+            item: opt?.req || opt?.rem || opt?.loot || null
+        };
+        // kept with the stage off, too: it may be switched on over the result
+        run.answer = [run.open ?? this.state.currentEventId, step, info];
+        if (!run.day || !run.open) return;
         try {
-            run.mod.gameStage.event(fail ? 'fail' : 'answer', run.open, {
-                ...pick,
-                m: num('m'), l: num('l'), a: num('a'), b: num('b'),
-                rep: opt?.rep ?? null, loot: !!opt?.loot,
-                item: opt?.req || opt?.rem || opt?.loot || null
-            });
+            run.mod.gameStage.event(step, run.open, info);
         } catch (err) { console.error('The stage missed an answer:', err); }
     },
 
@@ -362,6 +380,8 @@ export const stage = {
         try {
             run.mod.gameStage.values({
                 l: s.fl, a: s.al, b: s.cr, tickets: s.tickets,
+                // the clocks in the house show the minute the header shows
+                time: s.time,
                 // the board in the IT room keeps to the setting too
                 hideTickets: !!s.blindTickets,
                 found: { board: doors.includes('board'), intranet: doors.includes('intranet') },
@@ -470,6 +490,12 @@ export const stage = {
         if (how) this.state.stageHome = null;
         mod?.watchStage(how);
         setTimeout(() => this.stageMeasure(), 0);
+    },
+
+    /** How long the stage wants the answer it plays to be looked at, in
+     *  milliseconds: a chat shuts itself after its outcome. */
+    stageHolds: function() {
+        return this.state.stageLive ? (stageRun.mod?.stageHolds() ?? 0) * 1000 : 0;
     },
 
     /** The floors from the top down with their rooms, by id, and a name the

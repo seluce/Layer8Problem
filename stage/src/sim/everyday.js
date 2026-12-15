@@ -306,14 +306,14 @@ for (const id of ['lena', 'tobias', 'clerk1', 'clerk2', 'hrclerk', 'torben', 'ko
 
 // what there is to do elsewhere on their own floors: the pose at each place
 export const AT_PLACE = {
-  waiting: ['idle'], entrance: ['cross'], menuBoard: ['look'], workbench: ['tinker'], fuseBox: ['inspect'], archiveShelves: ['reach'], racks: ['inspect'],
+  waiting: ['idle'], menuBoard: ['look'], workbench: ['tinker'], fuseBox: ['inspect'], archiveShelves: ['reach'], racks: ['inspect'],
   files: ['reach', 'folder'], meetingScreen: ['point'], markusPrinter: ['cross'], meetingTable: ['chat'], beanbag: ['selfie'], lenaSeat: ['show', 'phone'], chantalSeat: ['show', 'phone'],
   ceoWindow: ['cross'], ceoGolf: ['cheer'], ceoShelf: ['inspect'], og5Portrait: ['cross'], counter: ['carry', 'box'], canteenTable1: ['wash'],
   torbenBoard: ['write'], torbenBeanbag: ['cheer'], trainingScreen: ['point'], councilTable: ['look', 'folder'], oldCopier: ['look', 'paper'], eastSeat2: ['idle'], openSeat3: ['idle'],
   hrCabinet: ['reach', 'folder'], og4Plant: ['inspect', 'bucket'],
 };
 const HOUSE_ERRANDS = {
-  gabi: ['waiting', 'entrance', 'menuBoard'], egon: ['workbench', 'workbench', 'fuseBox', 'archiveShelves', 'racks'], elster: ['files', 'files', 'meetingScreen'],
+  gabi: ['waiting', 'waiting', 'menuBoard'], egon: ['workbench', 'workbench', 'fuseBox', 'archiveShelves', 'racks'], elster: ['files', 'files', 'meetingScreen'],
   markus: ['markusPrinter', 'meetingTable'], chantal: ['beanbag', 'beanbag'], wichtig: ['ceoWindow', 'ceoGolf', 'ceoShelf', 'og5Portrait'],
   lena: ['beanbag', 'files'], koch: ['counter', 'canteenTable1', 'counter'], torben: ['torbenBoard', 'torbenBoard', 'torbenBeanbag', 'trainingScreen', 'councilTable'],
   tobias: ['oldCopier', 'eastSeat2'], clerk1: ['oldCopier', 'openSeat3'], clerk2: ['oldCopier', 'eastSeat2'], hrclerk: ['hrCabinet', 'hrCabinet', 'councilTable', 'og4Plant'],

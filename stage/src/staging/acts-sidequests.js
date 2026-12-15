@@ -19,6 +19,9 @@ const CREW = {
 const CREW_PLAY = { digger1: [['wait', 2.2], ...DRILLING], digger2: DRILLING, digger3: [['wait', 1], ...DRILLING], foreman: [['gest', 'point', 1.6], ['say', 1.8], ['wait', 1.4], ['gest', 'yell', 1.6], ['say', 1.6], ['wait', 2.4], ['again']] };
 const AT_WORK = [...HOLE, thing('excavator', 'eg', 516, 138, { dig: true }), thing('laser', 'eg', 607, 146), thing('dust', 'eg', 618, 158, { w: 34, much: 0.35 })];
 
+// office 312 after the toast: on the desk, and in the middle of the room
+const TOASTER = thing('toaster', 'og3', 588, 120, { depth: 133 }), BOTTLE = thing('bottle', 'og3', 622, 146, { depth: 146 });
+
 export const ACTS_SIDEQUESTS = {
   // the convoy has unloaded an excavator the size of a house, three
   // jackhammers and something like a laser, for a hole of five centimetres
@@ -119,8 +122,13 @@ export const ACTS_SIDEQUESTS = {
   },
   // office 312: the toaster smokes, the extinguisher stands in the middle of the room
   sq_fire_ext_1: {
-    view: { x: 562, z: 1.9 }, things: [thing('smoulder', 'og3', 590, 96, { much: 0.6 })], play: { mueller: [['emote', '?', 2], ['pose', 'scratch'], ['wait', 1.8], ['pose', 'idle'], ['go', 14], ['pose', 'inspect'], ['wait', 2.4], ['pose', 'idle'], ['go', 0], ['face', 1], ['wait', 1], ['again']] },
-    after: { 0: { things: [thing('cloud', 'og3', 590, 112, { late: 0.6, lasts: 10, r: 40, depth: 700 })], play: { mueller: [['pose', 'push', 'extinguisher'], ['wait', 4], ['pose', 'cheer', null], ['wait', 2], ['pose', 'idle']] } }, 1: { play: { mueller: [['pose', 'carry', 'extinguisher'], ['wait', 1], ['go', -60], ['pose', 'reach', 'extinguisher'], ['wait', 1.2], ['pose', 'idle', null], ['face', 1], ['gest', 'thumbs', 2]] } } }
+    view: { x: 590, z: 1.8 }, things: [TOASTER, thing('smoulder', 'og3', 594, 110, { much: 0.5 }), BOTTLE],
+    play: { mueller: [['put', -28, 4], ['speed', 24], ['go', 6, 2], ['face', 1], ['emote', '?', 2], ['wait', 1.8], ['pose', 'scratch'], ['wait', 1.8], ['pose', 'idle'], ['go', 16, 4], ['face', 1], ['pose', 'inspect'], ['wait', 2.4], ['pose', 'idle'], ['go', 4, 4], ['face', 1], ['wait', 1], ['again']] },
+    after: {
+      0: { things: [TOASTER, thing('cloud', 'og3', 594, 116, { late: 2.6, lasts: 9, r: 36, depth: 700 })], play: { mueller: [['speed', 50], ['go', 66, 16], ['pose', 'wash'], ['wait', 0.5], ['face', -1], ['pose', 'push', 'extinguisher'], ['wait', 4.4], ['pose', 'cheer', null], ['wait', 2], ['pose', 'idle']] } },
+      1: { things: [TOASTER, thing('smoulder', 'og3', 594, 110, { much: 0.3 })], play: { mueller: [['speed', 40], ['go', 66, 16], ['pose', 'wash'], ['wait', 0.5], ['pose', 'carry', 'extinguisher'], ['go', -66, 10], ['pose', 'reach', 'extinguisher'], ['wait', 1.2], ['pose', 'idle', null], ['face', 1], ['gest', 'thumbs', 2]] } },
+      2: { things: [TOASTER, thing('smoulder', 'og3', 594, 110, { much: 0.3 })], play: { mueller: [['speed', 34], ['go', 66, 16], ['face', -1], ['wait', 0.5], ['face', 1], ['pose', 'wash'], ['wait', 0.8], ['pose', 'idle'], ['emote', 'sweat', 2.4], ['speed', 60], ['go', -70, 10], ['hide']] } }
+    }
   },
 
   // ---------- things on the ground, and things that give way ----------
@@ -279,5 +287,19 @@ export const ACTS_SIDEQUESTS = {
     }
   },
   // the firm's plans on a bare disk, and the stairs are wet
-  sq_fragile_drive_1: { play: { mueller: [['pose', 'carry', 'ram'], ['emote', 'sweat', 2.4], ['wait', 3], ['face', -1], ['wait', 1.2], ['face', 1], ['again']] }, after: { 0: { play: { mueller: [['pose', 'carry', 'ram'], ['speed', 5], ['go', 4, -4], ['emote', 'sweat', 3], ['wait', 4]] } }, 1: { play: { mueller: [['speed', 90], ['go', 6, 10], ['emote', '!', 1.4], ['go', 0, 2], ['hide'], ['wait', 1.4], ['show'], ['speed', 9], ['go', -20, 14], ['pose', 'lean'], ['emote', 'sweat', 3]] } }, 2: { play: { mueller: [['pose', 'carry', 'wrap'], ['wait', 1], ['go', 0, 2], ['ground'], ['emote', '!', 2], ['wait', 1.8], ['stand'], ['pose', 'cheer', 'wrap'], ['wait', 2]] } } } }
+  sq_fragile_drive_1: { play: { mueller: [['pose', 'carry', 'ram'], ['emote', 'sweat', 2.4], ['wait', 3], ['face', -1], ['wait', 1.2], ['face', 1], ['again']] }, after: { 0: { play: { mueller: [['pose', 'carry', 'ram'], ['speed', 5], ['go', 4, -4], ['emote', 'sweat', 3], ['wait', 4]] } }, 1: { play: { mueller: [['speed', 90], ['go', 6, 10], ['emote', '!', 1.4], ['go', 0, 2], ['hide'], ['wait', 1.4], ['show'], ['speed', 9], ['go', -20, 14], ['pose', 'lean'], ['emote', 'sweat', 3]] } }, 2: { play: { mueller: [['pose', 'carry', 'wrap'], ['wait', 1], ['go', 0, 2], ['ground'], ['emote', '!', 2], ['wait', 1.8], ['stand'], ['pose', 'cheer', 'wrap'], ['wait', 2]] } } } },
+  // seven and a half million, and it is true
+  sq_real_prince: {
+    after: {
+      send_iban: {
+        holds: 11,
+        view: { x: 634, z: 1.55, y: 104 }, things: [thing('banknotes', 'og2', 548, 134, { w: 178, late: 1.8, depth: 700 })],
+        people: { kevin: { floor: 'og2', x: 600, y: 130, dir: 1, sit: true, pose: 'type' } },
+        play: {
+          mueller: [['pose', 'look', 'phone'], ['emote', '!', 1.6], ['wait', 1.4], ['emote', 'money', 3], ['stand'], ['pose', 'cheer'], ['say', 2], ['speed', 74], ['pose', 'cheer'], ['to', 560, 140], ['face', 1], ['pose', 'yell'], ['say', 1.2], ['pose', 'cheer'], ['to', 712, 144], ['face', -1], ['speed', 22], ['pose', 'point'], ['glide', -70], ['pose', 'cheer'], ['say', 1.6], ['face', 1], ['wait', 0.3], ['face', -1], ['wait', 0.3], ['face', 1], ['emote', 'money', 3], ['pose', 'reach'], ['wait', 0.6], ['pose', 'cheer'], ['wait', 0.6], ['speed', 74], ['to', 580, 146], ['face', 1], ['wait', 0.4], ['to', 700, 142], ['face', -1], ['speed', 22], ['again']],
+          kevin: [['wait', 2.4], ['emote', '?', 2], ['stand'], ['go', -6, 4], ['face', 1], ['wait', 3], ['emote', '!', 2], ['pose', 'phoneup', 'phone'], ['wait', 4], ['pose', 'cheer', null], ['say', 1.6], ['pose', 'idle'], ['wait', 3], ['again']]
+        }
+      }
+    }
+  }
 };

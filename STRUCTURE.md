@@ -659,8 +659,8 @@ lines against them, and it never writes to the game.
 
 The game reaches it through one module, `src/engine/engine_stage.js`, spread
 into the engine like the others. It loads `stage/src/embed.js` with a dynamic
-import the first time the stage is switched on, so the build makes it a chunk
-of its own and a player who never switches it on never downloads it. Until it
+import the first time the stage is wanted, so the build makes it a chunk of its
+own and a phone, or a player who has switched it off, never downloads it. Until it
 has loaded, every call in the bridge does nothing.
 
 The bridge tells the stage what happened, by id only: a new morning, an event
@@ -675,9 +675,11 @@ the stage where the game stands.
 
 **Two looks, one game.** `state.stageEnabled` is the switch (Display tab,
 `KEYS.stage`), `state.stageLive` says which look is on screen. With the stage
-on, it fills the window and the interface stands on it; switched off, in a
-window of 1024 px or less, and during the tutorial, the classic look stands
-there unchanged (`stageFits`). The scene components (`EventView`,
+on, which is the default (`STAGE_RELEASED`), it fills the window and the
+interface stands on it; switched off, or in a window of 1024 px or less, the
+classic look stands there unchanged (`stageFits`). The tutorial runs in either:
+its bubble finds its button by id and waits until the stage has hung it up
+(`pointAt`), and a look that changes under it points anew (`relook`). The scene components (`EventView`,
 `ResultView`, `MorningView`, `StatsHeader`, `ActionBar`, `EmailView`) work
 their values out once and hand them to a twin in `src/components/stage/`. `src/stage.css` puts
 the containers of `index.html` where the pixel look wants them, by their ids
@@ -686,11 +688,29 @@ and only under `body.stage-live`. Its letters are our own drawing
 one frame from there, through `.neon-box` inside a dialog. Notebook, noticeboard,
 intranet and chronicle keep their own material.
 
+**What a wall may say.** Four notes in the house carry a code an event tells in
+passing and another one asks for later. In the game each hangs there only once
+its event has told it (`stage/src/sim/known.js`); the director page shows them
+all. And where a text has a room empty, its staging line says `empty`, and
+whoever is not in the scene is not drawn in there. `stage/tools/bench/known.test.mjs`
+holds both.
+
+**What an event tells, in three tables**, all written from the event's text and
+read by `stage/src/sim/acts.js`: `staging/acts-*.js` (a script of its own),
+`staging/comes.js` (who comes in with an answer, or stands there from the start
+without being of the cast) and `staging/displays.js` (what the coffee machine,
+the racks and Müller's monitor show meanwhile). Where no event has a say, the
+monitors of the house run programs of `art/screens.js`, worked out from the
+desk, the day and the minute alone. `acts.test.mjs` and `comes.test.mjs` in
+`stage/tools/bench/` play every line.
+
 In the other direction the stage reports two things: where on the screen the
 coffee machine, the lift, the stairs, Müller's desk and the two doors are while
 the camera rests (`state.stageHome`, where `StageSigns` lays its buttons, folded
 down to their keys after the day's first action), and what the camera is over while the player looks around (`state.stageWatching`,
-`StageWatch`). The game's clock stands meanwhile and a mail waits.
+`StageWatch`); whoever is followed takes the camera along in the lift and on
+the stairs, and the bar says which door they are behind. The game's clock
+stands meanwhile and a mail waits.
 
 Between two scenes the game's clock stands, and people get on with their day
 all the same: `stage/src/sim/everyday.js` has them look at their phones, fetch

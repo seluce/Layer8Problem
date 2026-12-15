@@ -108,6 +108,9 @@ export const EFFECTS = {
   tilt(th, x, t, age) { const { y, from = 0, to = 6, secs = 10 } = th, lean = from + (to - from) * Math.min(1, age / secs); for (let r = 0; r < 55; r++) { const px = Math.round(x - lean * r / 55), yy = y - r, row = (r - 5) % 6; lrect(px, yy, 26, 1, INK); if (r > 1 && r < 54) lrect(px + 1, yy, 24, 1, '#22262e'); if (r > 4 && r < 50 && row < 4) { lrect(px + 3, yy, 20, 1, '#2c313b'); if (row === 2) { lrect(px + 4, yy, 10, 1, '#4a5263'); lrect(px + 18, yy, 1, 1, Math.sin(t * 6 + r) > 0 ? '#5dff8a' : '#14161b'); lrect(px + 21, yy, 1, 1, '#f2a23a'); } } } },
   // a cup where none belongs, and its steam
   mugs(th, x, t) { const { y } = th; lrect(x - 4, y, 18, 2, '#8a8f98'); lrect(x, y - 8, 9, 8, INK); lrect(x + 1, y - 7, 7, 6, '#f4f4ef'); lrect(x + 1, y - 7, 7, 1, '#6b4a2f'); lrect(x + 9, y - 6, 2, 4, INK); for (let i = 0; i < 3; i++) lrect(x + 2 + i * 2 + Math.round(Math.sin(t * 2 + i)), y - 12 - (t * 5 + i * 3) % 6, 1, 2, 'rgba(240,244,248,0.6)'); },
+  // a fire extinguisher left standing, and the toaster it was for: forbidden, and past it
+  bottle(th, x) { const { y } = th; lrect(x, y - 17, 8, 17, INK); lrect(x + 1, y - 16, 6, 15, '#c0392b'); lrect(x + 1, y - 16, 2, 15, '#e0584a'); lrect(x + 1, y - 10, 6, 4, '#f4f4ef'); lrect(x + 2, y - 20, 4, 4, INK); lrect(x + 5, y - 21, 4, 2, INK); lrect(x - 2, y - 16, 2, 9, INK); lrect(x - 1, y - 18, 3, 2, INK); },
+  toaster(th, x, t) { const { y } = th; lrect(x, y - 7, 13, 7, INK); lrect(x + 1, y - 6, 11, 5, '#4a4d55'); lrect(x + 2, y - 6, 4, 2, '#1c1f2b'); lrect(x + 7, y - 4, 4, 2, '#1c1f2b'); lrect(x + 2, y - 10, 10, 3, INK); lrect(x + 3, y - 9, 8, 1, '#6b6f78'); lrect(x + 4, y - 2, 5, 1, '#e8b53a'); if (Math.sin(t * 5) > 0.2) lrect(x + 4, y - 4, 1, 1, '#ff7a3a'); },
   // a box of doughnuts, its lid up, `n` of them left of six
   donuts(th, x) { const { y, n = 3 } = th; lrect(x, y - 13, 18, 8, INK); lrect(x + 1, y - 12, 16, 6, '#f7d3e2'); lrect(x + 4, y - 10, 10, 1, '#d0618f'); lrect(x, y - 6, 18, 6, INK); lrect(x + 1, y - 5, 16, 4, '#e8e2d4'); for (let i = 0; i < n; i++) { const c = ['#f49ac8', '#8a5a3a', '#f4e3b0'][i % 3]; lrect(x + 2 + i * 5, y - 7, 4, 4, INK); lrect(x + 2 + i * 5, y - 7, 4, 3, c); lrect(x + 3 + i * 5, y - 6, 1, 1, '#5a3a24'); } },
   // a ring of light on its stand
@@ -116,6 +119,12 @@ export const EFFECTS = {
   rat(th, x, t) { const { y, dir = 1 } = th, r = Math.floor(t * 12) % 2; lrect(x, y - 5, 10, 5, INK); lrect(x + 1, y - 4, 8, 3, '#7a6a5c'); lrect(dir > 0 ? x + 8 : x - 2, y - 6, 4, 4, INK); lrect(dir > 0 ? x + 9 : x - 1, y - 5, 2, 2, '#8f7f70'); for (let i = 0; i < 6; i++) lrect(dir > 0 ? x - i : x + 10 + i, y - 2 + (i + r) % 2, 1, 1, '#c98d8d'); },
   // a desk of its own will, on its way to the ceiling
   risingdesk(th, x, t, age) { const { y, upTo = 22, secs = 14 } = th, lift = Math.round(upTo * Math.min(1, age / secs)) + (age < secs || secs > 1 ? Math.floor(t * 10) % 2 : 0), top = sitStandDesk(x, y, lift); deskPhone(x, y - lift); deskScreen(x, top); lrect(x + 33, top - 2, 10, 2, INK); lrect(x + 34, top - 2, 8, 1, '#9aa3ad'); },
+  // banknotes, coming down over `w` and lying where they fall
+  banknotes(th, x, t, age) {
+    const { y, w = 160, n = 26 } = th, note = (px, py, k) => { lrect(px, py, 7, 4, '#1f5a32'); lrect(px + 1, py + 1, 5, 2, k % 2 ? '#8fd6a0' : '#5fb877'); lrect(px + 3, py + 1, 1, 2, '#e9f6ec'); };
+    const lies = Math.min(n, Math.floor(age * 4)); for (let i = 0; i < lies; i++) note(Math.round(x + (i * 61 % w)), y + (i * 7 % 13), i);
+    for (let i = 0; i < n; i++) { const k = (age * 0.34 + (i * 37 % 29) / 29) % 1; if (age * 0.34 + (i * 37 % 29) / 29 < 1) continue; note(Math.round(x + (i * 43 % w) + Math.sin(t * 3 + i) * 5), Math.round(50 + (y - 50) * k), i); }
+  },
   // wind through the room: streaks, and paper in it
   wind(th, x, t) { const { y, w = 120, dir = -1, snow } = th; for (let i = 0; i < 9; i++) { const k = (t * 0.8 + i / 9) % 1, px = Math.round(dir < 0 ? x + w - k * w : x + k * w), py = y - 70 + (i * 23 % 62); lrect(px, py, 9, 1, 'rgba(235,245,255,0.55)'); if (snow && i % 2) lrect(px + 4, py + 3, 1, 1, '#ffffff'); } for (let i = 0; i < (th.paper ?? 2); i++) { const k = (t * 0.55 + i / 2) % 1; lrect(Math.round(dir < 0 ? x + w - k * w : x + k * w), Math.round(y - 30 - Math.sin(k * 9) * 12), 7, 5, '#8a8f99'); lrect(Math.round(dir < 0 ? x + w - k * w : x + k * w) + 1, Math.round(y - 30 - Math.sin(k * 9) * 12) + 1, 5, 3, '#f4f4ef'); } }
 };

@@ -8631,15 +8631,17 @@ console.log('The pixel stage:');
         mountStage: () => {},
         // Müller on his way in: until somebody goes on, or a day begins anew
         frontStage: () => told.push(['front']),
+        seatStage: () => told.push(['seat']),
         arriveStage: () => { told.push(['arrive']); coming = true; minute = 480; },
         stageArriving: () => coming,
+        stageHolds: () => 11,
         stageClockIn: (m, mood) => told.push(['clockIn', m, mood]),
     };
     const steps = (kind) => told.filter(c => c[0] === kind);
     const fresh = () => {
         resetState();
         told.length = 0;
-        Object.assign(stageRun, { mod: recording, loading: null, day: false, front: false, open: null, pick: null });
+        Object.assign(stageRun, { mod: recording, loading: null, day: false, front: false, open: null, pick: null, answer: null });
         state.stageEnabled = true; state.stageWatching = null; state.stageScene = null;
     };
 
@@ -8849,6 +8851,56 @@ console.log('The pixel stage:');
         state.activeEvent = false;
     });
 
+    await ok('A chat waits for the outcome the stage plays', () => {
+        fresh();
+        state.stageLive = true;
+        assert.equal(engine.stageHolds(), 11000);
+        state.stageLive = false;
+        assert.equal(engine.stageHolds(), 0, 'the classic look waits for a picture it does not show');
+        const chat = bodyOf(srcOf('src/engine/engine_events.js'), 'handlePhoneChoice');
+        assert.match(chat, /let readTime = Math\.max\([^;]*this\.stageHolds\?\.\(\) \?\? 0\)/, 'the chat shuts in the middle of it');
+        assert.ok(chat.indexOf('this.stageAnswer?.(res)') < chat.indexOf('this.stageHolds?.()'), 'asked before the stage knows the answer');
+        assert.match(srcOf('stage/src/embed.js'), /export const stageHolds = \(\) => ACT\.holds;/);
+    });
+
+    await ok('Whoever is followed has a line for every door they can be behind', () => {
+        const embed = srcOf('stage/src/embed.js'), view = srcOf('src/components/stage/StageWatch.svelte');
+        const from = embed.indexOf('function stageHidden(');
+        const hidden = embed.slice(from, embed.indexOf('\n}', from));
+        const said = new Set([...hidden.matchAll(/how: (?:\w+ \? )?'(\w+)'(?: : '(\w+)')?/g)].flatMap(m => [m[1], m[2]]).filter(Boolean));
+        const lines = new Set([...view.match(/const HIDDEN = \{([^}]*)\}/)[1].matchAll(/(\w+): '/g)].map(m => m[1]));
+        assert.deepEqual([...said].sort(), [...lines].sort(), 'the bar has no words for where they are');
+        assert.ok(said.size >= 4, `only ${[...said]} - the pattern above broke`);
+    });
+
+    await ok('In the pixel look a number rises at its own bar', () => {
+        // Hung on the page and placed with the classic look's numbers, they
+        // stood far off the bars (the play test of 15.12.2026).
+        fresh();
+        const real = globalThis.document.createElement, realById = globalThis.document.getElementById;
+        const hung = [];
+        // the bench's engine carries a stub for it
+        const rise = (id, v) => ui.showFloatingText.call({ state, showFloatingSign: ui.showFloatingSign }, id, v);
+        const box = { querySelectorAll: () => hung, appendChild: (n) => hung.push(n) };
+        const stat = { parentElement: box, offsetLeft: 120, offsetWidth: 80 };
+        const bar = { id: 'val-al', closest: (q) => (q === '.px-stat' ? stat : null), getBoundingClientRect: () => ({ left: 0, top: 0, width: 0 }) };
+        globalThis.document.createElement = () => ({ dataset: {}, style: { setProperty(k, v) { this[k] = v; } }, remove() {} });
+        globalThis.document.getElementById = (id) => (id === 'val-al' ? bar : realById.call(globalThis.document, id));
+        state.stageLive = true;
+        try {
+            rise('val-al', 12);
+            rise('val-al', -3);
+            assert.deepEqual(hung.map(n => [n.className, n.textContent, n.style.left, n.style['--px-below']]),
+                [['px-float', '+12', '160px', 0], ['px-float', '-3', '160px', 1]]);
+            state.blindStats = true;
+            rise('val-al', 5);
+            assert.equal(hung.at(-1).textContent, '?', 'a blind run tells the number in the pixel look');
+        } finally {
+            state.blindStats = false; state.stageLive = false;
+            globalThis.document.createElement = real; globalThis.document.getElementById = realById;
+        }
+    });
+
     await ok('The stage knows how Müller is doing', () => {
         fresh();
         state.time = 480;
@@ -8857,7 +8909,7 @@ console.log('The pixel stage:');
         state.archive.doors = ['board'];
         state.inventory = [{ id: 'mixtape' }];
         engine.stageValues();
-        assert.deepEqual(steps('values').at(-1)[1], { l: 12, a: 88, b: 40, tickets: 7, hideTickets: false,
+        assert.deepEqual(steps('values').at(-1)[1], { l: 12, a: 88, b: 40, tickets: 7, time: 480, hideTickets: false,
             found: { board: true, intranet: false }, items: { stapler: false, mixtape: true, catpic: false } });
         state.archive.doors = ['intranet']; state.inventory = []; state.blindTickets = true;
         engine.stageValues();
@@ -8865,6 +8917,11 @@ console.log('The pixel stage:');
         assert.equal(steps('values').at(-1)[1].hideTickets, true, 'the board in the IT room tells what the setting hides');
         assert.deepEqual(steps('values').at(-1)[1].found, { board: false, intranet: true });
         assert.equal(steps('values').at(-1)[1].items.mixtape, false);
+        // The clocks in the house show the header's minute (the play test of
+        // 15.12.2026: the one in the kitchen had stopped before the event).
+        state.time = 547;
+        engine.stageValues();
+        assert.equal(steps('values').at(-1)[1].time, 547, 'the clocks on the stage stand still');
         // and what it reads by name is there to be read
         for (const id of ['golden_stapler', 'mixtape', 'cat_pic']) assert.ok(DB.items[id], `no item ${id}`);
     });
@@ -8919,14 +8976,112 @@ console.log('The pixel stage:');
         engine.stageSync();
         assert.equal(state.stageLive, true);
         assert.deepEqual(steps('event').at(-1)?.slice(1, 3), ['open', ev.id], 'back in the middle of an event, the stage shows an empty floor');
-        engine.lesson = { isActive: true };
-        engine.stageSync();
-        assert.equal(state.stageLive, false, 'the tutorial points at the classic look');
-        engine.lesson = lesson;
         state.activeEvent = false; state.currentEventId = null; state.morningMoodShown = false;
-        // and the tutorial says so at both of its ends
-        const lessons = srcOf('src/tutorial.js');
-        assert.ok(lessons.split('engine.stageSync()').length - 1 >= 3, 'the tutorial does not hand the look back');
+        engine.lesson = lesson;
+    });
+
+    await ok('Switched over its result, an event is shown as it was answered', () => {
+        fresh();
+        const ev = DB.coffee.find(e => e.opts?.length > 1);
+        state.time = 600; state.morningMoodShown = true;
+        state.activeEvent = true; state.currentEventId = ev.id; state.currentEventType = 'coffee';
+        // answered in the classic look, the stage asleep
+        state.stageEnabled = false; engine.stageSync();
+        engine.stageOpen(ev, 'coffee');
+        engine.stagePick({ index: 1 }); engine.resolveTerminal(ev.opts[1], 'coffee');
+        assert.equal(steps('event').length, 0);
+        state.stageEnabled = true; engine.stageSync();
+        assert.deepEqual(steps('event').map(c => c.slice(1, 3)), [['open', ev.id], ['answer', ev.id]], 'the result stands over a scene nobody has answered');
+        assert.equal(steps('event').at(-1)[3].index, 1);
+        // and off and on again
+        told.length = 0; state.stageEnabled = false; engine.stageSync(); state.stageEnabled = true; engine.stageSync();
+        assert.deepEqual(steps('event').map(c => c[1]), ['open', 'answer']);
+        // the next event has not been answered
+        told.length = 0; state.stageEnabled = false; engine.stageSync();
+        const next = DB.coffee.find(e => e.opts?.length && e.id !== ev.id);
+        state.currentEventId = next.id; engine.stageOpen(next, 'coffee');
+        state.stageEnabled = true; engine.stageSync();
+        assert.deepEqual(steps('event').map(c => c.slice(1, 3)), [['open', next.id]]);
+        state.activeEvent = false; state.currentEventId = null; state.morningMoodShown = false;
+    });
+
+    await ok('The tutorial runs in the pixel look, in a day that starts where it stands', () => {
+        const lesson = engine.lesson, phoneLayout = engine.phoneLayout;
+        fresh();
+        state.stageLive = false;
+        let relooks = 0;
+        engine.lesson = { isActive: true, relook: () => relooks++ };
+        // What tutorial.run() leaves behind before it asks for the stage: no
+        // morning, no boot lines, eight o'clock.
+        state.time = 480; state.morningMoodShown = true; state.terminal = { mode: 'idle' };
+        engine.stageSync();
+        assert.equal(state.stageLive, true, 'the tutorial falls back to the classic look');
+        // At eight he would only be on his way in, and his floor dark.
+        assert.ok(steps('seat').length === 1 && told.indexOf(steps('seat')[0]) < told.indexOf(steps('jump')[0]), 'the lesson begins on a dark floor with nobody at the desk');
+        assert.equal(relooks, 1);
+        engine.stageSync();
+        assert.equal(relooks, 1, 'a look that did not change is pointed at anew');
+        engine.stageWatch({ who: 'kevin' });
+        assert.equal(state.stageWatching, null, 'the player can walk out of the lesson');
+        // A narrowed window mid-lesson, and back: the pointer follows both ways.
+        engine.phoneLayout = () => true; engine.stageSync();
+        assert.deepEqual([state.stageLive, relooks], [false, 2]);
+        engine.phoneLayout = phoneLayout; engine.stageSync();
+        assert.deepEqual([state.stageLive, relooks], [true, 3]);
+        engine.lesson = lesson;
+        // Later in the day he has long been at work.
+        fresh(); state.time = 600; state.morningMoodShown = true;
+        engine.stageSync();
+        assert.equal(steps('seat').length, 0, 'a day picked up at ten has him come in again');
+        state.morningMoodShown = false;
+
+        // Its four buttons are the stage's signs, and locked by the same two
+        // fields of the state as the classic bar.
+        const signs = srcOf('src/components/stage/StageSigns.svelte');
+        assert.match(signs, /const lesson = \$derived\(game\.tutorialStep !== null\)/);
+        assert.match(signs, /disabled=\{lesson && thing\.id !== game\.tutorialUnlocked\}/, 'the tutorial leaves every button open');
+        assert.match(signs, /\{#if !lesson\}\s*<button type="button" id="px-watch"/, 'the lesson offers to look around');
+    });
+
+    await ok('The tutorial waits for a button the stage has not hung up yet', () => {
+        // After an answer the picture cuts and rides home, and only then are
+        // there signs: a step that looked once pointed at nothing.
+        const src = srcOf('src/tutorial.js');
+        const clock = []; let there = null, shown = [];
+        const scope = {
+            engine: { state: { tutorialUnlocked: null, activeEvent: false } },
+            document: { getElementById: () => there },
+            setTimeout: (f) => clock.push(f), clearTimeout: () => { clock.length = 0; },
+            tick: () => ({ then: (f) => f() }),
+        };
+        const made = new Function(...Object.keys(scope), `return {${['highlightAction', 'pointAt', 'relook'].map(n => bodyOf(src, n)).join('\n')}
+};`)(...Object.values(scope));
+        const tut = Object.assign(made, { isActive: true, step: 5, modalOpen: () => false, showPointer: (el) => shown.push(el), applied: 0, applyStepLogic() { this.applied++; } });
+        tut.highlightAction('btn-coffee', 'a', 'b');
+        for (let i = 0; i < 5; i++) clock.shift()?.();
+        assert.equal(shown.length, 0);
+        assert.equal(clock.length, 1, 'it stopped looking');
+        there = { id: 'btn-coffee' };
+        clock.shift()();
+        assert.deepEqual([shown.length, clock.length], [1, 0], 'the button came and nobody pointed at it');
+        // The step after it begins while the last one still looks: only one does.
+        there = null; tut.highlightAction('btn-coffee', 'a', 'b'); tut.highlightAction('btn-server', 'a', 'b');
+        assert.equal(clock.length, 1);
+        scope.engine.state.tutorialUnlocked = null; clock.shift()();
+        assert.equal(clock.length, 0, 'it looks for a button no step wants any more');
+        // Another look under it: the step is set up anew, but not over a scene.
+        tut.relook(); assert.equal(tut.applied, 1);
+        scope.engine.state.activeEvent = true; tut.relook();
+        assert.equal(tut.applied, 1, 'the bubble came up over an open event');
+    });
+
+    await ok('A player who never touched the switch gets the pixel look', () => {
+        fresh(); store.delete(KEYS.stage);
+        state.stageEnabled = engine.stageDefault();
+        assert.equal(state.stageEnabled, true);
+        state.morningMoodShown = true; engine.stageSync();
+        assert.equal(state.stageLive, true);
+        state.morningMoodShown = false;
     });
 
     await ok('The pixel look answers to the same keys and the same names', () => {
@@ -8996,7 +9151,7 @@ console.log('The pixel stage:');
         engine.stageOpen({ id: 'cof_note' }, 'coffee');
         assert.equal(state.stageNames, false);
         const signs = srcOf('src/components/stage/StageSigns.svelte');
-        assert.match(signs, /class:px-folded=\{[^}]*!game\.stageNames[^}]*\}/);
+        assert.match(signs, /class:px-folded=\{[^}]*!\(lesson \? thing\.id === game\.tutorialUnlocked : game\.stageNames\)\}/);
         // folded, the name is gone from the picture but not from the button
         assert.match(signs, /aria-label=\{t\(thing\.label\)\}/);
         // "reprimanded" and "valve used" stand in the headline's own row: hung
@@ -9020,16 +9175,16 @@ console.log('The pixel stage:');
         };
         for (const [, head] of css.matchAll(/([^{}]+)\{/g)) {
             const sel = head.trim();
-            if (sel.startsWith('@') || /^[\d.]+%$/.test(sel)) continue;
+            if (sel.startsWith('@') || /^[\d.]+%(?:, [\d.]+%)*$/.test(sel)) continue;
             for (const one of split(sel)) if (!OWN.test(one)) stray.push(one);
         }
         assert.deepEqual(stray, [], 'these reach the classic look');
         // and the containers it takes apart are there, by the ids it knows
-        const page = srcOf('index.html');
+        const page = srcOf('index.html') + srcOf('src/components/TutorialPointer.svelte');
         const wanted = new Set([...css.matchAll(/body\.stage-live #([\w-]+)/g)].map(m => m[1]));
         const drawn = ['app-actions', 'phone-notification', 'px-watch', 'inv-badge', 'news-fade'];
         const gone = [...wanted].filter(id => !drawn.includes(id) && !page.includes(`id="${id}"`));
-        assert.deepEqual(gone, [], 'index.html has none of these');
+        assert.deepEqual(gone, [], 'neither index.html nor the tutorial\'s bubble has these');
         assert.ok(wanted.size > 10);
     });
 
