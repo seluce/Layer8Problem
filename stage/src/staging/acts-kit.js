@@ -37,3 +37,39 @@ export const toRouter = (...then) => ({
   things: [thing('zap', 'og2', 866, 112, { depth: 124, late: 3.6, lasts: 1.6 })], shots: [{ floor: 'og2', x: 826, y: 112, z: 1.9, at: 1.3 }],
   play: { mueller: [['stand'], ['speed', 60], ['to', 846, 127], ['face', 1], ...then] }
 });
+
+// ---------- the telephone (acts-calls.js) ----------
+/** Where the voices of the house sit (art/voices.js): the desks of the open-
+ *  plan floor, by whose monitor they are (DESK_PROGRAMS, art/screens.js). */
+export const DESK = { clerk1: { floor: 'og3', x: 30, y: 132 }, clerk2: { floor: 'og3', x: 112, y: 132 }, open3: { floor: 'og3', x: 194, y: 132 }, east1: { floor: 'og3', x: 556, y: 132 }, east2: { floor: 'og3', x: 638, y: 132 }, ante: { floor: 'og5', x: 150, y: 132 } };
+/** Somebody of the house rings from `desk`: the corner of the picture has
+ *  them, with the handset, doing what they say. */
+export const rings = (look, desk, steps = [], o = {}) => {
+  const { floor, x, y } = DESK[desk], { extras, play, ...rest } = o;
+  return { extras: { caller: { look, floor, x, y, sit: true, pose: 'call', rings: true }, ...extras }, play: { caller: steps, ...play }, line: { floor, x, y, people: 1 }, ...rest };
+};
+/** The same from somewhere that is no desk: on their feet, `pose` in hand. */
+export const ringsAt = (look, floor, x, y, pose, steps = [], o = {}) => {
+  const { extras, play, dir = 1, w, ...rest } = o;
+  return { extras: { caller: { look, floor, x, y, dir, pose, ...(pose === 'phone' ? { prop: 'phone' } : {}), rings: true }, ...extras }, play: { caller: steps, ...play }, line: { floor, x, y, w }, ...rest };
+};
+/** What an answer has the two ends of the line do. */
+export const both = (caller, mueller, o = {}) => {
+  const { play, ...rest } = o;
+  // once his handset is down nobody talks on
+  return { ...(mueller?.some(([k, pose]) => k === 'pose' && pose === 'idle') ? { silent: true } : {}), play: { ...(caller ? { caller } : {}), ...(mueller ? { mueller } : {}), ...play }, ...rest };
+};
+/** The handset goes down, and the day goes on. */
+export const DOWN = [['pose', 'idle'], ['wait', 0.9], ['pose', 'type']];
+/** ... with a face first, or a gesture. */
+export const downWith = (...first) => [['pose', 'idle'], ...first, ['wait', 1.6], ['pose', 'type']];
+/** He gets up and goes to them: the picture is there before he is. `x`, `y`
+ *  is where he stops, `from` how far he has to come, `steps` what he does. */
+export const goes = (floor, x, y, steps = [], o = {}) => {
+  const { extras, play, from = -84, z = 2, cx = x, hand, ...rest } = o;
+  return {
+    line: null, silent: true, extras: { me: { look: 'mueller', floor, x: x + from, y, dir: -Math.sign(from), speed: 46, ...(hand ? { prop: hand } : {}) }, ...extras },
+    play: { mueller: [['pose', 'idle'], ['wait', 0.4], ...runTo(560, 134)], me: [['wait', 1.3], ['to', x, y], ['speed', 26], ...steps], ...play },
+    shots: [{ floor, x: cx, y: 112, z, at: 1.5 }], ...rest
+  };
+};

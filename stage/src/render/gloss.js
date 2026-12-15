@@ -44,29 +44,34 @@ export function glossFloor(f, people, t, dx = 0, dy = 0) {
 /** Whoever is on their feet: a chair and its desk stand in the way. */
 export const onFeet = p => p.visible && !p.sit && !p.inElev && !p.upstairs && !p.wc;
 
-// the picture at a quarter, an eighth and so on, each half of the one before
-const LEVELS = [4, 8, 16, 32].map(k => ({ k, c: null, x: null }));
-/** What is bright on `out` glows over it. */
-export function bloom(ox, out) {
-  if (!GLOSS.on) return;
+// The glow goes onto the world while it is still small: taken from its own
+// pixels and laid on before the picture is blown up to the window. Laid over
+// the finished picture it cost 5 ms a frame at 4K and a third more time
+// without a graphics card (15.12.2026).
+export const GLOW_WIDE = 400;
+const LEVELS = [1, 2, 4, 8].map(k => ({ k, c: null, x: null }));
+/** What is bright in `src` (`from`: its x, y, w, h there) glows on `x2`,
+ *  where the same piece of the world lies `w` by `h` from the corner. */
+export function bloom(x2, w, h, src, from) {
+  if (!GLOSS.on || w < 1 || h < 1) return;
   for (const l of LEVELS) {
     if (!l.c) { l.c = document.createElement('canvas'); l.x = l.c.getContext('2d'); }
-    const w = Math.max(1, Math.ceil(out.width / l.k)), h = Math.max(1, Math.ceil(out.height / l.k));
-    if (l.c.width !== w || l.c.height !== h) { l.c.width = w; l.c.height = h; }
+    const lw = Math.ceil(GLOW_WIDE / l.k), lh = Math.max(1, Math.ceil(GLOW_WIDE * h / w / l.k));
+    if (l.c.width !== lw || l.c.height !== lh) { l.c.width = lw; l.c.height = lh; }
     l.x.imageSmoothingEnabled = true;
   }
-  const first = LEVELS[0], small = (l, from) => { l.x.globalCompositeOperation = 'copy'; l.x.drawImage(from, 0, 0, l.c.width, l.c.height); };
-  small(first, out);
+  const { c, x } = LEVELS[0];
+  x.globalCompositeOperation = 'copy'; x.drawImage(src, ...from, 0, 0, c.width, c.height);
   // multiplied by itself three times over: only what is bright is left
-  first.x.globalCompositeOperation = 'multiply';
-  for (let i = 0; i < 3; i++) first.x.drawImage(first.c, 0, 0);
-  for (let i = 1; i < LEVELS.length; i++) small(LEVELS[i], LEVELS[i - 1].c);
+  x.globalCompositeOperation = 'multiply';
+  for (let i = 0; i < 3; i++) x.drawImage(c, 0, 0);
+  for (let i = 1; i < LEVELS.length; i++) { const l = LEVELS[i]; l.x.globalCompositeOperation = 'copy'; l.x.drawImage(LEVELS[i - 1].c, 0, 0, l.c.width, l.c.height); }
   for (let i = LEVELS.length - 1; i > 1; i--) {
     const l = LEVELS[i - 1];
     l.x.globalCompositeOperation = 'source-over'; l.x.globalAlpha = 0.5; l.x.drawImage(LEVELS[i].c, 0, 0, l.c.width, l.c.height); l.x.globalAlpha = 1;
   }
-  const smooth = ox.imageSmoothingEnabled;
-  ox.imageSmoothingEnabled = true; ox.globalCompositeOperation = 'lighter'; ox.globalAlpha = GLOSS.bloom;
-  ox.drawImage(LEVELS[1].c, 0, 0, out.width, out.height);
-  ox.globalAlpha = 1; ox.globalCompositeOperation = 'source-over'; ox.imageSmoothingEnabled = smooth;
+  const smooth = x2.imageSmoothingEnabled;
+  x2.imageSmoothingEnabled = true; x2.globalCompositeOperation = 'lighter'; x2.globalAlpha = GLOSS.bloom;
+  x2.drawImage(LEVELS[1].c, 0, 0, w, h);
+  x2.globalAlpha = 1; x2.globalCompositeOperation = 'source-over'; x2.imageSmoothingEnabled = smooth;
 }

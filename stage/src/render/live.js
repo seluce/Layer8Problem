@@ -10,7 +10,7 @@ import { walkersOn } from '../sim/walkons.js';
 import { GALA } from '../sim/gala.js';
 import { GUEST_DOORS, guestsIn } from '../sim/guests.js';
 import { SCENE, shownInScene } from '../sim/scene.js';
-import { ACT } from '../sim/acts.js';
+import { ACT, deskShows } from '../sim/acts.js';
 import { knownKey, knows } from '../sim/known.js';
 import { wcBusy, wcDoorOpen } from '../sim/everyday.js';
 import { INK, faintly, lx } from '../art/sprites.js';
@@ -187,7 +187,7 @@ export function screen(d, t) {
   if (!on || W.power > 0) { rect(x, y, w, h, '#0c0f14'); return; }
   if (kevin) {
     const k = CH.kevin;
-    PROGRAMS[k.pose === 'sleep' || !k.visible ? 'saver' : deskProgram('kevin')](x, y, t);
+    PROGRAMS[deskShows('kevin') ?? (k.pose === 'sleep' || !k.visible ? 'saver' : deskProgram('kevin'))](x, y, t);
     return;
   }
   const shows = screenShows();
@@ -421,6 +421,7 @@ export function render(t) {
   if (mid.width < iw * Kp || mid.height < ih * Kp) { mid.width = Math.max(mid.width, iw * Kp); mid.height = Math.max(mid.height, ih * Kp); }
   mx.imageSmoothingEnabled = false;
   mx.drawImage(src, sx0 - b.x0, sy0 - b.y0, iw, ih, 0, 0, iw * Kp, ih * Kp);
+  bloom(mx, iw * Kp, ih * Kp, src, [sx0 - b.x0, sy0 - b.y0, iw, ih]);
   ox.globalCompositeOperation = 'source-over'; ox.globalAlpha = 1; ox.filter = 'none';
   ox.fillStyle = '#0d1222'; ox.fillRect(0, 0, out.width, out.height);
   ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = 'high';
@@ -473,7 +474,6 @@ export function render(t) {
   }
   drawSparks(v);
   drawSoft(v, true);
-  bloom(ox, out);
   const ph = phase(env.time);
   ox.globalCompositeOperation = ph === 'night' ? 'multiply' : 'soft-light';
   ox.fillStyle = ph === 'night' ? 'rgba(120,138,210,0.45)' : (TINT[WEATHER.now] || TINT.clear)[ph];

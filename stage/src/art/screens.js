@@ -1,4 +1,5 @@
 import { clock, env, wichtigNear } from '../sim/state.js';
+import { deskShows } from '../sim/acts.js';
 import { slotOf } from '../sim/places.js';
 import { DAY } from '../week/calendar.js';
 import { INK, lx } from './sprites.js';
@@ -118,13 +119,25 @@ export const PROGRAMS = {
   redterm(x, y, t) { p(x, y, W18, H14, '#170505'); for (let r = 0; r < 6; r++) p(x + 1, y + 1 + r * 2, 4 + ((r * 7 + Math.floor(t * 3)) % 12), 1, '#ff5a4a'); },
   // nothing but a cursor, waiting
   cursor(x, y, t) { p(x, y, W18, H14, '#0b1410'); if (Math.floor(t * 1.6) % 2) p(x + 2, y + 2, 3, 4, '#5dff8a'); },
+  // the picture on its head: the sheet's lines hang from below, its bar is at the foot
+  upside(x, y) { p(x, y, W18, H14, '#e1e8ee'); p(x, y + 12, W18, 2, '#2f6fb0'); for (let r = 0; r < 4; r++) p(x + 16 - 10 - (r * 5 % 6), y + 9 - r * 2, 10 + (r * 5 % 6), 1, '#5c6474'); },
+  // a bar that creeps, and does not get there
+  progress(x, y, t) { p(x, y, W18, H14, '#1f4fbf'); p(x + 2, y + 4, 14, 1, '#c9d6f2'); p(x + 2, y + 7, 14, 3, '#0f2f7a'); p(x + 2, y + 7, 6 + Math.floor(t / 9) % 2, 3, '#5dff8a'); },
+  // nothing open: three icons on a blue ground
+  desktop(x, y) { p(x, y, W18, H14, '#3b7fb8'); p(x, y + 12, W18, 2, '#24324a'); for (const [i, c] of ['#f2c230', '#5dff8a', '#f4f4ef'].entries()) { p(x + 2, y + 1 + i * 4, 2, 2, c); p(x + 1, y + 3 + i * 4, 4, 1, '#c9d6f2'); } },
+  // three pairs of shoes, and what they cost
+  shop(x, y, t) { p(x, y, W18, H14, '#fbfbf6'); p(x, y, W18, 2, '#f2802b'); const k = Math.floor(t / 2.4); for (let i = 0; i < 3; i++) { const c = ['#d0618f', '#24324a', '#c0392b', '#f2c230', '#2f9e5b'][(i + k) % 5]; p(x + 1 + i * 6, y + 6, 4, 2, c); p(x + 1 + i * 6, y + 4, 1, 2, c); p(x + 1 + i * 6, y + 10, 3, 1, '#5c6474'); } },
+  // a box in the middle with a red cross: refused
+  refused(x, y, t) { p(x, y, W18, H14, '#2b4a6b'); p(x + 2, y + 3, 14, 8, '#e1e8ee'); p(x + 2, y + 3, 14, 2, '#c0392b'); p(x + 4, y + 7, 3, 2, '#d94141'); p(x + 8, y + 7, 6, 1, '#5c6474'); if (Math.floor(t * 1.4) % 2) p(x + 10, y + 9, 3, 1, '#2f6fb0'); },
+  // window upon window, and every one of them wants something
+  popups(x, y, t) { p(x, y, W18, H14, '#e1e8ee'); const n = 2 + Math.floor(t * 0.7) % 4, c = ['#f2c230', '#ef5fa8', '#5dff8a', '#f2802b', '#7f5af0']; for (let i = 0; i < n; i++) { const a = x + i * 3 % 10, b = y + i * 2; p(a, b, 8, 6, INK); p(a, b, 8, 1, '#2f6fb0'); p(a + 1, b + 2, 6, 3, c[i % 5]); } },
   bluescreen(x, y) { p(x, y, W18, H14, '#1f4fbf'); text3(lx, ':(', x + 2, y + 2, '#ffffff'); p(x + 2, y + 8, 4, 1, '#ffffff'); p(x + 2, y + 9, 1, 1, '#ffffff'); p(x + 2, y + 10, 12, 1, '#c9d6f2'); p(x + 2, y + 12, 9, 1, '#c9d6f2'); }
 };
 
 /** The light a program throws on the face before it, where it is not the
  *  green of a terminal; nothing at all from a screen that is off. */
 const PAPER = '225,232,238';
-export const PROGRAM_GLOW = { sheet: PAPER, news: PAPER, inbox: PAPER, chart: PAPER, car: PAPER, form: PAPER, design: PAPER, cards: '90,200,130', mines: '190,200,210', video: '150,170,210', social: '246,160,200', shooter: '230,140,90', chatroom: '140,150,180', blocks: '140,200,230', code: '130,170,220', saver: '110,90,200', redterm: '255,96,80', bluescreen: '110,150,255', off: null };
+export const PROGRAM_GLOW = { sheet: PAPER, news: PAPER, inbox: PAPER, chart: PAPER, car: PAPER, form: PAPER, design: PAPER, cards: '90,200,130', mines: '190,200,210', video: '150,170,210', social: '246,160,200', shooter: '230,140,90', chatroom: '140,150,180', blocks: '140,200,230', code: '130,170,220', saver: '110,90,200', redterm: '255,96,80', bluescreen: '110,150,255', upside: PAPER, shop: PAPER, popups: PAPER, refused: '150,180,210', progress: '110,150,255', desktop: '120,170,220', cursor: null, off: null };
 
 /** Whose desk has what: the more often a name stands there, the more often
  *  it runs. `fun` is what nobody wants the boss to see. */
@@ -157,8 +170,9 @@ export function programOn(owner, minute, day = DAY) {
 export function houseScreen({ x: seat, prog }, x, y, people = []) {
   if (!PROGRAMS_LIVE.on) return;
   const boss = people.some(q => q.id === 'wichtig' && Math.abs(q.x - seat) < 170), someone = people.some(q => q.sit && Math.abs(q.x - seat) < 6);
-  const runs = prog === 'east2' ? 'off' : someone ? programOn(prog, env.time) : 'saver';
-  PROGRAMS[boss && FUN.has(runs) ? 'sheet' : runs](x, y, clock);
+  const runs = prog === 'east2' ? 'off' : someone ? programOn(prog, env.time) : 'saver', told = deskShows(prog);
+  // what an event says is on it stays there, whoever comes in
+  PROGRAMS[told ?? (boss && FUN.has(runs) ? 'sheet' : runs)](x, y, clock);
 }
 /** Müller's and Kevin's: the same key for the boss, and everybody on the IT
  *  floor knows it. */

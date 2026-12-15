@@ -1,7 +1,8 @@
 // The played scenes (src/sim/acts.js, src/staging/acts*.js), through the
 // game's own entry and without a browser: every script is run from its
 // opening into each of its answers, and drawn.
-// node tools/bench/acts.test.mjs   (exit code 1 on a failure)
+// node tools/bench/acts.test.mjs ['call_|sq_noise']   (exit code 1 on a failure;
+// with the beginnings of ids only those are played, the whole takes minutes)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -28,18 +29,19 @@ const { WW } = await import('../../src/sim/world.js');
 const { BOX } = await import('../../src/week/calendar.js');
 const { hooks } = await import('../../src/core/hooks.js');
 const { GESTURES, REACT_KINDS } = await import('../../src/sim/reactions.js');
-const { ACT, ACTS, actExtras, actThings, openAct, thingX } = await import('../../src/sim/acts.js');
+const { ACT, ACTS, actExtras, actThings, deskShows, openAct, thingX } = await import('../../src/sim/acts.js');
 const { STAGE_ACTS } = await import('../../src/staging/acts.js');
 const { STAGING, stagingFor } = await import('../../src/staging/index.js');
 const { SITE_THINGS } = await import('../../src/art/site.js');
 const { EFFECTS } = await import('../../src/art/effects.js');
 const { PAL } = await import('../../src/art/sprites.js');
+const { WEARS } = await import('../../src/render/marks.js');
 const { armsFor, scriptedProp } = await import('../../src/art/figures.js');
-const { cam } = await import('../../src/render/live.js');
+const { cam, insetView } = await import('../../src/render/live.js');
 const { gameStage, mountStage, playStage, jumpStage, leapStage } = await import('../../src/embed.js');
 
 let failures = 0;
-const check = (name, f) => { try { f(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message.split('\n').slice(0, 14).join(' | ')); } };
+const check = (name, f) => { try { f(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message.split('\n').slice(0, 60).join(' | ')); } };
 const run = (secs, each = noop) => { for (let i = 0; i < secs * 20; i++) { now += 50; frame(now); each(i / 20); } };
 
 const GAME = new URL('../../../src/', import.meta.url);
@@ -66,7 +68,7 @@ check('every answer it has a part for is one the event gives', () => {
   const bad = lines.flatMap(([id, row]) => { const e = events.get(id)?.e; return Object.keys(row.after || {}).filter(k => !(k === 'fail' ? e?.fail : e?.opts ? e.opts[+k] : e?.results?.[k])).map(k => `${id}/${k}`); });
   assert.deepEqual(bad, []);
 });
-const WORDS = { glide: ['number'], go: ['number', 'number?'], to: ['number', 'number'], put: ['number', 'number?'], home: [], face: ['any'], sit: [], ground: [], stand: [], hide: [], show: [], pose: ['string', 'any?'], gest: ['string', 'number?', 'string?'], speed: ['number'], say: ['number'], emote: ['string', 'number?'], wait: ['number'], again: [] };
+const WORDS = { glide: ['number'], go: ['number', 'number?'], to: ['number', 'number'], put: ['number', 'number?'], home: [], face: ['any'], sit: [], ground: [], stand: [], hide: [], show: [], pose: ['string', 'any?'], gest: ['string', 'number?', 'string?'], speed: ['number'], say: ['number'], emote: ['string', 'number?'], wait: ['number'], wear: ['any?'], again: [] };
 check('every step is a word with its numbers', () => {
   const ok = (v, want) => (want.endsWith('?') && v === undefined) || want.startsWith('any') || typeof v === want.replace('?', '');
   assert.deepEqual(steps.filter(({ st: [k, ...v] }) => !WORDS[k] || v.length > WORDS[k].length || WORDS[k].some((w, i) => !ok(v[i], w))).map(s => `${s.at} ${JSON.stringify(s.st)}`), []);
@@ -77,7 +79,7 @@ const props = new Set([...figures.slice(figures.indexOf('export function prop(')
 check('every pose, gesture, face and thing in a hand is drawn', () => {
   const bad = steps.flatMap(({ at, st: [k, u, v, w] }) => [
     k === 'pose' && !poses.has(u) && `${at} pose ${u}`, k === 'pose' && typeof v === 'string' && !props.has(v) && `${at} holds ${v}`,
-    k === 'gest' && !GESTURES.includes(u) && `${at} gesture ${u}`, k === 'gest' && w && !props.has(w) && `${at} shows ${w}`, k === 'emote' && !REACT_KINDS.includes(u) && `${at} face ${u}`].filter(Boolean));
+    k === 'gest' && !GESTURES.includes(u) && `${at} gesture ${u}`, k === 'gest' && w && !props.has(w) && `${at} shows ${w}`, k === 'emote' && !REACT_KINDS.includes(u) && `${at} face ${u}`, k === 'wear' && !WEARS[u] && `${at} wears ${u}`].filter(Boolean));
   for (const [id, k, p] of parts) for (const [who, x] of Object.entries({ ...p.extras, ...p.people })) if ((x.pose && !poses.has(x.pose)) || (x.prop && !props.has(x.prop))) bad.push(`${id}${k} ${who}`);
   assert.deepEqual(bad, []);
 });
@@ -125,14 +127,21 @@ const open = id => { const { pool, e } = events.get(id); gameStage.event('open',
 const lost = [], jumps = [], errors = [], stuck = [], unseen = [];
 /** Looked for from one shot of a scene to the next: what stands on a floor
  *  the camera visits has to be in one of its pictures. */
+const TALL = { boxes: 40, pizzas: 24, rat: 4, puddle: 3, drip: 10, snippets: 20, wallhole: -18 };
+const inCorner = (line, q, x) => {
+  const v = insetView(line), y = worldY(q.floor, q.y()) - v.y0;
+  return y - Math.min(0, q.tall) > 4 && y - Math.max(0, q.tall) * 0.6 < v.vh && [x, x + q.w / 2, x + q.w, x + q.wide, x - q.r].some(u => u > v.x0 - 2 && u < v.x0 + v.vw + 2);
+};
 function picture(what, secs, part) {
-  const want = [...(part?.things || []).filter(th => !['glow', 'alarm', 'dust', 'smoulder'].includes(th.k)).map((th, i) => ({ n: `${th.k}${i}`, floor: th.floor, at: () => { const q = ACT.things.find(u => u.k === th.k && u.x === th.x); return q ? thingX(q) : th.x; }, w: th.w ?? (th.n ?? 0) * (th.step ?? 30) })),
-    ...Object.entries(part?.extras || {}).map(([id, x]) => ({ n: id, floor: x.floor, at: () => ACT.players.find(a => a.id === id)?.p.x ?? x.x, w: 0 }))];
+  const want = [...(part?.things || []).filter(th => !['glow', 'alarm', 'dust', 'smoulder'].includes(th.k)).map((th, i) => ({ n: `${th.k}${i}`, floor: th.floor, at: () => { const q = ACT.things.find(u => u.k === th.k && u.x === th.x); return q ? thingX(q) : th.x; }, w: th.w ?? (th.n ?? 0) * (th.step ?? 30), y: () => th.y || 100, tall: TALL[th.k] ?? 14, wide: 16, r: (th.r ?? 0) * 0.6 })),
+    ...Object.entries(part?.extras || {}).map(([id, x]) => ({ n: id, floor: x.floor, at: () => ACT.players.find(a => a.id === id)?.p.x ?? x.x, w: 0, y: () => ACT.players.find(a => a.id === id)?.p.y ?? x.y, tall: 26, wide: 0, r: 0 })),
+    // somebody of the house a part puts somewhere: there, and not where they were
+    ...Object.entries(part?.people || {}).filter(([id]) => !part.play?.[id]?.some(([k]) => k === 'hide')).map(([id, x]) => ({ n: id, floor: x.floor, at: () => { const a = ACT.players.find(a => a.id === id); return a?.p.visible && a.floor === x.floor ? a.p.x : -999; }, w: 0, y: () => ACT.players.find(a => a.id === id)?.p.y ?? x.y, tall: 26, wide: 0, r: 0 }))];
   const seen = new Set(), step = watch(what);
   run(secs, () => {
     step();
     const line = SCENE.line;
-    for (const q of want) { const x = q.at(), half = 400 / 4.2 * 2.3 / cam.z * 0.5 * 1.9; if ((Math.abs(cam.x - x) < half || Math.abs(cam.x - x - q.w) < half || Math.abs(cam.x - x - q.w / 2) < half) && Math.abs(cam.y - worldY(q.floor, 110)) < 40) seen.add(q.n); if (line && line.floor === q.floor && Math.abs((line.x ?? x) - x) < 70) seen.add(q.n); }
+    for (const q of want) { const x = q.at(), half = 400 / 4.2 * 2.3 / cam.z * 0.5 * 1.9 + 4; if ((Math.abs(cam.x - x) < half || Math.abs(cam.x - x - q.w) < half || Math.abs(cam.x - x - q.w / 2) < half) && Math.abs(cam.y - worldY(q.floor, 110)) < 40) seen.add(q.n); if (line && line.floor === q.floor && inCorner(line, q, x)) seen.add(q.n); }
   });
   for (const q of want) if (!seen.has(q.n)) unseen.push(`${what} ${q.n}`);
 }
@@ -149,8 +158,11 @@ function watch(what) {
     for (const floor of FLOORS) for (const th of actThings(floor)) if (!Number.isFinite(thingX(th))) lost.push(`${what} ${th.k}`);
   };
 }
-for (const [id, row] of lines) {
+for (const [i, [id, row]] of lines.filter(([n]) => new RegExp(`^(${process.argv[2] ?? ''})`).test(n)).entries()) {
   const keys = Object.keys(row.after || {});
+  // every answer passes minutes: without a new morning now and then whoever
+  // rings would be at home by the time their call comes, or at a customer's
+  if (i % 12 === 0 || AWAY.size) { gameStage.startDay({ dayIndex: 3 }); jumpStage(150); }
   for (const k of keys.length ? keys : [null]) {
     try {
       open(id); run(0.4); picture(id, 9, row);
@@ -179,8 +191,36 @@ check('and is seen again after it', () => assert.ok(CH.mueller.visible || HOUSE.
 open('boss_water_leak'); run(1); gameStage.event('fail', 'boss_water_leak'); run(1);
 const dark = HELD.power; leapStage(5, 'boss_water_leak'); run(1.5);
 check('a power cut lasts as long as its scene', () => { assert.equal(dark, true); assert.equal(HELD.power, false); });
-open('cof_newbie_1'); run(6); leapStage(5, 'cof_newbie_1'); run(1.5);
-check('a walk-on has his voice back', () => assert.equal(WALKERS.newbie.talk, WALKONS.newbie.talk));
+// one who is never a guest of the house: a guest's voice is the house's
+open('cof_ball_2a'); run(6); leapStage(5, 'cof_ball_2a'); run(1.5);
+check('a walk-on has his voice back', () => assert.equal(WALKERS.vendor.talk, WALKONS.vendor.talk));
+
+console.log('\nOn the telephone');
+gameStage.startDay({ dayIndex: 3 }); jumpStage(150);
+open('call_maus_hof'); run(1.5);
+check('who rings from somewhere else than their desk is there', () => assert.deepEqual([HOUSE.egon.floor, Math.round(HOUSE.egon.x)], ['eg', 608]));
+leapStage(5, 'call_maus_hof'); run(1.5);
+const meier = HOUSE.clerk1, sits = () => meier.sit && meier.floor === 'og3' && meier.visible && !meier.path.length;
+for (let i = 0; i < 60 && !sits(); i++) jumpStage(4);
+const there = sits();
+open('call_internet_deleted'); run(2);
+const desk = actExtras('og3').find(x => x.claims), told = [deskShows('clerk1')];
+check('whoever sits at the desk of somebody else has it to themselves', () => assert.deepEqual([there, desk.gave?.has(meier)], [true, true], 'its owner is drawn with them'));
+gameStage.event('answer', 'call_internet_deleted', { index: 0 }); run(0.5); told.push(deskShows('clerk1')); run(4); told.push(deskShows('clerk1'));
+leapStage(5, 'call_internet_deleted'); run(1.5); told.push(deskShows('clerk1'));
+check('their monitor shows what they ring about, is mended on the way, and is theirs no longer after it', () => assert.deepEqual(told, ['desktop', 'desktop', 'news', undefined]));
+open('call_markus_demo'); run(1); leapStage(5, 'call_markus_demo'); run(1.5);
+open('call_markus_demo_2a'); run(1); gameStage.event('answer', 'call_markus_demo_2a', { index: 1 }); run(1);
+check('nobody is shown at a desk they are away from today', () => assert.deepEqual([AWAY.has('markus'), SCENE.line], [true, null]));
+leapStage(5, 'call_markus_demo_2a'); run(1.5);
+open('call_grandma_1'); run(1); gameStage.event('answer', 'call_grandma_1', { result: 'pull_plug' }); run(1);
+const out = HELD.power; leapStage(5, 'call_grandma_1'); run(1.5);
+open('call_grandma_2'); run(1); const still = HELD.power; gameStage.event('answer', 'call_grandma_2', { result: 'truth_oma' }); run(1);
+check('an answer has the lights out, another has them back', () => assert.deepEqual([out, still, HELD.power], [true, true, false]));
+leapStage(5, 'call_grandma_2'); run(1.5);
+open('call_scam_microsoft'); run(1); gameStage.event('answer', 'call_scam_microsoft', { result: 'rage' }); run(6);
+const worn = CH.kevin.donned; leapStage(5, 'call_scam_microsoft'); run(1.5);
+check('what somebody puts on in a scene comes off with it', () => assert.deepEqual([worn, CH.kevin.donned ?? null], ['headphones', null]));
 
 console.log('\nWithout a script');
 const plain = [...events].find(([id, { pool }]) => pool === 'sidequests' && !STAGE_ACTS[id] && STAGING.sidequests[id]?.cast?.length === 1 && STAGING.sidequests[id].at === 'muellerSeat')[0];

@@ -28,7 +28,7 @@ import { COMES, HOW, comers } from '../staging/comes.js';
 // nor the house's plans ever see any of it.
 
 export const ACTS = { on: false };
-export const ACT = { id: null, t: 0, row: null, players: [], talk: null, things: [], extras: [], shots: [], shot: null, shake: 0, after: 0, shows: {}, holds: 0 };
+export const ACT = { id: null, t: 0, row: null, players: [], talk: null, things: [], extras: [], shots: [], shot: null, shake: 0, after: 0, shows: {}, shown: 0, holds: 0 };
 let dice = rng(0xac75);
 const actSpell = (a, b) => a + dice() * (b - a);
 const actPick = a => a[Math.floor(dice() * a.length)];
@@ -52,7 +52,7 @@ function gather() {
 }
 /** An extra a line brings in for itself: the men with the drills. */
 const extra = ([id, x]) => ({ id: x.look || id, name: id, floor: x.floor, x: x.x, y: x.y, dir: x.dir ?? 1, pose: x.pose || 'idle', prop: x.prop ?? null, path: [], plan: [], walkT: 0, blink: 0, blinkAt: 2, red: 0, bob: 0, lift: 0, sit: !!(x.sit || x.ground), ground: !!x.ground, visible: !x.hidden,
-  emote: null, emoteT: 0, emoteAge: 1, emoteReal: false, talk: 0, wait: 0, speed: x.speed ?? 26, state: 'scene', inCab: false });
+  emote: null, emoteT: 0, emoteAge: 1, emoteReal: false, talk: 0, wait: 0, speed: x.speed ?? 26, state: 'scene', inCab: false, claims: x.rings || x.owns ? { x: x.x, y: x.y } : null });
 
 // ---------- the steps of a line ----------
 // Every step is a word and its numbers, so that a line can be read:
@@ -66,6 +66,7 @@ const extra = ([id, x]) => ({ id: x.look || id, name: id, floor: x.floor, x: x.x
 //   ['gest', pose, s]    the same for a moment, over the pose
 //   ['speed', n]         how fast they walk from now on (26 is a stroll)
 //   ['say', s]           ['emote', kind, s]   ['wait', s]
+//   ['wear', kind]       headphones, soot, ... (render/marks.js WEARS), until the scene goes
 //   ['again']            from the first step on
 const find = id => ACT.players.find(a => a.id === id);
 function actWalk(a, x, y) {
@@ -99,6 +100,7 @@ function play(a, [k, u, v, w]) {
     case 'pose': p.pose = u; if (v !== undefined) p.prop = v; p.shows = v ?? null; break;
     case 'gest': gesture(p, u, v ?? 2, w ?? null); break;
     case 'speed': p.speed = u; break;
+    case 'wear': p.donned = u || null; break;
     case 'say': speak(a, u); a.wait = u; break;
     case 'emote': face(p, u, v ?? 2.2); break;
     case 'wait': a.wait = u * actSpell(0.9, 1.1); break;
@@ -179,23 +181,40 @@ function fidget(a) {
 
 // ---------- the act ----------
 export function clearActs() {
-  for (const a of ACT.players) { Object.assign(a.p, { talk: 0, prop: a.home.prop, shows: null, speed: a.home.speed, ground: false }); if (a.e) { if (a.e.hidden) a.p.visible = true; a.e.walks = a.e.hidden = false; } }
+  for (const a of ACT.players) { Object.assign(a.p, { talk: 0, prop: a.home.prop, shows: null, speed: a.home.speed, ground: false, donned: null }); if (a.e) { if (a.e.hidden) a.p.visible = true; a.e.walks = a.e.hidden = false; } }
   for (const w of Object.values(WALKERS)) if (w.talk === 0 && WALKONS[w.walkOn]?.talk) w.talk = WALKONS[w.walkOn].talk;
-  Object.assign(ACT, { id: null, t: 0, row: null, players: [], talk: null, things: [], extras: [], shots: [], shot: null, shake: 0, after: 0, shows: {}, holds: 0 });
+  Object.assign(ACT, { id: null, t: 0, row: null, players: [], talk: null, things: [], extras: [], shots: [], shot: null, shake: 0, after: 0, shows: {}, shown: 0, holds: 0 });
+}
+/** Somebody who is in the scene already stays where they are, unless they are
+ *  only on the line and the part has them somewhere else: the janitor rings
+ *  from the yard, not from his bench. True if they are in the scene. (Up to
+ *  the IT floor the house has to bring them: an extra with their look goes.) */
+function moved(a, at) {
+  if (!a) return false;
+  if (a.away && a.e?.where === 'house' && !isSet(a.e.floor) && at.floor !== 'og2' && (a.floor !== at.floor || Math.abs(a.p.x - at.x) > 4)) {
+    const s = { sit: false, pose: 'idle', dir: 1, ...at, id: a.id };
+    Object.assign(a.e, { floor: at.floor, spot: s, walks: false });
+    Object.assign(a.p, { floor: at.floor, x: s.x, y: s.y, dir: s.dir, sit: s.sit, ground: false, pose: s.pose, path: [] });
+    Object.assign(a, { floor: at.floor, walking: false, glide: null, home: { ...a.home, x: s.x, y: s.y, dir: s.dir, sit: s.sit, pose: s.pose } });
+    if (at.prop) a.p.prop = a.p.shows = at.prop;
+  }
+  return true;
 }
 /** What a line, or the part of it an answer begins, brings along. */
 function bring(part) {
   if (part.things) ACT.things = part.things.map(th => ({ ...th, born: ACT.t }));
-  if (part.extras) for (const x of Object.entries(part.extras)) { const p = extra(x); ACT.extras.push(p); const me = find('mueller'); ACT.players.push(Object.assign(player(x[0], p, null, p.floor), { away: p.floor !== me?.floor || Math.abs(p.x - me.home.x) > 130, extra: !x[1].talks })); }
+  if (part.extras) for (const x of Object.entries(part.extras)) { const p = extra(x); ACT.extras.push(p); const me = find('mueller'); ACT.players.push(Object.assign(player(x[0], p, null, p.floor), { away: p.floor !== me?.floor || Math.abs(p.x - me.home.x) > 130, calls: !!x[1].rings, extra: !x[1].talks })); }
   // somebody of the house who comes into it: held like the scene's own cast
   for (const [id, at] of Object.entries(part.people || {})) {
-    if (find(id) || AWAY.has(id) || !(CH[id] || HOUSE[id])) continue;
+    if (moved(find(id), at) || AWAY.has(id) || !(CH[id] || HOUSE[id])) continue;
     holdInScene({ sit: false, pose: 'idle', dir: 1, ...at, id }, at.floor);
     const e = SCENE.people.at(-1), me = find('mueller');
     if (e?.id === id) ACT.players.push(Object.assign(player(id, e.where === 'it' ? CH[id] : HOUSE[id], e, at.floor), { away: at.floor !== me?.floor || Math.abs(at.x - me.home.x) > 130 }));
+    const a = find(id);
+    if (a && at.prop) a.p.prop = a.p.shows = at.prop;
   }
-  // the IT floor without power, until the scene goes
-  if (part.blackout) HELD.power = true;
+  // the IT floor without power, until the scene goes or an answer has it back
+  if ('blackout' in part) HELD.power = part.blackout;
   if ('shake' in part) ACT.shake = part.shake;
   for (const [id, steps] of Object.entries(part.play || {})) {
     const a = find(id);
@@ -203,7 +222,9 @@ function bring(part) {
   }
   if (part.view) hooks.sceneView?.(SCENE.floor ?? find('mueller').floor, part.view.x, part.view.z ?? 1.7, part.view.y);
   if (part.shots) ACT.shots = part.shots.map(s => ({ ...s, at: ACT.t + (s.at || 0) }));
-  if ('line' in part) SCENE.line = part.line ? { people: 0, span: 0, y: 132, ...part.line } : null;
+  // a corner for somebody who is out of the house today would show their chair
+  const cast = Object.keys(part.people || {}), out = cast.length > 0 && !part.extras && cast.every(id => AWAY.has(id));
+  if ('line' in part) SCENE.line = part.line && !out ? { people: 0, span: 0, y: 132, ...part.line } : null;
 }
 // ---------- who comes in ----------
 // staging/comes.js names them; from where they come and where they stand is
@@ -271,6 +292,7 @@ export function answerAct(key) {
   if (ACT.shot) endShot();
   ACT.shots = [];
   Object.assign(ACT.shows, DISPLAYS[ACT.id]?.after?.[key]);
+  ACT.shown = ACT.t;
   // the faces an answer puts on are seen first (sim/reactions.js)
   ACT.after = 1.6;
   const part = ACT.row?.after?.[key];
@@ -320,6 +342,9 @@ export function stepActs(dt) {
   }
   if (ACT.after <= 0) converse(dt);
 }
+/** What an event has on somebody's monitor: [first, seconds, then] is one that
+ *  changes while it is told, counted from the answer. */
+export const deskShows = who => { const v = ACT.shows.desks?.[who]; return Array.isArray(v) ? v[ACT.t - ACT.shown < v[1] ? 0 : 2] : v; };
 export const actExtras = floor => ACT.extras.filter(p => p.visible && p.floor === floor);
 /** The furniture a thing stands for, which the floor leaves out meanwhile
  *  (render/marks.js replacedPieces). */

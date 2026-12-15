@@ -58,6 +58,7 @@ src/staging/server.js
 src/staging/calls.js
 src/staging/reputation.js
 src/staging/acts-kit.js
+src/staging/acts-calls.js
 src/staging/acts-lesson.js
 src/staging/index.js
 src/staging/acts-bossfights.js
@@ -79,6 +80,7 @@ src/stage.js
 src/art/sprites.js
 src/art/figures.js
 src/art/cast.js
+src/art/voices.js
 src/art/rooms.js
 src/art/furniture.js
 src/art/screens.js

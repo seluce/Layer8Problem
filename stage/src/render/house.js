@@ -96,15 +96,25 @@ export function drawFloorLive(f, t) {
   // the evening of the gala dresses the ground floor (art/gala.js)
   const gala = f === 'eg' && GALA.on;
   if (gala) drawGalaUnder(t);
+  // who a played scene brings in (sim/acts.js); whoever rings from a desk of
+  // the house has it to themselves meanwhile: who sat there is not seen, and
+  // comes into view only a few steps away from it
+  const extras = hooks.actExtras?.(f) ?? [];
+  const given = p => extras.reduce((v, x) => {
+    if (!x.claims) return v;
+    const far = Math.abs(x.claims.x - p.x);
+    if (!p.path?.length && far < 16 && Math.abs(x.claims.y - p.y) < 14) (x.gave ??= new Set()).add(p);
+    return x.gave?.has(p) ? Math.min(v, Math.max(0, Math.min(1, (far - 16) / 12))) : v;
+  }, 1);
   // a scene whose text has the room empty has it empty (sim/scene.js)
-  const shown = p => shownInScene(p, f);
+  const shown = p => given(p) * shownInScene(p, f);
   const people = housePeople().filter(p => p.visible && p.floor === f && shown(p) > 0);
   // a piece a trace draws in its own state is left out (render/marks.js)
   const gone = replacedPieces();
-  const items = (gala ? galaItems() : storey.items.filter(it => !gone.has(it.piece))).map(it => [it.y, () => drawItem(it, people)]);
+  const items = (gala ? galaItems() : storey.items.filter(it => !gone.has(it.piece))).map(it => [it.y, () => drawItem(it, extras.length ? [...people, ...extras] : people)]);
   if (gala) for (const s of STAFF) items.push([s.y, () => drawChar(s, t)]);
   const walkers = walkersOn(f).filter(w => shown(w) > 0);
-  glossFloor(f, [...people, ...walkers, ...(hooks.actExtras?.(f) ?? [])].filter(p => onFeet(p) && shown(p) >= 1), t, X_LEFT, FLOOR_Y[f] - Y_TOP);
+  glossFloor(f, [...people, ...walkers, ...extras].filter(p => onFeet(p) && shown(p) >= 1), t, X_LEFT, FLOOR_Y[f] - Y_TOP);
   for (const w of walkers) items.push([depthOf(w), () => faintly(shown(w), () => drawChar(w, t))]);
   for (const p of people) items.push([depthOf(p) + (p.sit ? 0 : 0.2), () => faintly(shown(p), () => drawChar(p, t))]);
   // a rare moment of this floor, among its furniture and people (render/moments.js)

@@ -8,6 +8,7 @@ import { PATIO, lrect, patioPane, patioView } from './furniture.js';
 import { env } from '../sim/state.js';
 import { phase } from '../sim/world.js';
 import { look } from './cast.js';
+import { dressVoices } from './voices.js';
 import { EFFECTS, effectAge } from './effects.js';
 
 // What an event brings with it and takes away again (src/staging/acts.js
@@ -43,7 +44,7 @@ export function dressSite() {
 /** Who an emergency brings into the house: the one who films himself, and
  *  the two from the police. */
 export function dressActs() {
-  dressSite();
+  dressSite(); dressVoices();
   if (PAL.influencer) return;
   look('influencer', { hair: 'markus', torso: 'kevin', pal: { ...PAL.kevin, H: '#e9d27a', h: '#c9ad4a', R: '#ef5fa8', r: '#c93f86', W: '#ffffff', P: '#23262d', p: '#17181c', K: '#f4f4ef', k: '#c2c8d2', arm: '#ef5fa8', armF: '#c93f86' } });
   look('officer', { hair: 'kevin', torso: 'mueller', pal: { ...PAL.mueller, H: '#3a2a1e', h: '#2a1e14', C: '#1f2f55', c: '#17233f', B: '#17233f', J: '#24365f', j: '#1a2847', W: '#cfe0f0', T: '#1a2847', P: '#1f2b45', p: '#17203a', K: '#15171c', k: '#0b0c10', arm: '#24365f', armF: '#1a2847' } });

@@ -120,7 +120,7 @@ console.log('\nThe displays');
 check('what a display says stands in the text of its event, in both languages, in letters the display has', () => {
   const plain = s => s.toUpperCase().replace(/[^A-Z0-9ÄÖÜ]+/g, ' '), bad = [];
   for (const [id, row] of Object.entries(DISPLAYS)) for (const [k, part] of [['', row], ...Object.entries(row.after || {})]) for (const [code, tree] of [['de', events.get(id)?.e], ['en', english.get(id)?.e]]) {
-    if (!tree || (k !== '' && !tree.opts[+k])) { bad.push(`${id}/${k} ${code}: no such answer`); continue; }
+    if (!tree || (k !== '' && !(tree.opts?.[+k] ?? tree.results?.[k]))) { bad.push(`${id}/${k} ${code}: no such answer`); continue; }
     const s = part.coffee?.[code];
     if (!s) continue;
     const told = plain(`${tree.text} ${k === '' ? '' : tree.opts[+k].r}`);
@@ -141,7 +141,7 @@ console.log('\nThe monitors');
 const { DESK_PROGRAMS, FUN, PROGRAMS, PROGRAM_GLOW, programOn } = await import('../../src/art/screens.js');
 const { lx } = await import('../../src/art/sprites.js');
 check('every program named is one there is, and none is there for nothing', () => {
-  const named = new Set([...Object.values(DESK_PROGRAMS).flat(), ...Object.values(DISPLAYS).flatMap(r => [r.screen, ...Object.values(r.after ?? {}).map(a => a.screen)]).filter(Boolean), 'saver']);
+  const named = new Set([...Object.values(DESK_PROGRAMS).flat(), ...Object.values(DISPLAYS).flatMap(r => [r, ...Object.values(r.after ?? {})]).flatMap(a => [a.screen, ...Object.values(a.desks ?? {}).flatMap(v => Array.isArray(v) ? [v[0], v[2]] : [v])]).filter(Boolean), 'saver']);
   assert.deepEqual([...named, ...FUN, ...Object.keys(PROGRAM_GLOW)].filter(n => !PROGRAMS[n]), []);
   assert.deepEqual(Object.keys(PROGRAMS).filter(n => !named.has(n)), []);
 });

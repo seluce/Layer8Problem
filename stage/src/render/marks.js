@@ -169,5 +169,6 @@ export const marks_draw = {
     const gone = replacedPieces();
     for (let i = items.length; i--;) if (gone.has(items[i].piece)) items.splice(i, 1);
   },
-  deco(c, x, Y, U, hl, ht) { if (c.wear && WEARS[c.wear]) WEARS[c.wear](hl, ht, x, U); },
+  // what a played scene puts on somebody (sim/acts.js, `wear`) goes over what the day has them in
+  deco(c, x, Y, U, hl, ht) { const on = c.donned || c.wear; if (on && WEARS[on]) WEARS[on](hl, ht, x, U); },
 };

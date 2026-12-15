@@ -699,7 +699,8 @@ holds both.
 read by `stage/src/sim/acts.js`: `staging/acts-*.js` (a script of its own),
 `staging/comes.js` (who comes in with an answer, or stands there from the start
 without being of the cast) and `staging/displays.js` (what the coffee machine,
-the racks and Müller's monitor show meanwhile). Where no event has a say, the
+the racks, Müller's monitor and, by `desks`, everybody else's show meanwhile).
+Where no event has a say, the
 monitors of the house run programs of `art/screens.js`, worked out from the
 desk, the day and the minute alone. `acts.test.mjs` and `comes.test.mjs` in
 `stage/tools/bench/` play every line.
@@ -733,7 +734,18 @@ a part of its own for an answer; `stage/src/sim/acts.js` plays them and says how
 a line is read, `stage/src/art/site.js` and `effects.js` draw what is not
 furniture. An event without a line still lives: whoever is in it talks in turns,
 looks about and paces. `stage/tools/bench/acts.test.mjs` plays every script with
-every answer.
+every answer, or with `'call_'` only those whose ids begin that way.
+
+**Every call has a script** (`acts-calls.js`). Müller is in the picture, whoever
+rings is in its corner (`SCENE.line`, `drawInset()`), so the corner's window has
+to hold what is played there, in height as well as in width; the bench measures
+both. A caller who is nobody of the house (`art/voices.js`) sits at a desk of
+the house, and an extra that `rings` or `owns` it has it alone: whoever works
+there is not drawn until they are a few steps away.
+
+**Floors that shine** (`stage/src/render/gloss.js`): the wall and whoever stands
+on a polished floor, upside down and faint, and a bloom around what is bright.
+In the game only, like everything behind a flag in `mountStage()`.
 
 `STAGE_RELEASED` in the bridge decides the default for a player who never
 touched the switch.

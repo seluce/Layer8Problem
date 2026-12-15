@@ -125,7 +125,46 @@ export const EFFECTS = {
     const lies = Math.min(n, Math.floor(age * 4)); for (let i = 0; i < lies; i++) note(Math.round(x + (i * 61 % w)), y + (i * 7 % 13), i);
     for (let i = 0; i < n; i++) { const k = (age * 0.34 + (i * 37 % 29) / 29) % 1; if (age * 0.34 + (i * 37 % 29) / 29 < 1) continue; note(Math.round(x + (i * 43 % w) + Math.sin(t * 3 + i) * 5), Math.round(50 + (y - 50) * k), i); }
   },
+  // what a shredder leaves: strips lying over `w`, and more on their way out
+  snippets(th, x, t, age) { const { y, w = 40, n = 24 } = th, c = ['#f4f4ef', '#e1e8ee', '#f2e27a', '#ffffff']; for (let i = 0; i < n; i++) lrect(Math.round(x + i * 37 % w), y - (i * 5 % 7), 2 + i % 2, 1, c[i % 4]); for (let i = 0; i < 6; i++) { const k = (age * 0.7 + i / 6) % 1; lrect(Math.round(x + w * 0.5 + Math.sin(i * 2.4) * k * w * 0.5), Math.round(y - 22 + k * 22 - Math.sin(k * Math.PI) * 10), 2, 1, c[i % 4]); } },
   // wind through the room: streaks, and paper in it
-  wind(th, x, t) { const { y, w = 120, dir = -1, snow } = th; for (let i = 0; i < 9; i++) { const k = (t * 0.8 + i / 9) % 1, px = Math.round(dir < 0 ? x + w - k * w : x + k * w), py = y - 70 + (i * 23 % 62); lrect(px, py, 9, 1, 'rgba(235,245,255,0.55)'); if (snow && i % 2) lrect(px + 4, py + 3, 1, 1, '#ffffff'); } for (let i = 0; i < (th.paper ?? 2); i++) { const k = (t * 0.55 + i / 2) % 1; lrect(Math.round(dir < 0 ? x + w - k * w : x + k * w), Math.round(y - 30 - Math.sin(k * 9) * 12), 7, 5, '#8a8f99'); lrect(Math.round(dir < 0 ? x + w - k * w : x + k * w) + 1, Math.round(y - 30 - Math.sin(k * 9) * 12) + 1, 5, 3, '#f4f4ef'); } }
+  wind(th, x, t) { const { y, w = 120, dir = -1, snow } = th; for (let i = 0; i < 9; i++) { const k = (t * 0.8 + i / 9) % 1, px = Math.round(dir < 0 ? x + w - k * w : x + k * w), py = y - 70 + (i * 23 % 62); lrect(px, py, 9, 1, 'rgba(235,245,255,0.55)'); if (snow && i % 2) lrect(px + 4, py + 3, 1, 1, '#ffffff'); } for (let i = 0; i < (th.paper ?? 2); i++) { const k = (t * 0.55 + i / 2) % 1; lrect(Math.round(dir < 0 ? x + w - k * w : x + k * w), Math.round(y - 30 - Math.sin(k * 9) * 12), 7, 5, '#8a8f99'); lrect(Math.round(dir < 0 ? x + w - k * w : x + k * w) + 1, Math.round(y - 30 - Math.sin(k * 9) * 12) + 1, 5, 3, '#f4f4ef'); } },
+  // ---------- at the other end of the line (src/staging/acts-calls.js) ----------
+  // a hole where the socket was, the socket hanging out of it by its wires;
+  // `cat` has last year's calendar over it, crooked
+  wallhole(th, x) {
+    const { y, cat } = th;
+    if (cat) { lrect(x - 2, y - 2, 22, 27, INK); lrect(x - 1, y - 1, 20, 25, '#f4f4ef'); lrect(x, y, 18, 13, '#8fc7ee'); lrect(x + 5, y + 4, 8, 8, '#e08a3a'); lrect(x + 5, y + 2, 2, 3, '#e08a3a'); lrect(x + 11, y + 2, 2, 3, '#e08a3a'); lrect(x + 7, y + 6, 1, 1, INK); lrect(x + 10, y + 6, 1, 1, INK); for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) lrect(x + c * 3, y + 15 + r * 3, 2, 2, (r + c) % 5 ? '#b8bec6' : '#d94141'); return; }
+    for (let r = 0; r < 18; r++) { const w = 15 + (r * 7 % 5) - Math.abs(r - 9); lrect(x + 9 - Math.round(w / 2), y + r, w, 1, '#3a2e26'); lrect(x + 9 - Math.round(w / 2), y + r, 1, 1, '#b5572e'); lrect(x + 9 + Math.round(w / 2) - 1, y + r, 1, 1, '#b5572e'); }
+    lrect(x + 8, y + 9, 1, 11, '#f2802b'); lrect(x + 10, y + 9, 1, 12, '#3f7fd0'); lrect(x + 5, y + 19, 10, 9, INK); lrect(x + 6, y + 20, 8, 7, '#f4f4ef'); lrect(x + 8, y + 22, 4, 3, INK);
+    for (let i = 0; i < 6; i++) lrect(x - 4 + i * 5 + (i * 3 % 4), th.floorY ?? y + 48, 3, 2, i % 2 ? '#b5572e' : '#d6d0c2');
+  },
+  // tinfoil, crumpled round something `w` by `h`: it glitters
+  foil(th, x, t) { const { y, w = 16, h = 8 } = th; lrect(x, y - h, w, h, INK); for (let r = 1; r < h - 1; r++) for (let c = 1; c < w - 1; c++) lrect(x + c, y - h + r, 1, 1, ['#e9eef2', '#b8c2ca', '#cfd6dd', '#98a3ad'][(r * 5 + c * 3 + (r * c % 3)) % 4]); const g = Math.floor(t * 1.5) % (w - 4); lrect(x + 2 + g, y - h + 2, 2, 1, '#ffffff'); lrect(x + 3, y - h - 2, 4, 2, '#b8c2ca'); },
+  // flat boxes out of the oven, `n` of them, and what rises from them
+  pizzas(th, x, t) { const { y, n = 6 } = th; for (let i = 0; i < n; i++) { const b = y - i * 4, d = i * 5 % 3; lrect(x + d, b - 4, 24, 4, INK); lrect(x + d + 1, b - 3, 22, 2, '#e9dcc0'); lrect(x + d + 9, b - 3, 5, 1, '#c0392b'); } for (let i = 0; i < 3; i++) { const k = (t * 0.5 + i / 3) % 1; lrect(Math.round(x + 6 + i * 6 + Math.sin(t * 2 + i) * 1.5), Math.round(y - n * 4 - 3 - k * 10), 1, 2, `rgba(255,255,255,${(0.5 * (1 - k)).toFixed(2)})`); } },
+  // a sheet on a wall or a door: `col` the paper, `big` a notice
+  note(th, x) { const { y, col = '#f4f4ef', big } = th, w = big ? 15 : 8, h = big ? 18 : 8; lrect(x, y, w, h, 'rgba(20,22,27,0.35)'); lrect(x - 1, y - 1, w, h, col); if (big) lrect(x + 1, y + 1, w - 5, 2, '#c0392b'); for (let r = big ? 5 : 2; r < h - 2; r += 3) lrect(x + 1, y + r, w - 4 - (r * 5 % 4), 1, '#5c6474'); },
+  // a fan heater under a desk, its wire red hot
+  heater(th, x, t) { const { y } = th, a = 0.6 + 0.4 * Math.sin(t * GLOW_BEAT + x); lrect(x, y - 12, 12, 12, INK); lrect(x + 1, y - 11, 10, 10, '#d6dadd'); lrect(x + 2, y - 10, 8, 7, '#2a2d33'); for (let r = 0; r < 3; r++) lrect(x + 3, y - 9 + r * 2, 6, 1, `rgba(255,110,60,${a.toFixed(2)})`); lrect(x + 8, y - 2, 2, 1, '#d94141'); },
+  // a small printer on a desk or a counter: `led` its lamp, `feeds` a page,
+  // `shakes` for one in its death throes
+  printer(th, x, t) { const { y, led = '#5dff8a', feeds, shakes } = th, j = shakes ? Math.round(Math.sin(t * 38)) : 0; lrect(x + j, y - 11, 20, 11, INK); lrect(x + 1 + j, y - 10, 18, 9, '#c9cfd6'); lrect(x + 1 + j, y - 10, 18, 2, '#e9ecef'); lrect(x + 4 + j, y - 4, 12, 2, '#3a3f48'); lrect(x + 5 + j, y - 15, 10, 5, '#f4f4ef'); if (led && (!th.blinks || Math.floor(t * 2) % 2)) lrect(x + 15 + j, y - 7, 2, 1, led); if (feeds) { const k = Math.floor(t * 5) % 7; lrect(x + 5 + j, y - 3, 10, 1 + k, '#f4f4ef'); } },
+  // a screen on a jointed arm that sinks, and starts again: `holds` it up
+  arm(th, x, t, age) { const { y, holds } = th, low = holds ? 0 : Math.min(17, (age % 11) * 1.9), b = Math.round(y - 44 + low); lrect(x + 12, y - 22, 3, 22, INK); lrect(x + 6, y - 1, 15, 2, INK); lrect(x + 12, b + 8, 3, Math.max(2, y - 20 - b), '#8a8f98'); lrect(x, b, 27, 18, INK); lrect(x + 1, b + 1, 25, 16, '#e1e8ee'); lrect(x + 3, b + 3, 12, 2, '#2f6fb0'); for (let i = 0; i < 4; i++) lrect(x + 4 + i * 5, b + 14 - i * 2, 3, 2 + i * 2, '#2f9e5b'); },
+  // the milling machine from the last century, its green screen asking for
+  // disk two; `runs` mills, `wreck` has gone through its own table
+  mill(th, x, t) {
+    const { y, runs, wreck } = th, j = runs ? Math.round(Math.sin(t * 34)) : 0, down = wreck ? 9 : runs ? 4 + Math.round(Math.sin(t * 2) * 2) : 0;
+    lrect(x, y - 12, 56, 12, INK); lrect(x + 1, y - 11, 54, 10, '#5d7a6a'); lrect(x + 1, y - 11, 54, 2, '#7f9a8a');
+    lrect(x + 34, y - 50, 13, 39, INK); lrect(x + 35, y - 49, 11, 37, '#6b8a78'); lrect(x + 12, y - 50, 24, 13, INK); lrect(x + 13, y - 49, 23, 11, '#7f9a8a');
+    lrect(x + 16, y - 37 + j, 9, 8 + down, INK); lrect(x + 17, y - 37 + j, 7, 7 + down, '#b8c2ca'); lrect(x + 20, y - 29 + down + j, 2, 6, '#e9eef2');
+    lrect(x + 6, y - 17, 27, 5, INK); lrect(x + 7, y - 16, 25, 3, '#9aa3ad'); if (wreck) { lrect(x + 17, y - 17, 8, 5, '#14161b'); lrect(x + 14, y - 18, 3, 2, '#9aa3ad'); lrect(x + 26, y - 19, 4, 2, '#9aa3ad'); }
+    lrect(x + 49, y - 40, 18, 16, INK); lrect(x + 50, y - 39, 16, 12, '#04140c'); lrect(x + 56, y - 24, 3, 13, INK);
+    if (wreck) { lrect(x + 52, y - 36, 12, 1, '#ff5a4a'); lrect(x + 52, y - 33, 8, 1, '#ff5a4a'); }
+    else if (runs) for (let r = 0; r < 4; r++) lrect(x + 52, y - 37 + r * 3, 4 + ((r * 5 + Math.floor(t * 4)) % 9), 1, '#5dff8a');
+    else { lrect(x + 52, y - 37, 9, 1, '#5dff8a'); if (Math.floor(t * 1.6) % 2) { lrect(x + 52, y - 33, 5, 3, '#5dff8a'); lrect(x + 59, y - 33, 2, 1, '#5dff8a'); lrect(x + 60, y - 32, 1, 1, '#5dff8a'); lrect(x + 59, y - 31, 2, 1, '#5dff8a'); } }
+    if ((runs || wreck) && fx() < (wreck ? 0.5 : 0.25)) drop(th, x + 21, y - 18, { kind: 'spark', vx: (fx() - 0.5) * 50, vy: -20 - fx() * 24, life: 0.5 });
+  }
 };
 export const effectAge = ageOf;

@@ -14,7 +14,7 @@ export const ACTS_COFFEE = {
     after: {
       0: { things: [thing('jet', 'og2', 122, 92, { to: 140, fall: 36, depth: 130, lasts: 2.4 }), thing('puddle', 'og2', 146, 134, { w: 70, col: '110,70,40', depth: 100 })], play: { mueller: [['go', -8], ['face', 1], ['pose', 'push', 'tape'], ['wait', 2.8], ['pose', 'idle', null], ['gest', 'thumbs', 2]] } },
       1: { things: [thing('jet', 'og2', 122, 92, { to: 140, fall: 36, depth: 130, lasts: 1.4 }), thing('puddle', 'og2', 146, 134, { w: 70, col: '110,70,40', depth: 100 })], play: { mueller: [['go', 44, 2], ['pose', 'push', 'cable'], ['wait', 1], ['pose', 'idle', null], ['face', -1], ['emote', 'sweat', 2]] } },
-      2: { people: { wichtig: { floor: 'og2', x: 300, y: 128, dir: -1 } }, blackout: true, things: [thing('zap', 'og2', 176, 126, { depth: 131, lasts: 1.4 }), thing('puddle', 'og2', 150, 134, { w: 120, col: '110,70,40', depth: 100 })], play: { mueller: [['emote', 'note', 2], ['speed', 20], ['to', 206, 136], ['face', 1], ['emote', 'sweat', 2]], wichtig: [['wait', 2.4], ['speed', 50], ['to', 244, 134], ['pose', 'yell'], ['say', 3], ['pose', 'cross']] } }
+      2: { view: { ...MACHINE, x: 190 }, people: { wichtig: { floor: 'og2', x: 300, y: 128, dir: -1 } }, blackout: true, things: [thing('zap', 'og2', 176, 126, { depth: 131, lasts: 1.4 }), thing('puddle', 'og2', 150, 134, { w: 120, col: '110,70,40', depth: 100 })], play: { mueller: [['emote', 'note', 2], ['speed', 20], ['to', 206, 136], ['face', 1], ['emote', 'sweat', 2]], wichtig: [['wait', 2.4], ['speed', 50], ['to', 244, 134], ['pose', 'yell'], ['say', 3], ['pose', 'cross']] } }
     }
   },
   // it melts, and sparks blue

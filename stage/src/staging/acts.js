@@ -1,4 +1,5 @@
 import { ACTS_BOSSFIGHTS } from './acts-bossfights.js';
+import { ACTS_CALLS } from './acts-calls.js';
 import { ACTS_COFFEE } from './acts-coffee.js';
 import { ACTS_LESSON } from './acts-lesson.js';
 import { ACTS_SERVER } from './acts-server.js';
@@ -16,13 +17,16 @@ import { ACTS_SIDEQUESTS } from './acts-sidequests.js';
 //   people  somebody of the house who is not in the scene's cast comes into
 //           it: { floor, x, y, dir, pose } by their id
 //   extras  somebody brought in for this scene alone: { look, floor, x, y,
-//           dir, pose, prop }; `talks` has them join the conversation
+//           dir, pose, prop }; `talks` has them join the conversation,
+//           `rings` makes them the one on the other end of the line; they,
+//           and who `owns` a desk, have it to themselves meanwhile
 //   things  what stands, drives or burns there (art/site.js, art/effects.js),
 //           `late` seconds in and for `lasts`; an answer's replace the opening's
 //   shots   the picture goes there for `secs`, `at` seconds from now, and back
 //   line    what the corner of the picture shows meanwhile
 //   view    { x, z, y }: more of the room than the people in it need
-//   blackout the IT floor without power until the player goes on
+//   blackout the IT floor without power until the player goes on, or, false,
+//           the lights are back
 //   shake   how hard the ground shakes, from 0
 //   silent  nobody here makes conversation
-export const STAGE_ACTS = { ...ACTS_BOSSFIGHTS, ...ACTS_COFFEE, ...ACTS_LESSON, ...ACTS_SERVER, ...ACTS_SIDEQUESTS };
+export const STAGE_ACTS = { ...ACTS_BOSSFIGHTS, ...ACTS_CALLS, ...ACTS_COFFEE, ...ACTS_LESSON, ...ACTS_SERVER, ...ACTS_SIDEQUESTS };
