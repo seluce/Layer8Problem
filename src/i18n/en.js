@@ -112,6 +112,8 @@ export const en = {
     'set.fastChat.desc':         'Messages on the phone appear at once, without the "typing..." pause first.',
     'set.scanlines.title':       'Screen texture',
     'set.scanlines.desc':        'Fine scanlines and a faint glow, like an old tube monitor. Off, the surface is calm and flat.',
+    'set.stage.title':           'Pixel stage',
+    'set.stage.desc':            'The IT floor lives behind the terminal: who sits where, where the scene plays, and what a decision leaves in the office for days. Off, the terminal is as it always was.',
     'set.defaultDiff.title':     'Preselect the workday',
     'set.defaultDiff.desc':      'A workday starts straight at this level, without the day chooser first.',
     'set.defaultWeek.title':     'Preselect the week',

@@ -1,0 +1,213 @@
+import { tx } from '../core/text.js';
+import { WW } from '../sim/world.js';
+import { FLOORS, FLOOR_Y, ST, STREET_Y, X_LEFT, X_RIGHT, Y_BOTTOM, Y_TOP, slotOf, worldY } from '../sim/places.js';
+import { env } from '../sim/state.js';
+import { WEATHER } from '../sim/weather.js';
+import { CAB, HOIST_CAGE, STAIR_DOORS, housePeople } from '../sim/offstage.js';
+import { walkersOn } from '../sim/walkons.js';
+import { GALA } from '../sim/gala.js';
+import { guestsIn } from '../sim/guests.js';
+import { drawInto, lo, lx } from '../art/sprites.js';
+import { drawChar, drawEmote } from '../art/figures.js';
+import { dressExtras, dressGalaStaff, dressWalkOns } from '../art/cast.js';
+import { text3 } from '../art/rooms.js';
+import { drawItem, layerPlate, lrect } from '../art/furniture.js';
+import { STAFF, drawGalaOver, drawGalaUnder, galaItems, galaLampOn, galaLights } from '../art/gala.js';
+import { RACK_X, STOREYS } from '../art/floors.js';
+import { GLASS, HOIST, house } from '../art/building.js';
+import { markItems, replacedPieces } from './marks.js';
+import { momentsOn } from './moments.js';
+
+// The world canvas: the building, with the IT floor's canvas laid into its
+// band and every other floor's live layer drawn over it. Only what the
+// camera sees is drawn; the IT floor itself is drawn by drawLive as before
+// and copied in unchanged, so the identity check on lo still holds.
+
+dressExtras(); dressGalaStaff(); dressWalkOns();
+export const wo = document.createElement('canvas');
+wo.width = X_RIGHT - X_LEFT; wo.height = Y_BOTTOM - Y_TOP;
+export const wctx = wo.getContext('2d');
+
+// which floors a view shows
+export const floorsIn = v => FLOORS.filter(f => worldY(f, 190) > v.y0 && worldY(f, 18) < v.y0 + v.vh);
+
+// a room's lamps on another floor: on from a quarter past seven to seven,
+// and a few rooms keep theirs on into the evening (a cleaner, the board)
+export const LATE = { ceo: 1150, server: 1150, corridor: 1150, reception: 1100, canteen: 990 };
+export function houseLampOn(f, room) {
+  if (f === 'eg' && GALA.on) return galaLampOn(room);
+  // whoever is still at something in a room has its light on (sim/guests.js)
+  if (env.time >= 435 && guestsIn(f, room).length) return true;
+  return env.time >= 435 && env.time < (LATE[room] || 1090) && !(f === 'ug' && room === 'archive' && env.time > 900);
+}
+
+export const cabFloor = () => (CAB.to === null ? FLOORS[Math.round(CAB.pos)] : null);
+export const MARTEN_SHOWS = 3, MARTEN_ODDS = 80;
+export function drawFloorLive(f, t) {
+  const storey = STOREYS[f];
+  for (const [x, room] of storey.lamps) lrect(x - 26, 47, 52, 2, houseLampOn(f, room) ? '#fffbe6' : '#7d848f');
+  if (f === 'ug') for (const x of RACK_X) for (let y = 73; y < 116; y += 6) {
+    lrect(x + 18, y, 1, 1, Math.sin(t * 6 + y + x) > 0 ? '#5dff8a' : '#1f5a32');
+    lrect(x + 21, y, 1, 1, Math.sin(t * 4.3 + y * 2 + x) > 0.4 ? '#f2a23a' : '#5a3a10');
+  }
+  if (f === 'ug') {
+    // H.A.L.G.E.R.D. watches: the lens on the last rack follows Müller through
+    // the server room, and scans the room while he is somewhere else
+    const m = housePeople().find(p => p.id === 'mueller' && p.visible && p.floor === 'ug'), ex = RACK_X[RACK_X.length - 1] + 11;
+    const gaze = m ? (m.x < ex + 2 ? 0 : 1) : Math.floor(t / 2.5) % 2;
+    lrect(ex, 67, 4, 3, '#0c0d10'); lrect(ex + 1 + gaze, 68, 1, 1, Math.sin(t * 2) > -0.6 ? '#ff3b30' : '#7a1c16');
+    // the marten of the server pool: about every four minutes it sits between
+    // two racks for three seconds. Nobody in the house ever sees more of it.
+    const n = Math.floor(t / MARTEN_SHOWS);
+    if (slotOf('marten' + n, MARTEN_ODDS) === 0) {
+      const gx = RACK_X[slotOf('gap' + n, RACK_X.length - 1)] + 26;
+      // crouched in the dark of the gap: two eyes, and the tail out on the floor
+      const flick = Math.sin(t * 7) > 0 ? 1 : 0;
+      lrect(gx, 111, 4, 10, '#0c0d10');
+      if (Math.sin(t * 3) < 0.9) { lrect(gx, 114, 1, 1, '#ffe9a8'); lrect(gx + 3, 114, 1, 1, '#ffe9a8'); }
+      lrect(gx + 1, 118, 3, 4, '#5a3d28'); lrect(gx + 3, 121, 7, 2, '#5a3d28');
+      lrect(gx + 9, 119 - flick, 2, 3, '#5a3d28'); lrect(gx + 10, 118 - flick, 2, 2, '#7a5638');
+    }
+  }
+  // lift A: where the cabin is, and its doors on this floor
+  const here = FLOORS[Math.round(CAB.pos)], s = tx(`floor.${here}`), moving = CAB.to !== null;
+  text3(lx, s, 333 - s.length * 2, 54, '#f2a23a');
+  if (moving) { const up = CAB.to < CAB.pos; lrect(343, up ? 56 : 55, 3, 1, '#f2a23a'); lrect(344, up ? 55 : 56, 1, 1, '#f2a23a'); }
+  const open = cabFloor() === f ? CAB.open : 0;
+  if (open > 0) {
+    lrect(318, 64, 30, 48, '#ddd5b9'); lrect(318, 64, 30, 3, '#f4efd8'); lrect(320, 92, 26, 1, '#9aa3ad'); lrect(318, 108, 30, 4, '#8a8f99');
+    CAB.riders.forEach((r, i) => drawChar({ ...r.p, x: 328 + (i % 3) * 5, y: 106, visible: true, path: [], sit: false, dir: 1 }, t));
+  }
+  const w = Math.round(15 * (1 - open));
+  if (w > 0) { lrect(318, 64, w, 48, '#b3bcc6'); lrect(318 + w - 1, 64, 1, 48, '#8f99a4'); lrect(348 - w, 64, w, 48, '#b3bcc6'); lrect(348 - w, 64, 1, 48, '#8f99a4'); }
+  // the stairwell door stands open while somebody goes through
+  if (STAIR_DOORS[f] > 0) { lrect(461, 67, 24, 45, '#2a3340'); lrect(485, 66, 4, 46, '#7f9a8c'); }
+  // the evening of the gala dresses the ground floor (art/gala.js)
+  const gala = f === 'eg' && GALA.on;
+  if (gala) drawGalaUnder(t);
+  const people = housePeople().filter(p => p.visible && p.floor === f);
+  // a piece a trace draws in its own state is left out (render/marks.js)
+  const gone = replacedPieces();
+  const items = (gala ? galaItems() : storey.items.filter(it => !gone.has(it.piece))).map(it => [it.y, () => drawItem(it, people)]);
+  if (gala) for (const s of STAFF) items.push([s.y, () => drawChar(s, t)]);
+  const walkers = walkersOn(f);
+  for (const w of walkers) items.push([w.y, () => drawChar(w, t)]);
+  for (const p of people) items.push([p.y + (p.sit ? 0 : 0.2), () => drawChar(p, t)]);
+  // a rare moment of this floor, among its furniture and people (render/moments.js)
+  items.push(...momentsOn(f));
+  // what decisions left on this floor (src/traces/marks.js)
+  items.push(...markItems(f, t));
+  // the light in room 1.14, on the wall behind whoever passes
+  if (f === 'og1') items.push([0, () => room114(t)]);
+  // rain down the glass and through the open walls, and in front of all on the roof
+  if (WEATHER.now === 'rain') {
+    items.push([0, () => rainOnGlass(f, t)]);
+    if (f === 'roof' && RAIN_SHOW.falls) items.push([999, () => rainFalling(0, WW, 20, 121, t, 7)]);
+  }
+  items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());
+  if (gala) drawGalaOver(t);
+  for (const p of [...people, ...walkers]) if (p.emote && p.head) drawEmote(p.head[0], p.head[1], p.emote, p.emoteAge);
+}
+
+// Room 1.14 (art/floors.js, roomDoor), where the man in grey moved in: its
+// light is on at every hour, through the glass strip and under the door, and
+// now and then somebody crosses it inside.
+export const ROOM_114 = { x: 362, every: 41, cross: 2.4 };
+export function room114(t) {
+  const x = ROOM_114.x, k = (t % ROOM_114.every) / ROOM_114.cross;
+  lrect(x + 7, 73, 3, 18, '#f1dfa0'); lrect(x + 7, 73, 1, 18, '#f8ecc0');
+  lrect(x + 4, 111, 18, 1, '#fff0b8'); lrect(x + 2, 112, 22, 1, 'rgba(255,231,163,0.5)'); lrect(x, 113, 26, 1, 'rgba(255,231,163,0.25)'); lrect(x + 3, 114, 20, 1, 'rgba(255,231,163,0.1)');
+  if (k >= 1) return;
+  // the feet under the door, and the shape behind the glass as it passes
+  for (const d of [0, 5]) { const fx0 = Math.round(x + 2 + k * 22 - d); if (fx0 >= x + 4 && fx0 <= x + 19) lrect(fx0, 111, 3, 1, '#4a3d28'); }
+  if (k > 0.25 && k < 0.6) lrect(x + 7, 75, 3, 14, 'rgba(40,46,58,0.45)');
+}
+
+// ---------- the rain (sim/weather.js) ----------
+/** Whether the rain is seen falling in the open in front of everything (on
+ *  the roof, beside and above the house), or only down the glass and through
+ *  the open walls behind the people. */
+export const RAIN_SHOW = { falls: true };
+export const RAIN_COL = 'rgba(205,222,255,0.55)';
+/** Rain falling through a stretch of open air, x0..x1 and top..bottom. */
+export function rainFalling(x0, x1, top, bottom, t, seed = 0) {
+  // a streak is three long, and ends where the air does
+  const w = x1 - x0, h = bottom - top - 3, n = Math.max(4, Math.round(w * (h + 3) / 160));
+  for (let i = 0; i < n; i++) {
+    // where a streak falls and when, from one hash, so no two line up
+    const k = Math.imul(i + 1, 2654435761) ^ Math.imul(seed + 7, 40503), u = k >>> 0, speed = 70 + (u % 5) * 9;
+    lrect(x0 + (u >>> 3) % w, Math.floor(top + (t * speed + (u >>> 11) % h) % h), 1, 3, RAIN_COL);
+  }
+}
+/** Rain down a floor's windows; through its open walls it falls. */
+export function rainOnGlass(f, t) {
+  for (const q of GLASS[f] || []) {
+    if (q.open) { rainFalling(q.x0, q.x1, q.top, q.bottom, t, q.x0); continue; }
+    const w = q.x1 - q.x0, h = q.bottom - q.top - 6, n = Math.max(4, Math.round(w * h / 55));
+    for (let i = 0; i < n; i++) lrect(q.x0 + (i * 37) % w, Math.floor(q.top + 4 + (t * (14 + (i % 5) * 4) + i * 13) % h), 1, 2, RAIN_COL);
+  }
+}
+
+// The shaft shows where it crosses a slab: between two floors the cut runs
+// through it, and a moving cabin passes there. On the floors themselves the
+// shaft is behind the wall and the doors.
+export const cabTop = pos => 64 + (pos - FLOORS.indexOf('og2')) * ST;
+export function drawShaft(shown) {
+  const top = cabTop(CAB.pos);
+  for (const f of shown) {
+    if (f === 'roof') continue;
+    const y0 = worldY(f, 18), y1 = worldY(f, 44);
+    lrect(318, y0, 30, y1 - y0, '#141824'); lrect(317, y0, 1, y1 - y0, '#5d626c'); lrect(348, y0, 1, y1 - y0, '#5d626c');
+    for (let y = y0 + 2; y < y1; y += 6) { lrect(320, y, 1, 3, '#2a3040'); lrect(345, y, 1, 3, '#2a3040'); }
+    const a = Math.max(y0, top), b = Math.min(y1, top + 48);
+    if (b > a) { lrect(318, a, 30, b - a, '#9aa3ad'); if (top >= y0 && top < y1) lrect(318, top, 30, 2, '#5c6474'); if (top + 46 >= y0 && top + 46 < y1) lrect(318, top + 46, 30, 2, '#5c6474'); lrect(332, Math.max(a, top - 40), 2, Math.max(0, Math.min(b, top) - Math.max(a, top - 40)), '#3a404c'); }
+  }
+}
+
+// lift B's cage on its rails, outside the east wall
+export function drawHoist() {
+  const y = cabTop(HOIST_CAGE.pos) + 48;
+  lrect(HOIST.x0 + 3, y - 46, HOIST.x1 - HOIST.x0 - 6, 46, '#1c1f2b');
+  lrect(HOIST.x0 + 4, y - 45, HOIST.x1 - HOIST.x0 - 8, 44, '#3a404c');
+  for (const r of HOIST_CAGE.riders) drawChar({ ...r, x: (HOIST.x0 + HOIST.x1) / 2, y: y - 2, visible: true, path: [], sit: false }, 0);
+  for (let x = HOIST.x0 + 6; x < HOIST.x1 - 4; x += 4) lrect(x, y - 45, 1, 44, '#c9a227');
+  lrect(HOIST.x0 + 4, y - 3, HOIST.x1 - HOIST.x0 - 8, 3, '#8a929c');
+}
+
+export function drawWorld(t, v) {
+  const ya = Math.max(Y_TOP, Math.floor(v.y0) - 1), yb = Math.min(Y_BOTTOM, Math.ceil(v.y0 + v.vh) + 1);
+  if (yb <= ya) return;
+  wctx.drawImage(house, 0, ya - Y_TOP, wo.width, yb - ya, 0, ya - Y_TOP, wo.width, yb - ya);
+  const shown = floorsIn(v);
+  if (shown.includes('og2')) wctx.drawImage(lo, 0, 18, WW, ST, -X_LEFT, 18 - Y_TOP, WW, ST);
+  wctx.save(); drawInto(wctx);
+  for (const f of shown) {
+    wctx.setTransform(1, 0, 0, 1, -X_LEFT, FLOOR_Y[f] - Y_TOP);
+    // the IT floor's own picture is the prototype's (render/live.js); its
+    // plate beside the stairwell door goes over it, above every head
+    if (f === 'og2') layerPlate(447, 4, lrect);
+    else drawFloorLive(f, t);
+  }
+  wctx.setTransform(1, 0, 0, 1, -X_LEFT, -Y_TOP);
+  drawShaft(shown);
+  drawHoist();
+  // the rain beside the house and above it, where nothing stands in front
+  if (WEATHER.now === 'rain' && RAIN_SHOW.falls) {
+    const roofTop = worldY('roof', 18);
+    rainFalling(X_LEFT, -6, Y_TOP, STREET_Y, t, 1); rainFalling(WW + 6, X_RIGHT, Y_TOP, STREET_Y, t, 2); rainFalling(-6, WW + 6, Y_TOP, roofTop, t, 3);
+  }
+  drawInto(null); wctx.restore();
+}
+
+// the lamps of the other floors, for the light pass, in world numbers
+export function houseLights(v, t = 0) {
+  const lamps = [];
+  for (const f of floorsIn(v)) {
+    if (f === 'og2') continue;
+    for (const [x, room] of STOREYS[f].lamps) if (houseLampOn(f, room)) lamps.push({ x, y: worldY(f, 54), r: 150, cut: 0.9, glow: 0.07, c: '255,244,214' });
+    if (f === 'eg' && GALA.on) for (const l of galaLights(t)) lamps.push({ ...l, y: worldY(f, l.y) });
+    if (f === 'ug') for (const x of RACK_X) lamps.push({ x: x + 13, y: worldY(f, 92), r: 24, cut: 0.45, glow: 0.12, c: '93,255,138' });
+    if (f === 'og1') lamps.push({ x: ROOM_114.x + 13, y: worldY(f, 110), r: 26, cut: 0.6, glow: 0.2, c: '255,226,150' });
+  }
+  return lamps;
+}

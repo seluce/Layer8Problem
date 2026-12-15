@@ -120,6 +120,8 @@ export const de = {
     'set.fastChat.desc':         'Nachrichten auf dem Handy erscheinen sofort, ohne die „tippt…“-Pause davor.',
     'set.scanlines.title':       'Bildschirm-Textur',
     'set.scanlines.desc':        'Feine Rasterlinien und ein leichtes Glimmen, wie auf einem alten Röhrenmonitor. Aus ist die Fläche ruhig und glatt.',
+    'set.stage.title':           'Pixelbühne',
+    'set.stage.desc':            'Hinter dem Terminal lebt die IT-Etage: wer wo sitzt, wo die Szene spielt und was eine Entscheidung tagelang im Büro hinterlässt. Aus ist das Terminal wie gewohnt.',
     'set.defaultDiff.title':     'Arbeitstag vorwählen',
     'set.defaultDiff.desc':      'Ein Arbeitstag startet gleich in dieser Stufe, ohne die Tageswahl davor.',
     'set.defaultWeek.title':     'Arbeitswoche vorwählen',

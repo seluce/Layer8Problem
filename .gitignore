@@ -42,3 +42,15 @@ voice/index.*.html
 # developer copies it in from their own SDK download (see README). The
 # desktop build packs it from here.
 steamworks_sdk/
+
+# The pixel stage's local material (stage/). Its working plan is German and
+# internal, like the handover, so it stays out of the repository; so do the
+# frozen prototype the identity check holds the modules against, the pages
+# make_pages.py builds from it, pictures and scratch files.
+stage/PLAN.md
+stage/prototype/
+stage/tools/identity/old_*.html
+stage/tools/identity/new_*.html
+stage/shots/
+stage/tools/work/
+__pycache__/

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Identity: prototype vs. modules</title></head>
+<body>
+<p>Runs the old prototype and the module build side by side with the same seed and compares the log and
+the world every 200 steps. <code>?quick</code> runs 15 cases instead of 175, <code>?px</code> compares the drawn world too,
+<code>?part=2/4</code> runs every fourth case starting with the second, so four browsers can share the work.</p>
+<pre id="out">running…</pre>
+<script>
+// One day, stepped like the old harness: update(0.05) to 19:10, render every 20 steps.
+// The seeded pages stop requestAnimationFrame, so nothing runs between load and the first step.
+const PX = location.search.includes('px');
+const probe = (file, hash) => new Promise(res => {
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-2000px;width:900px;height:600px';
+  f.src = file + hash; document.body.append(f);
+  f.onload = () => setTimeout(() => {
+    const w = f.contentWindow;
+    try {
+      const out = w.eval(`(() => {
+        env.paused = true; const errs = [], snaps = []; let steps = 0;
+        // with ?px the drawn world (the low-resolution canvas) is compared too, as a hash
+        const px = () => { if (!${PX}) return 0; const d = lx.getImageData(0, 0, lo.width, lo.height).data; let h = 2166136261; for (let i = 0; i < d.length; i++) h = Math.imul(h ^ d[i], 16777619); return h >>> 0; };
+        const snap = () => JSON.stringify([env.time.toFixed(3), W, chars.map(c => [c.id, +c.x.toFixed(3), +c.y.toFixed(3), c.visible, c.pose, c.sit, c.prop]), px()]);
+        while (env.time < 1150 && steps < 20000) {
+          try { update(0.05); } catch (e) { errs.push(e.message + ' @' + env.time); break; }
+          if (++steps % 20 === 0) { try { render(clock); } catch (e) { errs.push('render ' + e.message); break; } }
+          if (steps % 200 === 0) snaps.push(snap());
+        }
+        for (let i = 0; i < 600; i++) { update(0.05); if (i % 20 === 0) render(clock); }
+        snaps.push(snap());
+        return { errs, log: log.map(e => [+e.time.toFixed(3), e.text, e.x, e.weight, e.who]), snaps };
+      })()`);
+      f.remove(); res(out);
+    } catch (e) { f.remove(); res({ fatal: e.message, errs: [] }); }
+  }, 300);
+});
+const DEMOH = 'cof_kevin_hack_1:path_kevin_hack_help:0,call_fridge_1:path_fridge_wifi:1,cof_mold_1:path_mold_civ:2,cof_revolte_1:path_revolte_hammer:3,cof_spill_1:path_spill_warn:2,sq_fire_1:path_fire_rain:0,cof_elevator_stuck_1:path_elevator_tech:0,sq_plant_1:path_plant_coffee:0,sq_printer_jam_1:path_printer_lie:1,sq_kopierer_karton:path_karton_kult:2,cof_gossip_1:path_gossip_caught:2,srv_leak_1:path_leak_bucket:0,srv_overheat_warning_1:path_overheat_dyson:2,sq_dog_found_1:path_dog_secret:1,rep_elster_story_1:path_elster_audit:3';
+const HISTL = [["cof_kevin_hack_1",["path_kevin_hack_ignore","path_kevin_hack_stop","path_kevin_hack_help"]],["call_fridge_1",["path_fridge_angry","path_fridge_wifi","path_fridge_clean"]],["cof_mold_1",["path_mold_civ","path_mold_ally","path_mold_war"]],["cof_revolte_1",["path_revolte_buy","path_revolte_reboot","path_revolte_hammer"]],["cof_spill_1",["path_spill_clean","path_spill_warn"]],["sq_fire_1",["path_fire_hero","path_fire_loot","path_fire_rain"]],["cof_elevator_stuck_1",["path_elevator_hero","path_elevator_tech","path_elevator_markus"]],["sq_plant_1",["path_plant_donut","path_plant_coffee","path_plant_ignore"]],["sq_printer_jam_1",["path_printer_fix","path_printer_manual","path_printer_lie"]],["sq_kopierer_karton",["path_karton_kult","path_karton_aufbau","path_karton_prozess"]],["cof_gossip_1",["path_gossip_caught"]],["srv_leak_1",["path_leak_tape","path_leak_bucket","path_leak_hammer"]],["srv_overheat_warning_1",["path_overheat_dyson","path_overheat_ignore","path_overheat_co2"]],["sq_dog_found_1",["path_dog_official","path_dog_secret"]],["rep_elster_story_1",["path_elster_audit","path_elster_cat","path_elster_frame"]]];
+const quick = location.search.includes('quick');
+const cases = [];
+for (const s of [1, 2, 3]) cases.push(['monday', `#seed=${s}`]);
+for (const d of [1, 2, 3, 4]) for (const s of [1, 2]) cases.push(['week', `#d=${d}&s=1&h=${DEMOH}&seed=${s}`]);
+for (const d of [1, 2, 3, 4]) for (const [ev, fs] of HISTL) for (const f of fs) cases.push(['week', `#d=${d}&s=1&h=${ev}:${f}:0&seed=7`]);
+const picked = quick ? cases.filter((c, i) => i < 11 || i % 41 === 0) : cases;
+// ?part=k/n: every n-th case from the k-th on, interleaved so the parts take about as long
+const [k, n] = (new URLSearchParams(location.search).get('part') || '1/1').split('/').map(Number);
+if (!(n >= 1 && k >= 1 && k <= n)) throw new Error('?part wants k/n with 1 <= k <= n');
+const run = picked.filter((c, i) => i % n === k - 1);
+window.ID = { done: 0, total: run.length, bad: [], lines: 0, t0: performance.now() };
+const out = document.getElementById('out');
+(async () => {
+  for (const [page, h] of run) {
+    const a = await probe(`old_${page}.html`, h), b = await probe(`new_${page}.html`, h);
+    ID.done++; ID.lines += a.log?.length || 0;
+    const same = !a.fatal && !b.fatal && !a.errs.length && !b.errs.length
+      && JSON.stringify(a.log) === JSON.stringify(b.log) && JSON.stringify(a.snaps) === JSON.stringify(b.snaps);
+    // where the two part: the log, or the first snapshot that differs and in which field (time, world, people, pixels)
+    const where = () => { if (JSON.stringify(a.log) !== JSON.stringify(b.log)) return 'log'; const i = (a.snaps || []).findIndex((x, k) => x !== b.snaps?.[k]); if (i < 0) return ''; const A = JSON.parse(a.snaps[i]), B = JSON.parse(b.snaps[i]); return `snapshot ${i}: ` + ['time', 'world', 'people', 'pixels'].filter((n, k) => JSON.stringify(A[k]) !== JSON.stringify(B[k])).join('+'); };
+    if (!same) ID.bad.push([page, h.slice(0, 70), a.fatal || a.errs[0] || '', b.fatal || b.errs[0] || '', a.fatal || b.fatal ? '' : where()]);
+    out.textContent = `${n > 1 ? `part ${k}/${n}: ` : ''}${ID.done}/${ID.total} cases, ${ID.lines} log lines, ${ID.bad.length} different`;
+  }
+  ID.secs = Math.round((performance.now() - ID.t0) / 1000);
+  out.textContent += `\ndone in ${ID.secs} s` + (ID.bad.length ? '\n' + ID.bad.map(b => b.join(' | ')).join('\n') : '\nALL IDENTICAL');
+})();
+</script>
+</body>
+</html>

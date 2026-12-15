@@ -520,6 +520,8 @@ export const ui = {
         // absence is how every other screen stops the voice: idle, morning,
         // boot. See engine_voice.narrate().
         this.showTerminal();
+        // And the one place the pixel stage learns that the player went on.
+        this.stageFollow?.(extra?.mode);
         this.narrate(extra?.speak ?? null, extra?.kind ?? (extra?.mode === 'morning' ? 'morning' : 'events'));
     },
 
@@ -2212,6 +2214,8 @@ export const ui = {
         this.toggleShake(true);
         this.toggleFastChat(false);
         this.toggleScanlines(true);
+        // Not remembered: the default decides again, released or not.
+        this.toggleStage(this.stageDefault(), false);
 
         // Gameplay. The week's preset was on the page and not in here until
         // the settings were rebuilt into tabs - a reset left it standing.

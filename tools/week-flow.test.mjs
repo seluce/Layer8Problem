@@ -52,6 +52,7 @@ const { core } = await import('../src/engine/engine_core.js');
 const { events } = await import('../src/engine/engine_events.js');
 const { week } = await import('../src/engine/engine_week.js');
 const { scores } = await import('../src/engine/engine_scores.js');
+const { stage, stageRun } = await import('../src/engine/engine_stage.js');
 // The hooks travel with the engine in src/engine.js, so the bench composes the
 // same way: without them emit() is missing and the inventory throws.
 const { hooks } = await import('../src/engine/engine_hooks.js');
@@ -86,6 +87,10 @@ const calls = { overlays: [], end: null, boots: 0, resumeInfo: '' };
 const engine = {
     state,
     ...core, ...events, ...week, ...scores, ...inventory, ...hooks, ...vendingMachine,
+    // The pixel stage's bridge, real: with no stage loaded (stageRun.mod)
+    // every call in it does nothing, and its own section below loads a
+    // recording one.
+    ...stage,
     // The real narrator, not a stub. It builds no Audio element until it is
     // given something to say, and finishGame() calls it to stop the voice
     // reading the day's last result over the night screen - a stub there would
@@ -8570,6 +8575,185 @@ console.log('GlobalCorp FM:');
             }
         }
         assert.deepEqual(clash, [], 'two modules define the same name');
+    });
+}
+
+// ------------------------------------------------------- the pixel stage (7.3)
+console.log('The pixel stage:');
+{
+    const srcOf = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf-8');
+    // A function's body out of a spread module: from `name: function(` to
+    // the next member at the same depth. One level of indent is four spaces
+    // or a tab: finishGame carries a tab, and a pattern of spaces alone
+    // stepped over it without a word.
+    const MEMBER = /\n(?: {4}|\t)([\w$]+): (?:async )?function\(/g;
+    const bodyOf = (src, name) => {
+        const all = [...src.matchAll(MEMBER)];
+        const i = all.findIndex(m => m[1] === name);
+        assert.ok(i >= 0, `no function ${name}`);
+        return src.slice(all[i].index, all[i + 1]?.index ?? src.length);
+    };
+
+    // A stage that writes down what it is told, in the shape of
+    // stage/src/embed.js.
+    const told = [];
+    let minute = 450;
+    const recording = {
+        gameStage: {
+            startDay: (o) => { told.push(['startDay', o]); minute = 450; },
+            advance: (m) => { told.push(['advance', m]); minute += m; },
+            endDay: () => told.push(['endDay']),
+            event: (step, id, info) => told.push(['event', step, id, info]),
+            mail: (step, id, sender) => told.push(['mail', step, id, sender]),
+            radio: (on) => told.push(['radio', on]),
+        },
+        playStage: (on) => told.push(['play', on]),
+        stageMinute: () => minute,
+        jumpStage: (m) => { told.push(['jump', m]); minute += m; },
+        stageLanguage: (l) => told.push(['lang', l]),
+        mountStage: () => {},
+    };
+    const steps = (kind) => told.filter(c => c[0] === kind);
+    const fresh = () => {
+        resetState();
+        told.length = 0;
+        Object.assign(stageRun, { mod: recording, loading: null, day: false, open: null, pick: null });
+        state.stageEnabled = true;
+    };
+
+    await ok('The stage follows the day by ids: open, answer, idle, mail, evening', async () => {
+        await ensure('reputation'); await ensure('emails'); await ensure('moods');
+        fresh();
+        state.time = 480;
+        engine.triggerMorningMood();
+        const [, start] = steps('startDay')[0] ?? [];
+        assert.ok(start, 'the morning did not start the stage\'s day');
+        assert.equal(start.dayIndex, 3, 'the day mode\'s Wednesday reached the stage as another day');
+        assert.equal(start.mood, state.lastMoodId, 'the stage was not told this morning\'s mood');
+        assert.deepEqual(start.seen, [...state.usedIDs]);
+        assert.equal(state.stageLive, true, 'the terminal was not switched to the stage');
+
+        // An event: its place and cast, then the answer with the option's
+        // own numbers - and the minutes are played when the player goes on.
+        const ev = DB.reputation.find(e => e.char && e.opts?.length > 1);
+        engine.stageOpen(ev, 'rep');
+        const open = steps('event').at(-1);
+        assert.deepEqual(open.slice(1, 3), ['open', ev.id]);
+        assert.equal(open[3].pool, 'reputation', 'the terminal\'s type went to the stage instead of the pool');
+        assert.equal(open[3].char, ev.char);
+        // From its 7:30 to wherever the morning left the game's clock (a
+        // mood may cost time).
+        assert.equal(steps('advance')[0]?.[1], state.time - 450, 'the stage did not catch up with the game\'s clock');
+
+        const opt = { r: 'Test.', m: 20, l: 5, a: -3, b: 0, rep: { [ev.char]: 1 }, rem: 'stress_ball' };
+        engine.stagePick({ index: 1 });
+        engine.resolveTerminal(opt, 'rep');
+        const answer = steps('event').at(-1);
+        assert.deepEqual(answer.slice(1, 3), ['answer', ev.id]);
+        assert.deepEqual(answer[3], { index: 1, m: 20, l: 5, a: -3, b: 0, rep: opt.rep, loot: false, item: 'stress_ball' });
+
+        engine.stageFollow('idle');
+        assert.deepEqual(steps('event').at(-1).slice(1, 3), ['close', ev.id], 'going on did not close the scene');
+        assert.equal(steps('advance').at(-1)[1], 20, 'the stage did not play the answer\'s minutes');
+
+        // An emergency that runs out is a fail, not an answer.
+        engine.stageOpen({ id: 'boss_probe' }, 'boss');
+        assert.equal(steps('event').at(-1)[3].pool, 'bossfights');
+        engine.resolveBossFail({ r: 'Zu spät.', m: 15, l: 0, a: 10, b: 10 });
+        assert.deepEqual(steps('event').at(-1).slice(1, 3), ['fail', 'boss_probe'], 'a lost emergency reached the stage as an answer');
+
+        // A mail: who sent it, by id; its minutes wait for the window to go.
+        engine.stageFollow('idle');
+        await engine.triggerEmail('mail_cake_1');
+        assert.equal(state.isEmailOpen, true);
+        assert.deepEqual(steps('mail').at(-1), ['mail', 'arrive', 'mail_cake_1', state.email.senderId]);
+        engine.resolveEmail(state.email.opts[0]);
+        assert.equal(steps('mail').at(-1)[1], 'answer');
+        engine.closeEmail();
+        assert.equal(steps('mail').at(-1)[1], 'close');
+        clearTimeout(state.emailChainTimer); clearTimeout(state.emailCooldownTimer);
+
+        engine.finishGame?.('survived');
+        assert.ok(steps('endDay').length, 'the end of the day did not reach the stage');
+    });
+
+    await ok('A mail shut from outside is shut on the stage too', async () => {
+        // Every path that clears isEmailOpen without closeEmail() - the
+        // emergency, the end of the day, the gala, a restored day - tells the
+        // stage first, or its screen goes on showing a mail nobody has open.
+        const files = ['src/engine/engine_core.js', 'src/engine/engine_events.js'];
+        const unwatched = [];
+        for (const f of files) {
+            const src = srcOf(f);
+            for (const m of src.matchAll(MEMBER)) {
+                const body = bodyOf(src, m[1]);
+                const at = body.indexOf('isEmailOpen = false');
+                if (at < 0) continue;
+                const told = body.indexOf("stageMail?.('close')");
+                if (told < 0 || told > at) unwatched.push(`${f.split('/').pop()}: ${m[1]}`);
+            }
+        }
+        assert.deepEqual(unwatched, [], 'these shut a mail without telling the stage');
+    });
+
+    await ok('Every hook the bridge names is called where the game does that thing', () => {
+        const ev = srcOf('src/engine/engine_events.js'), core = srcOf('src/engine/engine_core.js');
+        const ui = srcOf('src/engine/engine_ui.js'), radio = srcOf('src/engine/engine_radio.js');
+        const WHERE = [
+            [ev, 'triggerMorningMood', 'stageNewDay?.('],
+            [ev, 'renderTerminal', 'stageOpen?.(ev, type)'],
+            [ev, 'triggerBossFight', "stageOpen?.(boss, 'boss')"],
+            [ev, 'chooseOption', 'stagePick?.({ index })'],
+            [ev, 'handleChainChoice', 'stagePick?.({ result: nextId })'],
+            [ev, 'resolveBossFail', 'stagePick?.({ fail: true })'],
+            [ev, 'resolveTerminal', 'stageAnswer?.(opt)'],
+            [ev, 'triggerEmail', "stageMail?.('arrive')"],
+            [ev, 'resolveEmail', "stageMail?.(timeout ? 'expire' : 'answer')"],
+            [ev, 'closeEmail', "stageMail?.('close')"],
+            [core, 'init', 'stageBoot?.('],
+            [core, 'finishGame', 'stageEndDay?.('],
+            [ui, '_setTerminal', 'stageFollow?.(extra?.mode)'],
+            [ui, 'resetSettings', 'toggleStage(this.stageDefault(), false)'],
+            [radio, 'radioSync', 'stageRadio?.('],
+        ];
+        const missing = WHERE.filter(([src, fn, call]) => !bodyOf(src, fn).includes(call)).map(([, fn, call]) => `${fn}: ${call}`);
+        assert.deepEqual(missing, [], 'the stage is not told here');
+        assert.match(srcOf('src/engine.js'), /onLanguageChange\(\(\) => \{[^}]*engine\.stageLanguage\(\)/, 'a language switch does not reach the stage');
+    });
+
+    await ok('The bridge asks the stage only for what stage/src/embed.js exports', () => {
+        // Two repositories' worth of code meet here; a rename on either side
+        // would only show as a stage that never moves.
+        const bridge = srcOf('src/engine/engine_stage.js');
+        const embed = srcOf('stage/src/embed.js');
+        const exported = new Set([...embed.matchAll(/^export (?:function|const|let) (\w+)/gm)].map(m => m[1]));
+        const asked = new Set([...bridge.matchAll(/\bmod\??\.(\w+)/g)].map(m => m[1]).filter(n => n !== 'gameStage'));
+        const missing = [...asked].filter(n => !exported.has(n));
+        assert.deepEqual(missing, [], 'the bridge calls what the stage does not export');
+        assert.ok(asked.size >= 5, 'the bridge reads no stage functions - the pattern above broke');
+        const facade = embed.match(/export const gameStage = \{([^}]*)\}/)?.[1] ?? '';
+        const offered = new Set(facade.split(',').map(s => s.trim()).filter(Boolean));
+        const needed = new Set([...bridge.matchAll(/gameStage\.(\w+)/g)].map(m => m[1]));
+        assert.deepEqual([...needed].filter(n => !offered.has(n)), [], 'the bridge asks gameStage for what it does not carry');
+        assert.ok(needed.size >= 6);
+    });
+
+    await ok('Switched off, the stage hears nothing and the reset hands it back to the default', () => {
+        fresh();
+        engine.toggleStage(false);
+        assert.equal(store.get(KEYS.stage), 'false');
+        assert.equal(state.stageLive, false);
+        told.length = 0;
+        state.time = 500;
+        engine.stageNewDay(); engine.stageOpen({ id: 'x' }, 'coffee'); engine.stagePick({ index: 0 });
+        engine.stageAnswer({ m: 5 }); engine.stageFollow('idle'); engine.stageEndDay();
+        assert.deepEqual(told.filter(c => c[0] !== 'play'), [], 'a stage switched off was still told the day');
+
+        // The reset forgets the choice, so the release reaches this player.
+        engine.toggleStage(engine.stageDefault(), false);
+        assert.equal(store.has(KEYS.stage), false, 'the reset kept the player\'s choice');
+        Object.assign(stageRun, { mod: null, day: false, open: null, pick: null });
+        state.stageEnabled = false; state.stageLive = false;
     });
 }
 

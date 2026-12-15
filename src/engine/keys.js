@@ -60,6 +60,10 @@ export const KEYS = {
     textSize:      'layer8_textsize',
     scanlines:     'layer8_scanlines',
     autoChart:     'layer8_autochart',
+    // The pixel stage behind the terminal (engine_stage.js). Written only
+    // once the player chooses; until then the default decides, so the day
+    // the stage is released reaches players who never touched the switch.
+    stage:         'layer8_stage',
 
     // --- Audio and music (survive the hard reset as well) ---
     audioVolume:   'layer8_volume',

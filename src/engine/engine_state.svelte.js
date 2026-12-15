@@ -677,6 +677,11 @@ export const state = $state({
     scanlines: localStorage.getItem(KEYS.scanlines) !== 'false',
     autoChart: localStorage.getItem(KEYS.autoChart) === 'true',
     screenShake: localStorage.getItem(KEYS.screenShake) !== 'false',
+    // The pixel stage: switched on (set at boot by engine_stage.stageBoot(),
+    // the stored choice or the default) and actually showing a day, which
+    // is what the terminal's cards follow.
+    stageEnabled: false,
+    stageLive: false,
 
     // Which weekday a new day starts on, or 'ask' for the picker. The odd one
     // out among the settings: a hard reset removes it, because it is a decision

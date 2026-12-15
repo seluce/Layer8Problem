@@ -1,0 +1,145 @@
+// What the coffee pool's decisions leave behind (src/traces/marks.js), one
+// line per story flag, every event and its follow-ups read in full (German
+// tree, 14.12.2026). Almost all of it happens at the machine in the IT
+// floor's kitchen, so each scene there has a part of its own (art/things.js):
+// two scenes never draw on the same part, and the kitchen stays a kitchen.
+// The cracked display (path_revolte_hammer) is the hand-made revolt trace's.
+export const MARKS_COFFEE = {
+  // the leak sealed with half a roll of gaffa round the tank; Egon: 'Das hält
+  // zehn Jahre.'
+  path_machine_tape: { thing: 'tapedTank', at: 'coffee', keeps: true },
+  // the plug pulled in time: the power strip on the floor under it, scorched
+  // and still smoking when the boss comes in
+  path_machine_plug: { thing: 'scorchedStrip', at: 'coffee' },
+  // Chantal's answer to the pulled plug, found in the follow-up: Müller's face
+  // printed out and crossed through, over the machine
+  path_chantal_tiktok_ruin: { thing: 'crossedFace', at: 'coffee', after: true },
+  // the chrome machine on trial, until the salesman fetches it on his sack
+  // truck two days later; it stands right of the microwave, because left of
+  // the old machine the revolt's bought beans stand for good
+  cof_automat_genuss: { thing: 'chromeMachine', at: 'micro', dx: 30 },
+  // the slap: the side panel loose and rattling until the follow-up
+  path_grinder_hit: { thing: 'loosePanel', at: 'coffee' },
+  // unplugged, a DEFEKT sign beside it; the machine stands still into the
+  // follow-up
+  path_grinder_ticket: { thing: 'defektSign', at: 'coffee' },
+  // the grinder burst, as the follow-up finds it: coffee up to the ceiling
+  path_grinder_endure: { thing: 'groundsBurst', at: 'coffee', after: true },
+  // the standing table that wobbles: screwed into the floor, a beer mat under
+  // the leg (Kevin saws it down in the follow-up), or kicked in (Chantal
+  // makes art of the wreck); each is the table now, for days
+  path_table_screw: { thing: 'screwedTable', at: 'ktable', dx: -29, keeps: true },
+  path_table_coaster: { thing: 'coasterTable', at: 'ktable', dx: -29, keeps: true },
+  path_table_kick: { thing: 'wreckedTable', at: 'ktable', dx: -29, keeps: true },
+  // the chocolate left on the microwave: three days later melted and hard
+  path_choc_ignore: { thing: 'chocolate', at: 'micro' },
+  // the carton crushed: a white tsunami over the kitchen floor in front of the
+  // sink, mopped up by the next morning; where the scene stands, the fridge
+  // app's boxes pile up (call_fridge_1)
+  path_milk_destroy: { thing: 'milkPuddle', at: 'fridge', dx: 36, days: 0 },
+  // the smart plug burst into flame and the sprinklers went off: the kitchen
+  // and the corridor under water into the next day
+  path_iot_fire: { thing: 'flood', at: 'ktable', days: 1 },
+  // the hammer pocketed: the water cooler stays without its front panel,
+  // the toolbox open, until the technician asks after it
+  path_worker_steal: { thing: 'coolerOpen', at: 'cooler' },
+  // the passive-aggressive post-it with three exclamation marks, on the tiles
+  // beside the machine; an hour later in the follow-up five more beside it
+  path_empty_note: { thing: 'noteWar', at: 'coffee' },
+  // the double espresso key broken off: in the follow-up a notice at the
+  // machine, filter coffee from the jug only, and it hangs until the key is
+  // back, which no text says
+  path_sticky_broken: { thing: 'filterNotice', at: 'coffee', after: true, keeps: true },
+  // the hammer at the coin slot: the housing dented, and it stays dented
+  // (Egon: 'Niemand verbeult meine Lady.')
+  path_premium_broken: { thing: 'dentedSlot', at: 'coffee', keeps: true },
+  // all 73 steps: the machine shines like a diamond until the follow-up,
+  // where nobody has dared to use it yet
+  path_descale_brav: { thing: 'shine', at: 'coffee' },
+  // coffee a basic right: in the follow-up Frau Elster's note beside the
+  // display, two cups a day for IT, and a rule does not come down overnight
+  path_elster_audit_fight: { thing: 'rationNote', at: 'coffee', after: true, keeps: true },
+  // 'Für alle?' on the chocolate: gone in seconds, the wrapper left on the
+  // microwave and the post-it on its door
+  path_choc_share: { thing: 'chocShared', at: 'micro' },
+  // Chantal's smoothie knocked over: a green puddle spreads, mopped by the
+  // next morning
+  path_meeting_push: { thing: 'smoothiePuddle', at: 'micro', days: 0 },
+  // Müller on the kitchen floor popping bubble wrap: the sheet left where he
+  // sat, for the day
+  path_machine_confused: { thing: 'bubbleWrap', at: 'coffee', days: 0 },
+  // real coffee stashed in the server room for the week without caffeine: the
+  // French press behind the spare parts crates and the tin that says screws,
+  // until the interim report praises IT for working without it
+  cof_deka_geheim: { thing: 'pressStash', at: 'cooling' },
+
+  // ---- Müller's desk and the doorway: what lands there in a follow-up ----
+  // the stress ball burst over the laptop in the follow-up: red foam on the
+  // keyboard, where in the same scene's other answer Sabine's banana lies
+  path_chewing_ball: { thing: 'foamCrumbs', at: 'muellerSeat', after: true },
+  // the boss's parcel with the child's sippy cup ('Safety First!'), and it
+  // stays on the desk
+  path_spill_clean: { thing: 'sippyCup', at: 'muellerSeat', after: true, keeps: true },
+  // coffee taken from the boss: the pile of invoices waiting at his place,
+  // to be done by five
+  path_ceo_trap_taken: { thing: 'invoicePile', at: 'muellerSeat', after: true },
+  // the whole cake carried into the office 'for later', on the filing
+  // cabinet until the boss bursts in with the Japanese delegation
+  path_cake_steal: { thing: 'cakeStolen', at: 'muellerSeat' },
+  // Frau Elster's tearful note on the kitchen door about her chocolate, and
+  // nobody takes it down
+  path_choc_steal: { thing: 'tearNote', at: 'kdoor', after: true, keeps: true },
+  // Bernd's sugar stand in the corridor, from his scene to the end of the
+  // day: sugar against pens, post-its and canteen vouchers
+  path_sugar_dealer: { thing: 'sugarStand', at: 'ctrB', after: true },
+
+  // ---- on people ----
+  // the stress ball pocketed from the salesman's box, in Müller's hand when
+  // the salesman points at it in the follow-up
+  path_ball_taken: { who: 'mueller', carries: 'ball' },
+  // the management's last donut wrapped in a napkin, still with him when
+  // Chantal comes looking for it; nobody carries a donut overnight
+  path_donut_taken: { who: 'mueller', carries: 'donut', days: 0 },
+  // the green smoothie from Chantal's feel-good meeting, after 45 minutes
+  // about his feelings; for the day, like the donut
+  path_meeting_join: { who: 'mueller', carries: 'smoothie', days: 0 },
+  // Jürgen talked into silence: the headphones stay on until he leans on
+  // Müller's desk ('Die Kopfhörer sitzen noch.')
+  path_juergen_nc: { who: 'mueller', wears: 'headphones', days: 4 },
+  // the button broken off and tea instead, until somebody sees the mug ('Du
+  // wirst mit deiner Teetasse gesehen.')
+  path_sticky_tea: { who: 'mueller', carries: 'tea', days: 4 },
+  // the board's buffet: a fat stain of remoulade on the shirt, for the day
+  path_cat_eat: { who: 'mueller', wears: 'stain' },
+  // the stress ball on the nose: Markus wears an enormous plaster until he
+  // comes with his form
+  path_markus_hit: { who: 'markus', wears: 'plaster', days: 4 },
+  // handed the manual, Kevin carries it until he knows page 103 by heart
+  path_kevin_manual: { who: 'kevin', carries: 'manual', days: 4 },
+  // listened to the lawn mower: Jürgen lurks at the water dispenser with his
+  // mug for the heat pump, until he has told it ('Jürgen lauert schon')
+  path_juergen_listen: { who: 'juergen', waits: ['cooler', 'drink', 'mug', { dx: 14, dy: 4, dir: -1 }], days: 4 },
+  // the new controller followed Müller to his place and stays there, beside
+  // the desk, until he asks him to lunch ('Einfach da')
+  path_newbie_friend: { who: 'newbie', waits: ['muellerSeat', 'idle', null, { dx: 52, dy: 1, dir: -1 }], days: 4 },
+  // listened to the funeral speech for the cactus: Gabi waits for him beside
+  // the fridge, until she jumps out with the empty pot ('Sie hat auf dich
+  // gewartet'); the scene stands her where she waited, a step further out
+  path_gabi_listen: { who: 'gabi', lurks: ['fridge', 'idle', null, { dx: -33, dy: -1, dir: 1 }], days: 4 },
+  // only hot water, he said: Frau Elster stands by the machine with her
+  // clipboard and watches the door ('lauert dir wieder auf')
+  path_elster_audit_lie: { who: 'elster', lurks: ['coffee', 'idle', 'clipboard', { dx: -20, dy: -1, dir: 1 }], days: 4 },
+
+  // ---- at the IT floor's rack, where Kevin asked about the little man ----
+  // Both only in the follow-up's scene: its answers eat the pralines or tear
+  // the rolls down.
+  // the e-mail goblin: what the follow-up finds behind the rack
+  path_kevin_kobold: { thing: 'goblinPlate', at: 'rack', after: 'scene' },
+  // the lesson taken to heart: the follow-up finds the toilet rolls on the fans
+  path_kevin_explain: { thing: 'fanRolls', at: 'rack', after: 'scene' },
+
+  // ---- Müller's desk ----
+  // the remark about Sabine's chewing: her threat on his keyboard, eaten or
+  // thrown away in the follow-up
+  path_chewing_rude: { thing: 'banana', at: 'muellerSeat', after: 'scene' },
+};

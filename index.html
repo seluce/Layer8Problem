@@ -235,7 +235,12 @@
 
     <div class="flex-1 flex flex-col lg:flex-row gap-4 min-h-0 mb-4 overflow-hidden">
 
-        <div id="terminal" class="flex-2 neon-box panel-sunken terminal-screen p-4 md:p-6 overflow-y-auto flex flex-col relative min-h-[300px] shrink-0">
+        <!-- isolate: the pixel stage's frame sits at z-index -1, under the
+             content and above this panel's own background. -->
+        <div id="terminal" class="flex-2 neon-box panel-sunken terminal-screen p-4 md:p-6 overflow-y-auto flex flex-col relative isolate min-h-[300px] shrink-0">
+            <!-- The pixel stage (src/engine/engine_stage.js, stage/), drawn
+                 behind the content while it runs; app.css sizes it. -->
+            <div id="stage-frame" aria-hidden="true"><canvas id="stage-canvas"></canvas></div>
             <!-- Above the terminal's content and see-through for the pointer: the
                  content's opacity makes it a layer that painted over the
                  station button's hit area, and the line itself must not

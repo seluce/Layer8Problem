@@ -141,13 +141,38 @@
         })
     );
 
+    // With the pixel stage on (engine_stage.js) the card leaves the middle of
+    // the terminal to the scene: on a wide screen it stands along the foot,
+    // the full width, text on the left and the options on the right. Whole
+    // class names in both branches - Tailwind reads the source.
+    const onStage = $derived(state.stageLive);
+    const CARD       = 'w-full max-w-2xl text-left fade-in p-4 md:p-6 rounded-xl shadow-2xl mx-auto my-auto shrink-0';
+    const CARD_STAGE = 'w-full max-w-2xl lg:max-w-none text-left fade-in p-4 lg:p-3 rounded-xl shadow-2xl mx-auto my-auto lg:mb-0 shrink-0';
+    const HEAD       = 'flex items-center gap-3 mb-4 md:mb-6 border-b border-slate-600 pb-3 md:pb-4';
+    const HEAD_STAGE = 'flex items-center gap-3 mb-4 lg:mb-2 border-b border-slate-600 pb-3 lg:pb-2';
+    const BODY_STAGE = 'lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start';
+    const PROSE       = 'flex gap-4 md:gap-6 items-center mb-8';
+    const PROSE_STAGE = 'flex gap-4 items-center mb-8 lg:mb-0';
+    const TITLE       = 'text-xl md:text-2xl font-bold text-slate-100 wrap-break-word';
+    const TITLE_STAGE = 'text-xl lg:text-lg font-bold text-slate-100 wrap-break-word';
+    const BOX       = 'flex-1 min-w-0 bg-black/40 p-5 rounded-lg border-l-4 shadow-inner';
+    const BOX_STAGE = 'flex-1 min-w-0 bg-black/40 p-5 lg:p-3 rounded-lg border-l-4 shadow-inner';
+    const TEXT       = 'italic text-slate-300 text-lg leading-relaxed font-serif break-words hyphens-auto';
+    const TEXT_STAGE = 'italic text-slate-300 text-lg lg:text-base leading-relaxed font-serif break-words hyphens-auto';
+    const PORTRAIT       = 'hidden sm:flex shrink-0 w-28 h-28 md:w-32 md:h-32';
+    const PORTRAIT_STAGE = 'hidden sm:flex shrink-0 w-28 h-28 lg:w-20 lg:h-20';
+    const INITIALS       = 'w-14 h-14 rounded-full bg-slate-700 border border-slate-500 flex items-center justify-center text-xl font-black text-slate-200';
+    const INITIALS_STAGE = 'w-14 h-14 lg:w-9 lg:h-9 rounded-full bg-slate-700 border border-slate-500 flex items-center justify-center text-xl lg:text-sm font-black text-slate-200';
+    const EXTRA       = 'mt-5 w-full flex justify-end items-center gap-2 border-t border-slate-800 pt-4';
+    const EXTRA_STAGE = 'mt-5 lg:mt-2 w-full flex justify-end items-center gap-2 border-t border-slate-800 pt-4 lg:pt-2';
+
     const LOCKED_CLASS = 'w-full text-left p-2.5 rounded-sm border border-red-900 bg-slate-950 text-slate-400 cursor-not-allowed flex justify-between items-center';
     const OPEN_CLASS   = 'w-full text-left p-2.5 rounded-sm border border-slate-600 bg-slate-800 hover:bg-slate-700 hover:border-slate-400 hover:text-white transition-all text-slate-200 font-bold shadow-md flex justify-between items-center group';
 </script>
 
-<div class="w-full max-w-2xl text-left fade-in {style.bg} border {style.border} p-4 md:p-6 rounded-xl shadow-2xl mx-auto my-auto shrink-0">
+<div class="{onStage ? CARD_STAGE : CARD} {style.bg} border {style.border}">
 
-    <div class="flex items-center gap-3 mb-4 md:mb-6 border-b border-slate-600 pb-3 md:pb-4">
+    <div class={onStage ? HEAD_STAGE : HEAD}>
         <!-- Every header type carries a drawn icon now; the emoji in the table
              above is only the fallback for a missing file. The four action
              pools share theirs with the button bar, so an action looks the
@@ -161,7 +186,7 @@
         {/if}
         <div class="flex flex-col min-w-0">
             <span class="{style.color} font-black uppercase tracking-widest text-sm wrap-break-word">{t(style.name)}</span>
-            <h2 class="text-xl md:text-2xl font-bold text-slate-100 wrap-break-word">{ev.title}</h2>
+            <h2 class={onStage ? TITLE_STAGE : TITLE}>{ev.title}</h2>
         </div>
         <!-- A scene that follows from an earlier decision says so - that it
              goes on, not with what. self-start puts it level with the
@@ -185,7 +210,8 @@
         </div>
     {/if}
 
-    <div class="flex gap-4 md:gap-6 items-center mb-8">
+    <div class={onStage ? BODY_STAGE : ''}>
+    <div class={onStage ? PROSE_STAGE : PROSE}>
         <!-- min-w-0 is load-bearing. A flex child keeps min-width:auto, so it
              refuses to shrink below its longest unbreakable word - and
              overflow-wrap:break-word does not lower that minimum, it only
@@ -194,12 +220,12 @@
              this box to 887px inside a 275px parent on a phone. body carries
              overflow-hidden, so nothing scrolled: half the sentence was
              simply gone, at 0 errors and 0 warnings. -->
-        <div class="flex-1 min-w-0 bg-black/40 p-5 rounded-lg border-l-4 {style.border} shadow-inner">
-            <p class="italic text-slate-300 text-lg leading-relaxed font-serif break-words hyphens-auto">{#each paragraphs as line, i}{#if i > 0}<br>{/if}{line}{/each}</p>
+        <div class="{onStage ? BOX_STAGE : BOX} {style.border}">
+            <p class={onStage ? TEXT_STAGE : TEXT}>{#each paragraphs as line, i}{#if i > 0}<br>{/if}{line}{/each}</p>
         </div>
 
         {#if portrait}
-            <div class="hidden sm:flex shrink-0 w-28 h-28 md:w-32 md:h-32 bg-slate-900 border border-slate-600 rounded-xl shadow-lg overflow-hidden items-center justify-center">
+            <div class="{onStage ? PORTRAIT_STAGE : PORTRAIT} bg-slate-900 border border-slate-600 rounded-xl shadow-lg overflow-hidden items-center justify-center">
                 {#if portrait.img}
                     <img src={portrait.img} class="w-full h-full object-cover scale-110" alt={portrait.name}>
                 {:else}
@@ -207,8 +233,8 @@
                 {/if}
             </div>
         {:else if ev.charName}
-            <div class="hidden sm:flex shrink-0 w-28 h-28 md:w-32 md:h-32 bg-slate-900 border border-slate-600 rounded-xl shadow-lg flex-col items-center justify-center gap-1.5 px-1">
-                <div class="w-14 h-14 rounded-full bg-slate-700 border border-slate-500 flex items-center justify-center text-xl font-black text-slate-200">{initials}</div>
+            <div class="{onStage ? PORTRAIT_STAGE : PORTRAIT} bg-slate-900 border border-slate-600 rounded-xl shadow-lg flex-col items-center justify-center gap-1.5 px-1">
+                <div class={onStage ? INITIALS_STAGE : INITIALS}>{initials}</div>
                 <span class="text-[0.625rem] text-slate-400 font-mono text-center leading-tight">{ev.charName}</span>
             </div>
         {/if}
@@ -265,7 +291,7 @@
         {/each}
 
         {#if showExcuse || canRead}
-            <div class="mt-5 w-full flex justify-end items-center gap-2 border-t border-slate-800 pt-4">
+            <div class={onStage ? EXTRA_STAGE : EXTRA}>
                 {#if showExcuse}
                     <button onclick={() => engine.openExcuseModal()}
                             class="px-3 py-2 bg-slate-800/80 border border-slate-700 text-xs font-bold text-slate-300 rounded-lg hover:bg-slate-700 hover:text-white transition-all flex items-center gap-2">
@@ -275,5 +301,6 @@
                 {#if canRead}<ReadButton />{/if}
             </div>
         {/if}
+    </div>
     </div>
 </div>

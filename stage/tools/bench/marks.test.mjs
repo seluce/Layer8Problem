@@ -1,0 +1,748 @@
+// What decisions leave behind (src/traces/marks.js): every trace line names a
+// flag an answer of the game sets, a place and a thing or a person the stage
+// can draw; a line stands from the answer until the follow-up's scene has
+// closed, and on later mornings while the follow-up has not been played.
+// node tools/bench/marks.test.mjs   (exit code 1 on a failure)
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+// the art needs a canvas to load: one that records what is painted on it
+const noop = () => {};
+const painted = [];
+const ctx = new Proxy({ fillRect(x, y, w, h) { painted.push({ x, y, w, h, col: ctx.fillStyle }); } }, { get: (o, k) => k in o ? o[k] : (k === 'createImageData' || k === 'getImageData' ? (w, h) => ({ data: new Uint8ClampedArray(Math.max(1, w * h * 4)) }) : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop: noop }) : k === 'measureText' ? () => ({ width: 0 }) : noop), set: (o, k, v) => { o[k] = v; return true; } });
+const el = () => ({ width: 320, height: 180, style: {}, getContext: () => ctx, getBoundingClientRect: () => ({ width: 640, height: 360 }), addEventListener: noop, classList: { add: noop, remove: noop, toggle: noop } });
+globalThis.window = { addEventListener: noop, devicePixelRatio: 1 };
+globalThis.document = { createElement: el, getElementById: el };
+let seed = 7 >>> 0;
+Math.random = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+const { CH } = await import('../../src/sim/state.js');
+const { setDay, setFlags } = await import('../../src/week/calendar.js');
+const { freshen, freshState } = await import('../../src/core/fresh.js');
+const { PLACES } = await import('../../src/sim/places.js');
+const { HOUSE, EXTRA_IDS } = await import('../../src/sim/offstage.js');
+const { WALKONS } = await import('../../src/sim/walkons.js');
+const { MARK_LINES, MARK_POOLS, MARK_SCENES } = await import('../../src/traces/lines/index.js');
+const { CHAIN } = await import('../../src/traces/chain.js');
+const MK = await import('../../src/traces/marks.js');
+const { stepMarks } = await import('../../src/sim/marked.js');
+const { THINGS } = await import('../../src/art/things.js');
+const { WEARS, TONES, markItems, marks_draw, shownThings, spotsOf, morningLook, MORNING_LOOK } = await import('../../src/render/marks.js');
+const { anchorOf } = MK;
+const { director } = await import('../../src/render/camera.js');
+const { env, S } = await import('../../src/sim/state.js');
+const { RACK_X } = await import('../../src/art/floors.js');
+const { PRESSED, heldBy, armsFor } = await import('../../src/art/figures.js');
+const stage = await import('../../src/stage.js');
+const { computeChain, chainSource } = await import('../make-chain.mjs');
+const { stepFrame } = await import('../../src/sim/loop.js');
+const { render, setCam, fade } = await import('../../src/render/live.js');
+const { worldY } = await import('../../src/sim/places.js');
+// the page installs the drawing of the traces (src/main.js); the bench does it here
+const { hooks } = await import('../../src/core/hooks.js');
+const { TRACE_DRAWING } = await import('../../src/render/traces.js');
+Object.assign(hooks, TRACE_DRAWING);
+
+let failures = 0;
+const check = (name, f) => { try { f(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message.split('\n').slice(0, process.env.LONG ? 30 : 1).join(' | ')); } };
+const reset = () => { MK.markNewDay([]); setFlags({}); };
+// a line standing as it would after its answer: live, or for one that comes
+// `from` a later morning, on that morning
+const show = f => { const n = MARK_LINES[f].from; if (n) { setDay(n); setFlags({ [f]: 1 }); } else MK.MARKS.live[f] = true; };
+const FLAGS = Object.keys(MARK_LINES);
+
+// ---------- the lines ----------
+const de = await computeChain(FLAGS, 'de'), en = await computeChain(FLAGS, 'en');
+check('src/traces/chain.js is what tools/make-chain.mjs makes of both trees', () => {
+  assert.deepEqual(de, en);
+  assert.equal(fs.readFileSync(new URL('../../src/traces/chain.js', import.meta.url), 'utf8'), chainSource(de));
+});
+check('every line names a flag that an answer of the game sets', () => assert.deepEqual(FLAGS.filter(f => !CHAIN[f]?.by.length), []));
+// a thing named twice in the table is not refused: the object keeps the
+// second and the first line drawing it draws somebody else's thing. The
+// corridor's cable tape took the name of rack 3's and stood on four other
+// lines' pixels before an overlap check happened to see it
+check('no thing is named twice in art/things.js', () => {
+  const src = fs.readFileSync(new URL('../../src/art/things.js', import.meta.url), 'utf8');
+  const body = src.slice(src.indexOf('export const THINGS = {'));
+  const names = [...body.matchAll(/^  ([A-Za-z]\w*): \{/gm)].map(m => m[1]);
+  assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
+  assert.equal(names.length, Object.keys(THINGS).length, 'every thing in the table is found in the source');
+});
+check('no flag has a line in two pools', () => {
+  const n = Object.values(MARK_POOLS).reduce((k, t) => k + Object.keys(t).length, 0);
+  assert.equal(n, FLAGS.length);
+});
+check('no line for a flag a hand-made trace already plays or draws', () => {
+  // both halves: the drawing of path_overheat_co2 (the frosted Berta) lives
+  // in render/traces alone
+  const own = new Set();
+  for (const d of ['../../src/traces/', '../../src/render/traces/']) {
+    const dir = new URL(d, import.meta.url);
+    for (const f of fs.readdirSync(dir)) if (f.endsWith('.js') && !['marks.js', 'chain.js', 'index.js'].includes(f)) for (const m of fs.readFileSync(new URL(f, dir), 'utf8').matchAll(/'([a-z0-9_]+)'/g)) own.add(m[1]);
+  }
+  assert.ok(own.has('path_overheat_co2'));
+  assert.deepEqual(FLAGS.filter(f => own.has(f)), []);
+});
+const KEYS = new Set(['thing', 'at', 'rack', 'dx', 'who', 'wears', 'carries', 'waits', 'lurks', 'keeps', 'days', 'later', 'after', 'from', 'until']);
+const { LURK } = await import('../../src/week/week.js');
+const { ROUNDS } = await import('../../src/sim/guests.js');
+const { placeNamed } = await import('../../src/sim/places.js');
+const LATER = new Set(['thing', 'at', 'rack', 'dx']);
+const FIG = fs.readFileSync(new URL('../../src/art/figures.js', import.meta.url), 'utf8');
+const PROP_BODY = FIG.slice(FIG.indexOf('export function prop(kind'), FIG.indexOf('\n}\n', FIG.indexOf('export function prop(kind')));
+const PROP_CASES = [...PROP_BODY.matchAll(/case '([a-zA-Z]+)':/g)].map(m => m[1]);
+const PROPS = new Set(PROP_CASES);
+// the poses a guest's stop may name (tools/bench/guests.test.mjs reads them the same way)
+const ARMS = new Set(['idle', ...[...FIG.slice(FIG.indexOf('export function armsFor'), FIG.indexOf('export function prop(')).matchAll(/case '(\w+)'/g)].map(m => m[1])]);
+check('every thing for the hand is drawn once: a second case of the same name is never reached', () => assert.deepEqual(PROP_CASES.filter((k, i) => PROP_CASES.indexOf(k) !== i), []));
+const PEOPLE = id => (!!CH[id] && id !== 'dog') || EXTRA_IDS.includes(id) || !!WALKONS[id];
+check('every line is a thing at a place or something about a person, and the stage can draw it', () => {
+  const bad = [];
+  for (const [f, l] of Object.entries(MARK_LINES)) {
+    for (const k of Object.keys(l)) if (!KEYS.has(k)) bad.push(`${f}: key ${k}`);
+    if (!!l.thing === !!l.who) bad.push(`${f}: a thing or a person, one of them`);
+    if (l.thing) {
+      if (!THINGS[l.thing]) bad.push(`${f}: no thing ${l.thing}`);
+      if (!PLACES[l.at]) bad.push(`${f}: no place ${l.at}`);
+      if (l.rack !== undefined && !(PLACES[l.at]?.floor === 'ug' && Number.isInteger(l.rack) && l.rack >= 1 && l.rack <= RACK_X.length)) bad.push(`${f}: rack ${l.rack}`);
+    }
+    if (l.who) {
+      if (!PEOPLE(l.who)) bad.push(`${f}: nobody ${l.who}`);
+      if ([l.wears, l.carries, l.waits, l.lurks].filter(Boolean).length !== 1) bad.push(`${f}: wears, carries, waits or lurks, one of them`);
+      if (l.lurks) {
+        // a spot on the IT floor: [place, pose, in the hand, { dx, dy, dir }]
+        const [place, pose, inHand, o = {}] = l.lurks;
+        if (!LURK[l.who]) bad.push(`${f}: only a person of the IT floor's script with hours in LURK lurks (week/week.js), not ${l.who}`);
+        if (placeNamed(place)?.floor !== 'og2') bad.push(`${f}: no place ${place} on the IT floor`);
+        if (!ARMS.has(pose)) bad.push(`${f}: no pose ${pose}`);
+        if (inHand !== null && !PROPS.has(inHand)) bad.push(`${f}: cannot hold ${inHand}`);
+        if (Object.keys(o).some(k => !['dx', 'dy', 'dir'].includes(k))) bad.push(`${f}: lurks ${Object.keys(o)}`);
+      }
+      if (l.waits) {
+        // a stop like a guest's home: [place, pose, in the hand, { dx, dy, dir, sit }]
+        const [place, pose, inHand, o = {}] = l.waits;
+        if (!ROUNDS[l.who]?.home) bad.push(`${f}: only a guest of the house waits somewhere (sim/guests.js), not ${l.who}`);
+        if (!placeNamed(place)) bad.push(`${f}: no place ${place}`);
+        if (!ARMS.has(pose)) bad.push(`${f}: no pose ${pose}`);
+        if (inHand !== null && !PROPS.has(inHand)) bad.push(`${f}: cannot hold ${inHand}`);
+        if (Object.keys(o).some(k => !['dx', 'dy', 'dir', 'sit'].includes(k))) bad.push(`${f}: waits ${Object.keys(o)}`);
+      }
+      if (l.wears && !WEARS[l.wears]) bad.push(`${f}: cannot wear ${l.wears}`);
+      if (l.carries && !PROPS.has(l.carries)) bad.push(`${f}: cannot carry ${l.carries}`);
+    }
+    if (l.days !== undefined && !(Number.isInteger(l.days) && l.days >= 0 && l.days <= MK.DAYS)) bad.push(`${f}: days ${l.days}`);
+    if (l.later !== undefined) {
+      if (!l.who) bad.push(`${f}: later is for a person's line`);
+      for (const k of Object.keys(l.later)) if (!LATER.has(k)) bad.push(`${f}: later.${k}`);
+      if (!THINGS[l.later.thing] || !PLACES[l.later.at]) bad.push(`${f}: later is a thing at a place`);
+    }
+    if (l.keeps !== undefined && l.keeps !== true) bad.push(`${f}: keeps is true or absent`);
+    if (l.after !== undefined && (![true, 'scene'].includes(l.after) || !CHAIN[f]?.then.length || l.from || l.until)) bad.push(`${f}: after is true or 'scene', has a follow-up, and goes without from and until`);
+    if (l.after === 'scene' && l.keeps) bad.push(`${f}: what stands for the scene alone does not keep`);
+    if (l.from !== undefined && !(Number.isInteger(l.from) && l.from >= 1 && l.from <= (l.days ?? MK.DAYS))) bad.push(`${f}: from ${l.from}`);
+    if (l.until !== undefined && !(Array.isArray(l.until) && l.until.length && l.until.every(id => CHAIN[f]?.then.includes(id)))) bad.push(`${f}: until names follow-ups of its flag`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+// what an opening shows (lines/scenes.js): a thing at a place, keyed by an
+// event the chain knows (it sets a flag with a line, or follows from one)
+check('what an opening shows is a thing at a place, for an event of the chain', () => {
+  const bad = [], events = new Set(Object.values(CHAIN).flatMap(c => [...c.by.map(([id]) => id), ...c.then]));
+  for (const [id, s] of Object.entries(MARK_SCENES)) {
+    if (Object.keys(s).some(k => !['thing', 'at', 'dx'].includes(k))) bad.push(`${id}: keys ${Object.keys(s)}`);
+    if (!THINGS[s.thing]) bad.push(`${id}: no thing ${s.thing}`);
+    if (!PLACES[s.at]) bad.push(`${id}: no place ${s.at}`);
+    if (!events.has(id)) bad.push(`${id}: no event of the chain`);
+  }
+  assert.ok(Object.keys(MARK_SCENES).length, 'the bench has an opening that shows something');
+  assert.deepEqual(bad, []);
+});
+
+// ---------- when a line stands ----------
+const pick = (keeps) => FLAGS.find(f => !!MARK_LINES[f].keeps === keeps && CHAIN[f].then.length);
+const plain = pick(false), kept = pick(true);
+check('the bench has a line that keeps and one that does not', () => assert.ok(plain && kept));
+reset();
+check('nothing stands before its answer', () => assert.deepEqual(FLAGS.filter(MK.markOn), []));
+const [ev, at] = CHAIN[plain].by[0];
+MK.markAnswer(ev, { index: typeof at === 'number' ? at + 1 : 'res_other' });
+check('another answer of the same event leaves nothing', () => assert.equal(MK.markOn(plain), false));
+MK.markAnswer(ev, typeof at === 'number' ? { index: at } : { result: at });
+check('the answer sets it standing at once', () => assert.equal(MK.markOn(plain), true));
+MK.markClose(ev);
+check('it stays when its own scene closes', () => assert.equal(MK.markOn(plain), true));
+MK.markClose(CHAIN[plain].then[0]);
+check('and goes when the scene that follows from it has closed', () => assert.equal(MK.markOn(plain), false));
+const [kev, kat] = CHAIN[kept].by[0];
+MK.markAnswer(kev, typeof kat === 'number' ? { index: kat } : { result: kat }); MK.markClose(CHAIN[kept].then[0]);
+check('a line that keeps stays after the follow-up', () => assert.equal(MK.markOn(kept), true));
+
+// on a later morning, from the flag's age
+reset(); setDay(2); setFlags({ [plain]: 2, [kept]: 1 });
+check('the next morning it stands from the flag', () => assert.deepEqual([MK.markOn(plain), MK.markOn(kept)], [true, true]));
+MK.MARKS.seen = [CHAIN[plain].then[0], CHAIN[kept].then[0]];
+check('unless the follow-up was played on an earlier day; what keeps stays', () => assert.deepEqual([MK.markOn(plain), MK.markOn(kept)], [false, true]));
+reset(); setDay(4); setFlags({ [plain]: 1 });
+check(`by default it stands all week: ${MK.DAYS} mornings after Monday is Friday`, () => assert.equal(MK.markOn(plain), true));
+MARK_LINES[plain].days = 1; setDay(2); setFlags({ [plain]: 1 });
+check('a line with fewer days is gone after them', () => assert.equal(MK.markOn(plain), false));
+delete MARK_LINES[plain].days;
+reset(); setDay(1); setFlags({ [plain]: true });
+check('outside a week (the day mode) a flag brings no morning', () => assert.equal(MK.markOn(plain), false));
+reset(); MK.MARKS.live[plain] = true; MK.MARKS.ended[kept] = true; freshState.dirty = true; freshen();
+check('a new day forgets what stood and ended on the last one', () => assert.deepEqual([MK.MARKS.live, MK.MARKS.ended], [{}, {}]));
+
+// what an opening shows stands while its scene is open, and an answer's
+// thing on its spot takes over from it (B-OSS 1: 0 blocks it in, 1 tapes
+// it, 2 leaves a note and sets no flag)
+{
+  const id = 'sq_parking_1', on = () => shownThings().map(m => m.flag).filter(f => f === id || f.startsWith('sq_parking_2'));
+  reset();
+  check('nothing of an opening stands before its scene', () => assert.deepEqual(on(), []));
+  MK.markOpen(id);
+  check('it stands while its scene is open', () => assert.deepEqual(on(), [id]));
+  MK.markAnswer(id, { index: 1 });
+  check('an answer whose line takes its spot takes over from it', () => assert.deepEqual(on(), ['sq_parking_2_taped']));
+  reset(); MK.markOpen(id); MK.markAnswer(id, { index: 2 });
+  check('after an answer that sets no flag it stands on', () => assert.deepEqual(on(), [id]));
+  MK.markClose(id);
+  check('until its scene closes', () => assert.deepEqual(on(), []));
+  MK.markOpen(id); MK.markNewDay([]);
+  check('and a new day has no scene open', () => assert.deepEqual(on(), []));
+  reset();
+}
+
+// ---------- through the stage's door ----------
+reset();
+stage.startDay({ dayIndex: 2, storyFlags: {}, seen: [] });
+const answerOf = f => { const [e, k] = CHAIN[f].by[0]; return [e, typeof k === 'number' ? { pool: 'server', index: k } : { pool: 'server', result: k }]; };
+{
+  const [e, info] = answerOf(plain);
+  stage.event('open', e, { pool: 'server' }); stage.event('answer', e, info);
+  check('stage.event(answer) stands the line up', () => assert.equal(MK.markOn(plain), true));
+  stage.advance(5);
+  const next = CHAIN[plain].then[0];
+  stage.event('open', next, { pool: 'server' });
+  check('it is there in the follow-up\'s scene', () => assert.equal(MK.markOn(plain), true));
+  stage.advance(5);
+  check('and gone once the player goes on from it', () => assert.equal(MK.markOn(plain), false));
+}
+{
+  // a line that waits for its follow-up: the stage's open is what starts it
+  const f = FLAGS.find(x => MARK_LINES[x].after), [e, info] = answerOf(f), next = CHAIN[f].then[0];
+  stage.event('open', e, { pool: 'server' }); stage.event('answer', e, info); stage.advance(5);
+  check('stage.event(open) of the follow-up stands an `after` line up', () => {
+    assert.equal(MK.markOn(f), false);
+    stage.event('open', next, { pool: 'server' }); assert.equal(MK.markOn(f), true);
+    stage.advance(5); assert.equal(MK.markOn(f), true);
+  });
+}
+stage.startDay({ dayIndex: 3, storyFlags: { [plain]: 2 }, seen: [CHAIN[plain].then[0]] });
+check('startDay hands the played events over', () => assert.equal(MK.markOn(plain), false));
+stage.startDay({ dayIndex: 3, storyFlags: { [plain]: 2 }, seen: [] });
+check('and without them the morning shows it', () => assert.equal(MK.markOn(plain), true));
+MK.MARKS.ended[plain] = true; stage.startDay({ dayIndex: 3, storyFlags: { [plain]: 2 }, seen: [] });
+check('startDay forgets what ended yesterday even if no step of a day ran between', () => assert.equal(MK.markOn(plain), true));
+
+// ---------- the lines among each other ----------
+// Two lines of the same scene are answers that exclude each other and may
+// share a spot. Lines of different scenes can stand on the same morning, and
+// one of them would hide the other without a sound (render/marks.js), so the
+// room is laid out to keep them apart.
+// every form a thing stands in, with the scenes it belongs to: a line's own
+// and its `later` by the events that set its flag, and what an opening shows
+// by that opening
+const FORMS = [
+  ...Object.entries(MARK_LINES).flatMap(([f, l]) => [l.thing ? l : null, l.later].filter(Boolean).map(form => ({ f, scenes: CHAIN[f].by.map(([id]) => id), form }))),
+  ...Object.entries(MARK_SCENES).map(([id, form]) => ({ f: id, scenes: [id], form })),
+];
+check('lines of different scenes never share a spot', () => {
+  const owner = {}, bad = [];
+  for (const { f, scenes, form } of FORMS) {
+    for (const k of spotsOf(form)) {
+      for (const [g, other] of owner[k] || []) if (!other.some(id => scenes.includes(id))) bad.push(`${k}: ${g} and ${f}`);
+      (owner[k] ||= []).push([f, scenes]);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+// and the spots are laid out right: what two lines of different scenes draw
+// does not overlap, pixel for pixel, at three moments of their motion and in
+// every state a thing draws: the bar of chocolate the first day and melted
+// after, the one post-it and the six once the follow-up has come. A thing
+// that covers (the powder, the dust) lies under the others by design
+const STATES = [{ live: true, age: 0, followed: false }, { live: false, age: 1, followed: false }, { live: false, age: 2, followed: false }, { live: false, age: 2, followed: true }];
+const pixelsOf = form => {
+  const a = anchorOf(form), px = new Set();
+  for (const t of [0, 0.37, 0.71]) for (const st of STATES) {
+    painted.length = 0; THINGS[form.thing].draw(a.x, a.y, t, st);
+    for (const r of painted) for (let x = Math.floor(r.x); x < r.x + r.w; x++) for (let y = Math.floor(r.y); y < r.y + r.h; y++) px.add(`${a.floor}:${x}:${y}`);
+  }
+  return px;
+};
+check('nor do they draw over each other', () => {
+  const drawn = [], bad = [];
+  for (const { f, scenes, form } of FORMS) if (!THINGS[form.thing].cover) drawn.push({ f, scenes, px: pixelsOf(form) });
+  for (const [i, a] of drawn.entries()) for (const b of drawn.slice(i + 1)) {
+    if (a.scenes.some(id => b.scenes.includes(id))) continue;
+    const n = [...a.px].filter(k => b.px.has(k)).length;
+    if (n) bad.push(`${a.f} and ${b.f}: ${n} pixels`);
+  }
+  assert.deepEqual(bad, []);
+});
+// nor on what a hand-made trace paints on the IT floor (render/traces): the
+// revolt's beans stand left of the machine for good, and the first place of
+// the salesman's chrome machine stood on them without any check seeing it.
+// Each trace file is painted through its hooks at the ages its flags can
+// have, less what it paints with no flag set; a line of the same scene may
+// lie on its own trace
+const { W } = await import('../../src/sim/state.js');
+const { DESKS } = await import('../../src/sim/state.js');
+const HAND = [];
+{
+  const dir = new URL('../../src/render/traces/', import.meta.url), power = W.power;
+  W.power = 0;
+  const paintHand = (draw, flags, age) => {
+    const px = new Set();
+    setDay(9); setFlags(Object.fromEntries(flags.map(f => [f, 10 - age])));
+    for (const t of [0, 0.37, 0.71, 3.2, 6.4]) {
+      painted.length = 0;
+      draw.display?.(109, 88, t); draw.back?.(t); draw.front?.(t);
+      const items = []; draw.items?.(items, t); for (const [, f] of items) f();
+      for (const d of DESKS) draw.desk?.(d, t);
+      for (const r of painted) for (let x = Math.floor(r.x); x < r.x + r.w; x++) for (let y = Math.floor(r.y); y < r.y + r.h; y++) px.add(`og2:${x}:${y}`);
+    }
+    return px;
+  };
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js') && f !== 'index.js')) {
+    const name = f.slice(0, -3), draw = (await import(new URL(f, dir)))[`${name}_draw`];
+    const flags = [...new Set([...fs.readFileSync(new URL(f, dir), 'utf8').matchAll(/'([a-z][a-z0-9]*_[a-z0-9_]+)'/g)].map(m => m[1]))];
+    const bare = paintHand(draw, [], 1), px = new Set();
+    for (let age = 1; age <= 6; age++) for (const k of paintHand(draw, flags, age)) if (!bare.has(k)) px.add(k);
+    HAND.push({ name, px });
+    // and what it paints with no flag set at all: the new copier's box stands
+    // in the corridor until somebody builds it, and a line behind it is gone
+    if (bare.size) HAND.push({ name, px: bare, bare: true });
+  }
+  W.power = power; setDay(0); setFlags({});
+}
+check('nor on what a hand-made trace paints on the IT floor', () => {
+  assert.ok(HAND.find(h => h.name === 'cof_revolte_1')?.px.size > 200, 'the revolt\'s beans are seen');
+  const bad = [];
+  for (const { f, scenes, form } of FORMS) {
+    if (THINGS[form.thing].cover || anchorOf(form).floor !== 'og2') continue;
+    const px = pixelsOf(form);
+    for (const h of HAND) if (!scenes.includes(h.name)) { const n = [...px].filter(k => h.px.has(k)).length; if (n) bad.push(`${f} on ${h.name}${h.bare ? ' (with no flag set)' : ''}: ${n} pixels`); }
+  }
+  assert.deepEqual(bad, []);
+});
+// a thing may draw a piece of furniture in its own state (`replaces`): the
+// kitchen's standing table sawn down or kicked in. The floor then leaves its
+// own out, and only while the thing is shown
+const { ITEM_DRAW, addItems } = await import('../../src/art/furniture.js');
+// the gala adds its furniture through addItems, which refuses a name already
+// taken: Object.assign put the gala's standing table in the kitchen
+check('a second drawing under a name already taken is refused', () => assert.throws(() => addItems({ desk() {} }, { desk: 1 }), /drawn twice/));
+const { KTABLE } = await import('../../src/sim/state.js');
+const LIVE_SRC = fs.readFileSync(new URL('../../src/render/live.js', import.meta.url), 'utf8');
+const { STOREYS } = await import('../../src/art/floors.js');
+// the IT floor tags its table in render/live.js, the other floors their
+// items in art/floors.js; a thing stands where the piece it replaces stands
+const PIECES = Object.entries(STOREYS).flatMap(([fl, s]) => (Array.isArray(s.items) ? s.items : []).filter(i => i.piece).map(i => ({ fl, ...i })));
+check('what replaces a piece of furniture names one the floor tags, and stands where it stands', () => {
+  const bad = [];
+  for (const { f, form } of FORMS) {
+    const r = THINGS[form.thing].replaces;
+    if (!r) continue;
+    const a = anchorOf(form), it = PIECES.find(i => i.piece === r);
+    if (r === 'ktable') {
+      if (!LIVE_SRC.includes(`piece: '${r}'`)) bad.push(`${f}: nothing on the floor is tagged ${r}`);
+      if (a.x !== KTABLE.x) bad.push(`${f}: at x ${a.x}, the table at ${KTABLE.x}`);
+    } else if (!it) bad.push(`${f}: nothing on the floor is tagged ${r}`);
+    else if (it.fl !== a.floor || Math.abs(a.x - it.x) > 40) bad.push(`${f}: at ${a.floor} ${a.x}, the ${r} at ${it.fl} ${it.x}`);
+  }
+  assert.ok(FORMS.some(({ form }) => THINGS[form.thing].replaces && anchorOf(form).floor !== 'og2'), 'the bench has a thing that replaces off the IT floor');
+  assert.deepEqual(bad, []);
+});
+check('the floor leaves out the table a trace draws in its own state, and only then', () => {
+  const keep = ITEM_DRAW.kitchentable; let n = 0;
+  ITEM_DRAW.kitchentable = it => { n++; keep(it); };
+  const count = f => { reset(); if (f) show(f); stepMarks(); n = 0; setCam(150, worldY('og2', 110), 2.4, 2.5, true); render(0); return n; };
+  try {
+    assert.deepEqual([count(null) > 0, count('path_table_kick'), count('path_table_coaster'), count('path_table_screw') > 0], [true, 0, 0, true]);
+  } finally { ITEM_DRAW.kitchentable = keep; reset(); }
+});
+// and so does another floor: the sick colleague's desk on the third, Müller's
+// car in the car park, for an answer's line and for an opening alike
+check('another floor leaves out its piece the same way, and only then', () => {
+  const keepDesk = ITEM_DRAW.desk, keepCar = ITEM_DRAW.car; let n = 0;
+  ITEM_DRAW.desk = (it, p) => { if (it.piece === 'sitStandDesk') n++; keepDesk(it, p); };
+  ITEM_DRAW.car = (it, p) => { if (it.piece === 'muellerCar') n++; keepCar(it, p); };
+  const count = (fl, x, f) => { reset(); if (f) MARK_SCENES[f] ? MK.markOpen(f) : show(f); stepMarks(); setCam(x, worldY(fl, 110), 2.4, 2.5, true); n = 0; render(0); return n; };
+  try {
+    assert.deepEqual([count('og3', 660, null) > 0, count('og3', 660, 'path_desk_sit'), count('og3', 660, 'sq_desk_rise_1'), count('eg', 800, null) > 0, count('eg', 800, 'sq_parking_2_taped'), count('eg', 800, 'sq_parking_1')],
+      [true, 0, 0, true, 0, 0]);
+  } finally { ITEM_DRAW.desk = keepDesk; ITEM_DRAW.car = keepCar; reset(); }
+});
+// Gabi's cake (render/live.js) stands on whatever table stands that day,
+// and the gag that brings it waits while none does (render/marks.js tableTop)
+const { GAGS } = await import('../../src/sim/life.js');
+check("Gabi's cake stands on the table's top, sawn down or not, and she brings none to a table kicked in", () => {
+  const cake = GAGS.find(g => g.id === 'cake'), was = [W.cake, env.time, CH.gabi.off];
+  const icing = (f, after) => {
+    reset(); if (f) show(f); if (after) MK.markOpen(CHAIN[f].then[0]); stepMarks();
+    Object.assign(W, { cake: 899 }); env.time = 900; CH.gabi.off = true;
+    painted.length = 0; setCam(150, worldY('og2', 110), 2.4, 2.5, true); render(0);
+    const ys = painted.filter(r => r.col === '#f08fb8' && r.x >= KTABLE.x && r.x < KTABLE.x + 22 && r.y > 95 && r.y < 135).map(r => r.y);
+    return [ys.length ? Math.max(...ys) : null, cake.ok()];
+  };
+  try {
+    assert.deepEqual([icing(null), icing('path_table_coaster'), icing('path_table_coaster', true), icing('path_table_screw'), icing('path_table_kick')],
+      [[108, true], [108, true], [118, true], [108, true], [null, false]]);
+  } finally { [W.cake, env.time, CH.gabi.off] = was; reset(); }
+});
+check('what covers is drawn first', () => {
+  const f = FLAGS.find(x => THINGS[MARK_LINES[x].thing]?.cover);
+  reset(); show(f); assert.ok(markItems(anchorOf(MARK_LINES[f]).floor, 0).every(([d]) => d < 0));
+});
+
+// the IT floor is drawn in two passes (render/live.js): what lies under the
+// people first, then the rest among them; a cover put there must not fall
+// between the two
+check('on the IT floor the cover and the wall come before the people, the cover first', () => {
+  const spare = { _c1: { thing: 'powder', at: 'muellerSeat' }, _c2: { thing: 'gnawedCable', at: 'muellerSeat' }, _c3: { thing: 'dent', at: 'muellerSeat' } };
+  const names = ['powder', 'gnawedCable', 'dent'], drawn = [], keep = {};
+  Object.assign(MARK_LINES, spare);
+  for (const k of names) { keep[k] = THINGS[k].draw; THINGS[k].draw = () => drawn.push(k); }
+  try {
+    reset(); for (const k of Object.keys(spare)) MK.MARKS.live[k] = true;
+    const all = markItems('og2', 0).length, later = [];
+    marks_draw.back(0); const back = [...drawn];
+    marks_draw.items(later, 0); for (const [, draw] of later) draw();
+    assert.deepEqual([all, back, drawn.slice(back.length)], [3, ['powder', 'dent'], ['gnawedCable']]);
+  } finally { for (const k of Object.keys(spare)) delete MARK_LINES[k]; for (const k of names) THINGS[k].draw = keep[k]; }
+});
+
+// ---------- after, from, until ----------
+{
+  // a real flag with two follow-ups, its line rewritten for each case
+  const f = FLAGS.find(x => CHAIN[x].then.length >= 2) || null;
+  check('the bench has a line with two follow-ups to try these on', () => assert.ok(f, 'none yet'));
+  if (f) {
+    const keep = { ...MARK_LINES[f] }, [ev, at] = CHAIN[f].by[0], [one, two] = CHAIN[f].then;
+    const answer = () => MK.markAnswer(ev, typeof at === 'number' ? { index: at } : { result: at });
+    const as = spec => { for (const k of Object.keys(MARK_LINES[f])) delete MARK_LINES[f][k]; Object.assign(MARK_LINES[f], spec); };
+    try {
+      as({ thing: 'rat', at: 'racks', rack: 4, after: true });
+      reset(); answer();
+      check('`after`: nothing with the answer', () => assert.equal(MK.markOn(f), false));
+      MK.markOpen(one);
+      check('it stands when the follow-up opens', () => assert.equal(MK.markOn(f), true));
+      MK.markClose(one);
+      check('and stays when it closes: it has only begun', () => assert.equal(MK.markOn(f), true));
+      reset(); setDay(1); setFlags({ [f]: 1 }); MK.MARKS.seen = [one];
+      check('the day after, only if it keeps', () => assert.equal(MK.markOn(f), false));
+      as({ thing: 'rat', at: 'racks', rack: 4, after: true, keeps: true });
+      check('and with `keeps` it does', () => assert.equal(MK.markOn(f), true));
+      MK.MARKS.seen = [];
+      check('but not before the follow-up was played', () => assert.equal(MK.markOn(f), false));
+
+      as({ thing: 'rat', at: 'racks', rack: 4, after: 'scene' });
+      reset(); answer();
+      check('`after: \'scene\'`: nothing with the answer either', () => assert.equal(MK.markOn(f), false));
+      MK.markOpen(one);
+      check('it stands while the follow-up is open', () => assert.equal(MK.markOn(f), true));
+      MK.markClose(one);
+      check('and goes with it: its answers decide what becomes of it', () => assert.equal(MK.markOn(f), false));
+      reset(); setDay(1); setFlags({ [f]: 1 });
+      check('nor is it there on a later morning', () => assert.equal(MK.markOn(f), false));
+
+      as({ thing: 'rat', at: 'racks', rack: 4, from: 1 });
+      reset(); answer();
+      check('`from`: nothing on the day of the answer', () => assert.equal(MK.markOn(f), false));
+      setDay(1); setFlags({ [f]: 1 });
+      check('it stands from that morning on', () => assert.equal(MK.markOn(f), true));
+
+      as({ thing: 'rat', at: 'racks', rack: 4, until: [two] });
+      reset(); answer(); MK.markOpen(one); MK.markClose(one);
+      check('`until`: another follow-up closing does not end it', () => assert.equal(MK.markOn(f), true));
+      MK.markOpen(two); MK.markClose(two);
+      check('the one it names does', () => assert.equal(MK.markOn(f), false));
+      reset(); setDay(1); setFlags({ [f]: 1 }); MK.MARKS.seen = [one];
+      check('and on a later morning the same', () => assert.equal(MK.markOn(f), true));
+      MK.MARKS.seen = [one, two];
+      check('and once that one was played too, it is gone', () => assert.equal(MK.markOn(f), false));
+
+      as(keep); reset(); answer();
+      check('a thing is told whether its follow-up has been played', () => {
+        assert.equal(MK.marksOn().find(m => m.flag === f).followed, false);
+        MK.markOpen(one); assert.equal(MK.marksOn().find(m => m.flag === f)?.followed ?? true, true);
+      });
+      reset(); setDay(1); setFlags({ [f]: 1 }); MK.MARKS.seen = [];
+      check('and a new day forgets what opened yesterday', () => assert.deepEqual(MK.MARKS.opened, []));
+    } finally { as(keep); reset(); }
+  }
+}
+
+// ---------- a person's part, and what stays of it ----------
+{
+  const L = MARK_LINES, f = 'path_ext_loot', spec = L[f];
+  reset(); MK.MARKS.live[f] = true;
+  check('a person carries it on the day of the answer', () => assert.equal(MK.marksOn().find(m => m.flag === f)?.carries, 'extinguisher'));
+  reset(); setDay(1); setFlags({ [f]: 1 });
+  check('and the morning after, the line\'s `later` stands instead', () => {
+    const m = MK.marksOn().find(x => x.flag === f);
+    assert.deepEqual([m?.thing, m?.at, m?.carries], ['extinguisher', 'muellerSeat', undefined]);
+  });
+  const later = spec.later; delete spec.later;
+  check('without `later` a person\'s part is over with the day', () => assert.equal(MK.markOn(f), false));
+  spec.later = later;
+  reset(); setDay(1); setFlags({ found_headphones_2: 1 });
+  check('unless the line gives it days: the found headphones are worn the next day', () => assert.equal(MK.markOn('found_headphones_2'), true));
+  reset(); MK.MARKS.live.found_headphones_2 = true; MK.MARKS.live.path_usv_ignore = true;
+  check('a person wears one thing at a time', () => assert.equal(MK.marksOn().filter(m => m.who === 'mueller' && m.wears).length, 1));
+}
+
+// ---------- a room stays a room ----------
+// four lines of their own on the server room's racks, to fill it past its limit
+const SPARE = { _w1: { thing: 'tapeLump', at: 'racks', rack: 3 }, _w2: { thing: 'tapeLump', at: 'racks', rack: 5 }, _w3: { thing: 'dent', at: 'racks', rack: 6 }, _f1: { thing: 'rat', at: 'racks', rack: 1 }, _s1: { thing: 'slush', at: 'racks', rack: 1 } };
+const withSpare = f => { Object.assign(MARK_LINES, SPARE); try { return f(); } finally { for (const k of Object.keys(SPARE)) delete MARK_LINES[k]; } };
+const shown = () => shownThings().map(m => m.flag);
+reset(); MK.MARKS.live.path_rat_feed = true; MK.MARKS.live.path_rack_zip = true;
+check('a rat at a rack\'s foot and ties on its side are both there: another layer, another spot', () => assert.deepEqual(shown().sort(), ['path_rack_zip', 'path_rat_feed']));
+check(`a room shows at most ${MK.ROOM_MARKS} things`, () => withSpare(() => {
+  reset(); for (const k of ['_w1', '_w2', '_w3', '_f1']) MK.MARKS.live[k] = true;
+  assert.equal(shown().length, MK.ROOM_MARKS);
+}));
+check('what the player has just done comes before what is older', () => withSpare(() => {
+  reset(); setDay(3); setFlags({ _w1: 1, _w2: 2, _w3: 2 }); MK.MARKS.live._f1 = true;
+  assert.deepEqual(shown(), ['_f1', '_w2', '_w3']);
+}));
+check('what stays for good is always there, over and above the room\'s three', () => withSpare(() => {
+  reset(); setDay(3); setFlags({ _w1: 2, _w2: 2, _w3: 2, path_cable_fix: 1, path_raccoon_fight: 1 });
+  const r = shown();
+  assert.deepEqual([r.includes('path_cable_fix'), r.includes('path_raccoon_fight'), r.length], [true, true, MK.ROOM_MARKS + 2]);
+}));
+check('also when the room\'s three were there first', () => withSpare(() => {
+  reset(); setDay(3); setFlags({ path_cable_fix: 1, path_raccoon_fight: 1 }); for (const k of ['_w1', '_w2', '_w3']) MK.MARKS.live[k] = true;
+  assert.deepEqual(shown().sort(), ['_w1', '_w2', '_w3', 'path_cable_fix', 'path_raccoon_fight']);
+}));
+check('a thing needs every spot it takes: the slush runs out where the rat sits', () => withSpare(() => {
+  reset(); MK.MARKS.live._f1 = true; MK.MARKS.live._s1 = true;
+  assert.deepEqual(shown(), ['_f1']);
+}));
+check('and holds its spot against what is newer', () => withSpare(() => {
+  reset(); setDay(3); setFlags({ path_cable_fix: 1, _w1: 2 }); SPARE._w1.rack = 1; const r = shown(); SPARE._w1.rack = 3;
+  assert.deepEqual(r, ['path_cable_fix']);
+}));
+check('two things on one spot and layer: only the newer', () => withSpare(() => {
+  reset(); setDay(3); setFlags({ path_cable_fix: 1 }); MK.MARKS.live._w1 = true;
+  SPARE._w1.rack = 1; const r = shown(); SPARE._w1.rack = 3;
+  assert.deepEqual(r, ['_w1']);
+}));
+check('a room\'s limit is its own: the rooms of other floors are not counted', () => withSpare(() => {
+  reset(); setDay(1); setFlags({ path_ext_loot: 1 }); for (const k of ['_w1', '_w2', '_w3']) MK.MARKS.live[k] = true;
+  assert.ok(shown().includes('path_ext_loot'));
+}));
+
+// ---------- drawings that follow their line ----------
+const paint = (thing, m) => { painted.length = 0; THINGS[thing].draw(600, 124, 0, { live: false, age: 1, followed: false, ...m }); return JSON.stringify(painted); };
+check('the ketchup is red, then a crust, then as if the rack had bled', () => {
+  const p = [paint('ketchup', { live: true, age: 0 }), paint('ketchup', { age: 1 }), paint('ketchup', { age: 2 })];
+  assert.equal(new Set(p).size, 3);
+});
+check('Kevin\'s sign hangs at the fort once he has found it', () => assert.notEqual(paint('fort', { followed: true }), paint('fort', { followed: false })));
+check('the marten\'s heap grows by the second morning', () => assert.notEqual(paint('nestPile', { age: 2 }), paint('nestPile', { age: 1 })));
+check('every drawing that takes its line shows a difference in it', () => {
+  const states = [{ live: true, age: 0 }, { age: 1 }, { age: 2 }, { age: 3 }, { followed: true }];
+  const bad = Object.keys(THINGS).filter(k => THINGS[k].draw.length >= 4 && new Set(states.map(m => paint(k, m))).size < 2);
+  assert.deepEqual(bad, []);
+});
+
+// ---------- the morning's look ----------
+// setDay counts from 0: day 1 is Tuesday, and a flag of Monday (1) is a night old
+reset(); setDay(1); setFlags({ path_rat_feed: 1, path_cable_fix: 1, path_ext_loot: 1 });
+check('the morning looks at what yesterday left, off the IT floor, first in the drawing\'s order', () => assert.equal(morningLook()?.flag, 'path_cable_fix'));
+setFlags({ path_rat_feed: 1 });
+check('framed at the middle of its rack', () => assert.equal(morningLook().x, anchorOf(MARK_LINES.path_rat_feed).x + 13));
+setFlags({ path_rat_feed: 1, path_cable_fix: 1, path_red_taste: 1 });
+check('with all of yesterday\'s things in the room in the picture', () => {
+  const l = morningLook(), xs = ['path_cable_fix', 'path_rat_feed', 'path_red_taste'].map(f => anchorOf(MARK_LINES[f]).x + 13), half = 160 / l.lookZ;
+  assert.ok(xs.every(x => Math.abs(x - l.x) <= half - 20), `${xs} from ${l.x} at ${l.lookZ}`);
+});
+setFlags({ path_rat_feed: 1 });
+setDay(2); setFlags({ path_rat_feed: 1 });
+check('not at what is older', () => assert.equal(morningLook(), null));
+reset(); MK.MARKS.live.path_rat_feed = true;
+check('nor at what the player has just done', () => assert.equal(morningLook(), null));
+reset(); setDay(1); setFlags({ path_ext_loot: 1 });
+check('nor at what stands on the IT floor', () => assert.equal(morningLook(), null));
+{
+  reset(); setDay(1); setFlags({ path_rat_feed: 1 });
+  // the stage's scenes above left a cut half done: nothing between the camera and its look
+  director.on = true; S.mode = 'life'; director.hold = 0; director.glanceIn = 0; fade.dir = 0; fade.v = 0; env.time = MORNING_LOOK.until - 30;
+  director.idle(0.016);
+  check('the camera goes there once the director is free, and once a day', () => {
+    assert.deepEqual([MK.MARKS.looked, director.focus.startsWith('ug:')], [true, true]);
+    assert.equal(morningLook(), null);
+  });
+  // each try from a camera at rest: the look before started a cut, and a
+  // camera mid-cut refuses any look, which would pass these for the wrong reason
+  reset(); setDay(1); setFlags({ path_rat_feed: 1 }); fade.dir = 0; director.hold = 3; director.idle(0.016);
+  check('a scene holding the camera keeps it waiting', () => assert.equal(MK.MARKS.looked, false));
+  fade.dir = 0; director.hold = 0; env.time = MORNING_LOOK.until + 1; director.idle(0.016);
+  check(`and after ${MORNING_LOOK.until / 60}:00 it is no news any more`, () => assert.equal(MK.MARKS.looked, false));
+  fade.dir = 0; director.hold = 0; env.time = MORNING_LOOK.until - 1; director.idle(0.016);
+  check('the same camera at rest before then does look: the two above are the clock and the scene', () => assert.equal(MK.MARKS.looked, true));
+  director.on = false; env.time = 450;
+}
+
+// ---------- people ----------
+{
+  const w = FLAGS.find(f => MARK_LINES[f].wears);
+  MK.markNewDay([]); MK.MARKS.live[w] = true; stepFrame(1 / 60);
+  check('the stage\'s frame dresses people by the lines', () => assert.equal(CH[MARK_LINES[w].who].wear, MARK_LINES[w].wears));
+  MK.markNewDay([]); stepFrame(1 / 60);
+}
+const worn = FLAGS.find(f => MARK_LINES[f].wears), held = FLAGS.find(f => MARK_LINES[f].carries);
+reset(); MK.MARKS.live[worn] = true; MK.MARKS.live[held] = true; stepMarks();
+const wid = MARK_LINES[worn].who, hid = MARK_LINES[held].who;
+check('who wears or carries something does so on every figure of theirs', () => {
+  for (const c of [CH[wid], HOUSE[wid]].filter(Boolean)) assert.equal(c.wear, MARK_LINES[worn].wears);
+  for (const c of [CH[hid], HOUSE[hid]].filter(Boolean)) assert.equal(c.carry, MARK_LINES[held].carries);
+});
+check('and nobody else', () => assert.deepEqual(Object.values(CH).filter(c => c.id !== wid && c.id !== hid && (c.wear || c.carry)).map(c => c.id), []));
+reset(); stepMarks();
+check('when the line goes, so does what it put on them', () => assert.deepEqual([CH[wid].wear, CH[hid].carry], [null, null]));
+// wearing, carrying and waiting somewhere are three things: a line of one
+// kind never takes the place of a line of another (render/marks.js keeps one
+// of each a person has). Nobody has two kinds yet, so one is lent for it
+{
+  const w = FLAGS.find(f => MARK_LINES[f].waits), c = FLAGS.find(f => MARK_LINES[f].carries), lent = { ...MARK_LINES[c] };
+  MARK_LINES[c].who = MARK_LINES[w].who;
+  try {
+    reset(); MK.MARKS.live[w] = true; MK.MARKS.live[c] = true;
+    check('who waits somewhere can carry something too: neither line hides the other', () => assert.deepEqual(MK.marksOn().filter(m => m.who === MARK_LINES[w].who).map(m => m.flag).sort(), [w, c].sort()));
+  } finally { Object.assign(MARK_LINES[c], lent); reset(); }
+}
+
+check('what is pressed to the body is held up there, standing, sitting and walking', () => {
+  for (const sit of [false, true]) {
+    const c = { ...CH.mueller, prop: 'mug', carry: 'coolpack', gestT: 0, pose: 'idle', path: [], sit };
+    assert.deepEqual([armsFor(c, 0, false).front, armsFor(c, 0, true).front, armsFor(c, 0, true).prop], [PRESSED.coolpack.front, PRESSED.coolpack.front, 'coolpack']);
+  }
+});
+check('what a line has somebody carry is in the hand over a routine\'s mug, standing and walking', () => {
+  const c = { ...CH.mueller, prop: 'mug', carry: 'extinguisher', gestT: 0, pose: 'idle', path: [] };
+  assert.deepEqual([heldBy(c), armsFor(c, 0, false).prop, armsFor(c, 0, true).prop], ['extinguisher', 'extinguisher', 'extinguisher']);
+  c.carry = null;
+  assert.deepEqual([heldBy(c), armsFor(c, 0, true).prop], ['mug', 'mug']);
+});
+
+// ---------- drawing ----------
+// a line stood up as after its answer, an opening's thing by its scene
+const stand = f => MARK_SCENES[f] ? MK.markOpen(f) : show(f);
+const specOf = f => MARK_LINES[f] || MARK_SCENES[f];
+const STANDING = [...FLAGS.filter(f => MARK_LINES[f].thing), ...Object.keys(MARK_SCENES)];
+check('each thing is drawn on its own floor only, and paints where it stands', () => {
+  const bad = [];
+  for (const f of STANDING) {
+    reset(); stand(f);
+    const a = anchorOf(specOf(f)), floors = ['og2', 'ug', 'eg', 'og1', 'og3', 'og4', 'og5', 'roof'];
+    for (const fl of floors) if (markItems(fl, 0).length !== (fl === a.floor ? 1 : 0)) bad.push(`${f}: ${fl}`);
+    painted.length = 0;
+    for (const [, draw] of markItems(a.floor, 0)) draw();
+    // by where the rects begin, and by area: one wide rect of water is one rect
+    const near = painted.filter(p => Math.abs(p.x - a.x) < 140);
+    const all = painted.reduce((n, r) => n + r.w * r.h, 0);
+    const area = painted.reduce((n, r) => n + Math.max(0, Math.min(r.x + r.w, a.x + 140) - Math.max(r.x, a.x - 140)) * r.h, 0);
+    if (!painted.length || near.length < painted.length * 0.9 || area < all * 0.9) bad.push(`${f}: ${painted.length} rects, ${near.length} near x ${a.x}, ${Math.round(area / all * 100)} % of the area`);
+  }
+  reset();
+  assert.deepEqual(bad, []);
+});
+
+// through the house's own drawing: a frame with the line paints more than one
+// without; a tone of the skin paints as much, in other colours
+const frame = (floor, x) => { setCam(x, worldY(floor, 100), 2.4, 2.5, true); render(0); painted.length = 0; render(0); return { n: painted.length, look: painted.map(r => `${r.x},${r.y},${r.w},${r.h},${r.col}`).join(';') }; };
+check('the house draws every thing on its floor, and what people wear and carry', () => {
+  const bad = [];
+  for (const f of [...FLAGS.filter(f => MARK_LINES[f].thing || MARK_LINES[f].wears || MARK_LINES[f].carries), ...Object.keys(MARK_SCENES)]) {
+    const l = specOf(f), a = l.thing ? anchorOf(l) : null;
+    reset(); stepMarks();
+    // at 7:30 nobody is in yet: the person stands in the picture for the frame
+    const c = l.who ? CH[l.who] : null, was = c?.visible;
+    if (c) c.visible = true;
+    const fl = a ? a.floor : 'og2', x = a ? a.x : c.x;
+    const bare = frame(fl, x);
+    stand(f); stepMarks();
+    const marked = frame(fl, x);
+    if (c) c.visible = was;
+    // a tone of the skin, or a thing drawn in place of a piece, by the look
+    if (TONES[l.wears] || THINGS[l.thing]?.replaces ? marked.look === bare.look : marked.n <= bare.n) bad.push(`${f}: ${bare.n} -> ${marked.n}`);
+  }
+  reset(); stepMarks();
+  assert.deepEqual(bad, [], bad.join(' | '));
+});
+// what is worn is painted ON the figure: a count of rects cannot tell, since
+// a rect at NaN is a rect too (the stain needs the body's x and U from the
+// figure; handed the head's alone it painted nowhere at 0 failures)
+const { drawChar } = await import('../../src/art/figures.js');
+check('what a line has somebody wear is painted on them, standing and sitting', () => {
+  const bad = [];
+  for (const f of FLAGS.filter(f => MARK_LINES[f].wears)) {
+    const l = MARK_LINES[f], c = CH[l.who] || HOUSE[l.who];
+    if (!c) { bad.push(`${f}: no figure for ${l.who}`); continue; }
+    const was = { visible: c.visible, wear: c.wear, sit: c.sit };
+    for (const sit of [false, true]) {
+      Object.assign(c, { visible: true, sit });
+      const rects = wear => { c.wear = wear; painted.length = 0; drawChar(c, 0); return painted.map(r => `${r.x},${r.y},${r.w},${r.h},${r.col}`); };
+      const bare = new Set(rects(null)), extra = rects(l.wears).filter(k => !bare.has(k)).map(k => k.split(',').slice(0, 4).map(Number));
+      const off = extra.filter(([x, y, w, h]) => ![x, y, w, h].every(Number.isFinite) || x < c.x - 12 || x + w > c.x + 12 || y < c.y - 40 || y + h > c.y);
+      if (!extra.length || off.length) bad.push(`${f}${sit ? ' sitting' : ''}: ${extra.length} rects, ${off.length} off the figure`);
+    }
+    Object.assign(c, was);
+  }
+  assert.deepEqual(bad, [], bad.join(' | '));
+});
+check('and what a line leaves for the mornings after', () => {
+  const bad = [];
+  for (const f of FLAGS.filter(f => MARK_LINES[f].later)) {
+    const a = anchorOf(MARK_LINES[f].later);
+    reset(); stepMarks(); const bare = frame(a.floor, a.x);
+    setDay(1); setFlags({ [f]: 1 }); stepMarks(); const marked = frame(a.floor, a.x);
+    if (marked.n <= bare.n) bad.push(`${f}: ${bare.n} -> ${marked.n}`);
+  }
+  reset(); stepMarks();
+  assert.deepEqual(bad, [], bad.join(' | '));
+});
+
+// the corner bench under the kitchen window is drawn where make-blocks.mjs
+// says it stands, both pieces
+const { KBENCH } = await import('../../src/sim/state.js');
+const { BENCH_LOOK } = await import('../../src/art/furniture.js');
+const { BLOCKS } = await import('../../src/sim/blocks.js');
+check('the corner bench is drawn where it stands in the way, back and arm', () => {
+  reset(); stepMarks(); painted.length = 0; setCam(240, worldY('og2', 110), 2.4, 2.5, true); render(0);
+  const cushion = painted.filter(r => r.col === BENCH_LOOK.cushion);
+  const found = KBENCH.map(b => BLOCKS.og2.find(k => k[0] === b.x && k[3] === b.y + 0.5)).map(k => k && cushion.some(r => r.x >= k[0] && r.x + r.w <= k[1]));
+  assert.deepEqual(found, KBENCH.map(() => true));
+});
+// last, because it runs the house: the gag that brings the cake puts it down
+// at the end of the table, facing it, and W.cake keeps that minute
+const { update } = await import('../../src/sim/loop.js');
+check('Gabi puts her cake down at the table, facing it, and the cake keeps the minute', () => {
+  const cake = GAGS.find(g => g.id === 'cake');
+  reset(); W.cake = 0; env.time = 860; env.paused = false; CH.gabi.off = true;
+  cake.f();
+  for (let i = 0; i < 20000 && !W.cake; i++) update(0.05);
+  const g = CH.gabi;
+  // the clock stands here (the stage holds it for the game), so the minute is 860
+  assert.deepEqual([W.cake, g.dir, Math.round(g.x), Math.round(g.y)], [env.time, -1, PLACES.ktable.x, PLACES.ktable.y]);
+});
+
+console.log(failures ? `\n${failures} FAILED` : '\nall passed');
+process.exit(failures ? 1 : 0);

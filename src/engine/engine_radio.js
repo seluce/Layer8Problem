@@ -380,6 +380,7 @@ export const radio = {
 
     radioSync: function() {
         this.state.fmStation = this.radioStation();
+        this.stageRadio?.();
     },
 
     /**

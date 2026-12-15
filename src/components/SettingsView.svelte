@@ -219,6 +219,11 @@
                     { kind: 'toggle', icon: '🗜️', img: 'set_compact', title: t('set.compact.title'),
                       desc: t('set.compact.desc'),
                       get: () => game.compactMode, set: (v) => engine.toggleCompactMode(v) },
+                    // The pixel stage behind the terminal (engine_stage.js).
+                    // No `img` yet: the emoji stands until it has a drawing.
+                    { kind: 'toggle', icon: '🏢', title: t('set.stage.title'),
+                      desc: t('set.stage.desc'),
+                      get: () => game.stageEnabled, set: (v) => engine.toggleStage(v) },
                     { kind: 'toggle', icon: '📱', img: 'set_phonemin', title: t('set.autoHidePhone.title'),
                       desc: t('set.autoHidePhone.desc'),
                       inactive: () => wide,

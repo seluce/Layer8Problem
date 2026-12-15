@@ -1,0 +1,344 @@
+import { hooks } from '../core/hooks.js';
+import { onFresh } from '../core/fresh.js';
+import { rng } from '../core/util.js';
+import { WW } from './world.js';
+import { LIFT_A, placeNamed, roomAt } from './places.js';
+import { PEOPLE, env } from './state.js';
+import { inFront } from './ways.js';
+import { DAY, has } from '../week/calendar.js';
+import { marksOn } from '../traces/marks.js';
+import { CAB, housePeople, onStream, planTo, stepHousePerson } from './offstage.js';
+import { WALKERS, inScene } from './walkons.js';
+import { GALA } from './gala.js';
+
+// The walk-ons' own days. A text brings the courier, the cleaning man or
+// Jörg in his sandals on for one scene (sim/walkons.js); here they have the
+// rest of their day, so that the house is not empty of them until a text
+// needs one: the courier at reception at ten, Bernd at the microwave at
+// noon, Herr Blaschke at the fuse box on Tuesdays and Thursdays.
+//
+// Where each of them is comes from the texts: who they are, which
+// department, where Müller meets them. It is one figure per person: a scene
+// that wants somebody takes them from wherever their round has them, and
+// lets them go again when it closes (takeGuest, releaseGuest).
+//
+// Like the house (sim/offstage.js) none of this touches the simulation. The
+// guests walk on the house's legs and ride its lift, but on a stream of
+// their own, so the house's people do the same with them as without them;
+// tools/bench/guests.test.mjs holds both.
+
+// ---------- the table ----------
+// A stop is [place, minutes, pose, prop, { dx, dy, dir, sit, emote, talk }]:
+// stand `minutes` at `place` (moved by dx, dy), with the hands in `pose`.
+// A round is { at, days, stops }: from the minute `at` on, the stops in turn.
+// A guest with a `home` is of the house: in at `in`, at home between the
+// rounds, out at `out` (null: stays the evening). A guest without one comes
+// in from the car park for every round and leaves after it.
+// `days` are weekdays from 0, Monday; `carries` is in the hand all day.
+export const MON = 0, TUE = 1, WED = 2, THU = 3, FRI = 4;
+export const roundAt = (minute, ...stops) => ({ at: minute, stops });
+export const onDays = (weekdays, r) => ({ ...r, days: weekdays });
+
+export const ROUNDS = {
+  // ----- from outside: one thing, and out again -----
+  courier: { rounds: [
+    roundAt(585, ['receptionDesk', 6, 'show', 'box', { dx: 50, dy: -6, dir: -1, emote: 'note' }]),
+    onDays([TUE, THU], roundAt(842, ['receptionDesk', 3, 'show', 'box', { dx: 50, dy: -6, dir: -1 }], ['itDoorIn', 6, 'show', 'box', { dx: 6, emote: '?' }]))] },
+  technician: { carries: 'driver', rounds: [
+    onDays([WED], roundAt(548, ['cooler', 14, 'tinker', null, { dx: -13, dir: 1 }])),
+    onDays([FRI], roundAt(505, ['oldCopier', 12, 'tinker', null, { dx: 22, dy: 3, dir: -1, emote: '?' }]))] },
+  auditor: { carries: 'clipboard', days: [THU], rounds: [
+    roundAt(628, ['meetingTable', 18, 'write', 'clipboard', { dx: 36, dy: -4, dir: -1 }], ['serverDoor', 8, 'inspect', 'clipboard', { dx: -8, emote: 'note' }])] },
+  consultant: { carries: 'laptop', rounds: [
+    onDays([MON], roundAt(563, ['waiting', 5, 'look', 'laptop'], ['anteBench', 8, 'look', 'laptop', { sit: true }], ['ceoCarpet', 14, 'point', null, { dx: -20, talk: true }])),
+    onDays([WED], roundAt(843, ['anteBench', 6, 'look', 'laptop', { sit: true }], ['ceoCarpet', 12, 'show', 'laptop', { dx: -20, talk: true }]))] },
+  vendor: { carries: 'folder', days: [TUE], rounds: [
+    roundAt(818, ['waiting', 20, 'look', 'folder', { emote: '...' }], ['receptionDesk', 4, 'show', 'folder', { dx: -46, dy: -6, dir: 1, talk: true }])] },
+  kowalski: { rounds: [
+    onDays([MON], roundAt(490, ['coffee', 9, 'show', 'card', { dx: 22, dir: -1, talk: true }])),
+    onDays([FRI], roundAt(932, ['coffee', 6, 'inspect', null, { dx: 22, dir: -1, emote: 'note' }]))] },
+  security: { days: [WED], rounds: [
+    roundAt(903, ['barrier', 6, 'inspect', null, { dx: -14 }], ['serverDoor', 7, 'selfie', null, { dx: -10 }])] },
+  oldadmin: { days: [FRI], rounds: [
+    roundAt(636, ['racks', 12, 'look', null, { dx: -22, dy: 6, emote: 'heart' }], ['workbench', 8, 'idle', null, { dx: 40, dy: 6, talk: true }])] },
+  blaschke: { carries: 'clipboard', rounds: [
+    onDays([TUE, THU], roundAt(495, ['fuseBox', 9, 'inspect', 'clipboard', { dy: 4, emote: 'note' }], ['roofHvac', 9, 'inspect', 'clipboard', { dy: 2 }])),
+    onDays([MON], roundAt(888, ['barrier', 6, 'inspect', 'clipboard', { dx: -14 }]))] },
+  cleaner: { carries: 'bucket', rounds: [
+    roundAt(1000, ['canteenTable2', 5, 'wash', null, { dx: -30 }], ['bin', 5, 'wash', null, { dx: -8 }], ['ctrB', 4, 'wash'], ['itDoorIn', 4, 'wash', null, { dx: 14 }])] },
+
+  // ----- of the house: a place, and errands from it -----
+  // the third floor is being renovated, Monday to Thursday
+  carpenter: { days: [MON, TUE, WED, THU], in: 486, out: 925, home: ['renovation', 'tinker', null, { dx: 16, dir: 1 }], rounds: [
+    onDays([TUE], roundAt(600, ['workbench', 9, 'show', 'hammer', { dx: 36, dy: 6, talk: true }])),
+    roundAt(738, ['canteenTable2', 16, 'idle', null, { dx: 26, sit: true, dir: -1 }])] },
+  // the night shift comes when the others go
+  nightshift: { in: 1088, out: null, home: ['rackFront', 'type', null, { dx: 10, dir: -1 }], rounds: [] },
+  sarah: { in: 468, out: 1002, home: ['hrCabinet', 'inspect', 'folder', { dx: 18, dy: 4, dir: -1 }], rounds: [
+    roundAt(584, ['coffee', 7, 'drink', 'mug', { dx: -24, dy: 3, dir: 1 }]),
+    roundAt(812, ['councilTable', 8, 'show', 'folder', { dx: 28, dy: -2, dir: -1, talk: true }])] },
+  dpo: { carries: 'clipboard', in: 500, out: 985, home: ['councilTable', 'write', 'clipboard', { dx: -24, dy: -2, sit: true, dir: 1 }], rounds: [
+    onDays([MON, WED, FRI], roundAt(842, ['serverDoor', 6, 'write', 'clipboard', { dx: -8, emote: 'sweat' }])),
+    onDays([TUE], roundAt(655, ['board', 5, 'inspect', 'clipboard', { dx: 2, dy: 27, emote: '!' }]))] },
+  // HR's 'Cleaner' sits outside its door on Thursdays and walks the IT floor once
+  fixer: { days: [THU], in: 610, out: 1010, home: ['og4Plant', 'cross', null, { dx: -16, sit: true, dir: 1 }], rounds: [
+    roundAt(952, ['ctrA', 3, 'look', null, { dy: 13 }], ['ctrB', 4, 'look', null, { emote: '...' }])] },
+  vicechef: { in: 505, out: 1030, home: ['anteDesk', 'type', null, { sit: true, dir: 1 }], rounds: [
+    roundAt(604, ['coffee', 5, 'drink', 'mug', { dx: 27, dy: 4, dir: -1, emote: 'sweat' }]),
+    onDays([WED], roundAt(926, ['archiveShelves', 7, 'reach', null, { dy: 4, emote: 'sweat' }]))] },
+  graete: { in: 474, out: 978, home: ['openSeat3', 'type', null, { sit: true, dir: 1 }], rounds: [
+    roundAt(636, ['cooler', 7, 'drink', null, { dx: 14, dir: -1, talk: true }]),
+    roundAt(872, ['hrCabinet', 6, 'idle', null, { dx: 40, dy: 6, dir: -1, talk: true }])] },
+  joerg: { in: 512, out: 1004, home: ['eastSeat2', 'type', null, { sit: true, dir: 1 }], rounds: [
+    roundAt(578, ['coffee', 5, 'drink', 'mug', { dx: -36, dy: 6, dir: 1 }], ['itDoorIn', 4, 'look', 'mug', { dx: -4, dir: 1, emote: '?' }]),
+    onDays([MON, WED, FRI], roundAt(904, ['racks', 6, 'inspect', null, { dx: 30, dy: 6 }]))] },
+  student: { in: 548, out: 880, home: ['oldCopier', 'inspect', 'paper', { dy: 5 }], rounds: [
+    roundAt(742, ['canteenTable1', 14, 'idle', null, { dx: -26, sit: true, dir: 1 }])] },
+  hipster: { carries: 'can', in: 562, out: 1012, home: ['beanbag', 'drink', 'can', { dy: -2, sit: true, dir: -1 }], rounds: [
+    roundAt(676, ['fridge', 4, 'reach', null, { dx: 10 }]),
+    roundAt(900, ['chantalSeat', 6, 'show', 'can', { dx: 58, dy: 2, dir: -1, talk: true }])] },
+  // the new intern fetches the coffee: she draws two by mistake
+  intern: { in: 520, out: 968, home: ['chantalSeat', 'write', 'paper', { dx: -38, dy: -2, dir: -1 }], rounds: [
+    roundAt(545, ['coffee', 5, 'inspect', null, { dx: 34, dy: 7, dir: -1 }]),
+    roundAt(805, ['coffee', 5, 'inspect', null, { dx: 34, dy: 7, dir: -1, emote: 'idea' }])] },
+  // the new man in controlling has no desk yet
+  newbie: { in: 494, out: 1008, home: ['meetingTable', 'type', null, { dx: -32, dy: -4, sit: true, dir: 1 }], rounds: [
+    roundAt(530, ['coffee', 6, 'look', null, { dx: -30, dy: 8, dir: 1, emote: '?' }]),
+    roundAt(770, ['files', 6, 'look', null, { dx: -18, dy: 8, emote: '?' }])] },
+  sonntag: { in: 462, out: 972, home: ['files', 'reach', null, { dx: 4, dy: 4 }], rounds: [
+    roundAt(622, ['coffee', 6, 'inspect', null, { dx: 24, dy: 2, dir: -1, emote: '?' }])] },
+  holger: { in: 476, out: 990, home: ['files', 'drink', 'mug', { dx: -38, dy: 10, dir: -1 }], rounds: [
+    // first in the canteen, on the stroke
+    roundAt(688, ['canteenTable1', 22, 'wave', null, { dx: 26, sit: true, dir: -1, talk: true }])] },
+  // reported to HR (srv_bernd_1), he is walked out and does not come back
+  bernd: { goneAfter: 'path_bernd_snitch', in: 498, out: 1000, home: ['markusPrinter', 'look', 'paper', { dx: -8, dy: 8, dir: 1 }], rounds: [
+    // the one who warms fish in the microwave
+    roundAt(716, ['micro', 9, 'inspect', null, { dx: 8, emote: 'heart' }]),
+    roundAt(905, ['smokers', 7, 'idle', null, { dx: -8, dir: 1 }])] },
+  juergen: { carries: 'mug', in: 520, out: 1015, home: ['og1.corridor', 'drink', 'mug', { dx: -12, dir: 1 }], rounds: [
+    roundAt(552, ['coffee', 10, 'drink', 'mug', { dx: -4, dy: 2, dir: 1, talk: true }]),
+    roundAt(840, ['counter', 7, 'drink', 'mug', { dx: 30, dy: 6, dir: -1, talk: true }]),
+    roundAt(912, ['smokers', 8, 'idle', 'mug', { dx: 10, dir: -1, talk: true }])] },
+  logistics: { carries: 'clipboard', in: 440, out: 1000, home: ['parking', 'write', 'clipboard', { dx: 30, dy: -8, dir: 1 }], rounds: [
+    roundAt(475, ['barrier', 7, 'point', null, { dx: -16, dir: 1 }]),
+    roundAt(790, ['barrier', 6, 'wave', null, { dx: -16, dir: 1, emote: 'sweat' }])] }
+};
+export const GUEST_IDS = Object.keys(ROUNDS);
+/** Who waits for the lift even for a floor or two: those with their hands
+ *  full. Everybody else takes the stairs where the house's own would (three
+ *  floors at most), or the one cab would be theirs all day and the people of
+ *  the house would stand before it. */
+export const GUEST_LIFT = new Set(['courier', 'cleaner']);
+// a round that could not start within this many minutes is left out
+export const TOO_LATE = 50;
+
+// ---------- the day ----------
+export let guestRng = rng(0x6E57);
+/** What each guest has before them today: { in, out, home, tasks, i }. */
+export const TODAY = {};
+// the IT floor's stairs door stands open for a guest for this long (render/live.js)
+export const GUEST_DOORS = { stairs: 0 };
+
+export const guestFigure = id => WALKERS[id];
+export const allGuests = () => GUEST_IDS.map(guestFigure);
+export const someMinutes = span => Math.round((guestRng() - 0.5) * span);
+
+export function resetGuests() {
+  guestRng = rng(0x6E57 + DAY * 7919);
+  GUEST_DOORS.stairs = 0;
+  for (const id of Object.keys(TODAY)) delete TODAY[id];
+  for (const id of GUEST_IDS) {
+    const r = ROUNDS[id], g = guestFigure(id);
+    Object.assign(g, { round: false, state: 'out', plan: [], path: [], wait: 0, visible: true, inCab: false, sit: false, pose: 'idle', prop: null, talk: 0, emote: null,
+      aside: false, stairs: !GUEST_LIFT.has(id), homeIs: null });
+    const late = someMinutes(8);
+    if (r.days && !r.days.includes(DAY)) continue;
+    const tasks = r.rounds.filter(v => !v.days || v.days.includes(DAY)).map(v => ({ at: v.at + someMinutes(8), stops: v.stops })).sort((a, b) => a.at - b.at);
+    if (!r.home && !tasks.length) continue;
+    TODAY[id] = { in: r.home ? r.in + late : null, out: r.home ? r.out : null, home: r.home || null, tasks, i: 0 };
+  }
+}
+
+// ---------- plans, in the house's own steps ----------
+/** The steps to one stop, from `floor`: there, the hands, the wait. */
+export function stopSteps(g, floor, [place, minutes, pose = 'idle', inHand = null, o = {}], stay = false) {
+  const carries = ROUNDS[g.walkOn].carries || null;
+  const steps = wayTo(g, floor, place);
+  const last = steps[steps.length - 1];
+  steps[steps.length - 1] = ['walk', last[1] + (o.dx || 0), last[2] + (o.dy || 0)];
+  // in the hand on the way already: the courier's parcel
+  steps.unshift(['pose', 'idle', inHand || carries]);
+  // the sixth: at a stop on their feet they may still take a step aside (stepBeside)
+  steps.push(['pose', pose, inHand || carries, o.dir || 0, !!o.sit, !stay && !o.sit]);
+  if (o.emote) steps.push(['emote', o.emote]);
+  if (o.talk) steps.push(['say', minutes]);
+  if (!stay) steps.push(['wait', minutes], ['pose', 'idle', carries]);
+  return steps;
+}
+/** The way to a place, in the house's steps; before the lift each guest
+ *  waits on a spot of their own, so that six of them are not one. */
+export function wayTo(g, floor, place) {
+  const k = GUEST_IDS.indexOf(g.walkOn);
+  return planTo({ id: g.id, floor, stairs: g.stairs }, place).map(st => (st[0] === 'walk' && st[1] === LIFT_A + 5 ? ['walk', st[1] + (k % 5 - 2) * 6, st[2] + (k % 3) * 3] : st));
+}
+export const leaveSteps = (g, floor) => wayTo(g, floor, 'entrance').concat([['walk', WW + 24, 132], ['hide', 'out']]);
+/** A round from where the guest is: its stops, then home again or out. */
+export function roundSteps(g, task, home) {
+  const steps = [];
+  let floor = g.floor;
+  for (const stop of task.stops) { steps.push(...stopSteps(g, floor, stop)); floor = placeNamed(stop[0]).floor; }
+  steps.push(...(home ? homeSteps(g, floor, home) : leaveSteps(g, floor)));
+  return steps;
+}
+export const homeStop = ([place, pose, inHand, o]) => [place, 0, pose, inHand, o];
+/** Where a guest of the house is at home right now: the stop a trace line
+ *  keeps them at (src/traces/marks.js `waits`, read by stepGuests every
+ *  step), or their own place. */
+export const homeOf = (g, d) => (d?.home && g.waits) || d?.home || null;
+/** The steps home, and which home they lead to. */
+export function homeSteps(g, floor, home) { g.homeIs = home; return stopSteps(g, floor, homeStop(home), true); }
+
+export function comeIn(g) {
+  Object.assign(g, { floor: 'eg', x: WW + 16, y: 132, dir: -1, visible: true, state: 'free', round: true, sit: false, pose: 'idle', prop: ROUNDS[g.walkOn].carries || null,
+    path: [], plan: [], wait: 0, inCab: false, emote: null, talk: 0 });
+}
+/** Out of the lift's books: whoever the scene or the evening takes away. */
+export function offTheLift(g) {
+  for (const list of [CAB.queue, CAB.riders]) for (let i = list.length - 1; i >= 0; i--) if (list[i].p === g) list.splice(i, 1);
+  g.inCab = false;
+}
+export function vanish(g) { offTheLift(g); Object.assign(g, { round: false, state: 'out', plan: [], path: [], wait: 0, visible: true, talk: 0, emote: null, sit: false, pose: 'idle', prop: null, aside: false }); }
+
+/** Shown out of the house by an answer (sim/scene.js showOut): to the door
+ *  from where the scene leaves them, both at once, so the step between them
+ *  stays and whoever stands nearer the door leads. The one shown out is gone
+ *  for the rest of the day; the guard has his own day after. */
+export function leaveHouse(g, gone) {
+  offTheLift(g);
+  if (gone) delete TODAY[g.walkOn];
+  Object.assign(g, { round: true, state: 'free', sit: false, talk: 0, emote: null, emoteReal: false, prop: null, path: [], wait: 0, aside: false });
+  g.plan = leaveSteps(g, g.floor);
+}
+
+// ---------- one guest, one tick ----------
+export function thinkGuest(g) {
+  const d = TODAY[g.walkOn], t = env.time;
+  // shown out on an earlier day of the week: the day has no place for him
+  const gone = ROUNDS[g.walkOn].goneAfter;
+  if (d && gone && has(gone)) { delete TODAY[g.walkOn]; return; }
+  if (!d || g.on || g.state === 'lift' || g.state === 'stairs' || g.plan.length || g.path.length || g.wait > 0) return;
+  // a round whose time has gone by is left out (a day that was skipped through)
+  while (d.i < d.tasks.length && t - d.tasks[d.i].at > TOO_LATE) d.i++;
+  const task = d.i < d.tasks.length && t >= d.tasks[d.i].at ? d.tasks[d.i] : null;
+  if (g.state === 'out') {
+    if (d.home) {
+      if (t < d.in || (d.out !== null && t >= d.out)) return;
+      comeIn(g);
+      g.plan = homeSteps(g, 'eg', homeOf(g, d));
+    } else if (task) { d.i++; comeIn(g); g.plan = roundSteps(g, task, null); }
+    return;
+  }
+  // in the house, and nothing to do at this moment
+  if (!d.home) { g.plan = leaveSteps(g, g.floor); return; }
+  if (d.out !== null && t >= d.out) { Object.assign(g, { sit: false, pose: 'idle' }); g.plan = leaveSteps(g, g.floor); return; }
+  if (task) { d.i++; g.plan = roundSteps(g, task, homeOf(g, d)); return; }
+  // a line keeps them somewhere else, or lets them go back to their own place
+  const home = homeOf(g, d);
+  if (g.homeIs !== home) { Object.assign(g, { sit: false, pose: 'idle' }); g.plan = homeSteps(g, g.floor, home); }
+}
+
+/** The guests' tick, wired like the house's (hooks.guests). */
+export function stepGuests(dt) {
+  if (GUEST_DOORS.stairs > 0) GUEST_DOORS.stairs = Math.max(0, GUEST_DOORS.stairs - dt);
+  const waits = {};
+  for (const m of marksOn()) if (m.waits) waits[m.who] = m.waits;
+  for (const g of allGuests()) g.waits = waits[g.walkOn] || null;
+  for (const g of allGuests()) {
+    if (g.on) continue;                                   // a scene has them
+    // the evening of the gala is the house's own: nobody mops through it
+    if (GALA.on) { if (g.round) vanish(g); continue; }
+    if (g.state === 'out' && g.round) g.round = false;    // gone through the door
+    thinkGuest(g);
+    if (!g.round) continue;
+    // a step of their own before the house's: who talks at a stop
+    if (g.state === 'free' && !g.path.length && g.wait <= 0 && g.plan[0]?.[0] === 'say') g.talk = g.plan.shift()[1];
+    if (g.talk > 0) g.talk = Math.max(0, g.talk - dt);
+    const was = g.state, from = g.floor, waited = g.wait > 0, onTheWay = g.path.length > 0, upNext = g.plan[0];
+    onStream(guestRng, () => stepHousePerson(g, dt));
+    // arrived at a stop where somebody stands already (the house took the stop's
+    // pose in the same step): a step to the side first, then the pose again
+    if (onTheWay && !g.path.length && upNext?.[0] === 'pose' && upNext[5] && g.plan[0] !== upNext) {
+      upNext[5] = false; stepBeside(g, upNext[3]);
+      if (g.path.length) { g.pose = 'idle'; g.plan.unshift(upNext); }
+    }
+    // a stop begins: worth a look, if nothing else is (render/camera.js)
+    if (!waited && g.wait > 0) { if (g.floor === 'og2') hooks.offer?.(g.x, 1, '', null); else hooks.glance?.(g); }
+    if (was !== g.state && (was === 'stairs' ? g.floor : g.state === 'stairs' ? from : null) === 'og2') GUEST_DOORS.stairs = 1.2;
+  }
+}
+
+// ---------- elbow room ----------
+/** How near is in somebody, and how far to the side to try instead. */
+export const ELBOW_X = 13, ELBOW_Y = 7, ELBOW_STEPS = [16, 30, -16, -30, 44, -44];
+/** Whether somebody stands at this x on the guest's floor: the simulation's
+ *  people (read here, never written), the house's and the other guests. Who
+ *  only walks past is not in the way. */
+export const standingNear = (g, x) => [...(g.floor === 'og2' ? PEOPLE.filter(c => c.visible && !c.inElev) : []), ...housePeople().filter(p => p.visible && p.floor === g.floor),
+  ...allGuests().filter(o => o !== g && o.visible && (o.round || o.on) && o.floor === g.floor)].some(o => !o.path.length && Math.abs(o.x - x) < ELBOW_X && Math.abs(o.y - g.y) < ELBOW_Y);
+/** Arrived where somebody stands already: a step to the side instead of into
+ *  them, away from what the stop looks at, and inside the room. */
+export function stepBeside(g, facing) {
+  if (!standingNear(g, g.x)) return;
+  const away = -(facing || 1), room = roomAt(g.floor, g.x);
+  const x = ELBOW_STEPS.map(k => g.x + k * away).find(v => v > 14 && v < WW - 14 && roomAt(g.floor, v) === room && !standingNear(g, v));
+  if (x != null) g.path = [{ x, y: g.y }];
+}
+
+// ---------- the scene has the last word ----------
+/** A scene wants this walk-on: out of the lift, off their round, theirs. */
+export function takeGuest(g) {
+  if (!g || !inScene(g.walkOn)) return;
+  offTheLift(g);
+  Object.assign(g, { state: 'scene', plan: [], path: [], wait: 0, visible: true, talk: 0, prop: null, aside: false });
+}
+/** The scene is over: who was on a round goes home from where it left them,
+ *  or out of the house; who it brought on from nowhere is gone with it. */
+export function releaseGuest(g) {
+  if (!g || !inScene(g.walkOn)) return;
+  const d = TODAY[g.walkOn];
+  Object.assign(g, { sit: false, talk: 0, emote: null, emoteReal: false, plan: [], path: [], wait: 0 });
+  if (!g.round || !d || GALA.on) { g.round = false; g.state = 'out'; return; }
+  g.state = 'free';
+  g.prop = ROUNDS[g.walkOn].carries || null;
+  g.plan = d.home && (d.out === null || env.time < d.out) ? homeSteps(g, g.floor, homeOf(g, d)) : leaveSteps(g, g.floor);
+}
+/** Whoever on a round stands where the scene needs the floor steps aside,
+ *  inside the room and in front of the furniture there, and looks on. */
+export const ASIDE_X = 14, ASIDE_Y = 9, ASIDE_STEP = 20, ASIDE_CLEAR = 16;
+export function guestsAside(spots, floor) {
+  for (const g of allGuests()) {
+    if (!g.round || g.on || !g.visible || g.floor !== floor) continue;
+    const s = spots.find(q => Math.abs(q.x - g.x) < ASIDE_X && Math.abs(q.y - g.y) < ASIDE_Y);
+    if (!s) continue;
+    const side = g.x >= s.x ? 1 : -1, room = roomAt(floor, g.x);
+    const free = x => x > 14 && x < WW - 14 && roomAt(floor, x) === room && !spots.some(q => Math.abs(q.x - x) < ASIDE_CLEAR);
+    const x = [1, -1, 2, -2, 3, -3, 4, -4].map(k => s.x + k * side * ASIDE_STEP).find(free) ?? s.x + side * ASIDE_STEP;
+    Object.assign(g, { sit: false, pose: 'idle', path: [{ x, y: inFront(floor, x, g.y + 3) }], wait: Math.max(g.wait, 4), aside: true });
+  }
+}
+/** After the scene: who stepped aside at their own place goes back to it. */
+export function guestsBack() {
+  for (const g of allGuests()) {
+    if (!g.aside) continue;
+    g.aside = false;
+    const d = TODAY[g.walkOn];
+    if (d?.home && g.round && !g.on && g.state === 'free' && !g.plan.length) g.plan = homeSteps(g, g.floor, homeOf(g, d));
+  }
+}
+
+/** Who is at a stop of a round away from the IT floor, for the camera's
+ *  look into the house: not who sits at their own place all day. */
+export const guestsAtStops = () => allGuests().filter(g => g.round && !g.on && g.visible && g.floor !== 'og2' && g.wait > 0 && !g.path.length);
+/** Who of them is in this room: the camera and the lamps ask. */
+export const guestsIn = (floor, room) => allGuests().filter(g => g.round && !g.on && g.visible && g.floor === floor && roomAt(floor, g.x) === room);
+onFresh(() => { for (const id of Object.keys(TODAY)) delete TODAY[id]; GUEST_DOORS.stairs = 0; });

@@ -1,0 +1,173 @@
+import { hooks } from '../core/hooks.js';
+import { PLACES, roomAt } from '../sim/places.js';
+import { KTABLE } from '../sim/state.js';
+import { MARKS, ROOM_MARKS, anchorOf, marksOn } from '../traces/marks.js';
+import { INK, put } from '../art/sprites.js';
+import { TABLE_LEGS } from '../art/furniture.js';
+import { THINGS } from '../art/things.js';
+import { WAYS } from '../sim/ways.js';
+import { THING_BLOCKS } from '../sim/blocks.js';
+
+// ---------- drawing what decisions leave behind (src/traces/marks.js) ----------
+// A thing is drawn on its place's floor, at the rack the line names or at the
+// place; on the wall before everything else, on the floor before the people,
+// and standing in the room among them by depth.
+//
+// Not every thing that stands is drawn: a place's spots (art/things.js) hold
+// one thing each (the rat at a rack's foot and the cable ties on its side
+// both fit, two things in the middle of its door do not), in the order
+// marksOn() gives them. What `keeps` is part of the room now and always
+// there: a dent that vanished under three newer things and came back later
+// would be a room that changes by itself. The rest comes and goes, and of
+// that a room shows at most ROOM_MARKS.
+
+// what covers the room first, then the walls, then the floor
+export const DEPTH = { cover: -1, wall: 0, floor: 1 };
+/** The spots a thing takes where its line puts it: its place (a rack, or a
+ *  place moved by `dx`) and the parts of it that its art names. */
+export function spotsOf(m) {
+  const base = `${PLACES[m.at].floor}:${m.rack ? `rack${m.rack}` : m.at}@${m.dx || 0}`;
+  return (THINGS[m.thing].spots || [THINGS[m.thing].layer]).map(k => `${base}:${k}`);
+}
+
+/** The things drawn right now, each with its anchor. */
+export function shownThings() {
+  const taken = new Set(), rooms = {}, shown = [];
+  for (const m of marksOn()) {
+    if (!m.thing) continue;
+    const a = anchorOf(m), room = `${a.floor}:${roomAt(a.floor, a.x)}`, spots = spotsOf(m);
+    if (spots.some(k => taken.has(k)) || (!m.keeps && (rooms[room] || 0) >= ROOM_MARKS)) continue;
+    for (const k of spots) taken.add(k);
+    if (!m.keeps) rooms[room] = (rooms[room] || 0) + 1;
+    shown.push({ ...m, a });
+  }
+  return shown;
+}
+/** Which of THING_BLOCKS a shown thing stands as (tools/make-blocks.mjs):
+ *  the thing at its spot, and after its follow-up as it is drawn then. */
+export const standKey = m => `${m.thing}@${PLACES[m.at].floor}:${m.rack ? `rack${m.rack}` : m.at}@${m.dx || 0}${m.followed ? '+' : ''}`;
+/** What the shown things that stand put in the way on floor `f`, for the
+ *  walks (sim/ways.js asks through WAYS.things). */
+export function thingBlocks(f) {
+  const found = [];
+  for (const m of shownThings()) if (m.a.floor === f && THINGS[m.thing].stands) found.push(...(THING_BLOCKS[standKey(m)] || []));
+  return found;
+}
+WAYS.things = thingBlocks;
+/** The furniture a shown thing draws in its own state (`replaces`), which
+ *  the floor then leaves out: the kitchen's standing table, sawn down or
+ *  kicked in, the third floor's sit-stand desk, Müller's car in the car park
+ *  (art/things.js). The floor tags such an item with `piece`: the IT floor
+ *  in render/live.js, the others in art/floors.js (render/house.js). */
+export const replacedPieces = () => new Set(shownThings().map(m => THINGS[m.thing].replaces).filter(Boolean));
+/** The y of the kitchen table's top today: the table's own, the top of what
+ *  a trace draws in its place (`top`), or null where that is no table to
+ *  put anything on (kicked in). Gabi's cake stands on it (render/live.js),
+ *  and she brings none while it is null (sim/life.js, through hooks). */
+export function tableTop() {
+  const m = shownThings().find(q => THINGS[q.thing].replaces === 'ktable');
+  if (!m) return KTABLE.y - TABLE_LEGS - 4;
+  return THINGS[m.thing].top?.(m) ?? null;
+}
+hooks.tableTop = tableTop;
+/** The things standing on floor `f` right now, as [depth, draw] for a floor's
+ *  sorted items (render/house.js, and the IT floor through marks_draw). */
+export function markItems(f, t) {
+  const found = [];
+  for (const m of shownThings()) {
+    if (m.a.floor !== f) continue;
+    const th = THINGS[m.thing];
+    found.push([th.cover ? DEPTH.cover : th.layer === 'item' ? m.a.y + (th.depth || 0) : DEPTH[th.layer], () => th.draw(m.a.x, m.a.y, t, m)]);
+  }
+  return found;
+}
+
+// The camera's look in the morning (render/camera.js), once, until 9:00 on
+// the game's clock: at what was left yesterday off the IT floor, which the
+// camera sees anyway. The room of the first such thing drawn, framed so that
+// all of yesterday's things in it are in the picture (a rack's at its middle),
+// drawn back as far as that takes.
+export const MORNING_LOOK = { until: 540, y: 104, z: 1.7, room: 60, hold: 5 };
+export const middleOf = m => m.a.x + (m.rack ? 13 : 0);
+export function morningLook() {
+  if (MARKS.looked) return null;
+  const fresh = shownThings().filter(x => !x.live && x.age === 1 && x.a.floor !== 'og2');
+  if (!fresh.length) return null;
+  const first = fresh[0], room = roomAt(first.a.floor, first.a.x);
+  const xs = fresh.filter(m => m.a.floor === first.a.floor && roomAt(m.a.floor, m.a.x) === room).map(middleOf);
+  const xMin = Math.min(...xs), xMax = Math.max(...xs);
+  return { floor: first.a.floor, x: (xMin + xMax) / 2, lookY: MORNING_LOOK.y, lookZ: Math.min(MORNING_LOOK.z, 320 / (xMax - xMin + MORNING_LOOK.room)), lookHold: MORNING_LOOK.hold, rare: true, flag: first.flag };
+}
+
+// big over-ear headphones: the band over the crown, the cup on the near ear
+export function headphones(hl, ht) {
+  put(hl + 4, ht - 1, 6, 1, INK); put(hl + 3, ht, 1, 5, INK); put(hl + 10, ht, 1, 2, INK);
+  put(hl + 2, ht + 5, 4, 5, INK); put(hl + 3, ht + 6, 2, 3, '#3a3f48'); put(hl + 3, ht + 6, 2, 1, '#6a7080');
+}
+// an enormous plaster across the nose, wider than the face, its pad pink
+// (Markus after the stress ball: 'völlig übertrieben')
+export function plaster(hl, ht) {
+  put(hl + 9, ht + 7, 6, 2, '#f7f1e6'); put(hl + 9, ht + 7, 1, 2, '#c9a27a'); put(hl + 14, ht + 7, 1, 2, '#c9a27a');
+  put(hl + 11, ht + 7, 2, 2, '#e8b8b0');
+}
+// remoulade down the shirt from the board's buffet, left of the tie
+export function stain(hl, ht, x, U) {
+  put(x - 3, U - 18, 3, 2, '#e3d79a'); put(x - 2, U - 16, 2, 2, '#e3d79a'); put(x - 2, U - 14, 1, 1, '#e3d79a');
+  put(x - 3, U - 18, 1, 1, '#c8b86e'); put(x - 1, U - 16, 1, 1, '#c8b86e');
+}
+// cyan toner in the ear and along the edge of the face, where a wash in
+// the toilets does not reach ('blaue Ränder an den Ohren')
+export function tonerRims(hl, ht) {
+  put(hl + 3, ht + 6, 2, 3, '#3f8fd0'); put(hl + 2, ht + 5, 1, 1, '#6cb8e0');
+  put(hl + 1, ht + 7, 1, 4, '#6cb8e0'); put(hl + 4, ht + 11, 2, 1, '#6cb8e0');
+}
+// a thick knitted scarf round the neck, one end hanging down the front
+function scarfIn(x, U, col, band) {
+  put(x - 5, U - 21, 11, 3, INK); put(x - 4, U - 20, 9, 1, col);
+  put(x + 2, U - 18, 4, 7, INK); put(x + 3, U - 18, 2, 5, col);
+  for (const sx of [-3, 1]) put(x + sx, U - 20, 1, 1, band);
+  put(x + 3, U - 15, 2, 1, band); put(x + 3, U - 12, 2, 1, band);
+}
+// Gabi's scarf at the reception, red with a white band, the server room
+// cooled to sixteen degrees
+export function scarf(hl, ht, x, U) { scarfIn(x, U, '#b8322c', '#ece4d6'); }
+// Müller as a polar explorer at his desk: a woolly hat with a bobble over
+// the hair and a green scarf
+export function polar(hl, ht, x, U) {
+  put(hl + 2, ht - 2, 10, 6, INK); put(hl + 3, ht - 1, 8, 3, '#2f5d8a'); put(hl + 1, ht + 3, 12, 2, INK); put(hl + 2, ht + 3, 10, 1, '#ece4d6');
+  put(hl + 5, ht - 4, 4, 3, INK); put(hl + 6, ht - 3, 2, 1, '#ece4d6');
+  scarfIn(x, U, '#3d7a4a', '#ece4d6');
+}
+// what is worn as a tone of the skin rather than drawn over it: the figure
+// mixes it into every skin pixel, the hands included (art/figures.js)
+export const TONES = { tonerFace: ['#36c2c9', 0.5], soot: ['#3a3a40', 0.55] };
+export const tonerFace = () => {};
+hooks.skinTone = c => TONES[c.wear] || null;
+// cake grabbed with the bare hand and eaten in the server room: cream at
+// the corner of the mouth, on the chin and the shirt, and on the fingers
+export function cream(hl, ht, x, U) {
+  put(hl + 10, ht + 10, 2, 1, '#f4efe1'); put(hl + 11, ht + 11, 1, 1, '#f4efe1'); put(hl + 9, ht + 12, 1, 1, '#f4efe1');
+  put(x + 1, U - 16, 2, 2, '#f4efe1'); put(x - 2, U - 12, 1, 1, '#f4efe1'); put(x + 3, U - 11, 1, 1, '#5a3a20');
+}
+// sunglasses indoors: the boss since the matrix screensaver and since the
+// video of 2018, Markus since the deal
+export function shades(hl, ht) {
+  put(hl + 7, ht + 6, 6, 2, '#1c1c22'); put(hl + 8, ht + 6, 1, 1, '#5a6478'); put(hl + 5, ht + 6, 2, 1, '#1c1c22');
+}
+// Gabi's toner cloud: the face grey (TONES), soot on the shirt and sleeves
+export function soot(hl, ht, x, U) {
+  put(x - 2, U - 17, 3, 2, '#2e2e33'); put(x + 2, U - 14, 2, 2, '#2e2e33'); put(x - 4, U - 12, 2, 1, '#2e2e33');
+  put(hl + 4, ht + 3, 3, 1, '#2e2e33');
+}
+export const WEARS = { headphones, plaster, stain, tonerRims, scarf, polar, tonerFace, cream, shades, soot };
+
+// the IT floor's canvas is drawn by render/live.js through the trace layers
+export const marks_draw = {
+  back(t) { for (const [, draw] of markItems('og2', t).filter(it => it[0] <= 0).sort((a, b) => a[0] - b[0])) draw(); },
+  items(items, t) {
+    for (const it of markItems('og2', t)) if (it[0] > 0) items.push(it);
+    const gone = replacedPieces();
+    for (let i = items.length; i--;) if (gone.has(items[i].piece)) items.splice(i, 1);
+  },
+  deco(c, x, Y, U, hl, ht) { if (c.wear && WEARS[c.wear]) WEARS[c.wear](hl, ht, x, U); },
+};

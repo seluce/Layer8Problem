@@ -225,6 +225,7 @@ export const events = {
         // Everything the window shows comes from here; components/
         // EmailView.svelte does the rendering, including the countdown bar.
         this.state.email = email;
+        this.stageMail?.('arrive');
         // A fresh letter, unanswered. A window closed from outside (an
         // emergency, the end of the day) can leave the last outcome behind.
         this.state.emailOutcome = null;
@@ -597,6 +598,7 @@ export const events = {
         // otherwise answer it twice.
         if (!this.state.isEmailOpen || this.state.emailOutcome) return;
         // -------------------------
+        this.stageMail?.(timeout ? 'expire' : 'answer');
 
         this.markDayStarted();
         // ---------------------------------------------
@@ -764,6 +766,7 @@ export const events = {
     closeEmail: function(byTimer = false) {
         const outcome = this.state.emailOutcome;
         if (!this.state.isEmailOpen || !outcome) return;
+        this.stageMail?.('close');
 
         if (!byTimer) this.playAudio('ui');
         if (this.state.emailTimer) clearTimeout(this.state.emailTimer);
@@ -969,6 +972,7 @@ export const events = {
         this.state.emailPending = false;
         
         // Force the modal shut if it was mid-open
+        if (this.state.isEmailOpen) this.stageMail?.('close');
         const emailModal = document.getElementById('email-modal');
         if (emailModal) {
             this.hideOverlay(emailModal);
@@ -1013,6 +1017,7 @@ export const events = {
         //    notes trigger on boss ids and could never light up.
         this.state.currentEventId = boss.id;
         this.state.currentEventType = 'boss';
+        this.stageOpen?.(boss, 'boss');
         this.recordSeen('event', boss.id);
 
 		// ---> Boss music <---
@@ -1072,6 +1077,7 @@ export const events = {
     },
 
     resolveBossFail: function(failData) {
+        this.stagePick?.({ fail: true });
         this.resolveTerminal(failData, 'boss',
             this.state.currentEventId ? { ref: { i: this.state.currentEventId, path: ['fail', 'r'] } } : null);
     },
@@ -1159,6 +1165,8 @@ export const events = {
         this.disableButtons(true);
         this.recordSeen('event', ev.id);
         this.applyPassiveItems(ev.char);
+        // The pixel stage cuts to the scene's place (engine_stage.js).
+        this.stageOpen?.(ev, type);
 
 
 
@@ -1382,6 +1390,8 @@ export const events = {
         // Which door was taken, for the draw's second stage. terminal.event
         // carries the options actually on screen, a chain node's as much as
         // a plain event's, so one line covers both.
+        // The pixel stage puts that option's faces on (engine_stage.js).
+        if (located) this.stagePick?.({ index });
         if (located) {
             this.recordOption(this.state.currentEventId,
                               ev.isChain ? this.state.currentChainNode : null,
@@ -1432,6 +1442,8 @@ export const events = {
         // Case 2: a result, ending the chain
         if (ev.results && ev.results[nextId]) {
             const res = ev.results[nextId];
+            // a chain ends in a named result; the stage's faces go by it
+            this.stagePick?.({ result: nextId });
             // A result names its text `txt`; the effects carry the same letters
             // as an option. It used to accept min/fl/al/cr as second names as
             // well - an alias kept for events that have long since gone, and
@@ -1739,6 +1751,8 @@ export const events = {
             }
         }
 
+        this.stageAnswer?.(opt);
+
         this.setTerminalResult(recipe ?? { msg: String(res ?? '') },
                                m, l, finalA, finalB, btnAction, btnKey, btnColor,
                                this.state.tickets - ticketsBefore,
@@ -1912,6 +1926,9 @@ export const events = {
             mood = group[drawIndex('mood_' + effect, group.length)];
         }
         this.state.lastMoodId = mood.id; // remembered for next time
+        // The pixel stage starts its day here, at 7:30, with this morning's
+        // mood for its weather (engine_stage.js).
+        this.stageNewDay?.();
         
         // 2. Apply the mechanics safely
         let statHtml = null;

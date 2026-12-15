@@ -1,0 +1,541 @@
+import { hooks } from '../core/hooks.js';
+import { strideSoFar } from '../core/stride.js';
+import { CX, FL, HAIR, HAIRBACK, HEAD, HOOD, INK, LEGS, PAL, SKIRT, TORSO, WALK, grid, lx, mirror, mix, put } from './sprites.js';
+
+// ---------- the rest of the cast ----------
+HAIR.elster = { ox: 0, oy: 0, g: [
+"....OOOOOO....",
+"..OOHHHHHHOO..",
+".OHHHHHHHHHHO.",
+"OHHHHHHHHHHHHO",
+"OHHHhHHHHHHHHO",
+"OHHhhHHHHHHHHO",
+"OHHh..........",
+"OHHh..........",
+"OHHh..........",
+"OHHh..........",
+".OOh..........",
+"..O...........",
+] };
+HAIR.markus = { ox: 0, oy: -2, g: [
+".......OOOO...",
+".....OOHHHHO..",
+"...OOHHHHHHHO.",
+"..OHHHHHHHHHHO",
+".OHHHHHHHHHHHO",
+"OHHHHHHHHHHHO.",
+"OHHHhHHHHHHO..",
+"OHHh..........",
+"OHh...........",
+"OHh...........",
+"OH............",
+] };
+HAIR.gabi = { ox: -1, oy: -1, g: [
+"....OOOOOOOO....",
+"..OOHHhHHhHHOO..",
+".OHHhHHHHHHhHHO.",
+"OHHHHHhHHHHHHHHO",
+"OHhHHHHHHHhHHHHO",
+"OHHHhHHHHHHhHHO.",
+"OHHhHHhHH..HHO..",
+"OHhHHh..........",
+"OHHhHh..........",
+"OhHHhH..........",
+"OHHhHO..........",
+".OHhO...........",
+"..OO............",
+] };
+HAIR.egon = { ox: 0, oy: 0, g: [
+"....OOOOOO....",
+"..OOHHHHHHOO..",
+".OHHHHHHHHHHO.",
+"OHHhHHHHHHHHO.",
+"OHHhhHHH..HO..",
+"OHh...........",
+"OHh...........",
+"OH............",
+"..............",
+"..............",
+".........hhhh.",
+] };
+TORSO.elster = [
+".OOOOOOOO.",
+"OjJJJJWWJO",
+"OjJJJJWWJO",
+"OjJJJJJWJO",
+"OjJJJJJWJO",
+"OjJJJJJWJO",
+"OjJJJJJJJO",
+"OjJJJJJJJO",
+"OjJJJJJJJO",
+"OjjjjjjjjO",
+".OOOOOOOO.",
+];
+TORSO.markus = [
+".OOOOOOOO.",
+"OJJJJJWTWO",
+"OjJJJJWYWO",
+"OjJJJJJTJO",
+"OjJJJJJYJO",
+"OjJJJJJTJO",
+"OjJJJJJJJO",
+"OjJJJJJOJO",
+"OjJJJJJJJO",
+"OjjjjjjjjO",
+".OOOOOOOO.",
+];
+TORSO.gabi = [
+".OOOOOOOO.",
+"OdDDDDDDDO",
+"OdDTDDDYDO",
+"OdDDDYDDDO",
+"OdDDDDDTDO",
+"OdTDDDDDDO",
+"OdDDDYDDDO",
+"OdDDDDDTDO",
+"OdDTDDDDDO",
+"OddddddddO",
+".OOOOOOOO.",
+];
+TORSO.egon = [
+".OOOOOOOO.",
+"OWWJWWWJWO",
+"OWWJWWWJWO",
+"OjJJJJJJJO",
+"OjJJJJJJJO",
+"OjJJJjjJJO",
+"OjJJJJJJJO",
+"OjJJJJJJJO",
+"OjJJJJJJJO",
+"OjjjjjjjjO",
+".OOOOOOOO.",
+];
+Object.assign(PAL, {
+  elster: { O: INK, S: '#f0c8a8', s: '#d3a283', E: INK, M: '#9a4a3a', H: '#8a5a3a', h: '#6a4128', J: '#8c8657', j: '#6f6a43', W: '#efe6d0', P: '#5f5446', p: '#4a4136', K: '#3a2a20', k: '#24180f', arm: '#8c8657', armF: '#6f6a43' },
+  markus: { O: INK, S: '#f2c4a0', s: '#d49f7a', E: INK, M: '#8a3b2e', H: '#1d1d22', h: '#38383f', J: '#5a7479', j: '#46606a', W: '#f4f4f0', T: '#c2304a', Y: '#f2c230', P: '#3f5157', p: '#313f44', K: '#1a1512', k: '#0e0a08', arm: '#5a7479', armF: '#46606a' },
+  gabi: { O: INK, S: '#f6d0b4', s: '#e0ae8e', E: INK, M: '#c2304a', H: '#b5482a', h: '#8a3420', D: '#2a9d8f', d: '#1f7a70', T: '#f7d06b', Y: '#f08fb8', P: '#2f3b55', p: '#232c40', K: '#5a2a2a', k: '#3a1818', arm: '#2a9d8f', armF: '#1f7a70' },
+  egon: { O: INK, S: '#e8b994', s: '#c9967a', E: INK, M: '#8a3b2e', H: '#b9b9b9', h: '#8f8f8f', W: '#8a96a8', J: '#3e5f99', j: '#2f4a7a', P: '#3e5f99', p: '#2f4a7a', K: '#4a3524', k: '#2e2016', arm: '#8a96a8', armF: '#6f7a8a' }
+});
+// a gesture (sim/reactions.js) goes over the pose while it lasts and leaves
+// it alone; who sleeps keeps sleeping. What it holds up goes over the prop.
+export const poseOf = c => (c.gestT > 0 && c.gest && c.pose !== 'sleep' ? c.gest : c.pose);
+// what a trace has somebody carry (sim/marked.js) is in the hand all day, over what a routine would hold
+// what is held pressed to the body rather than carried: the cool pack on
+// the shoulder that hit the door, on the arm that cranked fifty drives
+export const PRESSED = { coolpack: { front: [2, 3], elbow: [5, 5] } };
+export const heldBy = c => (c.gestT > 0 && c.gestProp ? c.gestProp : c.carry || c.prop || null);
+/** Which of the sixteen walk frames a figure shows. The frame follows the
+ *  ground it has covered (core/stride.js), not the clock:
+ *  one frame for every pixel the figure moves on screen, at any speed and
+ *  any frame rate, so a foot that is down stays exactly where it was put
+ *  down. A walk begins on a passing frame, the legs together as they were
+ *  while standing; a step backwards plays the cycle backwards. */
+export const WALK_START = 4;
+export function walkFrame(c) {
+  const n = WALK.length, k = Math.floor(strideSoFar(c) + WALK_START) % n;
+  return (k + n) % n;
+}
+// the upper body sits a pixel lower while a foot takes the weight (from just
+// before it lands until the legs close), the feet never leave the ground
+export const WALK_SINK = [1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1];
+// how far the near hand swings: back while the near leg is in front
+export const ARM_SWING = [-3, -3, -2, -1, 0, 1, 2, 3, 3, 3, 2, 1, 0, -1, -2, -3];
+/** Where each hand goes, measured from its own shoulder (SHOULDER): the near
+ *  arm is drawn over the figure, the far one behind it. `elbow`, where a pose
+ *  has one, is measured the same way. */
+export function armsFor(c, t, moving) {
+  if (moving) {
+    if (c.prop === 'box') return { front: [7, 2], back: [4, 2], prop: 'box' };
+    const sw = ARM_SWING[walkFrame(c)], lift = Math.abs(sw) > 2 ? 1 : 0, held = c.carry || c.prop || null;
+    // a hand that carries something keeps it still; the other one swings
+    if (PRESSED[held]) return { ...PRESSED[held], back: [HANG[0] - sw, HANG[1] - lift], prop: held };
+    return { front: held ? [3, 7] : [HANG[0] + sw, HANG[1] - lift], back: [HANG[0] - sw, HANG[1] - lift], prop: held };
+  }
+  const j = Math.round(Math.sin(t * 14));
+  const held = heldBy(c);
+  switch (poseOf(c)) {
+    case 'tinker': { const b = Math.round(Math.sin(t * 11)); return { front: [8, 2 + b], back: [4, 4 - b], prop: 'driver' }; }
+    case 'type': return { front: [9, 4 + (j > 0 ? 1 : 0)], back: [5, 5 - (j > 0 ? 1 : 0)] };
+    // the hands behind the head: the elbows point out of the picture
+    case 'lean': return { front: [-5, -8], elbow: [-1, -4], back: [-7, -8] };
+    case 'sleep': return { front: [8, 5], back: [4, 5] };
+    // the mobile at the ear, the forearm up the side of the head and not
+    // across the face
+    case 'phone': return { front: [-4, -8], elbow: [-2, 0], back: FAR_HANG, prop: 'phone' };
+    // the desk telephone's handset upright at the ear; the other hand stays
+    // on the desk
+    case 'call': return { front: [-2, -6], back: c.sit ? [5, 5] : FAR_HANG, prop: 'handset' };
+    // reading the smartphone, held up before the face; the thumb types now and then
+    case 'chat': return { front: [8, -5 + (Math.floor(t * 3) % 5 === 0 ? 1 : 0)], back: FAR_HANG, prop: 'phone' };
+    // an arm raised goes up in front of the face, bent at the elbow: straight
+    // from the shoulder it ran across the eyes, and straight and forward it
+    // would be a salute
+    case 'phoneup': return { front: [8, -12 + j], elbow: [7, -2], back: FAR_HANG, prop: 'phone' };
+    case 'selfie': return { front: [9, -10], elbow: [6, -2], back: FAR_HANG, prop: 'phone' };
+    case 'carry': return { front: [7, 2], back: [4, 2], prop: held };
+    case 'wash': return { front: [9, 3 + Math.round(Math.sin(t * 8) * 1.5)], back: [5, 4], prop: null };
+    case 'write': return { front: [7, -4 + (j > 0 ? 1 : 0)], back: FAR_HANG, prop: held };
+    case 'inspect': return { front: [9, -1], back: [4, 1], prop: held };
+    case 'reach': return { front: [7, -13], elbow: [6, -4], back: [7, -12] };
+    case 'point': return { front: [11, -2], back: FAR_HANG };
+    case 'yell': return { front: [7, -8 + Math.round(Math.sin(t * 18))], elbow: [6, 0], back: FAR_HANG, prop: held === 'phone' ? 'phone' : null };
+    case 'kick': return { front: [7, -8 + Math.round(Math.sin(t * 18))], elbow: [6, 0], back: [-4, 2] };
+    case 'thumbs': return { front: [6, -1], back: FAR_HANG, prop: 'thumb' };
+    case 'cross': return { front: [7, 3], back: null };
+    case 'shrug': return { front: [7, -3], back: [-6, -3] };
+    case 'cheer': return { front: [7, -12], elbow: [6, -3], back: [2, -15] };
+    case 'wave': return { front: [7 + Math.round(Math.sin(t * 12) * 1.5), -9], elbow: [6, -1], back: FAR_HANG };
+    case 'drink': return { front: [5, -6], back: FAR_HANG, prop: held };
+    case 'show': return { front: [8, -6], elbow: [6, 1], back: FAR_HANG, prop: held };
+    case 'look': return { front: [5, 4], back: FAR_HANG, prop: held };
+    // seated, the hands rest in the lap; what is pressed to the body stays there
+    default: if (PRESSED[held]) return { ...PRESSED[held], back: c.sit ? [4, 7] : FAR_HANG, prop: held };
+      return { front: held ? [3, 7] : c.sit ? [4, 7] : HANG, back: c.sit ? [4, 7] : FAR_HANG, prop: held };
+  }
+}
+
+export const HANDSET = '#ded5b8';
+// ---------- the arm ----------
+// Two pieces, shoulder to elbow and elbow to hand, each ARM_PIECE long, so a
+// hanging hand reaches past the hip; up to 7.2 an arm was one straight piece
+// that ended at the belt. The elbow bends the one way an elbow bends: the
+// forearm turns forward and up from the upper arm, never back, so a pose only
+// says where the hand goes. Where the arm points out of the picture (the
+// phone at the ear, the hands behind the head) no elbow in the picture would
+// do, and the pose names its own.
+// The near shoulder sits in the middle of the torso, where a side view puts
+// it, and leaves the shirt and tie in front of it; the far one is a pixel
+// further back. Out of reach, an arm is straight and the hand still where the
+// pose put it, so a prop never floats.
+export const SHOULDER = { near: 0, far: -1, y: -19 };
+export const ARM_PIECE = 5;
+export const HANG = [1, 10], FAR_HANG = [0, 10];
+export function elbowOf(sx, sy, hx, hy) {
+  const A = ARM_PIECE, dx = hx - sx, dy = hy - sy, d = Math.hypot(dx, dy);
+  if (d < 1) return [sx + 1, sy + A];
+  if (d >= 2 * A) return [sx + dx / 2, sy + dy / 2];
+  const turn = Math.acos(d / (2 * A)), base = Math.atan2(dy, dx);
+  for (const s of [-1, 1]) {
+    const ex = sx + Math.cos(base + s * turn) * A, ey = sy + Math.sin(base + s * turn) * A;
+    // upper arm × forearm is negative where the forearm turns forward from it
+    if ((ex - sx) * (hy - ey) - (ey - sy) * (hx - ex) <= 0) return [ex, ey];
+  }
+}
+export const segment = (x0, y0, x1, y1) => {
+  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1), pts = [];
+  for (let i = 0; i <= n; i++) pts.push([Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n)]);
+  return pts;
+};
+/** The arm's pixels from shoulder to hand, through the elbow. */
+export function armPoints(sx, sy, hx, hy, elbow = null) {
+  const [ex, ey] = elbow || elbowOf(sx, sy, hx, hy), a = segment(sx, sy, Math.round(ex), Math.round(ey));
+  return a.concat(segment(...a[a.length - 1], hx, hy).slice(1));
+}
+// The near sleeve catches the light. Where the arm lies on the body it casts a
+// shadow behind and below it, in the body's own colour darkened; against the
+// room it keeps the ink outline everything has. A full ink ring over the body
+// is what made the arm look stuck on.
+export const SLEEVE_LIGHT = 0.12, SLEEVE_SHADOW = 0.65;
+/** `under(x, y)` is the colour of the body beneath a pixel, or null where
+ *  there is room or the body's own outline; the far arm, behind everything,
+ *  goes without and is ringed in ink. */
+export function arm(sx, sy, hx, hy, col, skin, under = null, elbow = null) {
+  const pts = armPoints(sx, sy, hx, hy, elbow), n = pts.length - 1;
+  if (!under) for (const [x, y] of pts) put(x - 1, y - 1, 4, 4, INK);
+  else {
+    const fill = new Set(), edge = new Map();
+    for (const [x, y] of pts) for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) fill.add(`${x + i},${y + j}`);
+    for (const [x, y] of pts) for (let i = -1; i < 3; i++) for (let j = -1; j < 3; j++) {
+      const k = `${x + i},${y + j}`;
+      if (!fill.has(k)) edge.set(k, [x + i, y + j, edge.get(k)?.[2] || i < 0 || j > 1]);
+    }
+    for (const [ex, ey, lee] of edge.values()) {
+      const c = under(ex, ey);
+      if (!c) put(ex, ey, 1, 1, INK);
+      else if (lee) put(ex, ey, 1, 1, mix(c, INK, SLEEVE_SHADOW));
+    }
+  }
+  pts.forEach(([x, y], i) => put(x, y, 2, 2, i >= n - 1 ? skin : col));
+}
+// The torso's cut: the back shoulder rounds off under the hair, and the waist
+// is a pixel narrower each side, so the jacket meets the trousers at their
+// width instead of standing over them like a box. A sheet without a hem (a
+// dress, which the skirt carries on) keeps its waist. Cut once per sheet; the
+// cast that borrows one (art/cast.js) shares its cut.
+export const CUT = new WeakMap();
+export function cutTorso(g) {
+  let rows = CUT.get(g);
+  if (rows) return rows;
+  rows = g.slice();
+  const last = rows.length - 1;
+  rows[1] = '.O' + rows[1].slice(2);
+  if (/^\.O+\.$/.test(rows[last])) {
+    rows[last] = '..' + 'O'.repeat(rows[last].length - 4) + '..';
+    rows[last - 1] = '.O' + rows[last - 1].slice(2, -2) + 'O.';
+  }
+  CUT.set(g, rows);
+  return rows;
+}
+
+export function prop(kind, hx, hy, skin) {
+  switch (kind) {
+    case 'mug': put(hx + 1, hy - 3, 5, 5, INK); put(hx + 2, hy - 2, 3, 3, '#f1f1ea'); put(hx + 2, hy - 2, 3, 1, '#5b3a24'); put(hx, hy - 2, 1, 2, INK); break;
+    case 'iced': put(hx + 1, hy - 5, 5, 7, INK); put(hx + 2, hy - 4, 3, 5, '#e3bf93'); put(hx + 2, hy - 4, 3, 1, '#fbf1e2'); put(hx + 4, hy - 7, 1, 3, '#f08fb8'); break;
+    // the green smoothie from the feel-good meeting, a green straw
+    case 'smoothie': put(hx + 1, hy - 5, 5, 7, INK); put(hx + 2, hy - 4, 3, 5, '#7fb83a'); put(hx + 2, hy - 4, 3, 1, '#b5dc78'); put(hx + 4, hy - 7, 1, 3, '#4f8a2a'); break;
+    case 'folder': put(hx + 1, hy - 4, 4, 9, INK); put(hx + 2, hy - 3, 2, 7, '#8b2d2d'); break;
+    case 'clipboard': put(hx + 1, hy - 5, 6, 8, INK); put(hx + 2, hy - 4, 4, 6, '#a5774a'); put(hx + 3, hy - 3, 2, 4, '#f4f4ef'); break;
+    case 'can': put(hx + 1, hy - 3, 4, 5, INK); put(hx + 2, hy - 2, 2, 3, '#5fd35f'); break;
+    case 'driver': put(hx + 2, hy, 2, 1, '#f2c230'); put(hx + 4, hy, 2, 1, '#b8c2ca'); break;
+    case 'phone': put(hx + 1, hy - 2, 3, 4, INK); put(hx + 2, hy - 1, 1, 2, '#9fd8ff'); break;
+    // the handset of a desk telephone, beige as the house bought them: the
+    // earpiece behind the hand, the mouthpiece before it (art/furniture.js
+    // deskPhone draws the set it was lifted from)
+    case 'handset':
+      put(hx - 2, hy - 5, 4, 7, INK); put(hx - 1, hy, 4, 4, INK);
+      put(hx - 1, hy - 4, 2, 5, HANDSET); put(hx, hy + 1, 2, 2, HANDSET);
+      put(hx - 1, hy - 1, 2, 2, skin);
+      break;
+    case 'thumb': put(hx - 1, hy - 3, 3, 4, INK); put(hx, hy - 2, 1, 2, skin); break;
+    case 'box': put(hx - 4, hy - 6, 11, 8, INK); put(hx - 3, hy - 5, 9, 6, '#c08a52'); put(hx - 3, hy - 3, 9, 1, '#9a6a3a'); break;
+    case 'pinkbox': put(hx - 4, hy - 6, 11, 8, INK); put(hx - 3, hy - 5, 9, 6, '#f49ac8'); put(hx + 1, hy - 5, 1, 6, '#ffffff'); break;
+    case 'mail': put(hx + 1, hy - 3, 6, 5, INK); put(hx + 2, hy - 2, 4, 3, '#f4f4ef'); put(hx + 3, hy - 1, 2, 1, '#c9cfd6'); break;
+    case 'bag': put(hx - 1, hy, 4, 4, INK); put(hx, hy + 1, 2, 2, '#e9dcc3'); break;
+    case 'laptop': put(hx - 2, hy - 5, 10, 7, INK); put(hx - 1, hy - 4, 8, 5, '#9aa3ad'); put(hx, hy - 3, 6, 2, '#cfe3f2'); break;
+    case 'sippy': put(hx + 1, hy - 4, 5, 6, INK); put(hx + 2, hy - 3, 3, 4, '#5aa9ff'); put(hx + 2, hy - 3, 3, 1, '#f2c230'); put(hx + 3, hy - 6, 1, 2, INK); put(hx, hy - 2, 1, 2, '#f08fb8'); put(hx + 6, hy - 2, 1, 2, '#f08fb8'); break;
+    case 'ice': put(hx - 1, hy - 5, 8, 6, INK); put(hx, hy - 4, 6, 4, '#cfe9ff'); put(hx + 1, hy - 3, 2, 1, '#ffffff'); put(hx + 3, hy - 2, 2, 1, '#f08f7a'); break;
+    case 'fan': put(hx - 3, hy - 9, 9, 12, INK); put(hx - 2, hy - 8, 7, 10, '#c9cfd6'); put(hx, hy - 6, 3, 5, INK); put(hx + 1, hy - 5, 1, 3, '#7a8592'); break;
+    case 'frame': put(hx, hy - 5, 8, 7, INK); put(hx + 1, hy - 4, 6, 5, '#e08a3a'); put(hx + 2, hy - 4, 1, 1, '#f4f4ef'); break;
+    case 'paper': put(hx, hy - 6, 6, 8, INK); put(hx + 1, hy - 5, 4, 6, '#e9e4d6'); put(hx + 1, hy - 4, 4, 1, '#8a8f99'); put(hx + 1, hy - 2, 3, 1, '#8a8f99'); break;
+    case 'bucket': put(hx - 2, hy - 3, 8, 7, INK); put(hx - 1, hy - 2, 6, 5, '#8a96a8'); put(hx - 1, hy - 2, 6, 1, '#5aa9ff'); break;
+    // the game's items, held up when an answer uses, takes or gives one (ITEM_PROP)
+    case 'hammer': put(hx + 1, hy - 6, 3, 9, INK); put(hx + 2, hy - 5, 1, 7, '#a5774a'); put(hx - 1, hy - 9, 7, 4, INK); put(hx, hy - 8, 5, 2, '#8a96a8'); break;
+    case 'tape': put(hx, hy - 4, 6, 6, INK); put(hx + 1, hy - 3, 4, 4, '#8a8f98'); put(hx + 2, hy - 2, 2, 2, '#3a3f48'); break;
+    case 'donut': put(hx, hy - 4, 6, 6, INK); put(hx + 1, hy - 3, 4, 4, '#f49ac8'); put(hx + 2, hy - 2, 2, 2, '#c08a52'); break;
+    case 'ties': put(hx, hy - 7, 3, 9, INK); put(hx + 1, hy - 6, 1, 7, '#4a4f5a'); put(hx + 3, hy - 8, 3, 10, INK); put(hx + 4, hy - 7, 1, 8, '#4a4f5a'); break;
+    case 'headphones': put(hx - 1, hy - 7, 9, 3, INK); put(hx, hy - 6, 7, 1, '#4a4f5a'); put(hx - 1, hy - 4, 3, 6, INK); put(hx, hy - 3, 1, 4, '#c9cfd6'); put(hx + 5, hy - 4, 3, 6, INK); put(hx + 6, hy - 3, 1, 4, '#c9cfd6'); break;
+    case 'usb': put(hx + 1, hy - 5, 4, 7, INK); put(hx + 2, hy - 3, 2, 4, '#e0453a'); put(hx + 2, hy - 4, 2, 1, '#c9cfd6'); break;
+    case 'cable': put(hx, hy - 4, 6, 6, INK); put(hx + 1, hy - 3, 4, 4, '#3f7fd0'); put(hx + 2, hy - 2, 2, 2, INK); put(hx + 4, hy + 1, 3, 4, INK); put(hx + 5, hy + 2, 1, 2, '#3f7fd0'); break;
+    case 'extinguisher': put(hx, hy - 7, 6, 11, INK); put(hx + 1, hy - 5, 4, 8, '#e0453a'); put(hx + 2, hy - 6, 2, 1, '#2a2f38'); put(hx + 4, hy - 9, 4, 3, INK); put(hx + 5, hy - 8, 2, 1, '#2a2f38'); break;
+    case 'ball': put(hx + 1, hy - 3, 5, 5, INK); put(hx + 2, hy - 2, 3, 3, '#e0453a'); put(hx + 2, hy - 2, 1, 1, '#f5a195'); break;
+    case 'chocolate': put(hx, hy - 4, 7, 5, INK); put(hx + 1, hy - 3, 5, 3, '#6b3f24'); put(hx + 1, hy - 3, 2, 3, '#b8c2ca'); break;
+    case 'wrap': put(hx - 1, hy - 5, 8, 7, INK); put(hx, hy - 4, 6, 5, '#cfe4f5'); put(hx + 1, hy - 3, 1, 1, '#ffffff'); put(hx + 3, hy - 1, 1, 1, '#ffffff'); put(hx + 4, hy - 3, 1, 1, '#ffffff'); break;
+    case 'card': put(hx, hy - 4, 7, 5, INK); put(hx + 1, hy - 3, 5, 3, '#2a2f38'); put(hx + 1, hy - 2, 2, 1, '#d4b24a'); break;
+    case 'tie': put(hx + 1, hy - 6, 3, 9, INK); put(hx + 2, hy - 5, 1, 7, '#b0303a'); break;
+    case 'bottle': put(hx + 2, hy - 9, 2, 3, INK); put(hx + 1, hy - 7, 4, 9, INK); put(hx + 2, hy - 6, 2, 7, '#b8792e'); put(hx + 2, hy - 4, 2, 2, '#e9dcc3'); break;
+    case 'cassette': put(hx - 1, hy - 4, 9, 6, INK); put(hx, hy - 3, 7, 4, '#e9e4d6'); put(hx + 1, hy - 2, 2, 2, INK); put(hx + 4, hy - 2, 2, 2, INK); break;
+    case 'stapler': put(hx - 1, hy - 4, 9, 6, INK); put(hx, hy - 3, 7, 2, '#f2c230'); put(hx, hy - 1, 7, 2, '#b98a1c'); put(hx, hy - 3, 2, 1, '#fff2b0'); break;
+    case 'key': put(hx, hy - 5, 5, 5, INK); put(hx + 1, hy - 4, 3, 3, '#d4b24a'); put(hx + 2, hy - 3, 1, 1, INK); put(hx + 2, hy - 1, 3, 6, INK); put(hx + 3, hy, 1, 4, '#d4b24a'); break;
+    case 'ram': put(hx - 1, hy - 4, 10, 6, INK); put(hx, hy - 3, 8, 3, '#2f9e5b'); put(hx + 1, hy - 3, 2, 2, '#20242c'); put(hx + 4, hy - 3, 2, 2, '#20242c'); put(hx, hy, 8, 1, '#d4b24a'); break;
+    case 'doll': put(hx, hy - 7, 5, 10, INK); put(hx + 1, hy - 6, 3, 3, '#c9a27a'); put(hx + 1, hy - 3, 3, 5, '#8a5a3a'); put(hx + 4, hy - 5, 4, 1, '#e0453a'); break;
+    case 'orgone': put(hx - 1, hy - 6, 8, 8, INK); put(hx, hy - 5, 6, 6, '#b98a1c'); put(hx + 1, hy - 4, 4, 4, '#7fd6ff'); put(hx + 2, hy - 3, 1, 1, '#ffffff'); break;
+    // a gel pack from the first-aid box, held against what hurts
+    case 'coolpack': put(hx - 1, hy - 4, 7, 6, INK); put(hx, hy - 3, 5, 4, '#5aa8f0'); put(hx + 1, hy - 3, 1, 1, '#ffffff'); put(hx + 3, hy - 2, 1, 1, '#d6f0ff'); put(hx + 1, hy - 1, 3, 1, '#3f8fe0'); break;
+    // peppermint tea, the bag's green tag hanging over the rim
+    case 'tea': put(hx + 1, hy - 3, 5, 5, INK); put(hx + 2, hy - 2, 3, 3, '#f1f1ea'); put(hx + 2, hy - 2, 3, 1, '#b8a05a'); put(hx, hy - 2, 1, 2, INK); put(hx + 5, hy - 4, 1, 2, '#e9e4d6'); put(hx + 6, hy - 3, 2, 2, '#4fae5a'); break;
+    // the Windows 95 manual, thick as a brick, blue like the one under the
+    // server room's rack, its pages out at the edge
+    case 'lights': put(hx - 1, hy - 3, 7, 6, INK); put(hx, hy - 2, 5, 4, '#3d4a3a'); put(hx + 1, hy - 1, 3, 2, '#2a3328'); for (const [dx, dy] of [[0, -2], [3, -2], [2, 1], [4, 0]]) put(hx + dx, hy + dy, 1, 1, '#9a9a88'); put(hx + 2, hy + 3, 1, 3, '#3d4a3a'); break;
+    case 'manual': put(hx - 1, hy - 7, 8, 10, INK); put(hx, hy - 6, 6, 8, '#3b6ec4'); put(hx, hy - 6, 6, 1, '#5d8fd8'); put(hx + 1, hy - 4, 4, 2, '#f1efe4'); put(hx + 2, hy - 1, 2, 2, '#d94141'); put(hx + 6, hy - 6, 1, 8, '#f1efe4'); break;
+    case 'cake': put(hx - 4, hy - 7, 12, 9, INK); put(hx - 3, hy - 4, 10, 5, '#f4efe1'); put(hx - 3, hy - 4, 10, 1, '#f08fb8'); put(hx + 2, hy - 7, 1, 3, '#f2c230'); put(hx + 2, hy - 8, 1, 1, '#ff8a3a'); break;
+  }
+}
+
+export function shadow(x, y) {
+  lx.fillStyle = 'rgba(16,20,36,0.30)';
+  lx.fillRect(x - 6, y - 1, 12, 1); lx.fillRect(x - 7, y, 14, 1); lx.fillRect(x - 5, y + 1, 10, 1);
+}
+
+export function chair(x, y, dir) {
+  mirror(x, dir < 0);
+  put(x - 8, y - 23, 4, 14, INK); put(x - 7, y - 22, 2, 12, '#3b4250');
+  put(x - 7, y - 11, 11, 3, INK); put(x - 6, y - 10, 9, 1, '#4a5263');
+  put(x - 2, y - 8, 2, 5, '#2b3038');
+  put(x - 7, y - 3, 11, 1, '#2b3038'); put(x - 7, y - 2, 2, 2, INK); put(x + 2, y - 2, 2, 2, INK);
+  mirror(CX, false);
+}
+
+// ---------- the face ----------
+// What a face shows is read off what the figure already shows: the bubble
+// over its head, a pose, a skin gone red (PLAN.md, „Mimik“). Nothing is
+// rolled, so no recorded day can tell. A face is drawn in the head's own
+// grid (HEAD in art/sprites.js: the eyes in columns 8 and 11 of rows 6 and
+// 7, the mouth in 10 and 11 of row 10) after the hair, and its brows are
+// ink: in the hair's colour a fringe swallows them. What lies on the eyes
+// (`eye`) gives way to a blink, which closes them the usual way. Frau
+// Elster's glasses keep their rows, 5 to 7. Every bubble is decided here,
+// one without a face as null (tools/bench/faces.test.mjs holds the list to
+// ICONS). A quiet face has no bubble: a reaction asks for it by name, and
+// a scene's `mood` (sim/scene.js) is worn under everything else.
+export const FACE_OF = { anger: 'anger', heart: 'joy', idea: 'joy', money: 'joy', '!': 'awe', '?': 'doubt', '...': 'fed', zzz: 'fed', sweat: 'shy', note: null };
+export const QUIET_FACES = ['sad'];
+export const POSE_FACE = { cheer: 'laugh', yell: 'anger', kick: 'anger' };
+const OPEN = '#5a2420', TEETH = '#f4f4ef', CHEEK = '#ef8f8f';
+// [column, row, width, height, colour: S the skin, M the mouth's, eye]
+export const FACES = {
+  joy: [[8, 7, 1, 1, 'S', 1], [11, 7, 1, 1, 'S', 1], [10, 10, 2, 1, 'S'], [9, 10, 1, 1, 'M'], [10, 11, 2, 1, 'M'], [12, 10, 1, 1, 'M'], [12, 8, 1, 1, CHEEK]],
+  laugh: [[8, 7, 1, 1, 'S', 1], [11, 7, 1, 1, 'S', 1], [9, 11, 3, 1, OPEN], [9, 10, 4, 1, TEETH], [12, 8, 1, 1, CHEEK]],
+  // the eyes narrowed under brows that meet low over the nose
+  anger: [[8, 6, 1, 1, 'S', 1], [11, 6, 1, 1, 'S', 1], [7, 5, 2, 1, INK], [9, 6, 2, 1, INK], [11, 5, 2, 1, INK], [9, 10, 4, 1, 'M']],
+  awe: [[8, 5, 1, 3, INK, 1], [11, 5, 1, 3, INK, 1], [7, 3, 2, 1, INK], [10, 3, 2, 1, INK], [10, 10, 2, 2, OPEN]],
+  doubt: [[7, 5, 3, 1, INK], [10, 3, 2, 1, INK], [12, 4, 1, 1, INK], [10, 10, 2, 1, 'S'], [11, 10, 2, 1, 'M']],
+  fed: [[8, 6, 1, 1, 'S', 1], [11, 6, 1, 1, 'S', 1], [7, 6, 3, 1, INK, 1], [10, 6, 3, 1, INK, 1], [9, 10, 4, 1, 'M']],
+  shy: [[8, 6, 1, 1, 'S', 1], [11, 6, 1, 1, 'S', 1], [6, 8, 2, 1, CHEEK], [12, 8, 1, 1, CHEEK], [10, 10, 2, 1, 'S'], [10, 10, 1, 1, 'M']],
+  // the eyes cast down under brows raised where they meet, the mouth a
+  // small arch: its front corner would be the outline, so it bends inside
+  sad: [[8, 6, 1, 1, 'S', 1], [11, 6, 1, 1, 'S', 1], [7, 5, 2, 1, INK], [9, 4, 2, 1, INK], [11, 5, 2, 1, INK], [11, 10, 1, 1, 'S'], [9, 11, 1, 1, 'M'], [11, 11, 1, 1, 'M']],
+};
+/** The face a figure wears now, or null: asleep or behind shades none. A
+ *  pose comes first, then a skin red with anger, then the bubble, then the
+ *  scene's mood. */
+export function faceOf(c) {
+  if (c.pose === 'sleep' || c.shades) return null;
+  return POSE_FACE[poseOf(c)] || (c.red > 0.3 ? 'anger' : FACE_OF[c.emote] || (QUIET_FACES.includes(c.emote) ? c.emote : null) || c.mood || null);
+}
+/** The face, then the blink, which closes the eyes over any face. */
+export function face(c, hl, ht, pal, skin) {
+  const f = FACES[faceOf(c)], shut = c.blink > 0 || c.pose === 'sleep';
+  if (f) for (const [cx, cy, w, h, col, eye] of f) {
+    if ((eye && shut) || (c.id === 'elster' && cy < 8 && cy + h > 5)) continue;
+    put(hl + cx, ht + cy, w, h, col === 'S' ? skin : col === 'M' ? pal.M : col);
+  }
+  if (shut) for (const ex of [8, 11]) put(hl + ex, ht + 6, 1, 1, skin);
+}
+
+export function drawChar(c, t) {
+  if (!c.visible) return;
+  if (c.id === 'dog') return drawDog(c, t);
+  const pal = PAL[c.id], moving = c.path.length > 0;
+  const x = Math.round(c.x), y = Math.round(c.y);
+  const frame = walkFrame(c);
+  const sitDrop = c.sit ? 3 : 0;
+  // `feet` is the ground they stand on; the body above them sinks with the step
+  const feet = y - Math.round(c.lift || 0) + Math.round(c.bob), Y = feet + (moving && !c.sit ? WALK_SINK[frame] : 0);
+  mirror(x, c.dir < 0);
+  // the skin reddens with anger; a trace line can give it a tone of its own
+  // (toner on Frau Elster, render/marks.js), which anger then covers
+  const tone = hooks.skinTone?.(c);
+  const tint = c.red > 0.05 ? (ch, col) => (ch === 'S' || ch === 's') ? mix(col, '#e0533d', Math.min(1, c.red) * 0.6) : col
+    : tone ? (ch, col) => (ch === 'S' || ch === 's') ? mix(col, tone[0], tone[1]) : col : null;
+  const skin = tint ? tint('S', pal.S) : pal.S;
+  const arms = armsFor(c, t, moving);
+  const U = Y + sitDrop;
+  if (!c.sit && !c.lift) shadow(x, y);
+  const hand = c.hands || skin;
+  const near = x + SHOULDER.near, far = x + SHOULDER.far, sh = U + SHOULDER.y;
+  if (arms.back) arm(far, sh, far + arms.back[0], sh + arms.back[1], pal.armF, hand);
+  if (HAIRBACK[c.id]) grid(HAIRBACK[c.id], pal, x - 10, U - 28);
+  if (c.sit) {
+    put(x - 4, Y - 11, 11, 5, INK); put(x - 3, Y - 10, 9, 3, pal.P);
+    put(x + 4, Y - 8, 4, 8, INK); put(x + 5, Y - 7, 2, 6, pal.P);
+    put(x + 4, Y - 2, 6, 3, INK); put(x + 5, Y - 1, 4, 1, pal.K);
+  }
+  const legs = c.sit ? null : moving ? LEGS[WALK[frame]] : poseOf(c) === 'kick' ? LEGS.kick : LEGS.stand;
+  if (legs) grid(legs, pal, x - 7, feet - 11);
+  const torso = cutTorso(TORSO[c.id]);
+  grid(torso, pal, x - 5, U - 21);
+  if (c.id === 'chantal' && !c.sit) grid(SKIRT, pal, x - 6, Y - 12);
+  if (c.id === 'kevin') grid(HOOD, pal, x - 7, U - 22);
+  // the keys at the belt drop a pixel as each foot lands
+  if (c.keys) { const jg = moving && frame % (WALK.length / 2) < 2 ? 1 : 0; put(x - 6, U - 12 + jg, 3, 4, INK); put(x - 5, U - 11 + jg, 1, 2, '#d4b24a'); }
+  const down = c.pose === 'sleep' ? 4 : 0, fwd = c.pose === 'sleep' ? 2 : 0;
+  const hl = x - 7 + fwd, ht = U - 33 + down;
+  grid(HEAD, pal, hl, ht, tint);
+  const h = HAIR[c.id];
+  if (h) grid(h.g, pal, hl + h.ox, ht + (h.oy || 0));
+  if (c.id === 'elster') { put(hl + 2, ht - 2, 5, 4, INK); put(hl + 3, ht - 1, 3, 2, pal.H); put(hl + 7, ht + 5, 6, 1, '#4a2f22'); put(hl + 7, ht + 6, 3, 2, '#e3f1fb'); put(hl + 10, ht + 6, 3, 2, '#e3f1fb'); put(hl + 7, ht + 8, 2, 1, '#4a2f22'); put(hl + 11, ht + 8, 2, 1, '#4a2f22'); put(hl + 8, ht + 6, 1, 2, INK); put(hl + 11, ht + 6, 1, 2, INK); }
+  if (c.id === 'egon') { put(hl + 7, ht + 5, 2, 1, INK); put(hl + 10, ht + 5, 3, 1, INK); }
+  if (c.id === 'gabi') { put(hl + 3, ht + 13, 9, 1, INK); put(hl + 2, ht + 11, 3, 4, INK); put(hl + 3, ht + 12, 1, 2, '#4a4f5a'); put(hl + 10, ht + 11, 3, 4, INK); put(hl + 11, ht + 12, 1, 2, '#4a4f5a'); }
+  if (c.id === 'markus' && !faceOf(c)) { put(hl + 9, ht + 10, 3, 1, '#ffffff'); put(hl + 12, ht + 9, 1, 1, INK); }
+  // the gala's name sticker on the forehead, red band over white (sim/gala.js)
+  if (c.sticker) { put(hl + 7, ht + 3, 4, 1, '#e0453a'); put(hl + 7, ht + 4, 4, 1, '#f4f4ef'); }
+  if (c.shades) { put(hl + 7, ht + 5, 6, 2, INK); put(hl + 8, ht + 5, 1, 1, '#5a6a8a'); put(hl + 11, ht + 5, 1, 1, '#5a6a8a'); }
+  else face(c, hl, ht, pal, skin);
+  if (c.talk > 0 && Math.floor(t * 9) % 2 === 0) put(hl + 10, ht + 11, 2, 1, '#5a2420');
+  if (arms.front) {
+    const hx = near + arms.front[0], hy = sh + arms.front[1];
+    // what lies under the near arm, the top sheet first
+    const sheets = [h && [h.g, hl + h.ox, ht + (h.oy || 0)], [HEAD, hl, ht], c.id === 'kevin' && [HOOD, x - 7, U - 22],
+      c.id === 'chantal' && !c.sit && [SKIRT, x - 6, Y - 12], [torso, x - 5, U - 21], legs && [legs, x - 7, feet - 11]].filter(Boolean);
+    const under = (px, py) => {
+      for (const [g, left, top] of sheets) { const ch = g[py - top]?.[px - left]; if (ch && ch !== '.' && pal[ch]) return ch === 'O' ? null : pal[ch]; }
+      return null;
+    };
+    arm(near, sh, hx, hy, mix(pal.arm, '#ffffff', SLEEVE_LIGHT), hand, under, arms.elbow && [near + arms.elbow[0], sh + arms.elbow[1]]);
+    if (arms.prop) prop(arms.prop, hx, hy, skin);
+    c.mug = [FL ? 2 * CX - hx - 4 : hx + 3, hy - 3];
+  }
+  hooks.decoChar?.(c, x, Y, U, hl, ht, t);
+  c.head = [x, ht];
+  mirror(CX, false);
+}
+
+// Bernd, the mixed-breed dog from "Ein haariges Problem"
+export const DOG_SLEEP = [
+  '..............kkkk.....',
+  '.............kbbBBk....',
+  '...kkkkkkkk.kbbBBBBk...',
+  '..kBBBBBBBBkkbbBBBBBk..',
+  '.kBBBBBBBBBBkbbBBkBBBkk',
+  'kBBBsBBBBBBBBkbBBBBBBBk',
+  'kBBBBBWWWWBBBBkkWWWWWkk',
+  'kBBBBWWWWWWBBBBkWWkWWk.',
+  '.kkkkkkkkkkkkkkkkkkkkk.'
+];
+/** Which pair of legs the dog has in the air: like the people's walk it goes
+ *  by the ground covered, a change of pair every four pixels, so the trot
+ *  keeps pace with the dog at any speed. */
+export const DOG_STEP = 4;
+export const dogStep = c => Math.floor(strideSoFar(c) / DOG_STEP) & 1;
+export function drawDog(c, t) {
+  const x = Math.round(c.x), y = Math.round(c.y), moving = c.path.length > 0;
+  mirror(x, c.dir < 0);
+  const B = '#a8743f', b = '#7d5228', Wh = '#efe6d0', st = dogStep(c), wag = Math.round(Math.sin(t * (c.pose === 'sleep' ? 2 : 16)) * 1.4);
+  lx.fillStyle = 'rgba(16,20,36,0.28)'; lx.fillRect(x - 8, y, 17, 1);
+  if (c.pose === 'sleep') {
+    // curled up, chin on the front paws, ear flopped over; the breath lifts the back a little
+    const breath = Math.sin(t * 1.6) > 0.3 ? 1 : 0;
+    grid(DOG_SLEEP, { k: INK, B, b, W: Wh, s: '#c08e5a' }, x - 11, y - 9);
+    if (breath) { put(x - 7, y - 7, 9, 1, INK); put(x - 6, y - 6, 8, 1, B); }
+    put(x - 13, y - 3 + (wag > 0 ? -1 : 0), 3, 2, INK); put(x - 12, y - 3 + (wag > 0 ? -1 : 0), 2, 1, B);
+    if (c.tie) { put(x + 3, y - 4, 2, 3, INK); put(x + 3, y - 3, 1, 2, '#c2304a'); }
+    c.head = [FL ? x - 7 : x + 7, y - 10];
+  } else {
+    // a trot: the diagonal pairs take turns, and a paw in the air reaches a pixel ahead
+    const legs = moving ? (st ? [[-6, 0], [-2, 1], [2, 0], [6, 1]] : [[-5, 1], [-3, 0], [3, 1], [5, 0]]) : [[-6, 0], [-3, 0], [2, 0], [5, 0]];
+    if (c.pose === 'sit') { put(x - 7, y - 4, 6, 4, INK); put(x - 6, y - 3, 4, 2, B); for (const lx0 of [2, 5]) { put(x + lx0 - 1, y - 4, 3, 4, INK); put(x + lx0, y - 3, 1, 3, B); } }
+    else for (const [lx0, ly] of legs) { put(x + lx0 - 1, y - 4, 3, 4 - ly, INK); put(x + lx0, y - 3, 1, 3 - ly, B); }
+    const by = c.pose === 'sit' ? -2 : 0;
+    put(x - 8, y - 10 + by, 15, 7, INK); put(x - 7, y - 9 + by, 13, 5, B); put(x - 3, y - 6 + by, 7, 2, Wh);
+    put(x - 10, y - 12 + wag + by, 3, 5, INK); put(x - 9, y - 11 + wag + by, 1, 3, B);
+    put(x + 4, y - 16 + by, 8, 8, INK); put(x + 5, y - 15 + by, 6, 6, B); put(x + 4, y - 15 + by, 2, 6, b);
+    put(x + 10, y - 12 + by, 4, 4, INK); put(x + 11, y - 11 + by, 2, 2, Wh); put(x + 13, y - 12 + by, 1, 1, INK);
+    put(x + 8, y - 13 + by, 1, 1, INK);
+    if (c.tie) { put(x + 6, y - 8 + by, 3, 4, INK); put(x + 7, y - 7 + by, 1, 3, '#c2304a'); }
+    c.head = [FL ? x - 8 : x + 8, y - 17 + by];
+  }
+  mirror(CX, false);
+}
+
+// emote bubbles: pixel icons above heads
+export const ICONS = {
+  '!': ['..1..', '..1..', '..1..', '.....', '..1..'],
+  '?': ['.111.', '...1.', '..11.', '.....', '..1..'],
+  '...': ['.....', '.....', '1.1.1', '.....', '.....'],
+  heart: ['.1.1.', '11111', '11111', '.111.', '..1..'],
+  anger: ['11.11', '1...1', '.....', '1...1', '11.11'],
+  zzz: ['1111.', '..1..', '.1...', '1111.', '.....'],
+  note: ['..111', '..1.1', '..1..', '111..', '11...'],
+  sweat: ['..1..', '.111.', '11111', '11111', '.111.'],
+  idea: ['.111.', '11111', '11111', '.111.', '.111.'],
+  money: ['.111.', '1.1..', '.111.', '..1.1', '.111.']
+};
+export const ICOL = { '!': '#d94141', '?': '#3b82c4', '...': '#5b6472', heart: '#e0567a', anger: '#d94141', zzz: '#3b82c4', note: '#7c4dbd', sweat: '#4aa3e0', idea: '#e0a91a', money: '#2f9e5b' };
+export function drawEmote(x, top, kind, age) {
+  const g = ICONS[kind]; if (!g) return;
+  const by = top - 11 + (age < 0.12 ? 1 : 0);
+  lx.fillStyle = INK; lx.fillRect(x - 4, by, 9, 8); lx.fillRect(x - 5, by + 1, 11, 6); lx.fillRect(x - 1, by + 8, 2, 1); lx.fillRect(x, by + 9, 1, 1);
+  lx.fillStyle = '#ffffff'; lx.fillRect(x - 4, by + 1, 9, 6); lx.fillRect(x - 3, by, 7, 1); lx.fillRect(x - 3, by + 7, 7, 1); lx.fillRect(x, by + 8, 1, 1);
+  lx.fillStyle = ICOL[kind];
+  for (let r = 0; r < 5; r++) for (let i = 0; i < 5; i++) if (g[r][i] === '1') lx.fillRect(x - 2 + i, by + 2 + r - 1 + (r > 0 ? 0 : 0), 1, 1);
+}

@@ -25,7 +25,7 @@ src/
   platform_steam.js     Steam bridge over window.desktopBridge, only under Electron
 
   components/           46 Svelte components, 8 of them for the intranet
-  engine/               26 modules; engine_state.svelte.js holds the state,
+  engine/               28 modules; engine_state.svelte.js holds the state,
                         engine_week.js the week mode, engine_hooks.js the
                         observer list the tutorial listens on,
                         engine_vending.js the machine on the third floor,
@@ -39,7 +39,8 @@ src/
                         engine_audio.js plays it; the radio's jingle is
                         a sting there), music_files.js the files and
                         their measurements (written by
-                        tools/master-music.mjs)
+                        tools/master-music.mjs), engine_stage.js the
+                        bridge to the pixel stage, see below
   data/de/              25 data files, the German source
   data/en/              the same 25, in English
   i18n/                 language selection and interface strings
@@ -48,6 +49,12 @@ src/
 public/
   assets/               copied verbatim, see below
   licenses/             the font licences, shipped with the fonts
+
+stage/                  the pixel stage: the IT floor drawn behind the
+                        terminal, see "The pixel stage" below
+  src/                  its modules; embed.js is the game's one entry
+  tools/                its benches and checkers, run from stage/
+  index.html            the director page, to watch and stage scenes
 
 tools/
   lint-data.mjs         data check, npm run lint:data (and :en)
@@ -639,6 +646,37 @@ swallowed the refusal with nothing failing.
 The engine reads `engine.lesson`, which the tutorial registers itself in at
 load. That is what opened the import circle: `tutorial.js → engine.js` is a
 line, and no global is left.
+
+## The pixel stage
+
+`stage/` draws the IT floor of GlobalCorp as it lives: the desks, the coffee
+machine, the scene of the event that is open, the faces an answer leaves, and
+the traces a decision leaves for the rest of the week. It is a separate
+program with its own benches (`stage/tools/`, run from `stage/`) and its own
+director page (`stage/index.html`); it reads the game's data trees to hold its
+lines against them, and it never writes to the game.
+
+The game reaches it through one module, `src/engine/engine_stage.js`, spread
+into the engine like the others. It loads `stage/src/embed.js` with a dynamic
+import the first time the stage is switched on, so the build makes it a chunk
+of its own and a player who never switches it on never downloads it. Until it
+has loaded, every call in the bridge does nothing.
+
+The bridge tells the stage what happened, by id only: a new morning, an event
+opening (with its pool, character and station), the option or result taken
+with its numbers, the terminal going idle, a mail arriving, answered, run out
+or closed, GlobalCorp FM on air, the end of the day, a language switch. The
+stage keeps its own clock and catches up with the game's whenever the terminal
+goes idle or a scene opens - so it follows the clock without listening to it.
+Nothing of it goes into a save; a restored day starts the stage where the game
+stands.
+
+`state.stageEnabled` is the switch (Display tab, `KEYS.stage`);
+`state.stageLive` says whether a stage day is showing, and the terminal's
+cards follow that: with the stage on, they stand along the foot of the
+terminal on a wide screen, and the stage is a band above them on a phone.
+`STAGE_RELEASED` in the bridge decides the default for a player who never
+touched the switch.
 
 ## What deliberately does not live in components
 

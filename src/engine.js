@@ -10,6 +10,7 @@ import { voice } from './engine/engine_voice.js';
 import { radio } from './engine/engine_radio.js';
 import { week } from './engine/engine_week.js';
 import { scores } from './engine/engine_scores.js';
+import { stage } from './engine/engine_stage.js';
 import { switchLanguage, language, onLanguageChange, t } from './i18n/i18n.svelte.js';
 
 const engine = {
@@ -32,6 +33,7 @@ const engine = {
     ...radio,
     ...week,
     ...scores,
+    ...stage,
 
     // 3. Language. Not a module of its own: these two are all the rest of the
     //    game needs, and the shell reaches them through src/actions.js.
@@ -71,6 +73,8 @@ onLanguageChange(() => {
     engine.hushNarration();
     // And the radio: its spot is a recording in the old language too.
     engine.cutRadio();
+    // The pixel stage's signs and names.
+    engine.stageLanguage();
     engine.relocaliseScene();
     engine.dressResetButtons();
     // Painted straight into the DOM with no repaint path of its own, and its

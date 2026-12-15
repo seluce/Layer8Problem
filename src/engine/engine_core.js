@@ -212,6 +212,7 @@ export const core = {
         if (this.state.compactMode) document.body.classList.add('compact-mode');
         if (this.state.textSize && this.state.textSize !== 'normal') document.documentElement.classList.add('text-size-' + this.state.textSize);
         if (!this.state.scanlines) document.body.classList.add('no-scanlines');
+        this.stageBoot?.();
 
         // The tutorial only runs in day mode: it scripts a fixed sequence
         // and assumes a starting state the week does not have (it claims one
@@ -719,6 +720,7 @@ export const core = {
         // answered one stays on screen until it is closed (7.1), and a save
         // taken meanwhile would otherwise restore the flag without the window:
         // checkRandomEmail asks isEmailOpen first, and no mail would come again.
+        if (this.state.isEmailOpen) this.stageMail?.('close');
         this.state.isEmailOpen = false;
         this.state.emailOutcome = null;
         // GlobalCorp FM keeps nothing in the save, so a restored day is a new
@@ -2134,12 +2136,16 @@ export const core = {
         // wrote stats into the finished day. Closed the way the boss fight
         // closes it before rendering.
         if (this.state.isEmailOpen) {
+            this.stageMail?.('close');
             if (this.state.emailTimer) { clearTimeout(this.state.emailTimer); this.state.emailTimer = null; }
             const emailModal = document.getElementById('email-modal');
             if (emailModal) this.hideOverlay(emailModal);
             this.state.isEmailOpen = false;
             this.state.emailOutcome = null;
         }
+
+        // The pixel stage plays its evening on its own clock.
+        this.stageEndDay?.();
 
         // The day's windows the same way (6.3): intranet, noticeboard,
         // chronicle, vending machine and the excuse. A mail answered over one
@@ -2231,6 +2237,7 @@ export const core = {
         // confirm key reaches the button behind it - the gala then began under
         // an open mail whose countdown clearDayTimers() had just killed.
         if (this.state.isEmailOpen) {
+            this.stageMail?.('close');
             if (this.state.emailTimer) { clearTimeout(this.state.emailTimer); this.state.emailTimer = null; }
             this.hideOverlay('email-modal');
             this.state.isEmailOpen = false;
