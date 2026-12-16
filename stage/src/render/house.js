@@ -129,6 +129,8 @@ export function drawFloorLive(f, t) {
   items.push(...markItems(f, t));
   // what an event brings with it for as long as it stands (art/site.js)
   items.push(...(hooks.actItems?.(f, t) ?? []));
+  // what the player poked while looking around (render/pokes.js, the game's alone)
+  items.push(...(hooks.pokeItems?.(f, t) ?? []));
   // and what goes on there between two scenes, in the game (sim/goings.js)
   items.push(...(hooks.goingItems?.(f, t) ?? []));
   if (f === 'eg') items.push([0, () => drawTimeClock()]);
@@ -259,6 +261,7 @@ export function houseLights(v, t = 0) {
     for (const [x, room] of STOREYS[f].lamps) if (houseLampOn(f, room)) lamps.push({ x, y: worldY(f, 54), r: 150, cut: 0.9, glow: 0.07, c: '255,244,214' });
     if (f === 'eg' && GALA.on) for (const l of galaLights(t)) lamps.push({ ...l, y: worldY(f, l.y) });
     for (const l of hooks.actLights?.(f, t) ?? []) lamps.push({ ...l, y: worldY(f, l.y) });
+    for (const l of hooks.pokeLights?.(f, t) ?? []) lamps.push({ ...l, y: worldY(f, l.y) });
     if (f === 'ug' && RACK_GLOW[ACT.shows.racks] !== null) for (const x of RACK_X) lamps.push({ x: x + 13, y: worldY(f, 92), r: 24, cut: 0.45, glow: 0.12, c: RACK_GLOW[ACT.shows.racks] ?? '93,255,138' });
     if (f === 'og1') lamps.push({ x: ROOM_114.x + 13, y: worldY(f, 110), r: 26, cut: 0.6, glow: 0.2, c: '255,226,150' });
   }

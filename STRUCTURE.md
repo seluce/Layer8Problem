@@ -783,6 +783,20 @@ lent for the morning; the floor is drawn from `mopView()` by
 bright morning of its own (`frontStage`, `body.stage-front`), which the first
 day replaces.
 
+**Things that answer a poke.** While the player looks around, a click on a
+thing of the house makes it answer for a moment (`stage/src/render/pokes.js`):
+the water cooler bubbles, the coffee machine hisses and puts a word on its
+display, the fridge opens, the printer prints or will not, the old copier
+makes a black copy, the koi dart, a rack's lights panic and H.A.L.G.E.R.D.'s
+lens looks back, the time clock shows the minute, Müller's car blinks and
+puts its headlights on, the boss's honks, a plant drops a leaf. The stage
+hands back the name of a sound, which the game plays from `STAGE_VOICES` in
+`src/engine/engine_audio.js`. `stageHit()` looks for a thing only while the
+player watches, and after the people; nothing of it draws a die or writes the
+world. `stage/tools/bench/pokes.test.mjs` holds the sounds against the game's,
+the IT floor's things against the colours `art/rooms.js` paints there and the
+plants against the floors' pots.
+
 **What an event tells is played.** While an event stands on the screen, its
 script runs behind it: the excavator comes for the hole, the raccoon sits on
 the switch, the rack leans. `stage/src/staging/acts-*.js` holds one line per

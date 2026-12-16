@@ -1,7 +1,7 @@
 import { hooks } from './core/hooks.js';
 import { hhmm } from './core/util.js';
 import { lang, setLang, tx } from './core/text.js';
-import { floorOfY, roomAt, roomName } from './sim/places.js';
+import { floorOfY, roomAt, roomName, worldY } from './sim/places.js';
 import { S, W, chars, clock, env, vals } from './sim/state.js';
 import { DAY, dayName, setDay } from './week/calendar.js';
 import { WEATHER, beginWeather, weatherSays } from './sim/weather.js';
@@ -18,6 +18,7 @@ import { closeScene, dropMoods, openScene, stepScene } from './sim/scene.js';
 import { setUpDay } from './sim/day.js';
 import { cut, out, render, resize, setCam, view } from './render/live.js';
 import { TRACE_DRAWING } from './render/traces.js';
+import { pokeItems, pokeLights, pokeThing, resetPokes, thingAt } from './render/pokes.js';
 import { VIEWS, director, updateView } from './render/camera.js';
 import { choose, flashEl, next, tag, trigger } from './scene/monday.js';
 import { PAGE_DAY } from './ui/page.js';
@@ -25,7 +26,7 @@ import { buildHist, flagsFromChoices, pick, remember, syncHist } from './ui/hist
 import { SLIDERS, TOGGLES, applyMemo, markView, renderLog, syncUI, whereEl } from './ui/panel.js';
 
 // ---------- the boss upstairs, the schedule, the Kevin scene, the loop ----------
-Object.assign(hooks, TRACE_DRAWING);
+Object.assign(hooks, TRACE_DRAWING, { pokeItems, pokeLights });
 // the house beyond the IT floor: its people follow the simulation and never steer it
 hooks.house = stepHouse; hooks.react = stepReactions; hooks.scene = stepScene; hooks.gala = stepGala; hooks.marks = stepMarks;
 // The walk-ons' own days (sim/guests.js). Not on the seeded pages of the
@@ -35,7 +36,7 @@ export const SEEDED = new URLSearchParams(location.hash.slice(1)).has('seed');
 if (!SEEDED) { hooks.guests = stepGuests; hooks.moments = stepMoments; }
 // the weather, too, is not the prototype's: its sky is always the clear one
 WEATHER.fixed = SEEDED;
-hooks.newDay = () => { resetHouse(); resetGuests(); resetMoments(); resetReactions(); beginWeather(); };
+hooks.newDay = () => { resetHouse(); resetGuests(); resetMoments(); resetReactions(); resetPokes(); beginWeather(); };
 hooks.renderLog = renderLog;
 hooks.syncUI = syncUI;
 hooks.remember = remember;
@@ -116,6 +117,10 @@ out.addEventListener('click', ev => {
     else { c.jump = 0.2; flashEl(tag, tx(`label.${c.id}`), 1.4); }
     return;
   }
+  // a thing of the house answers a poke as well (render/pokes.js): here on any
+  // floor, in the game only while the player looks around
+  const f = floorOfY(wy), thing = thingAt(f, wx, wy - worldY(f, 0));
+  if (thing) pokeThing(thing.id);
   if (wx > 362 && wx < 393 && wy > 70 && wy < 92) return flashEl(tag, tx(W.found.board ? 'poke.board_found' : 'poke.board'), 3);
   if (wx > 703 && wx < 723 && wy > 98 && wy < 113) return flashEl(tag, tx(W.found.intranet ? 'poke.screen_found' : 'poke.screen'), 3);
   if (wx > 106 && wx < 128 && wy > 85 && wy < 105) return flashEl(tag, tx(`poke.coffee_${W.coffee}`), 2.6);

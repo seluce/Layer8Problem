@@ -3,7 +3,7 @@ import { tx } from '../core/text.js';
 import { WH, WW, phase } from '../sim/world.js';
 import { FLOORS, LIFT_B_STOPS, ST, STREET_Y, X_LEFT, X_RIGHT, Y_BOTTOM, Y_TOP, worldY } from '../sim/places.js';
 import { PANES, bg, cityOf, clouds, paintInto, skyOf, text3 } from './rooms.js';
-import { lampHousing } from './furniture.js';
+import { POTS, lampHousing } from './furniture.js';
 import { STOREYS } from './floors.js';
 import { paintDeco } from './deco.js';
 
@@ -30,6 +30,8 @@ export const HOIST = { x0: 904, x1: 930, top: worldY('og5', 44), bottom: STREET_
 
 /** Each floor's glass, as its painter laid it out: windows, and walls of open air. */
 export const GLASS = {};
+/** Each floor's plants, where its painter put them (render/pokes.js). */
+export const PLANTS = {};
 export function drawHouse(time) {
   const ph = phase(time), sky = skyOf(ph);
   // sky above the street, earth below it
@@ -55,8 +57,8 @@ export function drawHouse(time) {
     let src = bg;
     if (f !== 'og2') {
       sctx.clearRect(0, 0, WW, WH);
-      PANES.length = 0;
-      paintInto(sctx); STOREYS[f].paint(ph); GLASS[f] = PANES.map(q => ({ ...q })); for (const [x] of STOREYS[f].lamps) lampHousing(x - 32); paintDeco(f); paintInto(null);
+      PANES.length = 0; POTS.length = 0;
+      paintInto(sctx); STOREYS[f].paint(ph); GLASS[f] = PANES.map(q => ({ ...q })); PLANTS[f] = POTS.map(q => ({ ...q })); for (const [x] of STOREYS[f].lamps) lampHousing(x - 32); paintDeco(f); paintInto(null);
       src = storeyCanvas;
     }
     hctx.drawImage(src, 0, 18, WW, ST, HX(0), HY(worldY(f, 18)), WW, ST);

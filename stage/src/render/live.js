@@ -317,6 +317,8 @@ export function drawLive(t) {
   hooks.traceItems?.(items, t);
   // what an event brings with it for as long as it stands (art/site.js)
   items.push(...(hooks.actItems?.('og2', t) ?? []));
+  // and what the player poked while looking around (render/pokes.js)
+  items.push(...(hooks.pokeItems?.('og2', t) ?? []));
   items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());
   lx.save(); lx.beginPath(); lx.rect(0, 0, WW, 18); lx.clip();
   for (const c of chars) if (c.upstairs && c.visible) drawChar(c, t);

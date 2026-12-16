@@ -27,6 +27,7 @@ import { GLOSS } from './render/gloss.js';
 import { TRACE_DRAWING } from './render/traces.js';
 import { director, updateView } from './render/camera.js';
 import { goingItems } from './render/goings.js';
+import { pokeItems, pokeLights, pokeThing, resetPokes, thingAt } from './render/pokes.js';
 
 // The stage inside the game. The game loads this module and nothing else of
 // the stage (src/engine/engine_stage.js in the repository): what main.js does
@@ -67,7 +68,7 @@ let stageViewer = null, stageSeen = '';
 // dark finds the leap done first: the minutes before the scene that follows.
 const landed = f => (...args) => { stageLand(); return f(...args); };
 export const gameStage = {
-  startDay: landed((...a) => { hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); knownFrom(a[0]?.seen, a[0]?.storyFlags); startDay(...a); const seed = resetEveryday(); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; stageWatching = null; stageGoHome(); }),
+  startDay: landed((...a) => { hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); resetPokes(); knownFrom(a[0]?.seen, a[0]?.storyFlags); startDay(...a); const seed = resetEveryday(); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; stageWatching = null; stageGoHome(); }),
   event: landed((step, id, info = {}) => {
     if (step === 'open') { stageWatching = null; settleArrival(stepFrame); stageComing = null; director.home = null; }
     if (step === 'open' || step === 'close') clearActs();
@@ -80,7 +81,7 @@ export const gameStage = {
     // what goes on in the house gives way wherever the scene and its script look
     if (step !== 'close') for (const f of stageSceneFloors()) endGoingsOn(f);
   }),
-  endDay: landed(() => { stageWatching = null; director.home = null; director.hold = 0; endGoings(); endNoticing(); endBars(); endDay(); }),
+  endDay: landed(() => { stageWatching = null; director.home = null; director.hold = 0; resetPokes(); endGoings(); endNoticing(); endBars(); endDay(); }),
   values: v => { if (Number.isFinite(v?.time)) DIAL.minute = v.time; values(v); },
   mail, radio, idle
 };
@@ -101,7 +102,7 @@ export function mountStage(canvas) {
   WC.on = WAYS.wc = ACTS.on = PROGRAMS_LIVE.on = GLOSS.on = true;
   KNOWN.all = false;
   dressActs();
-  Object.assign(hooks, { actItems, actLights, actExtras, actPlays, actReplaces, goingItems, sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain() });
+  Object.assign(hooks, { actItems, actLights, actExtras, actPlays, actReplaces, goingItems, pokeItems, pokeLights, sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain() });
   frame.on = true;
   attach(canvas);
   stageCanvas = canvas;
@@ -383,7 +384,9 @@ function stageWhere() {
 export const stageHouse = () => FLOORS.map(f => ({ floor: f, rooms: drawnRooms(f).map(r => r[0]) }));
 
 /** What a click at (x, y), CSS pixels from the canvas's corner, is on:
- *  `{ who }` somebody the game knows, else `{ floor, room }`. */
+ *  `{ who }` somebody the game knows, `{ thing }` a thing of the house that
+ *  answers a poke (render/pokes.js) - only while the player looks around, so
+ *  that nothing under the signs of the IT floor changes - else `{ floor, room }`. */
 export function stageHit(x, y) {
   const v = view(), wx = v.x0 + x * stageRatio / v.s, wy = v.y0 + y * stageRatio / v.s;
   if (v.set) return null;
@@ -394,6 +397,8 @@ export function stageHit(x, y) {
   }).filter(([, d]) => d < air).sort((a, b) => a[1] - b[1])[0];
   if (near) return { who: near[0] };
   if (wx < 0 || wx > WW) return null;
+  const thing = stageWatching ? thingAt(floor, wx, wy - worldY(floor, 0)) : null;
+  if (thing) return { thing: thing.id, floor, room: roomAt(floor, wx) };
   return { floor, room: roomAt(floor, wx) };
 }
 /** Somebody is poked: a bubble, and a start. */
@@ -403,6 +408,10 @@ export function pokeStage(id) {
   emote(at.p, POKE[id] ?? '!', 1.6);
   if (chars.includes(at.p)) at.p.jump = 0.2;
 }
+
+/** A thing is poked: its moment in the picture, and the name of the sound
+ *  the game plays for it (STAGE_VOICES), or null when it does not answer. */
+export function pokeStageThing(id) { return pokeThing(id); }
 
 /** A name the stage already has in both languages (`label.kevin`, `room.it`,
  *  `floor.og2`, `where.og2`), so the game's watching bar keeps no second copy. */

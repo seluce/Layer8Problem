@@ -114,7 +114,10 @@ export function wcDoor(x) {
   box(x + 2, 57, 14, 7, '#28365a'); text3(bx, 'WC', x + 4, 58, '#f4f4ef');
 }
 export function windowAt(x, ph, cactus = false) { bx.save(); bx.translate(x - 213, 0); drawWindow(ph, cactus); bx.restore(); PANES.push({ x0: x + 6, x1: x + 46, top: 66, bottom: 88 }); }
-export function plantAt(x, y = 104) { grid0(PLANT, PLANT_PAL, x, y); }
+// where the plants of the floor being painted stand: building.js empties it
+// before each floor and keeps a copy (PLANTS), so a click can find them
+export const POTS = [];
+export function plantAt(x, y = 104) { grid0(PLANT, PLANT_PAL, x, y); POTS.push({ x, y }); }
 export function cabinet(x, tall = false) {
   const top = tall ? 80 : 92, h = 121 - top;
   box(x, top, 15, h, '#a7b0b8');

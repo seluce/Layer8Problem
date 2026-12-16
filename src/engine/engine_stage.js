@@ -463,12 +463,15 @@ export const stage = {
             return stageRun.mod.stageHit(e.clientX - box.left, e.clientY - box.top);
         };
         // The mouse's own extra: whoever is clicked starts, and while the
-        // player watches, the camera goes along with them or to that room.
-        // Nothing the game needs hangs on it - the actions are buttons.
+        // player watches, the camera goes along with them or to that room,
+        // and a thing of the house answers (stage/src/render/pokes.js) with
+        // a sound of STAGE_VOICES. Nothing the game needs hangs on it - the
+        // actions are buttons.
         canvas.addEventListener('click', (e) => {
             if (!this.state.stageLive || !stageRun.day) return;
             const hit = at(e);
             if (!hit) return;
+            if (hit.thing) { const sound = stageRun.mod.pokeStageThing(hit.thing); if (sound) this.playAudio(sound); return; }
             if (this.state.stageWatching) this.stageWatch(hit.who ? { who: hit.who } : hit);
             else if (hit.who) stageRun.mod.pokeStage(hit.who);
         });

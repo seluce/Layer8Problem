@@ -110,6 +110,101 @@ const VENDING_VOICES = {
 /** The names a `sound` in data_vending.js may carry. lint-data checks them. */
 export const VENDING_SOUNDS = Object.keys(VENDING_VOICES);
 
+/** A tone held at one level and let go: a horn, a buzzer, a fridge's hum. */
+const held = (ctx, t, { wave = 'square', freq, to = freq, dur, peak, release = 0.04 }) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = wave;
+    o.frequency.setValueAtTime(freq, t);
+    if (to !== freq) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.012);
+    g.gain.setValueAtTime(peak, t + dur - release);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+};
+
+// --- What the house answers when it is poked (unreleased) -------------------
+// While the player looks around in the pixel look, a click on a thing of the
+// house makes it answer (stage/src/render/pokes.js), and the stage hands back
+// the name of its sound. A name the stage gives that is in neither table plays
+// nothing at all - stage/tools/bench/pokes.test.mjs holds them together.
+const STAGE_VOICES = {
+    // Air through the water cooler's bottle: three bubbles, each a sine that leaps up.
+    bubble: (ctx, t, v) => {
+        for (const [dt, f] of [[0, 320], [0.16, 410], [0.31, 360]]) ring(ctx, t + dt, { freq: f, to: f * 2.6, dur: 0.07, peak: 0.16 * v });
+    },
+    // Poked once too often: it gulps, lower and longer.
+    glug: (ctx, t, v) => {
+        for (let i = 0; i < 6; i++) ring(ctx, t + i * 0.1, { freq: 170 + (i % 3) * 40, to: 480 + (i % 2) * 90, dur: 0.11, peak: 0.15 * v });
+        burst(ctx, t, { dur: 0.6, filter: 'lowpass', freq: 500, peak: 0.08 * v, attack: 0.05 });
+    },
+    // The coffee machine rattles on the counter and hisses.
+    brew: (ctx, t, v) => {
+        for (let i = 0; i < 9; i++) burst(ctx, t + i * 0.055, { dur: 0.025, freq: 900 + (i % 3) * 150, q: 3, peak: 0.15 * v });
+        burst(ctx, t + 0.2, { dur: 0.9, filter: 'highpass', freq: 3500, peak: 0.12 * v, attack: 0.08 });
+    },
+    // Without power, or its plug pulled: the button gives a dry click and nothing else.
+    dead: (ctx, t, v) => burst(ctx, t, { dur: 0.02, freq: 1800, q: 2, peak: 0.24 * v }),
+    // The fridge: the seal lets go, it hums with the door open, the door thuds
+    // shut and the bottles in it clink.
+    fridge: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.08, filter: 'lowpass', freq: 700, peak: 0.2 * v });
+        held(ctx, t + 0.08, { wave: 'sine', freq: 118, dur: 1.4, peak: 0.03 * v, release: 0.1 });
+        ring(ctx, t + 1.55, { freq: 120, to: 55, dur: 0.2, peak: 0.3 * v });
+        burst(ctx, t + 1.55, { dur: 0.07, filter: 'lowpass', freq: 400, peak: 0.25 * v });
+        for (const dt of [1.6, 1.67]) ring(ctx, t + dt, { freq: 2400, dur: 0.08, peak: 0.02 * v });
+    },
+    // The printer draws a sheet through: the rollers whirr, the sheet lands.
+    print: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.75, freq: 420, to: 900, q: 1.4, peak: 0.32 * v, attack: 0.06 });
+        VENDING_VOICES.paper(ctx, t + 0.8, v);
+    },
+    // A machine that will not: a short, flat buzz.
+    buzz: (ctx, t, v) => held(ctx, t, { freq: 150, dur: 0.32, peak: 0.03 * v }),
+    // The old copier: its lamp hums along under the lid, then out comes the copy.
+    copy: (ctx, t, v) => {
+        held(ctx, t, { wave: 'triangle', freq: 210, dur: 1.0, peak: 0.05 * v, release: 0.15 });
+        burst(ctx, t, { dur: 1.0, freq: 600, q: 0.8, peak: 0.07 * v, attack: 0.1 });
+        VENDING_VOICES.paper(ctx, t + 1.05, v);
+    },
+    // Leaves: three short rustles of high noise.
+    rustle: (ctx, t, v) => {
+        for (const [dt, f] of [[0, 4800], [0.09, 6200], [0.2, 5400]]) burst(ctx, t + dt, { dur: 0.07, freq: f, q: 0.9, peak: 0.2 * v, attack: 0.01 });
+    },
+    // A rack that does not like being touched: three quick beeps.
+    servers: (ctx, t, v) => {
+        for (const dt of [0, 0.12, 0.24]) held(ctx, t + dt, { freq: 1760, dur: 0.06, peak: 0.03 * v, release: 0.01 });
+    },
+    // H.A.L.G.E.R.D. looks back: a low tone and its octave, slow to come and go.
+    halgerd: (ctx, t, v) => {
+        ring(ctx, t, { freq: 62, dur: 1.8, peak: 0.2 * v, attack: 0.35 });
+        ring(ctx, t, { freq: 124, dur: 1.4, peak: 0.08 * v, attack: 0.4 });
+    },
+    // The time clock reads no card and beeps anyway.
+    beep: (ctx, t, v) => {
+        held(ctx, t, { freq: 1975, dur: 0.12, peak: 0.025 * v, release: 0.02 });
+        burst(ctx, t, { dur: 0.03, freq: 1200, q: 2, peak: 0.12 * v });
+    },
+    // Müller's car, locked from afar: two chirps.
+    chirp: (ctx, t, v) => {
+        for (const dt of [0, 0.22]) held(ctx, t + dt, { freq: 2350, to: 2600, dur: 0.07, peak: 0.03 * v, release: 0.015 });
+    },
+    // The boss's car: its horn, two notes at once, held.
+    horn: (ctx, t, v) => {
+        for (const f of [415, 523]) held(ctx, t, { wave: 'sawtooth', freq: f, dur: 0.45, peak: 0.04 * v, release: 0.05 });
+    },
+    // Poked again: its alarm, a tone that wails up and up.
+    alarm: (ctx, t, v) => {
+        for (let i = 0; i < 6; i++) held(ctx, t + i * 0.42, { wave: 'sawtooth', freq: 650, to: 1300, dur: 0.4, peak: 0.03 * v, release: 0.05 });
+    },
+};
+
+/** The names the stage may hand back for a poked thing. pokes.test.mjs checks them. */
+export const STAGE_SOUNDS = Object.keys(STAGE_VOICES);
+
 // --- The heavy hit (7.2) -----------------------------------------------------
 // A decision landed hard (reportImpact: +30 aggro or radar, the screen
 // shakes): Mueller's heart thumps twice and his ears ring. Chosen by ear on a
@@ -173,8 +268,8 @@ export const audio = {
             
             const t = this.audioCtx.currentTime + 0.015; 
 
-            // The vending machine's sounds build their own graphs.
-            const voice = VENDING_VOICES[type];
+            // The vending machine's sounds build their own graphs, and so do the house's.
+            const voice = VENDING_VOICES[type] ?? STAGE_VOICES[type];
             if (voice) { voice(this.audioCtx, t, vol); return; }
             if (type === 'impact') { heartbeat(this.audioCtx, t, vol); return; }
 
