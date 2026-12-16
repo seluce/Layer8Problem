@@ -47,7 +47,17 @@ function frame(dt = FRAME) {
 }
 const stuck = {};                    // how long somebody has stood about with nothing to do
 let longest = [0, ''];
+// one of the house invisible on the IT floor with nothing to do: neither the
+// simulation's nor out of the lift (an extra up for coffee lost its plan
+// there and stood by the lift until lunch, which `seen` cannot see)
+const lost = {}, upThere = new Set();
+let lostMost = [0, ''];
 const run = secs => { for (let i = 0; i < Math.round(secs / FRAME); i++) { frame(); for (const id of Object.keys(HOUSE)) {
+  const h = HOUSE[id], hc = CH[id];
+  const gone = h.floor === 'og2' && !h.visible && h.state === 'free' && !h.plan.length && !h.path.length && !(h.wait > 0) && !(hc && !hc.off && hc.visible);
+  lost[id] = gone ? (lost[id] ?? 0) + FRAME : 0;
+  if (lost[id] > lostMost[0]) lostMost = [lost[id], `${id} at ${Math.round(h.x)}, ${Math.round(env.time)}`];
+  if (h.extra && h.visible && h.floor === 'og2') upThere.add(id);
   const w = seen(id), p = w?.p;
   const idles = p && !heldNow(p) && !p.sit && !p.path.length && !EVERY.talks.some(t => t.a === p || t.b === p) && id !== 'koch' && id !== 'torben';
   stuck[id] = idles ? (stuck[id] ?? 0) + FRAME : 0;
@@ -92,6 +102,11 @@ while (env.time < 985) {
   stage.event('close', id); stage.advance(12 + (n % 3) * 8); while (!stage.idle()) frame(0.05);
 }
 check('nobody is left standing about', () => assert.ok(longest[0] < 45, `${longest[0].toFixed(0)} s: ${longest[1]}`));
+check('whoever goes up on an errand of their own comes out of the lift and is seen there', () => {
+  const went = new Set(EVERY.log.filter(([, , n]) => n.startsWith('up:')).map(([, id]) => id));
+  assert.ok(lostMost[0] < 5, `${lostMost[0].toFixed(0)} s invisible and idle: ${lostMost[1]}`);
+  assert.ok(went.size >= 2 && [...went].filter(id => upThere.has(id)).length >= 2, `went up ${[...went]}, seen up there ${[...upThere]}`);
+});
 check('somebody went to the toilet', () => assert.ok(wc > 0));
 check('and nobody is in there for good', () => { EVERY.next = Object.fromEntries(Object.keys(HOUSE).map(id => [id, 1e9])); EVERY.nextVisit = 1e9; run(70); assert.equal(EVERY.wc, null); assert.ok(![...chars, ...housePeople()].some(p => p.wc)); });
 check('people who meet give way', () => assert.ok(met.inside < met.insideOld * 0.15 && met.insideOld > 100, `${met.inside} of ${met.insideOld} frames in ${met.pairs}`));

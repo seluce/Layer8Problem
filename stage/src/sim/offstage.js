@@ -92,8 +92,11 @@ export function stepCab(dt) {
 // the doors stand open: who gets out, who gets in, then on to the next stop
 export function cabAtDoors() {
   const here = FLOORS[Math.round(CAB.pos)];
-  // the house's own are taken over by the simulation up there; a guest walks out
-  for (const r of CAB.riders.filter(r => r.to === here && here === 'og2' && !r.p.walkOn)) { CAB.riders.splice(CAB.riders.indexOf(r), 1); r.p.inCab = false; r.p.floor = 'og2'; r.p.state = 'free'; r.p.plan = r.p.plan.filter(st => st[0] === 'hide'); }
+  // whoever goes up to be the simulation's is taken over by it up there
+  // (goUp); everybody else walks out, a guest or one of the house on an
+  // errand of their own: an extra on the way to the coffee lost the rest of
+  // its plan here and stood invisible by the lift until lunch
+  for (const r of CAB.riders.filter(r => r.to === here && here === 'og2' && !r.p.walkOn && r.p.plan.some(st => st[0] === 'hide' && st[1] === 'up'))) { CAB.riders.splice(CAB.riders.indexOf(r), 1); r.p.inCab = false; r.p.floor = 'og2'; r.p.state = 'free'; r.p.plan = r.p.plan.filter(st => st[0] === 'hide'); }
   for (const r of CAB.riders.filter(r => r.to === here)) { const p = r.p; CAB.riders.splice(CAB.riders.indexOf(r), 1); Object.assign(p, { floor: here, x: LIFT_A, y: 106, visible: true, inCab: false, state: 'free', wait: 0 }); p.path = [{ x: LIFT_A + 4, y: 120 }]; }
   for (const q of CAB.queue.filter(q => q.from === here)) { CAB.queue.splice(CAB.queue.indexOf(q), 1); CAB.riders.push(q); q.p.inCab = true; q.p.visible = false; q.p.path = []; }
   CAB.want = 0;
