@@ -22,7 +22,8 @@ export const SLIDERS = { l: 'Faulheit', a: 'Aggro', b: 'Chef-Radar', tickets: 'T
 export const TOGGLES = {
   btc: () => { memo.btc = !memo.btc; if (memo.btc) memo.safe = false; },
   safe: () => { memo.safe = !memo.safe; if (memo.safe) memo.btc = false; },
-  stapler: () => { W.items.stapler = !W.items.stapler; }, mixtape: () => { W.items.mixtape = !W.items.mixtape; }, catpic: () => { W.items.catpic = !W.items.catpic; },
+  // everything Müller can find, at once (art/trophies.js)
+  trophies: () => { const on = !Object.values(W.items).some(Boolean); for (const id of Object.keys(W.items)) W.items[id] = on; },
   board: () => { W.found.board = !W.found.board; }, intranet: () => { W.found.intranet = !W.found.intranet; },
   deco: () => { env.deco = !env.deco; }, rain: () => { env.rain = !env.rain; },
   // what stage.radio() does when the game's station goes on air
@@ -37,7 +38,7 @@ export function applyMemo() {
 }
 export function syncUI() {
   for (const key of Object.keys(SLIDERS)) { const inp = document.getElementById('s-' + key); inp.value = Math.round(vals[key]); document.getElementById('v-' + key).textContent = Math.round(vals[key]); }
-  const on = { btc: memo.btc, safe: memo.safe, stapler: W.items.stapler, mixtape: W.items.mixtape, catpic: W.items.catpic, board: W.found.board, intranet: W.found.intranet, deco: env.deco, rain: env.rain, radio: W.radio > 0 };
+  const on = { btc: memo.btc, safe: memo.safe, trophies: Object.values(W.items).some(Boolean), board: W.found.board, intranet: W.found.intranet, deco: env.deco, rain: env.rain, radio: W.radio > 0 };
   document.querySelectorAll('[data-toggle]').forEach(b => { b.classList.toggle('on', !!on[b.dataset.toggle]); b.setAttribute('aria-pressed', on[b.dataset.toggle] ? 'true' : 'false'); });
   document.querySelectorAll('[data-weather]').forEach(b => { const now = b.dataset.weather === WEATHER.now; b.classList.toggle('on', now); b.setAttribute('aria-pressed', now ? 'true' : 'false'); });
 }

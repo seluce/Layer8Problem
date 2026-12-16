@@ -22,7 +22,7 @@ export const W = {
   coffee: 'ok', cables: false, piOn: false, fridgeOff: false, smoke: 0,
   pigeon: 0, radio: 0, ladder: false, catKeys: false, plane: null, smell: 0, cake: 0, pizza: false,
   coat: false, kevinPC: false, muellerPC: false,
-  found: { board: false, intranet: false }, items: { stapler: false, mixtape: false, catpic: false },
+  found: { board: false, intranet: false }, items: Object.fromEntries(['kevin_ram', 'golden_stapler', 'mixtape', 'cat_pic', 'contract', 'master_key', 'prince_letter', 'scotch_bottle', 'corp_chronicles'].map(id => [id, false])),
   flash: 0, flashAt: [129, 95]
 };
 export const S = { mode: 'life', variant: null, opt: -1, lapse: null };

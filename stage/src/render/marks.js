@@ -36,7 +36,7 @@ export function shownThings() {
   for (const m of marksOn()) {
     if (!m.thing) continue;
     const a = anchorOf(m), room = `${a.floor}:${roomAt(a.floor, a.x)}`, spots = spotsOf(m);
-    if (spots.some(k => taken.has(k)) || (!m.keeps && (rooms[room] || 0) >= ROOM_MARKS)) continue;
+    if (spots.some(k => taken.has(k)) || (!m.keeps && !m.day && (rooms[room] || 0) >= ROOM_MARKS)) continue;
     for (const k of spots) taken.add(k);
     if (!m.keeps) rooms[room] = (rooms[room] || 0) + 1;
     shown.push({ ...m, a });
@@ -62,14 +62,25 @@ WAYS.things = thingBlocks;
 export const replacedPieces = () => new Set([...shownThings().map(m => THINGS[m.thing].replaces).filter(Boolean), ...(hooks.actReplaces?.() ?? [])]);
 /** The y of the kitchen table's top today: the table's own, the top of what
  *  a trace draws in its place (`top`), or null where that is no table to
- *  put anything on (kicked in). Gabi's cake stands on it (render/live.js),
- *  and she brings none while it is null (sim/life.js, through hooks). */
-export function tableTop() {
-  const m = shownThings().find(q => THINGS[q.thing].replaces === 'ktable');
+ *  put anything on (kicked in). */
+export function tableSurface(shown = shownThings()) {
+  const m = shown.find(q => THINGS[q.thing].replaces === 'ktable');
   if (!m) return KTABLE.y - TABLE_LEGS - 4;
   return THINGS[m.thing].top?.(m) ?? null;
 }
-hooks.tableTop = tableTop;
+/** The same, or null while a thing that `fillsTable` stands on it (the
+ *  zucchini cake): Gabi's cake stands on it (render/live.js), and she
+ *  brings none while it is null (sim/life.js, through hooks). */
+export function tableTop() {
+  const shown = shownThings();
+  return shown.some(q => THINGS[q.thing].fillsTable) ? null : tableSurface(shown);
+}
+hooks.tableTop = tableTop; hooks.tableSurface = tableSurface;
+/** The coffee machine's plug is out while a thing that `unplugs` is shown. */
+hooks.coffeeUnplugged = () => shownThings().some(m => THINGS[m.thing].unplugs);
+/** Whether a thing a decision left stands on this spot at this seat
+ *  (art/things.js spots): Müller's mugs give way to it (art/trophies.js). */
+export const takenAtSeat = (seat, spot) => shownThings().some(m => m.at === seat && THINGS[m.thing].spots?.includes(spot));
 /** The things standing on floor `f` right now, as [depth, draw] for a floor's
  *  sorted items (render/house.js, and the IT floor through marks_draw). */
 export function markItems(f, t) {
@@ -182,7 +193,26 @@ export function jacket(hl, ht, x, U) { put(x - 7, U - 20, 5, 13, INK); put(x - 6
 export function vest(hl, ht, x, U) { put(x - 6, U - 21, 12, 12, INK); put(x - 5, U - 20, 10, 10, '#d8f03a'); put(x - 1, U - 20, 2, 10, '#b8cc2a'); put(x - 5, U - 16, 10, 1, '#e9ecef'); put(x - 5, U - 12, 10, 1, '#e9ecef'); }
 // a smile the face cannot stop: a cramp since the canteen's gate
 export function grin(hl, ht) { put(hl + 7, ht + 9, 6, 3, INK); put(hl + 8, ht + 10, 4, 1, '#ffffff'); }
-export const WEARS = { headphones, plaster, stain, tonerRims, scarf, polar, tonerFace, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin };
+// back from ten kilometres: red to the hairline, the forehead wet, the shirt
+// dark under the arm and down the chest, a drop now and then
+export function sweaty(hl, ht, x, U, t = 0) {
+  red(hl, ht);
+  put(hl + 6, ht + 4, 1, 1, '#bfe3f7'); put(hl + 10, ht + 3, 1, 1, '#bfe3f7');
+  put(x - 1, U - 19, 3, 6, 'rgba(20,30,50,0.28)'); put(x + 3, U - 18, 2, 4, 'rgba(20,30,50,0.22)');
+  const k = (t * 0.7) % 1; if (k < 0.5) put(hl + 4, ht + 6 + Math.round(k * 10), 1, 2, '#8fd0f2');
+}
+// the morning after the run: nothing to see on him, it is in the legs
+// (art/figures.js walks him in short steps, sim/loop.js slower)
+export function stiff() {}
+// woken on the keyboard: its keys pressed into the cheek in rows
+export function keyprint(hl, ht) {
+  // keys pressed into the cheek, behind the mouth, the grooves darker
+  put(hl + 5, ht + 8, 5, 3, 'rgba(214,120,104,0.55)');
+  for (const dx of [6, 8]) put(hl + dx, ht + 8, 1, 3, 'rgba(150,52,44,0.6)');
+}
+export const WEARS = { headphones, plaster, stain, tonerRims, scarf, polar, tonerFace, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin, sweaty, stiff, keyprint };
+/** What changes how a person walks rather than how they look (art/figures.js, sim/loop.js). */
+export const GAITS = { stiff: 'stiff' };
 
 // the IT floor's canvas is drawn by render/live.js through the trace layers
 export const marks_draw = {
@@ -193,5 +223,5 @@ export const marks_draw = {
     for (let i = items.length; i--;) if (gone.has(items[i].piece)) items.splice(i, 1);
   },
   // what a played scene puts on somebody (sim/acts.js, `wear`) goes over what the day has them in
-  deco(c, x, Y, U, hl, ht) { const on = c.donned || c.wear; if (on && WEARS[on]) WEARS[on](hl, ht, x, U); },
+  deco(c, x, Y, U, hl, ht, t) { const on = c.donned || c.wear; if (on && WEARS[on]) WEARS[on](hl, ht, x, U, t); },
 };

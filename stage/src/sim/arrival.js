@@ -4,6 +4,7 @@ import { LIFT_A, STAIRWELL } from './places.js';
 import { useStairs } from '../week/calendar.js';
 import { SCHED } from './loop.js';
 import { CAB, FI, HOUSE, housePerson } from './offstage.js';
+import { beginMopping, resetMopping, stepMopping } from './mopping.js';
 
 // Müller comes to work. Only in the game, where the boot lines and the morning
 // screen stand in front of it: from his car through the entrance, past Gabi,
@@ -27,7 +28,7 @@ const BY_THE_CAR = [744, 146], SAYS_HELLO = 470;
 /** `minute` is the game's when the morning screen has come, and what the time
  *  clock then shows; `stamped` the stage's second at which it did. */
 export const ARRIVAL = { on: false, minute: null, stamped: null, upstairs: false, stairs: false };
-export function resetArrival() { Object.assign(ARRIVAL, { on: false, minute: null, stamped: null, upstairs: false, stairs: false }); }
+export function resetArrival() { Object.assign(ARRIVAL, { on: false, minute: null, stamped: null, upstairs: false, stairs: false }); resetMopping(); }
 
 export function beginArrival() {
   const me = HOUSE.mueller;
@@ -41,6 +42,8 @@ export function beginArrival() {
     ['until', () => ARRIVAL.minute !== null, 120], ['hands', 'reach'], ['wait', 0.5], ['do', stamp], ['wait', 0.9], ['hands', 'idle'],
     ['walk', ARRIVAL.stairs ? STAIRWELL : LIFT_A + 5, ARRIVAL.stairs ? 114 : 122], ['ride', 'og2'], ['hide', 'up']
   ];
+  // and on three mornings of the week the cleaner is not quite done at the door
+  beginMopping();
 }
 /** The morning screen has come, at this minute of the game's day. */
 export function clockIn(minute = CLOCK_IN) { if (ARRIVAL.on) ARRIVAL.minute ??= minute; }
@@ -62,6 +65,7 @@ function stamp() {
 export function stepArrival() {
   if (!ARRIVAL.on) return;
   const me = HOUSE.mueller, c = CH.mueller;
+  stepMopping(me);
   // the whole house comes in at this hour and one lift takes them one by one:
   // the player is watching this one, so he goes first
   const turn = CAB.queue.findIndex(q => q.p === me);

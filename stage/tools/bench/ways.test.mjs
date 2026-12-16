@@ -225,7 +225,7 @@ check('a day with scenes and a gala evening: nobody walks through anything', () 
 // of a trace stands up from the floor is decided here, so that a new thing
 // is not walked through because nobody thought of it.
 const { THINGS } = await import('../../src/art/things.js');
-const { MARK_LINES, MARK_SCENES } = await import('../../src/traces/lines/index.js');
+const { MARK_LINES, MARK_SCENES, MARK_DAYS } = await import('../../src/traces/lines/index.js');
 const MK = await import('../../src/traces/marks.js');
 const RM = await import('../../src/render/marks.js');
 const MB = await import('../make-blocks.mjs');
@@ -239,8 +239,9 @@ const OVER = {
   cornerPlug: 'the mindfulness corner\'s own cabinet, opened',
   cornerTidy: 'the mindfulness corner\'s own cabinet, locked',
   cornerSetUp: 'the mindfulness corner\'s own cabinet, opened',
+  chocoFlood: 'runs down the buffet\'s cloth and out over the floor, walked through',
 };
-const forms = [...Object.entries(MARK_LINES), ...Object.entries(MARK_SCENES)].flatMap(([flag, l]) => [l, l.later].filter(f => f?.thing).map(f => ({ ...f, flag, a: MK.anchorOf(f) })));
+const forms = [...Object.entries(MARK_LINES), ...Object.entries(MARK_SCENES), ...Object.entries(MARK_DAYS)].flatMap(([flag, l]) => [l, l.later, l.also].filter(f => f?.thing).map(f => ({ ...f, flag, a: MK.anchorOf(f) })));
 check('every trace thing that stands up from the floor is walked round or named as walked over', () => {
   const up = new Set();
   // the art draws through this bench's canvas: what it paints goes to the reader's

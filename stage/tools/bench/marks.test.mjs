@@ -22,7 +22,7 @@ const { freshen, freshState } = await import('../../src/core/fresh.js');
 const { PLACES } = await import('../../src/sim/places.js');
 const { HOUSE, EXTRA_IDS } = await import('../../src/sim/offstage.js');
 const { WALKONS } = await import('../../src/sim/walkons.js');
-const { MARK_LINES, MARK_POOLS, MARK_SCENES } = await import('../../src/traces/lines/index.js');
+const { MARK_LINES, MARK_POOLS, MARK_SCENES, MARK_DAYS } = await import('../../src/traces/lines/index.js');
 const { CHAIN } = await import('../../src/traces/chain.js');
 const MK = await import('../../src/traces/marks.js');
 const { stepMarks } = await import('../../src/sim/marked.js');
@@ -84,7 +84,7 @@ check('no line for a flag a hand-made trace already plays or draws', () => {
   assert.ok(own.has('path_overheat_co2'));
   assert.deepEqual(FLAGS.filter(f => own.has(f)), []);
 });
-const KEYS = new Set(['thing', 'at', 'rack', 'dx', 'who', 'wears', 'carries', 'waits', 'lurks', 'keeps', 'days', 'later', 'after', 'from', 'until']);
+const KEYS = new Set(['thing', 'at', 'rack', 'dx', 'who', 'wears', 'carries', 'waits', 'lurks', 'keeps', 'days', 'later', 'after', 'from', 'until', 'also']);
 const { LURK } = await import('../../src/week/week.js');
 const { ROUNDS } = await import('../../src/sim/guests.js');
 const { placeNamed } = await import('../../src/sim/places.js');
@@ -134,8 +134,18 @@ check('every line is a thing at a place or something about a person, and the sta
     if (l.days !== undefined && !(Number.isInteger(l.days) && l.days >= 0 && l.days <= MK.DAYS)) bad.push(`${f}: days ${l.days}`);
     if (l.later !== undefined) {
       if (!l.who) bad.push(`${f}: later is for a person's line`);
-      for (const k of Object.keys(l.later)) if (!LATER.has(k)) bad.push(`${f}: later.${k}`);
-      if (!THINGS[l.later.thing] || !PLACES[l.later.at]) bad.push(`${f}: later is a thing at a place`);
+      // a thing at a place, or what the same person wears or carries instead
+      if (l.later.thing) {
+        for (const k of Object.keys(l.later)) if (!LATER.has(k)) bad.push(`${f}: later.${k}`);
+        if (!THINGS[l.later.thing] || !PLACES[l.later.at]) bad.push(`${f}: later is a thing at a place`);
+      } else {
+        if (Object.keys(l.later).length !== 1 || !(WEARS[l.later.wears] || PROPS.has(l.later.carries))) bad.push(`${f}: later is a thing at a place, or one thing worn or carried`);
+      }
+    }
+    if (l.also !== undefined) {
+      if (!l.thing) bad.push(`${f}: also is a second thing for a thing's line`);
+      for (const k of Object.keys(l.also)) if (!LATER.has(k)) bad.push(`${f}: also.${k}`);
+      if (!THINGS[l.also.thing] || !PLACES[l.also.at]) bad.push(`${f}: also is a thing at a place`);
     }
     if (l.keeps !== undefined && l.keeps !== true) bad.push(`${f}: keeps is true or absent`);
     if (l.after !== undefined && (![true, 'scene'].includes(l.after) || !CHAIN[f]?.then.length || l.from || l.until)) bad.push(`${f}: after is true or 'scene', has a follow-up, and goes without from and until`);
@@ -159,6 +169,89 @@ check('what an opening shows is a thing at a place, for an event of the chain', 
   assert.ok(Object.keys(MARK_SCENES).length, 'the bench has an opening that shows something');
   assert.deepEqual(bad, []);
 });
+
+// ---------- the day's lines (lines/days.js) ----------
+// An answer's line for the rest of its day: no flag, so the chain does not
+// know it, and its answers are named in the line itself. A misspelt event or
+// a result that is not there is a line that never stands, at 0 failures
+const EVENTS = {};
+{
+  const { POOL_NAMES } = await import('../../../src/data.js');
+  for (const name of POOL_NAMES) { const list = (await import(`../../../src/data/de/data_${name}.js`))[name]; if (Array.isArray(list)) for (const ev of list) EVENTS[ev.id] = ev; }
+}
+const DAY_KEYS = new Set(['by', 'thing', 'at', 'rack', 'dx', 'also', 'who', 'wears', 'does']);
+const answers = ev => ev.nodes ? Object.keys(ev.results || {}) : (ev.opts || []).map((o, i) => i);
+check('every day\'s line names answers the game has, and is a thing at a place or something a person does or wears', () => {
+  const bad = [];
+  for (const [f, l] of Object.entries(MARK_DAYS)) {
+    for (const k of Object.keys(l)) if (!DAY_KEYS.has(k)) bad.push(`${f}: key ${k}`);
+    if (FLAGS.includes(f)) bad.push(`${f}: named like a flag's line`);
+    if (!Array.isArray(l.by) || !l.by.length) bad.push(`${f}: by names at least one answer`);
+    for (const [id, k] of l.by || []) {
+      const ev = EVENTS[id];
+      if (!ev) bad.push(`${f}: no event ${id}`);
+      else if (k !== '*' && !answers(ev).includes(k)) bad.push(`${f}: ${id} has no answer ${JSON.stringify(k)}`);
+    }
+    if (!!l.thing === !!l.who) bad.push(`${f}: a thing or a person, one of them`);
+    if (l.thing) {
+      if (!THINGS[l.thing] || !PLACES[l.at]) bad.push(`${f}: a thing at a place`);
+      if (l.rack !== undefined && !(PLACES[l.at]?.floor === 'ug' && Number.isInteger(l.rack) && l.rack >= 1 && l.rack <= RACK_X.length)) bad.push(`${f}: rack ${l.rack}`);
+      if (l.also && (!THINGS[l.also.thing] || !PLACES[l.also.at] || Object.keys(l.also).some(k => !LATER.has(k)))) bad.push(`${f}: also is a thing at a place`);
+    }
+    if (l.who) {
+      if (!PEOPLE(l.who)) bad.push(`${f}: nobody ${l.who}`);
+      if (!!l.wears === !!l.does) bad.push(`${f}: wears or does, one of them`);
+      if (l.wears && !WEARS[l.wears]) bad.push(`${f}: cannot wear ${l.wears}`);
+      if (l.also) bad.push(`${f}: also is for a thing's line`);
+    }
+  }
+  assert.ok(Object.keys(MARK_DAYS).length, 'the bench has a day\'s line');
+  assert.deepEqual(bad, []);
+});
+// both directions: a line's deed nobody asks for is never done, and a name
+// asked for in the house's code (sim/noticing.js, sim/everyday.js) that no
+// line carries never comes
+check('what the house does about the day asks for lines that are there, and every line\'s deed is asked for', () => {
+  const src = ['../../src/sim/noticing.js', '../../src/sim/everyday.js'].map(f => fs.readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n');
+  const asked = [...src.matchAll(/doing\('(\w+)', '(\w+)'\)/g)].map(m => [m[1], m[2]]), named = [...src.matchAll(/dayOn\('(\w+)'\)/g)].map(m => m[1]);
+  const bad = [];
+  for (const [who, does] of asked) if (!Object.values(MARK_DAYS).some(l => l.who === who && l.does === does)) bad.push(`doing('${who}', '${does}'): no line`);
+  for (const n of named) if (!MARK_DAYS[n]) bad.push(`dayOn('${n}'): no line`);
+  for (const [f, l] of Object.entries(MARK_DAYS)) if (l.does && !asked.some(([w, d]) => w === l.who && d === l.does)) bad.push(`${f}: nobody asks for ${l.who} doing ${l.does}`);
+  assert.ok(asked.length && named.length);
+  assert.deepEqual(bad, []);
+});
+{
+  const cake = 'zucchini', [cakeEv] = MARK_DAYS[cake].by[0];
+  const both = Object.entries(MARK_DAYS).find(([, l]) => l.by.length > 1 && l.by.every(([, k]) => k !== '*'));
+  const [bothName, bothLine] = both, [ev1, k1] = bothLine.by[0], [ev2, k2] = bothLine.by[1];
+  const other = answers(EVENTS[ev1]).find(k => k !== k1);
+  reset(); env.time = 700;
+  check('a day\'s line is not there before its answer', () => assert.equal(MK.dayOn(bothName), null));
+  MK.markAnswer(ev1, typeof other === 'string' ? { result: other } : { index: other });
+  check('nor after another answer of the same event', () => assert.equal(MK.dayOn(bothName), null));
+  MK.markAnswer(ev1, typeof k1 === 'string' ? { result: k1 } : { index: k1 });
+  check('it stands from its answer on, with the minute', () => assert.equal(MK.dayOn(bothName), 700));
+  env.time = 760; MK.markAnswer(ev2, typeof k2 === 'string' ? { result: k2 } : { index: k2 });
+  check('and a second answer that sets it keeps the first minute', () => assert.equal(MK.dayOn(bothName), 700));
+  check('`*` is every answer of its event', () => {
+    const missed = [];
+    for (const k of answers(EVENTS[cakeEv])) { reset(); MK.markAnswer(cakeEv, typeof k === 'string' ? { result: k } : { index: k }); if (MK.dayOn(cake) == null) missed.push(k); }
+    assert.ok(answers(EVENTS[cakeEv]).length > 1); assert.deepEqual(missed, []);
+  });
+  reset(); MK.markAnswer(cakeEv, { index: 0 });
+  check('a thing\'s line stands among the marks, as fresh as today\'s answers', () => assert.deepEqual(MK.marksOn().filter(m => m.flag === cake).map(m => [m.thing, m.live, m.day]), [[MARK_DAYS[cake].thing, true, true]]));
+  const doer = Object.entries(MARK_DAYS).find(([, l]) => l.does), [dn, dl] = doer;
+  reset(); env.time = 640; MK.markAnswer(dl.by[0][0], typeof dl.by[0][1] === 'string' ? { result: dl.by[0][1] } : { index: dl.by[0][1] === '*' ? 0 : dl.by[0][1] });
+  check('what somebody does is no mark: it is asked for by name, with its minute', () => {
+    assert.equal(MK.marksOn().some(m => m.flag === dn), false);
+    assert.equal(MK.doing(dl.who, dl.does), 640);
+    assert.equal(MK.doing(dl.who, 'nothing at all'), null);
+  });
+  MK.markNewDay([]);
+  check('a new day clears every day\'s line', () => assert.deepEqual([MK.dayOn(cake), MK.doing(dl.who, dl.does), Object.keys(MK.MARKS.today).length], [null, null, 0]));
+  env.time = 450;
+}
 
 // ---------- when a line stands ----------
 const pick = (keeps) => FLAGS.find(f => !!MARK_LINES[f].keeps === keeps && CHAIN[f].then.length);
@@ -254,16 +347,26 @@ check('startDay forgets what ended yesterday even if no step of a day ran betwee
 // every form a thing stands in, with the scenes it belongs to: a line's own
 // and its `later` by the events that set its flag, and what an opening shows
 // by that opening
+// A day's line (lines/days.js) is the exception: it is what the player has
+// just done, it comes first, and it is gone in the evening, so it may take
+// the spot of a flag's line for the afternoon (the zucchini cake on the
+// table where an empty tray stands, the digger where the drive bin is) -
+// never another day's line's, and never one that stays for good, which is
+// always there
 const FORMS = [
-  ...Object.entries(MARK_LINES).flatMap(([f, l]) => [l.thing ? l : null, l.later].filter(Boolean).map(form => ({ f, scenes: CHAIN[f].by.map(([id]) => id), form }))),
-  ...Object.entries(MARK_SCENES).map(([id, form]) => ({ f: id, scenes: [id], form })),
+  ...Object.entries(MARK_LINES).flatMap(([f, l]) => [l.thing ? l : null, l.later?.thing ? l.later : null, l.also].filter(Boolean).map(form => ({ f, scenes: CHAIN[f].by.map(([id]) => id), form, keeps: !!l.keeps }))),
+  ...Object.entries(MARK_SCENES).map(([id, form]) => ({ f: id, scenes: [id], form, keeps: true })),
+  ...Object.entries(MARK_DAYS).flatMap(([f, l]) => [l.thing ? l : null, l.also].filter(Boolean).map(form => ({ f, scenes: l.by.map(([id]) => id), form, day: true }))),
 ];
+const shareSpot = (a, b) => spotsOf(a.form).some(k => spotsOf(b.form).includes(k));
+const dayOver = (a, b) => a.day !== b.day && !a.keeps && !b.keeps;
+const mayShare = (a, b) => dayOver(a, b) && shareSpot(a, b);
 check('lines of different scenes never share a spot', () => {
   const owner = {}, bad = [];
-  for (const { f, scenes, form } of FORMS) {
-    for (const k of spotsOf(form)) {
-      for (const [g, other] of owner[k] || []) if (!other.some(id => scenes.includes(id))) bad.push(`${k}: ${g} and ${f}`);
-      (owner[k] ||= []).push([f, scenes]);
+  for (const it of FORMS) {
+    for (const k of spotsOf(it.form)) {
+      for (const o of owner[k] || []) if (!o.scenes.some(id => it.scenes.includes(id)) && !dayOver(o, it)) bad.push(`${k}: ${o.f} and ${it.f}`);
+      (owner[k] ||= []).push(it);
     }
   }
   assert.deepEqual(bad, []);
@@ -285,9 +388,10 @@ const pixelsOf = form => {
 };
 check('nor do they draw over each other', () => {
   const drawn = [], bad = [];
-  for (const { f, scenes, form } of FORMS) if (!THINGS[form.thing].cover) drawn.push({ f, scenes, px: pixelsOf(form) });
+  for (const it of FORMS) if (!THINGS[it.form.thing].cover) drawn.push({ ...it, px: pixelsOf(it.form) });
   for (const [i, a] of drawn.entries()) for (const b of drawn.slice(i + 1)) {
-    if (a.scenes.some(id => b.scenes.includes(id))) continue;
+    // two that share a spot are never drawn together (render/marks.js)
+    if (a.scenes.some(id => b.scenes.includes(id)) || mayShare(a, b)) continue;
     const n = [...a.px].filter(k => b.px.has(k)).length;
     if (n) bad.push(`${a.f} and ${b.f}: ${n} pixels`);
   }
@@ -394,14 +498,21 @@ check("Gabi's cake stands on the table's top, sawn down or not, and she brings n
   const cake = GAGS.find(g => g.id === 'cake'), was = [W.cake, env.time, CH.gabi.off];
   const icing = (f, after) => {
     reset(); if (f) show(f); if (after) MK.markOpen(CHAIN[f].then[0]); stepMarks();
-    Object.assign(W, { cake: 899 }); env.time = 900; CH.gabi.off = true;
+    // whether she would bring one to this table, before hers stands on it
+    Object.assign(W, { cake: 0 }); env.time = 900; CH.gabi.off = true;
+    const brings = cake.ok();
+    Object.assign(W, { cake: 899 });
     painted.length = 0; setCam(150, worldY('og2', 110), 2.4, 2.5, true); render(0);
     const ys = painted.filter(r => r.col === '#f08fb8' && r.x >= KTABLE.x && r.x < KTABLE.x + 22 && r.y > 95 && r.y < 135).map(r => r.y);
-    return [ys.length ? Math.max(...ys) : null, cake.ok()];
+    return [ys.length ? Math.max(...ys) : null, brings];
   };
   try {
     assert.deepEqual([icing(null), icing('path_table_coaster'), icing('path_table_coaster', true), icing('path_table_screw'), icing('path_table_kick')],
       [[108, true], [108, true], [118, true], [108, true], [null, false]]);
+    // and none while a cake stands (the radio's, sim/noticing.js), at a free table
+    reset(); stepMarks(); Object.assign(W, { cake: 0 }); env.time = 900; CH.gabi.off = true;
+    assert.equal(cake.ok(), true, 'at a free table');
+    W.cake = 899; assert.equal(cake.ok(), false, 'a second cake');
   } finally { [W.cake, env.time, CH.gabi.off] = was; reset(); }
 });
 check('what covers is drawn first', () => {
@@ -543,6 +654,41 @@ check('two things on one spot and layer: only the newer', () => withSpare(() => 
   SPARE._w1.rack = 1; const r = shown(); SPARE._w1.rack = 3;
   assert.deepEqual(r, ['_w1']);
 }));
+// the gala's hall: whatever the evening's answers leave all stays, and fills
+// the room's share for what earlier days left there
+const GALA_LINES = Object.keys(MARK_DAYS).filter(f => MARK_DAYS[f].thing && MARK_DAYS[f].by.every(([id]) => id.startsWith('party_')));
+check('every mess the evening leaves in the hall stands, however many, and the older give way', () => withSpare(() => {
+  const hall = GALA_LINES.filter(f => anchorOf(MARK_DAYS[f]).floor === 'eg' && anchorOf(MARK_DAYS[f]).x < 300);
+  assert.ok(hall.length > MK.ROOM_MARKS, `${hall.length} of the evening's lines in the hall`);
+  const old = { _h1: { thing: 'tapeLump', at: 'counter', dx: -50 } };
+  Object.assign(MARK_LINES, old);
+  try {
+    reset(); setDay(3); setFlags({ _h1: 1 });
+    assert.deepEqual(shown(), ['_h1'], 'a line of two days ago in the hall');
+    for (const f of hall) MK.MARKS.today[f] = 1100;
+    const r = shown();
+    assert.deepEqual(hall.filter(f => !r.includes(f)), [], 'left out');
+    assert.ok(!r.includes('_h1'), 'the older line where the room is full');
+  } finally { delete MARK_LINES._h1; reset(); }
+}));
+// and clear of the evening's own furniture (art/gala.js): the tap and its
+// glasses on the counter, the buffet, the bowl for management, the reception.
+// The chocolate runs down the buffet's cloth, and that is all that may touch
+const { galaItems } = await import('../../src/art/gala.js');
+const { drawItem } = await import('../../src/art/furniture.js');
+const RUNS_DOWN = { galaChoco: ['buffet'] };
+check('what the evening leaves stands clear of the gala\'s furniture, but the chocolate on the buffet\'s cloth', () => {
+  const bad = [], px = list => { const set = new Set(); for (const r of list) for (let x = Math.floor(r.x); x < r.x + r.w; x++) for (let y = Math.floor(r.y); y < r.y + r.h; y++) set.add(`${x}:${y}`); return set; };
+  const furniture = galaItems().map(it => { painted.length = 0; drawItem(it); return { k: it.k, px: px(painted) }; });
+  for (const f of GALA_LINES) {
+    const l = MARK_DAYS[f], a = anchorOf(l);
+    painted.length = 0; for (const t of [0, 0.37, 0.71]) THINGS[l.thing].draw(a.x, a.y, t, { live: true, age: 0, followed: false });
+    const own = px(painted);
+    for (const it of furniture) if ([...own].some(k => it.px.has(k)) && !RUNS_DOWN[f]?.includes(it.k)) bad.push(`${f} / ${it.k}`);
+  }
+  assert.ok(GALA_LINES.length >= 7 && furniture.length > 10, 'the bench sees what it holds them against');
+  assert.deepEqual(bad, []);
+});
 check('a room\'s limit is its own: the rooms of other floors are not counted', () => withSpare(() => {
   reset(); setDay(1); setFlags({ path_ext_loot: 1 }); for (const k of ['_w1', '_w2', '_w3']) MK.MARKS.live[k] = true;
   assert.ok(shown().includes('path_ext_loot'));
@@ -643,34 +789,63 @@ check('what a line has somebody carry is in the hand over a routine\'s mug, stan
 });
 
 // ---------- drawing ----------
-// a line stood up as after its answer, an opening's thing by its scene
-const stand = f => MARK_SCENES[f] ? MK.markOpen(f) : show(f);
-const specOf = f => MARK_LINES[f] || MARK_SCENES[f];
-const STANDING = [...FLAGS.filter(f => MARK_LINES[f].thing), ...Object.keys(MARK_SCENES)];
+// a line stood up as after its answer, an opening's thing by its scene, a
+// day's line by its minute
+const stand = f => MARK_SCENES[f] ? MK.markOpen(f) : MARK_DAYS[f] ? (MK.MARKS.today[f] = 700) : show(f);
+const specOf = f => MARK_LINES[f] || MARK_SCENES[f] || MARK_DAYS[f];
+const STANDING = [...FLAGS.filter(f => MARK_LINES[f].thing), ...Object.keys(MARK_SCENES), ...Object.keys(MARK_DAYS).filter(f => MARK_DAYS[f].thing)];
+// every part on its own floor, painting round its own place: a second thing
+// once took the first's `dx` along and stood beside the boss's tank instead
+// of in it, at 0 failures, because this looked at the first part alone
 check('each thing is drawn on its own floor only, and paints where it stands', () => {
-  const bad = [];
+  const bad = [], floors = ['og2', 'ug', 'eg', 'og1', 'og3', 'og4', 'og5', 'roof'];
   for (const f of STANDING) {
     reset(); stand(f);
-    const a = anchorOf(specOf(f)), floors = ['og2', 'ug', 'eg', 'og1', 'og3', 'og4', 'og5', 'roof'];
-    for (const fl of floors) if (markItems(fl, 0).length !== (fl === a.floor ? 1 : 0)) bad.push(`${f}: ${fl}`);
-    painted.length = 0;
-    for (const [, draw] of markItems(a.floor, 0)) draw();
-    // by where the rects begin, and by area: one wide rect of water is one rect
-    const near = painted.filter(p => Math.abs(p.x - a.x) < 140);
-    const all = painted.reduce((n, r) => n + r.w * r.h, 0);
-    const area = painted.reduce((n, r) => n + Math.max(0, Math.min(r.x + r.w, a.x + 140) - Math.max(r.x, a.x - 140)) * r.h, 0);
-    if (!painted.length || near.length < painted.length * 0.9 || area < all * 0.9) bad.push(`${f}: ${painted.length} rects, ${near.length} near x ${a.x}, ${Math.round(area / all * 100)} % of the area`);
+    const parts = [specOf(f), specOf(f).also].filter(Boolean).map(anchorOf);
+    for (const fl of floors) if (markItems(fl, 0).length !== parts.filter(a => a.floor === fl).length) bad.push(`${f}: ${fl}`);
+    for (const [i, a] of parts.entries()) {
+      painted.length = 0;
+      const items = markItems(a.floor, 0), mine = items[parts.slice(0, i).filter(b => b.floor === a.floor).length];
+      if (!mine) continue;
+      mine[1]();
+      // by where the rects begin, and by area: one wide rect of water is one rect
+      const near = painted.filter(p => Math.abs(p.x - a.x) < 140);
+      const all = painted.reduce((n, r) => n + r.w * r.h, 0);
+      const area = painted.reduce((n, r) => n + Math.max(0, Math.min(r.x + r.w, a.x + 140) - Math.max(r.x, a.x - 140)) * r.h, 0);
+      if (!painted.length || near.length < painted.length * 0.9 || area < all * 0.9) bad.push(`${f}${i ? ' (also)' : ''}: ${painted.length} rects, ${near.length} near x ${a.x}, ${Math.round(area / all * 100)} % of the area`);
+    }
   }
   reset();
-  assert.deepEqual(bad, []);
+  assert.deepEqual(bad, [], bad.join(' | '));
 });
 
+// the second thing's place, exactly: the check above allows a thing 140
+// pixels round its place, and a `dx` carried over is a few dozen
+check('a second thing stands at its own place, whatever the first one\'s', () => {
+  const bad = [];
+  for (const f of STANDING.filter(f => specOf(f).also)) {
+    reset(); stand(f);
+    const part = shownThings().find(m => m.part === 1 && m.flag === f), want = anchorOf(specOf(f).also);
+    if (!part || part.a.floor !== want.floor || part.a.x !== want.x) bad.push(`${f}: ${part ? `${part.a.floor} ${part.a.x}` : 'not shown'}, not ${want.floor} ${want.x}`);
+  }
+  reset();
+  assert.ok(STANDING.filter(f => specOf(f).also).length >= 2, 'the bench has lines with a second thing');
+  assert.deepEqual(bad, []);
+});
+// what a trace draws as a scene drew it names a drawing of the scenes
+const { SITE_THINGS } = await import('../../src/art/site.js'), { EFFECTS } = await import('../../src/art/effects.js');
+check('what a trace borrows from the scenes\' drawings is there to borrow', () => {
+  const src = fs.readFileSync(new URL('../../src/art/things.js', import.meta.url), 'utf8');
+  const keys = [...src.matchAll(/asScript\('(\w+)'/g)].map(m => m[1]);
+  assert.ok(keys.length);
+  assert.deepEqual(keys.filter(k => typeof (SITE_THINGS[k] ?? EFFECTS[k]) !== 'function'), []);
+});
 // through the house's own drawing: a frame with the line paints more than one
 // without; a tone of the skin paints as much, in other colours
 const frame = (floor, x) => { setCam(x, worldY(floor, 100), 2.4, 2.5, true); render(0); painted.length = 0; render(0); return { n: painted.length, look: painted.map(r => `${r.x},${r.y},${r.w},${r.h},${r.col}`).join(';') }; };
 check('the house draws every thing on its floor, and what people wear and carry', () => {
   const bad = [];
-  for (const f of [...FLAGS.filter(f => MARK_LINES[f].thing || MARK_LINES[f].wears || MARK_LINES[f].carries), ...Object.keys(MARK_SCENES)]) {
+  for (const f of [...FLAGS.filter(f => MARK_LINES[f].thing || MARK_LINES[f].wears || MARK_LINES[f].carries), ...Object.keys(MARK_SCENES), ...Object.keys(MARK_DAYS).filter(f => !MARK_DAYS[f].does)]) {
     const l = specOf(f), a = l.thing ? anchorOf(l) : null;
     reset(); stepMarks();
     // at 7:30 nobody is in yet: the person stands in the picture for the frame
@@ -693,8 +868,8 @@ check('the house draws every thing on its floor, and what people wear and carry'
 const { drawChar } = await import('../../src/art/figures.js');
 check('what a line has somebody wear is painted on them, standing and sitting', () => {
   const bad = [];
-  for (const f of FLAGS.filter(f => MARK_LINES[f].wears)) {
-    const l = MARK_LINES[f], c = CH[l.who] || HOUSE[l.who];
+  for (const f of [...FLAGS.filter(f => MARK_LINES[f].wears), ...Object.keys(MARK_DAYS).filter(f => MARK_DAYS[f].wears)]) {
+    const l = specOf(f), c = CH[l.who] || HOUSE[l.who];
     if (!c) { bad.push(`${f}: no figure for ${l.who}`); continue; }
     const was = { visible: c.visible, wear: c.wear, sit: c.sit };
     for (const sit of [false, true]) {
@@ -708,9 +883,37 @@ check('what a line has somebody wear is painted on them, standing and sitting', 
   }
   assert.deepEqual(bad, [], bad.join(' | '));
 });
+// what is worn in the legs: the morning after the run Müller walks in short
+// steps (art/figures.js stiffFrame) and slower between scenes, never in one
+{
+  const { GAIT_PACE } = await import('../../src/sim/marked.js');
+  const { stiffFrame, walkFrame, STIFF_STEPS } = await import('../../src/art/figures.js');
+  const { putStride } = await import('../../src/core/stride.js');
+  const gaited = FLAGS.filter(f => GAIT_PACE[MARK_LINES[f].later?.wears]);
+  check('a line\'s later form may be how somebody walks, and that is worn the morning after', () => {
+    assert.ok(gaited.length, 'the bench has a line that leaves a gait');
+    for (const f of gaited) {
+      reset(); setDay(1); setFlags({ [f]: 1 }); stepMarks();
+      const c = CH[MARK_LINES[f].who];
+      assert.deepEqual([c.gait, c.pace], [MARK_LINES[f].later.wears, GAIT_PACE[MARK_LINES[f].later.wears]]);
+    }
+    reset(); stepMarks();
+    assert.equal(Object.values(CH).some(c => c.gait || c.pace), false);
+  });
+  check('the stiff step keeps to the short frames, not the stride', () => {
+    const c = { ...CH.mueller, path: [{ x: 0, y: 0 }] }, seen = new Set(), free = new Set();
+    for (let n = 0; n < 64; n += 0.5) { putStride(c, n); seen.add(stiffFrame(c)); free.add(walkFrame(c)); }
+    assert.ok([...seen].every(k => STIFF_STEPS.includes(k)) && seen.size > 2, [...seen].join());
+    assert.notDeepEqual([...seen].sort(), [...free].sort());
+  });
+  check('and the pace slows the walk between scenes, not in one', () => {
+    const src = ['../../src/sim/loop.js', '../../src/sim/offstage.js'].map(f => fs.readFileSync(new URL(f, import.meta.url), 'utf8'));
+    assert.ok(src.every(t => /\.pace && !\w+\.act \? \w+\.pace : 1/.test(t)));
+  });
+}
 check('and what a line leaves for the mornings after', () => {
   const bad = [];
-  for (const f of FLAGS.filter(f => MARK_LINES[f].later)) {
+  for (const f of FLAGS.filter(f => MARK_LINES[f].later?.thing)) {
     const a = anchorOf(MARK_LINES[f].later);
     reset(); stepMarks(); const bare = frame(a.floor, a.x);
     setDay(1); setFlags({ [f]: 1 }); stepMarks(); const marked = frame(a.floor, a.x);

@@ -20,7 +20,9 @@ import { PHONE_AT, deskPhone, drawItem, tableCake } from '../art/furniture.js';
 import { PROGRAMS, PROGRAMS_LIVE, PROGRAM_GLOW, deskProgram } from '../art/screens.js';
 import { P } from '../art/floors.js';
 import { drawHouse } from '../art/building.js';
-import { tableTop } from './marks.js';
+import { tableTop, takenAtSeat } from './marks.js';
+import { MUGS, drawMug, drawTrophies } from '../art/trophies.js';
+import { BARS } from '../sim/bars.js';
 import { drawWorld, houseLampOn, houseLights, wo } from './house.js';
 import { drawSet, setLights, so } from './sets.js';
 import { bloom, glossFloor, onFeet } from './gloss.js';
@@ -120,6 +122,8 @@ function coffeeText({ de, en, col, blink }, X, Y, t) {
 export function coffeeDisplay(t) {
   const X = 109, Y = 88, state = coffeeShows();
   if (W.power > 0) return;
+  // its plug pulled for the day (art/things.js noCoffee): dark, whatever it showed
+  if (hooks.coffeeUnplugged?.()) { rect(X - 1, Y - 1, 19, 9, '#07090c'); return; }
   if (state === 'text') { coffeeText(ACT.shows.coffee, X, Y, t); return; }
   if (state === 'doom') {
     if (Math.floor(t / 1.4) % 2 === 0) text3(lx, 'DOOM', X, Y + 1, '#e0443a');
@@ -216,10 +220,10 @@ export function drawDesk(d, t) {
     for (let i = 0; i < Math.min(W.cans, 9); i++) { const cx = x + 34 + (i % 3) * 3, cy = y - 19 - Math.floor(i / 3) * 4; rect(cx, cy, 3, 4, INK); rect(cx + 1, cy + 1, 1, 2, '#5fd35f'); }
   } else {
     rect(x + 34, y - 22, 8, 7, INK); rect(x + 35, y - 21, 6, 5, '#7a3b2a'); rect(x + 36, y - 20, 2, 2, '#d6dadd');
-    if (W.items.mixtape) rect(x + 39, y - 20, 2, 2, '#f2a23a');
     if (W.radio > 0) rect(x + 35, y - 22, 6, 1, Math.floor(t * 4) % 2 ? '#ff5a4a' : '#7a3b2a');
-    // the golden stapler has its place on the radio, where the telephone leaves it room
-    if (W.items.stapler) { rect(x + 35, y - 24, 6, 2, INK); rect(x + 36, y - 24, 4, 1, '#f2c230'); }
+    // what he has found and keeps at hand, and the mugs his laziness leaves
+    drawTrophies(d, W.items, false);
+    for (let i = 0; i < BARS.cups; i++) if (!MUGS[i].yields.some(s => takenAtSeat('muellerSeat', s))) drawMug(x, y, MUGS[i]);
   }
   hooks.traceDesk?.(d, t);
 }
@@ -288,7 +292,8 @@ export function drawLive(t) {
     for (let y = 77; y < 116; y += 6) { rect(864, y, 1, 1, Math.sin(t * 7 + y) > 0 ? '#5dff8a' : '#1f5a32'); rect(867, y, 1, 1, Math.sin(t * 5 + y * 3) > 0.3 ? '#f2a23a' : '#5a3a10'); }
   }
   if (W.coat) { rect(822, 71, 7, 20, INK); rect(823, 72, 5, 18, '#7a6650'); rect(824, 74, 3, 1, '#5a4a38'); }
-  if (W.items.catpic) { rect(729, 83, 11, 10, INK); rect(730, 84, 9, 8, '#f4f4ef'); rect(732, 87, 5, 3, '#e08a3a'); rect(732, 86, 1, 1, '#e08a3a'); rect(736, 86, 1, 1, '#e08a3a'); }
+  // what he has found and hung up or put on the sill (art/trophies.js)
+  drawTrophies(DESKS.find(d => d.owner === 'mueller'), W.items, true);
   if (WC.on) wcDoorNow();
   hooks.traceBack?.(t);
   elevator(t);

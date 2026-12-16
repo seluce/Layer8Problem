@@ -146,7 +146,7 @@ must(!Object.values(WALKERS).some(w => w.on), `after the reputation pool still b
 // the floor it stands on, through the house's own drawing
 {
   const { MARKS, markNewDay } = await import('../../src/traces/marks.js');
-  const { MARK_LINES } = await import('../../src/traces/lines/index.js');
+  const { MARK_LINES, MARK_DAYS } = await import('../../src/traces/lines/index.js');
   const { anchorOf } = await import('../../src/traces/marks.js');
   const { stepMarks } = await import('../../src/sim/marked.js');
   // the passes above went through the stage and ended lines whose follow-ups
@@ -162,10 +162,19 @@ must(!Object.values(WALKERS).some(w => w.on), `after the reputation pool still b
   const his = marksOn().filter(m => m.who === 'mueller');
   must(CH.mueller.wear && CH.mueller.carry && CH.mueller.wear === his.find(m => m.wears)?.wears && CH.mueller.carry === his.find(m => m.carries)?.carries, 'Müller is not dressed by his lines');
   setCam(CH.mueller.x, worldY('og2', 100), 2.4, 2.5, true); render(markFrames * 0.1); markFrames++;
+  // a later form worn is drawn on the person, a second thing at its own place
   for (const [f, l] of Object.entries(MARK_LINES)) {
-    for (const form of [l.thing ? l : null, l.later || null].filter(Boolean)) {
+    for (const form of [l.thing ? l : null, l.later?.thing ? l.later : null, l.also || null].filter(Boolean)) {
       markNewDay([]); setFlags({});
-      if (form === l && !l.from) MARKS.live[f] = true; else { setDay(l.from || 1); setFlags({ [f]: 1 }); }
+      if (form !== l.later && !l.from) MARKS.live[f] = true; else { setDay(l.from || 1); setFlags({ [f]: 1 }); }
+      stepMarks(); const a = anchorOf(form);
+      setCam(a.x, worldY(a.floor, 100), 2.4, 2.5, true); render(markFrames * 0.1); markFrames++;
+    }
+  }
+  // and what an answer leaves for its afternoon (lines/days.js)
+  for (const [f, l] of Object.entries(MARK_DAYS)) {
+    for (const form of [l.thing ? l : null, l.also || null].filter(Boolean)) {
+      markNewDay([]); setFlags({}); MARKS.today[f] = 700;
       stepMarks(); const a = anchorOf(form);
       setCam(a.x, worldY(a.floor, 100), 2.4, 2.5, true); render(markFrames * 0.1); markFrames++;
     }

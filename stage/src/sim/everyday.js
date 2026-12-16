@@ -6,6 +6,7 @@ import { elevBroken } from '../week/calendar.js';
 import { AWAY, HOUSE, STAIR_PEOPLE, STANDS, goHome, goUp, leaving, nextCall, planTo } from './offstage.js';
 import { SCENE } from './scene.js';
 import { GALA } from './gala.js';
+import { dayOn } from '../traces/marks.js';
 
 // The working day between two appointments, in the game.
 //
@@ -119,10 +120,18 @@ export function stepsFor(id, own, floor, steps) {
   }
   return out;
 }
+/** The coffee machine with its plug pulled (src/traces/lines/days.js
+ *  noCoffee): whoever goes for a coffee gets as far as the machine, looks,
+ *  and goes back without one. */
+export function withoutCoffee(steps) {
+  const i = steps.findIndex(st => st[0] === 'go' && st[1] === 'coffee');
+  if (i < 0 || dayOn('noCoffee') == null) return steps;
+  return [...steps.slice(0, i + 1), ['reads', false], ['face', -1], ['hands', 'look', null], ['wait', 1.6], ['emote', 'anger'], ['wait', 1.4], ['home']];
+}
 /** Off they go. `name` is what the benches count and the log says. */
 export function begin(id, name, steps, w = seen(id)) {
   if (!w) return false;
-  const list = stepsFor(id, w.own, w.floor, steps);
+  const list = stepsFor(id, w.own, w.floor, withoutCoffee(steps));
   if (w.own) { if (!run(w.p, list, 'everyday')) return false; } else w.p.plan = list;
   EVERY.done[`${id}:${name}`] = EVERY.clock;
   EVERY.log.push([EVERY.clock, id, name]); if (EVERY.log.length > 400) EVERY.log.shift();
@@ -393,7 +402,7 @@ function stepVisits() {
     if (p.state !== 'up') continue;
     EVERY.visits.splice(i, 1);
     const way = STAIR_PEOPLE.has(v.id) ? 'stairs' : 'elev';
-    run(c, [[`${way}Out`], ...stepsFor(v.id, true, 'og2', v.a[3]())], 'everyday');
+    run(c, [[`${way}Out`], ...stepsFor(v.id, true, 'og2', withoutCoffee(v.a[3]()))], 'everyday');
     EVERY.log.push([EVERY.clock, v.id, `visit:${v.a[0]}`]);
   }
 }

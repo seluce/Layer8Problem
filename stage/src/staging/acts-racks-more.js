@@ -728,11 +728,11 @@ export const ACTS_RACKS_MORE = worded({
     }
   },
   srv_nach_kois: {
-    things: [thing('barrel', 'og1', 632, 142)], m: 'r =10 look ? .0.6 inspect .0.6 heart .0.3 =0 l look .0.4 ~shrug .0.4 again',
+    things: [thing('barrel', 'og1', 616, 142)], m: 'r =10 look ? .0.6 inspect .0.6 heart .0.3 =0 l look .0.4 ~shrug .0.4 again',
     after: {
       0: { m: 'r phone/phone say:0.6 ~point:1 .0.4 sad =10 phoneup/phone .0.5 phoneup/phone .0.5 push/crumbs .0.4 idle/- heart' },
-      1: { things: [thing('barrel', 'og1', 632, 142), thing('note', 'og1', 632, 96, { col: '#f4f4ef', depth: 3, late: 2 })], m: 'r look .0.5 cross .0.6 ~shrug l *28 @500,140 hide' },
-      2: { things: [thing('barrel', 'og1', 632, 142, { lasts: 4 }), thing('barrel', 'og1', 632, 142, { empty: true, late: 4 })], extras: { a: 'clerk1@og1:500,142> hidden', b: 'kowalski@og1:500,138> hidden' }, m: 'l ~point say:0.5 .0.6 cross nod .1 heart ~thumbs', a: '.0.8 back carry/bucket *54 @612,143 r push/bucket .0.6 carry/bucket l *40 @500,142 hide', b: '.1.2 back carry/bucket *54 @598,138 r ? .0.4 push/bucket .0.6 carry/bucket l *40 @500,138 hide' }
+      1: { things: [thing('barrel', 'og1', 616, 142), thing('note', 'og1', 620, 96, { col: '#f4f4ef', depth: 3, late: 2 })], m: 'r look .0.5 cross .0.6 ~shrug l *28 @500,140 hide' },
+      2: { things: [thing('barrel', 'og1', 616, 142, { lasts: 4 }), thing('barrel', 'og1', 616, 142, { empty: true, late: 4 })], extras: { a: 'clerk1@og1:500,142> hidden', b: 'kowalski@og1:500,138> hidden' }, m: 'l ~point say:0.5 .0.6 cross nod .1 heart ~thumbs', a: '.0.8 back carry/bucket *54 @612,143 r push/bucket .0.6 carry/bucket l *40 @500,142 hide', b: '.1.2 back carry/bucket *54 @598,138 r ? .0.4 push/bucket .0.6 carry/bucket l *40 @500,138 hide' }
     }
   },
   srv_nach_lte: {

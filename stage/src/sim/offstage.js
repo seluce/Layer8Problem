@@ -221,7 +221,7 @@ export function stepHousePerson(p, dt) {
   if (p.state === 'lift') return;
   if (p.path.length) {
     if (!p.path[0].way) onWay(p, p.floor);
-    const q = p.path[0], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy), s = p.speed * dt;
+    const q = p.path[0], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy), s = p.speed * dt * (p.pace && !p.act ? p.pace : 1);
     if (Math.abs(dx) > 0.5) p.dir = dx > 0 ? 1 : -1;
     const fromX = p.x, fromY = p.y;
     if (d <= s) { p.x = q.x; p.y = q.y; p.path.shift(); } else { p.x += dx / d * s; p.y += dy / d * s; }

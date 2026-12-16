@@ -51,7 +51,8 @@ import { findEventById } from './recipe.js';
  *   stageFollow()      what the terminal now shows      (_setTerminal, and
  *                      handlePhoneChoice once a chat is over)
  *   stageMail()        a mail arrives, is answered, runs out, closes
- *   stageRadio()       GlobalCorp FM on air or off      (radioSync)
+ *   stageRadio()       GlobalCorp FM on air or off, and  (radioSync)
+ *                      the spot's id
  *   stageValues()      the three bars, the tickets, what has been found
  *                      (updateUI)
  *   stageEndDay()      the day is over                  (finishGame)
@@ -384,13 +385,14 @@ export const stage = {
 
     /**
      * Where the player stands, for Müller's face and the boss's walks: the
-     * three bars, the open tickets, which of the two doors are known and which
-     * trophies stand on the desk.
+     * three bars, the open tickets, which of the two doors are known, what is
+     * in the backpack (the stage puts the quest items at his desk) and how
+     * each colleague stands with him, by name (who greets him in passing).
      */
     stageValues: function() {
         const run = stageRun, s = this.state;
         if (!run.day) return;
-        const doors = s.archive?.doors ?? [], has = id => !!s.inventory?.some(i => i.id === id);
+        const doors = s.archive?.doors ?? [];
         try {
             run.mod.gameStage.values({
                 l: s.fl, a: s.al, b: s.cr, tickets: s.tickets,
@@ -399,7 +401,8 @@ export const stage = {
                 // the board in the IT room keeps to the setting too
                 hideTickets: !!s.blindTickets,
                 found: { board: doors.includes('board'), intranet: doors.includes('intranet') },
-                items: { stapler: has('golden_stapler'), mixtape: has('mixtape'), catpic: has('cat_pic') }
+                items: (s.inventory ?? []).map(i => i.id),
+                rep: { ...s.reputation }
             });
         } catch { /* only the picture */ }
     },
@@ -407,7 +410,9 @@ export const stage = {
     /** GlobalCorp FM on air: the radio on Müller's desk plays along. */
     stageRadio: function() {
         if (!stageRun.day) return;
-        try { stageRun.mod.gameStage.radio(this.state.fmStation === 'onair'); } catch { /* only the picture */ }
+        // the spot's id, so that what it announces can stand in the house
+        const spot = this.radioIndex !== null ? DB.radio?.[this.radioIndex]?.id ?? null : null;
+        try { stageRun.mod.gameStage.radio(this.state.fmStation === 'onair', spot); } catch { /* only the picture */ }
     },
 
     /** The game's day is over: the stage plays its evening on its own. */

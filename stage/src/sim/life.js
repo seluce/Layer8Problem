@@ -26,6 +26,8 @@ export function go(c, sp, then, jitter = 0) {
   const [x, y] = Array.isArray(sp) ? sp : SP[sp];
   c.sit = false; c.pose = 'idle';
   c.path = routeTo(c, x + (Math.random() - 0.5) * jitter, y + (Math.random() - 0.5) * jitter * 0.4).map(([px, py]) => ({ x: px, y: py }));
+  // in the game, round Müller's place while his aggro is high (sim/bars.js)
+  hooks.berth?.(c);
   c.arrive = then || null;
 }
 export function emote(c, kind, s = 2.2) { c.emote = kind; c.emoteAge = 0; c.emoteT = s; if (c.emoteReal) c.emoteReal = false; }
@@ -221,7 +223,7 @@ export const GAGS = [
   { id: 'fish', w: 1, ok: () => env.time > 700 && env.time < 820, f() { W.smell = 18; W.fish = 1; note('random.fish', 172, 2); } },
   { id: 'sneeze', w: 2, ok: () => PEOPLE.some(p => p.visible && !busy(p)), f() { const p = PEOPLE.filter(p => p.visible && !busy(p))[0]; p.jump = 0.3; emote(p, '!', 1); say(p, 0.4); note('random.sneeze', p.x, 1, null, { name: `name.${p.id}` }); } },
   { id: 'water', w: 2, ok: () => CH.egon.off && env.time < 1000, f() { run(CH.egon, [['stairsOut'], ['go', 'plasticPlant'], ['face', 1], ['pose', 'inspect', null], ['note', 'random.water', 3], ['wait', 4], ['go', 'stairs'], ['stairsIn']], 'water'); } },
-  { id: 'cake', w: 1, ok: () => env.time > 840 && env.time < 940 && CH.gabi.off && hooks.tableTop?.() !== null, f() { run(CH.gabi, [['elevOut'], ['prop', 'cake'], ['note', 'random.cake', 3], ['go', 'ktable'], ['face', -1], ['pose', 'idle'], ['do', () => { W.cake = env.time; for (const p of PEOPLE) if (p.visible && p.sit) later(1 + Math.random() * 3, () => emote(p, 'heart', 2)); }], ['prop', null], ['wait', 5], ['go', 'elev'], ['elevIn']], 'cake'); } }
+  { id: 'cake', w: 1, ok: () => env.time > 840 && env.time < 940 && CH.gabi.off && !W.cake && hooks.tableTop?.() !== null, f() { run(CH.gabi, [['elevOut'], ['prop', 'cake'], ['note', 'random.cake', 3], ['go', 'ktable'], ['face', -1], ['pose', 'idle'], ['do', () => { W.cake = env.time; for (const p of PEOPLE) if (p.visible && p.sit) later(1 + Math.random() * 3, () => emote(p, 'heart', 2)); }], ['prop', null], ['wait', 5], ['go', 'elev'], ['elevIn']], 'cake'); } }
 ];
 export const gagLast = {};
 export let nextGag = 40;

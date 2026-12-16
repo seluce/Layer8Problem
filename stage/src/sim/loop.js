@@ -30,7 +30,7 @@ export function schedule() {
 export function stepChar(c, dt) {
   if (c.path.length) {
     if (!c.path[0].way) onWay(c, 'og2');
-    const p = c.path[0], dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy), st = c.speed * dt;
+    const p = c.path[0], dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy), st = c.speed * dt * (c.pace && !c.act ? c.pace : 1);
     if (Math.abs(dx) > 0.5) c.dir = dx > 0 ? 1 : -1;
     const fromX = c.x, fromY = c.y;
     if (d <= st) { c.x = p.x; c.y = p.y; c.path.shift(); if (!c.path.length && c.arrive) { const f = c.arrive; c.arrive = null; f(); } }

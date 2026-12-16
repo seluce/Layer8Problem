@@ -212,6 +212,7 @@ export const de = {
   'sign.synergy': "SYNERGIE",
   'sign.hands_off': "FINGER WEG",
   'sign.no_coffee': "KEIN KAFFEE",
+  'sign.no_coffee_today': "KEIN|KAFFEE",
   'sign.no_support': "KEIN SUPPORT",
   'sign.december': "DEZ",
   'sign.coffee': "KAFFEE",

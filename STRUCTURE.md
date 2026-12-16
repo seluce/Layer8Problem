@@ -730,11 +730,56 @@ decisions follow the frame (`tickGoings`) and the walking the house's step
 what plays there (`endGoingsOn`), and the end of the day all of it.
 `stage/tools/bench/goings.test.mjs` holds each.
 
+**What the day left** (`stage/src/traces/lines/days.js`, `MARK_DAYS`). Most
+traces follow a story flag across days; a day's line follows an answer until
+the evening and needs no flag, so it names its answers itself (`by`: the event
+and the option's index, a result's name, or `'*'` for any). It is a thing at a
+place - the digger and its trench, the paper on the cupboard and the dark
+coffee machine, Sabine's cake on the kitchen table - something worn, or
+something a person does (`does`). What they do is `stage/src/sim/noticing.js`,
+on the goings' terms: Müller coughs or runs for the toilet, Egon looks in at
+the burnt rack, the boss visits his koi, Gabi phones from the meeting room
+nobody came to, noses wrinkle near the garlic. Whoever goes for a coffee while
+the plug is out turns round at the machine (`withoutCoffee` in
+`sim/everyday.js`). A line may carry a second thing elsewhere (`also`: the koi
+in the barrel and the empty tank upstairs), and a thing may borrow a drawing
+of the scenes (`asScript` in `art/things.js`), so what stands after a scene is
+what the scene showed. `marks.test.mjs` and `noticing.test.mjs` hold both
+halves. The gala's answers leave their mess the same way, until the lights
+go: beer and a blue puddle at the bar, the champagne on the boss's card,
+Chantal's drink, the chocolate fountain run over, the ketchup, the flood
+under the washroom door. A day's line always shows; it fills the room's
+share of `ROOM_MARKS`, so older lines give way, but is never left out itself.
+
+**What Müller has, and how he is.** The bridge also hands over the ids in the
+backpack and the reputation by name. The quest items stand at his desk, on
+the wall behind it and on the window sill (`stage/src/art/trophies.js`, keyed
+by item id). `stage/src/sim/bars.js` turns the bars into the house: mugs pile
+up on the desk with laziness, one at a time and gone by morning, and at high
+aggro whoever passes his place walks round it along the front (`berth`, a
+hook in `life.js` that only the game sets). In passing, colleagues show what
+they think of him (`inPassing` in `sim/noticing.js`). `desk.test.mjs` holds
+the places against everything a decision can leave on the IT floor.
+
+**What the station and the sky bring in.** The bridge sends the id of the
+spot on air with the radio, and `heardOnAir` (`sim/noticing.js`, a hook the
+game alone sets) puts what a spot announces into the house: GlobalCorp FM's
+cake stands on the kitchen table with two pieces gone, and the IT floor goes
+for the rest. A rainy day leaves puddles on the car park, umbrellas by the way
+in and wet footprints at the reception (`stage/src/art/wet.js`), drawn only,
+like the weather; `wet.test.mjs` holds them clear of the furniture and of
+every trace on the ground floor.
+
 **The morning and the start screen.** While the boot lines run and the morning
 screen stands there, Müller comes to work (`stage/src/sim/arrival.js`): from
 his car past Gabi to the time clock, and up in the lift. The morning screen
 puts his card in (`stageClockIn`); whoever goes on before he is at his desk
-passes the rest in the dark. Behind the start screen the house lives on a
+passes the rest in the dark. On Monday, Wednesday and Friday the cleaner is
+still mopping the way in (`stage/src/sim/mopping.js`): Müller walks across the
+wet tiles, the cleaner glares, goes over his prints once more and goes home
+with the bucket. The figure is the walk-on of the cleaner's evening round,
+lent for the morning; the floor is drawn from `mopView()` by
+`stage/src/art/wet.js`, and `arrival.test.mjs` plays it. Behind the start screen the house lives on a
 bright morning of its own (`frontStage`, `body.stage-front`), which the first
 day replaces.
 

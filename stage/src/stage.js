@@ -6,7 +6,7 @@ import { markAnswer, markClose, markNewDay, markOpen } from './traces/marks.js';
 import { standing } from './sim/loop.js';
 import { resetHouse, stepHouse } from './sim/offstage.js';
 import { stepMarks } from './sim/marked.js';
-import { reactToAnswer, reactToOpen, resetReactions, stepReactions } from './sim/reactions.js';
+import { REP_NAMES, STANDING, reactToAnswer, reactToOpen, resetReactions, stepReactions } from './sim/reactions.js';
 import { stagingFor } from './staging/index.js';
 import { GALA, GALA_END, enterGala, stepGala } from './sim/gala.js';
 import { resetGuests, stepGuests } from './sim/guests.js';
@@ -123,15 +123,18 @@ export const current = { event: null };
  *  the boss comes downstairs, the ticket board counts - all of it was there
  *  for the director page's sliders and never moved in the game. `found` says
  *  which of the two doors the player knows (the noticeboard, the intranet),
- *  `items` which of the three trophies stand on Müller's desk, `hideTickets`
+ *  `items` the ids in the backpack, of which the quest items stand at
+ *  Müller's desk (art/trophies.js), `rep` how each colleague stands with him,
+ *  by the names data_chars writes (sim/reactions.js STANDING), `hideTickets`
  *  that the player has the count switched off: the board then asks, too. */
 const told = {};
-export function values({ l, a, b, tickets, found, items, hideTickets } = {}) {
+export function values({ l, a, b, tickets, found, items, rep, hideTickets } = {}) {
   for (const [k, v] of Object.entries({ l, a, b, tickets })) if (Number.isFinite(v)) told[k] = v;
   if (hideTickets !== undefined) W.hideTickets = !!hideTickets;
   keepValues();
   if (found) Object.assign(W.found, found);
-  if (items) Object.assign(W.items, items);
+  if (Array.isArray(items)) for (const id of Object.keys(W.items)) W.items[id] = items.includes(id);
+  if (rep) for (const [name, v] of Object.entries(rep)) if (REP_NAMES[name] && Number.isFinite(v)) STANDING[REP_NAMES[name]] = v;
 }
 
 /** The numbers are the game's. The stage's own routines count along - Chantal
@@ -142,6 +145,8 @@ export function values({ l, a, b, tickets, found, items, hideTickets } = {}) {
 export function keepValues() { Object.assign(vals, told); }
 
 /** GlobalCorp FM goes on air or off (the game's station, engine_radio.js): the
- *  radio on Müller's desk lights up and plays while it is on (render/live.js).
- *  Only the picture: the station's spots are the game's to schedule. */
-export function radio(onAir) { W.radio = onAir ? 1 : 0; }
+ *  radio on Müller's desk lights up and plays while it is on (render/live.js),
+ *  and a spot that announces something in the house puts it there, by its id
+ *  (heardOnAir, a hook only the game sets in src/embed.js).
+ *  The station's spots are the game's to schedule. */
+export function radio(onAir, spot = null) { W.radio = onAir ? 1 : 0; if (onAir && spot) hooks.onAir?.(spot); }

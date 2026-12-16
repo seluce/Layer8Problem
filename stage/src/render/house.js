@@ -21,6 +21,8 @@ import { STAFF, drawGalaOver, drawGalaUnder, galaItems, galaLampOn, galaLights }
 import { RACK_X, STOREYS } from '../art/floors.js';
 import { houseScreen } from '../art/screens.js';
 import { GLASS, HOIST, house } from '../art/building.js';
+import { mopItems, wetItems } from '../art/wet.js';
+import { mopView } from '../sim/mopping.js';
 import { markItems, replacedPieces } from './marks.js';
 import { momentsOn } from './moments.js';
 import { glossFloor, onFeet } from './gloss.js';
@@ -137,6 +139,10 @@ export function drawFloorLive(f, t) {
     items.push([0, () => rainOnGlass(f, t)]);
     if (f === 'roof' && RAIN_SHOW.falls) items.push([999, () => rainFalling(0, WW, 20, 121, t, 7)]);
   }
+  // and what it brings into the ground floor (art/wet.js); the gala has its own drizzle
+  if (f === 'eg' && WEATHER.now === 'rain' && !GALA.on) items.push(...wetItems(env.time, t));
+  // the floor the cleaner mopped this morning, and Müller's prints across it (sim/mopping.js)
+  if (f === 'eg' && !GALA.on) items.push(...mopItems(mopView(env.time)));
   items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());
   if (gala) drawGalaOver(t);
   for (const p of [...people, ...walkers]) if (p.emote && p.head && shown(p) >= 1) drawEmote(p.head[0], p.head[1], p.emote, p.emoteAge);

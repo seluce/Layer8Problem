@@ -8620,7 +8620,7 @@ console.log('The pixel stage:');
             endDay: () => told.push(['endDay']),
             event: (step, id, info) => told.push(['event', step, id, info]),
             mail: (step, id, sender) => told.push(['mail', step, id, sender]),
-            radio: (on) => told.push(['radio', on]),
+            radio: (on, spot) => told.push(['radio', on, spot]),
         },
         playStage: (on) => told.push(['play', on]),
         stageMinute: () => minute,
@@ -8924,22 +8924,43 @@ console.log('The pixel stage:');
         Object.assign(state, { fl: 12, al: 88, cr: 40, tickets: 7 });
         state.archive.doors = ['board'];
         state.inventory = [{ id: 'mixtape' }];
+        const rep0 = state.reputation;
+        state.reputation = { 'Kevin': 30, 'Dr. Wichtig': -45 };
         engine.stageValues();
         assert.deepEqual(steps('values').at(-1)[1], { l: 12, a: 88, b: 40, tickets: 7, time: 480, hideTickets: false,
-            found: { board: true, intranet: false }, items: { stapler: false, mixtape: true, catpic: false } });
+            found: { board: true, intranet: false }, items: ['mixtape'], rep: { 'Kevin': 30, 'Dr. Wichtig': -45 } });
         state.archive.doors = ['intranet']; state.inventory = []; state.blindTickets = true;
         engine.stageValues();
         state.blindTickets = false;
         assert.equal(steps('values').at(-1)[1].hideTickets, true, 'the board in the IT room tells what the setting hides');
         assert.deepEqual(steps('values').at(-1)[1].found, { board: false, intranet: true });
-        assert.equal(steps('values').at(-1)[1].items.mixtape, false);
+        assert.deepEqual(steps('values').at(-1)[1].items, []);
         // The clocks in the house show the header's minute (the play test of
         // 15.12.2026: the one in the kitchen had stopped before the event).
         state.time = 547;
         engine.stageValues();
         assert.equal(steps('values').at(-1)[1].time, 547, 'the clocks on the stage stand still');
-        // and what it reads by name is there to be read
-        for (const id of ['golden_stapler', 'mixtape', 'cat_pic']) assert.ok(DB.items[id], `no item ${id}`);
+        // which of the items stand at the desk the stage decides by id
+        // (stage/src/art/trophies.js, held by stage/tools/bench/desk.test.mjs)
+        state.reputation = rep0;
+    });
+
+    await ok('The stage hears which spot is on air, by id', async () => {
+        await ensure('radio');
+        fresh();
+        state.time = 480;
+        engine.stageNewDay();
+        const i = DB.radio.findIndex(s => s.id === 'fm_notice_cake');
+        assert.ok(i >= 0, 'the spot the stage puts a cake out for (stage/src/sim/noticing.js ON_AIR)');
+        const was = engine.radioIndex;
+        try {
+            engine.radioIndex = i; state.fmStation = 'onair';
+            engine.stageRadio();
+            assert.deepEqual(steps('radio').at(-1), ['radio', true, 'fm_notice_cake']);
+            engine.radioIndex = null; state.fmStation = 'idle';
+            engine.stageRadio();
+            assert.deepEqual(steps('radio').at(-1), ['radio', false, null]);
+        } finally { engine.radioIndex = was; }
     });
 
     await ok('Looking around: only between two scenes, and the work waits meanwhile', async () => {

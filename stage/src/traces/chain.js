@@ -133,4 +133,7 @@ export const CHAIN = {
   path_ceo_cyber: { by: [['rep_ceo_simple_good_1',1]], then: ['rep_ceo_simple_good_2c'] },
   path_markus_success: { by: [['rep_markus_story_1',0]], then: ['rep_markus_story_2a'] },
   call_sekretary_rage: { by: [['call_sekretary_1',0]], then: ['call_sekretary_2b'] },
+  path_boss_fire_geloescht: { by: [['boss_fire',1]], then: ['srv_nach_brand'] },
+  path_boss_kois: { by: [['boss_flood',1]], then: ['srv_nach_kois'] },
+  path_lunch_gelaufen: { by: [['lunch_jogging',0]], then: ['lunch_nach_lauf'] },
 };

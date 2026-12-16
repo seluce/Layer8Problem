@@ -71,8 +71,16 @@ assert PHONE_DEFS.count('lrect(') == 5
 DESK_PORT = [
     ("function drawDesk(d, t) {\n", PHONE_DEFS.replace('lrect(', 'rect(') + "function drawDesk(d, t) {\n"),
     ("  rect(x + 8, y - 16, 9, 1, '#d6dadd');\n  if (d.owner === 'kevin') {\n", "  rect(x + 8, y - 16, 9, 1, '#d6dadd');\n" + PHONE_CALL.replace('handsetUp(d), phoneLamp(d, t)', 'false, false') + "\n  if (d.owner === 'kevin') {\n"),
-    (lambda old: line(old, '    if (W.items.stapler) {'), line(LIVE, '    if (W.items.stapler) {')),
+    # what Müller has found is kept under the game's item ids (W.items)
+    ("  found: { board: false, intranet: false }, items: { stapler: false, mixtape: false, catpic: false },\n",
+     line((ROOT / 'src/sim/state.js').read_text(), '  found: { board: false, intranet: false }, items: ') + '\n'),
 ]
+# The stapler's line went with the other trophies into src/art/trophies.js
+# (Block B1), at the same place, and the world keeps them under the game's
+# item ids, which the prototype gets above so the two worlds compare. Only
+# the game hands the stage a backpack, so on a seeded page nobody holds
+# anything, and the prototype's three drawing lines, reading the old names,
+# draw nothing either.
 # The walk-ons on their rounds (PLAN.md, „Der Alltag im Haus“) are the third,
 # and the first that is NOT ported: the courier in the door of the IT floor is
 # a new picture, there is nothing of it in the prototype to hold it against.

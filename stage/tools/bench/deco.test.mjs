@@ -32,7 +32,7 @@ const { G } = await import('../../src/art/rooms.js');
 const { drawFloorLive } = await import('../../src/render/house.js');
 const { MOMENTS } = await import('../../src/sim/moments.js');
 const { MOMENT_DRAW } = await import('../../src/render/moments.js');
-const { MARK_LINES, MARK_SCENES } = await import('../../src/traces/lines/index.js');
+const { MARK_LINES, MARK_SCENES, MARK_DAYS } = await import('../../src/traces/lines/index.js');
 const { anchorOf } = await import('../../src/traces/marks.js');
 const { THINGS } = await import('../../src/art/things.js');
 
@@ -99,8 +99,9 @@ check('nor under what the live layer draws there', () => {
 // three moments of its motion and in every state its thing draws
 const STATES = [{ live: true, age: 0, followed: false }, { live: false, age: 1, followed: false }, { live: false, age: 2, followed: false }, { live: false, age: 2, followed: true }];
 const FORMS = [
-  ...Object.entries(MARK_LINES).flatMap(([f, l]) => [l.thing ? l : null, l.later].filter(Boolean).map(form => ({ f, form }))),
-  ...Object.entries(MARK_SCENES).map(([f, form]) => ({ f, form }))
+  ...Object.entries(MARK_LINES).flatMap(([f, l]) => [l.thing ? l : null, l.later?.thing ? l.later : null, l.also].filter(Boolean).map(form => ({ f, form }))),
+  ...Object.entries(MARK_SCENES).map(([f, form]) => ({ f, form })),
+  ...Object.entries(MARK_DAYS).flatMap(([f, l]) => [l.thing ? l : null, l.also].filter(Boolean).map(form => ({ f, form })))
 ];
 check('nor on anything a decision leaves behind', () => {
   const bad = [];

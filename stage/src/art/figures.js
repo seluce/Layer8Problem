@@ -138,6 +138,10 @@ export function walkFrame(c) {
   const n = WALK.length, k = Math.floor(strideSoFar(c) + WALK_START) % n;
   return (k + n) % n;
 }
+/** Legs that will not bend after a run (src/traces/lines/lunch.js): short
+ *  steps either side of the passing frame, one frame every two pixels. */
+export const STIFF_STEPS = [4, 5, 4, 3, 12, 13, 12, 11];
+export const stiffFrame = c => STIFF_STEPS[((Math.floor(strideSoFar(c) / 2) % STIFF_STEPS.length) + STIFF_STEPS.length) % STIFF_STEPS.length];
 // the upper body sits a pixel lower while a foot takes the weight (from just
 // before it lands until the legs close), the feet never leave the ground
 export const WALK_SINK = [1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1];
@@ -147,11 +151,15 @@ export const ARM_SWING = [-3, -3, -2, -1, 0, 1, 2, 3, 3, 3, 2, 1, 0, -1, -2, -3]
  *  arm is drawn over the figure, the far one behind it. `elbow`, where a pose
  *  has one, is measured the same way. */
 export const DANCE_BEAT = 6.6;
+/** The mop swung from side to side, standing or walking. */
+const mopArms = t => { const b = Math.round(Math.sin(t * 4.2) * 2); return { front: [6 + b, 3], back: [4 + b, 6], prop: 'mop' }; };
 export function armsFor(c, t, moving) {
   if (moving) {
     // along the corridor with the eyes on the phone
     if (c.reads) return { front: [8, -5 + (Math.floor(t * 3) % 5 === 0 ? 1 : 0)], back: [HANG[0] - ARM_SWING[walkFrame(c)], HANG[1]], prop: 'phone' };
     if (c.prop === 'box') return { front: [7, 2], back: [4, 2], prop: 'box' };
+    // the cleaner's mop goes along on the floor, in both hands (sim/mopping.js)
+    if (c.prop === 'mop') return mopArms(t);
     const sw = ARM_SWING[walkFrame(c)], lift = Math.abs(sw) > 2 ? 1 : 0, held = c.carry || c.prop || null;
     // a hand that carries something keeps it still; the other one swings
     if (PRESSED[held]) return { ...PRESSED[held], back: [HANG[0] - sw, HANG[1] - lift], prop: held };
@@ -199,6 +207,7 @@ export function armsFor(c, t, moving) {
     // in the cold, both hands against something heavy
     case 'drill': { const b = Math.round(Math.sin(t * 38)); return { front: [8, 4 + b], back: [5, 4 + b], prop: 'jack' }; }
     case 'sweep': { const b = Math.round(Math.sin(t * 5) * 2); return { front: [6 + b, 3], back: [4 + b, 6], prop: 'broom' }; }
+    case 'mop': return mopArms(t);
     case 'scratch': return { front: [3 + Math.round(Math.sin(t * 9)), -14], elbow: [7, -6], back: FAR_HANG, prop: held };
     case 'shiver': { const b = Math.round(Math.sin(t * 24)); return { front: [6 + b, 2], back: [5 - b, 4] }; }
     case 'push': return { front: [10, 0], back: [9, 2] };
@@ -329,6 +338,19 @@ export function prop(kind, hx, hy, skin) {
     case 'bucket': put(hx - 2, hy - 3, 8, 7, INK); put(hx - 1, hy - 2, 6, 5, '#8a96a8'); put(hx - 1, hy - 2, 6, 1, '#5aa9ff'); break;
     // the game's items, held up when an answer uses, takes or gives one (ITEM_PROP)
     case 'jack': put(hx - 4, hy - 1, 9, 3, INK); put(hx - 3, hy, 7, 1, '#5c6474'); put(hx - 2, hy + 1, 6, 8, INK); put(hx - 1, hy + 2, 4, 6, '#f2b21c'); put(hx - 1, hy + 5, 4, 1, '#c98d10'); put(hx, hy + 9, 2, 6, INK); break;
+    // the head lies on the floor as the broom's does: grey strings, wet at the ends
+    case 'mop':
+      for (let i = 0; i < 18; i++) put(hx - 3 + Math.round(i / 3), hy - 6 + i, 1, 1, i % 9 ? '#a5774a' : '#c9995f');
+      put(hx, hy + 10, 5, 2, INK);
+      put(hx - 2, hy + 11, 10, 4, INK); put(hx - 1, hy + 11, 8, 3, '#d3d8de');
+      put(hx + 1, hy + 12, 1, 2, '#9aa3ad'); put(hx + 4, hy + 12, 1, 2, '#9aa3ad'); put(hx - 1, hy + 13, 8, 1, '#b4bcc6');
+      break;
+    // going home: the bucket in the hand and the mop standing in it
+    case 'mopbucket':
+      put(hx + 2, hy - 16, 3, 14, INK); put(hx + 3, hy - 15, 1, 13, '#a5774a');
+      put(hx - 2, hy - 3, 8, 7, INK); put(hx - 1, hy - 2, 6, 5, '#8a96a8'); put(hx - 1, hy - 2, 6, 1, '#5aa9ff');
+      put(hx, hy - 4, 2, 1, '#d9dde2'); put(hx + 4, hy - 4, 1, 1, '#b9c0c8');
+      break;
     case 'broom': for (let i = 0; i < 18; i++) put(hx - 3 + Math.round(i / 3), hy - 6 + i, 1, 1, i % 9 ? '#a5774a' : '#c9995f'); put(hx - 1, hy + 11, 9, 4, INK); put(hx, hy + 12, 7, 3, '#d8b04a'); break;
     case 'hammer': put(hx + 1, hy - 6, 3, 9, INK); put(hx + 2, hy - 5, 1, 7, '#a5774a'); put(hx - 1, hy - 9, 7, 4, INK); put(hx, hy - 8, 5, 2, '#8a96a8'); break;
     case 'tape': put(hx, hy - 4, 6, 6, INK); put(hx + 1, hy - 3, 4, 4, '#8a8f98'); put(hx + 2, hy - 2, 2, 2, '#3a3f48'); break;
@@ -364,6 +386,8 @@ export function prop(kind, hx, hy, skin) {
     case 'burger': put(hx, hy - 5, 7, 7, INK); put(hx + 1, hy - 4, 5, 2, '#d9a25f'); put(hx + 1, hy - 2, 5, 1, '#5fb85a'); put(hx + 1, hy - 1, 5, 1, '#6b3f24'); put(hx + 1, hy, 5, 1, '#c08a52'); break;
     case 'pizza': put(hx, hy - 4, 8, 3, INK); put(hx + 1, hy - 3, 6, 1, '#f2c230'); put(hx + 2, hy - 1, 4, 2, INK); put(hx + 3, hy - 3, 1, 1, '#e0453a'); put(hx + 3, hy - 1, 2, 1, '#f2c230'); put(hx + 5, hy - 3, 1, 1, '#e0453a'); break;
     case 'hotdog': put(hx, hy - 3, 9, 5, INK); put(hx + 1, hy - 2, 7, 1, '#b5572e'); put(hx + 1, hy - 1, 7, 2, '#d9a25f'); put(hx + 3, hy - 2, 1, 1, '#f2c230'); put(hx + 5, hy - 2, 1, 1, '#f2c230'); break;
+    // a piece of the kitchen's cake on a paper plate (sim/noticing.js radioCake)
+    case 'slice': put(hx - 3, hy - 1, 9, 2, INK); put(hx - 2, hy - 1, 7, 1, '#f4f4ef'); put(hx - 1, hy - 4, 5, 3, INK); put(hx, hy - 3, 3, 2, '#f4efe1'); put(hx, hy - 3, 3, 1, '#f08fb8'); break;
     case 'plate': put(hx - 3, hy - 2, 11, 4, INK); put(hx - 2, hy - 1, 9, 2, '#f4f4ef'); put(hx, hy - 3, 5, 2, '#c08a52'); put(hx + 3, hy - 3, 2, 1, '#5fb85a'); break;
     case 'tray': put(hx - 5, hy, 14, 3, INK); put(hx - 4, hy + 1, 12, 1, '#b8c2ca'); put(hx - 2, hy - 3, 6, 3, INK); put(hx - 1, hy - 2, 4, 2, '#d9a25f'); put(hx + 5, hy - 4, 3, 4, INK); put(hx + 6, hy - 3, 1, 3, '#8fc7ee'); break;
     case 'money': put(hx, hy - 4, 8, 5, INK); put(hx + 1, hy - 3, 6, 3, '#5fb877'); put(hx + 3, hy - 3, 2, 3, '#e9f6ec'); break;
@@ -485,7 +509,7 @@ export function chair(x, y, dir) {
 // one without a face as null (tools/bench/faces.test.mjs holds the list to
 // ICONS). A quiet face has no bubble: a reaction asks for it by name, and
 // a scene's `mood` (sim/scene.js) is worn under everything else.
-export const FACE_OF = { anger: 'anger', heart: 'joy', idea: 'joy', money: 'joy', '!': 'awe', '?': 'doubt', '...': 'fed', zzz: 'fed', sweat: 'shy', note: null };
+export const FACE_OF = { anger: 'anger', heart: 'joy', idea: 'joy', money: 'joy', '!': 'awe', '?': 'doubt', '...': 'fed', zzz: 'fed', sweat: 'shy', note: null, cough: 'fed', stink: 'doubt' };
 export const QUIET_FACES = ['sad'];
 export const POSE_FACE = { cheer: 'laugh', yell: 'anger', kick: 'anger' };
 const OPEN = '#5a2420', TEETH = '#f4f4ef', CHEEK = '#ef8f8f';
@@ -529,7 +553,7 @@ export function drawChar(c, t) {
   if (c.id === 'dog') return drawDog(c, t);
   const pal = PAL[c.id], treads = c.pose === 'tread' && !c.sit && !c.path.length, moving = c.path.length > 0 || treads;
   const x = Math.round(c.x + (c.ax || 0)), y = Math.round(depthOf(c));
-  const frame = treads ? Math.floor(t * 11) % WALK.length : walkFrame(c);
+  const frame = treads ? Math.floor(t * 11) % WALK.length : c.gait === 'stiff' ? stiffFrame(c) : walkFrame(c);
   // sitting on the floor (sim/acts.js), the legs out in front
   const ground = c.sit && c.ground, sitDrop = ground ? 9 : c.sit ? 3 : 0;
   // `feet` is the ground they stand on; the body above them sinks with the step
@@ -656,9 +680,12 @@ export const ICONS = {
   note: ['..111', '..1.1', '..1..', '111..', '11...'],
   sweat: ['..1..', '.111.', '11111', '11111', '.111.'],
   idea: ['.111.', '11111', '11111', '.111.', '.111.'],
-  money: ['.111.', '1.1..', '.111.', '..1.1', '.111.']
+  money: ['.111.', '1.1..', '.111.', '..1.1', '.111.'],
+  // a cough's puffs, and what makes a nose wrinkle (src/traces/lines/days.js)
+  cough: ['...11', '1.111', '.....', '11...', '11.1.'],
+  stink: ['1..1.', '.1..1', '1..1.', '.1..1', '1..1.']
 };
-export const ICOL = { '!': '#d94141', '?': '#3b82c4', '...': '#5b6472', heart: '#e0567a', anger: '#d94141', zzz: '#3b82c4', note: '#7c4dbd', sweat: '#4aa3e0', idea: '#e0a91a', money: '#2f9e5b' };
+export const ICOL = { '!': '#d94141', '?': '#3b82c4', '...': '#5b6472', heart: '#e0567a', anger: '#d94141', zzz: '#3b82c4', note: '#7c4dbd', sweat: '#4aa3e0', idea: '#e0a91a', money: '#2f9e5b', cough: '#8a929c', stink: '#7a9a3a' };
 export function drawEmote(x, top, kind, age) {
   const g = ICONS[kind]; if (!g) return;
   const by = top - 11 + (age < 0.12 ? 1 : 0);

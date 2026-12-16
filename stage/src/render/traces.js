@@ -1,7 +1,7 @@
 import { DRAWS } from './traces/index.js';
 
 // people dress for the days behind them
-export function decoChar(c, x, Y, U, hl, ht) { for (const r of DRAWS) r.deco?.(c, x, Y, U, hl, ht); }
+export function decoChar(c, x, Y, U, hl, ht, t) { for (const r of DRAWS) r.deco?.(c, x, Y, U, hl, ht, t); }
 
 export function traceDisplay(X, Y, t) { for (const r of DRAWS) r.display?.(X, Y, t); }
 export function traceBack(t) { for (const r of DRAWS) r.back?.(t); }

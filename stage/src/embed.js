@@ -10,6 +10,8 @@ import { stepAside } from './sim/aside.js';
 import { walkersOn } from './sim/walkons.js';
 import { EVERY, resetEveryday, stepEveryday } from './sim/everyday.js';
 import { endGoings, endGoingsOn, goingSeed, resetGoings, stepGoings, tickGoings } from './sim/goings.js';
+import { endNoticing, heardOnAir, noticeSeed, resetNoticing, tickNoticing } from './sim/noticing.js';
+import { berth, endBars, pileCups, resetBars } from './sim/bars.js';
 import { ARRIVAL, CLOCK_IN, COMES_AT, arrivalFloor, beginArrival, clockIn, resetArrival, settleArrival, stepArrival } from './sim/arrival.js';
 import { ACT, ACTS, actExtras, actPlays, actReplaces, answerAct, nodeAct, clearActs, openAct, stepActs } from './sim/acts.js';
 import { actItems, actLights, dressActs } from './art/site.js';
@@ -65,7 +67,7 @@ let stageViewer = null, stageSeen = '';
 // dark finds the leap done first: the minutes before the scene that follows.
 const landed = f => (...args) => { stageLand(); return f(...args); };
 export const gameStage = {
-  startDay: landed((...a) => { hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); knownFrom(a[0]?.seen, a[0]?.storyFlags); startDay(...a); resetGoings(goingSeed(resetEveryday())); stageWatching = null; stageGoHome(); }),
+  startDay: landed((...a) => { hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); knownFrom(a[0]?.seen, a[0]?.storyFlags); startDay(...a); const seed = resetEveryday(); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; stageWatching = null; stageGoHome(); }),
   event: landed((step, id, info = {}) => {
     if (step === 'open') { stageWatching = null; settleArrival(stepFrame); stageComing = null; director.home = null; }
     if (step === 'open' || step === 'close') clearActs();
@@ -78,7 +80,7 @@ export const gameStage = {
     // what goes on in the house gives way wherever the scene and its script look
     if (step !== 'close') for (const f of stageSceneFloors()) endGoingsOn(f);
   }),
-  endDay: landed(() => { stageWatching = null; director.home = null; director.hold = 0; endGoings(); endDay(); }),
+  endDay: landed(() => { stageWatching = null; director.home = null; director.hold = 0; endGoings(); endNoticing(); endBars(); endDay(); }),
   values: v => { if (Number.isFinite(v?.time)) DIAL.minute = v.time; values(v); },
   mail, radio, idle
 };
@@ -135,7 +137,7 @@ function stageFrame(now) {
   else if (stageComing !== null) stageRideIn(dt);
   else if (stageFront !== null) stageFrontStep(dt);
   stepFrame(dt);
-  if (!stageLeap) tickGoings(dt);
+  if (!stageLeap) { tickGoings(dt); tickNoticing(dt); pileCups(); }
   keepValues();
   stepAside(dt, stageCrowd());
   updateView(dt);

@@ -12,7 +12,8 @@
 //   desks, its kitchen's standing table and corner bench): as wide as it is painted, and from the line its feet are drawn
 //   on back by its depth (ITEM_DEPTH beside the drawings).
 // - What a decision leaves standing in the room (src/art/things.js, a
-//   thing that `stands`), at each place a trace line puts it, once as it
+//   thing that `stands`), at each place a trace line (a flag's, an
+//   opening's, a day's, and their `later` and `also`) puts it, once as it
 //   first stands and once after its follow-up: of its drawing, each group of
 //   touching rects that stands up from the floor (STAND_H, down to
 //   STAND_FLOOR at least) is a block, back by THING_DEPTH, or back to the
@@ -74,11 +75,11 @@ export function thingRects(th, m) {
 export async function computeThingBlocks() {
   (await import('../src/art/rooms.js')).paintInto(ctx);
   const { THINGS } = await import('../src/art/things.js');
-  const { MARK_LINES, MARK_SCENES } = await import('../src/traces/lines/index.js');
+  const { MARK_LINES, MARK_SCENES, MARK_DAYS } = await import('../src/traces/lines/index.js');
   const { anchorOf } = await import('../src/traces/marks.js');
   const { standKey } = await import('../src/render/marks.js');
   const out = {};
-  for (const [flag, l] of [...Object.entries(MARK_LINES), ...Object.entries(MARK_SCENES)]) for (const form of [l, l.later]) {
+  for (const [flag, l] of [...Object.entries(MARK_LINES), ...Object.entries(MARK_SCENES), ...Object.entries(MARK_DAYS)]) for (const form of [l, l.later, l.also]) {
     const th = THINGS[form?.thing];
     if (!th?.stands) continue;
     for (const followed of [false, true]) {

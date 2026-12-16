@@ -6,7 +6,11 @@ The pixel look:
 * The whole house now stands behind the game, drawn in pixels: seven floors, the lift, the weather, and everybody going about their day. Polished floors mirror whoever stands on them. Your event plays where it happens, with the people it is about.
 * Every event is acted out, lunch, meetings, emergencies and the gala included, and the answer you pick has its own ending. Calls show who is ringing and what is on their screen. Whoever an answer brings into the room walks in, and displays show what the text says they show.
 * Coffee, errands, server room and phone hang on the things themselves. Between two events you can sit back, watch the building and follow a colleague through it, the lift included.
-* What you decide can stay behind in the office for days.
+* What you decide can stay behind in the office for days, and some of it for the rest of the afternoon: a digger in the courtyard, a cake nobody touches, a coffee machine with its plug pulled. The house notices: colleagues go and look, and Müller coughs after the fire.
+* Müller's desk shows what you have found on your way through the week, and dirty mugs pile up on it while you slack off. Colleagues greet you or glare as they pass, depending on how they get on with you, and give you a wide berth when you are fuming.
+* On a rainy day the car park fills with puddles, umbrellas gather by the entrance and wet footprints cross the reception. And when GlobalCorp FM announces a cake in the kitchenette, it is really there, and your colleagues go for a piece.
+* At the gala, what goes wrong stays until the lights go out: the spilled beer and a blue puddle at the bar, the champagne bottles on the boss's card, Chantal's abandoned drink, chocolate across the carpet, the ketchup by the buffet, and water seeping out of the toilets.
+* On some mornings the cleaner is still mopping the entrance when Müller comes in, and is not pleased when he walks straight across the wet floor.
 * The house has a life of its own between events: the parcel van comes and Gabi signs for it, Egon takes the parcels round, Dr Wichtig putts in his office, colleagues get visitors, and a pigeon sits on the roof.
 * It is on by default in windows wider than 1024 pixels, the tutorial included. The classic view with the terminal is one switch away (Options, Display), at any time and in the middle of an event. Phones keep the classic view.
 

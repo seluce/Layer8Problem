@@ -23,9 +23,12 @@ import { WALKERS } from './walkons.js';
 
 // the bubbles (art/figures.js ICONS), and the faces that come without one
 // (QUIET_FACES): a staging line asks for those by name, the numbers never do
-export const REACT_KINDS = ['!', '?', '...', 'heart', 'anger', 'zzz', 'note', 'sweat', 'idea', 'money', 'sad'];
+export const REACT_KINDS = ['!', '?', '...', 'heart', 'anger', 'zzz', 'note', 'sweat', 'idea', 'money', 'cough', 'stink', 'sad'];
 // `rep` and `char` carry the names as data_chars writes them. Both trees
 // carry the same names (lint:parity holds them), so they compare like ids.
+// and where each of them stands with Müller, -100 to 100, as the game last
+// said (src/stage.js values): who greets him in passing (sim/noticing.js)
+export const STANDING = {};
 export const REP_NAMES = { 'Kevin': 'kevin', 'Chantal': 'chantal', 'Egon': 'egon', 'Dr. Wichtig': 'wichtig', 'Frau Elster': 'elster', 'Markus': 'markus', 'Gabi': 'gabi' };
 export const REACT_TRIES = 8, REACT_MILD = 6, REACT_STRONG = 15, REACT_LOUD = 20, REACT_NEAR = 120, BOSS_HEARS = 260;
 

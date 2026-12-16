@@ -3,7 +3,10 @@ import { hooks } from '../core/hooks.js';
 import { tx } from '../core/text.js';
 import { INK, lx } from './sprites.js';
 import { chair } from './figures.js';
-import { text3 } from './rooms.js';
+import { signWidth, text3 } from './rooms.js';
+import { RACK_THINGS } from './racks.js';
+import { SITE_THINGS } from './site.js';
+import { EFFECTS } from './effects.js';
 import { MIND, PATIO, TABLE_LEGS, TABLE_LOOK, TABLE_W, armchair, armchairLights, deskPhone, deskScreen, lrect, mindCandle, mindSign, netCabinetOpen, patioPane, patioView, sitStandDesk, standTable } from './furniture.js';
 import { env } from '../sim/state.js';
 import { phase } from '../sim/world.js';
@@ -1711,8 +1714,237 @@ export const THINGS = {
       lrect(L + 4, 111, 4, 8, INK); lrect(L + 5, 112, 2, 6, '#f4f4ef'); lrect(L + 5, 113, 2, 1, '#3b6ea8'); lrect(L + 5, 115, 1, 1, '#3b6ea8');
     },
   },
+  // ---------- what an emergency or a lunch leaves (lines/bossfights.js, lunch.js, days.js) ----------
+  // Some of it is drawn as the scene drew it (asScript below): what stands
+  // after a scene is what the scene showed
+  // the soot of the burnt rack, as the fire report's scene draws it
+  // (srv_nach_brand): a layer on the rack's face, so what else stands on it
+  // lies on the soot, as on the dust
+  sootRack: {
+    spots: ['soot'],
+    layer: 'wall',
+    cover: true,
+    draw(x) { RACK_THINGS.sootmark({ y: 117 }, x); },
+  },
+  // the koi in the rain barrel in the meeting room, as srv_nach_kois has them
+  koiBarrel: {
+    spots: ['barrel'],
+    layer: 'item',
+    stands: true,
+    depth: 2,
+    draw(x, y, t) { RACK_THINGS.barrel({ y: y + 2 }, x, t); },
+  },
+  // the boss's tank, empty: the water gone, the sand dry, the plants lying
+  // down, and the crack across the front glass taped over (over the tank
+  // the floor paints, art/furniture.js aquarium)
+  emptyTank: {
+    spots: ['tank'],
+    layer: 'wall',
+    draw(x) {
+      const L = x - 19;
+      lrect(L, 83, 38, 17, '#c9dbe2'); lrect(L, 83, 38, 1, '#e6f0f3'); lrect(L, 98, 38, 2, '#b4c7cf');
+      lrect(L, 100, 38, 3, '#d4bf86'); for (const dx of [6, 15, 27, 33]) lrect(L + dx, 100, 2, 1, '#bba66e');
+      lrect(L + 4, 99, 7, 1, '#2f9e5b'); lrect(L + 9, 98, 3, 1, '#3f9a63'); lrect(L + 28, 99, 8, 1, '#2f9e5b'); lrect(L + 27, 98, 2, 1, '#3f9a63');
+      for (let i = 0; i < 26; i++) lrect(L + 6 + i, 86 + Math.round(i * 0.46), 1, 1, '#4a5058');
+      for (const [dx, dy] of [[7, 86], [14, 89], [21, 92], [28, 95]]) { lrect(L + dx, dy - 1, 4, 3, '#8f98a2'); lrect(L + dx, dy - 1, 4, 1, '#c4cad1'); }
+    },
+  },
+  // the courtyard after the mini digger: the trench along the front with the
+  // fibre's ends, the digger beside it and its heap of earth, as the
+  // emergency's scene has them (art/site.js)
+  // Its place is the drive bin's (`yard`, lines/server.js path_hdd_trash):
+  // the bin and its drives make way for the afternoon, so the drawing sits
+  // six pixels right of the anchor, where the scene has the digger
+  diggerSite: {
+    spots: ['yard'],
+    layer: 'item',
+    stands: true,
+    depth: 4,
+    draw(ax, y, t) {
+      const x = ax + 6;
+      lrect(x - 44, y + 7, 42, 4, '#3b3026'); lrect(x - 44, y + 7, 42, 1, '#241d17'); lrect(x - 44, y + 10, 42, 1, '#6b5a45');
+      asScript('fibre', { y: y + 8 }, x - 32, t);
+      asScript('minidigger', { y: y + 4, dir: -1 }, x, t);
+      asScript('heap', { y: y + 2, w: 26 }, x + 46, t);
+    },
+  },
+  // the coffee machine with its plug pulled: a paper taped to the cupboard
+  // with the cups, and the display dark, which the machine draws itself
+  // (render/live.js coffeeDisplay asks hooks.coffeeUnplugged): the tiles
+  // round the machine are full of what other mornings left there
+  noCoffee: {
+    spots: ['sign'],
+    layer: 'wall',
+    unplugs: true,
+    draw(x) {
+      const lines = tx('sign.no_coffee_today').split('|'), w = Math.max(...lines.map(signWidth)) + 4, L = x + 28;
+      lrect(L, 64, w, 13, INK); lrect(L + 1, 65, w - 2, 11, '#f4f4ef');
+      lines.forEach((s, i) => text3(lx, s, L + 2, 66 + i * 6, '#c0392b'));
+      lrect(L + 2, 63, 3, 2, 'rgba(230,232,220,0.85)'); lrect(L + w - 5, 63, 3, 2, 'rgba(230,232,220,0.85)');
+    },
+  },
+  // the pigeons that came in through the smashed window stayed: three on
+  // the floor in front of racks three and four, pecking, their feathers
+  // and what pigeons leave round them (the rack tops hold the room's sign,
+  // a box of legacy and the marten)
+  pigeonsIn: {
+    spots: ['pigeons'],
+    layer: 'floor',
+    draw(x, y, t) {
+      for (const [dx, dy] of [[-6, 145], [12, 141], [30, 146], [52, 142], [61, 146]]) { lrect(x + dx, dy, 2, 1, '#e9ecef'); lrect(x + dx + 2, dy, 1, 1, '#c9cfd6'); }
+      for (const [dx, dy] of [[20, 145], [40, 140], [70, 144]]) { lrect(x + dx, dy, 3, 1, '#c9cfd6'); lrect(x + dx + 1, dy - 1, 1, 1, '#e9ecef'); }
+      pigeon(x + 2, 143, t, 0, 1); pigeon(x + 24, 142, t, 1.7, -1); pigeon(x + 46, 145, t, 3.1, -1);
+    },
+  },
+  // where the swollen battery went off outside: the paving burnt black in a
+  // splash, its bits round it
+  burnMark: {
+    spots: ['burn'],
+    layer: 'floor',
+    draw(x) {
+      const Y = 154;
+      for (let i = -20; i <= 20; i++) { const h = Math.round(3 - Math.abs(i) / 8 + ((i * 7) & 1)); if (h > 0) lrect(x + i, Y - h, 1, h * 2, i % 3 ? '#1f1c1a' : '#2c2724'); }
+      for (const [dx, dy, w] of [[-26, -1, 3], [24, 1, 2], [-14, 4, 2], [12, -4, 3], [30, -2, 2]]) lrect(x + dx, Y + dy, w, 1, '#2c2724');
+      for (const [dx, dy] of [[-9, -2], [5, 1], [-2, 3]]) { lrect(x + dx, Y + dy, 3, 2, INK); lrect(x + dx + 1, Y + dy, 1, 1, '#d4c060'); }
+    },
+  },
+  // Sabine's zucchini cake on the kitchen table, one small piece out of it:
+  // the table holds it alone (render/marks.js tableTop), so Gabi brings
+  // none that day and an empty tray waits for the day after
+  zucchiniCake: {
+    spots: ['tray'],
+    layer: 'item',
+    depth: 0.7,
+    fillsTable: true,
+    draw() {
+      const top = hooks.tableSurface?.();
+      if (top == null) return;
+      const L = 142, T = top - 2;
+      lrect(L, T, 17, 2, INK); lrect(L + 1, T, 15, 1, '#e9ecef');
+      lrect(L + 2, T - 6, 13, 6, INK); lrect(L + 3, T - 5, 11, 5, '#b98a52'); lrect(L + 3, T - 5, 11, 1, '#8a6a3a');
+      for (const [dx, dy] of [[4, -3], [7, -2], [10, -4], [12, -2], [5, -1]]) lrect(L + dx, T + dy, 1, 1, '#5f8a3a');
+      lrect(L + 12, T - 5, 2, 5, '#e9ecef'); lrect(L + 12, T - 5, 1, 5, '#d6c49a');
+    },
+  },
+  // the meeting nobody comes to: its screen runs on with the opening slide
+  // (art/slides.js), and the twelve glasses stand on the table
+  idleBeamer: {
+    spots: ['screen'],
+    layer: 'wall',
+    draw(x, y, t) { asScript('slide', { s: 'start', y: 88 }, x - 22, t); },
+  },
+  idleGlasses: {
+    spots: ['glasses'],
+    layer: 'item',
+    depth: 1,
+    draw(x, y, t) { asScript('glasses', { y: 126 }, x - 23, t); },
+  },
+  // the handbook's pages as paper planes, down on the boss's parking space
+  paperPlanes: {
+    spots: ['planes'],
+    layer: 'floor',
+    draw(x) {
+      for (const [dx, dy, dir] of [[-24, 146, 1], [-6, 152, -1], [8, 148, 1], [22, 155, -1], [-16, 157, 1]]) {
+        const P = x + dx;
+        lrect(P, dy, 7, 1, '#f4f4ef'); lrect(dir > 0 ? P + 1 : P + 3, dy - 1, 3, 1, '#d6dadd'); lrect(dir > 0 ? P + 5 : P, dy + 1, 2, 1, '#b9bec6');
+        lrect(dir > 0 ? P + 6 : P, dy, 1, 1, '#c9cfd6');
+      }
+    },
+  },
+  // ---------- what the gala's evening leaves until the lights go (lines/days.js) ----------
+  // the tap Kevin was let loose on, laughed at: the glass on the floor in
+  // front of it and the foam round it (x: the counter's place)
+  beerFoam: {
+    spots: ['barTapFloor'],
+    layer: 'floor',
+    draw(x, y) {
+      const X = x - 38, Y = y + 4;
+      lrect(X + 1, Y - 1, 15, 1, '#c99a3c'); lrect(X, Y, 18, 2, '#d9ad4e'); lrect(X + 2, Y + 2, 13, 1, '#c99a3c');
+      for (const [dx, dy, w] of [[2, -1, 3], [7, 0, 2], [12, -1, 3], [15, 1, 2], [4, 1, 2]]) lrect(X + dx, Y + dy, w, 1, '#f4efe1');
+      // the glass on its side
+      lrect(X + 19, Y - 2, 6, 4, INK); lrect(X + 20, Y - 1, 4, 2, '#e9e4d6'); lrect(X + 20, Y, 2, 1, '#d9ad4e');
+    },
+  },
+  // the accountant's cocktail, knocked out of his hand: 'die klebrige Pfütze'
+  bluePuddle: {
+    spots: ['barFrontFloor'],
+    layer: 'floor',
+    draw(x, y) {
+      const X = x + 36, Y = y + 14;
+      lrect(X + 2, Y - 1, 10, 1, '#2f6fb3'); lrect(X, Y, 14, 2, '#3f86cf'); lrect(X + 3, Y + 2, 8, 1, '#2f6fb3');
+      lrect(X + 3, Y, 3, 1, '#9fd0ff'); lrect(X + 15, Y + 1, 2, 1, '#3f86cf');
+      // the cup, rolled away
+      lrect(X - 6, Y - 2, 4, 3, INK); lrect(X - 5, Y - 1, 2, 1, '#f4f4ef');
+    },
+  },
+  // Chantal's pink drink, left on the counter: the sparkler burnt down to
+  // its wire, the three umbrellas still in it. Both of these stand left of
+  // the barkeeper, where nobody of the evening stands in front of them
+  pinkGlass: {
+    spots: ['counterRight'],
+    layer: 'item',
+    depth: 0.3,
+    draw(x, y) {
+      const X = x - 14, top = y - 20;
+      lrect(X, top - 7, 6, 7, INK); lrect(X + 1, top - 6, 4, 6, '#ff5fb3'); lrect(X + 1, top - 6, 4, 1, '#ffd1ea');
+      for (const [dx, h, c] of [[0, 3, '#f2c230'], [3, 4, '#2fb3a0'], [5, 2, '#e0567a']]) { lrect(X + dx, top - 7 - h, 1, h, '#9aa3ad'); lrect(X + dx - 1, top - 8 - h, 3, 1, c); }
+      lrect(X + 2, top - 13, 1, 6, '#5c6474');
+    },
+  },
+  // the champagne on the boss's card: five bottles, empty, one on its side
+  bubbly: {
+    spots: ['counterEnd'],
+    layer: 'item',
+    depth: 0.3,
+    draw(x, y) {
+      const X = x - 58, top = y - 20;
+      for (let i = 0; i < 4; i++) { const bx = X + i * 3; lrect(bx, top - 9, 3, 9, INK); lrect(bx + 1, top - 7, 1, 7, '#1f4d2e'); lrect(bx, top - 11, 3, 2, '#d4af37'); }
+      lrect(X + 12, top - 3, 7, 3, INK); lrect(X + 13, top - 2, 3, 1, '#1f4d2e'); lrect(X + 16, top - 2, 2, 1, '#d4af37');
+    },
+  },
+  // the chocolate fountain left to run: 'Als der Teppich endgültig ruiniert
+  // ist': down the cloth and across the floor in front of the buffet
+  chocoFlood: {
+    spots: ['buffetFloor'],
+    layer: 'item',
+    depth: -7.5,
+    draw(x, y) {
+      const X = x - 10, top = y - 23;
+      for (const [dx, h] of [[0, 9], [3, 12], [5, 6], [8, 11]]) lrect(X + dx, top, 2, h, '#5a3418');
+      lrect(X - 8, y - 7, 26, 2, '#6b3f22'); lrect(X - 12, y - 5, 34, 2, '#5a3418'); lrect(X - 6, y - 3, 22, 1, '#6b3f22');
+      lrect(X - 4, y - 6, 4, 1, '#8a5a34'); lrect(X + 9, y - 5, 3, 1, '#8a5a34');
+    },
+  },
+  // the ketchup someone dropped by the buffet, stepped in, slipped in or
+  // stepped round: it stays on the floor whatever was said
+  ketchupSplat: {
+    spots: ['buffetFront'],
+    layer: 'floor',
+    draw(x, y) {
+      const X = x + 4, Y = y + 5;
+      lrect(X + 1, Y - 1, 6, 1, '#b8261f'); lrect(X, Y, 8, 2, '#d0362b'); lrect(X + 2, Y + 2, 4, 1, '#b8261f');
+      for (const [dx, dy] of [[10, 1], [14, 0], [18, 1]]) lrect(X + dx, Y + dy, 2, 1, '#b8261f');
+      lrect(X - 3, Y - 1, 1, 1, '#d0362b'); lrect(X + 9, Y - 2, 1, 1, '#d0362b');
+    },
+  },
+  // flushed: 'ergießt sich wie ein Wasserfall über den Rand auf die
+  // Fliesen', and comes out under the washroom door into the foyer
+  wcFlood: {
+    spots: ['wcFloor'],
+    layer: 'floor',
+    draw(x, y, t) {
+      const X = x - 12, Y = y - 9;
+      lrect(X + 4, Y, 18, 1, '#8fb3c9'); lrect(X, Y + 1, 28, 2, '#a9c7d8'); lrect(X + 3, Y + 3, 20, 1, '#8fb3c9'); lrect(X + 26, Y + 3, 5, 1, '#a9c7d8');
+      lrect(X + 7, Y + 1, 3, 1, '#f4f4ef'); lrect(X + 16, Y + 2, 2, 1, '#f4f4ef');
+      if (Math.sin(t * 3) > 0.3) lrect(X + 12, Y + 1, 1, 1, '#e3f1f8');
+    },
+  },
 };
 
+// a thing as the scripts draw it (art/site.js, art/effects.js), there for
+// good: only one that draws from its numbers alone, nothing that ages with
+// the act or rolls the effects' dice
+const asScript = (k, th, x, t) => (SITE_THINGS[k] ?? EFFECTS[k])({ born: -1e9, ...th }, Math.round(x), t, 1e9);
 // a stack of old server cartons on a rack, from x0 to x1, up to just under
 // the lamp strip, each with its tape
 export function cartons(x0, x1) {
@@ -1739,3 +1971,11 @@ export const GROUNDS = strewn(59, 150, r => {
   const h = Math.floor(42 * r() * r()), spread = 6 + h * 1.4;
   return [Math.round((r() * 2 - 1) * spread), h, r() < 0.15 ? 2 : 1, r() < 0.5 ? '#6e4a2c' : r() < 0.7 ? '#4a2f1c' : '#8a6040'];
 });
+// a pigeon standing on `y`, facing `dir`, its head going down to peck now
+// and then (`ph` puts each at its own moment)
+export function pigeon(x, y, t, ph, dir) {
+  const peck = Math.sin(t * 1.3 + ph) > 0.72 ? 3 : 0, F = (dx, dy, w, h, c) => lrect(dir > 0 ? x + dx : x - dx - w + 1, y + dy, w, h, c);
+  F(-5, -7, 10, 6, INK); F(-4, -6, 8, 4, '#8a929c'); F(-4, -3, 8, 1, '#6d7680'); F(-7, -6, 3, 3, INK); F(-6, -5, 2, 1, '#5c6474');
+  F(2, -10 + peck, 5, 5, INK); F(3, -9 + peck, 3, 3, '#8a929c'); F(3, -7 + peck, 2, 1, '#5f9a7a'); F(5, -9 + peck, 1, 1, '#f2a23a'); F(7, -8 + peck, 1, 1, '#c9a06a');
+  F(-1, -1, 1, 1, '#c0553a'); F(2, -1, 1, 1, '#c0553a');
+}
