@@ -160,7 +160,6 @@ export const COMES = {
   rep_kevin_simple_bad_2a: { 1: 'wichtig scolds' },
   rep_kevin_filler_bad_2: { 0: 'wichtig scolds' },
   rep_chantal_bad_2a: { 0: 'wichtig laughs' },
-  rep_chantal_nemesis_2b: { 0: 'chantal despairs' },
   rep_egon_simple_bad_2b: { 0: 'wichtig shrugs' },
   rep_egon_nemesis_2a: { 0: 'wichtig scolds', 1: 'wichtig shakes' },
   rep_egon_filler_bad_2: { 1: 'wichtig scolds' },
@@ -174,7 +173,6 @@ export const COMES = {
   rep_gabi_simple_good_2a: { 0: 'wichtig panics' },
   rep_gabi_simple_good_2c: { 0: 'markus praises' },
   rep_gabi_simple_bad_2a: { 2: 'wichtig shrugs' },
-  rep_gabi_nemesis_1: { 0: 'gabi whispers', 1: 'gabi scolds' },
   // after a call
   call_junior: { 2: 'wichtig scolds' },
   call_diskret_2: { 2: 'kevin despairs' }

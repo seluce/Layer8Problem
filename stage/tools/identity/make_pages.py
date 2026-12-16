@@ -3,6 +3,7 @@
 new_* exposes every module's exports as window globals (live getters), so the
 harness can drive both builds with the same code.
 """
+import re
 import pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import fx_patch
@@ -41,7 +42,9 @@ WALK_PORT = [
     (lambda old: cut(old, 'const LEGS = {', '\n};\n', True), bare(cut(SPRITES, 'export const LEGS = {', '\n};\n', True))),
     ("const WALK = ['w0', 'w1', 'w2', 'w3'];\n", bare(line(SPRITES, 'export const WALK = ')) + '\n' + STRIDE + '\n' + WALK_DEFS),
     # the frame by the ground covered, the feet on the ground, the body sinking
-    ("  const frame = Math.floor(c.walkT * 8) % 4;\n", line(FIGURES, '  const frame = walkFrame(c);') + '\n'),
+    # (a played scene's treadmill steps on the spot; nobody treads in the
+    # everyday picture, so the prototype takes the walk without it)
+    ("  const frame = Math.floor(c.walkT * 8) % 4;\n", re.sub(r'treads \? [^:]+ : ', '', line(FIGURES, '  const frame = ')) + '\n'),
     ("  const Y = y - Math.round(c.lift || 0) + Math.round(c.bob) + (moving && frame % 2 ? -1 : 0);\n", line(FIGURES, '  const feet = y - ') + '\n'),
     ("c.pose === 'kick' ? LEGS.w2 : LEGS.stand, pal, x - 7, Y - 11);", "c.pose === 'kick' ? LEGS.kick : LEGS.stand, pal, x - 7, feet - 11);"),
     (lambda old: line(old, '  if (c.keys) {'), line(FIGURES, '  if (c.keys) {')),

@@ -5,7 +5,8 @@ import { isSet, roomAt } from './places.js';
 import { blocksOn, inBlock } from './ways.js';
 import { AWAY, HOUSE, onStream, stepHousePerson } from './offstage.js';
 import { WALKERS, WALKONS } from './walkons.js';
-import { SCENE, STAND_AT, clampX, holdInScene } from './scene.js';
+import { GALA } from './gala.js';
+import { SCENE, STAND_AT, clampX, holdInScene, makeRoom } from './scene.js';
 import { face, gesture } from './reactions.js';
 import { STAGE_ACTS } from '../staging/acts.js';
 import { DISPLAYS } from '../staging/displays.js';
@@ -51,7 +52,7 @@ function gather() {
   return all;
 }
 /** An extra a line brings in for itself: the men with the drills. */
-const extra = ([id, x]) => ({ id: x.look || id, name: id, floor: x.floor, x: x.x, y: x.y, dir: x.dir ?? 1, pose: x.pose || 'idle', prop: x.prop ?? null, path: [], plan: [], walkT: 0, blink: 0, blinkAt: 2, red: 0, bob: 0, lift: 0, sit: !!(x.sit || x.ground), ground: !!x.ground, visible: !x.hidden,
+const extra = ([id, x]) => ({ id: x.look || id, name: id, floor: x.floor, x: x.x, y: x.y, dir: x.dir ?? 1, pose: x.pose || 'idle', prop: x.prop ?? null, path: [], plan: [], walkT: 0, blink: 0, blinkAt: 2, red: 0, bob: 0, lift: 0, sit: !!(x.sit || x.ground), ground: !!x.ground, visible: !x.hidden, shades: x.look === 'dj',
   emote: null, emoteT: 0, emoteAge: 1, emoteReal: false, talk: 0, wait: 0, speed: x.speed ?? 26, state: 'scene', inCab: false, claims: x.rings || x.owns ? { x: x.x, y: x.y } : null });
 
 // ---------- the steps of a line ----------
@@ -67,7 +68,8 @@ const extra = ([id, x]) => ({ id: x.look || id, name: id, floor: x.floor, x: x.x
 //   ['speed', n]         how fast they walk from now on (26 is a stroll)
 //   ['say', s]           ['emote', kind, s]   ['wait', s]
 //   ['wear', kind]       headphones, soot, ... (render/marks.js WEARS), until the scene goes
-//   ['again']            from the first step on
+//   ['again']            from the first step on, or from ['loop'] if the line has
+//                        one: whoever walks in, sits down and stays sits down once
 const find = id => ACT.players.find(a => a.id === id);
 function actWalk(a, x, y) {
   const p = a.p;
@@ -105,7 +107,7 @@ function play(a, [k, u, v, w]) {
     case 'emote': face(p, u, v ?? 2.2); break;
     case 'wait': a.wait = u * actSpell(0.9, 1.1); break;
     // where it began is not where it goes on from
-    case 'again': a.i = a.steps[0][0] === 'put' ? 1 : 0; break;
+    case 'again': { const from = a.steps.findIndex(s => s[0] === 'loop'); a.i = from >= 0 ? from + 1 : a.steps[0][0] === 'put' ? 1 : 0; break; }
     default: break;
   }
 }
@@ -213,6 +215,10 @@ function bring(part) {
     const a = find(id);
     if (a && at.prop) a.p.prop = a.p.shows = at.prop;
   }
+  // at the gala somebody of the house may be standing there already
+  if (GALA.on && part.extras) makeRoom([...ACT.players.filter(a => a.floor === 'eg' && a.p.visible).map(a => ({ id: a.id, x: a.p.x, y: a.p.y }))], 'eg');
+  if ('dark' in part) GALA.dark = part.dark;
+  if (part.dress) SCENE.dress = { ...SCENE.dress, ...part.dress };
   // the IT floor without power, until the scene goes or an answer has it back
   if ('blackout' in part) HELD.power = part.blackout;
   if ('shake' in part) ACT.shake = part.shake;
@@ -301,6 +307,14 @@ export function answerAct(key) {
   if (part) bring(part);
   comeIn(COMES[ACT.id]?.[key], false, !part?.view);
 }
+/** A chain has gone on to its next step: what that one tells happens, and
+ *  whatever it says nothing about stays as it was. */
+export function nodeAct(key) {
+  const part = ACT.id && ACT.row?.nodes?.[key];
+  if (!part) return;
+  if (ACT.shot && part.shots) endShot();
+  bring(part);
+}
 function endShot() { ACT.shot = null; hooks.sceneAgain?.(); }
 function film() {
   if (ACT.shot && ACT.t >= ACT.shot.until) endShot();
@@ -346,6 +360,10 @@ export function stepActs(dt) {
  *  changes while it is told, counted from the answer. */
 export const deskShows = who => { const v = ACT.shows.desks?.[who]; return Array.isArray(v) ? v[ACT.t - ACT.shown < v[1] ? 0 : 2] : v; };
 export const actExtras = floor => ACT.extras.filter(p => p.visible && p.floor === floor);
+/** Whether a script has somebody with this look of its own: the gala's
+ *  barkeeper and DJ are drawn with the evening otherwise. Whoever it has
+ *  brought (`self`) is nobody's double. */
+export const actPlays = (look, floor = null, self = null) => !ACT.extras.includes(self) && ACT.extras.some(p => p.id === look && (!floor || p.floor === floor));
 /** The furniture a thing stands for, which the floor leaves out meanwhile
  *  (render/marks.js replacedPieces). */
 export const actReplaces = () => ACT.things.map(th => th.replaces).filter(Boolean);

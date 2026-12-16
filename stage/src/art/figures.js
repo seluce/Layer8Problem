@@ -146,6 +146,7 @@ export const ARM_SWING = [-3, -3, -2, -1, 0, 1, 2, 3, 3, 3, 2, 1, 0, -1, -2, -3]
 /** Where each hand goes, measured from its own shoulder (SHOULDER): the near
  *  arm is drawn over the figure, the far one behind it. `elbow`, where a pose
  *  has one, is measured the same way. */
+export const DANCE_BEAT = 6.6;
 export function armsFor(c, t, moving) {
   if (moving) {
     // along the corridor with the eyes on the phone
@@ -159,7 +160,7 @@ export function armsFor(c, t, moving) {
   const j = Math.round(Math.sin(t * 14));
   const held = heldBy(c);
   switch (poseOf(c)) {
-    case 'tinker': { const b = Math.round(Math.sin(t * 11)); return { front: [8, 2 + b], back: [4, 4 - b], prop: 'driver' }; }
+    case 'tinker': { const b = Math.round(Math.sin(t * 11)); return { front: [8, 2 + b], back: [4, 4 - b], prop: c.shows || 'driver' }; }
     case 'type': return { front: [9, 4 + (j > 0 ? 1 : 0)], back: [5, 5 - (j > 0 ? 1 : 0)] };
     // the hands behind the head: the elbows point out of the picture
     case 'lean': return { front: [-5, -8], elbow: [-1, -4], back: [-7, -8] };
@@ -201,6 +202,11 @@ export function armsFor(c, t, moving) {
     case 'scratch': return { front: [3 + Math.round(Math.sin(t * 9)), -14], elbow: [7, -6], back: FAR_HANG, prop: held };
     case 'shiver': { const b = Math.round(Math.sin(t * 24)); return { front: [6 + b, 2], back: [5 - b, 4] }; }
     case 'push': return { front: [10, 0], back: [9, 2] };
+    case 'clap': { const b = Math.sin(t * 13) > 0 ? 0 : 3; return { front: [8, -4 - b], elbow: [5, 1], back: [8, -3 + b] }; }
+    // one arm up, one down, and the other way round; a glass goes along
+    case 'dance': return Math.sin(t * DANCE_BEAT) > 0 ? { front: [7, -11], elbow: [6, -3], back: [-5, 1], prop: held } : { front: [6, 1], back: [3, -13], prop: held };
+    case 'tread': { const s = Math.round(Math.sin(t * 8.6) * 3); return held ? { front: [7, 1], back: [4, 2], prop: held } : { front: [4 + s, 2], elbow: [1, 5], back: [2 - s, 3] }; }
+    case 'nod': return { front: [6, 1], back: FAR_HANG, prop: held };
     // seated, the hands rest in the lap; what is pressed to the body stays there
     default: if (PRESSED[held]) return { ...PRESSED[held], back: c.sit ? [4, 7] : FAR_HANG, prop: held };
       return { front: held ? [3, 7] : c.sit ? [4, 7] : HANG, back: c.sit ? [4, 7] : FAR_HANG, prop: held };
@@ -352,6 +358,103 @@ export function prop(kind, hx, hy, skin) {
     // server room's rack, its pages out at the edge
     case 'lights': put(hx - 1, hy - 3, 7, 6, INK); put(hx, hy - 2, 5, 4, '#3d4a3a'); put(hx + 1, hy - 1, 3, 2, '#2a3328'); for (const [dx, dy] of [[0, -2], [3, -2], [2, 1], [4, 0]]) put(hx + dx, hy + dy, 1, 1, '#9a9a88'); put(hx + 2, hy + 3, 1, 3, '#3d4a3a'); break;
     case 'manual': put(hx - 1, hy - 7, 8, 10, INK); put(hx, hy - 6, 6, 8, '#3b6ec4'); put(hx, hy - 6, 6, 1, '#5d8fd8'); put(hx + 1, hy - 4, 4, 2, '#f1efe4'); put(hx + 2, hy - 1, 2, 2, '#d94141'); put(hx + 6, hy - 6, 1, 8, '#f1efe4'); break;
+    // what there is for lunch
+    case 'bread': put(hx, hy - 4, 8, 6, INK); put(hx + 1, hy - 3, 6, 1, '#d9a25f'); put(hx + 1, hy - 2, 6, 1, '#5fb85a'); put(hx + 1, hy - 1, 6, 2, '#c08a52'); put(hx + 2, hy - 1, 3, 1, '#f2e2c4'); break;
+    case 'doener': put(hx, hy - 6, 7, 9, INK); put(hx + 1, hy - 5, 5, 2, '#5fb85a'); put(hx + 2, hy - 5, 1, 1, '#e0453a'); put(hx + 4, hy - 4, 1, 1, '#e0453a'); put(hx + 1, hy - 3, 5, 2, '#d9a25f'); put(hx + 1, hy - 1, 5, 3, '#f4f4ef'); put(hx + 2, hy, 3, 1, '#c9cfd6'); break;
+    case 'burger': put(hx, hy - 5, 7, 7, INK); put(hx + 1, hy - 4, 5, 2, '#d9a25f'); put(hx + 1, hy - 2, 5, 1, '#5fb85a'); put(hx + 1, hy - 1, 5, 1, '#6b3f24'); put(hx + 1, hy, 5, 1, '#c08a52'); break;
+    case 'pizza': put(hx, hy - 4, 8, 3, INK); put(hx + 1, hy - 3, 6, 1, '#f2c230'); put(hx + 2, hy - 1, 4, 2, INK); put(hx + 3, hy - 3, 1, 1, '#e0453a'); put(hx + 3, hy - 1, 2, 1, '#f2c230'); put(hx + 5, hy - 3, 1, 1, '#e0453a'); break;
+    case 'hotdog': put(hx, hy - 3, 9, 5, INK); put(hx + 1, hy - 2, 7, 1, '#b5572e'); put(hx + 1, hy - 1, 7, 2, '#d9a25f'); put(hx + 3, hy - 2, 1, 1, '#f2c230'); put(hx + 5, hy - 2, 1, 1, '#f2c230'); break;
+    case 'plate': put(hx - 3, hy - 2, 11, 4, INK); put(hx - 2, hy - 1, 9, 2, '#f4f4ef'); put(hx, hy - 3, 5, 2, '#c08a52'); put(hx + 3, hy - 3, 2, 1, '#5fb85a'); break;
+    case 'tray': put(hx - 5, hy, 14, 3, INK); put(hx - 4, hy + 1, 12, 1, '#b8c2ca'); put(hx - 2, hy - 3, 6, 3, INK); put(hx - 1, hy - 2, 4, 2, '#d9a25f'); put(hx + 5, hy - 4, 3, 4, INK); put(hx + 6, hy - 3, 1, 3, '#8fc7ee'); break;
+    case 'money': put(hx, hy - 4, 8, 5, INK); put(hx + 1, hy - 3, 6, 3, '#5fb877'); put(hx + 3, hy - 3, 2, 3, '#e9f6ec'); break;
+    case 'plane': put(hx, hy - 3, 9, 3, INK); put(hx + 1, hy - 2, 7, 1, '#f4f4ef'); put(hx + 1, hy - 5, 4, 2, INK); put(hx + 2, hy - 4, 2, 1, '#e1e8ee'); break;
+    case 'glass': put(hx + 1, hy - 4, 4, 6, INK); put(hx + 2, hy - 3, 2, 4, '#cfe9f7'); put(hx + 2, hy - 2, 2, 3, '#8fc7ee'); break;
+    case 'beer': put(hx + 1, hy - 5, 5, 7, INK); put(hx + 2, hy - 4, 3, 5, '#f2b21c'); put(hx + 2, hy - 4, 3, 1, '#ffffff'); put(hx + 6, hy - 3, 1, 3, INK); break;
+    case 'wine': put(hx + 1, hy - 6, 5, 4, INK); put(hx + 2, hy - 5, 3, 2, '#a3263a'); put(hx + 3, hy - 2, 1, 3, INK); put(hx + 2, hy + 1, 3, 1, INK); break;
+    // a bunch of flowers, a putter, the soldering iron, a torch
+    case 'flowers': put(hx + 1, hy - 2, 4, 5, INK); put(hx + 2, hy - 1, 2, 3, '#5fb85a'); for (const [dx, dy, col] of [[0, -5, '#f49ac8'], [2, -6, '#f2c230'], [4, -5, '#e0453a'], [1, -3, '#ffffff'], [3, -3, '#f49ac8']]) { put(hx + dx, hy + dy, 2, 2, col); } break;
+    case 'pen': put(hx + 1, hy - 4, 2, 6, INK); put(hx + 1, hy - 3, 1, 3, '#5aa9ff'); put(hx + 1, hy, 1, 1, '#f2c230'); break;
+    case 'cocktail': put(hx, hy - 7, 7, 5, INK); put(hx + 1, hy - 6, 5, 3, '#ff5fb0'); put(hx + 1, hy - 6, 5, 1, '#ffb3da'); put(hx + 3, hy - 2, 1, 4, INK); put(hx + 1, hy + 1, 5, 1, INK); put(hx - 2, hy - 10, 5, 2, INK); put(hx - 1, hy - 10, 3, 1, '#5fb85a'); put(hx + 6, hy - 12, 1, 5, '#c9cfd6'); put(hx + 5, hy - 14, 3, 3, '#f2c230'); put(hx + 6, hy - 13, 1, 1, '#ffffff'); break;
+    case 'mojito': put(hx + 1, hy - 5, 5, 7, INK); put(hx + 2, hy - 4, 3, 5, '#d8f0e6'); put(hx + 2, hy - 3, 1, 1, '#3f9a63'); put(hx + 4, hy - 1, 1, 1, '#3f9a63'); put(hx + 3, hy - 7, 2, 3, '#3f9a63'); break;
+    case 'bluedrink': put(hx + 1, hy - 7, 5, 9, INK); put(hx + 2, hy - 6, 3, 7, '#3aa6c4'); put(hx + 2, hy - 6, 3, 2, '#e8e2b8'); put(hx + 2, hy - 2, 3, 1, '#b8c86a'); break;
+    case 'whiskey': put(hx + 1, hy - 3, 5, 5, INK); put(hx + 2, hy - 2, 3, 3, '#cfe9f7'); put(hx + 2, hy - 1, 3, 2, '#c0812a'); break;
+    case 'redwine': put(hx + 2, hy - 10, 2, 4, INK); put(hx + 1, hy - 7, 4, 10, INK); put(hx + 2, hy - 6, 2, 8, '#2a4a35'); put(hx + 2, hy - 4, 2, 3, '#e9dcc3'); break;
+    case 'bubbly': put(hx + 2, hy - 11, 2, 5, INK); put(hx + 2, hy - 10, 2, 3, '#f2c230'); put(hx + 1, hy - 7, 4, 10, INK); put(hx + 2, hy - 6, 2, 8, '#3f7a4a'); put(hx + 2, hy - 4, 2, 2, '#f2e2a8'); break;
+    case 'cigarette': put(hx + 1, hy - 2, 5, 1, '#f4f4ef'); put(hx + 6, hy - 2, 1, 1, '#ff8a3a'); put(hx + 6, hy - 5, 1, 2, 'rgba(220,226,232,0.7)'); put(hx + 7, hy - 8, 1, 2, 'rgba(220,226,232,0.45)'); break;
+    case 'cigar': put(hx, hy - 3, 7, 3, INK); put(hx + 1, hy - 2, 5, 1, '#7a4a28'); put(hx + 6, hy - 2, 1, 1, '#ff8a3a'); put(hx + 6, hy - 6, 2, 2, 'rgba(220,226,232,0.7)'); put(hx + 8, hy - 10, 2, 3, 'rgba(220,226,232,0.45)'); break;
+    case 'mic': put(hx + 1, hy - 5, 4, 4, INK); put(hx + 2, hy - 4, 2, 2, '#9aa3ad'); put(hx + 2, hy - 1, 2, 4, INK); break;
+    case 'lemon': put(hx, hy - 4, 6, 5, INK); put(hx + 1, hy - 3, 4, 3, '#f6d83a'); put(hx + 2, hy - 2, 2, 1, '#fff6b0'); break;
+    case 'cookie': put(hx + 1, hy - 4, 6, 6, INK); put(hx + 2, hy - 3, 4, 4, '#c08a52'); put(hx + 3, hy - 2, 1, 1, '#5b3a24'); put(hx + 5, hy - 1, 1, 1, '#5b3a24'); break;
+    case 'milk': put(hx + 1, hy - 7, 6, 9, INK); put(hx + 2, hy - 6, 4, 7, '#f4f4ef'); put(hx + 2, hy - 4, 4, 2, '#5aa9ff'); break;
+    case 'coin': put(hx + 1, hy - 4, 5, 5, INK); put(hx + 2, hy - 3, 3, 3, '#f2c230'); put(hx + 2, hy - 3, 1, 1, '#fff2b0'); break;
+    case 'apple': put(hx + 1, hy - 4, 6, 6, INK); put(hx + 2, hy - 3, 4, 4, '#d94141'); put(hx + 2, hy - 3, 1, 1, '#ffb3a8'); put(hx + 4, hy - 6, 1, 2, '#5b3a24'); break;
+    case 'banana': put(hx, hy - 1, 7, 3, INK); put(hx + 5, hy - 5, 3, 5, INK); put(hx + 1, hy, 5, 1, '#f2c230'); put(hx + 6, hy - 4, 1, 4, '#f2c230'); break;
+    case 'muffin': put(hx, hy - 5, 7, 4, INK); put(hx + 1, hy - 4, 5, 2, '#f49ac8'); put(hx + 1, hy - 2, 5, 4, INK); put(hx + 2, hy - 2, 3, 3, '#f2c230'); break;
+    case 'fish': put(hx, hy - 4, 8, 5, INK); put(hx + 1, hy - 3, 5, 3, '#c9cfd6'); put(hx + 6, hy - 4, 2, 5, '#c9cfd6'); put(hx + 2, hy - 2, 1, 1, INK); break;
+    case 'popcorn': put(hx, hy - 4, 7, 7, INK); for (let i = 0; i < 5; i++) put(hx + 1 + i, hy - 3, 1, 5, i % 2 ? '#f4f4ef' : '#e0453a'); put(hx, hy - 6, 7, 2, '#f6ecc4'); put(hx + 2, hy - 7, 3, 1, '#fff9e2'); break;
+    case 'yoghurt': put(hx + 1, hy - 4, 6, 6, INK); put(hx + 2, hy - 3, 4, 4, '#f4f4ef'); put(hx + 2, hy - 1, 4, 1, '#e0617a'); put(hx + 1, hy - 5, 6, 1, '#c9cfd6'); break;
+    case 'tupper': put(hx, hy - 5, 9, 7, INK); put(hx + 1, hy - 4, 7, 1, '#5aa9ff'); put(hx + 1, hy - 3, 7, 4, '#cfe0ea'); put(hx + 2, hy - 1, 5, 2, '#8fa05a'); break;
+    case 'hat': put(hx, hy - 4, 9, 3, INK); put(hx + 2, hy - 8, 5, 5, INK); put(hx + 3, hy - 7, 3, 3, '#4a5160'); put(hx + 3, hy - 4, 3, 1, '#d94141'); break;
+    case 'crowbar': put(hx + 2, hy - 11, 2, 16, INK); put(hx + 3, hy - 11, 4, 2, INK); put(hx + 2, hy - 8, 1, 11, '#d94141'); break;
+    case 'saw': put(hx - 1, hy - 3, 5, 6, INK); put(hx, hy - 2, 3, 4, '#c08a52'); put(hx + 4, hy - 2, 11, 4, INK); put(hx + 4, hy - 1, 10, 1, '#c9cfd6'); for (let i = 0; i < 5; i++) put(hx + 5 + i * 2, hy + 1, 1, 1, '#c9cfd6'); break;
+    case 'cutters': put(hx, hy - 1, 2, 6, '#d94141'); put(hx + 4, hy - 1, 2, 6, '#d94141'); put(hx + 2, hy - 3, 2, 3, INK); put(hx + 1, hy - 8, 2, 5, '#9aa3ad'); put(hx + 4, hy - 8, 2, 5, '#9aa3ad'); break;
+    case 'ladle': put(hx + 2, hy - 10, 2, 13, INK); put(hx + 2, hy - 9, 1, 11, '#c9cfd6'); put(hx + 1, hy - 14, 6, 5, INK); put(hx + 2, hy - 13, 4, 3, '#c9cfd6'); break;
+    case 'stachi': put(hx + 1, hy - 1, 6, 5, INK); put(hx + 2, hy, 4, 3, '#b5633a'); put(hx + 2, hy - 8, 4, 7, INK); put(hx + 3, hy - 7, 2, 6, '#a9a15c'); put(hx + 6, hy - 6, 2, 3, '#8a8248'); break;
+    case 'suitcase': put(hx - 2, hy + 2, 13, 10, INK); put(hx - 1, hy + 3, 11, 8, '#6b3f24'); put(hx - 1, hy + 6, 11, 1, '#4a2a18'); put(hx + 2, hy, 5, 2, INK); put(hx + 4, hy + 6, 2, 2, '#f2c230'); break;
+    case 'pinkshirt': case 'greenshirt': { const a = kind === 'pinkshirt' ? '#f49ac8' : '#5fb85a'; put(hx - 2, hy - 7, 13, 4, INK); put(hx, hy - 7, 9, 13, INK); put(hx - 1, hy - 6, 11, 2, a); put(hx + 1, hy - 6, 7, 11, a); put(hx + 3, hy - 6, 3, 1, '#ffffff'); put(hx + 3, hy - 1, 3, 2, '#ffffff'); break; }
+    case 'hoodie': put(hx - 2, hy - 7, 14, 6, INK); put(hx, hy - 7, 10, 14, INK); put(hx - 1, hy - 6, 12, 4, '#4d6a8a'); put(hx + 1, hy - 6, 8, 12, '#4d6a8a'); put(hx + 3, hy - 8, 4, 3, '#39506a'); put(hx + 2, hy, 6, 1, '#f4f4ef'); break;
+    case 'toolbox': put(hx - 4, hy + 2, 14, 8, INK); put(hx - 3, hy + 3, 12, 6, '#d94141'); put(hx - 3, hy + 5, 12, 1, '#a8322a'); put(hx, hy - 1, 6, 3, INK); put(hx + 1, hy, 4, 1, '#c9cfd6'); put(hx + 2, hy + 5, 2, 2, '#f2c230'); break;
+    case 'roll': put(hx, hy - 5, 7, 7, INK); put(hx + 1, hy - 4, 5, 5, '#f4f4ef'); put(hx + 2, hy - 3, 2, 3, '#8a6a4a'); put(hx + 5, hy + 2, 2, 5, '#f4f4ef'); put(hx + 5, hy + 7, 2, 1, '#c9cfd6'); break;
+    case 'poster': put(hx - 3, hy - 3, 16, 5, INK); put(hx - 2, hy - 2, 14, 3, '#f4f4ef'); put(hx + 4, hy - 2, 2, 3, '#e0453a'); put(hx + 11, hy - 1, 1, 1, '#8a929c'); break;
+    case 'towel': put(hx, hy - 2, 7, 8, INK); put(hx + 1, hy - 1, 5, 6, '#e9dcc0'); put(hx + 1, hy + 1, 5, 1, '#c0577a'); put(hx + 1, hy + 4, 2, 1, '#8a6a4a'); break;
+    case 'magnifier': put(hx, hy - 8, 7, 7, INK); put(hx + 1, hy - 7, 5, 5, '#cfe9f7'); put(hx + 2, hy - 6, 2, 1, '#ffffff'); put(hx + 1, hy - 1, 2, 5, INK); break;
+    case 'book': put(hx - 1, hy - 5, 10, 7, INK); put(hx, hy - 4, 4, 5, '#f4f4ef'); put(hx + 4, hy - 4, 4, 5, '#e1e8ee'); put(hx + 1, hy - 3, 2, 1, '#8a8f99'); put(hx + 5, hy - 3, 2, 1, '#e0453a'); put(hx + 5, hy - 1, 2, 1, '#8a8f99'); break;
+    case 'coins': put(hx, hy - 1, 7, 3, INK); for (const [dx, dy, col] of [[1, -1, '#f2c230'], [3, -2, '#c9cfd6'], [5, -1, '#b5633a']]) { put(hx + dx, hy + dy, 2, 2, col); } break;
+    case 'collar': put(hx, hy - 4, 9, 6, INK); put(hx + 1, hy - 3, 7, 4, '#c0577a'); put(hx + 3, hy - 2, 3, 2, 'rgba(0,0,0,0.5)'); for (let i = 0; i < 3; i++) put(hx + 1 + i * 3, hy - 3, 1, 1, '#ffffff'); put(hx + 3, hy + 2, 3, 3, '#f2c230'); break;
+    case 'computermouse': put(hx, hy - 3, 7, 6, INK); put(hx + 1, hy - 2, 5, 4, '#c9cfd6'); put(hx + 3, hy - 2, 1, 2, '#5a6472'); break;
+    case 'file': put(hx + 1, hy - 3, 9, 2, INK); put(hx + 4, hy - 3, 6, 1, '#f49ac8'); put(hx + 1, hy - 3, 3, 1, '#f4f4ef'); break;
+    case 'papers': put(hx - 1, hy - 7, 10, 9, INK); put(hx, hy - 6, 8, 7, '#f4f4ef'); for (let i = 0; i < 3; i++) put(hx + 1, hy - 5 + i * 2, 6 - i, 1, '#8a8f99'); put(hx, hy + 1, 8, 1, '#c9cfd6'); break;
+    case 'letter': put(hx - 1, hy - 4, 10, 7, INK); put(hx, hy - 3, 8, 5, '#f4f4ef'); put(hx + 1, hy - 3, 6, 1, '#c9cfd6'); put(hx + 3, hy - 1, 2, 1, '#e0453a'); break;
+    case 'parcel': put(hx - 3, hy - 7, 12, 9, INK); put(hx - 2, hy - 6, 10, 7, '#c08a52'); put(hx + 2, hy - 6, 2, 7, '#e9dcc0'); put(hx + 5, hy - 3, 2, 2, '#f4f4ef'); break;
+    case 'drill': put(hx, hy - 5, 8, 5, INK); put(hx + 1, hy - 4, 6, 3, '#f2c230'); put(hx + 8, hy - 4, 5, 2, '#9aa3ad'); put(hx + 1, hy, 4, 5, INK); put(hx + 2, hy, 2, 4, '#3a414c'); break;
+    case 'crystal': put(hx + 1, hy - 7, 6, 9, INK); put(hx + 2, hy - 6, 4, 7, '#b98ae8'); put(hx + 2, hy - 6, 1, 6, '#e6d4fa'); put(hx + 5, hy - 3, 1, 4, '#7a4fb0'); break;
+    case 'melon': put(hx - 1, hy - 7, 9, 8, INK); put(hx, hy - 6, 7, 6, '#6b3f24'); put(hx + 1, hy - 5, 3, 2, '#f2843a'); put(hx + 4, hy - 2, 2, 1, '#f2843a'); break;
+    case 'skewer': for (let i = 0; i < 3; i++) { put(hx + i * 3, hy - 4 - i, 4, 4, INK); put(hx + 1 + i * 3, hy - 3 - i, 2, 2, i % 2 ? '#6b3f24' : '#e0453a'); } break;
+    case 'plunger': put(hx + 1, hy - 9, 3, 14, INK); put(hx + 2, hy - 8, 1, 12, '#c08a52'); put(hx - 1, hy + 4, 7, 5, INK); put(hx, hy + 5, 5, 3, '#c0392b'); break;
+    case 'ladder': put(hx - 2, hy - 22, 2, 34, INK); put(hx + 5, hy - 22, 2, 34, INK); for (let i = 0; i < 6; i++) put(hx, hy - 19 + i * 5, 5, 2, '#c9cfd6'); break;
+    case 'putter': for (let i = 0; i < 15; i++) put(hx + Math.round(i / 5), hy - 3 + i, 1, 1, i < 4 ? INK : '#b8c2ca'); put(hx + 2, hy + 11, 5, 2, INK); put(hx + 3, hy + 11, 3, 1, '#c9cfd6'); break;
+    case 'disk': put(hx, hy - 5, 7, 7, INK); put(hx + 1, hy - 4, 5, 5, '#3f7fd0'); put(hx + 2, hy - 4, 3, 2, '#c9cfd6'); put(hx + 2, hy - 1, 3, 2, '#f4f4ef'); break;
+    case 'bowl': put(hx - 3, hy - 4, 12, 3, INK); put(hx - 2, hy - 5, 10, 3, '#f4f4ef'); put(hx - 2, hy - 2, 10, 3, INK); put(hx - 1, hy - 2, 8, 2, '#3f9fb8'); break;
+    case 'dryer': put(hx, hy - 7, 9, 6, INK); put(hx + 1, hy - 6, 6, 4, '#c0577a'); put(hx + 8, hy - 6, 2, 4, '#23262d'); put(hx + 1, hy - 1, 4, 6, INK); put(hx + 2, hy - 1, 2, 5, '#c0577a'); put(hx + 11, hy - 6, 4, 1, 'rgba(255,190,150,0.8)'); put(hx + 12, hy - 4, 5, 1, 'rgba(255,190,150,0.8)'); break;
+    case 'blackbox': put(hx - 2, hy - 6, 11, 8, INK); put(hx - 1, hy - 5, 9, 2, '#4a5160'); put(hx - 1, hy - 3, 9, 4, '#23262d'); put(hx + 6, hy - 1, 1, 1, '#ff5a4a'); break;
+    case 'candy': put(hx, hy - 4, 6, 4, INK); put(hx + 1, hy - 3, 4, 2, '#f49ac8'); put(hx + 2, hy - 3, 1, 2, '#ffffff'); put(hx - 1, hy - 4, 1, 4, '#f49ac8'); put(hx + 6, hy - 4, 1, 4, '#f49ac8'); break;
+    case 'toycar': put(hx - 1, hy - 3, 11, 4, INK); put(hx, hy - 2, 9, 2, '#e0453a'); put(hx + 2, hy - 6, 5, 3, INK); put(hx + 3, hy - 5, 3, 2, '#8fc7ee'); put(hx + 1, hy + 1, 2, 2, '#23262d'); put(hx + 6, hy + 1, 2, 2, '#23262d'); break;
+    case 'fluff': put(hx, hy - 5, 6, 5, '#8a929c'); put(hx - 1, hy - 3, 8, 2, '#8a929c'); put(hx + 1, hy - 4, 2, 1, '#c9cfd6'); put(hx + 3, hy - 2, 2, 1, '#c9cfd6'); put(hx + 4, hy - 6, 1, 1, '#8a929c'); break;
+    case 'stuffedmouse': put(hx, hy - 3, 8, 5, INK); put(hx + 1, hy - 2, 6, 3, '#a7b0b9'); put(hx + 5, hy - 5, 3, 3, INK); put(hx + 6, hy - 4, 1, 1, '#f49ac8'); put(hx - 3, hy, 4, 1, INK); break;
+    case 'potatotape': put(hx - 1, hy - 6, 9, 8, INK); put(hx, hy - 5, 7, 6, '#c9cfd6'); put(hx + 1, hy - 5, 3, 1, '#eef1f4'); put(hx + 4, hy - 2, 2, 1, '#9aa3ad'); put(hx - 2, hy - 3, 1, 3, INK); put(hx + 8, hy - 5, 1, 2, INK); break;
+    case 'rollers': put(hx - 1, hy - 4, 5, 5, INK); put(hx, hy - 3, 3, 3, '#2a2d33'); put(hx + 4, hy - 3, 5, 5, INK); put(hx + 5, hy - 2, 3, 3, '#2a2d33'); put(hx + 1, hy - 6, 1, 2, '#9aa3ad'); put(hx + 6, hy - 5, 1, 2, '#9aa3ad'); break;
+    case 'waffle': put(hx - 1, hy - 5, 9, 7, INK); put(hx, hy - 4, 7, 5, '#d9a54a'); for (let i = 0; i < 3; i++) put(hx + 1 + i * 2, hy - 4, 1, 5, '#b07a2a'); put(hx, hy - 2, 7, 1, '#b07a2a'); break;
+    case 'flamingo': put(hx, hy - 4, 6, 4, INK); put(hx + 1, hy - 3, 4, 2, '#f49ac8'); put(hx + 4, hy - 9, 2, 6, INK); put(hx + 4, hy - 10, 4, 2, INK); put(hx + 6, hy - 9, 2, 1, '#f2c230'); break;
+    case 'vest': put(hx - 2, hy - 7, 10, 9, INK); put(hx - 1, hy - 6, 8, 7, '#d8f03a'); put(hx - 1, hy - 3, 8, 1, '#e9ecef'); put(hx - 1, hy - 1, 8, 1, '#e9ecef'); break;
+    case 'toaster': put(hx - 2, hy - 7, 11, 8, INK); put(hx - 1, hy - 6, 9, 6, '#c9cfd6'); put(hx + 1, hy - 7, 2, 1, '#2a2d33'); put(hx + 5, hy - 7, 2, 1, '#2a2d33'); put(hx + 7, hy - 3, 1, 1, '#d94141'); break;
+    case 'vacuum': put(hx - 1, hy - 4, 5, 3, INK); put(hx + 1, hy - 2, 2, 13, INK); put(hx - 2, hy + 10, 9, 4, INK); put(hx - 1, hy + 11, 7, 2, '#c0392b'); break;
+    case 'pineapple': put(hx, hy - 6, 6, 8, INK); put(hx + 1, hy - 5, 4, 6, '#e0a52f'); put(hx + 2, hy - 4, 1, 1, '#8a5a2c'); put(hx + 3, hy - 2, 1, 1, '#8a5a2c'); put(hx + 1, hy - 9, 1, 3, '#2f7a45'); put(hx + 3, hy - 10, 1, 4, '#5fb85a'); put(hx + 4, hy - 8, 1, 2, '#2f7a45'); break;
+    case 'shoe': put(hx - 1, hy - 4, 10, 6, INK); put(hx, hy - 3, 4, 4, '#8a5a2c'); put(hx + 4, hy - 1, 4, 2, '#8a5a2c'); put(hx, hy + 1, 8, 1, '#e9dcc0'); break;
+    case 'battery': put(hx - 1, hy - 6, 10, 8, INK); put(hx, hy - 5, 8, 6, '#4a5160'); put(hx + 1, hy - 3, 6, 2, '#f2c230'); put(hx + 1, hy - 7, 2, 2, '#d94141'); put(hx + 5, hy - 7, 2, 2, '#3f7fd0'); break;
+    case 'cotton': put(hx, hy - 5, 7, 6, '#c9cfd6'); put(hx + 1, hy - 6, 5, 7, '#f4f4ef'); put(hx - 1, hy - 3, 9, 3, '#f4f4ef'); put(hx + 3, hy - 4, 2, 1, '#dde3e8'); break;
+    case 'tweezers': put(hx + 1, hy - 2, 9, 1, '#c9cfd6'); put(hx + 1, hy, 9, 1, '#8a929c'); put(hx, hy - 2, 2, 3, INK); put(hx + 10, hy - 1, 2, 1, '#e9e0c4'); break;
+    case 'pc': put(hx - 3, hy - 12, 13, 16, INK); put(hx - 2, hy - 11, 11, 14, '#23262d'); put(hx, hy - 9, 4, 4, '#c04aff'); put(hx, hy - 3, 4, 4, '#5dff8a'); put(hx + 6, hy - 10, 1, 12, '#ff3b5c'); break;
+    case 'router': put(hx - 2, hy - 3, 12, 5, INK); put(hx - 1, hy - 2, 10, 3, '#4a5160'); put(hx, hy - 1, 1, 1, '#5dff8a'); put(hx + 3, hy - 1, 1, 1, '#5dff8a'); put(hx + 6, hy - 1, 1, 1, '#f2a23a'); break;
+    case 'tube': put(hx + 1, hy - 9, 4, 10, INK); put(hx + 2, hy - 7, 2, 7, '#f4f4ef'); put(hx + 2, hy - 8, 2, 1, '#3f7fd0'); put(hx + 2, hy - 4, 2, 2, '#8a929c'); break;
+    case 'ketchup': put(hx, hy - 10, 6, 12, INK); put(hx + 1, hy - 6, 4, 7, '#e0453a'); put(hx + 2, hy - 9, 2, 3, '#f4f4ef'); put(hx + 1, hy - 3, 4, 2, '#f4f4ef'); break;
+    case 'foil': put(hx - 1, hy - 5, 11, 7, INK); put(hx, hy - 4, 9, 5, '#c9cfd6'); put(hx + 1, hy - 3, 3, 1, '#ffffff'); put(hx + 5, hy - 1, 3, 1, '#ffffff'); put(hx + 3, hy, 2, 1, '#8a929c'); break;
+    case 'watch': put(hx - 2, hy - 1, 4, 4, INK); put(hx - 1, hy, 2, 2, '#f2c230'); break;
+    case 'clip': put(hx, hy - 3, 8, 3, INK); put(hx + 1, hy - 2, 6, 1, '#8a929c'); put(hx + 5, hy - 3, 2, 1, '#f0c39c'); break;
+    case 'straw': for (let i = 0; i < 6; i++) put(hx - 2 + i % 3, hy - 6 + i, 8 - i % 2, 1, i % 2 ? '#d9b45a' : '#b98a1c'); break;
+    case 'zwieback': put(hx, hy - 6, 7, 7, INK); put(hx + 1, hy - 5, 5, 5, '#d9a860'); put(hx + 2, hy - 4, 1, 1, '#8a5a2c'); put(hx + 4, hy - 2, 1, 1, '#8a5a2c'); break;
+    case 'multimeter': put(hx, hy - 8, 7, 10, INK); put(hx + 1, hy - 7, 5, 8, '#f2c230'); put(hx + 1, hy - 7, 5, 3, '#b9d6b0'); put(hx + 2, hy - 2, 3, 2, INK); put(hx + 7, hy, 4, 1, '#d94141'); put(hx + 7, hy + 2, 5, 1, '#23262d'); break;
+    case 'crumbs': put(hx + 1, hy - 1, 2, 1, '#c08a52'); put(hx + 4, hy + 1, 1, 1, '#9a6a3a'); put(hx + 2, hy + 4, 1, 1, '#c08a52'); put(hx + 5, hy + 6, 1, 1, '#c08a52'); break;
+    case 'torch': put(hx, hy - 2, 6, 4, INK); put(hx + 1, hy - 1, 3, 2, '#4a4f5a'); put(hx + 4, hy - 1, 1, 2, '#fff2b0'); put(hx + 7, hy - 2, 4, 1, 'rgba(255,242,176,0.7)'); put(hx + 7, hy, 6, 1, 'rgba(255,242,176,0.7)'); put(hx + 7, hy + 2, 4, 1, 'rgba(255,242,176,0.7)'); break;
     case 'cake': put(hx - 4, hy - 7, 12, 9, INK); put(hx - 3, hy - 4, 10, 5, '#f4efe1'); put(hx - 3, hy - 4, 10, 1, '#f08fb8'); put(hx + 2, hy - 7, 1, 3, '#f2c230'); put(hx + 2, hy - 8, 1, 1, '#ff8a3a'); break;
   }
 }
@@ -424,13 +527,13 @@ export function drawChar(c, t) {
   // behind the toilet door (sim/everyday.js) nobody is seen
   if (!c.visible || c.wc) { c.head = null; return; }
   if (c.id === 'dog') return drawDog(c, t);
-  const pal = PAL[c.id], moving = c.path.length > 0;
+  const pal = PAL[c.id], treads = c.pose === 'tread' && !c.sit && !c.path.length, moving = c.path.length > 0 || treads;
   const x = Math.round(c.x + (c.ax || 0)), y = Math.round(depthOf(c));
-  const frame = walkFrame(c);
+  const frame = treads ? Math.floor(t * 11) % WALK.length : walkFrame(c);
   // sitting on the floor (sim/acts.js), the legs out in front
   const ground = c.sit && c.ground, sitDrop = ground ? 9 : c.sit ? 3 : 0;
   // `feet` is the ground they stand on; the body above them sinks with the step
-  const feet = y - Math.round(c.lift || 0) + Math.round(c.bob), Y = feet + (moving && !c.sit ? WALK_SINK[frame] : 0);
+  const feet = y - Math.round(c.lift || 0) + Math.round(c.bob) - (c.pose === 'dance' && !moving && Math.abs(Math.sin(t * DANCE_BEAT)) > 0.6 ? 1 : 0), Y = feet + (moving && !c.sit ? WALK_SINK[frame] : 0);
   mirror(x, c.dir < 0);
   // the skin reddens with anger; a trace line can give it a tone of its own
   // (toner on Frau Elster, render/marks.js), which anger then covers
@@ -438,7 +541,7 @@ export function drawChar(c, t) {
   const tint = c.red > 0.05 ? (ch, col) => (ch === 'S' || ch === 's') ? mix(col, '#e0533d', Math.min(1, c.red) * 0.6) : col
     : tone ? (ch, col) => (ch === 'S' || ch === 's') ? mix(col, tone[0], tone[1]) : col : null;
   const skin = tint ? tint('S', pal.S) : pal.S;
-  const arms = armsFor(c, t, moving);
+  const arms = armsFor(c, t, moving && !treads);
   const U = Y + sitDrop;
   if ((!c.sit || ground) && !c.lift) shadow(x, y);
   const hand = c.hands || skin;
@@ -463,7 +566,7 @@ export function drawChar(c, t) {
   // the keys at the belt drop a pixel as each foot lands
   if (c.keys) { const jg = moving && frame % (WALK.length / 2) < 2 ? 1 : 0; put(x - 6, U - 12 + jg, 3, 4, INK); put(x - 5, U - 11 + jg, 1, 2, '#d4b24a'); }
   const down = c.pose === 'sleep' ? 4 : 0, fwd = c.pose === 'sleep' ? 2 : 0;
-  const hl = x - 7 + fwd, ht = U - 33 + down;
+  const hl = x - 7 + fwd, ht = U - 33 + down + (c.pose === 'nod' && Math.sin(t * DANCE_BEAT) > 0 ? 1 : 0);
   grid(HEAD, pal, hl, ht, tint);
   const h = HAIR[c.id];
   if (h) grid(h.g, pal, hl + h.ox, ht + (h.oy || 0));

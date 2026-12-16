@@ -37,5 +37,20 @@ export function dressVoices() {
   look('quanta', { hair: 'egon', torso: 'wichtig', pal: suit('wichtig', '#f1f1ea', '#c9ccd1', '#f4f4ef', '#d6dadd', { I: '#e1e8ee', W: '#8fa9c9', T: '#7f5af0', P: '#5c6474', p: '#474e5c' }) });
   look('manager', { hair: 'markus', torso: 'wichtig', pal: suit('wichtig', '#5a5a58', '#42423f', '#6b4a5a', '#523845', { I: '#8a6475', W: '#f4f4f0', T: '#c9a227', P: '#523845', p: '#3d2933' }) });
   look('petzold', { hair: 'wichtig', torso: 'mueller', pal: suit('mueller', '#a89a88', '#86796a', '#5f7f6a', '#496552', { W: '#f4f4ef', T: '#7a2333' }) });
+  // the sidequests' guests: the men in yellow suits, the canteen's head, the
+  // black helmets, an investor in a tailored suit, a passer-by at the desk,
+  // Chantal's photographer, the wrong number, and the boss's son
+  look('hazmat', { hair: 'kevin', torso: 'egon', pal: suit('egon', '#f2c230', '#c99a1c', '#f2c230', '#c99a1c', { C: '#f2c230', c: '#c99a1c', B: '#8a6a1c', W: '#2a2d33', P: '#f2c230', p: '#c99a1c' }) });
+  look('canteen', { hair: 'elster', torso: 'gabi', pal: dress('#7a2a2a', '#5a1e1e', '#f4f4ef', '#d6dadd', { T: '#c0392b', Y: '#c0392b' }) });
+  look('swat', { hair: 'kevin', torso: 'egon', pal: suit('egon', '#1d2028', '#121418', '#2a2d33', '#1d2028', { C: '#2a2d33', c: '#1d2028', B: '#121418', W: '#3a3f48', P: '#2a2d33', p: '#1d2028' }) });
+  look('investor', { hair: 'markus', torso: 'wichtig', pal: suit('wichtig', '#2a1f1a', '#1a1210', '#1d2a44', '#15203a', { I: '#2a3a5a', W: '#f4f4ef', T: '#c0392b', P: '#1d2a44', p: '#15203a' }) });
+  look('visitor', { hair: 'mueller', torso: 'markus', pal: suit('markus', '#8a6a4a', '#6b4f35', '#a89a7a', '#86795e', { W: '#f4f4ef', P: '#4a4f5c', p: '#383c47' }) });
+  look('photographer', { hair: 'egon', torso: 'egon', pal: suit('egon', '#3a2a1e', '#2a1e14', '#8a8a5a', '#6b6b42', { C: '#8a8a5a', c: '#6b6b42', B: '#4a4a2a', W: '#2a2d33', P: '#41557a', p: '#33435f' }) });
+  look('rowdy', { hair: 'kevin', torso: 'kevin', pal: suit('kevin', '#1a1512', '#0e0b09', '#2a2d33', '#1d2028', { P: '#4a5160', p: '#373d4a' }) });
+  look('junior', { hair: 'kevin', torso: 'kevin', pal: suit('kevin', '#6b4a2f', '#4a311d', '#3f8a5a', '#2f6b45', { P: '#41557a', p: '#33435f' }) });
+  // the house's everyday (sim/goings.js): the parcel man in blue with his
+  // cap, and a visitor in teal
+  look('postman', { hair: 'kevin', torso: 'elster', pal: suit('kevin', '#3a2a1e', '#2a1e14', '#3b6fb0', '#2c5590', { C: '#2c4a7a', c: '#223a60', B: '#16263f', W: '#f2c230', P: '#2c3e5c', p: '#1f2d45', K: '#1a1512', k: '#0e0b09' }) });
+  look('friend', { hair: 'chantal', back: 'chantal', torso: 'gabi', pal: dress('#c9a86a', '#a6874c', '#4f8a8a', '#3b6d6d', { Q: '#c9a86a', q: '#a6874c' }) });
   look('echo', { hair: 'mueller', torso: 'elster', pal: suit('elster', '#2a1e14', '#1a1210', '#9a5a7a', '#7a4460', { W: '#f4f4ef', P: '#41557a', p: '#33435f' }) });
 }

@@ -3,6 +3,10 @@ import { worldY } from '../sim/places.js';
 import { spawn } from '../sim/particles.js';
 import { ACT } from '../sim/acts.js';
 import { INK } from './sprites.js';
+import { INKS, PICS, picSize } from './pics.js';
+import { SLIDE_THINGS } from './slides.js';
+import { RACK_THINGS } from './racks.js';
+import { ERRAND_THINGS } from './errands.js';
 import { deskPhone, deskScreen, lrect, sitStandDesk } from './furniture.js';
 
 // Fire, water, smoke and broken glass: what a played scene (src/staging/acts.js)
@@ -22,6 +26,118 @@ const spread = (th, age) => (th.grows ? Math.min(1, age / th.grows) : 1);
 function splash(x, y, t, dir) { for (let i = 0; i < 9; i++) { const k = (t * 2.1 + i / 9) % 1, out = (i * 5 % 7 - 2) * 3.2; lrect(Math.round(x + dir * out * k), Math.round(y - Math.sin(k * 3.1) * (5 + i * 3 % 8)), i % 3 ? 1 : 2, 2, i % 2 ? '#d6ecfa' : '#8fc7ee'); } }
 
 export const EFFECTS = {
+  ...SLIDE_THINGS, ...RACK_THINGS, ...ERRAND_THINGS,
+  // a small thing out of the table in art/pics.js, its lowest row on `y`;
+  // `flip` has it face the other way, `hop` bounce, `big` doubles its pixels
+  pic(th, x, t) {
+    const rows = PICS[th.p], [w, h] = picSize(th.p), k = th.big ? 2 : 1, up = th.hop ? Math.round(Math.abs(Math.sin(t * th.hop)) * 3) : 0, top = Math.round(th.y) - h * k - up;
+    rows.forEach((row, r) => { for (let c = 0, n; c < row.length; c += n) { n = 1; const ch = row[c]; while (row[c + n] === ch) n++; if (ch !== '.') lrect(x + (th.flip ? w - c - n : c) * k, top + r * k, n * k, k, INKS[ch]); } });
+  },
+  // sour milk, a forgotten jacket: what cannot be seen, rising
+  stink(th, x, t) { const { y, w = 18 } = th; for (let i = 0; i < Math.max(2, Math.round(w / 8)); i++) { const px = x + i * 8 + 2; for (let k = 0; k < 14; k++) { const a = 0.75 * (1 - k / 14); lrect(Math.round(px + Math.sin(k * 0.7 + t * 2.4 + i) * 2), Math.round(y - k - (t * 4 + i * 3) % 4), 1, 1, `rgba(150,176,70,${a.toFixed(2)})`); } } },
+  // something so clean it glitters
+  sparkle(th, x, t) { const { y, w = 24, h = 20 } = th; for (let i = 0; i < 6; i++) { const k = (t * 0.8 + i / 6) % 1, s = k < 0.5 ? Math.round(k * 4) : Math.round((1 - k) * 4), px = x + (i * 17 + Math.floor(t * 0.8 + i / 6) * 11) % w, py = y + (i * 7 + Math.floor(t * 0.8 + i / 6) * 5) % h; lrect(px - s, py, 2 * s + 1, 1, '#ffffff'); lrect(px, py - s, 1, 2 * s + 1, '#ffffff'); } },
+  // one coin in the air, turning, and one after the other into the pig
+  coinflip(th, x, t, age) { const k = Math.min(1, age / 1.5), up = Math.round(Math.sin(k * Math.PI) * 30), w = k < 1 ? 1 + Math.round(Math.abs(Math.cos(age * 16)) * 4) : 5; lrect(Math.round(x - w / 2), th.y - up - 5, w, 5, '#b98a1c'); lrect(Math.round(x - w / 2), th.y - up - 5, Math.max(1, w - 1), 4, '#f2c230'); },
+  coinrain(th, x, t) { for (let i = 0; i < 2; i++) { const k = (t * 1.1 + i / 2) % 1; if (k < 0.7) lrect(x - 1, Math.round(th.y - 14 + (k / 0.7) ** 2 * 14), 3, 3, i ? '#f2c230' : '#c9cfd6'); } },
+  crumbs(th, x) { const { y, w = 24 } = th; for (let i = 0; i < w / 2; i++) lrect(x + i * 13 % w, y - 1 - i % 2, 1 + i % 2, 1, ['#c08a52', '#9a6a3a', '#e9dcc0'][i % 3]); },
+  // red and white tape from one post to the other
+  tape(th, x) { const { y, w = 40 } = th; for (const px of [x, x + w]) { lrect(px, y - 26, 2, 26, INK); lrect(px - 2, y - 1, 6, 2, INK); } for (let i = 0; i < w - 2; i += 4) { const dip = Math.round(Math.sin(i / w * Math.PI) * 3); lrect(x + 2 + i, y - 23 + dip, 4, 3, i % 8 ? '#f4f4ef' : '#e0453a'); } },
+  // toilet rolls on the front of a rack, one to a unit
+  rolls(th, x) { const { y, w = 24, n = 5 } = th; for (let i = 0; i < n; i++) { const px = x + i * 9 % w, py = y + i * 8; lrect(px, py, 8, 7, INK); lrect(px + 1, py + 1, 6, 5, '#f4f4ef'); lrect(px + 3, py + 3, 2, 1, '#8a6a4a'); lrect(px + 6, py + 4, 2, 6 + i * 3 % 5, '#e3e6ea'); } },
+  // the pot plant somebody can crouch behind
+  ficus(th, x, t) { const { y } = th, b = Math.round(Math.sin(t * 1.3) * 0.6); lrect(x + 5, y - 11, 14, 11, INK); lrect(x + 6, y - 10, 12, 9, '#b5633a'); lrect(x + 6, y - 10, 12, 2, '#c97a4d'); lrect(x + 11, y - 22, 2, 11, '#6b3f24'); for (let i = 0; i < 22; i++) { const px = x + (i * 11 % 23) + (i % 3 ? b : 0), py = y - 16 - (i * 7 % 27); lrect(px - 1, py - 1, 6, 4, i % 3 ? '#1f4a30' : '#2a5c3a'); lrect(px, py, 4, 2, ['#3f8a4f', '#5fb85a', '#2f7a45'][i % 3]); } },
+  // sacks of sugar, and whoever rules from them
+  throne(th, x) { const { y } = th; for (const [dx, dy] of [[0, 0], [17, 0], [34, 0], [0, 9], [34, 9], [34, 18], [34, 27]]) { lrect(x + dx - 25, y - dy - 10, 17, 10, INK); lrect(x + dx - 24, y - dy - 9, 15, 8, '#f1eee4'); lrect(x + dx - 24, y - dy - 2, 15, 1, '#cfc9b8'); lrect(x + dx - 20, y - dy - 6, 7, 2, '#5aa9ff'); } },
+  // what became of the yoghurt: roofs, lit windows, and people of a sort
+  village(th, x, t) {
+    const { y, prays } = th;
+    for (const [dx, h, c] of [[0, 9, '#e0453a'], [10, 13, '#9b6ad0'], [21, 8, '#f2802b']]) { lrect(x + dx + 2, y - h + 4, 5, h - 4, '#f1eee4'); lrect(x + dx, y - h, 9, 4, INK); lrect(x + dx + 1, y - h + 1, 7, 2, c); lrect(x + dx + 2, y - h + 1, 1, 1, '#ffffff'); lrect(x + dx + 4, y - h + 6, 2, 2, Math.sin(t * 1.7 + dx) > -0.6 ? '#ffd75a' : '#6b3f24'); }
+    for (let i = 0; i < 5; i++) { const bow = prays ? (Math.sin(t * 3) > 0 ? 1 : 0) : 0, px = x + Math.round(prays ? 2 + i * 6 : (i * 13 + t * (i % 2 ? 4 : -3) + 60) % 30); lrect(px, y - 3 + bow, 1, 3 - bow, '#8fd06a'); lrect(px - (bow ? 1 : 0), y - 4 + bow, 2, 1, '#5fb85a'); }
+  },
+  // the machine the board has: fourteen buttons and a display that asks for a language
+  bigmachine(th, x, t) {
+    const { y } = th;
+    lrect(x - 2, y - 4, 44, 4, INK); for (let i = 0; i < 4; i++) lrect(x + i * 11, y - 3, 8, 2, '#c08a52');
+    lrect(x + 2, y - 42, 36, 38, INK); lrect(x + 3, y - 41, 34, 36, '#aab3bc'); lrect(x + 3, y - 41, 3, 36, '#dde3e8'); lrect(x + 8, y - 38, 14, 10, INK); lrect(x + 9, y - 37, 12, 8, ['#2f5fa8', '#2f7a45', '#a8322a', '#b98a1c'][Math.floor(t / 1.2) % 4]); lrect(x + 11, y - 34, 8, 1, '#ffffff'); lrect(x + 11, y - 32, 5, 1, '#ffffff');
+    for (let i = 0; i < 14; i++) lrect(x + 24 + i % 4 * 3, y - 38 + Math.floor(i / 4) * 3, 2, 2, i === Math.floor(t * 3) % 14 ? '#5dff8a' : '#3a414c');
+    lrect(x + 10, y - 24, 20, 4, INK); lrect(x + 13, y - 20, 2, 3, INK); lrect(x + 24, y - 20, 2, 3, INK); lrect(x + 8, y - 10, 24, 2, INK);
+  },
+  // the one on approval, chrome and lit from inside; on its trolley, tilted and dark
+  chromer(th, x, t) {
+    const { y, cart } = th, lean = r => (cart ? Math.round(r * 0.28) : 0), up = cart ? 7 : 0;
+    for (let r = 0; r < 34; r++) { const dx = x + lean(r); lrect(dx, y - up - r - 1, 22, 1, r === 0 || r === 33 ? INK : '#c9d2da'); lrect(dx, y - up - r - 1, 1, 1, INK); lrect(dx + 21, y - up - r - 1, 1, 1, INK); if (r % 33) lrect(dx + 2, y - up - r - 1, 2, 1, '#ffffff'); if (r > 20 && r < 30) lrect(dx + 6, y - up - r - 1, 11, 1, cart ? '#23262d' : '#2f7a45'); if (r > 4 && r < 15) lrect(dx + 6, y - up - r - 1, 11, 1, INK); }
+    if (!cart) { lrect(x + 8, y - 27, 7, 1, '#b8f5c8'); lrect(x + 8, y - 25, 4, 1, '#b8f5c8'); for (let i = 0; i < 3; i++) lrect(x + 7 + i * 4, y - 40 + Math.round(Math.sin(t * 2 + i)), 2, 1, '#ffe9a8'); lrect(x + 10, y - 8, 4, 4, '#f4f4ef'); }
+    else { for (let r = 0; r < 44; r++) lrect(x - 3 + Math.round(r * 0.28), y - 4 - r, 2, 1, '#d94141'); lrect(x - 4, y - 6, 24, 2, '#d94141'); lrect(x - 4, y - 5, 6, 5, INK); lrect(x - 2, y - 3, 2, 1, '#9aa3ad'); }
+  },
+  // the light somebody sees around somebody else
+  aura(th, x, t) { const { y } = th; for (const [r, c] of [[21, '155,106,208'], [18, '90,169,255'], [15, '143,224,170']]) { const a = 0.26 + 0.12 * Math.sin(t * 1.8 + r); for (let i = 0; i < 40; i++) { const g = i / 40 * Math.PI * 2, rr = r + Math.sin(t * 2 + i * 0.9); lrect(Math.round(x + Math.cos(g) * rr * 0.8), Math.round(y - 20 + Math.sin(g) * rr * 1.25), 2, 2, `rgba(${c},${a.toFixed(2)})`); } } },
+  // a table in the corridor, for somebody who has set up shop
+  desk(th, x) { const { y, w = 34 } = th; lrect(x, y - 16, w, 4, INK); lrect(x + 1, y - 15, w - 2, 2, '#c9a77a'); for (const px of [x + 2, x + w - 5]) lrect(px, y - 12, 3, 12, INK); },
+  // wet soles across a clean floor
+  tracks(th, x) { const { y, w = 80 } = th; for (let i = 0; i < w / 9; i++) { lrect(x + w - i * 9, y - 2 + i % 2 * 3, 5, 2, 'rgba(74,81,96,0.6)'); lrect(x + w - i * 9 + 6, y - 2 + i % 2 * 3, 2, 2, 'rgba(74,81,96,0.6)'); } },
+  // a cable across the floor, taut
+  leash(th, x) { const { y, w = 120 } = th; for (let i = 0; i < w; i++) lrect(x + i, y + Math.round(Math.sin(i / w * Math.PI) * 2), 1, 1, i % 12 < 2 ? '#8a929c' : '#3f7fd0'); },
+  // a plank across a door
+  beam(th, x) { const { y, w = 40 } = th; for (const [dy, sl] of [[0, 1], [16, -1]]) for (let i = 0; i < w; i++) { const py = y + dy + Math.round((i - w / 2) * 0.12 * sl); lrect(x + i, py, 1, 6, INK); lrect(x + i, py + 1, 1, 4, i % 11 === 3 ? '#8a6238' : '#b5844a'); if (i === 3 || i === w - 4) lrect(x + i, py + 2, 1, 1, '#e1e8ee'); } },
+  // what nobody has taken out for a week, `w` wide and `high`
+  rubbish(th, x, t, age) {
+    const { y, w = 90, high = 30, shrinks } = th, k = shrinks ? Math.max(0, 1 - age / shrinks) : 1;
+    for (let i = 0; i < w / 13; i++) { const mid = 1 - Math.abs(i / (w / 13 - 1) * 2 - 1) * 0.55, rows = Math.max(shrinks && k < 0.15 ? 0 : 1, Math.round(high * mid * k / 12)); for (let r = 0; r < rows; r++) { const bx = x + i * 13 + (r * 5 + i * 3) % 6, by = y - r * 11, c = ['#2c3340', '#3a414c', '#2c3340', '#34506a'][(i + r) % 4]; lrect(bx + 1, by - 13, 15, 13, INK); lrect(bx, by - 10, 17, 9, INK); lrect(bx + 2, by - 12, 13, 11, c); lrect(bx + 4, by - 11, 2, 5, 'rgba(255,255,255,0.22)'); lrect(bx + 7, by - 16, 3, 4, INK); } if ((i + 1) % 3 === 0 && rows) { lrect(x + i * 13 + 4, y - rows * 11 - 5, 7, 3, '#f2c230'); lrect(x + i * 13 + 8, y - rows * 11 - 8, 2, 4, '#c9cfd6'); } }
+  },
+  // the small fan on a desk
+  tablefan(th, x, t) { const { y } = th; lrect(x + 2, y - 2, 9, 2, INK); lrect(x + 6, y - 7, 1, 5, INK); lrect(x, y - 19, 13, 13, INK); lrect(x + 1, y - 18, 11, 11, '#dbe6ee'); const a = t * 22; for (let k = 0; k < 3; k++) for (let r = 1; r < 5; r++) lrect(x + 6 + Math.round(Math.cos(a + k * 2.09) * r), y - 13 + Math.round(Math.sin(a + k * 2.09) * r), 1, 1, '#5aa9ff'); lrect(x + 6, y - 13, 1, 1, INK); },
+  // the belt runs when it is switched on, and the handlebar has a display
+  treadmill(th, x, t) { const { y, runs } = th, s = runs ? Math.floor(t * 34) % 6 : 0; lrect(x - 22, y - 2, 44, 6, INK); lrect(x - 21, y - 1, 42, 2, '#3a414c'); for (let i = 0; i < 7; i++) lrect(x - 21 + (i * 6 + 6 - s) % 42, y - 1, 2, 2, '#6a7482'); lrect(x - 21, y + 2, 42, 1, '#c9cfd6'); lrect(x + 17, y - 30, 3, 28, INK); lrect(x + 18, y - 29, 1, 27, '#9aa3ad'); lrect(x + 11, y - 34, 13, 7, INK); lrect(x + 12, y - 33, 11, 5, runs ? '#123a24' : '#2c3340'); if (runs) { lrect(x + 14, y - 32, 1, 3, '#5dff8a'); lrect(x + 17, y - 32, 3, 3, '#5dff8a'); lrect(x + 18, y - 31, 1, 1, '#123a24'); } lrect(x + 8, y - 24, 10, 2, INK); },
+  // cables nobody has rolled up: something to land in
+  cablepile(th, x) { const { y, w = 34 } = th, cols = ['#f2c230', '#3f7fd0', '#8a8f98', '#d94141', '#5c6474', '#5fb85a']; for (let i = 0; i < w; i++) for (let k = 0; k < 3; k++) { const h = Math.round(Math.sin(i / w * Math.PI) * (7 - k * 2)); lrect(x + i, y - h - 1, 1, 2, (i + k) % 9 ? cols[(Math.floor(i / 7) + k * 2) % 6] : INK); } },
+  // what somebody holds up for the boss to see, drawn large: traffic lights
+  // and not one of them green, the running code, the green dot, the bar that loads
+  demo(th, x, t, age) {
+    const { y, show } = th; lrect(x - 2, y - 36, 60, 38, INK); lrect(x, y - 34, 56, 34, '#10161c'); lrect(x + 24, y + 2, 8, 3, INK);
+    if (show === 'lamps') for (const [i, c] of ['#e0453a', '#f2c230', '#e0453a'].entries()) { const on = i === 1 || Math.sin(t * 7 + i) > -0.3; lrect(x + 5 + i * 17, y - 27, 12, 12, on ? c : '#4a2226'); lrect(x + 7 + i * 17, y - 25, 3, 2, on ? '#ffffff' : '#4a2226'); lrect(x + 4 + i * 17, y - 11, 14, 2, '#5a6472'); lrect(x + 4 + i * 17, y - 7, 9, 2, '#5a6472'); }
+    if (show === 'matrix') for (let i = 0; i < 18; i++) { const h = (t * (9 + i % 5 * 3) + i * 17) % 46 - 8; for (let k = 0; k < 6; k++) { const py = y - 34 + Math.floor(h) - k * 3; if (py >= y - 34 && py < y - 1) lrect(x + 1 + i * 3, py, 2, 2, k ? `rgba(63,185,104,${(1 - k / 6).toFixed(2)})` : '#d6ffe0'); } }
+    if (show === 'dot') { for (let r = -11; r <= 11; r++) { const w = Math.round(Math.sqrt(1 - (r / 11.5) ** 2) * 11); lrect(x + 28 - w, y - 20 + r, 2 * w, 1, '#3fb968'); } lrect(x + 21, y - 27, 5, 3, '#b8f5c8'); lrect(x + 10, y - 5, 36, 2, '#8a929c'); }
+    if (show === 'bar') { const k = age % 4 / 4; lrect(x + 5, y - 18, 46, 8, '#c9cfd6'); lrect(x + 6, y - 17, 44, 6, '#10161c'); lrect(x + 6, y - 17, Math.round(44 * Math.min(0.94, k * 1.1)), 6, Math.sin(t * 9) > 0 ? '#ff5fb0' : '#5aa9ff'); for (let i = 0; i < 3; i++) if (age * 3 % 4 > i) lrect(x + 38 + i * 4, y - 24, 2, 2, '#f4f4ef'); lrect(x + 5, y - 25, 30, 3, '#8a929c'); }
+  },
+  // a red dot: on a forehead, or let loose on a wall
+  reddot(th, x, t) { const { y, w = 0, h = 0 } = th, px = Math.round(x + Math.sin(t * 5.3) * w / 2 + Math.sin(t * 2.1) * w / 3), py = Math.round(y + Math.cos(t * 4.1) * h / 2); lrect(px - 1, py, 4, 2, 'rgba(255,60,60,0.45)'); lrect(px, py - 1, 2, 4, 'rgba(255,60,60,0.45)'); lrect(px, py, 2, 2, '#ff4a4a'); },
+  // a racing car with two buttons, in every colour at once
+  racemouse(th, x, t) { const { y, off } = th, c = off ? '#4a5160' : ['#ff3b5c', '#f2c230', '#5dff8a', '#5aa9ff', '#c04aff'][Math.floor(t * 7) % 5]; if (!off) { lrect(x - 4, y - 12, 24, 13, 'rgba(255,255,255,0.12)'); lrect(x - 2, y - 1, 20, 1, c); } lrect(x, y - 6, 16, 5, INK); lrect(x + 4, y - 9, 8, 4, INK); lrect(x + 1, y - 5, 14, 3, c); lrect(x + 5, y - 8, 6, 2, off ? '#2c3340' : '#cfe9f7'); lrect(x + 2, y - 3, 4, 3, INK); lrect(x + 10, y - 3, 4, 3, INK); if (off) { lrect(x + 16, y - 3, 3, 1, '#3a414c'); lrect(x + 21, y - 2, 4, 1, '#3a414c'); } },
+  // Rüdiger, if the frame works
+  photoframe(th, x, t) { const { y, off } = th; lrect(x, y - 17, 21, 17, INK); lrect(x + 1, y - 16, 19, 15, '#b98a1c'); lrect(x + 3, y - 14, 15, 11, off ? '#10161c' : '#8fc7ee'); if (off) { if (Math.sin(t * 5) > 0.4) lrect(x + 15, y - 5, 2, 1, '#e0453a'); return; } lrect(x + 5, y - 9, 11, 6, '#f4f4ef'); lrect(x + 6, y - 12, 2, 3, '#f4f4ef'); lrect(x + 11, y - 12, 2, 3, '#f4f4ef'); lrect(x + 6, y - 11, 7, 5, '#f4f4ef'); lrect(x + 7, y - 9, 1, 1, INK); lrect(x + 11, y - 9, 1, 1, INK); lrect(x + 9, y - 8, 1, 1, '#c0577a'); lrect(x + 15, y - 7 - Math.round(Math.sin(t * 2) + 1), 1, 4, '#f4f4ef'); },
+  // a filing cupboard, higher than some can reach
+  cupboard(th, x) { const { y } = th; lrect(x - 13, y - 58, 34, 58, INK); lrect(x - 12, y - 57, 32, 55, '#8a96a8'); lrect(x - 12, y - 57, 2, 55, '#b8c2ca'); for (let i = 0; i < 4; i++) { lrect(x - 12, y - 44 + i * 14, 32, 1, INK); lrect(x + 1, y - 51 + i * 14, 6, 2, INK); } },
+  // five thousand pages, growing
+  paperstack(th, x, t, age) { const { y, w = 60, high = 40 } = th; for (let i = 0; i < w / 15; i++) { const h = Math.round(Math.min(1, age / 2.6) * high * (1 - Math.abs(i - 1.4) * 0.22)); for (let r = 0; r < h; r++) lrect(x + i * 15 + (Math.floor(r / 5) * 3 + i) % 3, y - r, 13, 1, r % 5 ? '#f4f4ef' : '#b8c2ca'); lrect(x + i * 15, y, 14, 1, INK); } },
+  // a telephone that does not stop, and the one that only blinks
+  ringing(th, x, t) { const { y } = th, on = t * 1.4 % 1 < 0.6; if (on) for (let i = 1; i < 4; i++) for (const s of [-1, 1]) lrect(x + s * (i * 4 + (Math.sin(t * 40) > 0 ? 1 : 0)), y - i * 2, 1, 3 + i, '#f2c230'); },
+  blinklamp(th, x, t) { const { y } = th, on = t * 1.6 % 1 < 0.5; lrect(x, y - 4, 12, 4, INK); lrect(x + 1, y - 3, 10, 2, '#4a5160'); lrect(x + 8, y - 3, 2, 2, on ? '#ff4a4a' : '#5a2226'); if (on) lrect(x + 6, y - 6, 6, 6, 'rgba(255,74,74,0.28)'); },
+  // everything that stood near the door, now in front of it
+  barricade(th, x) { const { y } = th; for (const [dx, dy, w, h, c] of [[0, 0, 26, 22, '#8a96a8'], [3, 22, 22, 17, '#c08a52'], [24, 0, 14, 14, '#4d6a8a'], [22, 14, 15, 12, '#b57f48']]) { lrect(x + dx, y - dy - h, w, h, INK); lrect(x + dx + 1, y - dy - h + 1, w - 2, h - 2, c); lrect(x + dx + 2, y - dy - Math.round(h / 2), w - 4, 1, 'rgba(0,0,0,0.3)'); } for (let i = 0; i < 24; i++) lrect(x + 2 + i, y - 40 - Math.round(i / 3), 2, 2, i % 6 ? '#8a6238' : INK); },
+  // the hollow behind the cistern: bare brick, a lamp, and room for one
+  hideout(th, x, t) { const { y, w = 56 } = th; lrect(x, y - 58, w, 58, INK); lrect(x + 2, y - 56, w - 4, 54, '#4a3d3a'); for (let r = 0; r < 9; r++) for (let i = 0; i < w / 10 - 1; i++) lrect(x + 3 + i * 10 + r % 2 * 4, y - 55 + r * 6, 8, 4, (i + r) % 4 ? '#5c4a44' : '#66524a'); lrect(x + 2, y - 4, w - 4, 2, '#2c2522'); lrect(x + w / 2, y - 56, 1, 8, INK); const g = Math.sin(t * 3) > -0.96; lrect(x + w / 2 - 2, y - 48, 5, 5, g ? '#ffe9a8' : '#8a7a58'); if (g) { lrect(x + w / 2 - 12, y - 46, 25, 42, 'rgba(255,220,140,0.10)'); lrect(x + w / 2 - 7, y - 46, 15, 42, 'rgba(255,220,140,0.10)'); } for (let i = 0; i < 4; i++) { lrect(x + 5, y - 7 - i * 3, 11, 3, INK); lrect(x + 6, y - 6 - i * 3, 9, 1, ['#e0453a', '#5aa9ff', '#f2c230', '#5fb85a'][i]); } },
+  // a cat on a branch, and what she has to say about it
+  poster(th, x, t, age) { const { y } = th, drop = age < 0.3 ? 2 : 0; lrect(x, y + drop, 30, 38, INK); lrect(x + 1, y + 1 + drop, 28, 36, '#8fc7ee'); lrect(x + 1, y + 8 + drop, 28, 3, '#6b3f24'); lrect(x + 11, y + 6 + drop, 2, 6, '#b5633a'); lrect(x + 17, y + 6 + drop, 2, 6, '#b5633a'); const s = Math.round(Math.sin(t * 1.6)); lrect(x + 10, y + 12 + drop, 10, 7, '#d98a4a'); lrect(x + 10, y + 10 + drop, 2, 2, '#d98a4a'); lrect(x + 18, y + 10 + drop, 2, 2, '#d98a4a'); lrect(x + 12, y + 14 + drop, 2, 2, INK); lrect(x + 16, y + 14 + drop, 2, 2, INK); lrect(x + 14, y + 17 + drop, 2, 1, '#c0577a'); lrect(x + 11 + s, y + 19 + drop, 8, 8, '#d98a4a'); lrect(x + 12 + s, y + 27 + drop, 2, 3, '#b5633a'); lrect(x + 16 + s, y + 27 + drop, 2, 3, '#b5633a'); lrect(x + 1, y + 31 + drop, 28, 6, '#f4f4ef'); lrect(x + 4, y + 33 + drop, 8, 2, INK); lrect(x + 14, y + 33 + drop, 3, 2, INK); lrect(x + 19, y + 33 + drop, 7, 2, INK); },
+  // the little box on the wall with the numbers everybody argues about
+  thermostat(th, x, t, age) { const { y, warm } = th, up = warm !== undefined && age > warm; lrect(x, y - 14, 18, 14, INK); lrect(x + 1, y - 13, 16, 12, '#e9e4d6'); lrect(x + 3, y - 11, 12, 6, '#1d2a22'); const c = up ? '#ffb04a' : '#8fe0ee', n = up ? 4 : 1; for (let i = 0; i < 5; i++) lrect(x + 4 + i * 2, y - 7 - (i <= n ? i % 3 + 1 : 0), 1, i <= n ? i % 3 + 2 : 1, c); lrect(x + 4, y - 4, 3, 2, '#5aa9ff'); lrect(x + 11, y - 4, 3, 2, '#e0453a'); },
+  // music in the air, over the speakers
+  tune(th, x, t) {
+    const { y, w = 60 } = th;
+    for (let i = 0; i < 6; i++) { const k = (t * 0.28 + i / 6) % 1, px = Math.round(x + (i % 2 ? w : 0) + (i * 7 % 9) + Math.sin(t * 2 + i) * 3), py = Math.round(y - k * 26), a = (0.9 * (1 - k)).toFixed(2), c = `rgba(${['246,226,122', '244,154,200', '143,224,238'][i % 3]},${a})`; lrect(px + 2, py - 5, 1, 6, c); lrect(px, py, 3, 2, c); if (i % 2) lrect(px + 3, py - 5, 2, 2, c); }
+  },
+  // beer that is nearly all froth: it heaps up on the counter and runs down it
+  foam(th, x, t, age) {
+    const { y, w = 20, falls = 17, col: [c, hi, edge] = ['#f4f4ef', '#ffffff', '#f6dc8a'] } = th, g = Math.min(1, age / 2.6);
+    for (let i = 0; i < w; i += 3) { const h = Math.round((3 + (i * 7 % 5)) * g); lrect(x + i, y - h, 4, h, c); lrect(x + i + 1, y - h - (Math.floor(t * 4 + i) % 3 ? 0 : 1), 2, 1, hi); }
+    for (const [d, s, far] of [[2, 1, 0.7], [6, 0.8, 1], [11, 0.6, 0.5], [14, 0.5, 0.85]]) { const h = Math.round(falls * far * Math.max(0, Math.min(1, (age - 1) * s))); lrect(x + d, y, 2, h, c); lrect(x + d, y + h - 1, 2, 1, edge); }
+  },
+  // what flies at a buffet once words are not enough, over `w` and back
+  food(th, x, t) { const { y, w = 40 } = th; for (let i = 0; i < 7; i++) { const k = (t * 0.9 + i / 7) % 1, f = i % 2 ? k : 1 - k, px = Math.round(x + f * w), py = Math.round(y - Math.sin(k * Math.PI) * (14 + i % 3 * 5)); lrect(px, py, 3, 3, INK); lrect(px + 1, py + 1, i % 3 ? 2 : 1, 1, ['#8fbf6a', '#b8504a', '#f4f4ef'][i % 3]); } },
+  // a carpet somebody will have to pay for
+  rug(th, x) { const { y, w = 60 } = th; lrect(x + 2, y - 5, w - 4, 1, '#cfc9b8'); lrect(x, y - 4, w, 9, '#cfc9b8'); lrect(x + 1, y - 3, w - 2, 7, '#f1eee4'); for (let i = 0; i < w; i += 3) { lrect(x + i, y + 5, 1, 1, '#cfc9b8'); } },
+  // the red dot of a laser pointer somebody else has
+  dot(th, x, t) { const { y, w = 60, h = 24 } = th, px = Math.round(x + w * (0.5 + 0.5 * Math.sin(t * 2.3) * Math.cos(t * 0.7))), py = Math.round(y + h * (0.5 + 0.5 * Math.sin(t * 3.1))); lrect(px, py, 2, 2, '#ff3a3a'); lrect(px - 1, py, 4, 1, 'rgba(255,58,58,0.4)'); },
   // flames on top of something, `w` wide and `h` high
   fire(th, x, t) {
     const { y, w = 24, h = 16 } = th;
@@ -125,8 +241,14 @@ export const EFFECTS = {
     const lies = Math.min(n, Math.floor(age * 4)); for (let i = 0; i < lies; i++) note(Math.round(x + (i * 61 % w)), y + (i * 7 % 13), i);
     for (let i = 0; i < n; i++) { const k = (age * 0.34 + (i * 37 % 29) / 29) % 1; if (age * 0.34 + (i * 37 % 29) / 29 < 1) continue; note(Math.round(x + (i * 43 % w) + Math.sin(t * 3 + i) * 5), Math.round(50 + (y - 50) * k), i); }
   },
+  // coloured paper, coming down over `w`; `blocks` for the stones of a toy
+  confetti(th, x, t, age) {
+    const { y, w = 120, n = 36, top = 46, blocks } = th, cols = ['#e0453a', '#f2c230', '#5aa9ff', '#5fb85a', '#f49ac8', '#f4f4ef'], a = blocks ? 4 : 2, b = blocks ? 3 : 1;
+    for (let i = 0; i < n; i++) { const k = age * 0.42 + (i * 37 % 29) / 29, on = k % 1, px = Math.round(x + i * 47 % w + Math.sin(t * 3 + i) * (blocks ? 1 : 4)); if (k < 1 && i % 3) { if (age < 0.2) continue; } lrect(px, Math.round(top + (y - top) * on), a, b, cols[i % 6]); }
+    for (let i = 0; i < Math.min(n, age * 5); i++) lrect(Math.round(x + i * 53 % w), y + i * 5 % 7, a, b, cols[i % 6]);
+  },
   // what a shredder leaves: strips lying over `w`, and more on their way out
-  snippets(th, x, t, age) { const { y, w = 40, n = 24 } = th, c = ['#f4f4ef', '#e1e8ee', '#f2e27a', '#ffffff']; for (let i = 0; i < n; i++) lrect(Math.round(x + i * 37 % w), y - (i * 5 % 7), 2 + i % 2, 1, c[i % 4]); for (let i = 0; i < 6; i++) { const k = (age * 0.7 + i / 6) % 1; lrect(Math.round(x + w * 0.5 + Math.sin(i * 2.4) * k * w * 0.5), Math.round(y - 22 + k * 22 - Math.sin(k * Math.PI) * 10), 2, 1, c[i % 4]); } },
+  snippets(th, x, t, age) { const { y, w = 40, n = 24, inks: c = ['#f4f4ef', '#e1e8ee', '#f2e27a', '#ffffff'] } = th; for (let i = 0; i < n; i++) lrect(Math.round(x + i * 37 % w), y - (i * 5 % 7), 2 + i % 2, 1, c[i % 4]); for (let i = 0; i < 6; i++) { const k = (age * 0.7 + i / 6) % 1; lrect(Math.round(x + w * 0.5 + Math.sin(i * 2.4) * k * w * 0.5), Math.round(y - 22 + k * 22 - Math.sin(k * Math.PI) * 10), 2, 1, c[i % 4]); } },
   // wind through the room: streaks, and paper in it
   wind(th, x, t) { const { y, w = 120, dir = -1, snow } = th; for (let i = 0; i < 9; i++) { const k = (t * 0.8 + i / 9) % 1, px = Math.round(dir < 0 ? x + w - k * w : x + k * w), py = y - 70 + (i * 23 % 62); lrect(px, py, 9, 1, 'rgba(235,245,255,0.55)'); if (snow && i % 2) lrect(px + 4, py + 3, 1, 1, '#ffffff'); } for (let i = 0; i < (th.paper ?? 2); i++) { const k = (t * 0.55 + i / 2) % 1; lrect(Math.round(dir < 0 ? x + w - k * w : x + k * w), Math.round(y - 30 - Math.sin(k * 9) * 12), 7, 5, '#8a8f99'); lrect(Math.round(dir < 0 ? x + w - k * w : x + k * w) + 1, Math.round(y - 30 - Math.sin(k * 9) * 12) + 1, 5, 3, '#f4f4ef'); } },
   // ---------- at the other end of the line (src/staging/acts-calls.js) ----------
@@ -139,6 +261,8 @@ export const EFFECTS = {
     lrect(x + 8, y + 9, 1, 11, '#f2802b'); lrect(x + 10, y + 9, 1, 12, '#3f7fd0'); lrect(x + 5, y + 19, 10, 9, INK); lrect(x + 6, y + 20, 8, 7, '#f4f4ef'); lrect(x + 8, y + 22, 4, 3, INK);
     for (let i = 0; i < 6; i++) lrect(x - 4 + i * 5 + (i * 3 % 4), th.floorY ?? y + 48, 3, 2, i % 2 ? '#b5572e' : '#d6d0c2');
   },
+  // a paper plane, out over the railing and down to the car park
+  glider(th, x, t, age) { const k = age * 34, py = Math.round(th.y + Math.sin(age * 2.2) * 5 + age * age * 1.2), px = Math.round(x + k); lrect(px, py, 10, 3, INK); lrect(px + 1, py + 1, 8, 1, '#f4f4ef'); lrect(px + 1, py - 2, 5, 2, INK); lrect(px + 2, py - 1, 3, 1, '#e1e8ee'); },
   // tinfoil, crumpled round something `w` by `h`: it glitters
   foil(th, x, t) { const { y, w = 16, h = 8 } = th; lrect(x, y - h, w, h, INK); for (let r = 1; r < h - 1; r++) for (let c = 1; c < w - 1; c++) lrect(x + c, y - h + r, 1, 1, ['#e9eef2', '#b8c2ca', '#cfd6dd', '#98a3ad'][(r * 5 + c * 3 + (r * c % 3)) % 4]); const g = Math.floor(t * 1.5) % (w - 4); lrect(x + 2 + g, y - h + 2, 2, 1, '#ffffff'); lrect(x + 3, y - h - 2, 4, 2, '#b8c2ca'); },
   // flat boxes out of the oven, `n` of them, and what rises from them

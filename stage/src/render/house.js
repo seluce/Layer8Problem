@@ -54,6 +54,9 @@ export const MARTEN_SHOWS = 3, MARTEN_ODDS = 80;
  *  them (staging/displays.js): all red, all green, none, or anyhow. */
 const RACK_LAMPS = { red: [['#ff5a4a', '#6a1d17'], ['#ff5a4a', '#6a1d17']], green: [['#5dff8a', '#5dff8a'], ['#5dff8a', '#5dff8a']], dead: [['#14161b', '#14161b'], ['#14161b', '#14161b']], wild: [['#ff5a4a', '#5dff8a'], ['#f2a23a', '#ff5a4a']] };
 const RACK_GLOW = { red: '255,90,74', dead: null };
+// whoever stands behind the canteen's counter, or behind the DJ's desk, is
+// not seen in the floor in front of it
+const behindSomething = (p, f) => f === 'eg' && p.y < 123 && (p.x < 138 || (GALA.on && p.x > 190 && p.x < 236));
 export function drawFloorLive(f, t) {
   const storey = STOREYS[f], [left, right] = RACK_LAMPS[ACT.shows.racks] ?? [['#5dff8a', '#1f5a32'], ['#f2a23a', '#5a3a10']];
   for (const [x, room] of storey.lamps) lrect(x - 26, 47, 52, 2, houseLampOn(f, room) ? '#fffbe6' : '#7d848f');
@@ -112,9 +115,10 @@ export function drawFloorLive(f, t) {
   // a piece a trace draws in its own state is left out (render/marks.js)
   const gone = replacedPieces();
   const items = (gala ? galaItems() : storey.items.filter(it => !gone.has(it.piece))).map(it => [it.y, () => drawItem(it, extras.length ? [...people, ...extras] : people)]);
-  if (gala) for (const s of STAFF) items.push([s.y, () => drawChar(s, t)]);
+  // (a script that has one of the two act has them in its own hands)
+  if (gala) for (const s of STAFF) if (!hooks.actPlays?.(s.id)) items.push([s.y, () => drawChar(s, t)]);
   const walkers = walkersOn(f).filter(w => shown(w) > 0);
-  glossFloor(f, [...people, ...walkers, ...extras].filter(p => onFeet(p) && shown(p) >= 1), t, X_LEFT, FLOOR_Y[f] - Y_TOP);
+  glossFloor(f, [...people, ...walkers, ...extras].filter(p => onFeet(p) && shown(p) >= 1 && !behindSomething(p, f)), t, X_LEFT, FLOOR_Y[f] - Y_TOP);
   for (const w of walkers) items.push([depthOf(w), () => faintly(shown(w), () => drawChar(w, t))]);
   for (const p of people) items.push([depthOf(p) + (p.sit ? 0 : 0.2), () => faintly(shown(p), () => drawChar(p, t))]);
   // a rare moment of this floor, among its furniture and people (render/moments.js)
@@ -123,6 +127,8 @@ export function drawFloorLive(f, t) {
   items.push(...markItems(f, t));
   // what an event brings with it for as long as it stands (art/site.js)
   items.push(...(hooks.actItems?.(f, t) ?? []));
+  // and what goes on there between two scenes, in the game (sim/goings.js)
+  items.push(...(hooks.goingItems?.(f, t) ?? []));
   if (f === 'eg') items.push([0, () => drawTimeClock()]);
   // the light in room 1.14, on the wall behind whoever passes
   if (f === 'og1') items.push([0, () => room114(t)]);
@@ -246,6 +252,7 @@ export function houseLights(v, t = 0) {
     if (f === 'og2') continue;
     for (const [x, room] of STOREYS[f].lamps) if (houseLampOn(f, room)) lamps.push({ x, y: worldY(f, 54), r: 150, cut: 0.9, glow: 0.07, c: '255,244,214' });
     if (f === 'eg' && GALA.on) for (const l of galaLights(t)) lamps.push({ ...l, y: worldY(f, l.y) });
+    for (const l of hooks.actLights?.(f, t) ?? []) lamps.push({ ...l, y: worldY(f, l.y) });
     if (f === 'ug' && RACK_GLOW[ACT.shows.racks] !== null) for (const x of RACK_X) lamps.push({ x: x + 13, y: worldY(f, 92), r: 24, cut: 0.45, glow: 0.12, c: RACK_GLOW[ACT.shows.racks] ?? '93,255,138' });
     if (f === 'og1') lamps.push({ x: ROOM_114.x + 13, y: worldY(f, 110), r: 26, cut: 0.6, glow: 0.2, c: '255,226,150' });
   }

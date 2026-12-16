@@ -44,6 +44,8 @@ import { findEventById } from './recipe.js';
  *   stagePick()        which option or result was taken (chooseOption,
  *                      handleChainChoice, handlePhoneChoice), or an
  *                      emergency run out
+ *   stageNode()        a chain's next step              (handleChainChoice,
+ *                                                        handlePhoneChoice)
  *   stageAnswer()      the answer, with its numbers     (resolveTerminal,
  *                      handlePhoneChoice)
  *   stageFollow()      what the terminal now shows      (_setTerminal, and
@@ -295,6 +297,18 @@ export const stage = {
      *  whose clock ran out. Read once by stageAnswer(). */
     stagePick: function(pick) {
         stageRun.pick = pick;
+    },
+
+    /** A chain has gone on to its next step, in the terminal or on the
+     *  telephone: the stage plays what that one tells. */
+    stageNode: function(node) {
+        const run = stageRun;
+        run.pick = null;
+        run.answer = [run.open ?? this.state.currentEventId, 'node', { node }];
+        if (!run.day || !run.open) return;
+        try {
+            run.mod.gameStage.event('node', run.open, { node });
+        } catch (err) { console.error('The stage missed a step:', err); }
     },
 
     /**

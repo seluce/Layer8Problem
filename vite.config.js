@@ -30,7 +30,18 @@ export default defineConfig({
         // The game data is roughly 1.2 MB of prose split across eight pools that
         // load on demand. Vite warns about chunk size by default; that warning
         // is noise here because the split is deliberate.
-        chunkSizeWarningLimit: 800
+        chunkSizeWarningLimit: 800,
+
+        // The stage's scripts (stage/src/staging/acts-*.js) grow with every
+        // pool. Each one gets a file of its own: the stage's chunk stays the
+        // size of its code, and a rewritten scene costs the player one pool.
+        rolldownOptions: {
+            output: {
+                codeSplitting: {
+                    groups: [{ name: id => /staging\/(acts-[\w-]+)\.js$/.exec(id)?.[1], test: /stage\/src\/staging\/acts-/ }]
+                }
+            }
+        }
     },
 
     server: {

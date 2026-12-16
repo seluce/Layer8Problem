@@ -11,7 +11,7 @@ import { cam, camT, cut, fade, setCam } from './live.js';
 // house: the whole building, every floor stacked (variant A); the others look at the IT floor
 export const VIEWS = { house: [450, 0, 0.1226], all: [450, 95, 0.36], kitchen: [150, 104, 1.08], corridor: [410, 104, 1.35], it: [712, 104, 0.9], mueller: [700, 118, 2.2] };
 export function updateView(dt) {
-  if (fade.dir > 0) { fade.v += dt / fade.out; if (fade.v >= 1) { fade.v = 1; fade.dir = -1; const cb = fade.cb; fade.cb = null; if (cb) cb(); } }
+  if (fade.dir > 0) { fade.v += dt / fade.out; if (fade.v >= 1) { fade.v = 1; fade.dir = -1; const cb = fade.cb; fade.cb = null; fade.keep = false; if (cb) cb(); } }
   else if (fade.dir < 0) { fade.v -= dt / fade.in; if (fade.v <= 0) { fade.v = 0; fade.dir = 0; } }
   director.idle(dt);
   const k = 1 - Math.exp(-camT.k * dt);

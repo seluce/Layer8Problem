@@ -137,7 +137,9 @@ check('every place a scene walks to exists', () => {
   // all of src/: the traces carry most of the scenes since 1d
   const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith('.js') ? [`${d}/${e.name}`] : []);
   const missing = []; let seen = 0;
-  for (const f of walk('src')) for (const m of readFileSync(f, 'utf8').matchAll(/\['go', '(\w+)'/g)) { seen++; if (!SP[m[1]]) missing.push(`${f}: ${m[1]}`); }
+  // the house's own errands (sim/goings.js) go through planTo, on any floor
+  const anyFloor = new Set(['src/sim/goings.js']);
+  for (const f of walk('src')) for (const m of readFileSync(f, 'utf8').matchAll(/\['go', '(\w+)'/g)) { seen++; if (!(anyFloor.has(f) ? PLACES : SP)[m[1]]) missing.push(`${f}: ${m[1]}`); }
   assert.deepEqual(missing, []);
   assert.ok(seen > 100, `only ${seen} walks found: is the pattern still right?`);
 });

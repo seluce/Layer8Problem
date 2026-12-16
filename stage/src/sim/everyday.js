@@ -38,6 +38,7 @@ let everyDice = rng(1);
 export const resetEveryday = (seed = Math.floor(Math.random() * 2 ** 31)) => {
   everyDice = rng(seed);
   Object.assign(EVERY, { clock: 0, next: {}, talks: [], visits: [], nextVisit: 6 + everyDice() * 10, nextMeet: 2, wc: null, done: {}, log: [] });
+  return seed;
 };
 const spell = (a, b) => a + everyDice() * (b - a);
 const oneOf = list => list[Math.floor(everyDice() * list.length)];
@@ -172,7 +173,9 @@ const floorOfP = p => (p.floor ?? 'og2');
 const reachable = p => p.visible && !p.off && !p.inElev && !p.inCab && !p.wc && !heldNow(p);
 const speakUp = (p, s) => { p.talk = s; p.talkTo = EVERY.clock + s; };
 const bubble = (p, kind, s = 2) => { p.emote = kind; p.emoteT = s; p.emoteAge = 0; p.emoteReal = false; };
-const gesturing = (p, pose, s) => { if (p.path.length) return; p.gest = pose; p.gestT = s; p.gestProp = null; };
+// a hand that holds something keeps it: most gestures are drawn empty-handed,
+// and a mug or a cake would vanish for as long as one lasts
+const gesturing = (p, pose, s) => { if (p.path.length || p.prop) return; p.gest = pose; p.gestT = s; p.gestProp = null; };
 function stepTalks() {
   for (const t of EVERY.talks) {
     const { a, b } = t;

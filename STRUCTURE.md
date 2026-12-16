@@ -718,6 +718,18 @@ all the same: `stage/src/sim/everyday.js` has them look at their phones, fetch
 coffee, talk and go to the toilet, with dice of its own. It runs in the game
 only, so the stage's recorded days never see it.
 
+**Things that happen to the house** (`stage/src/sim/goings.js`, drawn by
+`render/goings.js`), on the same terms: in the game only, with dice of their
+own, and never while a scene stands. Once a morning a parcel van backs up to
+the door, the driver brings two to four parcels to the desk and Gabi signs;
+she takes them to her corner, and Egon later puts one down beside a desk on
+each floor. Dr. Wichtig putts on his green, and now and then somebody gets a
+visitor, who asks at the desk, waits on the bench and is fetched. The
+decisions follow the frame (`tickGoings`) and the walking the house's step
+(`stepGoings`), so a leap or a jump begins none. A scene on a floor winds up
+what plays there (`endGoingsOn`), and the end of the day all of it.
+`stage/tools/bench/goings.test.mjs` holds each.
+
 **The morning and the start screen.** While the boot lines run and the morning
 screen stands there, Müller comes to work (`stage/src/sim/arrival.js`): from
 his car past Gabi to the time clock, and up in the lift. The morning screen

@@ -5,7 +5,10 @@ import { ACT, actExtras, actThings, thingMoves, thingX } from '../sim/acts.js';
 import { HAIR, INK, PAL, TORSO, lx } from './sprites.js';
 import { depthOf, drawChar, drawEmote } from './figures.js';
 import { PATIO, lrect, patioPane, patioView } from './furniture.js';
+import { signWidth, text3 } from './rooms.js';
+import { tx } from '../core/text.js';
 import { env } from '../sim/state.js';
+import { GALA } from '../sim/gala.js';
 import { phase } from '../sim/world.js';
 import { look } from './cast.js';
 import { dressVoices } from './voices.js';
@@ -47,6 +50,12 @@ export function dressActs() {
   dressSite(); dressVoices();
   if (PAL.influencer) return;
   look('influencer', { hair: 'markus', torso: 'kevin', pal: { ...PAL.kevin, H: '#e9d27a', h: '#c9ad4a', R: '#ef5fa8', r: '#c93f86', W: '#ffffff', P: '#23262d', p: '#17181c', K: '#f4f4ef', k: '#c2c8d2', arm: '#ef5fa8', armF: '#c93f86' } });
+  // the meetings: the boss of the department, the two consultants who are
+  // women, and the one on his first day, in a suit he has yet to grow into
+  look('chef', { hair: 'wichtig', torso: 'mueller', pal: { ...PAL.mueller, H: '#7a6a58', h: '#5c4f41', J: '#5a4a6a', j: '#463a54', W: '#f4f4ef', T: '#d9a441', P: '#3a3444', p: '#2b2633', arm: '#5a4a6a', armF: '#463a54' } });
+  look('vogl', { hair: 'gabi', torso: 'elster', pal: { ...PAL.elster, H: '#23262d', h: '#15171c', J: '#4a5160', j: '#373d4a', W: '#f4f4ef', P: '#23262d', p: '#15171c', arm: '#4a5160', armF: '#373d4a' } });
+  look('kienzle', { hair: 'elster', torso: 'elster', pal: { ...PAL.elster, H: '#d9b86a', h: '#b5954a', J: '#8a2f45', j: '#6b2335', W: '#f4f4ef', P: '#2f3540', p: '#22272f', arm: '#8a2f45', armF: '#6b2335' } });
+  look('lohmann', { hair: 'mueller', torso: 'mueller', pal: { ...PAL.mueller, H: '#d9783a', h: '#b55c26', J: '#2b3a5c', j: '#1f2b45', W: '#f4f4ef', T: '#8fa9c9', P: '#2b3a5c', p: '#1f2b45', arm: '#2b3a5c', armF: '#1f2b45' } });
   look('officer', { hair: 'kevin', torso: 'mueller', pal: { ...PAL.mueller, H: '#3a2a1e', h: '#2a1e14', C: '#1f2f55', c: '#17233f', B: '#17233f', J: '#24365f', j: '#1a2847', W: '#cfe0f0', T: '#1a2847', P: '#1f2b45', p: '#17203a', K: '#15171c', k: '#0b0c10', arm: '#24365f', armF: '#1a2847' } });
 }
 
@@ -116,6 +125,23 @@ export const SITE_THINGS = {
     F(82, y - 42, 14, 4, INK); F(83, y - 41, 6, 2, lit ? '#5aa9ff' : '#1f3f7a'); F(89, y - 41, 6, 2, lit ? '#1f3f7a' : '#5aa9ff');
     for (const d of [12, 50, 84]) wheel(F, d, y, turn);
   },
+  // a car, 66 long: `col`, and on its roof a taxi's sign or the blue lights
+  car(th, x, t) {
+    const { y, dir = 1, col = '#8a3a3a', roof } = th, F = facing(x, 66, dir), turn = thingMoves(th) ? thingX(th) / 4 * dir : 0, lit = Math.floor(t * 2) % 2;
+    F(12, y - 30, 39, 13, INK); F(13, y - 29, 37, 12, col); F(16, y - 27, 14, 9, '#8fb3c8'); F(33, y - 27, 14, 9, '#8fb3c8'); F(17, y - 27, 4, 2, '#cfe3f0');
+    F(0, y - 19, 66, 14, INK); F(1, y - 18, 64, 12, col); F(1, y - 12, 64, 1, 'rgba(0,0,0,0.25)'); F(62, y - 16, 3, 4, '#f6e27a'); F(1, y - 16, 2, 4, '#d94141');
+    if (roof === 'taxi') { F(25, y - 35, 13, 6, INK); F(26, y - 34, 11, 4, '#f6e27a'); }
+    if (roof === 'police') { F(1, y - 15, 64, 3, '#2f5fa8'); F(25, y - 34, 14, 5, INK); F(26, y - 33, 6, 3, lit ? '#5aa9ff' : '#1f3f7a'); F(32, y - 33, 6, 3, lit ? '#1f3f7a' : '#5aa9ff'); }
+    for (const d of [9, 46]) wheel(F, d, y, turn);
+  },
+  // a delivery van, 76 long, with whose it is on its side
+  van(th, x, t) {
+    const { y, dir = 1, col = '#e9ecef', ink = '#4a3a28', stripe = '#c0884a' } = th, label = th.label ?? tx('sign.van'), F = facing(x, 76, dir), turn = th.turn !== undefined ? th.turn * dir : thingMoves(th) ? thingX(th) / 4 * dir : 0;
+    F(0, y - 37, 58, 31, INK); F(1, y - 36, 56, 29, col); F(57, y - 27, 19, 21, INK); F(58, y - 26, 17, 19, col); F(62, y - 24, 11, 8, '#9fc6e0');
+    F(1, y - 13, 74, 2, stripe); F(73, y - 14, 3, 4, '#f6e27a'); F(0, y - 16, 2, 4, '#d94141');
+    text3(lx, label, x + (dir < 0 ? 47 : 29) - Math.floor(signWidth(label) / 2), y - 28, ink);
+    for (const d of [8, 56]) wheel(F, d, y, turn);
+  },
   // five centimetres of it, with a cone on either side
   pothole(th, x) { const { y } = th; lrect(x, y - 1, 5, 2, '#2a2d33'); lrect(x + 1, y - 1, 3, 1, '#14161b'); },
   cone(th, x) { const { y } = th; lrect(x, y - 2, 9, 2, INK); lrect(x + 2, y - 9, 5, 8, INK); lrect(x + 3, y - 8, 3, 7, '#f2802b'); lrect(x + 3, y - 6, 3, 2, '#f4f4ef'); lrect(x + 3, y - 10, 3, 2, INK); },
@@ -158,6 +184,30 @@ export const SITE_THINGS = {
     for (let i = 0; i < 46; i++) { const dy = y + Math.round(Math.sin(i / 5) * 2); lrect(x + i, dy + 2, 1, 1, 'rgba(0,0,0,0.25)'); lrect(x + i, dy, 1, 2, i % 9 === 0 ? lit : col); }
     if (th.taped) for (const d of [4, 18, 32]) for (let i = 0; i < 9; i++) { const dy = y - 4 + i; lrect(x + d + (i >> 1), dy, 8, 1, i === 0 || i === 8 ? '#6d7480' : i % 3 ? '#b4bac2' : '#9aa1ab'); }
   },
+  // a food truck, 96 long: somebody (`cook`) behind the hatch, its awning out
+  foodtruck(th, x, t) {
+    const { y, dir = 1, cook = 'hipster', body = '#4f9a6a', dark = '#3a7a52' } = th, F = facing(x, 96, dir);
+    F(0, y - 48, 72, 40, INK); F(1, y - 47, 70, 38, body); F(1, y - 16, 70, 7, dark); F(8, y - 40, 40, 19, INK); F(9, y - 39, 38, 17, '#2a2622'); F(9, y - 39, 38, 2, '#f2c98a');
+    const q = { ...RIDER, id: cook, sit: false, x: Math.round(dir < 0 ? x + 96 - 22 : x + 22), y: y - 8, dir: -dir, pose: Math.sin(t * 0.7) > 0 ? 'tinker' : 'idle' }; drawInCab(q, t, dir < 0 ? x + 96 - 47 : x + 9, y - 39, 38, 17);
+    F(6, y - 22, 44, 3, INK); F(7, y - 21, 42, 1, '#e9ecef');
+    for (let i = 0; i < 8; i++) { F(4 + i * 6, y - 46, 6, 6, i % 2 ? '#f4f4ef' : '#e0453a'); F(4 + i * 6, y - 40, 6, 1, INK); }
+    F(53, y - 41, 14, 20, INK); F(54, y - 40, 12, 18, '#f4f4ef'); F(55, y - 38, 10, 2, '#e0453a'); for (let i = 0; i < 4; i++) F(55, y - 34 + i * 3, 6 + i * 3 % 4, 1, '#8a929c');
+    F(71, y - 40, 25, 32, INK); F(72, y - 39, 23, 30, body); F(76, y - 36, 17, 13, '#9fc6e0'); F(76, y - 36, 4, 13, '#c4e0f0'); F(72, y - 16, 23, 7, dark); F(93, y - 15, 3, 4, '#f6e27a');
+    for (const d of [10, 52, 78]) wheel(F, d, y, 0);
+  },
+  // the hot dog man's barrow under its umbrella
+  hotdogs(th, x, t) {
+    const { y } = th;
+    lrect(x + 20, y - 48, 2, 34, INK); for (let r = 0; r < 8; r++) for (let i = 0; i < 6; i++) { const w = 10 + r * 4; lrect(Math.round(x + 21 - w / 2 + i * w / 6), y - 52 + r, Math.ceil(w / 6), 1, i % 2 ? '#f4f4ef' : '#e0453a'); }
+    lrect(x, y - 44, 42, 1, INK); lrect(x, y - 23, 42, 17, INK); lrect(x + 1, y - 22, 40, 15, '#f2c230'); lrect(x + 1, y - 10, 40, 3, '#b98a1c'); lrect(x + 8, y - 18, 26, 5, '#d9a25f'); lrect(x + 10, y - 19, 22, 3, '#b5572e'); lrect(x + 13, y - 18, 3, 1, '#f2c230'); lrect(x + 21, y - 18, 3, 1, '#f2c230');
+    for (const d of [5, 28]) { lrect(x + d, y - 9, 9, 9, INK); lrect(x + d + 3, y - 6, 3, 3, '#9aa3ad'); }
+    for (let i = 0; i < 3; i++) { const k = (t * 0.6 + i / 3) % 1; lrect(x + 28 + i * 3, Math.round(y - 25 - k * 10), 2, 2, `rgba(236,241,246,${(0.5 * (1 - k)).toFixed(2)})`); }
+  },
+  // somebody in a parked car: what its windows show of them (`who`, x the car's)
+  incar(th, x, t) {
+    const { y, who = 'mueller', pose = 'sleep' } = th, q = { ...RIDER, id: who, x: x + (th.back ? 24 : 40), y: y + 3, dir: 1, pose };
+    drawInCab(q, t, x + (th.back ? 18 : 35), y - 23, 15, 7);
+  },
   box(th, x) { const { y } = th; lrect(x, y - 22, 28, 22, INK); lrect(x + 1, y - 21, 26, 20, '#c08a52'); lrect(x + 1, y - 15, 26, 2, '#9a6a3a'); lrect(x + 12, y - 21, 4, 20, '#d8b483'); lrect(x + 18, y - 9, 7, 6, '#f4f4ef'); }
 };
 const RIDER = { pose: 'idle', prop: null, path: [], walkT: 0, blink: 0, red: 0, bob: 0, lift: 0, sit: true, visible: true, emote: null, talk: 0 };
@@ -168,6 +218,16 @@ function drawInCab(q, t, x, y, w, h) {
   lx.save(); lx.beginPath(); lx.rect(Math.round(x), Math.round(y), w, h); lx.clip();
   drawChar(q, t);
   lx.restore();
+}
+
+// The evening outside and in the lounge is lit for the picture's sake, as a
+// film would: up to the scripts nobody could see who was standing there. And
+// whoever holds up a telephone for a light has one.
+const GALA_LIT = [[268, 100, 62], [312, 104, 58], [486, 92, 78], [556, 96, 84], [700, 108, 110], [804, 108, 110], [872, 100, 90]];
+export function actLights(floor) {
+  const held = [...ACT.players.map(a => [a.floor, a.p])].filter(([f, p]) => f === floor && p.visible && p.prop === 'torch').map(([, p]) => ({ x: p.x + 12 * p.dir, y: p.y - 18, r: 52, cut: 0.62, glow: 0.16, c: '226,238,255' }));
+  if (floor !== 'eg' || !GALA.on || !ACT.id) return held;
+  return GALA.dark ? held : [...held, ...GALA_LIT.map(([x, y, r]) => ({ x, y, r, cut: 0.6, glow: 0.04, c: '255,232,200' }))];
 }
 
 /** Everything the act has on this floor, by depth (render/live.js and

@@ -330,7 +330,7 @@ const hmNow = HOUSE.mueller;
 stage.event('open', 'srv_marder_4', { pool: 'server' });
 const blaschke = WK.WALKERS.blaschke;
 check('Herr Blaschke is brought on in the server room, facing Müller', () => {
-  assert.ok(blaschke.on && blaschke.floor === 'ug' && Math.abs(blaschke.x - P.placeOf('racks', 'srv_marder_4').x) <= 40 && !near(blaschke.x, hmNow.x, 4), `Blaschke ${blaschke.on} ${blaschke.floor} ${blaschke.x}`);
+  assert.ok(blaschke.on && blaschke.floor === 'ug' && roomAt('ug', blaschke.x) === 'server' && !near(blaschke.x, hmNow.x, 4), `Blaschke ${blaschke.on} ${blaschke.floor} ${blaschke.x}`);
   assert.deepEqual([hmNow.floor, hmNow.state, Math.sign(blaschke.x - hmNow.x), blaschke.dir], ['ug', 'scene', hmNow.dir, -hmNow.dir], JSON.stringify([hmNow.floor, hmNow.state, hmNow.x, hmNow.dir, blaschke.x, blaschke.dir]));
   assert.deepEqual(WK.walkersOn('ug').map(w => w.walkOn), ['blaschke']);
 });
@@ -350,9 +350,13 @@ stage.event('close', 'srv_door_stuck_2a');
 
 // ---------- a row of racks, and something to do there ----------
 // "at the racks" is six racks: a story takes one of them by its id and keeps
-// it for all its steps, the next story stands at another
+// it for all its steps, the next story stands at another. The row serves a
+// scene without a script of its own; every scene of the server pool is played
+// now, so the row is tried on scenes the bench makes up and takes away again
 {
   const { STAGING } = await import('../../src/staging/index.js');
+  const BENCH = Array.from({ length: 24 }, (_, i) => `srv_bench${String.fromCharCode(97 + i)}_1`);
+  for (const id of BENCH) STAGING.server[id] = { at: 'racks' };
   // the art needs a canvas to load, so the racks are read where they are written
   const RACK_X = JSON.parse(readFileSync(new URL('../../src/art/floors.js', import.meta.url), 'utf8').match(/export const RACK_X = (\[[^\]]+\]);/)[1]);
   const atRacks = Object.entries(STAGING.server).filter(([, l]) => l.at === 'racks').map(([id]) => id);
@@ -362,10 +366,11 @@ stage.event('close', 'srv_door_stuck_2a');
     const by = {}; for (const id of atRacks) (by[P.storyOf(id)] ||= new Set()).add(P.placeOf('racks', id).x);
     assert.deepEqual(Object.entries(by).filter(([, xs]) => xs.size > 1).map(([k]) => k), []);
   });
-  check('the rack scenes of the server pool use every rack, none of them for more than a third', () => {
-    const n = {}; for (const id of atRacks) { const x = P.placeOf('racks', id).x; n[x] = (n[x] || 0) + 1; }
+  check('the stories of the server pool, put in the row, use every rack, none of them for more than a third', () => {
+    const stories = [...new Set(Object.keys(STAGING.server).map(P.storyOf))], n = {};
+    for (const s of stories) { const x = P.placeOf('racks', s).x; n[x] = (n[x] || 0) + 1; }
     assert.deepEqual(Object.keys(n).map(Number).sort((a, b) => a - b), P.PLACE_ROWS.racks, JSON.stringify(n));
-    assert.ok(Math.max(...Object.values(n)) <= atRacks.length / 3, JSON.stringify(n));
+    assert.ok(Math.max(...Object.values(n)) <= stories.length / 3, JSON.stringify(n));
   });
   check('a place that is no row stays where it is, and a row without an id is its middle', () => {
     assert.equal(P.placeOf('coffee', 'srv_marder_4'), PLACES.coffee); assert.equal(P.placeOf('racks'), PLACES.racks); assert.equal(P.placeOf('nowhere', 'x'), undefined);
@@ -405,6 +410,7 @@ stage.event('close', 'srv_door_stuck_2a');
     for (const id of ids) { stage.event('open', id, { pool: 'server' }); poses[HOUSE.mueller.pose] = (poses[HOUSE.mueller.pose] || 0) + 1; stage.event('close', id); }
     assert.ok(poses.type > ids.length / 2 && Object.keys(poses).every(k => SC.PLACE_POSES.rackFront.includes(k)), JSON.stringify(poses));
   });
+  for (const id of BENCH) delete STAGING.server[id];
 }
 
 // ---------- the telephone ----------

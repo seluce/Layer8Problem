@@ -543,6 +543,12 @@ export function drawInset(v, t) {
 // a cut: the picture dips to black, the callback moves the camera (or the
 // scene) unseen. `out` and `in` are its two halves in seconds; a cut that
 // passes time (src/embed.js leapStage) is slower than one that changes place.
+// A cut that must not be lost (`keep`: the leap, which closes the scene) is
+// not overwritten by another asked for while the picture goes dark: a shot
+// that ended in that moment took its place, and the scene stood on.
 export const CUT = { out: 0.12, in: 0.22 };
-export const fade = { v: 0, dir: 0, cb: null, ...CUT };
-export function cut(f, pace = CUT) { fade.dir = 1; fade.cb = f; fade.out = pace.out; fade.in = pace.in; }
+export const fade = { v: 0, dir: 0, cb: null, keep: false, ...CUT };
+export function cut(f, pace = CUT, keep = false) {
+  if (fade.dir > 0 && fade.keep && !keep) return;
+  Object.assign(fade, { dir: 1, cb: f, out: pace.out, in: pace.in, keep });
+}

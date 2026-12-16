@@ -83,6 +83,7 @@ export const ACTS_COFFEE = {
   },
   // between the second and the third floor
   cof_elevator_stuck_1: {
+    view: { x: 333, z: 1.9, y: 92 },
     shake: 0, play: { markus: [['pose', 'lean'], ['say', 2.6], ['gest', 'show', 1.6, 'phone'], ['say', 2], ['wait', 1], ['again']], mueller: [['emote', '!', 2], ['wait', 1], ['pose', 'reach'], ['wait', 1], ['pose', 'idle'], ['wait', 2], ['pose', 'cross'], ['wait', 3], ['again']] },
     after: { 1: { play: { mueller: [['pose', 'push'], ['wait', 1], ['say', 1.6], ['pose', 'lean'], ['emote', '...', 3], ['wait', 6]] } }, 2: { play: { markus: [['say', 3], ['gest', 'point', 1.6], ['say', 2.4], ['gest', 'show', 1.6, 'phone'], ['again']], mueller: [['pose', 'cross'], ['emote', 'zzz', 6], ['wait', 8], ['again']] } } }
   }

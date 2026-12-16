@@ -134,6 +134,22 @@ check('a scene without it hides nobody', () => {
   for (const p of [...Object.values(CH), ...housePeople()]) assert.equal(shownInScene(p, p.floor ?? 'og2'), 1, p.id);
 });
 
+console.log('\nThe people a script brings, and the ones who walk by');
+check('whoever a script has somebody play is not in the picture a second time', () => {
+  gameStage.startDay({ dayIndex: 2 }); jumpStage(150); gameStage.event('open', 'cof_elster_razzia_2b', { pool: 'coffee' }); run(0.5);
+  gameStage.event('answer', 'cof_elster_razzia_2b', { index: 1 }); run(0.5);
+  const real = housePeople().find(p => p.id === 'elster');
+  assert.deepEqual(['og2', 'ug'].map(f => shownInScene({ ...real }, f)), [0, 1]);
+  gameStage.event('close', 'cof_elster_razzia_2b'); run(1);
+  assert.equal(shownInScene({ ...real }, 'og2'), 1, 'and is there again after it');
+});
+check('who crosses in front of the people the text is about stays half there, who passes behind or beside them whole', () => {
+  gameStage.startDay({ dayIndex: 2 }); jumpStage(150);
+  openScene({ id: 'nothing', at: 'coffee', cast: ['kevin'] });
+  const { x, y } = SCENE.people.find(e => e.id === 'kevin').spot, at = (dx, dy) => shownInScene({ id: 'gabi', x: x + dx, y: y + dy }, 'og2');
+  assert.deepEqual([at(0, 8), at(0, -6), at(40, 8)], [0.3, 1, 1]);
+  closeScene();
+});
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
 process.exit(failures ? 1 : 0);

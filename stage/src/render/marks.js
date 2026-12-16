@@ -149,6 +149,19 @@ export function cream(hl, ht, x, U) {
   put(hl + 10, ht + 10, 2, 1, '#f4efe1'); put(hl + 11, ht + 11, 1, 1, '#f4efe1'); put(hl + 9, ht + 12, 1, 1, '#f4efe1');
   put(x + 1, U - 16, 2, 2, '#f4efe1'); put(x - 2, U - 12, 1, 1, '#f4efe1'); put(x + 3, U - 11, 1, 1, '#5a3a20');
 }
+// round the mouth: sugar that had to go down at once, or somebody's chocolate
+export function foam(hl, ht) { put(hl + 9, ht + 10, 3, 1, '#ffffff'); put(hl + 8, ht + 11, 4, 2, '#f4f4ef'); put(hl + 9, ht + 13, 2, 1, '#ffffff'); }
+export function choc(hl, ht, x, U) { put(hl + 8, ht + 10, 4, 1, '#5b3a24'); put(hl + 11, ht + 11, 1, 1, '#5b3a24'); put(hl + 8, ht + 12, 2, 1, '#5b3a24'); put(x - 1, U - 15, 2, 1, '#5b3a24'); }
+// a company shirt over what they wear: pink for the team, green for the planet
+function shirt(x, U, col, fold) { put(x - 5, U - 21, 10, 2, col); put(x - 5, U - 19, 10, 9, col); put(x - 5, U - 19, 1, 9, fold); put(x - 2, U - 21, 4, 1, '#ffffff'); put(x + 1, U - 16, 3, 2, '#ffffff'); }
+export function pinkpolo(hl, ht, x, U) { shirt(x, U, '#f49ac8', '#c0577a'); }
+export function greenpolo(hl, ht, x, U) { shirt(x, U, '#5fb85a', '#2f7a45'); }
+// two sizes too large, and IT SUPPORT across the chest
+export function hoodie(hl, ht, x, U) { put(x - 8, U - 21, 16, 14, INK); put(x - 7, U - 20, 14, 12, '#4d6a8a'); put(x - 7, U - 20, 2, 12, '#39506a'); put(x - 4, U - 22, 8, 2, '#39506a'); put(x - 3, U - 16, 8, 1, '#f4f4ef'); put(x - 3, U - 14, 6, 1, '#f4f4ef'); put(x - 2, U - 11, 6, 2, '#39506a'); }
+// what is left to put on when the suit is at the cleaner's
+export function sack(hl, ht, x, U) { put(x - 8, U - 21, 16, 17, INK); put(x - 7, U - 20, 14, 15, '#2c3340'); put(x - 5, U - 18, 2, 10, '#5a6472'); put(x + 2, U - 15, 1, 9, '#4a5160'); put(x - 4, U - 22, 8, 2, '#3a414c'); }
+// red in the face, up to the hairline
+export function red(hl, ht) { put(hl + 5, ht + 6, 7, 6, 'rgba(224,60,50,0.42)'); put(hl + 8, ht + 9, 3, 2, 'rgba(224,60,50,0.35)'); }
 // sunglasses indoors: the boss since the matrix screensaver and since the
 // video of 2018, Markus since the deal
 export function shades(hl, ht) {
@@ -159,7 +172,17 @@ export function soot(hl, ht, x, U) {
   put(x - 2, U - 17, 3, 2, '#2e2e33'); put(x + 2, U - 14, 2, 2, '#2e2e33'); put(x - 4, U - 12, 2, 1, '#2e2e33');
   put(hl + 4, ht + 3, 3, 1, '#2e2e33');
 }
-export const WEARS = { headphones, plaster, stain, tonerRims, scarf, polar, tonerFace, cream, shades, soot };
+// his tie round the head, its ends flying behind: the boss on the dance floor
+export function rambo(hl, ht) { put(hl + 1, ht + 3, 12, 3, INK); put(hl + 2, ht + 4, 11, 1, '#c0392b'); put(hl - 3, ht + 4, 5, 2, INK); put(hl - 2, ht + 4, 3, 1, '#c0392b'); put(hl - 2, ht + 6, 3, 4, INK); put(hl - 1, ht + 6, 1, 3, '#c0392b'); }
+// the yellow note with a smile somebody stuck on his forehead while he slept
+export function smiley(hl, ht) { put(hl + 6, ht + 1, 6, 6, INK); put(hl + 7, ht + 2, 4, 4, '#f6e25a'); put(hl + 7, ht + 3, 1, 1, INK); put(hl + 10, ht + 3, 1, 1, INK); put(hl + 8, ht + 5, 2, 1, INK); }
+// Müller's jacket, lent: too wide for her
+export function jacket(hl, ht, x, U) { put(x - 7, U - 20, 5, 13, INK); put(x - 6, U - 19, 3, 11, '#4d5a52'); put(x + 3, U - 20, 5, 13, INK); put(x + 4, U - 19, 3, 11, '#4d5a52'); put(x - 2, U - 20, 5, 2, '#4d5a52'); }
+// the neon vest of the fire officer nobody pays
+export function vest(hl, ht, x, U) { put(x - 6, U - 21, 12, 12, INK); put(x - 5, U - 20, 10, 10, '#d8f03a'); put(x - 1, U - 20, 2, 10, '#b8cc2a'); put(x - 5, U - 16, 10, 1, '#e9ecef'); put(x - 5, U - 12, 10, 1, '#e9ecef'); }
+// a smile the face cannot stop: a cramp since the canteen's gate
+export function grin(hl, ht) { put(hl + 7, ht + 9, 6, 3, INK); put(hl + 8, ht + 10, 4, 1, '#ffffff'); }
+export const WEARS = { headphones, plaster, stain, tonerRims, scarf, polar, tonerFace, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin };
 
 // the IT floor's canvas is drawn by render/live.js through the trace layers
 export const marks_draw = {

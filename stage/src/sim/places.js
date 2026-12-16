@@ -171,8 +171,8 @@ export const worldOf = p => p && { x: p.x, y: worldY(p.floor, p.y) };
 
 /** A place that is a row of the same thing. A scene takes one station of it
  *  by the story it belongs to, so a chain stays at its rack and the next
- *  story stands at another: the server pool alone plays 103 scenes "at the
- *  racks". By id only; `storyOf` drops the step a chain numbers its events
+ *  story stands at another. A played script wants one spot (`rackFront`), so
+ *  the row is for a scene without a script of its own. By id only; `storyOf` drops the step a chain numbers its events
  *  with (`srv_marder_4`, `srv_door_stuck_2a`). */
 export const PLACE_ROWS = { racks: [549, 579, 609, 639, 669, 699] };
 export const storyOf = id => String(id || '').replace(/_\d+[a-z]*$/, '');

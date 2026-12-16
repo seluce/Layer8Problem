@@ -65,6 +65,8 @@ export const SEATS_AT = { galaLounge: [[470, 134, 1], [500, 132, -1]], kbench: [
 export const STAND_AT = {
   elevIn: [[327, 109, 1], [339, 109, -1], [333, 111, 1]],
   ktable: [[168, 136, -1], [130, 136, 1], [145, 127, 1], [156, 128, 1], [117, 139, 1], [182, 139, -1]],
+  // the canteen's counter: everybody on the guests' side of it
+  counter: [[74, 137, -1], [52, 138, 1], [98, 138, -1], [120, 140, -1], [32, 140, 1]],
 };
 
 // at the gala the crowd stands everywhere: whoever stands or sits where the
@@ -247,12 +249,20 @@ export function backSteps(pre) {
 // them. Whoever steps into the room meanwhile is gone within a moment: faded by
 // the way they have come, somebody who stopped in the doorway stood there as a
 // ghost for as long as the text was read.
-const GONE_IN = 0.3, seenOf = new WeakMap();
+// Two more are left out like them, where scripts are played (sim/acts.js):
+// whoever a script has somebody play - the real Elster walked past her own
+// double at the fridge -, and whoever crosses right in front of the people the
+// text is about. The last one stays half there: they do walk by.
+const GONE_IN = 0.3, PASSING = 0.3, seenOf = new WeakMap();
+const passesBefore = (p, e) => Math.abs(e.spot.x - p.x) < 15 && p.y > e.spot.y + 1 && p.y < e.spot.y + 28;
 const emptied = (empty, place) => (!empty || isSet(place.floor) ? [] : drawnRooms(place.floor).filter(([room]) => (empty === true ? room === roomAt(place.floor, place.x) : empty.includes(room))).map(([, a, b]) => [a, b]));
 /** How much of `p` the scene leaves to be seen on `floor`, from 0 to 1. */
 export function shownInScene(p, floor) {
-  if (!SCENE.empty.length || floor !== SCENE.floor || p.id === 'mueller' || SCENE.people.some(e => e.id === p.id) || SCENE.walkOn.includes(p.walkOn)) return 1;
-  const want = SCENE.empty.some(([a, b]) => p.x > a && p.x < b) ? 0 : 1, was = seenOf.get(p);
+  if (p.id === 'mueller' || SCENE.people.some(e => e.id === p.id) || SCENE.walkOn.includes(p.walkOn)) return 1;
+  const twice = hooks.actPlays?.(p.id, floor, p), here = floor === SCENE.floor;
+  const passing = here && hooks.actPlays && SCENE.people.some(e => (e.floor ?? floor) === floor && passesBefore(p, e));
+  if (!twice && !passing && (!here || !SCENE.empty.length) && !seenOf.has(p)) return 1;
+  const want = twice || (here && SCENE.empty.some(([a, b]) => p.x > a && p.x < b)) ? 0 : passing ? PASSING : 1, was = seenOf.get(p);
   // the scene's first look at them is in the dark of the cut: no fading there
   if (!was || was.of !== SCENE.empty || clock < was.at) { seenOf.set(p, { of: SCENE.empty, at: clock, much: want }); return want; }
   const step = (clock - was.at) / GONE_IN;

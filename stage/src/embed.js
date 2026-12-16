@@ -9,9 +9,10 @@ import { WAYS } from './sim/ways.js';
 import { stepAside } from './sim/aside.js';
 import { walkersOn } from './sim/walkons.js';
 import { EVERY, resetEveryday, stepEveryday } from './sim/everyday.js';
+import { endGoings, endGoingsOn, goingSeed, resetGoings, stepGoings, tickGoings } from './sim/goings.js';
 import { ARRIVAL, CLOCK_IN, COMES_AT, arrivalFloor, beginArrival, clockIn, resetArrival, settleArrival, stepArrival } from './sim/arrival.js';
-import { ACT, ACTS, actExtras, actReplaces, answerAct, clearActs, openAct, stepActs } from './sim/acts.js';
-import { actItems, dressActs } from './art/site.js';
+import { ACT, ACTS, actExtras, actPlays, actReplaces, answerAct, nodeAct, clearActs, openAct, stepActs } from './sim/acts.js';
+import { actItems, actLights, dressActs } from './art/site.js';
 import { PROGRAMS_LIVE } from './art/screens.js';
 import { WC } from './art/rooms.js';
 import { WEATHER, beginWeather } from './sim/weather.js';
@@ -23,6 +24,7 @@ import { attach, cam, camT, cut, fade, frame, out, render, resize, setCam, toOut
 import { GLOSS } from './render/gloss.js';
 import { TRACE_DRAWING } from './render/traces.js';
 import { director, updateView } from './render/camera.js';
+import { goingItems } from './render/goings.js';
 
 // The stage inside the game. The game loads this module and nothing else of
 // the stage (src/engine/engine_stage.js in the repository): what main.js does
@@ -63,7 +65,7 @@ let stageViewer = null, stageSeen = '';
 // dark finds the leap done first: the minutes before the scene that follows.
 const landed = f => (...args) => { stageLand(); return f(...args); };
 export const gameStage = {
-  startDay: landed((...a) => { hooks.everyday = dt => { stepEveryday(dt); stepArrival(); stepActs(dt); }; resetArrival(); knownFrom(a[0]?.seen, a[0]?.storyFlags); startDay(...a); resetEveryday(); stageWatching = null; stageGoHome(); }),
+  startDay: landed((...a) => { hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); knownFrom(a[0]?.seen, a[0]?.storyFlags); startDay(...a); resetGoings(goingSeed(resetEveryday())); stageWatching = null; stageGoHome(); }),
   event: landed((step, id, info = {}) => {
     if (step === 'open') { stageWatching = null; settleArrival(stepFrame); stageComing = null; director.home = null; }
     if (step === 'open' || step === 'close') clearActs();
@@ -71,12 +73,24 @@ export const gameStage = {
     event(step, id, info);
     // and from here on it is played (sim/acts.js)
     if (step === 'open') openAct(id);
+    else if (step === 'node') nodeAct(info.node);
     else if (step === 'answer' || step === 'fail') answerAct(step === 'fail' ? 'fail' : info.result ?? info.index);
+    // what goes on in the house gives way wherever the scene and its script look
+    if (step !== 'close') for (const f of stageSceneFloors()) endGoingsOn(f);
   }),
-  endDay: landed(() => { stageWatching = null; director.home = null; director.hold = 0; endDay(); }),
+  endDay: landed(() => { stageWatching = null; director.home = null; director.hold = 0; endGoings(); endDay(); }),
   values: v => { if (Number.isFinite(v?.time)) DIAL.minute = v.time; values(v); },
   mail, radio, idle
 };
+
+/** The floors a scene shows: its own, its corner's, and those its script
+ *  puts somebody or something on, or sends the camera to. */
+function stageSceneFloors() {
+  const floors = new Set([SCENE.floor, SCENE.line?.floor]);
+  for (const x of [...ACT.things, ...ACT.extras, ...ACT.shots]) floors.add(x.floor);
+  for (const p of ACT.players) floors.add(p.floor ?? p.p?.floor);
+  return [...floors].filter(Boolean);
+}
 
 /** Draw on `canvas` from now on. Once per page; the canvas stays the stage's. */
 export function mountStage(canvas) {
@@ -85,7 +99,7 @@ export function mountStage(canvas) {
   WC.on = WAYS.wc = ACTS.on = PROGRAMS_LIVE.on = GLOSS.on = true;
   KNOWN.all = false;
   dressActs();
-  Object.assign(hooks, { actItems, actExtras, actReplaces, sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain() });
+  Object.assign(hooks, { actItems, actLights, actExtras, actPlays, actReplaces, goingItems, sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain() });
   frame.on = true;
   attach(canvas);
   stageCanvas = canvas;
@@ -121,6 +135,7 @@ function stageFrame(now) {
   else if (stageComing !== null) stageRideIn(dt);
   else if (stageFront !== null) stageFrontStep(dt);
   stepFrame(dt);
+  if (!stageLeap) tickGoings(dt);
   keepValues();
   stepAside(dt, stageCrowd());
   updateView(dt);
@@ -165,7 +180,7 @@ export function leapStage(minutes = 0, close = null) {
   stageLeap = { minutes: Math.max(0, minutes), close };
   // home first: the minutes are played with the director awake, and what it
   // finds worth a cut on the way would take the camera off the floor again
-  cut(() => { if (!stageWatching) stageGoHome(); stageLand(); }, LEAP_PACE);
+  cut(() => { if (!stageWatching) stageGoHome(); stageLand(); }, LEAP_PACE, true);
 }
 function stageLand() {
   const l = stageLeap;

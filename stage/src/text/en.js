@@ -234,6 +234,7 @@ export const en = {
   'sign.gala_banner': "SYNERGY GALA",
   'sign.vip': "MANAGEMENT|ONLY",
   'sign.van': "CARETAKER",
+  'sign.parcels': "PARCELS",
   'sign.server_room': "SERVER ROOM",
   // the floor plaques at the edge of the building, as the lift buttons say it
   'poke.dog_sleeping': "Bernd opens one eye and wags his tail without getting up.",

@@ -48,10 +48,10 @@ const nextMoment = () => { for (let i = 0; i < 20000 && !M.momentState.now; i++)
 // ---------- the table ----------
 const RENDER = src('render/moments.js');
 const keysOf = name => { const i = RENDER.indexOf(`export const ${name} = {`); assert.ok(i >= 0, `${name} is gone`); const body = RENDER.slice(i, RENDER.indexOf('\n};', i)); return [...body.matchAll(/^ {2}(\w+)\(a\) \{/gm)].map(m => m[1]); };
-check('nine moments, each on a floor of its own kind, never the IT floor\'s', () => {
+check('eleven moments, each on a floor of its own kind, never the IT floor\'s', () => {
   const ids = M.MOMENTS.map(m => m.id);
   assert.equal(new Set(ids).size, ids.length, 'an id twice');
-  assert.ok(ids.length >= 9, `${ids.length} moments`);
+  assert.ok(ids.length >= 11, `${ids.length} moments`);
   for (const m of M.MOMENTS) {
     assert.ok(FLOORS.includes(m.floor) && m.floor !== 'og2', `${m.id} on ${m.floor}`);
     assert.ok(m.dur > 2 && m.dur < M.MOMENT_SLOT, `${m.id} lasts ${m.dur} s in windows of ${M.MOMENT_SLOT}`);
@@ -68,7 +68,7 @@ check('every moment has its picture and its place among the furniture, under its
 });
 check('the look of a moment is the room it plays in', () => {
   // the rooms the pictures are drawn in, by what they draw on
-  const ROOM = { pigeons: 'roof_west', golf: 'ceo', fish: 'ceo', portrait: 'corridor', curtain: 'renovation', copier: 'open_plan_east', mindset: 'marketing', cat: 'parking', sparks: 'corridor' };
+  const ROOM = { pigeons: 'roof_west', bird: 'smokers', gaper: 'roof_east', golf: 'ceo', fish: 'ceo', portrait: 'corridor', curtain: 'renovation', copier: 'open_plan_east', mindset: 'marketing', cat: 'parking', sparks: 'corridor' };
   for (const m of M.MOMENTS) assert.equal(roomAt(m.floor, m.look.x), ROOM[m.id] ?? roomAt(m.floor, m.look.x), `${m.id} looked at in ${roomAt(m.floor, m.look.x)}`);
   assert.deepEqual(Object.keys(ROOM).sort(), M.MOMENTS.map(m => m.id).sort());
 });

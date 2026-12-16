@@ -36,6 +36,8 @@ export const ceoAtDesk = () => HOUSE.wichtig?.visible && HOUSE.wichtig.floor ===
  *  begins. The pictures are in render/moments.js, under the same ids. */
 export const MOMENTS = [
   { id: 'pigeons', floor: 'roof', dur: 10.5, look: { x: 206, y: 96, z: 2 }, ok: () => phase(env.time) === 'day' },
+  { id: 'bird', floor: 'roof', dur: 9, look: { x: 450, y: 70, z: 1.3 }, ok: () => phase(env.time) !== 'night' },
+  { id: 'gaper', floor: 'roof', dur: 13, look: { x: 812, y: 104, z: 2.4 }, ok: () => phase(env.time) === 'day' },
   { id: 'golf', floor: 'og5', dur: 6.5, look: { x: 806, y: 112, z: 2 }, ok: ceoAtDesk },
   { id: 'fish', floor: 'og5', dur: 4.2, look: { x: 684, y: 100, z: 2.4 }, ok: () => true },
   { id: 'portrait', floor: 'og4', dur: 5.4, look: { x: 386, y: 92, z: 2.4 }, ok: () => true },

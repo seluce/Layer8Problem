@@ -27,6 +27,29 @@ export function drawPigeon(px, py, dir, wing, peck) {
   if (wing === 1) r(-2, -8, 4, 4, '#6b7380');
   if (wing === 2) r(-2, -3, 4, 3, '#6b7380');
 }
+/** A bird in the sky, `wing` 0 up, 1 level, 2 down, flying towards `dir`. */
+export function drawBird(bx, by, dir, wing) {
+  const r = facingRect(bx, by, dir), ink = '#3b4250';
+  r(-1, 0, 4, 1, ink); r(3, -1, 1, 1, ink); r(-2, 1, 1, 1, ink);
+  if (wing === 0) { r(-3, -2, 1, 1, ink); r(-2, -1, 1, 1, ink); r(1, -1, 1, 1, ink); r(2, -2, 1, 1, ink); r(-4, -3, 1, 1, ink); r(3, -3, 1, 1, ink); }
+  else if (wing === 1) { r(-4, -1, 3, 1, ink); r(2, -1, 3, 1, ink); }
+  else { r(-3, 1, 2, 1, ink); r(-4, 2, 1, 1, ink); r(2, 1, 2, 1, ink); r(4, 2, 1, 1, ink); }
+}
+/** A pigeon looking straight out of the picture; `cross` its eyes meet,
+ *  `shut` they are closed, `tilt` its head leans a pixel. */
+export function drawPigeonFront(px, py, cross, shut, tilt) {
+  lrect(px - 2, py - 1, 1, 1, '#d9776a'); lrect(px + 2, py - 1, 1, 1, '#d9776a');
+  lrect(px - 3, py - 6, 7, 5, '#8a929c'); lrect(px - 2, py - 4, 5, 2, '#b9c0c7'); lrect(px - 4, py - 6, 1, 4, '#6b7380'); lrect(px + 4, py - 6, 1, 4, '#6b7380');
+  lrect(px - 2, py - 8, 5, 2, '#5f8f7a');
+  const hx = px + tilt;
+  lrect(hx - 3, py - 12, 7, 4, '#7d848f'); lrect(hx - 2, py - 13, 5, 1, '#7d848f');
+  if (shut) { lrect(hx - 3, py - 11, 2, 1, '#5c6474'); lrect(hx + 2, py - 11, 2, 1, '#5c6474'); }
+  else {
+    lrect(hx - 3, py - 11, 2, 1, '#f4f4ef'); lrect(hx + 2, py - 11, 2, 1, '#f4f4ef');
+    lrect(cross ? hx - 2 : hx - 3, py - 11, 1, 1, INK); lrect(cross ? hx + 2 : hx + 3, py - 11, 1, 1, INK);
+  }
+  lrect(hx, py - 10, 1, 2, '#3b4250'); lrect(hx, py - 11, 1, 1, '#e9ecef');
+}
 /** The house cat, ginger, with its feet at cx, cy: walking, or sitting with its tail going. */
 export function drawCat(cx, cy, dir, step, sits, flick) {
   const r = facingRect(cx, cy, dir), fur = '#e0702a', dark = '#a8501a';
@@ -53,6 +76,22 @@ export const MOMENT_DRAW = {
       const walk = i === 1 && a > 4 && a < 6 ? Math.round((a - 4) * 3) : i === 1 && a >= 6 ? 6 : 0;
       drawPigeon(land + walk, 84, i === 1 && a > 6.5 ? 1 : -1, 0, Math.floor(a * 3 + i * 2) % 4 === 0);
     }
+  },
+  bird(a) {
+    // across the sky from the right, flapping and gliding, a little up and down
+    const x = momentLerp(940, -40, a / 9), glide = Math.floor(a / 1.5) % 2 === 1 && a % 1.5 > 0.3;
+    const wing = glide ? 1 : [0, 1, 2, 1][Math.floor(a * 8) % 4];
+    drawBird(Math.round(x), Math.round(46 + Math.sin(a * 1.7) * 5 + (glide ? (a % 1.5) * 2 : 0)), -1, wing);
+  },
+  gaper(a) {
+    // one lands on the gravel, pecks, looks about, and then looks at us
+    const at = 818, ground = 127;
+    if (a < 1.4) { const [x, y] = momentHop(900, 40, at, ground, -12, a / 1.4); return drawPigeon(Math.round(x), Math.round(y), -1, Math.floor(a * 10) % 2 + 1, false); }
+    if (a < 3.4) return drawPigeon(at, ground, -1, 0, a % 0.9 < 0.25);
+    if (a < 4.6) return drawPigeon(at, ground, a < 4 ? 1 : -1, 0, false);
+    if (a < 9.4) return drawPigeonFront(at, ground, a > 5.6 && a < 8.8, a > 6.9 && a < 7.15, a > 7.6 && a < 8.6 ? 1 : 0);
+    if (a < 10.2) return drawPigeon(at + Math.round((a - 9.4) * 4), ground, 1, 0, false);
+    const [x, y] = momentHop(at + 3, ground, at - 120, 20, 10, (a - 10.2) / 2.8); drawPigeon(Math.round(x), Math.round(y), -1, Math.floor(a * 10) % 2 + 1, false);
   },
   golf(a) {
     // from in front of the desk to the hole beside the flag (floors.js, ceoGolf); it waits on the lip
@@ -152,7 +191,7 @@ export const MOMENT_DRAW = {
     }
   }
 };
-export const MOMENT_Y = { pigeons: 100, golf: 136, fish: 100, portrait: 100, curtain: 100, copier: 124.1, mindset: 100, cat: 152, sparks: 100 };
+export const MOMENT_Y = { bird: 100, gaper: 128, pigeons: 100, golf: 136, fish: 100, portrait: 100, curtain: 100, copier: 124.1, mindset: 100, cat: 152, sparks: 100 };
 // the cat is drawn after the car while on its roof, in front of it on the ground
 export const momentDepth = { cat: a => (a >= 5 && a < 11.6 ? 150.5 : 152) };
 

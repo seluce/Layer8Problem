@@ -1439,6 +1439,7 @@ export const events = {
 
         // Case 1: another node
         if (ev.nodes && ev.nodes[nextId]) {
+            this.stageNode?.(nextId);
             this.renderChainNode(nextId);
             return;
         }
@@ -2370,7 +2371,7 @@ export const events = {
         }
         // CASE B: the conversation continues
         else if (ev.nodes[nextId]) {
-            
+            this.stageNode?.(nextId);
             let loadingId = null;   // set when the typing bubble is shown
             
             // --- Fast chat handling, case B ---

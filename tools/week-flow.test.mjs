@@ -8686,6 +8686,20 @@ console.log('The pixel stage:');
         assert.equal(steps('event').filter(c => c[1] === 'close').length, 0, 'the scene was closed in the open');
         assert.equal(state.stageScene, null);
 
+        // A chain tells every step on the way and its ending, and a repaint
+        // (the language switch) tells nothing twice.
+        const chain = DB.meetings[0], first = chain.nodes[chain.startNode].opts[0].next, last = chain.nodes[first].opts[0].next, end = chain.nodes[last].opts[0].next;
+        Object.assign(state, { currentChainEvent: chain, currentChainType: 'meetings', currentEventId: chain.id });
+        engine.stageOpen(chain, 'meetings');
+        engine.handleChainChoice(first);
+        assert.deepEqual(steps('event').at(-1).slice(1), ['node', chain.id, { node: first }], 'the stage was not told the chain had gone on');
+        const before = steps('event').length;
+        engine.renderChainNode(first);
+        assert.equal(steps('event').length, before, 'a repaint played the step again');
+        engine.handleChainChoice(last); engine.handleChainChoice(end);
+        assert.deepEqual(steps('event').slice(-2).map(c => [c[1], c[3].node ?? c[3].result]), [['node', last], ['answer', end]]);
+        engine.stageFollow('idle');
+
         // An emergency that runs out is a fail, not an answer.
         engine.stageOpen({ id: 'boss_probe' }, 'boss');
         assert.equal(steps('event').at(-1)[3].pool, 'bossfights');
@@ -8734,6 +8748,7 @@ console.log('The pixel stage:');
             [ev, 'renderTerminal', 'stageOpen?.(ev, type)'],
             [ev, 'triggerBossFight', "stageOpen?.(boss, 'boss')"],
             [ev, 'chooseOption', 'stagePick?.({ index })'],
+            [ev, 'handleChainChoice', 'stageNode?.(nextId)'],
             [ev, 'handleChainChoice', 'stagePick?.({ result: nextId })'],
             [ev, 'resolveBossFail', 'stagePick?.({ fail: true })'],
             [ev, 'resolveTerminal', 'stageAnswer?.(opt)'],
@@ -8741,6 +8756,7 @@ console.log('The pixel stage:');
             [ev, 'resolveEmail', "stageMail?.(timeout ? 'expire' : 'answer')"],
             [ev, 'closeEmail', "stageMail?.('close')"],
             [ev, 'handleSideQuest', "stageOpen?.(ev, 'sidequest')"],
+            [ev, 'handlePhoneChoice', 'stageNode?.(nextId)'],
             [ev, 'handlePhoneChoice', 'stagePick?.({ result: nextId })'],
             [ev, 'handlePhoneChoice', 'stageAnswer?.(res)'],
             [ev, 'handlePhoneChoice', "stageFollow?.('idle')"],

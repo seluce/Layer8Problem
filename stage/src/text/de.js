@@ -237,6 +237,7 @@ export const de = {
   'sign.gala_banner': "SYNERGY-GALA",
   'sign.vip': "NUR FÜR|MANAGEMENT",
   'sign.van': "HAUSMEISTER",
+  'sign.parcels': "PAKETE",
   // the floor plaques at the edge of the building, as the lift buttons say it
   'poke.dog_sleeping': "Bernd öffnet ein Auge und wedelt im Liegen.",
   'poke.dog': "Bernd wedelt.",
