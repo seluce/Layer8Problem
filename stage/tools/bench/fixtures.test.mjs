@@ -158,7 +158,7 @@ check('the removal box goes with the answer that throws it out, and waits while 
 });
 check('what stands on the worktop goes while a scene sets something down there', () => {
   const was = hooks.actThings, put = th => { hooks.actThings = () => [th]; return ids('og2').includes('piggy'); };
-  try { assert.deepEqual([put({ k: 'pic', p: 'cookies', x: 130, y: 101 }), put({ k: 'pic', p: 'cookies', x: 60, y: 101 }), put({ k: 'sign', x: 130, y: 84 }), put({ k: 'pic', p: 'piggy', x: 60, y: 101 })], [false, true, true, false]); } finally { hooks.actThings = was; }
+  try { assert.deepEqual([put({ k: 'pic', p: 'cookies', x: 95, y: 101 }), put({ k: 'pic', p: 'cookies', x: 60, y: 101 }), put({ k: 'sign', x: 95, y: 84 }), put({ k: 'pic', p: 'piggy', x: 60, y: 101 })], [false, true, true, false]); } finally { hooks.actThings = was; }
 });
 check('at the gala none stands in the evening\'s furniture, and the desk is in front of one as always', () => {
   const was = GALA.on; GALA.on = true;

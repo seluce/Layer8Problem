@@ -32,8 +32,11 @@ export const FIXTURES = {
       lrect(x, 109, 23, 10, '#aab3bb'); lrect(x, 109, 23, 2, '#3b4250'); lrect(x + 1, 109, 2, 1, '#5dff8a'); lrect(x + 16, 109, 5, 1, '#9aa3ad');
       lrect(x + 4, 112, 15, 1, INK); lrect(x + 4, 113, 15, 1, '#e9edf0'); lrect(x + 22, 109, 1, 10, '#7d868f');
     } },
-    // the coffee fund, on the box nobody ever unplugs, with Gabi's tally beside it
-    { id: 'piggy', x: 134, plays: ['piggy'], gives: ['rationNote'], spot: [120, 156, 101], draw(x) { pic('piggy', x, 101); pic('paper', x + 12, 101); } },
+    // the coffee fund, on the counter left of the machine, with Gabi's tally
+    // beside it: standing on the worktop (G.top, 105), where the mugs stand -
+    // the right of the machine is 101 because the Raspberry Pi is under it.
+    // Kowalski's chrome machine is rolled in in front of it
+    { id: 'piggy', x: 87, plays: ['piggy'], gives: ['chromer'], spot: [84, 106, 103], draw(x) { pic('piggy', x, 105); pic('paper', x + 11, 105); } },
     // the removal box of somebody who left in 2019, until Müller throws it out;
     // in December the tree has its place
     { id: 'removalBox', x: 301, stands: true, plays: ['removal'], off: () => env.deco || given('sq_moving_box') === 0, draw(x) { EFFECTS.removal({ y: 123 }, x); } },

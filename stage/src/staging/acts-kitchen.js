@@ -917,12 +917,12 @@ export const ACTS_KITCHEN = worded({
     }
   },
   cof_kaffeekasse: {
-    things: ['piggy@og2:134,101,127', 'paper@og2:146,101,126'], gabi: 'r lean say:1.8 ~shrug .0.8 note .1.2 again', m: 'l reach .0.5 look/coin ? .1.4 idle/- scratch .1 again',
+    things: ['piggy@og2:87,105,127', 'paper@og2:98,105,126'], gabi: '^-20,0 r lean say:1.8 ~shrug .0.8 note .1.2 again', m: '^-6,0 l reach .0.5 look/coin ? .1.4 idle/- scratch .1 again',
     after: {
-      0: { things: ['piggy@og2:134,101,127', 'paper@og2:146,101,126', thing('sparkle', 'og2', 128, 84, { w: 16, h: 14, depth: 130, lasts: 2 })], extras: { a: 'clerk1@og2:200,138< hidden', b: 'lena@og2:218,141< hidden' }, m: 'r show/card .0.8 push/card .0.6 show/card sweat .0.6 push/coin .0.3 idle/- .0.2 push/coin .0.3 idle/- cross note .1', a: '.0.8 back look ! .1.6 l r .1', b: '.1 back ! .1 phone/phone say:1.4 again', gabi: '! look .1.6 note .1.4 again' },
+      0: { things: ['piggy@og2:87,105,127', 'paper@og2:98,105,126', thing('sparkle', 'og2', 81, 84, { w: 16, h: 14, depth: 130, lasts: 2 })], extras: { a: 'clerk1@og2:200,138< hidden', b: 'lena@og2:218,141< hidden' }, m: 'r show/card .0.8 push/card .0.6 show/card sweat .0.6 push/coin .0.3 idle/- .0.2 push/coin .0.3 idle/- cross note .1', a: '.0.8 back look ! .1.6 l r .1', b: '.1 back ! .1 phone/phone say:1.4 again', gabi: '! look .1.6 note .1.4 again' },
       1: { m: 'l ~show say:1 .1 nod .0.8 ? zzz .1.4 nod .1 sad .1.4 again', gabi: 'say:2 ~point say:2 ~shrug say:2 sad .0.8 say:1.4 again' },
-      2: { things: ['piggy@og2:134,101,127', 'camera@og2:134,74,127+1.2', thing('coinrain', 'og2', 138, 92, { depth: 128, late: 4 })], m: 'reach/driver .1.2 idle/driver ~thumbs .0.8 idle/- r cross note .1.4', gabi: 'l look ? .1 r ~cross note .1.4 again' },
-      3: { things: ['piggy@og2:134,101,127', thing('coinrain', 'og2', 138, 92, { depth: 128, late: 0.6, lasts: 2 })], m: 'r push/coin .0.4 idle/coin .0.2 push/coin .0.4 idle/coin .0.2 push/coin .0.4 idle/- ~shrug .1.4 ...', gabi: 'look .1 heart nod .1.8 again' }
+      2: { things: ['piggy@og2:87,105,127', 'camera@og2:87,74,127+1.2', thing('coinrain', 'og2', 91, 92, { depth: 128, late: 4 })], m: 'reach/driver .1.2 idle/driver ~thumbs .0.8 idle/- r cross note .1.4', gabi: 'l look ? .1 r ~cross note .1.4 again' },
+      3: { things: ['piggy@og2:87,105,127', thing('coinrain', 'og2', 91, 92, { depth: 128, late: 0.6, lasts: 2 })], m: 'r push/coin .0.4 idle/coin .0.2 push/coin .0.4 idle/coin .0.2 push/coin .0.4 idle/- ~shrug .1.4 ...', gabi: 'look .1 heart nod .1.8 again' }
     }
   },
   cof_kaffeekasse_2a: {
@@ -942,7 +942,7 @@ export const ACTS_KITCHEN = worded({
     }
   },
   cof_kaffeekasse_2c: {
-    things: ['piggy@og2:134,101,127'], extras: { a: 'gossip1@og2:198,139> idle/mug', b: 'gossip2@og2:218,141< idle/mug' }, view: { x: 160, z: 1.6 }, a: 'say:1.6 l ~point/mug .0.4 r say:1 ... again', b: '! .1 look .0.8 say:1.2 note .0.6 again', m: 'r ! .1.4 sad l .0.8 r anger .1.2 again',
+    things: ['piggy@og2:87,105,127'], extras: { a: 'gossip1@og2:198,139> idle/mug', b: 'gossip2@og2:218,141< idle/mug' }, view: { x: 160, z: 1.6 }, a: 'say:1.6 l ~point/mug .0.4 r say:1 ... again', b: '! .1 look .0.8 say:1.2 note .0.6 again', m: 'r ! .1.4 sad l .0.8 r anger .1.2 again',
     after: {
       0: { m: '*24 @166,138 r ~show say:2 ~point say:1.4 ... again', a: 'l look .1.6 nod heart .1.6 again', b: 'look .1.6 cross ? ~cross .1.4 again' },
       1: { m: 'l reach .0.5 drink/mug .1.2 idle/mug r ~shrug/mug .1 l lean/mug zzz .2 again', a: 'say:1.4 ~point .0.8 again', b: '.1 note .1 say:1 again' },
