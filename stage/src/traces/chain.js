@@ -90,6 +90,7 @@ export const CHAIN = {
   path_package_glass: { by: [['sq_package_open_1',0]], then: ['sq_package_open_2c'] },
   path_package_stink: { by: [['sq_package_open_1',1]], then: ['sq_package_open_2a'] },
   path_package_toner: { by: [['sq_package_open_1',2]], then: ['sq_package_open_2b'] },
+  path_printer_smash: { by: [['sq_printer_1',1]], then: ['sq_printer_2c'] },
   path_printer_swap: { by: [['sq_toner_1',1]], then: ['sq_toner_2a'] },
   path_temp_tape: { by: [['sq_temp_1',1]], then: ['sq_temp_2c'] },
   path_shelf_bauamt: { by: [['sq_shelf_1',0]], then: ['sq_shelf_2b'] },

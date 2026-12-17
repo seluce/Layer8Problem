@@ -566,11 +566,11 @@ export const ACTS_REPUTATION = worded({
     }
   },
   rep_ceo_simple_bad_2a: {
-    view: { x: 700, z: 1.95, y: 98 }, things: [thing('poster', 'og2', 721, 60, { depth: 3, late: 2.2 })], wichtig: '^-8,3 carry/poster .0.8 say:0.8 *40 @676,124 r reach/poster .1.2 reach/- .0.8 =0 idle ~show say:0.8 heart .1 cross .1.4 loop nod .1 look .1 ~thumbs .1 again', m: 'look .1.6 ! .0.8 look ... .1.4 loop sad .1 look .1.4 again',
+    view: { x: 700, z: 1.95, y: 98 }, things: [thing('poster', 'og2', 721, 60, { replaces: 'path_ceo_poster', depth: 3, late: 2.2 })], wichtig: '^-8,3 carry/poster .0.8 say:0.8 *40 @676,124 r reach/poster .1.2 reach/- .0.8 =0 idle ~show say:0.8 heart .1 cross .1.4 loop nod .1 look .1 ~thumbs .1 again', m: 'look .1.6 ! .0.8 look ... .1.4 loop sad .1 look .1.4 again',
     after: {
-      0: { things: [thing('poster', 'og2', 721, 60, { depth: 3, lasts: 2.6 }), thing('snippets', 'og2', 720, 116, { w: 40, n: 16, depth: 136, late: 2.6 }), 'bin@og2:652,132,131'], wichtig: '*60 >-110 hide', m: 'type .1 l look .0.4 r .0.6 reach .0.6 tinker/paper .0.6 l push/paper .0.4 idle/- heart lean .1' },
-      1: { things: [thing('poster', 'og2', 721, 60, { depth: 3 })], m: 'l ~thumbs say:0.8 ... .1.4 r type', wichtig: '? .1.2 cross say:1.2 ~cross .1' },
-      2: { things: [thing('poster', 'og2', 721, 60, { depth: 3 })], m: 'look .1.2 anger .0.6 type .0.6 look shiver .0.8 anger .1', wichtig: 'nod .0.8 cheer note .0.8 ~thumbs .1.2' }
+      0: { things: [thing('poster', 'og2', 721, 60, { replaces: 'path_ceo_poster', depth: 3, lasts: 2.6 }), thing('snippets', 'og2', 720, 116, { w: 40, n: 16, depth: 136, late: 2.6 }), 'bin@og2:652,132,131'], wichtig: '*60 >-110 hide', m: 'type .1 l look .0.4 r .0.6 reach .0.6 tinker/paper .0.6 l push/paper .0.4 idle/- heart lean .1' },
+      1: { things: [thing('poster', 'og2', 721, 60, { replaces: 'path_ceo_poster', depth: 3 })], m: 'l ~thumbs say:0.8 ... .1.4 r type', wichtig: '? .1.2 cross say:1.2 ~cross .1' },
+      2: { things: [thing('poster', 'og2', 721, 60, { replaces: 'path_ceo_poster', depth: 3 })], m: 'look .1.2 anger .0.6 type .0.6 look shiver .0.8 anger .1', wichtig: 'nod .0.8 cheer note .0.8 ~thumbs .1.2' }
     }
   },
   rep_ceo_simple_bad_2b: {

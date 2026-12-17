@@ -46,27 +46,34 @@ function written(floor, word) {
   const g = []; noteText((x, y) => g.push([x, y]), word, 0, 0, '');
   return [...px].some(k => { const [x, y] = k.split(',').map(Number); return g.every(([p, q]) => px.has(`${x - g[0][0] + p},${y - g[0][1] + q}`)); });
 }
-const NOTES = { hamster: ['og3', 'Puschel'], blue: ['ug', '=WARM'], alarm: ['eg', '4711'], cellar: ['ug', '0000'] };
+const NOTES = { hamster: ['og3', 'Puschel'], blue: ['ug', '=WARM'], alarm: ['eg', '4711'], cellar: ['ug', '0000'], red: ['ug', '=KALT'], cellarNew: ['ug', '1234'] };
 // the word the event's own text has for it
-const TOLD = { hamster: /Puschel123/, blue: /BLAU heizt/, alarm: /4-7-1-1/, cellar: /0000/ };
+const TOLD = { hamster: /Puschel123/, blue: /BLAU heizt/, alarm: /4-7-1-1/, cellar: /0000/, red: /'ROT = KALT'/, cellarNew: /auf 1234.*Aushang hängt neben der Tür/ };
+// a second teller may have other words for it
+const ALSO = { 'blue call_egon_blau': /'BLAU = WARM'/ };
+// what takes another note's place: the page that shows them all keeps the first
+const INSTEAD = { cellarNew: 'cellar' };
+const TELLERS = Object.entries(LEARNT).flatMap(([k, by]) => by.map(l => [k, l]));
 
 console.log('\nThe notes on the walls');
 check('every note has an event that tells it, with the answer and the flag the table names', () => {
   assert.deepEqual(Object.keys(LEARNT).sort(), Object.keys(NOTES).sort());
-  for (const [k, l] of Object.entries(LEARNT)) {
+  for (const [k, l] of TELLERS) {
     const e = events.get(l.id)?.e; assert.ok(e, `${k}: no event ${l.id}`);
     const said = l.answer === undefined ? e.text : `${e.opts[l.answer].t} ${e.opts[l.answer].r}`;
-    assert.match(said, TOLD[k], `${k}: ${l.id} does not tell it there`);
+    assert.match(said, ALSO[`${k} ${l.id}`] ?? TOLD[k], `${k}: ${l.id} does not tell it there`);
     assert.equal(l.flag, l.answer === undefined ? undefined : e.opts[l.answer].next, `${k}: its flag`);
   }
 });
-check('the page of the house shows them all', () => { assert.equal(KNOWN.all, true); for (const [k, [f, w]] of Object.entries(NOTES)) assert.ok(written(f, w), k); });
+check('the page of the house shows them all', () => { assert.equal(KNOWN.all, true); for (const [k, [f, w]] of Object.entries(NOTES)) assert.equal(written(f, w), !INSTEAD[k], k); });
 
 const { gameStage, mountStage, playStage, jumpStage } = await import('../../src/embed.js');
 mountStage(el()); playStage(true);
 const hanging = () => Object.entries(NOTES).filter(([, [f, w]]) => written(f, w)).map(([k]) => k).sort();
 check('a new week has none of them up', () => { gameStage.startDay({ dayIndex: 1 }); assert.deepEqual(hanging(), []); });
-for (const [k, l] of Object.entries(LEARNT)) check(`${k} hangs there once ${l.id} has told it, and not before`, () => {
+for (const [k, l] of TELLERS) check(`${k} hangs there once ${l.id} has told it, and not before`, () => {
+  // one answer may put up two notes: the one on the blue dial and the one on the red
+  const up = TELLERS.filter(([, o]) => o.id === l.id && o.answer === l.answer).map(([n]) => n).sort();
   gameStage.startDay({ dayIndex: 2 }); run(0.5); const key = env.bgKey;
   const e = events.get(l.id);
   gameStage.event('open', l.id, { pool: e.pool, char: e.e.char });
@@ -77,15 +84,20 @@ for (const [k, l] of Object.entries(LEARNT)) check(`${k} hangs there once ${l.id
     gameStage.startDay({ dayIndex: 2 }); gameStage.event('open', l.id, { pool: e.pool, char: e.e.char });
     gameStage.event('answer', l.id, { index: l.answer, m: 5 });
   }
-  assert.deepEqual(hanging(), [k]);
+  assert.deepEqual(hanging(), up);
   // the walls are kept as one picture: it has to be painted anew
   run(0.2); assert.notEqual(env.bgKey, key); assert.ok(env.bgKey.endsWith(knownKey()));
   gameStage.event('close', l.id);
   // and it is still there the next morning, from what the game has saved
-  gameStage.startDay({ dayIndex: 3, seen: l.flag ? [] : [l.id], storyFlags: l.flag ? { [l.flag]: 2 } : {} });
-  assert.deepEqual(hanging(), [k], 'the next day');
+  gameStage.startDay({ dayIndex: 3, seen: l.flag ? [] : [l.id], storyFlags: l.flag ? { [l.flag]: 2 } : {}, answers: l.answer === undefined || l.flag ? [] : [{ id: l.id, k: l.answer, ago: 1 }] });
+  assert.deepEqual(hanging(), up, 'the next day');
   // the event alone, answered otherwise, has not told it
-  if (l.flag) { gameStage.startDay({ dayIndex: 3, seen: [l.id] }); assert.ok(!knows(k)); }
+  if (l.answer !== undefined) { gameStage.startDay({ dayIndex: 3, seen: [l.id], answers: [{ id: l.id, k: l.answer === 0 ? 1 : 0, ago: 1 }] }); assert.ok(!knows(k)); }
+});
+check('the cellar\'s new code hangs where the old one was, and that one is gone', () => {
+  const [{ flag }] = LEARNT.cellar, [{ id, answer }] = LEARNT.cellarNew, day = answers => gameStage.startDay({ dayIndex: 3, storyFlags: { [flag]: 2 }, answers });
+  day([]); assert.deepEqual(hanging(), ['cellar']);
+  day([{ id, k: answer, ago: 1 }]); assert.deepEqual(hanging(), ['cellarNew']);
 });
 
 console.log('\nRooms a text has empty');

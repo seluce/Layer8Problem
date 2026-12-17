@@ -1,3 +1,4 @@
+import { hooks } from '../core/hooks.js';
 import { rng } from '../core/util.js';
 import { PLACES } from './places.js';
 import { CH, HELD, S, env, vals } from './state.js';
@@ -128,10 +129,16 @@ export function withoutCoffee(steps) {
   if (i < 0 || dayOn('noCoffee') == null) return steps;
   return [...steps.slice(0, i + 1), ['reads', false], ['face', -1], ['hands', 'look', null], ['wait', 1.6], ['emote', 'anger'], ['wait', 1.4], ['home']];
 }
+/** Nothing that prints: the place where the printer was, or a machine that
+ *  asks for money (render/marks.js, `paper`): nobody reads a sheet there. */
+export function withoutPaper(steps) {
+  if (!steps.some(st => st[0] === 'go' && (st[1] === 'printer' || st[1] === 'printer2')) || !hooks.gonePieces?.().has('paper')) return steps;
+  return steps.map(st => st[0] === 'hands' && st[2] === 'paper' ? ['hands', st[1]] : st);
+}
 /** Off they go. `name` is what the benches count and the log says. */
 export function begin(id, name, steps, w = seen(id)) {
   if (!w) return false;
-  const list = stepsFor(id, w.own, w.floor, withoutCoffee(steps));
+  const list = stepsFor(id, w.own, w.floor, withoutPaper(withoutCoffee(steps)));
   if (w.own) { if (!run(w.p, list, 'everyday')) return false; } else w.p.plan = list;
   EVERY.done[`${id}:${name}`] = EVERY.clock;
   EVERY.log.push([EVERY.clock, id, name]); if (EVERY.log.length > 400) EVERY.log.shift();
@@ -402,7 +409,7 @@ function stepVisits() {
     if (p.state !== 'up') continue;
     EVERY.visits.splice(i, 1);
     const way = STAIR_PEOPLE.has(v.id) ? 'stairs' : 'elev';
-    run(c, [[`${way}Out`], ...stepsFor(v.id, true, 'og2', withoutCoffee(v.a[3]()))], 'everyday');
+    run(c, [[`${way}Out`], ...stepsFor(v.id, true, 'og2', withoutPaper(withoutCoffee(v.a[3]())))], 'everyday');
     EVERY.log.push([EVERY.clock, v.id, `visit:${v.a[0]}`]);
   }
 }

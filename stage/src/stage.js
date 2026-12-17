@@ -14,6 +14,7 @@ import { resetMoments, stepMoments } from './sim/moments.js';
 import { closeScene, dropMoods, openScene, showOut, stepScene } from './sim/scene.js';
 import { mailSource } from './sim/senders.js';
 import { beginDay } from './sim/day.js';
+import { setGiven } from './week/calendar.js';
 import { DRUNK } from './core/drunk.js';
 
 // The stage's public face. The game talks to this module and to nothing else.
@@ -39,12 +40,15 @@ export const CATCH_UP_MIN_S = 2, CATCH_UP_MAX_S = 4;
  *  last (a number or a string), so that the weather of a weekday is not
  *  always the same. `seen` is every event id played before today (the
  *  game's `usedIDs`): a trace waiting for its follow-up ends once that has
- *  been played (src/traces/marks.js). The clock waits at 7:30 until advance(). */
-export function startDay({ dayIndex = 1, storyFlags = {}, mood = null, run: week = 0, seen = [] } = {}) {
+ *  been played (src/traces/marks.js). `answers` is which way the week's
+ *  scenes went, in their order: { id, k, ago }, `ago` the days since, 0 for
+ *  today (week/calendar.js GIVEN). The clock waits at 7:30 until advance(). */
+export function startDay({ dayIndex = 1, storyFlags = {}, mood = null, run: week = 0, seen = [], answers = [] } = {}) {
   Object.assign(WEATHER, { mood, run: week });
   hooks.house = stepHouse; hooks.guests = stepGuests; hooks.moments = stepMoments; hooks.react = stepReactions; hooks.scene = stepScene; hooks.gala = stepGala; hooks.marks = stepMarks;
   hooks.newDay = () => { resetHouse(); resetGuests(); resetMoments(); resetReactions(); beginWeather(); };
   beginDay({ day: dayIndex - 1, flags: storyFlags });
+  setGiven(answers);
   markNewDay(seen);
   env.clock = 'game';
   env.target = env.time;

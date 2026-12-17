@@ -2,7 +2,7 @@ import { rng } from '../core/util.js';
 import { tx } from '../core/text.js';
 import { WW } from '../sim/world.js';
 import { PLACES } from '../sim/places.js';
-import { knows } from '../sim/known.js';
+import { knows, told } from '../sim/known.js';
 import { GALA } from '../sim/gala.js';
 import { TIME_CLOCK } from '../sim/arrival.js';
 import { INK, hexRgb } from './sprites.js';
@@ -190,8 +190,9 @@ export const STOREYS = {
         for (let i = 0; i < 3; i++) R(P.menuBoard.x - 18, 70 + i * 4, 30 - i * 6, 1, '#c9d2da');
       }
       // the window, and right of it the door to the courtyard, shut (the
-      // plant stood there and has moved left of the window)
-      windowAt(208, ph); if (!gala) plantAt(190);
+      // plant stood there and has moved to the counter's end: left of the
+      // window the snack machine stands, art/fixtures.js)
+      windowAt(208, ph); if (!gala) plantAt(142);
       patioView(R, ph); patioFrame(R); patioPane(R, PATIO.x); patioPane(R, PATIO.x + 14);
       PANES.push({ x0: PATIO.x, x1: PATIO.x + PATIO.w, top: PATIO.top, bottom: PATIO.ground });
       liftFrame(); stairDoor(); layerPlate(447, 2);
@@ -230,13 +231,15 @@ export const STOREYS = {
       pegboard(24, 92); box(22, 96, 100, 25, '#8a6a46'); R(23, 97, 98, 3, '#a8825a'); R(40, 92, 14, 4, '#c0392b'); R(70, 90, 10, 6, '#5c6474');
       box(140, 92, 8, 6, '#3b4250'); R(141, 93, 3, 3, '#9aa3ad'); R(146, 88, 1, 4, '#5c6474');
       folderShelf(196, 46, 70, 9); hazard(8, 296, 106); R(250, 104, 18, 17, '#5c6474'); R(252, 100, 14, 4, '#9aa3ad');
-      liftFrame(); stairDoor(); layerPlate(447, 1); fuseBox(P.fuseBox.x - 11); fireExtinguisher(420); bin(436);
+      liftFrame(); stairDoor(); layerPlate(447, 1); fuseBox(P.fuseBox.x - 11); fireExtinguisher(435); bin(366);
       // the card reader outside the server room's door, where one badges in
       box(502, 92, 6, 8, '#3b4250'); R(504, 94, 2, 1, '#2f9e5b');
       for (let x = 536; x < 716; x += 30) rackStatic(x);
       coolingUnit(P.cooling.x - 14);
       // the colour-blind electrician's note over the dials (GLOSSAR: BLAU heizt), and the basement code by the reader (0000)
-      coolingDials(P.cooling.x - 14, [tx('sign.note_blue'), '=WARM'], knows('blue')); if (knows('cellar')) stickyNote(497, 81, ['0000']);
+      coolingDials(P.cooling.x - 14, [tx('sign.note_blue'), '=WARM'], knows('blue'), knows('red') && [tx('sign.note_red'), tx('sign.note_cold')]);
+      // Egon's notice with the new code hangs where the old one was
+      if (told('cellarNew')) { stickyNote(495, 79, ['1234'], '#f4f4ef'); R(495, 79, 20, 2, '#c0392b'); } else if (knows('cellar')) stickyNote(497, 81, ['0000']);
       poster(598, 50, 48, 12, '#c0392b', [tx('sign.server_room')], '#f4f4ef');
       folderShelf(770, 40, 52, 12); folderShelf(812, 36, 52, 14); ladderStatic(856); R(862, 106, 20, 15, '#a08a62'); R(864, 102, 16, 4, '#8a7350');
     },

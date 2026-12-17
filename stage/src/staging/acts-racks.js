@@ -1,6 +1,6 @@
 import { alarmAt, thing } from './acts-kit.js';
 import {
-  BERTA, BUTTON, CAB, CASE, CASE_L, COON, DARK6, DENT, DESKS, FANRACK, FIBRES, FORT, FUSES, GREEN, HATCH, HOLE, HOT, LOOSE, OLDNOTE, PHOENIX, POLISHER,
+  BERTA, BUTTON, CAB, CASE, CASE_L, COON, DARK6, DENT, DENT2, DESKS, FANRACK, FIBRES, FORT, FUSES, GREEN, HATCH, HOLE, HOT, LOOSE, OLDNOTE, PHOENIX, POLISHER,
   PORT42, POWDER, RED, RIG, SECRET, SMILEYDUST, SPAGHETTI, SPLAT, TABLE, TAPED, TAPEDRIVE, TITAN, UDDER, YELLOW
 } from './server-things.js';
 import { worded } from './words.js';
@@ -288,10 +288,10 @@ export const ACTS_RACKS = worded({
     }
   },
   srv_rat_2b: {
-    things: [thing('rat', 'ug', 664, 138, { dir: -1, depth: 139 }), thing('crumbs', 'ug', 654, 142, { w: 8 })], m: 'r look .0.8 inspect ! .1.2 idle .0.4 ... .1 again',
+    things: [thing('rat', 'ug', 664, 138, { replaces: 'path_rat_feed', dir: -1, depth: 139 }), thing('crumbs', 'ug', 654, 142, { w: 8 })], m: 'r look .0.8 inspect ! .1.2 idle .0.4 ... .1 again',
     after: {
-      0: { things: [thing('rat', 'ug', 664, 138, { dir: -1, depth: 139, lasts: 3 }), thing('rat', 'ug', 664, 138, { way: [[0, 664], [1, 690]], late: 3, lasts: 1.2, depth: 125 }), thing('sign', 'ug', 662, 92, { text: ['SPLINTER', 'SPLINTER'], col: '#2f7a45', depth: 124, late: 4.4 })], m: 'r ground reach .0.6 heart say:1 reach .0.8 stand ~thumbs .0.8 =8 reach/paper .0.6 idle/- note' },
-      1: { things: [thing('rat', 'ug', 664, 138, { dir: -1, depth: 139, lasts: 4.6 })], m: 'r phone/phone say:1.4 idle/- .0.6 l cross sad .1.6 shiver .1' }
+      0: { things: [thing('rat', 'ug', 664, 138, { replaces: 'path_rat_feed', dir: -1, depth: 139, lasts: 3 }), thing('rat', 'ug', 664, 138, { way: [[0, 664], [1, 690]], late: 3, lasts: 1.2, depth: 125 }), thing('sign', 'ug', 662, 92, { text: ['SPLINTER', 'SPLINTER'], col: '#2f7a45', depth: 124, late: 4.4 })], m: 'r ground reach .0.6 heart say:1 reach .0.8 stand ~thumbs .0.8 =8 reach/paper .0.6 idle/- note' },
+      1: { things: [thing('rat', 'ug', 664, 138, { replaces: 'path_rat_feed', dir: -1, depth: 139, lasts: 4.6 })], m: 'r phone/phone say:1.4 idle/- .0.6 l cross sad .1.6 shiver .1' }
     }
   },
   srv_rat_2c: {
@@ -368,11 +368,11 @@ export const ACTS_RACKS = worded({
   },
   // ---------- the dent, and three raccoons ----------
   srv_raccoon_2a: {
-    things: [DENT], joerg: 'r ~point say:0.8 scratch ? .1 inspect .0.8 ~shrug say:0.8 again', m: 'r look .0.8 l sweat .1 idle .0.8 again',
+    things: [DENT2], joerg: 'r ~point say:0.8 scratch ? .1 inspect .0.8 ~shrug say:0.8 again', m: 'r look .0.8 l sweat .1 idle .0.8 again',
     after: {
       0: { m: 'l yell say:0.8 ~show say:1 shiver ~kick .0.6 ... .1 sad', joerg: 'look .1.2 ? .0.8 ~cross say:1.2 ~cross .0.4 l *30 @552,138 hide' },
-      1: { things: [DENT, thing('sign', 'ug', 662, 96, { text: ['INTEL INSIDE', 'INTEL INSIDE'], col: '#2f5fa8', depth: 125, late: 0.8 })], m: 'r =8 reach/paper .0.7 wash/- .0.5 =0 l ~show say:1 ~thumbs', joerg: 'r look ... .1.8 inspect .0.8 idle ~shrug say:0.8 l *28 @552,138 hide' },
-      2: { shake: 0.4, things: [DENT], m: 'l ~shrug say:1 ~show .0.4 r =10 tinker/hammer .1 push/hammer .0.2 cheer/hammer .0.2 push/hammer .0.2 sweat tinker/hammer .0.8 push/hammer .0.2 cheer/hammer .0.2 push/hammer .0.2 again', joerg: 'look .2.4 shiver .0.6 ~cross .0.6 sleep sad .0.8' }
+      1: { things: [DENT2, thing('sign', 'ug', 662, 96, { text: ['INTEL INSIDE', 'INTEL INSIDE'], col: '#2f5fa8', depth: 125, late: 0.8 })], m: 'r =8 reach/paper .0.7 wash/- .0.5 =0 l ~show say:1 ~thumbs', joerg: 'r look ... .1.8 inspect .0.8 idle ~shrug say:0.8 l *28 @552,138 hide' },
+      2: { shake: 0.4, things: [DENT2], m: 'l ~shrug say:1 ~show .0.4 r =10 tinker/hammer .1 push/hammer .0.2 cheer/hammer .0.2 push/hammer .0.2 sweat tinker/hammer .0.8 push/hammer .0.2 cheer/hammer .0.2 push/hammer .0.2 again', joerg: 'look .2.4 shiver .0.6 ~cross .0.6 sleep sad .0.8' }
     }
   },
   srv_raccoon_2b: {
@@ -643,7 +643,7 @@ export const ACTS_RACKS = worded({
   srv_dust_disaster_2b: {
     things: [SMILEYDUST], m: '^-70,6 *80 home loop l look shiver .0.6 r ! heart .0.8 lean .1 again',
     after: {
-      0: { things: [thing('dustart', 'ug', 660, 90, { more: true, depth: 125 })], m: 'r =6 reach .0.8 push .0.2 reach .0.8 heart lean .0.6 reach .0.8 sleep heart .1 again' },
+      0: { things: [thing('dustart', 'ug', 660, 90, { more: true, depth: 125, replaces: 'srv_dust_2b' })], m: 'r =6 reach .0.8 push .0.2 reach .0.8 heart lean .0.6 reach .0.8 sleep heart .1 again' },
       1: { things: [{ ...SMILEYDUST, lasts: 1.2 }, thing('dust', 'ug', 664, 96, { late: 1, lasts: 1.6 })], m: 'r =6 wash .1.4 =0 +stain look .0.6 wash .0.8 ~shrug' }
     }
   },

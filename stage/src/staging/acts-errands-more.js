@@ -574,9 +574,9 @@ export const ACTS_ERRANDS_MORE = worded({
     }
   },
   sq_moving_box: {
-    things: [thing('boxes', 'og2', 452, 138, { n: 1, high: 1, depth: 139 }), thing('sign', 'og2', 463, 124, { text: ['NICHT WEGWERFEN', 'DO NOT THROW AWAY'], paper: '#efe2a8', col: '#5c6474', depth: 140 })], m: 'look .0.8 inspect .0.6 ? .0.6 again',
+    things: [thing('removal', 'og2', 301, 123, { depth: 3 }), thing('sign', 'og2', 302, 108, { text: ['NICHT WEGWERFEN', 'DO NOT THROW AWAY'], paper: '#efe2a8', col: '#5c6474', depth: 3 })], m: '^14,0 l look .0.8 inspect .0.6 ? .0.6 again',
     after: {
-      0: { things: [thing('boxes', 'og2', 452, 138, { n: 1, high: 1, depth: 139, lasts: 0.8 }), thing('sign', 'og2', 463, 124, { text: ['NICHT WEGWERFEN', 'DO NOT THROW AWAY'], paper: '#efe2a8', col: '#5c6474', depth: 140, lasts: 0.8 })], m: 'ground reach .0.4 stand carry/box l *30 @338,122 hide' },
+      0: { things: [thing('removal', 'og2', 301, 123, { depth: 3, lasts: 0.8 }), thing('sign', 'og2', 302, 108, { text: ['NICHT WEGWERFEN', 'DO NOT THROW AWAY'], paper: '#efe2a8', col: '#5c6474', depth: 3, lasts: 0.8 })], m: 'l ground reach .0.4 stand carry/box .0.6 r *30 @333,114 hide' },
       1: { m: 'ground reach .0.4 inspect .0.6 show/mug ? .0.6 idle/- reach .0.4 show/driver heart .0.6 stand idle/driver nod' },
       2: { m: 'ground reach .0.4 inspect .0.6 reach .0.4 show/manual ! .0.8 look/manual note .0.6 stand idle/manual' }
     }

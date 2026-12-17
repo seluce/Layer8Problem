@@ -218,10 +218,12 @@ export function alarmPad(x, y) {
   for (let i = 0; i < 9; i++) R(x + 2 + (i % 3) * 2, y + 5 + Math.floor(i / 3) * 2, 1, 1, '#5c6474');
   R(x + 8, y + 5, 1, 1, '#d94141');
 }
-/** Two dials on the cooling unit, blue and red, and what somebody wrote above
- *  them, once the player has read it (sim/known.js). */
-export function coolingDials(x, lines, read = true) {
+/** Two dials on the cooling unit, blue and red, what somebody wrote above
+ *  them, once the player has read it (sim/known.js), and the second note under
+ *  the red one, once Egon and Müller have put it there. */
+export function coolingDials(x, lines, read = true, second = null) {
   if (read) stickyNote(x + 3, 80, lines, '#f4f4ef');
+  if (second) stickyNote(x + 4, 103, second, '#f4f4ef');
   for (const [dx, col] of [[6, '#3b82c4'], [17, '#d94141']]) { box(x + dx, 96, 5, 5, '#5c6474'); R(x + dx + 1, 97, 3, 3, col); }
 }
 export function wallClock(x, y) { box(x - 4, y - 4, 9, 9, '#f4f4ef'); R(x, y - 2, 1, 3, INK); R(x, y, 2, 1, INK); }

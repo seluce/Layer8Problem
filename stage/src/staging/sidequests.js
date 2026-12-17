@@ -256,7 +256,7 @@ export const STAGE_SIDEQUESTS = {
   sq_window_2b: { at: 'muellerSeat', cast: ['wichtig'] },
   sq_window_2c: { at: 'muellerSeat', cast: ['egon'] },
   sq_meta_donation: { at: 'muellerSeat', react: { 1: { wichtig: 'anger' } } },
-  sq_moving_box: { at: 'ctrB' },
+  sq_moving_box: { at: 'elevWait' },
   sq_empty_desk: { at: 'openSeat3' },
   sq_raum_phoenix: { at: 'trainingSeats', empty: true },
   sq_raum_phoenix_2a: { at: 'muellerSeat' },

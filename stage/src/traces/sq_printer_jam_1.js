@@ -1,3 +1,4 @@
+import { hooks } from '../core/hooks.js';
 import { CH, W } from '../sim/state.js';
 import { TR, age, has } from '../week/calendar.js';
 import { ROUTINE, emote, note, printerJam, run, setPrinterJam } from '../sim/life.js';
@@ -26,10 +27,10 @@ for (const entry of ROUTINE.markus) {
       }], ['wait', 5], ['prop', 'phone'], ['go', 'elev'], ['elevIn']], 'print-elsewhere')
     : orig(c);
 }
-// the printer behaves since it has seen the manual
+// the printer behaves since it has seen the manual, while there is one
 export const jamPlain = printerJam;
 setPrinterJam(function (c) {
-  if (!has('path_printer_manual')) return jamPlain(c);
+  if (!has('path_printer_manual') || hooks.gonePieces?.().has('printer')) return jamPlain(c);
   W.printer = 'ok';
   run(c, [['pose', 'thumbs'], ['do', c2 => { if (!TR.seen.manual) { TR.seen.manual = true; note('trace.sq_printer_jam_1.manual_works', c2.x, 2, 'markus'); } }], ['wait', 1.5], ['go', 'elev'], ['elevIn']], 'printed');
 });

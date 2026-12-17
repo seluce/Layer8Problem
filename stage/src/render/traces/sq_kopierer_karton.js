@@ -1,5 +1,5 @@
 import { fx } from '../../core/util.js';
-import { BOX, TR, age, has } from '../../week/calendar.js';
+import { BOX, TR, age, boxBuilt } from '../../week/calendar.js';
 import { INK, lx } from '../../art/sprites.js';
 import { text3 } from '../../art/rooms.js';
 import { line, rect } from '../live.js';
@@ -7,8 +7,8 @@ import { line, rect } from '../live.js';
 // what the box leaves to see (event sq_kopierer_karton)
 export const sq_kopierer_karton_draw = {
   items(items, t) {
-    const ka = age('path_karton_kult'), kp = age('path_karton_prozess');
-    if (!has('path_karton_aufbau')) items.push([BOX.y, () => {
+    const built = boxBuilt(), ka = built ? 0 : age('path_karton_kult'), kp = age('path_karton_prozess');
+    if (!built) items.push([BOX.y, () => {
       const { x, w, y, h } = BOX;
       rect(x, y - h, w, h, INK); rect(x + 1, y - h + 1, w - 2, h - 2, '#c08a52'); rect(x + 1, y - h + 1, w - 2, 2, '#d8a468'); rect(x + w / 2 - 1, y - h + 1, 2, h - 2, '#a87a48');
       line(x + 4, y - h + 9, x + 6, y - h + 6, '#5a3a20'); line(x + 6, y - h + 6, x + 8, y - h + 9, '#5a3a20');
@@ -31,7 +31,7 @@ export const sq_kopierer_karton_draw = {
     }]);
   },
   lights(L, t) {
-    const ka = age('path_karton_kult');
+    const ka = boxBuilt() ? 0 : age('path_karton_kult');
     if (ka >= 4 || (ka === 3 && TR.lights)) L.push({ x: 377, y: 96, r: 22, cut: 0.45, glow: 0.2, c: '255,200,120' });
   },
 };

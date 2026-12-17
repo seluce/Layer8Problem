@@ -21,6 +21,7 @@ import { PROGRAMS, PROGRAMS_LIVE, PROGRAM_GLOW, deskProgram } from '../art/scree
 import { P } from '../art/floors.js';
 import { drawHouse } from '../art/building.js';
 import { tableTop, takenAtSeat } from './marks.js';
+import { fixtureItems } from './fixtures.js';
 import { MUGS, drawMug, drawTrophies } from '../art/trophies.js';
 import { BARS } from '../sim/bars.js';
 import { drawWorld, houseLampOn, houseLights, wo } from './house.js';
@@ -283,9 +284,11 @@ export function drawLive(t) {
   if (env.rain || WEATHER.now === 'rain') for (const ox2 of [0, 544]) for (let i = 0; i < 16; i++) rect(219 + ox2 + (i * 37) % 40, Math.floor(73 + ((t * (14 + (i % 5) * 4) + i * 13) % 15)), 1, 2, 'rgba(205,222,255,0.55)');
   // corridor
   if (W.stairs > 0 || GUEST_DOORS.stairs > 0) { rect(461, 67, 24, 45, '#2a3340'); rect(485, 66, 4, 46, '#7f9a8c'); }
+  if (hooks.gonePieces?.().has('printer')) { /* the place is empty, or another one stands there */ } else {
   rect(402, 99, 2, 2, W.printer === 'jam' ? (Math.floor(t * 4) % 2 ? '#ff4d4d' : '#5a1a1a') : W.printer === 'printing' ? (Math.floor(t * 6) % 2 ? '#f2c230' : '#7a5a10') : '#5dff8a');
   if (W.printer === 'printing') { const n = Math.floor(t * 4) % 4; rect(416, 101 - n, 10, n + 1, '#f4f4ef'); }
   if (W.printer === 'jam') { rect(415, 95, 9, 6, INK); rect(416, 96, 7, 4, '#f4f4ef'); rect(417, 97, 4, 1, '#8a8f99'); }
+  }
   if (W.power <= 0) {
     text3(lx, 'TICKETS', 594, 60, '#7fe3ff');
     if (Math.floor(clock / 3) % 2) text3(lx, knows('alarm') ? '#4711' : '#0815', 594, 66, '#f2a23a'); else text3(lx, 'OPEN ' + (W.hideTickets ? '?' : Math.round(vals.tickets)), 594, 66, !W.hideTickets && Math.round(vals.tickets) > 6 ? '#ff6b5a' : '#7fe3ff');
@@ -295,6 +298,8 @@ export function drawLive(t) {
   // what he has found and hung up or put on the sill (art/trophies.js)
   drawTrophies(DESKS.find(d => d.owner === 'mueller'), W.items, true);
   if (WC.on) wcDoorNow();
+  // what always stands there, as long as nothing takes its place (art/fixtures.js)
+  for (const [, draw] of fixtureItems('og2', t)) draw();
   hooks.traceBack?.(t);
   elevator(t);
   // everything that stands on the floor, by depth
@@ -386,7 +391,7 @@ export function lightsNow(t) {
     L.push({ x: 180, y: 98, r: 13, cut: 0.4, glow: 0.16, c: '93,255,138' });
     L.push({ x: 610, y: 65, r: 30, cut: 0.5, glow: 0.16, c: '127,227,255' });
     L.push({ x: 860, y: 95, r: 26, cut: 0.45, glow: 0.16, c: '93,255,138' });
-    L.push({ x: 402, y: 100, r: 6, cut: 0.25, glow: W.printer === 'jam' ? 0.3 : 0.1, c: W.printer === 'jam' ? '255,77,77' : '93,255,138' });
+    if (!hooks.gonePieces?.().has('printer')) L.push({ x: 402, y: 100, r: 6, cut: 0.25, glow: W.printer === 'jam' ? 0.3 : 0.1, c: W.printer === 'jam' ? '255,77,77' : '93,255,138' });
   }
   if (!W.fridgeOff) L.push({ x: 33, y: 83, r: 6, cut: 0.3, glow: 0.3, c: '93,255,138' });
   L.push({ x: 472, y: 58, r: 30, cut: 0.6, glow: 0.22, c: '80,220,130' });

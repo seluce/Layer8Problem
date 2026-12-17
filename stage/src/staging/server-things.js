@@ -32,8 +32,8 @@ export const CABINET = ug('toolcabinet', 656, 138, 125), UPS = ug('ups', 660, 14
 export const VENT = ug('vent', 654, 40, 125), NEST = ug('nest', 730, 66, 125);
 
 // on the racks
-export const DENT = thing('dent', 'ug', 662, 84, { depth: 124 }), LEANING = thing('tilt', 'ug', 656, 121, { from: 3, to: 5, secs: 20, depth: 124 });
-export const SMILEYDUST = thing('dustart', 'ug', 660, 90, { depth: 125 }), SOOTMARK = thing('sootmark', 'ug', 656, 117, { depth: 124 });
+export const DENT = thing('dent', 'ug', 662, 84, { depth: 124 }), DENT2 = { ...DENT, replaces: 'path_raccoon_fight' }, LEANING = thing('tilt', 'ug', 656, 121, { from: 3, to: 5, secs: 20, depth: 124 });
+export const SMILEYDUST = thing('dustart', 'ug', 660, 90, { depth: 125, replaces: 'srv_dust_2b' }), SOOTMARK = thing('sootmark', 'ug', 656, 117, { depth: 124 });
 export const OLDNOTE = thing('note', 'ug', 664, 84, { big: true, col: '#e9dca0', depth: 124 });
 export const PORT42 = thing('warnlabel', 'ug', 658, 80, { crooked: true, depth: 125 });
 export const BERTA = thing('sign', 'ug', 660, 66, { text: ['BERTA', 'BERTA'], col: '#f4f4ef', paper: '#2f5fa8', depth: 127 });

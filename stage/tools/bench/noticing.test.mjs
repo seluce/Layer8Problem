@@ -31,10 +31,11 @@ const { SCENE } = await import('../../src/sim/scene.js');
 const N = await import('../../src/sim/noticing.js');
 const MK = await import('../../src/traces/marks.js');
 const { MARK_DAYS } = await import('../../src/traces/lines/index.js');
-const { EVERY, seen, withoutCoffee, onFloor } = await import('../../src/sim/everyday.js');
+const { EVERY, seen, withoutCoffee, withoutPaper, onFloor } = await import('../../src/sim/everyday.js');
 const { gameStage, mountStage, playStage, jumpStage, leapStage } = await import('../../src/embed.js');
 const B = await import('../../src/sim/bars.js');
-const { vals } = await import('../../src/sim/state.js');
+const ST = await import('../../src/sim/state.js');
+const { vals } = ST;
 const { SP } = await import('../../src/sim/places.js');
 const { STANDING, REP_NAMES } = await import('../../src/sim/reactions.js');
 const { go } = await import('../../src/sim/life.js');
@@ -171,8 +172,26 @@ check('whoever goes for a coffee turns round at the machine', () => {
 });
 check('every way of the everyday to the coffee goes through it', () => {
   const t = src('sim/everyday.js');
-  assert.match(t, /stepsFor\(id, w\.own, w\.floor, withoutCoffee\(steps\)\)/);
-  assert.match(t, /stepsFor\(v\.id, true, 'og2', withoutCoffee\(v\.a\[3\]\(\)\)\)/);
+  assert.match(t, /stepsFor\(id, w\.own, w\.floor, withoutPaper\(withoutCoffee\(steps\)\)\)/);
+  assert.match(t, /stepsFor\(v\.id, true, 'og2', withoutPaper\(withoutCoffee\(v\.a\[3\]\(\)\)\)\)/);
+});
+
+console.log('\nThe place where the printer was');
+const LIFE = await import('../../src/sim/life.js');
+check('nobody reads a sheet where nothing prints, and at the one that is paid for they do', () => {
+  const steps = [['go', 'printer'], ['hands', 'look', 'paper'], ['wait', 2], ['home']], noSheet = [['go', 'printer'], ['hands', 'look'], ['wait', 2], ['home']];
+  const other = [['go', 'window'], ['hands', 'look', 'paper'], ['home']];
+  morning(); assert.deepEqual(withoutPaper(steps), steps);
+  for (const [f, want] of [['printerGone', noSheet], ['hubBroken', noSheet], ['hubPaid', steps]]) {
+    MK.MARKS.today[f] = env.time; assert.deepEqual([withoutPaper(steps), withoutPaper(other)], [want, other], f); delete MK.MARKS.today[f];
+  }
+});
+check('whoever comes to print looks and goes again: no kick, no ticket, and Müller does not go to mend it', () => {
+  const jam = f => { morning(); if (f) MK.MARKS.today[f] = env.time; ST.W.printer = 'printing'; Object.assign(CH.markus, { act: null, off: false }); LIFE.printerJam(CH.markus); return [ST.W.printer, CH.markus.act?.label]; };
+  assert.deepEqual([jam(null), jam('printerGone'), jam('hubBroken'), jam('hubPaid')], [['jam', 'jam'], ['ok', 'noprint'], ['ok', 'noprint'], ['ok', 'printed']]);
+  morning(); MK.MARKS.today.printerGone = env.time; ST.W.printer = 'jam'; CH.mueller.act = null; LIFE.fixPrinter();
+  assert.deepEqual([ST.W.printer, CH.mueller.act?.label ?? null], ['ok', null]);
+  morning(); ST.W.printer = 'ok';
 });
 
 console.log('\nThe last word');

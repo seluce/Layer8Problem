@@ -98,6 +98,13 @@ export function freshDay(mult = 1.0) {
         usedIDs: new SvelteSet(),
         usedEmails: new SvelteSet(),
         storyFlags: {},
+        // Which way each scene went, in the order they were answered: event id
+        // -> [day, answer], the answer an option's index, a chain's or chat's
+        // result or 'fail'. A story flag says that a decision was made; the
+        // pixel stage has to know what came of it, or a notice torn off at ten
+        // hangs there again after a reload (engine_stage.js). Nothing in the
+        // game reads it. An older save has none.
+        answers: {},
         achievements: [],
         // Ids of the achievements earned today. Resolved to words only when
         // the end screen renders, so a saved day carries no language.

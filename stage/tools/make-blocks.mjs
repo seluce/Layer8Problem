@@ -44,7 +44,7 @@ const LOW = 100;
 const thingRect = ([x, y, w, h]) => y + h > LOW && !(w > 60 && y + h <= FOOT + 0.5) && !(y >= FOOT && h > 40) && w < 300;
 // rects that overlap or touch, joined
 function joined(rects) {
-  const up = rects.map((_, i) => i), top = i => up[i] === i ? i : (up[i] = top(up[i]));
+  const up = rects.map((_, i) => i), top = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
   const touch = (a, b) => a[0] <= b[0] + b[2] && b[0] <= a[0] + a[2] && a[1] <= b[1] + b[3] && b[1] <= a[1] + a[3];
   for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) if (touch(rects[i], rects[j])) up[top(i)] = top(j);
   const groups = new Map();
@@ -102,6 +102,7 @@ export async function computeBlocks() {
   const { STOREYS } = await import('../src/art/floors.js');
   const { ITEM_DRAW, ITEM_DEPTH } = await import('../src/art/furniture.js');
   const { galaItems, drawGalaUnder } = await import('../src/art/gala.js');
+  const { FIXTURE_LIST } = await import('../src/art/fixtures.js');
   const { env, DESKS, KTABLE, KBENCH } = await import('../src/sim/state.js');
   const { GALA } = await import('../src/sim/gala.js');
   const items = list => list.map(it => {
@@ -120,6 +121,13 @@ export async function computeBlocks() {
   for (const f of Object.keys(STOREYS)) {
     painted = []; STOREYS[f].paint('day');
     out[f] = [...wallBlocks(painted), ...items(STOREYS[f].items || [])];
+  }
+  // what always stands there (art/fixtures.js): against the wall, so nobody
+  // passes behind it
+  for (const x of FIXTURE_LIST.filter(q => q.stands)) {
+    painted = []; x.draw(x.x, 0);
+    const b = [Math.min(...painted.map(r => r[0])), Math.max(...painted.map(r => r[0] + r[2])), 0, Math.max(...painted.map(r => r[1] + r[3]))];
+    for (const k of x.floor === 'og2' ? ['og2', 'og2.deco'] : [x.floor]) out[k].push(b);
   }
   // the gala: the hall's own paint under the people, and its furniture
   const on = GALA.on; GALA.on = true;

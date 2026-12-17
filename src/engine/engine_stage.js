@@ -230,6 +230,7 @@ export const stage = {
                 // anything that tells this run from the last, for the weather
                 run: week.active ? `week${stats.weeksStarted ?? 0}` : `day${stats.daysStarted ?? 0}`,
                 seen: [...this.state.usedIDs],
+                answers: this.stageAnswers(),
             });
             stageRun.day = true; stageRun.front = false; stageRun.open = null;
             // the things to press say what they are until the day's first
@@ -243,6 +244,17 @@ export const stage = {
                 mod.jumpStage(this.stageBehind());
             }
         } catch (err) { console.error('The stage could not start the day:', err); }
+    },
+
+    /** The week's answers for the stage, in their order, with the days since
+     *  (0 is today). The scene on screen is left out: it opens anew there, and
+     *  its answer follows it (stageSync). */
+    stageAnswers: function() {
+        const { answers, week, activeEvent, currentEventId } = this.state;
+        const today = week.active ? week.dayIndex : 0;
+        return Object.entries(answers ?? {})
+            .filter(([id]) => !(activeEvent && id === currentEventId))
+            .map(([id, [day, k]]) => ({ id, k, ago: today - day }));
     },
 
     /**
@@ -329,8 +341,15 @@ export const stage = {
             rep: opt?.rep ?? null, loot: !!opt?.loot,
             item: opt?.req || opt?.rem || opt?.loot || null
         };
-        // kept with the stage off, too: it may be switched on over the result
-        run.answer = [run.open ?? this.state.currentEventId, step, info];
+        // kept with the stage off, too: it may be switched on over the result,
+        // or tomorrow
+        const id = run.open ?? this.state.currentEventId, week = this.state.week;
+        run.answer = [id, step, info];
+        const key = fail ? 'fail' : (pick.result ?? pick.index);
+        if (id && key != null) {
+            const { [id]: before, ...answers } = this.state.answers ?? {};
+            this.state.answers = { ...answers, [id]: [week?.active ? week.dayIndex : 0, key] };
+        }
         if (!run.day || !run.open) return;
         try {
             run.mod.gameStage.event(step, run.open, info);

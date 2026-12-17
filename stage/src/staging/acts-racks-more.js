@@ -600,9 +600,9 @@ export const ACTS_RACKS_MORE = worded({
     }
   },
   srv_wlp_3: {
-    things: [COOLER({ bleeds: true }), ...alarmAt(620).map(th => ({ ...th, lasts: 2 })), thing('dead', 'ug', 656, 0, { depth: 124, late: 2 })], m: 'r ! reach .0.5 look .0.6 shiver .0.4 sleep sad .0.6 again',
+    things: [COOLER({ bleeds: true, replaces: 'srv_wlp_ketchup' }), ...alarmAt(620).map(th => ({ ...th, lasts: 2 })), thing('dead', 'ug', 656, 0, { depth: 124, late: 2 })], m: 'r ! reach .0.5 look .0.6 shiver .0.4 sleep sad .0.6 again',
     after: {
-      0: { things: [COOLER({ bleeds: true, lasts: 4.2 }), COOLER({ late: 4.2 }), thing('dead', 'ug', 656, 0, { depth: 124, lasts: 4.2 })], m: 'l *70 @560,136 hide .1.2 back show/tube *60 @640,132 r =6 push/tube .0.6 tinker/driver .0.8 =0 idle/- look ... heart' },
+      0: { things: [COOLER({ bleeds: true, replaces: 'srv_wlp_ketchup', lasts: 4.2 }), COOLER({ late: 4.2 }), thing('dead', 'ug', 656, 0, { depth: 124, lasts: 4.2 })], m: 'l *70 @560,136 hide .1.2 back show/tube *60 @640,132 r =6 push/tube .0.6 tinker/driver .0.8 =0 idle/- look ... heart' },
       1: { m: 'l ~point say:0.6 cross .0.8 ? .0.6 ... shiver .0.6 r look' },
       2: { m: 'r phoneup/phone .0.5 type/laptop .0.8 scratch/laptop .0.5 type/laptop .0.6 push/laptop .0.3 sweat look/laptop ! .0.5 sad' }
     }

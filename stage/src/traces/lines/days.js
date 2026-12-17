@@ -2,7 +2,8 @@
 // by a name of its own, every event read in full (German tree, 16.12.2026).
 // No story flag records these, and the game does not tell the stage on which
 // day an event was played: a line here stands from the answer until the
-// evening, and the next morning has forgotten it.
+// evening, and the next morning has forgotten it, unless it has `days`, the
+// number of mornings after, for what the text has standing there for weeks.
 //
 // `by` lists the answers: [event, the option's index or a call's or
 // meeting's result, or '*' for every answer]. Then one of
@@ -10,6 +11,8 @@
 //                   second one in the same way
 //   who, wears      something about a person, as in the flag lines
 //   who, does       something a person does about it (sim/noticing.js)
+// and, for the things alone, `days`, and `closed` for one its own scene plays:
+// it stands there once that has closed.
 export const MARK_DAYS = {
   // the extinguisher: 'Du hustest den halben Nachmittag'; and Egon comes by
   // later, looks at the rack and says 'Sauber gemacht.'
@@ -41,7 +44,51 @@ export const MARK_DAYS = {
   keyprint: { by: [['lunch_sleep', 0]], who: 'mueller', wears: 'keyprint' },
   // back from the döner shop: 'die Kollegen rümpfen die Nase'
   garlic: { by: [['lunch_vegan', 0], ['lunch_doener', 1], ['lunch_microwave_war', 0]], who: 'mueller', does: 'garlic' },
-  // ---------- the gala: what an answer leaves until the lights go ----------
+  // ---------- the house in another state, or something standing about ----------
+  // 'Ersatz kommt in 6-8 Wochen aus Übersee': the empty place, all week
+  printerGone: { by: [['sq_printer_2a', 0]], thing: 'noPrinter', at: 'printer', days: 4 },
+  // page after page of noughts and ones: 'Du stehst knöcheltief im Müll'
+  blackPaper: { by: [['sq_printer_2b', 1]], closed: true, thing: 'blackPaper', at: 'printer' },
+  // the PrintHub in the place of the one he smashed, paid for or 'DEFEKT'
+  hubPaid: { by: [['sq_printer_2c', 0]], thing: 'printHub', at: 'printer', days: 4 },
+  hubBroken: { by: [['sq_printer_2c', 1]], thing: 'printHubOff', at: 'printer', days: 4 },
+  // the boss's massage chair, tried or not, stays where it was unpacked
+  massage: { by: [['sq_boss_chair', '*']], closed: true, thing: 'massageChair', at: 'ceoCarpet', dx: -40, days: 4 },
+  // 'Sie nehmen drei Racks mit. Die Geräte kommen nach acht Monaten zurück'
+  racksSeized: { by: [['boss_crypto_police_1', 1]], thing: 'racksSeized', at: 'racks', rack: 1, days: 4 },
+  // twenty-two cartons pushed into the server room
+  cartons: { by: [['boss_delivery_block', 1]], closed: true, thing: 'cartonRow', at: 'rackFront', days: 4, also: { thing: 'cartonsBehind', at: 'cooling' } },
+  // 'Der Karton steht drei Wochen später immer noch da, halb ausgepackt'
+  xmasBox: { by: [['cof_advent_july', 0], ['cof_advent_july', 2]], closed: true, thing: 'xmasBox', at: 'micro', dx: 5, days: 4 },
+  // hung from an office chair: 'Die Kette hängt schief'
+  xmasLights: { by: [['cof_advent_july', 1]], closed: true, thing: 'xmasLights', at: 'kwin', dx: -30, days: 4 },
+  // Müller and his döner, pink, all over the house, or what he tore down of it
+  posters: { by: [['rep_chantal_nemesis_1', 1], ['rep_chantal_nemesis_1', 2]], closed: true, thing: 'donerPosters', at: 'hallMid', also: { thing: 'donerPoster', at: 'receptionDesk' } },
+  postersTorn: { by: [['rep_chantal_nemesis_1', 0]], closed: true, thing: 'donerRags', at: 'hallMid', also: { thing: 'donerPoster', at: 'receptionDesk' } },
+  // five pallets of long-life milk the fridge ordered, until somebody knows where to
+  milk: { by: [['call_fridge_2a', 1]], closed: true, thing: 'milkPallets', at: 'waiting', dx: -38 },
+  // 'diese Woche testweise entkoffeiniert', whatever he does about it
+  clearHead: { by: [['cof_deka_1', '*']], closed: true, thing: 'clearHead', at: 'coffee', dx: -26, days: 4 },
+  // Kevin's racks: every colour for an evening, or all blue
+  racksParty: { by: [['sq_kevin_origin_2', 'res_party']], thing: 'rackParty', at: 'racks', rack: 3 },
+  racksBlue: { by: [['sq_kevin_origin_2', 'res_blue']], thing: 'rackBlue', at: 'racks', rack: 3, days: 4 },
+  // the crack in the aquarium: 'Panzertape hält alles', or the carpet is ruined
+  tankTaped: { by: [['boss_flood', 2]], thing: 'tankTaped', at: 'ceoAquarium', days: 4 },
+  soakedRug: { by: [['boss_flood', 0]], thing: 'soakedRug', at: 'ceoAquarium', days: 4 },
+  // 'Wartungsarbeiten. Dauer: Unbekannt.' The radiator is gone for the day
+  noRadiator: { by: [['rep_egon_nemesis_1', '*']], thing: 'noRadiator', at: 'iwin', dx: -26 },
+  // three years of waste paper, with a way shovelled through it
+  wasteBags: { by: [['rep_egon_nemesis_2b', 2]], closed: true, thing: 'wasteBags', at: 'queue' },
+  // 'Du sitzt jetzt in einem stinkenden Iglu'
+  matFort: { by: [['sq_package_open_2a', 1]], closed: true, thing: 'matFort', at: 'muellerSeat' },
+  // the sit-stand desk, down at knee height: 'der Tisch ist Schrott'
+  kneeDesk: { by: [['sq_desk_rise_2c', 0]], thing: 'kneeDesk', at: 'eastSeat2', days: 4 },
+  // Gabi with Müller's headphones on: 'hört ab jetzt nichts mehr davon'
+  gabiPhones: { by: [['srv_usv_beep_2c', 0]], who: 'gabi', wears: 'headphones' },
+};
+// The gala's messes: what an answer leaves until the lights go. All of them
+// stand, however many, where a room else has its share (traces/marks.js)
+export const MARK_GALA = {
   // Kevin at the tap, laughed at: 'Er lässt das Glas fallen und eine
   // klebrige, schaumige Sauerei ergießt sich über seine neuen Sneaker'
   galaBeer: { by: [['party_bar_3', 1]], thing: 'beerFoam', at: 'counter' },
@@ -58,3 +105,4 @@ export const MARK_DAYS = {
   // the blocked toilet flushed, and its flood under the washroom door
   galaFlood: { by: [['party_toilet_7', 0]], thing: 'wcFlood', at: 'galaToilet' },
 };
+Object.assign(MARK_DAYS, MARK_GALA);

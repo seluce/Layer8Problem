@@ -231,7 +231,11 @@ export const de = {
   'sign.menu': "SPEISEPLAN",
   'sign.welcome': "WILLKOMMEN",
   'sign.note_blue': "BLAU",
+  'sign.art': "KUNST",
+  'sign.note_red': "ROT",
+  'sign.note_cold': "=KALT",
   'sign.reserved': "CHEF",
+  'sign.store': "LAGER",
   'sign.server_room': "SERVERRAUM",
   // the gala evening: the banner over the bar (sign.gala is Friday's small poster
   // upstairs), the card at the bowl (| breaks the line), Egon's van

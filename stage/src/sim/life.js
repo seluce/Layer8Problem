@@ -201,11 +201,22 @@ export function endGossip(scatter) {
   if (scatter) note('routine.gossip.scattered', 440, 2);
 }
 export function printerJam(c) {
+  // no printer there today, or one that wants a subscription (render/marks.js):
+  // a look, and off again; the one that is paid for prints
+  const gone = hooks.gonePieces?.();
+  if (gone?.has('printer')) {
+    W.printer = 'ok';
+    if (gone.has('paper')) run(c, [['emote', '?'], ['pose', 'look'], ['wait', 2.2], ['pose', 'cross'], ['emote', 'anger'], ['wait', 1.8], ['go', 'elev'], ['elevIn']], 'noprint');
+    else run(c, [['pose', 'thumbs'], ['wait', 1.5], ['go', 'elev'], ['elevIn']], 'printed');
+    return;
+  }
   W.printer = 'jam';
   run(c, [['emote', 'anger'], ['pose', 'kick'], ['do', () => { puff(c); W.flash = 0.3; W.flashAt = [413, 100]; }], ['note', 'routine.printer.kick', 3], ['wait', 1.6], ['pose', 'yell'], ['wait', 1.4], ['do', () => { vals.tickets++; vals.a = Math.min(100, vals.a + 2); }], ['note', 'routine.printer.ticket', 1], ['go', 'elev'], ['elevIn']], 'jam');
   later(14, () => { if (W.printer === 'jam' && !busy(CH.mueller) && CH.mueller.sit) fixPrinter(); });
 }
 export function fixPrinter() {
+  // it was jammed, and has been taken away since
+  if (hooks.gonePieces?.().has('printer')) { W.printer = 'ok'; return; }
   const m = CH.mueller;
   run(m, [['stand'], ['note', 'routine.printer.taken', 2], ['go', 'printer'], ['face', 1], ['pose', 'tinker'], ['wait', 6], ['do', () => { W.printer = 'ok'; vals.tickets = Math.max(0, vals.tickets - 1); }], ['pose', 'thumbs'], ['emote', 'idea', 1.5], ['wait', 1.4], ['go', 'muellerSeat'], ['sit', 1, 'type']], 'fix');
 }

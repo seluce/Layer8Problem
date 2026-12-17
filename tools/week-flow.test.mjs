@@ -75,7 +75,7 @@ const { dayName, dayNameValue } = await import('../src/engine/engine_week.js');
 // the boot lines are pure computation, so they are called on it directly.
 const { ui, DOORS } = await import('../src/engine/engine_ui.js');
 const { intranetPages } = await import('../src/engine/intranet_pages.js');
-const { state, freshDay, freshArchive } = await import('../src/engine/engine_state.svelte.js');
+const { state, freshDay, freshArchive, snapshotDay } = await import('../src/engine/engine_state.svelte.js');
 const { KEYS } = await import('../src/engine/keys.js');
 
 // The rune decides what t() answers; loadCore() above has already put the
@@ -8723,6 +8723,44 @@ console.log('The pixel stage:');
 
         engine.finishGame?.('survived');
         assert.ok(steps('endDay').length, 'the end of the day did not reach the stage');
+    });
+
+    await ok('Which way the week\'s scenes went reaches the stage, with the days since', () => {
+        // With the stage switched off: it may be on tomorrow, and what an
+        // answer did away with must not hang there again then.
+        fresh();
+        state.stageEnabled = false; stageRun.mod = null;
+        Object.assign(state.week, { active: true, dayIndex: 2, level: 'normal' });
+        const answered = (id, pick, opt = { m: 5 }) => { state.currentEventId = id; engine.stagePick(pick); engine.stageAnswer(opt); };
+        answered('probe_option', { index: 0 }); answered('probe_chat', { result: 'end_fast' }); answered('probe_boss', { fail: true });
+        assert.deepEqual(state.answers, { probe_option: [2, 0], probe_chat: [2, 'end_fast'], probe_boss: [2, 'fail'] });
+        const saved = JSON.parse(JSON.stringify(snapshotDay(state)));
+        assert.deepEqual(Object.keys(saved.answers), ['probe_option', 'probe_chat', 'probe_boss'], 'the save lost the answers or their order');
+
+        // over the night, and asked again the next day
+        engine.advanceWeekNight();
+        assert.equal(state.week.dayIndex, 3);
+        answered('probe_option', { index: 1 });
+        Object.assign(stageRun, { mod: recording }); state.stageEnabled = true;
+        engine.stageBeginDay(true);
+        assert.deepEqual(steps('startDay').at(-1)[1].answers, [
+            { id: 'probe_chat', k: 'end_fast', ago: 1 }, { id: 'probe_boss', k: 'fail', ago: 1 }, { id: 'probe_option', k: 1, ago: 0 }]);
+
+        // the scene on screen opens anew there with its answer after it
+        state.activeEvent = true;
+        assert.ok(!engine.stageAnswers().some(a => a.id === 'probe_option'), 'the open scene was played through before it opened');
+        state.activeEvent = false;
+
+        // a save from before the field
+        state.answers = undefined;
+        assert.deepEqual(engine.stageAnswers(), []);
+        answered('probe_option', { index: 1 });
+        assert.deepEqual(state.answers, { probe_option: [3, 1] });
+        engine.endWeek?.(); state.week.active = false;
+        // the day mode has no days to count
+        fresh();
+        answered('probe_option', { index: 1 });
+        assert.deepEqual(engine.stageAnswers(), [{ id: 'probe_option', k: 1, ago: 0 }]);
     });
 
     await ok('A mail shut from outside is shut on the stage too', async () => {

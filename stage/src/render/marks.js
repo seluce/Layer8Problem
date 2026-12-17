@@ -1,5 +1,6 @@
 import { hooks } from '../core/hooks.js';
 import { PLACES, roomAt } from '../sim/places.js';
+import { SCENE } from '../sim/scene.js';
 import { KTABLE } from '../sim/state.js';
 import { MARKS, ROOM_MARKS, anchorOf, marksOn } from '../traces/marks.js';
 import { INK, put } from '../art/sprites.js';
@@ -19,7 +20,14 @@ import { THING_BLOCKS } from '../sim/blocks.js';
 // marksOn() gives them. What `keeps` is part of the room now and always
 // there: a dent that vanished under three newer things and came back later
 // would be a room that changes by itself. The rest comes and goes, and of
-// that a room shows at most ROOM_MARKS.
+// that a room shows at most ROOM_MARKS; a thing that `swaps` is a piece of
+// the house in another state, no clutter, and the gala's messes stay until
+// the lights go out.
+//
+// A piece of the house can be gone: the thing that stands for that names it
+// (`gone`: 'printer', 'rack2'), and what is drawn live on it (its lamps, what
+// it does when poked, the traces on a rack) is left out with it. While a
+// scene plays at that very place it is back, for its text has it there.
 
 // what covers the room first, then the walls, then the floor
 export const DEPTH = { cover: -1, wall: 0, floor: 1 };
@@ -32,17 +40,39 @@ export function spotsOf(m) {
 
 /** The things drawn right now, each with its anchor. */
 export function shownThings() {
-  const taken = new Set(), rooms = {}, shown = [];
+  const taken = new Set(), rooms = {}, shown = [], gone = new Set();
   for (const m of marksOn()) {
     if (!m.thing) continue;
-    const a = anchorOf(m), room = `${a.floor}:${roomAt(a.floor, a.x)}`, spots = spotsOf(m);
-    if (spots.some(k => taken.has(k)) || (!m.keeps && !m.day && (rooms[room] || 0) >= ROOM_MARKS)) continue;
+    const th = THINGS[m.thing], a = anchorOf(m), room = `${a.floor}:${roomAt(a.floor, a.x)}`, spots = spotsOf(m), counts = !m.keeps && !th.swaps;
+    if (spots.some(k => taken.has(k)) || (counts && !m.gala && (rooms[room] || 0) >= ROOM_MARKS) || th.gone?.some(playedOn)) continue;
     for (const k of spots) taken.add(k);
-    if (!m.keeps) rooms[room] = (rooms[room] || 0) + 1;
+    for (const k of th.gone ?? []) gone.add(k);
+    if (counts) rooms[room] = (rooms[room] || 0) + 1;
     shown.push({ ...m, a });
   }
-  return shown;
+  return gone.size ? shown.filter(m => !(gone.has(`rack${m.rack}`) && onRack(m))) : shown;
 }
+/** Whether a line's thing is on its rack and not before it or beside it. */
+const ON_RACK = ['top', 'mid', 'low', 'foot', 'side', 'above', 'soot'];
+const onRack = m => !m.dx && THINGS[m.thing].spots?.some(k => ON_RACK.includes(k));
+/** Whether the open scene plays at a piece of the house that may be gone: at
+ *  its place, or with something of its own there. Once it does it does until
+ *  the scene closes, or the piece would come and go under it. The scene that
+ *  took it away plays that itself (sim/acts.js, `gone`). 'paper' is no piece:
+ *  it says that nothing is printed there (sim/everyday.js). */
+export const PIECES = { printer: { at: ['printer'], floor: 'og2', x: [398, 429] }, ...Object.fromEntries([1, 2, 3].map(n => [`rack${n}`, { at: ['racks'], floor: 'ug', x: [506 + n * 30, 532 + n * 30] }])) };
+const needed = { scene: null, pieces: new Set() };
+function playedOn(piece) {
+  if (needed.scene !== SCENE.id) { needed.scene = SCENE.id; needed.pieces.clear(); }
+  const p = PIECES[piece];
+  if (!SCENE.id || !p) return false;
+  if (p.at.includes(SCENE.at) || hooks.actThings?.(p.floor).some(th => th.x > p.x[0] - 12 && th.x < p.x[1])) needed.pieces.add(piece);
+  return needed.pieces.has(piece);
+}
+/** The pieces of the house that are not there right now, by name: taken by
+ *  what an answer left, or by the scene that is taking them. */
+export const gonePieces = () => new Set([...shownThings().flatMap(m => THINGS[m.thing].gone ?? []), ...['og2', 'ug'].flatMap(f => hooks.actThings?.(f) ?? []).flatMap(th => th.gone ?? [])]);
+hooks.gonePieces = gonePieces;
 /** Which of THING_BLOCKS a shown thing stands as (tools/make-blocks.mjs):
  *  the thing at its spot, and after its follow-up as it is drawn then. */
 export const standKey = m => `${m.thing}@${PLACES[m.at].floor}:${m.rack ? `rack${m.rack}` : m.at}@${m.dx || 0}${m.followed ? '+' : ''}`;
@@ -82,12 +112,16 @@ hooks.coffeeUnplugged = () => shownThings().some(m => THINGS[m.thing].unplugs);
  *  (art/things.js spots): Müller's mugs give way to it (art/trophies.js). */
 export const takenAtSeat = (seat, spot) => shownThings().some(m => m.at === seat && THINGS[m.thing].spots?.includes(spot));
 /** The things standing on floor `f` right now, as [depth, draw] for a floor's
- *  sorted items (render/house.js, and the IT floor through marks_draw). */
+ *  sorted items (render/house.js, and the IT floor through marks_draw). A
+ *  script that plays the thing itself says so with `replaces`, by the line's
+ *  flag or by the piece of furniture both stand for, and the line's own
+ *  drawing waits: there were two rats, and two posters of the same cat. */
 export function markItems(f, t) {
-  const found = [];
+  const found = [], played = hooks.actReplaces?.() ?? [];
   for (const m of shownThings()) {
     if (m.a.floor !== f) continue;
     const th = THINGS[m.thing];
+    if (played.includes(m.flag) || (th.replaces && played.includes(th.replaces))) continue;
     found.push([th.cover ? DEPTH.cover : th.layer === 'item' ? m.a.y + (th.depth || 0) : DEPTH[th.layer], () => th.draw(m.a.x, m.a.y, t, m)]);
   }
   return found;

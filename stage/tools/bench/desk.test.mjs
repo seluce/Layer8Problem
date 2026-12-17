@@ -103,15 +103,19 @@ const UNDER = {
   // the popcorn fire's catering box, on the radio for two days, drawn after it
   golden_stapler: ['traces/sq_fire_1'],
 };
+// and what is built round his monitor, for the one day: it stands before all
+// of it, and its fumes drift past what hangs above
+const ROUND = ['matFort'];
 check('none stands where a decision can leave something, but what covers it whole while it stands', () => {
   const bad = [];
   for (const [id, px] of Object.entries(TROPHY_PX)) for (const f of FORMS) {
-    if (!meet(px, f.px)) continue;
+    if (!meet(px, f.px) || ROUND.includes(f.name)) continue;
     if (UNDER[id]?.includes(f.name)) { if (![...px].every(k => f.px.has(k))) bad.push(`${id} / ${f.name}, not covered whole`); }
     else bad.push(`${id} / ${f.name}`);
   }
   assert.deepEqual(bad, []);
   for (const [id, names] of Object.entries(UNDER)) for (const n of names) assert.ok(meet(TROPHY_PX[id], FORMS.find(f => f.name === n)?.px ?? new Set()), `${id} is no longer under ${n}`);
+  for (const n of ROUND) assert.ok(MARK_DAYS[n] && !MARK_DAYS[n].days, `${n} is gone the next morning`);
   assert.match(src('render/live.js'), /drawTrophies\(d, W\.items, false\);[\s\S]*hooks\.traceDesk\?\.\(d, t\);/, 'the traces on the desk drawn before the trophies');
 });
 

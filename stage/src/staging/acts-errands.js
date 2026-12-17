@@ -93,15 +93,15 @@ export const ACTS_ERRANDS = worded({
   sq_printer_2a: {
     view: { x: 412, z: 1.95 }, m: 'look ? .0.8 ~shrug .0.8 cross .0.8 again',
     after: {
-      0: { view: { x: 424, z: 1.9 }, things: [thing('noprinter', 'og2', 418, 124, { depth: 124, late: 1.2 }), thing('printer', 'og2', 408, 134, { depth: 137, late: 1.2, way: [[1.4, 408], [6, 296]] }), thing('barrow', 'og2', 402, 139, { depth: 138, late: 1.2, way: [[1.4, 402], [6, 290]] })], extras: { a: 'clerk1@og2:470,138<', b: 'clerk2@og2:490,134<' }, m: 'l look .1.8 r look .0.6 l look .0.6 ~shrug .0.8 heart cross', a: 'look .1.4 ! anger .0.8 cross say:0.8 again', b: 'look ? .1.2 sad .0.8 ~point .0.6 again' },
+      0: { view: { x: 424, z: 1.9 }, things: [thing('noprinter', 'og2', 398, 121, { depth: 1, late: 1.2, gone: ['printer'] }), thing('printer', 'og2', 408, 134, { depth: 137, late: 1.2, way: [[1.4, 408], [6, 296]] }), thing('barrow', 'og2', 402, 139, { depth: 138, late: 1.2, way: [[1.4, 402], [6, 290]] })], extras: { a: 'clerk1@og2:470,138<', b: 'clerk2@og2:490,134<' }, m: 'l look .1.8 r look .0.6 l look .0.6 ~shrug .0.8 heart cross', a: 'look .1.4 ! anger .0.8 cross say:0.8 again', b: 'look ? .1.2 sad .0.8 ~point .0.6 again' },
       1: { things: ['blackbox@og2:430,139,139-1.6'], m: 'push/box say:0.6 .0.5 idle/- .1.2 heart ~thumbs' }
     }
   },
   sq_printer_2c: {
-    view: { x: 430, z: 2 }, things: [thing('printhub', 'og2', 418, 124, { depth: 124 })], m: '=-12 r look ? .0.8 reach .0.4 ... .0.5 cross .0.6 again',
+    view: { x: 430, z: 2 }, things: [thing('printhub', 'og2', 398, 121, { depth: 1, gone: ['printer'], replaces: 'path_printer_smash' })], m: '=-12 r look ? .0.8 reach .0.4 ... .0.5 cross .0.6 again',
     after: {
-      0: { things: [thing('printhub', 'og2', 418, 124, { depth: 124, paid: true }), thing('banknotes', 'og2', 404, 120, { w: 40, late: 0.8, lasts: 2, depth: 700 })], line: { floor: 'og5', x: 748, y: 126, w: 110 }, people: { wichtig: 'og5:748,126< sit' }, m: 'r =-10 push/card .0.6 push/- .0.5 look .0.8 reach .0.3 show/paper cheer/paper heart', wichtig: 'look/phone .0.8 ! .0.5 shiver/phone sweat .0.8 yell/phone say:0.6 shiver/phone .0.6 again' },
-      1: { things: [thing('printhub', 'og2', 418, 124, { depth: 124 }), thing('sign', 'og2', 420, 92, { text: ['DEFEKT', 'BROKEN'], col: '#c0392b', depth: 125, late: 1 })], extras: { a: 'clerk2@og2:474,136<' }, m: 'r =-8 push/paper .0.6 idle/- .0.4 &a ~show/pen say:0.6 .0.5 l *30 @310,136 hide', a: 'look ? .1.6 scratch .0.6 look/pen .0.6 sad' }
+      0: { things: [thing('printhub', 'og2', 398, 121, { depth: 1, paid: true, gone: ['printer'], replaces: 'path_printer_smash' }), thing('banknotes', 'og2', 404, 120, { w: 40, late: 0.8, lasts: 2, depth: 700 })], line: { floor: 'og5', x: 748, y: 126, w: 110 }, people: { wichtig: 'og5:748,126< sit' }, m: 'r =-10 push/card .0.6 push/- .0.5 look .0.8 reach .0.3 show/paper cheer/paper heart', wichtig: 'look/phone .0.8 ! .0.5 shiver/phone sweat .0.8 yell/phone say:0.6 shiver/phone .0.6 again' },
+      1: { things: [thing('printhub', 'og2', 398, 121, { depth: 1, gone: ['printer'], replaces: 'path_printer_smash' }), thing('sign', 'og2', 415, 114, { text: ['DEFEKT', 'BROKEN'], col: '#c0392b', depth: 125, late: 1 })], extras: { a: 'clerk2@og2:474,136<' }, m: 'r =-8 push/paper .0.6 idle/- .0.4 &a ~show/pen say:0.6 .0.5 l *30 @310,136 hide', a: 'look ? .1.6 scratch .0.6 look/pen .0.6 sad' }
     }
   },
   // ---------- Erna's lucky mouse, and Bello ----------
@@ -158,7 +158,7 @@ export const ACTS_ERRANDS = worded({
     things: ['mats@og2:722,117,137', thing('stink', 'og2', 706, 104, { w: 34, depth: 138 }), thing('stink', 'og2', 660, 96, { w: 22, depth: 700 })], m: 'look .0.6 shiver .0.5 ~shrug .0.6 again', chantal: 'shiver .0.4 ~show .0.4 say:0.8 ? scratch .0.6 again',
     after: {
       0: { view: { x: 620, z: 1.7 }, things: ['mats@og2:722,117,137-0.8', thing('stink', 'og2', 590, 100, { w: 60, depth: 700 }), 'mat@og2:622,117,134+2'], people: { kevin: 'og2:600,130> sit' }, m: 'stand carry/papers *36 @650,140 push/papers .0.4 *36 l @624,142 push/papers .0.4 r idle/- ~thumbs .0.4 cheer .0.6 clap', chantal: '.1 show/paper .0.5 cheer/paper .0.6 shiver/paper heart .0.4 again', kevin: 'look .1.8 show/paper .0.4 cheer/paper .0.6 shiver/paper note .0.5 again' },
-      1: { things: [pic('matfort', 'og2', 698, 117, { depth: 138 }), thing('stink', 'og2', 704, 92, { w: 34, depth: 139 })], m: 'reach .0.6 tinker .0.8 sleep heart .0.8 look .0.5 again', chantal: 'shiver .0.5 l *44 =-44 r look ... .0.6 cross' },
+      1: { things: [thing('matfort', 'og2', 708, 117, { depth: 138 }), thing('stink', 'og2', 704, 92, { w: 34, depth: 139 })], m: 'reach .0.6 tinker .0.8 sleep heart .0.8 look .0.5 again', chantal: 'shiver .0.5 l *44 =-44 r look ... .0.6 cross' },
       2: { things: ['mats@og2:722,117,137-3.4'], line: { floor: 'eg', x: 640, y: 150, w: 120 }, extras: { s: 'security@eg:640,152<' }, m: 'stand *34 @716,134 r push/papers .0.3 push/- .0.3 push/papers .0.3 push/- .0.3 push/papers .0.3 cheer/- .0.6 idle', chantal: 'look .0.8 ~thumbs', s: 'look .0.6 ! shiver .0.4 r look .0.3 yell say:0.6 ~point .0.4 shiver .0.5 again' }
     }
   },

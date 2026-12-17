@@ -144,6 +144,7 @@ export function computeNightCarry(prev, cfg, nightIndex) {
         usedIDs: prev.usedIDs,                         // no event repeats within the week
         usedEmails: prev.usedEmails,
         storyFlags: prev.storyFlags,                   // follow-ups fire on later days
+        answers: prev.answers ?? {},                   // and the stage shows what came of them
         rageWarningReceived: prev.rageWarningReceived, // valve and warning are WEEKLY
         chefWarningReceived: prev.chefWarningReceived,
         lastMoodId: prev.lastMoodId,                   // no repeated morning mood
@@ -272,7 +273,7 @@ export const week = {
             tickets: s.tickets, fl: s.fl, al: s.al, cr: s.cr,
             excusesLeft: s.excusesLeft,
             inventory: s.inventory,
-            usedIDs: s.usedIDs, usedEmails: s.usedEmails, storyFlags: s.storyFlags,
+            usedIDs: s.usedIDs, usedEmails: s.usedEmails, storyFlags: s.storyFlags, answers: s.answers,
             rageWarningReceived: s.rageWarningReceived,
             chefWarningReceived: s.chefWarningReceived,
             lastMoodId: s.lastMoodId,
@@ -533,7 +534,7 @@ export const week = {
             tickets: s.tickets, fl: s.fl, al: s.al, cr: s.cr,
             excusesLeft: s.excusesLeft,
             inventory: s.inventory, usedIDs: s.usedIDs, usedEmails: s.usedEmails,
-            storyFlags: s.storyFlags,
+            storyFlags: s.storyFlags, answers: s.answers,
             rageWarningReceived: s.rageWarningReceived,
             chefWarningReceived: s.chefWarningReceived,
             lastMoodId: s.lastMoodId,

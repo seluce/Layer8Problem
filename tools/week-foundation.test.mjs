@@ -69,7 +69,7 @@ console.log('computeNightCarry:');
 const basePrev = (over = {}) => ({
     tickets: 0, fl: 0, al: 0, cr: 0, excusesLeft: 0,
     inventory: [{ id: 'donut', used: false }],
-    usedIDs: new Set(['a']), usedEmails: new Set(['m']), storyFlags: { f1: true },
+    usedIDs: new Set(['a']), usedEmails: new Set(['m']), storyFlags: { f1: true }, answers: { a: [1, 0] },
     rageWarningReceived: true, chefWarningReceived: false, lastMoodId: 'mood_x', ...over,
 });
 
@@ -101,6 +101,8 @@ ok('laziness 1:1, excuses +1 up to the cap, valve flags & sets carry', () => {
     assert.equal(fields.rageWarningReceived, true);      // the week valve stays spent
     assert.equal(fields.usedIDs, prev.usedIDs);          // the same reference, no clone needed
     assert.equal(fields.inventory, prev.inventory);
+    assert.equal(fields.answers, prev.answers);          // which way the week's scenes went, for the pixel stage
+    assert.deepEqual(computeNightCarry(basePrev({ answers: undefined }), WEEK_DIFFS.hard, 1).fields.answers, {});   // a save from before the field
 });
 ok('The report delivers before/after for the night screen', () => {
     const { report } = computeNightCarry(basePrev({ tickets: 8, al: 60 }), WEEK_DIFFS.normal, 1);

@@ -221,8 +221,9 @@ for (const [pool, id] of WASH) {
   const me = HOUSE.mueller; paint(1);
   must(seen.has('#ff3b30') || seen.has('#7a1c16'), 'the lens on the last rack is not drawn');
   for (const g of GESTURES) { answer({}); Object.assign(me, { gest: g, gestT: 1, gestProp: null }); must(poseOf(me) === g, `the gesture ${g} is not the pose`); paint(1); }
-  // the same raised hand, empty: an item must add to it
-  Object.assign(me, { gest: 'show', gestT: 9, gestProp: null }); const empty = paint(1);
+  // the same raised hand, empty (an answer may have left him something to
+  // carry until the evening): an item must add to it
+  Object.assign(me, { gest: 'show', gestT: 9, gestProp: null, carry: null, prop: null }); const empty = paint(1);
   for (const [item, kind] of Object.entries(ITEM_PROP)) {
     answer({ item }); must(heldBy(me) === kind && poseOf(me) === 'show', `${item} is not held up`);
     must(paint(1) > empty, `${item}: nothing drawn in the hand`);

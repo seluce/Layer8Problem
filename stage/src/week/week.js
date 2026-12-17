@@ -13,7 +13,8 @@ export function applyTraces() {
   hooks.syncHist?.();
 }
 
-// ---------- extra appearances; `a` is the age of the flag they need (default: yesterday) ----------
+// ---------- extra appearances; `a` is the age of the flag they need (default: yesterday),
+// `unless` says that an answer has put an end to them ----------
 export function ageOk(a, spec) {
   if (!a) return false;
   if (spec === undefined) return a === 1;
@@ -24,6 +25,7 @@ export function ageOk(a, spec) {
 export function xschedule() {
   for (const x of XSCHED) {
     if (x.done || env.time < x.t) continue;
+    if (x.unless?.()) { x.done = true; continue; }
     if (env.time - x.t > 120) { x.done = true; continue; }
     if (!(typeof x.flag === 'function' ? x.flag() : ageOk(age(x.flag), x.a))) continue;
     if (!x.who) { x.done = true; x.ran = env.time; note(x.text, x.x, x.w || 1); continue; }

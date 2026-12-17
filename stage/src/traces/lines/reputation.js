@@ -9,14 +9,14 @@ export const MARKS_REPUTATION = {
   // Kevin's three monitors from the morning his cable went missing, for the
   // day: in every answer the monitors stay, only the cable is in question
   path_kevin_war: { thing: 'kevinMonitors', at: 'kevinSeat', after: true },
-  // the petition on the noticeboard while its scene is open
-  path_kevin_trap: { thing: 'petitionNote', at: 'board', after: 'scene' },
+  // the petition on the noticeboard from its scene on, torn down in one answer
+  path_kevin_trap: { thing: 'petitionNote', at: 'board', after: 'scene', fate: { rep_kevin_nemesis_2c: { 0: 'evening', 1: 'gone' } } },
   // the pink glitter on Müller's workplace from its follow-up on; it never
   // goes away entirely (the keyboard is thrown out in one answer, the
   // glitter in his eyebrows weeks later)
   path_chantal_glitter: { thing: 'glitterDesk', at: 'muellerSeat', after: true, keeps: true },
-  // the boss's cat poster while its scene is open (torn down in one answer)
-  path_ceo_poster: { thing: 'catPoster', at: 'muellerSeat', after: 'scene' },
+  // the boss's cat poster from its scene on (torn down in one answer)
+  path_ceo_poster: { thing: 'catPoster', at: 'muellerSeat', after: 'scene', fate: { rep_ceo_simple_bad_2a: { 0: 'gone', 1: 'stays', 2: 'stays' } } },
 
   // ---- the other floors ----
   // three treadmills in the server room from the test run on, for the day

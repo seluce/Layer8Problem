@@ -1,8 +1,8 @@
 import { keepFresh } from '../core/fresh.js';
 import { env } from '../sim/state.js';
 import { PLACES, PLACE_ROWS } from '../sim/places.js';
-import { age } from '../week/calendar.js';
-import { MARK_DAYS, MARK_LINES, MARK_SCENES } from './lines/index.js';
+import { GIVEN, age } from '../week/calendar.js';
+import { MARK_DAYS, MARK_GALA, MARK_LINES, MARK_SCENES } from './lines/index.js';
 import { CHAIN } from './chain.js';
 
 // ---------- what a decision leaves behind, from a line per story flag ----------
@@ -27,6 +27,20 @@ import { CHAIN } from './chain.js';
 // scene is open, for what its answers do away with: Kevin's toilet rolls,
 // torn down in one answer and left in the other.
 //
+// Which answer the follow-up gets decides more than that it came: one tears
+// the note off and the other laughs at it. A line's `fate` says so, by the
+// follow-up and its answers (an option's place, or a result's name):
+//   'gone'     the thing is away the moment the answer is given; the script
+//              plays the tearing (staging/acts-*.js)
+//   'ends'     with the scene, for a line that would otherwise stay
+//   'evening'  it stays, and somebody clears it overnight
+//   'stays'    it stays, up to the line's `days` mornings
+// and an answer without a word leaves the line to the rules above. A drawing
+// is told the answer as `how`: the loose panel under two strips of tape.
+// The game keeps the week's answers for this (week/calendar.js GIVEN), and
+// `markNewDay` goes through today's again: a day restored from the save, or a
+// stage switched on at noon, finds what the morning left.
+//
 // What a person wears or carries is theirs for the day of the answer only:
 // nobody drags an extinguisher round for a week. A line that leaves something
 // for the mornings after says what with `later`: a thing at a place (the
@@ -48,29 +62,34 @@ import { CHAIN } from './chain.js';
 // It stands while that scene is open and is drawn after everything else, so
 // the thing an answer's line puts on the same spot takes over from it.
 //
-// What an answer leaves for the rest of its day only (lines/days.js) has no
-// flag: it stands from the answer until the evening, a thing, something a
-// person wears, or something a person does about it (sim/noticing.js asks
-// `doing`). The next day has forgotten it, because the game tells the stage
-// which flags were set on which day but not which events were played when.
+// What an answer leaves without a flag (lines/days.js) stands from the answer
+// until the evening: a thing, something a person wears, or something a person
+// does about it (sim/noticing.js asks `doing`). The next day has forgotten it,
+// unless the line gives it `days`: what the text has standing about for weeks
+// is there on that many mornings after, found by the week's answers (GIVEN).
+// One the scene itself plays (staging/acts-*.js) is `closed`: it takes over
+// when the scene has closed, or two cartons of Christmas things stood there.
 //
 // A room stays a room: a person wears one thing and carries one, a spot holds
 // one thing, and of what comes and goes a room shows at most ROOM_MARKS
-// (render/marks.js, which knows wall from floor; what `keeps` is always
-// there, and so is what a day's line leaves: it counts towards the room's
-// share and pushes the older out, but is never left out itself, or the
-// gala's hall would show three of the evening's six messes). What the player
-// has just done comes first, then what stays for good, then the newer. Measured over 4,312 simulated days
-// with the 182 candidates of all pools (14.12.2026): the coffee machine
-// reached 7 at once and the racks 6, the house 6 on a usual day and 20 at most.
+// (render/marks.js, which knows wall from floor). What the player has just
+// done comes first, the last answer before the one before it, then what stays
+// for good, then the newer: the fourth thing in a room has the oldest of the
+// others cleared away. Not counted are what `keeps`, a piece of the house in
+// another state (`swaps`: the place where the printer was), and the messes of
+// the gala (MARK_GALA), which all stay until the lights go out. Measured over
+// 4,312 simulated days with the 182 candidates of all pools (14.12.2026): the
+// coffee machine reached 7 at once and the racks 6, the house 6 on a usual
+// day and 20 at most.
 
 export const DAYS = 4;
 export const ROOM_MARKS = 3;
 // the day's state: answered (or for `after`, followed) today, ended today,
 // opened today, what the game reports as played on earlier days (its ids),
 // whether the morning's look was had, and the scene open right now
-// and the day lines answered today, each with the minute of its answer
-export const MARKS = { live: {}, ended: {}, opened: [], seen: [], looked: false, scene: null, today: {} };
+// and the day lines answered today, each with the minute of its answer; and
+// of every line that started today which one it was (`nth`), the last highest
+export const MARKS = { live: {}, ended: {}, opened: [], seen: [], looked: false, scene: null, today: {}, nth: {} };
 keepFresh(MARKS);
 
 /** How long a line stands on the mornings after: a person's part only on
@@ -82,37 +101,70 @@ export const played = id => MARKS.seen.includes(id) || MARKS.opened.includes(id)
 /** Whether a follow-up of `flag` has been played, on an earlier day or today. */
 export const followed = flag => followUps(flag).some(played);
 
+/** The follow-ups that decide about the line of `flag`. */
+export const enders = flag => MARK_LINES[flag].until || followUps(flag);
+/** What the answer `id` got makes of the line of `flag` (its `fate`), or null. */
+export function fateOf(flag, id) {
+  const said = MARK_LINES[flag].fate?.[id], g = GIVEN.get(id);
+  return (said && g && said[g.k]) || null;
+}
+/** The answer the last of its follow-ups got, for the drawing, or null. */
+export const howOf = flag => enders(flag).map(id => GIVEN.get(id)?.k ?? null).filter(k => k !== null).at(-1) ?? null;
+
 /** Whether the line of `flag` stands right now, before the room's limits. */
 export function markOn(flag) {
   const spec = MARK_LINES[flag];
   if (!spec || MARKS.ended[flag]) return false;
   const a = age(flag);
-  // from its follow-up on: the day it opens, and with `keeps` the days after
-  if (spec.after) return !!MARKS.live[flag] || (!!spec.keeps && !!a && a <= daysOf(spec) && followUps(flag).some(id => MARKS.seen.includes(id)));
   if (spec.from && a < spec.from) return false;
   if (MARKS.live[flag]) return true;
   if (!a || a > daysOf(spec)) return false;
-  return !!spec.keeps || !(spec.until || followUps(flag)).some(id => MARKS.seen.includes(id));
+  const before = followUps(flag).some(id => MARKS.seen.includes(id));
+  // one that starts with its follow-up has not begun before that was played
+  if (spec.after && !before) return false;
+  // what an earlier day's answer said of it
+  if (spec.keeps) return !enders(flag).some(id => GIVEN.get(id)?.ago > 0 && fateOf(flag, id));
+  return !enders(flag).some(id => MARKS.seen.includes(id) && fateOf(flag, id) !== 'stays');
 }
 
 /** A new day: nothing answered or ended yet, and `ids` (the game's
- *  `usedIDs`) is everything played before it. Done here as well as by
- *  freshen(), which only acts once a day has run a step. */
+ *  `usedIDs`) is everything played so far. Done here as well as by
+ *  freshen(), which only acts once a day has run a step. What has been
+ *  answered today already (week/calendar.js GIVEN) is gone through again in
+ *  its order, so a day taken up in the middle has its traces; what somebody
+ *  does about an answer is not, or all of it would come at once. */
 export function markNewDay(ids = []) {
+  const today = [...GIVEN].filter(([, g]) => g.ago === 0);
   for (const k of Object.keys(MARKS.live)) delete MARKS.live[k];
   for (const k of Object.keys(MARKS.ended)) delete MARKS.ended[k];
   for (const k of Object.keys(MARKS.today)) delete MARKS.today[k];
+  for (const k of Object.keys(MARKS.nth)) delete MARKS.nth[k];
   MARKS.opened = [];
-  MARKS.seen = [...ids];
+  MARKS.seen = ids.filter(id => !today.some(([t]) => t === id));
   MARKS.looked = false;
   MARKS.scene = null;
+  for (const [id, { k }] of today) {
+    markOpen(id); if (k !== 'fail') markAnswer(id, { result: k }); markClose(id);
+    for (const [name, d] of Object.entries(MARK_DAYS)) if (d.does && d.by.some(([e]) => e === id)) delete MARKS.today[name];
+  }
 }
 
 /** An answer: `index` for an event, `result` for a call or a meeting. */
 export function markAnswer(eventId, info = {}) {
   const answerKey = info.result ?? info.index;
-  for (const [flag, c] of Object.entries(CHAIN)) if (!MARK_LINES[flag]?.after && c.by.some(([id, k]) => id === eventId && k === answerKey)) MARKS.live[flag] = true;
-  for (const [name, d] of Object.entries(MARK_DAYS)) if (MARKS.today[name] == null && d.by.some(([id, k]) => id === eventId && (k === '*' || k === answerKey))) MARKS.today[name] = env.time;
+  if (answerKey != null) GIVEN.set(eventId, { k: answerKey, ago: 0 });
+  for (const flag of Object.keys(MARK_LINES)) if (enders(flag).includes(eventId) && fateOf(flag, eventId) === 'gone') end(flag);
+  for (const [flag, c] of Object.entries(CHAIN)) if (!MARK_LINES[flag]?.after && c.by.some(([id, k]) => id === eventId && k === answerKey)) { MARKS.live[flag] = true; started(flag); }
+  for (const [name, d] of Object.entries(MARK_DAYS)) if (MARKS.today[name] == null && answeredBy(d, eventId, answerKey)) { MARKS.today[name] = env.time; started(name); }
+}
+const answeredBy = (d, eventId, answerKey) => d.by.some(([id, k]) => id === eventId && (k === '*' || k === answerKey));
+const started = name => { MARKS.nth[name] = 1 + Math.max(0, ...Object.values(MARKS.nth)); };
+/** How many days ago the answer of a day line was given, 0 for today, or
+ *  null if the line does not stand: after its day only with `days`. */
+export function dayAge(name) {
+  if (MARKS.today[name] != null) return 0;
+  const d = MARK_DAYS[name], ages = [...GIVEN].filter(([id, g]) => g.ago > 0 && g.ago <= (d.days ?? 0) && answeredBy(d, id, g.k)).map(([, g]) => g.ago);
+  return ages.length ? Math.min(...ages) : null;
 }
 /** Whether a day line stands (lines/days.js), and since which minute. */
 export const dayOn = name => MARKS.today[name] ?? null;
@@ -127,21 +179,22 @@ export function markOpen(eventId) {
   if (!eventId) return;
   MARKS.opened.push(eventId);
   MARKS.scene = eventId;
-  for (const [flag, c] of Object.entries(CHAIN)) if (MARK_LINES[flag]?.after && c.then.includes(eventId)) MARKS.live[flag] = true;
+  for (const [flag, c] of Object.entries(CHAIN)) if (MARK_LINES[flag]?.after && c.then.includes(eventId)) { MARKS.live[flag] = true; started(flag); }
 }
 
 /** A scene closes: what it followed from has been shown for the last time
  *  (a line that `keeps` stays, one that started `after` it has only begun,
- *  unless it was for the scene alone). */
+ *  unless it was for the scene alone), or whatever the answer said of it. */
 export function markClose(eventId) {
   if (!eventId) return;
   if (MARKS.scene === eventId) MARKS.scene = null;
-  for (const [flag, c] of Object.entries(CHAIN)) {
-    const spec = MARK_LINES[flag];
-    if (!spec || spec.keeps || spec.after === true || !(spec.until || c.then).includes(eventId)) continue;
-    MARKS.ended[flag] = true; delete MARKS.live[flag];
+  for (const [flag, spec] of Object.entries(MARK_LINES)) {
+    if (!enders(flag).includes(eventId)) continue;
+    const fate = fateOf(flag, eventId);
+    if (fate ? fate === 'ends' : !spec.keeps && spec.after !== true) end(flag);
   }
 }
+function end(flag) { MARKS.ended[flag] = true; delete MARKS.live[flag]; }
 
 /** Where a thing stands: its floor, the x of its left edge at a rack (the
  *  basement's row counted from the door; the row's places are the racks'
@@ -160,19 +213,21 @@ export function marksOn() {
     if (!markOn(flag)) continue;
     const spec = MARK_LINES[flag], live = !!MARKS.live[flag];
     const form = !live && spec.who && spec.later ? laterForm(spec) : spec;
-    const m = { flag, live, age: live ? 0 : age(flag), keeps: !!spec.keeps, followed: followed(flag), ...form };
+    const m = { flag, live, age: live ? 0 : age(flag), keeps: !!spec.keeps, followed: followed(flag), how: howOf(flag), ...form };
     all.push(m);
     if (spec.also) all.push({ ...m, ...placeOnly(spec.also), part: 1 });
   }
-  // what the day's answers left, as fresh as anything answered today
+  // what answers without a flag left, today's as fresh as any other
   for (const [name, d] of Object.entries(MARK_DAYS)) {
-    if (MARKS.today[name] == null || d.does) continue;
-    const { by, ...form } = d, m = { flag: name, live: true, age: 0, keeps: false, followed: false, day: true, ...form };
+    const ago = d.does ? null : dayAge(name);
+    if (ago === null || (d.closed && d.by.some(([id]) => id === MARKS.scene))) continue;
+    const { by, days, closed, ...form } = d, m = { flag: name, live: !ago, age: ago, keeps: false, followed: false, day: true, gala: name in MARK_GALA, ...form };
     all.push(m);
     if (d.also) all.push({ ...m, ...placeOnly(d.also), part: 1 });
   }
   // a stable sort: among equals the order of the lines decides
-  all.sort((a, b) => (b.live - a.live) || (b.keeps - a.keeps) || (a.age - b.age));
+  const nth = m => (m.live ? MARKS.nth[m.flag] ?? 0 : 0);
+  all.sort((a, b) => (b.live - a.live) || (nth(b) - nth(a)) || (b.keeps - a.keeps) || (a.age - b.age));
   const worn = new Set();
   const on = all.filter(m => {
     if (m.thing) return true;

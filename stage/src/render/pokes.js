@@ -53,13 +53,14 @@ const IT_FLOOR = [
  *  numbers, with what its picture needs. */
 export function pokeables(f) {
   const list = [], on = floor => !f || f === floor;
-  if (on('og2')) for (const t of IT_FLOOR) list.push({ ...t, floor: 'og2' });
+  const away = hooks.gonePieces?.() ?? new Set();
+  if (on('og2')) for (const t of IT_FLOOR) if (!away.has(t.id)) list.push({ ...t, floor: 'og2' });
   if (on('og3')) {
     for (const c of STOREYS.og3.items.filter(it => it.k === 'copier')) list.push({ id: 'copier', kind: 'copier', floor: 'og3', box: [c.x, c.y - 30, c.x + 32, c.y], x: c.x, y: c.y });
     list.push({ id: 'snack', kind: 'snack', floor: 'og3', box: [RENO.snack, SNACK.top, RENO.snack + SNACK.w, SNACK.top + SNACK.h], x: RENO.snack });
   }
   if (on('og5')) { const x = PLACES.ceoAquarium.x - 20; list.push({ id: 'aquarium', kind: 'aquarium', floor: 'og5', box: [x, 82, x + 40, 121], x }); }
-  if (on('ug')) RACK_X.forEach((x, i) => list.push({ id: `rack${i + 1}`, kind: i === RACK_X.length - 1 ? 'halgerd' : 'rack', floor: 'ug', box: [x, 66, x + 26, 121], x }));
+  if (on('ug')) RACK_X.forEach((x, i) => away.has(`rack${i + 1}`) || list.push({ id: `rack${i + 1}`, kind: i === RACK_X.length - 1 ? 'halgerd' : 'rack', floor: 'ug', box: [x, 66, x + 26, 121], x }));
   if (on('eg')) {
     const { x, y } = TIME_CLOCK;
     list.push({ id: 'timeclock', kind: 'timeclock', floor: 'eg', box: [x, y, x + 13, y + 31] });

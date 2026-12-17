@@ -5,6 +5,7 @@ import { thingMoves, thingX } from '../sim/acts.js';
 import { INK, lx } from './sprites.js';
 import { lrect } from './furniture.js';
 import { text3 } from './rooms.js';
+import { matFort, noPrinter, printHub } from './pieces.js';
 
 // What the sidequests' scripts (src/staging/acts-errands*.js) bring: Bello in
 // every pose, the canteen's smiling gate, the boss's SUV, the shredder that
@@ -91,17 +92,11 @@ export const ERRAND_THINGS = {
     if (!off) { lrect(X + 6, y - 18, 1, 2, '#5dff8a'); lrect(X + 8, y - 18, 1, 2, '#5dff8a'); lrect(X + 10, y - 18, 1, 2, '#5dff8a'); lrect(X + 12, y - 18, 1, 2, '#5dff8a'); lrect(X + 15, y - 18, 1, 2, Math.floor(t * 3) % 2 ? '#5dff8a' : '#14161b'); }
     lrect(X + 1, y - 2, 20, 1, '#2a2d33');
   },
-  // the old printer is gone: its outline in the dust, and the cable
-  noprinter(th, x) { const { y } = th; lrect(x, y - 1, 20, 1, '#b8c0c8'); lrect(x, y - 11, 1, 10, '#b8c0c8'); lrect(x + 19, y - 11, 1, 10, '#b8c0c8'); for (let i = 0; i < 6; i++) lrect(x + 20 + i, y - 4 + Math.round(Math.sin(i) * 1.5), 1, 1, INK); },
-  // the PrintHub 360 AI: white, no buttons, one big screen; `paid`, and it prints
-  printhub(th, x, t) {
-    const { y, paid } = th;
-    box(x - 2, y - 16, 26, 16, '#f4f6f8'); lrect(x - 1, y - 15, 24, 2, '#ffffff'); lrect(x - 1, y - 3, 24, 1, '#dfe3e8');
-    box(x + 4, y - 14, 14, 9, paid ? '#1f4a33' : '#20304a');
-    if (paid) { lrect(x + 8, y - 10, 2, 2, '#5dff8a'); lrect(x + 10, y - 9, 1, 1, '#5dff8a'); lrect(x + 11, y - 11, 1, 2, '#5dff8a'); lrect(x + 12, y - 12, 1, 1, '#5dff8a'); const k = Math.floor(t * 3) % 6; lrect(x + 3, y - 2, 16, 1 + k, '#f4f4ef'); }
-    else { lrect(x + 6, y - 12, 10, 1, '#f2c230'); lrect(x + 6, y - 10, 7, 1, '#9fc6e0'); lrect(x + 6, y - 8, 9, 1, '#9fc6e0'); if (Math.floor(t * 2) % 2) lrect(x + 15, y - 8, 1, 1, '#f2c230'); }
-    lrect(x + 22, y - 12, 1, 1, Math.floor(t * 1.5) % 2 ? '#5aa9ff' : '#20304a');
-  },
+  // the old printer is gone, or a PrintHub 360 AI stands in its place (art/pieces.js)
+  noprinter() { noPrinter(); },
+  printhub(th, x, t) { printHub(t, { paid: th.paid }); },
+  // the fifty rubber mats round Müller's monitor
+  matfort(th, x, t) { matFort(x, th.y, t); },
   // the handbook fused with the panel of the standing desk; `taped`
   meltedbook(th, x) {
     const { y, taped } = th;

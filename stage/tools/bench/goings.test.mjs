@@ -46,7 +46,8 @@ const morning = () => { gameStage.startDay({ dayIndex: 3 }); jumpStage(150); for
 // the IT floor at ten, for one
 const NEEDS = { post: ['gabi'], visit: ['gabi'], golf: ['wichtig'] };
 const ask = k => {
-  const there = () => NEEDS[k].every(id => G.atDesk(id));
+  // a visitor needs somebody to visit as well
+  const there = () => NEEDS[k].every(id => G.atDesk(id)) && (k !== 'visit' || G.HOSTS.some(id => G.atDesk(id)));
   for (let i = 0; i < 16 && !until(40, there); i++) jumpStage(15);
   assert.ok(there(), `${NEEDS[k]} not at the desk by ${env.time}`);
   G.GOINGS.next[k] = 0;

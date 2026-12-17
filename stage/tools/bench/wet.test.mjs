@@ -52,7 +52,7 @@ const formsOf = (name, list) => {
     const a = MK.anchorOf(form);
     if (a.floor !== 'eg' || THINGS[form.thing].cover) continue;
     for (const t of [0, 0.37, 0.71]) for (const st of STATES) THINGS[form.thing].draw(a.x, a.y, t, st);
-    FORMS.push({ name, px: pixels() });
+    FORMS.push({ name, px: pixels(), stands: !!THINGS[form.thing].stands });
   }
 };
 for (const [f, l] of Object.entries(MARK_LINES)) formsOf(f, [l.thing ? l : null, l.later?.thing ? l.later : null, l.also]);
@@ -78,9 +78,11 @@ check('each paints something of its own, on the ground floor between the recepti
 check('none meets the furniture: the cars, the reception, the plant, the bench', () => {
   for (const [name, px] of OURS) assert.ok(!meet(px, FURNITURE), `${name} meets the furniture`);
 });
-check('none stands where a decision can leave something', () => {
+check('none stands where a decision can leave something, but a pallet may be put down on wet footprints', () => {
   const bad = [];
-  for (const [name, px] of OURS) for (const f of FORMS) if (meet(px, f.px)) bad.push(`${name} / ${f.name}`);
+  for (const [name, px] of OURS) for (const f of FORMS) if (meet(px, f.px) && !(name === 'the footprints' && f.stands)) bad.push(`${name} / ${f.name}`);
+  // they lie on the floor, under whatever stands there
+  assert.match(src('art/wet.js'), /\[0\.5, \(\) => footprints\(time\)\]/);
   assert.deepEqual(bad, []);
 });
 check('the stand fills as the house comes in and empties as it goes, and is empty at night', () => {

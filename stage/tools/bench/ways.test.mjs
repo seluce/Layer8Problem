@@ -123,10 +123,15 @@ check('the house\'s lane runs in front of a cabinet, not through it', () => {
 
 // ---------- both steppers ask ----------
 check('the IT floor\'s stepper goes round the printer', () => {
-  const c = { ...CH.kevin, x: 300, y: 118, path: [{ x: 520, y: 120 }], arrive: null, act: null, speed: 28 };
+  // from in front of the lift: the removal box stands left of it (art/fixtures.js)
+  const c = { ...CH.kevin, x: 333, y: 118, path: [{ x: 520, y: 120 }], arrive: null, act: null, speed: 28 };
   const inside = [];
   for (let i = 0; i < 2000 && c.path.length; i++) { stepChar(c, 1 / 30); if (blocksOn('og2').some(b => inBlock(b, c.x, c.y))) inside.push([c.x, c.y]); }
   assert.ok(!c.path.length && c.x === 520 && inside.length === 0, `${inside.length} steps in something, at ${c.x}`);
+});
+check('from the kitchen\'s door to the lift and back one goes round the removal box', () => {
+  const D = PLACES.kdoor, E = PLACES.elev;
+  for (const [p, q] of [[D, E], [E, D], [PLACES.kitchenDoorway, PLACES.elevWait]]) assert.deepEqual(wayAround('og2', p.x, p.y, q.x, q.y).length > 0 && through('og2', walk('og2', p.x, p.y, q.x, q.y)), [], `${p.x},${p.y} to ${q.x},${q.y}`);
 });
 check('the house\'s stepper goes round the reception desk', () => {
   const p = Object.values(HOUSE)[0], was = { ...p, path: p.path };
@@ -239,6 +244,7 @@ const OVER = {
   cornerPlug: 'the mindfulness corner\'s own cabinet, opened',
   cornerTidy: 'the mindfulness corner\'s own cabinet, locked',
   cornerSetUp: 'the mindfulness corner\'s own cabinet, opened',
+  tankTaped: 'on the aquarium, and drips down its cabinet',
   chocoFlood: 'runs down the buffet\'s cloth and out over the floor, walked through',
 };
 const forms = [...Object.entries(MARK_LINES), ...Object.entries(MARK_SCENES), ...Object.entries(MARK_DAYS)].flatMap(([flag, l]) => [l, l.later, l.also].filter(f => f?.thing).map(f => ({ ...f, flag, a: MK.anchorOf(f) })));

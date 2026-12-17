@@ -192,6 +192,11 @@ export const EFFECTS = {
     for (let i = 0, px = x, py = th.y; i < 4; i++) { const nx = px + Math.round((fx() - 0.5) * 8), ny = py + 3; lrect(Math.min(px, nx), py, Math.abs(nx - px) + 1, 1, '#dff3ff'); lrect(nx, py, 1, 3, '#7fd6ff'); px = nx; py = ny; }
     if (fx() < 0.5) drop(th, x, th.y, { kind: 'spark', vx: (fx() - 0.5) * 70, vy: -20 - fx() * 40, life: 0.3 + fx() * 0.4 });
   },
+  // the removal box of somebody who left in 2019, a yellowed note on it
+  removal(th, x) {
+    const { y } = th; lrect(x, y - 13, 14, 13, INK); lrect(x + 1, y - 12, 12, 11, '#b98a55'); lrect(x + 1, y - 12, 12, 2, '#d2a56d'); lrect(x + 6, y - 12, 2, 11, '#9c7040');
+    lrect(x + 2, y - 8, 8, 5, '#efe2a8'); lrect(x + 3, y - 7, 6, 1, '#c0392b'); lrect(x + 3, y - 5, 4, 1, '#5c6474');
+  },
   // cartons, `n` of them in stacks of `high`
   boxes(th, x) { const { y, n = 9, high = 3 } = th; for (let i = 0; i < n; i++) { const c = Math.floor(i / high), r = i % high, bx = x + c * 23 + (i * 5 % 3), by = y - r * 17; lrect(bx, by - 17, 22, 17, INK); lrect(bx + 1, by - 16, 20, 15, i % 2 ? '#c08a52' : '#b57f48'); lrect(bx + 1, by - 11, 20, 1, '#9a6a3a'); lrect(bx + 9, by - 16, 3, 15, '#d8b483'); lrect(bx + 14, by - 7, 5, 4, '#f4f4ef'); } },
   bucket(th, x, t) { const { y, full } = th; lrect(x, y - 13, 15, 13, INK); lrect(x + 1, y - 12, 13, 11, '#8a96a8'); lrect(x + 2, y - 12, 2, 11, '#b8c2ca'); lrect(x, y - 13, 15, 2, INK); if (full) { lrect(x + 1, y - 13, 13, 2, '#8fc7ee'); lrect(x + 3 + Math.round(Math.sin(t * 3) * 2), y - 13, 4, 1, '#d6ecfa'); } },

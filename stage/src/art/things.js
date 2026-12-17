@@ -5,8 +5,7 @@ import { INK, lx } from './sprites.js';
 import { chair } from './figures.js';
 import { signWidth, text3 } from './rooms.js';
 import { RACK_THINGS } from './racks.js';
-import { SITE_THINGS } from './site.js';
-import { EFFECTS } from './effects.js';
+import { LEFTOVERS, asScript } from './leftovers.js';
 import { MIND, PATIO, TABLE_LEGS, TABLE_LOOK, TABLE_W, armchair, armchairLights, deskPhone, deskScreen, lrect, mindCandle, mindSign, netCabinetOpen, patioPane, patioView, sitStandDesk, standTable } from './furniture.js';
 import { env } from '../sim/state.js';
 import { phase } from '../sim/world.js';
@@ -99,17 +98,21 @@ export const THINGS = {
     },
   },
   // a hammer's dent in a rack's door: the metal pushed in, the slot rows bent
-  // into it, the paint scraped round its edge
+  // into it, the paint scraped round its edge; in one answer under a blue
+  // sticker ('Intel Inside'), which does not quite cover it
   dent: {
     spots: ['mid'],
     layer: 'wall',
-    draw(x) {
+    draw(x, y, t, m) {
       const cx = x + 13, cy = 93;
       lrect(cx - 5, cy - 3, 10, 6, '#15181d'); lrect(cx - 6, cy - 2, 12, 4, '#15181d');
       lrect(cx - 4, cy - 3, 8, 1, '#0a0b0e'); lrect(cx - 5, cy - 2, 2, 2, '#0a0b0e');
       lrect(cx - 3, cy + 2, 7, 1, '#5d6678'); lrect(cx + 4, cy, 1, 2, '#5d6678'); lrect(cx - 1, cy + 3, 4, 1, '#454c5a');
       lrect(cx - 3, cy - 1, 6, 1, '#2c313b'); lrect(cx - 2, cy, 4, 1, '#353b47');
       for (const [dx, dy, w] of [[-8, -4, 3], [6, -4, 2], [7, 3, 3], [-9, 2, 2], [-7, 4, 2]]) lrect(cx + dx, cy + dy, w, 1, '#7a8392');
+      if (m?.how !== 1) return;
+      lrect(cx - 6, cy - 4, 12, 8, '#f4f4ef'); lrect(cx - 5, cy - 3, 10, 6, '#2f5fa8');
+      lrect(cx - 3, cy - 2, 6, 1, '#9fc6f0'); lrect(cx + 3, cy - 1, 1, 2, '#9fc6f0'); lrect(cx - 4, cy + 1, 6, 1, '#9fc6f0'); lrect(cx - 4, cy - 1, 1, 2, '#9fc6f0'); lrect(cx - 1, cy - 1, 2, 2, '#f4f4ef');
     },
   },
   // smashed hard drives in a heap on the floor: casings, platters, boards
@@ -167,12 +170,13 @@ export const THINGS = {
       for (const [dx, dy] of [[-1, -13], [1, -5], [0, -3]]) lrect(x + dx, y + dy, 1, 1, 'rgba(230,226,214,0.55)');
     },
   },
-  // cable ties binding one rack to the next, three bands with their tails cut long
+  // cable ties binding one rack to the next, three bands with their tails cut
+  // long; more of them in one answer of its follow-up ('Viel hilft viel')
   ties: {
     spots: ['side'],
     layer: 'wall',
-    draw(x) {
-      for (const y of [76, 95, 113]) {
+    draw(x, at, t, m) {
+      for (const y of m?.how === 2 ? [68, 72, 76, 95, 99, 103, 107, 113] : [76, 95, 113]) {
         lrect(x + 21, y, 15, 1, INK); lrect(x + 21, y - 1, 1, 3, INK); lrect(x + 35, y - 1, 1, 3, INK);
         lrect(x + 27, y - 1, 3, 3, INK); lrect(x + 28, y, 1, 1, '#4a4f5a'); lrect(x + 29, y + 2, 1, 3, INK);
       }
@@ -223,27 +227,34 @@ export const THINGS = {
     },
   },
   // the fibre bundle behind rack 3 taped to its side wall, silver strips
-  // across it, a loop still hanging free
+  // across it, a loop still hanging free; embalmed in one answer of its
+  // follow-up
   cableTape: {
     spots: ['side'],
     layer: 'wall',
-    draw(x) {
+    draw(x, y, t, m) {
       for (const [dx, col] of [[26, '#e8a23a'], [27, '#e8c547'], [28, '#d97a2a']]) { lrect(x + dx, 70, 1, 38, col); lrect(x + dx - 1 + (dx - 26), 108, 1, 6, col); }
       lrect(x + 24, 108, 5, 1, '#e8a23a'); lrect(x + 23, 109, 2, 4, '#e8c547');
-      for (const yy of [76, 90, 102]) { lrect(x + 24, yy, 7, 3, INK); lrect(x + 25, yy + 1, 5, 1, '#c9cfd6'); }
+      for (const yy of m?.how === 2 ? [70, 74, 78, 82, 86, 90, 94, 98, 102, 106] : [76, 90, 102]) { lrect(x + 24, yy, 7, 3, INK); lrect(x + 25, yy + 1, 5, 1, '#c9cfd6'); }
     },
   },
   // the backup server under five centimetres of dust, and the smiley a finger
-  // drew into it, grinning crookedly
+  // drew into it, grinning crookedly; refined to a zen garden in one answer of
+  // its follow-up, the lines raked round it
   dustSmiley: {
     spots: ['top', 'mid', 'low'],
     layer: 'wall',
     cover: true,
-    draw(x) {
+    draw(x, y, t, m) {
       lrect(x + 1, 67, 24, 52, 'rgba(176,168,150,0.62)');
       for (let i = 0; i < 26; i++) lrect(x + (i * 7) % 24 + 1, 66 - (i % 3 === 0 ? 1 : 0), 2 + (i % 2), 1, 'rgba(196,188,170,0.9)');
       const cx = x + 13, cy = 92;
       for (const [dx, dy] of [[-5, -3], [-5, -2], [4, -3], [4, -2], [-6, 3], [-5, 4], [-4, 5], [-3, 5], [-2, 6], [-1, 6], [0, 6], [1, 6], [2, 5], [3, 5], [4, 4], [5, 4], [6, 2]]) lrect(cx + dx, cy + dy, 1, 1, '#22262e');
+      if (m?.how !== 0) return;
+      for (const r of [11, 15, 19, 23]) for (let i = 0; i < 40; i++) {
+        const a = i / 40 * Math.PI * 2, dx = Math.round(Math.cos(a) * r), dy = Math.round(Math.sin(a) * r);
+        if (dx > -12 && dx < 12 && dy > -25 && dy < 27) lrect(cx + dx, cy + dy, 1, 1, '#3a3f48');
+      }
     },
   },
   // the switch's cables tidied: one thick bundle tied every few pixels, the
@@ -273,11 +284,12 @@ export const THINGS = {
     },
   },
   // two bowls of ice from the tea kitchen pushed in between the servers,
-  // sweating, the condensation running down the front in drops
+  // sweating, the condensation running down the front in drops; in one answer
+  // of its follow-up caught in a gutter of tape
   iceBowls: {
     spots: ['mid', 'low'],
     layer: 'wall',
-    draw(x, y, t) {
+    draw(x, y, t, m) {
       for (const bowlX of [x + 2, x + 11]) {
         // ice heaped over the rim, then the bowl narrowing to its foot
         for (const [dx, dy, c] of [[1, -3, '#bfe3ff'], [4, -4, '#ffffff'], [6, -3, '#d6f0ff'], [2, -2, '#ffffff'], [5, -2, '#bfe3ff']]) lrect(bowlX + dx, 88 + dy, 2, 2, c);
@@ -291,6 +303,11 @@ export const THINGS = {
         lrect(x + dx, 94, 1, 3 + n * 4, 'rgba(191,227,255,0.6)');
         if (n) { const d = Math.floor((t * 0.8 + n * 0.37) % 1 * 22); lrect(x + dx, 95 + d, 1, 2, 'rgba(225,245,255,0.95)'); }
       }
+      // a gutter of tape under them, and down into a flower pot
+      if (m?.how !== 0) return;
+      for (let i = 0; i < 17; i++) { const yy = 101 + Math.round(i / 5); lrect(x + 2 + i, yy, 1, 4, '#8d939b'); lrect(x + 2 + i, yy, 1, 2, '#d6dadd'); }
+      lrect(x + 18, 105, 2, 12, '#a9b0b8'); lrect(x + 18, 105, 1, 12, '#d6dadd');
+      lrect(x + 17, 117, 4, 1, INK); lrect(x + 17, 118, 4, 3, '#b5633a');
     },
   },
   // the old ventilation hatch behind the rack, wrenched open: a dark hollow,
@@ -384,7 +401,8 @@ export const THINGS = {
   canteenExtinguisher: {
     spots: ['foot'],
     layer: 'item',
-    draw(x, y) { standingExtinguisher(x, 121, true); lrect(x - 1, 108, 5, 3, '#f4f4ef'); lrect(x, 109, 3, 1, '#3b4250'); },
+    // its inventory number, or the fresh one Müller makes up in one answer
+    draw(x, y, t, m) { standingExtinguisher(x, 121, true); lrect(x - 1, 108, 5, 3, m?.how === 1 ? '#f5e663' : '#f4f4ef'); lrect(x, 109, 3, 1, m?.how === 1 ? '#c0392b' : '#3b4250'); },
   },
   // the old patch cable on Müller's desk, slung over its front edge (on top
   // the keyboard, the monitor's foot, the telephone and the radio leave no
@@ -401,13 +419,12 @@ export const THINGS = {
       lrect(cx - 3, y - 5, 2, 1, '#d08a4a'); lrect(cx - 4, y - 5, 1, 1, '#cfc9ab');
     },
   },
-  // dust, insulation wool and straw trickled out of the grille above rack 5
-  // onto its top: a neat little heap the first morning, a nest by the second
+  // dust, insulation wool and straw trickled out of the vent above rack 5
+  // (art/fixtures.js) onto its top: a neat little heap the first morning, a nest by the second
   nestPile: {
     spots: ['above'],
     layer: 'wall',
     draw(x, y, t, m) {
-      lrect(x + 3, 48, 20, 8, INK); lrect(x + 4, 49, 18, 6, '#5c6474'); for (let i = 0; i < 6; i++) lrect(x + 5 + i * 3, 49, 1, 6, '#2a2f38');
       const big = m.age >= 2;
       lump(x + 13, big ? 59 : 62, big ? [[4, 0], [7, 2], [9, 4], [10, 6]] : [[3, 0], [5, 2], [6, 3]], '#d9c9a0');
       for (const [dx, dy, c] of [[-4, 3, '#e8b8c0'], [2, 2, '#c9a85a'], [5, 4, '#e8b8c0'], [-1, 5, '#a08a62']]) lrect(x + 13 + dx, (big ? 59 : 62) + dy - (big ? 0 : 1), 2, 1, c);
@@ -441,11 +458,12 @@ export const THINGS = {
   },
   // the alarm by the door after the hammer: the siren's red dome knocked
   // half off and hanging by one wire, the plaster cracked round its bracket,
-  // the keypad below still asking for its code
+  // the keypad below still asking for its code; a piece of Egon's new gaffa
+  // over it in one answer ('Welches Loch?')
   smashedAlarm: {
     spots: ['wall'],
     layer: 'wall',
-    draw(x, y, t) {
+    draw(x, y, t, m) {
       for (const [dx, dy, w, h] of [[-2, -2, 1, 4], [-3, 2, 1, 3], [-4, -4, 1, 2], [11, -3, 1, 4], [12, 1, 1, 3], [13, -5, 1, 2], [2, -6, 1, 3], [7, -7, 1, 3], [-1, 6, 1, 2], [10, 6, 1, 2]]) lrect(x + dx, 60 + dy, w, h, '#4b5260');
       lrect(x + 1, 58, 9, 4, INK); lrect(x + 2, 59, 7, 2, '#9aa3ad');
       lrect(x + 7, 62, 1, 4, INK);
@@ -453,6 +471,8 @@ export const THINGS = {
       lrect(x + 3, 62, 1, 2, '#d63b2b'); lrect(x + 1, 64, 2, 1, '#d63b2b');
       lrect(x + 1, 78, 9, 9, INK); lrect(x + 2, 79, 7, 2, '#1c2a1e'); lrect(x + 3, 79, Math.floor(t * 2) % 2 ? 3 : 0, 1, '#5dff8a');
       for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) lrect(x + 2 + c * 2, 82 + r * 2, 1, 1, '#c9cfd6');
+      if (m?.how !== 0) return;
+      for (const [dy, dx] of [[0, 0], [5, -1], [10, 1]]) { lrect(x - 4 + dx, 57 + dy, 20, 5, '#a9b0b8'); lrect(x - 4 + dx, 57 + dy, 20, 1, '#d6dadd'); lrect(x - 4 + dx, 61 + dy, 20, 1, '#8d939b'); }
     },
   },
   // the car jack Egon brought, cranked up under rack 2's front corner
@@ -593,7 +613,7 @@ export const THINGS = {
   crossedFace: {
     spots: ['sign'],
     layer: 'wall',
-    draw(x) {
+    draw(x, y, t, m) {
       const L = x + 11;
       lrect(L, 62, 15, 18, INK); lrect(L + 1, 63, 13, 16, '#f4f4ef');
       lrect(L + 3, 64, 9, 3, '#4a3424'); lrect(L + 3, 67, 9, 6, '#e8c4a0'); lrect(L + 2, 65, 1, 4, '#4a3424'); lrect(L + 12, 65, 1, 3, '#4a3424');
@@ -601,6 +621,8 @@ export const THINGS = {
       for (let i = 0; i < 9; i++) { lrect(L + 3 + i, 64 + i, 1, 1, '#d93030'); lrect(L + 11 - i, 64 + i, 1, 1, '#d93030'); }
       lrect(L + 2, 75, 11, 1, '#3a3f46'); lrect(L + 4, 77, 7, 1, '#3a3f46');
       lrect(L + 1, 62, 3, 1, 'rgba(230,232,220,0.8)'); lrect(L + 11, 62, 3, 1, 'rgba(230,232,220,0.8)');
+      // the moustache he paints on it himself
+      if (m?.how === 1) { lrect(L + 4, 71, 7, 1, '#1c1c22'); lrect(L + 3, 70, 2, 1, '#1c1c22'); lrect(L + 10, 70, 2, 1, '#1c1c22'); }
     },
   },
   // the salesman's chrome machine on trial, on the counter right of the
@@ -630,12 +652,18 @@ export const THINGS = {
   },
   // the grinder: the side panel the slap shook loose, hanging askew off the
   // machine's right side on one screw and rattling with the pump; behind it
-  // the gap shows the machine's insides
+  // the gap shows the machine's insides; or shut again under two silver
+  // strips of tape
   loosePanel: {
     spots: ['right'],
     layer: 'wall',
-    draw(x, y, t) {
+    draw(x, y, t, m) {
       const L = x + 9, kick = Math.floor(t * 6) % 2;
+      if (m?.how === 1) {
+        lrect(L, 85, 3, 20, INK); lrect(L, 86, 2, 18, '#5a6270');
+        for (const yy of [88, 98]) { lrect(L, yy, 6, 4, '#a9b0b8'); lrect(L, yy, 6, 1, '#e3e7ea'); lrect(L, yy + 3, 6, 1, '#7d858e'); }
+        return;
+      }
       lrect(L, 90, 1, 13, '#b87333'); lrect(L, 93, 1, 2, '#e9c46a');
       for (let r = 0; r < 19; r++) {
         const s = Math.floor(r / 4) + (r > 8 ? kick : 0);
@@ -714,6 +742,10 @@ export const THINGS = {
         note(L + 9, 89, 6, '#f7b267', '#d48c45', [[1, 1, 4, '#3a3f46'], [1, 2, 4, '#3a3f46'], [1, 3, 2, '#3a3f46']]);
       }
       note(L + 11, 81, 7, '#f5e663', '#cdb83a', [[1, 1, 1, '#d93030'], [1, 2, 1, '#d93030'], [3, 1, 1, '#d93030'], [3, 2, 1, '#d93030'], [5, 1, 1, '#d93030'], [5, 2, 1, '#d93030'], [1, 4, 1, '#d93030'], [3, 4, 1, '#d93030'], [5, 4, 1, '#d93030']]);
+      // their mistakes corrected in red, and one more note about it
+      if (m.how !== 2) return;
+      for (const [dx, dy, n] of [[1, 79, 4], [8, 75, 4], [4, 85, 4], [2, 91, 3], [10, 91, 4]]) lrect(L + dx, dy, n, 1, '#d93030');
+      note(L + 14, 73, 7, '#f4f4ef', '#c9ccd0', [[1, 1, 5, '#d93030'], [1, 3, 4, '#d93030']]);
     },
   },
   // the notice after the broken key, taped up left of the machine: a red
@@ -818,8 +850,10 @@ export const THINGS = {
   pressStash: {
     spots: ['top'],
     layer: 'wall',
-    draw(x) {
+    draw(x, y, t, m) {
       const L = x - 14;
+      // the sentence that praises IT for working without it, over the tin
+      if (m?.how === 0) { lrect(L + 17, 51, 13, 11, INK); lrect(L + 18, 52, 11, 9, '#f4f4ef'); lrect(L + 19, 54, 9, 1, '#f5e663'); lrect(L + 19, 53, 8, 1, '#5a6470'); lrect(L + 19, 55, 9, 1, '#5a6470'); lrect(L + 19, 57, 9, 1, '#f5e663'); lrect(L + 19, 58, 6, 1, '#5a6470'); }
       lrect(L + 12, 53, 1, 2, INK); lrect(L + 9, 55, 7, 1, INK); lrect(L + 9, 56, 1, 8, '#8a929a'); lrect(L + 15, 56, 1, 8, '#8a929a');
       lrect(L + 10, 56, 5, 8, 'rgba(180,205,220,0.85)'); lrect(L + 10, 59, 5, 5, '#3a2414'); lrect(L + 12, 56, 1, 3, '#5a6270'); lrect(L + 16, 57, 1, 4, INK);
       const crate = (cx, cy, w, h, col) => {
@@ -1499,23 +1533,25 @@ export const THINGS = {
   },
   // path_desk_unplug: stopped at 1.80 m with the plug pulled, Müller's
   // laptop up there out of reach, the cable and its plug on the floor
-  // between the legs (the old copier's snow lies right of it)
+  // between the legs (the old copier's snow lies right of it); in its
+  // follow-up pulled down with a cable, or given up on with a red note
   riserHigh: {
     spots: ['desk'],
     layer: 'item',
     depth: 0.5,
     replaces: 'sitStandDesk',
-    draw(x, y) {
+    draw(x, y, t, m) {
       const T = sitStandDesk(x, y, 22); deskPhone(x, y - 22);
       deskScreen(x, T);
-      lrect(x + 33, T - 2, 10, 2, INK); lrect(x + 34, T - 2, 8, 1, '#9aa3ad');
+      if (m?.how !== 1) { lrect(x + 33, T - 2, 10, 2, INK); lrect(x + 34, T - 2, 8, 1, '#9aa3ad'); }
+      if (m?.how === 2) { lrect(x + 13, T + 3, 15, 8, INK); lrect(x + 14, T + 4, 13, 6, '#f4f4ef'); lrect(x + 16, T + 5, 9, 1, '#c0392b'); lrect(x + 16, T + 7, 6, 1, '#c0392b'); }
       lrect(x + 11, y - 3, 1, 2, INK); lrect(x + 12, y - 1, 8, 1, INK); lrect(x + 20, y - 2, 3, 2, '#e9ecef'); lrect(x + 23, y - 2, 1, 1, '#9aa3ad');
     },
   },
   // path_desk_sit: right under the ceiling, the legs at full stretch. From
   // its follow-up on Kevin's gaming PC is up there ('The Tower'), its fans
   // running through the colours, with the ladder he came up by against the
-  // front edge and paper balls on the floor below
+  // front edge (taken away in one answer) and paper balls on the floor below
   riserCeiling: {
     spots: ['desk'],
     layer: 'item',
@@ -1524,18 +1560,22 @@ export const THINGS = {
     draw(x, y, t, m) {
       const T = sitStandDesk(x, y, 51); deskPhone(x, y - 51);
       if (!m?.followed) { deskScreen(x, T); return; }
+      const ladder = m.how !== 0;
       lrect(x + 26, T - 15, 10, 15, INK); lrect(x + 27, T - 14, 8, 13, '#1c1f26');
       const rgb = ['#d94141', '#f2c230', '#3fae5a', '#3b82c4', '#a05cd0'];
       for (let k = 0; k < 3; k++) lrect(x + 29, T - 12 + k * 4, 4, 2, rgb[(Math.floor(t * 4) + k) % 5]);
       lrect(x + 10, T - 9, 12, 9, INK); lrect(x + 11, T - 8, 10, 7, '#2f5f9e');
-      for (const L of [x + 16, x + 23]) lrect(L, T + 3, 1, y - T - 3, '#9aa3ad');
-      for (let r = T + 8; r < y; r += 7) lrect(x + 16, r, 8, 1, '#9aa3ad');
+      if (ladder) {
+        for (const L of [x + 16, x + 23]) lrect(L, T + 3, 1, y - T - 3, '#9aa3ad');
+        for (let r = T + 8; r < y; r += 7) lrect(x + 16, r, 8, 1, '#9aa3ad');
+      }
       for (const [dx, dy] of [[-10, -2], [2, -2], [28, -2]]) lrect(x + dx, y + dy, 2, 2, '#f4f4ef');
     },
   },
   // path_desk_heavy: stuck halfway, the Windows 95 manual jammed against
   // the panel's 'down' key; from its follow-up on melted into it, the
-  // plastic run down in drips
+  // plastic run down in drips, and declared art with a little plate, or
+  // wound with tape so that nobody sees it
   riserHalf: {
     spots: ['desk'],
     layer: 'item',
@@ -1547,6 +1587,8 @@ export const THINGS = {
       lrect(x + 1, T + 2, 10, 6, INK); lrect(x + 2, T + 3, 8, 4, '#f4f4ef');
       lrect(x + 3, T + 4, 2, 1, '#d94141'); lrect(x + 5, T + 4, 2, 1, '#3fae5a'); lrect(x + 3, T + 5, 2, 1, '#3b82c4'); lrect(x + 5, T + 5, 2, 1, '#f2c230');
       if (m?.followed) for (const [dx, h] of [[2, 3], [5, 5], [8, 2], [10, 4]]) lrect(x + dx, T + 8, 1, h, '#5c6474');
+      if (m?.how === 1) { const s = tx('sign.art'), w = signWidth(s) + 4; lrect(x + 15, T + 3, w, 9, INK); lrect(x + 16, T + 4, w - 2, 7, '#f4f4ef'); text3(lx, s, x + 17, T + 5, INK); }
+      if (m?.how === 2) for (let k = 0; k < 4; k++) { lrect(x + k * 3, T + 1, 2, 10, '#a9b0b8'); lrect(x + k * 3, T + 1, 1, 10, '#d6dadd'); }
     },
   },
   // the canteen's door to the courtyard stuck open: both panes run together
@@ -1608,7 +1650,8 @@ export const THINGS = {
   },
   // path_licht_deal: a multi-plug in the open cabinet feeds both, the switch
   // runs again; in its follow-up's scene the cabinet has become the floor's
-  // socket: two chargers, a USB fan, a lava lamp, an e-bike battery
+  // socket: two chargers, a USB fan, a lava lamp, an e-bike battery. They
+  // move out to a charging point in one answer, the lamp to Müller in another
   cornerPlug: {
     spots: ['corner'],
     layer: 'wall',
@@ -1618,10 +1661,10 @@ export const THINGS = {
       lrect(c + 4, T + 22, 9, 3, INK); lrect(c + 5, T + 23, 7, 1, '#f4f4ef'); lrect(c + 6, T + 22, 1, 1, '#d94141');
       for (let k = 0; k < 6; k++) lrect(c + 11 + k, T + 25 + Math.round(k * 1.6), 1, 2, '#2f3a2f');
       armchairLights(lrect, true, t); mindCandle(lrect, t);
-      if (!m?.followed) return;
+      if (!m?.followed || m.how === 0) return;
       for (const [dx, len] of [[5, 7], [8, 10]]) { lrect(c + dx, T + 25, 1, len, '#f4f4ef'); lrect(c + dx - 1, T + 25 + len, 3, 3, '#f4f4ef'); }
       // the lava lamp and the fan on top, the battery charging on the floor
-      lrect(c + 2, T - 10, 5, 10, INK); lrect(c + 3, T - 9, 3, 7, '#f0a35a'); lrect(c + 3, T - 8 + (Math.floor(t * 1.5) % 4), 2, 2, '#e0453a'); lrect(c + 2, T - 2, 5, 2, '#3b4250');
+      if (m.how !== 1) { lrect(c + 2, T - 10, 5, 10, INK); lrect(c + 3, T - 9, 3, 7, '#f0a35a'); lrect(c + 3, T - 8 + (Math.floor(t * 1.5) % 4), 2, 2, '#e0453a'); lrect(c + 2, T - 2, 5, 2, '#3b4250'); }
       lrect(c + 9, T - 6, 5, 6, INK); lrect(c + 10, T - 5, 3, 3, '#9ad5ff'); lrect(c + 10 + (Math.floor(t * 12) % 3), T - 4, 1, 1, '#3b4250'); lrect(c + 11, T - 1, 1, 1, INK);
       lrect(c - 1, 116, 8, 6, INK); lrect(c, 117, 6, 4, '#2b3038'); lrect(c + 1, 118, 1, 1, Math.floor(t * 2) % 2 ? '#3ad46a' : '#1f6e3a');
       lrect(c + 3, T + 25, 1, 19, '#2f3a2f');
@@ -1715,7 +1758,7 @@ export const THINGS = {
     },
   },
   // ---------- what an emergency or a lunch leaves (lines/bossfights.js, lunch.js, days.js) ----------
-  // Some of it is drawn as the scene drew it (asScript below): what stands
+  // Some of it is drawn as the scene drew it (asScript, art/leftovers.js): what stands
   // after a scene is what the scene showed
   // the soot of the burnt rack, as the fire report's scene draws it
   // (srv_nach_brand): a layer on the rack's face, so what else stands on it
@@ -1726,13 +1769,17 @@ export const THINGS = {
     cover: true,
     draw(x) { RACK_THINGS.sootmark({ y: 117 }, x); },
   },
-  // the koi in the rain barrel in the meeting room, as srv_nach_kois has them
+  // the koi in the rain barrel in the meeting room, as srv_nach_kois has them,
+  // and somebody's note on the wall beside it ('ist geregelt') in one answer
   koiBarrel: {
     spots: ['barrel'],
     layer: 'item',
     stands: true,
     depth: 2,
-    draw(x, y, t) { RACK_THINGS.barrel({ y: y + 2 }, x, t); },
+    draw(x, y, t, m) {
+      if (m?.how === 1) { lrect(x + 4, 92, 13, 10, INK); lrect(x + 5, 93, 11, 8, '#f4f4ef'); lrect(x + 6, 94, 9, 1, '#3a3f46'); lrect(x + 6, 96, 7, 1, '#3a3f46'); lrect(x + 6, 98, 8, 1, '#3a3f46'); }
+      RACK_THINGS.barrel({ y: y + 2 }, x, t);
+    },
   },
   // the boss's tank, empty: the water gone, the sand dry, the plants lying
   // down, and the crack across the front glass taped over (over the tank
@@ -1939,12 +1986,10 @@ export const THINGS = {
       if (Math.sin(t * 3) > 0.3) lrect(X + 12, Y + 1, 1, 1, '#e3f1f8');
     },
   },
+  // what a scene brought into the house, or took out of it
+  ...LEFTOVERS,
 };
 
-// a thing as the scripts draw it (art/site.js, art/effects.js), there for
-// good: only one that draws from its numbers alone, nothing that ages with
-// the act or rolls the effects' dice
-const asScript = (k, th, x, t) => (SITE_THINGS[k] ?? EFFECTS[k])({ born: -1e9, ...th }, Math.round(x), t, 1e9);
 // a stack of old server cartons on a rack, from x0 to x1, up to just under
 // the lamp strip, each with its tape
 export function cartons(x0, x1) {

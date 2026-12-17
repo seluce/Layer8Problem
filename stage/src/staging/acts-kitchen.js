@@ -1025,7 +1025,7 @@ export const ACTS_KITCHEN = worded({
     }
   },
   cof_deka_1: {
-    view: MACHINE, things: ['certificate@og2:134,78,127'], m: 'r look ! .1.4 anger .1 look scratch .1.2 again',
+    view: MACHINE, things: ['certificate@og2:92,70,127'], m: 'l look ! .1.4 anger .1 look scratch .1.2 again',
     after: {
       0: { m: 'l reach .0.6 drink/mug .1 ... look/mug sad .1.6 drink/mug again' },
       1: { view: { x: 640, z: 1.8 }, shots: ['ug:640,110,1.9+0-10'], things: ['tin@ug:700,134,134', thing('boxes', 'ug', 716, 136, { n: 2, high: 2, depth: 133 }), thing('steam', 'ug', 690, 118, { much: 0.3, depth: 140, late: 2 })], m: 'hide', extras: { me: 'mueller@ug:676,134>' }, me: 'l .0.6 r .0.5 push/bag .0.8 idle/- tinker/mug .0.8 drink/mug heart .1.4 l cross/- note' },
@@ -1113,7 +1113,7 @@ export const ACTS_KITCHEN = worded({
     }
   },
   cof_empfang_1: {
-    things: ['espresso@eg:452,117,141', 'strip@eg:436,117,141'], gabi: 'show/paper say:1.6 ~point/paper sad .0.8 idle/- ? .1 again', m: 'l look .1 ? .1.4 r look heart .1 l again',
+    things: ['strip@eg:424,117,141'], gabi: 'show/paper say:1.6 ~point/paper sad .0.8 idle/- ? .1 again', m: 'r look .1 ? .1.4 l look heart .1 r again',
     after: {
       0: { m: '~point say:1 .1.2 sweat look sad .1', gabi: '.1.2 ... .0.6 anger say:1 ~cross r cross .1.4 again' },
       1: { m: 'r ground tinker/driver .1.2 show/paper sweat .0.8 tinker/driver .0.8 stand l ~thumbs heart .1.4', gabi: 'look .2 look/phone .1.4 ! nod say:1.2 ~thumbs .1.4' },
@@ -1121,7 +1121,7 @@ export const ACTS_KITCHEN = worded({
     }
   },
   cof_empfang_2: {
-    things: ['espresso@eg:452,117,141', thing('steam', 'eg', 460, 104, { much: 0.4, depth: 143 })], people: { gabi: 'eg:484,141<' }, gabi: 'look ~point say:0.6 .0.8 cross .0.8 ~point say:0.6 again', m: '^10,0 r push .0.8 idle .0.2 push .0.8 sweat .0.4 again',
+    things: [thing('steam', 'eg', 388, 86, { much: 0.4, depth: 1 })], people: { gabi: 'eg:436,150<' }, gabi: 'look ~point say:0.6 .0.8 cross .0.8 ~point say:0.6 again', m: '^-18,0 l push .0.8 idle .0.2 push .0.8 sweat .0.4 again',
     after: {
       0: { m: 'reach .0.4 ! idle sad .1 sweat .0.8 reach .0.5 drink/mug ... .1.6', gabi: 'push .0.4 ~cross say:1 ... push .0.8 show/mug .0.8 idle/- cross .1.4' },
       1: { m: '? ~show say:0.8 .1.4 nod .1.2 sad look .1.6 again', gabi: 'wash .1 say:2 ~shrug wash .1 look sad .1 again' },
