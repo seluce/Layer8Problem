@@ -792,13 +792,18 @@ the water cooler bubbles, the coffee machine hisses and puts a word on its
 display, the fridge opens, the printer prints or will not, the old copier
 makes a black copy, the koi dart, a rack's lights panic and H.A.L.G.E.R.D.'s
 lens looks back, the time clock shows the minute, Müller's car blinks and
-puts its headlights on, the boss's honks, a plant drops a leaf. The stage
+puts its headlights on, the boss's honks, a plant drops a leaf, and the old
+snack machine at the back of the third floor rings under a knock on its glass
+(every fourth knock, what is stuck in C4 slides and catches again). The stage
 hands back the name of a sound, which the game plays from `STAGE_VOICES` in
 `src/engine/engine_audio.js`. `stageHit()` looks for a thing only while the
 player watches, and after the people; nothing of it draws a die or writes the
 world. `stage/tools/bench/pokes.test.mjs` holds the sounds against the game's,
-the IT floor's things against the colours `art/rooms.js` paints there and the
-plants against the floors' pots.
+the IT floor's things against the colours `art/rooms.js` paints there, the
+snack machine against its place in `RENO` (`art/floors.js`) and the plants
+against the floors' pots. The machine's coils stand in `SNACK`
+(`art/furniture.js`), which the paint and the poke both read; what lies on them
+follows the window of `src/components/VendingView.svelte`.
 
 **The roof.** `stage/src/render/roof.js` draws what the roof shows of the day:
 the GlobalCorp sign lights up outside the day, its second O stuttering and

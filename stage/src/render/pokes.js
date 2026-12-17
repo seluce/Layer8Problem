@@ -8,9 +8,9 @@ import { momentNow } from '../sim/moments.js';
 import { housePeople } from '../sim/offstage.js';
 import { emote } from '../sim/life.js';
 import { INK, lx } from '../art/sprites.js';
-import { lrect } from '../art/furniture.js';
+import { SNACK, lrect } from '../art/furniture.js';
 import { signWidth, text3 } from '../art/rooms.js';
-import { RACK_X, ROOF, STOREYS } from '../art/floors.js';
+import { RACK_X, RENO, ROOF, STOREYS } from '../art/floors.js';
 import { PLANTS } from '../art/building.js';
 import { replacedPieces, shownThings } from './marks.js';
 import { MAST } from './roof.js';
@@ -54,7 +54,10 @@ const IT_FLOOR = [
 export function pokeables(f) {
   const list = [], on = floor => !f || f === floor;
   if (on('og2')) for (const t of IT_FLOOR) list.push({ ...t, floor: 'og2' });
-  if (on('og3')) for (const c of STOREYS.og3.items.filter(it => it.k === 'copier')) list.push({ id: 'copier', kind: 'copier', floor: 'og3', box: [c.x, c.y - 30, c.x + 32, c.y], x: c.x, y: c.y });
+  if (on('og3')) {
+    for (const c of STOREYS.og3.items.filter(it => it.k === 'copier')) list.push({ id: 'copier', kind: 'copier', floor: 'og3', box: [c.x, c.y - 30, c.x + 32, c.y], x: c.x, y: c.y });
+    list.push({ id: 'snack', kind: 'snack', floor: 'og3', box: [RENO.snack, SNACK.top, RENO.snack + SNACK.w, SNACK.top + SNACK.h], x: RENO.snack });
+  }
   if (on('og5')) { const x = PLACES.ceoAquarium.x - 20; list.push({ id: 'aquarium', kind: 'aquarium', floor: 'og5', box: [x, 82, x + 40, 121], x }); }
   if (on('ug')) RACK_X.forEach((x, i) => list.push({ id: `rack${i + 1}`, kind: i === RACK_X.length - 1 ? 'halgerd' : 'rack', floor: 'ug', box: [x, 66, x + 26, 121], x }));
   if (on('eg')) {
@@ -389,6 +392,27 @@ export const KINDS = {
       // a pigeon's feather, blown up out of it and floating down beside it
       const k = Math.min(1, a / 2.6), fx = Math.round(x + 30 + Math.sin(a * 4) * 3 + k * 8), fy = Math.round(a < 0.5 ? 88 - a * 30 : 73 + (a - 0.5) * 18);
       lrect(fx, fy, 3, 1, '#f4f4ef'); lrect(fx + 2, fy + 1, 1, 1, '#c9cfd6');
+    },
+  },
+  // the old snack machine at the back of the third floor, unplugged: a knock
+  // on the pane, and every fourth one the thing at the back of C4 slides a
+  // little and catches again (the window's C4, src/data/de/data_vending.js)
+  snack: {
+    lasts: 1.2,
+    sounds: ['glass', 'scrape'],
+    poke: (th, p) => p.n % 4 === 0 ? 'scrape' : 'glass',
+    draw(th, p, a) {
+      const { x } = th, t = SNACK.top;
+      if (p.sound === 'glass') {
+        // the pane shivers: its sheen jumps to and fro
+        if (a > 0.45) return;
+        const s = Math.floor(a * 14) % 2;
+        for (let i = 0; i < 6; i++) lrect(x + 13 - i + s, t + 9 + i * 2, 1, 2, '#6b7a8c');
+        return;
+      }
+      const [cx, cy] = SNACK.coil(2, 3), dx = a < 0.5 ? -Math.round(a / 0.5 * 2) : a < 0.7 ? -2 : -1;
+      lrect(x + cx, t + cy - 2, 2, 2, SNACK.glass);
+      lrect(x + cx + dx, t + cy - 2, 2, 2, '#4a4f58');
     },
   },
   // the ashtray: somebody did not put theirs out

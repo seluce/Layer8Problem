@@ -7,7 +7,7 @@ import { GALA } from '../sim/gala.js';
 import { TIME_CLOCK } from '../sim/arrival.js';
 import { INK, hexRgb } from './sprites.js';
 import { BAYER, G, PANES, R, box, bx, cityOf, clouds, skyOf, text3 } from './rooms.js';
-import { PATIO, netCabinet, patioFrame, patioPane, patioView, alarmPad, antenna, aquarium, ashtray, bench, bin, bookshelf, buckets, cabinet, ceiling, coolingDials, coolingUnit, counterBack, cutWall, fireExtinguisher, flipchart, floorStrip, folderShelf, fuseBox, goldFrame, hazard, hoistDoor, hvac, kanban, ladderStatic, layerPlate, liftFrame, logoWall, neon, outerWall, pegboard, pillar, pinboard, plantAt, portrait, poster, rackStatic, railing, roomDoor, screenTV, sheeting, slab, stairDoor, stickyNote, streetLamp, wainscot, wall, wallClock, wcDoor, windowAt, timeClock } from './furniture.js';
+import { PATIO, netCabinet, patioFrame, patioPane, patioView, alarmPad, antenna, aquarium, ashtray, bench, bin, bookshelf, buckets, cabinet, ceiling, coolingDials, coolingUnit, counterBack, cutWall, fireExtinguisher, flipchart, floorStrip, folderShelf, fuseBox, goldFrame, hazard, hoistDoor, hvac, kanban, ladderStatic, snackMachine, layerPlate, liftFrame, logoWall, neon, outerWall, pegboard, pillar, pinboard, plantAt, portrait, poster, rackStatic, railing, roomDoor, screenTV, sheeting, slab, stairDoor, stickyNote, streetLamp, wainscot, wall, wallClock, wcDoor, windowAt, timeClock } from './furniture.js';
 import { paintGala } from './gala.js';
 
 // The seven floors around the IT floor: what each room looks like, which
@@ -25,6 +25,9 @@ export const fspan = (x0, x1, kind, a, b = a) => ({ x0, x1, kind, A: rgb(a), B: 
 /** Where the roof's machines stand: the two air-conditioning units and
  *  GlobalCorp FM's mast. render/pokes.js and render/roof.js read them here. */
 export const ROOF = { hvac: [110, 186], mast: 760 };
+/** The back of the third floor: the old snack machine Kevin shows Müller
+ *  (sq_kevin_geheim_2), and the ladder beside it. render/pokes.js reads them. */
+export const RENO = { snack: 839, ladder: 866 };
 
 // a wall that is open air: the sky of the hour and the city behind it
 export function skyWall(x0, x1, ph, top = 18, bottom = G.base) {
@@ -134,7 +137,7 @@ export const STOREYS = {
       wallClock(646, 60); cabinet(668); pinboard(612, 66, 13);
       // the intern's password, named after his hamster (GLOSSAR: Puschel123), pinned up for all to read
       if (knows('hamster')) { stickyNote(613, 72, ['Puschel', '123'], '#f4f4ef'); R(626, 72, 1, 1, '#d94141'); }
-      sheeting(770, 812); ladderStatic(852); buckets(816); R(760, 118, 140, 3, '#7d776b'); hoistDoor();
+      sheeting(770, 812); buckets(816); ladderStatic(RENO.ladder); R(760, 118, 140, 3, '#7d776b'); snackMachine(RENO.snack); hoistDoor();
     },
     items: [
       // the second east desk is the sick colleague's sit-stand desk (`riser`),

@@ -967,10 +967,10 @@ export const ACTS_ERRANDS_MORE = worded({
     }
   },
   sq_kevin_geheim_2: {
-    things: [thing('blinklamp', 'og3', 832, 52, { depth: 700 })], kevin: 'l look .0.4 r look .0.4 ~show say:1 ~point say:0.8 r *30 @884,132 hide', m: 'look ? .0.8 inspect .0.6 again',
+    things: [thing('blinklamp', 'og3', 832, 52, { depth: 700 })], kevin: 'l look .0.4 r look .0.4 ~show say:1 ~point say:0.8 r *30 @884,132 hide', m: 'look ? .1.4 r look .0.8 inspect .0.6 look ? .0.8 inspect .0.6 again',
     after: {
       0: { extras: { k: 'kevin@og3:884,132< hidden' }, m: 'r yell say:0.8 .0.6 look .1.2 sad l *30 @760,132 hide', k: '.0.8 back *30 @846,132 l look anger .0.8 cross anger .1' },
-      1: { m: 'ground look .1 inspect .1 again' },
+      1: { m: 'r *20 @848,128 ground look .1 inspect .1 again' },
       2: { m: 'look .0.6 l *30 @760,132 hide' }
     }
   },

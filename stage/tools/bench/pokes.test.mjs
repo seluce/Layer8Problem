@@ -42,6 +42,7 @@ const GO = await import('../../src/sim/goings.js');
 const GU = await import('../../src/sim/guests.js');
 const { INK } = await import('../../src/art/sprites.js');
 const { PLANTS, SIGN } = await import('../../src/art/building.js');
+const { SNACK } = await import('../../src/art/furniture.js');
 const { KINDS, LIGHTS_FOR, STREAK_GAP, pokeItems, pokeLights, pokeThing, pokeables, pokedNow, resetPokes, thingAt } = P;
 const { view } = await import('../../src/render/live.js');
 const { gameStage, mountStage, playStage, stageHit, watchStage } = await import('../../src/embed.js');
@@ -217,6 +218,14 @@ check('each thing of the roof stands where art/floors.js paints it', () => {
   const roof = pokeables('roof').filter(t => t.kind !== 'plant');
   assert.deepEqual(roof.map(t => t.kind).sort(), ['ashtray', 'hvac', 'hvac', 'mast']);
   for (const th of roof) assert.ok(painted.some(r => FOUND[th.kind](th, r) && inside(th, r)), `${th.id} is not painted inside ${th.box}`);
+});
+
+check('the old snack machine stands where art/floors.js paints it, and C4 where its coils are', () => {
+  painted.length = 0; paintInto(ctx); STOREYS.og3.paint('day'); paintInto(null);
+  const th = pokeables('og3').find(t => t.kind === 'snack'), [x0, y0, x1, y1] = th.box;
+  assert.ok(painted.some(r => r.c === '#7d3a35' && r.x === x0 + 1 && r.y === y0 + 1 && r.x + r.w === x1 - 1 && r.y + r.h === y1 - 1), `the cabinet is not painted at ${th.box}`);
+  const [cx, cy] = SNACK.coil(2, 3);
+  assert.ok(painted.some(r => r.c === '#4a4f58' && r.x === x0 + cx && r.y === y0 + cy - 2), 'nothing lies at the back of C4 where the poke slides it');
 });
 
 check('whoever sits on a bench has its seat under him: Egon on the roof, the visitor, the anteroom', () => {
