@@ -52,7 +52,7 @@ function gather() {
   return all;
 }
 /** An extra a line brings in for itself: the men with the drills. */
-const extra = ([id, x]) => ({ id: x.look || id, name: id, floor: x.floor, x: x.x, y: x.y, dir: x.dir ?? 1, pose: x.pose || 'idle', prop: x.prop ?? null, path: [], plan: [], walkT: 0, blink: 0, blinkAt: 2, red: 0, bob: 0, lift: 0, sit: !!(x.sit || x.ground), ground: !!x.ground, visible: !x.hidden, shades: x.look === 'dj',
+const extra = ([id, x]) => ({ id: x.look || id, name: id, floor: x.floor, x: x.x, y: x.y, dir: x.dir ?? 1, pose: x.pose || 'idle', prop: x.prop ?? null, path: [], plan: [], walkT: 0, blink: 0, blinkAt: 2, red: 0, bob: 0, lift: 0, sit: !!(x.sit || x.ground), ground: x.ground || false, visible: !x.hidden, shades: x.look === 'dj',
   emote: null, emoteT: 0, emoteAge: 1, emoteReal: false, talk: 0, wait: 0, speed: x.speed ?? 26, state: 'scene', inCab: false, claims: x.rings || x.owns ? { x: x.x, y: x.y } : null });
 
 // ---------- the steps of a line ----------
@@ -92,11 +92,14 @@ function play(a, [k, u, v, w]) {
   switch (k) {
     case 'go': actWalk(a, a.home.x + u, a.home.y + (v || 0)); break;
     case 'to': actWalk(a, u, v); break;
-    case 'glide': a.glide = clampX(a.home.x + u, a.floor); sitDown(a, false); break;
+    // on all fours, a glide is crawling along
+    case 'glide': a.glide = clampX(a.home.x + u, a.floor); if (p.ground !== 'crawl') sitDown(a, false); break;
     case 'put': p.x = clampX(a.home.x + u, a.floor); p.y = a.home.y + (v || 0); settle(a); break;
     case 'home': if (Math.abs(p.x - a.home.x) > 1 || Math.abs(p.y - a.home.y) > 1) { a.i--; actWalk(a, a.home.x, a.home.y); break; } p.dir = a.home.dir; p.pose = a.home.pose; p.prop = a.home.prop; p.shows = null; sitDown(a, a.home.sit); break;
     case 'face': turn(a, u); break;
     case 'sit': case 'ground': sitDown(a, true, k === 'ground'); break;
+    // down on the floor in the way the text has it (art/figures.js LOWS)
+    case 'huddle': case 'crouch': case 'kneel': case 'knees': case 'crawl': sitDown(a, true, k); break;
     case 'stand': sitDown(a, false); if (p.pose === 'type' || p.pose === 'lean') p.pose = 'idle'; break;
     case 'hide': case 'show': p.visible = k === 'show'; if (a.e) a.e.hidden = k === 'hide'; break;
     case 'pose': p.pose = u; if (v !== undefined) p.prop = v; p.shows = v ?? null; break;

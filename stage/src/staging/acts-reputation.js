@@ -26,7 +26,7 @@ export const ACTS_REPUTATION = worded({
     kevin: 'sweat say:1.4 ~show scratch .0.8 shiver .0.6 again', m: 'look ! .0.8 type .0.3 idle ! .0.4 type .0.3 idle heart ? .0.8 scratch again',
     after: {
       0: { extras: { w: 'wichtig@og2:640,136> hidden' }, m: 'l ~shrug say:1.4 ~point say:1 sweat .1.6', kevin: '.1.2 nod ~show say:1.2 ! .0.8 l ~shrug:1 .1', w: '.1.2 back ? .0.8 ! yell say:1.2 l *44 @560,136 hide' },
-      1: { things: [thing('zap', 'og2', 744, 118, { depth: 135, late: 1, lasts: 1 })], m: 'yell say:0.6 stand =6 tinker/cable .0.6 push/cable .0.5 show/cable ... .1.2 sweat', kevin: 'ground tinker/cable .1.2 stand show/cable scratch .0.8 lean sweat .1 ~shrug say:1 .1' },
+      1: { things: [thing('zap', 'og2', 744, 118, { depth: 135, late: 1, lasts: 1 })], m: 'yell say:0.6 stand =6 tinker/cable .0.6 push/cable .0.5 show/cable ... .1.2 sweat', kevin: 'kneel tinker/cable .1.2 stand show/cable scratch .0.8 lean sweat .1 ~shrug say:1 .1' },
       2: { m: 'l ~point note .0.8 lean cheer/can .1 drink/can note .1 again', kevin: 'look note .1 cheer/can .0.8 clap/- note .0.8 drink/can .1 again', things: ['pizza@og2:704,117,134'] }
     }
   },
@@ -307,7 +307,7 @@ export const ACTS_REPUTATION = worded({
   rep_chantal_filler_good_2: {
     chantal: 'look .0.8 ~point say:1.4 scratch ? .1 cross .0.8 again', m: 'l ? .1 look .0.8 ~shrug .1.2 again',
     after: {
-      0: { things: [thing('boxes', 'og2', 636, 141, { n: 1, high: 1, depth: 137 })], m: '? say:0.6 .2.2 reach .0.4 push/greenshirt .0.6 idle/- +greenpolo sweat .0.6 =1 .0.2 =-1 .0.2 =0 ... .1', chantal: '.0.6 ! heart l ground reach .0.8 stand r show/greenshirt .0.8 push/greenshirt .0.4 idle/- .0.8 clap heart .1.2' },
+      0: { things: [thing('boxes', 'og2', 636, 141, { n: 1, high: 1, depth: 137 })], m: '? say:0.6 .2.2 reach .0.4 push/greenshirt .0.6 idle/- +greenpolo sweat .0.6 =1 .0.2 =-1 .0.2 =0 ... .1', chantal: '.0.6 ! heart l crouch reach .0.8 stand r show/greenshirt .0.8 push/greenshirt .0.4 idle/- .0.8 clap heart .1.2' },
       1: { m: '~cross say:1 cross .1.2 r type .1', chantal: '.1 ~show say:1 =2 .0.2 =-2 .0.2 =0 l *34 off:560,138' },
       2: { m: 'stand ~show cheer say:0.8 l .0.4 r .0.4 cross note .1.2', chantal: '? .1.2 cheer note .1 say:1.2 ~point .0.8 note' }
     }
@@ -315,7 +315,7 @@ export const ACTS_REPUTATION = worded({
   rep_chantal_filler_bad_1: {
     chantal: 'anger say:1.6 ~point ~show say:1 sad .0.8 cross .0.8 again', m: 'l ? .1.4 ... .1.4 again',
     after: {
-      0: { view: { x: 176, z: 1.9 }, shots: ['og1:176,110,2+0.4-10'], m: 'hide', chantal: 'hide', things: [thing('pic', 'og1', 190, 134, { p: 'pc', depth: 134, way: [[0, 190], [1.8, 190], [3.4, 204]] })], extras: { me: 'mueller@og1:182,136> ground', c: 'chantal@og1:146,139>' }, me: 'ground push .3.4 stand ~thumbs .0.8 scratch .1', c: 'cross look .2.6 ... .0.8 nod .0.8 ~shrug .1' },
+      0: { view: { x: 176, z: 1.9 }, shots: ['og1:176,110,2+0.4-10'], m: 'hide', chantal: 'hide', things: [thing('pic', 'og1', 190, 134, { p: 'pc', depth: 134, way: [[0, 190], [1.8, 190], [3.4, 204]] })], extras: { me: 'mueller@og1:182,136> crawl', c: 'chantal@og1:146,139>' }, me: 'crawl push .3.4 stand ~thumbs .0.8 scratch .1', c: 'cross look .2.6 ... .0.8 nod .0.8 ~shrug .1' },
       1: { m: '~cross say:1 ~point .1 r type .1.2', chantal: '.1 sleep .0.5 anger say:1.2 ~show/crystal .1 heart l *34 off:560,138' },
       2: { m: 'r type .1.6 sweat type .1.6 l .0.4 r type again', chantal: 'cross anger .1.4 ~kick .0.8 cross .1.2 yell .0.4 l *56 off:560,138' }
     }
@@ -357,7 +357,7 @@ export const ACTS_REPUTATION = worded({
   rep_egon_story_2c: {
     view: { x: 624, z: 1.6 }, things: [thing('frost', 'og2', 660, 60, { w: 130 })], m: 'shiver .1.2 type .0.5 shiver .0.8 sad again', egon: 'lean say:1.4 ~shrug note .1.4 lean .0.6 again',
     after: {
-      0: { things: [thing('steam', 'og2', 752, 118, { much: 0.5, depth: 139, late: 1.8, lasts: 3 }), thing('glow', 'og2', 670, 70, { w: 120, h: 66, col: '255,170,80', a: 0.25, depth: 700, late: 3.4 })], view: { x: 690, z: 1.6 }, m: 'stand *40 @742,138 r ground tinker/driver .1.6 +soot stand heart cheer .0.8 ~thumbs .1', egon: 'lean .2.4 ? look .1 sad .1.2' },
+      0: { things: [thing('steam', 'og2', 752, 118, { much: 0.5, depth: 139, late: 1.8, lasts: 3 }), thing('glow', 'og2', 670, 70, { w: 120, h: 66, col: '255,170,80', a: 0.25, depth: 700, late: 3.4 })], view: { x: 690, z: 1.6 }, m: 'stand *40 @742,138 r crawl tinker/driver .1.6 +soot stand heart cheer .0.8 ~thumbs .1', egon: 'lean .2.4 ? look .1 sad .1.2' },
       1: { things: [thing('glow', 'og2', 640, 70, { w: 150, h: 66, col: '255,170,80', a: 0.25, depth: 700, late: 4 })], m: 'stand *50 @566,132 l show/donut say:0.8 .0.6 idle/- ~thumbs note .1.4', egon: '.2 reach .0.5 drink/donut heart .0.8 show/key ! say:1 idle/- ~shrug .1' },
       2: { things: [thing('frost', 'og2', 660, 60, { w: 130 }), thing('glow', 'og2', 480, 70, { w: 90, h: 66, col: '255,170,80', a: 0.3, depth: 700, late: 1.6 })], m: 'yell say:1 ~point shiver .1 sad shiver .1.4 again', egon: '.1 ~shrug say:0.8 note *24 l @516,126 reach .0.8 r lean heart .1.6' }
     }
@@ -411,10 +411,10 @@ export const ACTS_REPUTATION = worded({
     }
   },
   rep_egon_simple_bad_2b: {
-    things: [thing('note', 'og2', 728, 92, { col: '#f2e27a', depth: 136 })], m: 'r push .0.3 idle ? .0.6 ground look ! .0.8 show/cable anger .1 sit idle/- again',
+    things: [thing('note', 'og2', 728, 92, { col: '#f2e27a', depth: 136 })], m: 'r push .0.3 idle ? .0.6 crouch look ! .0.8 show/cable anger .1 sit idle/- again',
     after: {
       0: { m: 'l ~point say:1.4 anger .1.6 ... sad .1.4' },
-      1: { things: [], m: 'ground tinker/cutters .1.2 anger tinker/cutters .1.2 sit show/cable sweat ~thumbs/cable .1.4 idle/- type .1' },
+      1: { things: [], m: 'kneel tinker/cutters .1.2 anger tinker/cutters .1.2 sit show/cable sweat ~thumbs/cable .1.4 idle/- type .1' },
       2: { view: { x: 630, z: 1.6 }, things: [thing('leash', 'og2', 540, 134, { w: 180, depth: 100, late: 2.4 })], extras: { a: 'clerk1@og2:470,138> hidden' }, m: 'stand *70 @560,134 reach/cable .0.5 *60 @690,132 r sit push/cable .0.5 idle/- type note .1', a: '.4 back *40 @540,138 ! shiver .0.4 ground .0.8 stand anger .1' }
     }
   },
@@ -422,7 +422,7 @@ export const ACTS_REPUTATION = worded({
     view: { x: 528, z: 2.05, y: 116 }, things: ['wetsign@og2:528,130,127'], egon: '^-12,4 lean note .1.6 ~point say:0.8 .0.8 again', m: '^20,4 l look .0.8 ! anger .1.2 look .0.8 again',
     after: {
       0: { things: ['wetsign@og2:528,130,127-0.6', 'wetsign@og2:528,130,127+4.6'], m: 'reach .0.4 carry/paper .0.2 *60 @560,136 hide .1.4 back l ~thumbs note .1 ! anger .1', egon: 'lean .2 note .0.6 ~thumbs note .1' },
-      1: { things: ['wetsign@og2:528,130,127'], m: 'ground write/pen .1.8 stand cheer/pen note .1 ~point/pen .0.8', egon: 'lean .1.8 look ? .0.8 ! anger .1.2 cross' },
+      1: { things: ['wetsign@og2:528,130,127'], m: 'kneel write/pen .1.8 stand cheer/pen note .1 ~point/pen .0.8', egon: 'lean .1.8 look ? .0.8 ! anger .1.2 cross' },
       2: { m: 'look .0.8 cheer note say:0.8 ~thumbs .1.6', egon: '.1 ! ... .0.8 scratch say:1 nod .1.2' }
     }
   },
@@ -430,7 +430,7 @@ export const ACTS_REPUTATION = worded({
     view: { x: 624, z: 1.6 }, things: [thing('frost', 'og2', 640, 60, { w: 150 }), 'paper@og2:724,136,100'], m: 'shiver .1 look .0.6 shiver .1.2 sad again', egon: 'idle/mug drink/mug .0.8 heart note idle/mug .1 ~cheer/mug .0.6 again',
     after: {
       0: { m: 'type .1.6 note .0.6 type .1 cross note shiver .1.4', egon: 'drink/mug .1 idle/mug note .1.6 again' },
-      1: { view: { x: 520, z: 1.8, y: 112 }, m: 'stand *70 @566,132 l say:1 ~show .1 reach .0.4 *40 @500,138 ground wash/- .1.6 sad .0.4 wash .1.4', egon: '.1.6 ... ? .0.8 push/broom .0.4 idle/- =6 ~point say:0.8 lean note .2' },
+      1: { view: { x: 520, z: 1.8, y: 112 }, m: 'stand *70 @566,132 l say:1 ~show .1 reach .0.4 *40 @500,138 knees wash/- .1.6 sad .0.4 wash .1.4', egon: '.1.6 ... ? .0.8 push/broom .0.4 idle/- =6 ~point say:0.8 lean note .2' },
       2: { m: 'look .1 stand *60 @560,134 reach .0.3 show/key ! .0.3 *110 @690,134 cross note .1', egon: 'drink/mug .1.4 l lean .1 r ! scratch .0.5 yell anger say:1.4 ~kick .0.4 yell say:1 again' }
     }
   },
@@ -439,7 +439,7 @@ export const ACTS_REPUTATION = worded({
     after: {
       0: { things: [thing('beam', 'ug', 500, 104, { w: 40, depth: 139, lasts: 2.2 })], m: 'yell say:1.2 ~point .1.4 l cross anger .1.2', egon: '! sweat .1.2 push/crowbar .0.8 idle/- sad .0.6 r say:0.8 ~point anger .0.8', w: '! yell anger say:2 ~point .0.6 yell say:1 cross .1' },
       1: { things: [thing('beam', 'ug', 500, 104, { w: 40, depth: 139, lasts: 4.2 })], m: '~show say:1.6 ~shrug sweat .2 show/key .0.8 idle/- ~thumbs .1', egon: '? .1.8 ... .1 push/crowbar .0.8 idle/- nod say:0.8 reach .0.4 ~thumbs .1', w: '.1 scratch ? .0.8 =2 .0.2 =-2 .0.2 =0 l *26 off:420,136' },
-      2: { things: [thing('beam', 'ug', 500, 104, { w: 40, depth: 139, lasts: 2.6 })], m: 'ground push/key .0.6 idle/- sad .1 stand *20 .1 sleep .0.6 sad', egon: '.0.8 ground reach .0.4 stand push/crowbar .0.8 cheer/key note .0.8 idle/key note .1', w: 'hide' }
+      2: { things: [thing('beam', 'ug', 500, 104, { w: 40, depth: 139, lasts: 2.6 })], m: 'crouch push/key .0.6 idle/- sad .1 stand *20 .1 sleep .0.6 sad', egon: '.0.8 crouch reach .0.4 stand push/crowbar .0.8 cheer/key note .0.8 idle/key note .1', w: 'hide' }
     }
   },
   rep_egon_nemesis_2b: {
@@ -475,9 +475,9 @@ export const ACTS_REPUTATION = worded({
     }
   },
   rep_egon_filler_bad_1: {
-    view: { x: 700, z: 1.9 }, things: ['tablefan@og2:742,117,134', thing('wind', 'og2', 700, 104, { w: 40, dir: -1, lasts: 1.6 }), thing('glow', 'og2', 690, 56, { w: 100, h: 80, col: '255,220,120', a: 0.22, steady: true, depth: 2 })], egon: '.0.8 ground push/cable .0.5 stand show/cable say:1.4 ~cross/cable anger .1 loop say:1.4 ~point/cable .1 again', m: 'l sweat .1 ! .0.8 sweat scratch .1 again',
+    view: { x: 700, z: 1.9 }, things: ['tablefan@og2:742,117,134', thing('wind', 'og2', 700, 104, { w: 40, dir: -1, lasts: 1.6 }), thing('glow', 'og2', 690, 56, { w: 100, h: 80, col: '255,220,120', a: 0.22, steady: true, depth: 2 })], egon: '.0.8 crouch push/cable .0.5 stand show/cable say:1.4 ~cross/cable anger .1 loop say:1.4 ~point/cable .1 again', m: 'l sweat .1 ! .0.8 sweat scratch .1 again',
     after: {
-      0: { things: ['tablefan@og2:742,117,134', thing('wind', 'og2', 700, 104, { w: 40, dir: -1, late: 2.6, lasts: 2.4 })], dark: 0, m: 'cross .1.6 l look .0.4 r ground push/cable .0.4 sit lean heart .1.4 ! anger .1', egon: 'nod idle/- .0.6 l *60 off:560,138' },
+      0: { things: ['tablefan@og2:742,117,134', thing('wind', 'og2', 700, 104, { w: 40, dir: -1, late: 2.6, lasts: 2.4 })], dark: 0, m: 'cross .1.6 l look .0.4 r crouch push/cable .0.4 sit lean heart .1.4 ! anger .1', egon: 'nod idle/- .0.6 l *60 off:560,138' },
       1: { things: ['tablefan@og2:742,117,134-4'], m: '~point say:1.4 ~show/paper say:1 .0.4 sweat anger .1 sad', egon: '~cross say:1.4 ~show/paper say:1.2 .0.4 *30 @672,136 reach .0.4 idle/fan l *30 off:560,138' },
       2: { things: ['tablefan@og2:742,117,134-1.2'], m: 'nod sad .1.4 sweat .1', egon: '.0.6 *30 @672,136 reach .0.4 idle/fan nod say:0.8 l *30 off:560,138' }
     }
@@ -485,8 +485,8 @@ export const ACTS_REPUTATION = worded({
   rep_egon_filler_bad_2: {
     view: { x: 500, z: 1.75 }, things: [thing('tape', 'og2', 534, 139, { w: 46, depth: 139 })], egon: 'r lean note .1.4 wave .0.8 again', m: '^26,4 l push .0.4 look ! .0.8 anger .1 again',
     after: {
-      0: { things: [thing('tape', 'og2', 534, 139, { w: 46, depth: 139, lasts: 3 }), thing('snippets', 'og2', 540, 140, { w: 36, n: 14, inks: ['#e0453a', '#b3261e'], late: 3 })], m: 'ground tinker/cutters .1.4 sweat tinker/cutters .1.2 stand show/tape anger .1', egon: '.1 ! yell say:1.4 ~point .0.4 write/paper .1.2 cross' },
-      1: { things: [thing('tape', 'og2', 534, 139, { w: 46, depth: 139, lasts: 6 })], m: 'phone/phone say:1 idle/- cross .1.6 note', egon: '.2.6 ! anger *30 @524,140 r ground tinker .1.6 anger'  },
+      0: { things: [thing('tape', 'og2', 534, 139, { w: 46, depth: 139, lasts: 3 }), thing('snippets', 'og2', 540, 140, { w: 36, n: 14, inks: ['#e0453a', '#b3261e'], late: 3 })], m: 'kneel tinker/cutters .1.4 sweat tinker/cutters .1.2 stand show/tape anger .1', egon: '.1 ! yell say:1.4 ~point .0.4 write/paper .1.2 cross' },
+      1: { things: [thing('tape', 'og2', 534, 139, { w: 46, depth: 139, lasts: 6 })], m: 'phone/phone say:1 idle/- cross .1.6 note', egon: '.2.6 ! anger *30 @524,140 r kneel tinker .1.6 anger'  },
       2: { m: '=-8 .0.3 =-3 shiver .0.4 =-16 sweat .0.5 =-30 .0.2 cross anger .1', egon: 'lean note .1.8 ? ... .1 again' }
     }
   },
@@ -592,7 +592,7 @@ export const ACTS_REPUTATION = worded({
   rep_ceo_nemesis_1: {
     things: ['paper@og2:704,117,136'], wichtig: '~point say:1.6 .0.4 show/pen anger .0.8 ~point/pen say:1 cross/pen .1.4 again', m: 'l look ! .0.8 look shiver .0.8 sweat .1.2 again',
     after: {
-      0: { m: 'l ground show say:1.2 shiver .0.6 sad .1.6', wichtig: 'look/pen .1 ... .0.6 cross/pen cheer .0.1 cross/pen note say:1 .1' },
+      0: { m: 'l knees show say:1.2 shiver .0.6 sad .1.6', wichtig: 'look/pen .1 ... .0.6 cross/pen cheer .0.1 cross/pen note say:1 .1' },
       1: { m: 'say:0.6 lean note .1.6 cross note .1.6', wichtig: '! write/pen .0.1 reach/pen .0.8 sweat shiver/pen .0.8 ... .0.6 idle/- say:0.8 scratch .1' },
       2: { m: 'lean note cheer .0.4 ~show say:0.8 ~shrug note .1.4', wichtig: '? .0.8 ! anger .0.4 yell/pen say:1.4 ~point/pen .0.6 ~kick .0.4 anger' }
     }
@@ -602,14 +602,14 @@ export const ACTS_REPUTATION = worded({
     after: {
       0: { m: 'stand reach .0.4 tinker/cutters .1 show/cable ~shrug/cable say:0.8 .1.2', wichtig: 'look/- .1 ! .0.6 yell anger say:1.2 ~point .0.5 ~kick .0.4 cross anger .1' },
       1: { m: 'l ~point say:0.8 cross nod .1 nod .1 ~thumbs .0.8', wichtig: 'look/phone .2 l scratch .0.8 ... say:0.8 nod .1' },
-      2: { m: 'stand *30 @672,138 l ground tinker/cable .0.6 shiver/cable .0.4 tinker/cable .0.6 sweat shiver/cable .0.4 tinker/cable .0.8 idle/- ~show sleep .0.8', wichtig: 'look/phone .2.4 tinker/phone .0.8 ? .0.6 ~shrug/phone say:0.8 .1' }
+      2: { m: 'stand *30 @672,138 l kneel tinker/cable .0.6 shiver/cable .0.4 tinker/cable .0.6 sweat shiver/cable .0.4 tinker/cable .0.8 idle/- ~show sleep .0.8', wichtig: 'look/phone .2.4 tinker/phone .0.8 ? .0.6 ~shrug/phone say:0.8 .1' }
     }
   },
   rep_ceo_nemesis_2b: {
     things: ['bell@og5:730,114,139', 'papers@og5:758,114,139'], wichtig: 'push .0.2 idle .0.2 push .0.2 idle .0.4 say:1.4 ~point .0.4 cross .1 again', m: 'look ! .0.8 look ... .1.2 sad .1 again',
     after: {
       0: { m: 'ground .0.4 yell .0.3 idle ~shrug sweat .0.8 stand *60 <100 hide', wichtig: 'look .1 ! .0.4 ~kick .0.4 yell anger say:1 ~point .0.6 anger .1' },
-      1: { m: '>14 ground push/towel .0.4 tinker/towel .1.4 push/towel .0.4 sad .0.6 tinker/towel .1 sad .1', wichtig: 'lean .1.6 heart say:0.8 reach .0.6 idle .0.2 reach .0.6 lean .1' },
+      1: { m: '>14 kneel push/towel .0.4 tinker/towel .1.4 push/towel .0.4 sad .0.6 tinker/towel .1 sad .1', wichtig: 'lean .1.6 heart say:0.8 reach .0.6 idle .0.2 reach .0.6 lean .1' },
       2: { m: 'idle/towel push/towel .0.4 idle/- anger yell say:0.8 ~point cross .1.4', wichtig: '! .0.8 cross ... .0.8 say:1 ~point .1 look' }
     }
   },
@@ -724,7 +724,7 @@ export const ACTS_REPUTATION = worded({
     after: {
       0: { view: { x: 430, z: 2.0, y: 112 }, things: ['coins@og2:428,137,141+1.2'], m: 'push .0.5 show/coin .0.4 push .0.2 idle/- cross anger .1.4', elster: 'cross/folder .1.4 ! .0.4 look shiver .0.6 yell/folder say:1 ~point/folder .0.8' },
       1: { view: { x: 632, z: 1.8 }, shots: ['og2:712,104,1.95+0.6-9'], m: 'hide', elster: 'hide', extras: { me: 'mueller@og2:690,132> sit type' }, me: 'type .0.6 push .0.3 type .0.6 push .0.3 type note .0.6 l ~thumbs .0.4 r type .0.6 note lean .1' },
-      2: { view: { x: 430, z: 1.95 }, shots: ['ug:790,108,1.9+0.6-9'], m: 'hide', extras: { me: 'mueller@ug:800,130>' }, me: 'reach .0.5 push/paper .0.4 idle/- sweat .0.6 reach .0.4 =1 shiver .0.3 =0 sweat ground tinker/paper .0.8 show/paper cheer/paper .1', elster: 'cross anger .1.4 look/phone .0.8 cross .1 again', things: [thing('dust', 'ug', 806, 112, { late: 1, depth: 900 })] }
+      2: { view: { x: 430, z: 1.95 }, shots: ['ug:790,108,1.9+0.6-9'], m: 'hide', extras: { me: 'mueller@ug:800,130>' }, me: 'reach .0.5 push/paper .0.4 idle/- sweat .0.6 reach .0.4 =1 shiver .0.3 =0 sweat knees tinker/paper .0.8 show/paper cheer/paper .1', elster: 'cross anger .1.4 look/phone .0.8 cross .1 again', things: [thing('dust', 'ug', 806, 112, { late: 1, depth: 900 })] }
     }
   },
   rep_elster_simple_bad_2a: {
@@ -764,14 +764,14 @@ export const ACTS_REPUTATION = worded({
     after: {
       0: { m: '~shrug say:0.6 sweat .1.6', elster: 'cross .0.8 ~cross say:0.8 write/paper .1 l *30 off:560,138' },
       1: { m: 'stand ! say:0.8 ~point .0.6 cross anger .1.4', elster: 'look .0.6 ? .0.8 ... .0.8 ~point say:0.8 =-10 cross .1' },
-      2: { m: 'ground sad say:1 cheer .0.5 ground sad .0.8 push/money .0.5 idle/- sad .1', elster: 'look ! .0.8 ... .0.6 reach .0.4 idle/money nod say:0.8 ~thumbs/money .0.8' }
+      2: { m: 'knees sad say:1 cheer .0.5 knees sad .0.8 push/money .0.5 idle/- sad .1', elster: 'look ! .0.8 ... .0.6 reach .0.4 idle/money nod say:0.8 ~thumbs/money .0.8' }
     }
   },
   rep_elster_nemesis_2b: {
     view: { x: 540, z: 2.0 }, elster: 'r ~point say:1.2 cross anger .1.4 again', security: 'l cross .1 ~show .0.6 look .1 again', m: 'l ! carry/box .0.1 idle/bag sweat .1 r look/bag .0.6 l shiver/bag .0.6 again', things: [],
     after: {
       0: { m: 'idle/bag ~shrug/bag say:1 ~point/bag .0.6 sweat .1.6', elster: 'cross ? .1 scratch .0.8 ~point .1', security: 'l ? .0.8 cross .1 =-8 look .1' },
-      1: { m: 'ground push/papers .0.6 idle/- .0.2 stand show/donut say:0.8 .0.6 idle/- ~shrug sad .1', elster: 'look .1.2 ? .0.8 reach .0.4 idle/donut say:0.6 drink/donut nod .0.8', security: 'l look .1.4 cross nod .1.4' },
+      1: { m: 'crouch push/papers .0.6 idle/- .0.2 stand show/donut say:0.8 .0.6 idle/- ~shrug sad .1', elster: 'look .1.2 ? .0.8 reach .0.4 idle/donut say:0.6 drink/donut nod .0.8', security: 'l look .1.4 cross nod .1.4' },
       2: { m: 'r *110 off:720,140', elster: '! .0.2 yell ~point say:1 anger .1', security: 'l .0.3 ! .0.3 r *70 @610,136 yell ~point .0.6 sleep .0.6 scratch .0.8' }
     }
   },
@@ -891,7 +891,7 @@ export const ACTS_REPUTATION = worded({
   rep_markus_simple_bad_2a: {
     things: [thing('ringing', 'og1', 826, 108, { depth: 136 })], markus: 'r call sweat say:1.2 l lean note .0.8 r say:0.8 l ~shrug note .0.6 again', m: 'look ! .0.8 anger .0.8 ~cross .0.8 again',
     after: {
-      0: { things: [], m: '*50 >34,6 ground push/cable .0.4 show/cable .0.3 stand ~shrug/cable note .1', markus: 'r call .0.8 ! look/phone .0.4 push/phone .0.2 phone/phone .0.6 idle/- l ... .0.6 anger say:0.8 ~point' },
+      0: { things: [], m: '*50 >34,6 crouch push/cable .0.4 show/cable .0.3 stand ~shrug/cable note .1', markus: 'r call .0.8 ! look/phone .0.4 push/phone .0.2 phone/phone .0.6 idle/- l ... .0.6 anger say:0.8 ~point' },
       1: { things: [thing('ringing', 'og1', 826, 108, { depth: 136, lasts: 0.8 })], m: '*60 >12 yell anger say:1 ~point .0.6 ... sweat .1', markus: 'l ! .0.6 r look .0.6 l sleep .0.6 ~shrug say:1 .0.4 write/paper .0.8' },
       2: { m: 'sad .0.8 shiver anger .0.8 ... .0.6 sad .1', markus: 'r call nod .0.8 idle push .0.3 idle l lean note say:1.2 ~thumbs .0.8' }
     }
@@ -899,7 +899,7 @@ export const ACTS_REPUTATION = worded({
   rep_markus_simple_bad_2b: {
     things: [thing('tune', 'og2', 664, 94, { w: 24, depth: 900 })], markus: 'shiver sweat .0.4 yell say:1.4 ~show .0.4 yell anger say:1 ~point .0.6 again', m: 'l ! .0.6 ... .0.8 sweat note .0.8 again',
     after: {
-      0: { things: [thing('tune', 'og2', 664, 94, { w: 24, depth: 900, lasts: 1 })], m: '^0,-9 ground shiver .1.4 look .0.6 shiver .0.8 ... .1', markus: 'yell anger say:1 ~point .0.5 ? .0.6 look .0.5 ~kick .0.4 l *50 off:560,138' },
+      0: { things: [thing('tune', 'og2', 664, 94, { w: 24, depth: 900, lasts: 1 })], m: '^0,-9 huddle shiver .1.4 look .0.6 shiver .0.8 ... .1', markus: 'yell anger say:1 ~point .0.5 ? .0.6 look .0.5 ~kick .0.4 l *50 off:560,138' },
       1: { m: 'lean cheer note .0.5 clap note .0.5 cheer note .0.5 lean sad note .0.8', markus: 'shiver anger .0.8 yell say:1 ~point ~kick .0.4 cross anger .0.8' },
       2: { things: [], m: '~point say:1 ~show sweat .1.4', markus: 'anger .0.6 ... .0.6 scratch .0.6 ! nod say:0.8 ~point .0.6' }
     }

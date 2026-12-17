@@ -23,7 +23,7 @@ export const ACTS_RACKS = worded({
     after: {
       0: { m: 'l reach/paper .0.4 show/paper say:1.6 ~shrug/paper .0.6 push/paper .0.4 idle/- .1 sleep .0.4 idle', fixer: 'idle/- look .1.6 reach .0.5 look/paper .0.9 nod/paper .0.8 idle/paper l *30 @552,138 hide' },
       1: { things: [thing('jet', 'ug', 632, 112, { to: 600, fall: 12, col: '#f4f4ef', light: '#ffffff', depth: 136, late: 0.5, lasts: 1.3 }), thing('cloud', 'ug', 606, 120, { r: 40, cols: ['#f4f4ef', '#dfe6ec', '#cfd8e0'], depth: 700, late: 0.8, lasts: 7 })], m: 'l push/extinguisher .1.8 idle/extinguisher .0.6 ~point/extinguisher say:0.6 .0.8 cheer/extinguisher note', fixer: 'idle/- ! .1.2 shiver .0.6 yell say:0.8 l *76 @552,138 hide' },
-      2: { things: [thing('cablepile', 'ug', 662, 141, { w: 40, depth: 141 }), thing('cablepile', 'ug', 668, 128, { w: 34, depth: 128 })], m: 'r *60 >46,2 ground shiver .1.4 sweat .2 sleep .2', fixer: '.1.4 *24 @652,138 l look .0.6 r ... scratch .1 ? .0.6 l *28 @552,138 hide' }
+      2: { things: [thing('cablepile', 'ug', 662, 141, { w: 40, depth: 141 }), thing('cablepile', 'ug', 668, 128, { w: 34, depth: 128 })], m: 'r *60 >46,2 huddle shiver .1.4 sweat .2 sleep .2', fixer: '.1.4 *24 @652,138 l look .0.6 r ... scratch .1 ? .0.6 l *28 @552,138 hide' }
     }
   },
   srv_lore_2b: {
@@ -46,7 +46,7 @@ export const ACTS_RACKS = worded({
     things: [FORT, thing('sign', 'ug', 694, 98, { text: ['NUR FÜR COOLE', 'COOL KIDS ONLY'], depth: 135 }), thing('cable', 'ug', 654, 143, { col: '#2f8f4f', lit: '#7dffa8' })], kevin: 'r ~point say:1.4 cheer note .0.6 ~thumbs say:1 .0.6 again', m: 'r look ? .1.2 l look .0.8 ... .1 again',
     after: {
       0: { m: 'l ~thumbs say:1.2 note r ~point say:1.4 l nod .1 ground lean .1.4 again', kevin: 'r cheer heart .0.6 ~show say:1.4 .1 nod note ground lean say:1.2 .0.8 again' },
-      1: { shake: 1.5, things: [thing('boxes', 'ug', 662, 144, { n: 1, high: 1, depth: 144, late: 1.2 }), thing('boxes', 'ug', 692, 138, { n: 1, high: 1, depth: 138, late: 1.2 }), thing('boxes', 'ug', 712, 130, { n: 1, high: 1, depth: 130, late: 1.2 }), { ...FORT, lasts: 1.2 }, thing('dust', 'ug', 690, 132, { late: 1.2, lasts: 2 })], m: 'l .0.2 sweat r =8 kick .0.4 idle .0.2 kick .0.4 idle =0 .0.8 sweat l ~shrug', kevin: '! .0.8 yell say:0.6 sad .0.6 ground sleep sad .2 shiver sad' }
+      1: { shake: 1.5, things: [thing('boxes', 'ug', 662, 144, { n: 1, high: 1, depth: 144, late: 1.2 }), thing('boxes', 'ug', 692, 138, { n: 1, high: 1, depth: 138, late: 1.2 }), thing('boxes', 'ug', 712, 130, { n: 1, high: 1, depth: 130, late: 1.2 }), { ...FORT, lasts: 1.2 }, thing('dust', 'ug', 690, 132, { late: 1.2, lasts: 2 })], m: 'l .0.2 sweat r =8 kick .0.4 idle .0.2 kick .0.4 idle =0 .0.8 sweat l ~shrug', kevin: '! .0.8 yell say:0.6 sad .0.6 huddle sleep sad .2 shiver sad' }
     }
   },
   srv_sleep_2b: {
@@ -67,7 +67,7 @@ export const ACTS_RACKS = worded({
   srv_tool_1: {
     things: [CASE], m: 'r look .0.8 =6 inspect ! .1.2 idle =0 l look .0.6 r heart .0.8 again',
     after: {
-      0: { things: [CASE, 'ties@ug:690,140,141+1', 'ties@ug:690,134,135+2.2'], m: 'r =8 ground tinker .1.2 show/hammer .0.4 tinker .1 show/ties .0.4 tinker .1 heart .1 lean note' },
+      0: { things: [CASE, 'ties@ug:690,140,141+1', 'ties@ug:690,134,135+2.2'], m: 'r =8 knees tinker .1.2 show/hammer .0.4 tinker .1 show/ties .0.4 tinker .1 heart .1 lean note' },
       1: { things: [thing('pic', 'ug', 666, 139, { p: 'toolbox' })], m: 'r =8 push .0.5 idle =0 .0.4 l cross .1.4 r look .0.6 l cross .1' },
       2: { things: [CASE], m: 'r =8 reach .0.6 show/hammer heart .0.8 l look .0.5 r push/hammer .0.4 idle/- l .0.3 note *26 @566,137 hide' }
     }
@@ -85,15 +85,15 @@ export const ACTS_RACKS = worded({
     after: {
       0: { m: 'l ~show say:0.8 nod .1.4 ... .1 ~shrug', technician: 'r ! yell anger say:1.4 l phone/phone say:2 anger .0.6 yell/phone say:1' },
       1: { things: [CASE_L, thing('snippets', 'ug', 586, 141, { w: 40, n: 26, inks: ['#d94141', '#9aa3ad', '#f2c230', '#22262e'], late: 1.4 })], m: 'l ~point say:1.2 ~show say:1.2 ~point say:1 sleep .0.8', technician: 'l anger .0.6 wash .0.4 cheer/hammer .0.3 push/- .0.3 wash .0.4 cheer/ties .0.3 push/- .0.3 wash .0.8 cross note' },
-      2: { m: '... .0.6 ~shrug r *28 @706,138 hide', technician: 'l ground wash sad .1.4 sleep sad .1.4 wash .1' }
+      2: { m: '... .0.6 ~shrug r *28 @706,138 hide', technician: 'l huddle wash sad .1.4 sleep sad .1.4 wash .1' }
     }
   },
   srv_tool_2c: {
     things: [CASE_L], technician: 'l wash sweat .1 r =2 look .0.5 l =-6 wash .0.8 idle =0 r say:1.2 look/phone ! .0.6 idle/- again', m: 'l look .1 ? .1.2 again',
     after: {
-      0: { things: [CASE_L, thing('openfloor', 'ug', 660, 142, { late: 0.4 })], m: 'r *40 @652,136 ground r tinker .1.6 cheer/cutters ! .0.8 l push/cutters .0.5 idle/- .0.6 reach .0.4 drink/can note .1', technician: '*40 @640,138 ground r tinker .1.8 ! heart .0.6 reach/cutters .0.8 stand ~thumbs/cutters say:0.6 push/can .0.4 idle/cutters note' },
+      0: { things: [CASE_L, thing('openfloor', 'ug', 660, 142, { late: 0.4 })], m: 'r *40 @652,136 crawl r tinker .1.6 cheer/cutters ! .0.8 l push/cutters .0.5 idle/- .0.6 reach .0.4 drink/can note .1', technician: '*40 @640,138 crawl r tinker .1.8 ! heart .0.6 reach/cutters .0.8 stand ~thumbs/cutters say:0.6 push/can .0.4 idle/cutters note' },
       1: { m: 'l ~point say:1 clap note .1.4 lean .1', technician: 'r ! anger .0.6 point say:0.8 cross anger .0.8 l wash .1.2' },
-      2: { things: [CASE_L, thing('cable', 'ug', 600, 143, { col: '#3f7fd0', lit: '#8fc7ee', taped: true, late: 2.2 })], m: 'l ~point say:0.6 show/ties .0.6 push/ties .0.4 idle/- .1 ~thumbs', technician: 'r ? .0.9 reach/ties cheer/ties heart .0.6 ground l tinker/ties .1.2 stand idle/- ~thumbs *44 @552,138 hide' }
+      2: { things: [CASE_L, thing('cable', 'ug', 600, 143, { col: '#3f7fd0', lit: '#8fc7ee', taped: true, late: 2.2 })], m: 'l ~point say:0.6 show/ties .0.6 push/ties .0.4 idle/- .1 ~thumbs', technician: 'r ? .0.9 reach/ties cheer/ties heart .0.6 kneel l tinker/ties .1.2 stand idle/- ~thumbs *44 @552,138 hide' }
     }
   },
   srv_bernd_2a: {
@@ -124,8 +124,8 @@ export const ACTS_RACKS = worded({
   srv_mining_1: {
     things: [RIG, thing('note', 'ug', 700, 118, { depth: 140 })], m: 'r look ? .0.8 =6 inspect .1.4 ! .0.6 idle =0 scratch .1 again',
     after: {
-      0: { things: [{ ...RIG, lasts: 1.6 }, thing('openfloor', 'ug', 664, 142, { lid: true, late: 1.6, depth: 101 })], m: 'r =8 ground push .1.4 push .0.5 stand idle =0 l look .0.6 r money cross note .1' },
-      1: { things: [{ ...RIG, lasts: 1.4 }, { ...RIG, off: true, late: 1.4 }], m: 'r =8 ground reach .0.6 push/cable .0.6 stand show/cable .0.8 idle/- =0 ~shrug .0.6 sad .1' },
+      0: { things: [{ ...RIG, lasts: 1.6 }, thing('openfloor', 'ug', 664, 142, { lid: true, late: 1.6, depth: 101 })], m: 'r =8 kneel push .1.4 push .0.5 stand idle =0 l look .0.6 r money cross note .1' },
+      1: { things: [{ ...RIG, lasts: 1.4 }, { ...RIG, off: true, late: 1.4 }], m: 'r =8 kneel reach .0.6 push/cable .0.6 stand show/cable .0.8 idle/- =0 ~shrug .0.6 sad .1' },
       2: { things: [{ ...RIG, lasts: 1.2 }, { ...RIG, off: true, late: 1.2 }], m: 'r =10 reach .1 show/usb heart .0.8 l look .0.4 r cheer/usb money .1 push/usb .0.4 idle/- l .0.3 note' }
     }
   },
@@ -141,8 +141,8 @@ export const ACTS_RACKS = worded({
     things: [{ ...RIG, off: true }], wichtig: '^-64,5 *60 home loop yell anger say:1.4 ~point .0.5 cross .0.8 again', m: 'l ! .1 sweat look .0.8 r look .0.6 l again',
     after: {
       0: { m: 'l ~shrug say:1.2 look .1.4 sad', wichtig: '... .1.6 ! .0.4 ~cross say:1.4 scratch ? .1.4' },
-      1: { things: [{ ...RIG, off: true, lasts: 4.4 }, { ...RIG, late: 4.4 }], m: 'l ~point say:1.4 nod .1.2 look .0.8 r =8 ground push .0.5 tinker .0.8 stand =0 sweat', wichtig: '... .1.4 shiver ! .0.8 l *84 @552,138 hide' },
-      2: { things: [{ ...RIG, off: true, lasts: 3.4 }, { ...RIG, late: 3.4 }], m: 'r =6 look/manual .1 ground tinker .1.2 look/manual .0.6 tinker/- .1 ! cheer .0.8 stand =0 l ... .1 sad', wichtig: 'cross look .2.6 ! .0.8 look/phone .0.8 l *36 @552,138 hide' }
+      1: { things: [{ ...RIG, off: true, lasts: 4.4 }, { ...RIG, late: 4.4 }], m: 'l ~point say:1.4 nod .1.2 look .0.8 r =8 kneel push .0.5 tinker .0.8 stand =0 sweat', wichtig: '... .1.4 shiver ! .0.8 l *84 @552,138 hide' },
+      2: { things: [{ ...RIG, off: true, lasts: 3.4 }, { ...RIG, late: 3.4 }], m: 'r =6 look/manual .1 kneel tinker .1.2 look/manual .0.6 tinker/- .1 ! cheer .0.8 stand =0 l ... .1 sad', wichtig: 'cross look .2.6 ! .0.8 look/phone .0.8 l *36 @552,138 hide' }
     }
   },
   srv_mining_2c: {
@@ -155,10 +155,10 @@ export const ACTS_RACKS = worded({
   },
   // ---------- the cable under the tape ----------
   srv_cable_2a: {
-    things: [TAPED], auditor: 'r ground ~point/clipboard .0.6 push .0.25 idle .0.25 push .0.25 idle ? say:1.2 look/clipboard .0.8 again', m: 'l look sweat .1 scratch .0.8 idle .0.6 again',
+    things: [TAPED], auditor: 'r crouch ~point/clipboard .0.6 push .0.25 idle .0.25 push .0.25 idle ? say:1.2 look/clipboard .0.8 again', m: 'l look sweat .1 scratch .0.8 idle .0.6 again',
     after: {
       0: { m: 'l ~shrug say:1.4 .0.6 nod .1 sweat', auditor: 'stand look .1.2 sleep .1 ~cross say:1.2 l *26 @552,138 hide' },
-      1: { things: [{ ...TAPED, lasts: 1 }, thing('cable', 'ug', 612, 143, { ...YELLOW, late: 1 }), thing('zap', 'ug', 646, 142, { late: 1, lasts: 1, depth: 150 }), DARK6({ late: 1.4 })], m: 'l ground push .0.6 cheer/tape .0.6 show/tape ! .0.8 sweat stand idle/- l shiver .1', auditor: 'stand look .0.8 ! shiver .1.4 ... say:1 .0.8 write/clipboard' },
+      1: { things: [{ ...TAPED, lasts: 1 }, thing('cable', 'ug', 612, 143, { ...YELLOW, late: 1 }), thing('zap', 'ug', 646, 142, { late: 1, lasts: 1, depth: 150 }), DARK6({ late: 1.4 })], m: 'l kneel push .0.6 cheer/tape .0.6 show/tape ! .0.8 sweat stand idle/- l shiver .1', auditor: 'stand look .0.8 ! shiver .1.4 ... say:1 .0.8 write/clipboard' },
       2: { m: 'l ~point say:1.2 ~show say:1.2 cross note .1.2', auditor: 'stand ? .1 look/clipboard nod .0.8 write/clipboard .1 ! nod/clipboard .0.6 ~thumbs/clipboard' }
     }
   },
@@ -166,7 +166,7 @@ export const ACTS_RACKS = worded({
     shake: 0.8, things: [LOOSE, GREEN(660, { lasts: 1.4 }), RED(660, { late: 1.4 })], wichtig: '^-58,5 *26 home kick .0.4 idle kick .0.4 idle l look .1 nod .0.6 cross', m: 'l look .1.6 r ! .0.8 sweat .0.8 l look .0.8 r sweat',
     after: {
       0: { shake: 0.5, things: [LOOSE, RED(660, { lasts: 1.6 }), GREEN(660, { late: 1.6 })], m: 'l look .0.6 r =8 .0.2 kick .0.5 idle =0 .0.6 ! l ~shrug say:1 .0.6 r sweat heart', wichtig: 'l look .2 r ? .0.8 nod .1' },
-      1: { things: [LOOSE, RED(660, { lasts: 5 }), GREEN(660, { late: 5 })], m: 'l yell say:1 ~point ! .0.6 push .0.8 idle r *60 =8 ground tinker .1.6 stand =0 ... sweat', wichtig: '! .0.8 shiver .0.5 l *70 @552,138 hide' },
+      1: { things: [LOOSE, RED(660, { lasts: 5 }), GREEN(660, { late: 5 })], m: 'l yell say:1 ~point ! .0.6 push .0.8 idle r *60 =8 kneel tinker .1.6 stand =0 ... sweat', wichtig: '! .0.8 shiver .0.5 l *70 @552,138 hide' },
       2: { things: [LOOSE, RED(660), thing('aura', 'ug', 606, 88, { depth: 700, late: 0.8, lasts: 7 })], m: 'l ~show yell say:1.2 ~point say:0.8 nod .1 sweat', wichtig: '? .1 ! look .0.8 cheer heart say:1 .0.4 l shiver *14 @590,134 @552,138 hide' }
     }
   },
@@ -216,9 +216,9 @@ export const ACTS_RACKS = worded({
   srv_extinguisher_1: {
     things: ['monitor@ug:846,139,139', 'firebottle@ug:840,138,138'], m: 'r =6 inspect .1 reach .0.4 wash .0.8 ? .0.6 idle =0 scratch .0.8 again',
     after: {
-      0: { things: ['monitor@ug:846,139,139'], m: 'r =8 ground reach .0.8 stand carry/extinguisher sweat .0.8 =0 lean/extinguisher .0.8 carry/extinguisher ~thumbs' },
+      0: { things: ['monitor@ug:846,139,139'], m: 'r =8 crouch reach .0.8 stand carry/extinguisher sweat .0.8 =0 lean/extinguisher .0.8 carry/extinguisher ~thumbs' },
       1: { things: ['monitor@ug:846,139,139', thing('jet', 'ug', 834, 112, { to: 866, fall: 8, col: '#f4f4ef', light: '#ffffff', depth: 141, late: 0.8 }), thing('cloud', 'ug', 858, 118, { late: 1.2, r: 48, cols: ['#f4f4ef', '#e6ebef', '#d3dbe2'], depth: 700 })], m: 'r push/extinguisher .1.2 ! .0.3 shiver/extinguisher .0.4 push/extinguisher .0.3 yell sweat .0.4 push/extinguisher .0.4 again' },
-      2: { things: ['monitor@ug:846,139,139', 'firebottle@ug:840,138,138', 'bucket@ug:812,141'], m: 'r =6 ground inspect/magnifier .1 write/clipboard .0.8 wash/towel .0.8 inspect/magnifier .0.8 write/clipboard note .0.8 again' }
+      2: { things: ['monitor@ug:846,139,139', 'firebottle@ug:840,138,138', 'bucket@ug:812,141'], m: 'r =6 crouch inspect/magnifier .1 write/clipboard .0.8 wash/towel .0.8 inspect/magnifier .0.8 write/clipboard note .0.8 again' }
     }
   },
   srv_extinguisher_2a: {
@@ -232,7 +232,7 @@ export const ACTS_RACKS = worded({
   srv_extinguisher_2b: {
     things: [POWDER, thing('cloud', 'ug', 664, 110, { r: 52, cols: ['#f4f4ef', '#e6ebef', '#d3dbe2'], depth: 124 }), thing('wind', 'ug', 580, 126, { w: 120, snow: true, depth: 700 })], m: 'r look ! .1 shiver .0.8 l look .0.8 r sleep sad .0.8 again',
     after: {
-      0: { things: [POWDER], m: 'r =12 ground wash/towel .1.6 sweat wash/towel .1.4 sleep .0.6 =-12 wash/towel .1.6 sad again' },
+      0: { things: [POWDER], m: 'r =12 crawl wash/towel .1.6 sweat wash/towel .1.4 sleep .0.6 =-12 wash/towel .1.6 sad again' },
       1: { things: [POWDER, thing('wind', 'ug', 580, 126, { w: 120, snow: true, depth: 700 })], m: '! .0.4 l *90 @552,136 hide' },
       2: { things: [POWDER, thing('sign', 'ug', 646, 92, { text: ['VERGÄNGLICHKEIT', 'TRANSIENCE'], col: '#22262e', depth: 126, late: 0.8 })], m: 'r =10 reach/paper .0.8 idle/- =0 .0.4 l ~show say:1.2 cross note .1.4 sad' }
     }
@@ -249,25 +249,25 @@ export const ACTS_RACKS = worded({
   srv_manual_1: {
     things: [TABLE({ book: true })], m: 'r look .0.8 =4 inspect .1.2 ! .0.6 idle =0 ... .0.8 again',
     after: {
-      0: { things: [TABLE({ book: true })], m: 'r =2 ground look/manual .1.4 note look/manual .1.6 heart .1 stand shiver/manual .0.8 ! sweat' },
-      1: { shake: 0.6, things: [TABLE({ book: true, lasts: 1.2 }), TABLE({ lean: 2, wobbles: true, late: 1.2 })], m: 'r =6 ground push .0.6 push .0.6 cheer/manual ! .0.4 =0 stand look/manual .0.8 shiver sweat .0.6 look/manual heart' },
+      0: { things: [TABLE({ book: true })], m: 'r =2 crouch look/manual .1.4 note look/manual .1.6 heart .1 stand shiver/manual .0.8 ! sweat' },
+      1: { shake: 0.6, things: [TABLE({ book: true, lasts: 1.2 }), TABLE({ lean: 2, wobbles: true, late: 1.2 })], m: 'r =6 crouch push .0.6 push .0.6 cheer/manual ! .0.4 =0 stand look/manual .0.8 shiver sweat .0.6 look/manual heart' },
       2: { things: [TABLE({ book: true })], m: 'r look .1 ~cross .0.6 ~shrug .0.4 l *26 @552,138 hide' }
     }
   },
   srv_manual_2a: {
     things: [TABLE({ lean: 4, wobbles: true, slides: true })], m: 'r ! .0.8 shiver .0.5 reach .0.6 yell .0.4 shiver sweat .0.8 again',
     after: {
-      0: { things: [TABLE({ lean: 4, wobbles: true, lasts: 2.6 }), TABLE({ wedge: true, late: 2.6 })], m: 'r tinker/pizza .1.4 push/pizza .0.4 ground push .0.8 stand idle/- ... .0.6 ~shrug show/manual heart' },
+      0: { things: [TABLE({ lean: 4, wobbles: true, lasts: 2.6 }), TABLE({ wedge: true, late: 2.6 })], m: 'r tinker/pizza .1.4 push/pizza .0.4 kneel push .0.8 stand idle/- ... .0.6 ~shrug show/manual heart' },
       1: { things: [TABLE({ lean: 4, wobbles: true, lasts: 2.4 }), TABLE({ lean: 4, taped: true, late: 2.4 })], m: 'r =6 push/tape .0.5 wash/tape .1.6 push/tape .0.4 =0 cross/- note .1 ~thumbs' },
-      2: { things: [TABLE({ lean: 4, wobbles: true, lasts: 2 }), TABLE({ book: true, late: 2 })], m: 'r look/manual sad .0.8 =6 ground push/manual .0.8 idle/- stand =0 sleep .0.8 ~thumbs' }
+      2: { things: [TABLE({ lean: 4, wobbles: true, lasts: 2 }), TABLE({ book: true, late: 2 })], m: 'r look/manual sad .0.8 =6 kneel push/manual .0.8 idle/- stand =0 sleep .0.8 ~thumbs' }
     }
   },
   srv_manual_2b: {
-    things: [TABLE({ book: true })], consultant: 'r *30 @650,138 ground loop inspect/clipboard .1 ~point/clipboard say:1.4 ~cross/clipboard .0.4 again', m: 'r look ? .1 ~cross .0.6 idle ... .1 again',
+    things: [TABLE({ book: true })], consultant: 'r *30 @650,138 crawl loop inspect/clipboard .1 ~point/clipboard say:1.4 ~cross/clipboard .0.4 again', m: 'r look ? .1 ~cross .0.6 idle ... .1 again',
     after: {
-      0: { shake: 1, things: [TABLE({ book: true, lasts: 1.6 }), TABLE({ lean: 8, wobbles: true, late: 1.6 }), 'monitor@ug:664,141,143+2.2', thing('shards', 'ug', 668, 130, { floorY: 141, depth: 144, late: 2.2, lasts: 3 })], m: 'r ~show say:0.6 .1.4 ! clap note .0.6 cross heart .1.4', consultant: 'ground push .0.6 push .0.5 cheer/manual ! .0.4 stand yell/manual shiver sad .0.6 l kick .0.4 kick .0.4 idle/- *40 @600,138 anger' },
+      0: { shake: 1, things: [TABLE({ book: true, lasts: 1.6 }), TABLE({ lean: 8, wobbles: true, late: 1.6 }), 'monitor@ug:664,141,143+2.2', thing('shards', 'ug', 668, 130, { floorY: 141, depth: 144, late: 2.2, lasts: 3 })], m: 'r ~show say:0.6 .1.4 ! clap note .0.6 cross heart .1.4', consultant: 'kneel push .0.6 push .0.5 cheer/manual ! .0.4 stand yell/manual shiver sad .0.6 l kick .0.4 kick .0.4 idle/- *40 @600,138 anger' },
       1: { m: 'l look ... .0.6 phoneup/phone .2 ~shrug/phone', consultant: 'stand l ! anger .0.6 write/clipboard .1.6 ~cross/clipboard .0.4 *30 @552,138 hide' },
-      2: { things: [TABLE({ book: true }), thing('sign', 'ug', 672, 126, { text: ['GEPRÜFT', 'CHECKED'], col: '#2f7a45', depth: 142, late: 4 })], m: 'r ~point say:1.4 ~show say:1.4 nod sweat .1 note', consultant: 'stand l look ? .1 write/clipboard .1.6 idea nod/clipboard .0.5 r ground push/card .0.6 idle/clipboard ~thumbs' }
+      2: { things: [TABLE({ book: true }), thing('sign', 'ug', 672, 126, { text: ['GEPRÜFT', 'CHECKED'], col: '#2f7a45', depth: 142, late: 4 })], m: 'r ~point say:1.4 ~show say:1.4 nod sweat .1 note', consultant: 'stand l look ? .1 write/clipboard .1.6 idea nod/clipboard .0.5 r crouch push/card .0.6 idle/clipboard ~thumbs' }
     }
   },
   srv_manual_2c: {
@@ -282,7 +282,7 @@ export const ACTS_RACKS = worded({
   srv_rat_2a: {
     things: [thing('glow', 'og2', 640, 50, { w: 120, h: 86, col: '255,60,40', a: 0.26, depth: 900 })], m: 'r look ! .1 type .0.6 sweat look .0.8 scratch .0.8 again',
     after: {
-      0: { view: { x: 640, z: 2 }, line: null, shots: ['ug:640,110,2+0.4-9'], extras: { me: 'mueller@ug:640,132> tinker/tape' }, things: [LOOSE, RED(660, { lasts: 4.4 }), GREEN(660, { late: 4.4 })], m: 'hide', me: 'r =6 ground tinker/cable .1.6 wash/tape .1.6 stand idle/- =0 ~shrug say:0.6 note' },
+      0: { view: { x: 640, z: 2 }, line: null, shots: ['ug:640,110,2+0.4-9'], extras: { me: 'mueller@ug:640,132> tinker/tape' }, things: [LOOSE, RED(660, { lasts: 4.4 }), GREEN(660, { late: 4.4 })], m: 'hide', me: 'r =6 kneel tinker/cable .1.6 wash/tape .1.6 stand idle/- =0 ~shrug say:0.6 note' },
       1: { things: [thing('cloud', 'og2', 704, 84, { r: 12, cols: ['#f2c230', '#ffe08a', '#f2a23a'], depth: 700, late: 1.2, lasts: 4 })], m: 'r type .1.4 type .0.6 push .0.3 ~thumbs .0.6 lean note .1.6' },
       2: { view: { x: 640, z: 2 }, line: null, shots: ['ug:640,110,2+0.4-9'], extras: { me: 'mueller@ug:640,132> tinker/cable' }, things: [LOOSE, RED(660, { lasts: 3.6 }), GREEN(660, { late: 3.6 })], m: 'hide', me: 'r =6 show/cable ? .1 push/- .0.4 reach/cable .0.4 push/cable .0.6 idle/- =0 .0.6 l look .0.5 r note ~thumbs' }
     }
@@ -290,7 +290,7 @@ export const ACTS_RACKS = worded({
   srv_rat_2b: {
     things: [thing('rat', 'ug', 664, 138, { replaces: 'path_rat_feed', dir: -1, depth: 139 }), thing('crumbs', 'ug', 654, 142, { w: 8 })], m: 'r look .0.8 inspect ! .1.2 idle .0.4 ... .1 again',
     after: {
-      0: { things: [thing('rat', 'ug', 664, 138, { replaces: 'path_rat_feed', dir: -1, depth: 139, lasts: 3 }), thing('rat', 'ug', 664, 138, { way: [[0, 664], [1, 690]], late: 3, lasts: 1.2, depth: 125 }), thing('sign', 'ug', 662, 92, { text: ['SPLINTER', 'SPLINTER'], col: '#2f7a45', depth: 124, late: 4.4 })], m: 'r ground reach .0.6 heart say:1 reach .0.8 stand ~thumbs .0.8 =8 reach/paper .0.6 idle/- note' },
+      0: { things: [thing('rat', 'ug', 664, 138, { replaces: 'path_rat_feed', dir: -1, depth: 139, lasts: 3 }), thing('rat', 'ug', 664, 138, { way: [[0, 664], [1, 690]], late: 3, lasts: 1.2, depth: 125 }), thing('sign', 'ug', 662, 92, { text: ['SPLINTER', 'SPLINTER'], col: '#2f7a45', depth: 124, late: 4.4 })], m: 'r crouch reach .0.6 heart say:1 reach .0.8 stand ~thumbs .0.8 =8 reach/paper .0.6 idle/- note' },
       1: { things: [thing('rat', 'ug', 664, 138, { replaces: 'path_rat_feed', dir: -1, depth: 139, lasts: 4.6 })], m: 'r phone/phone say:1.4 idle/- .0.6 l cross sad .1.6 shiver .1' }
     }
   },
@@ -298,7 +298,7 @@ export const ACTS_RACKS = worded({
     things: [thing('ringing', 'og2', 746, 108, { depth: 136 })], m: 'r look ! .1 type .0.4 yell .0.4 ? sweat .1 again',
     after: {
       0: { extras: { a: 'clerk1@og2:640,136>', b: 'lena@og2:622,138>' }, things: [], m: 'l ~point say:1.2 ~shrug say:1 .1 r note lean .1', a: 'look .1.4 nod .0.8 ~shrug l *34 @560,138 hide', b: '? .1.6 nod clap heart .0.6 l *36 @560,139 hide' },
-      1: { things: [thing('cablepile', 'og2', 712, 142, { w: 44, depth: 142 })], m: 'stand *60 @706,134 ground r tinker/cable sweat .0.8 push/cable .0.4 tinker/cable shiver .0.8 again' }
+      1: { things: [thing('cablepile', 'og2', 712, 142, { w: 44, depth: 142 })], m: 'stand *60 @706,134 kneel r tinker/cable sweat .0.8 push/cable .0.4 tinker/cable shiver .0.8 again' }
     }
   },
   srv_cold_2a: {
@@ -310,17 +310,17 @@ export const ACTS_RACKS = worded({
     }
   },
   srv_cold_2b: {
-    egon: 'r ground tinker/driver .1.6 l .0.2 r ~show/driver say:1.2 tinker/driver .0.8 again', m: 'l shiver .0.6 look .1 scratch .1 again',
+    egon: 'r kneel tinker/driver .1.6 l .0.2 r ~show/driver say:1.2 tinker/driver .0.8 again', m: 'l shiver .0.6 look .1 scratch .1 again',
     after: {
-      0: { m: 'l inspect .0.8 ~point say:1.4 ~show say:1.4 ~point say:1', egon: 'ground ? .1.2 sleep .0.6 anger ~cross say:1 tinker/driver .1 again' },
-      1: { view: { x: 590, z: 1.6 }, m: 'r shiver .0.3 *24 @600,138 ... .0.2 @690,136 sweat .1', egon: 'ground tinker/driver .1.8 look/driver .0.8 ~shrug/driver .0.6 tinker/driver' },
-      2: { m: 'r *60 @480,134 .0.2 reach .0.8 *40 @536,130 l show/mug say:0.8 push/mug .0.4 idle/- heart', egon: 'ground tinker/driver .3.4 stand r idle/- .0.8 reach/mug .0.4 drink/mug heart .0.8 ~thumbs/mug' }
+      0: { m: 'l inspect .0.8 ~point say:1.4 ~show say:1.4 ~point say:1', egon: 'kneel ? .1.2 sleep .0.6 anger ~cross say:1 tinker/driver .1 again' },
+      1: { view: { x: 590, z: 1.6 }, m: 'r shiver .0.3 *24 @600,138 ... .0.2 @690,136 sweat .1', egon: 'kneel tinker/driver .1.8 look/driver .0.8 ~shrug/driver .0.6 tinker/driver' },
+      2: { m: 'r *60 @480,134 .0.2 reach .0.8 *40 @536,130 l show/mug say:0.8 push/mug .0.4 idle/- heart', egon: 'kneel tinker/driver .3.4 stand r idle/- .0.8 reach/mug .0.4 drink/mug heart .0.8 ~thumbs/mug' }
     }
   },
   srv_red_2a: {
     things: [thing('ants', 'ug', 654, 138, { w: 30, depth: 139 }), thing('puddle', 'ug', 668, 139, { w: 20, col: '190,30,45', depth: 100 }), thing('ants', 'ug', 658, 92, { w: 20, up: 26, depth: 124 })], m: 'r look ? .0.8 =4 inspect ! .1.2 shiver .0.6 =0 scratch .0.8 again',
     after: {
-      0: { things: [thing('ants', 'ug', 658, 92, { w: 20, up: 26, depth: 124, lasts: 4 }), thing('snippets', 'ug', 656, 139, { w: 26, n: 16, inks: ['#22262e', '#3a2018'], late: 1 })], m: 'r =8 ground tinker/pen .1.4 wash/towel .0.8 shiver .0.4 tinker/pen .1.4 wash/towel .0.8 heart' },
+      0: { things: [thing('ants', 'ug', 658, 92, { w: 20, up: 26, depth: 124, lasts: 4 }), thing('snippets', 'ug', 656, 139, { w: 26, n: 16, inks: ['#22262e', '#3a2018'], late: 1 })], m: 'r =8 kneel tinker/pen .1.4 wash/towel .0.8 shiver .0.4 tinker/pen .1.4 wash/towel .0.8 heart' },
       1: { things: [thing('ants', 'ug', 654, 138, { w: 30, depth: 139 }), thing('ants', 'ug', 658, 92, { w: 20, up: 26, depth: 124 })], m: 'l yell say:0.8 ~point .2 ! look .1 sad ~shrug .0.8' },
       2: { things: [thing('cloud', 'ug', 668, 106, { r: 34, cols: ['#e9f0d8', '#d3dfb8', '#f4f4ef'], depth: 700, late: 0.6, lasts: 7 }), thing('ants', 'ug', 654, 138, { w: 30, depth: 139, lasts: 2 })], m: 'r push/can .0.8 idle/can .0.2 push/can .0.8 ~cross/can .0.4 idle/- shiver sweat .0.6 l look .0.4 *70 @552,138 hide' }
     }
@@ -386,7 +386,7 @@ export const ACTS_RACKS = worded({
     view: { x: 570, z: 1.7 }, things: [SPLAT, thing('stink', 'ug', 590, 104, { w: 60, depth: 701 }), thing('stink', 'ug', 650, 98, { w: 40, depth: 701 })], m: 'r look ! .0.8 shiver .0.5 ~cross .0.4 sleep sad .0.6 again',
     after: {
       0: { m: 'r ~point say:1.4 cross .0.8 ~point say:1.2 ~point .0.6 cross sad' },
-      1: { things: [SPLAT, thing('stink', 'ug', 650, 98, { w: 40, depth: 701 }), 'bucket@ug:610,140'], m: 'r *30 @600,134 ground wash/towel .1 shiver wash/towel .0.8 look sad .0.8 wash/towel .0.8 again' },
+      1: { things: [SPLAT, thing('stink', 'ug', 650, 98, { w: 40, depth: 701 }), 'bucket@ug:610,140'], m: 'r *30 @600,134 knees wash/towel .1 shiver wash/towel .0.8 look sad .0.8 wash/towel .0.8 again' },
       2: { things: [SPLAT, thing('tape', 'ug', 538, 137, { w: 30, depth: 139, late: 1.6 }), thing('stink', 'ug', 590, 104, { w: 60, depth: 701 })], m: 'r push .0.4 wash/tape .1.2 idle/- ~cross yell say:0.8 l phone/phone say:0.8 idle/- *76 @420,134 hide' }
     }
   },
@@ -429,7 +429,7 @@ export const ACTS_RACKS = worded({
     after: {
       0: { things: [{ ...CASE_L, lasts: 3 }], m: 'l ~point say:1.4 nod .1 cross note', technician: 'r ? .1.2 ~cross say:0.8 look/phone .0.4 idle/- l reach .0.5 carry/box *76 @552,138 hide' },
       1: { things: [{ ...CASE_L, lasts: 3 }], m: 'l ~cross say:0.8 ~shrug say:0.8 .1 sad scratch .0.8', technician: 'r ! .1 anger yell .0.6 l reach .0.5 carry/box .0.3 *80 @552,138 hide' },
-      2: { m: 'l r ground reach .0.5 stand l show/ties say:1 push/ties .0.4 idle/- heart', technician: 'r sweat .2 ! reach/ties heart .0.6 ~thumbs/ties say:1 l *76 @552,138 hide' }
+      2: { m: 'l r crouch reach .0.5 stand l show/ties say:1 push/ties .0.4 idle/- heart', technician: 'r sweat .2 ! reach/ties heart .0.6 ~thumbs/ties say:1 l *76 @552,138 hide' }
     }
   },
   srv_loot_box_2b: {
@@ -437,14 +437,14 @@ export const ACTS_RACKS = worded({
     after: {
       0: { m: 'r note look .1 l ~shrug say:0.8 r note look .1.4', technician: 'r ? .1.2 scratch .0.3 shiver anger yell say:0.8 l *84 @552,138 hide' },
       1: { m: 'l reach/driver .0.5 show/driver say:1.2 .0.6 idle/- ~shrug sad', technician: 'r ! .1.4 reach/driver anger .0.4 ~point/driver say:1 nod/driver .0.4 ~thumbs/driver' },
-      2: { m: 'r *30 >24 ground look .1 wash .0.8 =0 stand inspect .0.8 push/driver .0.3 idle/- l ~shrug sad', technician: 'l wash .1.2 inspect .1 r sad ~shrug say:0.8 sleep .0.6 l *22 @552,138 hide' }
+      2: { m: 'r *30 >24 crawl look .1 wash .0.8 =0 stand inspect .0.8 push/driver .0.3 idle/- l ~shrug sad', technician: 'l wash .1.2 inspect .1 r sad ~shrug say:0.8 sleep .0.6 l *22 @552,138 hide' }
     }
   },
   srv_found_stuff: {
     things: ['hammer0@ug:662,140,141', 'phones0@ug:684,141,142', 'mug@ug:674,143,143', thing('snippets', 'ug', 652, 143, { w: 44, n: 12 })], m: 'r look ? .1 l look .0.6 r =4 inspect .1 =0 again',
     after: {
-      0: { things: ['phones0@ug:684,141,142', 'mug@ug:674,143,143', thing('snippets', 'ug', 652, 143, { w: 44, n: 12 })], m: 'r =8 ground reach .0.5 stand show/hammer heart .0.8 =0 cheer/hammer .0.4 push/hammer .0.3 idle/hammer ~thumbs' },
-      1: { things: ['hammer0@ug:662,140,141', 'mug@ug:674,143,143', thing('snippets', 'ug', 652, 143, { w: 44, n: 12 })], m: 'r *30 >16 ground reach .0.5 stand show/headphones .0.8 idle/- +headphones .0.4 shiver .0.4 nod note .0.6 dance note .1' }
+      0: { things: ['phones0@ug:684,141,142', 'mug@ug:674,143,143', thing('snippets', 'ug', 652, 143, { w: 44, n: 12 })], m: 'r =8 crouch reach .0.5 stand show/hammer heart .0.8 =0 cheer/hammer .0.4 push/hammer .0.3 idle/hammer ~thumbs' },
+      1: { things: ['hammer0@ug:662,140,141', 'mug@ug:674,143,143', thing('snippets', 'ug', 652, 143, { w: 44, n: 12 })], m: 'r *30 >16 crouch reach .0.5 stand show/headphones .0.8 idle/- +headphones .0.4 shiver .0.4 nod note .0.6 dance note .1' }
     }
   },
   srv_found_stuff_2a: {
@@ -499,7 +499,7 @@ export const ACTS_RACKS = worded({
     things: [{ ...FANRACK, open: true }, thing('snippets', 'ug', 632, 141, { w: 12, n: 8, inks: ['#c0392b', '#e0453a'] })], kevin: 'r sad shiver .0.6 show sad yell .0.6 shiver .0.6 say:0.8 again', m: 'l ! .0.6 look .0.6 shiver sweat .0.8 again',
     after: {
       0: { m: 'l ~cross say:1.2 show/towel .0.5 push/towel .0.4 idle/- ~shrug', kevin: '? sad .1.6 reach/towel .0.4 wash/towel sad .0.8 l *22 @552,138 hide' },
-      1: { things: [{ ...FANRACK, open: true }, 'firstaid@ug:630,142,143'], m: 'l ground reach .0.5 tinker/tape .1.4 sweat say:0.8 tinker/tape .0.8 heart', kevin: 'ground sad show .1 shiver .0.8 idle .0.8 nod sad .0.6 ~thumbs' }
+      1: { things: [{ ...FANRACK, open: true }, 'firstaid@ug:630,142,143'], m: 'l kneel reach .0.5 tinker/tape .1.4 sweat say:0.8 tinker/tape .0.8 heart', kevin: 'huddle sad show .1 shiver .0.8 idle .0.8 nod sad .0.6 ~thumbs' }
     }
   },
   // ---------- the door that sticks ----------
@@ -507,7 +507,7 @@ export const ACTS_RACKS = worded({
     things: [thing('glow', 'ug', 500, 90, { w: 10, h: 12, col: '93,255,138', a: 0.6, depth: 3 })], m: 'l reach/card .0.6 idle/- r push .0.4 idle .0.2 push .0.4 idle ? anger .0.8 again',
     after: {
       0: { shake: 0.8, view: { x: 560, z: 1.8 }, m: 'r cheer/hammer .0.4 push/hammer .0.6 idle/- ! .0.5 *44 @590,134 l look .0.6 r ~thumbs note' },
-      1: { things: ['toolbox@ug:512,140,141'], m: 'r ground tinker/driver .1.6 wash/towel .0.6 tinker/driver .0.8 stand idle/- push .0.3 idle .0.3 push .0.3 heart cross note' },
+      1: { things: ['toolbox@ug:512,140,141'], m: 'r kneel tinker/driver .1.6 wash/towel .0.6 tinker/driver .0.8 stand idle/- push .0.3 idle .0.3 push .0.3 heart cross note' },
       2: { shake: 1, view: { x: 516, z: 1.9 }, things: [...alarmAt(580).map(th => ({ ...th, late: 4.2 }))], m: 'l *40 <36 r *90 @536,126 push shiver .0.4 sad reach .0.6 anger kick .0.4 idle kick .0.4 idle ! l look .0.4 r shiver sweat' }
     }
   },
@@ -529,9 +529,9 @@ export const ACTS_RACKS = worded({
   srv_door_stuck_2c: {
     things: [...alarmAt(580)], security: 'r sleep .0.4 anger look .0.6 ~cross say:1.4 scratch .0.6 again', m: 'l sad reach .1 shiver sad .0.8 say:0.6 again',
     after: {
-      0: { m: 'l yell anger say:1 ~point .0.5 +red shiver anger .1 kick .0.5 idle .0.5', security: 'ground tinker/driver .1 note lean .0.8 ~shrug say:1 tinker/driver .1 lean note' },
-      1: { things: [], m: 'l drink/chocolate .0.8 heart lean/chocolate .0.8 drink/chocolate .0.8 sleep .0.6 heart', security: 'ground tinker/drill .1.4 sweat tinker/drill .1.4 sleep .0.4 again' },
-      2: { things: [thing('snippets', 'ug', 512, 138, { w: 22, n: 16, inks: ['#c9cfd6', '#9aa3ad'], late: 1 })], m: 'l look .1.4 zzz lean .1 look/phone ... .1 again', security: 'ground tinker/drill .2 sweat tinker/drill .2 look .0.6 again' }
+      0: { m: 'l yell anger say:1 ~point .0.5 +red shiver anger .1 kick .0.5 idle .0.5', security: 'kneel tinker/driver .1 note lean .0.8 ~shrug say:1 tinker/driver .1 lean note' },
+      1: { things: [], m: 'l drink/chocolate .0.8 heart lean/chocolate .0.8 drink/chocolate .0.8 sleep .0.6 heart', security: 'kneel tinker/drill .1.4 sweat tinker/drill .1.4 sleep .0.4 again' },
+      2: { things: [thing('snippets', 'ug', 512, 138, { w: 22, n: 16, inks: ['#c9cfd6', '#9aa3ad'], late: 1 })], m: 'l look .1.4 zzz lean .1 look/phone ... .1 again', security: 'kneel tinker/drill .2 sweat tinker/drill .2 look .0.6 again' }
     }
   },
   // ---------- the pipe ----------
@@ -539,7 +539,7 @@ export const ACTS_RACKS = worded({
     things: [UDDER()], m: 'r look ! .1 shiver .0.6 ~point .0.6 ... sweat .0.8 again',
     after: {
       0: { things: [UDDER({ lasts: 2 }), UDDER({ taped: true, late: 2 })], m: 'r =8 reach/tape .0.8 wash/tape .0.6 reach/tape .0.8 wash/tape .0.6 =0 idle/- sweat nod ...' },
-      1: { things: [UDDER(), 'bowl@ug:762,142,142+1'], m: 'r ground push .0.6 stand ! sweat .0.4 l *84 @600,138 hide' },
+      1: { things: [UDDER(), 'bowl@ug:762,142,142+1'], m: 'r crouch push .0.6 stand ! sweat .0.4 l *84 @600,138 hide' },
       2: { things: [UDDER({ lasts: 1.6 }), UDDER({ small: true, late: 1.6 }), thing('jet', 'ug', 764, 78, { to: 754, fall: 34, depth: 141, late: 1.6 }), 'glasses@ug:724,142,142+3', 'glasses@ug:708,143,143+5'], m: 'r =6 reach/pen .0.8 reach/mug ! .1.4 l push/- .0.3 r reach/mug .1.4 l push/- .0.3 r sweat reach/mug .0.8 heart' }
     }
   },
@@ -547,7 +547,7 @@ export const ACTS_RACKS = worded({
     things: [thing('bucket', 'ug', 762, 137, { full: true }), thing('puddle', 'ug', 752, 139, { w: 120, grows: 20, depth: 100 }), thing('drip', 'ug', 769, 124, { every: 0.8, depth: 138 }), FUSES], m: '=-14 r look ! .1 ~point .0.6 shiver sweat .0.8 again',
     after: {
       0: { things: [thing('bucket', 'ug', 762, 137, { full: true }), thing('puddle', 'ug', 752, 139, { w: 120, depth: 100 }), FUSES, 'wetsign@ug:742,143,143+0.8', thing('zap', 'ug', 800, 126, { depth: 141, late: 3.6, lasts: 1.4 })], m: 'r push .0.8 idle cross note .0.6 l ~thumbs .0.4 *30 @620,138 hide' },
-      1: { things: [thing('puddle', 'ug', 752, 139, { w: 120, depth: 100, lasts: 5 }), FUSES], m: 'r ground wash/paper .1.4 sad wash/paper .1.2 =10 wash/paper .1.2 stand reach sad .0.6 ground =0 wash/paper .1' },
+      1: { things: [thing('puddle', 'ug', 752, 139, { w: 120, depth: 100, lasts: 5 }), FUSES], m: 'r crawl wash/paper .1.4 sad wash/paper .1.2 =10 wash/paper .1.2 stand reach sad .0.6 crawl =0 wash/paper .1' },
       2: { things: [thing('bucket', 'ug', 762, 137, { full: true }), thing('puddle', 'ug', 752, 139, { w: 120, depth: 100, lasts: 6.4 }), FUSES], extras: { c: 'cleaner@ug:640,139> hidden' }, m: 'l phone/phone say:1 idle/- .0.8 r ~point say:1 ~point .0.5 say:0.8 ~point', c: '.1.6 back *44 @734,142 l sleep anger .0.5 r sweep/broom .1.6 look ... .0.4 sweep/broom .1 again' }
     }
   },
@@ -564,7 +564,7 @@ export const ACTS_RACKS = worded({
     things: [OLDNOTE], m: 'r look ? .0.8 =6 inspect .1.4 ! .0.6 =0 idle scratch .0.8 again',
     after: {
       0: { things: [OLDNOTE], m: 'r =8 reach/tape .0.7 push .0.5 idle/- =0 nod .1 ~thumbs heart .0.8' },
-      1: { things: [OLDNOTE, 'blackbox@ug:668,138,138+3.4'], m: 'r =8 inspect .1.4 ? .0.6 inspect .1.2 =0 ... .0.6 ground look .0.8 ~show .0.6 stand scratch .0.8 ... ~shrug' }
+      1: { things: [OLDNOTE, 'blackbox@ug:668,138,138+3.4'], m: 'r =8 inspect .1.4 ? .0.6 inspect .1.2 =0 ... .0.6 crouch look .0.8 ~show .0.6 stand scratch .0.8 ... ~shrug' }
     }
   },
   srv_pw_list_2a: {
@@ -572,7 +572,7 @@ export const ACTS_RACKS = worded({
     after: {
       0: { m: 'stand r *60 @846,127 r push .0.6 idle cross .1.4 ... ~shrug', shots: ['og2:826,112,1.9+1.3'], things: [thing('beat', 'og2', 852, 74, { w: 18, h: 40, col: '#ff5a4a', hz: 1.4, depth: 122 })], wichtig: 'cross anger .0.8 look/phone anger .1 ~kick .0.4 again', a: 'type/laptop .1 sweat .0.8 again', b: 'type/laptop .1 scratch .0.8 again' },
       1: { view: { x: 440, z: 1.6 }, m: 'stand l *66 @440,134 l look anger .1.4 inspect ... .1 look anger .1 again', wichtig: '? .1.4 *60 @470,138 l yell anger say:1.2 ~point .0.5 yell .0.5 again', a: 'type/laptop .1 sweat .0.8 again', b: 'type/laptop .1 scratch .0.8 again' },
-      2: { view: { x: 820, z: 1.7 }, things: ['blackbox@og2:866,138,138-1.8', thing('beat', 'og2', 852, 74, { w: 18, h: 40, col: '#ff5a4a', hz: 1.4, depth: 122, lasts: 4.2 }), thing('beat', 'og2', 852, 74, { w: 18, h: 40, hz: 0.6, depth: 122, late: 4.2 })], m: 'stand r *80 @848,132 ground reach .0.4 cheer/blackbox .0.2 push/blackbox .0.2 cheer/blackbox .0.2 push/blackbox .0.2 cheer/blackbox .0.2 push/blackbox ! .0.8 stand cheer/blackbox heart', wichtig: '? .1.4 *60 @822,134 r look .1 ! .0.6 clap heart say:1 ~thumbs', a: 'type/laptop .4 cheer .0.8', b: 'type/laptop .4 scratch .0.8' }
+      2: { view: { x: 820, z: 1.7 }, things: ['blackbox@og2:866,138,138-1.8', thing('beat', 'og2', 852, 74, { w: 18, h: 40, col: '#ff5a4a', hz: 1.4, depth: 122, lasts: 4.2 }), thing('beat', 'og2', 852, 74, { w: 18, h: 40, hz: 0.6, depth: 122, late: 4.2 })], m: 'stand r *80 @848,132 kneel reach .0.4 cheer/blackbox .0.2 push/blackbox .0.2 cheer/blackbox .0.2 push/blackbox .0.2 cheer/blackbox .0.2 push/blackbox ! .0.8 stand cheer/blackbox heart', wichtig: '? .1.4 *60 @822,134 r look .1 ! .0.6 clap heart say:1 ~thumbs', a: 'type/laptop .4 cheer .0.8', b: 'type/laptop .4 scratch .0.8' }
     }
   },
   srv_port_warning: {
@@ -583,10 +583,10 @@ export const ACTS_RACKS = worded({
     }
   },
   srv_crying_elster: {
-    view: { x: 628, z: 2 }, elster: '@604,134 r ground loop sad sleep .1.6 shiver sad .1.2 say:0.6 again', m: 'l look ? .1 ! .0.8 sad .0.8 scratch .0.8 again',
+    view: { x: 628, z: 2 }, elster: '@604,134 r huddle loop sad sleep .1.6 shiver sad .1.2 say:0.6 again', m: 'l look ? .1 ! .0.8 sad .0.8 scratch .0.8 again',
     after: {
       0: { m: 'l ~point say:0.8 ... .1 sad shiver .0.8 ~shrug', elster: 'look ! .0.8 yell sad say:1.2 stand sad l *80 @552,138 hide' },
-      1: { m: 'l *22 @622,134 l ground say:1 heart .1 nod .1.2 heart .0.8 ~thumbs', elster: 'look ? .1.2 heart nod .0.8 say:1 wash/towel .0.8 stand idle/- ~thumbs say:0.8 l *30 @552,138 hide' },
+      1: { m: 'l *22 @622,134 l crouch say:1 heart .1 nod .1.2 heart .0.8 ~thumbs', elster: 'look ? .1.2 heart nod .0.8 say:1 wash/towel .0.8 stand idle/- ~thumbs say:0.8 l *30 @552,138 hide' },
       2: { m: 'l ... .0.6 shiver r =30 .1.4 =58 .1.4 hide', elster: 'sleep sad .2 shiver sad .1.4 again' }
     }
   },
@@ -660,7 +660,7 @@ export const ACTS_RACKS = worded({
   srv_overheat_warning_2a: {
     things: [BERTA, thing('icerack', 'ug', 655, 58, { melts: true, depth: 125 }), thing('drip', 'ug', 662, 138, { top: 92, every: 0.7, depth: 139 }), thing('drip', 'ug', 676, 139, { top: 100, every: 1.1, depth: 140 }), thing('puddle', 'ug', 668, 139, { w: 36, grows: 8, depth: 100 })], m: 'r look ! .0.8 reach .0.6 sweat look .0.8 again',
     after: {
-      0: { things: [BERTA, thing('puddle', 'ug', 668, 139, { w: 36, depth: 100, lasts: 5 }), thing('wind', 'ug', 652, 126, { w: 26, dir: 1, lasts: 5 })], m: 'r push/dryer .1.4 reach/dryer .1 push/dryer .1 ground push/dryer .1.2 stand idle/- heart sweat' },
+      0: { things: [BERTA, thing('puddle', 'ug', 668, 139, { w: 36, depth: 100, lasts: 5 }), thing('wind', 'ug', 652, 126, { w: 26, dir: 1, lasts: 5 })], m: 'r push/dryer .1.4 reach/dryer .1 push/dryer .1 kneel push/dryer .1.2 stand idle/- heart sweat' },
       1: { things: [BERTA, thing('puddle', 'ug', 668, 139, { w: 36, depth: 100 }), thing('crumbs', 'ug', 656, 139, { w: 30, depth: 140, late: 0.9 }), thing('crumbs', 'ug', 658, 108, { w: 18, depth: 126, late: 1.2 })], m: 'r push/bowl .0.8 reach/bowl .0.5 push/bowl .0.6 look/bowl ... .0.8 ~shrug/bowl .0.6 sweat' },
       2: { shake: 0.6, things: [BERTA, thing('puddle', 'ug', 668, 139, { w: 44, depth: 100 }), thing('zap', 'ug', 668, 104, { late: 1.6, lasts: 0.8, depth: 130 }), thing('smoulder', 'ug', 668, 100, { much: 0.4, late: 2 }), thing('dead', 'ug', 656, 0, { depth: 124, late: 1.6, lasts: 2 })], m: 'r cross ~shrug .1.2 ! shiver .0.6 look .1 sweat ~thumbs' }
     }
@@ -701,7 +701,7 @@ export const ACTS_RACKS = worded({
   srv_night_shift_2b: {
     things: [GREEN(660)], nightshift: '^-58,5 *18 home loop r cheer zzz .0.8 drink/mug .0.6 ~show/mug say:1.2 ~shrug/mug .0.8 again', m: 'l look .0.8 anger .0.8 cross .0.8 again',
     after: {
-      0: { view: { x: 600, z: 2 }, line: null, shots: ['og2:600,112,2+1-9'], extras: { me: 'mueller@og2:590,138>' }, m: 'hide', me: 'r ground tinker/driver .1.2 l look .0.4 r tinker/driver .0.8 stand push/computermouse .0.4 tinker/computermouse .0.8 push/- .0.3 l note .0.6 *40 @560,138 hide', nightshift: 'drink/mug .1.4 zzz lean/mug .1' },
+      0: { view: { x: 600, z: 2 }, line: null, shots: ['og2:600,112,2+1-9'], extras: { me: 'mueller@og2:590,138>' }, m: 'hide', me: 'r kneel tinker/driver .1.2 l look .0.4 r tinker/driver .0.8 stand push/computermouse .0.4 tinker/computermouse .0.8 push/- .0.3 l note .0.6 *40 @560,138 hide', nightshift: 'drink/mug .1.4 zzz lean/mug .1' },
       1: { m: 'r phone/phone .0.4 @664,134 l ~point say:1.4 ~point .0.6 sad ~cross .0.8', nightshift: '*18 <26 l look .0.8 drink/mug .0.8 r ~shrug/mug zzz .1' },
       2: { m: 'l yell anger say:1.2 ~point .0.6 yell say:0.8 ~cross anger .0.6 cross', nightshift: 'drink/mug .1.2 ~shrug/mug say:0.8 ~thumbs/mug note l *22 @552,138 hide' }
     }
@@ -735,7 +735,7 @@ export const ACTS_RACKS = worded({
     shake: 0.5, things: [TAPEDRIVE({ torn: true }), 'bin@ug:602,141,142'], wichtig: '^-64,5 *80 home loop yell shiver say:1.2 ~point .0.5 r ! cheer .0.5 yell .0.6 again', m: 'l ! .0.6 sweat .0.8 r look .0.5 l shiver .0.6 again',
     after: {
       0: { m: 'l ~shrug say:1 ~point say:0.8 nod sweat .1', wichtig: '... .1 +red yell anger say:0.8 ~kick .0.5 kick .0.4 idle cross anger' },
-      1: { m: 'l yell sad say:0.8 ground sleep sad shiver .1.2 yell sad .0.6 sleep sad .1', wichtig: '! .0.8 ? shiver .0.6 =8 inspect .0.5 reach sweat .0.8 ~shrug say:1 reach .0.8' },
+      1: { m: 'l yell sad say:0.8 huddle sleep sad shiver .1.2 yell sad .0.6 sleep sad .1', wichtig: '! .0.8 ? shiver .0.6 =8 inspect .0.5 reach sweat .0.8 ~shrug say:1 reach .0.8' },
       2: { shake: 1.2, things: [TAPEDRIVE({ torn: true }), 'bin@ug:602,141,142', thing('tapesalad', 'ug', 600, 140, { w: 26, late: 1.4, depth: 143 })], m: 'l sad *36 @614,138 reach .0.5 show/cassette sad .0.8 shiver/cassette sad .1', wichtig: '=-4 ... .1.6 ! shiver .0.6 +red yell anger say:1.4 cheer yell .0.6 ~kick .0.4 again' }
     }
   },
@@ -743,24 +743,24 @@ export const ACTS_RACKS = worded({
   srv_egon_stash_1: {
     things: [HOLE, 'crate@ug:668,140,140', 'bottles@ug:670,134,139'], m: 'r =2 inspect .0.8 ! reach .0.5 idle =0 look .0.5 ? scratch .0.8 again',
     after: {
-      0: { things: [HOLE, 'crate@ug:668,140,140'], m: 'r =4 ground reach .0.4 drink/bottle .1 ! shiver/bottle .0.6 yell .0.4 drink/bottle .0.6 heart idle/- stand =0 =4 .0.4 =-4 .0.4 =0 note .0.6 again' },
-      1: { line: { floor: 'og5', x: 730, y: 130, w: 130 }, people: { wichtig: 'og5:748,126< sit' }, extras: { e: 'egon@og5:676,134>' }, things: [HOLE], m: 'r =4 ground reach .0.5 stand carry/box l *40 @560,138 hide', wichtig: 'look/paper .0.8 ! yell anger say:1 ~point .0.5 again', e: 'look .1.6 sad sleep .0.8 l anger cross .1.2 r sad .1' },
-      2: { things: [HOLE, 'crate@ug:668,140,140-4.4', 'bottles@ug:670,134,139-4.4'], m: 'r =4 ground phoneup/phone .0.6 phoneup/phone .0.6 look/phone ! .0.8 idle/- push .0.6 stand =0 l look .0.4 note ~thumbs' }
+      0: { things: [HOLE, 'crate@ug:668,140,140'], m: 'r =4 kneel reach .0.4 drink/bottle .1 ! shiver/bottle .0.6 yell .0.4 drink/bottle .0.6 heart idle/- stand =0 =4 .0.4 =-4 .0.4 =0 note .0.6 again' },
+      1: { line: { floor: 'og5', x: 730, y: 130, w: 130 }, people: { wichtig: 'og5:748,126< sit' }, extras: { e: 'egon@og5:676,134>' }, things: [HOLE], m: 'r =4 crouch reach .0.5 stand carry/box l *40 @560,138 hide', wichtig: 'look/paper .0.8 ! yell anger say:1 ~point .0.5 again', e: 'look .1.6 sad sleep .0.8 l anger cross .1.2 r sad .1' },
+      2: { things: [HOLE, 'crate@ug:668,140,140-4.4', 'bottles@ug:670,134,139-4.4'], m: 'r =4 crouch phoneup/phone .0.6 phoneup/phone .0.6 look/phone ! .0.8 idle/- push .0.6 stand =0 l look .0.4 note ~thumbs' }
     }
   },
   srv_egon_stash_2b: {
     things: [HOLE, thing('note', 'ug', 678, 136, { col: '#f4f4ef', depth: 139 })], m: 'r =2 inspect ? .0.8 show/paper .0.8 ! .0.5 sweat idle/- .0.8 again',
     after: {
-      0: { view: { x: 600, z: 1.5 }, people: { egon: 'ug:506,138>' }, things: [HOLE, thing('bucket', 'ug', 520, 141, { depth: 142, lasts: 4.4 })], m: 'r write/paper note .1.2 =4 ground push/paper .0.5 stand =0 idle/- note .1 ! look', egon: 'look/paper .2.6 yell anger .0.6 kick .0.5 idle/- yell say:0.8 anger' },
-      1: { things: [HOLE], m: 'r write/paper .1.4 =4 ground push/paper .0.5 push/- .0.5 stand =0 l look .0.6 cross ... .1 r anger' },
-      2: { things: [HOLE, 'candy@ug:676,137,139+4'], m: 'r show/money sad .0.6 =4 ground push/money .0.5 idle/- .1 look .1 ! reach .0.4 show/candy heart .0.8' }
+      0: { view: { x: 600, z: 1.5 }, people: { egon: 'ug:506,138>' }, things: [HOLE, thing('bucket', 'ug', 520, 141, { depth: 142, lasts: 4.4 })], m: 'r write/paper note .1.2 =4 crouch push/paper .0.5 stand =0 idle/- note .1 ! look', egon: 'look/paper .2.6 yell anger .0.6 kick .0.5 idle/- yell say:0.8 anger' },
+      1: { things: [HOLE], m: 'r write/paper .1.4 =4 crouch push/paper .0.5 push/- .0.5 stand =0 l look .0.6 cross ... .1 r anger' },
+      2: { things: [HOLE, 'candy@ug:676,137,139+4'], m: 'r show/money sad .0.6 =4 crouch push/money .0.5 idle/- .1 look .1 ! reach .0.4 show/candy heart .0.8' }
     }
   },
   srv_egon_stash_2c: {
     view: { x: 486, z: 1.7 }, egon: '@436,138 l loop sweep/broom note .1.6 lean/broom .0.6 sweep/broom .1 again', m: 'r push/key .0.5 idle push .0.4 ! .0.4 inspect ? .0.8 anger .0.6 again',
     after: {
       0: { shake: 1.2, m: '=-10 .0.3 =4 kick .0.5 idle ! .0.6 sweat look .0.6 l ... sad', egon: 'r ! .1.4 clap note .0.8 ~point say:1 look/phone note' },
-      1: { view: { x: 660, z: 1.5 }, things: [thing('grate', 'og2', 712, 58, { depth: 3 }), thing('dust', 'og2', 716, 96, { late: 4.4, lasts: 2 })], extras: { me: 'mueller@og2:704,116> hidden ground' }, m: 'l look .0.4 r tinker/driver .0.8 idle/- hide', me: '.4.2 back +soot ground ! .0.8 wash sweat .0.8 cheer .0.8', egon: 'r ? .1.6 scratch .0.8 ~thumbs note .1' },
+      1: { view: { x: 660, z: 1.5 }, things: [thing('grate', 'og2', 712, 58, { depth: 3 }), thing('dust', 'og2', 716, 96, { late: 4.4, lasts: 2 })], extras: { me: 'mueller@og2:704,116> hidden crawl' }, m: 'l look .0.4 r tinker/driver .0.8 idle/- hide', me: '.4.2 back +soot ground ! .0.8 wash sweat .0.8 cheer .0.8', egon: 'r ? .1.6 scratch .0.8 ~thumbs note .1' },
       2: { things: ['laptop@og2:500,141,142+3'], m: 'l *30 @470,136 l clap sad say:1 ground type .1.4 sad look .0.8 again', egon: 'r ... .1 lean note .1 ~shrug say:1 look .0.8 *12 @450,138 lean .1 again' }
     }
   },
@@ -873,10 +873,10 @@ export const ACTS_RACKS = worded({
     }
   },
   srv_legacy_2: {
-    things: [HATCH({ open: true, safe: true })], m: 'r =6 ground tinker .0.8 look .0.6 ? scratch .0.8 tinker .0.6 again',
+    things: [HATCH({ open: true, safe: true })], m: 'r =6 kneel tinker .0.8 look .0.6 ? scratch .0.8 tinker .0.6 again',
     after: {
-      0: { things: [HATCH({ open: true, safe: true, lasts: 1.8 }), HATCH({ open: true, safe: 'open', late: 1.8 }), thing('sparkle', 'ug', 660, 86, { w: 24, h: 24, late: 1.8, depth: 127 })], m: 'r =6 ground tinker .0.8 tinker .0.6 ! .0.4 reach .0.5 stand =0 cheer/book heart .0.8 look/book .1' },
-      1: { shake: 0.3, things: [HATCH({ open: true, safe: true })], m: 'r =6 ground tinker .1 ? .0.6 stand anger kick .0.5 idle ! =-4 yell .0.3 reach sad .0.4 =0 sad' }
+      0: { things: [HATCH({ open: true, safe: true, lasts: 1.8 }), HATCH({ open: true, safe: 'open', late: 1.8 }), thing('sparkle', 'ug', 660, 86, { w: 24, h: 24, late: 1.8, depth: 127 })], m: 'r =6 kneel tinker .0.8 tinker .0.6 ! .0.4 reach .0.5 stand =0 cheer/book heart .0.8 look/book .1' },
+      1: { shake: 0.3, things: [HATCH({ open: true, safe: true })], m: 'r =6 kneel tinker .1 ? .0.6 stand anger kick .0.5 idle ! =-4 yell .0.3 reach sad .0.4 =0 sad' }
     }
   },
   srv_ghost_1: {
@@ -905,7 +905,7 @@ export const ACTS_RACKS = worded({
   srv_hdd_destroy_1: {
     things: [thing('drives', 'ug', 662, 141, { boxed: true, depth: 141 }), 'crank@ug:690,141,141'], m: 'r look .0.6 inspect .0.8 sleep .0.5 l scratch .0.8 again',
     after: {
-      0: { things: [thing('drives', 'ug', 662, 141, { boxed: true, depth: 141 }), 'crank@ug:652,142,142'], m: 'r ground tinker .0.8 reach .0.3 tinker .0.8 reach .0.3 sweat tinker .0.8 sleep anger .0.4 again' },
+      0: { things: [thing('drives', 'ug', 662, 141, { boxed: true, depth: 141 }), 'crank@ug:652,142,142'], m: 'r knees tinker .0.8 reach .0.3 tinker .0.8 reach .0.3 sweat tinker .0.8 sleep anger .0.4 again' },
       1: { shake: 0.8, things: [thing('drives', 'ug', 656, 142, { smashed: true, depth: 141 }), thing('shards', 'ug', 668, 132, { floorY: 140, late: 0.6, lasts: 2.4, depth: 143 })], m: 'r cheer/hammer .0.3 push/hammer .0.3 cheer/hammer .0.3 push/hammer .0.3 cheer/hammer .0.3 push/hammer .0.3 heart .0.4 cheer/hammer .0.3 push/hammer .0.3 lean/hammer note .1' },
       2: { view: { x: 560, z: 1.8 }, line: null, shots: ['eg:860,112,1.9+0.4-9'], extras: { me: 'mueller@eg:832,146>' }, m: 'hide', things: ['bintall@eg:862,150,150', thing('drives', 'eg', 866, 150, { n: 3, depth: 152, late: 2.4 })], me: 'carry/box *30 @850,147 r push/box .0.7 idle/- wash .0.6 ~thumbs l look .0.5 *44 @780,146 hide' }
     }
@@ -931,7 +931,7 @@ export const ACTS_RACKS = worded({
     after: {
       0: { m: 'r ~show/paper say:0.8 type .0.8 ~thumbs .0.4 look ! .0.8 ... sad sweat' },
       1: { line: { floor: 'og2', x: 590, y: 130, w: 110 }, things: [], people: { kevin: 'og2:600,132<' }, extras: { d: 'dpo@og2:574,136>' }, m: 'r type .0.8 push .0.4 lean ~shrug sad .1', kevin: 'l shiver sad .0.8 ? .0.6 shiver sad .1 again', d: 'yell anger say:1 ~point/clipboard .0.6 again' },
-      2: { view: { x: 846, z: 1.9 }, line: null, shots: ['eg:846,118,1.9+0.4-9'], things: [thing('drives', 'eg', 846, 152, { n: 6, depth: 151, lasts: 5 }), 'bintall@eg:820,150,150'], extras: { me: 'mueller@eg:780,148> *90' }, m: 'hide', me: '@838,150 r ground reach .0.5 push/disk .0.3 =10 reach .0.5 push/disk .0.3 =20 sweat reach .0.5 push/disk .0.3 sad look .0.5 reach' }
+      2: { view: { x: 846, z: 1.9 }, line: null, shots: ['eg:846,118,1.9+0.4-9'], things: [thing('drives', 'eg', 846, 152, { n: 6, depth: 151, lasts: 5 }), 'bintall@eg:820,150,150'], extras: { me: 'mueller@eg:780,148> *90' }, m: 'hide', me: '@838,150 r crawl reach .0.5 push/disk .0.3 =10 reach .0.5 push/disk .0.3 =20 sweat reach .0.5 push/disk .0.3 sad look .0.5 reach' }
     }
   }
 });

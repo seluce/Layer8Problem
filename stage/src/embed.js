@@ -20,6 +20,7 @@ import { WC } from './art/rooms.js';
 import { WEATHER, beginWeather } from './sim/weather.js';
 import { KNOWN, knownFrom, learn } from './sim/known.js';
 import { SCENE } from './sim/scene.js';
+import { GALA } from './sim/gala.js';
 import { stepFrame } from './sim/loop.js';
 import { advance, endDay, event, idle, keepValues, mail, radio, startDay, values } from './stage.js';
 import { attach, cam, camT, cut, fade, frame, out, render, resize, setCam, toOut, view } from './render/live.js';
@@ -341,9 +342,19 @@ const roomOn = (floor, id) => drawnRooms(floor).find(r => r[0] === id) ?? drawnR
  *  `{ auto: true }` the director's choice. `null` ends it. */
 export function watchStage(how) {
   const ahead = stageWatching?.ahead ?? 0;
-  if (!how) { if (stageWatching) { stageWatching = null; cut(stageGoHome); } return; }
+  // a scene that stands meanwhile - the gala's hub, the one the game lets the
+  // player look around from - lends the camera, and the picture goes back to it
+  if (!how) {
+    if (!stageWatching) return;
+    const scene = stageWatching.scene;
+    stageWatching = null;
+    if (scene) { Object.assign(director, { staged: true, home: null, follow: null }); director.sceneAgain(); } else cut(stageGoHome);
+    return;
+  }
   stageLand();
-  stageWatching = { ...how, ahead };
+  const scene = stageWatching ? stageWatching.scene : director.staged;
+  director.staged = false;
+  stageWatching = { ...how, ahead, scene };
   if (how.auto) { Object.assign(director, { home: null, follow: null, hold: 0, pan: 0, focus: '' }); return; }
   director.home = STAGE_HOME; director.follow = null;
   if (how.floor) {
@@ -356,7 +367,9 @@ export function watchStage(how) {
 function stageWatchStep(dt, fresh = false) {
   const w = stageWatching;
   const at = w.who ? stageFind(w.who) : null, off = w.who && !at ? stageHidden(w.who) : null, skips = !!off?.waits;
-  if (dt > 0 && w.ahead < (skips ? WATCH_SKIP_LEAD : WATCH_LEAD) && idle()) { const step = dt / (skips ? WATCH_SKIP : WATCH_PACE); w.ahead += step; env.target = env.time + step; env.ff = skips ? 1 / WATCH_SKIP : 1; }
+  // the house lives on ahead of the game's clock - not while a scene stands
+  // (the gala's hub): the evening's time is the stations'
+  if (dt > 0 && !w.scene && w.ahead < (skips ? WATCH_SKIP_LEAD : WATCH_LEAD) && idle()) { const step = dt / (skips ? WATCH_SKIP : WATCH_PACE); w.ahead += step; env.target = env.time + step; env.ff = skips ? 1 / WATCH_SKIP : 1; }
   if (!w.who) return;
   w.lost = off?.how ?? null;
   if (!at) {
@@ -386,8 +399,9 @@ function stageWhere() {
   const floor = floorOfY(view().y0 + view().vh / 2), w = stageWatching;
   return { who: w.who ?? null, lost: w.lost ?? null, auto: !!w.auto, floor: w.auto || w.who ? (w.floor ?? (isSet(floor) ? null : floor)) : w.floor, room: w.who || w.auto ? null : w.room };
 }
-/** Every floor with its rooms, from the top down, by id. */
-export const stageHouse = () => FLOORS.map(f => ({ floor: f, rooms: drawnRooms(f).map(r => r[0]) }));
+/** Every floor with its rooms, from the top down, by id: on the gala's
+ *  evening the house is downstairs, and the other floors stand dark. */
+export const stageHouse = () => (GALA.on ? ['eg'] : FLOORS).map(f => ({ floor: f, rooms: drawnRooms(f).map(r => r[0]) }));
 
 /** What a click at (x, y), CSS pixels from the canvas's corner, is on:
  *  `{ who }` somebody the game knows, `{ thing }` a thing of the house that

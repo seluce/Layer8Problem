@@ -13,7 +13,7 @@ import { ARRIVAL, CLOCK_IN, TIME_CLOCK } from '../sim/arrival.js';
 import { shownInScene } from '../sim/scene.js';
 import { ACT } from '../sim/acts.js';
 import { INK, drawInto, faintly, lo, lx } from '../art/sprites.js';
-import { depthOf, drawChar, drawEmote } from '../art/figures.js';
+import { depthOf, drawChar, drawEmote, inFront } from '../art/figures.js';
 import { dressExtras, dressGalaStaff, dressWalkOns } from '../art/cast.js';
 import { text3 } from '../art/rooms.js';
 import { drawItem, layerPlate, lrect, tellScreens } from '../art/furniture.js';
@@ -130,7 +130,7 @@ export function drawFloorLive(f, t) {
   // what always stands there, as long as nothing takes its place (art/fixtures.js)
   items.push(...fixtureItems(f, t));
   for (const w of walkers) items.push([depthOf(w), () => faintly(shown(w), () => drawChar(w, t))]);
-  for (const p of people) items.push([depthOf(p) + (p.sit ? 0 : 0.2), () => faintly(shown(p), () => drawChar(p, t))]);
+  for (const p of people) items.push([depthOf(p) + inFront(p), () => faintly(shown(p), () => drawChar(p, t))]);
   // a rare moment of this floor, among its furniture and people (render/moments.js)
   items.push(...momentsOn(f));
   // what decisions left on this floor (src/traces/marks.js)

@@ -120,11 +120,11 @@ export const ACTS_PARTY = worded({
     }
   },
   party_buffet_2: {
-    view: BUFFET, things: ['tupper@eg:250,118,134'], elster: '^2,-14 ground r *40 reach .0.5 idle .0.3 reach .0.5 idle .0.3 reach .0.6 ! idle .2.4 ... .1.6 l .0.5 r .0.6 again', m: 'l .1.6 ? look .3 idle .2 again',
+    view: BUFFET, things: ['tupper@eg:250,118,134'], elster: '^2,-14 crouch r *40 reach .0.5 idle .0.3 reach .0.5 idle .0.3 reach .0.6 ! idle .2.4 ... .1.6 l .0.5 r .0.6 again', m: 'l .1.6 ? look .3 idle .2 again',
     after: {
       0: { things: ['tupper@eg:250,118,134', 'tuppers@eg:262,118,134+1.4'], m: 'nod .1.2 l <4,-2 reach .0.5 idle .0.3 reach .0.5 idle heart .0.4 again', elster: 'nod .1.2 reach .0.5 idle .0.3 reach .0.5 idle .0.4 again' },
       1: { things: [], m: 'cross say:1 ~cross .1.4 note cross .3 ~thumbs .1 again', elster: '! .0.2 stand idle/box .0.5 say:1 anger *60 off:150,152' },
-      2: { m: 'say:1.2 ~point .1.4 show/plate heart .0.8 drink/plate .1 idle/plate .1 drink/plate .1 again', elster: 'sad .1.2 stand show/plate .0.8 say:1.6 idle/- ~point .0.8 ground reach .0.6 idle .0.4 reach .0.6 idle .2' }
+      2: { m: 'say:1.2 ~point .1.4 show/plate heart .0.8 drink/plate .1 idle/plate .1 drink/plate .1 again', elster: 'sad .1.2 stand show/plate .0.8 say:1.6 idle/- ~point .0.8 crouch reach .0.6 idle .0.4 reach .0.6 idle .2' }
     }
   },
   party_buffet_3: {
@@ -138,7 +138,7 @@ export const ACTS_PARTY = worded({
   party_buffet_4: {
     view: BUFFET, things: [RUG, onCarpet(36), thing('foam', 'eg', 247, 118, { w: 15, depth: 134, falls: 14, col: ['#5a3418', '#7a4a28', '#9a6a3a'] }), 'melon@eg:253,106,134.5'], people: ASIDE, kevin: '^-4,2 r sweat ~shrug .1 ! reach .0.6 idle scratch .1.2 again', m: '^12,2 l ! .1.4 ~point say:1.2 .1 again',
     after: {
-      0: { things: [RUG, onCarpet(30)], extras: { b1: 'jansen@eg:302,150<', b2: 'lady@eg:208,152>' }, m: 'l ground .0.4 tinker/cable .1.2 show/cable .0.6 stand idle/- .0.6 ... .1 ~shrug .2', kevin: '.1.4 sad ~shrug .2 look .2', b1: '.2 ! yell say:1.6 anger ~point .0.6 cross .1 again', b2: '.2.2 yell say:1.6 anger .0.6 cross .1.4 again' },
+      0: { things: [RUG, onCarpet(30)], extras: { b1: 'jansen@eg:302,150<', b2: 'lady@eg:208,152>' }, m: 'l crawl .0.4 tinker/cable .1.2 show/cable .0.6 stand idle/- .0.6 ... .1 ~shrug .2', kevin: '.1.4 sad ~shrug .2 look .2', b1: '.2 ! yell say:1.6 anger ~point .0.6 cross .1 again', b2: '.2.2 yell say:1.6 anger .0.6 cross .1.4 again' },
       1: { things: [RUG, onCarpet(30)], m: '<10 l reach .0.9 ! +stain show/melon .1.4 sad look/melon .1 idle/melon ... .2 again', kevin: '.1.2 ! clap heart say:1.2 .2 idle .2' },
       2: { things: [RUG, onCarpet(76, { grows: 5 }), thing('foam', 'eg', 247, 118, { w: 15, depth: 134, falls: 14, col: ['#5a3418', '#7a4a28', '#9a6a3a'] })], m: '<8 show/skewer .0.8 drink/skewer heart .1 show/skewer .0.8 drink/skewer note .1 again', kevin: '! .0.8 cheer .0.6 idle sweat ~shrug .1.6 again' }
     }
@@ -199,7 +199,7 @@ export const ACTS_PARTY = worded({
     lead: '*9 >22 dance note .1.2 idle .0.4 again', chantal: '*9 >22 push .1.4 again', tobias: '*9 >22 push .1.5 again', lena: '*9 >22 push .1.5 again', end: '*9 >22 push .1.4 again',
     after: {
       0: { m: 'cross say:2 ~yell cross anger .2 cheer note .1 cross .2 again', lead: 'stand ! idle .0.6 yell say:1.6 anger ~point .1 cross .2', chantal: '.0.6 ! idle ? .1 l <8,-8 .2', tobias: '.0.8 ! idle .0.6 <22,6 dance .3', lena: '.1 idle ~shrug <30,-2 .3', end: '.1.2 idle .0.4 l <24 .3' },
-      1: { m: '*74 @160,164 ground .0.8 stand @138,134 r sweat .1.2 look .1.4 idle heart .2', lead: '*24 @340,157 hide', chantal: '*24 @326,157 hide', tobias: '*24 @312,157 hide', lena: '*24 @298,158 hide', end: '*24 @284,158 hide' },
+      1: { m: '*74 @160,164 crawl .0.8 stand @138,134 r sweat .1.2 look .1.4 idle heart .2', lead: '*24 @340,157 hide', chantal: '*24 @326,157 hide', tobias: '*24 @312,157 hide', lena: '*24 @298,158 hide', end: '*24 @284,158 hide' },
       2: { m: '*52 @196,166 @150,160 r *20 push .0.2 @214,158 push sad .0.8 =8 .0.5 =-8 ... again', lead: 'dance .1.6 *18 @300,157 dance note .3', chantal: 'push .1.6 *18 @286,157 push .3', tobias: 'push .1.6 *18 @272,157 push .3', lena: 'push .1.6 *18 @258,158 push .3', end: 'push .1.6 *18 @244,158 push .3' }
     }
   },
@@ -348,7 +348,7 @@ export const ACTS_PARTY = worded({
   party_toilet_1: {
     view: WC, silent: true, extras: { in1: 'lady@washroom:167,111<' }, in1: 'heart:2 .2 heart:2 .1.6 again', m: '^4 l ... .1 r ! .1.6 look .1.4 again',
     after: {
-      0: { m: '*20 @148,126 r ground show/phone .1.6 note .1 show/phone .1.4 again' },
+      0: { m: '*20 @148,126 r crouch show/phone .1.6 note .1 show/phone .1.4 again' },
       1: { things: [thing('drip', 'washroom', 60, 100, { depth: 125, every: 0.3 })], m: '*40 @58,124 l wash .1.8 ... .0.6 idle *80 off:16,130' },
       2: { m: '@158,123 r kick .0.5 push .0.4 say:1.4 ~yell .0.6 l cheer note:3 .1.4 cross .1 again', in1: '.1 ! sweat .0.6 ! .0.6 anger .0.8 sweat .1 ! .2 again' }
     }
@@ -403,7 +403,7 @@ export const ACTS_PARTY = worded({
 
   // ---------- 23:00: the power goes ----------
   party_finale_rage: {
-    view: { x: 214, z: 1.9 }, things: ['zap@eg:246,126,130-1.6'], people: { lena: 'eg:236,161< show/torch', tobias: 'eg:178,154> show/torch' }, extras: { f1: 'joerg@eg:250,134> ground' }, silent: true,
+    view: { x: 214, z: 1.9 }, things: ['zap@eg:246,126,130-1.6'], people: { lena: 'eg:236,161< show/torch', tobias: 'eg:178,154> show/torch' }, extras: { f1: 'joerg@eg:250,134> huddle' }, silent: true,
     wichtig: '! yell say:1.8 l .0.5 r yell say:1.6 shiver .1 again', m: '^20,2 l anger:3 shiver .1.4 anger:3 cross .2 again', lena: phones, tobias: `.0.6 ${phones}`, f1: '! .1.4 scratch .1 sad .1.6 again'
   },
   party_finale_houdini: {

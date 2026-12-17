@@ -6,7 +6,7 @@
 // to as many processes as PARTS says, 8 if nothing does)
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 /** '3/8' in a process that plays its share and says what it found. */
@@ -46,7 +46,8 @@ const { SLIDE_NAMES } = await import('../../src/art/slides.js');
 const { INKS, PICS } = await import('../../src/art/pics.js');
 const { PAL } = await import('../../src/art/sprites.js');
 const { WEARS } = await import('../../src/render/marks.js');
-const { armsFor, scriptedProp } = await import('../../src/art/figures.js');
+const { LOWS, armsFor, depthOf, inFront, scriptedProp } = await import('../../src/art/figures.js');
+const { STOREYS } = await import('../../src/art/floors.js');
 const { cam, cut, insetView } = await import('../../src/render/live.js');
 const { gameStage, mountStage, playStage, jumpStage, leapStage } = await import('../../src/embed.js');
 
@@ -79,7 +80,7 @@ check('every answer it has a part for is one the event gives', () => {
   bad.push(...lines.flatMap(([id, row]) => Object.keys(row.nodes || {}).filter(k => !events.get(id)?.e.nodes?.[k]).map(k => `${id}/${k}`)));
   assert.deepEqual(bad, []);
 });
-const WORDS = { glide: ['number'], go: ['number', 'number?'], to: ['number', 'number'], put: ['number', 'number?'], home: [], face: ['any'], sit: [], ground: [], stand: [], hide: [], show: [], pose: ['string', 'any?'], gest: ['string', 'number?', 'string?'], speed: ['number'], say: ['number'], emote: ['string', 'number?'], wait: ['number'], wear: ['any?'], loop: [], again: [] };
+const WORDS = { glide: ['number'], go: ['number', 'number?'], to: ['number', 'number'], put: ['number', 'number?'], home: [], face: ['any'], sit: [], ground: [], huddle: [], crouch: [], kneel: [], knees: [], crawl: [], stand: [], hide: [], show: [], pose: ['string', 'any?'], gest: ['string', 'number?', 'string?'], speed: ['number'], say: ['number'], emote: ['string', 'number?'], wait: ['number'], wear: ['any?'], loop: [], again: [] };
 check('every step is a word with its numbers', () => {
   const ok = (v, want) => (want.endsWith('?') && v === undefined) || want.startsWith('any') || typeof v === want.replace('?', '');
   assert.deepEqual(steps.filter(({ st: [k, ...v] }) => !WORDS[k] || v.length > WORDS[k].length || WORDS[k].some((w, i) => !ok(v[i], w))).map(s => `${s.at} ${JSON.stringify(s.st)}`), []);
@@ -324,6 +325,31 @@ check('a loud line of the day does not take the picture from a scene', () => ass
 run(700);
 check('a scene nobody answers for ten minutes keeps its picture', () => assert.ok(Math.abs(cam.x - 440) < 2 && Math.abs(cam.z - 2) < 0.05, `${cam.x} ${cam.z}`));
 leapStage(5, 'sq_boss_fight_hallway_1'); run(1.5);
+
+open('sq_shredder_puzzle_1'); run(2);
+check('Frau Elster kneels in front of the shredder, and nobody on the floor is drawn behind what stands on the same line', () => {
+  const e = HOUSE.elster, copier = STOREYS.og3.items.find(it => it.k === 'copier');
+  const shredder = actThings('og3').find(th => th.k === 'smartshredder');
+  for (const y of [copier.y, shredder.depth]) assert.ok(e.ground && depthOf(e) + inFront(e) > y, `${e.ground} ${depthOf(e) + inFront(e)} ${y}`);
+  assert.ok(inFront({ sit: true, ground: true }) > 0);
+  assert.equal(inFront({ sit: true }), 0);
+  assert.equal(e.ground, 'knees', 'the text has her kneeling');
+});
+leapStage(5, 'sq_shredder_puzzle_1'); run(1.5);
+
+// how somebody is down on the floor is the text's: every way of it is a word
+// of the scripts, used somewhere, and it reaches the figure
+check('every way down on the floor is a word of the scripts and used in one', () => {
+  const dir = new URL('../../src/staging/', import.meta.url);
+  const said = readdirSync(dir).filter(f => f.startsWith('acts')).map(f => readFileSync(new URL(f, dir), 'utf8')).join('\n');
+  for (const w of LOWS) assert.ok(new RegExp(`['\\s]${w}['\\s]`).test(said), `nobody is ever down on the floor as "${w}"`);
+});
+open('srv_cold_2b'); run(2);
+check('a way down reaches the figure, and the end of the scene gets it up', () => {
+  assert.equal(HOUSE.egon.ground, 'kneel', 'Egon kneels at the lock');
+  leapStage(5, 'srv_cold_2b'); run(1.5);
+  assert.ok(!HOUSE.egon.ground, 'and is up again after it');
+});
 
 open('srv_bernd_1'); run(1); gameStage.event('answer', 'srv_bernd_1', { index: 1 }); run(4);
 const down = HOUSE.mueller.ground; leapStage(5, 'srv_bernd_1'); run(1.5);

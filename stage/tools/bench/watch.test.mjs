@@ -24,7 +24,7 @@ const { CAB, HOUSE } = await import('../../src/sim/offstage.js');
 const { FLOORS, LIFT_A, worldY } = await import('../../src/sim/places.js');
 const { walkersOn } = await import('../../src/sim/walkons.js');
 const { cam } = await import('../../src/render/live.js');
-const { gameStage, mountStage, playStage, jumpStage, onStageView, watchStage } = await import('../../src/embed.js');
+const { gameStage, mountStage, playStage, jumpStage, onStageView, stageHouse, watchStage } = await import('../../src/embed.js');
 
 let failures = 0;
 const check = (name, f) => { try { f(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message.split('\n').slice(0, 24).join(' | ')); } };
@@ -77,6 +77,30 @@ for (const dayIndex of [1, 3, 5]) {
   }
 }
 const some = list => [...new Set(list)].slice(0, 12);
+
+// the gala's hall between two stations: the evening is downstairs, the hub's
+// scene lends the camera while the player looks round, and gets it back
+gameStage.startDay({ dayIndex: 5 });
+jumpStage(540);
+gameStage.event('open', 'party_start', { pool: 'party', char: 'Dr. Wichtig' }); run(2);
+gameStage.event('close', 'party_start');
+gameStage.event('open', 'party_hub', { pool: 'party' }); run(3);
+const hub = [cam.x, cam.y, cam.z], hubTime = env.time;
+check('at the gala the house is the ground floor, and the hall can be looked round', () => {
+  assert.deepEqual(stageHouse().map(f => f.floor), ['eg']);
+  watchStage({ who: 'kevin' }); run(4);
+  assert.equal(view?.watching?.who, 'kevin');
+  assert.ok(Math.abs(cam.x - HOUSE.kevin.x) < 120, `${cam.x} ${HOUSE.kevin.x}`);
+  const along = [cam.x, cam.z];
+  watchStage({ auto: true }); run(30);
+  assert.ok(Math.abs(cam.x - along[0]) > 2 || Math.abs(cam.z - along[1]) > 0.02, 'the tour stood still: the hub kept the camera');
+  assert.ok(Math.abs(env.time - hubTime) < 1, `the evening's clock ran while the hub stood: ${hubTime} ${env.time}`);
+});
+check('back from looking round, the picture is the hub\'s again', () => {
+  watchStage(null); run(4);
+  assert.ok(Math.abs(cam.x - hub[0]) < 2 && Math.abs(cam.y - hub[1]) < 2 && Math.abs(cam.z - hub[2]) < 0.02, `${[cam.x, cam.y, cam.z]} ${hub}`);
+});
+gameStage.event('close', 'party_hub');
 console.log(`  ${(hidden / 20 / 60).toFixed(1)} of ${((hidden + shown) / 20 / 60).toFixed(0)} minutes behind a door; the lines: ${[...words].join(', ')}; ${Math.round(rides / 20)} s in the cabin`);
 check('nobody who is followed stays behind a lift\'s or the stairs\' door', () => assert.deepEqual(some(gone), []));
 check('the camera is with them, in the cabin as on the floor', () => assert.deepEqual(some(behind), []));

@@ -6,7 +6,7 @@ import { walkersOn } from '../sim/walkons.js';
 import { SCENE } from '../sim/scene.js';
 import { hooks } from '../core/hooks.js';
 import { drawInto } from '../art/sprites.js';
-import { drawChar, drawEmote } from '../art/figures.js';
+import { drawChar, drawEmote, inFront } from '../art/figures.js';
 import { paintInto } from '../art/rooms.js';
 import { SET_ART } from '../art/sets.js';
 
@@ -45,7 +45,7 @@ export function drawSet(id, t) {
   setCtx.setTransform(1, 0, 0, 1, 0, -18); drawInto(setCtx);
   const art = SET_ART[id], dress = SCENE.dress || {}, figures = setFigures(id);
   const items = art.items(t, dress, [...figures, ...(hooks.actExtras?.(id) ?? [])]);
-  for (const p of figures) items.push([p.y + (p.sit ? 0 : 0.2), () => drawChar(p, t)]);
+  for (const p of figures) items.push([p.y + inFront(p), () => drawChar(p, t)]);
   items.push(...(hooks.actItems?.(id, t) ?? []));
   items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());
   art.over(t, dress);

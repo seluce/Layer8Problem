@@ -219,6 +219,32 @@ const STAGE_VOICES = {
         ring(ctx, t, { freq: 3980, dur: 0.18, peak: 0.03 * v });
         burst(ctx, t, { dur: 0.01, freq: 5000, q: 2, peak: 0.08 * v });
     },
+    // The gala's hall (stage/src/render/pokes.js GALA_HALL). The tap opens
+    // with a hiss, the beer runs and the foam crackles.
+    pour: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.06, filter: 'highpass', freq: 2500, peak: 0.1 * v });
+        burst(ctx, t + 0.04, { dur: 1.0, freq: 1300, to: 800, q: 1.2, peak: 0.09 * v, attack: 0.12 });
+        for (let i = 0; i < 6; i++) ring(ctx, t + 0.5 + i * 0.12, { freq: 2600 + (i % 3) * 450, dur: 0.03, peak: 0.02 * v });
+    },
+    // A speaker: two beats of bass, felt more than heard.
+    thump: (ctx, t, v) => {
+        for (const dt of [0, 0.26]) ring(ctx, t + dt, { freq: 110, to: 45, dur: 0.22, peak: 0.35 * v });
+    },
+    // The DJ pulls the record back and lets it go.
+    scratch: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.12, freq: 700, to: 1800, q: 2.5, peak: 0.18 * v });
+        burst(ctx, t + 0.13, { dur: 0.16, freq: 1800, to: 500, q: 2.5, peak: 0.18 * v });
+    },
+    // A balloon rubbed between two fingers.
+    squeak: (ctx, t, v) => {
+        ring(ctx, t, { freq: 620, to: 980, dur: 0.18, peak: 0.07 * v });
+        ring(ctx, t + 0.2, { freq: 760, to: 520, dur: 0.14, peak: 0.05 * v });
+    },
+    // The ladle against the glass of the bowl that is only for management.
+    clink: (ctx, t, v) => {
+        ring(ctx, t, { freq: 2900, dur: 0.25, peak: 0.08 * v });
+        ring(ctx, t + 0.12, { freq: 3500, dur: 0.18, peak: 0.05 * v });
+    },
 };
 
 /** The names the stage may hand back for a poked thing. pokes.test.mjs checks them. */

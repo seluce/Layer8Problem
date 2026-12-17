@@ -138,12 +138,12 @@ export const ACTS_KITCHEN = worded({
     after: { 0: { m: 'lean say:2 ~shrug .1 nod .1.2 again', technician: 'idle/driver .0.8 say:2 ~point nod .1 ~shrug say:1.6 .0.6 again' }, 1: { m: '*40 @404,140 l look .0.3 reach .0.5 idle/hammer .0.3 r idle/- @458,130 l ! note .2', technician: 'tinker/driver .2.4 l ? .1.2 r ? .1.4 scratch .2 again' } }
   },
   cof_worker_2a: {
-    things: ['toolbox@og2:404,134,134'], technician: 'scratch ? .1 l ground tinker .1.6 stand r say:2 ~shrug .0.8 again', m: 'l sweat .2 ... .1.6 r .0.6 again',
+    things: ['toolbox@og2:404,134,134'], technician: 'scratch ? .1 l kneel tinker .1.6 stand r say:2 ~shrug .0.8 again', m: 'l sweat .2 ... .1.6 r .0.6 again',
     after: { 0: { m: 'r note .1.4 l ~shrug say:1.4 .1.6 look/hammer .1.4 idle/- ... .2', technician: '.1.6 anger ~yell .0.8 *40 l off:330,138' }, 1: { m: 'show/hammer sweat say:1.4 .0.8 idle/- sad .2', technician: '.1.4 reach .0.4 idle/hammer anger say:1.4 ~point .0.6 l tinker/hammer .2 again' }, 2: { m: 'point say:1.8 .0.8 idle note .2', technician: '.1.6 nod .1 write/paper anger .2.4 idle/- ~thumbs .1 again' } }
   },
   cof_worker_2b: {
     things: ['toolbox@og2:404,134,134'], technician: 'scratch .0.8 note say:2 l reach .0.6 r show/tape .1.4 show/ties .1.2 again', m: 'l heart .1.4 ? .1.8 again',
-    after: { 0: { m: '~cross say:1.4 .1 idle ... .2', technician: '.1.4 ~shrug say:1 l ground push/tape .0.6 idle/- .0.6 stand r cross .2' }, 1: { m: 'reach .0.5 show/ties heart .1.4 idle/ties note .2 again', technician: 'show/ties .0.6 idle/- say:1.4 ~thumbs .2 again' }, 2: { m: 'reach .0.5 show/tape heart .1.4 idle/tape .2 again', technician: 'show/tape .0.6 idle/- say:1.6 cheer note .1 again' } }
+    after: { 0: { m: '~cross say:1.4 .1 idle ... .2', technician: '.1.4 ~shrug say:1 l kneel push/tape .0.6 idle/- .0.6 stand r cross .2' }, 1: { m: 'reach .0.5 show/ties heart .1.4 idle/ties note .2 again', technician: 'show/ties .0.6 idle/- say:1.4 ~thumbs .2 again' }, 2: { m: 'reach .0.5 show/tape heart .1.4 idle/tape .2 again', technician: 'show/tape .0.6 idle/- say:1.6 cheer note .1 again' } }
   },
   cof_revolte_1: {
     view: MACHINE, things: [thing('glow', 'og2', 106, 85, { w: 22, h: 20, col: '255,80,60', a: 0.35, depth: 126 }), 'beans@og2:82,101,125'], m: 'r ! .1 reach .0.6 idle ? .1.2 =-6 sweat .1.4 =0 again',
@@ -230,7 +230,7 @@ export const ACTS_KITCHEN = worded({
     after: { 0: { m: '~point say:1.4 .1.4 ... .2', egon: '.1.4 ? cross say:1.6 ~cross .1 *30 off:20,140' }, 1: { things: [thing('snippets', 'og2', 196, 133, { w: 30, n: 8, late: 1.6 })], m: '~shrug say:1.2 .1 sweat .2', egon: '.1.4 anger kick .0.5 yell say:1.8 ~kick .0.6 *40 off:20,140' }, 2: { m: 'show/tape sweat say:1.4 .0.6 idle/- sad .2', egon: '.1.4 reach .0.35 idle/tape anger say:1.4 ~point .0.8 l tinker/tape .2 again' } }
   },
   cof_loot_2b: {
-    things: [thing('jet', 'og2', 40, 112, { to: 32, fall: 18, depth: 130 }), thing('puddle', 'og2', 40, 134, { w: 40, grows: 10, depth: 100 })], egon: '^-2,4 ground l push sweat .1.6 r say:1.6 anger l push .1.4 again', m: 'l ? .1.6 ... .1.4 again',
+    things: [thing('jet', 'og2', 40, 112, { to: 32, fall: 18, depth: 130 }), thing('puddle', 'og2', 40, 134, { w: 40, grows: 10, depth: 100 })], egon: '^-2,4 kneel l push sweat .1.6 r say:1.6 anger l push .1.4 again', m: 'l ? .1.6 ... .1.4 again',
     after: { 0: { m: 'cheer say:1.2 ~thumbs note r *30 off:290,134', egon: 'push .1 r ? sad .1 l push zzz .2 again' }, 1: { things: [thing('puddle', 'og2', 40, 134, { w: 40, depth: 100 })], m: 'show/ties .0.8 idle/- ~thumbs .2', egon: 'r heart reach .0.6 l push/ties .1.4 stand idle/- r say:1.6 ~thumbs .1 again' }, 2: { m: 'say:1.2 ? ~show/tape .1.4 note cross .2 again', egon: 'push .1 r yell say:1.8 anger l push .2 again' } }
   },
   cof_table_2a: {
@@ -239,7 +239,7 @@ export const ACTS_KITCHEN = worded({
   },
   cof_table_2b: {
     kevin: 'cheer/saw heart .0.8 idle/saw say:2 ~show .1 again', m: 'l look ! .1.6 ? .1.4 again',
-    after: { 0: { m: '~point say:1.6 .1.4 ! look ... .2 again', kevin: '.1.4 scratch .0.8 idea say:1.2 tinker/saw .1.6 again' }, 1: { m: 'clap say:1 cheer .0.5 ground drink/mug .1.4 idle/mug ... .1.4 drink/mug .1 again', kevin: '.1 heart cheer/- .0.8 ground idle/mug .1 drink/mug .1.4 note again' } }
+    after: { 0: { m: '~point say:1.6 .1.4 ! look ... .2 again', kevin: '.1.4 scratch .0.8 idea say:1.2 tinker/saw .1.6 again' }, 1: { m: 'clap say:1 cheer .0.5 crouch drink/mug .1.4 idle/mug ... .1.4 drink/mug .1 again', kevin: '.1 heart cheer/- .0.8 crouch idle/mug .1 drink/mug .1.4 note again' } }
   },
   cof_table_2c: {
     things: [thing('snippets', 'og2', 138, 134, { w: 34, n: 24, depth: 138 }), thing('tape', 'og2', 130, 134, { w: 50, depth: 144 })], chantal: '^-6 r show say:2 heart .0.8 phoneup/phone .1.2 idle/- .0.6 again', m: '^16 l ? .1.6 scratch .1.2 again',
@@ -250,7 +250,7 @@ export const ACTS_KITCHEN = worded({
   },
   cof_sticky_1: {
     view: MACHINE, m: '^-6 r reach .0.4 push .0.5 idle .0.3 push .0.5 ! .0.8 anger scratch .1.2 idle again',
-    after: { 0: { m: 'tinker/driver .2.6 idle/driver .0.5 tinker/driver .1.6 reach/- .0.5 heart idle/mug .0.8 drink/mug .1.6 again' }, 1: { shake: 0.15, things: [thing('drip', 'og2', 112, 100, { top: 92, depth: 126 })], m: 'kick .0.4 idle ! .0.6 sweat r look .0.8 l *40 @46,132 ground look .1.4 stand ~shrug ... .2' }, 2: { m: 'sad ~shrug .0.6 *28 @168,136 l idle/tea .0.8 drink/tea ... .1.4 idle/tea sad .1.6 again' } }
+    after: { 0: { m: 'tinker/driver .2.6 idle/driver .0.5 tinker/driver .1.6 reach/- .0.5 heart idle/mug .0.8 drink/mug .1.6 again' }, 1: { shake: 0.15, things: [thing('drip', 'og2', 112, 100, { top: 92, depth: 126 })], m: 'kick .0.4 idle ! .0.6 sweat r look .0.8 l *40 @46,132 crouch look .1.4 stand ~shrug ... .2' }, 2: { m: 'sad ~shrug .0.6 *28 @168,136 l idle/tea .0.8 drink/tea ... .1.4 idle/tea sad .1.6 again' } }
   },
   cof_sticky_2a: {
     m: 'l ! .1.4 ... r type .1.6 idle again',
@@ -314,7 +314,7 @@ export const ACTS_KITCHEN = worded({
   },
   cof_premium_hack_1: {
     view: MACHINE, m: 'r shiver .0.5 look sad .1.4 reach .0.6 idle money .1.2 anger .1 again',
-    after: { 0: { m: 'push .0.15 reach .0.15 push .0.15 reach .0.15 push .0.15 reach .0.15 push .0.15 ! idle .0.8 cross ... .3 sad .3 again' }, 1: { m: 'show/coin sad .0.8 push/coin .0.6 idle/- .1 reach .0.5 drink/mug .0.9 anger sad idle/mug .1.4 again' }, 2: { things: [thing('glow', 'og2', 106, 85, { w: 22, h: 20, col: '242,194,48', a: 0.45, depth: 126, late: 1.2 })], m: 'l .0.4 r reach .1.2 ! .0.6 show/mug heart .1 drink/mug .1.4 note again' }, 3: { shake: 0.2, things: [thing('drip', 'og2', 128, 132, { top: 101, every: 0.9, col: '#f2e27a', depth: 127, lasts: 1.6 })], m: 'kick/hammer .0.5 idle/hammer ! .1 ground .0.6 stand show/coin note money .2 ~shrug again' } }
+    after: { 0: { m: 'push .0.15 reach .0.15 push .0.15 reach .0.15 push .0.15 reach .0.15 push .0.15 ! idle .0.8 cross ... .3 sad .3 again' }, 1: { m: 'show/coin sad .0.8 push/coin .0.6 idle/- .1 reach .0.5 drink/mug .0.9 anger sad idle/mug .1.4 again' }, 2: { things: [thing('glow', 'og2', 106, 85, { w: 22, h: 20, col: '242,194,48', a: 0.45, depth: 126, late: 1.2 })], m: 'l .0.4 r reach .1.2 ! .0.6 show/mug heart .1 drink/mug .1.4 note again' }, 3: { shake: 0.2, things: [thing('drip', 'og2', 128, 132, { top: 101, every: 0.9, col: '#f2e27a', depth: 127, lasts: 1.6 })], m: 'kick/hammer .0.5 idle/hammer ! .1 crouch .0.6 stand show/coin note money .2 ~shrug again' } }
   },
   cof_premium_hack_2a: {
     m: 'look ! .1.4 l sweat .1 r type .1.6 again',
@@ -333,7 +333,7 @@ export const ACTS_KITCHEN = worded({
   },
   cof_iot_fail_2b: {
     view: { x: 130, z: 1.8, y: 106 }, things: [thing('puddle', 'og2', 130, 136, { w: 190, depth: 100 }), thing('smoulder', 'og2', 138, 98, { much: 0.3 })], extras: { b: 'neighbour@og2:146,126< look/cable' }, b: 'sad scratch .1.4 look/cable sad .1.2 ~yell/cable say:1.6 again', m: '<14 r idle/can ... .1.6 drink/can .1 idle/can .0.8 again',
-    after: { 0: { extras: { k: 'kevin@og2:60,138>' }, m: '~point/can say:1.6 note .1.4 drink/can .1.4 idle/can again', b: '.1.4 ! yell say:1.8 anger ~kick .0.6 cross sad .2 again', k: '.1.6 cheer note .0.8 clap .1 idle .1 again' }, 1: { m: '~shrug/can say:1.4 .1 drink/can note .1.6 idle/can .1 again', b: '.1.4 look sad .1.4 scratch .1 ground .3 again' } }
+    after: { 0: { extras: { k: 'kevin@og2:60,138>' }, m: '~point/can say:1.6 note .1.4 drink/can .1.4 idle/can again', b: '.1.4 ! yell say:1.8 anger ~kick .0.6 cross sad .2 again', k: '.1.6 cheer note .0.8 clap .1 idle .1 again' }, 1: { m: '~shrug/can say:1.4 .1 drink/can note .1.6 idle/can .1 again', b: '.1.4 look sad .1.4 scratch .1 huddle .3 again' } }
   },
   cof_descaling_1: {
     view: MACHINE, things: [thing('drip', 'og2', 116, 100, { top: 95, every: 1.2, col: '#6b4a2f', depth: 127 })], shake: 0.06, m: 'r look .1.6 ... .1 scratch .1.2 ? again',
@@ -426,7 +426,7 @@ export const ACTS_KITCHEN = worded({
   },
   cof_gabi_sad_2c: {
     gabi: 'cheer ! .0.5 idle show/flowers say:2 ? .1.2 sad .1 again', m: 'l ! =6 .1.2 sweat =0 .1.6 again',
-    after: { 0: { m: '~shrug say:1.4 .1.6 sad look .2 again', gabi: '.1.4 ! cheer heart .0.6 idle/- r *84 off:290,136' }, 1: { view: { x: 100, z: 1.9 }, m: '*70 @140,128 ground sweat .4.6 stand look ... .2', gabi: '.0.6 ? r look .1 @86,134 l .0.6 r .0.8 sad say:1 *22 off:-14,138' } }
+    after: { 0: { m: '~shrug say:1.4 .1.6 sad look .2 again', gabi: '.1.4 ! cheer heart .0.6 idle/- r *84 off:290,136' }, 1: { view: { x: 100, z: 1.9 }, m: '*70 @140,128 crouch sweat .4.6 stand look ... .2', gabi: '.0.6 ? r look .1 @86,134 l .0.6 r .0.8 sad say:1 *22 off:-14,138' } }
   },
   cof_machine_broke_2a: {
     view: MACHINE, egon: 'r nod .1.4 look .1 l ~thumbs say:1.6 r .1 again', m: 'l heart .1.6 ~shrug .1.6 again',
@@ -444,7 +444,7 @@ export const ACTS_KITCHEN = worded({
     kevin: 'look ! .1.6 r ~point say:2 ? .1.2 l .0.6 r again', m: 'l .1.6 ... .2 ? .1 again',
     after: {
       0: { m: 'show/manual .0.6 push/manual .0.5 idle/- say:1.4 ~point .1 cross .2 again', kevin: '.1 ! idle/manual .1.4 look/manual sweat *22 @790,136 ground look/manual .3 again' },
-      1: { m: 'nod say:1.8 ~cross .1.4 note cross .2 again', kevin: '.1.6 ! heart *30 @874,122 show/torch .1 ground look/torch .1.4 stand show/torch ? .1 again' },
+      1: { m: 'nod say:1.8 ~cross .1.4 note cross .2 again', kevin: '.1.6 ! heart *30 @874,122 show/torch .1 crawl look/torch .1.4 stand show/torch ? .1 again' },
       2: { things: [thing('flipboard', 'og2', 872, 134, { depth: 133 })], m: 'r write/pen .1.4 l ~point/pen say:1.8 r write/pen .1 again', kevin: '.2 scratch ? .1.4 nod .1.2 idea say:1.6 ~show .1 again' }
     }
   },
@@ -457,8 +457,8 @@ export const ACTS_KITCHEN = worded({
     after: { 0: { m: '~cross say:1.2 r type .2 sad .1.6 again', kevin: '.1.2 sad look/manual .1 *26 off:560,138' }, 1: { m: 'lean heart .2 zzz .2 again', kevin: '*34 @640,137 l cross .1.6 again' } }
   },
   cof_kevin_learn_2c: {
-    things: ['chocolates@og2:876,134,133'], m: '@866,126 r look ! .1.2 ground reach .0.6 show/paper heart .1.4 stand idle/- .1 again',
-    after: { 0: { things: ['empty@og2:876,134,133+1.6'], m: 'ground drink/chocolate note .1.2 idle/chocolate .0.4 drink/chocolate heart .1.2 yell/- .0.6 idle note .2' }, 1: { m: '@890,122 ground .1.4 yell say:1.8 cheer note .1 clap .1.4 ~point again' } }
+    things: ['chocolates@og2:876,134,133'], m: '@866,126 r look ! .1.2 crouch reach .0.6 show/paper heart .1.4 stand idle/- .1 again',
+    after: { 0: { things: ['empty@og2:876,134,133+1.6'], m: 'ground drink/chocolate note .1.2 idle/chocolate .0.4 drink/chocolate heart .1.2 yell/- .0.6 idle note .2' }, 1: { m: '@890,122 crouch .1.4 yell say:1.8 cheer note .1 clap .1.4 ~point again' } }
   },
   cof_birthday_cake_1: {
     things: ['cake@og2:454,112,134'], m: 'r ! heart .1.4 l .0.6 r look .1.4 again',
@@ -483,7 +483,7 @@ export const ACTS_KITCHEN = worded({
   cof_elevator_2b: {
     view: CABIN,
     shake: 0.05, technician: 'r push .0.3 reach .0.3 push .0.3 sweat .0.6 l shiver say:1.8 ~shrug .0.6 again', m: 'r ? .1.6 ! .1.2 look .1 again',
-    after: { 0: { shake: 0, m: 'show/donut say:0.8 .0.6 idle/- .1 heart ~thumbs .2 again', technician: '.1 reach .0.4 drink/donut .1.2 heart .0.8 idle/- r kick .0.5 cheer .0.6 l ~thumbs say:1.2 .2' }, 1: { shake: 0, m: 'ground ... .2 look/phone .1.4 idle/- ... .1 again', technician: 'ground sad:3 sleep .1.6 idle sad:3 scratch .1 again' } }
+    after: { 0: { shake: 0, m: 'show/donut say:0.8 .0.6 idle/- .1 heart ~thumbs .2 again', technician: '.1 reach .0.4 drink/donut .1.2 heart .0.8 idle/- r kick .0.5 cheer .0.6 l ~thumbs say:1.2 .2' }, 1: { shake: 0, m: 'ground ... .2 look/phone .1.4 idle/- ... .1 again', technician: 'huddle sad:3 sleep .1.6 idle sad:3 scratch .1 again' } }
   },
   cof_elevator_2c: {
     view: CABIN,
@@ -515,7 +515,7 @@ export const ACTS_KITCHEN = worded({
   },
   cof_silence_2b: {
     m: 'r look .1.4 ? .1 ! scratch .1.4 sweat again', line: { floor: 'eg', x: 826, y: 140, w: 130 }, extras: { w1: 'gabi@eg:780,148<', w2: 'markus@eg:802,150<', w3: 'lena@eg:824,148<' }, things: [thing('fireengine', 'eg', 846, 152, { dir: -1, depth: 152 })], w1: 'wave .1 idle .0.4 again', w2: '.0.4 wave .1 idle .0.5 again', w3: '.0.2 wave .0.9 idle .0.6 again',
-    after: { 0: { m: '@258,136 ground ... .2.4 look heart .1.6 again' }, 1: { view: { x: 800, z: 1.7 }, shots: ['eg:800,110,1.7+1-10'], extras: { me: 'mueller@eg:560,146> hidden *84', o: 'security@eg:760,146<' }, m: '*96 off:292,130', me: '.1.2 back @738,148 r look sweat shiver .1 scratch sweat .1.4 again', o: '.3.2 write/clipboard .1.4 ~point/clipboard say:1.8 .0.6 again' } }
+    after: { 0: { m: '@258,136 huddle ... .2.4 look heart .1.6 again' }, 1: { view: { x: 800, z: 1.7 }, shots: ['eg:800,110,1.7+1-10'], extras: { me: 'mueller@eg:560,146> hidden *84', o: 'security@eg:760,146<' }, m: '*96 off:292,130', me: '.1.2 back @738,148 r look sweat shiver .1 scratch sweat .1.4 again', o: '.3.2 write/clipboard .1.4 ~point/clipboard say:1.8 .0.6 again' } }
   },
   cof_cookie_luck_1: {
     things: ['cookie1@og2:134,101,126'], m: 'r look ! .1 l .0.7 r heart .1.6 again',
@@ -555,13 +555,13 @@ export const ACTS_KITCHEN = worded({
   },
   cof_sugar_2a: {
     bernd: 'shiver .0.8 +foam yell say:1.6 ! =4 .0.2 =-4 .0.2 =4 .0.2 =0 shiver say:1 again', m: 'l ! .1.4 =6 sweat .1.6 =0 again',
-    after: { 0: { m: 'cross say:2 ~show/bag money .1.4 note .1 again', bernd: '.1.4 sad ground clap .1 sad .1.4 nod .0.6 say:1 sad again' }, 1: { things: [thing('snippets', 'og2', 382, 139, { w: 26, n: 14, late: 2 })], m: 'show/bag .0.6 idle/- .1 ... .1.6 ~shrug .1.4', bernd: '.0.8 reach .0.3 tinker/bag .0.5 drink/bag .1.2 heart idle/- ground lean zzz .2 heart .2 again' } }
+    after: { 0: { m: 'cross say:2 ~show/bag money .1.4 note .1 again', bernd: '.1.4 sad huddle clap .1 sad .1.4 nod .0.6 say:1 sad again' }, 1: { things: [thing('snippets', 'og2', 382, 139, { w: 26, n: 14, late: 2 })], m: 'show/bag .0.6 idle/- .1 ... .1.6 ~shrug .1.4', bernd: '.0.8 reach .0.3 tinker/bag .0.5 drink/bag .1.2 heart idle/- ground lean zzz .2 heart .2 again' } }
   },
   cof_sugar_2b: {
     view: { x: 150, z: 1.7, y: 108 }, things: [thing('note', 'og2', 134, 92, { col: '#f4f4ef' }), thing('throne', 'og2', 218, 134, { depth: 130 })], bernd: '^128,8 l sit note .1.4 cheer .0.6 idle .1 say:1.2 again', m: 'r look anger .1.4 cross .1.4 again',
     after: {
       0: { things: [thing('confetti', 'og2', 180, 134, { w: 90, n: 40, top: 52, late: 1.2 }), thing('snippets', 'og2', 190, 137, { w: 70, n: 26, late: 2.4 })], extras: { a: 'clerk1@og2:60,138> hidden *60', b: 'lena@og2:40,142> hidden *60' }, m: '*96 @206,134 push .0.5 cheer note .1 reach .0.4 cheer .0.6 again', bernd: '.1 ! stand yell shiver .0.6 *60 @252,138 l sad shiver .1.6 scratch again', a: '.1.6 back @182,140 cheer .0.8 reach .0.5 idle/bag note .1 again', b: '.1.8 back @162,144 cheer .0.6 ground reach .0.6 stand cheer .0.8 again' },
-      1: { m: '*18 @184,140 ground clap .1 say:1.4 sad .1.4 loop clap sad .1.6 reach .0.5 again', bernd: '.2.6 cross .1.2 push .0.3 idle ~show say:1.4 money .1.6 again' }
+      1: { m: '*18 @184,140 knees clap .1 say:1.4 sad .1.4 loop clap sad .1.6 reach .0.5 again', bernd: '.2.6 cross .1.2 push .0.3 idle ~show say:1.4 money .1.6 again' }
     }
   },
   cof_sugar_2c: {
@@ -585,19 +585,19 @@ export const ACTS_KITCHEN = worded({
     after: { 0: { m: 'r scratch .0.4 shiver sad .0.8 sleep .0.4 scratch sad .1 shiver .0.6 again', things: ['mould@og2:30,101,125'] }, 1: { things: [thing('fire', 'og2', 24, 101, { w: 22, h: 24, depth: 130, late: 0.8, lasts: 3 }), thing('smoulder', 'og2', 34, 92, { much: 0.5, late: 2 })], m: 'show/can .0.6 yell/can .0.8 push/can anger .2 idle/can .0.8 =8 scratch/- note .1.6 cross' } }
   },
   cof_mold_2c: {
-    things: [thing('village', 'og2', 28, 101, { depth: 126 })], m: 'l reach .0.5 look ! .1.6 ground look ? .1.6 stand .0.4 again',
+    things: [thing('village', 'og2', 28, 101, { depth: 126 })], m: 'l reach .0.5 look ! .1.6 crouch look ? .1.6 stand .0.4 again',
     after: { 0: { things: [thing('village', 'og2', 28, 101, { depth: 126, prays: true }), thing('beat', 'og2', 26, 0, { y: 82, n: 1, w: 24, h: 20, hz: 0.6, col: '#fff3c0' })], m: 'reach .0.8 idle .0.8 reach .0.8 cheer heart .1 again' }, 1: { things: [thing('village', 'og2', 28, 101, { depth: 126, lasts: 1 })], m: 'show/bag .0.5 push/bag .0.8 idle/bag .0.6 sad look/bag .1.6 idle/- reach .0.6 idle/milk .1 drink/milk .1.4' } }
   },
   cof_catering_1: {
     view: { x: 740, z: 1.8 }, things: CATERING, m: 'r look .1.2 l .0.8 r heart ! .1.4 again',
     after: {
-      0: { things: CATERING.slice(1), m: 'reach .0.5 carry/plate *26 <40 .0.6 *26 =0 ground reach .0.6 show/paper ! .1.4 look/paper sweat .1.6 stand' },
+      0: { things: CATERING.slice(1), m: 'reach .0.5 carry/plate *26 <40 .0.6 *26 =0 crouch reach .0.6 show/paper ! .1.4 look/paper sweat .1.6 stand' },
       1: { things: ['empty@og5:722,114,139', 'empty@og5:740,114,139', 'empty@og5:758,114,139'], m: 'drink/fish .0.6 drink/muffin .0.6 drink/plate .0.6 heart drink/bread .0.6 +stain idle/- ! look .1.4 sad' },
       2: { extras: { s: 'hrclerk@og5:612,141> hidden' }, m: 'reach .0.8 idle/mug heart .0.6 *30 l @690,142 ! sweat .2', s: '.1.6 back @662,142 r cross note .1 ~point say:1.4 .1 again' }
     }
   },
   cof_catering_2a: {
-    wichtig: 'stand *60 @700,136 look .0.4 *60 @790,136 ground look .0.6 stand ! say:1.4 sweat .1 again', m: '^-26 r ? .1.4 sweat .1.4 again',
+    wichtig: 'stand *60 @700,136 look .0.4 *60 @790,136 crouch look .0.6 stand ! say:1.4 sweat .1 again', m: '^-26 r ? .1.4 sweat .1.4 again',
     after: { 0: { m: 'show/paper say:1 .0.8 idle/- ... .2 sweat again', wichtig: '*50 @742,140 l reach .0.3 idle/paper anger .0.8 ~point/paper say:1.6 cross/paper .2' }, 1: { m: 'r show/paper .0.8 drink/paper .1.2 scratch/- .0.6 sweat nod say:1 cross .2', wichtig: '*36 @760,140 l ! .1.8 ... .0.8 nod .1.2 say:1.2 ~thumbs .2' } }
   },
   cof_catering_2b: {
@@ -614,7 +614,7 @@ export const ACTS_KITCHEN = worded({
   },
   cof_kevin_hack_2a: {
     view: MACHINE, m: 'r reach .0.5 drink/mug ... .1 look/mug sad .1.4 idle/- again',
-    after: { 0: { m: 'drink/mug .1.2 sad idle/mug .1.2 zzz .1.4 again' }, 1: { view: { x: 150, z: 1.6 }, line: { floor: 'og1', x: 748, y: 134, w: 100 }, people: { kevin: 'og1:742,132>' }, kevin: 'ground ... .1.6 l look sweat .1.4 r again', m: '*34 @40,138 look .0.8 @236,138 look .0.8 scratch ? sleep .1 idle zzz .2' } }
+    after: { 0: { m: 'drink/mug .1.2 sad idle/mug .1.2 zzz .1.4 again' }, 1: { view: { x: 150, z: 1.6 }, line: { floor: 'og1', x: 748, y: 134, w: 100 }, people: { kevin: 'og1:742,132>' }, kevin: 'huddle ... .1.6 l look sweat .1.4 r again', m: '*34 @40,138 look .0.8 @236,138 look .0.8 scratch ? sleep .1 idle zzz .2' } }
   },
   cof_kevin_hack_2b: {
     view: MACHINE, things: [thing('glow', 'og2', 40, 60, { w: 170, h: 90, col: '255,70,30', a: 0.22, depth: 900 }), thing('steam', 'og2', 116, 84, { much: 1.2, depth: 130 }), thing('fire', 'og2', 108, 86, { w: 12, h: 8, depth: 128 })], m: 'r ! sweat .1 =-12 scratch sweat .1.6 =0 again',
@@ -701,7 +701,7 @@ export const ACTS_KITCHEN = worded({
     after: { 0: { things: [], m: 'look/manual .1.4 ? look/manual .1.4 ... shiver .0.6 idle/manual sad .1 again', markus: 'nod heart .1 l *30 off:560,138' }, 1: { things: ['book@og2:714,117,133'], m: 'r reach .0.6 push .0.6 idle .0.6 =2 heart .1.2 l ~thumbs .0.8 r type note .2', markus: '.1.6 ? .1 ~shrug .1 l *30 off:560,138' } }
   },
   cof_gabi_break_1: {
-    things: [thing('ficus', 'og2', 84, 134, { depth: 138 })], gabi: '^-8 r ground look .1.2 sweat ~cross say:1.4 .0.8 again', extras: { ups: 'courier@og2:184,139< carry/box hidden' }, ups: '.1.6 back l .0.8 sweat r .0.8 l ? .1 again', m: '^8 l ! .1.2 ? .1.4 r .1 again',
+    things: [thing('ficus', 'og2', 84, 134, { depth: 138 })], gabi: '^-8 r crouch look .1.2 sweat ~cross say:1.4 .0.8 again', extras: { ups: 'courier@og2:184,139< carry/box hidden' }, ups: '.1.6 back l .0.8 sweat r .0.8 l ? .1 again', m: '^8 l ! .1.2 ? .1.4 r .1 again',
     after: {
       0: { m: 'l ~point yell say:1.2 .0.6 note .2 again', gabi: '! stand .0.6 anger cross .1.2 *34 @140,142 r reach .0.6 carry/box sweat .0.6 *12 @100,142 anger', ups: 'back ! *40 @170,142 l .1.4 idle/- heart ~thumbs .1 show/clipboard .1.6' },
       1: { m: 'r ~cross say:1.4 .0.6 ~shrug .1.4 l note show/cookie .1', gabi: 'look .2.4 sweat stand heart clap say:1.4 ~show/cookie .1.4', ups: 'back ~shrug .1.4 sad r *24 @292,136 hide' },
@@ -749,7 +749,7 @@ export const ACTS_KITCHEN = worded({
     after: { 0: { m: 'l look .0.8 =2 .0.25 =-2 .0.25 =2 .0.25 =0 sad ~shrug .1.2 r sweat scratch .1', elster: 'r sad scratch .1.4 nod .1 again' }, 1: { m: 'l ~point say:1.4 .0.8 nod .1.2 r ... .1', elster: '.1.2 ! anger nod cross .1.2 ~kick .0.8 write/paper .1.2' } }
   },
   cof_swiss_choc_2b: {
-    kevin: 'ground scratch +choc sad .1.4 sleep shiver .1 idle sad again', elster: 'l look .0.6 r anger say:1.6 ~point .0.6 look .0.8 again', m: 'l ! .1.4 ? .1.4 again', things: [thing('snippets', 'og2', 150, 140, { w: 34, n: 12, depth: 138 })],
+    kevin: 'huddle scratch +choc sad .1.4 sleep shiver .1 idle sad again', elster: 'l look .0.6 r anger say:1.6 ~point .0.6 look .0.8 again', m: 'l ! .1.4 ? .1.4 again', things: [thing('snippets', 'og2', 150, 140, { w: 34, n: 12, depth: 138 })],
     after: { 0: { m: '~cross say:1.8 cross .1.6 ~point say:1 again', elster: 'r .1.6 ... sad cross .2 again', kevin: '.1.2 ! r heart clap .1.4 scratch again' }, 1: { m: '~point say:1.4 cross note .2 again', elster: '.1.2 ! l yell anger say:2 ~point .0.6 cross again', kevin: '.1.2 ! sweat .0.8 stand sad *20 @66,138 l sad look .2' } }
   },
   cof_swiss_choc_2c: {
@@ -999,7 +999,7 @@ export const ACTS_KITCHEN = worded({
     }
   },
   cof_gabi_vorrat: {
-    things: ['cookies@og2:58,101,125'], gabi: 'r ground reach/chocolate .0.6 idle/- .0.4 reach/bag .0.6 stand say:1.4 ~point .0.6 ground again', m: 'l ? .1.6 nod .1.4 again',
+    things: ['cookies@og2:58,101,125'], gabi: 'r kneel reach/chocolate .0.6 idle/- .0.4 reach/bag .0.6 stand say:1.4 ~point .0.6 kneel again', m: 'l ? .1.6 nod .1.4 again',
     after: {
       0: { things: ['cookies@og2:58,101,125', 'bread@og2:70,101,125+0.8'], m: 'reach/bread .0.8 idle/- nod .1.6 lean heart .1.4', gabi: 'stand look .1.2 nod heart .1.8 again' },
       1: { m: 'reach .0.6 show/chocolate drink/chocolate .0.8 heart idle/chocolate ~thumbs/chocolate .1', gabi: 'stand look .1 nod heart say:1 .1.4 again' },
@@ -1073,9 +1073,9 @@ export const ACTS_KITCHEN = worded({
     }
   },
   cof_tasse_1: {
-    view: { x: 90, z: 1.8, y: 106 }, things: ['mugrow@og2:62,74,126'], m: 'r look .0.8 ground look .0.8 stand l reach .0.5 ? sad .1 again',
+    view: { x: 90, z: 1.8, y: 106 }, things: ['mugrow@og2:62,74,126'], m: 'r look .0.8 crouch look .0.8 stand l reach .0.5 ? sad .1 again',
     after: {
-      0: { m: 'hide', shots: ['og3:250,110,1.8+2-5', 'og3:420,110,1.8+5-10'], extras: { me: 'mueller@og3:170,138> *46', i: 'intern@og3:440,138<', c: 'clerk2@og3:236,138<' }, me: 'look .0.8 ? @216,138 ground look .0.8 stand ~shrug .0.6 @418,138 ~show say:1 .1.4 ! cheer', i: '.4.4 ? .1.4 idea ~point say:1.6 nod .1.4', c: '.1 ? ~shrug .2 again' },
+      0: { m: 'hide', shots: ['og3:250,110,1.8+2-5', 'og3:420,110,1.8+5-10'], extras: { me: 'mueller@og3:170,138> *46', i: 'intern@og3:440,138<', c: 'clerk2@og3:236,138<' }, me: 'look .0.8 ? @216,138 crouch look .0.8 stand ~shrug .0.6 @418,138 ~show say:1 .1.4 ! cheer', i: '.4.4 ? .1.4 idea ~point say:1.6 nod .1.4', c: '.1 ? ~shrug .2 again' },
       1: { m: 'reach .0.5 look/mug ... .1 drink/mug sad shiver .1 look/mug .1.4 again' },
       2: { things: ['mugrow@og2:62,74,126', thing('drip', 'og2', 66, 134, { top: 118, every: 0.7, depth: 700 })], m: 'cross/sippy drink/sippy .0.8 shiver idle/sippy anger .1 nod/sippy .0.8 again' }
     }
@@ -1116,7 +1116,7 @@ export const ACTS_KITCHEN = worded({
     things: ['strip@eg:424,117,141'], gabi: 'show/paper say:1.6 ~point/paper sad .0.8 idle/- ? .1 again', m: 'r look .1 ? .1.4 l look heart .1 r again',
     after: {
       0: { m: '~point say:1 .1.2 sweat look sad .1', gabi: '.1.2 ... .0.6 anger say:1 ~cross r cross .1.4 again' },
-      1: { m: 'r ground tinker/driver .1.2 show/paper sweat .0.8 tinker/driver .0.8 stand l ~thumbs heart .1.4', gabi: 'look .2 look/phone .1.4 ! nod say:1.2 ~thumbs .1.4' },
+      1: { m: 'r kneel tinker/driver .1.2 show/paper sweat .0.8 tinker/driver .0.8 stand l ~thumbs heart .1.4', gabi: 'look .2 look/phone .1.4 ! nod say:1.2 ~thumbs .1.4' },
       2: { m: '~point say:1 look/phone .1.6 ? ...', gabi: 'cross ... .1.6 ~cross say:1 anger .1.4 again' }
     }
   },

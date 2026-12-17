@@ -5,7 +5,7 @@ import { PLACES } from '../sim/places.js';
 import { GALA } from '../sim/gala.js';
 import { ARRIVAL, TIME_CLOCK } from '../sim/arrival.js';
 import { momentNow } from '../sim/moments.js';
-import { housePeople } from '../sim/offstage.js';
+import { HOUSE, housePeople } from '../sim/offstage.js';
 import { emote } from '../sim/life.js';
 import { INK, lx } from '../art/sprites.js';
 import { SNACK, lrect } from '../art/furniture.js';
@@ -47,6 +47,17 @@ const IT_FLOOR = [
   { id: 'printer', kind: 'printer', box: [398, 90, 429, 121] },
   { id: 'cooler', kind: 'cooler', box: [436, 78, 455, 121] },
 ];
+// the gala's hall on the ground floor (art/gala.js galaItems and paintGala),
+// there for the evening only
+const GALA_HALL = [
+  { id: 'galaTap', kind: 'beertap', box: [31, 103, 47, 134.2], x: 38, y: 114 },
+  { id: 'galaSpeakerL', kind: 'speaker', box: [180, 87, 192, 121], x: 180 },
+  { id: 'galaSpeakerR', kind: 'speaker', box: [234, 87, 246, 121], x: 234 },
+  { id: 'galaBooth', kind: 'djbooth', box: [193, 92, 233, 122], x: 193 },
+  { id: 'galaBalloonsL', kind: 'balloons', box: [152, 76, 166, 96], x: 156, y: 80 },
+  { id: 'galaBalloonsR', kind: 'balloons', box: [292, 74, 300, 94], x: 296, y: 78 },
+  { id: 'galaBowl', kind: 'vipbowl', box: [283, 113, 298, 132], x: 283 },
+];
 
 /** Every thing a click finds on floor `f` (all floors when left out), as it
  *  stands now: `{ id, kind, floor, box: [x0, y0, x1, y1] }` in the floor's own
@@ -65,6 +76,7 @@ export function pokeables(f) {
     const { x, y } = TIME_CLOCK;
     list.push({ id: 'timeclock', kind: 'timeclock', floor: 'eg', box: [x, y, x + 13, y + 31] });
     // the gala parks other cars there; a trace may put B-OSS 1 in Müller's place
+    if (GALA.on) for (const t of GALA_HALL) list.push({ ...t, floor: 'eg' });
     if (!GALA.on) {
       const gone = replacedPieces();
       for (const c of STOREYS.eg.items.filter(it => it.k === 'car' && !gone.has(it.piece)))
@@ -170,6 +182,85 @@ const fanTurn = a => (a < 0.8 ? a * a / 1.6 : a < 2 ? 0.4 + (a - 0.8) : 1.6 + Ma
 // holds them against the game's), `draw(th, p, a, t)` with `a` the seconds
 // since the poke, and `light` what it throws into the dark.
 export const KINDS = {
+  // ---- the gala's hall ----
+  // the tap: a beer runs into a glass, the foam rising
+  beertap: {
+    lasts: 1.6,
+    sounds: ['pour'],
+    draw(th, p, a) {
+      // (the left nozzle is at x - 2, y - 8; the counter's top at y)
+      const { x, y } = th, gx = x - 6, h = Math.round(Math.min(1, a / 1.1) * 5);
+      lrect(gx, y - 7, 6, 7, INK); lrect(gx + 1, y - 6, 4, 6, '#cfe3ea');
+      if (h) lrect(gx + 1, y - 1 - h, 4, h, '#f2c230');
+      lrect(gx + 1, y - 2 - h, 4, 1, '#f4f4ef');
+      if (a < 1.2) lrect(x - 2, y - 7, 1, 6 - h, '#f2c230');
+    },
+  },
+  // a speaker: the bass goes through it, the cones push out
+  speaker: {
+    lasts: 1.2,
+    sounds: ['thump'],
+    draw(th, p, a) {
+      const { x } = th;
+      // two beats: the cones push out, and the air goes off to both sides
+      for (const t0 of [0, 0.26]) {
+        const k = (a - t0) / 0.5;
+        if (k < 0 || k > 1) continue;
+        if (k < 0.3) { lrect(x + 2, 89, 8, 8, '#16181d'); lrect(x + 3, 90, 6, 6, '#5c6474'); lrect(x + 1, 99, 10, 10, '#16181d'); lrect(x + 3, 101, 6, 6, '#5c6474'); lrect(x + 5, 103, 2, 2, '#9aa3ad'); }
+        const d = 2 + Math.round(k * 7), col = `rgba(233,236,239,${(0.8 * (1 - k)).toFixed(2)})`;
+        for (const [sx, dir] of [[x - 1, -1], [x + 12, 1]]) { lrect(sx + dir * d, 92 + Math.round(k * 2), 1, 14 - Math.round(k * 4), col); }
+      }
+    },
+  },
+  // the DJ's desk: a scratch, and two notes go up out of it
+  djbooth: {
+    lasts: 2.2,
+    sounds: ['scratch'],
+    draw(th, p, a) {
+      for (const [dx, t0] of [[12, 0], [26, 0.5]]) {
+        const k = (a - t0) / 1.6;
+        if (k < 0 || k > 1) continue;
+        const nx = th.x + dx + Math.round(Math.sin(k * 6) * 2), ny = 90 - Math.round(k * 22), col = k > 0.7 ? '#e0b84a' : '#ffd84a';
+        // a quaver, dark round its edge so that it reads on the white wall
+        lrect(nx - 1, ny - 6, 6, 9, 'rgba(26,30,38,0.55)');
+        lrect(nx, ny, 3, 2, col); lrect(nx + 2, ny - 5, 1, 6, col); lrect(nx + 2, ny - 5, 2, 1, col); lrect(nx + 3, ny - 4, 1, 1, col);
+      }
+    },
+  },
+  // the works council's balloons: one comes loose and goes up to the ceiling
+  balloons: {
+    lasts: 2.6,
+    sounds: ['squeak'],
+    draw(th, p, a) {
+      const cols = ['#d94141', '#f2c230', '#4f81bd', '#3f9a63'], c = cols[(p.n + (th.x > 200 ? 1 : 0)) % cols.length];
+      const k = Math.min(1, a / 2), bx0 = th.x + 4 + Math.round(Math.sin(a * 5) * 2), by0 = th.y - 2 - Math.round(k * 30);
+      if (by0 < 46) return;
+      lrect(bx0 + 1, by0, 4, 6, c); lrect(bx0, by0 + 1, 6, 4, c); lrect(bx0 + 1, by0 + 1, 1, 1, '#ffffff90');
+      lrect(bx0 + 3, by0 + 6, 1, 5, '#e9ecef');
+    },
+  },
+  // the bowl that is only for management: the ladle rings, the boss looks round
+  vipbowl: {
+    lasts: 1.4,
+    sounds: ['clink'],
+    poke: th => {
+      // the bowl is management's: the boss looks round if he is in the hall
+      const boss = HOUSE.wichtig;
+      if (boss?.visible && boss.floor === 'eg' && Math.abs(boss.x - th.x) < 200) emote(boss, '!', 1.8); else lookRound('eg', th.x, '!');
+      return 'clink';
+    },
+    draw(th, p, a) {
+      const { x } = th;
+      // the ladle rings against the glass: it jumps once, and two glints go up
+      if (a < 0.3) { lrect(x + 10, 109, 1, 6, INK); lrect(x + 10, 109, 3, 1, INK); }
+      for (const [t0, dx] of [[0, 3], [0.35, 10]]) {
+        const k = (a - t0) / 0.7;
+        if (k < 0 || k > 1) continue;
+        const sx = x + dx, sy = 110 - Math.round(k * 8);
+        lrect(sx - 1, sy, 3, 1, '#fff6c0'); lrect(sx, sy - 1, 1, 3, '#fff6c0'); lrect(sx, sy, 1, 1, '#d4af37');
+      }
+    },
+  },
   cooler: {
     lasts: 1.6,
     sounds: ['bubble', 'glug'],

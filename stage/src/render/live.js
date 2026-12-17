@@ -14,7 +14,7 @@ import { ACT, deskShows } from '../sim/acts.js';
 import { knownKey, knows } from '../sim/known.js';
 import { wcBusy, wcDoorOpen } from '../sim/everyday.js';
 import { INK, faintly, lx } from '../art/sprites.js';
-import { chair, depthOf, drawChar, drawEmote, poseOf } from '../art/figures.js';
+import { chair, depthOf, drawChar, drawEmote, inFront, poseOf } from '../art/figures.js';
 import { FONT, WC, bg, drawBackground, signWidth, text3 } from '../art/rooms.js';
 import { PHONE_AT, deskPhone, drawItem, tableCake } from '../art/furniture.js';
 import { PROGRAMS, PROGRAMS_LIVE, PROGRAM_GLOW, deskProgram } from '../art/screens.js';
@@ -306,10 +306,10 @@ export function drawLive(t) {
   const items = [];
   // a scene whose text has the room empty has it empty (sim/scene.js)
   const shown = p => shownInScene(p, 'og2');
-  for (const c of chars) if (c.visible && !c.inElev && !c.upstairs && shown(c) > 0) items.push([depthOf(c) + (c.sit ? 0 : 0.2) + (c.under ? -2 : 0), () => faintly(shown(c), () => drawChar(c, t))]);
+  for (const c of chars) if (c.visible && !c.inElev && !c.upstairs && shown(c) > 0) items.push([depthOf(c) + inFront(c) + (c.under ? -2 : 0), () => faintly(shown(c), () => drawChar(c, t))]);
   const guests = itGuests().filter(p => shown(p) > 0);
   glossFloor('og2', [...chars, ...guests, ...(hooks.actExtras?.('og2') ?? [])].filter(p => onFeet(p) && shown(p) >= 1), t);
-  for (const p of guests) items.push([depthOf(p) + (p.sit ? 0 : 0.2), () => faintly(shown(p), () => drawChar(p, t))]);
+  for (const p of guests) items.push([depthOf(p) + inFront(p), () => faintly(shown(p), () => drawChar(p, t))]);
   // the chair turns with whoever sits in it
   for (const d of DESKS) { items.push([d.y - 0.5, () => chair(d.x, d.y, chars.find(c => c.visible && c.sit && Math.abs(c.x - d.x) < 4)?.dir ?? 1)]); items.push([d.y + 0.5, () => drawDesk(d, t)]); }
   // a trace may draw the table in its own state and take this one out (render/marks.js)

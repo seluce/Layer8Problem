@@ -7,6 +7,7 @@ import { buildDiary } from './engine_diary.js';
 import { platform, applyPlatformVisibility } from '../platform.js';
 import { freshDay, freshArchive, DAY_TIMERS, TUTORIAL_FIELDS, snapshotDay, formatClock } from './engine_state.svelte.js';
 import { PRESENCE_TYPES, PRESENCE_TOKEN } from './presence.js';
+import { GALA_HUB } from './engine_stage.js';
 
 /**
  * The gala runs on its own clock. Twelve stations at half an hour each carry
@@ -1379,7 +1380,7 @@ export const core = {
                 // Which version of the hub shows depends on how far the
                 // evening has come: arrival, peak, and the hour in which the
                 // room slowly empties.
-                const hub = DB.party.find(e => e.id === 'party_hub');
+                const hub = DB.party.find(e => e.id === GALA_HUB);
                 const staged = this.partyStageText(hub);
                 this.renderTerminal(staged ? { ...hub, text: staged } : hub, 'party');
             }

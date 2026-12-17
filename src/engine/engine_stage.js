@@ -96,6 +96,10 @@ export const stageRun = {
 
 // What stands on the picture and covers a part of it, by the edge it stands
 // at (stageMeasure).
+/** The gala's hall between two stations: the party loop comes back to it
+ *  (engine_core, engine_events), and it is the one screen of the evening the
+ *  player may look around from (stageMayWatch). An id, never its title. */
+export const GALA_HUB = 'party_hub';
 const STAGE_COVERS = { top: 'stats-header', card: 'terminal-content', phone: 'smartphone', watch: 'stage-watch' };
 
 export const stage = {
@@ -515,11 +519,14 @@ export const stage = {
 
     // ---------------------------------------------------------- watching
     /** Whether the player may put the work down and look around: nothing is
-     *  open, nothing is ringing, no lesson wants something pressed. */
+     *  open, nothing is ringing, no lesson wants something pressed. At the
+     *  gala that is the hall while the next station waits to be chosen: the
+     *  evening has no idle terminal, the hub stands between two stations. */
     stageMayWatch: function() {
         const s = this.state;
-        return !!s.stageLive && !this.lesson?.isActive && stageRun.day && !s.activeEvent && !s.isEmailOpen && !s.pendingEnd
-            && s.terminal?.mode === 'idle' && !this.windowOverTerminal();
+        if (!s.stageLive || this.lesson?.isActive || !stageRun.day || s.isEmailOpen || s.pendingEnd || this.windowOverTerminal()) return false;
+        if (s.isPartyMode) return s.terminal?.mode === 'event' && s.currentEventId === GALA_HUB;
+        return !s.activeEvent && s.terminal?.mode === 'idle';
     },
 
     /**

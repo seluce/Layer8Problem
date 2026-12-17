@@ -149,7 +149,7 @@ export const ACTS_LUNCH = worded({
   },
   lunch_fancy_restaurant: {
     after: {
-      0: { m: 'show/card .1.4 ~thumbs:1 note', '+clerk1': '.1 ! .0.6 ground cheer .1 heart', '+clerk2': '.1.2 ! .0.6 ground cheer .1 heart', '+hrclerk': '.1.4 ! ~cheer .0.8 heart' },
+      0: { m: 'show/card .1.4 ~thumbs:1 note', '+clerk1': '.1 ! .0.6 knees cheer .1 heart', '+clerk2': '.1.2 ! .0.6 knees cheer .1 heart', '+hrclerk': '.1.4 ! ~cheer .0.8 heart' },
       1: { m: '~shrug say:1 off:640,140 .1.6 back *44 home drink/doener heart .1.6 idle/doener', '+clerk1': '.0.6 ... cross', '+clerk2': '.1 ~shrug' },
       2: { m: 'idle/glass sad .1 drink/glass .1 idle/glass ... .2 again', '+clerk1': 'drink/plate .1 heart idle/plate .1 again', '+clerk2': 'drink/plate .1.4 idle/plate note .1 again', '+hrclerk': 'drink/wine .1 idle/wine ~point say:1.6 .1 again' }
     }
@@ -167,7 +167,7 @@ export const ACTS_LUNCH = worded({
     coach: 'yell say:2 ~point .1 again', g1: 'cheer .0.5 idle .0.5 sweat cheer .0.5 idle .0.6 again', g2: '.0.4 cheer .0.5 idle .0.6 again', m: '.1 ! .2 cross .3 again', hrclerk: 'cheer .0.6 idle .1 ~thumbs .2 again',
     after: {
       0: { things: ['yogamat@og1:508,150,100', thing('heater', 'og1', 660, 120, { depth: 121 }), thing('glow', 'og1', 480, 18, { w: 190, h: 172, col: '255,120,50', a: 0.16, depth: 900, late: 1.4 })], m: '.0.2 @648,128 r tinker/driver .1.2 idle/- l note', coach: '.2 sweat scratch .1.4 ground sleep', g1: '.1.6 sweat ground sleep', g2: '.2 sweat off:470,146', hrclerk: '.1.6 sweat shiver' },
-      1: { m: '@534,147 r ground push .0.5 reach .0.5 push .0.5 sweat reach .0.5 push .0.5 idle .1 stand shiver sweat', coach: 'yell say:3 .0.6 ~thumbs', people: { wichtig: 'og1:478,134>' }, wichtig: '.3 ~thumbs' },
+      1: { m: '@534,147 r crawl push .0.5 reach .0.5 push .0.5 sweat reach .0.5 push .0.5 idle .1 stand shiver sweat', coach: 'yell say:3 .0.6 ~thumbs', people: { wichtig: 'og1:478,134>' }, wichtig: '.3 ~thumbs' },
       2: { m: 'drink/donut note .1.4 idle/donut .1 again', hrclerk: 'r cross anger:4 .4', g1: 'sweat cheer .0.5 idle .0.5 again' }
     }
   },
@@ -249,7 +249,7 @@ export const ACTS_LUNCH = worded({
     things: ['mould@og2:58,101,125'], m: 'look ! .1 l r shiver .1.4 idle .1 again',
     after: {
       0: { things: ['mould@og2:58,101,125-2.4', 'taped@og2:58,101,125+2.4'], m: 'r idle/tape .0.4 wash/- .0.8 tinker/tape .1.2 idle/- sweat ~thumbs' },
-      1: { things: ['mould@og2:58,101,125', 'steam@og2:62,94,126', 'steam@og2:70,96,126', thing('glow', 'og2', 20, 60, { w: 90, h: 70, col: '110,190,90', a: 0.25, depth: 900, late: 0.8 })], m: 'r reach .0.6 ! shiver .1 sweat *44 @240,128 r sad ground', view: { x: 150, z: 1.9 } },
+      1: { things: ['mould@og2:58,101,125', 'steam@og2:62,94,126', 'steam@og2:70,96,126', thing('glow', 'og2', 20, 60, { w: 90, h: 70, col: '110,190,90', a: 0.25, depth: 900, late: 0.8 })], m: 'r reach .0.6 ! shiver .1 sweat *44 @240,128 r sad huddle', view: { x: 150, z: 1.9 } },
       2: { things: ['mould@og2:58,101,125-3'], m: 'phone say:1.4 idle ~point .2 ~thumbs' }
     }
   },
@@ -289,7 +289,7 @@ export const ACTS_LUNCH = worded({
     things: ['pudding@og2:58,101,125'], m: 'r look .1 l r ... .1.6 again',
     after: {
       0: { things: ['pudding@og2:58,101,125', 'postit@og2:59,99,126+2'], m: 'write/paper .1.4 reach/- .0.6 idle note ~thumbs', extras: { th: 'student@og2:150,130< *34' }, th: '.2 @92,128 reach .0.6 ! shiver *60 @170,130' },
-      1: { m: '@86,138 l ground look .2 ... .2 zzz .2 ~shrug .1 again' },
+      1: { m: '@86,138 l knees look .2 ... .2 zzz .2 ~shrug .1 again' },
       2: { m: 'r tinker/ties .1.6 idle/- .0.4 ~thumbs note .1 drink/plate heart', things: ['taped@og2:57,101,125+1.6'] }
     }
   },

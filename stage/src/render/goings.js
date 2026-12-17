@@ -2,7 +2,7 @@ import { tx } from '../core/text.js';
 import { CORNER, GOINGS, GREEN, PILE, VAN, goingPeople } from '../sim/goings.js';
 import { INK } from '../art/sprites.js';
 import { SITE_THINGS } from '../art/site.js';
-import { depthOf, drawChar, drawEmote } from '../art/figures.js';
+import { depthOf, drawChar, drawEmote, inFront } from '../art/figures.js';
 import { lrect } from '../art/furniture.js';
 import { drawPigeon } from './moments.js';
 
@@ -53,6 +53,6 @@ export function goingItems(floor, t) {
       }]);
     });
   }
-  for (const p of goingPeople()) if (p.floor === floor) items.push([depthOf(p) + (p.sit ? 0 : 0.2), () => drawChar(p, t)], [998, () => { if (p.emote && p.head) drawEmote(p.head[0], p.head[1], p.emote, p.emoteAge); }]);
+  for (const p of goingPeople()) if (p.floor === floor) items.push([depthOf(p) + inFront(p), () => drawChar(p, t)], [998, () => { if (p.emote && p.head) drawEmote(p.head[0], p.head[1], p.emote, p.emoteAge); }]);
   return items;
 }

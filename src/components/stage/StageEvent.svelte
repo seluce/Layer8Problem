@@ -12,14 +12,24 @@
     import { t, tf } from '../../i18n/i18n.svelte.js';
     import ReadButton from '../ReadButton.svelte';
     import StagePortrait from './StagePortrait.svelte';
+    import { GALA_HUB } from '../../engine/engine_stage.js';
 
     let { ev, style, paragraphs, portrait, initials, options, showExcuse, canRead } = $props();
 
     // The longest scenes step down a size before the card takes the window:
     // half of all texts are under 200 characters, one in a hundred over 370.
     const long = $derived((ev.text ?? '').length > 380);
+    // The gala's hall may be looked around in while the next station waits,
+    // as the floor may between two scenes; the card steps aside meanwhile,
+    // and its options with it, so no number key chooses a station unseen.
+    // Runes only: stageMayWatch() also asks the page whether a window is
+    // open, which a $derived cannot see change - it stayed hidden for good
+    // once a closing window had been asked about. The press asks it.
+    // (the event the card shows carries no id; the game keeps it beside)
+    const hub = $derived(state.currentEventId === GALA_HUB && state.stageLive && state.isPartyMode);
 </script>
 
+{#if !state.stageWatching}
 <div class="px-box px-card fade-in">
     {#if ev.type === 'boss'}
         <!-- The emergency's clock burns along the card's top edge. The width
@@ -34,8 +44,11 @@
         <div class="px-head">
             <span class="px-kind {style.color}">{t(style.name)}</span>
             {#if ev.followUp}<span class="px-tag">{t('event.followUp')}</span>{/if}
-            {#if showExcuse || canRead}
+            {#if showExcuse || canRead || hub}
                 <span class="px-aside">
+                    {#if hub}
+                        <button type="button" id="px-gala-watch" onclick={() => engine.stageWatch({ who: 'mueller' })}>{t('stage.watch')}</button>
+                    {/if}
                     {#if showExcuse}
                         <button type="button" onclick={() => engine.openExcuseModal()}>{tf('event.useExcuse', { left: state.excusesLeft })}</button>
                     {/if}
@@ -70,3 +83,4 @@
         {/each}
     </div>
 </div>
+{/if}

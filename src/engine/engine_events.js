@@ -4,6 +4,7 @@ import { platform } from '../platform.js';
 import { PLAYER_CHAR, charDisplayName } from './chars.js';
 import { findEventById, itemNameValue, renderRecipe } from './recipe.js';
 import { drawIndex } from './draw_bag.js';
+import { GALA_HUB } from './engine_stage.js';
 
 /**
  * One coloured sentence for the morning screen's status line.
@@ -1695,7 +1696,7 @@ export const events = {
         }
         
         // --- COUNT PARTY PROGRESS ---
-        if (this.state.isPartyMode && type === 'party' && next === 'party_hub') {
+        if (this.state.isPartyMode && type === 'party' && next === GALA_HUB) {
             this.state.partyProgress++;
         }
         

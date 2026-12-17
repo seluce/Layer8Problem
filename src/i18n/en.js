@@ -465,6 +465,7 @@ export const en = {
     'stage.mail.subject':          'Subject:',
     'stage.watch.tour':            'Tour',
     'stage.watch.back':            'Back to work',
+    'stage.watch.backGala':        'Back to the gala',
     'stage.watch.floors':          'Floors',
     'stage.watch.lift':            'in the lift',
     'stage.watch.stairs':          'on the stairs',

@@ -15,6 +15,8 @@ The pixel look:
 * Drunk after the whisky or the rum cake, the picture sways and sees double and Müller staggers and hiccups, while the text stays sharp. With screen shake switched off, the picture holds still.
 * On some mornings the cleaner is still mopping the entrance when Müller comes in, and is not pleased when he walks straight across the wet floor.
 * While you watch the building, things answer a click: the water cooler bubbles, the coffee machine has something to say, the fridge opens, the koi dart off, Müller's car flashes its lights and the boss's honks. There are a few more to find, some of them on the roof.
+* At the gala you can look around the hall while you choose where to go next. The beer tap pours, the speakers thump, the DJ scratches, a balloon comes loose, and the management bowl rings, which the boss notices.
+* Whoever kneels, crouches, hugs their knees or crawls in an event now does exactly that, instead of sitting on the floor.
 * The house has a life of its own between events: the parcel van comes and Gabi signs for it, Egon takes the parcels round, Dr Wichtig putts in his office, colleagues get visitors, and a pigeon sits on the roof.
 * The roof: Bernd and Jürgen go up for a smoke twice a day, and on dry days Egon eats his sandwich on the bench at lunch and feeds the pigeons. The GlobalCorp sign lights up at dusk, one letter not quite, and the aerial transmits while GlobalCorp FM is on air.
 * It is on by default in windows wider than 1024 pixels, the tutorial included. The classic view with the terminal is one switch away (Options, Display), at any time and in the middle of an event. Phones keep the classic view.

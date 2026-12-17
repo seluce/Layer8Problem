@@ -30,6 +30,7 @@ const ST = await import('../../src/sim/state.js');
 const { CH, W, env, tickClock } = ST;
 const { roomAt, worldY } = await import('../../src/sim/places.js');
 const { GALA } = await import('../../src/sim/gala.js');
+const { HOUSE } = await import('../../src/sim/offstage.js');
 const { MOMENTS, momentState } = await import('../../src/sim/moments.js');
 const MK = await import('../../src/traces/marks.js');
 const { STOREYS } = await import('../../src/art/floors.js');
@@ -60,6 +61,12 @@ playStage(true);
 gameStage.startDay({ dayIndex: 2, storyFlags: {} });
 run(4);
 const ALL = pokeables();
+// the gala's hall is there on its evening only; poked with the evening on
+GALA.on = true;
+const HALL = pokeables('eg').filter(t => !ALL.some(a => a.id === t.id));
+GALA.on = false;
+ALL.push(...HALL);
+const inHall = th => HALL.includes(th);
 // the day as it stands before anything is poked: nothing below may change it
 const snap = () => JSON.stringify({ W, env, S: ST.S, vals: ST.vals });
 const DAY_BEFORE = snap();
@@ -93,10 +100,12 @@ check('a thing answers only with the sounds its kind names, and every one of the
   for (const set of STATES) {
     set();
     for (const th of ALL) {
+      GALA.on = inHall(th);
       resetPokes(); quiet();
       for (let i = 0; i < 8; i++) { const s = pokeThing(th.id); pass(0.2); (heard[th.kind] ??= new Set()).add(s); }
       quiet();
       for (let i = 0; i < 4; i++) { (heard[th.kind] ??= new Set()).add(pokeThing(th.id)); quiet(); }
+      GALA.on = false;
     }
     restore();
   }
@@ -128,6 +137,7 @@ check('Müller\'s headlights come on with a poke, stay on, and go off with the n
 
 check('every poke runs its course and is gone', () => {
   for (const th of ALL) {
+    GALA.on = inHall(th);
     resetPokes(); quiet();
     pokeThing(th.id);
     const p = pokedNow(th.id);
@@ -135,16 +145,19 @@ check('every poke runs its course and is gone', () => {
     assert.equal(pokeItems(th.floor, ST.clock + lastsOf(th, p) + 0.01).length, 0, `${th.id} is still there after ${lastsOf(th, p)} s`);
     assert.ok(pokeItems(th.floor, ST.clock + 0.05).every(([depth]) => depth > th.box[3] && depth < th.box[3] + 1), `${th.id} sorts in front of itself and behind whoever passes`);
   }
+  GALA.on = false;
 });
 
 check('a poke draws no die, and nothing of the day changes', () => {
   const d0 = draws;
   for (const th of ALL) {
+    GALA.on = inHall(th);
     resetPokes(); quiet();
     for (let i = 0; i < 6; i++) { pokeThing(th.id); pass(0.3); }
     const p = pokedNow(th.id);
     for (let s = 0; s <= lastsOf(th, p) + 0.2; s += 0.1) { for (const [, draw] of pokeItems(th.floor, p.at + s)) draw(); pokeLights(th.floor, p.at + s); }
   }
+  GALA.on = false;
   assert.equal(draws - d0, 0, 'Math.random was asked');
   // a person looking round has a bubble; the world itself is as it was
   // before the first poke of this bench
@@ -183,6 +196,17 @@ check('the boss\'s empty tank startles nobody, and the gala and B-OSS 1 take the
   GALA.on = true;
   assert.deepEqual(pokeables('eg').filter(t => /car|plant/i.test(t.kind)).map(t => t.id), [], 'the gala\'s evening has other cars and no plants of the day');
   GALA.on = false;
+  assert.deepEqual(pokeables('eg').filter(inHall), [], 'the gala\'s hall stands on a working day');
+  // the bowl is management's: the boss is the one who looks round
+  GALA.on = true; resetPokes(); quiet();
+  // (somebody else stands nearer, so that it is the boss and not the nearest)
+  const boss = HOUSE.wichtig, near = HOUSE.kevin, keep = [boss, near].map(q => ({ q, was: { visible: q.visible, floor: q.floor, x: q.x, emote: q.emote, inCab: q.inCab } }));
+  Object.assign(boss, { visible: true, floor: 'eg', x: 380, emote: null, inCab: false });
+  Object.assign(near, { visible: true, floor: 'eg', x: 286, emote: null, inCab: false });
+  pokeThing('galaBowl');
+  assert.ok(boss.emote && !near.emote, 'the boss did not look round at the management bowl');
+  for (const { q, was } of keep) Object.assign(q, was);
+  GALA.on = false; resetPokes(); quiet();
 });
 
 check('things stand inside one room of their floor and in nobody else\'s box', () => {
@@ -304,6 +328,7 @@ check('the aerial sends while a spot is on air, and only then', () => {
   W.radio = 0; assert.equal(rings(), 0, 'rings with the radio off');
   W.radio = 1; assert.ok(rings() > 0, 'no rings on air');
   W.radio = keep;
+  GALA.on = false;
   assert.equal(draws - d0, 0, 'Math.random was asked');
 });
 

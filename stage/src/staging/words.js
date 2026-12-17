@@ -15,12 +15,15 @@ import { PICS } from '../art/pics.js';
 //   =30            there without lifting a foot
 //   l r &kevin     turn left, right, to somebody
 //   sit ground stand home hide back    `back`: to be seen again
+//   huddle crouch kneel knees crawl     down on the floor another way than
+//                  `ground`, which sits flat (art/figures.js LOWS)
 //   *46            how fast from now on
 //   +soot          to wear (render/marks.js WEARS)
 //   off:560,134    run there and be gone
 //   again          from the first word on, or from `loop` where a line has it
 const POSES = new Set(['idle', 'tinker', 'type', 'lean', 'sleep', 'phone', 'call', 'chat', 'phoneup', 'selfie', 'carry', 'wash', 'write', 'inspect', 'reach', 'point', 'yell', 'kick', 'thumbs', 'cross', 'shrug', 'cheer', 'wave', 'drink', 'show', 'look', 'drill', 'sweep', 'scratch', 'shiver', 'push', 'clap', 'dance', 'nod', 'tread']);
-const PLAIN = { sit: 'sit', ground: 'ground', stand: 'stand', home: 'home', hide: 'hide', back: 'show', loop: 'loop', again: 'again' };
+const LOW_WORDS = ['huddle', 'crouch', 'kneel', 'knees', 'crawl'];
+const PLAIN = { sit: 'sit', ground: 'ground', ...Object.fromEntries(LOW_WORDS.map(w => [w, w])), stand: 'stand', home: 'home', hide: 'hide', back: 'show', loop: 'loop', again: 'again' };
 const hand = prop => (prop === undefined ? [] : [prop === '-' ? null : prop]);
 function word(w) {
   const [, head, secs] = /^(.+?)(?::([\d.]+))?$/.exec(w), n = secs === undefined ? undefined : +secs;
@@ -53,7 +56,7 @@ export const words = line => line.trim().split(/\s+/).flatMap(word);
 //   plate@eg:176,127,141+2-5   the picture `plate` (art/pics.js; else the
 //                   effect of that name), depth 141, two seconds in, for five
 //   'vendor@eg:512,134< cross/folder sit'   an extra: its look, its spot, the
-//                   way it faces; then a pose, and sit, ground, talks, hidden,
+//                   way it faces; then a pose, and sit, ground (or how: crouch ...), talks, hidden,
 //                   owns, rings, or *46 for how fast
 //   'eg:512,134< call'         somebody of the house (`people`)
 //   'ug:640,110,1.9+1.2-4'     a shot: x, y and z, when, and for how long
@@ -72,6 +75,7 @@ function spotOf(line) {
   const [first, ...more] = line.trim().split(/\s+/), [look, floor, x, y, way] = read(SPOT, first), o = drop({ look, floor, x: +x, y: +y, dir: way === '<' ? -1 : 1 });
   for (const w of more) {
     if (['sit', 'ground', 'talks', 'hidden', 'owns', 'rings'].includes(w)) o[w] = true;
+    else if (LOW_WORDS.includes(w)) o.ground = w;
     else if (w[0] === '*') o.speed = +w.slice(1);
     else { const [pose, prop] = w.split('/'); if (!POSES.has(pose)) throw new Error(`no such word in a spot: ${w}`); o.pose = pose; if (prop) o.prop = prop; }
   }

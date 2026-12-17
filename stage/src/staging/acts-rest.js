@@ -23,7 +23,7 @@ export const ACTS_REST = worded({
     ...live('patience'), extras: { cam: 'influencer@og4:556,140> look/phone' }, people: { wichtig: 'og4:606,136< cross' },
     wichtig: 'l say:2 ~show .1 r ! l sweat .1.4 again', cam: 'say:1 .2 note .2 again', m: 'type .0.8 ! sweat .1 scratch .1 again',
     after: {
-      0: { line: LIVE, things: [thing('glow', 'og4', 560, 60, { w: 90, h: 30, col: '8,10,16', a: 0.95, steady: true, depth: 3, late: 1.6 }), 'patience@og4:582,82,2-1.6', 'camera@og4:560,146', thing('zap', 'og2', 716, 118, { depth: 135, late: 1.2, lasts: 1.4 })], m: 'stand <12,4 r ground push .1.4 show/cable .1.6 idle/- sweat', wichtig: '.1.8 ! ~shrug say:2 sweat .1 ~shrug' },
+      0: { line: LIVE, things: [thing('glow', 'og4', 560, 60, { w: 90, h: 30, col: '8,10,16', a: 0.95, steady: true, depth: 3, late: 1.6 }), 'patience@og4:582,82,2-1.6', 'camera@og4:560,146', thing('zap', 'og2', 716, 118, { depth: 135, late: 1.2, lasts: 1.4 })], m: 'stand <12,4 r kneel push .1.4 show/cable .1.6 idle/- sweat', wichtig: '.1.8 ! ~shrug say:2 sweat .1 ~shrug' },
       1: { ...live('kpi'), m: 'type .1.2 lean note', wichtig: '.0.8 r ~point say:2 ~cheer note', cam: '.1.6 heart ~thumbs' },
       fail: { ...live('patience'), m: 'type .0.6 ! shiver sweat .1 type .1 sweat', wichtig: 'sweat scratch .1.4 idle ~shrug', cam: 'note ~cheer .0.8 ~point .1 again' }
     }
@@ -91,7 +91,7 @@ export const ACTS_REST = worded({
   srv_ceo_visit: { after: { 2: { m: 'r point say:3 ~show say:2 .1 ?', wichtig: '... .2 zzz .1.6 ~show:1 idea say:2 ~thumbs' } } },
   sq_fire_1: { after: { 1: { line: null, m: '*34 @318,132 hide', things: ['cookies@og1:584,126,141-4.4'], extras: { me: 'mueller@og1:500,138> *20' }, me: '.1.4 @566,140 r l .0.8 r reach .1 show/chocolate note .0.6 l *30 @480,138 hide', shots: ['og1:560,112,2+1.2'] } } },
   sq_printer_1: { after: { 2: { m: 'r idle/box .0.8 push .1.4 idle/- ~kick:0.8 .0.6 ~thumbs ...' } } },
-  sq_cable_hunt_1: { after: { 0: { m: 'look/phone .1 tinker/phone .1 idle/- sweat ~thumbs', things: [thing('snippets', 'og2', 408, 134, { w: 44, n: 40, late: 1.4 })], wichtig: '.2 ! ground write/card anger .1.6 ~show .1 again' } } },
+  sq_cable_hunt_1: { after: { 0: { m: 'look/phone .1 tinker/phone .1 idle/- sweat ~thumbs', things: [thing('snippets', 'og2', 408, 134, { w: 44, n: 40, late: 1.4 })], wichtig: '.2 ! knees write/card anger .1.6 ~show .1 again' } } },
   sq_fire_drill_1: { after: { 1: { line: null, m: '*34 l @440,132 hide', extras: { me: 'mueller@ug:600,132> *30' }, me: '.1.4 @640,134 l .0.6 r ground sleep zzz:6 .6', shots: ['ug:640,112,2.1+1.2'] } } },
   sq_dog_found_2a: { after: { 0: { line: null, m: 'stand off:560,132', things: [thing('dog', 'ug', 846, 132, { late: 1.2 }), thing('puddle', 'ug', 862, 132, { w: 12, col: '230,200,70', late: 3.4 })], extras: { me: 'mueller@ug:790,132>' }, me: '.1.4 @826,133 l .0.6 r .1.4 note ~thumbs:1 say:1 .1 l sweat', shots: ['ug:836,112,2.1+1.2'] } } },
   sq_desk_rise_1: { after: { 1: { m: '! cheer .0.8 push .1 shiver sweat *40 <16 r ground .0.6 stand sweat ~shrug' } } },

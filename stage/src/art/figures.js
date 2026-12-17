@@ -547,6 +547,71 @@ export function face(c, hl, ht, pal, skin) {
 /** The floor line a figure is shown on: the simulation's, and what it gives
  *  way by (sim/aside.js). Whoever sorts by depth sorts by this. */
 export const depthOf = c => c.y + (c.ay || 0);
+/** What a figure is drawn after the furniture of its own line by: somebody on
+ *  a chair belongs behind the edge of the desk, everybody else is in front -
+ *  whoever sits on the floor as well, or the copier stood over Frau Elster. */
+export const inFront = c => (c.sit && !c.ground ? 0 : 0.2);
+
+// ---------- down on the floor ----------
+// How somebody is down (sim/acts.js `ground`): `true` sits flat with the legs
+// out, or one of LOWS, which the event's text decides - Frau Elster kneels
+// before the shredder, Müller squats at the snack machine. The body sinks by
+// DROP; all but the flat sitting draw legs of their own.
+export const LOWS = ['huddle', 'crouch', 'kneel', 'knees', 'crawl'];
+const DROP = { flat: 9, huddle: 9, crouch: 6, kneel: 5, knees: 6, crawl: 6 };
+export const lowOf = c => (c.sit && c.ground ? (LOWS.includes(c.ground) ? c.ground : 'flat') : null);
+// on all fours the torso lies along the floor: its sheet a quarter turned
+const TURNED = new Map();
+function turned(g) {
+  let q = TURNED.get(g);
+  if (!q) {
+    const H = g.length, W = Math.max(...g.map(l => l.length));
+    q = Array.from({ length: W }, (_, col) => Array.from({ length: H }, (_, k) => g[H - 1 - k][col] ?? '.').join(''));
+    q.splice(5, 1);
+    TURNED.set(g, q);
+  }
+  return q;
+}
+const limb = (x, y, w, h, col) => { put(x, y, w, h, INK); put(x + 1, y + 1, w - 2, h - 2, col); };
+/** What of the legs lies behind the torso: the far thigh, a shin along the floor. */
+function legsBehind(low, x, Y, pal) {
+  if (low === 'crouch') limb(x - 6, Y - 8, 9, 6, pal.P);
+  else if (low === 'kneel' || low === 'knees') { limb(x - 14, Y - 5, 5, 6, pal.K); limb(x - 11, Y - 4, 13, 5, pal.P); limb(x - 5, Y - 8, 8, 9, pal.P); put(x - 4, Y - 4, 6, 4, pal.P); }
+  else if (low === 'crawl') { limb(x - 18, Y - 5, 5, 6, pal.K); limb(x - 15, Y - 4, 11, 5, pal.P); limb(x - 10, Y - 9, 7, 10, pal.P); put(x - 10, Y - 3, 6, 3, pal.P); }
+  else if (low === 'huddle') limb(x - 5, Y - 5, 10, 6, pal.P);
+}
+/** And in front of it: the near thigh, the shin, the shoe. */
+function legsInFront(low, x, Y, pal) {
+  if (low === 'crouch' || low === 'kneel') {
+    const k = low === 'crouch' ? 0 : 1;
+    put(x - 3, Y - 9, 12 + k, 6, INK); put(x + 4 + k, Y - 6, 5, 6, INK);
+    put(x - 2, Y - 8, 10 + k, 4, pal.P); put(x + 5 + k, Y - 5, 3, 4, pal.P);
+    put(x + 3 + k, Y - 2, 8, 3, INK); put(x + 4 + k, Y - 1, 6, 1, pal.K);
+  } else if (low === 'huddle') {
+    for (const [dx, dy] of [[0, -5], [2, -7], [4, -9], [5, -10]]) put(x + dx, Y + dy, 6, 6, INK);
+    put(x + 7, Y - 9, 5, 9, INK);
+    for (const [dx, dy] of [[1, -4], [3, -6], [5, -8], [6, -9]]) put(x + dx, Y + dy, 4, 4, pal.P);
+    put(x + 8, Y - 7, 3, 6, pal.P); put(x + 7, Y - 2, 8, 3, INK); put(x + 8, Y - 1, 6, 1, pal.K);
+  }
+}
+// the poses that only rest the hands; huddled, they hold the knees
+const RESTING = new Set(['idle', 'sad', 'sleep', 'shiver', 'nod']);
+/** The hands of somebody down on the floor. On all fours both are on it, the
+ *  front one at work; crouched or kneeling a hand never reaches below it. */
+function lowArms(low, arms, c, t, sh, Y) {
+  const pose = poseOf(c);
+  if (low === 'crawl') {
+    const work = pose === 'wash' ? Math.round(Math.sin(t * 5) * 3) : pose === 'tinker' ? Math.round(Math.sin(t * 11)) : 0;
+    return { ...arms, front: pose === 'reach' || pose === 'push' ? [8, 7] : [4 + work, 8], back: [2, 8], elbow: null };
+  }
+  if (low === 'huddle' && RESTING.has(pose) && !arms.prop) {
+    const b = pose === 'shiver' ? Math.round(Math.sin(t * 24)) : 0;
+    return { ...arms, front: [8 + b, 2], back: [7 - b, 3], elbow: null };
+  }
+  const out = { ...arms };
+  for (const k of ['front', 'back']) if (out[k] && sh + out[k][1] > Y - 3) out[k] = [out[k][0] + 1, Y - 3 - sh];
+  return out;
+}
 export function drawChar(c, t) {
   // behind the toilet door (sim/everyday.js) nobody is seen
   if (!c.visible || c.wc) { c.head = null; return; }
@@ -555,8 +620,8 @@ export function drawChar(c, t) {
   // drunk, Müller leans off his feet (render/drunk.js, set by the game alone)
   const x = Math.round(c.x + (c.ax || 0) + (hooks.drunkX?.(c, t) ?? 0)), y = Math.round(depthOf(c));
   const frame = treads ? Math.floor(t * 11) % WALK.length : c.gait === 'stiff' ? stiffFrame(c) : walkFrame(c);
-  // sitting on the floor (sim/acts.js), the legs out in front
-  const ground = c.sit && c.ground, sitDrop = ground ? 9 : c.sit ? 3 : 0;
+  // down on the floor (sim/acts.js), and how
+  const low = lowOf(c), ground = !!low, crawls = low === 'crawl', sitDrop = ground ? DROP[low] : c.sit ? 3 : 0;
   // `feet` is the ground they stand on; the body above them sinks with the step
   const feet = y - Math.round(c.lift || 0) + Math.round(c.bob) - (c.pose === 'dance' && !moving && Math.abs(Math.sin(t * DANCE_BEAT)) > 0.6 ? 1 : 0), Y = feet + (moving && !c.sit ? WALK_SINK[frame] : 0);
   mirror(x, c.dir < 0);
@@ -566,14 +631,15 @@ export function drawChar(c, t) {
   const tint = c.red > 0.05 ? (ch, col) => (ch === 'S' || ch === 's') ? mix(col, '#e0533d', Math.min(1, c.red) * 0.6) : col
     : tone ? (ch, col) => (ch === 'S' || ch === 's') ? mix(col, tone[0], tone[1]) : col : null;
   const skin = tint ? tint('S', pal.S) : pal.S;
-  const arms = armsFor(c, t, moving && !treads);
   const U = Y + sitDrop;
+  const near = x + SHOULDER.near, far = x + SHOULDER.far, sh = crawls ? Y - 11 : U + SHOULDER.y;
+  const arms = low && low !== 'flat' ? lowArms(low, armsFor(c, t, moving && !treads), c, t, sh, Y) : armsFor(c, t, moving && !treads);
   if ((!c.sit || ground) && !c.lift) shadow(x, y);
   const hand = c.hands || skin;
-  const near = x + SHOULDER.near, far = x + SHOULDER.far, sh = U + SHOULDER.y;
   if (arms.back) arm(far, sh, far + arms.back[0], sh + arms.back[1], pal.armF, hand);
-  if (HAIRBACK[c.id]) grid(HAIRBACK[c.id], pal, x - 10, U - 28);
-  if (ground) {
+  if (HAIRBACK[c.id]) grid(HAIRBACK[c.id], pal, crawls ? x - 4 : x - 10, crawls ? Y - 20 : U - 28);
+  if (ground && low !== 'flat') legsBehind(low, x, Y, pal);
+  else if (ground) {
     put(x - 4, Y - 5, 11, 6, INK); put(x - 3, Y - 4, 9, 4, pal.P);
     put(x + 5, Y - 4, 10, 5, INK); put(x + 5, Y - 3, 8, 3, pal.P);
     put(x + 13, Y - 7, 4, 8, INK); put(x + 14, Y - 6, 2, 6, pal.K);
@@ -585,13 +651,14 @@ export function drawChar(c, t) {
   const legs = c.sit ? null : moving ? LEGS[WALK[frame]] : poseOf(c) === 'kick' ? LEGS.kick : LEGS.stand;
   if (legs) grid(legs, pal, x - 7, feet - 11);
   const torso = cutTorso(TORSO[c.id]);
-  grid(torso, pal, x - 5, U - 21);
+  if (crawls) grid(turned(torso), pal, x - 10, Y - 15); else grid(torso, pal, x - 5, U - 21);
+  if (low) legsInFront(low, x, Y, pal);
   if (c.id === 'chantal' && !c.sit) grid(SKIRT, pal, x - 6, Y - 12);
-  if (c.id === 'kevin') grid(HOOD, pal, x - 7, U - 22);
+  if (c.id === 'kevin' && !crawls) grid(HOOD, pal, x - 7, U - 22);
   // the keys at the belt drop a pixel as each foot lands
-  if (c.keys) { const jg = moving && frame % (WALK.length / 2) < 2 ? 1 : 0; put(x - 6, U - 12 + jg, 3, 4, INK); put(x - 5, U - 11 + jg, 1, 2, '#d4b24a'); }
+  if (c.keys && !crawls) { const jg = moving && frame % (WALK.length / 2) < 2 ? 1 : 0; put(x - 6, U - 12 + jg, 3, 4, INK); put(x - 5, U - 11 + jg, 1, 2, '#d4b24a'); }
   const down = c.pose === 'sleep' ? 4 : 0, fwd = c.pose === 'sleep' ? 2 : 0;
-  const hl = x - 7 + fwd, ht = U - 33 + down + (c.pose === 'nod' && Math.sin(t * DANCE_BEAT) > 0 ? 1 : 0);
+  const hl = x - 7 + fwd + (crawls ? 6 : 0), ht = (crawls ? Y - 25 : U - 33) + down + (c.pose === 'nod' && Math.sin(t * DANCE_BEAT) > 0 ? 1 : 0);
   grid(HEAD, pal, hl, ht, tint);
   const h = HAIR[c.id];
   if (h) grid(h.g, pal, hl + h.ox, ht + (h.oy || 0));
@@ -607,8 +674,8 @@ export function drawChar(c, t) {
   if (arms.front) {
     const hx = near + arms.front[0], hy = sh + arms.front[1];
     // what lies under the near arm, the top sheet first
-    const sheets = [h && [h.g, hl + h.ox, ht + (h.oy || 0)], [HEAD, hl, ht], c.id === 'kevin' && [HOOD, x - 7, U - 22],
-      c.id === 'chantal' && !c.sit && [SKIRT, x - 6, Y - 12], [torso, x - 5, U - 21], legs && [legs, x - 7, feet - 11]].filter(Boolean);
+    const sheets = [h && [h.g, hl + h.ox, ht + (h.oy || 0)], [HEAD, hl, ht], c.id === 'kevin' && !crawls && [HOOD, x - 7, U - 22],
+      c.id === 'chantal' && !c.sit && [SKIRT, x - 6, Y - 12], crawls ? [turned(torso), x - 10, Y - 15] : [torso, x - 5, U - 21], legs && [legs, x - 7, feet - 11]].filter(Boolean);
     const under = (px, py) => {
       for (const [g, left, top] of sheets) { const ch = g[py - top]?.[px - left]; if (ch && ch !== '.' && pal[ch]) return ch === 'O' ? null : pal[ch]; }
       return null;
@@ -618,8 +685,8 @@ export function drawChar(c, t) {
     if (inHand) prop(inHand, hx, hy, skin);
     c.mug = [FL ? 2 * CX - hx - 4 : hx + 3, hy - 3];
   }
-  hooks.decoChar?.(c, x, Y, U, hl, ht, t);
-  c.head = [x, ht];
+  hooks.decoChar?.(c, crawls ? x - 5 : x, Y, U, hl, ht, t);
+  c.head = [crawls ? x + (c.dir < 0 ? -6 : 6) : x, ht];
   mirror(CX, false);
   // and hiccups, outside the mirror: the bubbles rise on the side he faces
   hooks.drunkChar?.(c, t);

@@ -130,7 +130,7 @@ export const ACTS_SERVER = {
   },
   // the azubi is stuck under rack 4
   srv_awkward_1: {
-    play: { kevin: [['go', 12, -4], ['face', 1], ['ground'], ['pose', 'reach'], ['say', 1.8], ['wait', 1.6], ['emote', 'sweat', 2.4], ['wait', 2], ['again']], mueller: [['go', 14, 2], ['face', -1], ['pose', 'push'], ['wait', 2], ['pose', 'scratch'], ['wait', 1.4], ['pose', 'push'], ['wait', 2], ['again']] },
+    play: { kevin: [['go', 12, -4], ['face', 1], ['crawl'], ['pose', 'reach'], ['say', 1.8], ['wait', 1.6], ['emote', 'sweat', 2.4], ['wait', 2], ['again']], mueller: [['go', 14, 2], ['face', -1], ['pose', 'push'], ['wait', 2], ['pose', 'scratch'], ['wait', 1.4], ['pose', 'push'], ['wait', 2], ['again']] },
     after: {
       0: { people: { elster: { floor: 'ug', x: 520, y: 128, dir: 1 } }, play: { mueller: [['pose', 'push'], ['wait', 2.4], ['emote', 'sweat', 2], ['wait', 2], ['face', -1], ['pose', 'shrug']], elster: [['wait', 2.6], ['to', 566, 128], ['face', 1], ['emote', '!', 2], ['wait', 1.4], ['say', 1.4], ...runTo(470, 128, 60)] }, view: { x: 600, z: 1.8, y: 108 } },
       1: { things: [thing('dead', 'ug', 626, 121, { late: 1.4, lasts: 2.4 })], play: { mueller: [['face', 1], ['pose', 'type', 'laptop'], ['wait', 2], ['pose', 'idle', null], ['face', -1]], kevin: [['wait', 2.4], ['pose', 'idle'], ['stand'], ['go', -6, 2], ['pose', 'cheer'], ['wait', 1.6], ['pose', 'idle']] } },
@@ -158,7 +158,7 @@ export const ACTS_SERVER = {
   },
   // in tears between the warm racks, with a bottle
   srv_bernd_1: {
-    play: { bernd: [['ground'], ['pose', 'drink', 'bottle'], ['wait', 1.6], ['pose', 'idle', 'bottle'], ['say', 2.6], ['emote', 'sad', 3], ['wait', 2], ['again']] },
+    play: { bernd: [['huddle'], ['pose', 'drink', 'bottle'], ['wait', 1.6], ['pose', 'idle', 'bottle'], ['say', 2.6], ['emote', 'sad', 3], ['wait', 2], ['again']] },
     after: {
       0: { play: { bernd: [['wait', 1.6], ['pose', 'drink', 'can'], ['wait', 1.6], ['emote', '!', 1.6], ['stand'], ['pose', 'cheer', null], ['say', 1.6], ['speed', 80], ['go', -60], ['go', 10], ['go', -60], ['go', 0], ['pose', 'cheer']], mueller: [['gest', 'show', 1.6, 'can'], ['wait', 3], ['emote', 'sweat', 2]] } },
       1: { play: { mueller: [['ground'], ['pose', 'drink', 'bottle'], ['wait', 2], ['pose', 'idle', null], ['say', 2.4], ['wait', 3], ['again']], bernd: [['pose', 'drink', 'bottle'], ['wait', 1.4], ['pose', 'idle', 'bottle'], ['wait', 2.6], ['say', 2.4], ['emote', 'heart', 2.4], ['again']] } }

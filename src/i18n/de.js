@@ -477,6 +477,7 @@ export const de = {
     'stage.mail.subject':          'Betreff:',
     'stage.watch.tour':            'Rundgang',
     'stage.watch.back':            'Zurück zur Arbeit',
+    'stage.watch.backGala':        'Zurück zur Gala',
     'stage.watch.floors':          'Stockwerke',
     'stage.watch.lift':            'im Aufzug',
     'stage.watch.stairs':          'im Treppenhaus',

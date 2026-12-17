@@ -56,7 +56,7 @@
             <button type="button" class="px-room" class:on={now.auto} aria-pressed={!!now.auto}
                     onclick={() => engine.stageWatch({ auto: true })}>{t('stage.watch.tour')}</button>
             <button type="button" class="px-go px-back" onclick={() => engine.stageWatch(null)}>
-                <span>{t('stage.watch.back')}</span>
+                <span>{state.isPartyMode ? t('stage.watch.backGala') : t('stage.watch.back')}</span>
                 {#if state.showHotkeys}<kbd class="px-key">ESC</kbd>{/if}
             </button>
         </div>
