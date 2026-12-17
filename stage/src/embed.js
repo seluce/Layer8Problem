@@ -305,6 +305,11 @@ export const WATCH_PACE = 6, WATCH_LEAD = 45;
 // is not waited for: the minutes go by quickly, and some more are lent.
 export const WATCH_SKIP = 0.4, WATCH_SKIP_LEAD = 120;
 const ROOM_AIR = 34;
+// The roof has no ceiling to show, but the company's name stands over it, lit
+// from dusk on (render/roof.js): looking round up there, the camera looks this
+// much higher than on a floor with one above it.
+export const ROOF_SKY = 26;
+const lookY = (floor, y) => worldY(floor, floor === 'roof' ? y - ROOF_SKY : y);
 let stageWatching = null;             // { who } or { floor, room } or { auto }, and `ahead`
 
 /** Where somebody is right now, on any floor, or null while a lift or the
@@ -343,7 +348,7 @@ export function watchStage(how) {
   if (how.floor) {
     const [id, a, b] = how.room ? roomOn(how.floor, how.room) : roomOn(how.floor, roomAt(how.floor, cam.x));
     stageWatching.room = id;
-    const to = [(a + b) / 2, worldY(how.floor, 106), Math.min(1.5, 320 / (b - a + ROOM_AIR))];
+    const to = [(a + b) / 2, lookY(how.floor, 106), Math.min(1.5, 320 / (b - a + ROOM_AIR))];
     if (floorOfY(cam.y) === how.floor && !setAt(cam.y) && Math.abs(to[0] - cam.x) < 420) setCam(...to, 3.2); else cut(() => setCam(...to, 2.5, true));
   } else stageWatchStep(0, true);
 }
@@ -370,7 +375,7 @@ function stageWatchStep(dt, fresh = false) {
     return;
   }
   if (fade.dir > 0) return;
-  const to = [Math.max(60, Math.min(WW - 60, at.p.x + at.p.dir * 18)), worldY(at.floor, 110), 1.15];
+  const to = [Math.max(60, Math.min(WW - 60, at.p.x + at.p.dir * 18)), lookY(at.floor, 110), 1.15];
   if (fresh || w.floor !== at.floor) { w.floor = at.floor; director.follow = at.p; cut(() => setCam(...to, 2.5, true)); return; }
   director.follow = at.p;
   setCam(...to, 1.8);

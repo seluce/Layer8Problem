@@ -200,6 +200,25 @@ const STAGE_VOICES = {
     alarm: (ctx, t, v) => {
         for (let i = 0; i < 6; i++) held(ctx, t + i * 0.42, { wave: 'sawtooth', freq: 650, to: 1300, dur: 0.4, peak: 0.03 * v, release: 0.05 });
     },
+    // GlobalCorp FM's mast on the roof: a burst of radio static, crackling,
+    // and a whistle sliding through it.
+    static: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.55, freq: 2200, q: 0.6, peak: 0.17 * v, attack: 0.02 });
+        for (const [dt, f] of [[0.04, 3000], [0.12, 1800], [0.21, 4200], [0.3, 2600], [0.42, 3400]]) burst(ctx, t + dt, { dur: 0.012, freq: f, q: 2, peak: 0.2 * v });
+        held(ctx, t + 0.08, { wave: 'sine', freq: 1700, to: 2300, dur: 0.36, peak: 0.016 * v, release: 0.08 });
+    },
+    // An air-conditioning unit: its relay clicks, the fan runs up, hums, and runs down.
+    hvac: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.03, freq: 1400, q: 3, peak: 0.12 * v });
+        burst(ctx, t + 0.02, { dur: 2.6, filter: 'lowpass', freq: 300, to: 1100, peak: 0.075 * v, attack: 0.8 });
+        held(ctx, t + 0.02, { wave: 'triangle', freq: 48, to: 96, dur: 2.2, peak: 0.04 * v, release: 0.7 });
+    },
+    // A fingernail on the ashtray's metal bowl.
+    tink: (ctx, t, v) => {
+        ring(ctx, t, { freq: 2650, dur: 0.35, peak: 0.08 * v });
+        ring(ctx, t, { freq: 3980, dur: 0.18, peak: 0.03 * v });
+        burst(ctx, t, { dur: 0.01, freq: 5000, q: 2, peak: 0.08 * v });
+    },
 };
 
 /** The names the stage may hand back for a poked thing. pokes.test.mjs checks them. */

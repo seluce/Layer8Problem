@@ -167,6 +167,26 @@ check('who has full hands rides, and so does who has four floors to go', () => {
   for (let d = 0; d < 5; d++) assert.ok(WEEK[d].rodeLift.has('courier') === (d === 1 || d === 3) && WEEK[d].rodeLift.has('cleaner') && WEEK[d].rodeLift.size >= 4, `day ${d}: ${[...WEEK[d].rodeLift]}`);
 });
 
+// ---------- a smoke break ----------
+check('a smoke break is drags between waits, and lasts as long as the stop says', () => {
+  for (const minutes of [3, 8, 9, 12]) {
+    const steps = G.puffs(minutes, 'idle', 'cigarette', 1);
+    assert.equal(Math.round(steps.filter(s => s[0] === 'wait').reduce((t, s) => t + s[1], 0) * 1000), minutes * 1000, `${minutes} minutes`);
+    const drags = steps.filter(s => s[0] === 'pose' && s[1] === 'drink');
+    assert.ok(drags.length >= Math.floor(minutes / 3), `${drags.length} drags in ${minutes} minutes`);
+    assert.ok(steps.filter(s => s[0] === 'pose').every(s => s[2] === 'cigarette' && s[3] === 1 && s[4] === false), 'a drag puts the cigarette down or steps aside');
+  }
+  const stop = G.stopSteps(WK.WALKERS.bernd, 'roof', ['smokers', 9, 'idle', 'cigarette', { dx: -8, dir: 1, smokes: true }], false);
+  assert.ok(stop.some(s => s[0] === 'pose' && s[1] === 'drink' && s[2] === 'cigarette'), 'the stop does not smoke');
+  assert.ok(!G.stopSteps(WK.WALKERS.bernd, 'roof', ['smokers', 9, 'idle', 'cigarette', { dx: -8, dir: 1 }], false).some(s => s[1] === 'drink'), 'without smokes it does');
+});
+{
+  day(1); until(600);
+  const b = WK.WALKERS.bernd, poses = new Set();
+  let n = 0; while (env.time < 680 && n++ < 60000) { update(0.05); if (b.floor === 'roof' && b.visible && !b.path.length && b.prop === 'cigarette') poses.add(`${b.pose}:${b.prop}`); }
+  check('Bernd smokes on the roof in the morning, the cigarette in his hand, now and then at his mouth', () => assert.deepEqual([...poses].sort(), ['drink:cigarette', 'idle:cigarette'], [...poses].join()));
+}
+
 // ---------- the lift out of order ----------
 {
   // the technician's day: the sign hangs on the IT floor's lift (week/calendar.js)
@@ -477,7 +497,8 @@ check('every scene that brings a guest on finds exactly one of them, whatever th
   check('the next morning, the story not told yet, he comes in to the water dispenser', () => assert.ok(runUntil(() => at(lurk), 400)));
   stage.startDay({ dayIndex: 3, storyFlags: { path_juergen_listen: 2 }, seen: ['cof_juergen_2b'] }); stage.endDay();
   check('told on an earlier day, to his own place', () => assert.ok(runUntil(() => at(own), 400)));
-  day(1); until(600);
+  // late in the morning, when no round of his falls into the half minute
+  day(1); until(680);
   open('coffee', 'cof_juergen_1');
   stage.event('answer', 'cof_juergen_1', { pool: 'coffee', index: 0 });
   close('cof_juergen_1');

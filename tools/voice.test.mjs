@@ -19,7 +19,7 @@ const flag = (n, d) => { const h = args.find(a => a.startsWith(`--${n}=`)); retu
 const LANG = flag('lang', 'de');
 
 const { sha1Hex, voiceHash } = await import('../src/engine/sha1.js');
-const { collectEntries, collectRadio, TERMINAL, MAIL_POOL, SPOKEN_KEYS, SPOKEN_LISTS, CHRONICLE, fileFor, spokenForm, oneCallPerText } = await import('./voice-text.mjs');
+const { collectEntries, collectRadio, TERMINAL, MAIL_POOL, SPOKEN_KEYS, SPOKEN_LISTS, CHRONICLE, fileFor, spokenForm, trialSpelling, oneCallPerText } = await import('./voice-text.mjs');
 
 let passed = 0;
 const ok = async (name, fn) => {
@@ -372,6 +372,33 @@ await ok(`"IT" is sent as the English letters in German and left alone elsewhere
         assert.equal(spokenForm('Ask IT. The IT department.', 'en'), 'Ask IT. The IT department.');
     }
     for (const e of written) assert.ok(!/Ei-Ti/.test(e.src), `${e.key} has the respelling in its PROSE`);
+});
+
+await ok('a voice set\'s own spelling takes the place of the language\'s, for that set alone', () => {
+    // GlobalCorp FM's presenters read "Ei-Ti" wrongly (16.12.2026): a set may
+    // spell a word its own way, and a trial tries candidates before one is set.
+    const line = LANG === 'de' ? 'Die IT-Abteilung, die IT, MITTAG und das Rack.' : 'The IT department and the rack.';
+    const narrator = spokenForm(line, LANG);
+    assert.match(spokenForm(line, LANG, 'narrator', trialSpelling('IT:IT')), /\bIT\b/, 'a candidate as written was respelled all the same');
+    assert.equal(spokenForm(line, LANG, 'fm', trialSpelling('IT:Ai-Ti')), narrator.replace(/Ei-Ti/g, 'Ai-Ti').replace(/\bIT\b/g, 'Ai-Ti'));
+    assert.match(spokenForm(line, LANG, 'fm', trialSpelling('IT:Ai-Ti')), /MITTAG|rack/, 'the candidate reached into a word');
+    if (LANG === 'de') assert.match(spokenForm(line, LANG, 'fm', trialSpelling('IT:IT')), /Räck/, 'the other rules went with it');
+    assert.throws(() => spokenForm(line, LANG, 'tv'), /unknown voice set/);
+    for (const bad of ['IT', 'IT:', ':x', 'I T:x']) assert.throws(() => trialSpelling(bad), /--spell/, bad);
+});
+
+await ok('a candidate spelling is for a trial only, and each one hears itself', async () => {
+    const { spawnSync } = await import('node:child_process');
+    const env = { ...process.env }; delete env.ELEVENLABS_API_KEY;
+    const run = (...a) => spawnSync(process.execPath, ['tools/make-audio.mjs', '--set=fm', `--lang=${LANG}`, '--dry-run', ...a], { cwd: ROOT, env, encoding: 'utf8' });
+    const real = run('--spell=IT:IT');
+    assert.notEqual(real.status, 0, 'the real run took a candidate');
+    assert.match(real.stderr, /--spell is for a trial/);
+    const outOf = r => r.stdout.match(/out\s+(\S+)/)?.[1];
+    const a = run('--trial=probe', '--key=fm_alert_boss_asks', '--spell=IT:IT'), b = run('--trial=probe', '--key=fm_alert_boss_asks', '--spell=IT:Ai-Ti');
+    assert.equal(a.status, 0, a.stderr); assert.equal(b.status, 0, b.stderr);
+    assert.notEqual(outOf(a), outOf(b), 'two candidates write into one folder');
+    assert.ok(outOf(a).startsWith('voice/trial/probe/'), outOf(a));
 });
 
 await ok('a break is sent as a space and emphasis as nothing', () => {

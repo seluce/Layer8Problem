@@ -26,6 +26,7 @@ import { mopView } from '../sim/mopping.js';
 import { markItems, replacedPieces } from './marks.js';
 import { momentsOn } from './moments.js';
 import { glossFloor, onFeet } from './gloss.js';
+import { roofItems, roofLights } from './roof.js';
 
 // The world canvas: the building, with the IT floor's canvas laid into its
 // band and every other floor's live layer drawn over it. Only what the
@@ -134,6 +135,8 @@ export function drawFloorLive(f, t) {
   // and what goes on there between two scenes, in the game (sim/goings.js)
   items.push(...(hooks.goingItems?.(f, t) ?? []));
   if (f === 'eg') items.push([0, () => drawTimeClock()]);
+  // the sign lit from dusk on, and GlobalCorp FM's mast (render/roof.js)
+  if (f === 'roof') items.push(...roofItems(t));
   // the light in room 1.14, on the wall behind whoever passes
   if (f === 'og1') items.push([0, () => room114(t)]);
   // rain down the glass and through the open walls, and in front of all on the roof
@@ -264,6 +267,7 @@ export function houseLights(v, t = 0) {
     for (const l of hooks.pokeLights?.(f, t) ?? []) lamps.push({ ...l, y: worldY(f, l.y) });
     if (f === 'ug' && RACK_GLOW[ACT.shows.racks] !== null) for (const x of RACK_X) lamps.push({ x: x + 13, y: worldY(f, 92), r: 24, cut: 0.45, glow: 0.12, c: RACK_GLOW[ACT.shows.racks] ?? '93,255,138' });
     if (f === 'og1') lamps.push({ x: ROOM_114.x + 13, y: worldY(f, 110), r: 26, cut: 0.6, glow: 0.2, c: '255,226,150' });
+    if (f === 'roof') for (const l of roofLights(t)) lamps.push({ ...l, y: worldY(f, l.y) });
   }
   return lamps;
 }

@@ -4,10 +4,11 @@ import { INK } from '../art/sprites.js';
 import { SITE_THINGS } from '../art/site.js';
 import { depthOf, drawChar, drawEmote } from '../art/figures.js';
 import { lrect } from '../art/furniture.js';
+import { drawPigeon } from './moments.js';
 
 // The pictures of what goes on in the house between two scenes
 // (sim/goings.js): the parcel van, the parcels where they lie, the boss's
-// golf ball, and the people of its own. The game hands this to the house's
+// golf ball, Egon's pigeons on the roof, and the people of its own. The game hands this to the house's
 // painter as hooks.goingItems (src/embed.js), drawn among the furniture of
 // each floor like a scene's things.
 
@@ -38,6 +39,19 @@ export function goingItems(floor, t) {
   if (floor === 'og5' && golf) {
     for (const x of golf.lying) items.push([GREEN.y + 1, () => drawBall(x)]);
     if (golf.ball && !golf.ball.sunk) items.push([GREEN.y + 1, () => drawBall(golf.ball.x)]);
+  }
+  const feed = GOINGS.feed;
+  if (floor === 'roof' && feed) {
+    for (const c of feed.crumbs) items.push([c.y, () => lrect(c.x, c.y, 2, 1, '#f1e4b6')]);
+    feed.birds.forEach((b, i) => {
+      if (b.t < 0) return;
+      const x = Math.round(b.x), y = Math.round(b.y), up = Math.round(b.up), flying = up > 0;
+      items.push([b.y + 0.3, () => {
+        // its shadow on the deck while it is in the air
+        if (flying) lrect(x - 2, y, 5, 1, `rgba(20,24,32,${Math.max(0.05, 0.3 - up / 300).toFixed(2)})`);
+        drawPigeon(x, y - up, b.dir, flying ? Math.floor(t * 10 + i) % 2 + 1 : 0, b.st === 'peck' && Math.floor(t * 4 + i) % 2 === 0);
+      }]);
+    });
   }
   for (const p of goingPeople()) if (p.floor === floor) items.push([depthOf(p) + (p.sit ? 0 : 0.2), () => drawChar(p, t)], [998, () => { if (p.emote && p.head) drawEmote(p.head[0], p.head[1], p.emote, p.emoteAge); }]);
   return items;

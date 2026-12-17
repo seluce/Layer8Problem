@@ -9,7 +9,7 @@ import { run, takenHold } from './life.js';
 import { AWAY, CAB, DAYTIME, HOME, HOUSE, STANDS, goHome, goUp, homePlace, nextCall, planTo } from './offstage.js';
 import { WALKERS, WALKONS, inScene } from './walkons.js';
 import { GALA, galaAct, galaSpot, markGala, standAtGala } from './gala.js';
-import { guestsAside, guestsBack, leaveHouse, releaseGuest, takeGuest } from './guests.js';
+import { guestsAside, guestsBack, leaveHouse, releaseGuest, takeGuest, walkOutTogether } from './guests.js';
 
 // Putting an event where it happens (PLAN.md, step 3).
 //
@@ -389,6 +389,7 @@ export function closeScene() {
     w.on = false; w.pose = 'idle';
     if (pair?.includes(w.walkOn)) leaveHouse(w, w.walkOn === pair[0]); else releaseGuest(w);
   }
+  if (pair && WALKERS[pair[0]].round && WALKERS[pair[1]].round) walkOutTogether(WALKERS[pair[0]], WALKERS[pair[1]]);
   guestsBack();
   if (!SCENE.id && !SCENE.people.length && !SCENE.aside.length) return;
   for (const e of SCENE.people) releaseFromScene(e);

@@ -1,13 +1,14 @@
 import { rng } from '../core/util.js';
 import { hooks } from '../core/hooks.js';
 import { WW, phase } from './world.js';
-import { PLACES } from './places.js';
+import { BENCH, PLACES } from './places.js';
 import { S, env } from './state.js';
-import { AWAY, CAB, HOME, HOUSE, STANDS, nextCall, onStream, planTo, stepHousePerson } from './offstage.js';
+import { AWAY, CAB, HOME, HOUSE, STANDS, goHome, nextCall, onStream, planTo, stepHousePerson } from './offstage.js';
 import { EVERY, atLeisure, begin, chatTogether, heldNow, stepsFor } from './everyday.js';
 import { SCENE } from './scene.js';
 import { GALA } from './gala.js';
 import { momentNow } from './moments.js';
+import { WEATHER } from './weather.js';
 
 // What happens in the house while nobody needs it: the parcel van at the
 // door, Gabi signing for it and stacking the parcels in her corner, Egon
@@ -32,7 +33,7 @@ import { momentNow } from './moments.js';
 // (stepHousePerson) and ride its lift, on goDice, so the house's dice stay
 // the house's. render/goings.js draws them, through hooks.goingItems.
 
-export const GOINGS = { on: false, clock: 0, post: null, round: null, golf: null, visit: null, pile: 0, corner: 0, dropped: [], next: {}, count: {}, log: [] };
+export const GOINGS = { on: false, clock: 0, post: null, round: null, golf: null, visit: null, feed: null, pile: 0, corner: 0, dropped: [], next: {}, count: {}, log: [] };
 let goDice = rng(1);
 const spell = (a, b) => a + goDice() * (b - a);
 const oneOf = list => list[Math.floor(goDice() * list.length)];
@@ -55,7 +56,8 @@ export const GOING_DAY = {
   post: { most: 1, from: 545, to: 830, first: [25, 120], gap: [999, 999] },
   round: { most: 3, from: 480, to: 975, first: [20, 70], gap: [20, 70] },
   golf: { most: 2, from: 600, to: 990, first: [40, 200], gap: [180, 420] },
-  visit: { most: 2, from: 570, to: 950, first: [60, 260], gap: [200, 480] }
+  visit: { most: 2, from: 570, to: 950, first: [60, 260], gap: [200, 480] },
+  feed: { most: 1, from: 712, to: 800, first: [10, 90], gap: [999, 999] }
 };
 /** The longest any of them may take, in seconds, before it is wound up. */
 export const GOING_MOST = 300;
@@ -67,7 +69,7 @@ export const goingSeed = everySeed => (everySeed ^ 0x2545f491) >>> 0;
 export function resetGoings(seed = Math.floor(Math.random() * 2 ** 31)) {
   goDice = rng(seed);
   for (const p of OWN) offStage(p);
-  Object.assign(GOINGS, { on: true, clock: 0, post: null, round: null, golf: null, visit: null, pile: 0, corner: 0, dropped: [], next: {}, count: {}, log: [] });
+  Object.assign(GOINGS, { on: true, clock: 0, post: null, round: null, golf: null, visit: null, feed: null, pile: 0, corner: 0, dropped: [], next: {}, count: {}, log: [] });
   for (const [k, d] of Object.entries(GOING_DAY)) GOINGS.next[k] = spell(...d.first);
 }
 function offStage(p) {
@@ -223,6 +225,8 @@ function afterPutt(golf, p) {
 // fetch them, and they talk at the host's desk. The boss is visited by his
 // son; everybody else by somebody nobody else knows.
 export const HOSTS = ['lena', 'chantal', 'markus', 'elster', 'tobias', 'clerk2', 'hrclerk', 'torben', 'wichtig'];
+/** The middle of the bench in the reception the visitor waits on (art/floors.js). */
+export const VISIT_BENCH = 497;
 export const VISITOR_LOOKS = [['visitor', 'flowers'], ['oma', 'cake'], ['visitor', 'bag'], ['friend', 'flowers'], ['friend', null]];
 function beginVisit(gabi) {
   const hosts = HOSTS.filter(id => atDesk(id) && HOME[id] && PLACES[HOME[id]].floor !== 'og2');
@@ -258,7 +262,7 @@ function stepVisit() {
   }
   if (v.step === 'bench') {
     v.step = 'waits';
-    VISITOR.plan = [['walk', 497, 130], ['pose', 'idle', v.gift, 1, true], ['do', () => { if (v.step === 'waits') v.step = 'fetch'; }]];
+    VISITOR.plan = [['walk', VISIT_BENCH, BENCH.sit], ['pose', 'idle', v.gift, 1, true], ['do', () => { if (v.step === 'waits') v.step = 'fetch'; }]];
     return;
   }
   if (v.step === 'greet' && v.talk?.over) {
@@ -276,6 +280,119 @@ function leave(v) {
   VISITOR.plan = [['wait', 0.6], ...(VISITOR.floor === 'eg' ? [] : planTo(VISITOR, 'entrance').slice(0, -1)), ['walk', 540, 134], ['walk', WW + 24, 132], ['do', () => { GOINGS.visit = null; }], ['hide', 'out']];
 }
 
+// ---------- Egon and the pigeons ----------
+// Egon has no table in the canteen (sim/offstage.js LUNCH has no line for
+// him): at noon he takes his sandwich up to the roof, sits down on the
+// smokers' bench, and the crusts go to the pigeons. They come in from the
+// sky with the first handful, walk from crumb to crumb and peck, and once
+// he has gone and nothing is left they fly off again. Not in the rain: the
+// one thing of the goings that reads the sky (sim/weather.js), and it reads
+// it only to stay indoors.
+/** Where he sits, how many birds come, the share of days he stays in anyway,
+ *  how long he eats first, how many handfuls and the seconds between them,
+ *  and the stretch of deck in front of the bench the crumbs land on. */
+export const FEED = { bench: { x: 409, y: BENCH.sit }, birds: [3, 5], skips: 0.2, eat: [5, 8], throws: [3, 5], gap: [4, 8], area: [366, 402, 134, 146] };
+/** A pigeon's ways: walking pace, a peck, a look round; how high and how far
+ *  off it flies in from and away to - out of the picture, which looks up to
+ *  the sign on the roof (src/embed.js ROOF_SKY) - and the seconds without a
+ *  crumb before it gives up. */
+export const BIRD = { walk: 9, peck: [0.7, 1.4], look: [0.8, 2.4], high: 160, fly: [1.8, 2.6], away: [100, 160], idle: 12 };
+const FEEDS = 'feeds';
+function beginFeed() {
+  const w = atLeisure('egon');
+  if (!w || w.own) return false;
+  if (WEATHER.now === 'rain' || goDice() < FEED.skips) return 'skip';
+  const feed = GOINGS.feed = { since: GOINGS.clock, crumbs: [], birds: [], n: FEED.birds[0] + Math.floor(goDice() * (FEED.birds[1] - FEED.birds[0] + 1)), thrown: 0, seated: false, landed: false, leaving: false, left: false, lastCrumb: 0 };
+  const throws = FEED.throws[0] + Math.floor(goDice() * (FEED.throws[1] - FEED.throws[0] + 1));
+  // the mark stays in his plan until he gets up again (feeding below)
+  const mine = ['do', () => {}, FEEDS];
+  const steps = [['go', 'smokers'], ['at', FEED.bench.x, FEED.bench.y], ['pose', 'idle', 'bread', -1, true], ['do', () => { feed.seated = true; }],
+    ['hands', 'drink', 'bread'], ['wait', spell(...FEED.eat)]];
+  for (let i = 0; i < throws; i++) steps.push(['hands', 'reach', 'bread'], ['do', () => throwCrumbs(feed)], ['wait', 0.7], ['hands', i ? 'drink' : 'idle', 'bread'], ['wait', spell(...FEED.gap)]);
+  steps.push(['hands', 'idle', null], ['emote', 'heart'], ['wait', 1.4], mine, ['do', () => leaveBench(feed)], ['home']);
+  if (!begin('egon', 'pigeons', steps, w)) { GOINGS.feed = null; return false; }
+  return true;
+}
+/** Whether Egon is still on his way to the bench or on it: the mark is the
+ *  step before he gets up, so it is in his plan until then. */
+const feeding = p => p.plan.some(st => st[2] === FEEDS);
+function throwCrumbs(feed) {
+  if (GOINGS.feed !== feed) return;
+  const [x0, x1, y0, y1] = FEED.area;
+  for (let i = 2 + Math.floor(goDice() * 2); i > 0; i--) feed.crumbs.push({ x: Math.round(spell(x0, x1)), y: Math.round(spell(y0, y1)) });
+  feed.thrown++; feed.lastCrumb = GOINGS.clock;
+  // the first handful brings them; a late one comes with the third
+  if (feed.thrown === 1) { let at = 0.4; for (let i = 0; i < feed.n; i++) { flyIn(feed, at); at += spell(0.5, 2.5); } }
+  if (feed.thrown === 3) flyIn(feed, spell(0.5, 2));
+}
+function flyIn(feed, after) {
+  const [x0, x1, y0, y1] = FEED.area, side = goDice() < 0.5 ? -1 : 1, x = spell(x0, x1), y = spell(y0, y1);
+  feed.birds.push({ st: 'in', t: -after, dur: spell(...BIRD.fly), fx: x + side * spell(...BIRD.away), tx: x, x, y, up: BIRD.high, dir: -side, aim: null, wait: 0 });
+}
+/** He gets up: whoever pecks right at his feet hops off a little. */
+function leaveBench(feed) {
+  if (GOINGS.feed !== feed || feed.leaving) return;
+  feed.leaving = true;
+  for (const b of feed.birds) if (b.st !== 'in' && b.st !== 'off' && Math.abs(b.x - FEED.bench.x) < 22) Object.assign(b, { st: 'hop', t: 0, fx: b.x, tx: b.x - 12, dir: -1 });
+}
+const nearest = (b, crumbs) => crumbs.reduce((m, c) => (!m || Math.hypot(c.x - b.x, c.y - b.y) < Math.hypot(m.x - b.x, m.y - b.y) ? c : m), null);
+function stepFeed(dt) {
+  const feed = GOINGS.feed;
+  if (!feed) return;
+  for (const b of feed.birds) {
+    b.t += dt;
+    if (b.t < 0) continue;
+    if (b.st === 'in') {
+      const k = Math.min(1, b.t / b.dur);
+      b.x = b.fx + (b.tx - b.fx) * k; b.up = BIRD.high * (1 - k) ** 1.6;
+      if (k >= 1) {
+        Object.assign(b, { st: 'walk', t: 0, up: 0 });
+        if (!feed.landed) { feed.landed = true; hooks.glance?.({ floor: 'roof', x: FEED.bench.x - 18, lookY: 104, lookZ: 1.7, lookHold: 12 }); }
+      }
+    } else if (b.st === 'hop') {
+      const k = Math.min(1, b.t / 0.5);
+      b.x = b.fx + (b.tx - b.fx) * k; b.up = 6 * 4 * k * (1 - k);
+      if (k >= 1) Object.assign(b, { st: 'look', t: 0, up: 0, wait: spell(...BIRD.look) });
+    } else if (b.st === 'walk') {
+      // to the nearest crumb, from the side it comes from: its beak reaches five pixels ahead
+      if (!b.aim || !feed.crumbs.includes(b.aim)) { b.aim = nearest(b, feed.crumbs); if (b.aim) b.side = b.aim.x >= b.x ? 1 : -1; }
+      if (!b.aim) { Object.assign(b, { st: 'look', t: 0, wait: spell(...BIRD.look) }); continue; }
+      const dx = b.aim.x - b.side * 5 - b.x, dy = b.aim.y - b.y, d = Math.hypot(dx, dy), s = BIRD.walk * dt;
+      if (Math.abs(dx) > 0.5) b.dir = dx > 0 ? 1 : -1;
+      if (d <= s) Object.assign(b, { x: b.aim.x - b.side * 5, y: b.aim.y, dir: b.side, st: 'peck', t: 0, wait: spell(...BIRD.peck) });
+      else { b.x += dx / d * s; b.y += dy / d * s; }
+    } else if (b.st === 'peck') {
+      if ((b.wait -= dt) > 0) continue;
+      feed.crumbs = feed.crumbs.filter(c => c !== b.aim);
+      Object.assign(b, { st: 'walk', t: 0, aim: null });
+    } else if (b.st === 'look') {
+      if ((b.wait -= dt) > 0) continue;
+      if (feed.crumbs.length) { b.st = 'walk'; continue; }
+      // nothing left: once he has gone, or nobody has thrown anything for a while, off they go
+      if (feed.leaving || GOINGS.clock - feed.lastCrumb > BIRD.idle) { const side = goDice() < 0.5 ? -1 : 1; Object.assign(b, { st: 'off', t: 0, fx: b.x, tx: b.x + side * spell(...BIRD.away), dir: side, dur: spell(...BIRD.fly) }); continue; }
+      Object.assign(b, { dir: goDice() < 0.5 ? -1 : 1, wait: spell(...BIRD.look) });
+    } else if (b.st === 'off') {
+      const k = Math.min(1, b.t / b.dur);
+      b.x = b.fx + (b.tx - b.fx) * k; b.up = BIRD.high * k ** 1.3;
+      if (k >= 1) b.gone = true;
+    }
+  }
+  feed.birds = feed.birds.filter(b => !b.gone);
+  const egon = HOUSE.egon;
+  if (feed.leaving && (egon.floor !== 'roof' || !egon.visible || heldNow(egon))) feed.left = true;
+  if (feed.left && !feed.birds.length) { GOINGS.feed = null; logGoing('feed:end'); }
+}
+/** Egon, by a scene on the roof: home at once if he is up there, and back
+ *  down to his seat if he is still on the stairs or on his way to them. */
+function egonOff() {
+  const p = HOUSE.egon, seat = PLACES[HOME.egon];
+  if (heldNow(p)) return;
+  if (p.floor === 'roof' && p.visible) { Object.assign(p, { floor: seat.floor, x: seat.x, y: seat.y, sit: !STANDS.has('egon'), dir: 1, pose: STANDS.has('egon') ? 'idle' : 'type', prop: null, plan: [], path: [], wait: 0 }); return; }
+  if (!feeding(p)) return;
+  if (p.state === 'stairs' && p.stairTo === 'roof') { p.stairTo = seat.floor; p.plan = goHome({ id: 'egon', floor: seat.floor }); }
+  else { p.path = []; p.prop = null; p.plan = goHome(p); }
+}
+
 // ---------- the scene has the last word ----------
 /** A scene opens on this floor: what of this stands there is wound up in
  *  the cut. Whoever of the house the scene did not take sits back down. */
@@ -283,6 +400,7 @@ export function endGoingsOn(floor) {
   if (floor === 'eg' && GOINGS.post) { offStage(POSTMAN); GOINGS.post = null; }
   const v = GOINGS.visit;
   if (v && VISITOR.state !== 'out' && VISITOR.floor === floor) { v.end = true; v.step = 'gone'; offStage(VISITOR); GOINGS.visit = null; }
+  if (floor === 'roof' && GOINGS.feed) { GOINGS.feed = null; egonOff(); }
   if (floor === 'og5' && GOINGS.golf) {
     GOINGS.golf = null;
     const p = HOUSE.wichtig, seat = PLACES.ceoSeat;
@@ -293,7 +411,7 @@ export function endGoingsOn(floor) {
 export function endGoings() {
   for (const p of OWN) offStage(p);
   if (GOINGS.visit) GOINGS.visit.end = true;
-  Object.assign(GOINGS, { on: false, post: null, round: null, golf: null, visit: null });
+  Object.assign(GOINGS, { on: false, post: null, round: null, golf: null, visit: null, feed: null });
 }
 /** Whoever it relied on was taken by a scene, or it has run too long. */
 function windUp() {
@@ -302,16 +420,18 @@ function windUp() {
   if (GOINGS.golf && !HOUSE.wichtig.plan.length) GOINGS.golf = null;
   if (GOINGS.round && (GOINGS.clock - GOINGS.round.since > GOING_MOST || !HOUSE.egon.plan.length)) GOINGS.round = null;
   if (GOINGS.post && GOINGS.clock - GOINGS.post.since > GOING_MOST) { offStage(POSTMAN); GOINGS.post = null; }
+  const feed = GOINGS.feed;
+  if (feed && !feed.leaving && (GOINGS.clock - feed.since > GOING_MOST || heldNow(HOUSE.egon) || !feeding(HOUSE.egon))) leaveBench(feed);
 }
 
 /** The step, from the everyday's hook (src/embed.js). */
 export function stepGoings(dt) {
-  if (GALA.on) { if (GOINGS.post || GOINGS.visit || OWN.some(p => p.state !== 'out')) endGoings(); return; }
+  if (GALA.on) { if (GOINGS.post || GOINGS.visit || GOINGS.feed || OWN.some(p => p.state !== 'out')) endGoings(); return; }
   for (const p of OWN) if (p.state !== 'out') {
     onStream(goDice, () => stepHousePerson(p, dt));
     if (p.talkTo && EVERY.clock >= p.talkTo) { p.talk = 0; p.talkTo = 0; }
   }
-  stepPost(dt); stepGolf(dt); stepVisit(); windUp();
+  stepPost(dt); stepGolf(dt); stepVisit(); stepFeed(dt); windUp();
 }
 /** The frame the player sees (src/embed.js stageFrame): the clock that
  *  decides, and what begins. */
@@ -324,6 +444,7 @@ export function tickGoings(dt) {
   if (GOINGS.pile > 0 && !GOINGS.post && GOINGS.clock >= GOINGS.next.stack) { if (stack()) delete GOINGS.next.stack; else later('stack', spell(4, 10)); return; }
   if (due('post') && !GOINGS.post) { const g = atDesk('gabi'); if (g) { beginPost(g); done('post'); } else later('post', spell(15, 40)); return; }
   if (due('round') && !GOINGS.round && GOINGS.corner > 0) { if (beginRound()) done('round'); else later('round', spell(10, 25)); return; }
+  if (due('feed') && !GOINGS.feed) { if (beginFeed()) done('feed'); else later('feed', spell(10, 25)); return; }
   if (due('golf') && !GOINGS.golf) { if (beginGolf()) done('golf'); else later('golf', spell(20, 60)); return; }
   if (due('visit') && !GOINGS.visit && VISITOR.state === 'out') { const g = atDesk('gabi'); if (g && beginVisit(g)) done('visit'); else later('visit', spell(30, 90)); }
 }

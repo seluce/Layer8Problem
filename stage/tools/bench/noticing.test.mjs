@@ -148,6 +148,8 @@ check('somebody of the IT floor goes and looks at the cake, and leaves it', () =
 morning();
 check('whoever comes close to Müller after the garlic wrinkles their nose', () => {
   stand('garlic');
+  // he may be on his way to the washroom when the morning is jumped to
+  assert.ok(until(240, () => seen('mueller') && !seen('mueller').p.path.length), `Müller not to be seen by ${env.time}`);
   const m = seen('mueller'), other = Object.values(CH).find(c => c.id !== 'mueller' && c.visible && !c.off);
   const was = { x: other.x, y: other.y };
   Object.assign(other, { x: m.p.x + 10, y: m.p.y, emote: null, emoteT: 0 });

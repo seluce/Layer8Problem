@@ -22,6 +22,9 @@ import { paintGala } from './gala.js';
 export const rgb = h => hexRgb(h);
 export const P = PLACES;
 export const fspan = (x0, x1, kind, a, b = a) => ({ x0, x1, kind, A: rgb(a), B: rgb(b) });
+/** Where the roof's machines stand: the two air-conditioning units and
+ *  GlobalCorp FM's mast. render/pokes.js and render/roof.js read them here. */
+export const ROOF = { hvac: [110, 186], mast: 760 };
 
 // a wall that is open air: the sky of the hour and the city behind it
 export function skyWall(x0, x1, ph, top = 18, bottom = G.base) {
@@ -62,7 +65,8 @@ export const STOREYS = {
       liftFrame(); box(450, 46, 46, 75, '#b5bcc4'); R(451, 47, 44, 3, '#9aa3ad'); stairDoor();
       // the floors are numbered by the OSI model's layers, and up here, where the people stand, is the eighth
       layerPlate(487, 8);
-      hvac(110); hvac(186); antenna(760); R(640, 112, 220, 2, '#6f757d');
+      for (const x of ROOF.hvac) hvac(x);
+      antenna(ROOF.mast); R(640, 112, 220, 2, '#6f757d');
       for (let x = 628; x < 690; x += 12) { box(x, 100, 10, 21, '#5c6474'); R(x + 2, 103, 6, 1, '#9aa3ad'); }
       railing(372, 452); railing(500, 596); ashtray(P.ashtray.x - 4); bench(394, 30);
       plantAt(578, 104);

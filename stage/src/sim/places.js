@@ -76,6 +76,11 @@ export const drawnRooms = floor => ROOMS[floor].filter(Array.isArray);
 export const roomAt = (floor, x) => { const d = drawnRooms(floor); return (d.find(r => x < r[2]) || d[d.length - 1])[0]; };
 
 export const og2 = (x, y) => ({ floor: 'og2', x, y });
+/** A bench as art/furniture.js bench() paints it: the top of its seat, and
+ *  where the feet of whoever sits on it stand. A sitting figure's thighs
+ *  begin 11 pixels above its feet (art/figures.js), so they rest on the seat;
+ *  sat at the y of the floor in front, people hovered before the bench. */
+export const BENCH = { seat: 108, sit: 119 };
 export const PLACES = {
   // the IT floor: kitchen
   fridge: og2(42, 124), fridgeMop: og2(56, 127), sink: og2(62, 125), coffee: og2(118, 124), coffeeSide: og2(92, 125), ktable: og2(168, 136),

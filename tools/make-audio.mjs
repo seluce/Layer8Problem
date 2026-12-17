@@ -21,6 +21,9 @@
  *   --model=<id>        override the configured model (for an A/B trial)
  *   --voice=<id>        read everything in this voice instead of the
  *                       configured one(s) (for an A/B trial)
+ *   --spell=<word>:<as>[,..]  send <word> as <as>, in a trial only: the
+ *                       candidates for a respelling, heard before one goes
+ *                       into SPOKEN_AS (--spell=IT:IT sends it as written)
  *   --same-text=<part>[,..]  a run of another language refuses pieces that
  *                       say word for word what the German tree says (an
  *                       untranslated block); this names the keys of lines
@@ -56,7 +59,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync, renameSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { fileFor, oneCallPerText, speakerFor, untranslatedPieces, voiceSet } from './voice-text.mjs';
+import { fileFor, oneCallPerText, sha, speakerFor, spokenForm, trialSpelling, untranslatedPieces, voiceSet } from './voice-text.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
@@ -79,6 +82,15 @@ const KEYS    = KEY ? KEY.split(',').map(k => k.trim()).filter(Boolean) : [];
 const LIMIT   = Number(flag('limit', '0')) || 0;
 const JOBS    = Math.max(1, Number(flag('jobs', '2')) || 2);
 const DRY     = has('dry-run');
+/**
+ * A respelling heard before it is decided. Only in a trial: the real run
+ * sends what the manifest recorded, and a candidate there would buy audio no
+ * checksum describes. Applied after the manifest is held against the tree,
+ * so the trial's own ledger books the candidate's spoken form.
+ */
+let SPELL;
+try { SPELL = trialSpelling(flag('spell', null)); } catch (err) { die(err.message); }
+if (SPELL.length && !TRIAL) die('--spell is for a trial: add --trial=<name>, one name per candidate.');
 const CONTEXT = has('context');
 
 const API = 'https://api.elevenlabs.io/v1';
@@ -273,6 +285,11 @@ if (drifted.length) {
       + '  Run npm run voice:manifest before generating, or audio is bought for text\n'
       + '  the manifest never recorded.');
 }
+if (SPELL.length) for (const e of entries) {
+    e.spoken = spokenForm(e.src, LANG, SET_NAME, SPELL);
+    e.spk = sha(e.spoken);
+    e.chars = e.spoken.length;
+}
 
 /**
  * The scene opening that belongs to a result, for previous_text. A result key
@@ -287,8 +304,12 @@ const openingFor = (key) => {
 
 // ------------------------------------------------------------------ the paths
 
-const OUT    = TRIAL ? `${ROOT}voice/trial/${TRIAL}` : `${ROOT}${SET.out(LANG)}`;
-const MASTER = TRIAL ? `${ROOT}voice/trial/${TRIAL}/master` : `${ROOT}${SET.master(LANG)}`;
+// A candidate of --spell gets a folder of its own inside the trial: the files
+// are named after the WRITTEN text, so two candidates in one folder would
+// overwrite each other, and the second would be all there is to hear.
+const CANDIDATE = SPELL.length ? `/${flag('spell', '').replace(/[^\p{L}\d.,:-]/gu, '_').replace(/[:,]/g, '_')}` : '';
+const OUT    = TRIAL ? `${ROOT}voice/trial/${TRIAL}${CANDIDATE}` : `${ROOT}${SET.out(LANG)}`;
+const MASTER = TRIAL ? `${ROOT}voice/trial/${TRIAL}${CANDIDATE}/master` : `${ROOT}${SET.master(LANG)}`;
 const LEDGER = `${MASTER}/ledger.json`;
 
 // A trial keeps its ledger inside its own folder, so it is isolated from the

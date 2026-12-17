@@ -2,7 +2,7 @@ import { hooks } from '../core/hooks.js';
 import { onFresh } from '../core/fresh.js';
 import { rng } from '../core/util.js';
 import { WW } from './world.js';
-import { LIFT_A, placeNamed, roomAt } from './places.js';
+import { BENCH, LIFT_A, placeNamed, roomAt } from './places.js';
 import { PEOPLE, env } from './state.js';
 import { inFront } from './ways.js';
 import { DAY, has } from '../week/calendar.js';
@@ -28,8 +28,9 @@ import { GALA } from './gala.js';
 // tools/bench/guests.test.mjs holds both.
 
 // ---------- the table ----------
-// A stop is [place, minutes, pose, prop, { dx, dy, dir, sit, emote, talk }]:
-// stand `minutes` at `place` (moved by dx, dy), with the hands in `pose`.
+// A stop is [place, minutes, pose, prop, { dx, dy, dir, sit, emote, talk, smokes }]:
+// stand `minutes` at `place` (moved by dx, dy), with the hands in `pose`;
+// `smokes` takes the hand to the mouth every few seconds (PUFF).
 // A round is { at, days, stops }: from the minute `at` on, the stops in turn.
 // A guest with a `home` is of the house: in at `in`, at home between the
 // rounds, out at `out` (null: stays the evening). A guest without one comes
@@ -39,6 +40,8 @@ export const MON = 0, TUE = 1, WED = 2, THU = 3, FRI = 4;
 export const roundAt = (minute, ...stops) => ({ at: minute, stops });
 export const onDays = (weekdays, r) => ({ ...r, days: weekdays });
 
+/** From the anteroom's place by the bench onto its seat (sim/places.js BENCH). */
+const ON_ANTE_BENCH = BENCH.sit - placeNamed('anteBench').y;
 export const ROUNDS = {
   // ----- from outside: one thing, and out again -----
   courier: { rounds: [
@@ -50,8 +53,8 @@ export const ROUNDS = {
   auditor: { carries: 'clipboard', days: [THU], rounds: [
     roundAt(628, ['meetingTable', 18, 'write', 'clipboard', { dx: 36, dy: -4, dir: -1 }], ['serverDoor', 8, 'inspect', 'clipboard', { dx: -8, emote: 'note' }])] },
   consultant: { carries: 'laptop', rounds: [
-    onDays([MON], roundAt(563, ['waiting', 5, 'look', 'laptop'], ['anteBench', 8, 'look', 'laptop', { sit: true }], ['ceoCarpet', 14, 'point', null, { dx: -20, talk: true }])),
-    onDays([WED], roundAt(843, ['anteBench', 6, 'look', 'laptop', { sit: true }], ['ceoCarpet', 12, 'show', 'laptop', { dx: -20, talk: true }]))] },
+    onDays([MON], roundAt(563, ['waiting', 5, 'look', 'laptop'], ['anteBench', 8, 'look', 'laptop', { sit: true, dy: ON_ANTE_BENCH }], ['ceoCarpet', 14, 'point', null, { dx: -20, talk: true }])),
+    onDays([WED], roundAt(843, ['anteBench', 6, 'look', 'laptop', { sit: true, dy: ON_ANTE_BENCH }], ['ceoCarpet', 12, 'show', 'laptop', { dx: -20, talk: true }]))] },
   vendor: { carries: 'folder', days: [TUE], rounds: [
     roundAt(818, ['waiting', 20, 'look', 'folder', { emote: '...' }], ['receptionDesk', 4, 'show', 'folder', { dx: -46, dy: -6, dir: 1, talk: true }])] },
   kowalski: { rounds: [
@@ -112,13 +115,16 @@ export const ROUNDS = {
     roundAt(688, ['canteenTable1', 22, 'wave', null, { dx: 26, sit: true, dir: -1, talk: true }])] },
   // reported to HR (srv_bernd_1), he is walked out and does not come back
   bernd: { goneAfter: 'path_bernd_snitch', in: 498, out: 1000, home: ['markusPrinter', 'look', 'paper', { dx: -8, dy: 8, dir: 1 }], rounds: [
+    // smokes on the roof with Jürgen, mid-morning and mid-afternoon
+    roundAt(612, ['smokers', 9, 'idle', 'cigarette', { dx: -8, dir: 1, smokes: true }]),
     // the one who warms fish in the microwave
     roundAt(716, ['micro', 9, 'inspect', null, { dx: 8, emote: 'heart' }]),
-    roundAt(905, ['smokers', 7, 'idle', null, { dx: -8, dir: 1 }])] },
+    roundAt(905, ['smokers', 9, 'idle', 'cigarette', { dx: -8, dir: 1, smokes: true }])] },
   juergen: { carries: 'mug', in: 520, out: 1015, home: ['og1.corridor', 'drink', 'mug', { dx: -12, dir: 1 }], rounds: [
     roundAt(552, ['coffee', 10, 'drink', 'mug', { dx: -4, dy: 2, dir: 1, talk: true }]),
+    roundAt(616, ['smokers', 8, 'idle', 'cigarette', { dx: 10, dir: -1, talk: true, smokes: true }]),
     roundAt(840, ['counter', 7, 'drink', 'mug', { dx: 30, dy: 6, dir: -1, talk: true }]),
-    roundAt(912, ['smokers', 8, 'idle', 'mug', { dx: 10, dir: -1, talk: true }])] },
+    roundAt(909, ['smokers', 9, 'idle', 'cigarette', { dx: 10, dir: -1, talk: true, smokes: true }])] },
   logistics: { carries: 'clipboard', in: 440, out: 1000, home: ['parking', 'write', 'clipboard', { dx: 30, dy: -8, dir: 1 }], rounds: [
     // never to the barrier itself: it stands at the picture's edge, and
     // whoever turns round there seems to have forgotten why they came
@@ -152,7 +158,7 @@ export function resetGuests() {
   for (const id of GUEST_IDS) {
     const r = ROUNDS[id], g = guestFigure(id);
     Object.assign(g, { round: false, state: 'out', plan: [], path: [], wait: 0, visible: true, inCab: false, sit: false, pose: 'idle', prop: null, talk: 0, emote: null,
-      aside: false, stairs: !GUEST_LIFT.has(id), homeIs: null });
+      aside: false, stairs: !GUEST_LIFT.has(id), homeIs: null, behind: null });
     const late = someMinutes(8);
     if (r.days && !r.days.includes(DAY)) continue;
     const tasks = r.rounds.filter(v => !v.days || v.days.includes(DAY)).map(v => ({ at: v.at + someMinutes(8), stops: v.stops })).sort((a, b) => a.at - b.at);
@@ -174,8 +180,22 @@ export function stopSteps(g, floor, [place, minutes, pose = 'idle', inHand = nul
   steps.push(['pose', pose, inHand || carries, o.dir || 0, !!o.sit, !stay && !o.sit]);
   if (o.emote) steps.push(['emote', o.emote]);
   if (o.talk) steps.push(['say', minutes]);
-  if (!stay) steps.push(['wait', minutes], ['pose', 'idle', carries]);
+  if (!stay) steps.push(...(o.smokes ? puffs(minutes, pose, inHand || carries, o.dir || 0) : [['wait', minutes]]), ['pose', 'idle', carries]);
   return steps;
+}
+/** A drag on the cigarette, and how long between two, in seconds: the
+ *  stop's minutes are spent between them, not added. */
+export const PUFF = { drag: 0.7, between: [1.6, 2.1, 2.6] };
+export function puffs(minutes, pose, inHand, dir) {
+  const out = [];
+  for (let left = minutes, i = 0; left > 0; i++) {
+    const a = Math.min(left, PUFF.between[i % PUFF.between.length]);
+    out.push(['wait', a]); left -= a;
+    if (left <= 0) break;
+    const d = Math.min(left, PUFF.drag);
+    out.push(['pose', 'drink', inHand, dir, false], ['wait', d], ['pose', pose, inHand, dir, false]); left -= d;
+  }
+  return out;
 }
 /** The way to a place, in the house's steps; before the lift each guest
  *  waits on a spot of their own, so that six of them are not one. */
@@ -202,14 +222,14 @@ export function homeSteps(g, floor, home) { g.homeIs = home; return stopSteps(g,
 
 export function comeIn(g) {
   Object.assign(g, { floor: 'eg', x: WW + 16, y: 132, dir: -1, visible: true, state: 'free', round: true, sit: false, pose: 'idle', prop: ROUNDS[g.walkOn].carries || null,
-    path: [], plan: [], wait: 0, inCab: false, emote: null, talk: 0 });
+    path: [], plan: [], wait: 0, inCab: false, emote: null, talk: 0, behind: null });
 }
 /** Out of the lift's books: whoever the scene or the evening takes away. */
 export function offTheLift(g) {
   for (const list of [CAB.queue, CAB.riders]) for (let i = list.length - 1; i >= 0; i--) if (list[i].p === g) list.splice(i, 1);
   g.inCab = false;
 }
-export function vanish(g) { offTheLift(g); Object.assign(g, { round: false, state: 'out', plan: [], path: [], wait: 0, visible: true, talk: 0, emote: null, sit: false, pose: 'idle', prop: null, aside: false }); }
+export function vanish(g) { offTheLift(g); Object.assign(g, { round: false, state: 'out', plan: [], path: [], wait: 0, visible: true, talk: 0, emote: null, sit: false, pose: 'idle', prop: null, aside: false, behind: null }); }
 
 /** Shown out of the house by an answer (sim/scene.js showOut): to the door
  *  from where the scene leaves them, both at once, so the step between them
@@ -218,8 +238,24 @@ export function vanish(g) { offTheLift(g); Object.assign(g, { round: false, stat
 export function leaveHouse(g, gone) {
   offTheLift(g);
   if (gone) delete TODAY[g.walkOn];
-  Object.assign(g, { round: true, state: 'free', sit: false, talk: 0, emote: null, emoteReal: false, prop: null, path: [], wait: 0, aside: false });
+  Object.assign(g, { round: true, state: 'free', sit: false, talk: 0, emote: null, emoteReal: false, prop: null, path: [], wait: 0, aside: false, behind: null });
   g.plan = leaveSteps(g, g.floor);
+}
+/** How near the one behind comes before he waits a moment. */
+export const OUT_STEP = 12;
+/** The two of leaveHouse: the one further from where both go first walks
+ *  behind the other and keeps the step. Each on a lane of his own, the one
+ *  behind cut a corner into the other whenever the dice fell that way - at
+ *  the turn to the door the one ahead goes down eight pixels and nothing on. */
+export function walkOutTogether(a, b) {
+  const first = a.plan[0], far = w => (first?.[0] === 'walk' ? Math.hypot(w.x - first[1], w.y - first[2]) : 0);
+  const [ahead, after] = far(a) <= far(b) ? [a, b] : [b, a];
+  after.behind = ahead;
+}
+/** Whether the one behind is too near the one ahead to take a step now. */
+export function keepsStep(g) {
+  const o = g.behind;
+  return !!o && o.round && o.visible && g.visible && o.state === 'free' && g.state === 'free' && o.floor === g.floor && Math.hypot(o.x - g.x, o.y - g.y) < OUT_STEP;
 }
 
 // ---------- one guest, one tick ----------
@@ -266,7 +302,8 @@ export function stepGuests(dt) {
     if (g.state === 'free' && !g.path.length && g.wait <= 0 && g.plan[0]?.[0] === 'say') g.talk = g.plan.shift()[1];
     if (g.talk > 0) g.talk = Math.max(0, g.talk - dt);
     const was = g.state, from = g.floor, waited = g.wait > 0, onTheWay = g.path.length > 0, upNext = g.plan[0];
-    onStream(guestRng, () => stepHousePerson(g, dt));
+    // walked out together: the one behind waits while he is a step from the other
+    if (!keepsStep(g)) onStream(guestRng, () => stepHousePerson(g, dt));
     // arrived at a stop where somebody stands already (the house took the stop's
     // pose in the same step): a step to the side first, then the pose again
     if (onTheWay && !g.path.length && upNext?.[0] === 'pose' && upNext[5] && g.plan[0] !== upNext) {

@@ -19,7 +19,7 @@ the repository root.
 | Coverage simulator | `npm run sim:coverage [days] [--runs=N] [--compare] [--lang=en]` | before every change to the DRAW, no gate |
 | Voice manifest | `npm run voice:manifest` / `npm run lint:voice` | after every change to TERMINAL prose, once audio exists |
 | Generation run | `npm run voice:audio -- [--trial=x] [--pool=p] [--limit=n]` | turns the manifest into audio; costs money, needs `ELEVENLABS_API_KEY` |
-| Radio run | `npm run voice:fm -- [--trial=x] [--voice=id] [--key=a,b]` | the same for GlobalCorp FM's spots, in a set of its own (7.2) |
+| Radio run | `npm run voice:fm -- [--trial=x] [--voice=id] [--key=a,b] [--spell=w:s]` | the same for GlobalCorp FM's spots, in a set of its own (7.2) |
 | Audio guard | `node tools/check-audio.mjs` | runs as `prebuild`; restores `public/audio/` from `docs/` so a build cannot drop it |
 | Music master | `npm run music:master [-- --cue=<id>] [-- --list]` | after a new take or a new cut; offline, ffmpeg only |
 | Test suites | `npm test` | before every delivery |
@@ -552,6 +552,23 @@ again. The useful shape is one pool in manifest order, so what comes out is a
 real play sequence rather than six pieces picked by hand: that is the only
 way to hear whether the voice holds ACROSS calls, which is the actual risk
 at a median of 171 characters a piece.
+
+### `--spell`: hearing a respelling before it is set
+
+```
+npm run voice:fm -- --trial=it --key=fm_alert_boss_asks,fm_ad_tickets --spell=IT:IT
+npm run voice:fm -- --trial=it --key=fm_alert_boss_asks,fm_ad_tickets --spell=IT:Ai-Ti
+```
+
+Sends a whole word as something else, in a trial only - a real run refuses
+it, since it would buy audio the manifest does not describe. Each candidate
+writes into a folder of its own inside the trial (`voice/trial/it/IT_Ai-Ti/`),
+because the files are named after the written text and a second candidate
+would overwrite the first. A candidate takes the place of the rule
+`SPOKEN_AS` has for the same word; `--spell=IT:IT` sends it as written. Once
+one is chosen it goes into `SPOKEN_AS`, or into `SPOKEN_AS_SET` when only one
+set's voices need it: GlobalCorp FM's presenters do not read a word the way
+the narrator does.
 
 ### `--context`, and why it is off
 

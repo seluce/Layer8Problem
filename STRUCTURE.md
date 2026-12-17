@@ -724,7 +724,10 @@ own, and never while a scene stands. Once a morning a parcel van backs up to
 the door, the driver brings two to four parcels to the desk and Gabi signs;
 she takes them to her corner, and Egon later puts one down beside a desk on
 each floor. Dr. Wichtig putts on his green, and now and then somebody gets a
-visitor, who asks at the desk, waits on the bench and is fetched. The
+visitor, who asks at the desk, waits on the bench and is fetched. On a dry
+day Egon eats his sandwich on the roof bench at lunch and throws the crusts:
+pigeons come down onto the deck, peck and fly off once he has gone (`FEED`,
+`BIRD`); it is the one thing of the house that reads the sky. The
 decisions follow the frame (`tickGoings`) and the walking the house's step
 (`stepGoings`), so a leap or a jump begins none. A scene on a floor winds up
 what plays there (`endGoingsOn`), and the end of the day all of it.
@@ -796,6 +799,19 @@ player watches, and after the people; nothing of it draws a die or writes the
 world. `stage/tools/bench/pokes.test.mjs` holds the sounds against the game's,
 the IT floor's things against the colours `art/rooms.js` paints there and the
 plants against the floors' pots.
+
+**The roof.** `stage/src/render/roof.js` draws what the roof shows of the day:
+the GlobalCorp sign lights up outside the day, its second O stuttering and
+going out on hashes of the clock (`SIGN_FLICKER`, no die), and the aerial
+blinks red at night and sends rings while a spot is on air (`W.radio`). The
+sign's numbers stand once, in `SIGN` (`art/building.js`), and the machines'
+and the mast's in `ROOF` (`art/floors.js`); the paint and the pokes both read
+them. Poked, the aerial crackles, a machine starts its fan (not the one the
+pigeons sit on) and the ashtray smoulders. Bernd and Jürgen go up for a smoke
+twice a day, rounds of `sim/guests.js` that take drags (`smokes`, `puffs()`).
+Looking around, the camera stands `ROOF_SKY` higher over the roof
+(`src/embed.js`), so the sign is in the picture; `pokes.test.mjs` holds that,
+the sign, the rings and the machines against their colours.
 
 **What an event tells is played.** While an event stands on the screen, its
 script runs behind it: the excavator comes for the hole, the raccoon sits on

@@ -33,10 +33,15 @@ const { GALA } = await import('../../src/sim/gala.js');
 const { MOMENTS, momentState } = await import('../../src/sim/moments.js');
 const MK = await import('../../src/traces/marks.js');
 const { STOREYS } = await import('../../src/art/floors.js');
-const { PLANTS } = await import('../../src/art/building.js');
 const { PLANT_PAL } = await import('../../src/art/sprites.js');
 const { drawBackground, paintInto } = await import('../../src/art/rooms.js');
 const P = await import('../../src/render/pokes.js');
+const R = await import('../../src/render/roof.js');
+const PL = await import('../../src/sim/places.js');
+const GO = await import('../../src/sim/goings.js');
+const GU = await import('../../src/sim/guests.js');
+const { INK } = await import('../../src/art/sprites.js');
+const { PLANTS, SIGN } = await import('../../src/art/building.js');
 const { KINDS, LIGHTS_FOR, STREAK_GAP, pokeItems, pokeLights, pokeThing, pokeables, pokedNow, resetPokes, thingAt } = P;
 const { view } = await import('../../src/render/live.js');
 const { gameStage, mountStage, playStage, stageHit, watchStage } = await import('../../src/embed.js');
@@ -153,6 +158,14 @@ check('a moment of the floor\'s own is not poked over: the copier coughing, the 
     Object.assign(momentState, { now: null });
   }
   quiet(); assert.equal(pokeThing('aquarium'), 'glass');
+  // the pigeons sit on the second machine of the roof, and only on that one
+  const birds = MOMENTS.find(x => x.id === 'pigeons');
+  Object.assign(momentState, { now: birds, start: momentState.clock - 0.5 });
+  resetPokes(); quiet();
+  assert.equal(pokeThing('hvac186'), null, 'the fan started under the pigeons');
+  assert.equal(pokeThing('hvac110'), 'hvac', 'the pigeons stopped the other machine too');
+  Object.assign(momentState, { now: null });
+  quiet(); assert.equal(pokeThing('hvac186'), 'hvac');
 });
 
 check('the boss\'s empty tank startles nobody, and the gala and B-OSS 1 take the cars away', () => {
@@ -193,6 +206,34 @@ check('each thing of the IT floor stands where art/rooms.js paints it', () => {
   }
 });
 
+check('each thing of the roof stands where art/floors.js paints it', () => {
+  painted.length = 0; paintInto(ctx); STOREYS.roof.paint('day'); paintInto(null);
+  const inside = (th, r) => r.x >= th.box[0] && r.y >= th.box[1] && r.x + r.w <= th.box[2] && r.y + r.h <= th.box[3];
+  const FOUND = {
+    mast: (th, r) => r.c === '#d94141' && r.w === 1 && r.h === 1 && r.y === th.box[1],
+    hvac: (th, r) => r.c === '#9aa3ad' && r.w * r.h >= 600,
+    ashtray: (th, r) => r.c === '#9aa3ad' && r.w >= 5 && r.h >= 3 && r.w * r.h < 60,
+  };
+  const roof = pokeables('roof').filter(t => t.kind !== 'plant');
+  assert.deepEqual(roof.map(t => t.kind).sort(), ['ashtray', 'hvac', 'hvac', 'mast']);
+  for (const th of roof) assert.ok(painted.some(r => FOUND[th.kind](th, r) && inside(th, r)), `${th.id} is not painted inside ${th.box}`);
+});
+
+check('whoever sits on a bench has its seat under him: Egon on the roof, the visitor, the anteroom', () => {
+  const { BENCH, placeNamed } = PL, ante = placeNamed('anteBench');
+  const dys = Object.values(GU.ROUNDS).flatMap(r => r.rounds.flatMap(v => v.stops)).filter(st => st[0] === 'anteBench' && st[4]?.sit).map(st => st[4].dy || 0);
+  assert.ok(dys.length, 'nobody sits in the anteroom');
+  const sitters = [['roof', GO.FEED.bench.x, GO.FEED.bench.y], ['eg', GO.VISIT_BENCH, BENCH.sit], ...dys.map(dy => ['og5', ante.x, ante.y + dy])];
+  // the thighs of a sitting figure, above its feet (art/figures.js)
+  const fig = readFileSync(new URL('../../src/art/figures.js', import.meta.url), 'utf8');
+  const thigh = Number(fig.slice(fig.indexOf('} else if (c.sit) {')).match(/put\(x - 4, Y - (\d+), 11, 5, INK\)/)[1]);
+  for (const [f, x, y] of sitters) {
+    painted.length = 0; paintInto(ctx); STOREYS[f].paint('day'); paintInto(null);
+    assert.ok(painted.some(r => r.c === INK && r.h === 3 && r.y === BENCH.seat && r.x <= x - 4 && r.x + r.w >= x + 7), `no bench seat under ${x} on ${f}`);
+    assert.equal(y - thigh, BENCH.seat, `on ${f} the thighs are at ${y - thigh}, the seat at ${BENCH.seat}`);
+  }
+});
+
 check('every plant a floor paints can be poked, and every plant to poke is painted', () => {
   const POT = PLANT_PAL.K;
   for (const [f, storey] of Object.entries(STOREYS)) {
@@ -224,6 +265,37 @@ check('a thing answers only while the player looks around, and a person in front
   const [hx, hy] = onScreen('og2', 446, 104);
   const home = stageHit(hx, hy);
   assert.ok(home && !home.thing, `outside watching the click found ${JSON.stringify(home)}`);
+});
+
+check('looking round the roof, the sign above it is in the picture', () => {
+  for (const room of ['roof_west', 'smokers', 'roof_east']) {
+    watchStage({ floor: 'roof', room }); run(4);
+    const v = view(), top = worldY('roof', SIGN.y);
+    assert.ok(top >= v.y0, `${room}: the sign's top at ${top}, the picture from ${Math.round(v.y0)}`);
+    assert.ok(worldY('roof', 121) <= v.y0 + 360 / v.s, `${room}: the deck is cut off`);
+  }
+  watchStage(null); run(4);
+});
+
+// the sign and the aerial (src/render/roof.js): what they show follows the
+// clock and the radio, and they draw no die
+check('the sign is lit from dusk to dawn only, one letter of it now and then out', () => {
+  const at = m => { env.time = m; painted.length = 0; for (const [, draw] of R.roofItems(ST.clock)) draw(); return painted.filter(r => r.c === R.SIGN_FLICKER.lit || r.c === R.SIGN_FLICKER.dead).length; };
+  const keep = env.time;
+  assert.equal(at(720), 0, 'lit at noon');
+  assert.ok(at(1080) > 0 && at(450) > 0, 'dark in the evening or at dawn');
+  let out = 0, all = 0;
+  for (let t = 0; t < 600; t += 0.1) { all++; if (R.letterOut(t)) out++; }
+  assert.ok(out > 0 && out < all * 0.5, `out ${out} of ${all}: it is to be lit, mostly`);
+  env.time = keep;
+});
+check('the aerial sends while a spot is on air, and only then', () => {
+  const rings = () => { painted.length = 0; for (const [, draw] of R.roofItems(ST.clock)) draw(); return painted.filter(r => r.y < R.MAST.tip + 2 && Math.abs(r.x - R.MAST.x) > 3 && Math.abs(r.x - R.MAST.x) < 40).length; };
+  const keep = W.radio, d0 = draws;
+  W.radio = 0; assert.equal(rings(), 0, 'rings with the radio off');
+  W.radio = 1; assert.ok(rings() > 0, 'no rings on air');
+  W.radio = keep;
+  assert.equal(draws - d0, 0, 'Math.random was asked');
 });
 
 check('the game plays the sound and does nothing else with the click', () => {

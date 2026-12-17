@@ -223,15 +223,50 @@ const SPOKEN_AS = {
 const KNOWN_TAGS = /<\/?(?:br|b|i|em|strong)\s*\/?>/gi;
 const BREAK_TAG = /<br\s*\/?>/gi;
 
-export function spokenForm(s, lang) {
+/**
+ * A voice set's own respellings (VOICE_SETS), by language. GlobalCorp FM is
+ * read by two other voices than the narrator, and a respelling is tuned to the
+ * voice it was heard in: "Ei-Ti" fixed the narrator's IT and came out of the
+ * station's host as something like "Ih-Ti-Ih" (the operator, 16.12.2026).
+ *
+ * A rule here takes the place of the language's rule with the SAME pattern,
+ * which is also how a set says "leave it as written": `[/\bIT\b/g, 'IT']`.
+ * The same holds for the trial's candidates (make-audio --spell), which go
+ * ahead of these. Only what somebody has heard goes in - see SPOKEN_AS.
+ */
+const SPOKEN_AS_SET = {
+    fm: { de: [], en: [] },
+};
+
+export function spokenForm(s, lang, set = 'narrator', trial = []) {
     const own = SPOKEN_AS[lang];
     // Thrown rather than defaulted: a caller that forgets the language would
     // otherwise get the shared rules alone and silently buy German prose read
     // as German, which is the fault this argument exists for.
     if (!own) throw new Error(`spokenForm: no spoken-form rules for language "${lang}".`);
+    if (set !== 'narrator' && !SPOKEN_AS_SET[set]) throw new Error(`spokenForm: unknown voice set "${set}".`);
+    const first = [...trial, ...(SPOKEN_AS_SET[set]?.[lang] ?? [])];
+    const taken = new Set(first.map(([from]) => from.source));
     let out = s.replace(BREAK_TAG, ' ').replace(KNOWN_TAGS, '');
-    for (const [from, to] of [...SPOKEN_AS.all, ...own]) out = out.replace(from, to);
+    for (const [from, to] of [...first.filter(([from], i) => first.findIndex(([f]) => f.source === from.source) === i),
+                              ...[...SPOKEN_AS.all, ...own].filter(([from]) => !taken.has(from.source))]) out = out.replace(from, to);
     return out.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * The candidates of a trial, `--spell=IT:Ai-Ti` or several with commas: a
+ * whole word, and what the voice is sent instead. A candidate equal to the
+ * word sends it as written.
+ */
+export function trialSpelling(arg) {
+    if (!arg) return [];
+    return arg.split(',').map(p => p.trim()).filter(Boolean).map(p => {
+        const at = p.indexOf(':');
+        if (at < 1 || at === p.length - 1) throw new Error(`--spell wants <word>:<spoken>, not "${p}".`);
+        const word = p.slice(0, at);
+        if (!/^[\p{L}\d]+$/u.test(word)) throw new Error(`--spell takes a whole word, not "${word}".`);
+        return [new RegExp(`\\b${word}\\b`, 'g'), p.slice(at + 1)];
+    });
 }
 
 export const sha = (s) => createHash('sha1').update(s, 'utf8').digest('hex').slice(0, 12);
@@ -458,13 +493,13 @@ export async function collectEntries(lang) {
  * refuses a duplicate key or a checksum shared by two different texts. One
  * function for both sets, so a spot and a scene are filed by the same rule.
  */
-function seal(entries, lang) {
+function seal(entries, lang, set = 'narrator') {
     const seen = new Set();
     const byHash = new Map();
     for (const e of entries) {
         if (seen.has(e.key)) throw new Error(`Duplicate key: ${e.key}`);
         seen.add(e.key);
-        e.spoken = spokenForm(e.src, lang);
+        e.spoken = spokenForm(e.src, lang, set);
         e.sha = sha(e.src);
         e.spk = sha(e.spoken);
         e.chars = e.spoken.length;
@@ -493,7 +528,8 @@ function seal(entries, lang) {
  * shared a sentence with a scene would play the scene's recording.
  *
  * The same spelling rules apply (SPOKEN_AS): the presenter says Räck and
- * Halgerd the way the narrator does.
+ * Halgerd the way the narrator does - unless the set has a rule of its own
+ * for the word (SPOKEN_AS_SET).
  */
 export const FM_POOL = 'radio';
 
@@ -521,7 +557,7 @@ export async function collectRadio(lang) {
         // reads the spot (speakerFor). The manifest does not record it.
         entries.push({ key: `${FM_POOL}/${spot.id}/text`, src: v, kind: spot.kind });
     }
-    seal(entries, lang);
+    seal(entries, lang, 'fm');
     return { entries, unknownTags };
 }
 

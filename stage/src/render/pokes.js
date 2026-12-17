@@ -10,9 +10,10 @@ import { emote } from '../sim/life.js';
 import { INK, lx } from '../art/sprites.js';
 import { lrect } from '../art/furniture.js';
 import { signWidth, text3 } from '../art/rooms.js';
-import { RACK_X, STOREYS } from '../art/floors.js';
+import { RACK_X, ROOF, STOREYS } from '../art/floors.js';
 import { PLANTS } from '../art/building.js';
 import { replacedPieces, shownThings } from './marks.js';
+import { MAST } from './roof.js';
 
 // What a thing of the house does when the player clicks it while looking
 // around (state.stageWatching in the game): the water cooler bubbles, the
@@ -65,6 +66,12 @@ export function pokeables(f) {
       for (const c of STOREYS.eg.items.filter(it => it.k === 'car' && !gone.has(it.piece)))
         list.push({ id: c.piece ? 'muellerCar' : 'bossCar', kind: c.piece ? 'car' : 'bossCar', floor: 'eg', box: [c.x, c.y - 25, c.x + 70, c.y], x: c.x, y: c.y });
     }
+  }
+  if (on('roof')) {
+    list.push({ id: 'mast', kind: 'mast', floor: 'roof', box: [MAST.x - 6, MAST.tip, MAST.x + 6, 121], x: MAST.x });
+    for (const x of ROOF.hvac) list.push({ id: `hvac${x}`, kind: 'hvac', floor: 'roof', box: [x, 84, x + 40, 121], x });
+    const x = PLACES.ashtray.x - 4;
+    list.push({ id: 'ashtray', kind: 'ashtray', floor: 'roof', box: [x, 92, x + 9, 121], x });
   }
   for (const [floor, pots] of Object.entries(PLANTS)) {
     if (!on(floor) || (floor === 'eg' && GALA.on)) continue;
@@ -150,6 +157,9 @@ function displaySays(s, X, Y, w, col, a, bg = '#0b0f12') {
 /** A koi of the boss's tank: the body, and the other colour at its head. */
 const koi = (x, y, dir, body, head) => { lrect(x, y, 4, 2, body); lrect(dir > 0 ? x + 4 : x - 1, y, 1, 2, head); };
 const BUBBLE = '#e9f6fd';
+/** How many turns the fan has made `a` seconds after the poke: it runs up
+ *  over a second, holds, and runs down over the last. */
+const fanTurn = a => (a < 0.8 ? a * a / 1.6 : a < 2 ? 0.4 + (a - 0.8) : 1.6 + Math.min(1, a - 2) - Math.min(1, a - 2) ** 2 / 2);
 
 // ---------- what each kind does ----------
 // `lasts` seconds of picture, `sounds` everything poke() may answer (the test
@@ -336,6 +346,64 @@ export const KINDS = {
       lrect(x + 69, y - 14, 6, 5, 'rgba(255,246,200,0.35)');
     },
     light: (th, p, a) => [(p.sound === 'alarm' ? blink(a, 2) : a < 0.45) ? { x: th.x + 72, y: th.y - 12, r: 30, cut: 0.5, glow: 0.3, c: '255,240,190' } : null],
+  },
+  // GlobalCorp FM's mast crackles, and its lamp flashes with two quick rings
+  mast: {
+    lasts: 1.2,
+    sounds: ['static'],
+    draw(th, p, a) {
+      const { x } = th, y = MAST.tip;
+      if (blink(a, 6)) { lrect(x - 1, y - 1, 3, 3, '#ffd9d2'); lrect(x, y, 1, 1, '#ff5a4a'); }
+      for (const t0 of [0, 0.3]) {
+        const k = (a - t0) / 0.6;
+        if (k < 0 || k > 1) continue;
+        const r = 3 + Math.round(k * 12), col = `rgba(255,236,170,${(0.9 * (1 - k)).toFixed(2)})`;
+        for (let ang = -0.6; ang <= 0.6; ang += 1 / r) { const ox = Math.round(Math.cos(ang) * r), oy = Math.round(Math.sin(ang) * r); lrect(x + ox, y + oy, 1, 1, col); lrect(x - ox, y + oy, 1, 1, col); }
+      }
+      // and a spark or two runs down the mast
+      if (a < 0.5) lrect(x, y + 4 + Math.floor(a * 40), 1, 2, '#fff6c0');
+    },
+    light: (th, p, a) => [blink(a, 6) ? { x: th.x, y: MAST.tip, r: 18, cut: 0.4, glow: 0.4, c: '255,120,100' } : null],
+  },
+  // an air-conditioning unit: its fan runs up and down again, and air goes
+  // out through the slats; poked on and on, a feather comes out of it
+  hvac: {
+    lasts: 3,
+    sounds: ['hvac'],
+    // two pigeons land on the eastern one now and then (render/moments.js)
+    poke: th => playing('pigeons') && th.x === ROOF.hvac[1] ? null : 'hvac',
+    draw(th, p, a) {
+      const { x } = th, turn = Math.floor(fanTurn(a) * 14) % 2;
+      // the fan, its blades a cross or a saltire as it goes round
+      lrect(x + 23, 89, 13, 13, '#5c6474');
+      if (turn) for (let i = 0; i < 13; i++) { lrect(x + 23 + i, 89 + i, 1, 1, INK); lrect(x + 35 - i, 89 + i, 1, 1, INK); }
+      else { lrect(x + 29, 89, 1, 13, INK); lrect(x + 23, 95, 13, 1, INK); }
+      lrect(x + 28, 94, 3, 3, '#9aa3ad');
+      // air out of the slats
+      for (let i = 0; i < 5; i++) {
+        const k = ((a * 1.4 + i / 5) % 1), alpha = 0.5 * (1 - k) * Math.min(1, (3 - a) / 0.8);
+        if (alpha <= 0.02) continue;
+        lrect(x + 2 - Math.round(k * 10), 90 + i * 5 - Math.round(k * 3), 2, 1, `rgba(220,226,232,${alpha.toFixed(2)})`);
+      }
+      if (p.streak < 4) return;
+      // a pigeon's feather, blown up out of it and floating down beside it
+      const k = Math.min(1, a / 2.6), fx = Math.round(x + 30 + Math.sin(a * 4) * 3 + k * 8), fy = Math.round(a < 0.5 ? 88 - a * 30 : 73 + (a - 0.5) * 18);
+      lrect(fx, fy, 3, 1, '#f4f4ef'); lrect(fx + 2, fy + 1, 1, 1, '#c9cfd6');
+    },
+  },
+  // the ashtray: somebody did not put theirs out
+  ashtray: {
+    lasts: 4,
+    sounds: ['tink'],
+    draw(th, p, a) {
+      const { x } = th;
+      lrect(x + 4, 93, 1, 1, Math.floor(a * 3) % 2 ? '#ff8a3a' : '#c2410c');
+      for (let i = 0; i < 6; i++) {
+        const k = ((a * 0.5 + i / 6) % 1), alpha = 0.6 * (1 - k) * Math.min(1, a / 0.4, (4 - a) / 0.8);
+        if (alpha <= 0.02) continue;
+        lrect(x + 4 + Math.round(Math.sin(k * 6 + a) * 2 * k), 92 - Math.round(k * 22), 1, 2, `rgba(200,206,214,${alpha.toFixed(2)})`);
+      }
+    },
   },
   // a plant shivers, and every other time lets a leaf go
   plant: {

@@ -14,6 +14,11 @@ import { paintDeco } from './deco.js';
 //
 // A pixel of the house canvas is world x - X_LEFT, world y - Y_TOP.
 
+/** The company's name on the roof, in the roof's own numbers: the panel, and
+ *  where its letters stand on it, drawn twice as large as the house's signs.
+ *  render/roof.js lights it from dusk on. */
+export const SIGN = { x: WW / 2 - 64, y: -12, w: 128, h: 22, dx: 21, dy: 6, word: 'GLOBALCORP', unlit: '#f6d98a' };
+
 export const house = document.createElement('canvas');
 house.width = X_RIGHT - X_LEFT; house.height = Y_BOTTOM - Y_TOP;
 export const hctx = house.getContext('2d');
@@ -66,10 +71,10 @@ export function drawHouse(time) {
   // the building's flanks, the parapet, the sign on the roof
   for (const f of FLOORS) if (f !== 'roof') for (const x of [-6, WW]) { H(x, worldY(f, 18), 6, ST, '#8d939b'); H(x === -6 ? x : x + 5, worldY(f, 18), 1, ST, '#6f757d'); }
   H(-6, worldY('og5', 18) - 6, WW + 12, 6, '#8d939b'); H(-6, worldY('og5', 18) - 6, WW + 12, 1, '#b5bcc4');
-  const sy = worldY('roof', 18) - 30, sxx = WW / 2 - 64;
-  for (const x of [sxx + 14, sxx + 112]) H(x, sy + 22, 2, worldY('roof', 112) - sy - 22, '#4b5260');
-  H(sxx, sy, 128, 22, '#1c1f2b'); H(sxx + 1, sy + 1, 126, 20, '#c0504d');
-  hctx.save(); hctx.translate(HX(sxx + 21), HY(sy + 6)); hctx.scale(2, 2); text3(hctx, 'GLOBALCORP', 0, 0, '#f6d98a'); hctx.restore();
+  const sy = worldY('roof', SIGN.y), sxx = SIGN.x;
+  for (const x of [sxx + 14, sxx + 112]) H(x, sy + SIGN.h, 2, worldY('roof', 112) - sy - SIGN.h, '#4b5260');
+  H(sxx, sy, SIGN.w, SIGN.h, '#1c1f2b'); H(sxx + 1, sy + 1, SIGN.w - 2, SIGN.h - 2, '#c0504d');
+  hctx.save(); hctx.translate(HX(sxx + SIGN.dx), HY(sy + SIGN.dy)); hctx.scale(2, 2); text3(hctx, SIGN.word, 0, 0, SIGN.unlit); hctx.restore();
   // lift B: two rails and their bracing, bolted to the east wall
   const { x0, x1, top, bottom } = HOIST;
   for (const x of [x0, x1 - 3]) H(x, top, 3, bottom - top, '#b8860b');

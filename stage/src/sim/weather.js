@@ -1,7 +1,9 @@
 import { DAY } from '../week/calendar.js';
 
-// The weather outside, a day at a time. Only drawn: no figure, no plan and no
-// log line reads it, so the simulation is the same under any sky.
+// The weather outside, a day at a time. Drawn, and read by nothing of the
+// simulation, so it is the same under any sky. The one reader is a going of
+// the game's own (sim/goings.js, Egon's lunch on the roof stays indoors in the
+// rain), with its own dice and outside the recorded days.
 //
 // The game names the weather in a handful of places, always by id: a morning
 // mood (the drizzle on the way in, "es regnet nicht"), the fire alarm's car

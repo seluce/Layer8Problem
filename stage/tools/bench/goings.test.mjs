@@ -38,7 +38,7 @@ const until = (secs, f) => run(secs, () => !!f());
 const src = name => readFileSync(new URL(`../../src/${name}`, import.meta.url), 'utf8');
 const GAME = new URL('../../../src/', import.meta.url);
 const events = new Map();
-for (const pool of ['sidequests', 'coffee']) for (const e of (await import(new URL(`data/de/data_${pool}.js`, GAME)))[pool]) events.set(e.id, { pool, e });
+for (const pool of ['sidequests', 'coffee', 'lunch']) for (const e of (await import(new URL(`data/de/data_${pool}.js`, GAME)))[pool]) events.set(e.id, { pool, e });
 const open = id => { const { pool, e } = events.get(id); gameStage.event('open', id, { pool, char: e.char, loc: e.loc }); };
 /** A fresh morning at half past ten, nothing due but what a check asks for. */
 const morning = () => { gameStage.startDay({ dayIndex: 3 }); jumpStage(150); for (const k of Object.keys(G.GOINGS.next)) G.GOINGS.next[k] = 1e9; run(2); };
@@ -150,6 +150,82 @@ check('at the desk, on the bench, fetched by the host, upstairs at the desk, and
   assert.ok(until(40, () => !HOUSE[host].plan.length), `${host} is still busy`);
 });
 
+console.log('\nEgon and the pigeons');
+const { WEATHER } = await import('../../src/sim/weather.js');
+const { HOME } = await import('../../src/sim/offstage.js');
+/** Noon, the sky clear, and no day he stays in: Egon goes up once he is free. */
+const noon = (sky = 'clear') => {
+  morning(); jumpStage(195); run(1);
+  WEATHER.now = sky; G.FEED.skips = 0;
+  for (let i = 0; i < 16 && !G.GOINGS.feed && !G.GOINGS.count.feed; i++) {
+    if (until(30, () => { const w = atLeisure('egon'); if (w && !w.own) G.GOINGS.next.feed = 0; return G.GOINGS.feed || G.GOINGS.count.feed; })) break;
+    jumpStage(4);
+  }
+};
+const SKIPS = G.FEED.skips;
+noon();
+let egonSat = false, crumbsMost = 0, landed = false, pecked = false, flewOff = false, highest = 0, inArea = true;
+check('at noon Egon sits down on the roof bench with his sandwich and throws the crusts', () => {
+  assert.ok(G.GOINGS.feed, `no feeding by ${env.time}`);
+  const feed = G.GOINGS.feed, egon = HOUSE.egon, [ax0, ax1, ay0, ay1] = G.FEED.area;
+  assert.ok(until(240, () => {
+    each();
+    if (egon.floor === 'roof' && egon.sit && Math.abs(egon.x - G.FEED.bench.x) < 4 && egon.prop === 'bread') egonSat = true;
+    crumbsMost = Math.max(crumbsMost, feed.crumbs.length);
+    for (const b of feed.birds) {
+      if (b.t < 0) continue;
+      if (b.st === 'walk' || b.st === 'peck') { landed = true; if (b.x < ax0 - 14 || b.x > ax1 + 14 || b.y < ay0 || b.y > ay1) inArea = false; }
+      if (b.st === 'peck' && b.wait <= 0.06) pecked = true;
+      if (b.st === 'off') { flewOff = true; highest = Math.max(highest, b.up); }
+    }
+    return !G.GOINGS.feed && !egon.plan.length;
+  }), `still at it: ${feed.birds.length} birds, Egon on ${egon.floor}`);
+  assert.deepEqual([egonSat, crumbsMost > 0, landed, pecked, flewOff], [true, true, true, true, true]);
+});
+check('the pigeons walk the deck before the bench, and fly off up out of the picture', () => {
+  assert.ok(inArea, 'a pigeon walked off the deck');
+  assert.ok(highest >= G.BIRD.high * 0.8, `the highest went ${Math.round(highest)} up`);
+});
+check('he goes home again with his hands empty', () => {
+  const seat = PLACES[HOME.egon];
+  assert.ok(until(120, () => egonSat && HOUSE.egon.floor === seat.floor && Math.abs(HOUSE.egon.x - seat.x) < 4), `Egon on ${HOUSE.egon.floor} at ${Math.round(HOUSE.egon.x)}`);
+  assert.equal(HOUSE.egon.prop, null);
+});
+check('the house draws the crumbs and the pigeons on the roof', () => {
+  noon(); until(120, () => G.GOINGS.feed?.birds.some(b => b.st === 'walk' || b.st === 'peck'));
+  assert.ok(G.GOINGS.feed?.crumbs.length, 'no crumbs to draw');
+  counting = true;
+  rects.length = 0; drawFloorLive('roof', 3); const withIt = rects.length;
+  const keep = hooks.goingItems; hooks.goingItems = null;
+  rects.length = 0; drawFloorLive('roof', 3); const without = rects.length;
+  hooks.goingItems = keep; counting = false;
+  assert.ok(withIt > without + 12, `${withIt} against ${without}`);
+});
+check('a scene on the roof sends him down and the pigeons off in the cut', () => {
+  open('lunch_rooftop'); run(0.5);
+  const seat = PLACES[HOME.egon];
+  assert.equal(G.GOINGS.feed, null);
+  assert.ok(HOUSE.egon.floor !== 'roof' || HOUSE.egon.state !== 'free', `Egon is still on the roof at ${Math.round(HOUSE.egon.x)}`);
+  leapStage(5, 'lunch_rooftop'); run(1.5);
+  assert.ok(until(60, () => HOUSE.egon.floor === seat.floor), 'Egon never got home');
+});
+check('in the rain he stays in, and that is the day\'s feeding', () => {
+  noon('rain');
+  assert.equal(G.GOINGS.feed, null);
+  assert.equal(G.GOINGS.count.feed, 1);
+});
+check('on his way up, a scene on the roof sends him back to his seat', () => {
+  noon();
+  assert.ok(G.GOINGS.feed && HOUSE.egon.floor !== 'roof', `Egon already on ${HOUSE.egon.floor}`);
+  open('lunch_rooftop'); run(0.5);
+  leapStage(5, 'lunch_rooftop'); run(1.5);
+  const seat = PLACES[HOME.egon];
+  let onRoof = false;
+  assert.ok(until(90, () => { if (HOUSE.egon.floor === 'roof' && HOUSE.egon.visible) onRoof = true; return HOUSE.egon.floor === seat.floor && !HOUSE.egon.plan.length; }), `Egon on ${HOUSE.egon.floor}`);
+  assert.equal(onRoof, false, 'he went up all the same');
+});
+G.FEED.skips = SKIPS; WEATHER.now = 'clear';
+
 console.log('\nThe scene has the last word');
 morning();
 ask('post');
@@ -174,6 +250,12 @@ check('the end of the day leaves nobody of its own in the house', () => {
   assert.ok(G.GOINGS.visit && G.VISITOR.state === 'free', 'nobody came');
   gameStage.endDay(); run(1);
   assert.deepEqual([G.GOINGS.visit, G.VISITOR.state, G.POSTMAN.state], [null, 'out', 'out']);
+});
+check('nor any pigeon of Egon\'s', () => {
+  noon(); until(120, () => G.GOINGS.feed?.birds.length);
+  assert.ok(G.GOINGS.feed?.birds.length, 'no pigeons came');
+  gameStage.endDay(); run(1);
+  assert.equal(G.GOINGS.feed, null);
 });
 
 console.log('\nWhat is seen');
