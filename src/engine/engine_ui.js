@@ -296,30 +296,7 @@ export const ui = {
         // Clock, stat bars, ticket counter and the phone's standby clock are
         // all rendered by components and update themselves from $state.
 		
-		// --- DRUNK EFFECT RENDERING ---
-        let blurVal = 0;
-        
-        if (this.state.drunkEndTime > this.state.time) {
-            const remaining = this.state.drunkEndTime - this.state.time;
-            // 3px when the drinking is over (drunkEndTime sits an hour past
-            // it), fading to 0 over that hour of game time
-            blurVal = Math.max(0, (remaining / 60) * 3);
-        }
-
-        // Elements that get blurred
-        const blurTargets = ['terminal', 'smartphone', 'email-modal'];
-
-        blurTargets.forEach(id => {
-            const el = document.getElementById(id);
-            if (el) {
-                if (blurVal > 0.1) { // small tolerance avoids pointless work
-                    el.style.filter = `blur(${blurVal}px)`;
-                    el.style.transition = "filter 1s ease";
-                } else {
-                    el.style.filter = 'none';
-                }
-            }
-        });
+        this.drunkBlur();
 
         // --- INVENTORY UPDATE (full view and mini slots) ---
         
@@ -330,6 +307,38 @@ export const ui = {
         this.checkEndConditions();
         this.updatePhoneVisibility();
         this.stageValues?.();
+    },
+
+    /**
+     * How drunk Müller is after the whisky with Bernd or the rum cake:
+     * drunkEndTime sits an hour past the drinking, and this falls from 1 to 0
+     * over that hour of game time.
+     */
+    drunkLevel: function() {
+        const left = this.state.drunkEndTime - this.state.time;
+        return left > 0 ? left / 60 : 0;
+    },
+
+    /**
+     * The classic look blurs the terminal, the phone and the mail, 3px when
+     * the drinking is over and less with every minute after: the only place
+     * being drunk could show. The pixel look keeps the
+     * words sharp - the narrator reads them anyway - and makes the picture
+     * drunk instead (stage/src/render/drunk.js, told by stageValues), so a
+     * change of look calls this too.
+     */
+    drunkBlur: function() {
+        const blurVal = this.state.stageLive ? 0 : this.drunkLevel() * 3;
+        for (const id of ['terminal', 'smartphone', 'email-modal']) {
+            const el = document.getElementById(id);
+            if (!el?.style) continue;
+            if (blurVal > 0.1) { // small tolerance avoids pointless work
+                el.style.filter = `blur(${blurVal}px)`;
+                el.style.transition = "filter 1s ease";
+            } else {
+                el.style.filter = 'none';
+            }
+        }
     },
     
     // --- VISUAL FEEDBACK: item flies into the backpack ---
@@ -2168,6 +2177,8 @@ export const ui = {
     toggleShake: function(isOn) {
         this.state.screenShake = isOn;
         localStorage.setItem(KEYS.screenShake, isOn);
+        // the drunk picture of the pixel look sways only with it on
+        this.stageValues?.();
     },
     
     toggleOneClick: function(isOn) {

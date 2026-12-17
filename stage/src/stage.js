@@ -14,6 +14,7 @@ import { resetMoments, stepMoments } from './sim/moments.js';
 import { closeScene, dropMoods, openScene, showOut, stepScene } from './sim/scene.js';
 import { mailSource } from './sim/senders.js';
 import { beginDay } from './sim/day.js';
+import { DRUNK } from './core/drunk.js';
 
 // The stage's public face. The game talks to this module and to nothing else.
 //
@@ -126,9 +127,13 @@ export const current = { event: null };
  *  `items` the ids in the backpack, of which the quest items stand at
  *  Müller's desk (art/trophies.js), `rep` how each colleague stands with him,
  *  by the names data_chars writes (sim/reactions.js STANDING), `hideTickets`
- *  that the player has the count switched off: the board then asks, too. */
+ *  that the player has the count switched off: the board then asks, too.
+ *  `drunk` is how drunk Müller is, 0 to 1, and `shake` whether the picture
+ *  may sway with it (render/drunk.js). */
 const told = {};
-export function values({ l, a, b, tickets, found, items, rep, hideTickets } = {}) {
+export function values({ l, a, b, tickets, found, items, rep, hideTickets, drunk, shake } = {}) {
+  if (Number.isFinite(drunk)) DRUNK.v = Math.max(0, Math.min(1, drunk));
+  if (shake !== undefined) DRUNK.shake = !!shake;
   for (const [k, v] of Object.entries({ l, a, b, tickets })) if (Number.isFinite(v)) told[k] = v;
   if (hideTickets !== undefined) W.hideTickets = !!hideTickets;
   keepValues();

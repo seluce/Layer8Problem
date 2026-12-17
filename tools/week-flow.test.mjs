@@ -151,6 +151,10 @@ const engine = {
     windowOverTerminal: ui.windowOverTerminal,
     // Whether the window is a phone's: the pixel look asks it.
     PHONE_LAYOUT: ui.PHONE_LAYOUT, phoneLayout: ui.phoneLayout,
+    // How drunk Müller is, the classic look's blur and the shake setting the
+    // stage is told: the real three, touching the state, the fake document
+    // and the storage alone.
+    drunkLevel: ui.drunkLevel, drunkBlur: ui.drunkBlur, toggleShake: ui.toggleShake,
     // The two windows the side panel keeps once a scene has opened them
     // (7.1). The real ones: they touch the state, the archive and the stubbed
     // overlay. Only the intranet's page is left out - it needs the DOM - and
@@ -8761,6 +8765,7 @@ console.log('The pixel stage:');
             [ev, 'handlePhoneChoice', 'stageAnswer?.(res)'],
             [ev, 'handlePhoneChoice', "stageFollow?.('idle')"],
             [ui, 'updateUI', 'stageValues?.()'],
+            [ui, 'updateUI', 'this.drunkBlur()'],
             [core, 'init', 'stageBoot?.('],
             [core, 'finishGame', 'stageEndDay?.('],
             [ui, '_setTerminal', 'stageFollow?.(extra?.mode)'],
@@ -8927,7 +8932,7 @@ console.log('The pixel stage:');
         const rep0 = state.reputation;
         state.reputation = { 'Kevin': 30, 'Dr. Wichtig': -45 };
         engine.stageValues();
-        assert.deepEqual(steps('values').at(-1)[1], { l: 12, a: 88, b: 40, tickets: 7, time: 480, hideTickets: false,
+        assert.deepEqual(steps('values').at(-1)[1], { l: 12, a: 88, b: 40, tickets: 7, time: 480, hideTickets: false, drunk: 0, shake: true,
             found: { board: true, intranet: false }, items: ['mixtape'], rep: { 'Kevin': 30, 'Dr. Wichtig': -45 } });
         state.archive.doors = ['intranet']; state.inventory = []; state.blindTickets = true;
         engine.stageValues();
@@ -8943,6 +8948,50 @@ console.log('The pixel stage:');
         // which of the items stand at the desk the stage decides by id
         // (stage/src/art/trophies.js, held by stage/tools/bench/desk.test.mjs)
         state.reputation = rep0;
+    });
+
+    await ok('Drunk is a blur in the classic look and the picture in the pixel look', () => {
+        // The pixel look keeps the words sharp - the narrator reads them -
+        // and sways the picture instead (stage/src/render/drunk.js, held by
+        // stage/tools/bench/drunk.test.mjs; the operator, 17.12.2026).
+        fresh();
+        state.time = 480;
+        engine.stageNewDay();
+        const realById = globalThis.document.getElementById;
+        const els = Object.fromEntries(['terminal', 'smartphone', 'email-modal'].map(id => [id, { style: {} }]));
+        globalThis.document.getElementById = (id) => els[id] ?? realById.call(globalThis.document, id);
+        const filters = () => Object.values(els).map(e => e.style.filter);
+        const blurred = ['blur(3px)', 'blur(3px)', 'blur(3px)'], sharp = ['none', 'none', 'none'];
+        const last = () => steps('values').at(-1)[1];
+        try {
+            state.drunkEndTime = state.time + 60;
+            engine.stageShow(false);
+            engine.drunkBlur();
+            assert.deepEqual(filters(), blurred, 'the classic look stays sober');
+            engine.stageShow(true);
+            assert.deepEqual(filters(), sharp, 'the pixel look blurs the words the narrator reads');
+            engine.stageShow(false);
+            assert.deepEqual(filters(), blurred, 'back in the classic look, the words are sharp until the next answer');
+            // the stage hears how drunk, fading over the hour after
+            engine.stageValues();
+            assert.equal(last().drunk, 1);
+            state.time += 30; engine.stageValues();
+            assert.equal(last().drunk, 0.5, 'it does not wear off');
+            state.drunkEndTime = state.time + 95; engine.stageValues();
+            assert.equal(last().drunk, 1, 'drunker than drunk');
+            state.time = state.drunkEndTime + 1; engine.stageValues();
+            assert.equal(last().drunk, 0, 'drunk on the next morning');
+            // the screen shake setting holds the picture still, at once
+            const told0 = steps('values').length;
+            engine.toggleShake(false);
+            assert.equal(steps('values').length, told0 + 1, 'switching the shake off does not reach the stage');
+            assert.equal(last().shake, false);
+            engine.toggleShake(true);
+            assert.equal(last().shake, true);
+        } finally {
+            state.drunkEndTime = 0; state.stageLive = false;
+            globalThis.document.getElementById = realById;
+        }
     });
 
     await ok('The stage hears which spot is on air, by id', async () => {

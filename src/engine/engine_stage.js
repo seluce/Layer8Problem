@@ -205,6 +205,8 @@ export const stage = {
         marks?.toggle('stage-day', !!on && stageRun.day);
         marks?.toggle('stage-front', !!on && !stageRun.day && stageRun.front);
         this.stageMeasure();
+        // drunk is a blur in the classic look and the picture in this one
+        if (changed) this.drunkBlur?.();
         // The bars and the buttons of the other look are new elements: a lesson
         // under way has to light them again and point at them.
         if (changed) this.lesson?.relook?.();
@@ -400,6 +402,10 @@ export const stage = {
                 time: s.time,
                 // the board in the IT room keeps to the setting too
                 hideTickets: !!s.blindTickets,
+                // how drunk Müller is, 0 to 1, and whether the picture may
+                // sway with it (the screen shake setting, for the seasick)
+                drunk: Math.min(1, this.drunkLevel?.() ?? 0),
+                shake: s.screenShake !== false,
                 found: { board: doors.includes('board'), intranet: doors.includes('intranet') },
                 items: (s.inventory ?? []).map(i => i.id),
                 rep: { ...s.reputation }

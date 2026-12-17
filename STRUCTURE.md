@@ -818,6 +818,21 @@ Looking around, the camera stands `ROOF_SKY` higher over the roof
 (`src/embed.js`), so the sign is in the picture; `pokes.test.mjs` holds that,
 the sign, the rings and the machines against their colours.
 
+**Müller drunk.** After the whisky with Bernd or the rum cake,
+`drunkEndTime` stands an hour past the drinking, and `drunkLevel()`
+(`src/engine/engine_ui.js`) falls from 1 to 0 over that hour. The classic
+look blurs the terminal, the phone and the mail (`drunkBlur()`); the pixel
+look keeps the words sharp, since the narrator reads them, and the bridge
+tells the stage how drunk instead (`stageValues`, with the screen shake
+setting; the value stands in `stage/src/core/drunk.js`, which imports
+nothing). `stage/src/render/drunk.js` sways the whole picture and lays a
+second one over it, and leans and hiccups Müller, drawn only and off the
+clock; the game sets its three hooks in `mountStage`, so the recorded days
+never see them. Without screen shake, or with the system asking for reduced
+motion, the picture holds still and only Müller staggers.
+`stage/tools/bench/drunk.test.mjs` holds the stage's half, the week suite
+the bridge's.
+
 **What an event tells is played.** While an event stands on the screen, its
 script runs behind it: the excavator comes for the hole, the raccoon sits on
 the switch, the rack leans. `stage/src/staging/acts-*.js` holds one line per

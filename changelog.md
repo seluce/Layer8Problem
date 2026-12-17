@@ -11,6 +11,7 @@ The pixel look:
 * On a rainy day the car park fills with puddles, umbrellas gather by the entrance and wet footprints cross the reception. And when GlobalCorp FM announces a cake in the kitchenette, it is really there, and your colleagues go for a piece.
 * At the gala, what goes wrong stays until the lights go out: the spilled beer and a blue puddle at the bar, the champagne bottles on the boss's card, Chantal's abandoned drink, chocolate across the carpet, the ketchup by the buffet, and water seeping out of the toilets.
 * An old snack machine stands at the back of the third floor, unplugged since the renovation.
+* Drunk after the whisky or the rum cake, the picture sways and sees double and Müller staggers and hiccups, while the text stays sharp. With screen shake switched off, the picture holds still.
 * On some mornings the cleaner is still mopping the entrance when Müller comes in, and is not pleased when he walks straight across the wet floor.
 * While you watch the building, things answer a click: the water cooler bubbles, the coffee machine has something to say, the fridge opens, the koi dart off, Müller's car flashes its lights and the boss's honks. There are a few more to find, some of them on the roof.
 * The house has a life of its own between events: the parcel van comes and Gabi signs for it, Egon takes the parcels round, Dr Wichtig putts in his office, colleagues get visitors, and a pigeon sits on the roof.

@@ -23,6 +23,7 @@ import { SCENE } from './sim/scene.js';
 import { stepFrame } from './sim/loop.js';
 import { advance, endDay, event, idle, keepValues, mail, radio, startDay, values } from './stage.js';
 import { attach, cam, camT, cut, fade, frame, out, render, resize, setCam, toOut, view } from './render/live.js';
+import { DRUNK, hiccup, staggerX, swayPicture } from './render/drunk.js';
 import { GLOSS } from './render/gloss.js';
 import { TRACE_DRAWING } from './render/traces.js';
 import { director, updateView } from './render/camera.js';
@@ -68,7 +69,7 @@ let stageViewer = null, stageSeen = '';
 // dark finds the leap done first: the minutes before the scene that follows.
 const landed = f => (...args) => { stageLand(); return f(...args); };
 export const gameStage = {
-  startDay: landed((...a) => { hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); resetPokes(); knownFrom(a[0]?.seen, a[0]?.storyFlags); startDay(...a); const seed = resetEveryday(); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; stageWatching = null; stageGoHome(); }),
+  startDay: landed((...a) => { DRUNK.v = 0; hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); resetPokes(); knownFrom(a[0]?.seen, a[0]?.storyFlags); startDay(...a); const seed = resetEveryday(); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; stageWatching = null; stageGoHome(); }),
   event: landed((step, id, info = {}) => {
     if (step === 'open') { stageWatching = null; settleArrival(stepFrame); stageComing = null; director.home = null; }
     if (step === 'open' || step === 'close') clearActs();
@@ -102,7 +103,7 @@ export function mountStage(canvas) {
   WC.on = WAYS.wc = ACTS.on = PROGRAMS_LIVE.on = GLOSS.on = true;
   KNOWN.all = false;
   dressActs();
-  Object.assign(hooks, { actItems, actLights, actExtras, actPlays, actReplaces, goingItems, pokeItems, pokeLights, sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain() });
+  Object.assign(hooks, { actItems, actLights, actExtras, actPlays, actReplaces, goingItems, pokeItems, pokeLights, drunkX: staggerX, drunkChar: hiccup, drunkPicture: (ox, o, t) => stageCalm?.matches || swayPicture(ox, o, t), sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain() });
   frame.on = true;
   attach(canvas);
   stageCanvas = canvas;

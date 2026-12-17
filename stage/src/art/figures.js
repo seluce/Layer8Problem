@@ -552,7 +552,8 @@ export function drawChar(c, t) {
   if (!c.visible || c.wc) { c.head = null; return; }
   if (c.id === 'dog') return drawDog(c, t);
   const pal = PAL[c.id], treads = c.pose === 'tread' && !c.sit && !c.path.length, moving = c.path.length > 0 || treads;
-  const x = Math.round(c.x + (c.ax || 0)), y = Math.round(depthOf(c));
+  // drunk, Müller leans off his feet (render/drunk.js, set by the game alone)
+  const x = Math.round(c.x + (c.ax || 0) + (hooks.drunkX?.(c, t) ?? 0)), y = Math.round(depthOf(c));
   const frame = treads ? Math.floor(t * 11) % WALK.length : c.gait === 'stiff' ? stiffFrame(c) : walkFrame(c);
   // sitting on the floor (sim/acts.js), the legs out in front
   const ground = c.sit && c.ground, sitDrop = ground ? 9 : c.sit ? 3 : 0;
@@ -620,6 +621,8 @@ export function drawChar(c, t) {
   hooks.decoChar?.(c, x, Y, U, hl, ht, t);
   c.head = [x, ht];
   mirror(CX, false);
+  // and hiccups, outside the mirror: the bubbles rise on the side he faces
+  hooks.drunkChar?.(c, t);
 }
 
 // Bernd, the mixed-breed dog from "Ein haariges Problem"

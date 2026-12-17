@@ -489,6 +489,8 @@ export function render(t) {
   const Wd = out.width, Hd = out.height, vg = ox.createRadialGradient(Wd / 2, Hd / 2, Hd * 0.45, Wd / 2, Hd / 2, Wd * 0.62);
   vg.addColorStop(0, 'rgba(4,6,16,0)'); vg.addColorStop(1, 'rgba(4,6,16,0.45)');
   ox.fillStyle = vg; ox.fillRect(0, 0, Wd, Hd);
+  // drunk, the picture sways (render/drunk.js); the call's corner holds still
+  hooks.drunkPicture?.(ox, out, t);
   drawInset(v, t);
   if (fade.v > 0) { ox.fillStyle = `rgba(0,0,0,${fade.v})`; ox.fillRect(0, 0, Wd, Hd); }
 }
