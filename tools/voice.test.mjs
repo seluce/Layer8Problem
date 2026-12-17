@@ -354,7 +354,8 @@ await ok(`"booten" is sent as the English verb in German and left alone elsewher
 });
 
 await ok(`"IT" is sent as the English letters in German and left alone elsewhere`, () => {
-    const written = voiced.filter(e => /\bIT/.test(e.src));
+    const written = entries.filter(e => /\bIT/.test(e.src));
+    const station = radioSpots.filter(e => /\bIT/.test(e.src));
     if (LANG === 'de') {
         // Close to two hundred pieces: the floor catches a rule that has
         // collapsed, not ordinary editing.
@@ -362,16 +363,22 @@ await ok(`"IT" is sent as the English letters in German and left alone elsewhere
         for (const e of written) {
             assert.ok(!/\bIT(?:ler)?\b/.test(e.spoken), `${e.key} still sends "IT" as two German letters`);
         }
+        // The station's presenters say it right as written and wrong as
+        // "Ei-Ti" (heard 17.12.2026), so the station keeps the word.
+        assert.ok(station.length > 20, `expected the station's IT spots, found ${station.length}`);
+        for (const e of station) {
+            assert.ok(/\bIT\b/.test(e.spoken) && !/Ei-Ti/.test(e.spoken), `${e.key} sends the narrator's "Ei-Ti" to the station`);
+        }
         assert.equal(spokenForm("Na, IT-Held? Die Schatten-IT der ITler.", 'de'), "Na, Ei-Ti-Held? Die Schatten-Ei-Ti der Ei-Tiler.");
         // Capitals inside a word are not the abbreviation.
         for (const caps of ['MITTAG', 'BITTE', 'FIT', 'KRITISCH', 'ROOTKIT', 'ITEMS']) {
             assert.equal(spokenForm(caps, 'de'), caps, `${caps} was respelled`);
         }
     } else {
-        for (const e of written) assert.ok(!/Ei-Ti/.test(e.spoken), `${e.key} carries the German respelling`);
+        for (const e of [...written, ...station]) assert.ok(!/Ei-Ti/.test(e.spoken), `${e.key} carries the German respelling`);
         assert.equal(spokenForm('Ask IT. The IT department.', 'en'), 'Ask IT. The IT department.');
     }
-    for (const e of written) assert.ok(!/Ei-Ti/.test(e.src), `${e.key} has the respelling in its PROSE`);
+    for (const e of [...written, ...station]) assert.ok(!/Ei-Ti/.test(e.src), `${e.key} has the respelling in its PROSE`);
 });
 
 await ok('a voice set\'s own spelling takes the place of the language\'s, for that set alone', () => {
@@ -774,7 +781,7 @@ await ok('GlobalCorp FM is a set of its own, in a folder of its own', async () =
     assert.deepEqual(entries.filter(e => e.key.startsWith(`${FM_POOL}/`)).map(e => e.key), [],
         'the narrator collects the radio\'s spots - they would be bought in his voice');
     for (const e of spots) {
-        assert.equal(e.spoken, spokenForm(e.src, LANG), `${e.key} is not sent through the spelling rules`);
+        assert.equal(e.spoken, spokenForm(e.src, LANG, 'fm'), `${e.key} is not sent through the station's spelling rules`);
         assert.equal(fileFor(e), voiceHash(e.src), `${e.key} is filed under a name the browser cannot ask for`);
     }
 

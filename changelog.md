@@ -23,6 +23,7 @@ Bug fixes:
 * The headphones found in the server room are Sennheisers both when found and when their owner claims them.
 * Telling the head of IT that his tidy rack still has to be worked on no longer costs you goodwill with Dr Wichtig, who was not there.
 * Kevin now watches from the banister when the crying intern gets your chocolate, which is why he thinks better of you. Gabi calls in sick after her morning at reception rather than for the whole day, and the meeting room is 1.14 instead of 2.11.
+* On the German GlobalCorp FM, both presenters now say "IT" properly.
 
 [7.2.2] - 2026-11-25
 

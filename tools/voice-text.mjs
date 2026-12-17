@@ -235,7 +235,13 @@ const BREAK_TAG = /<br\s*\/?>/gi;
  * ahead of these. Only what somebody has heard goes in - see SPOKEN_AS.
  */
 const SPOKEN_AS_SET = {
-    fm: { de: [], en: [] },
+    fm: {
+        // Heard in the trial (the operator, 17.12.2026): sent as written, both
+        // presenters say IT the English way; "Ai-Ti" and "I.T." were the other
+        // candidates. The station's tree has no "ITler", so its rule stays.
+        de: [[/\bIT\b/g, 'IT']],
+        en: [],
+    },
 };
 
 export function spokenForm(s, lang, set = 'narrator', trial = []) {
