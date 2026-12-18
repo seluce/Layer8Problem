@@ -74,7 +74,7 @@ export const ROUNDS = {
   // the third floor is being renovated, Monday to Thursday
   carpenter: { days: [MON, TUE, WED, THU], in: 486, out: 925, home: ['renovation', 'tinker', null, { dx: 16, dir: 1 }], rounds: [
     onDays([TUE], roundAt(600, ['workbench', 9, 'show', 'hammer', { dx: 36, dy: 6, talk: true }])),
-    roundAt(738, ['canteenTable2', 16, 'idle', null, { dx: 26, sit: true, dir: -1 }])] },
+    roundAt(738, ['canteenTable2', 16, 'idle', 'mug', { dx: 24, dy: -1, sit: true, dir: -1 }])] },
   // the night shift comes when the others go
   nightshift: { in: 1088, out: null, home: ['rackFront', 'type', null, { dx: 10, dir: -1 }], rounds: [] },
   sarah: { in: 468, out: 1002, home: ['hrCabinet', 'inspect', 'folder', { dx: 18, dy: 4, dir: -1 }], rounds: [
@@ -96,7 +96,7 @@ export const ROUNDS = {
     roundAt(578, ['coffee', 5, 'drink', 'mug', { dx: -36, dy: 6, dir: 1 }], ['itDoorIn', 4, 'look', 'mug', { dx: -4, dir: 1, emote: '?' }]),
     onDays([MON, WED, FRI], roundAt(904, ['racks', 6, 'inspect', null, { dx: 30, dy: 6 }]))] },
   student: { in: 548, out: 880, home: ['oldCopier', 'inspect', 'paper', { dy: 5 }], rounds: [
-    roundAt(742, ['canteenTable1', 14, 'idle', null, { dx: -26, sit: true, dir: 1 }])] },
+    roundAt(742, ['canteenTable1', 14, 'idle', 'mug', { dx: -22, dy: -1, sit: true, dir: 1 }])] },
   hipster: { carries: 'can', in: 562, out: 1012, home: ['beanbag', 'drink', 'can', { dy: -2, sit: true, dir: -1 }], rounds: [
     roundAt(676, ['fridge', 4, 'reach', null, { dx: 10 }]),
     roundAt(900, ['chantalSeat', 6, 'show', 'can', { dx: 58, dy: 2, dir: -1, talk: true }])] },
@@ -112,7 +112,7 @@ export const ROUNDS = {
     roundAt(622, ['coffee', 6, 'inspect', null, { dx: 24, dy: 2, dir: -1, emote: '?' }])] },
   holger: { in: 476, out: 990, home: ['files', 'drink', 'mug', { dx: -38, dy: 10, dir: -1 }], rounds: [
     // first in the canteen, on the stroke
-    roundAt(688, ['canteenTable1', 22, 'wave', null, { dx: 26, sit: true, dir: -1, talk: true }])] },
+    roundAt(688, ['canteenTable1', 22, 'wave', null, { dx: 24, dy: -1, sit: true, dir: -1, talk: true }])] },
   // reported to HR (srv_bernd_1), he is walked out and does not come back
   bernd: { goneAfter: 'path_bernd_snitch', in: 498, out: 1000, home: ['markusPrinter', 'look', 'paper', { dx: -8, dy: 8, dir: 1 }], rounds: [
     // smokes on the roof with Jürgen, mid-morning and mid-afternoon

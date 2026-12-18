@@ -1,7 +1,8 @@
 import { hooks } from '../core/hooks.js';
 import { rng } from '../core/util.js';
 import { PLACES } from './places.js';
-import { CH, HELD, S, env, vals } from './state.js';
+import { CH, HELD, S, clock, env, vals } from './state.js';
+import { MICRO, resetMicro } from './canteen.js';
 import { busy, run } from './life.js';
 import { elevBroken } from '../week/calendar.js';
 import { AWAY, HOUSE, STAIR_PEOPLE, STANDS, goHome, goUp, leaving, nextCall, planTo } from './offstage.js';
@@ -38,7 +39,7 @@ import { dayOn } from '../traces/marks.js';
 export const EVERY = { clock: 0, next: {}, talks: [], visits: [], nextVisit: 8, nextMeet: 2, wc: null, done: {}, log: [] };
 let everyDice = rng(1);
 export const resetEveryday = (seed = Math.floor(Math.random() * 2 ** 31)) => {
-  everyDice = rng(seed);
+  everyDice = rng(seed); resetMicro();
   Object.assign(EVERY, { clock: 0, next: {}, talks: [], visits: [], nextVisit: 6 + everyDice() * 10, nextMeet: 2, wc: null, done: {}, log: [] });
   return seed;
 };
@@ -323,6 +324,32 @@ const KITCHEN = [
 ];
 for (const id of ['lena', 'tobias', 'clerk1', 'clerk2', 'hrclerk', 'torben', 'koch']) VISITS[id] = KITCHEN;
 
+// ---------- the canteen's cook ----------
+// What the menu board calls fresh comes out of the freezer and goes round in
+// the microwave while he waits with his arms crossed (the operator,
+// 18.12.2026). He walks behind the counter, on its own line (`way` set): a
+// walk of the house would take him round the front of it.
+const BEHIND = 118, FREEZER = 30, OVEN = 112, SERVE = 74;
+const behind = x => ['do', p => { p.path = [{ x, y: BEHIND, way: true }]; }];
+function cookDeed(p) {
+  const r = everyDice(), lunch = env.time > 640 && env.time < 780;
+  // his own line runs behind the counter: from in front of it (a table, a
+  // scene) the house's ways take him round its end first
+  const round = p.floor !== 'eg' || p.y > BEHIND + 4 ? [['home']] : [];
+  return [...round, ...deedBehind(r, lunch)];
+}
+function deedBehind(r, lunch) {
+  if (r < (lunch ? 0.6 : 0.4)) {
+    const secs = spell(7, 11);
+    return [behind(FREEZER), ['face', -1], ['hands', 'reach', null], ['wait', 1.2], ['hands', 'carry', 'frozen'], behind(OVEN), ['face', 1], ['hands', 'push', null], ['wait', 0.6],
+      ['do', () => { MICRO.until = clock + secs; }], ['hands', 'cross', null], ['wait', secs * 0.5], ['emote', oneOf(['...', 'zzz'])], ['wait', secs * 0.5 + 0.4],
+      ['hands', 'reach', null], ['wait', 0.6], ['hands', 'carry', 'tray'], behind(SERVE), ['face', 1], ['hands', 'show', 'tray'], ['emote', 'heart'], ['wait', 2.2], ['hands', 'idle', null]];
+  }
+  // the freezer's cartons onto the shelves, or the worktop wiped
+  if (r < 0.75) return [behind(FREEZER + 6), ['face', -1], ['hands', 'reach', null], ['wait', 0.8], ['hands', 'carry', 'box'], behind(oneOf([52, 96])), ['face', 1], ['hands', 'tinker', null], ['wait', spell(3, 6)], behind(SERVE), ['face', 1], ['hands', 'idle', null]];
+  return [['hands', oneOf(['wash', 'tinker']), null], ['wait', spell(3, 7)], ['hands', 'idle', null]];
+}
+
 // what there is to do elsewhere on their own floors: the pose at each place
 export const AT_PLACE = {
   waiting: ['idle'], menuBoard: ['look'], workbench: ['tinker'], fuseBox: ['inspect'], archiveShelves: ['reach'], racks: ['inspect'],
@@ -334,7 +361,7 @@ export const AT_PLACE = {
 const HOUSE_ERRANDS = {
   gabi: ['waiting', 'waiting', 'menuBoard'], egon: ['workbench', 'workbench', 'fuseBox', 'archiveShelves', 'racks'], elster: ['files', 'files', 'meetingScreen'],
   markus: ['markusPrinter', 'meetingTable'], chantal: ['beanbag', 'beanbag'], wichtig: ['ceoWindow', 'ceoGolf', 'ceoShelf', 'og5Portrait'],
-  lena: ['beanbag', 'files'], koch: ['counter', 'canteenTable1', 'counter'], torben: ['torbenBoard', 'torbenBoard', 'torbenBeanbag', 'trainingScreen', 'councilTable'],
+  lena: ['beanbag', 'files'], koch: ['canteenTable1'], torben: ['torbenBoard', 'torbenBoard', 'torbenBeanbag', 'trainingScreen', 'councilTable'],
   tobias: ['oldCopier', 'eastSeat2'], clerk1: ['oldCopier', 'openSeat3'], clerk2: ['oldCopier', 'eastSeat2'], hrclerk: ['hrCabinet', 'hrCabinet', 'councilTable', 'og4Plant'],
 };
 
@@ -374,7 +401,8 @@ function decide(id) {
       }
     }
   }
-  if (STANDS.has(id)) { const pose = id === 'koch' ? oneOf(['tinker', 'wash', 'carry']) : oneOf(['write', 'point', 'cross']); begin(id, pose, [['hands', pose, pose === 'carry' ? 'box' : null], ['wait', spell(3, 7)], ['hands', 'idle', null]], w); return; }
+  if (id === 'koch') { begin(id, 'cook', cookDeed(w.p), w); return; }
+  if (STANDS.has(id)) { const pose = oneOf(['write', 'point', 'cross']); begin(id, pose, [['hands', pose, pose === 'carry' ? 'box' : null], ['wait', spell(3, 7)], ['hands', 'idle', null]], w); return; }
   const a = pickDeed(id, AT_DESK);
   if (a) begin(id, a[0], a[2](id), w);
 }

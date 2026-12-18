@@ -283,7 +283,7 @@ export const ACTS_ERRANDS = worded({
   },
   // ---------- the meeting that needs air ----------
   sq_fresh_air: {
-    view: { x: 590, z: 1.7, y: 94 }, people: { mueller: 'og1:498,140>', markus: 'og1:620,134> sit' }, extras: { a: 'clerk1@og1:556,134> sit', b: 'salesman@og1:584,134> sit' }, things: [thing('stink', 'og1', 540, 96, { w: 90, depth: 700 }), thing('plate', 'og1', 590, 119, { depth: 136 })], m: 'look .0.5 shiver ! .0.8 cross .0.6 again', a: 'sleep .0.8 shiver .0.6 again', b: 'shiver sweat .0.8 drink/bread .0.6 again', markus: 'say:1.2 ~point .0.6 shiver sweat .0.6 again',
+    view: { x: 590, z: 1.7, y: 94 }, people: { mueller: 'og1:498,140>', markus: 'og1:610,139< sit' }, extras: { a: 'clerk1@og1:568,134> sit', b: 'salesman@og1:592,134< sit' }, things: [thing('stink', 'og1', 540, 96, { w: 90, depth: 700 }), thing('plate', 'og1', 590, 119, { depth: 136 })], m: 'look .0.5 shiver ! .0.8 cross .0.6 again', a: 'sleep .0.8 shiver .0.6 again', b: 'shiver sweat .0.8 drink/bread .0.6 again', markus: 'say:1.2 ~point .0.6 shiver sweat .0.6 again',
     after: {
       0: { m: 'shiver .0.4 *46 @400,140 hide', a: 'shiver sweat .0.8 sleep .0.6 again' },
       1: { things: [thing('wasp', 'og1', 630, 90, { late: 1.2, way: [[1.2, 520], [2.6, 630]], depth: 700 }), thing('stink', 'og1', 540, 96, { w: 90, depth: 700, lasts: 2 })], m: '*40 @528,136 reach .0.6 idle .0.8 look ! .0.5 l *60 @440,140 r look shiver', a: 'look .1.2 ! shiver .0.4 huddle shiver .0.6 again', b: '.1.6 ! huddle shiver .0.6 again', markus: 'look .2.2 ! stand yell say:0.5 shiver .0.4 yell anger say:0.6 shiver .0.5 again' }
@@ -563,7 +563,7 @@ export const ACTS_ERRANDS = worded({
     after: {
       0: { m: 'nod say:0.6 cheer .0.4 nod say:0.4 nod .0.4 shiver .0.3 nod again', wichtig: 'look ? .0.6 cheer say:0.8 ~thumbs .0.5 nod' },
       1: { shots: ['washroom:60,110,2.1+1.2-9'], things: [], extras: { me: 'mueller@washroom:69,124< hidden' }, m: 'yell say:0.4 l *64 @440,140 hide', wichtig: 'look ! .0.8 ~shrug .0.6 sleep', me: '.1.1 back l wash .0.8 shiver .0.3 wash .0.8 look .0.6 sleep sad' },
-      2: { people: { kevin: 'og1:622,134< sit' }, m: 'r look .1.2 ~point .0.4 look .0.6 cross', kevin: 'look .0.6 ! shiver sweat .0.6 nod say:0.5 .0.3 type/laptop .0.6 shiver/laptop .0.4 type/laptop' }
+      2: { people: { kevin: 'og1:610,139< sit' }, m: 'r look .1.2 ~point .0.4 look .0.6 cross', kevin: 'look .0.6 ! shiver sweat .0.6 nod say:0.5 .0.3 type/laptop .0.6 shiver/laptop .0.4 type/laptop' }
     }
   },
   sq_smile_gate_2b: {
@@ -1087,7 +1087,7 @@ export const ACTS_ERRANDS = worded({
     }
   },
   sq_elster_cat_1: {
-    m: 'r look/phone ? .0.8 scratch/phone .0.6 again', line: { floor: 'og1', x: 590, y: 136, w: 100 }, elster: 'l chat/phone .0.5 r look sweat .0.4 l chat/phone .0.5 again', extras: { a: 'cfo@og1:618,134< sit talks' }, a: 'say:1 ~point/paper .0.6 look/paper .0.5 again',
+    m: 'r look/phone ? .0.8 scratch/phone .0.6 again', line: { floor: 'og1', x: 590, y: 136, w: 100 }, elster: 'l chat/phone .0.5 r look sweat .0.4 l chat/phone .0.5 again', extras: { a: 'cfo@og1:610,139< sit talks' }, a: 'say:1 ~point/paper .0.6 look/paper .0.5 again',
     after: {
       help_cat: { things: [ZOOM('cat')], line: { floor: 'og1', x: 590, y: 136, w: 100 }, m: 'r push/phone .0.3 type .0.8 push .0.4 look .0.6 nod ~thumbs', elster: 'look/phone .1.4 ! .0.3 sleep/phone heart .0.6 push/phone idle/-' },
       deny_cat: { m: 'r push/phone .0.4 cross/- .0.8 look ... .0.5 cross', elster: 'look/phone ! .0.6 shiver/phone anger .0.6 push/phone .0.3 cross/- anger' },

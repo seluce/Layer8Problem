@@ -389,6 +389,8 @@ export function prop(kind, hx, hy, skin) {
     // a piece of the kitchen's cake on a paper plate (sim/noticing.js radioCake)
     case 'slice': put(hx - 3, hy - 1, 9, 2, INK); put(hx - 2, hy - 1, 7, 1, '#f4f4ef'); put(hx - 1, hy - 4, 5, 3, INK); put(hx, hy - 3, 3, 2, '#f4efe1'); put(hx, hy - 3, 3, 1, '#f08fb8'); break;
     case 'plate': put(hx - 3, hy - 2, 11, 4, INK); put(hx - 2, hy - 1, 9, 2, '#f4f4ef'); put(hx, hy - 3, 5, 2, '#c08a52'); put(hx + 3, hy - 3, 2, 1, '#5fb85a'); break;
+    // the canteen's menu, as it comes out of the freezer: a block in frost
+    case 'frozen': put(hx - 3, hy - 5, 10, 6, INK); put(hx - 2, hy - 4, 8, 4, '#d9eef8'); put(hx - 1, hy - 4, 3, 1, '#ffffff'); put(hx + 2, hy - 2, 3, 1, '#9cc7e0'); break;
     case 'tray': put(hx - 5, hy, 14, 3, INK); put(hx - 4, hy + 1, 12, 1, '#b8c2ca'); put(hx - 2, hy - 3, 6, 3, INK); put(hx - 1, hy - 2, 4, 2, '#d9a25f'); put(hx + 5, hy - 4, 3, 4, INK); put(hx + 6, hy - 3, 1, 3, '#8fc7ee'); break;
     case 'money': put(hx, hy - 4, 8, 5, INK); put(hx + 1, hy - 3, 6, 3, '#5fb877'); put(hx + 3, hy - 3, 2, 3, '#e9f6ec'); break;
     case 'plane': put(hx, hy - 3, 9, 3, INK); put(hx + 1, hy - 2, 7, 1, '#f4f4ef'); put(hx + 1, hy - 5, 4, 2, INK); put(hx + 2, hy - 4, 2, 1, '#e1e8ee'); break;

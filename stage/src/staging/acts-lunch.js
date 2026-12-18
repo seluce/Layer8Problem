@@ -8,7 +8,7 @@ import { worded } from './words.js';
 // it; table one from 164 to 200 with a chair on 160 and on 206, table two
 // from 236 to 272 with one on 278, both tops on 126. Upstairs the standing
 // table in the kitchen from 139 to 161, its top on 115.
-const FIRST = '@206,139 l sit', SECOND = '@278,139 l sit';
+const FIRST = '@202,139 l sit', SECOND = '@278,139 l sit';
 const EATS = '.0.6 drink/bread .1.4 idle/bread .1.6 again';
 
 export const ACTS_LUNCH = worded({
@@ -27,7 +27,7 @@ export const ACTS_LUNCH = worded({
   },
   lunch_vegan: {
     view: { x: 224, z: 1.9 }, things: ['tofu@eg:176,126,141', 'tofu@eg:246,126,141'], silent: true,
-    extras: { e1: 'clerk1@eg:160,139> sit cross', e2: 'jansen@eg:206,139< sit', e3: 'wuttke@eg:278,139< sit cross' },
+    extras: { e1: 'clerk1@eg:160,139> sit cross', e2: 'jansen@eg:202,139< sit', e3: 'wuttke@eg:278,139< sit cross' },
     m: 'look .1.4 scratch .1.2 idle sad .2.4 again', e1: '.1 anger .3 ~shrug .3 again', e2: '.2 drink .1 idle ... .3 again', e3: '.3 anger:3 .4 again',
     after: {
       0: { m: 'off:520,134 .1.4 back *44 home drink/doener heart .2 idle/doener .1.5 again', e1: '.4.5 r ! cross .4', e3: '.4.5 ! stand >14 cross .4' },
@@ -71,7 +71,7 @@ export const ACTS_LUNCH = worded({
     }
   },
   lunch_ceo_table: {
-    things: ['soup@eg:244,126,141', 'sushi@eg:256,126,141'], extras: { s1: 'clerk1@eg:160,139> sit', s2: 'meyer@eg:206,139> sit' }, view: { x: 222, z: 2 }, silent: true,
+    things: ['soup@eg:244,126,141', 'sushi@eg:256,126,141'], extras: { s1: 'clerk1@eg:160,139> sit', s2: 'meyer@eg:202,139> sit' }, view: { x: 222, z: 2 }, silent: true,
     m: 'idle/tray sweat .2 scratch .1.4 idle/tray .2 again', wichtig: 'wave .1.4 idle say:2 .2 again', s1: '! .6', s2: '.0.6 ... .5',
     after: {
       0: { wichtig: '.1.2 ! shiver .1 cross anger ~yell .1.6 ~point', m: 'say:1.4 ~show .1 ! <0 >8 l sweat' },
@@ -205,7 +205,7 @@ export const ACTS_LUNCH = worded({
     }
   },
   lunch_boss_table: {
-    things: ['sushi@eg:242,126,141'], extras: { s1: 'clerk1@eg:160,139> sit', s2: 'meyer@eg:206,139< sit' }, m: 'idle/tray .1.4 r .0.8 l sweat .2 again', wichtig: 'wave .1.6 idle say:2 .2 again', s1: 'say:2 .2 again', s2: '.2 say:2 .1 again', silent: true,
+    things: ['sushi@eg:242,126,141'], extras: { s1: 'clerk1@eg:160,139> sit', s2: 'meyer@eg:202,139< sit' }, m: 'idle/tray .1.4 r .0.8 l sweat .2 again', wichtig: 'wave .1.6 idle say:2 .2 again', s1: 'say:2 .2 again', s2: '.2 say:2 .1 again', silent: true,
     after: {
       0: { line: null, m: 'r off:400,140', wichtig: '.1 ? cross anger', extras: { me: 'mueller@ug:636,134> ground drink/plate' }, me: '.2 idle/plate .1.4 drink/plate .1.4 ... again', shots: ['ug:640,112,2.1+3'] },
       1: { m: `${SECOND} idle .1 sweat .3 ~thumbs:1 .2 again`, wichtig: '@226,139 r say:2 ~point .0.4 say:2 ~cheer note .1 again' },
@@ -346,7 +346,7 @@ export const ACTS_LUNCH = worded({
   lunch_nach_vorstand: {
     things: ['soup@eg:186,126,141'], m: 'idle/tray l .1.4 r .1 ... again', silent: true, kevin: 'r wave .1.4 idle .2 again', chantal: 'l ~point heart .3 again', wichtig: 'cross .4 look/folder .3 again',
     after: {
-      0: { m: 'idle/- @206,139 l sit drink/mug .1 idle/- say:2 cheer .0.8 idle .1 again', kevin: '@160,139 r sit say:2 ~cheer note .1 again', chantal: '@228,142 l say:2 ~show heart .1 again', wichtig: '.2 r .0.8 l cross' },
+      0: { m: 'idle/- @202,139 l sit drink/mug .1 idle/- say:2 cheer .0.8 idle .1 again', kevin: '@160,139 r sit say:2 ~cheer note .1 again', chantal: '@228,142 l say:2 ~show heart .1 again', wichtig: '.2 r .0.8 l cross' },
       1: { view: { x: 130, z: 2.1 }, m: 'idle/tray @126,142 r .0.8 idle/- ... .1 sweat .2 cross .2', wichtig: 'r say:3 ~show .0.6 say:3 ~point again', kevin: '.1.4 ? l sad', chantal: '.1.4 l ...' },
       2: { line: null, m: 'idle/tray .0.4 off:400,142', kevin: '.1 ? ~shrug', chantal: '.1.2 sad', extras: { me: 'mueller@og2:690,133> sit drink/plate' }, me: '.1.4 idle/plate ... .1.6 drink/plate .1.4 again', shots: ['og2:690,112,2.2+2.4'] }
     }

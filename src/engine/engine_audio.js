@@ -245,6 +245,68 @@ const STAGE_VOICES = {
         ring(ctx, t, { freq: 2900, dur: 0.25, peak: 0.08 * v });
         ring(ctx, t + 0.12, { freq: 3500, dur: 0.18, peak: 0.05 * v });
     },
+    // The rooms that had nothing to poke (the operator, 18.12.2026). Egon's
+    // radio on the workbench: four bars of an old hit through a small
+    // speaker, a square wave with a wobble in it.
+    tune: (ctx, t, v) => {
+        const notes = [523, 659, 784, 659, 698, 880, 784, 0, 587, 698, 880, 698, 659, 523, 587, 523];
+        notes.forEach((f, i) => { if (f) held(ctx, t + i * 0.13, { freq: f, dur: 0.11, peak: 0.018 * v, release: 0.03 }); });
+        burst(ctx, t, { dur: 2.1, freq: 2400, q: 0.7, peak: 0.02 * v, attack: 0.1 });
+    },
+    // A dart into the board: a short knock of wood and its little quiver.
+    dart: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.04, freq: 900, q: 2, peak: 0.3 * v });
+        ring(ctx, t + 0.01, { freq: 210, to: 160, dur: 0.12, peak: 0.12 * v });
+    },
+    // A spanner off the pegboard onto the bench.
+    clang: (ctx, t, v) => {
+        ring(ctx, t, { wave: 'triangle', freq: 1320, dur: 0.5, peak: 0.07 * v });
+        ring(ctx, t, { freq: 2140, dur: 0.3, peak: 0.04 * v });
+        ring(ctx, t + 0.16, { wave: 'triangle', freq: 1250, dur: 0.25, peak: 0.035 * v });
+        burst(ctx, t, { dur: 0.03, freq: 3000, q: 1.5, peak: 0.12 * v });
+    },
+    // Four digits on the store's keypad, then its answer.
+    keypad: (ctx, t, v) => {
+        for (let i = 0; i < 4; i++) held(ctx, t + i * 0.16, { freq: 1480, dur: 0.07, peak: 0.022 * v, release: 0.015 });
+        held(ctx, t + 0.78, { freq: 880, dur: 0.3, peak: 0.02 * v, release: 0.05 });
+    },
+    // The fuse box: an arc that crackles and a hum that sags.
+    zap: (ctx, t, v) => {
+        for (const [dt, f] of [[0, 3600], [0.05, 2400], [0.09, 4200], [0.2, 3000]]) burst(ctx, t + dt, { dur: 0.03, freq: f, q: 1.5, peak: 0.16 * v });
+        held(ctx, t, { wave: 'sawtooth', freq: 100, to: 70, dur: 0.6, peak: 0.02 * v, release: 0.2 });
+    },
+    // The archive's ladder takes a weight it was not made for, and a file lands.
+    creak: (ctx, t, v) => {
+        ring(ctx, t, { wave: 'sawtooth', freq: 180, to: 140, dur: 0.35, peak: 0.03 * v, attack: 0.05 });
+        ring(ctx, t + 0.3, { wave: 'sawtooth', freq: 150, to: 210, dur: 0.25, peak: 0.025 * v, attack: 0.04 });
+        burst(ctx, t + 0.75, { dur: 0.12, filter: 'lowpass', freq: 900, peak: 0.25 * v });
+    },
+    // A video call joins: two soft notes going up.
+    chime: (ctx, t, v) => {
+        ring(ctx, t, { freq: 784, dur: 0.35, peak: 0.06 * v, attack: 0.01 });
+        ring(ctx, t + 0.16, { freq: 1175, dur: 0.5, peak: 0.06 * v, attack: 0.01 });
+    },
+    // The adding machine: the keys, the drum, the strip coming out.
+    rattle: (ctx, t, v) => {
+        for (let i = 0; i < 7; i++) burst(ctx, t + i * 0.09, { dur: 0.02, freq: 2200 + (i % 3) * 300, q: 3, peak: 0.14 * v });
+        burst(ctx, t + 0.7, { dur: 0.35, freq: 600, q: 1.5, peak: 0.08 * v, attack: 0.03 });
+        burst(ctx, t + 1.05, { dur: 0.02, freq: 1400, q: 2, peak: 0.16 * v });
+    },
+    // The sales team's brass bell, struck twice: a deal.
+    bell: (ctx, t, v) => {
+        for (const dt of [0, 0.22]) for (const [f, p, d] of [[2349, 0.07, 1.1], [3520, 0.03, 0.6], [5870, 0.012, 0.3]]) ring(ctx, t + dt, { freq: f, dur: d, peak: p * v });
+    },
+    // A desk telephone nobody picks up: twice, the old double ring.
+    trill: (ctx, t, v) => {
+        for (const dt of [0, 1.1]) for (let i = 0; i < 2; i++) for (let k = 0; k < 8; k++) held(ctx, t + dt + i * 0.36 + k * 0.035, { wave: 'triangle', freq: k % 2 ? 1300 : 1100, dur: 0.03, peak: 0.022 * v, release: 0.008 });
+    },
+    // The canteen's microwave: the hum, the turntable, and done.
+    ping: (ctx, t, v) => {
+        held(ctx, t, { wave: 'sawtooth', freq: 60, dur: 1.6, peak: 0.012 * v, release: 0.1 });
+        burst(ctx, t, { dur: 1.6, filter: 'lowpass', freq: 500, peak: 0.03 * v, attack: 0.1 });
+        ring(ctx, t + 1.75, { freq: 1568, dur: 0.9, peak: 0.07 * v });
+        ring(ctx, t + 1.75, { freq: 3136, dur: 0.4, peak: 0.02 * v });
+    },
 };
 
 /** The names the stage may hand back for a poked thing. pokes.test.mjs checks them. */

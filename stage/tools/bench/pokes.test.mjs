@@ -43,7 +43,11 @@ const GO = await import('../../src/sim/goings.js');
 const GU = await import('../../src/sim/guests.js');
 const { INK } = await import('../../src/art/sprites.js');
 const { PLANTS, SIGN } = await import('../../src/art/building.js');
-const { SNACK } = await import('../../src/art/furniture.js');
+const { SNACK, ITEM_DRAW, ADDER } = await import('../../src/art/furniture.js');
+const { HANDSET } = await import('../../src/art/figures.js');
+const { DECO } = await import('../../src/art/deco.js');
+const { FIXTURES, MICROWAVE } = await import('../../src/art/fixtures.js');
+const { KNOWN } = await import('../../src/sim/known.js');
 const { KINDS, LIGHTS_FOR, STREAK_GAP, pokeItems, pokeLights, pokeThing, pokeables, pokedNow, resetPokes, thingAt } = P;
 const { view } = await import('../../src/render/live.js');
 const { gameStage, mountStage, playStage, stageHit, watchStage } = await import('../../src/embed.js');
@@ -250,6 +254,68 @@ check('the old snack machine stands where art/floors.js paints it, and C4 where 
   assert.ok(painted.some(r => r.c === '#7d3a35' && r.x === x0 + 1 && r.y === y0 + 1 && r.x + r.w === x1 - 1 && r.y + r.h === y1 - 1), `the cabinet is not painted at ${th.box}`);
   const [cx, cy] = SNACK.coil(2, 3);
   assert.ok(painted.some(r => r.c === '#4a4f58' && r.x === x0 + cx && r.y === y0 + cy - 2), 'nothing lies at the back of C4 where the poke slides it');
+});
+
+// the rooms that had nothing to poke (the operator, 18.12.2026): each thing by
+// a colour its floor, its decoration, its fixture or its desk paints inside
+// the box, so that moving one without the other fails here
+check('each thing of the rooms that had nothing to poke stands where it is painted', () => {
+  const FOUND = {
+    radio: r => r.c === '#3b4250' && r.w === 6 && r.h === 4,
+    pegboard: r => r.c === '#c9a46a' && r.w * r.h >= 1500,
+    dartboard: r => r.c === '#e8d9b0' && r.w === 7 && r.h === 7,
+    fuseBox: r => r.c === '#7d848f' && r.w === 18 && r.h === 22,
+    storeKeypad: r => r.c === '#3b4250' && r.w === 4 && r.h === 6,
+    archiveLadder: r => r.c === '#c9a14a' && r.h === 43,
+    familySign: r => r.c === '#f4f4ef' && r.w === 70 && r.h === 10,
+    councilBoard: r => r.c === '#b88b5a' && r.w === 29 && r.h === 20,
+    trainingBoard: r => r.c === '#f4f4ef' && r.w === 80 && r.h === 42,
+    meetingTV: r => r.c === '#24324a' && r.w === 36 && r.h === 18,
+    addingMachine: r => r.c === ADDER.body && r.w === 11 && r.h === 6,
+    salesChart: r => r.c === '#2f9e5b' && r.w === 4,
+    dealBell: r => r.c === '#c9a227' && r.w === 6 && r.h === 4,
+    deskPhone: r => r.c === HANDSET && r.w === 5 && r.h === 1,
+    microwave: r => r.c === MICROWAVE.glass && r.w === 14 && r.h === 10,
+  };
+  const quiet = pokeables().filter(t => FOUND[t.id]);
+  assert.deepEqual(quiet.map(t => t.id).sort(), Object.keys(FOUND).sort(), 'a thing of the quiet rooms is missing');
+  for (const f of new Set(quiet.map(t => t.floor))) {
+    painted.length = 0; paintInto(ctx); STOREYS[f].paint('day'); paintInto(null);
+    for (const [, draw] of DECO[f] || []) draw();
+    for (const x of FIXTURES[f] || []) x.draw(x.x, 0);
+    for (const it of STOREYS[f].items.filter(i => i.k === 'desk')) ITEM_DRAW.desk(it, []);
+    for (const th of quiet.filter(t => t.floor === f)) {
+      const [x0, y0, x1, y1] = th.box;
+      assert.ok(painted.some(r => FOUND[th.id](r) && r.x >= x0 && r.y >= y0 && r.x + r.w <= x1 && r.y + r.h <= y1), `${th.id} is not painted inside ${th.box}`);
+    }
+  }
+});
+
+check('the store\'s keypad opens with the code the player has been told, and with no other', () => {
+  const keep = { all: KNOWN.all, ids: KNOWN.ids };
+  const three = () => { resetPokes(); quiet(); return [0, 1, 2].map(() => { pokeThing('storeKeypad'); const { code, word } = pokedNow('storeKeypad'); pass(0.3); return `${code} ${word}`; }); };
+  KNOWN.all = false; KNOWN.ids = new Set();
+  const guessed = three();
+  assert.deepEqual(guessed.map(s => s.split(' ')[1]), ['DENIED', 'DENIED', 'LOCKED'], 'not told, the keypad opened');
+  assert.ok(guessed.every(s => !s.startsWith('0000')), `the old code typed before anybody told it: ${guessed}`);
+  KNOWN.ids = new Set(['cellar']);
+  assert.deepEqual(three(), ['0000 OPEN', '0000 OPEN', '0000 OPEN'], 'Lena\'s 0000');
+  KNOWN.ids = new Set(['cellar', 'cellarNew']);
+  assert.deepEqual(three(), ['1234 OPEN', '1234 OPEN', '1234 OPEN'], 'Egon\'s new code');
+  KNOWN.all = true; KNOWN.ids = new Set();
+  assert.deepEqual(three()[0], '0000 OPEN', 'the page that shows everything keeps the first code');
+  Object.assign(KNOWN, keep);
+});
+
+check('the radio loses its station, the microwave cooks an egg, the third time in a row', () => {
+  resetPokes(); quiet();
+  const run4 = id => Array.from({ length: 4 }, () => { const s = pokeThing(id); pass(0.4); return s; });
+  assert.deepEqual(run4('radio'), ['tune', 'tune', 'static', 'static']);
+  quiet(); assert.deepEqual(run4('microwave'), ['ping', 'ping', 'thump', 'ping']);
+  quiet(); assert.equal(pokeThing('radio'), 'tune', 'a pause brings the station back');
+  GALA.on = true;
+  assert.equal(pokeables('eg').some(t => t.id === 'microwave'), false, 'the microwave stands in the gala\'s hall');
+  GALA.on = false;
 });
 
 check('whoever sits on a bench has its seat under him: Egon on the roof, the visitor, the anteroom', () => {

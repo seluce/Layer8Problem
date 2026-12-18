@@ -4,6 +4,10 @@ import { worded } from './words.js';
 
 // The rest of the sidequests (see acts-errands.js): the chats, the copier in
 // its box, the fire door and the case of the washroom.
+// the chairs brought into the meeting room for an audience: two rows that
+// face the screen from either side of the table (the table seats four)
+const AUDIENCE = [508, 530, 632, 654].map((x, i) => thing('seat', 'og1', x, 142, { dir: i < 2 ? 1 : -1, depth: 141.5 }));
+
 export const ACTS_ERRANDS_MORE = worded({
   // ---------- the chats, second part ----------
   sq_salary_leak: {
@@ -81,7 +85,7 @@ export const ACTS_ERRANDS_MORE = worded({
     }
   },
   sq_teams_ceo_panic: {
-    line: { floor: 'og1', x: 580, y: 130, w: 120 }, things: [thing('slide', 'og1', 560, 82, { s: 'wifemsg', depth: 1 })], extras: { a: 'investor@og1:530,140> sit', b: 'investor@og1:630,140< sit' }, m: 'r look/phone ! .0.5 shiver/phone .0.4 chat/phone sweat .0.5 again', wichtig: 'yell/phone .0.4 chat/phone .0.3 shiver/phone sweat .0.4 again', a: 'look .0.8 ? .1 look .0.6 again', b: 'look .0.6 ... .1.2 again',
+    line: { floor: 'og1', x: 580, y: 130, w: 120 }, things: [thing('slide', 'og1', 560, 82, { s: 'wifemsg', depth: 1 })], extras: { a: 'investor@og1:550,139> sit', b: 'investor@og1:610,139< sit' }, m: 'r look/phone ! .0.5 shiver/phone .0.4 chat/phone sweat .0.5 again', wichtig: 'yell/phone .0.4 chat/phone .0.3 shiver/phone sweat .0.4 again', a: 'look .0.8 ? .1 look .0.6 again', b: 'look .0.6 ... .1.2 again',
     nodes: {
       laptop_close: { m: 'r chat/phone .0.5 scratch/phone .0.5 again', wichtig: 'yell/phone anger .0.5 ~point/phone .0.4 chat/phone .0.5 again' },
       gossip: { things: [thing('slide', 'og1', 560, 82, { s: 'cream', depth: 1 })], m: 'r look/phone note .0.6 cheer/phone .0.5 again', wichtig: 'yell/phone anger .0.4 shiver/phone .0.4 yell/phone .0.5 again' },
@@ -593,7 +597,7 @@ export const ACTS_ERRANDS_MORE = worded({
     things: [thing('sign', 'og4', 604, 102, { text: ['PHOENIX', 'PHOENIX'], col: '#2f3b55', depth: 1 })], m: 'look .0.6 l look .0.6 r ? .0.6 again',
     after: {
       0: { things: [thing('sign', 'og4', 604, 102, { text: ['PHOENIX', 'PHOENIX'], col: '#2f3b55', depth: 1, lasts: 1.4 })], m: 'phone/phone .0.4 push/phone .0.3 push/phone .0.3 idle/- nod .0.6 look' },
-      1: { m: 'sit write/paper .1.2 drink/mug heart .1 write/paper .1 again' },
+      1: { m: '@660,142 l sit write/paper .1.2 drink/mug heart .1 write/paper .1 again' },
       2: { m: 'look ? .1.4 ... .0.6 sweat .0.8 look' }
     }
   },
@@ -609,7 +613,7 @@ export const ACTS_ERRANDS_MORE = worded({
     things: ['thermos@og4:640,128,141'], egon: 'idle/paper look .1 ~point/paper say:1 look/paper .1 again', m: 'look ! .0.6 sweat .0.6 again',
     after: {
       0: { m: '~point say:1 cheer .0.4 ~show say:0.6', egon: 'look/paper .0.8 idle/- l *24 @560,142 hide' },
-      1: { m: 'reach .0.3 carry/folder l *30 @560,142 hide', egon: '.1 >18 sit look/paper .1 ~show say:0.6 look/paper .1' },
+      1: { m: 'reach .0.3 carry/folder l *30 @560,142 hide', egon: '.1 @660,142 l sit look/paper .1 ~show say:0.6 look/paper .1' },
       2: { m: 'nod .0.6 ~thumbs .0.4 nod', egon: 'nod .0.6 ~thumbs/paper .0.4 look/paper' }
     }
   },
@@ -744,11 +748,11 @@ export const ACTS_ERRANDS_MORE = worded({
     }
   },
   sq_kopierer_karton_2b: {
-    things: [thing('slide', 'og1', 560, 82, { s: 'stakeholder', depth: 1 })], extras: { a: 'cfo@og1:530,142> sit', b: 'clerk1@og1:508,142> sit', c: 'hrclerk@og1:632,142< sit', d: 'clerk2@og1:654,142< sit' }, a: 'say:1 ~point .0.6 look .0.8 again', b: 'write/paper .1 look .0.6 again', c: 'look .0.8 nod .1 again', d: 'zzz .1.4 look .0.6 again', m: 'sit look .1 sweat .0.8 again',
+    things: [thing('slide', 'og1', 560, 82, { s: 'stakeholder', depth: 1 }), ...AUDIENCE], extras: { a: 'cfo@og1:530,142> sit', b: 'clerk1@og1:508,142> sit', c: 'hrclerk@og1:632,142< sit', d: 'clerk2@og1:654,142< sit' }, a: 'say:1 ~point .0.6 look .0.8 again', b: 'write/paper .1 look .0.6 again', c: 'look .0.8 nod .1 again', d: 'zzz .1.4 look .0.6 again', m: '^-30,-1 r sit look .1 sweat .0.8 again',
     after: {
       0: { m: 'sit look .1.4 sleep zzz .1.2 look ! .0.4 nod .1 again' },
       1: { line: { floor: 'og5', x: 748, y: 126, w: 90 }, people: { wichtig: 'og5:748,126< sit' }, m: 'sit phone/phone say:0.8 .0.6 nod/phone', wichtig: 'phone/phone say:0.6 ~point/phone .0.4 nod/phone', a: '.1.6 look ! .0.4 idle ...', b: '.1.6 idle', c: '.1.6 look', d: '.1.6 look' },
-      2: { holds: 9, shots: ['og3:724,104,1.9+1.4-9'], extras: { me: 'mueller@og3:696,132> hidden', k: 'kevin@og3:756,132< hidden' }, things: [thing('slide', 'og1', 560, 82, { s: 'stakeholder', depth: 1 }), thing('boxes', 'og3', 736, 124, { n: 2, high: 2, depth: 123, lasts: 4.2 }), thing('printer', 'og3', 732, 124, { feeds: true, late: 6.4, depth: 123 })], m: 'stand *40 @500,140 hide', me: '.1.4 back reach .0.4 push/cutters .0.6 tinker .1.2 tinker/driver .1 idle/- cheer', k: '.1.4 back reach .0.4 tinker .1 push .0.4 tinker .1 cheer note .0.6 phoneup' }
+      2: { holds: 9, shots: ['og3:724,104,1.9+1.4-9'], extras: { me: 'mueller@og3:696,132> hidden', k: 'kevin@og3:756,132< hidden' }, things: [thing('slide', 'og1', 560, 82, { s: 'stakeholder', depth: 1 }), ...AUDIENCE, thing('boxes', 'og3', 736, 124, { n: 2, high: 2, depth: 123, lasts: 4.2 }), thing('printer', 'og3', 732, 124, { feeds: true, late: 6.4, depth: 123 })], m: 'stand *40 @500,140 hide', me: '.1.4 back reach .0.4 push/cutters .0.6 tinker .1.2 tinker/driver .1 idle/- cheer', k: '.1.4 back reach .0.4 tinker .1 push .0.4 tinker .1 cheer note .0.6 phoneup' }
     }
   },
   sq_kopierer_karton_2c: {
@@ -817,9 +821,9 @@ export const ACTS_ERRANDS_MORE = worded({
     }
   },
   sq_intel_2a: {
-    things: [thing('slide', 'og1', 560, 82, { s: 'costs', depth: 1 })], m: 'sit write/pen .0.8 look .0.6 write/pen .0.8 again',
+    things: [thing('slide', 'og1', 560, 82, { s: 'costs', depth: 1 })], m: '^-30,-1 r sit write/pen .0.8 look .0.6 write/pen .0.8 again',
     after: {
-      0: { people: { wichtig: 'og1:624,140< sit' }, m: 'stand ~show say:1 ~point say:0.8 .0.6 sit', wichtig: '.0.8 look ! .0.6 ~thumbs .0.6 nod' },
+      0: { people: { wichtig: 'og1:610,139< sit' }, m: 'stand ~show say:1 ~point say:0.8 .0.6 sit', wichtig: '.0.8 look ! .0.6 ~thumbs .0.6 nod' },
       1: { m: 'sit write/pen .0.6 look .0.4 write/pen .0.6 heart .0.6 again' },
       2: { m: 'sit write/pen .0.6 look .0.4 write/pen .0.4 push/pen .0.4 write/pen .0.6 again' }
     }
@@ -841,10 +845,10 @@ export const ACTS_ERRANDS_MORE = worded({
     }
   },
   sq_falle_meeting: {
-    things: [thing('slide', 'og1', 560, 82, { s: 'stakeholder', depth: 1 })], extras: { a: 'clerk1@og1:530,142> sit', b: 'cfo@og1:508,142> sit', c: 'hrclerk@og1:632,142< sit', d: 'clerk2@og1:654,142< sit' }, a: '~point say:0.8 look .0.6 again', b: 'look .1 again', c: 'look .0.8 again', d: 'look .1.2 again', m: 'look ! .0.6 sweat .0.6 again',
+    things: [thing('slide', 'og1', 560, 82, { s: 'stakeholder', depth: 1 }), ...AUDIENCE], extras: { a: 'clerk1@og1:530,142> sit', b: 'cfo@og1:508,142> sit', c: 'hrclerk@og1:632,142< sit', d: 'clerk2@og1:654,142< sit' }, a: '~point say:0.8 look .0.6 again', b: 'look .1 again', c: 'look .0.8 again', d: 'look .1.2 again', m: 'look ! .0.6 sweat .0.6 again',
     after: {
-      0: { m: '>8 sit ~show say:1 .1 look .1 sweat ~show say:0.6 .1 again', a: 'write/paper .1 nod .0.8 again', b: 'look .1 nod .0.6 again', c: 'write/paper .1.2 again', d: 'nod .1 again' },
-      1: { people: { wichtig: 'og1:624,140< sit' }, m: '~show say:0.6 l *30 @480,124 hide', wichtig: '.0.6 look .1 write/paper .0.8 look' },
+      0: { m: '*30 @592,134 l sit ~show say:1 .1 look .1 sweat ~show say:0.6 .1 again', a: 'write/paper .1 nod .0.8 again', b: 'look .1 nod .0.6 again', c: 'write/paper .1.2 again', d: 'nod .1 again' },
+      1: { people: { wichtig: 'og1:610,139< sit' }, m: '~show say:0.6 l *30 @480,124 hide', wichtig: '.0.6 look .1 write/paper .0.8 look' },
       2: { m: '~show say:0.8 ~thumbs .0.4 l *30 @480,124 hide', a: 'nod .0.6 write/paper .0.8' }
     }
   },
@@ -1086,13 +1090,13 @@ export const ACTS_ERRANDS_MORE = worded({
     things: [ZOOM('evidence')], m: 'type .0.6 look .0.6 ? .0.6 type .0.6 again',
     after: {
       0: { things: [ZOOM('accesslog')], m: 'type .0.6 type .0.6 push .0.3 look ! .0.6 type' },
-      1: { things: [], line: { floor: 'eg', x: 420, y: 124, people: 1 }, people: { gabi: 'eg:420,142> sit' }, m: 'phone/phone say:0.8 .1 look/phone ? .0.6 nod/phone', gabi: 'phone/phone say:0.6 .0.4 type .0.6 phone/phone ...' },
+      1: { things: [], line: { floor: 'eg', x: 420, y: 124, people: 1 }, people: { gabi: 'eg:420,124> sit' }, m: 'phone/phone say:0.8 .1 look/phone ? .0.6 nod/phone', gabi: 'phone/phone say:0.6 .0.4 type .0.6 phone/phone ...' },
       2: { m: 'reach .0.3 show/can .0.8 l look ? .0.6 idle/- type' },
       3: { things: [ZOOM('evidence', { lasts: 1 })], m: 'type .0.4 push .0.4 type .0.6 sad' }
     }
   },
   sq_wc_fall_3: {
-    things: ['greencan@og5:100,124,125'], extras: { k: 'junior@og5:88,124< sit' }, k: '+headphones look .0.8 ~show say:0.6 look .1.4 drink/can .1 again', m: 'look ! .0.6 ? .0.6 again',
+    things: ['greencan@og5:100,124,125'], extras: { k: 'junior@og5:78,119< sit' }, k: '+headphones look .0.8 ~show say:0.6 look .1.4 drink/can .1 again', m: 'look ! .0.6 ? .0.6 again',
     after: {
       0: { m: '~show say:0.4 r *30 @300,126 hide' },
       1: { holds: 9, shots: ['ug:620,110,1.9+2.4-9'], things: ['greencan@og5:100,124,125', thing('seat', 'ug', 600, 132, { dir: 1, depth: 131 })], extras: { j: 'junior@ug:600,132> sit hidden', me: 'mueller@ug:640,132< hidden' }, m: '~show say:1 ~point say:0.6 r *30 @300,126 hide', k: '.1.2 stand r *30 @300,126 hide', me: '.2.6 back ~cross say:0.8 ~point say:0.6 nod', j: '.2.6 back +headphones look .1.4 heart .1 look' },

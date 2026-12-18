@@ -33,12 +33,15 @@ export const ceoAtDesk = () => HOUSE.wichtig?.visible && HOUSE.wichtig.floor ===
 
 /** The table: which floor, how many seconds, where the camera goes to see it
  *  ({ x, y, z }, see director.glance), and `ok`, read once, when its window
- *  begins. The pictures are in render/moments.js, under the same ids. */
+ *  begins. The pictures are in render/moments.js, under the same ids. A
+ *  `scarce` one goes first in a window that finds it possible: the boss sits
+ *  at his desk a third of the day at best, and a week of the house went by
+ *  without his golf ball once the canteen changed his lunch. */
 export const MOMENTS = [
   { id: 'pigeons', floor: 'roof', dur: 10.5, look: { x: 206, y: 96, z: 2 }, ok: () => phase(env.time) === 'day' },
   { id: 'bird', floor: 'roof', dur: 9, look: { x: 450, y: 70, z: 1.3 }, ok: () => phase(env.time) !== 'night' },
   { id: 'gaper', floor: 'roof', dur: 13, look: { x: 812, y: 104, z: 2.4 }, ok: () => phase(env.time) === 'day' },
-  { id: 'golf', floor: 'og5', dur: 6.5, look: { x: 806, y: 112, z: 2 }, ok: ceoAtDesk },
+  { id: 'golf', floor: 'og5', dur: 6.5, look: { x: 806, y: 112, z: 2 }, ok: ceoAtDesk, scarce: true },
   { id: 'fish', floor: 'og5', dur: 4.2, look: { x: 684, y: 100, z: 2.4 }, ok: () => true },
   { id: 'portrait', floor: 'og4', dur: 5.4, look: { x: 386, y: 92, z: 2.4 }, ok: () => true },
   { id: 'curtain', floor: 'og3', dur: 7, look: { x: 800, y: 100, z: 1.8 }, ok: () => true },
@@ -62,7 +65,8 @@ export function stepMoments(dt) {
   if (n !== momentState.last) {
     momentState.last = n;
     momentState.start = n * MOMENT_SLOT;
-    momentState.now = momentWindow(n) && !GALA.on ? momentPick(n, MOMENTS.filter(x => !momentState.played.has(x.id) && x.ok())) : null;
+    const can = momentWindow(n) && !GALA.on ? MOMENTS.filter(x => !momentState.played.has(x.id) && x.ok()) : [], scarce = can.filter(x => x.scarce);
+    momentState.now = momentPick(n, scarce.length ? scarce : can);
     momentState.seen = false;
   }
   // the camera is asked until it comes, while there is still something to

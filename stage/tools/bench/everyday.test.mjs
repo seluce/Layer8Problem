@@ -8,8 +8,8 @@ Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>
 
 const { hooks } = await import('../../src/core/hooks.js');
 const { CH, chars, env } = await import('../../src/sim/state.js');
-const { FLOORS } = await import('../../src/sim/places.js');
-const { HOUSE, housePeople } = await import('../../src/sim/offstage.js');
+const { FLOORS, PLACES } = await import('../../src/sim/places.js');
+const { CAB, HOUSE, housePeople, ride } = await import('../../src/sim/offstage.js');
 const { walkersOn } = await import('../../src/sim/walkons.js');
 const { WAYS, WALL, FRONT, blocksOn, inBlock } = await import('../../src/sim/ways.js');
 const { stepFrame } = await import('../../src/sim/loop.js');
@@ -135,6 +135,19 @@ EVERY.next.mueller = 0;
 Object.assign(CH.mueller, { act: null, path: [], arrive: null, untilF: null, actWait: 0, sit: false, pose: 'idle', x: 640, y: 130, visible: true, off: false, wc: false });
 run(20);
 check('who stands about goes back to the desk', () => assert.ok(EVERY.log.some(([, id, n]) => id === 'mueller' && n === 'home')));
+// a scene let the boss go while he stood in the queue for the lift: he went
+// back to his desk and sat down, and the cabin, when its doors opened on his
+// floor, took him in from his chair and set him down seated in the next
+// floor's corridor
+day(4); stage.advance(120); while (!stage.idle()) frame(0.05);
+const boss = HOUSE.wichtig, ceo = PLACES.ceoSeat;
+Object.assign(boss, { floor: ceo.floor, x: ceo.x, y: ceo.y, visible: true, sit: false, pose: 'idle', plan: [], path: [], wait: 0, state: 'free', inCab: false });
+EVERY.next.wichtig = 1e9;
+ride(boss, 'eg');
+Object.assign(boss, { state: 'free', sit: true, pose: 'type', wait: 600 });
+let tookHim = false;
+for (let i = 0; i < 60 * 30 && !tookHim; i++) { frame(); tookHim = boss.inCab; }
+check('the lift takes nobody in who has gone back to their desk', () => assert.ok(!tookHim && boss.sit && !CAB.queue.some(q => q.p === boss)));
 console.log(`       two in one another: ${met.insideOld} frames without giving way, ${met.inside} with`);
 
 if (process.argv.includes('--where')) console.log(Object.entries(where).sort((x, y) => y[1] - x[1]).slice(0, 25).map(([k, v]) => `       ${v}  ${k}`).join('\n'));

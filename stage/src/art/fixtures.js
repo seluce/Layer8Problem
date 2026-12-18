@@ -6,6 +6,11 @@ import { INK, lx } from './sprites.js';
 import { signWidth, text3 } from './rooms.js';
 import { SNACK, lrect } from './furniture.js';
 import { EFFECTS } from './effects.js';
+import { MICRO } from '../sim/canteen.js';
+
+/** The canteen's microwave: where it stands on the worktop behind the counter,
+ *  and its window's colour switched off (render/pokes.js, pokes.test.mjs). */
+export const MICROWAVE = { x: 104, top: 85, w: 24, h: 14, glass: '#26303b' };
 
 // ---------- what the events count on being there ----------
 // A UPS that has beeped for three days, the vent something scratches behind,
@@ -51,6 +56,18 @@ export const FIXTURES = {
     } }
   ],
   eg: [
+    // the canteen's microwave on the worktop behind the counter (art/floors.js):
+    // lit while the cook thaws the menu in it (sim/canteen.js), the frozen
+    // block going round on its plate
+    { id: 'microwave', x: MICROWAVE.x, off: () => GALA.on, draw(x, t) {
+      const { top, w, h, glass } = MICROWAVE, on = t < MICRO.until;
+      box(x, top, w, h, '#e9ecef'); lrect(x + 1, top + 1, w - 2, 1, '#ffffff');
+      lrect(x + 2, top + 2, 14, 10, on ? '#e9c46a' : glass);
+      if (on) { const k = Math.floor(t * 3) % 6; lrect(x + 4 + (k < 3 ? k : 6 - k) * 2, top + 8, 5, 3, '#cfe9ff'); lrect(x + 3, top + 11, 12, 1, '#c9a14a'); }
+      else lrect(x + 3, top + 3, 4, 1, '#3d4a5a');
+      lrect(x + 17, top + 2, 5, 3, '#12321f'); if (on) lrect(x + 18, top + 3, 1 + Math.floor(t * 2) % 3, 1, '#5dff8a');
+      lrect(x + 18, top + 7, 3, 3, '#9aa3ad'); lrect(x + 19, top + 8, 1, 1, INK);
+    } },
     // the canteen's own, the one that works
     { id: 'snackEg', x: 185, stands: true, off: () => GALA.on, draw(x, t) {
       const T = SNACK.top, pack = ['#e0a91a', '#c0392b', '#3b82c4', '#2f9e5b', '#f08fb8', '#8a5a3a'];

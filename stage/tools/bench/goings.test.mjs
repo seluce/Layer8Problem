@@ -100,7 +100,7 @@ check('the parcels lie before the desk until Gabi takes them to her corner', () 
 console.log('\nEgon takes them round');
 // Egon is a busy man, and at ten the routine has him upstairs: the clock goes
 // on a quarter of an hour at a time until he is down in his workshop
-const { atLeisure } = await import('../../src/sim/everyday.js');
+const { atLeisure, EVERY } = await import('../../src/sim/everyday.js');
 check('Egon fetches them from the corner and puts one down at each desk, then goes home', () => {
   for (let i = 0; i < 16 && !G.GOINGS.round; i++) {
     if (until(30, () => { const w = atLeisure('egon'); if (w && !w.own) G.GOINGS.next.round = 0; return G.GOINGS.round; })) break;
@@ -148,7 +148,10 @@ check('at the desk, on the bench, fetched by the host, upstairs at the desk, and
     return !G.GOINGS.visit && p.state === 'out';
   }), `still at ${v.step}`);
   assert.deepEqual([atGabi, onBench, met, upstairs], [true, true, true, true]);
-  assert.ok(until(40, () => !HOUSE[host].plan.length), `${host} is still busy`);
+  // done with the visit: nothing left to do, or on to the next thing of the
+  // day (a coffee in the kitchen two floors down outlasts the forty seconds)
+  const last = () => EVERY.log.findLast(([, id]) => id === host)?.[2];
+  assert.ok(until(40, () => !HOUSE[host].plan.length || last() !== 'visitor'), `${host} is still busy`);
 });
 
 console.log('\nEgon and the pigeons');

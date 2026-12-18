@@ -171,9 +171,15 @@ export function flipchart(x) {
   box(x, 70, 18, 24, '#f4f4ef'); R(x + 3, 75, 10, 1, '#3b6ea8'); R(x + 3, 79, 7, 1, '#3b6ea8'); R(x + 3, 83, 11, 1, '#d94141'); R(x + 9, 86, 5, 4, '#2f9e5b');
 }
 export function screenTV(x, y, w = 40, h = 22) { box(x, y, w, h, '#1a1e26'); R(x + 2, y + 2, w - 4, h - 4, '#24324a'); R(x + w / 2 - 1, y + h, 2, 3, '#3b4250'); }
+/** Where a pinboard's five notes hang, and their colours: [x, y, colour]
+ *  (render/pokes.js lets one of them go). */
+export function pinboardNotes(x, y, seed = 5) {
+  const r = rng(seed);
+  return Array.from({ length: 5 }, (_, i) => [x + 3 + Math.floor(r() * 21), y + 3 + Math.floor(r() * 12), ['#f6e27a', '#f4f4ef', '#f08fb8', '#bfe3ff'][i % 4]]);
+}
 export function pinboard(x, y, seed = 5) {
-  const r = rng(seed); box(x, y, 31, 22, '#b88b5a');
-  for (let i = 0; i < 5; i++) { const px = x + 3 + Math.floor(r() * 21), py = y + 3 + Math.floor(r() * 12); box(px, py, 7, 7, ['#f6e27a', '#f4f4ef', '#f08fb8', '#bfe3ff'][i % 4]); R(px + 3, py, 1, 1, '#d94141'); }
+  box(x, y, 31, 22, '#b88b5a');
+  for (const [px, py, col] of pinboardNotes(x, y, seed)) { box(px, py, 7, 7, col); R(px + 3, py, 1, 1, '#d94141'); }
 }
 // ---------- for whoever looks closely ----------
 /** The small letters and marks a handwritten note needs, beside the sign
@@ -254,10 +260,22 @@ export function fuseBox(x) {
   for (let i = 0; i < 6; i++) R(x + 4 + i * 3, 76, 1, 5, i === 4 ? '#d94141' : INK);
   R(x + 6, 86, 10, 6, '#e0a91a'); R(x + 10, 87, 2, 4, INK);
 }
+/** The tools on Egon's pegboard: [from its left edge, length, colour]. */
+export const PEG_TOOLS = [[6, 12, '#9aa3ad'], [14, 9, '#c0392b'], [22, 14, '#5c6474'], [31, 8, '#e0a91a'], [40, 11, '#9aa3ad'], [50, 7, '#2f5f9e']];
 export function pegboard(x, w) {
   box(x, 64, w, 26, '#c9a46a');
   for (let px = x + 3; px < x + w - 2; px += 4) for (let py = 67; py < 88; py += 4) R(px, py, 1, 1, '#8a6a46');
-  for (const [dx, h, col] of [[6, 12, '#9aa3ad'], [14, 9, '#c0392b'], [22, 14, '#5c6474'], [31, 8, '#e0a91a'], [40, 11, '#9aa3ad'], [50, 7, '#2f5f9e']]) if (dx < w - 4) { R(x + dx, 68, 2, h, col); R(x + dx - 1, 68, 4, 2, col); }
+  for (const [dx, h, col] of PEG_TOOLS) if (dx < w - 4) { R(x + dx, 68, 2, h, col); R(x + dx - 1, 68, 4, 2, col); }
+}
+/** The accounts' adding machine on the cabinet at `x`, a roll of paper at
+ *  its back (render/pokes.js lets the strip grow). */
+export const ADDER = { x: 650, top: 84, body: '#8a8f80' };
+export function addingMachine() {
+  const { x, top, body } = ADDER;
+  box(x, top, 13, 8, body); R(x + 1, top + 1, 11, 2, '#a3a897');
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) R(x + 2 + c * 2, top + 4 + r * 2, 1, 1, '#2a3039');
+  R(x + 10, top + 4, 1, 3, '#c0392b');
+  box(x + 3, top - 3, 7, 4, '#f4f4ef'); R(x + 5, top - 2, 3, 1, '#d6dadd');
 }
 export function sheeting(x0, x1) {
   for (let x = x0; x < x1; x++) { const f = Math.sin(x * 0.7) * 0.5 + 0.5; R(x, 44, 1, 77, f > 0.7 ? '#e9ecefcc' : f > 0.3 ? '#d6dadfb3' : '#c3c8ce99'); }
@@ -296,6 +314,14 @@ export function snackMachine(x) {
   box(x + 2, t + 36, 15, 6, '#3a2522'); R(x + 3, t + 37, 13, 1, '#5a3a35');
   // the cable out of its side, and the plug lying beside it
   R(x + 24, t + 39, 1, 1, INK); R(x + 25, t + 40, 1, 3, INK); R(x + 26, t + 43, 3, 1, INK); R(x + 29, t + 42, 3, 2, '#c9cfd6'); R(x + 32, t + 42, 1, 1, '#9aa3ad');
+}
+/** Behind the canteen's counter: the upright freezer at its left end, frost
+ *  on its door, and the steel worktop the microwave stands on. */
+export function kitchenBehind() {
+  box(16, 61, 20, 55, '#dfe9f0'); R(17, 62, 18, 3, '#c3d3de'); R(17, 87, 18, 1, '#b9c7d2');
+  R(32, 69, 1, 12, '#7d848f'); R(32, 91, 1, 12, '#7d848f'); R(19, 67, 4, 2, '#12321f'); R(20, 67, 2, 1, '#5aa8f0');
+  for (const [x, y] of [[19, 75], [24, 81], [21, 94], [27, 99]]) R(x, y, 3, 1, '#ffffff');
+  box(92, 99, 44, 17, '#b9c0c7'); R(93, 100, 42, 1, '#dfe3e7');
 }
 export function counterBack(x0, x1) {
   box(x0, 66, x1 - x0, 20, '#cfd6dc'); for (let x = x0 + 10; x < x1 - 6; x += 22) { box(x, 70, 14, 10, '#f4f4ef'); R(x + 2, 72, 10, 3, ['#c0884a', '#3f9a63', '#d94141'][(x / 22 | 0) % 3]); }

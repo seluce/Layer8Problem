@@ -226,7 +226,7 @@ export const ACTS_SIDEQUESTS = {
   },
   // in tears on the stairs
   sq_crying_intern_1: {
-    extras: { trainee: onIt('intern', 496, 128, { dir: -1, sit: true, talks: true }) }, play: { trainee: [['emote', 'sad', 4], ['wait', 3], ['say', 2.4], ['wait', 2], ['again']], mueller: [['go', 4, 12], ['face', 1], ['wait', 3], ['pose', 'scratch'], ['wait', 1.6], ['pose', 'idle'], ['wait', 4], ['again']] },
+    extras: { trainee: onIt('intern', 496, 128, { dir: -1, ground: 'huddle', talks: true }) }, play: { trainee: [['emote', 'sad', 4], ['wait', 3], ['say', 2.4], ['wait', 2], ['again']], mueller: [['go', 4, 12], ['face', 1], ['wait', 3], ['pose', 'scratch'], ['wait', 1.6], ['pose', 'idle'], ['wait', 4], ['again']] },
     after: {
       0: { people: { kevin: { floor: 'og2', x: 528, y: 130, dir: -1, pose: 'cross' } }, play: { mueller: [['pose', 'show', 'chocolate'], ['wait', 2], ['pose', 'idle', null], ['wait', 2], ['gest', 'thumbs', 2]], trainee: [['wait', 1.6], ['pose', 'drink', 'chocolate'], ['wait', 3], ['emote', 'heart', 2.6]] } },
       1: { play: { mueller: [['ground'], ['pose', 'type', 'laptop'], ['wait', 5], ['stand'], ['pose', 'cheer', null], ['wait', 2], ['pose', 'idle']], trainee: [['stand'], ['wait', 4], ['pose', 'cheer'], ['emote', 'heart', 3]] } },
@@ -235,7 +235,7 @@ export const ACTS_SIDEQUESTS = {
   },
   // a guard asleep, and a courier hammering at the glass
   sq_sleeping_guard_1: {
-    extras: { guard: onEg('security', 510, 134, { dir: -1, sit: true, pose: 'sleep' }), bringer: onEg('courier', 574, 140, { dir: -1, prop: 'box', pose: 'carry', talks: true }) },
+    things: [thing('seat', 'eg', 510, 134, { dir: -1, depth: 133.5 })], extras: { guard: onEg('security', 510, 134, { dir: -1, sit: true, pose: 'sleep' }), bringer: onEg('courier', 574, 140, { dir: -1, prop: 'box', pose: 'carry', talks: true }) },
     play: { bringer: [['pose', 'push'], ['wait', 0.8], ['pose', 'yell'], ['say', 1.4], ['pose', 'push'], ['wait', 0.8], ['pose', 'carry', 'box'], ['wait', 1.6], ['again']], mueller: [['face', -1], ['wait', 2], ['face', 1], ['emote', '?', 2], ['wait', 1.6], ['pose', 'scratch'], ['wait', 1.4], ['pose', 'idle'], ['again']] },
     after: {
       0: { play: { mueller: [['go', -12], ['face', -1], ['pose', 'show', 'can'], ['wait', 2], ['pose', 'idle', null], ['go', 4], ['face', 1]], guard: [['wait', 1.8], ['emote', '!', 2], ['stand'], ['pose', 'drink', 'can'], ['wait', 1.8], ['pose', 'idle', null], ['speed', 50], ['to', 552, 136], ['face', 1], ['pose', 'thumbs']], bringer: [['wait', 5], ['to', 566, 140], ['face', -1], ['pose', 'show', 'box'], ['wait', 2]] } },

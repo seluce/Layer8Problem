@@ -9,9 +9,9 @@ import { worded } from './words.js';
 const T = 'og1';
 const tv = (s, o = {}) => thing('slide', T, 558, 88, { s, depth: 2, ...o });
 const chart = (de, en, o = {}) => thing('flipboard', T, 521, 119, { lines: [de, en], depth: 119.5, ...o });
-const CHAIRS = [thing('seat', T, 568, 134, { depth: 134.5 }), thing('seat', T, 592, 134, { dir: -1, depth: 134.5 })];
 const LAPTOP = 'laptop@og1:586,126,141';
-const on = (s, ...more) => [...CHAIRS, ...(s ? [typeof s === 'string' ? tv(s) : s] : []), ...more];
+// (the two chairs behind the table stand there for good now: sim/places.js MEETING_SEATS)
+const on = (s, ...more) => [...(s ? [typeof s === 'string' ? tv(s) : s] : []), ...more];
 const VIEW = { x: 580, z: 1.9, y: 99 };
 const SITS = '^-30,-1 sit r';
 const CHEF = 'chef@og1:568,135> sit', BESIDE = 'sit', ACROSS = 'og1:611,139< sit';

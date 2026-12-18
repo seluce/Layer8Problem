@@ -1,33 +1,18 @@
 [Unreleased]
 
-GlobalCorp gets a building.
+GlobalCorp gets a building, and everything you decide happens in it.
 
 The pixel look:
-* The whole house now stands behind the game, drawn in pixels: seven floors, the lift, the weather, and everybody going about their day. Polished floors mirror whoever stands on them. Your event plays where it happens, with the people it is about.
-* Every event is acted out, lunch, meetings, emergencies and the gala included, and the answer you pick has its own ending. Calls show who is ringing and what is on their screen. Whoever an answer brings into the room walks in, and displays show what the text says they show.
-* Coffee, errands, server room and phone hang on the things themselves. Between two events you can sit back, watch the building and follow a colleague through it, the lift included.
-* What you decide can stay behind in the office for days, and some of it for the rest of the afternoon: a digger in the courtyard, a cake nobody touches, a coffee machine with its plug pulled. Some of it leaves a gap: the empty spot where the printer was, or three racks the police have taken away. The house notices: colleagues go and look, and Müller coughs after the fire. How you settle a matter later on decides whether its traces go at once, by the evening, or not at all.
-* Müller's desk shows what you have found on your way through the week, and dirty mugs pile up on it while you slack off. Colleagues greet you or glare as they pass, depending on how they get on with you, and give you a wide berth when you are fuming.
-* On a rainy day the car park fills with puddles, umbrellas gather by the entrance and wet footprints cross the reception. And when GlobalCorp FM announces a cake in the kitchenette, it is really there, and your colleagues go for a piece.
-* At the gala, what goes wrong stays until the lights go out: the spilled beer and a blue puddle at the bar, the champagne bottles on the boss's card, Chantal's abandoned drink, chocolate across the carpet, the ketchup by the buffet, and water seeping out of the toilets.
-* An old snack machine stands at the back of the third floor, unplugged since the renovation.
-* More of what the events talk about now stands in the building: the coffee fund's piggy bank, Gabi's espresso machine at reception, the shredder and the projector on the first floor, and a forgotten removal box beside the lift.
-* Drunk after the whisky or the rum cake, the picture sways and sees double and Müller staggers and hiccups, while the text stays sharp. With screen shake switched off, the picture holds still.
-* On some mornings the cleaner is still mopping the entrance when Müller comes in, and is not pleased when he walks straight across the wet floor.
-* While you watch the building, things answer a click: the water cooler bubbles, the coffee machine has something to say, the fridge opens, the koi dart off, Müller's car flashes its lights and the boss's honks. There are a few more to find, some of them on the roof.
-* At the gala you can look around the hall while you choose where to go next. The beer tap pours, the speakers thump, the DJ scratches, a balloon comes loose, and the management bowl rings, which the boss notices.
-* Whoever kneels, crouches, hugs their knees or crawls in an event now does exactly that, instead of sitting on the floor.
-* The house has a life of its own between events: the parcel van comes and Gabi signs for it, Egon takes the parcels round, Dr Wichtig putts in his office, colleagues get visitors, and a pigeon sits on the roof.
-* The roof: Bernd and Jürgen go up for a smoke twice a day, and on dry days Egon eats his sandwich on the bench at lunch and feeds the pigeons. The GlobalCorp sign lights up at dusk, one letter not quite, and the aerial transmits while GlobalCorp FM is on air.
+* The whole house now stands behind the game, drawn in pixels: seven floors, the lift, the weather and everybody going about their day. Every event is acted out where it happens, with the people it is about, and the answer you pick has its own ending. Whoever it calls for walks in, and a phone call shows who is ringing.
+* What you decide stays behind. A digger in the courtyard, a cake nobody touches, the empty spot where the printer was: some of it is gone by the evening, some stays for days, and how you settle the matter later decides which. At the gala you can look around the hall, and whatever goes wrong there stays on the carpet until the lights go out.
+* The house carries on between events. Colleagues eat in the canteen, smoke on the roof, sign for parcels and get visitors, and the boss putts in his office. Look around, follow a colleague through the building and click on what you find: there is something in every room, from the workshop in the basement to the roof.
+* The house knows how you stand. Colleagues greet you or glare as they pass and give you a wide berth when you are fuming. Müller's desk shows what you have found on your way through the week, and the dirty mugs pile up on it while you slack off. After the whisky the picture sways and sees double, while the text stays sharp; with screen shake off, it holds still.
 * It is on by default in windows wider than 1024 pixels, the tutorial included. The classic view with the terminal is one switch away (Options, Display), at any time and in the middle of an event. Phones keep the classic view.
 
 Bug fixes:
-* Bernd from sales stays gone once you have reported him and security has walked him out: no more coffee scenes, mails or chats from him.
-* The colleague who left in February, whose computer the new man in sales inherits, is now Detlef. He used to be Bernd, who is still in the building.
-* Sabine works in HR in every scene; two had her at reception or in accounts.
-* The headphones found in the server room are Sennheisers both when found and when their owner claims them.
-* Telling the head of IT that his tidy rack still has to be worked on no longer costs you goodwill with Dr Wichtig, who was not there.
-* Kevin now watches from the banister when the crying intern gets your chocolate, which is why he thinks better of you. Gabi calls in sick after her morning at reception rather than for the whole day, and the meeting room is 1.14 instead of 2.11.
+* Bernd from sales stays gone once security has walked him out. The colleague who left in February, whose computer the new man in sales inherits, is now Detlef.
+* A few side quests fit together better: Sabine works in HR in every scene, the headphones from the server room are the same make when found and when claimed, and Kevin is there to see the intern get your chocolate.
+* Telling the head of IT that his tidy rack still needs work no longer costs you goodwill with Dr Wichtig, who was not there.
 * On the German GlobalCorp FM, both presenters now say "IT" properly.
 
 [7.2.2] - 2026-11-25

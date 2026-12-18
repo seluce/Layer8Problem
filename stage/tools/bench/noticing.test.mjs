@@ -112,7 +112,14 @@ check('the boss goes down to his koi, at most twice', () => {
   let there = false;
   assert.ok(until(240, () => { const p = HOUSE.wichtig; if (p.floor === 'og1' && p.pose === 'look' && Math.abs(p.x - 606) < 12) there = true; return there && !p.plan.length; }), 'the boss is still on his way');
   assert.ok(there);
-  for (let i = 0; i < 3; i++) { N.NOTICE.next.seeKoi = 0; happens('seeKoi', 20); until(240, () => !HOUSE.wichtig.plan.length); }
+  // asked three times more, each time until a visit begins or four minutes
+  // have gone (happens() counts the first visit and would give a frame: the
+  // second came only if nobody stood at the meeting table in that frame)
+  for (let i = 0; i < 3; i++) {
+    const before = did('seeKoi');
+    for (let k = 0; k < 8 && did('seeKoi') === before; k++) { N.NOTICE.next.seeKoi = 0; until(30, () => did('seeKoi') > before); }
+    until(240, () => !HOUSE.wichtig.plan.length);
+  }
   assert.equal(did('seeKoi'), 2);
 });
 morning();

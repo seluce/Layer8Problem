@@ -81,6 +81,26 @@ export const og2 = (x, y) => ({ floor: 'og2', x, y });
  *  begin 11 pixels above its feet (art/figures.js), so they rest on the seat;
  *  sat at the y of the floor in front, people hovered before the bench. */
 export const BENCH = { seat: 108, sit: 119 };
+/** The canteen's eight chairs, [x, y, facing], two on each side of its two
+ *  tables (canteenTable1 at 182, canteenTable2 at 254, both 36 wide): the
+ *  near pair at the ends, the far pair behind the top. Whoever sits in one
+ *  stands on the chair's own x and y (art/floors.js draws them from here). It
+ *  had three, and lunch sat everybody on the middle of the table. The two
+ *  end chairs in the middle are pushed in under the tops, or there is no
+ *  way between the tables to the far side of either, and the house's ways
+ *  took Müller through the left table. */
+export const CANTEEN_SEATS = [
+  [160, 139, 1], [202, 139, -1], [174, 134, 1], [190, 134, -1],
+  [236, 139, 1], [278, 139, -1], [246, 134, 1], [262, 134, -1]
+];
+/** The meeting table's four chairs on the first floor (meetingTable at 580,
+ *  52 wide): one at each end, two behind the top. The far two were brought
+ *  in by every meeting (staging/acts-meetings.js) and missing for everybody
+ *  else who sat down there. */
+export const MEETING_SEATS = [[550, 139, 1], [610, 139, -1], [568, 134, 1], [592, 134, -1]];
+/** Whether (floor, x) is in the canteen, where whoever sits eats, drinks or
+ *  talks, and nobody types. */
+export const inCanteen = (floor, x) => floor === 'eg' && x < 300;
 export const PLACES = {
   // the IT floor: kitchen
   fridge: og2(42, 124), fridgeMop: og2(56, 127), sink: og2(62, 125), coffee: og2(118, 124), coffeeSide: og2(92, 125), ktable: og2(168, 136),

@@ -273,7 +273,7 @@ export const ACTS_REPUTATION = worded({
     }
   },
   rep_chantal_nemesis_2a: {
-    view: { x: 190, z: 1.75 }, chantal: '^0,-14 yell say:2 ~point cheer .0.5 yell say:1.2 again', wichtig: '^40 l ! .0.6 yell anger say:1.8 ~point .0.6 again', m: '^-2,0 sit ! .1.2 l .0.6 r sweat .1 again', extras: { a: 'clerk2@eg:278,139< sit', b: 'jansen@eg:112,140>' }, a: 'look .1.6 ? lean .1.4 again', b: 'phoneup/phone .1.6 idle/phone note .1 again',
+    view: { x: 190, z: 1.75 }, chantal: '^0,-14 yell say:2 ~point cheer .0.5 yell say:1.2 again', wichtig: '^40 l ! .0.6 yell anger say:1.8 ~point .0.6 again', m: '^-22,-1 r sit ! .1.2 ? .0.6 sweat .1 again', extras: { a: 'clerk2@eg:278,139< sit', b: 'jansen@eg:112,140>' }, a: 'look .1.6 ? lean .1.4 again', b: 'phoneup/phone .1.6 idle/phone note .1 again',
     after: {
       0: { m: 'lean ~point say:0.8 cross note .1.6', chantal: '.1 ! ^0,0 sad .0.8 l *84 @30,140 hide', wichtig: 'yell anger say:2.4 ~point .0.8 cross nod .1' },
       1: { m: 'stand yell say:0.6 ~show say:1.4 cheer .0.4 =4 .0.2 =0 sweat .1', wichtig: '.0.6 ... .1 scratch .0.8 ~point say:1 =2 .0.2 =-2 .0.2 =0 *26 @330,142 hide', chantal: '! .1.4 ^0,0 ? .1.4 heart say:0.8 ~shrug .1' },
@@ -443,7 +443,7 @@ export const ACTS_REPUTATION = worded({
     }
   },
   rep_egon_nemesis_2b: {
-    view: { x: 660, z: 1.6 }, things: [thing('rubbish', 'og2', 620, 138, { w: 180, high: 56, depth: 133 })], m: '^-52,10 r ! .0.8 look .1 yell .0.5 sad .1 again', egon: 'lean say:1.2 ~shrug note .1.2 again',
+    view: { x: 660, z: 1.6 }, things: [thing('rubbish', 'og2', 620, 138, { w: 180, high: 56, depth: 133 })], m: '^-52,10 stand r ! .0.8 look .1 yell .0.5 sad .1 again', egon: 'lean say:1.2 ~shrug note .1.2 again',
     after: {
       0: { things: [thing('rubbish', 'og2', 620, 138, { w: 180, high: 56, depth: 133, shrinks: 6 })], m: 'l ~show say:1.4 sweat .1 ~shrug .1.4 sleep .0.6', egon: 'r .1.2 nod say:0.8 .0.4 *30 @604,140 sweep .2.4' },
       1: { things: [thing('rubbish', 'og2', 620, 138, { w: 180, high: 56, depth: 133 }), thing('fire', 'og2', 654, 122, { w: 26, h: 24, depth: 134, late: 0.8, lasts: 3.6 }), thing('smoulder', 'og2', 666, 110, { much: 0.6, late: 4 })], m: 'show/torch .0.6 push/torch .0.6 idle/- ! .0.6 push/extinguisher .2 idle/- sweat shiver .1', egon: 'r .1 ! yell .0.4 *90 @624,140 push/extinguisher .2 idle/- sweat .0.6 l ... shiver .1' },

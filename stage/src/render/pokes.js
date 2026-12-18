@@ -7,12 +7,17 @@ import { ARRIVAL, TIME_CLOCK } from '../sim/arrival.js';
 import { momentNow } from '../sim/moments.js';
 import { HOUSE, housePeople } from '../sim/offstage.js';
 import { emote } from '../sim/life.js';
+import { tx } from '../core/text.js';
+import { knows, told } from '../sim/known.js';
 import { INK, lx } from '../art/sprites.js';
-import { SNACK, lrect } from '../art/furniture.js';
+import { HANDSET } from '../art/figures.js';
+import { ADDER, PEG_TOOLS, PHONE_AT, SNACK, lrect, pinboardNotes } from '../art/furniture.js';
+import { MICROWAVE } from '../art/fixtures.js';
 import { signWidth, text3 } from '../art/rooms.js';
 import { RACK_X, RENO, ROOF, STOREYS } from '../art/floors.js';
 import { PLANTS } from '../art/building.js';
 import { replacedPieces, shownThings } from './marks.js';
+import { fixturesOn } from './fixtures.js';
 import { MAST } from './roof.js';
 
 // What a thing of the house does when the player clicks it while looking
@@ -59,6 +64,25 @@ const GALA_HALL = [
   { id: 'galaBowl', kind: 'vipbowl', box: [283, 113, 298, 132], x: 283 },
 ];
 
+// the rooms that had nothing to poke (the operator, 18.12.2026), painted by
+// art/floors.js and art/deco.js at these places; the store's keypad, the
+// open-plan telephone and the canteen's microwave are found below, on what
+// carries them (pokes.test.mjs holds every box against its paint)
+const QUIET_ROOMS = [
+  { id: 'pegboard', floor: 'ug', kind: 'pegboard', box: [24, 64, 116, 90], x: 24 },
+  { id: 'radio', floor: 'ug', kind: 'radio', box: [139, 86, 149, 99], x: 140 },
+  { id: 'dartboard', floor: 'ug', kind: 'dartboard', box: [166, 60, 179, 73], x: 166, y: 60 },
+  { id: 'fuseBox', floor: 'ug', kind: 'fusebox', box: [381, 70, 403, 96], x: 381 },
+  { id: 'archiveLadder', floor: 'ug', kind: 'ladder', box: [855, 76, 869, 121], x: 856 },
+  { id: 'familySign', floor: 'og4', kind: 'sign', box: [48, 62, 120, 74], x: 48, y: 62 },
+  { id: 'councilBoard', floor: 'og4', kind: 'pinboard', box: [254, 64, 285, 86], x: 254, y: 64 },
+  { id: 'trainingBoard', floor: 'og4', kind: 'beamer', box: [560, 54, 642, 98], x: 560, y: 54 },
+  { id: 'meetingTV', floor: 'og1', kind: 'call', box: [560, 60, 600, 85], x: 560, y: 60 },
+  { id: 'addingMachine', floor: 'og1', kind: 'adder', box: [ADDER.x - 1, ADDER.top - 4, ADDER.x + 14, 92], x: ADDER.x },
+  { id: 'salesChart', floor: 'og1', kind: 'chart', box: [796, 58, 832, 80], x: 796 },
+  { id: 'dealBell', floor: 'og1', kind: 'bell', box: [840, 59, 852, 76], x: 842, y: 60 },
+];
+
 /** Every thing a click finds on floor `f` (all floors when left out), as it
  *  stands now: `{ id, kind, floor, box: [x0, y0, x1, y1] }` in the floor's own
  *  numbers, with what its picture needs. */
@@ -66,9 +90,22 @@ export function pokeables(f) {
   const list = [], on = floor => !f || f === floor;
   const away = hooks.gonePieces?.() ?? new Set();
   if (on('og2')) for (const t of IT_FLOOR) if (!away.has(t.id)) list.push({ ...t, floor: 'og2' });
+  for (const t of QUIET_ROOMS) if (on(t.floor)) list.push(t);
   if (on('og3')) {
     for (const c of STOREYS.og3.items.filter(it => it.k === 'copier')) list.push({ id: 'copier', kind: 'copier', floor: 'og3', box: [c.x, c.y - 30, c.x + 32, c.y], x: c.x, y: c.y });
     list.push({ id: 'snack', kind: 'snack', floor: 'og3', box: [RENO.snack, SNACK.top, RENO.snack + SNACK.w, SNACK.top + SNACK.h], x: RENO.snack });
+    // the telephone on the open-plan desk with its screen off; its box reaches
+    // down to the desk's front, so that it is drawn after the desk that carries it
+    const d = STOREYS.og3.items.find(it => it.k === 'desk' && it.prog === 'open3');
+    if (d) { const x = d.x + PHONE_AT[0], y = Math.floor(d.y) + PHONE_AT[1]; list.push({ id: 'deskPhone', kind: 'phone', floor: 'og3', box: [x - 2, y - 6, x + 9, Math.ceil(d.y) + 1], x, y }); }
+  }
+  if (on('ug')) {
+    const door = fixturesOn('ug').find(x => x.id === 'storeDoor');
+    if (door) list.push({ id: 'storeKeypad', kind: 'keypad', floor: 'ug', box: [door.x + 13, 77, door.x + 21, 87], x: door.x + 14 });
+  }
+  if (on('eg') && fixturesOn('eg').some(x => x.id === 'microwave')) {
+    const { x, top, w, h } = MICROWAVE;
+    list.push({ id: 'microwave', kind: 'micro', floor: 'eg', box: [x, top, x + w, top + h], x });
   }
   if (on('og5')) { const x = PLACES.ceoAquarium.x - 20; list.push({ id: 'aquarium', kind: 'aquarium', floor: 'og5', box: [x, 82, x + 40, 121], x }); }
   if (on('ug')) RACK_X.forEach((x, i) => away.has(`rack${i + 1}`) || list.push({ id: `rack${i + 1}`, kind: i === RACK_X.length - 1 ? 'halgerd' : 'rack', floor: 'ug', box: [x, 66, x + 26, 121], x }));
@@ -170,6 +207,16 @@ function displaySays(s, X, Y, w, col, a, bg = '#0b0f12') {
   text3(lx, s, sw <= w ? X + Math.floor((w - sw) / 2) : X + w - Math.floor(a * 20) % (sw + w + 6), Y + 1, col);
   lx.restore();
 }
+/** The letter of a sign that comes off with the `n`th poke: [x, letter, width],
+ *  the sign `s` painted centred over `w` from `x0` (art/furniture.js poster). */
+function letterAt(s, x0, w, n) {
+  const out = [];
+  let cx = x0 + Math.max(2, Math.floor((w - signWidth(s) + 1) / 2));
+  for (const ch of s) { const step = signWidth(ch); if (ch !== ' ') out.push([cx, ch, step - 1]); cx += step; }
+  return out.length ? out[((n - 1) * 7) % out.length] : null;
+}
+/** What somebody who does not know the store's code tries on its keypad. */
+const GUESSES = ['1234', '1111', '2580'];
 /** A koi of the boss's tank: the body, and the other colour at its head. */
 const koi = (x, y, dir, body, head) => { lrect(x, y, 4, 2, body); lrect(dir > 0 ? x + 4 : x - 1, y, 1, 2, head); };
 const BUBBLE = '#e9f6fd';
@@ -505,6 +552,235 @@ export const KINDS = {
       const [cx, cy] = SNACK.coil(2, 3), dx = a < 0.5 ? -Math.round(a / 0.5 * 2) : a < 0.7 ? -2 : -1;
       lrect(x + cx, t + cy - 2, 2, 2, SNACK.glass);
       lrect(x + cx + dx, t + cy - 2, 2, 2, '#4a4f58');
+    },
+  },
+  // ---- the rooms that had nothing to poke (the operator, 18.12.2026) ----
+  // Egon's radio on the workbench: an old hit through its little speaker, and
+  // from the third poke in a row it has lost the station
+  radio: {
+    lasts: 2.2,
+    sounds: ['tune', 'static'],
+    poke(th, p) { if (p.streak >= 3) return 'static'; lookRound('ug', th.x, 'note'); return 'tune'; },
+    draw(th, p, a) {
+      const { x } = th;
+      if (p.sound === 'static') {
+        for (let i = 0; i < 5; i++) if (blink(a + i * 0.13, 7)) { const sx = x + 1 + (i * 5) % 9, sy = 88 - (i * 3) % 7; lrect(sx, sy, 2, 1, '#f4f4ef'); lrect(sx + 1, sy - 1, 1, 1, '#9aa3ad'); }
+        return;
+      }
+      for (const [dx, t0] of [[1, 0], [5, 0.6], [2, 1.2]]) {
+        const k = a - t0;
+        if (k < 0 || k > 1) continue;
+        const nx = x + dx + Math.round(Math.sin(k * 6) * 2), ny = 88 - Math.round(k * 16), col = '#5c6474';
+        lrect(nx, ny, 3, 2, col); lrect(nx + 2, ny - 5, 1, 6, col); lrect(nx + 2, ny - 5, 2, 1, col);
+      }
+    },
+  },
+  // Egon's dartboard: a dart flies in and sticks, every fifth in the bull
+  dartboard: {
+    lasts: 1.6,
+    sounds: ['dart'],
+    poke(th, p) { if (p.n % 5 === 0) lookRound('ug', th.x, 'heart'); return 'dart'; },
+    draw(th, p, a) {
+      const bull = p.n % 5 === 0, spots = [[3, 3], [9, 4], [4, 9], [8, 8], [10, 6]], [dx, dy] = bull ? [6, 6] : spots[p.n % spots.length];
+      const k = Math.min(1, a / 0.25), tx0 = th.x + dx, ty = th.y + dy, fx = Math.round(tx0 + (1 - k) * 60), fy = Math.round(ty - (1 - k) * 10 * Math.sin(k * 3));
+      // the dart, point first, its flight behind it, quivering a moment
+      lrect(fx, fy, 4, 1, '#c9cfd6'); lrect(fx + 4, fy - 1, 2, 3, bull ? '#d94141' : '#3b82c4');
+      if (k === 1 && a < 0.45) lrect(fx + 6, fy - 1 + (Math.floor(a * 30) % 2), 1, 2, '#c9cfd6');
+      if (bull && a > 0.25 && a < 1) for (const [sx, sy] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) lrect(tx0 + sx, ty + sy, 1, 1, '#fff6c0');
+    },
+  },
+  // the pegboard over the workbench: a tool comes off its hook onto the bench,
+  // and Egon does not like that
+  pegboard: {
+    lasts: 1.4,
+    sounds: ['clang'],
+    poke(th) { lookRound('ug', th.x + 40, 'anger'); return 'clang'; },
+    draw(th, p, a) {
+      const [dx, h, col] = PEG_TOOLS[(p.n - 1) % PEG_TOOLS.length], tx0 = th.x + dx;
+      // where it hung: the board and its holes
+      lrect(tx0 - 1, 68, 4, h, '#c9a46a');
+      for (let px = tx0 - 1; px < tx0 + 3; px++) for (let py = 68; py < 68 + h; py++) if ((px - th.x - 3) % 4 === 0 && (py - 67) % 4 === 0) lrect(px, py, 1, 1, '#8a6a46');
+      const k = Math.min(1, a / 0.32), y = Math.round(68 + k * k * (94 - h - 68));
+      if (k < 1) { lrect(tx0, y, 2, h, col); lrect(tx0 - 1, y, 4, 2, col); return; }
+      // on the bench, lying
+      lrect(tx0 - 2, 94, h, 2, col); lrect(tx0 - 2, 93, 2, 1, col);
+    },
+  },
+  // the fuse box in the corridor: it crackles, and its red breaker flips
+  fusebox: {
+    lasts: 1.2,
+    sounds: ['zap'],
+    poke(th) { lookRound('ug', th.x, '!'); return 'zap'; },
+    draw(th, p, a) {
+      const { x } = th;
+      for (let i = 0; i < 4; i++) if (blink(a + i * 0.07, 9)) { const sx = x + 5 + (i * 7) % 12, sy = 74 + (i * 5) % 8; lrect(sx, sy, 1, 1, '#fff6c0'); lrect(sx + 1, sy - 1, 1, 1, '#f2c230'); }
+      if (a < 0.8) { lrect(x + 16, 76, 1, 5, '#7d848f'); lrect(x + 16, blink(a, 4) ? 76 : 79, 1, 2, '#d94141'); }
+    },
+  },
+  // the store's keypad, on the door that fell shut behind Lena: four digits,
+  // and its answer. The code is the one the player has been told
+  // (sim/known.js) - not told, the guesses, refused, and after three the lock
+  keypad: {
+    lasts: 2.2,
+    sounds: ['keypad'],
+    poke(th, p) {
+      const open = knows('cellar');
+      p.code = told('cellarNew') ? '1234' : open ? '0000' : GUESSES[(p.n - 1) % GUESSES.length];
+      p.word = open ? 'OPEN' : p.streak >= 3 ? 'LOCKED' : 'DENIED';
+      return 'keypad';
+    },
+    draw(th, p, a) {
+      const typing = a < 0.7, open = p.word === 'OPEN';
+      const word = typing ? p.code.slice(0, Math.min(4, 1 + Math.floor(a / 0.16))) : p.word;
+      displaySays(word, th.x - 12, 70, 24, typing ? '#e9c46a' : open ? '#5dff8a' : '#e0443a', 0);
+      lrect(th.x + 4, 79, 1, 1, typing ? '#e9c46a' : open ? '#5dff8a' : blink(a, 4) ? '#e0443a' : '#5a2226');
+    },
+  },
+  // the archive's ladder takes a weight, and a file comes off the top shelf
+  ladder: {
+    lasts: 2,
+    sounds: ['creak'],
+    poke(th) { lookRound('ug', th.x, '!'); return 'creak'; },
+    draw(th, p, a) {
+      const { x } = th;
+      if (a < 0.7 && blink(a, 5)) { lrect(x - 3, 80, 2, 1, '#5c6474'); lrect(x + 14, 83, 2, 1, '#5c6474'); }
+      const k = (a - 0.45) / 0.35;
+      if (k < 0) return;
+      // its gap in the top row (art/floors.js folderShelf at 812, the top row from 54)
+      lrect(x - 18, 56, 4, 12, '#3d2c1c');
+      const fx = x - 18, c = ['#c0392b', '#2f5f9e', '#2f9e5b', '#e0a91a'][p.n % 4];
+      if (k < 1) { const fy = Math.round(56 + k * k * (118 - 56 - 12)); lrect(fx, fy, 5, 13, INK); lrect(fx + 1, fy + 1, 3, 11, c); return; }
+      // down on the floor, the dust going up
+      lrect(fx - 3, 117, 13, 4, INK); lrect(fx - 2, 118, 11, 2, c);
+      const d = a - 0.8;
+      if (d < 0.8) for (const [sx, dir] of [[fx - 5, -1], [fx + 11, 1]]) lrect(sx + dir * Math.round(d * 8), 115 - Math.round(d * 6), 2, 2, `rgba(200,190,170,${(0.8 * (1 - d / 0.8)).toFixed(2)})`);
+    },
+  },
+  // HR's sign: a letter of the family comes off and lands on the floor
+  sign: {
+    lasts: 1.8,
+    sounds: ['tink'],
+    poke(th) { lookRound('og4', th.x + 36, '?'); return 'tink'; },
+    draw(th, p, a) {
+      const at = letterAt(tx('sign.family'), th.x, 72, p.n);
+      if (!at) return;
+      const [lx0, ch, w] = at, k = Math.min(1, a / 0.45), y = Math.round(th.y + 3 + k * k * (116 - th.y - 3));
+      lrect(lx0, th.y + 3, w, 5, '#f4f4ef');
+      text3(lx, ch, lx0 + Math.round(k * 3), y, '#c0392b');
+    },
+  },
+  // the works council's pinboard: a note comes loose and flutters down
+  pinboard: {
+    lasts: 2.4,
+    sounds: ['rustle'],
+    poke(th) { lookRound('og4', th.x + 15, '?'); return 'rustle'; },
+    draw(th, p, a) {
+      const notes = pinboardNotes(th.x, th.y, 9), [px, py, col] = notes[(p.n - 1) % notes.length];
+      lrect(px, py, 7, 7, '#b88b5a');
+      const k = Math.min(1, a / 1.8), x = px + Math.round(Math.sin(k * 9) * 5 + k * 6), y = Math.round(py + k * (118 - py));
+      lrect(x, y, 5, 3, INK); lrect(x + 1, y, 3, 2, col);
+    },
+  },
+  // the training room's whiteboard: the projector finds nothing, and its
+  // NO SIGNAL wanders over the screen; on the fifth go it meets the corner
+  beamer: {
+    lasts: 4,
+    sounds: ['beep'],
+    poke(th, p) { if (p.n % 5 === 0) lookRound('og4', th.x + 40, 'heart'); return 'beep'; },
+    draw(th, p, a) {
+      const X = th.x + 6, Y = th.y + 6, w = 70, h = 32, s = 'NO SIGNAL', sw = signWidth(s) + 3, span = [w - sw, h - 9], corner = p.n % 5 === 0;
+      lrect(X, Y, w, h, '#1f4fa8');
+      // a bounce to and fro along each axis; the fifth starts where its way ends in the corner
+      const go = (len, v, from) => { const d = ((from + v * a) % (2 * len) + 2 * len) % (2 * len); return Math.round(d > len ? 2 * len - d : d); };
+      const bx = corner ? go(span[0], 14, span[0] - 14 * 3.2) : go(span[0], 14, (p.n * 11) % span[0]);
+      const by = corner ? go(span[1], 7, span[1] - 7 * 3.2) : go(span[1], 7, (p.n * 5) % span[1]);
+      lrect(X + bx, Y + by, sw, 9, '#0b0f12'); text3(lx, s, X + bx + 2, Y + by + 2, corner && a > 3.1 ? '#f2c230' : '#f4f4ef');
+    },
+  },
+  // the meeting room's television: a video call, and somebody is muted
+  call: {
+    lasts: 3.2,
+    sounds: ['chime'],
+    poke(th) { lookRound('og1', th.x + 20, '...'); return 'chime'; },
+    draw(th, p, a) {
+      const { x, y } = th, faces = ['#efc4a0', '#c99a72', '#f2d2b6', '#a87650'];
+      for (let i = 0; i < 4; i++) { const cx = x + 3 + (i % 2) * 17, cy = y + 3 + (i >> 1) * 6; lrect(cx, cy, 16, 5, '#2a3a52'); lrect(cx + 6, cy + 1, 4, 3, faces[i]); lrect(cx + 5, cy + 4, 6, 1, '#5c6474'); }
+      if (blink(a, 1.5)) lrect(x + 33, y + 4, 1, 3, '#e0443a');
+      displaySays('YOU ARE ON MUTE', x + 3, y + 14, 34, '#f4f4ef', a, '#c0392b');
+    },
+  },
+  // the accounts' adding machine: the keys, and a strip that grows with every
+  // poke in a row; from the fourth Frau Elster looks round
+  adder: {
+    lasts: 2,
+    sounds: ['rattle'],
+    poke(th, p) { if (p.streak >= 4) lookRound('og1', th.x, 'money'); return 'rattle'; },
+    draw(th, p, a) {
+      const { x, top } = ADDER, len = Math.round(Math.min(1, a / 1.1) * Math.min(20, 4 + p.streak * 3));
+      for (let i = 0; i < len; i++) { const sy = top - 4 - i, sx = x + 4 + (i > 12 ? Math.min(4, i - 12) : 0); lrect(sx, sy, 5, 1, '#f4f4ef'); if (i % 2) lrect(sx + 1, sy, 3, 1, '#9aa3ad'); }
+      if (a < 0.7) lrect(x + 2 + (Math.floor(a * 14) % 4) * 2, top + 4 + Math.floor(a * 7) % 2 * 2, 1, 1, '#f2c230');
+    },
+  },
+  // the sales chart: the forecast goes up, bar by bar, and then all of it down
+  chart: {
+    lasts: 2.6,
+    sounds: ['rustle'],
+    poke(th) { lookRound('og1', th.x + 18, '...'); return 'rustle'; },
+    draw(th, p, a) {
+      const { x } = th;
+      lrect(x + 2, 60, 32, 18, '#f4f4ef');
+      for (let i = 0; i < 5; i++) {
+        const up = Math.min(1, Math.max(0, (a - i * 0.12) / 0.4)), down = Math.min(1, Math.max(0, (a - 1.4) / 0.5));
+        const h = Math.max(1, Math.round(4 + i * 3 + up * (2 + i) - down * (3 + i * 4)));
+        lrect(x + 4 + i * 6, 78 - h, 4, h, down > 0 ? '#c0392b' : '#2f9e5b');
+      }
+      lrect(x + 4, 78, 28, 1, INK);
+    },
+  },
+  // the sales team's bell: rung for a deal that is not there
+  bell: {
+    lasts: 1.4,
+    sounds: ['bell'],
+    poke(th) { lookRound('og1', th.x, 'money'); return 'bell'; },
+    draw(th, p, a) {
+      const { x, y } = th, sw = Math.round(Math.sin(a * 22) * 2 * Math.max(0, 1 - a / 1.2));
+      lrect(x + 3 + sw, y + 11, 2, 3, INK); lrect(x + 3 + sw, y + 12, 2, 1, '#a8862e');
+      if (a < 0.8 && blink(a, 6)) for (const [sx, sy] of [[-3, 7], [10, 7], [-2, 4], [9, 4]]) lrect(x + sx, y + sy, 1, 1, '#f0d77a');
+    },
+  },
+  // the telephone on the open-plan desk with its screen off: it rings twice,
+  // and nobody answers it, not even whoever sits at that desk
+  phone: {
+    lasts: 2.4,
+    sounds: ['trill'],
+    poke(th) { lookRound('og3', th.x, '...'); return 'trill'; },
+    draw(th, p, a) {
+      const { x, y } = th, rings = a < 0.75 || (a > 1.1 && a < 1.85);
+      if (rings) {
+        const j = Math.floor(a * 28) % 2;
+        lrect(x, y - 3, 7, 2, '#c4ba9a'); lrect(x, y - 4 - j, 7, 2, INK); lrect(x + 1, y - 3 - j, 5, 1, HANDSET);
+        for (const [sx, dir] of [[x - 2, -1], [x + 8, 1]]) { lrect(sx, y - 6, 1, 2, '#5c6474'); lrect(sx + dir, y - 8, 1, 2, '#5c6474'); }
+      }
+      lrect(x + 3, y, 3, 1, blink(a, 3) ? '#ff4a3d' : '#7d7660');
+    },
+  },
+  // the canteen's microwave (art/fixtures.js): it runs, and pings; the third
+  // in a row had an egg in it, and the cook looks round at that
+  micro: {
+    lasts: 2.6,
+    sounds: ['ping', 'thump'],
+    poke(th, p) {
+      const cook = HOUSE.koch, near = cook?.visible && cook.floor === 'eg' && !cook.inCab && Math.abs(cook.x - th.x) < 140;
+      if (p.streak === 3) { if (near) emote(cook, 'anger', 2); return 'thump'; }
+      if (near) emote(cook, '?', 1.6);
+      return 'ping';
+    },
+    draw(th, p, a) {
+      const { x } = th, { top } = MICROWAVE, egg = p.sound === 'thump', runs = egg ? a < 0.5 : a < 1.75;
+      lrect(x + 2, top + 2, 14, 10, runs ? '#e9c46a' : egg ? '#f4efe1' : MICROWAVE.glass);
+      if (runs) { const k = Math.floor(a * 3) % 6; lrect(x + 4 + (k < 3 ? k : 6 - k) * 2, top + 8, 4, 3, '#f4f4ef'); }
+      if (egg && !runs) for (const [sx, sy] of [[3, 3], [7, 2], [10, 5], [5, 7], [12, 3]]) lrect(x + sx, top + sy, 2, 2, sy % 2 ? '#f2c230' : '#e0b030');
+      lrect(x + 18, top + 3, 3, 1, runs ? '#5dff8a' : blink(a, 3) ? '#5dff8a' : '#12321f');
     },
   },
   // the ashtray: somebody did not put theirs out

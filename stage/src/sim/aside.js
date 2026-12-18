@@ -43,7 +43,12 @@ export function stepAside(dt, byFloor) {
     for (const p of going.sort((a, b) => a.dir - b.dir)) {
       const near = placed.filter(o => Math.abs(o.x - p.x) < ASIDE_LOOK);
       const clear = k => !near.some(o => Math.abs(o.y + o.toY - p.y - k) < ASIDE_DEEP - 1);
-      if (near.length && !clear(0)) p.toY = LANES.find(k => clear(k) && free(blocks, p.x, p.y + k)) ?? 0;
+      // a lane free here and a step further on, and the way to it free too:
+      // the shift eases there and back slower than somebody walks, and the
+      // lane behind the reception's counter by the lift was reached through it
+      const ahead = p.x + (Math.sign(p.path[0].x - p.x) || p.dir || 1) * ASIDE_BODY;
+      const open = k => [k / 2, k].every(j => free(blocks, p.x, p.y + j) && free(blocks, ahead, p.y + j));
+      if (near.length && !clear(0)) p.toY = LANES.find(k => clear(k) && open(k)) ?? 0;
       placed.push(p);
     }
     for (const p of people) {

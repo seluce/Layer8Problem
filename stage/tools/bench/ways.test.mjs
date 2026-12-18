@@ -167,8 +167,8 @@ const { STAND_AT, SEATS_AT } = await import('../../src/sim/scene.js');
 check('who stands in a scene stands clear of what stands there, and who sits sits on something', () => {
   const bad = [], was = WY.WAYS.gala;
   for (const [k, list] of Object.entries(STAND_AT)) for (const [x, y] of list) if (blocksOn(PLACES[k].floor).some(b => inBlock(b, x, y))) bad.push(`stands in: ${k} ${x},${y}`);
-  WY.WAYS.gala = true;
-  try { for (const [k, list] of Object.entries(SEATS_AT)) for (const [x, y] of list) if (!blocksOn(PLACES[k].floor).some(b => inBlock(b, x, y))) bad.push(`sits on air: ${k} ${x},${y}`); }
+  // the lounge's chairs stand at the gala, the canteen's on every other day
+  try { for (const [k, list] of Object.entries(SEATS_AT)) { WY.WAYS.gala = /^gala/.test(k); for (const [x, y] of list) if (!blocksOn(PLACES[k].floor).some(b => inBlock(b, x, y))) bad.push(`sits on air: ${k} ${x},${y}`); } }
   finally { WY.WAYS.gala = was; }
   assert.ok(STAND_AT.ktable?.length >= 4 && SEATS_AT.kbench?.length, 'the kitchen table and the bench have their spots');
   assert.deepEqual(bad, []);

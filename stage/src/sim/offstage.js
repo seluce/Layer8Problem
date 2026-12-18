@@ -2,11 +2,12 @@ import { hooks } from '../core/hooks.js';
 import { rng } from '../core/util.js';
 import { countStride, endStride } from '../core/stride.js';
 import { WW } from './world.js';
-import { FLOORS, LIFT_A, STAIRWELL, placeNamed } from './places.js';
+import { CANTEEN_SEATS, FLOORS, LIFT_A, STAIRWELL, placeNamed } from './places.js';
 import { CH, env } from './state.js';
 import { inFront, onWay } from './ways.js';
 import { elevBroken } from '../week/calendar.js';
 import { SCHED } from './loop.js';
+import { WALKERS } from './walkons.js';
 
 // Life beyond the IT floor. While the simulation has somebody "off" (gone
 // through the lift or the stairs), the house shows where they went: Gabi at
@@ -97,7 +98,11 @@ export function cabAtDoors() {
   // errand of their own: an extra on the way to the coffee lost the rest of
   // its plan here and stood invisible by the lift until lunch
   for (const r of CAB.riders.filter(r => r.to === here && here === 'og2' && !r.p.walkOn && r.p.plan.some(st => st[0] === 'hide' && st[1] === 'up'))) { CAB.riders.splice(CAB.riders.indexOf(r), 1); r.p.inCab = false; r.p.floor = 'og2'; r.p.state = 'free'; r.p.plan = r.p.plan.filter(st => st[0] === 'hide'); }
-  for (const r of CAB.riders.filter(r => r.to === here)) { const p = r.p; CAB.riders.splice(CAB.riders.indexOf(r), 1); Object.assign(p, { floor: here, x: LIFT_A, y: 106, visible: true, inCab: false, state: 'free', wait: 0 }); p.path = [{ x: LIFT_A + 4, y: 120 }]; }
+  for (const r of CAB.riders.filter(r => r.to === here)) { const p = r.p; CAB.riders.splice(CAB.riders.indexOf(r), 1); Object.assign(p, { floor: here, x: LIFT_A, y: 106, visible: true, inCab: false, state: 'free', wait: 0, sit: false }); p.path = [{ x: LIFT_A + 4, y: 120 }]; }
+  // nobody gets in who is about on a floor again: the boss, let go by a
+  // scene while he stood in the queue, walked to his desk, sat down, and was
+  // taken into the cabin from his chair when the doors opened on his floor
+  for (let i = CAB.queue.length - 1; i >= 0; i--) if (CAB.queue[i].p.state === 'free') CAB.queue.splice(i, 1);
   for (const q of CAB.queue.filter(q => q.from === here)) { CAB.queue.splice(CAB.queue.indexOf(q), 1); CAB.riders.push(q); q.p.inCab = true; q.p.visible = false; q.p.path = []; }
   CAB.want = 0;
   if (CAB.riders.length) CAB.to = FI(CAB.riders[0].to);
@@ -119,6 +124,8 @@ export function walkTo(p, x, y) {
 }
 export function ride(p, to) {
   if (p.floor === to) return;
+  // nobody rides or climbs sitting: whoever sat at a desk until the simulation took them
+  p.sit = false; p.pose = 'idle';
   const stairs = onFoot(p, Math.abs(FI(to) - FI(p.floor)));
   if (stairs) { p.state = 'stairs'; p.stairTo = to; p.stairT = 2.2 * Math.abs(FI(to) - FI(p.floor)); STAIR_DOORS[p.floor] = 1.2; p.visible = false; return; }
   p.state = 'lift'; callCab(p, p.floor, to);
@@ -147,7 +154,66 @@ export function nextCall(id) { const s = SCHED.find(s => s.c.id === id); return 
 export const homePlace = p => placeNamed(HOME[p.id] || 'canteenTable1');
 export const leaving = p => { const l = DAYTIME[p.id]?.[1]; return env.time >= (l ?? 1040); };
 export const goUp = p => planTo(p, STAIR_PEOPLE.has(p.id) ? 'og2.stairs' : 'og2.liftA').concat([['hide', 'up']]);
-export const goHome = p => HOME[p.id] ? sitAt(p, HOME[p.id]) : sitAt(p, housePick(['canteenTable1', 'canteenTable2']));
+// Müller and Kevin have no place downstairs: with time on their hands there
+// they have a coffee in the canteen, on a chair, and go up again
+export const goHome = p => HOME[p.id] ? sitAt(p, HOME[p.id]) : mealAt(p, 10 + houseRng() * 10, false).concat(goUp(p));
+
+// ---------- the canteen ----------
+// what comes over the counter is whatever the microwave has thawed (the
+// cook's day, sim/everyday.js); three bring their own
+export const DISHES = ['slice', 'burger', 'hotdog', 'bowl', 'bread'];
+export const OWN_FOOD = { elster: 'tupper', torben: 'bowl', chantal: 'yoghurt' };
+// the far chairs first, then the near ones the guests' rounds sit on (sim/guests.js)
+const SEAT_ORDER = [2, 3, 6, 7, 4, 0, 1, 5];
+/** Which chair is whose meal, until when: booked as the plan is made, so
+ *  two who set off at once do not walk to one chair. */
+export const BOOKED = new Map();
+const near = (x, y, [sx, sy], dx = 4) => Math.abs(x - sx) < dx && Math.abs(y - sy) < 3.5;
+/** Somebody sits on the chair at `s` ([x, y]), or is on the way to it;
+ *  `but` is a person who does not count, or a test for those who do not. */
+export function seatTaken(s, but = null) {
+  const mine = typeof but === 'function' ? but : q => q === but;
+  for (const q of [...Object.values(HOUSE), ...Object.values(WALKERS)]) {
+    if (mine(q) || q.floor !== 'eg' || !q.visible) continue;
+    if (q.sit && near(q.x, q.y, s)) return true;
+    const end = q.path?.[q.path.length - 1];
+    if (end && near(end.x, end.y, s, 5)) return true;
+  }
+  return false;
+}
+const seatFree = (i, id) => { const b = BOOKED.get(i); return (!b || b.id === id || env.time >= b.till) && !seatTaken(CANTEEN_SEATS[i], HOUSE[id]); };
+/** A meal (or, `eats` false, a coffee) of so many minutes on a free chair of
+ *  the canteen, the dish from the counter first. With every chair taken the
+ *  tray goes to the desk; whoever has none stands at the menu board. */
+export function mealAt(p, minutes, eats = true) {
+  const own = eats && OWN_FOOD[p.id], food = !eats ? 'mug' : own || housePick(DISHES);
+  const steps = [];
+  if (eats && !own) {
+    steps.push(...planTo(p, 'counter'));
+    steps[steps.length - 1][1] = 40 + houseRng() * 70;
+    steps.push(['pose', 'idle', null, -1], ['wait', 1 + houseRng() * 1.5], ['hands', 'idle', food]);
+  }
+  const free = SEAT_ORDER.filter(i => seatFree(i, p.id)), i = free.length ? free[Math.floor(houseRng() * Math.min(3, free.length))] : null;
+  const from = steps.length ? { id: p.id, floor: 'eg' } : p;
+  if (i === null) {
+    if (!HOME[p.id]) return [...planTo(from, 'menuBoard'), ['hands', 'drink', food], ['wait', 1], ['hands', 'idle', food], ['wait', minutes / 2], ['hands', 'drink', food], ['wait', 1], ['hands', 'idle', null]];
+    const stands = STANDS.has(p.id);
+    return [...steps, ...planTo(from, HOME[p.id]), ['pose', 'idle', food, stands ? -1 : 1, !stands], ...bites(food, minutes), ...(stands ? [['stand']] : [['sit', 1]])];
+  }
+  const [x, y, dir] = CANTEEN_SEATS[i];
+  BOOKED.set(i, { id: p.id, till: env.time + minutes + 30 });
+  steps.push(...(steps.length ? [['walk', x, y]] : planTo(p, 'counter').slice(0, -1).concat([['walk', x, y]])));
+  steps.push(['do', q => { q.x = x; q.y = y; }], ['pose', 'idle', food, dir, true], ...bites(food, minutes));
+  if (eats) steps.push(['hands', 'idle', 'mug'], ...bites('mug', 4 + houseRng() * 4));
+  steps.push(['hands', 'idle', null], ['do', q => { if (BOOKED.get(i)?.id === q.id) BOOKED.delete(i); }]);
+  return steps;
+}
+/** Eating or drinking, a bite or a sip and the time between, for so many minutes. */
+function bites(food, minutes) {
+  const out = [];
+  for (let t = 0; t < minutes;) { const a = 0.5 + houseRng() * 0.6, b = 1.2 + houseRng() * 2.4; out.push(['hands', 'drink', food], ['wait', a], ['hands', 'idle', food], ['wait', b]); t += a + b; }
+  return out;
+}
 export const goOut = p => planTo(p, 'entrance').concat([['walk', WW + 24, 132], ['hide', 'gone']]);
 
 export function think(p, dt) {
@@ -158,7 +224,7 @@ export function think(p, dt) {
   if (p.state === 'og2' || (p.state === 'up' && t - p.upSince > 25)) {
     // off the IT floor again, or never called after all: out of its lift or its stairwell
     const byStairs = c ? Math.abs(c.x - STAIRWELL) < 30 : STAIR_PEOPLE.has(p.id), dest = leaving(p) ? 'eg' : homePlace(p).floor;
-    Object.assign(p, { floor: 'og2', x: byStairs ? STAIRWELL : LIFT_A, y: 106, visible: false, path: [], wait: 0 });
+    Object.assign(p, { floor: 'og2', x: byStairs ? STAIRWELL : LIFT_A, y: 106, visible: false, path: [], wait: 0, sit: false, pose: 'idle' });
     if (byStairs) { p.state = 'stairs'; p.stairTo = dest; p.stairT = 2.2 * Math.abs(FI(dest) - FI('og2')); STAIR_DOORS.og2 = 1.2; }
     else { p.state = 'lift'; callCab(p, 'og2', dest); }
     const there = { id: p.id, floor: dest };
@@ -182,7 +248,7 @@ export function think(p, dt) {
   // lunch in the canteen
   if (LUNCH[p.id] && !p.lunchDone && t >= LUNCH[p.id] && t < LUNCH[p.id] + 40) {
     p.lunchDone = true;
-    p.plan = sitAt(p, housePick(['canteenTable1', 'canteenTable2'])).concat([['wait', 22 + houseRng() * 14]], goHome({ id: p.id, floor: 'eg' }));
+    p.plan = mealAt(p, 16 + houseRng() * 12).concat(goHome({ id: p.id, floor: 'eg' }));
     return;
   }
   // at the place: now and then an errand
@@ -248,7 +314,7 @@ export const AWAY = new Set();
 
 export function resetHouse() {
   houseRng = rng(0x40053);
-  AWAY.clear();
+  AWAY.clear(); BOOKED.clear();
   Object.assign(HOIST_CAGE, { pos: FI('eg'), to: null, riders: [], stuck: false });
   for (const id of Object.keys(HOUSE)) HOUSE[id] = housePerson(id);
   Object.assign(CAB, { pos: FI('eg'), to: null, open: 0, want: 0, queue: [], riders: [], dwell: 0, guest: false });

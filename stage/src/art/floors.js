@@ -1,13 +1,13 @@
 import { rng } from '../core/util.js';
 import { tx } from '../core/text.js';
 import { WW } from '../sim/world.js';
-import { PLACES } from '../sim/places.js';
+import { PLACES, CANTEEN_SEATS, MEETING_SEATS } from '../sim/places.js';
 import { knows, told } from '../sim/known.js';
 import { GALA } from '../sim/gala.js';
 import { TIME_CLOCK } from '../sim/arrival.js';
 import { INK, hexRgb } from './sprites.js';
 import { BAYER, G, PANES, R, box, bx, cityOf, clouds, skyOf, text3 } from './rooms.js';
-import { PATIO, netCabinet, patioFrame, patioPane, patioView, alarmPad, antenna, aquarium, ashtray, bench, bin, bookshelf, buckets, cabinet, ceiling, coolingDials, coolingUnit, counterBack, cutWall, fireExtinguisher, flipchart, floorStrip, folderShelf, fuseBox, goldFrame, hazard, hoistDoor, hvac, kanban, ladderStatic, snackMachine, layerPlate, liftFrame, logoWall, neon, outerWall, pegboard, pillar, pinboard, plantAt, portrait, poster, rackStatic, railing, roomDoor, screenTV, sheeting, slab, stairDoor, stickyNote, streetLamp, wainscot, wall, wallClock, wcDoor, windowAt, timeClock } from './furniture.js';
+import { PATIO, netCabinet, patioFrame, patioPane, patioView, addingMachine, alarmPad, antenna, aquarium, ashtray, bench, bin, bookshelf, buckets, cabinet, ceiling, coolingDials, coolingUnit, counterBack, cutWall, kitchenBehind, fireExtinguisher, flipchart, floorStrip, folderShelf, fuseBox, goldFrame, hazard, hoistDoor, hvac, kanban, ladderStatic, snackMachine, layerPlate, liftFrame, logoWall, neon, outerWall, pegboard, pillar, pinboard, plantAt, portrait, poster, rackStatic, railing, roomDoor, screenTV, sheeting, slab, stairDoor, stickyNote, streetLamp, wainscot, wall, wallClock, wcDoor, windowAt, timeClock } from './furniture.js';
 import { paintGala } from './gala.js';
 
 // The seven floors around the IT floor: what each room looks like, which
@@ -161,7 +161,7 @@ export const STOREYS = {
       roomDoor(362, '1.14');
       goldFrame(392, 62, 26, 18, '#f4f4ef'); R(398, 66, 14, 2, '#c9a227'); R(402, 69, 6, 6, '#c9a227'); plantAt(494);
       screenTV(560, 60, 40, 22);
-      folderShelf(P.files.x - 26, 52, 58, 3); cabinet(648);
+      folderShelf(P.files.x - 26, 52, 58, 3); cabinet(648); addingMachine();
       poster(796, 58, 36, 22, '#f4f4ef', [], INK); for (let i = 0; i < 5; i++) R(800 + i * 6, 74 - i * 3, 4, 4 + i * 3, '#2f9e5b'); R(800, 78, 28, 1, INK);
       box(860, 92, 26, 29, '#d9dde2'); R(861, 93, 24, 4, '#b9c0c7'); R(863, 99, 9, 4, '#2a3039'); R(878, 99, 3, 2, '#d94141');
     },
@@ -169,7 +169,7 @@ export const STOREYS = {
       { k: 'chair', x: P.lenaSeat.x, y: P.lenaSeat.y - 0.5 }, { k: 'desk', x: P.lenaSeat.x, y: P.lenaSeat.y + 0.5, prog: 'lena', screen: '#9fd3ef' },
       { k: 'chair', x: P.chantalSeat.x, y: P.chantalSeat.y - 0.5 }, { k: 'desk', x: P.chantalSeat.x, y: P.chantalSeat.y + 0.5, prog: 'chantal', top: '#f08fb8', screen: '#f6c1d9', mug: '#f4f4ef' },
       { k: 'beanbag', x: P.beanbag.x - 10, y: P.beanbag.y },
-      { k: 'chair', x: P.meetingTable.x - 30, y: P.meetingTable.y - 1 }, { k: 'chair', x: P.meetingTable.x + 30, y: P.meetingTable.y - 1, dir: -1 },
+      ...MEETING_SEATS.map(([x, y, dir]) => ({ k: 'chair', x, y, dir })),
       { k: 'table', x: P.meetingTable.x - 26, y: P.meetingTable.y, w: 52, on: [[10, '#f4f4ef'], [34, '#7a3b2a']] },
       { k: 'chair', x: P.elsterSeat.x, y: P.elsterSeat.y - 0.5 }, { k: 'desk', x: P.elsterSeat.x, y: P.elsterSeat.y + 0.5, prog: 'elster', screen: '#2f9e5b' },
       { k: 'chair', x: P.markusSeat.x, y: P.markusSeat.y - 0.5 }, { k: 'desk', x: P.markusSeat.x, y: P.markusSeat.y + 0.5, prog: 'markus', screen: '#24324a', mug: '#2f5f9e' }
@@ -186,7 +186,9 @@ export const STOREYS = {
       // on the evening of the gala the canteen is the hall (art/gala.js)
       const gala = GALA.on;
       if (!gala) {
-        counterBack(14, 136); poster(P.menuBoard.x - 22, 60, 46, 26, '#2a3a2e', [tx('sign.menu')], '#f4f4ef');
+        // behind the counter, where the menu comes from: the freezer, and the
+        // worktop the microwave stands on (art/fixtures.js; the cook, sim/everyday.js)
+        counterBack(40, 136); kitchenBehind(); poster(P.menuBoard.x - 22, 60, 46, 26, '#2a3a2e', [tx('sign.menu')], '#f4f4ef');
         for (let i = 0; i < 3; i++) R(P.menuBoard.x - 18, 70 + i * 4, 30 - i * 6, 1, '#c9d2da');
       }
       // the window, and right of it the door to the courtyard, shut (the
@@ -210,10 +212,9 @@ export const STOREYS = {
     },
     items: [
       { k: 'counter', x: 14, y: P.counter.y, w: 122 },
-      { k: 'chair', x: P.canteenTable1.x - 22, y: P.canteenTable1.y - 1 }, { k: 'chair', x: P.canteenTable1.x + 24, y: P.canteenTable1.y - 1, dir: -1 },
+      ...CANTEEN_SEATS.map(([x, y, dir]) => ({ k: 'chair', x, y, dir })),
       { k: 'table', x: P.canteenTable1.x - 18, y: P.canteenTable1.y, w: 36, top: '#e9ecef', on: [[8, '#f4f4ef'], [24, '#c0884a']] },
       { k: 'table', x: P.canteenTable2.x - 18, y: P.canteenTable2.y, w: 36, top: '#e9ecef', on: [[14, '#3f9a63']] },
-      { k: 'chair', x: P.canteenTable2.x + 24, y: P.canteenTable2.y - 1, dir: -1 },
       { k: 'chair', x: P.gabiSeat.x, y: P.gabiSeat.y - 0.5 }, { k: 'reception', x: P.gabiSeat.x - 35, y: P.receptionDesk.y },
       // the boss's on his reserved place, Müller's on his (he sleeps in it at
       // lunch); a trace puts B-OSS 1 where Müller's stands (`piece`)

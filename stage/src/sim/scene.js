@@ -1,12 +1,12 @@
 import { hooks } from '../core/hooks.js';
 import { keepFresh } from '../core/fresh.js';
 import { WW } from './world.js';
-import { PLACES, SETS, drawnRooms, isSet, placeOf, roomAt, slotOf } from './places.js';
+import { CANTEEN_SEATS, MEETING_SEATS, PLACES, SETS, drawnRooms, inCanteen, isSet, placeOf, roomAt, slotOf } from './places.js';
 import { CH, HELD, clock, env } from './state.js';
 import { inFront } from './ways.js';
 import { weatherSays } from './weather.js';
 import { run, takenHold } from './life.js';
-import { AWAY, CAB, DAYTIME, HOME, HOUSE, STANDS, goHome, goUp, homePlace, nextCall, planTo } from './offstage.js';
+import { AWAY, CAB, DAYTIME, HOME, HOUSE, STANDS, goHome, goUp, homePlace, nextCall, planTo, seatTaken } from './offstage.js';
 import { WALKERS, WALKONS, inScene } from './walkons.js';
 import { GALA, galaAct, galaSpot, markGala, standAtGala } from './gala.js';
 import { guestsAside, guestsBack, leaveHouse, releaseGuest, takeGuest, walkOutTogether } from './guests.js';
@@ -53,9 +53,13 @@ export const VISITOR_AT = { ceoSeat: [-48, 6] };
 // a place with furniture to sit on: whoever a line seats takes these in
 // turn, Müller first ([x, y, facing]; the lounge's wing chair and sofa,
 // the kitchen's corner bench on its arm, her back to the arm's back and
-// facing into the room (sim/state.js KBENCH), and the
-// left chair at the first floor's meeting table, art/floors.js)
-export const SEATS_AT = { galaLounge: [[470, 134, 1], [500, 132, -1]], kbench: [[255, 129, -1]], meetingTable: [[550, 139, 1]] };
+// facing into the room (sim/state.js KBENCH), the first floor's meeting
+// table and the canteen's tables, their near chairs first (sim/places.js);
+// a chair somebody of the house sits on already is left to them)
+export const SEATS_AT = {
+  galaLounge: [[470, 134, 1], [500, 132, -1]], kbench: [[255, 129, -1]], meetingTable: MEETING_SEATS,
+  canteenTable1: [1, 0, 3, 2].map(i => CANTEEN_SEATS[i]), canteenTable2: [5, 4, 7, 6].map(i => CANTEEN_SEATS[i])
+};
 // a place whose room decides where people stand: whoever is in the scene
 // and does not sit takes these spots in turn, Müller first. The cabin of the
 // IT floor's lift, too small to stand around in (its doors open for the
@@ -113,7 +117,10 @@ export function sceneSpots(placeName, cast, sits = [], toward = [], id = null) {
     spots.push({ id, x, y: meY + (i % 2 ? 1 : -1), sit: false, dir: x < meX ? 1 : -1 });
   });
   // who the line seats takes the place's chairs, or sits where they stand
-  const me = spots.find(q => q.id === 'mueller'), chairs = (SEATS_AT[placeName] || []).slice();
+  // (by day a chair somebody of the house sits on at lunch is left to them,
+  // unless they are of the cast; the gala's crowd makes room, makeRoom)
+  const here = new Set(spots.map(q => q.id)), me = spots.find(q => q.id === 'mueller');
+  const chairs = (SEATS_AT[placeName] || []).filter(s => GALA.on || !seatTaken(s, q => here.has(q.id)));
   for (const q of [me, ...spots.filter(u => u !== me)]) if (sits.includes(q.id)) { q.sit = true; const s = chairs.shift(); if (s) [q.x, q.y, q.dir] = s; }
   const stands = (STAND_AT[placeName] || []).slice();
   if (stands.length) for (const q of [me, ...spots.filter(u => u !== me)]) { if (q.sit) continue; const s = stands.shift(); if (s) Object.assign(q, { x: s[0], y: s[1], dir: s[2] }); }
@@ -163,7 +170,7 @@ export function holdInScene(s, floor) {
   if (!p) return;
   // nobody walks out of a set, so the cut has to know where to put them back
   const was = isSet(floor) ? { floor: p.floor, x: p.x, y: p.y, dir: p.dir, sit: p.sit, pose: p.pose, visible: p.visible, state: p.state, plan: p.plan.slice() } : null;
-  Object.assign(p, { floor, x: s.x, y: s.y, dir: s.dir, sit: s.sit, pose: s.pose || (s.sit ? 'type' : 'idle'), visible: true, state: 'scene', plan: [], path: [], wait: 0, inCab: false, wc: false, reads: false });
+  Object.assign(p, { floor, x: s.x, y: s.y, dir: s.dir, sit: s.sit, pose: s.pose || (s.sit && !inCanteen(floor, s.x) ? 'type' : 'idle'), visible: true, state: 'scene', plan: [], path: [], wait: 0, inCab: false, wc: false, reads: false });
   if (c) Object.assign(c, { visible: false, off: true, path: [], arrive: null, untilF: null, actWait: 0, actCont: null, act: holdAct() });
   if (s.talk) p.talk = TALKS;
   SCENE.people.push({ id: s.id, where: 'house', floor, pre, was, spot: s });
