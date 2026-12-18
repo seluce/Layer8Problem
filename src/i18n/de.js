@@ -121,7 +121,7 @@ export const de = {
     'set.scanlines.title':       'Bildschirm-Textur',
     'set.scanlines.desc':        'Feine Rasterlinien und ein leichtes Glimmen, wie auf einem alten Röhrenmonitor. Aus ist die Fläche ruhig und glatt.',
     'set.stage.title':           'Pixelbühne',
-    'set.stage.desc':            'Die IT-Etage füllt das ganze Fenster: wer wo sitzt, wo die Szene spielt und was eine Entscheidung tagelang im Büro hinterlässt. Aus gilt die klassische Ansicht mit dem Terminal.',
+    'set.stage.desc':            'Das ganze Haus füllt das Fenster, in Pixeln: wer wo ist, wo die Szene spielt und was eine Entscheidung tagelang im Haus hinterlässt. Zwischen zwei Ereignissen kannst du zuschauen. Aus gilt die klassische Ansicht mit dem Terminal.',
     'set.stage.narrow':          'Ohne Wirkung: Dafür muss dein Fenster breiter sein.',
     'set.defaultDiff.title':     'Arbeitstag vorwählen',
     'set.defaultDiff.desc':      'Ein Arbeitstag startet gleich in dieser Stufe, ohne die Tageswahl davor.',

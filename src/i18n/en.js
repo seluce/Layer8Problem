@@ -113,7 +113,7 @@ export const en = {
     'set.scanlines.title':       'Screen texture',
     'set.scanlines.desc':        'Fine scanlines and a faint glow, like an old tube monitor. Off, the surface is calm and flat.',
     'set.stage.title':           'Pixel stage',
-    'set.stage.desc':            'The IT floor fills the whole window: who sits where, where the scene plays, and what a decision leaves in the office for days. Off, you get the classic view with the terminal.',
+    'set.stage.desc':            'The whole house fills the window, in pixels: who is where, where the scene plays, and what a decision leaves in the house for days. Between two events you can look around. Off, you get the classic view with the terminal.',
     'set.stage.narrow':          'No effect: your window has to be wider for this.',
     'set.defaultDiff.title':     'Preselect the workday',
     'set.defaultDiff.desc':      'A workday starts straight at this level, without the day chooser first.',
