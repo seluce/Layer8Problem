@@ -400,6 +400,10 @@ export function freshArchive() {
         // The windows a scene opened once and the side panel keeps since
         // (7.1): 'intranet', 'board'. See engine_ui.DOORS.
         doors: [],
+        // The floors of the house on which the player poked something while
+        // looking around, by the stage's ids (8.0): all eight earn
+        // ach_department. See engine_stage.stagePoked().
+        pokedFloors: [],
         // Per compendium entry: how many notes had been read the last time it
         // was opened. An entry counts as unread again once it has more than
         // that, so a later note re-flags an entry that was already seen.

@@ -30,6 +30,7 @@ import { TRACE_DRAWING } from './render/traces.js';
 import { director, updateView } from './render/camera.js';
 import { goingItems } from './render/goings.js';
 import { pokeItems, pokeLights, pokeThing, resetPokes, thingAt } from './render/pokes.js';
+import { LIVED } from './art/lived.js';
 
 // The stage inside the game. The game loads this module and nothing else of
 // the stage (src/engine/engine_stage.js in the repository): what main.js does
@@ -101,7 +102,7 @@ function stageSceneFloors() {
 export function mountStage(canvas) {
   if (stageCanvas === canvas) return;
   Object.assign(hooks, TRACE_DRAWING);
-  WC.on = WAYS.wc = ACTS.on = PROGRAMS_LIVE.on = GLOSS.on = true;
+  WC.on = WAYS.wc = ACTS.on = PROGRAMS_LIVE.on = GLOSS.on = LIVED.on = true;
   KNOWN.all = false;
   dressActs();
   Object.assign(hooks, { actItems, actLights, actExtras, actPlays, actReplaces, actThings, goingItems, pokeItems, pokeLights, drunkX: staggerX, drunkChar: hiccup, drunkPicture: (ox, o, t) => stageCalm?.matches || swayPicture(ox, o, t), sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain() });

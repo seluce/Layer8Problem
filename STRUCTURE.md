@@ -818,6 +818,25 @@ Looking around, the camera stands `ROOF_SKY` higher over the roof
 (`src/embed.js`), so the sign is in the picture; `pokes.test.mjs` holds that,
 the sign, the rings and the machines against their colours.
 
+**The street and the signs of life.** `stage/src/render/street.js` sends
+cars, taxis, now and then the police, the city's bus (line 8) and cyclists
+past the back of the car park, behind its low wall: more on the way in and
+home, few at night, with their lamps lit in the dark and in the light pass.
+`stage/src/art/lived.js` has a cup steam while somebody sits at it over a
+fresh coffee, the canteen's dishes steam at lunch, the basement corridor's
+tube stutter (its light with it) and the IT floor's water cooler gulp. All of
+it is read off the clock with `slotOf()`, never off a die, and drawn in the
+game only (`LIVED.on`, set in `mountStage`), so the recorded pages keep their
+pixels. The street is cut away where the painter put the wall, the pillars,
+the lamp and the reserved sign (`IN_FRONT`); `stage/tools/bench/lived.test.mjs`
+holds those numbers against `art/floors.js` and `art/furniture.js`.
+
+**Not My Department.** A poke the house answers (a sound came back) reports
+its floor to `engine_stage.stagePoked()`, which keeps the floors in
+`archive.pokedFloors` across days and machines; all eight (`STAGE_FLOORS`,
+held against the stage's `FLOORS` by the week suite) earn `ach_department`.
+Steamworks knows it as index 27, appended in `tools/make-steam-achievements.mjs`.
+
 **Müller drunk.** After the whisky with Bernd or the rum cake,
 `drunkEndTime` stands an hour past the drinking, and `drunkLevel()`
 (`src/engine/engine_ui.js`) falls from 1 to 0 over that hour. The classic

@@ -52,7 +52,7 @@ const { core } = await import('../src/engine/engine_core.js');
 const { events } = await import('../src/engine/engine_events.js');
 const { week } = await import('../src/engine/engine_week.js');
 const { scores } = await import('../src/engine/engine_scores.js');
-const { stage, stageRun } = await import('../src/engine/engine_stage.js');
+const { stage, stageRun, STAGE_FLOORS } = await import('../src/engine/engine_stage.js');
 // The hooks travel with the engine in src/engine.js, so the bench composes the
 // same way: without them emit() is missing and the inventory throws.
 const { hooks } = await import('../src/engine/engine_hooks.js');
@@ -5210,6 +5210,38 @@ await ok('A find from before 7.1 is read out of the answers taken', () => {
 await ok('Two machines keep both finds', () => {
     const out = engine.mergeArchives({ doors: ['board'] }, { doors: ['intranet', 'board'] });
     assert.deepEqual(out.doors, ['board', 'intranet'], 'the merge loses a window one machine had found');
+});
+
+await ok('A thing poked on every floor of the house earns Not My Department', () => {
+    // the eight floors as the stage itself names them: a floor renamed or
+    // added there would be one the achievement can never get
+    const places = readFileSync(new URL('../stage/src/sim/places.js', import.meta.url), 'utf-8');
+    const floors = JSON.parse(places.match(/export const FLOORS = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
+    assert.deepEqual([...STAGE_FLOORS].sort(), [...floors].sort(), 'the bridge counts other floors than the stage has');
+
+    resetState();
+    for (const f of STAGE_FLOORS.slice(0, -1)) assert.equal(engine.stagePoked(f), true, `${f} was not counted`);
+    assert.ok(!calls.achs.includes('ach_department'), 'seven floors earned it');
+    assert.equal(engine.stagePoked(STAGE_FLOORS[0]), false, 'a floor was counted twice');
+    assert.equal(engine.stagePoked('cellar'), false, 'a floor the house does not have was counted');
+    assert.equal(state.archive.pokedFloors.length, 7);
+    engine.stagePoked(STAGE_FLOORS.at(-1));
+    assert.deepEqual(calls.achs, ['ach_department'], 'the eighth floor earned nothing, or more than it');
+    // and the id is one both trees carry, with its picture (lint-assets holds the file)
+    for (const lang of ['de', 'en']) {
+        const tree = readFileSync(new URL(`../src/data/${lang}/data_achievements.js`, import.meta.url), 'utf-8');
+        assert.match(tree, /id: "ach_department"[^}]*img: "assets\/img\/achievements\/ach_department\.webp"/, `the ${lang} tree has no ach_department`);
+    }
+
+    // the floors are the career's: both machines keep theirs, a reset none
+    const out = engine.mergeArchives({ pokedFloors: ['ug', 'eg'] }, { pokedFloors: ['roof', 'eg'] });
+    assert.deepEqual(out.pokedFloors, ['ug', 'eg', 'roof'], 'the merge loses a floor one machine had');
+    assert.deepEqual(freshArchive().pokedFloors, [], 'a fresh archive starts with floors');
+
+    // only a poke the house answered counts: a thing busy with a moment of
+    // its own plays no sound and must not count either
+    const bridge = readFileSync(new URL('../src/engine/engine_stage.js', import.meta.url), 'utf-8');
+    assert.match(bridge, /if \(sound\) \{ this\.playAudio\(sound\); this\.stagePoked\(hit\.floor\); \}/, 'the click no longer counts what the house answered');
 });
 
 await ok('The side panel offers what was found, and not at the gala', () => {

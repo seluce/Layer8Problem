@@ -41,7 +41,9 @@ const STEAM_ORDER = [
     'ach_zen', 'ach_workaholic', 'ach_risk', 'ach_clean', 'ach_survivor',
     'ach_mentor', 'ach_ally', 'ach_rockstar', 'ach_keymaster', 'ach_closer',
     'ach_cat_whisperer', 'ach_lore', 'ach_wolf', 'ach_party',
-    'ach_week', 'ach_week_iron', 'ach_week_clean'
+    'ach_week', 'ach_week_iron', 'ach_week_clean',
+    // 8.0: entered at the end in Steamworks, as index 27
+    'ach_department'
 ];
 
 const DICTIONARIES = [

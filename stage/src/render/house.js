@@ -28,6 +28,8 @@ import { fixtureItems } from './fixtures.js';
 import { momentsOn } from './moments.js';
 import { glossFloor, onFeet } from './gloss.js';
 import { roofItems, roofLights } from './roof.js';
+import { streetItems, streetLights } from './street.js';
+import { LIVED, lunchHot, steamOff, tubeDark } from '../art/lived.js';
 
 // The world canvas: the building, with the IT floor's canvas laid into its
 // band and every other floor's live layer drawn over it. Only what the
@@ -52,6 +54,8 @@ export function houseLampOn(f, room) {
   return env.time >= 435 && env.time < (LATE[room] || 1090) && !(f === 'ug' && room === 'archive' && env.time > 900);
 }
 
+/** Where the dishes stand behind the canteen's counter (art/furniture.js counterBack). */
+export const CANTEEN_DISHES = [50, 72, 94, 116];
 export const cabFloor = () => (CAB.to === null ? FLOORS[Math.round(CAB.pos)] : null);
 export const MARTEN_SHOWS = 3, MARTEN_ODDS = 80;
 /** The racks' two rows of lamps, [lit, dark] each, as the scene's text has
@@ -64,7 +68,7 @@ const behindSomething = (p, f) => f === 'eg' && p.y < 123 && (p.x < 138 || (GALA
 const racksThere = () => { const gone = gonePieces(); return RACK_X.filter((x, i) => !gone.has(`rack${i + 1}`)); };
 export function drawFloorLive(f, t) {
   const storey = STOREYS[f], [left, right] = RACK_LAMPS[ACT.shows.racks] ?? [['#5dff8a', '#1f5a32'], ['#f2a23a', '#5a3a10']];
-  for (const [x, room] of storey.lamps) lrect(x - 26, 47, 52, 2, houseLampOn(f, room) ? '#fffbe6' : '#7d848f');
+  for (const [x, room] of storey.lamps) lrect(x - 26, 47, 52, 2, houseLampOn(f, room) && !tubeDark(f, x, t) ? '#fffbe6' : '#7d848f');
   // what is left of the row when somebody has taken racks away (render/marks.js)
   const racks = f === 'ug' ? racksThere() : [];
   for (const x of racks) for (let y = 73; y < 116; y += 6) {
@@ -142,6 +146,9 @@ export function drawFloorLive(f, t) {
   // and what goes on there between two scenes, in the game (sim/goings.js)
   items.push(...(hooks.goingItems?.(f, t) ?? []));
   if (f === 'eg') items.push([0, () => drawTimeClock()]);
+  // the street behind the car park, and the dishes steaming at lunch (art/lived.js)
+  items.push(...streetItems(f, t));
+  if (f === 'eg' && !GALA.on && LIVED.on && lunchHot()) items.push([0, () => { for (const x of CANTEEN_DISHES) steamOff(x + 5, 66, t + x, 2); }]);
   // the sign lit from dusk on, and GlobalCorp FM's mast (render/roof.js)
   if (f === 'roof') items.push(...roofItems(t));
   // the light in room 1.14, on the wall behind whoever passes
@@ -268,13 +275,14 @@ export function houseLights(v, t = 0) {
   const lamps = [];
   for (const f of floorsIn(v)) {
     if (f === 'og2') continue;
-    for (const [x, room] of STOREYS[f].lamps) if (houseLampOn(f, room)) lamps.push({ x, y: worldY(f, 54), r: 150, cut: 0.9, glow: 0.07, c: '255,244,214' });
+    for (const [x, room] of STOREYS[f].lamps) if (houseLampOn(f, room) && !tubeDark(f, x, t)) lamps.push({ x, y: worldY(f, 54), r: 150, cut: 0.9, glow: 0.07, c: '255,244,214' });
     if (f === 'eg' && GALA.on) for (const l of galaLights(t)) lamps.push({ ...l, y: worldY(f, l.y) });
     for (const l of hooks.actLights?.(f, t) ?? []) lamps.push({ ...l, y: worldY(f, l.y) });
     for (const l of hooks.pokeLights?.(f, t) ?? []) lamps.push({ ...l, y: worldY(f, l.y) });
     if (f === 'ug' && RACK_GLOW[ACT.shows.racks] !== null) for (const x of racksThere()) lamps.push({ x: x + 13, y: worldY(f, 92), r: 24, cut: 0.45, glow: 0.12, c: RACK_GLOW[ACT.shows.racks] ?? '93,255,138' });
     if (f === 'og1') lamps.push({ x: ROOM_114.x + 13, y: worldY(f, 110), r: 26, cut: 0.6, glow: 0.2, c: '255,226,150' });
     if (f === 'roof') for (const l of roofLights(t)) lamps.push({ ...l, y: worldY(f, l.y) });
+    if (f === 'eg') for (const l of streetLights(t)) lamps.push({ ...l, y: worldY(f, l.y) });
   }
   return lamps;
 }

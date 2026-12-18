@@ -100,6 +100,11 @@ export const stageRun = {
  *  (engine_core, engine_events), and it is the one screen of the evening the
  *  player may look around from (stageMayWatch). An id, never its title. */
 export const GALA_HUB = 'party_hub';
+
+/** The house's floors by the stage's ids (stage/src/sim/places.js FLOORS):
+ *  something poked on every one of them, across days, is ach_department.
+ *  The week suite holds the two lists together. */
+export const STAGE_FLOORS = ['roof', 'og5', 'og4', 'og3', 'og2', 'og1', 'eg', 'ug'];
 const STAGE_COVERS = { top: 'stats-header', card: 'terminal-content', phone: 'smartphone', watch: 'stage-watch' };
 
 export const stage = {
@@ -500,7 +505,7 @@ export const stage = {
             if (!this.state.stageLive || !stageRun.day) return;
             const hit = at(e);
             if (!hit) return;
-            if (hit.thing) { const sound = stageRun.mod.pokeStageThing(hit.thing); if (sound) this.playAudio(sound); return; }
+            if (hit.thing) { const sound = stageRun.mod.pokeStageThing(hit.thing); if (sound) { this.playAudio(sound); this.stagePoked(hit.floor); } return; }
             if (this.state.stageWatching) this.stageWatch(hit.who ? { who: hit.who } : hit);
             else if (hit.who) stageRun.mod.pokeStage(hit.who);
         });
@@ -508,6 +513,20 @@ export const stage = {
             const hit = stageRun.day ? at(e) : null;
             canvas.style.cursor = hit?.who || (hit && this.state.stageWatching) ? 'pointer' : '';
         });
+    },
+
+    /** A thing of the house answered a poke on `floor`. The archive keeps
+     *  the floors across days, and the last one of the eight earns
+     *  ach_department. Only an answer counts: a thing busy with a moment of
+     *  its own refuses the poke and plays no sound. */
+    stagePoked: function(floor) {
+        if (!STAGE_FLOORS.includes(floor)) return false;
+        const poked = this.state.archive.pokedFloors ??= [];
+        if (poked.includes(floor)) return false;
+        poked.push(floor);
+        this.saveSystem();
+        if (STAGE_FLOORS.every(f => poked.includes(f))) this.unlockAchievement('ach_department');
+        return true;
     },
 
     /** The stage reports: resting on the floor, with where the things to

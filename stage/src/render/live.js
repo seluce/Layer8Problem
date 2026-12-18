@@ -27,6 +27,7 @@ import { BARS } from '../sim/bars.js';
 import { drawWorld, houseLampOn, houseLights, wo } from './house.js';
 import { drawSet, setLights, so } from './sets.js';
 import { bloom, glossFloor, onFeet } from './gloss.js';
+import { LIVED, coolerGulp, freshCoffee, steamOff } from '../art/lived.js';
 
 // ---------- live world, particles, camera, light ----------
 FONT['#'] = '101111101111101';
@@ -221,6 +222,9 @@ export function drawDesk(d, t) {
     for (let i = 0; i < Math.min(W.cans, 9); i++) { const cx = x + 34 + (i % 3) * 3, cy = y - 19 - Math.floor(i / 3) * 4; rect(cx, cy, 3, 4, INK); rect(cx + 1, cy + 1, 1, 2, '#5fd35f'); }
   } else {
     rect(x + 34, y - 22, 8, 7, INK); rect(x + 35, y - 21, 6, 5, '#7a3b2a'); rect(x + 36, y - 20, 2, 2, '#d6dadd');
+    // his coffee steams while he sits at it and it is fresh (art/lived.js)
+    const at = CH[d.owner];
+    if (LIVED.on && at?.visible && at.sit && Math.abs(at.x - x) < 4 && freshCoffee(d.owner)) steamOff(x + 37, y - 22, t);
     if (W.radio > 0) rect(x + 35, y - 22, 6, 1, Math.floor(t * 4) % 2 ? '#ff5a4a' : '#7a3b2a');
     // what he has found and keeps at hand, and the mugs his laziness leaves
     drawTrophies(d, W.items, false);
@@ -270,6 +274,8 @@ export function drawLive(t) {
   line(125, 55, Math.round(125 + Math.cos(am) * 4), Math.round(55 + Math.sin(am) * 4), INK);
   line(125, 55, Math.round(125 + Math.cos(ah) * 2.5), Math.round(55 + Math.sin(ah) * 2.5), '#7a3b2a');
   coffeeDisplay(t);
+  // the water cooler's bottle gulps now and then (art/lived.js)
+  coolerGulp(t);
   if (W.piOn) rect(146, 102, 1, 1, Math.floor(t * 3) % 2 ? '#ff4d4d' : '#5dff8a');
   rect(33, 83, 1, 1, W.fridgeOff ? '#3a3f46' : (Math.floor(t * 0.7) % 2 ? '#5dff8a' : '#2f9e5b'));
   if (W.power <= 0) text3(lx, hhmm(dialTime()), 171, 96, '#5dff8a');

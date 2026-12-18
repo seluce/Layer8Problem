@@ -1,9 +1,10 @@
 import { rng } from '../core/util.js';
 import { WW } from '../sim/world.js';
-import { W, env } from '../sim/state.js';
+import { W, clock, env } from '../sim/state.js';
 import { INK, PLANT, PLANT_PAL, lx } from './sprites.js';
 import { HANDSET, chair, poseOf } from './figures.js';
 import { BAYER, FONT, G, PANES, R, WIDE, box, bx, cityOf, clouds, drawWindow, grid0, signWidth, skyOf, text3 } from './rooms.js';
+import { CUPS, LIVED, freshCoffee, lunchHot, steamOff } from './lived.js';
 
 // Painters for the floors beyond the IT floor, in its style and its numbers:
 // the slab spanAt 18, the ceiling void to 40, panels to 44, the wall to 112 (G),
@@ -425,6 +426,8 @@ export const ITEM_DRAW = {
     lrect(x + 8, y - 16, 9, 1, '#d6dadd');
     deskPhone(x, y, handsetLifted(x, people));
     if (it.mug) { lrect(x + 34, y - 21, 6, 6, INK); lrect(x + 35, y - 20, 4, 4, it.mug); }
+    // and steams while whoever sits here has a fresh coffee in it (art/lived.js)
+    if (it.mug && LIVED.on && people?.some(q => q.sit && Math.abs(q.x - x) < 6) && freshCoffee(it.prog ?? x)) steamOff(x + 36, y - 21, clock + x);
   },
   chair(it) { chair(it.x, it.y, it.dir || 1); },
   bossdesk(it) {
@@ -433,10 +436,13 @@ export const ITEM_DRAW = {
     lrect(x - 2, y - 12, 60, 12, INK); lrect(x - 1, y - 11, 58, 10, '#7a4a2a'); for (let i = 0; i < 3; i++) lrect(x + 4 + i * 18, y - 8, 12, 1, '#c9a227');
     lrect(x + 36, y - 22, 3, 5, '#c9a227'); lrect(x + 34, y - 24, 7, 2, '#c9a227'); lrect(x + 8, y - 19, 12, 2, '#f4f4ef');
   },
-  table(it) {
+  table(it, people) {
     const { x, y, w = 50 } = it;
     lrect(x, y - 14, w, 4, INK); lrect(x + 1, y - 13, w - 2, 2, it.top || '#d6cfc0'); lrect(x + 3, y - 10, 3, 10, INK); lrect(x + w - 6, y - 10, 3, 10, INK);
     for (const [dx, col] of it.on || []) { lrect(x + dx, y - 17, 5, 3, INK); lrect(x + dx + 1, y - 16, 3, 1, col); }
+    // a cup steams while somebody sits at the table: at lunch, or over a fresh coffee
+    if (LIVED.on && people?.some(q => q.sit && q.x > x - 12 && q.x < x + w + 12 && Math.abs(q.y - y) < 16) && (lunchHot() || freshCoffee(`table${x}`)))
+      for (const [dx, col] of it.on || []) if (CUPS.has(col)) steamOff(x + dx + 2, y - 17, clock + x + dx);
   },
   counter(it) {
     const { x, y, w } = it;
