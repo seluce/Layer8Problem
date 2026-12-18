@@ -92,6 +92,16 @@ export function view() {
   return { x0, y0, vw, vh, s: out.width / vw, set, b };
 }
 export const toOut = (x, y, v) => [(x - v.x0) * v.s, (y - v.y0) * v.s];
+/** The square a light paints, around (X, Y) with half side R on a canvas at
+ *  `k` times the out canvas, cut to the light's `box` (world numbers) if it
+ *  has one: the street's head lamps stay in the car park's open back. Null
+ *  when nothing of it is left. */
+export function lightRect(l, X, Y, R, v, k = 1) {
+  if (!l.box) return [X - R, Y - R, 2 * R, 2 * R];
+  const [bx0, by0] = toOut(l.box[0], l.box[1], v), [bx1, by1] = toOut(l.box[2], l.box[3], v);
+  const a = Math.max(X - R, bx0 * k), b = Math.max(Y - R, by0 * k), c = Math.min(X + R, bx1 * k), d = Math.min(Y + R, by1 * k);
+  return c > a && d > b ? [a, b, c - a, d - b] : null;
+}
 export function rect(x, y, w, h, c) { lx.fillStyle = c; lx.fillRect(x, y, w, h); }
 export function line(x0, y0, x1, y1, col) {
   const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
@@ -466,7 +476,8 @@ export function render(t) {
     const [X, Y] = toOut(l.x, l.y, v), Rr = l.r * v.s / 2, x = X / 2, y = Y / 2;
     const g = lmx.createRadialGradient(x, y, 0, x, y, Rr);
     g.addColorStop(0, `rgba(0,0,0,${l.cut})`); g.addColorStop(0.45, `rgba(0,0,0,${l.cut * 0.6})`); g.addColorStop(1, 'rgba(0,0,0,0)');
-    lmx.fillStyle = g; lmx.fillRect(x - Rr, y - Rr, 2 * Rr, 2 * Rr);
+    const r = lightRect(l, x, y, Rr, v, 0.5);
+    if (r) { lmx.fillStyle = g; lmx.fillRect(...r); }
   }
   ox.drawImage(lm, 0, 0, out.width, out.height);
   ox.globalCompositeOperation = 'lighter';
@@ -475,7 +486,8 @@ export function render(t) {
     const [X, Y] = toOut(l.x, l.y, v), Rr = l.r * v.s * 0.6;
     const g = ox.createRadialGradient(X, Y, 0, X, Y, Rr);
     g.addColorStop(0, `rgba(${l.c},${l.glow})`); g.addColorStop(1, `rgba(${l.c},0)`);
-    ox.fillStyle = g; ox.fillRect(X - Rr, Y - Rr, 2 * Rr, 2 * Rr);
+    const r = lightRect(l, X, Y, Rr, v);
+    if (r) { ox.fillStyle = g; ox.fillRect(...r); }
   }
   for (const q of shafts()) {
     const [ax, ay] = toOut(239 + q.dx, 88, v), [bx2, by2] = toOut(190 + q.dx, 186, v);

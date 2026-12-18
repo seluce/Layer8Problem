@@ -361,7 +361,11 @@ await ok(`"IT" is sent as the English letters in German and left alone elsewhere
         // collapsed, not ordinary editing.
         assert.ok(written.length > 150, `expected the IT pieces, found ${written.length}`);
         for (const e of written) {
-            assert.ok(!/\bIT(?:ler)?\b/.test(e.spoken), `${e.key} still sends "IT" as two German letters`);
+            // the front of a compound goes as written (18.12.2026)
+            assert.ok(!/\bIT(?:ler)?\b(?!-\p{L})/u.test(e.spoken), `${e.key} still sends "IT" as two German letters`);
+            // and "IT-Held" came out wrong in every spelling heard (7.0 and
+            // 18.12.2026): the line says "Held der IT" instead
+            assert.ok(!/\bIT-Held/u.test(e.src), `${e.key} says "IT-Held", which no spelling reads right`);
         }
         // The station's presenters say it right as written and wrong as
         // "Ei-Ti" (heard 17.12.2026), so the station keeps the word.
@@ -369,7 +373,9 @@ await ok(`"IT" is sent as the English letters in German and left alone elsewhere
         for (const e of station) {
             assert.ok(/\bIT\b/.test(e.spoken) && !/Ei-Ti/.test(e.spoken), `${e.key} sends the narrator's "Ei-Ti" to the station`);
         }
-        assert.equal(spokenForm("Na, IT-Held? Die Schatten-IT der ITler.", 'de'), "Na, Ei-Ti-Held? Die Schatten-Ei-Ti der Ei-Tiler.");
+        assert.equal(spokenForm("Na, Held der IT? Die Schatten-IT der ITler, die IT-Abteilung, IT-Sicherheits-Audit und die IT.", 'de'),
+            "Na, Held der Ei-Ti? Die Schatten-Ei-Ti der Ei-Tiler, die IT-Abteilung, IT-Sicherheits-Audit und die Ei-Ti.");
+        assert.ok(written.some(e => /\bIT-\p{L}/u.test(e.spoken)), 'no compound sent as written - the front rule has collapsed');
         // Capitals inside a word are not the abbreviation.
         for (const caps of ['MITTAG', 'BITTE', 'FIT', 'KRITISCH', 'ROOTKIT', 'ITEMS']) {
             assert.equal(spokenForm(caps, 'de'), caps, `${caps} was respelled`);
@@ -391,7 +397,16 @@ await ok('a voice set\'s own spelling takes the place of the language\'s, for th
     assert.match(spokenForm(line, LANG, 'fm', trialSpelling('IT:Ai-Ti')), /MITTAG|rack/, 'the candidate reached into a word');
     if (LANG === 'de') assert.match(spokenForm(line, LANG, 'fm', trialSpelling('IT:IT')), /Räck/, 'the other rules went with it');
     assert.throws(() => spokenForm(line, LANG, 'tv'), /unknown voice set/);
-    for (const bad of ['IT', 'IT:', ':x', 'I T:x']) assert.throws(() => trialSpelling(bad), /--spell/, bad);
+    for (const bad of ['IT', 'IT:', ':x', 'I T:x', 'IT--:x', '-:x']) assert.throws(() => trialSpelling(bad), /--spell/, bad);
+    // The front of a compound is a candidate of its own, ending on a space if
+    // it likes; the word standing alone keeps the language's rule.
+    if (LANG === 'de') {
+        assert.equal(spokenForm('Das IT-Audit, die IT, Schatten-IT.', 'de', 'narrator', trialSpelling('IT-:Ei-Ti ')), 'Das Ei-Ti Audit, die Ei-Ti, Schatten-Ei-Ti.');
+        assert.equal(spokenForm('Das IT-Audit.', 'de', 'narrator', trialSpelling('IT-:EiTi-')), 'Das EiTi-Audit.');
+        // and a candidate as written stays as written: the word's rule comes
+        // after it and must not take "IT-" back (18.12.2026)
+        assert.equal(spokenForm('Das IT-Audit, die IT, Schatten-IT.', 'de', 'narrator', trialSpelling('IT-:IT-')), 'Das IT-Audit, die Ei-Ti, Schatten-Ei-Ti.');
+    }
 });
 
 await ok('a candidate spelling is for a trial only, and each one hears itself', async () => {

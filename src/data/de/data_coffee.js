@@ -86,7 +86,7 @@ export const coffee = [
     {
         id: "cof_flirt_1",
         title: "Der Schwarm",
-        text: "Sarah aus der HR steht da. Sie lächelt dich an. 'Na, IT-Held? Alles im Griff oder brennt der Server?'",
+        text: "Sarah aus der HR steht da. Sie lächelt dich an. 'Na, Held der IT? Alles im Griff oder brennt der Server?'",
         opts: [
             { 
                 t: "Panisch weglaufen", 

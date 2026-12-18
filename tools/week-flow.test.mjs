@@ -8853,8 +8853,10 @@ console.log('The pixel stage:');
     await ok('The bridge asks the stage only for what stage/src/embed.js exports', () => {
         // Two repositories' worth of code meet here; a rename on either side
         // would only show as a stage that never moves.
-        const bridge = srcOf('src/engine/engine_stage.js');
+        // the room sound (8.0) listens to the stage through the same door
+        const bridge = srcOf('src/engine/engine_stage.js') + srcOf('src/engine/engine_ambience.js');
         const embed = srcOf('stage/src/embed.js');
+        assert.ok(/stageRun\.mod\?\.stageEars\?\.\(\)/.test(srcOf('src/engine/engine_ambience.js')), 'the room sound no longer asks the stage what it hears');
         const exported = new Set([...embed.matchAll(/^export (?:function|const|let) (\w+)/gm)].map(m => m[1]));
         const asked = new Set([...bridge.matchAll(/\bmod\??\.(\w+)/g)].map(m => m[1]).filter(n => n !== 'gameStage'));
         const missing = [...asked].filter(n => !exported.has(n));
@@ -9361,6 +9363,166 @@ console.log('The pixel stage:');
         Object.assign(stageRun, { mod: null, day: false, front: false, open: null, pick: null });
         state.stageEnabled = false; state.stageLive = false;
     });
+}
+
+// ------------------------------------------------------- the room sound (8.0)
+console.log('The room sound while looking around:');
+{
+    const srcOf = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf-8');
+    const { ambience, AMBIENCE_LINGER_MS, AMBIENCE_DUCK } = await import('../src/engine/engine_ambience.js');
+    const { AMBIENCE_FILES } = await import('../src/engine/ambience_files.js');
+    const { CAR_VOICE, CAR_DOPPLER, AMBIENCE_BEDS } = await import('../src/engine/ambience_voices.js');
+
+    // A context that builds every node the beds use and writes down where
+    // each level was sent; sources remember that they were started and stopped.
+    const roomContext = () => {
+        const made = { started: 0, stopped: 0, fetched: [], loops: [] };
+        const param = (value) => { const p = { value, to: value, setTargetAtTime(v) { p.to = v; } }; return p; };
+        const node = (extra = {}) => ({ connect() {}, disconnect() { made.cut = true; }, ...extra });
+        const startable = (extra = {}) => node({ start() { made.started++; }, stop() { made.stopped++; }, ...extra });
+        return {
+            made, state: 'running', sampleRate: 8000, currentTime: 0, destination: node(), resume() {},
+            createGain: () => node({ gain: param(1) }),
+            createBiquadFilter: () => node({ type: '', frequency: param(350), Q: param(1) }),
+            createStereoPanner: () => node({ pan: param(0) }),
+            createOscillator: () => startable({ type: '', frequency: param(440) }),
+            createBuffer: (ch, len) => ({ getChannelData: () => new Float32Array(len) }),
+            createBufferSource() { const s = startable({ buffer: null, loop: false }); made.loops.push(s); return s; },
+            decodeAudioData: async () => ({ duration: 20 }),
+        };
+    };
+    let now = 0;
+    const ducks = [], timers = [];
+    const realSet = globalThis.setInterval, realClear = globalThis.clearInterval;
+    const box = (s = {}) => {
+        ducks.length = 0;
+        const ctx = roomContext();
+        const b = {
+            ...ambience, audioCtx: ctx,
+            state: { stageLive: true, stageWatching: { floor: 'ug', room: 'server' }, audioEffects: true, audioVolume: 0.5,
+                isPartyMode: false, fmStation: 'off', narrating: false, isEmailOpen: false, ...s },
+            duckMusic: (on, why) => ducks.push([on, why]),
+            windowOverTerminal: () => false,
+            musicNow: () => now,
+        };
+        return [b, ctx];
+    };
+    const EARS = { beds: { servers: 0.9, hum: 0.6, air: 0.3 }, textures: { office: 0.5 },
+        cars: [{ slot: 1, kind: 'bus', pan: -0.5, level: 1, toward: true }] };
+    const was = stageRun.mod;
+    stageRun.mod = { stageEars: () => EARS };
+    globalThis.setInterval = (f, ms) => { timers.push({ f, ms, on: true }); return timers.length; };
+    globalThis.clearInterval = (id) => { if (timers[id - 1]) timers[id - 1].on = false; };
+    try {
+        await ok('Looking around, the room the camera is over is heard, and the band steps back', () => {
+            const [b] = box();
+            b.syncAmbience();
+            assert.deepEqual(ducks, [[true, 'watching']], 'the band did not make way');
+            const run = b.ambienceRun;
+            assert.ok(run, 'nothing was built');
+            assert.equal(run.master.gain.to, 0.5, 'the room is not at the effects slider');
+            assert.equal(run.beds.servers.level.gain.to, 0.9);
+            assert.equal(run.beds.hum.level.gain.to, 0.6);
+            assert.equal(run.beds.wind.level.gain.to, 0, 'a bed the picture did not ask for');
+            const lane = run.cars[1];
+            assert.equal(lane.level.gain.to, 1); assert.equal(lane.pan.pan.to, -0.5);
+            assert.equal(lane.band.frequency.to, CAR_VOICE.bus * (1 + CAR_DOPPLER), 'the bus does not sound like one coming');
+            assert.equal(run.cars[0].level.gain.to, 0, 'an empty lane is heard');
+            assert.ok(timers.some(t => t.on && t.ms > 0), 'nothing listens on while the player watches');
+            // under the radio and the narrator, as the band is
+            b.state.fmStation = 'onair'; b.syncAmbience();
+            assert.equal(run.master.gain.to, 0.5 * AMBIENCE_DUCK.radio);
+            b.state.narrating = true; b.syncAmbience();
+            assert.equal(run.master.gain.to, 0.5 * AMBIENCE_DUCK.radio * AMBIENCE_DUCK.narration);
+            b.state.stageWatching = null; now += AMBIENCE_LINGER_MS; b.syncAmbience(); b.syncAmbience();
+        });
+
+        await ok('Every way out of it takes the room away and gives the band back', () => {
+            const outs = {
+                'watching ends': b => { b.state.stageWatching = null; },
+                'the classic look': b => { b.state.stageLive = false; },
+                'the effects switched off': b => { b.state.audioEffects = false; },
+                'the effects at zero': b => { b.state.audioVolume = 0; },
+                'a hidden tab': () => { globalThis.document.hidden = true; },
+                'a window over it': b => { b.windowOverTerminal = () => true; },
+                'a mail': b => { b.state.isEmailOpen = true; },
+            };
+            for (const [why, end] of Object.entries(outs)) {
+                timers.length = 0; now = 1000;
+                const [b, ctx] = box();
+                b.syncAmbience();
+                const run = b.ambienceRun;
+                end(b);
+                b.syncAmbience();
+                assert.equal(run.master.gain.to, 0, `${why}: still heard`);
+                assert.deepEqual(ducks.at(-1), [false, 'watching'], `${why}: the band stays down`);
+                assert.ok(b.ambienceRun, `${why}: taken down before it faded`);
+                now += AMBIENCE_LINGER_MS; b.syncAmbience();
+                assert.equal(b.ambienceRun, null, `${why}: the graph stands on in silence`);
+                assert.equal(ctx.made.stopped, ctx.made.started, `${why}: a source plays on`);
+                const watching = !!(b.state.stageLive && b.state.stageWatching);
+                assert.equal(timers.some(t => t.on), watching, `${why}: the timer ${watching ? 'stopped while the player still watches' : 'runs on'}`);
+                globalThis.document.hidden = false;
+            }
+        });
+
+        await ok('Back again, the room is built anew; at the gala the band keeps its level', () => {
+            now = 0;
+            const [b] = box();
+            b.syncAmbience();
+            b.state.audioEffects = false; b.syncAmbience(); now += AMBIENCE_LINGER_MS; b.syncAmbience();
+            assert.equal(b.ambienceRun, null);
+            b.state.audioEffects = true; b.syncAmbience();
+            assert.ok(b.ambienceRun && b.ambienceRun.master.gain.to === 0.5, 'the effects back on, the room stays silent');
+            const [gala] = box({ isPartyMode: true });
+            gala.syncAmbience();
+            assert.deepEqual(ducks, [], 'the band made way at the gala, where it is the hall');
+            assert.equal(gala.ambienceRun.master.gain.to, 0.5);
+        });
+
+        await ok('A room the game cannot build is given up once, not five times a second', () => {
+            const [b] = box();
+            b.audioCtx = { createGain() { throw new Error('no audio'); }, state: 'running' };
+            const warn = console.warn; let warned = 0; console.warn = () => { warned++; };
+            try { b.syncAmbience(); b.syncAmbience(); b.syncAmbience(); } finally { console.warn = warn; }
+            assert.equal(warned, 1); assert.equal(b.ambienceWorks, false); assert.equal(b.ambienceRun, null);
+        });
+
+        await ok('A bought texture plays only with its file, and from somewhere in its loop', async () => {
+            const [b, ctx] = box();
+            const fetches = [];
+            const realFetch = globalThis.fetch;
+            globalThis.fetch = async (url) => { fetches.push(url); return { arrayBuffer: async () => new ArrayBuffer(8) }; };
+            try {
+                b.syncAmbience();
+                assert.deepEqual(fetches, [], 'a texture without a file was asked for');
+                AMBIENCE_FILES.office = { file: 'office.test.opus' };
+                const loops = ctx.made.loops.length;
+                b.syncAmbience();
+                await new Promise(r => setTimeout(r, 0)); await new Promise(r => setTimeout(r, 0));
+                assert.deepEqual(fetches, ['audio/ambience/office.test.opus']);
+                const src = ctx.made.loops.slice(loops).find(s => s.loop && s.buffer?.duration === 20);
+                assert.ok(src, 'the texture does not loop');
+                assert.equal(b.ambienceRun.textures.office.gain.gain.to, 0.5);
+                b.syncAmbience();
+                assert.equal(fetches.length, 1, 'the texture was fetched twice');
+            } finally { delete AMBIENCE_FILES.office; globalThis.fetch = realFetch; }
+        });
+
+        await ok('Watching tells the room, the tab tells it, and the band has a level for it', () => {
+            const stageSrc = srcOf('src/engine/engine_stage.js'), audioSrc = srcOf('src/engine/engine_audio.js');
+            const watch = stageSrc.slice(stageSrc.indexOf('stageWatch: function('), stageSrc.indexOf('stageHolds: function('));
+            assert.ok(watch.includes('this.syncAmbience?.()'), 'watching does not start the room');
+            const tab = audioSrc.slice(audioSrc.indexOf("'visibilitychange'"), audioSrc.indexOf('this.bgmTracks = {};'));
+            assert.ok(tab.includes('this.syncAmbience?.()'), 'the tab does not reach the room');
+            assert.ok(audio.DUCK.watching > 0 && audio.DUCK.watching < 1, 'the band has no level for looking around');
+            assert.ok(/\.\.\.ambience,/.test(srcOf('src/engine.js')), 'the room is not part of the engine');
+            assert.equal(AMBIENCE_BEDS.length, 8);
+        });
+    } finally {
+        stageRun.mod = was;
+        globalThis.setInterval = realSet; globalThis.clearInterval = realClear;
+    }
 }
 
 console.log(`\n${passed} checks passed.`);

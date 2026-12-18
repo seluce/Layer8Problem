@@ -122,8 +122,11 @@ export function streetItems(f, t) {
     lx.restore();
   }]];
 }
-/** Their head lamps for the light pass, at dusk and at night. */
+/** Their head lamps for the light pass, at dusk and at night - inside the
+ *  car park's open back (`box`): a car turning off behind the reception's wall
+ *  had its glow shine through the wall into the reception. */
 export function streetLights(t) {
   if (!night()) return [];
-  return passers(t).filter(p => p.kind !== 'bike').map(p => ({ x: Math.round(p.dir > 0 ? p.x + p.long + 6 : p.x - 6), y: p.y - 14, r: 30, cut: 0.6, glow: 0.16, c: '255,236,170' }));
+  const { x0, x1, top, wall } = STREET;
+  return passers(t).filter(p => p.kind !== 'bike').map(p => ({ x: Math.round(p.dir > 0 ? p.x + p.long + 6 : p.x - 6), y: p.y - 14, r: 30, cut: 0.6, glow: 0.16, c: '255,236,170', box: [x0, top, x1, wall] }));
 }

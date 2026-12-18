@@ -151,5 +151,37 @@ check('the desk draws them, the wall ones with the room and the mugs only where 
   assert.match(live, /for \(let i = 0; i < BARS\.cups; i\+\+\) if \(!MUGS\[i\]\.yields\.some\(s => takenAtSeat\('muellerSeat', s\)\)\) drawMug\(x, y, MUGS\[i\]\);/);
 });
 
+// Nobody of the house types into thin air (the operator, 18.12.2026: Egon
+// typed on his workshop chair with neither desk nor computer). Who sits at
+// home has a desk, a counter or a table in front of the chair - or the chair
+// is a bare seat, where the picture puts something else in the hands.
+const { STOREYS } = await import('../../src/art/floors.js');
+const { PLACES } = await import('../../src/sim/places.js');
+const { HOME, STANDS } = await import('../../src/sim/offstage.js');
+const { BARE_SEATS, armsFor } = await import('../../src/art/figures.js');
+const WORKTOPS = new Set(['desk', 'bossdesk', 'reception', 'counter', 'standdesk', 'table']);
+const worktopAt = P => (STOREYS[P.floor]?.items ?? []).some(i => WORKTOPS.has(i.k) && Math.abs(i.x - P.x) <= 40 && Math.abs(i.y - P.y) <= 20);
+check('who sits at home has a worktop before the chair, or the chair is a bare seat', () => {
+  const bare = BARE_SEATS.map(s => s.place);
+  const lost = Object.entries(HOME).filter(([id, place]) => !STANDS.has(id) && !worktopAt(PLACES[place]) && !bare.includes(place)).map(([id, place]) => `${id} at ${place}`);
+  assert.deepEqual(lost, [], 'they type into thin air');
+  const needless = bare.filter(place => worktopAt(PLACES[place]));
+  assert.deepEqual(needless, [], 'a bare seat with a desk before it');
+  assert.ok(Object.keys(HOME).length > 8 && bare.length >= 1);
+});
+check('at a bare seat the typist reads the paper and lays it in the lap, at a desk he types', () => {
+  for (const { place, prop } of BARE_SEATS) {
+    const P = PLACES[place], c = { sit: true, floor: P.floor, x: P.x, y: P.y, pose: 'type' };
+    // the house seats them up to two pixels either side (measured 154 to 158 at 156)
+    for (const dx of [-2, -1, 0, 1, 2]) assert.equal(armsFor({ ...c, x: P.x + dx }, 0.3, false).prop, prop, `${place}${dx ? ` ${dx > 0 ? '+' : ''}${dx}` : ''}: typing into the air`);
+    assert.equal(armsFor({ ...c, pose: 'idle' }, 0.3, false).prop, prop, `${place}: the paper vanishes with the hands down`);
+    assert.equal(armsFor({ ...c, pose: 'drink', prop: 'mug' }, 0.3, false).prop, 'mug', `${place}: what is in the hand gives way to the paper`);
+    assert.equal(armsFor({ ...c, sit: false }, 0.3, false).prop ?? null, null, `${place}: standing there, a paper appears`);
+    assert.equal(armsFor({ ...c, floor: P.floor === 'og2' ? 'og3' : 'og2' }, 0.3, false).prop ?? null, null, `${place}: the same spot upstairs reads too`);
+  }
+  const E = PLACES.elsterSeat;
+  assert.equal(armsFor({ sit: true, floor: E.floor, x: E.x, y: E.y, pose: 'type' }, 0.3, false).prop ?? null, null, 'at her desk Frau Elster reads instead of typing');
+});
+
 console.log(failures ? `\n${failures} failed` : '\nall passed');
 process.exit(failures ? 1 : 0);

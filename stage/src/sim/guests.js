@@ -97,7 +97,7 @@ export const ROUNDS = {
     onDays([MON, WED, FRI], roundAt(904, ['racks', 6, 'inspect', null, { dx: 30, dy: 6 }]))] },
   student: { in: 548, out: 880, home: ['oldCopier', 'inspect', 'paper', { dy: 5 }], rounds: [
     roundAt(742, ['canteenTable1', 14, 'idle', 'mug', { dx: -22, dy: -1, sit: true, dir: 1 }])] },
-  hipster: { carries: 'can', in: 562, out: 1012, home: ['beanbag', 'drink', 'can', { dy: -2, sit: true, dir: -1 }], rounds: [
+  hipster: { carries: 'can', in: 562, out: 1012, home: ['beanbag', 'idle', 'can', { dy: -2, sit: true, dir: -1 }], rounds: [
     roundAt(676, ['fridge', 4, 'reach', null, { dx: 10 }]),
     roundAt(900, ['chantalSeat', 6, 'show', 'can', { dx: 58, dy: 2, dir: -1, talk: true }])] },
   // the new intern fetches the coffee: she draws two by mistake
@@ -108,11 +108,21 @@ export const ROUNDS = {
   newbie: { in: 494, out: 1008, home: ['meetingTable', 'type', null, { dx: -32, dy: -4, sit: true, dir: 1 }], rounds: [
     roundAt(530, ['coffee', 6, 'look', null, { dx: -30, dy: 8, dir: 1, emote: '?' }]),
     roundAt(770, ['files', 6, 'look', null, { dx: -18, dy: 8, emote: '?' }])] },
-  sonntag: { in: 462, out: 972, home: ['files', 'reach', null, { dx: 4, dy: 4 }], rounds: [
-    roundAt(622, ['coffee', 6, 'inspect', null, { dx: 24, dy: 2, dir: -1, emote: '?' }])] },
-  holger: { in: 476, out: 990, home: ['files', 'drink', 'mug', { dx: -38, dy: 10, dir: -1 }], rounds: [
+  // Frau Elster's two in accounts. Up to the operator's look (18.12.2026)
+  // one reached into the shelf and the other drank from his mug for eight
+  // hours, with one errand each: now they work the day round her.
+  sonntag: { in: 462, out: 972, home: ['files', 'inspect', 'folder', { dx: 4, dy: 4 }], rounds: [
+    roundAt(540, ['elsterSeat', 6, 'show', 'folder', { dx: 24, dy: 6, dir: -1, talk: true }]),
+    roundAt(622, ['coffee', 6, 'inspect', null, { dx: 24, dy: 2, dir: -1, emote: '?' }]),
+    roundAt(770, ['markusPrinter', 5, 'inspect', 'paper', { dx: -24, dy: 4, dir: 1 }]),
+    roundAt(860, ['meetingScreen', 7, 'look', 'folder', { dx: 26, dy: 10, dir: -1 }])] },
+  holger: { in: 476, out: 990, home: ['files', 'idle', 'mug', { dx: -38, dy: 10, dir: -1 }], rounds: [
+    roundAt(560, ['markusPrinter', 4, 'inspect', null, { dx: -24, dy: 4, dir: 1 }]),
+    roundAt(645, ['coffee', 6, 'drink', 'mug', { dx: -28, dy: 6, dir: 1 }]),
     // first in the canteen, on the stroke
-    roundAt(688, ['canteenTable1', 22, 'wave', null, { dx: 24, dy: -1, sit: true, dir: -1, talk: true }])] },
+    roundAt(688, ['canteenTable1', 22, 'wave', null, { dx: 24, dy: -1, sit: true, dir: -1, talk: true }]),
+    roundAt(800, ['markusSeat', 7, 'show', 'paper', { dx: -26, dy: 6, dir: 1, talk: true }]),
+    roundAt(880, ['elsterSeat', 6, 'show', 'paper', { dx: 24, dy: 6, dir: -1, talk: true }])] },
   // reported to HR (srv_bernd_1), he is walked out and does not come back
   bernd: { goneAfter: 'path_bernd_snitch', in: 498, out: 1000, home: ['markusPrinter', 'look', 'paper', { dx: -8, dy: 8, dir: 1 }], rounds: [
     // smokes on the roof with Jürgen, mid-morning and mid-afternoon
@@ -120,7 +130,7 @@ export const ROUNDS = {
     // the one who warms fish in the microwave
     roundAt(716, ['micro', 9, 'inspect', null, { dx: 8, emote: 'heart' }]),
     roundAt(905, ['smokers', 9, 'idle', 'cigarette', { dx: -8, dir: 1, smokes: true }])] },
-  juergen: { carries: 'mug', in: 520, out: 1015, home: ['og1.corridor', 'drink', 'mug', { dx: -12, dir: 1 }], rounds: [
+  juergen: { carries: 'mug', in: 520, out: 1015, home: ['og1.corridor', 'idle', 'mug', { dx: -12, dir: 1 }], rounds: [
     roundAt(552, ['coffee', 10, 'drink', 'mug', { dx: -4, dy: 2, dir: 1, talk: true }]),
     roundAt(616, ['smokers', 8, 'idle', 'cigarette', { dx: 10, dir: -1, talk: true, smokes: true }]),
     roundAt(840, ['counter', 7, 'drink', 'mug', { dx: 30, dy: 6, dir: -1, talk: true }]),

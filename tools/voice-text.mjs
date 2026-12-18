@@ -198,11 +198,18 @@ const SPOKEN_AS = {
         [/(?<!U-)\b([Bb])oot(?=(?:en|et|est)\b|-)/g, '$1uht'],
         // "IT" came back as two German letters, "Ih-Teh" (7.0, Sarah's
         // "IT-Held"). Capital and both boundaries, so MITTAG, BITTE and FIT
-        // are never touched; the hyphen is a boundary, so IT-Abteilung and
-        // Schatten-IT are. "Ti" rather than "Tie": a voice that knows English
-        // reads "Tie" as the necktie.
+        // are never touched. "Ti" rather than "Tie": a voice that knows
+        // English reads "Tie" as the necktie.
+        //
+        // The front of a compound goes AS WRITTEN (18.12.2026): sent as
+        // "Ei-Ti-Sicherheits-Audit" it came out as one German word, "Eiti",
+        // and so did "Ei-Ti " and "EiTi-", while "IT-Sicherheits-Audit" and
+        // "IT-Abteilung" came out right. Schatten-IT is no front and keeps
+        // the rule. "IT-Held" came out wrong in every form - "Ih-Teh" as
+        // written, "Äiti" as Ei-Ti-Held - so Sarah now greets the "Held der
+        // IT", and voice.test.mjs keeps the word out of the tree.
         [/\bIT(?=ler\b)/g, 'Ei-Ti'],
-        [/\bIT\b/g, 'Ei-Ti'],
+        [/\bIT\b(?!-\p{L})/gu, 'Ei-Ti'],
     ],
     en: [],
 };
@@ -239,7 +246,10 @@ const SPOKEN_AS_SET = {
         // Heard in the trial (the operator, 17.12.2026): sent as written, both
         // presenters say IT the English way; "Ai-Ti" and "I.T." were the other
         // candidates. The station's tree has no "ITler", so its rule stays.
-        de: [[/\bIT\b/g, 'IT']],
+        // Its patterns are the narrator's IT rules, which they take the place
+        // of: a set's rule replaces the language's only where the two are
+        // the same pattern, or the station's IT would be "Ei-Ti" again.
+        de: [[/\bIT\b(?!-\p{L})/gu, 'IT']],
         en: [],
     },
 };
@@ -251,12 +261,19 @@ export function spokenForm(s, lang, set = 'narrator', trial = []) {
     // as German, which is the fault this argument exists for.
     if (!own) throw new Error(`spokenForm: no spoken-form rules for language "${lang}".`);
     if (set !== 'narrator' && !SPOKEN_AS_SET[set]) throw new Error(`spokenForm: unknown voice set "${set}".`);
-    const first = [...trial, ...(SPOKEN_AS_SET[set]?.[lang] ?? [])];
+    const first = [...trial.map(([from, to]) => [from, to, true]), ...(SPOKEN_AS_SET[set]?.[lang] ?? [])];
     const taken = new Set(first.map(([from]) => from.source));
     let out = s.replace(BREAK_TAG, ' ').replace(KNOWN_TAGS, '');
-    for (const [from, to] of [...first.filter(([from], i) => first.findIndex(([f]) => f.source === from.source) === i),
-                              ...[...SPOKEN_AS.all, ...own].filter(([from]) => !taken.has(from.source))]) out = out.replace(from, to);
-    return out.replace(/\s+/g, ' ').trim();
+    // A candidate is what the voice is sent, so no rule after it may rewrite
+    // what it wrote: 'IT-:IT-' (the front sent as written) came back as
+    // "Ei-Ti-" from the word's own rule. Its words are shelved until the
+    // rules are through.
+    const shelf = [];
+    for (const [from, to, trialled] of [...first.filter(([from], i) => first.findIndex(([f]) => f.source === from.source) === i),
+                                        ...[...SPOKEN_AS.all, ...own].filter(([from]) => !taken.has(from.source))]) {
+        out = trialled ? out.replace(from, () => `\uE000${shelf.push(to) - 1}\uE001`) : out.replace(from, to);
+    }
+    return out.replace(/\uE000(\d+)\uE001/g, (_, i) => shelf[i]).replace(/\s+/g, ' ').trim();
 }
 
 /**
@@ -266,12 +283,19 @@ export function spokenForm(s, lang, set = 'narrator', trial = []) {
  */
 export function trialSpelling(arg) {
     if (!arg) return [];
-    return arg.split(',').map(p => p.trim()).filter(Boolean).map(p => {
+    // Only the front is trimmed: a candidate may END on a space ("IT-:Ei-Ti "
+    // sends "Ei-Ti Sicherheits-Audit"), and a quoted argument keeps it.
+    return arg.split(',').map(p => p.replace(/^\s+/, '')).filter(p => p.trim()).map(p => {
         const at = p.indexOf(':');
         if (at < 1 || at === p.length - 1) throw new Error(`--spell wants <word>:<spoken>, not "${p}".`);
         const word = p.slice(0, at);
-        if (!/^[\p{L}\d]+$/u.test(word)) throw new Error(`--spell takes a whole word, not "${word}".`);
-        return [new RegExp(`\\b${word}\\b`, 'g'), p.slice(at + 1)];
+        // A word with a hyphen after it is the FRONT of a compound (IT- in
+        // IT-Abteilung): its own pattern, so the word's rule still takes the
+        // word standing alone. The narrator read "Ei-Ti-Sicherheits-Audit"
+        // wrong while "Ei-Ti" alone came out right (the operator, 18.12.2026).
+        const front = word.endsWith('-');
+        if (!/^[\p{L}\d]+$/u.test(front ? word.slice(0, -1) : word)) throw new Error(`--spell takes a whole word or the front of a compound, not "${word}".`);
+        return [front ? new RegExp(`\\b${word}(?=\\p{L})`, 'gu') : new RegExp(`\\b${word}\\b`, 'g'), p.slice(at + 1)];
     });
 }
 

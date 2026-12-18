@@ -27,7 +27,8 @@ const L = await import('../../src/art/lived.js');
 const S = await import('../../src/render/street.js');
 const { houseLights } = await import('../../src/render/house.js');
 const { ITEM_DRAW } = await import('../../src/art/furniture.js');
-const { drawDesk } = await import('../../src/render/live.js');
+const { drawDesk, lightRect, toOut } = await import('../../src/render/live.js');
+const { worldY } = await import('../../src/sim/places.js');
 const { CH, DESKS } = await import('../../src/sim/state.js');
 const { mountStage } = await import('../../src/embed.js');
 const floorsSrc = readFileSync(new URL('../../src/art/floors.js', import.meta.url), 'utf-8');
@@ -120,6 +121,25 @@ check('the head lamps light the dark, and only cars and the bus have them', () =
   assert.equal(lit.length, S.passers(t).filter(p => p.kind !== 'bike').length);
   const v = { x0: -64, y0: -2000, vw: 2000, vh: 4000 };
   assert.ok(houseLights(v, t).some(l => l.c === '255,236,170'), 'the light pass leaves them out');
+  env.time = 600;
+});
+check('a head lamp lights the street and not the reception behind the wall', () => {
+  // a car turning off to the west: its glow stood on the reception's wall
+  env.time = 1200;
+  let t = 0; while (!S.passers(t).some(p => p.dir < 0 && p.kind !== 'bike' && p.x < S.STREET.x0 + 4) && t < 40000) t += 0.25;
+  const { x0, x1, top, wall } = S.STREET, v = { x0: 300, y0: worldY('eg', 0), vw: 700, vh: 200, s: 2 };
+  const lamps = houseLights({ ...v, y0: -2000, vh: 4000 }, t).filter(l => l.c === '255,236,170');
+  assert.ok(lamps.length && lamps.some(l => l.x - l.r < x0), 'no lamp near the wall to try');
+  for (const l of lamps) {
+    assert.deepEqual(l.box, [x0, worldY('eg', top), x1, worldY('eg', wall)]);
+    for (const k of [1, 0.5]) {
+      const [X, Y] = toOut(l.x, l.y, v), r = lightRect(l, X * k, Y * k, l.r * v.s * k, v, k);
+      const [bx0, by0] = toOut(x0, worldY('eg', top), v), [bx1, by1] = toOut(x1, worldY('eg', wall), v);
+      assert.ok(!r || (r[0] >= bx0 * k - 1e-9 && r[1] >= by0 * k - 1e-9 && r[0] + r[2] <= bx1 * k + 1e-9 && r[1] + r[3] <= by1 * k + 1e-9), `a glow at ${l.x} reaches past the open back`);
+    }
+  }
+  // and a lamp of the house is painted whole, as it always was
+  assert.deepEqual(lightRect({ x: 0, y: 0 }, 10.3, 20.7, 5.1, v), [10.3 - 5.1, 20.7 - 5.1, 2 * 5.1, 2 * 5.1]);
   env.time = 600;
 });
 

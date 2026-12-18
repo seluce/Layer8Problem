@@ -1,6 +1,7 @@
 import { hooks } from '../core/hooks.js';
 import { strideSoFar } from '../core/stride.js';
 import { CX, FL, HAIR, HAIRBACK, HEAD, HOOD, INK, LEGS, PAL, SKIRT, TORSO, WALK, grid, lx, mirror, mix, put } from './sprites.js';
+import { PLACES } from '../sim/places.js';
 
 // ---------- the rest of the cast ----------
 HAIR.elster = { ox: 0, oy: 0, g: [
@@ -153,6 +154,18 @@ export const ARM_SWING = [-3, -3, -2, -1, 0, 1, 2, 3, 3, 3, 2, 1, 0, -1, -2, -3]
 export const DANCE_BEAT = 6.6;
 /** The mop swung from side to side, standing or walking. */
 const mopArms = t => { const b = Math.round(Math.sin(t * 4.2) * 2); return { front: [6 + b, 3], back: [4 + b, 6], prop: 'mop' }; };
+/** Chairs with no desk in front of them (art/floors.js), and what is in the
+ *  hands of whoever sits there where the house would have them type: Egon's
+ *  chair in the workshop, where he typed into thin air (the operator,
+ *  18.12.2026), is where he reads the paper - and with his hands down it lies
+ *  in his lap. Drawn only: the simulation still says 'type', so the recorded
+ *  days do not see it. */
+export const BARE_SEATS = [{ place: 'egonSeat', prop: 'paper' }];
+export const bareSeat = c => (c.sit && BARE_SEATS.find(({ place }) => {
+  const P = PLACES[place];
+  // the house seats them up to two pixels either side of the place
+  return c.floor === P.floor && Math.abs(c.x - P.x) <= 3 && Math.abs(c.y - P.y) < 2;
+})) || null;
 export function armsFor(c, t, moving) {
   if (moving) {
     // along the corridor with the eyes on the phone
@@ -166,10 +179,11 @@ export function armsFor(c, t, moving) {
     return { front: held ? [3, 7] : [HANG[0] + sw, HANG[1] - lift], back: [HANG[0] - sw, HANG[1] - lift], prop: held };
   }
   const j = Math.round(Math.sin(t * 14));
-  const held = heldBy(c);
+  const held = heldBy(c), bare = bareSeat(c);
   switch (poseOf(c)) {
     case 'tinker': { const b = Math.round(Math.sin(t * 11)); return { front: [8, 2 + b], back: [4, 4 - b], prop: c.shows || 'driver' }; }
-    case 'type': return { front: [9, 4 + (j > 0 ? 1 : 0)], back: [5, 5 - (j > 0 ? 1 : 0)] };
+    case 'type': if (bare) return { front: [5, 4], back: FAR_HANG, prop: held || bare.prop };
+      return { front: [9, 4 + (j > 0 ? 1 : 0)], back: [5, 5 - (j > 0 ? 1 : 0)] };
     // the hands behind the head: the elbows point out of the picture
     case 'lean': return { front: [-5, -8], elbow: [-1, -4], back: [-7, -8] };
     case 'sleep': return { front: [8, 5], back: [4, 5] };
@@ -218,6 +232,7 @@ export function armsFor(c, t, moving) {
     case 'nod': return { front: [6, 1], back: FAR_HANG, prop: held };
     // seated, the hands rest in the lap; what is pressed to the body stays there
     default: if (PRESSED[held]) return { ...PRESSED[held], back: c.sit ? [4, 7] : FAR_HANG, prop: held };
+      if (bare && !held && poseOf(c) === 'idle') return { front: [3, 7], back: [4, 7], prop: bare.prop };
       return { front: held ? [3, 7] : c.sit ? [4, 7] : HANG, back: c.sit ? [4, 7] : FAR_HANG, prop: held };
   }
 }

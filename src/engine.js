@@ -11,6 +11,7 @@ import { radio } from './engine/engine_radio.js';
 import { week } from './engine/engine_week.js';
 import { scores } from './engine/engine_scores.js';
 import { stage } from './engine/engine_stage.js';
+import { ambience } from './engine/engine_ambience.js';
 import { switchLanguage, language, onLanguageChange, t } from './i18n/i18n.svelte.js';
 
 const engine = {
@@ -34,6 +35,7 @@ const engine = {
     ...week,
     ...scores,
     ...stage,
+    ...ambience,
 
     // 3. Language. Not a module of its own: these two are all the rest of the
     //    game needs, and the shell reaches them through src/actions.js.

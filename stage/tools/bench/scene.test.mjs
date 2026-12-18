@@ -18,6 +18,7 @@ const { run: runSteps, busy } = await import('../../src/sim/life.js');
 const SC = await import('../../src/sim/scene.js');
 const WK = await import('../../src/sim/walkons.js');
 const GA = await import('../../src/sim/gala.js');
+const GU = await import('../../src/sim/guests.js');
 const stage = await import('../../src/stage.js');
 
 const FRAME = 1 / 60;
@@ -490,7 +491,7 @@ stage.event('close', 'srv_door_stuck_2a');
   });
   close('rep_elster_story_2c'); run(60);
   check('and gets up and goes with the scene: nobody sits in his chair', () => assert.ok(!(CH.elster.visible && !CH.elster.off && near(CH.elster.x, seat.x) && CH.elster.sit), JSON.stringify([CH.elster.visible, CH.elster.off, CH.elster.x, CH.elster.sit])));
-  check('and puts the telephone down with it: she is back at her files', () => assert.deepEqual([sonntag.on, sonntag.pose !== 'phone', sonntag.prop], [false, true, null]));
+  check('and puts the telephone down with it: she is back at her files', () => assert.deepEqual([sonntag.on, sonntag.pose !== 'phone', sonntag.prop], [false, true, GU.ROUNDS.sonntag.home[2] ?? null]));
 
   open('call_chantal_hostage_1', { char: 'Chantal' });
   check('Chantal whispers from the beanbag, and the coach at his board is turned to her', () => assert.deepEqual([HOUSE.chantal.x, HOUSE.chantal.pose, HOUSE.torben.x, HOUSE.torben.dir, !!HOUSE.torben.talk], [PLACES.torbenBeanbag.x, 'phone', PLACES.torbenBoard.x, -1, false]));

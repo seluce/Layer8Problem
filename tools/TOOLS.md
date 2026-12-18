@@ -22,6 +22,8 @@ the repository root.
 | Radio run | `npm run voice:fm -- [--trial=x] [--voice=id] [--key=a,b] [--spell=w:s]` | the same for GlobalCorp FM's spots, in a set of its own (7.2) |
 | Audio guard | `node tools/check-audio.mjs` | runs as `prebuild`; restores `public/audio/` from `docs/` so a build cannot drop it |
 | Music master | `npm run music:master [-- --cue=<id>] [-- --list]` | after a new take or a new cut; offline, ffmpeg only |
+| Room textures | `npm run ambience:make -- --dry-run [--only=<id>] [--takes=n]` | what the takes cost; the real run costs credits, needs `ELEVENLABS_API_KEY`, the operator starts it |
+| Texture master | `npm run ambience:master -- --pick=<id>:<take>,...` | after choosing takes by ear; offline, ffmpeg only |
 | Test suites | `npm test` | before every delivery |
 | Console tool | `tools/dev-week.js` into the browser console | play testing on the live game |
 | String checker | `npm run lint:i18n` | after **every** change to interface strings, gate at 0/0 |
@@ -570,6 +572,24 @@ one is chosen it goes into `SPOKEN_AS`, or into `SPOKEN_AS_SET` when only one
 set's voices need it: GlobalCorp FM's presenters do not read a word the way
 the narrator does.
 
+**The front of a compound** has a form of its own: a word with a hyphen after
+it (`--spell='IT-:Ei-Ti '`) is tried only where it opens a compound, so
+"IT-Sicherheits-Audit" goes out as "Ei-Ti Sicherheits-Audit" while the word
+standing alone keeps its rule. The quotes keep a trailing space; only the
+front of a candidate is trimmed. It came from the narrator reading
+"Ei-Ti-Sicherheits-Audit" wrong while "Ei-Ti" alone was right (18.12.2026).
+Both respellings came out as "Eiti" as well; the front sent as written
+(`IT-:IT-`) came out right for "IT-Sicherheits-Audit" and "IT-Abteilung" and
+wrong for "IT-Held", read as two German letters as in 7.0 - and its 7.0
+recording, "Ei-Ti-Held", came out as "Äiti". So `SPOKEN_AS` leaves a front as
+written, and Sarah's greeting says "Held der IT" instead. The two winners
+were taken over from the trial, entry for entry.
+
+**What a candidate writes, no rule rewrites.** The candidates go first and
+the language's rules after them, so `IT-:IT-` alone would have come back as
+"Ei-Ti-" from the word's own rule `\bIT\b`. `spokenForm()` shelves a
+candidate's words until the rules are through; the voice suite holds it.
+
 ### `--context`, and why it is off
 
 `previous_text` sends the scene opening along with a result without speaking
@@ -725,6 +745,52 @@ the letters drawn in the file as rows of `#` and `.`. Our own drawing, five
 pixels by seven, so there is no licence to ship with it. Run it after changing
 a letter and commit both files. One em is eight pixels of the drawing: at
 1rem, 1.5rem and 2rem they stay square on the screen.
+
+## 7d. `make-ambience.mjs` and `master-ambience.mjs` — the room textures
+
+```
+npm run ambience:make -- --dry-run                 # every take, seconds and credits
+npm run ambience:make -- --dry-run --only=canteen --takes=3
+npm run ambience:make -- --only=canteen            # the real run: the operator's
+npm run ambience:master                            # which take is in the game
+npm run ambience:master -- --pick=office:1,canteen:2
+npm run ambience:master -- --drop=roof             # back to the beds alone
+```
+
+The room sound while looking around (8.0) is mostly made in the game: air,
+hum, fans, fridge, the basement tube, wind, traffic and rain are synthesised
+(`src/engine/ambience_voices.js`) and cost nothing. What synthesis does badly
+- voices, cutlery, keyboards, pigeons - is five bought loops, one per
+**texture** the stage names (`TEXTURES` in `stage/src/render/ears.js`; the
+stage's ears bench holds the tool's ids against it).
+
+**`make-ambience.mjs`** asks the provider for each texture as a loop of
+`seconds` (20), `--takes` times (2), in Ogg Opus: an MP3 starts and ends with
+the encoder's silence and clicks at the seam. The descriptions are the table
+`AMBIENCE_TAKES` at the top; every one ends on "no music, no clear words",
+since a sentence in the room would talk over the narrator. A take lands in
+`ambience/takes/<id>.<n>.opus` (gitignored, like `music/`) with a ledger
+entry: a take whose description, model and length are unchanged is not
+bought again. Cost: 40 credits a second (the provider's sound-effects page),
+800 a take, 8,000 for two takes of all five. `--dry-run` prints that and
+calls nothing; without `ELEVENLABS_API_KEY` the real run stops before the
+first call.
+
+**`master-ambience.mjs`** takes the chosen take of each texture, lays its last
+quarter second over its first (a seam a hair off clicks every twenty seconds
+for as long as the player watches), levels it to `TEXTURE_LUFS` (-34, the
+loudness of a bed at level 1, so the stage's numbers mean the same for both),
+encodes Opus 96 kbit/s, names it by its checksum and writes
+`src/engine/ambience_files.js`. A texture not in that table is not played,
+and the room has its beds alone. `--out=<dir>` is a trial: file and table go
+there. Then build, and commit `docs/audio/ambience/` with the table.
+
+**The beds' trims** are measured, not set by ear: with `npm run dev`
+running, in the page's console,
+`const m = await import('/tools/ambience-loudness.js'); console.table(await m.measureAmbience());`
+renders every bed and every kind of car at level 1, K-weighted as the music
+is measured, and gives the trim that brings it to `BED_LUFS`. A changed bed
+needs its trim measured again.
 
 ## 8. `npm test` — the five test suites, in both languages
 

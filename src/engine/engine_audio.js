@@ -689,6 +689,7 @@ export const audio = {
                 this.syncMusicToVisibility();
                 this.syncNarrationToVisibility();
                 this.syncRadioToVisibility?.();
+                this.syncAmbience?.();
             });
         }
         this.bgmTracks = {};
@@ -1270,7 +1271,10 @@ export const audio = {
         // without the soundtrack audibly breathing in and out at every line.
         narration: 0.50,
         // Under a GlobalCorp FM spot (7.2): the same voice-over-bed rule.
-        radio: 0.50
+        radio: 0.50,
+        // While the player looks around (8.0): the band steps back for the
+        // room the camera is over (engine_ambience.js), seven decibels.
+        watching: 0.45
     },
     // Built on first use rather than here. The module object is SPREAD into the
     // engine, and spread copies a reference: one Set written at module scope
@@ -1301,8 +1305,9 @@ export const audio = {
         if (!this.state.musicEnabled || !this.isAudible(key)) return;
         // Down quickly enough to be under the first syllable, back up slowly
         // enough not to be a swell of its own. The machine's fall keeps the
-        // slower pair it was tuned with.
-        const slow = reason === 'vending';
+        // slower pair it was tuned with, and so does looking around: no word
+        // to clear there, the band only makes way for the room.
+        const slow = reason === 'vending' || reason === 'watching';
         this.fadeTrack(key, this.musicTarget(key), after < before ? (slow ? 900 : 180) : (slow ? 700 : 450));
     },
 

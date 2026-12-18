@@ -4,10 +4,9 @@ import { WW } from './sim/world.js';
 import { FLOORS, LIFT_A, STAIRWELL, drawnRooms, floorOfY, isSet, roomAt, setAt, worldY } from './sim/places.js';
 import { CH, DESKS, DIAL, chars, clock, env } from './sim/state.js';
 import { POKE, emote } from './sim/life.js';
-import { CAB, FI, HOUSE, housePeople, nextCall } from './sim/offstage.js';
+import { CAB, FI, HOUSE, nextCall } from './sim/offstage.js';
 import { WAYS } from './sim/ways.js';
 import { stepAside } from './sim/aside.js';
-import { walkersOn } from './sim/walkons.js';
 import { EVERY, resetEveryday, stepEveryday } from './sim/everyday.js';
 import { endGoings, endGoingsOn, goingSeed, resetGoings, stepGoings, tickGoings } from './sim/goings.js';
 import { endNoticing, heardOnAir, noticeSeed, resetNoticing, tickNoticing } from './sim/noticing.js';
@@ -31,6 +30,7 @@ import { director, updateView } from './render/camera.js';
 import { goingItems } from './render/goings.js';
 import { pokeItems, pokeLights, pokeThing, resetPokes, thingAt } from './render/pokes.js';
 import { LIVED } from './art/lived.js';
+import { earsOf, peopleOn } from './render/ears.js';
 
 // The stage inside the game. The game loads this module and nothing else of
 // the stage (src/engine/engine_stage.js in the repository): what main.js does
@@ -161,8 +161,7 @@ const stageCalm = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 const stageJolt = () => (ACT.shake && !stageCalm?.matches ? Math.sin(clock * 47) * (0.6 + 0.4 * Math.sin(clock * 3.1)) * 0.4 * ACT.shake : 0);
 
 /** Everybody seen on a floor, floor by floor, for who gives way to whom. */
-const stageCrowd = () => FLOORS.map(f => [f, [...(f === 'og2' ? chars.filter(c => c.id !== 'dog' && c.visible && !c.off && !c.inElev && !c.upstairs && !c.wc) : []),
-  ...housePeople().filter(p => p.visible && p.floor === f && !p.inCab && !p.wc && (f !== 'og2' || p.extra)), ...walkersOn(f)]]);
+const stageCrowd = () => FLOORS.map(f => [f, peopleOn(f)]);
 
 // ---------- time ----------
 /** The minute the stage has been told to reach: where its clock stands, or
@@ -429,6 +428,10 @@ export function pokeStage(id) {
   emote(at.p, POKE[id] ?? '!', 1.6);
   if (chars.includes(at.p)) at.p.jump = 0.2;
 }
+
+/** What the picture sounds like now (render/ears.js), for the game's room
+ *  sound while the player looks around: beds, textures and the street. */
+export const stageEars = () => earsOf(view(), clock);
 
 /** A thing is poked: its moment in the picture, and the name of the sound
  *  the game plays for it (STAGE_VOICES), or null when it does not answer. */

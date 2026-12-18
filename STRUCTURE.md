@@ -40,7 +40,11 @@ src/
                         a sting there), music_files.js the files and
                         their measurements (written by
                         tools/master-music.mjs), engine_stage.js the
-                        bridge to the pixel stage, see below
+                        bridge to the pixel stage, see below;
+                        engine_ambience.js the room sound while
+                        looking around (8.0), ambience_voices.js its
+                        synthesised beds, ambience_files.js its bought
+                        textures (written by tools/master-ambience.mjs)
   data/de/              25 data files, the German source
   data/en/              the same 25, in English
   i18n/                 language selection and interface strings
@@ -65,6 +69,11 @@ tools/
   simulate-week.mjs     week simulation, npm run sim:week
   master-music.mjs      the house band from music/ to public/audio/music/,
                         npm run music:master
+  make-ambience.mjs     the room textures from the provider into ambience/,
+                        npm run ambience:make (--dry-run costs nothing)
+  master-ambience.mjs   the chosen takes into public/audio/ambience/,
+                        npm run ambience:master
+  ambience-loudness.js  the beds' loudness, measured in the browser
   make-pixel-font.mjs   the pixel look's letters, drawn in the file itself
   report-prose.mjs      prose and style report, node tools/report-prose.mjs [pool]
   scan-fields.mjs       every text field of both trees, with no word floor
@@ -836,6 +845,29 @@ its floor to `engine_stage.stagePoked()`, which keeps the floors in
 `archive.pokedFloors` across days and machines; all eight (`STAGE_FLOORS`,
 held against the stage's `FLOORS` by the week suite) earn `ach_department`.
 Steamworks knows it as index 27, appended in `tools/make-steam-achievements.mjs`.
+
+**The room sound (8.0).** While the player looks around, the picture is heard.
+`stage/src/render/ears.js` says what the camera hears, by ids: each drawn room
+has a kind (`ROOM_KIND`), each kind a mix of eight **beds** (air, hum,
+servers, fridge, buzz, wind, traffic, rain) and at most one **texture**
+(office, canteen, kitchen, workshop, roof) as full as the room is of people
+(`crowd`). A room counts by its share of the picture, so three rooms are no
+louder than one; the night quietens the town and the empty rooms, the rain is
+loud on the roof and the car park and faint at the windows, the basement's
+tube buzzes only while it is lit, and the cars behind the car park are heard
+where they are, panned, with a little pitch coming and going. It reads the
+clock and the same lists the picture is drawn from, and draws no die.
+
+The game asks it five times a second (`stageEars()`, `engine_ambience.js`)
+and plays it: the beds are synthesised (`ambience_voices.js`, no files, every
+bed levelled to `BED_LUFS` by its measured `BED_TRIM`), a texture is a bought
+loop that is played only once its file is in `ambience_files.js`. The room
+takes the effects slider and switch, steps back to half under GlobalCorp FM
+and under the narrator, and is silent behind a window, a mail and a hidden
+tab; the band ducks to `DUCK.watching` while it plays, except at the gala,
+where the band is the hall. Watching ends, the room fades and its graph is
+taken down after `AMBIENCE_LINGER_MS`. `stage/tools/bench/ears.test.mjs`
+holds the stage's half, the week suite the game's.
 
 **Müller drunk.** After the whisky with Bernd or the rum cake,
 `drunkEndTime` stands an hour past the drinking, and `drunkLevel()`

@@ -282,7 +282,7 @@ export function houseLights(v, t = 0) {
     if (f === 'ug' && RACK_GLOW[ACT.shows.racks] !== null) for (const x of racksThere()) lamps.push({ x: x + 13, y: worldY(f, 92), r: 24, cut: 0.45, glow: 0.12, c: RACK_GLOW[ACT.shows.racks] ?? '93,255,138' });
     if (f === 'og1') lamps.push({ x: ROOM_114.x + 13, y: worldY(f, 110), r: 26, cut: 0.6, glow: 0.2, c: '255,226,150' });
     if (f === 'roof') for (const l of roofLights(t)) lamps.push({ ...l, y: worldY(f, l.y) });
-    if (f === 'eg') for (const l of streetLights(t)) lamps.push({ ...l, y: worldY(f, l.y) });
+    if (f === 'eg') for (const l of streetLights(t)) lamps.push({ ...l, y: worldY(f, l.y), box: [l.box[0], worldY(f, l.box[1]), l.box[2], worldY(f, l.box[3])] });
   }
   return lamps;
 }

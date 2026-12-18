@@ -87,6 +87,24 @@ check('no round is planned onto somebody\'s own place: the step aside is for cha
   });
   assert.deepEqual(bad, []);
 });
+// A place is where a guest spends hours: a pose that is one motion - the cup at
+// the lips, the arm up into the shelf - held that long stood in Frau Elster's
+// room like a statue (the operator, 18.12.2026).
+const ONE_MOTION = ['reach', 'drink', 'wave', 'cheer', 'point', 'show', 'clap', 'yell'];
+check('nobody spends the day at their place in the middle of one motion', () => {
+  assert.deepEqual(Object.entries(G.ROUNDS).filter(([, r]) => r.home && ONE_MOTION.includes(r.home[1])).map(([id, r]) => `${id} ${r.home[1]}`), []);
+});
+check('Frau Elster\'s two work the day round her, never half a day on one spot', () => {
+  for (const id of ['sonntag', 'holger']) {
+    const r = G.ROUNDS[id];
+    const times = [r.in, ...r.rounds.map(v => v.at), r.out].sort((x, y) => x - y);
+    assert.ok(r.rounds.length >= 4, `${id}: ${r.rounds.length} errands a day`);
+    assert.ok(times.every(Number.isFinite), `${id}: a round without its time`);
+    const longest = Math.max(...times.slice(1).map((t, i) => t - times[i]));
+    assert.ok(longest <= 150, `${id}: ${longest} minutes at one spot`);
+    assert.ok(r.rounds.some(v => v.stops.some(st => st[0] === 'elsterSeat')), `${id} never goes to her desk`);
+  }
+});
 check('who waits for the lift with full hands is a guest', () => assert.deepEqual([...G.GUEST_LIFT].filter(id => !G.ROUNDS[id]), []));
 check('the seeded pages of the identity check run without them, the game with them', () => {
   assert.ok(src('main.js').includes("if (!SEEDED) { hooks.guests = stepGuests;"));
@@ -360,7 +378,7 @@ check('a scene at the machine makes him step aside, inside the kitchen, and he s
   assert.deepEqual([juergen.round, juergen.on, juergen.floor, roomAt('og2', juergen.x), juergen.visible], [true, false, 'og2', 'kitchen', true]);
 });
 close('cof_newbie_1');
-check('and his round goes on after it', () => assert.ok(runUntil(() => juergen.floor === 'og1' && !juergen.path.length && juergen.pose === 'drink', 400), `${juergen.floor} ${juergen.state}`));
+check('and his round goes on after it', () => assert.ok(runUntil(() => juergen.floor === 'og1' && !juergen.path.length && juergen.pose === G.ROUNDS.juergen.home[1], 400), `${juergen.floor} ${juergen.state}`));
 
 {
   day(1);

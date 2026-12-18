@@ -131,7 +131,7 @@ export const compendium = [
         summary: "Steht an der Kaffeemaschine, lächelt und fragt, ob der Server brennt. Beides gleichzeitig zu beantworten ist schwerer, als es aussieht.",
         seen: ["cof_flirt_1", "cof_flirt_2a"],
         notes: [
-            { seen: "cof_flirt_1",      text: "Ihre Begrüßung lautet 'Na, IT-Held?'. Wer darauf 'Error 404' antwortet und wegrennt, spielt sich die Szene den ganzen Flur lang vor." },
+            { seen: "cof_flirt_1",      text: "Ihre Begrüßung lautet 'Na, Held der IT?'. Wer darauf 'Error 404' antwortet und wegrennt, spielt sich die Szene den ganzen Flur lang vor." },
             { flag: "path_flirt_date",  text: "Ein Kompliment über Feuer und Löschen genügt, damit sie eine Haarsträhne zwirbelt. So einfach ist es sonst nie." },
             { seen: "cof_flirt_2a",     text: "Fragt selbst nach einem Drink, der nicht aus dem Automaten kommt. Wer sich auf Überstunden rausredet, wird ausgerechnet vom vorbeigehenden Chef dafür gelobt." }
         ]
