@@ -44,6 +44,18 @@ export function tubeOut(t) {
 }
 export const tubeDark = (f, x, t) => LIVED.on && f === TUBE.floor && x === TUBE.x && tubeOut(t);
 
+/** A pigeon outside the IT room's window (art/rooms.js, the window at 544
+ *  on), staring in while laziness is high: the excuse that one looks in
+ *  through the window, judging. By day, and in the game only; read off the
+ *  bar and the clock, so it blinks and tilts its head without a die. */
+export const SILL_PIGEON = { x: 772, y: 88, from: 70, glass: 0.82 };
+export const pigeonStares = (l, ph) => LIVED.on && l >= SILL_PIGEON.from && ph === 'day';
+/** How it looks at time t: [eyes shut, head tilt -1/0/1]. */
+export function pigeonLook(t) {
+  const n = Math.floor(t / 3.1);
+  return [t % 3.1 < 0.15, n % 4 === 1 ? 1 : n % 4 === 3 ? -1 : 0];
+}
+
 /** The water cooler on the IT floor (art/rooms.js): its bottle, and how
  *  often a bubble goes up it and how long that takes. */
 export const COOLER = { x: 439, w: 9, top: 84, bottom: 97, every: 17, rise: 1.4 };

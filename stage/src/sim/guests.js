@@ -7,7 +7,7 @@ import { PEOPLE, env } from './state.js';
 import { inFront } from './ways.js';
 import { DAY, has } from '../week/calendar.js';
 import { marksOn } from '../traces/marks.js';
-import { CAB, housePeople, onStream, planTo, stepHousePerson } from './offstage.js';
+import { housePeople, offTheLift, onStream, planTo, stepHousePerson } from './offstage.js';
 import { WALKERS, inScene } from './walkons.js';
 import { GALA } from './gala.js';
 
@@ -214,13 +214,53 @@ export function wayTo(g, floor, place) {
   return planTo({ id: g.id, floor, stairs: g.stairs }, place).map(st => (st[0] === 'walk' && st[1] === LIFT_A + 5 ? ['walk', st[1] + (k % 5 - 2) * 6, st[2] + (k % 3) * 3] : st));
 }
 export const leaveSteps = (g, floor) => wayTo(g, floor, 'entrance').concat([['walk', WW + 24, 132], ['hide', 'out']]);
-/** A round from where the guest is: its stops, then home again or out. */
+/** A round from where the guest is: its stops, then home again or out. In
+ *  the game a guest's own life may add something after one of the stops
+ *  (hooks.guestRound, sim/lives.js): `{ after, steps }`, `after` the stop's
+ *  index or -1 for before the first, `steps` in the words of deedSteps. */
 export function roundSteps(g, task, home) {
-  const steps = [];
+  const steps = [], own = hooks.guestRound?.(g, task) ?? null;
   let floor = g.floor;
-  for (const stop of task.stops) { steps.push(...stopSteps(g, floor, stop)); floor = placeNamed(stop[0]).floor; }
+  const add = () => { const [more, to] = deedSteps(g, floor, own.steps); steps.push(...more, ['pose', 'idle', ROUNDS[g.walkOn].carries || null]); floor = to; };
+  if (own?.after < 0) add();
+  task.stops.forEach((stop, k) => {
+    steps.push(...stopSteps(g, floor, stop)); floor = placeNamed(stop[0]).floor;
+    if (own && own.after === k) add();
+  });
   steps.push(...(home ? homeSteps(g, floor, home) : leaveSteps(g, floor)));
   return steps;
+}
+
+/** A guest's own deed (src/lives/guests.js) in the house's steps, from
+ *  `floor`; and the floor it ends on. The words are those of a life:
+ *    ['go', place, dx, dy]  there, by the guest's own way (wayTo)
+ *    ['at', x, y]           a step on the floor they are on
+ *    ['hands', pose, prop]  the hands, and what is in them (undefined: kept)
+ *    ['sit', pose, prop, dir] / ['stand']
+ *    ['smoke', minutes, dir]
+ *    ['say', s]             talking, and standing still while they do
+ *    ['face', dir], ['wait', s], ['emote', e], ['do', f]
+ *  What they carry all day is in the hand on the way. */
+export function deedSteps(g, floor, list) {
+  const carries = ROUNDS[g.walkOn].carries || null, out = [];
+  let prop = carries;
+  for (const st of list) {
+    const [k, a, b, c] = st;
+    if (k === 'go') {
+      const way = wayTo(g, floor, a), last = way[way.length - 1];
+      way[way.length - 1] = ['walk', last[1] + (b || 0), last[2] + (c || 0)];
+      out.push(['pose', 'idle', prop, 0, false], ...way);
+      floor = placeNamed(a).floor;
+    } else if (k === 'at') out.push(['walk', a, b]);
+    else if (k === 'hands') { if (b !== undefined) prop = b; out.push(['hands', a, b]); }
+    else if (k === 'sit') { if (b !== undefined) prop = b; out.push(['pose', a, prop, c || 0, true]); }
+    else if (k === 'stand') out.push(['pose', 'idle', prop, 0, false]);
+    else if (k === 'smoke') { prop = 'cigarette'; out.push(['hands', 'idle', prop], ...puffs(a, 'idle', prop, b || 0)); }
+    // the talk runs beside the steps (stepGuests): they stand while they talk
+    else if (k === 'say') out.push(st, ['wait', a]);
+    else out.push(st);
+  }
+  return [out, floor];
 }
 export const homeStop = ([place, pose, inHand, o]) => [place, 0, pose, inHand, o];
 /** Where a guest of the house is at home right now: the stop a trace line
@@ -233,11 +273,6 @@ export function homeSteps(g, floor, home) { g.homeIs = home; return stopSteps(g,
 export function comeIn(g) {
   Object.assign(g, { floor: 'eg', x: WW + 16, y: 132, dir: -1, visible: true, state: 'free', round: true, sit: false, pose: 'idle', prop: ROUNDS[g.walkOn].carries || null,
     path: [], plan: [], wait: 0, inCab: false, emote: null, talk: 0, behind: null });
-}
-/** Out of the lift's books: whoever the scene or the evening takes away. */
-export function offTheLift(g) {
-  for (const list of [CAB.queue, CAB.riders]) for (let i = list.length - 1; i >= 0; i--) if (list[i].p === g) list.splice(i, 1);
-  g.inCab = false;
 }
 export function vanish(g) { offTheLift(g); Object.assign(g, { round: false, state: 'out', plan: [], path: [], wait: 0, visible: true, talk: 0, emote: null, sit: false, pose: 'idle', prop: null, aside: false, behind: null }); }
 

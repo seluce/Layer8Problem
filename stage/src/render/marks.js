@@ -108,6 +108,9 @@ export function tableTop() {
 hooks.tableTop = tableTop; hooks.tableSurface = tableSurface;
 /** The coffee machine's plug is out while a thing that `unplugs` is shown. */
 hooks.coffeeUnplugged = () => shownThings().some(m => THINGS[m.thing].unplugs);
+/** Whether a thing is drawn just now (a guest's deed at it, sim/lives.js
+ *  lifeTools.shows): its line may stand and the room still leave it out. */
+hooks.thingShown = name => shownThings().some(m => m.thing === name);
 /** Whether a thing a decision left stands on this spot at this seat
  *  (art/things.js spots): Müller's mugs give way to it (art/trophies.js). */
 export const takenAtSeat = (seat, spot) => shownThings().some(m => m.at === seat && THINGS[m.thing].spots?.includes(spot));

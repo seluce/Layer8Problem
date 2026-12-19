@@ -40,6 +40,7 @@ const SAYS = ['lift', 'stairs', 'wc', 'out'];
 // everybody is followed for two minutes at four hours of the day, on three days
 const gone = [], behind = [], words = new Set(), odd = new Set();
 let hidden = 0, shown = 0, rides = 0;
+const longest = { queue: 0, door: 0 };
 // the car park: whoever turns round on it, and where
 const turns = {}, last = {};
 const park = () => { const here = new Set(); for (const [id, p] of [...Object.entries(HOUSE), ...walkersOn('eg').map(g => [g.walkOn ?? g.id, g])]) {
@@ -64,7 +65,12 @@ for (const dayIndex of [1, 3, 5]) {
         if (w.lost) { hidden++; words.add(w.lost); if (!SAYS.includes(w.lost)) odd.add(w.lost); } else shown++;
         // (a ride with a stop on the way is no door: the camera is along)
         away = w.lost && w.lost !== 'out' && w.lost !== 'wc' && !HOUSE[who]?.inCab ? away + 0.05 : 0;
-        if (away > 14) gone.push(`${who} ${w.lost} ${Math.round(env.time)} ${HOUSE[who]?.state}`);
+        // in the queue for the cab is waiting, not lost: how long depends on
+        // who else rides (19.8 s on the committed house with another seed),
+        // so it has a limit of its own; behind a door and in no queue is lost
+        const queued = CAB.queue.some(q => q.p === HOUSE[who]);
+        if (queued) longest.queue = Math.max(longest.queue, away); else longest.door = Math.max(longest.door, away);
+        if (away > (queued ? 45 : 14)) gone.push(`${who} ${w.lost} ${Math.round(env.time)} ${HOUSE[who]?.state}${queued ? ' queued' : ''}`);
         // in the cabin: the camera is with it
         const p = HOUSE[who], c = CH[who];
         if (p?.inCab && !(c?.visible && !c.off)) { rides++; const y = worldY(FLOORS[Math.round(CAB.pos)], 110); far = Math.abs(cam.x - LIFT_A) > 60 || Math.abs(cam.y - y) > 150 ? far + 0.05 : 0; }
@@ -102,6 +108,7 @@ check('back from looking round, the picture is the hub\'s again', () => {
 });
 gameStage.event('close', 'party_hub');
 console.log(`  ${(hidden / 20 / 60).toFixed(1)} of ${((hidden + shown) / 20 / 60).toFixed(0)} minutes behind a door; the lines: ${[...words].join(', ')}; ${Math.round(rides / 20)} s in the cabin`);
+console.log(`  longest behind a door: ${longest.door.toFixed(1)} s in no queue, ${longest.queue.toFixed(1)} s in the queue for the cab`);
 check('nobody who is followed stays behind a lift\'s or the stairs\' door', () => assert.deepEqual(some(gone), []));
 check('the camera is with them, in the cabin as on the floor', () => assert.deepEqual(some(behind), []));
 check('rides were seen at all', () => assert.ok(rides > 40, `${rides}`));

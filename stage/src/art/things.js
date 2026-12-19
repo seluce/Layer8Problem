@@ -1770,7 +1770,9 @@ export const THINGS = {
     draw(x) { RACK_THINGS.sootmark({ y: 117 }, x); },
   },
   // the koi in the rain barrel in the meeting room, as srv_nach_kois has them,
-  // and somebody's note on the wall beside it ('ist geregelt') in one answer
+  // and somebody's note on the wall beside it ('ist geregelt') in one answer;
+  // in another the specialist comes in two weeks, and they eat more than
+  // before: now and then one comes up and snaps at the surface
   koiBarrel: {
     spots: ['barrel'],
     layer: 'item',
@@ -1779,6 +1781,7 @@ export const THINGS = {
     draw(x, y, t, m) {
       if (m?.how === 1) { lrect(x + 4, 92, 13, 10, INK); lrect(x + 5, 93, 11, 8, '#f4f4ef'); lrect(x + 6, 94, 9, 1, '#3a3f46'); lrect(x + 6, 96, 7, 1, '#3a3f46'); lrect(x + 6, 98, 8, 1, '#3a3f46'); }
       RACK_THINGS.barrel({ y: y + 2 }, x, t);
+      if (m?.how === 0) koiSnap(x, y - 25, t);
     },
   },
   // the boss's tank, empty: the water gone, the sand dry, the plants lying
@@ -1990,6 +1993,16 @@ export const THINGS = {
   ...LEFTOVERS,
 };
 
+/** A koi snapping at the surface of the barrel at x (its left edge), the
+ *  water's top at y: every few seconds, each time at another place along it,
+ *  the orange mouth over the water and a ring round it as it goes down. */
+export function koiSnap(x, y, t) {
+  const n = Math.floor(t / 2.8), k = t / 2.8 - n;
+  if (k > 0.3) return;
+  const at = x + 5 + (n % 3) * 4;
+  if (k < 0.18) { lrect(at, y - 2, 3, 2, '#f2802b'); lrect(at + 1, y - 2, 1, 1, '#14161b'); }
+  else { lrect(at - 2, y, 7, 1, '#c9ecff'); lrect(at - 1, y - 1, 5, 1, '#9fd3e6'); }
+}
 // a stack of old server cartons on a rack, from x0 to x1, up to just under
 // the lamp strip, each with its tape
 export function cartons(x0, x1) {

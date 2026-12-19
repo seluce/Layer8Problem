@@ -11,9 +11,10 @@ import { EVERY, resetEveryday, stepEveryday } from './sim/everyday.js';
 import { endGoings, endGoingsOn, goingSeed, resetGoings, stepGoings, tickGoings } from './sim/goings.js';
 import { endNoticing, heardOnAir, noticeSeed, resetNoticing, tickNoticing } from './sim/noticing.js';
 import { berth, endBars, pileCups, resetBars } from './sim/bars.js';
-import { LIFE, bookOfLife, cupOf, doingOf, endLives, lifeDaytime, lifeDeed, lifeRefuses, lifeSeed, lifeVisits, observe, resetLives, tickLives } from './sim/lives.js';
+import { LIFE, bookOfLife, cupOf, doingOf, endLives, guestRound, lifeDaytime, lifeDeed, lifeRefuses, lifeSeed, lifeVisits, observe, resetLives, tickLives } from './sim/lives.js';
 import { MET, asks, hear, setCareer } from './sim/unlock.js';
 import { LIVES } from './lives/index.js';
+import { GUEST_LIVES } from './lives/guests.js';
 import { ARRIVAL, CLOCK_IN, COMES_AT, arrivalFloor, beginArrival, clockIn, resetArrival, settleArrival, stepArrival } from './sim/arrival.js';
 import { ACT, ACTS, actExtras, actPlays, actReplaces, actThings, answerAct, nodeAct, clearActs, openAct, stepActs } from './sim/acts.js';
 import { actItems, actLights, dressActs } from './art/site.js';
@@ -74,7 +75,7 @@ let stageViewer = null, stageSeen = '';
 // dark finds the leap done first: the minutes before the scene that follows.
 const landed = f => (...args) => { stageLand(); return f(...args); };
 export const gameStage = {
-  startDay: landed((...a) => { DRUNK.v = 0; endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); resetPokes(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); const seed = resetEveryday(); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: lifeDaytime, lifeRefuses, cupOf }); stageWatching = null; stageGoHome(); }),
+  startDay: landed((...a) => { DRUNK.v = 0; endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); resetPokes(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); const seed = resetEveryday(); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: lifeDaytime, lifeRefuses, cupOf, guestRound }); stageWatching = null; stageGoHome(); }),
   event: landed((step, id, info = {}) => {
     if (step === 'open') { stageWatching = null; settleArrival(stepFrame); stageComing = null; director.home = null; }
     if (step === 'open' || step === 'close') clearActs();
@@ -139,7 +140,10 @@ export function playStage(on) {
 
 function stageFrame(now) {
   if (!stageRunning) return;
-  const dt = Math.min(0.05, (now - stageLast) / 1000); stageLast = now;
+  // never backwards: a frame's stamp may lie before the performance.now()
+  // taken on switching on (and a bench counts its own from 0, which made the
+  // first frame run the house back by however long the loading had taken)
+  const dt = Math.max(0, Math.min(0.05, (now - stageLast) / 1000)); stageLast = now;
   if (stageWatching) stageWatchStep(dt);
   else if (stageComing !== null) stageRideIn(dt);
   else if (stageFront !== null) stageFrontStep(dt);
@@ -431,7 +435,8 @@ export const stageLifeBook = who => bookOfLife(who);
 /** The events and the badges the lives ask about: the game hands over only
  *  these of the career (engine_stage.stageCareer). */
 export const LIFE_ASKS = (() => {
-  const all = Object.values(LIVES).flatMap(l => [...(l.rituals ?? []), ...(l.habits ?? []), ...(l.visits ?? []), ...(l.daytime ?? []), { open: l.holdVisits }]);
+  const all = [...Object.values(LIVES), ...Object.values(GUEST_LIVES)].flatMap(l => [...(l.rituals ?? []), ...(l.habits ?? []), ...(l.visits ?? []), ...(l.daytime ?? []), { open: l.holdVisits },
+    ...(l.signs ?? []), ...(l.meets ?? []), ...(l.rounds ?? [])]);
   const got = asks(all.map(d => d.open));
   return [...got.seen, ...got.badges].sort();
 })();

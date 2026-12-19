@@ -81,6 +81,17 @@ export const FI = f => FLOORS.indexOf(f);
 export const cabOpenAt = f => (Math.round(CAB.pos) === FI(f) ? CAB.open : 0);
 
 export function callCab(p, from, to) { CAB.queue.push({ p, from, to }); }
+/** Out of the queue for the cabin: whoever is taken away before it came. */
+export function outOfQueue(p) {
+  for (let i = CAB.queue.length - 1; i >= 0; i--) if (CAB.queue[i].p === p) CAB.queue.splice(i, 1);
+}
+/** Out of the lift's books: whoever a scene or the evening takes away while
+ *  they wait for the cabin or ride in it. */
+export function offTheLift(p) {
+  outOfQueue(p);
+  for (let i = CAB.riders.length - 1; i >= 0; i--) if (CAB.riders[i].p === p) CAB.riders.splice(i, 1);
+  p.inCab = false;
+}
 export function stepCab(dt) {
   if (CAB.to === null && CAB.open <= 0 && CAB.queue.length) CAB.to = FI(CAB.queue[0].from);
   if (CAB.to !== null && CAB.open <= 0) {
@@ -222,8 +233,13 @@ export const goOut = p => planTo(p, 'entrance').concat([['walk', WW + 24, 132], 
 
 export function think(p, dt) {
   const c = CH[p.id], [arrive] = daytimeOf(p.id) || [null], t = env.time;
-  // the IT floor has them: the house waits
-  if (c && !c.off && c.visible) { Object.assign(p, { visible: false, state: 'og2', plan: [], path: [], wait: 0 }); return; }
+  // the IT floor has them: the house waits. And forgets a ride it had
+  // waited for: Markus, taken up while he stood in the queue on his own
+  // floor, was fetched there by the cabin when the IT floor gave him back,
+  // let out upstairs and sat down at his desk's x, on the wrong floor.
+  // Whoever already rides stays in the cabin: Müller's arrival hands him to
+  // the IT floor as he gets in, and the camera rides up with him (inCab)
+  if (c && !c.off && c.visible) { outOfQueue(p); Object.assign(p, { visible: false, state: 'og2', plan: [], path: [], wait: 0 }); return; }
   if (p.state === 'gone' || p.state === 'lift' || p.state === 'stairs' || p.state === 'scene' || p.state === 'gala' || p.state === 'galaBack') return;
   if (p.state === 'og2' || (p.state === 'up' && t - p.upSince > 25)) {
     // off the IT floor again, or never called after all: out of its lift or its stairwell

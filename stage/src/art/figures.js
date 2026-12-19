@@ -509,6 +509,15 @@ export function prop(kind, hx, hy, skin) {
     case 'clip': put(hx, hy - 3, 8, 3, INK); put(hx + 1, hy - 2, 6, 1, '#8a929c'); put(hx + 5, hy - 3, 2, 1, '#f0c39c'); break;
     case 'straw': for (let i = 0; i < 6; i++) put(hx - 2 + i % 3, hy - 6 + i, 8 - i % 2, 1, i % 2 ? '#d9b45a' : '#b98a1c'); break;
     case 'zwieback': put(hx, hy - 6, 7, 7, INK); put(hx + 1, hy - 5, 5, 5, '#d9a860'); put(hx + 2, hy - 4, 1, 1, '#8a5a2c'); put(hx + 4, hy - 2, 1, 1, '#8a5a2c'); break;
+    // the guests' own (src/lives/guests.js): the data protection officer's ice
+    // lolly, the deputy's handkerchief, the intern's two cappuccinos, Jürgen's
+    // tablet with the datasheets, the carpenter's folding rule, Bernd's sugar
+    case 'icelolly': put(hx + 1, hy - 9, 5, 8, INK); put(hx + 2, hy - 8, 3, 6, '#f08fb8'); put(hx + 2, hy - 8, 3, 1, '#ffd0e4'); put(hx + 3, hy - 1, 1, 3, '#d8b48a'); break;
+    case 'hanky': put(hx, hy - 3, 5, 5, INK); put(hx + 1, hy - 2, 3, 3, '#f4f4ef'); put(hx + 1, hy - 2, 1, 1, '#9fc3e6'); break;
+    case 'mugs': put(hx - 3, hy - 3, 5, 5, INK); put(hx - 2, hy - 2, 3, 3, '#f1f1ea'); put(hx - 2, hy - 2, 3, 1, '#c99a6a'); put(hx + 2, hy - 3, 5, 5, INK); put(hx + 3, hy - 2, 3, 3, '#f1f1ea'); put(hx + 3, hy - 2, 3, 1, '#c99a6a'); break;
+    case 'tablet': put(hx - 1, hy - 7, 7, 9, INK); put(hx, hy - 6, 5, 7, '#2c313b'); put(hx + 1, hy - 5, 3, 4, '#7fb7e0'); put(hx + 1, hy - 1, 3, 1, '#e9e2d0'); break;
+    case 'ruler': put(hx - 1, hy - 10, 3, 13, INK); put(hx, hy - 9, 1, 11, '#f2c230'); put(hx, hy - 6, 1, 1, '#3a2e1f'); put(hx, hy - 3, 1, 1, '#3a2e1f'); break;
+    case 'sugar': put(hx, hy - 3, 7, 4, INK); put(hx + 1, hy - 2, 2, 2, '#f4f4ef'); put(hx + 4, hy - 2, 2, 2, '#f4f4ef'); break;
     case 'multimeter': put(hx, hy - 8, 7, 10, INK); put(hx + 1, hy - 7, 5, 8, '#f2c230'); put(hx + 1, hy - 7, 5, 3, '#b9d6b0'); put(hx + 2, hy - 2, 3, 2, INK); put(hx + 7, hy, 4, 1, '#d94141'); put(hx + 7, hy + 2, 5, 1, '#23262d'); break;
     case 'crumbs': put(hx + 1, hy - 1, 2, 1, '#c08a52'); put(hx + 4, hy + 1, 1, 1, '#9a6a3a'); put(hx + 2, hy + 4, 1, 1, '#c08a52'); put(hx + 5, hy + 6, 1, 1, '#c08a52'); break;
     case 'torch': put(hx, hy - 2, 6, 4, INK); put(hx + 1, hy - 1, 3, 2, '#4a4f5a'); put(hx + 4, hy - 1, 1, 2, '#fff2b0'); put(hx + 7, hy - 2, 4, 1, 'rgba(255,242,176,0.7)'); put(hx + 7, hy, 6, 1, 'rgba(255,242,176,0.7)'); put(hx + 7, hy + 2, 4, 1, 'rgba(255,242,176,0.7)'); break;

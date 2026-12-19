@@ -27,7 +27,8 @@ import { BARS } from '../sim/bars.js';
 import { drawWorld, houseLampOn, houseLights, wo } from './house.js';
 import { drawSet, setLights, so } from './sets.js';
 import { bloom, glossFloor, onFeet } from './gloss.js';
-import { LIVED, coolerGulp, freshCoffee, steamOff } from '../art/lived.js';
+import { LIVED, SILL_PIGEON, coolerGulp, freshCoffee, pigeonLook, pigeonStares, steamOff } from '../art/lived.js';
+import { drawPigeonFront } from './moments.js';
 
 // ---------- live world, particles, camera, light ----------
 FONT['#'] = '101111101111101';
@@ -286,6 +287,12 @@ export function drawLive(t) {
   coffeeDisplay(t);
   // the water cooler's bottle gulps now and then (art/lived.js)
   coolerGulp(t);
+  // and a pigeon stares in through the window while laziness is high: a
+  // little faint behind the glass, the cross bar showing through at its eyes
+  if (pigeonStares(vals.l, phase(env.time))) {
+    const [shut, tilt] = pigeonLook(t);
+    faintly(SILL_PIGEON.glass, () => drawPigeonFront(SILL_PIGEON.x, SILL_PIGEON.y, false, shut, tilt));
+  }
   if (W.piOn) rect(146, 102, 1, 1, Math.floor(t * 3) % 2 ? '#ff4d4d' : '#5dff8a');
   rect(33, 83, 1, 1, W.fridgeOff ? '#3a3f46' : (Math.floor(t * 0.7) % 2 ? '#5dff8a' : '#2f9e5b'));
   if (W.power <= 0) text3(lx, hhmm(dialTime()), 171, 96, '#5dff8a');

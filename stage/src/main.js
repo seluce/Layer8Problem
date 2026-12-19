@@ -139,7 +139,7 @@ window.addEventListener('keydown', e => {
 
 export let lastNow = performance.now(), lastWhere = '';
 export function frame(now) {
-  const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
+  const dt = Math.max(0, Math.min(0.05, (now - lastNow) / 1000)); lastNow = now;   // never backwards (embed.js)
   stepFrame(dt);
   updateView(dt);
   render(clock);

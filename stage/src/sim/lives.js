@@ -7,10 +7,12 @@ import { WEATHER } from './weather.js';
 import { PLACES } from './places.js';
 import { DAYTIME, HOUSE, STAIR_PEOPLE, goUp, nextCall } from './offstage.js';
 import { EVERY, WALKERS_MOST, atLeisure, begin, heldNow, seen, spotFree, walkersOnFloor } from './everyday.js';
-import { goingWants } from './goings.js';
+import { GOINGS, goingWants } from './goings.js';
+import { ROUNDS, TODAY, allGuests, deedSteps, guestFigure, homeSteps, leaveSteps } from './guests.js';
 import { DAY, elevBroken } from '../week/calendar.js';
 import { kindOf, open } from './unlock.js';
 import { LIVES } from '../lives/index.js';
+import { GUEST_LIVES } from '../lives/guests.js';
 
 // Everybody's own day (stage/EIGENLEBEN.md in the working copy).
 //
@@ -65,6 +67,12 @@ export const lifeTools = {
   chance: p => lifeDice() < p,
   get rain() { return WEATHER.now === 'rain'; },
   get time() { return env.time; },
+  /** Whether a guest is in the house on that floor just now (a guest's `when`). */
+  guestOn: (id, floor) => { const o = guestFigure(id); return !!o && o.visible && (o.round || o.on) && o.floor === floor; },
+  /** Whether the parcel van is turning in just now (sim/goings.js). */
+  get vanComing() { return GOINGS.post?.van.step === 'in'; },
+  /** Whether a thing a decision left is drawn just now (render/marks.js). */
+  shows: name => !!hooks.thingShown?.(name),
 };
 
 /** A new day in the game. `observed` is what the player has already
@@ -73,6 +81,7 @@ export function resetLives(seed, observed = []) {
   lifeDice = rng(seed);
   Object.assign(LIFE, { on: true, clock: 0, done: {}, next: {}, log: [], jumping: false, observed: new Set(observed) });
   dayKey = -1;
+  planGuests();
 }
 export function endLives() { LIFE.on = false; }
 
@@ -205,6 +214,133 @@ export function tickLives(dt) {
         if (w && (!r.place || spotFree(r.place, id))) start(id, d, w);
       }
     }
+  }
+  tickGuests();
+}
+
+// ---------- the guests' own ----------
+// The guests (sim/guests.js) have no everyday menu: their day is a table of
+// rounds. What they do of their own (src/lives/guests.js) is asked here, in
+// the frame, while one of the house's guests stands at their own place with
+// nothing before them; a visitor's signs join a round as it begins
+// (guestRound, hooks.guestRound), and rounds of their own join the day once
+// it has begun (planGuests). Each is { name, at, days, open, place, w, again,
+// steps } like a life's, with the steps in the words of sim/guests.js
+// deedSteps and one more: ['react', who, steps], somebody nearby answers.
+
+/** How often a guest at their place does something of their own rather than nothing. */
+export const GUEST_SHARE = 0.35;
+/** Between two looks at a guest who could do something, in the stage's seconds. */
+const GUEST_ASK = [6, 14];
+/** How near somebody has to be to answer a guest (['react']) or to be met. */
+export const NEAR = 90;
+/** Not this close to going home, or to the next round. */
+const GUEST_MARGIN = 10;
+
+/** Whether a guest of the house stands at their own place with nothing
+ *  before them: not kept elsewhere by a line, not stepped aside for a scene. */
+export function guestAtHome(g, d = TODAY[g?.walkOn]) {
+  return !!g && !!d?.home && g.round && !g.on && g.visible && g.state === 'free' && !g.plan.length && !g.path.length && !(g.wait > 0) && !g.waits && !g.aside && g.homeIs === d.home;
+}
+/** Whether nobody stands at the place, of the house or of the guests. */
+function guestRoom(place, g) {
+  if (!place) return true;
+  const q = PLACES[place];
+  if (!q || !spotFree(place)) return false;
+  if (q.floor === 'og2' && walkersOnFloor() + EVERY.visits.length >= WALKERS_MOST) return false;
+  return !allGuests().some(o => o !== g && o.visible && (o.round || o.on) && o.floor === q.floor && Math.abs((o.path.at(-1)?.x ?? o.x) - q.x) < 15 && Math.abs((o.path.at(-1)?.y ?? o.y) - q.y) < 10);
+}
+/** Their own place's pose again, without a step: a deed that never left it. */
+const homePose = (g, [, pose, inHand, o = {}]) => ['pose', pose, inHand || ROUNDS[g.walkOn].carries || null, o.dir || 0, !!o.sit, false];
+/** The end of such a deed. A scene may have put them aside meanwhile
+ *  (sim/guests.js guestsAside), and the pose would sit them where they were
+ *  pushed to, in the air (the hipster beside the beanbag, sq_workout_1):
+ *  still aside, the scene's end takes them home (guestsBack); moved, they
+ *  walk back to their place. */
+function homeAgain(g, home) {
+  const x = g.x, y = g.y;
+  return ['do', o => {
+    if (o.aside) return;
+    o.plan.unshift(...(Math.abs(o.x - x) < 1 && Math.abs(o.y - y) < 1 ? [homePose(o, home)] : homeSteps(o, o.floor, home)));
+  }];
+}
+const writtenOut = d => (typeof d.steps === 'function' ? d.steps(lifeTools) : d.steps).map(st => (st[0] === 'react' ? ['do', g => react(g, st[1], st[2])] : st));
+const noteGuest = (id, d) => { LIFE.done[`${id}:${d.name}`] = env.time; LIFE.log.push([LIFE.clock, id, d.name, env.time]); if (LIFE.log.length > 400) LIFE.log.shift(); };
+
+/** A guest's deed, from their place: back to it after, or out of the house
+ *  (`leaves`, the deed that ends their day). */
+function startGuest(id, g, d, deed) {
+  const list = writtenOut(deed), moves = list.some(st => st[0] === 'go' || st[0] === 'at');
+  const [steps, floor] = deedSteps(g, g.floor, list);
+  if (deed.leaves) { d.out = Math.min(d.out ?? Infinity, env.time); g.plan = [...steps, ...leaveSteps(g, floor)]; }
+  else g.plan = [...steps, ...(moves ? homeSteps(g, floor, d.home) : [homeAgain(g, d.home)])];
+  noteGuest(id, deed);
+}
+
+/** Somebody near the guest answers: one of the house at leisure (begin, the
+ *  everyday's own errand), or a guest at their place. Nobody near, nothing. */
+export function react(g, who, steps) {
+  if (!LIFE.on || LIFE.jumping) return false;
+  const face = x => ['face', g.x < x ? -1 : 1];
+  if (ROUNDS[who]) {
+    const o = guestFigure(who), d = TODAY[who];
+    if (!guestAtHome(o, d) || o.floor !== g.floor || Math.abs(o.x - g.x) > NEAR) return false;
+    o.plan = [...deedSteps(o, o.floor, [face(o.x), ...steps])[0], homeAgain(o, d.home)];
+    return true;
+  }
+  const w = atLeisure(who);
+  if (!w || w.floor !== g.floor || Math.abs(w.p.x - g.x) > NEAR) return false;
+  return begin(who, 'meet', [face(w.p.x), ...steps, ['hands', w.p.pose, w.p.prop ?? null]], w);
+}
+
+function tickGuests() {
+  const t = env.time;
+  for (const [id, life] of Object.entries(GUEST_LIVES)) {
+    const g = guestFigure(id), d = TODAY[id];
+    if (!guestAtHome(g, d) || (d.out !== null && t > d.out - GUEST_MARGIN) || d.tasks[d.i]?.at - t < GUEST_MARGIN) continue;
+    // somebody of the house passes by: met at once, not at the next look
+    // (or something happens that they answer: `when`)
+    const met = (life.meets ?? []).find(m => {
+      if (lately(id, m) || !openNow(id, m)) return false;
+      if (m.when) return m.when(lifeTools);
+      const w = seen(m.who);
+      return !!w && w.floor === g.floor && w.p.path.length > 0 && Math.abs(w.p.x - g.x) < (m.near ?? NEAR / 2);
+    });
+    if (met) { startGuest(id, g, d, met); continue; }
+    const k = `guest:${id}`;
+    if (LIFE.clock < (LIFE.next[k] ?? 0)) continue;
+    LIFE.next[k] = LIFE.clock + spell(...GUEST_ASK);
+    const r = (life.rituals ?? []).find(x => LIFE.done[`${id}:${x.name}`] === undefined && openNow(id, x) && guestRoom(x.place, g) && (!x.when || x.when(lifeTools)));
+    if (r) { startGuest(id, g, d, r); continue; }
+    if (!life.habits || lifeDice() > (life.share ?? GUEST_SHARE)) continue;
+    const h = pick(id, life.habits.filter(x => openNow(id, x) && guestRoom(x.place, g) && (!x.when || x.when(lifeTools))));
+    if (h) startGuest(id, g, d, h);
+  }
+}
+
+/** A round begins (hooks.guestRound, sim/guests.js roundSteps): one of the
+ *  guest's signs that belongs to it may join, after the stop it names. */
+export function guestRound(g, task) {
+  const id = g.walkOn, signs = GUEST_LIVES[id]?.signs;
+  if (!LIFE.on || LIFE.jumping || !signs) return null;
+  const k = task.own ?? ROUNDS[id].rounds.findIndex(r => r.stops === task.stops);
+  const s = pick(id, signs.filter(x => (x.round === undefined || x.round === k) && openNow(id, x) && lifeDice() < (x.p ?? 1)));
+  if (!s) return null;
+  noteGuest(id, s);
+  return { after: s.after ?? task.stops.length - 1, steps: writtenOut(s) };
+}
+
+/** Rounds a guest's life adds to the day, once its answers are known (the
+ *  day's start, src/embed.js): after whatever of the day has gone by. */
+export function planGuests() {
+  for (const [id, life] of Object.entries(GUEST_LIVES)) {
+    // on the days they come at all, unless the round names its own
+    const more = (life.rounds ?? []).filter(r => (r.days ?? ROUNDS[id].days ?? [DAY]).includes(DAY) && open(r.open, id)).map(r => ({ at: r.at + Math.round((lifeDice() - 0.5) * 8), stops: r.stops, own: r.name }));
+    // only for visitors: whoever has a place in the house has their errands from it
+    if (!more.length || ROUNDS[id].home) continue;
+    const d = TODAY[id] ??= { in: null, out: null, home: null, tasks: [], i: 0 };
+    const ahead = [...d.tasks.slice(d.i), ...more.filter(r => r.at > env.time)].sort((a, b) => a.at - b.at);
+    d.tasks = [...d.tasks.slice(0, d.i), ...ahead];
   }
 }
 /** A ritual of somebody from another floor that is played on the IT floor:
