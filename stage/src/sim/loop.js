@@ -17,8 +17,10 @@ export function schedule() {
     while (s.i < s.list.length && s.list[s.i][0] <= env.time) {
       const c = s.c, [t, f] = s.list[s.i], lastOne = s.i === s.list.length - 1;
       if (env.time - t > 90 && !lastOne) { s.i++; continue; }
-      if (busy(c) || c.inElev || c.atElev) break;
-      s.i++; f(c);
+      // and waits while a life has taken them off the floor (sim/lives.js routineHeld, the game's only)
+      if (busy(c) || c.inElev || c.atElev || hooks.routineHeld?.(c)) break;
+      // a life may play a line of its own in its place (sim/lives.js lifeRoutine, the game's only)
+      s.i++; (hooks.routineFor?.(c, t) ?? f)(c);
       break;
     }
   }

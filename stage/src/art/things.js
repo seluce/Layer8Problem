@@ -27,6 +27,9 @@ import { phase } from '../sim/world.js';
 // furniture in another state is walked over or is the furniture's already;
 // tools/bench/ways.test.mjs names those and fails on one not yet decided.
 //
+// `yields` names the things that take its room in the text: while one of
+// them stands, it is not drawn (render/marks.js shownThings).
+//
 // `spots` are the parts of its place a thing takes, so that two things share
 // a place only where they do not lie on each other (render/marks.js; a line's
 // `dx` makes a place of its own): on a
@@ -1709,6 +1712,24 @@ export const THINGS = {
       lrect(L + 1, y - 12, 3, 3, '#f6e27a'); lrect(L + 51, y - 12, 2, 3, '#d94141');
     },
   },
+  // call_diskret_3, answer 2: Kevin's small car on place 2, squeezed in
+  // between the boss's and Müller's, freshly washed - a lime two-seater,
+  // the sheen of the wash on its roof and bonnet, x the middle of it. B-OSS 1
+  // stands across two places, and on its day place 2 is one of them
+  kevinCar: {
+    spots: ['car'],
+    layer: 'item',
+    stands: true,
+    yields: ['bossSuv', 'suvBlocked', 'suvTaped'],
+    draw(x, y) {
+      const L = x - 19, BODY = '#8cc63f', DARK = '#6a9a2c';
+      lrect(L, y - 13, 38, 8, INK); lrect(L + 1, y - 12, 36, 6, BODY); lrect(L + 1, y - 7, 36, 1, DARK);
+      lrect(L + 6, y - 24, 25, 12, INK); lrect(L + 7, y - 23, 23, 11, BODY); lrect(L + 9, y - 22, 8, 7, '#9fc6e0'); lrect(L + 19, y - 22, 9, 7, '#9fc6e0'); lrect(L + 18, y - 22, 1, 9, DARK);
+      for (const wx of [3, 27]) { lrect(L + wx, y - 6, 8, 6, INK); lrect(L + wx + 3, y - 4, 2, 2, '#c9cfd6'); }
+      lrect(L + 36, y - 11, 2, 2, '#f6e27a'); lrect(L, y - 11, 2, 2, '#d94141');
+      lrect(L + 10, y - 23, 5, 1, '#ffffff'); lrect(L + 29, y - 12, 6, 1, '#d8f0b0'); lrect(L + 24, y - 23, 1, 1, '#ffffff');
+    },
+  },
   // sq_parking_2_taped: the wiper taped down in a cross, a strip over every
   // door gap and handle, a wad round the exhaust
   suvTaped: {
@@ -1875,6 +1896,13 @@ export const THINGS = {
       for (const [dx, dy] of [[4, -3], [7, -2], [10, -4], [12, -2], [5, -1]]) lrect(L + dx, T + dy, 1, 1, '#5f8a3a');
       lrect(L + 12, T - 5, 2, 5, '#e9ecef'); lrect(L + 12, T - 5, 1, 5, '#d6c49a');
     },
+  },
+  // Blaschke's trap behind the shut grille of the air shaft, as the scene left
+  // it (srv_marder_4, art/racks.js vent): 'Der geht heute Abend rein'
+  ventTrap: {
+    spots: ['vent'],
+    layer: 'wall',
+    draw(x, y, t) { asScript('vent', { y: 40, trap: true }, x, t); },
   },
   // the meeting nobody comes to: its screen runs on with the opening slide
   // (art/slides.js), and the twelve glasses stand on the table

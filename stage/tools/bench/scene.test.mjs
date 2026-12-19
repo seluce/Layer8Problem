@@ -248,6 +248,20 @@ check('Kevin is back where he was on the IT floor', () => assert.ok(kWas.on && k
 check('Frau Elster is back where she was in the house', () => assert.deepEqual([el.floor, el.x, el.y, el.state, el.visible], [eWas.floor, eWas.x, eWas.y, eWas.state, eWas.visible]));
 run(20);
 check('and the house goes on with them, nobody left in the set', () => { const left = Object.values(HOUSE).filter(p => p.floor === 'washroom').map(p => `${p.id} ${p.state} ${p.visible}`); assert.deepEqual(left, [], left.join(', ')); });
+// taken on the way to a seat: the plan goes on with the step after the walk,
+// so the cut gives the walk back too (seats.test.mjs found Egon sitting down
+// in the basement corridor, halfway home)
+{
+  const eg = HOUSE.egon, seat = PLACES.egonSeat;
+  Object.assign(eg, { floor: 'ug', x: 470, y: 126.5, dir: -1, sit: false, pose: 'idle', visible: true, state: 'free', wait: 0, path: [{ x: 300, y: 128 }, { x: seat.x, y: seat.y }], plan: [['sit', 1]] });
+  SC.openScene({ id: 'test_set', at: 'washSink1', cast: ['egon'] });
+  SC.closeScene();
+  check('whoever the set took on their way goes on to where they were going', () => {
+    assert.deepEqual([eg.floor, eg.x, eg.sit, eg.path.at(-1)], ['ug', 470, false, { x: seat.x, y: seat.y }]);
+    run(20);
+    assert.ok(eg.sit && near(eg.x, seat.x, 3) && near(eg.y, seat.y, 3), `at ${eg.x.toFixed(1)},${eg.y.toFixed(1)}, sitting ${eg.sit}`);
+  });
+}
 
 stage.event('open', 'sq_secret_meeting_2a', { pool: 'sidequests' });
 check('a sidequest cuts to the washroom too: Müller in the last cabin, the finance chief brought on', () => {

@@ -155,7 +155,7 @@ export function markAnswer(eventId, info = {}) {
   if (answerKey != null) GIVEN.set(eventId, { k: answerKey, ago: 0 });
   for (const flag of Object.keys(MARK_LINES)) if (enders(flag).includes(eventId) && fateOf(flag, eventId) === 'gone') end(flag);
   for (const [flag, c] of Object.entries(CHAIN)) if (!MARK_LINES[flag]?.after && c.by.some(([id, k]) => id === eventId && k === answerKey)) { MARKS.live[flag] = true; started(flag); }
-  for (const [name, d] of Object.entries(MARK_DAYS)) if (MARKS.today[name] == null && answeredBy(d, eventId, answerKey)) { MARKS.today[name] = env.time; started(name); }
+  for (const [name, d] of Object.entries(MARK_DAYS)) if (MARKS.today[name] == null && !d.from && answeredBy(d, eventId, answerKey)) { MARKS.today[name] = env.time; started(name); }
 }
 const answeredBy = (d, eventId, answerKey) => d.by.some(([id, k]) => id === eventId && (k === '*' || k === answerKey));
 const started = name => { MARKS.nth[name] = 1 + Math.max(0, ...Object.values(MARKS.nth)); };

@@ -180,7 +180,7 @@ const EVENTS = {};
   const { POOL_NAMES } = await import('../../../src/data.js');
   for (const name of POOL_NAMES) { const list = (await import(`../../../src/data/de/data_${name}.js`))[name]; if (Array.isArray(list)) for (const ev of list) EVENTS[ev.id] = ev; }
 }
-const DAY_KEYS = new Set(['by', 'thing', 'at', 'rack', 'dx', 'also', 'who', 'wears', 'does', 'days', 'closed']);
+const DAY_KEYS = new Set(['by', 'thing', 'at', 'rack', 'dx', 'also', 'who', 'wears', 'does', 'days', 'closed', 'from']);
 const answers = ev => ev.nodes ? Object.keys(ev.results || {}) : (ev.opts || []).map((o, i) => i);
 check('every day\'s line names answers the game has, and is a thing at a place or something a person does or wears', () => {
   const bad = [];
@@ -195,6 +195,8 @@ check('every day\'s line names answers the game has, and is a thing at a place o
     }
     if (!!l.thing === !!l.who) bad.push(`${f}: a thing or a person, one of them`);
     if (l.days !== undefined && !(Number.isInteger(l.days) && l.days >= 1 && l.days <= MK.DAYS)) bad.push(`${f}: days ${l.days}`);
+    // only the next morning: it needs mornings to stand on, and is a thing's
+    if (l.from !== undefined && !(l.from === 1 && l.days >= 1 && l.thing && !l.closed)) bad.push(`${f}: from ${l.from}`);
     if (l.thing) {
       if (!THINGS[l.thing] || !PLACES[l.at]) bad.push(`${f}: a thing at a place`);
       if (l.rack !== undefined && !(PLACES[l.at]?.floor === 'ug' && Number.isInteger(l.rack) && l.rack >= 1 && l.rack <= RACK_X.length)) bad.push(`${f}: rack ${l.rack}`);
@@ -458,7 +460,24 @@ const overWith = (a, b) => MARK_LINES[a.f] && !a.keeps && b.scenes.every(id => M
 const opened = (a, b) => MARK_SCENES[a.f] && b.scenes.every(id => follows(id, a.f));
 // a piece of the house that is gone takes what is on it along
 const hides = (a, b) => { const g = THINGS[a.form.thing].gone; if (!g || !b.form.rack) return false; reset(); for (const f of [a.f, b.f]) MARK_DAYS[f] ? (MK.MARKS.today[f] = 700) : (MK.MARKS.live[f] = true); const on = shownThings().map(m => m.flag); reset(); return on.includes(a.f) && !on.includes(b.f); };
-const apart = (a, b) => a.scenes.every(x => b.scenes.every(y => x === y || either(x, y))) || [[a, b], [b, a]].some(([p, q]) => overWith(p, q) || opened(p, q) || hides(p, q));
+// and one gives way to the other (`yields`: Kevin's car to B-OSS 1)
+const yields = (a, b) => !!THINGS[a.form.thing].yields?.includes(b.form.thing);
+const apart = (a, b) => a.scenes.every(x => b.scenes.every(y => x === y || either(x, y))) || [[a, b], [b, a]].some(([p, q]) => overWith(p, q) || opened(p, q) || hides(p, q) || yields(p, q));
+check('a thing gives way to the things it names, and to nothing else', () => {
+  const bad = [];
+  for (const [k, th] of Object.entries(THINGS)) for (const y of th.yields ?? []) if (!THINGS[y] || y === k) bad.push(`${k} yields to ${y}`);
+  assert.deepEqual(bad, []);
+  const car = MARK_DAYS.kevinCar, suv = Object.keys(MARK_LINES).find(f => MARK_LINES[f].thing === 'suvBlocked');
+  assert.ok(car && suv, 'the bench has the car and the SUV');
+  const on = () => shownThings().map(m => m.flag).filter(f => f === 'kevinCar' || f === suv).sort();
+  try {
+    // the morning after the answer, as the line has it
+    const after = () => { setGiven([{ id: car.by[0][0], k: car.by[0][1], ago: 1 }]); MK.markNewDay([car.by[0][0]]); };
+    reset(); after(); assert.deepEqual(on(), ['kevinCar']);
+    MK.MARKS.live[suv] = true; assert.deepEqual(on(), [suv]);
+    reset(); MK.MARKS.live[suv] = true; assert.deepEqual(on(), [suv]);
+  } finally { reset(); }
+});
 const mayShare = (a, b) => dayOver(a, b) && shareSpot(a, b);
 check('lines of different scenes never share a spot', () => {
   const owner = {}, bad = [];
@@ -875,7 +894,8 @@ check('a day line with `days` stands on so many mornings after its answer, and n
     const l = MARK_DAYS[f], [id, k] = keyOf(l), last = l.days ?? 0;
     reset(); MK.markAnswer(id, asInfo(k)); const today = MK.marksOn().find(m => m.flag === f);
     const later = [1, 2, 3, 4, 5].map(ago => { reset(); setGiven([{ id, k, ago }]); MK.markNewDay([id]); const m = MK.marksOn().find(q => q.flag === f); return m ? `${m.age}${m.live ? ' live' : ''}` : '-'; });
-    if (!today?.live || today.age !== 0) bad.push(`${f}: not there at once`);
+    // `from: 1`: the text has it come the next morning, so not on the answer's day
+    if (l.from ? today : !today?.live || today.age !== 0) bad.push(`${f}: ${l.from ? 'there on the answer\'s day' : 'not there at once'}`);
     if (String(later) !== String([1, 2, 3, 4, 5].map(n => (n <= last ? `${n}` : '-')))) bad.push(`${f}: ${later}`);
   }
   reset(); assert.deepEqual(bad, []);
@@ -885,7 +905,8 @@ check('what its own scene plays stands there once that has closed, the rest from
   for (const f of [...LONG, ...BRIEF]) {
     const [id, k] = keyOf(MARK_DAYS[f]), on = () => MK.marksOn().some(m => m.flag === f);
     reset(); MK.markOpen(id); MK.markAnswer(id, asInfo(k)); const open = on(); MK.markClose(id); const closed = on(); MK.markOpen('cof_x'); const next = on();
-    if (String([open, closed, next]) !== String([!MARK_DAYS[f].closed, true, true])) bad.push(`${f}: ${[open, closed, next]}`);
+    const from = !!MARK_DAYS[f].from;
+    if (String([open, closed, next]) !== String([!MARK_DAYS[f].closed && !from, !from, !from])) bad.push(`${f}: ${[open, closed, next]}`);
   }
   reset(); assert.ok(Object.values(MARK_DAYS).filter(l => l.closed).length > 5); assert.deepEqual(bad, []);
 });
@@ -1213,6 +1234,20 @@ check('Gabi puts her cake down at the table, facing it, and the cake keeps the m
   const g = CH.gabi;
   // the clock stands here (the stage holds it for the game), so the minute is 860
   assert.deepEqual([W.cake, g.dir, Math.round(g.x), Math.round(g.y)], [env.time, -1, PLACES.ktable.x, PLACES.ktable.y]);
+});
+
+// srv_marder_4, answer 0: 'Falle in die Lüftung, Zwieback rein, Gitter zu.
+// Der geht heute Abend rein' - the scene shuts the grille on the empty cage,
+// and the day line goes on with it where the scene drew it
+const { STAGE_ACTS } = await import('../../src/staging/acts.js');
+const { VENT } = await import('../../src/staging/server-things.js');
+check('the marten trap stands behind the grille where its scene shut it, empty, until the evening', () => {
+  const line = MARK_DAYS.ventTrap, v = VENT(), a = MK.anchorOf(line);
+  assert.deepEqual([line.by, line.closed, line.days, a.floor, a.x], [[['srv_marder_4', 0]], true, undefined, v.floor, v.x]);
+  const shut = STAGE_ACTS.srv_marder_4.after[0].things.filter(th => th.k === 'vent' && !th.lasts);
+  assert.deepEqual(shut.map(th => [th.x, th.y, !!th.trap]), [[v.x, v.y, true]], 'the scene ends on the trap behind the grille');
+  // what the line draws is the scene's own vent, at the scene's height
+  assert.ok(String(THINGS.ventTrap.draw).includes(`y: ${v.y}, trap: true`), String(THINGS.ventTrap.draw));
 });
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');

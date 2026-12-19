@@ -12,7 +12,8 @@
 //   who, wears      something about a person, as in the flag lines
 //   who, does       something a person does about it (sim/noticing.js)
 // and, for the things alone, `days`, and `closed` for one its own scene plays:
-// it stands there once that has closed.
+// it stands there once that has closed. `from: 1` is for what the text has
+// come only the next morning: it does not stand on the day of the answer.
 export const MARK_DAYS = {
   // the extinguisher: 'Du hustest den halben Nachmittag'; and Egon comes by
   // later, looks at the rack and says 'Sauber gemacht.'
@@ -40,6 +41,12 @@ export const MARK_DAYS = {
   gabiRoom: { by: [['meet_leer_1', 'res_ueberlassen']], who: 'gabi', does: 'phoneInRoom' },
   // the handbook's pages as paper planes, down on the boss's parking space
   planes: { by: [['lunch_rooftop', 1]], thing: 'paperPlanes', at: 'parkingCeo' },
+  // the parking permit given to Kevin: 'Anderntags steht sein Kleinwagen auf
+  // Stellplatz 2, frisch gewaschen' - from the next morning, and on until revoked
+  kevinCar: { by: [['call_diskret_3', 2]], thing: 'kevinCar', at: 'parkingTwo', from: 1, days: 4 },
+  // the marten trap: 'Falle in die Lüftung, Zwieback rein, Gitter zu. Der
+  // geht heute Abend rein' - the cage behind the grille until the evening
+  ventTrap: { by: [['srv_marder_4', 0]], closed: true, thing: 'ventTrap', at: 'rackFront', dx: 14 },
   // the power nap in the server room: 'mit Tastatur-Abdruck im Gesicht'
   keyprint: { by: [['lunch_sleep', 0]], who: 'mueller', wears: 'keyprint' },
   // back from the döner shop: 'die Kollegen rümpfen die Nase'

@@ -15,7 +15,7 @@ import { keepFresh } from '../core/fresh.js';
 // pool's people from outside the IT floor: Sarah from HR at the machine,
 // Bernd and Jürgen from sales, the controller who is new (the coffee pool's
 // Torben, not the agile coach), the new intern, the man from McKinsey, the
-// technician in overalls, Holger from accounts, Frau Sonntag, Frau Gräte at
+// technician in overalls (`belt`: his tool belt), Holger from accounts, Frau Sonntag, Frau Gräte at
 // the water dispenser, the software salesman and Herr Kowalski with his
 // trial machine. The server pool's: HR's 'Cleaner' (`shades`: his
 // sunglasses), the courier, the cleaning man, the ISO auditor, the
@@ -38,7 +38,7 @@ export const WALKONS = {
   newbie: { talk: 1 },
   intern: { talk: 1 },
   consultant: {},
-  technician: { talk: 1 },
+  technician: { talk: 1, belt: true },
   holger: { talk: 1 },
   sonntag: { talk: 1 },
   graete: { look: 'gossip1', talk: 1 },

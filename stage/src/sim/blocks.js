@@ -35,6 +35,8 @@ export const THING_BLOCKS = {
   'diggerSite@eg:entrance@44+': [[546, 588, 137, 143.5], [592, 662, 130, 136.5]],
   'extinguisher@og2:muellerSeat@-16': [[669, 681, 127, 133.5]],
   'extinguisher@og2:muellerSeat@-16+': [[669, 681, 127, 133.5]],
+  'kevinCar@eg:parkingTwo@0': [[726, 764, 144, 150.5]],
+  'kevinCar@eg:parkingTwo@0+': [[726, 764, 144, 150.5]],
   'koiBarrel@og1:meetingTable@36': [[616, 638, 136, 142.5]],
   'koiBarrel@og1:meetingTable@36+': [[616, 638, 136, 142.5]],
   'logStacks@og1:elsterSeat@0': [[644, 654, 126, 132.5], [710, 721, 126, 132.5], [722, 731, 126, 132.5]],

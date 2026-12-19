@@ -106,7 +106,7 @@ export const FIXTURES = {
       box(x + 1, 58, 9, 4, '#9aa3ad'); lrect(x + 2, 62, 7, 1, INK); lrect(x + 2, 63, 7, 5, INK); lrect(x + 3, 63, 5, 4, '#d63b2b'); lrect(x + 4, 63, 2, 1, '#ff8a7a'); lrect(x + 5, 68, 1, 10, '#5c6474');
       box(x + 1, 78, 9, 9, '#3b4250'); lrect(x + 2, 79, 7, 2, '#1c2a1e'); lrect(x + 3, 79, Math.floor(t * 0.5) % 2 ? 2 : 3, 1, '#5dff8a'); for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) lrect(x + 2 + c * 2, 82 + r * 2, 1, 1, '#c9cfd6');
     } },
-    { id: 'vent', x: 654, plays: ['vent'], draw(x) { box(x, 40, 30, 16, '#8a96a8'); for (let i = 0; i < 4; i++) lrect(x + 3, 43 + i * 3, 24, 1, INK); } },
+    { id: 'vent', x: 654, plays: ['vent'], gives: ['ventTrap'], draw(x) { box(x, 40, 30, 16, '#8a96a8'); for (let i = 0; i < 4; i++) lrect(x + 3, 43 + i * 3, 24, 1, INK); } },
     // a strip of daylight, at the height of the car park's tyres
     { id: 'cellarWindow', x: 689, draw(x) {
       const h = env.time / 60, day = h >= 8 && h < 17, dusk = !day && h >= 7 && h < 18.5;

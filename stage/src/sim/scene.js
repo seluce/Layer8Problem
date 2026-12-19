@@ -169,7 +169,9 @@ export function holdInScene(s, floor) {
   }
   if (!p) return;
   // nobody walks out of a set, so the cut has to know where to put them back
-  const was = isSet(floor) ? { floor: p.floor, x: p.x, y: p.y, dir: p.dir, sit: p.sit, pose: p.pose, visible: p.visible, state: p.state, plan: p.plan.slice() } : null;
+  // the walk as well as the plan: a plan taken mid-walk goes on with the step
+  // AFTER it, and without the way there Egon sat down in the basement corridor
+  const was = isSet(floor) ? { floor: p.floor, x: p.x, y: p.y, dir: p.dir, sit: p.sit, pose: p.pose, visible: p.visible, state: p.state, plan: p.plan.slice(), path: p.path.map(q => ({ ...q })) } : null;
   Object.assign(p, { floor, x: s.x, y: s.y, dir: s.dir, sit: s.sit, pose: s.pose || (s.sit && !inCanteen(floor, s.x) ? 'type' : 'idle'), visible: true, state: 'scene', plan: [], path: [], wait: 0, inCab: false, wc: false, reads: false });
   if (c) Object.assign(c, { visible: false, off: true, path: [], arrive: null, untilF: null, actWait: 0, actCont: null, act: holdAct() });
   if (s.talk) p.talk = TALKS;
@@ -339,7 +341,7 @@ export function backFromSet(e, c, p) {
     return;
   }
   const w = e.was, moving = w.state === 'lift' || w.state === 'stairs';
-  Object.assign(p, { floor: w.floor, x: w.x, y: w.y, dir: w.dir, sit: w.sit, pose: w.pose, visible: moving || w.visible, state: moving ? 'free' : w.state, plan: moving ? [] : w.plan });
+  Object.assign(p, { floor: w.floor, x: w.x, y: w.y, dir: w.dir, sit: w.sit, pose: w.pose, visible: moving || w.visible, state: moving ? 'free' : w.state, plan: moving ? [] : w.plan, path: moving ? [] : w.path });
   if (c) c.act = null;
 }
 /** Gone before the scene begins, for the rest of the day: Gabi texting from

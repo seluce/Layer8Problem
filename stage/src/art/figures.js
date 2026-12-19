@@ -520,6 +520,9 @@ export function prop(kind, hx, hy, skin) {
     case 'sugar': put(hx, hy - 3, 7, 4, INK); put(hx + 1, hy - 2, 2, 2, '#f4f4ef'); put(hx + 4, hy - 2, 2, 2, '#f4f4ef'); break;
     case 'multimeter': put(hx, hy - 8, 7, 10, INK); put(hx + 1, hy - 7, 5, 8, '#f2c230'); put(hx + 1, hy - 7, 5, 3, '#b9d6b0'); put(hx + 2, hy - 2, 3, 2, INK); put(hx + 7, hy, 4, 1, '#d94141'); put(hx + 7, hy + 2, 5, 1, '#23262d'); break;
     case 'crumbs': put(hx + 1, hy - 1, 2, 1, '#c08a52'); put(hx + 4, hy + 1, 1, 1, '#9a6a3a'); put(hx + 2, hy + 4, 1, 1, '#c08a52'); put(hx + 5, hy + 6, 1, 1, '#c08a52'); break;
+    // the courier's hand scanner: grey grip, a small green screen, and the red
+    // line it reads a label with
+    case 'scanner': put(hx, hy - 4, 4, 7, INK); put(hx + 1, hy - 3, 2, 2, '#8fd9a8'); put(hx + 1, hy - 1, 2, 3, '#4a4f5a'); put(hx + 2, hy - 7, 6, 4, INK); put(hx + 3, hy - 6, 4, 2, '#f2c230'); put(hx + 8, hy - 6, 5, 1, 'rgba(255,64,64,0.8)'); put(hx + 13, hy - 7, 1, 3, 'rgba(255,64,64,0.55)'); break;
     case 'torch': put(hx, hy - 2, 6, 4, INK); put(hx + 1, hy - 1, 3, 2, '#4a4f5a'); put(hx + 4, hy - 1, 1, 2, '#fff2b0'); put(hx + 7, hy - 2, 4, 1, 'rgba(255,242,176,0.7)'); put(hx + 7, hy, 6, 1, 'rgba(255,242,176,0.7)'); put(hx + 7, hy + 2, 4, 1, 'rgba(255,242,176,0.7)'); break;
     case 'cake': put(hx - 4, hy - 7, 12, 9, INK); put(hx - 3, hy - 4, 10, 5, '#f4efe1'); put(hx - 3, hy - 4, 10, 1, '#f08fb8'); put(hx + 2, hy - 7, 1, 3, '#f2c230'); put(hx + 2, hy - 8, 1, 1, '#ff8a3a'); break;
   }
@@ -699,6 +702,14 @@ export function drawChar(c, t) {
   if (c.id === 'kevin' && !crawls) grid(HOOD, pal, x - 7, U - 22);
   // the keys at the belt drop a pixel as each foot lands
   if (c.keys && !crawls) { const jg = moving && frame % (WALK.length / 2) < 2 ? 1 : 0; put(x - 6, U - 12 + jg, 3, 4, INK); put(x - 5, U - 11 + jg, 1, 2, '#d4b24a'); }
+  // the technician's tool belt over the overalls: the hammer swinging at the
+  // back, the pouch in front with a screwdriver's red handle in it
+  if (c.belt && !crawls) {
+    const jg = moving && frame % (WALK.length / 2) < 2 ? 1 : 0;
+    put(x - 5, U - 12, 11, 2, INK); put(x - 5, U - 12, 11, 1, '#6b4a2f'); put(x - 1, U - 12, 2, 1, '#c9cfd6');
+    put(x - 7, U - 12, 2, 6 + jg, INK); put(x - 7, U - 11, 1, 4 + jg, '#8a5a2c'); put(x - 9, U - 7 + jg, 5, 3, INK); put(x - 8, U - 6 + jg, 3, 1, '#5c6474');
+    put(x + 2, U - 11, 5, 5, INK); put(x + 3, U - 10, 3, 3, '#4a311d'); put(x + 4, U - 14, 2, 3, INK); put(x + 4, U - 13, 1, 2, '#d94141');
+  }
   const down = c.pose === 'sleep' ? 4 : 0, fwd = c.pose === 'sleep' ? 2 : 0;
   const hl = x - 7 + fwd + (crawls ? 6 : 0), ht = (crawls ? Y - 25 : U - 33) + down + (c.pose === 'nod' && Math.sin(t * DANCE_BEAT) > 0 ? 1 : 0);
   grid(HEAD, pal, hl, ht, tint);

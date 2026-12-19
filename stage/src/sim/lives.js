@@ -1,17 +1,19 @@
 import { rng } from '../core/util.js';
 import { hooks } from '../core/hooks.js';
 import { CH, HELD, S, env } from './state.js';
+import { emote, run } from './life.js';
 import { GALA } from './gala.js';
 import { SCENE } from './scene.js';
 import { WEATHER } from './weather.js';
 import { PLACES } from './places.js';
 import { DAYTIME, HOUSE, STAIR_PEOPLE, goUp, nextCall } from './offstage.js';
-import { EVERY, WALKERS_MOST, atLeisure, begin, heldNow, seen, spotFree, walkersOnFloor } from './everyday.js';
+import { EVERY, WALKERS_MOST, atLeisure, begin, heldNow, seen, spotFree, stepsFor, walkersOnFloor } from './everyday.js';
 import { GOINGS, goingWants } from './goings.js';
 import { ROUNDS, TODAY, allGuests, deedSteps, guestFigure, homeSteps, leaveSteps } from './guests.js';
 import { DAY, elevBroken } from '../week/calendar.js';
 import { kindOf, open } from './unlock.js';
 import { LIVES } from '../lives/index.js';
+import { LAMP_MORNING, LAMP_WEEK } from '../lives/egon.js';
 import { GUEST_LIVES } from '../lives/guests.js';
 
 // Everybody's own day (stage/EIGENLEBEN.md in the working copy).
@@ -44,7 +46,10 @@ import { GUEST_LIVES } from '../lives/guests.js';
 //   rituals    once a day in a window of the game's minutes, `at: [from, to]`
 //   habits     drawn by weight when they have nothing to do
 //   visits     what brings them up to the IT floor, in place of VISITS
-// and every one of the last three is
+//   trips      for the IT floor's own: what takes them off it for a while,
+//              `floor` where it goes, `steps` what the house's figure does
+//              there, `back` what they do on coming up again (tickTrip)
+// and every one of the last four is
 //   { name, at, days, open, place, floor, w, again, where, steps }
 // `at` the game's minutes it may begin in, `days` the weekdays (0 Monday);
 // `place` has to be free, `floor` is where they have to be for a habit;
@@ -54,7 +59,7 @@ import { GUEST_LIVES } from '../lives/guests.js';
 // another floor that is played on the IT floor; `steps` is the everyday's
 // steps (sim/everyday.js stepsFor), or a function of the tools below.
 
-export const LIFE = { on: false, clock: 0, done: {}, next: {}, log: [], jumping: false, observed: new Set() };
+export const LIFE = { on: false, clock: 0, done: {}, next: {}, log: [], jumping: false, observed: new Set(), cues: {} };
 let lifeDice = rng(1), dayKey = -1, dayTimes = {};
 export const lifeSeed = everySeed => (everySeed ^ 0x2545f491) >>> 0;
 const spell = (a, b) => a + lifeDice() * (b - a);
@@ -73,13 +78,128 @@ export const lifeTools = {
   get vanComing() { return GOINGS.post?.van.step === 'in'; },
   /** Whether a thing a decision left is drawn just now (render/marks.js). */
   shows: name => !!hooks.thingShown?.(name),
+  /** A step that notes the game's minute under `name` in LIFE.cues, for a
+   *  picture that answers it (render/animals.js: the cat's saucer). Kept for
+   *  the day; a cue nobody reads is a deed that shows nothing more. */
+  cue: name => ['do', () => { LIFE.cues[name] = env.time; }],
+  uncue: name => ['do', () => { delete LIFE.cues[name]; }],
+  // down by the floor in one of the low ways (LOWS in art/figures.js:
+  // 'kneel', 'crouch' ...) and up again; for the house's figures, whose
+  // steps have no word for it
+  low: kind => ['do', p => { p.sit = true; p.ground = kind; }],
+  rise: ['do', p => { p.sit = false; p.ground = false; p.pose = 'idle'; }],
+  /** A step: the first of `who` (the IT floor's own, the dog among them) who
+   *  is there shows `kind` - a call across the floor, a head turned. Nobody
+   *  there, nothing shown. */
+  bubble: (who, kind) => ['do', () => { const c = [who].flat().map(id => CH[id]).find(c => c?.visible && !c.off && !c.inElev && !c.upstairs); if (c) emote(c, kind, 1.8); }],
 };
+
+/** The line of the IT floor's routine (sim/life.js ROUTINE) a life plays in
+ *  its place today: Egon's lamp as a week (lives/egon.js LAMP_WEEK). Asked by
+ *  sim/loop.js schedule through hooks.routineFor, which only src/embed.js
+ *  sets; null keeps the recorded line. */
+export function lifeRoutine(c, at) {
+  const w = LAMP_WEEK[c.id];
+  if (!LIFE.on || !w || w.at !== at) return null;
+  const steps = w.days[DAY]?.(lifeTools);
+  return steps ? cc => run(cc, steps, w.name) : null;
+}
+/** What a week's line has standing on the IT floor at the day's start
+ *  (lives/egon.js LAMP_MORNING): only if the day begins before the line's
+ *  hour has gone by, or the ladder would wait for a man who is not coming. */
+export function lifeMorning() {
+  for (const [id, days] of Object.entries(LAMP_MORNING)) {
+    const w = LAMP_WEEK[id];
+    if (env.time < w.at + LATE_ROUTINE) for (const name of days[DAY] ?? []) LIFE.cues[name] = env.time;
+  }
+}
+/** How late a routine's line may still begin (sim/loop.js schedule). */
+export const LATE_ROUTINE = 90;
+
+/** Where the dog wants to be for one of the lives (hooks.petWants, set by
+ *  src/embed.js and asked by week/week.js petLife, so the recorded days never
+ *  see it): in front of the IT floor's microwave while Bernd from sales warms
+ *  his fish there, and until he goes (stage/EIGENLEBEN.md Part D). The
+ *  secret dog still hides from the boss first. */
+export const DOG_FISH = { x: 194, y: 129, near: 16 };
+export function petWants() {
+  if (!LIFE.on) return null;
+  const b = guestFigure('bernd'), m = PLACES.micro;
+  if (!b?.visible || !b.round || b.on || b.floor !== 'og2' || b.path.length || Math.abs(b.x - m.x) > DOG_FISH.near) return null;
+  return [DOG_FISH.x, DOG_FISH.y, 'sit'];
+}
+
+// ---------- off the IT floor for a while ----------
+// A trip of one of the IT floor's own (stage/EIGENLEBEN.md, Kevin 19 and 20):
+// down the stairs as they would go home, the house's figure walks it on its
+// floor (hooks.tripOf, asked by sim/offstage.js think as they leave), goes
+// up again (goUp), and the IT floor's figure comes out of the stairwell and
+// does `back`. It is asked where a habit is (lifeDeed, whenever they have
+// nothing to do) and goes ahead on `chance`: one an hour at most (`gap` game
+// minutes), never with the routine due within `clear`, and the routine
+// waits while one is under way (hooks.routineHeld, sim/loop.js schedule) -
+// or a line of it would walk the figure the house has not given back.
+// Whatever brings them back first (a scene, a jump) ends the trip; `most`
+// seconds of the stage's own end it in any case.
+export const TRIP = { gap: 60, clear: 15, chance: 0.2, most: 240 };
+function startTrip(id, life, w) {
+  if (LIFE.trip || SCENE.id || HELD.power || GALA.on || env.time - LIFE.lastTrip < TRIP.gap || nextCall(id) - env.time <= TRIP.clear) return false;
+  // `often`: on what share of the days a trip happens at all, rolled once a day
+  const d = pick(id, life.trips.filter(d => openNow(id, d) && (LIFE.today[`${id}:${d.name}`] ??= lifeDice() < (d.often ?? 1)) && (!d.place || spotFree(d.place, id))));
+  if (!d || lifeDice() > TRIP.chance) return false;
+  const way = STAIR_PEOPLE.has(id) ? 'stairs' : 'elev';
+  if (!run(w.p, [['stand'], ['prop', null], ['go', way], [`${way}In`]], 'everyday')) return false;
+  LIFE.trip = { id, d, state: 'leaving', since: LIFE.clock };
+  LIFE.lastTrip = env.time;
+  LIFE.done[`${id}:${d.name}`] = env.time;
+  LIFE.log.push([LIFE.clock, id, d.name, env.time]);
+  return true;
+}
+/** Where the house's figure goes instead of home (hooks.tripOf): the trip's
+ *  floor and its plan from where the stairs leave it. */
+export function tripOf(p) {
+  const tr = LIFE.trip;
+  if (!LIFE.on || tr?.id !== p.id || tr.state !== 'leaving') return null;
+  tr.state = 'away';
+  const d = tr.d, look = ['do', () => lookHere(p.id, { ...d, ritual: true }, { floor: d.floor, p })];
+  return { floor: d.floor, plan: there => [...stepsFor(p.id, false, d.floor, [look, ...stepsOf(p.id, d)]), ...goUp(there)] };
+}
+/** The routine waits for a trip under way (hooks.routineHeld). */
+export const routineHeld = c => LIFE.on && LIFE.trip?.id === c.id;
+function tickTrip() {
+  const tr = LIFE.trip;
+  if (!tr) return;
+  const c = CH[tr.id], p = HOUSE[tr.id], back = () => LIFE.trip = null;
+  // the evening, or a mode that is not the day: nothing to come back to
+  if (!c || !p || GALA.on || S.mode !== 'life') return back();
+  const off = c.off || !c.visible;
+  // the walk to the stairs taken from him (a scene, the end of the day)
+  if (tr.state === 'leaving') { if (!off && !c.act) back(); return; }
+  // brought back by something else: a scene, a jump's arrival
+  if (!off) return back();
+  if (p.state === 'scene') { tr.taken = true; return; }
+  if (p.state === 'gone' || p.state === 'out') return back();
+  if (p.state === 'up' && !c.act && !SCENE.returns.some(r => r.id === tr.id)) {
+    const steps = tr.taken ? [['home']] : typeof tr.d.back === 'function' ? tr.d.back(lifeTools) : tr.d.back ?? [['home']];
+    const way = STAIR_PEOPLE.has(tr.id) ? 'stairs' : 'elev';
+    if (run(c, [[`${way}Out`], ...stepsFor(tr.id, true, 'og2', steps)], 'everyday')) back();
+    return;
+  }
+  // a scene that let him go walks him out of the house, and a deed that
+  // outlasts its time is cut short: up to the IT floor now
+  const up = p.plan.some(st => st[0] === 'hide' && st[1] === 'up');
+  if (p.state === 'free' && !up && (tr.taken || LIFE.clock - tr.since > TRIP.most)) { tr.taken = true; p.plan = goUp(p); }
+  if (LIFE.clock - tr.since > 2 * TRIP.most) {
+    // whatever holds the house's figure: he is back at his desk, and the house lets go of its copy
+    if (run(c, [[`${STAIR_PEOPLE.has(tr.id) ? 'stairs' : 'elev'}Out`], ...stepsFor(tr.id, true, 'og2', [['home']])], 'everyday')) back();
+  }
+}
 
 /** A new day in the game. `observed` is what the player has already
  *  watched them do (the archive's list): the tour looks at the rest first. */
 export function resetLives(seed, observed = []) {
   lifeDice = rng(seed);
-  Object.assign(LIFE, { on: true, clock: 0, done: {}, next: {}, log: [], jumping: false, observed: new Set(observed) });
+  Object.assign(LIFE, { on: true, clock: 0, done: {}, next: {}, log: [], jumping: false, observed: new Set(observed), cues: {}, trip: null, lastTrip: -1e9, today: {} });
   dayKey = -1;
   planGuests();
 }
@@ -130,7 +250,9 @@ function start(id, d, w) {
  *  of their habits, or false and the everyday's menu decides. */
 export function lifeDeed(id, w) {
   const life = LIVES[id];
-  if (!LIFE.on || LIFE.jumping || !life?.habits || goingWants(id) || lifeDice() > (life.share ?? 0.55)) return false;
+  if (!LIFE.on || LIFE.jumping || goingWants(id)) return false;
+  if (w.own && life?.trips && startTrip(id, life, w)) return true;
+  if (!life?.habits || lifeDice() > (life.share ?? 0.55)) return false;
   const pool = life.habits.filter(h => openNow(id, h) && (!h.place || spotFree(h.place, id)) && (!h.floor || h.floor === w.floor));
   const h = pick(id, pool);
   return !!h && start(id, h, w);
@@ -199,6 +321,7 @@ export const cupOf = id => LIVES[id]?.cup;
 export function tickLives(dt) {
   if (!LIFE.on) return;
   LIFE.clock += dt;
+  tickTrip();
   // no lighting phase here: a ritual's window is its own, and people arrive
   // before the day's light and leave after it (Elster at 7:38, Gabi at 17:00)
   if (GALA.on || S.mode !== 'life' || env.clock !== 'game' || SCENE.id || HELD.power) return;
@@ -371,7 +494,7 @@ export function observe(key) {
 export function bookOfLife(id) {
   const life = LIVES[id];
   if (!life) return [];
-  return [...(life.rituals ?? []), ...(life.habits ?? []), ...(life.visits ?? [])]
+  return [...(life.rituals ?? []), ...(life.habits ?? []), ...(life.visits ?? []), ...(life.trips ?? [])]
     .filter(d => !d.quiet)
     .map(d => ({ key: lifeKey(id, d.name), kind: kindOf(d.open) }));
 }

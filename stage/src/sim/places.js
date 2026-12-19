@@ -132,6 +132,8 @@ Object.assign(PLACES, {
   // 3rd floor: open-plan office and the renovation
   openSeat1: placeAt('og3', 30, 132), openSeat2: placeAt('og3', 112, 132), openSeat3: placeAt('og3', 194, 132), besideFreeDesk: placeAt('og3', 172, 134), eastSeat1: placeAt('og3', 556, 132), eastSeat2: placeAt('og3', 638, 132),
   oldCopier: placeAt('og3', 716, 124), renovation: placeAt('og3', 832, 132),
+  // in front of the dead snack machine at the back of the renovation (art/floors.js RENO.snack, 24 wide): Kevin's Club
+  snackFront: placeAt('og3', 851, 127),
   // the corridor's network cabinet and the armchair beside it (MIND in art/furniture.js)
   mindCorner: placeAt('og3', 388, 132),
   // 1st floor: marketing, meeting room, accounts, sales
@@ -145,6 +147,9 @@ Object.assign(PLACES, {
   // the canteen's door to the courtyard, in the middle of it (art/furniture.js PATIO)
   patioDoor: placeAt('eg', 277, 128),
   gabiSeat: placeAt('eg', 420, 124), receptionDesk: placeAt('eg', 420, 142), waiting: placeAt('eg', 500, 128),
+  // place 2, right beside the boss's, in the gap before Müller's (call_diskret_3;
+  // its scene has Kevin stand there): the middle of the small car, y its wheels
+  parkingTwo: placeAt('eg', 745, 150),
   entrance: placeAt('eg', 540, 132), parkingCeo: placeAt('eg', 690, 150), parking: placeAt('eg', 800, 148), barrier: placeAt('eg', 884, 140),
   // basement: workshop, server room, archive
   workbench: placeAt('ug', 72, 124), egonSeat: placeAt('ug', 156, 130), fuseBox: placeAt('ug', 392, 122), serverDoor: placeAt('ug', 534, 126), racks: placeAt('ug', 600, 124), rackFront: placeAt('ug', 640, 132),

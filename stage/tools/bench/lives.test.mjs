@@ -59,7 +59,7 @@ check('the art and the game were read', () => assert.ok(POSES.size > 30 && PROPS
   `${POSES.size} ${PROPS.size} ${FACES.size} ${events.de.size} ${flags.size} ${BADGES.size} ${SPOTS.de.size}`));
 
 // every deed of every life, with the steps it writes out
-const KINDS = ['rituals', 'habits', 'visits'];
+const KINDS = ['rituals', 'habits', 'visits', 'trips'];
 const deeds = Object.values(LIVES).flatMap(l => KINDS.flatMap(kind => (l[kind] ?? []).map(d => ({ id: l.id, kind, d, at: `${l.id}.${kind}.${d.name}` }))));
 const tools = { ...lifeTools, spell: (lo) => lo, oneOf: list => list[0], chance: () => true, rain: false, time: 600 };
 const written = (d, rain = false) => typeof d.steps === 'function' ? d.steps({ ...tools, rain }) : d.steps;
@@ -364,6 +364,185 @@ check('a going that is due keeps its person: no habit takes him from his desk th
     assert.ok(free, 'no habit with nothing due either, so the half above proves nothing');
   } finally { LIVES.egon.habits = own; }
 });
+
+// Egon's corridor lamp as a week (lives/egon.js LAMP_WEEK): the recorded days
+// fix it every morning, the game's week takes till Thursday
+{
+  const { W } = await import('../../src/sim/state.js');
+  const { log } = await import('../../src/sim/life.js');
+  const { LAMP_WEEK, LAMP_MORNING, LEAN } = await import('../../src/lives/egon.js');
+  const { lifeRoutine } = await import('../../src/sim/lives.js');
+  const LIFE_SRC = readFileSync(new URL('../../src/sim/life.js', import.meta.url), 'utf8');
+  const FLOOR_STEPS = new Set([...LIFE_SRC.slice(LIFE_SRC.indexOf('export function nextStep'), LIFE_SRC.indexOf('// arriving and leaving')).matchAll(/case '(\w+)'/g)].map(m => m[1]));
+  check('the lamp\'s week is written in the floor\'s own words, at a line of the floor\'s routine, with its lines in both languages', () => {
+    assert.ok(FLOOR_STEPS.has('stairsOut') && FLOOR_STEPS.has('lift') && FLOOR_STEPS.size > 15, [...FLOOR_STEPS].join(' '));
+    const bad = [];
+    for (const [id, w] of Object.entries(LAMP_WEEK)) {
+      if (!ROUTINE[id]?.some(([t]) => t === w.at)) bad.push(`${id} has no routine line at ${w.at}`);
+      assert.equal(w.days.length, 5, 'a step list for every weekday');
+      w.days.forEach((f, d) => {
+        for (const [k, a, b] of f(tools)) {
+          if (!FLOOR_STEPS.has(k)) bad.push(`${d} step ${k}`);
+          if (k === 'go' && typeof a === 'string' && !SP[a] && !PLACES[a]) bad.push(`${d} place ${a}`);
+          if (k === 'pose' && !POSES.has(a)) bad.push(`${d} pose ${a}`);
+          if ((k === 'pose' && b) || (k === 'prop' && a)) { const p = k === 'prop' ? a : b; if (!PROPS.has(p)) bad.push(`${d} prop ${p}`); }
+          if (k === 'emote' && !FACES.has(a)) bad.push(`${d} face ${a}`);
+          if (k === 'note' && (!de[a] || !en[a])) bad.push(`${d} line ${a}`);
+        }
+      });
+    }
+    for (const [id, days] of Object.entries(LAMP_MORNING)) if (!LAMP_WEEK[id]) bad.push(`${id} stands something in the morning without a week`);
+    assert.deepEqual(bad, []);
+    // between the noticeboard and the copier, off the ways
+    assert.ok(LEAN.x > 380 && LEAN.x < 400 && LEAN.y < 124, JSON.stringify(LEAN));
+  });
+  check('Egon\'s corridor lamp: looked at, written down, the ladder, fixed for good, and flickering again', () => {
+    const got = [];
+    for (let d = 1; d <= 5; d++) {
+      gameStage.startDay({ dayIndex: d, career: CAREERS.fresh });
+      gameStage.values({ l: 20, a: 20, b: 20, rep: {} });
+      const leansAtDawn = LIFE.cues.ladderLeans != null;
+      jumpStage(Math.max(0, 600 - env.time));
+      const mark = log.length ? log[0] : null;
+      while (env.time < 660) { watchStage(null); watchStage({ who: 'egon' }); run(280); }
+      const lines = []; for (const e of log) { if (e === mark) break; if (e.key.startsWith('routine.egon.lamp') || e.key === 'routine.egon.ladder') lines.unshift(e.key.slice('routine.egon.'.length)); }
+      const noon = { flicker: W.flicker, leans: LIFE.cues.ladderLeans != null, ladder: W.ladder };
+      jumpStage(1000 - env.time);
+      got.push({ d, leansAtDawn, ...noon, lines: lines.join(' '), evening: W.flicker });
+      watchStage(null);
+    }
+    assert.deepEqual(got, [
+      { d: 1, leansAtDawn: false, flicker: true, leans: false, ladder: false, lines: 'lamp_look', evening: true },
+      { d: 2, leansAtDawn: false, flicker: true, leans: false, ladder: false, lines: 'lamp_note', evening: true },
+      { d: 3, leansAtDawn: false, flicker: true, leans: true, ladder: false, lines: 'lamp_ladder', evening: true },
+      { d: 4, leansAtDawn: true, flicker: false, leans: false, ladder: false, lines: 'lamp_climbs lamp_fixed', evening: false },
+      { d: 5, leansAtDawn: false, flicker: true, leans: false, ladder: false, lines: 'lamp_again', evening: true },
+    ]);
+  });
+  check('outside the game the routine keeps its recorded line', () => {
+    const was = LIFE.on;
+    try { LIFE.on = false; assert.equal(lifeRoutine(CH.egon, 610), null); LIFE.on = true; assert.equal(typeof lifeRoutine(CH.egon, 610), 'function'); assert.equal(lifeRoutine(CH.egon, 690), null); }
+    finally { LIFE.on = was; }
+  });
+}
+
+// Off the IT floor for a while (lives/<id>.js `trips`, sim/lives.js startTrip):
+// down the stairs, the house's figure walks it, and back up to the desk
+console.log('\nOff the IT floor for a while');
+{
+  const { TRIP, routineHeld } = await import('../../src/sim/lives.js');
+  const { SCHED, schedule } = await import('../../src/sim/loop.js');
+  const LIFE_SRC = readFileSync(new URL('../../src/sim/life.js', import.meta.url), 'utf8');
+  const FLOOR_STEPS = new Set([...LIFE_SRC.slice(LIFE_SRC.indexOf('export function nextStep'), LIFE_SRC.indexOf('// arriving and leaving')).matchAll(/case '(\w+)'/g)].map(m => m[1]));
+  const trips = Object.values(LIVES).flatMap(l => (l.trips ?? []).map(d => ({ id: l.id, d, at: `${l.id}.trips.${d.name}` })));
+  check('a trip is one of the IT floor\'s own, to a place on the floor it names, never with the radar up, and back in the floor\'s words', () => {
+    assert.ok(trips.length >= 2, `${trips.length} trips`);
+    const bad = [];
+    for (const { id, d, at } of trips) {
+      if (!CH[id]) bad.push(`${at}: not of the IT floor`);
+      const q = PLACES[d.place];
+      if (!q || q.floor !== d.floor || d.floor === 'og2') bad.push(`${at}: ${d.place} is not on ${d.floor}`);
+      // the boss's radar: the line in stage/EIGENLEBEN.md, held in the trip's own condition
+      if (d.open?.vals?.b?.[0] !== '<=' || !(d.open.vals.b[1] <= 60)) bad.push(`${at}: goes with the radar up`);
+      if (!(d.often > 0 && d.often <= 1)) bad.push(`${at}: often ${d.often}`);
+      if (!(d.at?.length === 2 && d.at[0] < d.at[1])) bad.push(`${at}: hours ${d.at}`);
+      for (const [k, u, v] of typeof d.back === 'function' ? d.back(tools) : d.back ?? []) {
+        if (!STEP_KINDS.has(k) && !FLOOR_STEPS.has(k)) bad.push(`${at} back step ${k}`);
+        if (k === 'go' && !SP[u]) bad.push(`${at} back goes to ${u}`);
+        if (k === 'hands' && !POSES.has(u)) bad.push(`${at} back pose ${u}`);
+        if ((k === 'hands' && typeof v === 'string' && !PROPS.has(v)) || (k === 'prop' && u && !PROPS.has(u))) bad.push(`${at} back holds ${k === 'prop' ? u : v}`);
+      }
+    }
+    assert.deepEqual(bad, []);
+  });
+
+  /** A weekday with Kevin's trips open and the day's share of them rolled
+   *  as `on` says, every chance taken: followed from `from` to `until`. */
+  function tripDay(d, on, [from, until], b = 20) {
+    gameStage.startDay({ dayIndex: d, career: CAREERS.all, answers: [{ id: 'call_diskret_3', k: 2, ago: d > 1 ? 1 : 0 }] });
+    gameStage.values({ l: 20, a: 20, b, rep: {} });
+    Object.assign(LIFE.today, { 'kevin:club': on.includes('club'), 'kevin:car': on.includes('car') });
+    const seen = { club: false, crouch: false, car: false, wash: false, heldOff: true, back: 0, offFloor: false };
+    let away = null;
+    const each = () => {
+      const c = CH.kevin, p = HOUSE.kevin, tr = LIFE.trip;
+      if (tr) { away ??= tr.d.name; if (c.off && !routineHeld(c)) seen.heldOff = false; if (c.off) seen.offFloor = true; }
+      if (p.visible && p.floor === 'og3' && Math.abs(p.x - PLACES.snackFront.x) < 6) { seen.club = true; if (p.ground === 'crouch') seen.crouch = true; }
+      if (p.visible && p.floor === 'eg' && Math.abs(p.x - PLACES.parkingTwo.x) < 24 && p.y > 154) { seen.car = true; if (p.pose === 'wash' && p.prop === 'towel') seen.wash = true; }
+      if (!tr && away && c.visible && !c.off) { seen.back++; away = null; }
+    };
+    const mark = LIFE.log.length, chance = TRIP.chance;
+    try {
+      TRIP.chance = 1;
+      jumpStage(Math.max(0, from - env.time));
+      while (env.time < until) { watchStage(null); watchStage({ who: 'kevin' }); run(140, each); }
+      // and home: the last one comes back
+      for (let i = 0; i < 6 && LIFE.trip; i++) { watchStage(null); watchStage({ who: 'kevin' }); run(60, each); }
+    } finally { TRIP.chance = chance; watchStage(null); }
+    const went = LIFE.log.slice(mark).filter(([, id, name]) => id === 'kevin' && (name === 'club' || name === 'car'));
+    return { went, seen };
+  }
+  const club = tripDay(2, ['club'], [600, 660]), car = tripDay(3, ['car'], [765, 800]);
+  check('Kevin goes to the Club, crouches at C4, and comes back up to his desk', () => {
+    assert.deepEqual(club.went.map(e => e[2]), ['club'], JSON.stringify(club.went));
+    assert.ok(club.seen.offFloor && club.seen.club && club.seen.crouch && club.seen.back === 1, JSON.stringify(club.seen));
+  });
+  check('the day after the permit he polishes his car on place 2, and comes back up', () => {
+    assert.deepEqual(car.went.map(e => e[2]), ['car'], JSON.stringify(car.went));
+    assert.ok(car.seen.offFloor && car.seen.car && car.seen.wash && car.seen.back === 1, JSON.stringify(car.seen));
+    // on the answer's own day the car is not there yet
+    assert.deepEqual(tripDay(1, ['car'], [765, 800]).went, []);
+  });
+  check('the routine waits while he is off the floor, in both trips', () => {
+    for (const x of [club, car]) assert.ok(x.seen.heldOff, 'a routine line free to run while he was away');
+  });
+  // asked directly: the run's two trips lie hours apart and would never meet the gap
+  const w = { p: CH.kevin, floor: 'og2', own: true };
+  /** At 13:00 on a Thursday, both trips open and rolled in, every chance taken. */
+  function atOne() {
+    gameStage.startDay({ dayIndex: 4, career: CAREERS.all, answers: [{ id: 'call_diskret_3', k: 2, ago: 1 }] });
+    gameStage.values({ l: 20, a: 20, b: 20, rep: {} });
+    jumpStage(780 - env.time);
+    Object.assign(LIFE.today, { 'kevin:club': true, 'kevin:car': true });
+    CH.kevin.act = null; LIFE.trip = null;
+  }
+  check('one trip an hour at most', () => {
+    const chance = TRIP.chance;
+    try {
+      TRIP.chance = 1; atOne();
+      LIFE.lastTrip = env.time - TRIP.gap + 5; lifeDeed('kevin', w);
+      assert.equal(LIFE.trip, null, 'a trip within the hour');
+      LIFE.lastTrip = env.time - TRIP.gap - 1; CH.kevin.act = null; lifeDeed('kevin', w);
+      assert.ok(LIFE.trip, 'no trip after the hour');
+    } finally { TRIP.chance = chance; LIFE.trip = null; CH.kevin.act = null; }
+  });
+  check('the routine\'s line waits for the trip, and runs once he is back (sim/loop.js schedule)', () => {
+    atOne();
+    const s = SCHED.find(q => q.c.id === 'kevin'), at = s.list.findIndex(([t]) => t === 800);
+    assert.ok(at >= 0, 'his line at 13:20');
+    s.i = at; env.time = 801; CH.kevin.act = null;
+    LIFE.trip = { id: 'kevin', d: LIVES.kevin.trips[0], state: 'away', since: LIFE.clock };
+    schedule(); assert.equal(s.i, at, 'the line ran while he was away');
+    LIFE.trip = null; schedule(); assert.equal(s.i, at + 1, 'the line did not run once he was back');
+  });
+  check('a trip happens on its share of the days, rolled once a day', () => {
+    // no chance taken, so no trip starts and every ask comes to the roll
+    const chance = TRIP.chance;
+    try {
+      TRIP.chance = 0;
+      gameStage.startDay({ dayIndex: 2, career: CAREERS.all, answers: [] });
+      jumpStage(600 - env.time);
+      const got = [];
+      for (let i = 0; i < 40; i++) { CH.kevin.act = null; LIFE.lastTrip = -1e9; lifeDeed('kevin', w); got.push(LIFE.today['kevin:club']); }
+      assert.equal(LIFE.trip, null, 'a trip without its chance');
+      assert.equal(typeof got[0], 'boolean', 'the club was rolled');
+      assert.deepEqual([...new Set(got)], [got[0]], 'rolled again the same day');
+    } finally { TRIP.chance = chance; CH.kevin.act = null; LIFE.trip = null; }
+  });
+  check('no trip with the boss\'s radar over 60', () => {
+    assert.deepEqual(tripDay(5, ['club', 'car'], [600, 700], 80).went, []);
+  });
+}
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
 process.exitCode = failures ? 1 : 0;

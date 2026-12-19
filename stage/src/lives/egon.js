@@ -11,6 +11,8 @@
 // workbench), the corridor with the fuse box, the server room behind the
 // door, the archive at the end. The IT floor sees him on visits.
 
+import { W } from '../sim/state.js';
+
 const sip = t => [['hands', 'drink', 'thermos'], ['wait', t.spell(1.8, 2.6)], ['hands', 'idle', 'thermos'], ['wait', t.spell(3, 6)]];
 
 export default {
@@ -130,3 +132,38 @@ function smoke(t) {
     ['hands', 'tinker', 'cigarette'], ['wait', 0.9], ['hands', 'drink', 'cigarette'], ['wait', 1.4], ['hands', rain ? 'shiver' : 'idle', 'cigarette'], ['wait', t.spell(6, 10)],
     ['hands', 'drink', 'cigarette'], ['wait', 1.2], ['hands', rain ? 'shiver' : 'idle', 'cigarette'], ['wait', t.spell(5, 9)], ['hands', 'drink', 'cigarette'], ['wait', 1], ['hands', 'idle', null], ['home']];
 }
+
+// ---------- the corridor lamp on the IT floor, as a week ----------
+// On the recorded days he fixes it every morning at 10:10 (sim/life.js
+// ROUTINE) and it flickers again from 15:05. In the game it takes him the
+// week: on Monday he looks up at it, on Tuesday it goes into his book, on
+// Wednesday the ladder leans against the wall, on Thursday he fixes it and
+// it stays fixed, and on Friday it flickers again and he nods at it. The
+// floor's own step words (sim/life.js nextStep), run in place of the
+// routine's line by sim/lives.js lifeRoutine; `t` are the lives' tools.
+/** Where the ladder leans from Wednesday until he climbs it: against the
+ *  wall between the noticeboard and the copier (render/live.js draws it). */
+export const LEAN = { x: 393, y: 121, top: 92 };
+const toLamp = [['stairsOut'], ['go', 'ladder'], ['face', 1]];
+const back = [['pose', 'idle', null], ['go', 'stairs'], ['stairsIn']];
+export const LAMP_WEEK = {
+  egon: { at: 610, name: 'lamp', days: [
+    // Monday: it flickers, and he looks up
+    () => [...toLamp, ['pose', 'look'], ['note', 'routine.egon.lamp_look', 2], ['wait', 3], ['emote', '?', 1.5], ['wait', 2], ...back],
+    // Tuesday: into the book with it
+    () => [...toLamp, ['pose', 'look', 'clipboard'], ['wait', 1.6], ['pose', 'write', 'clipboard'], ['note', 'routine.egon.lamp_note', 2], ['wait', 3.5], ['emote', '...', 1.2], ['wait', 1], ...back],
+    // Wednesday: the ladder, for tomorrow
+    t => [['stairsOut'], ['prop', 'ladder'], ['go', [LEAN.x + 12, LEAN.y + 4]], ['face', -1], ['pose', 'push', 'ladder'], ['wait', 1], t.cue('ladderLeans'), ['prop', null],
+      ['note', 'routine.egon.lamp_ladder', 2], ['pose', 'idle'], ['wait', 1.5], ['emote', 'note', 1.2], ...back],
+    // Thursday: up the ladder that has waited since yesterday, and it stays fixed
+    t => [['stairsOut'], ['go', [LEAN.x + 12, LEAN.y + 4]], ['face', -1], ['pose', 'push'], ['wait', 0.8], t.uncue('ladderLeans'), ['do', () => { W.ladder = true; }],
+      ['note', 'routine.egon.lamp_climbs', 2], ['go', 'ladder'], ['face', 1], ['lift', 13], ['pose', 'reach'], ['wait', 7],
+      ['do', () => { W.flicker = false; W.flickOn = 1; W.flickerBack = true; }], ['emote', 'idea', 1.5], ['pose', 'thumbs'], ['wait', 1.5], ['lift', 0],
+      ['do', () => { W.ladder = false; }], ['note', 'routine.egon.lamp_fixed', 1], ...back],
+    // Friday: it flickers again
+    () => [...toLamp, ['pose', 'look'], ['wait', 2.4], ['note', 'routine.egon.lamp_again', 2], ['pose', 'nod'], ['emote', 'note', 1.6], ['wait', 2], ...back],
+  ] },
+};
+/** What stands on the IT floor before anybody comes, for the week's line
+ *  (src/embed.js startDay): on Thursday the ladder still leans there. */
+export const LAMP_MORNING = { egon: { 3: ['ladderLeans'] } };

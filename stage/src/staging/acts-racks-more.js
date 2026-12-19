@@ -678,7 +678,7 @@ export const ACTS_RACKS_MORE = worded({
   srv_marder_4: {
     things: [VENT(), thing('trap', 'ug', 628, 142, { cage: true, depth: 142 })], blaschke: 'r cheer .0.3 idle look .0.6 ~point say:0.6 show/zwieback .0.5 idle/- nod .0.4 again', m: 'l look ? .0.5 cheer .0.4 idle nod .0.5 again',
     after: {
-      0: { things: [VENT({ open: true, lasts: 2 }), VENT({ caged: true, late: 2 })], m: 'l look .0.8 cross .0.8 nod heart .0.6 ! look', blaschke: 'r =18 cheer/box .0.5 push/zwieback .0.4 tinker/driver .0.6 =0 idle/- ~point say:0.6 =18 push .0.15 idle .0.15 push .0.15 idle ... .0.6' },
+      0: { things: [VENT({ open: true, lasts: 2 }), VENT({ trap: true, late: 2 })], m: 'l look .0.8 cross .0.8 nod heart .0.6 ! look', blaschke: 'r =18 cheer/box .0.5 push/zwieback .0.4 tinker/driver .0.6 =0 idle/- ~point say:0.6 =18 push .0.15 idle .0.15 push .0.15 idle ... .0.6' },
       1: { m: 'l ? ~point say:0.4 .0.8 ! .0.4 scratch sweat sad', blaschke: 'r ~show say:0.6 ~shrug say:0.6 cross nod' },
       2: { m: 'l look .0.5 write/paper .0.6 look/paper .0.4 nod/paper .0.4 write/paper .0.6 ~thumbs/paper', blaschke: 'r show/zwieback say:0.6 ~point/zwieback .0.4 push/zwieback .0.3 cheer/- say:0.5 ~show say:0.5 note ~thumbs' }
     }

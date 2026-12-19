@@ -89,6 +89,9 @@ export function petLife(dt) {
   const secret = has('path_dog_secret');
   if (secret && wichtigNear() && !d.hiding) { d.hiding = true; petGo(716, 133, 'sleep', x => { x.under = true; }); if (!TR.seen.hide) { TR.seen.hide = true; note('pet.hides', 716, 2, 'dog'); } return; }
   if (!wichtigNear()) d.hiding = false;
+  // what the game's lives ask of him (sim/lives.js petWants; never on the recorded days)
+  const want = d.hiding ? null : hooks.petWants?.(d);
+  if (want) { if (!d.path.length && (Math.abs(d.x - want[0]) > 1 || d.pose !== want[2])) petGo(...want); return; }
   if (W.smell > 0 && !d.path.length && ROOM(d.x) !== 'kitchen') { petGo(186, 129, 'sit'); if (!TR.seen.fish) { TR.seen.fish = true; note('pet.fish', 186, 2, 'dog'); } return; }
   PET.next -= dt;
   if (PET.next > 0 || d.path.length || d.hiding) return;

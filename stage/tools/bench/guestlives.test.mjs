@@ -375,5 +375,59 @@ check('a sign is joined to the round it names, and a round with none open goes o
   assert.equal(guestRound(G.guestFigure('nightshift'), { at: 1, stops: [] }), null);
 });
 
+{
+  const { hooks } = await import('../../src/core/hooks.js');
+  const { petLife } = await import('../../src/week/week.js');
+  const { W } = await import('../../src/sim/state.js');
+  const { DOG_FISH, petWants } = await import('../../src/sim/lives.js');
+  check('the dog sits before the microwave while Bernd from sales warms his fish there', () => {
+    const b = G.guestFigure('bernd'), d = CH.dog, w = CH.wichtig, m = PLACES.micro, keepB = { ...b }, keepD = { ...d, path: [...d.path] }, keepW = { ...w }, wasOn = LIFE.on, smell = W.smell;
+    try {
+      assert.equal(hooks.petWants, petWants, 'the game hands the dog the lives\' wish (src/embed.js)');
+      // his round to the IT floor's microwave is the one the wish reads
+      const k = G.ROUNDS.bernd.rounds.findIndex(r => r.stops[0][0] === 'micro');
+      assert.ok(k >= 0, 'Bernd has no round to the microwave');
+      const at = G.ROUNDS.bernd.rounds[k].stops[0][4]?.dx ?? 0;
+      LIFE.on = true;
+      Object.assign(b, { visible: true, round: true, on: false, floor: 'og2', x: m.x + at, y: m.y, path: [] });
+      assert.deepEqual(petWants(), [DOG_FISH.x, DOG_FISH.y, 'sit']);
+      assert.ok(Math.abs(DOG_FISH.x - m.x) < 30 && placeNamed('micro').floor === 'og2', 'in front of the microwave');
+      assert.equal((b.path = [{ x: 0, y: 0 }], petWants()), null, 'on his way'); b.path = [];
+      assert.equal((b.x = m.x + 60, petWants()), null, 'elsewhere'); b.x = m.x + at;
+      assert.equal((b.floor = 'og1', petWants()), null, 'on another floor'); b.floor = 'og2';
+      // and the dog goes there - unless he is hiding from the boss
+      Object.assign(d, { visible: true, off: false, x: 412, y: 134, path: [], pose: 'sleep', under: false, hiding: false });
+      petLife(0.05);
+      assert.ok(d.path.length && Math.abs(d.path.at(-1).x - DOG_FISH.x) < 2, `he goes ${JSON.stringify(d.path.at(-1))}`);
+      // the boss on the floor (sim/state.js wichtigNear), the secret dog under
+      // the desk, and no fish in the air (his own nose takes him past the boss)
+      Object.assign(w, { visible: true, off: false, x: 600 }); W.smell = 0;
+      Object.assign(d, { x: 716, y: 133, path: [], pose: 'sleep', under: true, hiding: true });
+      petLife(0.05);
+      assert.equal(d.path.length, 0, 'out from under the desk with the boss about');
+      LIFE.on = false; Object.assign(d, { hiding: false, under: false, x: 412, path: [] });
+      assert.equal(petWants(), null, 'outside the game');
+    } finally { Object.assign(b, keepB); Object.assign(d, keepD); Object.assign(w, keepW); W.smell = smell; LIFE.on = wasOn; }
+  });
+  check('a call for Bernd turns both Bernds round: the one from sales and the dog', () => {
+    const s = GUEST_LIVES.bernd.signs?.find(x => x.name === 'two_bernds');
+    assert.ok(s, 'no sign');
+    assert.deepEqual(s.open, { seen: ['sq_dog_found_2a'] }, 'the dog is called Bernd only on the secret way');
+    assert.equal(G.ROUNDS.bernd.rounds[s.round].stops[0][0], 'micro', 'at his round to the microwave, where the dog sits');
+    const steps = s.steps(lifeTools), dos = steps.filter(st => st[0] === 'do');
+    assert.equal(dos.length, 2, 'a call, and the dog');
+    const was = ['kevin', 'markus', 'chantal', 'dog'].map(id => ({ ...CH[id] }));
+    try {
+      for (const id of ['kevin', 'markus', 'chantal', 'dog']) Object.assign(CH[id], { visible: true, off: false, inElev: false, upstairs: false, emote: null });
+      dos.forEach(st => st[1]({}));
+      assert.deepEqual([CH.kevin.emote, CH.dog.emote], ['!', '?']);
+      assert.ok(steps.some(st => st[0] === 'emote' && st[1] === '?'), 'Bernd turns round too');
+      for (const id of ['kevin', 'markus', 'chantal', 'dog']) Object.assign(CH[id], { visible: false, emote: null });
+      dos.forEach(st => st[1]({}));
+      assert.deepEqual([CH.kevin.emote, CH.dog.emote], [null, null], 'nobody there, nobody calls');
+    } finally { ['kevin', 'markus', 'chantal', 'dog'].forEach((id, i) => Object.assign(CH[id], was[i])); }
+  });
+}
+
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
 process.exitCode = failures ? 1 : 0;

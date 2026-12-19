@@ -25,6 +25,16 @@ export default {
     // closing: the counter wiped
     { name: 'closing', at: [893, 903], place: 'counter',
       steps: t => [['home'], ['hands', 'wash', null], ['wait', t.spell(4, 6)], ['hands', 'cross', null], ['wait', 1.2], ['emote', 'note']] },
+    // a saucer for the house cat, who waits outside the patio door after the
+    // lunch's receipts (render/animals.js draws her, the door and the saucer
+    // by the cues; sim/moments.js CAT_AT_DOOR keeps the car park's cat out of
+    // these minutes). In the rain she sits under the boss's car, and he only
+    // looks out.
+    { name: 'cat_bowl', at: [856, 868], place: 'patioDoor',
+      steps: t => (t.rain
+        ? [['go', 'patioDoor'], ['face', 1], ['hands', 'look', null], ['wait', t.spell(2, 3)], ['emote', '?'], ['wait', 1], ['home']]
+        : [['go', 'patioDoor'], ['face', 1], ['hands', 'idle', 'bowl'], ['wait', 0.8], t.cue('patioOpen'), t.low('kneel'), ['hands', 'reach', 'bowl'], ['wait', 1.4], t.cue('catBowl'),
+          ['hands', 'idle', null], ['wait', t.spell(2, 3)], ['emote', 'heart'], ['wait', 1.2], t.rise, t.cue('patioShut'), ['wait', 0.6], ['home']]) },
   ],
 
   habits: [

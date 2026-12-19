@@ -281,6 +281,14 @@ export const GUEST_LIVES = {
   // cof_falle_spende, srv_bernd_1). Walked out after the betrayal (goneAfter).
   bernd: {
     share: 0.3,
+    signs: [
+      // two answer to the name since the dog got it (sq_dog_found_2a): somebody
+      // of the IT floor calls it across the floor, and both turn round - the
+      // one at the microwave with his fish and the one sitting in front of it
+      // (sim/lives.js petWants has the dog there while he stands at it)
+      { name: 'two_bernds', round: 1, p: 0.6, open: { seen: ['sq_dog_found_2a'] },
+        steps: t => [['wait', 1.5], t.bubble(['kevin', 'markus', 'chantal'], '!'), ['wait', 0.7], ['face', 1], ['emote', '?'], t.bubble('dog', '?'), ['wait', 2.2], ['face', -1], ['wait', 0.6]] },
+    ],
     habits: [
       { name: 'coin', w: 1.2, at: [498, 716], steps: t => [['hands', 'show', 'coin'], ['wait', 0.5], ['hands', 'point', 'coin'], ['wait', 0.4], ['hands', 'look', 'coin'], ['wait', t.spell(1, 2)], ['hands', 'look', 'paper']] },
       // heads or tails with Markus: Markus wins, as ever
@@ -347,10 +355,13 @@ export const GUEST_LIVES = {
 
   // ---------- from outside ----------
 
-  // the courier: drums on Gabi's counter; the 'Rücksendung' cartons from 2018 (srv_sleep_2c)
+  // the courier: drums on Gabi's counter, scans what he brings; the
+  // 'Rücksendung' cartons from 2018 (srv_sleep_2c)
   courier: {
     signs: [
       { name: 'drum', round: 0, w: 1, steps: t => [['hands', 'tinker', 'box'], ['wait', t.spell(1.5, 2.5)]] },
+      // the label on the top carton, read with the hand scanner: it beeps, he looks, it beeps again
+      { name: 'scan', round: 0, w: 2, steps: t => [['hands', 'point', 'scanner'], ['wait', 0.7], ['hands', 'look', 'scanner'], ['wait', t.spell(0.8, 1.4)], ['hands', 'point', 'scanner'], ['wait', 0.6], ['emote', 'note'], ['hands', 'idle', 'box'], ['wait', 0.8]] },
       { name: 'date', round: 0, w: 3, open: { seen: ['srv_sleep_2c'] }, steps: [['hands', 'inspect', 'box'], ['wait', 1.6], ['hands', 'scratch', null], ['emote', '?'], ['wait', 1.4], ['hands', 'idle', 'box']] },
     ],
   },

@@ -30,6 +30,7 @@ import { glossFloor, onFeet } from './gloss.js';
 import { roofItems, roofLights } from './roof.js';
 import { streetItems, streetLights } from './street.js';
 import { LIVED, lunchHot, steamOff, tubeDark } from '../art/lived.js';
+import { animalItems } from './animals.js';
 
 // The world canvas: the building, with the IT floor's canvas laid into its
 // band and every other floor's live layer drawn over it. Only what the
@@ -149,6 +150,8 @@ export function drawFloorLive(f, t) {
   // the street behind the car park, and the dishes steaming at lunch (art/lived.js)
   items.push(...streetItems(f, t));
   if (f === 'eg' && !GALA.on && LIVED.on && lunchHot()) items.push([0, () => { for (const x of CANTEEN_DISHES) steamOff(x + 5, 66, t + x, 2); }]);
+  // the koi at the glass and the pigeons on the railing, as people come (render/animals.js)
+  items.push(...animalItems(f, [...people, ...walkers.filter(w => w.visible), ...extras], t));
   // the sign lit from dusk on, and GlobalCorp FM's mast (render/roof.js)
   if (f === 'roof') items.push(...roofItems(t));
   // the light in room 1.14, on the wall behind whoever passes

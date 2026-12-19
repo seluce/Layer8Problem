@@ -41,11 +41,21 @@ const check = (name, f) => { try { f(); console.log('  ok  ', name); } catch (e)
 const goneBy = (t0, t1, m) => { const seen = new Map(); for (let t = t0; t < t1; t += 0.25) for (const i of [0, 1]) { const p = S.passerIn(i, t, m); if (p) seen.set(p.key, p); } return [...seen.values()]; };
 const noDice = f => { const real = Math.random; Math.random = () => { throw new Error('a die was drawn'); }; try { return f(); } finally { Math.random = real; } };
 
+const A = await import('../../src/render/animals.js');
+const { WEATHER } = await import('../../src/sim/weather.js');
+const { MOMENTS, momentState } = await import('../../src/sim/moments.js');
+const { ROUNDS } = await import('../../src/sim/guests.js');
+const MO = await import('../../src/sim/moments.js');
+const LV = { ...(await import('../../src/sim/lives.js')), ...(await import('../../src/lives/index.js')) };
+const FU = await import('../../src/art/furniture.js');
+const ST = await import('../../src/sim/state.js');
+const atDesk = [{ sit: true, x: PLACES.ceoSeat.x, y: PLACES.ceoSeat.y }];
 check('the recorded pages have none of it', () => {
   assert.equal(L.LIVED.on, false);
   assert.deepEqual(S.passers(100), []);
   assert.deepEqual(S.streetItems('eg', 100), []);
   assert.equal(L.tubeDark('ug', L.TUBE.x, 0), false);
+  assert.deepEqual([A.animalItems('og5', atDesk, 1), A.animalItems('roof', [], 1)], [[], []]);
 });
 mountStage(el());
 check('the game has', () => assert.equal(L.LIVED.on, true));
@@ -194,6 +204,134 @@ check('the water cooler gulps inside its bottle', () => {
   assert.ok(x >= 439 && x + w <= 448 && top >= 83 && bottom <= 98);
   drawInto(ctx); drawn.fills = 0; noDice(() => L.coolerGulp(0.5)); const rising = drawn.fills; drawn.fills = 0; L.coolerGulp(L.COOLER.rise + 1); drawInto(null);
   assert.ok(rising > 0 && drawn.fills === 0);
+});
+
+// what the animals draw: every rectangle, with where it is
+const filled = f => { const got = []; ctx.fillRect = (x, y, w, h) => got.push([x, y, w, h]); drawInto(ctx); try { noDice(f); } finally { drawInto(null); delete ctx.fillRect; } return got; };
+const drawAll = items => filled(() => items.forEach(i => i[1]()));
+check('the koi come to the glass while somebody sits at the boss\'s desk, and drift back', () => {
+  env.time = 600;
+  const x0 = PLACES.ceoAquarium.x - 20;
+  // a first look finds them where they would be; from then on they swim
+  assert.equal(A.koiItems([], 100).length, 0, 'nobody sits, and they are drawn');
+  const k = [];
+  for (let t = 100.1; t < 104; t += 0.1) { A.koiItems(atDesk, t); k.push(A.koi.k); }
+  assert.ok(k[9] > 0.2 && k[9] < 0.5 && k.at(-1) === 1, `a second in ${k[9]}, at the end ${k.at(-1)}`);
+  const rects = drawAll(A.koiItems(atDesk, 104.1));
+  assert.ok(rects.length >= 6, `${rects.length} rectangles`);
+  for (const [x, y, w, h] of rects) assert.ok(x > x0 && x + w <= x0 + 39 && y >= 86 && y + h <= 100, `${[x, y, w, h]} outside the water`);
+  // somebody standing by the desk is not sitting at it
+  for (let t = 104.2; t < 108; t += 0.1) A.koiItems([{ sit: false, x: PLACES.ceoSeat.x, y: PLACES.ceoSeat.y }], t);
+  assert.equal(A.koi.k, 0);
+  assert.equal(A.koiItems([], 108.1).length, 0);
+  // and after a while nobody looked, the boss already at his desk: there at once
+  assert.equal(A.koiItems(atDesk, 200).length, 1); assert.equal(A.koi.k, 1);
+  // a koi jumping out of the tank is one of the two (sim/moments.js fish)
+  Object.assign(momentState, { now: MOMENTS.find(m => m.id === 'fish'), start: momentState.clock });
+  try { assert.equal(A.koiItems(atDesk, 200.1).length, 0, 'while one is out jumping'); } finally { momentState.now = null; }
+});
+check('the pigeons on the railing fly up when somebody comes out to smoke, and come back', () => {
+  const was = WEATHER.now;
+  try {
+    WEATHER.now = 'clear'; env.time = 600;
+    // they sit on the railing (art/floors.js roof: railing(500, 596), its top at 96)
+    assert.match(floorsSrc, /railing\(500, 596\)/, 'the railing moved: PERCH');
+    let items = A.perchItems([], 300);
+    assert.equal(A.perch.st, 'sit');
+    for (const [x, y, w, h] of drawAll(items)) assert.ok(x >= 500 && x + w <= 596 && y + h <= A.PERCH.y + 1, `${[x, y, w, h]} off the railing`);
+    // Bernd and Jürgen at their cigarette are near enough (sim/guests.js)
+    for (const who of ['bernd', 'juergen']) for (const r of ROUNDS[who].rounds.filter(r => r.stops[0][0] === 'smokers')) {
+      const x = PLACES.smokers.x + (r.stops[0][4].dx ?? 0);
+      assert.ok(Math.abs(x - (A.PERCH.xs[0] + A.PERCH.xs.at(-1)) / 2) < A.PERCH.near, `${who} smokes at ${x}, too far off`);
+    }
+    const smoker = [{ x: PLACES.smokers.x - 8, y: 128 }];
+    let t = 300.1;
+    A.perchItems(smoker, t);
+    assert.equal(A.perch.st, 'off');
+    for (; t < 300.1 + A.PERCH.fly + 1; t += 0.1) items = A.perchItems(smoker, t);
+    assert.deepEqual([A.perch.st, items.length], ['away', 0]);
+    // while somebody smokes there they stay away, and come back a while after
+    for (let m = 0; m < 20; m++, t += 0.1) { env.time = 600 + m; A.perchItems(smoker, t); }
+    assert.equal(A.perch.st, 'away');
+    const left = env.time;
+    for (; env.time < left + A.PERCH.back - 1; env.time += 1, t += 0.1) A.perchItems([], t);
+    assert.equal(A.perch.st, 'away', 'back too soon');
+    for (; env.time <= left + A.PERCH.back + 1; env.time += 1, t += 0.1) A.perchItems([], t);
+    assert.equal(A.perch.st, 'in');
+    for (const s = t; t < s + A.PERCH.fly + 1; t += 0.1) A.perchItems([], t);
+    assert.equal(A.perch.st, 'sit');
+    // not in the rain and not in the dark
+    WEATHER.now = 'rain'; assert.equal(A.perchItems([], t += 0.1).length, 0, 'in the rain');
+    WEATHER.now = 'clear'; env.time = 1260; assert.equal(A.perchItems([], t += 0.1).length, 0, 'at night');
+  } finally { WEATHER.now = was; env.time = 600; }
+});
+
+check('the house cat waits at the patio door for Herr Löffel\'s saucer, eats and goes', () => {
+  const { LIVES } = LV, { CAT_AT_DOOR } = MO, { PATIO } = FU;
+  const was = WEATHER.now;
+  try {
+    WEATHER.now = 'clear';
+    const at = (m, cues = {}) => A.catAtDoor(m, cues).cat;
+    assert.deepEqual([at(CAT_AT_DOOR.from - 1), at(CAT_AT_DOOR.from), at(CAT_AT_DOOR.until - 1), at(CAT_AT_DOOR.until)], [null, 'wait', 'wait', null], 'nobody comes');
+    const put = CAT_AT_DOOR.from + 12, cues = { patioOpen: put - 0.3, catBowl: put };
+    assert.deepEqual(A.catAtDoor(put + 1, cues), { cat: 'eat', bowl: true, open: true, put });
+    assert.equal(A.catAtDoor(put + 1, { ...cues, patioShut: put + 0.5 }).open, false, 'the door stays open');
+    const { eat, wash, off } = A.CAT_DOOR;
+    assert.deepEqual([at(put + eat + 0.1, cues), at(put + eat + wash + 0.1, cues), at(put + eat + wash + off + 0.1, cues)], ['wash', 'off', null]);
+    assert.ok(put + eat + wash + off < CAT_AT_DOOR.done, 'she is still about when the car park\'s cat may come');
+    assert.equal(A.catAtDoor(put + 40, cues).bowl, true, 'the saucer stays out');
+    WEATHER.now = 'rain'; assert.deepEqual(A.catAtDoor(put + 1, cues), { cat: null, bowl: false, open: false }, 'in the rain');
+    WEATHER.now = 'clear';
+    // where she sits is the terrace behind the door
+    const rects = filled(() => A.animalItems('eg', [], 5).forEach(i => i[1]()));
+    assert.equal(rects.length, 0, 'drawn with nothing to show');
+    env.time = CAT_AT_DOOR.from + 2;
+    const sat = filled(() => A.animalItems('eg', [], 5).forEach(i => i[1]()));
+    assert.ok(sat.length > 8, `${sat.length} rectangles`);
+    for (const [x, y, w, h] of sat) assert.ok(x >= PATIO.x && x + w <= PATIO.x + PATIO.w && y >= PATIO.top && y + h <= PATIO.bottom, `${[x, y, w, h]} outside the door`);
+    // the saucer: his ritual keeps inside her waiting, and puts it out between opening and shutting the door
+    const r = LIVES.koch.rituals.find(x => x.name === 'cat_bowl');
+    assert.ok(r.at[0] >= CAT_AT_DOOR.from && r.at[1] <= CAT_AT_DOOR.until - 4, `his ${r.at} against her ${CAT_AT_DOOR.from}-${CAT_AT_DOOR.until}`);
+    const order = rain => {
+      WEATHER.now = rain ? 'rain' : 'clear';
+      LV.LIFE.cues = {}; let m = 0; const seen = [];
+      for (const st of r.steps(LV.lifeTools)) if (st[0] === 'do') { env.time = 900 + ++m; st[1]({}); seen.push(...Object.keys(LV.LIFE.cues).filter(k => !seen.includes(k))); }
+      return seen;
+    };
+    assert.deepEqual(order(false), ['patioOpen', 'catBowl', 'patioShut']);
+    assert.deepEqual(order(true), []);
+    // and the car park's cat keeps out of these minutes (sim/moments.js)
+    const moment = MO.MOMENTS.find(x => x.id === 'cat');
+    env.time = CAT_AT_DOOR.from - 10; const before = moment.ok();
+    env.time = CAT_AT_DOOR.from + 10; const during = moment.ok();
+    env.time = CAT_AT_DOOR.done; const after = moment.ok();
+    assert.deepEqual([before, during, after], [true, false, true]);
+  } finally { WEATHER.now = was; LV.LIFE.cues = {}; env.time = 600; }
+});
+
+check('the secret dog looks out from under Müller\'s desk now and then while Müller sits at it', () => {
+  const { CH, DESKS } = ST, { LIVED } = L, d = CH.dog, m = CH.mueller, desk = DESKS.find(q => q.owner === 'mueller');
+  const keepD = { ...d, path: [...d.path] }, keepM = { ...m };
+  try {
+    Object.assign(d, { visible: true, off: false, under: true, pose: 'sleep', path: [], x: 716, y: 133, dir: 1 });
+    Object.assign(m, { visible: true, sit: true, x: desk.x });
+    const share = () => { let n = 0; for (let t = 0; t < 640; t += 0.25) n += A.dogPeeks(t) ? 1 : 0; return n / 2560; };
+    const s = share();
+    assert.ok(s > 0.04 && s < 0.2, `looks out ${(s * 100).toFixed(1)} % of the time`);
+    // a peek is one lift of the head, a few seconds long
+    let longest = 0, run = 0;
+    for (let t = 0; t < 640; t += 0.25) { run = A.dogPeeks(t) ? run + 0.25 : 0; longest = Math.max(longest, run); }
+    assert.ok(longest >= 2 && longest <= A.PEEK.to - A.PEEK.from + 0.25, `${longest} s`);
+    const t = [...Array(2560).keys()].map(i => i / 4).find(x => A.dogPeeks(x));
+    const rects = filled(() => A.dogPeekItems(t).forEach(i => i[1]()));
+    assert.ok(rects.length >= 6, `${rects.length} rectangles`);
+    for (const [x, y, w, h] of rects) assert.ok(x >= desk.x + 10 && x + w <= desk.x + 38 && y >= desk.y - 11 && y + h <= d.y, `${[x, y, w, h]} not under the top, between the legs`);
+    m.sit = false; assert.equal(share(), 0, 'Müller up'); m.sit = true;
+    m.x = desk.x + 30; assert.equal(share(), 0, 'Müller at another desk'); m.x = desk.x;
+    d.under = false; assert.equal(share(), 0, 'not under the desk'); d.under = true;
+    d.path = [{ x: 0, y: 0 }]; assert.equal(share(), 0, 'on his way'); d.path = [];
+    LIVED.on = false; assert.equal(share(), 0, 'on a recorded page'); LIVED.on = true;
+  } finally { Object.assign(d, keepD); Object.assign(m, keepM); }
 });
 
 if (failures) { console.log(`\n${failures} failed`); process.exit(1); }

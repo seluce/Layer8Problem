@@ -297,7 +297,10 @@ const { ROUNDS } = await import('../../src/sim/guests.js');
 const WEEK = await import('../../src/week/week.js');
 // the flamingo and the pallet where the IT door lets people in, the log
 // stacks before Frau Elster's filing cabinet
-const IN_THINGS = ['logStacks at files', 'mergerJunk at itDoorIn'];
+// Kevin's car fills the gap between the boss's and Müller's (call_diskret_3):
+// the logistics man's stop there at 7:55 is moved out in front of it, and
+// parkingTwo is the line's own place, which nobody walks to
+const IN_THINGS = ['kevinCar at parkingCeo', 'kevinCar at parkingTwo', 'logStacks at files', 'mergerJunk at itDoorIn'];
 const spotsOn = floor => [
   ...Object.entries(PLACES).filter(([k, p]) => p.floor === floor).map(([k, p]) => [k, p.x, p.y, IN_FURNITURE.includes(k)]),
   ...Object.entries(STAND_AT).filter(([k]) => PLACES[k].floor === floor).flatMap(([k, list]) => list.map(([x, y]) => [k, x, y, true])),
@@ -337,12 +340,16 @@ check('a walk to a seat ends at the seat, beside a thing that stands as well', (
 });
 
 // a day with every line of a thing that stands answered the day before
-// (the room's limit decides which are shown): nobody walks through one, but
-// for a walk that starts or ends at it
+// (the room's limit decides which are shown), and every day line that still
+// stands the morning after: nobody walks through one, but for a walk that
+// starts or ends at it
 check('a day with what decisions left standing: nobody walks through it', () => {
   const lines = Object.entries(MARK_LINES).filter(([, l]) => THINGS[l.thing]?.stands || THINGS[l.later?.thing]?.stands).map(([f]) => f);
-  stage.startDay({ dayIndex: 2, storyFlags: Object.fromEntries(lines.map(f => [f, 1])) }); stage.endDay();
+  const days = Object.values(MARK_DAYS).filter(l => (THINGS[l.thing]?.stands || THINGS[l.also?.thing]?.stands) && (l.days || l.from));
+  const answers = days.map(l => ({ id: l.by[0][0], k: l.by[0][1] === '*' ? 0 : l.by[0][1], ago: 1 }));
+  stage.startDay({ dayIndex: 2, storyFlags: Object.fromEntries(lines.map(f => [f, 1])), answers, seen: answers.map(a => a.id) }); stage.endDay();
   const shown = RM.shownThings().filter(m => THINGS[m.thing].stands);
+  assert.ok(days.length >= 3 && shown.some(m => m.thing === 'kevinCar'), `day lines: ${days.length}, shown: ${shown.map(m => m.thing)}`);
   const M = 1.5, bad = [], from = new Map(), goalOf = new Map(), on = new Set();
   const own = (b, q) => q && q.x > b[0] - RX && q.x < b[1] + RX && q.y > b[2] - RY && q.y < b[3] + RY;
   const look = (c, f) => {

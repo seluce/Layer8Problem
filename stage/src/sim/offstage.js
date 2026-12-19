@@ -242,13 +242,16 @@ export function think(p, dt) {
   if (c && !c.off && c.visible) { outOfQueue(p); Object.assign(p, { visible: false, state: 'og2', plan: [], path: [], wait: 0 }); return; }
   if (p.state === 'gone' || p.state === 'lift' || p.state === 'stairs' || p.state === 'scene' || p.state === 'gala' || p.state === 'galaBack') return;
   if (p.state === 'og2' || (p.state === 'up' && t - p.upSince > 25)) {
-    // off the IT floor again, or never called after all: out of its lift or its stairwell
-    const byStairs = c ? Math.abs(c.x - STAIRWELL) < 30 : STAIR_PEOPLE.has(p.id), dest = leaving(p) ? 'eg' : homePlace(p).floor;
+    // off the IT floor again, or never called after all: out of its lift or its
+    // stairwell. A trip of the game's lives (sim/lives.js tripOf) takes them
+    // where it goes instead of home
+    const trip = p.state === 'og2' && !leaving(p) ? hooks.tripOf?.(p) ?? null : null;
+    const byStairs = c ? Math.abs(c.x - STAIRWELL) < 30 : STAIR_PEOPLE.has(p.id), dest = leaving(p) ? 'eg' : trip ? trip.floor : homePlace(p).floor;
     Object.assign(p, { floor: 'og2', x: byStairs ? STAIRWELL : LIFT_A, y: 106, visible: false, path: [], wait: 0, sit: false, pose: 'idle' });
     if (byStairs) { p.state = 'stairs'; p.stairTo = dest; p.stairT = 2.2 * Math.abs(FI(dest) - FI('og2')); STAIR_DOORS.og2 = 1.2; }
     else { p.state = 'lift'; callCab(p, 'og2', dest); }
     const there = { id: p.id, floor: dest };
-    p.plan = leaving(p) ? goOut(there) : goHome(there);
+    p.plan = leaving(p) ? goOut(there) : trip ? trip.plan(there) : goHome(there);
     return;
   }
   if (p.state === 'up') return;

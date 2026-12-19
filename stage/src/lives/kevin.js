@@ -87,4 +87,28 @@ export default {
     { name: 'the_cloud', w: 1.6, again: 150, place: 'rack', open: { weather: ['rain'] },
       steps: t => [['go', 'iwin'], ['face', -1], ['hands', 'look', null], ['wait', t.spell(2, 3)], ['emote', '?'], ['go', 'rack'], ['face', -1], ['hands', 'inspect', null], ['wait', t.spell(2, 3)], ['emote', 'sweat'], ['home']] },
   ],
+
+  // off the IT floor for a while, by the stairs: `steps` is what the house's
+  // figure does down there, `back` what he does on coming up again
+  // (sim/lives.js startTrip; one an hour at most, the routine waits for him)
+  trips: [
+    // the Club: the dead snack machine at the back of the third floor still
+    // gets deliveries to C4 (sq_kevin_geheim_2: he looks round twice although
+    // nobody is there). Down on his heels, the stuck coil turned by hand, a
+    // roll out of the flap (data_vending.js: 'Das Brötchen bleibt in der
+    // Klappe'), eaten at his desk. Never with the boss's radar up
+    { name: 'club', floor: 'og3', place: 'snackFront', w: 1, again: 600, often: 0.5, at: [570, 990], open: { seen: ['sq_kevin_geheim_2'], vals: { b: ['<=', 60] } },
+      steps: t => [['go', 'snackFront'], ['face', -1], ['wait', 0.8], ['face', 1], ['wait', 0.7], ['face', -1], ['wait', 0.7], ['face', 1], ['wait', 0.4], t.low('crouch'), ['hands', 'tinker', null], ['wait', t.spell(3, 5)],
+        ['hands', 'reach', null], ['wait', 1], ['hands', 'idle', 'bread'], t.rise, ['emote', 'heart'], ['wait', 0.8]],
+      back: t => [['prop', 'bread'], ['go', 'kevinSeat'], ['sit', 1, 'idle'], ['hands', 'drink', 'bread'], ['wait', 1], ['hands', 'idle', 'bread'], ['wait', t.spell(2, 3)], ['hands', 'drink', 'bread'], ['wait', 1], ['hands', 'type', null]] },
+    // his little hatchback on place 2, next to the boss's (call_diskret_3,
+    // answer 2: 'Anderntags steht sein Kleinwagen auf Stellplatz 2, frisch
+    // gewaschen'): after his lunch down with a cloth, both ends of it polished
+    // once more, a step back to look at it
+    { name: 'car', floor: 'eg', place: 'parkingTwo', w: 1, again: 600, often: 0.6, at: [760, 835],
+      open: { given: ['call_diskret_3', 2, 'schenken'], ago: [1, 4], vals: { b: ['<=', 60] } },
+      steps: t => [['at', 734, 158], ['face', 1], ['hands', 'wash', 'towel'], ['wait', t.spell(3, 4)], ['hands', 'idle', 'towel'], ['at', 756, 158], ['face', -1], ['hands', 'wash', 'towel'], ['wait', t.spell(3, 4)],
+        ['hands', 'idle', 'towel'], ['at', 745, 167], ['face', -1], ['wait', 1], ['emote', 'heart'], ['wait', 1.2], ['hands', 'idle', null]],
+      back: [['home']] },
+  ],
 };

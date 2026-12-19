@@ -183,6 +183,24 @@ check('the keys at the belt drop as each foot lands, twice a cycle and not at ev
   const ys = Array.from({ length: N }, (_, k) => drop(k)), high = Math.min(...ys), drops = ys.map(y => y - high);
   assert.deepEqual(drops, [1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0]);
 });
+// the technician of the walk-ons (sim/walkons.js) with his tool belt: the
+// hammer's head is the one rect of its grey, and it drops with the keys' beat
+const { WALKONS } = await import('../../src/sim/walkons.js');
+check('the technician wears his tool belt, and nobody else of the walk-ons does', () => {
+  assert.equal(WALKONS.technician?.belt, true, 'the walk-on carries it');
+  assert.deepEqual(Object.keys(WALKONS).filter(k => WALKONS[k].belt), ['technician']);
+});
+{
+  const c = walker(1); c.id = 'egon'; c.belt = true;
+  const head = k => { putStride(c, k - WALK_START); painted.length = 0; drawChar(c, 0); return painted.find(r => r.col === '#5c6474')?.y - WALK_SINK[k]; };
+  check('the tool belt\'s hammer swings with the stride, twice a cycle', () => {
+    const ys = Array.from({ length: N }, (_, k) => head(k)), high = Math.min(...ys);
+    assert.ok(ys.every(Number.isFinite), 'the hammer is drawn');
+    assert.deepEqual(ys.map(y => y - high), [1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0]);
+    c.belt = false; putStride(c, 3); painted.length = 0; drawChar(c, 0);
+    assert.ok(!painted.some(r => r.col === '#5c6474' || r.col === '#6b4a2f'), 'no belt without `belt`');
+  });
+}
 check('standing, a figure has the standing legs under it', () => {
   const c = walker(1); c.path = []; putStride(c, 5); painted.length = 0; drawChar(c, 0);
   const still = painted.length; putStride(c, 9); painted.length = 0; drawChar(c, 0);

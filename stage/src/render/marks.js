@@ -40,10 +40,13 @@ export function spotsOf(m) {
 
 /** The things drawn right now, each with its anchor. */
 export function shownThings() {
-  const taken = new Set(), rooms = {}, shown = [], gone = new Set();
-  for (const m of marksOn()) {
+  const taken = new Set(), rooms = {}, shown = [], gone = new Set(), on = marksOn(), there = new Set(on.map(m => m.thing));
+  for (const m of on) {
     if (!m.thing) continue;
     const th = THINGS[m.thing], a = anchorOf(m), room = `${a.floor}:${roomAt(a.floor, a.x)}`, spots = spotsOf(m), counts = !m.keeps && !th.swaps;
+    // a thing that `yields` stands where another one takes its room
+    // in the text (Kevin's car where B-OSS 1 stands across place 2)
+    if (th.yields?.some(k => there.has(k))) continue;
     if (spots.some(k => taken.has(k)) || (counts && !m.gala && (rooms[room] || 0) >= ROOM_MARKS) || th.gone?.some(playedOn)) continue;
     for (const k of spots) taken.add(k);
     for (const k of th.gone ?? []) gone.add(k);

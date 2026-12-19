@@ -46,15 +46,26 @@ export const RACK_THINGS = {
     lrect(x + 4, y + 7, 6, 1, '#8a96a8'); lrect(x + 12, y + 3, 1, 3, '#8a96a8');
     if (taped) for (const r of [0, 4]) { lrect(x - 3, y + r - 1, 21, 4, '#c9cfd6'); lrect(x - 3, y + r + 2, 21, 1, '#8a96a8'); }
   },
-  // the mouth of the air shaft: shut, its grille off, dented, taped, or with somebody in the cage before it
+  // the mouth of the air shaft: shut, its grille off, dented, taped, or shut
+  // on Blaschke's trap (srv_marder_4: 'Falle in die Lüftung, Zwieback rein,
+  // Gitter zu'), the cage and its rusk seen between the slats, nobody in it yet
   vent(th, x, t) {
-    const { y, open, dented, taped, caged } = th;
-    box(x, y, 30, 16, open || caged ? '#0e1014' : '#8a96a8');
-    if (!open && !caged) for (let i = 0; i < 4; i++) lrect(x + 3, y + 3 + i * 3, 24, 1, INK);
+    const { y, open, dented, taped, trap } = th;
+    box(x, y, 30, 16, open || trap ? '#0e1014' : '#8a96a8');
+    if (!open && !trap) for (let i = 0; i < 4; i++) lrect(x + 3, y + 3 + i * 3, 24, 1, INK);
     if (dented) { lrect(x + 9, y + 4, 12, 8, '#4a5160'); lrect(x + 11, y + 6, 8, 5, '#23262d'); lrect(x + 20, y + 5, 1, 6, '#c9cfd6'); }
     if (taped) for (let i = 0; i < 3; i++) { lrect(x - 2, y + 1 + i * 5, 34, 4, i % 2 ? '#c9cfd6' : '#dde3e8'); lrect(x - 2, y + 4 + i * 5, 34, 1, '#8a96a8'); }
     if (open && Math.floor(t * 0.7) % 3) { lrect(x + 11, y + 7, 2, 1, '#ffe9a8'); lrect(x + 16, y + 7, 2, 1, '#ffe9a8'); }
-    if (caged) { lrect(x + 7, y + 6, 15, 8, '#6b4a2f'); lrect(x + 18, y + 4, 7, 6, '#7d5a3a'); lrect(x + 20, y + 8, 5, 3, '#f1eee4'); lrect(x + 22, y + 6, 1, 1, blink(t, 0.3) ? INK : '#7d5a3a'); for (let i = 0; i < 9; i++) lrect(x + 2 + i * 3, y + 1, 1, 14, '#c9cfd6'); }
+    if (trap) {
+      // the cage: a frame of galvanised wire, its door up at the far end
+      lrect(x + 4, y + 4, 19, 1, '#9aa3ad'); lrect(x + 4, y + 13, 19, 1, '#9aa3ad');
+      for (let i = 0; i < 7; i++) lrect(x + 4 + i * 3, y + 5, 1, 8, '#6e7786');
+      lrect(x + 23, y + 2, 2, 12, '#c9cfd6'); lrect(x + 23, y + 2, 2, 1, '#f4f4ef');
+      // half a rusk at the back
+      lrect(x + 13, y + 10, 5, 3, '#d9a75a'); lrect(x + 13, y + 10, 5, 1, '#f0c97a'); lrect(x + 17, y + 11, 1, 2, '#b98a3a');
+      // and the grille shut in front of it
+      for (let i = 0; i < 5; i++) lrect(x + 2, y + 2 + i * 3, 26, 1, i % 2 ? '#8a96a8' : '#9aa6b8');
+    }
   },
   // what is heard up there: short strokes that come and go
   claws(th, x, t) { const { y, w = 24 } = th, k = Math.floor(t * 5) % 9; for (let i = 0; i < 3; i++) if ((k + i) % 4 < 2) for (let r = 0; r < 4; r++) lrect(x + (k * 7 + i * 9) % w + r, y - 2 - i * 3 + r, 1, 1, 'rgba(244,244,239,0.8)'); },

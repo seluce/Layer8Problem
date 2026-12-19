@@ -25,6 +25,9 @@ import { fixtureItems } from './fixtures.js';
 import { MUGS, drawMug, drawTrophies } from '../art/trophies.js';
 import { BARS } from '../sim/bars.js';
 import { drawWorld, houseLampOn, houseLights, wo } from './house.js';
+import { dogPeekItems } from './animals.js';
+import { LIFE } from '../sim/lives.js';
+import { LEAN } from '../lives/egon.js';
 import { drawSet, setLights, so } from './sets.js';
 import { bloom, glossFloor, onFeet } from './gloss.js';
 import { LIVED, SILL_PIGEON, coolerGulp, freshCoffee, pigeonLook, pigeonStares, steamOff } from '../art/lived.js';
@@ -219,6 +222,16 @@ export function screen(d, t) {
 export const handsetUp = d => chars.some(c => c.visible && !c.inElev && !c.upstairs && poseOf(c) === 'call' && c.x > d.x - 28 && c.x < d.x + 6 && Math.abs(c.y - d.y) < 8);
 export const phoneLamp = (d, t) => d.owner === 'mueller' && SCENE.medium === 'missed' && Math.floor(t * 3) % 2 === 0;
 
+/** The ladder against the wall between the noticeboard and the copier, its
+ *  head a little further left than its feet. */
+function leaningLadder() {
+  const { x, y, top } = LEAN, h = y - top;
+  for (let r = 0; r < h; r++) {
+    const yy = top + r, s = Math.round((h - r) / h * 3);
+    rect(x - s, yy, 2, 1, INK); rect(x - s, yy, 1, 1, '#c9a14a'); rect(x + 7 - s, yy, 2, 1, INK); rect(x + 7 - s, yy, 1, 1, '#c9a14a');
+    if (r % 5 === 3) rect(x + 1 - s, yy, 6, 1, '#c9a14a');
+  }
+}
 export function drawDesk(d, t) {
   const x = d.x, y = d.y;
   rect(x + 5, y - 15, 38, 4, INK); rect(x + 6, y - 14, 36, 2, '#b08a5e'); rect(x + 6, y - 12, 36, 1, '#8a6a46');
@@ -341,12 +354,16 @@ export function drawLive(t) {
   if (W.cake) { const top = tableTop(); if (top !== null) items.push([KTABLE.y + 0.6, () => tableCake(KTABLE.x, top)]); }
   // the corner bench under the window, back and arm sorted on their own
   for (const b of KBENCH) items.push([b.y + 0.5, () => drawItem(b)]);
+  // Egon's ladder, leant against the wall for tomorrow (lives/egon.js LAMP_WEEK, the game's only)
+  if (LIFE.cues.ladderLeans != null && !W.ladder) items.push([LEAN.y - 0.5, leaningLadder]);
   if (W.ladder) items.push([129.5, () => { for (const x of [403, 411]) { rect(x, 100, 2, 30, INK); rect(x, 101, 1, 28, '#c9a14a'); } for (let y = 104; y < 130; y += 5) rect(404, y, 8, 1, '#c9a14a'); }]);
   hooks.traceItems?.(items, t);
   // what an event brings with it for as long as it stands (art/site.js)
   items.push(...(hooks.actItems?.('og2', t) ?? []));
   // and what the player poked while looking around (render/pokes.js)
   items.push(...(hooks.pokeItems?.('og2', t) ?? []));
+  // the secret dog looking out from under Müller's desk (render/animals.js)
+  items.push(...dogPeekItems(t));
   items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());
   lx.save(); lx.beginPath(); lx.rect(0, 0, WW, 18); lx.clip();
   for (const c of chars) if (c.upstairs && c.visible) drawChar(c, t);
