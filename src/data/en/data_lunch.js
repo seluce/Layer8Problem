@@ -950,7 +950,7 @@ export const lunch = [
 		reqStory: "path_lunch_gelaufen",
 		reqStoryAge: 1,
 		title: "LUNCH: THE ACHE",
-		text: "Ten kilometres turned out to be considerably further yesterday than they sounded in the invitation. You took the stairs down to the basement sideways this morning. In the canteen the running group is waving at you from a distance, and one of them is holding up two pairs of shoes.",
+		text: "Ten kilometres turned out to be considerably further yesterday than they sounded in the invitation. You took the stairs down to the ground floor sideways this morning. In the canteen the running group is waving at you from a distance, and one of them is holding up two pairs of shoes.",
 		opts: [
 			{ t: "Run with them again", m: 45, l: -10, a: 10, b: 0,
 			  r: "You run again. After four kilometres the pain stops and turns into something else that almost feels good. Back at your desk you sit motionless for half an hour, regretting nothing, and not quite nothing either." },

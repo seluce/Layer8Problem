@@ -471,6 +471,18 @@ export const en = {
     'stage.watch.stairs':          'on the stairs',
     'stage.watch.wc':              'in the toilet',
     'stage.watch.out':             'out of the building',
+    // the notebook: what the player has watched each of them do of their own
+    // (stage/src/sim/lives.js), and a hint at what brings the rest
+    'stage.watch.notes':           'Watched',
+    'stage.watch.notesCount':      '{found} of {all}',
+    'stage.watch.notesOf':         'Watched: {name}',
+    'stage.watch.unseen':          '???',
+    'stage.watch.hint.always':     'not seen yet',
+    'stage.watch.hint.time':       'comes with time',
+    'stage.watch.hint.told':       'after a story',
+    'stage.watch.hint.decided':    'after a decision',
+    'stage.watch.hint.regard':     'depends on how you get on',
+    'stage.watch.hint.badge':      'at the end of a story',
 
     // The small read-aloud button beside the excuse. It carries an icon and
     // no text, so these two are its tooltip and its screen-reader name - what

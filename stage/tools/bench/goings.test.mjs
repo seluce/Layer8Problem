@@ -157,9 +157,12 @@ check('at the desk, on the bench, fetched by the host, upstairs at the desk, and
 console.log('\nEgon and the pigeons');
 const { WEATHER } = await import('../../src/sim/weather.js');
 const { HOME } = await import('../../src/sim/offstage.js');
-/** Noon, the sky clear, and no day he stays in: Egon goes up once he is free. */
+/** Noon, the sky clear, and no day he stays in: Egon goes up once he is free.
+ *  At 12:10, early in the window (12:52 to 13:20, G.GOING_DAY): Egon has a
+ *  day of his own (src/lives/egon.js), and the tries four minutes apart
+ *  have to fall inside it. At 13:15 there was room for one. */
 const noon = (sky = 'clear') => {
-  morning(); jumpStage(195); run(1);
+  morning(); jumpStage(130); run(1);
   WEATHER.now = sky; G.FEED.skips = 0;
   for (let i = 0; i < 16 && !G.GOINGS.feed && !G.GOINGS.count.feed; i++) {
     if (until(30, () => { const w = atLeisure('egon'); if (w && !w.own) G.GOINGS.next.feed = 0; return G.GOINGS.feed || G.GOINGS.count.feed; })) break;

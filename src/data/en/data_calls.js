@@ -424,7 +424,7 @@ export const calls = [
 		opts: [
 			{ t: "'The firewall matrix has negative polarity.'", next: "path_junior_matrix",rep: { "Dr. Wichtig": -2 }, m: 15, l: 5, a: 0, b: -5, r: "You babble technical gibberish at him. He does not get any of it, mutters 'crap tech' and hangs up. Danger averted." },
 			{ t: "Open the ports straight away", next: "path_junior_ports", rep: { "Dr. Wichtig": 10 }, m: 10, l: 20, a: 0, b: 10, r: "The boy is happy. 2 hours later the company network is full of Russian bots, because you opened everything up. There will be consequences." },
-			{ t: "'Listen here, sonny...'", next: "path_junior_eskal", rep: { "Dr. Wichtig": -10 }, m: 5, l: 0, a: -20, b: 30, r: "You explain to him at volume that he is a spoilt brat. He starts screaming. The boss is already stamping down the stairs." }
+			{ t: "'Listen here, sonny...'", next: "path_junior_eskal", rep: { "Dr. Wichtig": -10 }, m: 5, l: 0, a: -20, b: 30, r: "You explain to him at volume that he is a spoilt brat. He starts screaming. The boss's lift is already on its way down." }
 		]
 	},
 	{
@@ -1666,7 +1666,7 @@ export const calls = [
             {
                 t: "I will run down and sign it physically, in blood!",
                 m: 20, l: -10, a: 25, b: -5,
-                r: "You sprint up the stairs to the 2nd floor, snatch the paper out of her hand and sign it by hand. The budget is saved with a second to spare. Your lungs are burning."
+                r: "You sprint down the stairs to the first floor, snatch the paper out of her hand and sign it by hand. The budget is saved with a second to spare. Your lungs are burning."
             }
         ]
     },

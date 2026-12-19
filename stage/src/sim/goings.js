@@ -80,6 +80,11 @@ const logGoing = what => { GOINGS.log.push([GOINGS.clock, what]); if (GOINGS.log
 const due = k => GOINGS.clock >= GOINGS.next[k] && (GOINGS.count[k] ?? 0) < GOING_DAY[k].most && env.time >= GOING_DAY[k].from && env.time <= GOING_DAY[k].to;
 const done = k => { GOINGS.count[k] = (GOINGS.count[k] ?? 0) + 1; GOINGS.next[k] = GOINGS.clock + spell(...GOING_DAY[k].gap); logGoing(k); };
 const later = (k, s) => { GOINGS.next[k] = GOINGS.clock + s; };
+/** Whom a going waits for while it is due (sim/lives.js): a habit of theirs
+ *  does not take them from their desk then. The house's days are rare and
+ *  carry a story, a habit comes back within the hour. */
+const WANTS = { post: 'gabi', visit: 'gabi', round: 'egon', feed: 'egon', golf: 'wichtig' };
+export const goingWants = id => GOINGS.on && Object.entries(WANTS).some(([k, who]) => who === id && !GOINGS[k] && due(k) && (k !== 'round' || GOINGS.corner > 0));
 /** At their own desk with nothing to do, and no call coming for them. */
 export const atDesk = id => { const w = atLeisure(id); return w && !w.own && (w.p.sit || STANDS.has(id)) && !AWAY.has(id) && nextCall(id) - env.time > 40 ? w : null; };
 const say = (p, s) => { p.talk = s; p.talkTo = EVERY.clock + s; };

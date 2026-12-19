@@ -11,6 +11,9 @@ import { EVERY, resetEveryday, stepEveryday } from './sim/everyday.js';
 import { endGoings, endGoingsOn, goingSeed, resetGoings, stepGoings, tickGoings } from './sim/goings.js';
 import { endNoticing, heardOnAir, noticeSeed, resetNoticing, tickNoticing } from './sim/noticing.js';
 import { berth, endBars, pileCups, resetBars } from './sim/bars.js';
+import { LIFE, bookOfLife, cupOf, doingOf, endLives, lifeDaytime, lifeDeed, lifeRefuses, lifeSeed, lifeVisits, observe, resetLives, tickLives } from './sim/lives.js';
+import { MET, asks, hear, setCareer } from './sim/unlock.js';
+import { LIVES } from './lives/index.js';
 import { ARRIVAL, CLOCK_IN, COMES_AT, arrivalFloor, beginArrival, clockIn, resetArrival, settleArrival, stepArrival } from './sim/arrival.js';
 import { ACT, ACTS, actExtras, actPlays, actReplaces, actThings, answerAct, nodeAct, clearActs, openAct, stepActs } from './sim/acts.js';
 import { actItems, actLights, dressActs } from './art/site.js';
@@ -71,11 +74,11 @@ let stageViewer = null, stageSeen = '';
 // dark finds the leap done first: the minutes before the scene that follows.
 const landed = f => (...args) => { stageLand(); return f(...args); };
 export const gameStage = {
-  startDay: landed((...a) => { DRUNK.v = 0; hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); resetPokes(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); startDay(...a); const seed = resetEveryday(); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; stageWatching = null; stageGoHome(); }),
+  startDay: landed((...a) => { DRUNK.v = 0; endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); resetPokes(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); const seed = resetEveryday(); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: lifeDaytime, lifeRefuses, cupOf }); stageWatching = null; stageGoHome(); }),
   event: landed((step, id, info = {}) => {
     if (step === 'open') { stageWatching = null; settleArrival(stepFrame); stageComing = null; director.home = null; }
     if (step === 'open' || step === 'close') clearActs();
-    if (step === 'open') learn(id); else if (step === 'answer') learn(id, info.result ?? info.index);
+    if (step === 'open') { learn(id); MET.add(id); } else if (step === 'answer') learn(id, info.result ?? info.index);
     event(step, id, info);
     // and from here on it is played (sim/acts.js)
     if (step === 'open') openAct(id);
@@ -84,7 +87,7 @@ export const gameStage = {
     // what goes on in the house gives way wherever the scene and its script look
     if (step !== 'close') for (const f of stageSceneFloors()) endGoingsOn(f);
   }),
-  endDay: landed(() => { stageWatching = null; director.home = null; director.hold = 0; resetPokes(); endGoings(); endNoticing(); endBars(); endDay(); }),
+  endDay: landed(() => { stageWatching = null; director.home = null; director.hold = 0; resetPokes(); endGoings(); endNoticing(); endLives(); endBars(); endDay(); }),
   values: v => { if (Number.isFinite(v?.time)) DIAL.minute = v.time; values(v); },
   mail, radio, idle
 };
@@ -141,7 +144,8 @@ function stageFrame(now) {
   else if (stageComing !== null) stageRideIn(dt);
   else if (stageFront !== null) stageFrontStep(dt);
   stepFrame(dt);
-  if (!stageLeap) { tickGoings(dt); tickNoticing(dt); pileCups(); }
+  if (!stageLeap) { tickGoings(dt); tickNoticing(dt); tickLives(dt); pileCups(); }
+  if (stageWatching) stageObserve();
   keepValues();
   stepAside(dt, stageCrowd());
   updateView(dt);
@@ -174,7 +178,9 @@ export function stageMinute() { return Math.max(env.time, env.target, ARRIVAL.on
  *  does before its first frame. A whole day is some 9,000 steps. */
 export function jumpStage(minutes) {
   advance(minutes);
-  for (let i = 0; i < 40000 && !idle(); i++) stepFrame(0.05);
+  // nobody sees these minutes: the lives start nothing in them (sim/lives.js)
+  LIFE.jumping = true;
+  try { for (let i = 0; i < 40000 && !idle(); i++) stepFrame(0.05); } finally { LIFE.jumping = false; }
 }
 
 /** Time passes: the picture goes dark, the scene `close` is over, `minutes`
@@ -397,8 +403,38 @@ function stageWatchStep(dt, fresh = false) {
 /** What the camera is over, by id, for the line that names it. */
 function stageWhere() {
   const floor = floorOfY(view().y0 + view().vh / 2), w = stageWatching;
-  return { who: w.who ?? null, lost: w.lost ?? null, auto: !!w.auto, floor: w.auto || w.who ? (w.floor ?? (isSet(floor) ? null : floor)) : w.floor, room: w.who || w.auto ? null : w.room };
+  return { who: w.who ?? null, lost: w.lost ?? null, auto: !!w.auto, floor: w.auto || w.who ? (w.floor ?? (isSet(floor) ? null : floor)) : w.floor, room: w.who || w.auto ? null : w.room,
+    doing: w.who && !w.lost ? doingOf(w.who) : null };
 }
+
+// ---------- what the player has watched them do ----------
+// While the player looks around, whoever is on the screen doing something of
+// their own (sim/lives.js) has been watched at it: the game keeps it in the
+// archive, for the notebook (src/engine/engine_stage.js stageObserved).
+let stageObserver = null;
+/** Calls `f(key)` once for every deed the player watches for the first time. */
+export function onStageObserved(f) { stageObserver = f; }
+function stageObserve() {
+  if (fade.v > 0.3) return;
+  const v = view();
+  for (const id of Object.keys(LIVES)) {
+    const key = doingOf(id), at = key && stageFind(id);
+    if (!at || LIFE.observed.has(key)) continue;
+    const x = at.p.x, y = worldY(at.floor, at.p.y);
+    if (x < v.x0 + 8 || x > v.x0 + v.vw - 8 || y < v.y0 + 20 || y > v.y0 + v.vh) continue;
+    if (observe(key)) stageObserver?.(key);
+  }
+}
+/** Everything one person does of their own, for the game's notebook:
+ *  `{ key, kind }`, the key a line of the stage's words. */
+export const stageLifeBook = who => bookOfLife(who);
+/** The events and the badges the lives ask about: the game hands over only
+ *  these of the career (engine_stage.stageCareer). */
+export const LIFE_ASKS = (() => {
+  const all = Object.values(LIVES).flatMap(l => [...(l.rituals ?? []), ...(l.habits ?? []), ...(l.visits ?? []), ...(l.daytime ?? []), { open: l.holdVisits }]);
+  const got = asks(all.map(d => d.open));
+  return [...got.seen, ...got.badges].sort();
+})();
 /** Every floor with its rooms, from the top down, by id: on the gala's
  *  evening the house is downstairs, and the other floors stand dark. */
 export const stageHouse = () => (GALA.on ? ['eg'] : FLOORS).map(f => ({ floor: f, rooms: drawnRooms(f).map(r => r[0]) }));

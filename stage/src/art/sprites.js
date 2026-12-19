@@ -412,7 +412,9 @@ TORSO.wichtig = [
 "OjjjjjjjjO",
 ".OOOOOOOO.",
 ];
-PAL.wichtig = { O: INK, S: '#efc4a0', s: '#d29f7c', E: INK, M: '#8a3b2e', H: '#c9cbcf', h: '#a0a3a8', J: '#4a5160', j: '#373d4a', I: '#606879', W: '#f1f1ea', T: '#9b2c2c', P: '#3a404d', p: '#2c313b', K: '#15171c', k: '#0b0c10', arm: '#4a5160', armF: '#373d4a' };
+// the tie is dark blue, the model the item 'tie' copies (sq_brandtuer_1); red
+// was Markus's, and on fourteen pixels the two suits were one
+PAL.wichtig = { O: INK, S: '#efc4a0', s: '#d29f7c', E: INK, M: '#8a3b2e', H: '#c9cbcf', h: '#a0a3a8', J: '#4a5160', j: '#373d4a', I: '#606879', W: '#f1f1ea', T: '#1f3566', P: '#3a404d', p: '#2c313b', K: '#15171c', k: '#0b0c10', arm: '#4a5160', armF: '#373d4a' };
 
 export const lo = document.createElement('canvas'); lo.width = WW; lo.height = WH;
 export const loCtx = lo.getContext('2d');

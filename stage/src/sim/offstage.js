@@ -31,6 +31,10 @@ export const DAYTIME = {
   mueller: [null, null], kevin: [null, null],
   lena: [520, 1000], koch: [436, 905], torben: [562, 1012], tobias: [505, 990], clerk1: [470, 1000], clerk2: [488, 1010], hrclerk: [476, 990]
 };
+/** When somebody comes and goes today: the table, or what the game's lives
+ *  say instead (hooks.daytime, sim/lives.js). The recorded days have no such
+ *  hook and keep the table. */
+export const daytimeOf = id => hooks.daytime?.(id) ?? DAYTIME[id];
 export const HOME = {
   gabi: 'gabiSeat', egon: 'egonSeat', elster: 'elsterSeat', markus: 'markusSeat', chantal: 'chantalSeat', wichtig: 'ceoSeat',
   lena: 'lenaSeat', koch: 'cookSpot', torben: 'torbenDesk', tobias: 'openSeat2', clerk1: 'openSeat1', clerk2: 'eastSeat1', hrclerk: 'hrSeat'
@@ -152,7 +156,7 @@ export function nextCall(id) { const s = SCHED.find(s => s.c.id === id); return 
 // floor, waiting for the simulation to bring them on), og2 (the simulation
 // has them), gone (left for the day)
 export const homePlace = p => placeNamed(HOME[p.id] || 'canteenTable1');
-export const leaving = p => { const l = DAYTIME[p.id]?.[1]; return env.time >= (l ?? 1040); };
+export const leaving = p => { const l = daytimeOf(p.id)?.[1]; return env.time >= (l ?? 1040); };
 export const goUp = p => planTo(p, STAIR_PEOPLE.has(p.id) ? 'og2.stairs' : 'og2.liftA').concat([['hide', 'up']]);
 // Müller and Kevin have no place downstairs: with time on their hands there
 // they have a coffee in the canteen, on a chair, and go up again
@@ -217,7 +221,7 @@ function bites(food, minutes) {
 export const goOut = p => planTo(p, 'entrance').concat([['walk', WW + 24, 132], ['hide', 'gone']]);
 
 export function think(p, dt) {
-  const c = CH[p.id], [arrive] = DAYTIME[p.id] || [null], t = env.time;
+  const c = CH[p.id], [arrive] = daytimeOf(p.id) || [null], t = env.time;
   // the IT floor has them: the house waits
   if (c && !c.off && c.visible) { Object.assign(p, { visible: false, state: 'og2', plan: [], path: [], wait: 0 }); return; }
   if (p.state === 'gone' || p.state === 'lift' || p.state === 'stairs' || p.state === 'scene' || p.state === 'gala' || p.state === 'galaBack') return;

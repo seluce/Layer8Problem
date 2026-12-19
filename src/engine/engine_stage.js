@@ -11,8 +11,10 @@ import { findEventById } from './recipe.js';
  * coffee machine, the scene of the event that is open, the faces an answer
  * leaves, the traces a decision leaves for the rest of the week. It follows
  * the game and never steers it - nothing here writes to the state the game
- * plays by, nothing of it goes into a save, and a day without the stage is
- * the same day.
+ * plays by, and a day without the stage is the same day. What it puts into
+ * the archive is the career's record of the house alone: the floors something
+ * was poked on (stagePoked) and what the player watched its people do
+ * (stageObserved).
  *
  * The stage is loaded only when it is switched on: a dynamic import of
  * stage/src/embed.js, a chunk of its own, so a player who never turns it on
@@ -164,6 +166,7 @@ export const stage = {
                 mod.mountStage(canvas);
                 mod.stageLanguage(language());
                 mod.onStageView?.(view => this.stageSeen(view));
+                mod.onStageObserved?.(key => this.stageObserved(key));
                 this.stageWire(canvas);
                 this.stageSync();
             }).catch(err => {
@@ -240,6 +243,7 @@ export const stage = {
                 run: week.active ? `week${stats.weeksStarted ?? 0}` : `day${stats.daysStarted ?? 0}`,
                 seen: [...this.state.usedIDs],
                 answers: this.stageAnswers(),
+                career: this.stageCareer(),
             });
             stageRun.day = true; stageRun.front = false; stageRun.open = null;
             // the things to press say what they are until the day's first
@@ -264,6 +268,25 @@ export const stage = {
         return Object.entries(answers ?? {})
             .filter(([id]) => !(activeEvent && id === currentEventId))
             .map(([id, [day, k]]) => ({ id, k, ago: today - day }));
+    },
+
+    /**
+     * What the people of the house may show by now (stage/src/sim/lives.js):
+     * days and weeks in the house, the story badges and the events ever seen
+     * that a life asks about (embed.js LIFE_ASKS), and what the player has
+     * already watched them do. The career, never this run: what a week
+     * decided comes with the answers.
+     */
+    stageCareer: function() {
+        const archive = this.state.archive ?? {}, stats = archive.stats ?? {};
+        const asks = new Set(stageRun.mod?.LIFE_ASKS ?? []);
+        return {
+            days: stats.daysStarted ?? 0,
+            weeks: stats.weeksStarted ?? 0,
+            badges: (archive.achievements ?? []).filter(id => asks.has(id)),
+            seen: (archive.seenEvents ?? []).filter(id => asks.has(id)),
+            observed: [...(archive.observed ?? [])],
+        };
     },
 
     /**
@@ -527,6 +550,26 @@ export const stage = {
         this.saveSystem();
         if (STAGE_FLOORS.every(f => poked.includes(f))) this.unlockAchievement('ach_department');
         return true;
+    },
+
+    /** The player has watched somebody of the house do something of their
+     *  own (stage/src/sim/lives.js), by the key the line under the picture
+     *  names it with. The archive keeps it across days, for the notebook. */
+    stageObserved: function(key) {
+        if (typeof key !== 'string' || !key.startsWith('life.')) return false;
+        const seen = this.state.archive.observed ??= [];
+        if (seen.includes(key)) return false;
+        seen.push(key);
+        this.saveSystem();
+        return true;
+    },
+
+    /** Everything one person of the house does of their own, for the
+     *  notebook: the key, what kind of thing brings it, and whether the
+     *  player has seen it. Empty until the stage has loaded. */
+    stageLifeBook: function(who) {
+        const seen = new Set(this.state.archive?.observed ?? []);
+        return (stageRun.mod?.stageLifeBook?.(who) ?? []).map(entry => ({ ...entry, found: seen.has(entry.key) }));
     },
 
     /** The stage reports: resting on the floor, with where the things to

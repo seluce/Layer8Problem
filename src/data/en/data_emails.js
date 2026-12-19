@@ -381,9 +381,9 @@ export const emails = [
 		sender: "Dr. Wichtig",
 		senderId: "boss",
 		subj: "FW: (No subject)",
-		body: "Miller,\n\nthank you for forwarding this.\n\nTell Wuttke to put peppers in, otherwise it will not taste of anything. And while he is cooking he can bring a portion up to the fourth floor.\n\n(You get nothing. Nobody likes a snitch.)",
+		body: "Miller,\n\nthank you for forwarding this.\n\nTell Wuttke to put peppers in, otherwise it will not taste of anything. And while he is cooking he can bring a portion up to the fifth floor.\n\n(You get nothing. Nobody likes a snitch.)",
 		opts: [
-			{ t: "Marvellous...", r: "Wuttke cooks for the fourth floor at the weekend and the boss publicly praises 'our lived company culture'. Your name does not come up once in the whole affair. You were only fate's postman.", m: 2, l: 0, a: 15, b: 0 },
+			{ t: "Marvellous...", r: "Wuttke cooks for the fifth floor at the weekend and the boss publicly praises 'our lived company culture'. Your name does not come up once in the whole affair. You were only fate's postman.", m: 2, l: 0, a: 15, b: 0 },
 			{ t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
 		]
 	},
@@ -1256,7 +1256,7 @@ export const emails = [
         subj: "MY EYES",
         body: "Who is having a party?! I am trying to make a phone call! Switch that off immediately, or I switch YOU off!",
         opts: [
-            { t: "Sorry, my finger slipped.", r: "You set it back to neutral white before the boss has managed the stairs. When he arrives he blinks suspiciously into entirely unremarkable office lighting. Evidence: thin. His look: long.", m: 2, l: 0, a: 10, b: 0 },
+            { t: "Sorry, my finger slipped.", r: "You set it back to neutral white before the boss is out of the lift. When he arrives he blinks suspiciously into entirely unremarkable office lighting. Evidence: thin. His look: long.", m: 2, l: 0, a: 10, b: 0 },
             { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -2025,7 +2025,7 @@ export const emails = [
     sender: "Bernd (Sales)",
     senderId: "bernd_sales",
     subj: "WHO has taken my lasagne out of the fridge???",
-    body: "Dear 'colleagues',\n\nmy lasagne (LABELLED!) has vanished from the fridge. The tub was a present from my mother.\n\nI expect an explanation.\n\n- Bernd (2nd floor)\n\n[To: All. There are already 23 replies to all.]",
+    body: "Dear 'colleagues',\n\nmy lasagne (LABELLED!) has vanished from the fridge. The tub was a present from my mother.\n\nI expect an explanation.\n\n- Bernd (1st floor)\n\n[To: All. There are already 23 replies to all.]",
     opts: [
         {
             t: "Savour all 23 replies",
@@ -2053,7 +2053,7 @@ export const emails = [
     sender: "Jürgen (Sales)",
     senderId: "juergen_sales",
     subj: "Re: WHO has taken my lasagne... (PRIVATE)",
-    body: "Mr Miller,\n\na quick private question between the two of us: these 'kitchen logs'... what exactly do they log? And since when?\n\nPurely out of interest.\n\n- Jürgen (3rd floor)",
+    body: "Mr Miller,\n\na quick private question between the two of us: these 'kitchen logs'... what exactly do they log? And since when?\n\nPurely out of interest.\n\n- Jürgen (1st floor)",
     opts: [
         {
             t: "'Jürgen. We both know.'",

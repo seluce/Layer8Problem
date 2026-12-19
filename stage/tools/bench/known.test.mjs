@@ -50,7 +50,7 @@ const NOTES = { hamster: ['og3', 'Puschel'], blue: ['ug', '=WARM'], alarm: ['eg'
 // the word the event's own text has for it
 const TOLD = { hamster: /Puschel123/, blue: /BLAU heizt/, alarm: /4-7-1-1/, cellar: /0000/, red: /'ROT = KALT'/, cellarNew: /auf 1234.*Aushang hängt neben der Tür/ };
 // a second teller may have other words for it
-const ALSO = { 'blue call_egon_blau': /'BLAU = WARM'/ };
+const ALSO = { 'blue call_egon_blau': /'BLAU = WARM'/, 'cellar sq_janitor_talk': /0-0-0-0/ };
 // what takes another note's place: the page that shows them all keeps the first
 const INSTEAD = { cellarNew: 'cellar' };
 const TELLERS = Object.entries(LEARNT).flatMap(([k, by]) => by.map(l => [k, l]));

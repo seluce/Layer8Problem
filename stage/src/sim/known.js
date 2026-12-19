@@ -21,7 +21,8 @@ export const LEARNT = {
   blue: [{ id: 'srv_label_fail' }, { id: 'call_egon_blau', answer: 1 }],
   red: [{ id: 'call_egon_blau', answer: 1 }],
   alarm: [{ id: 'sq_alarm_fail_1', answer: 1, flag: 'path_alarm_escalation' }],
-  cellar: [{ id: 'call_locked_in', answer: 1, flag: 'path_lena_keller' }],
+  // Egon tells it himself over a light (sq_janitor_talk, the first answer)
+  cellar: [{ id: 'call_locked_in', answer: 1, flag: 'path_lena_keller' }, { id: 'sq_janitor_talk', answer: 0 }],
   cellarNew: [{ id: 'call_lena_keller', answer: 0 }]
 };
 

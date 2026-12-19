@@ -173,7 +173,7 @@ export const compendium = [
         id: "juergen",
         cat: "person",
         name: "Jürgen",
-        role: "Sales, third floor",
+        role: "Sales, first floor",
         summary: "Looks for company and reliably finds it in you. He means well, and that is precisely what makes it so hard.",
         seen: ["cof_juergen_1", "cof_juergen_2a", "cof_juergen_2b", "cof_juergen_2c", "sq_betting_pool", "mail_juergen_admin", "mail_allhands_lasagne_2"],
         notes: [

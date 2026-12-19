@@ -158,4 +158,4 @@ export function keepValues() { Object.assign(vals, told); }
  *  and a spot that announces something in the house puts it there, by its id
  *  (heardOnAir, a hook only the game sets in src/embed.js).
  *  The station's spots are the game's to schedule. */
-export function radio(onAir, spot = null) { W.radio = onAir ? 1 : 0; if (onAir && spot) hooks.onAir?.(spot); }
+export function radio(onAir, spot = null) { W.radio = onAir ? 1 : 0; if (onAir && spot) hooks.onAir?.(spot); if (onAir && spot) hooks.heard?.(spot); }

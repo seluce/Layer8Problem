@@ -114,7 +114,7 @@ export const core = {
         const out = JSON.parse(JSON.stringify(local ?? {}));
         const c = cloud ?? {};
 
-        for (const key of ['items', 'achievements', 'seenEvents', 'seenFlags', 'doors', 'pokedFloors']) {
+        for (const key of ['items', 'achievements', 'seenEvents', 'seenFlags', 'doors', 'pokedFloors', 'observed']) {
             const list = Array.isArray(out[key]) ? out[key] : (out[key] = []);
             const seen = new Set(list.map(x => JSON.stringify(x)));
             for (const x of (Array.isArray(c[key]) ? c[key] : [])) {

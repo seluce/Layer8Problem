@@ -3896,7 +3896,7 @@ export const coffee = [
     id: "cof_elster_razzia_2a",
     title: "Das Artefakt",
     reqStory: "path_razzia_helfen",
-    text: "Ganz hinten im untersten Fach findet ihr es: einen beschlagenen Behälter ohne Beschriftung. Frau Elster hält ihn mit ausgestrecktem Arm ins Licht. 'Der stand schon hier, als ich angefangen habe.' Sie hat 2019 angefangen. Ihr schaut euch an.",
+    text: "Ganz hinten im untersten Fach findet ihr es: einen beschlagenen Behälter ohne Beschriftung. Frau Elster hält ihn mit ausgestrecktem Arm ins Licht. 'Der stand schon hier, als ich angefangen habe.' Sie hat vor elf Jahren angefangen. Ihr schaut euch an.",
     opts: [
         {
             t: "Ungeöffnet in doppelter Tüte entsorgen",

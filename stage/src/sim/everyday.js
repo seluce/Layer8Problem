@@ -250,7 +250,7 @@ export const AT_DESK = [
   ['phone', id => 1.6 * likes(id, 'phone'), id => [['hands', 'chat'], ['wait', spell(5, 9 + 3 * likes(id, 'phone'))], ['emote', oneOf(['heart', '...', 'note', '!', '?', 'idea'])], ['wait', spell(2, 6)], ...toWork]],
   ['lean', id => 1.2 * likes(id, 'rest'), () => [['hands', 'lean'], ['wait', spell(3, 8)], ...toWork]],
   ['stretch', id => 0.6 * likes(id, 'rest'), () => [['hands', 'cheer'], ['wait', 1.2], ['hands', 'idle'], ['wait', 1], ...toWork]],
-  ['sip', id => 1.4 * likes(id, 'coffee'), () => [['hands', 'drink', 'mug'], ['wait', 1.8], ['hands', 'idle'], ['wait', 1.5], ['hands', 'drink'], ['wait', 1.4], ...toWork]],
+  ['sip', id => 1.4 * likes(id, 'coffee'), id => [['hands', 'drink', hooks.cupOf?.(id) ?? 'mug'], ['wait', 1.8], ['hands', 'idle'], ['wait', 1.5], ['hands', 'drink'], ['wait', 1.4], ...toWork]],
   ['sigh', id => 0.7 * likes(id, 'rest'), () => [['hands', 'cross'], ['emote', oneOf(['...', 'sweat', '...'])], ['wait', spell(2, 4)], ...toWork]],
   ['call', id => (id === 'mueller' || id === 'elster' || id === 'gabi' || id === 'hrclerk' ? 1 : 0.5), () => [['hands', 'call', null], ['do', p => speakUp(p, 1.6)], ['wait', spell(2.5, 4)], ['do', p => speakUp(p, 2.2)], ['wait', spell(2.5, 4)], ['do', p => { if (everyDice() < 0.5) bubble(p, oneOf(['...', '!', '?', 'anger'])); speakUp(p, 1); }], ['wait', 2], ...toWork]],
   ['nap', id => ((id === 'mueller' && vals.l > 60) || (id === 'kevin' && vals.l > 40) ? 0.6 : 0), () => [['hands', 'sleep'], ['emote', 'zzz'], ['wait', spell(6, 12)], ['emote', '!'], ...toWork]],
@@ -302,9 +302,11 @@ export const VISITS = {
     ['desks', () => 1, 'itDoorIn', () => [['go', 'itDoorIn'], ['face', 1], ['hands', 'look', 'clipboard'], ['wait', spell(3, 6)], ['hands', 'write'], ['wait', 2.5], ['emote', '...'], ['home']]],
     ['sink', () => 0.8, 'sink', () => [['go', 'sink'], ['face', -1], ['hands', 'wash', null], ['wait', spell(4, 7)], ['home']]],
   ],
+  // the IT floor's coffee is not hers ('Dann trink weiter das da oben.',
+  // cof_empfang_1): a cup of water, and a look at the machine
   gabi: [
     ['cooler', () => 2, 'cooler', () => [['go', 'cooler'], ['face', -1], ['hands', 'idle', 'mug'], ['wait', spell(9, 18)], ['home']]],
-    ['coffee', () => 1.2, 'coffee', () => [['go', 'coffee'], ...pourMug(), ['go', 'ktable'], ['face', -1], ['wait', spell(8, 14)], ['home']]],
+    ['machine', () => 1.2, 'kwin', () => [['go', 'cooler'], ['face', 1], ['hands', 'reach'], ['wait', 2], ['hands', 'idle', 'mug'], ['go', 'kwin'], ['face', -1], ['hands', 'cross'], ['wait', 1.4], ['emote', '...'], ['hands', 'idle', 'mug'], ['wait', spell(6, 12)], ['home']]],
     ['wc', () => 0.6, 'wcDoor', () => [['go', 'wcQueue'], ['wc'], ['home']]],
   ],
   egon: [
@@ -383,6 +385,8 @@ function decide(id) {
   // up and about with nothing to do: back to the desk
   const seated = w.p.sit || STANDS.has(id);
   if (!seated) { if (w.own && !OWN_SEAT[id]) return; begin(id, 'home', [['home']], w); return; }
+  // what this one does and nobody else (sim/lives.js, only in the game)
+  if (hooks.lifeDeed?.(id, w)) return;
   const away = w.own ? 0.34 * ((likes(id, 'walk') + likes(id, 'coffee')) / 2) : 0.22 * likes(id, 'walk');
   const r = everyDice();
   if (r < 0.13 * likes(id, 'talk')) {
@@ -403,7 +407,7 @@ function decide(id) {
   }
   if (id === 'koch') { begin(id, 'cook', cookDeed(w.p), w); return; }
   if (STANDS.has(id)) { const pose = oneOf(['write', 'point', 'cross']); begin(id, pose, [['hands', pose, pose === 'carry' ? 'box' : null], ['wait', spell(3, 7)], ['hands', 'idle', null]], w); return; }
-  const a = pickDeed(id, AT_DESK);
+  const a = pickDeed(id, AT_DESK, x => !hooks.lifeRefuses?.(id, x[0]));
   if (a) begin(id, a[0], a[2](id), w);
 }
 // no more on their feet on the IT floor at once than make a busy office
@@ -421,7 +425,7 @@ function bringSomebody() {
     return HOUSE[id].floor !== 'og2' && (!c || (c.off && !c.act && nextCall(id) - env.time > 12)) && (id !== 'wichtig' || everyDice() < 0.15 + vals.b / 160);
   });
   if (!who.length) return;
-  const id = oneOf(who), c = CH[id], a = pickDeed(id, VISITS[id], x => spotFree(x[2], id) && (x[0] !== 'wc' || !EVERY.wc));
+  const id = oneOf(who), c = CH[id], a = pickDeed(id, hooks.lifeVisits?.(id, VISITS[id]) ?? VISITS[id], x => spotFree(x[2], id) && (x[0] !== 'wc' || !EVERY.wc));
   if (!a) return;
   if (!c) { begin(id, `up:${a[0]}`, a[3]()); return; }
   if (elevBroken() && !STAIR_PEOPLE.has(id)) return;

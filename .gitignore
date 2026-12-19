@@ -48,11 +48,13 @@ voice/index.*.html
 # desktop build packs it from here.
 steamworks_sdk/
 
-# The pixel stage's local material (stage/). Its working plan is German and
-# internal, like the handover, so it stays out of the repository; so do the
+# The pixel stage's local material (stage/). Its working plans are German and
+# internal, like the handover, so they stay out of the repository; so do the
 # frozen prototype the identity check holds the modules against, the pages
 # make_pages.py builds from it, pictures and scratch files.
 stage/PLAN.md
+stage/EIGENLEBEN.md
+stage/eigenleben/
 stage/prototype/
 stage/tools/identity/old_*.html
 stage/tools/identity/new_*.html

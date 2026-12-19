@@ -616,7 +616,7 @@ export const sidequests = [
             { 
                 t: "Aus dem Fenster werfen", 
                 m: 5, l: 0, a: -5, b: 20, 
-                r: "Du frisbeest die Dinger einzeln aus dem 4. Stock. Unten beschwert sich der Sicherheitsdienst über 'giftigen Regen'. Aber die Luft ist rein." 
+                r: "Du frisbeest die Dinger einzeln aus dem zweiten Stock. Unten beschwert sich der Sicherheitsdienst über 'giftigen Regen'. Aber die Luft ist rein." 
             }
         ]
     },
@@ -1178,7 +1178,7 @@ export const sidequests = [
         id: "sq_package_help",
         kind: "text",
         title: "Die schwere Kiste",
-        text: "Die neue Praktikantin bricht fast unter einem riesigen Paket zusammen. 'Puh... das muss zum Marketing in den 4. Stock... können Sie...?' Sie zittert schon, und das Paket rutscht ihr fast aus den Händen.",
+        text: "Die neue Praktikantin bricht fast unter einem riesigen Paket zusammen. 'Puh... das muss zum Marketing in den 1. Stock... können Sie...?' Sie zittert schon, und das Paket rutscht ihr fast aus den Händen.",
         opts: [
             { 
                 t: "'Tschakka!' rufen", 
@@ -1190,7 +1190,7 @@ export const sidequests = [
                 next: "path_package_helped", 
                 rep: { "Chantal": -10 },
                 m: 15, l: -20, a: 25, b: -10, 
-                r: "Du wuchtest das Ding hoch. Uff. Beton? Du schleppst es schwitzend in den 4. Stock. Chantal vom Marketing reißt die Tür auf: 'WAS SOLL DAS HIER?! Das habe ich storniert! Nimm das sofort wieder mit, du Idiot!' PENG. Tür zu. Dein Hals schwillt vor Wut." 
+                r: "Du wuchtest das Ding hoch. Uff. Beton? Du schleppst es schwitzend die Treppe hinunter in den 1. Stock. Chantal vom Marketing reißt die Tür auf: 'WAS SOLL DAS HIER?! Das habe ich storniert! Nimm das sofort wieder mit, du Idiot!' PENG. Tür zu. Dein Hals schwillt vor Wut." 
             }
         ]
     },
@@ -3308,7 +3308,7 @@ export const sidequests = [
         id: "sq_workout_1",
         kind: "text",
         title: "Exorzismus im Büro",
-        text: "Du bist auf einem Dienstgang im 3. Stock. Als du ins Marketing-Büro schaust, gefriert dir das Blut in den Adern. Die halbe Abteilung liegt auf dem Boden, zuckt wild, verdreht die Augen und stöhnt laut. Es sieht aus wie ein massiver medizinischer Notfall oder eine kollektive Dämonenbeschwörung!",
+        text: "Du bist auf einem Dienstgang im 1. Stock. Als du ins Marketing-Büro schaust, gefriert dir das Blut in den Adern. Die halbe Abteilung liegt auf dem Boden, zuckt wild, verdreht die Augen und stöhnt laut. Es sieht aus wie ein massiver medizinischer Notfall oder eine kollektive Dämonenbeschwörung!",
         opts: [
             { 
                 t: "Panisch den Notarzt rufen", 

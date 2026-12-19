@@ -322,6 +322,19 @@ check('who walks in at the IT door while the merger\'s junk stands there stops i
   only(null);
   assert.ok(!c.path.length && Math.abs(c.x - p.x) < 1 && c.y > Math.max(...blocks.map(b => b[3])) && !blocks.some(b => inBlock(b, c.x, c.y)), `at ${c.x.toFixed(1)},${c.y.toFixed(1)}, path ${c.path.length}`);
 });
+check('a walk to a seat ends at the seat, beside a thing that stands as well', () => {
+  // the new man in controlling and his chair at the meeting table, four
+  // pixels from the bio cordon: inside the margin for walking past
+  only('path_bio_hazard');
+  const blocks = WY.WAYS.things('og1').map(WY.grown), seat = { x: 548.8, y: 136 };
+  assert.ok(blocks.some(b => inBlock(b, seat.x, seat.y)), 'the seat is clear of the cordon, so this proves nothing');
+  const sitter = { x: 470, y: 143, path: [{ ...seat }], plan: [['pose', 'type', null, 1, true, false]] };
+  const walker = { x: 470, y: 143, path: [{ ...seat }], plan: [['pose', 'idle', null, 1, false, true], ['wait', 4]] };
+  WY.onWay(sitter, 'og1'); WY.onWay(walker, 'og1');
+  only(null);
+  assert.equal(sitter.path.at(-1).y, seat.y, 'the sitter is put in front of the cordon');
+  assert.ok(walker.path.at(-1).y > seat.y, 'who only stands there is no longer put in front of it');
+});
 
 // a day with every line of a thing that stands answered the day before
 // (the room's limit decides which are shown): nobody walks through one, but

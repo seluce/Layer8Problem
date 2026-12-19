@@ -4,16 +4,21 @@
   decides for itself what is worth seeing.
 
   Names of people, floors and rooms come from the stage, which has them in
-  both languages (engine.stageName); the portraits are the game's.
+  both languages (engine.stageName); the portraits are the game's. So does
+  what somebody is doing of their own (stage/src/sim/lives.js), and the
+  notebook of what the player has watched them do: the archive keeps it
+  (engine.stageObserved), the stage names it.
 -->
 <script>
-    import { state } from '../../engine/engine_state.svelte.js';
+    // `state as game`: the $state rune below would read an import named
+    // `state` as a store (CLAUDE.md)
+    import { state as game } from '../../engine/engine_state.svelte.js';
     import { engine } from '../../engine.js';
-    import { t } from '../../i18n/i18n.svelte.js';
+    import { t, tf } from '../../i18n/i18n.svelte.js';
     import { language } from '../../i18n/i18n.svelte.js';
 
     const PEOPLE = ['mueller', 'kevin', 'chantal', 'elster', 'markus', 'gabi', 'egon', 'wichtig'];
-    const now = $derived(state.stageWatching);
+    const now = $derived(game.stageWatching);
     // read again on a language switch: the stage's words are not a rune
     const name = (key) => { language(); return engine.stageName(key); };
     const floors = $derived(now ? engine.stageFloors() : []);
@@ -23,7 +28,15 @@
     // i18n-uses: stage.watch.lift, stage.watch.stairs, stage.watch.wc, stage.watch.out
     const HIDDEN = { lift: 'stage.watch.lift', stairs: 'stage.watch.stairs', wc: 'stage.watch.wc', out: 'stage.watch.out' };
     const where = $derived(!now ? '' : [now.who ? name(`label.${now.who}`) : now.room ? name(`room.${now.room}`) : t('stage.watch.tour'),
-                            now.who && now.lost ? t(HIDDEN[now.lost]) : now.floor ? name(`where.${now.floor}`) : ''].filter(Boolean).join(' · '));
+                            now.who && now.lost ? t(HIDDEN[now.lost]) : now.floor ? name(`where.${now.floor}`) : '',
+                            now.doing ? name(now.doing) : ''].filter(Boolean).join(' · '));
+
+    // the notebook of the one followed: found ones by name, the rest by what brings them
+    // i18n-uses: stage.watch.hint.always, stage.watch.hint.time, stage.watch.hint.told
+    // i18n-uses: stage.watch.hint.decided, stage.watch.hint.regard, stage.watch.hint.badge
+    const book = $derived(now?.who ? engine.stageLifeBook(now.who) : []);
+    const found = $derived(book.filter(e => e.found).length);
+    let notesOpen = $state(false);
 </script>
 
 {#if now}
@@ -37,6 +50,21 @@
 
     <div id="stage-watch">
         <div class="px-where" role="status">{where}</div>
+        {#if book.length}
+            <div class="px-box px-notes">
+                <button type="button" class="px-room" aria-expanded={notesOpen} aria-controls="stage-notes"
+                        onclick={() => { notesOpen = !notesOpen; }}>
+                    {t('stage.watch.notes')} · {tf('stage.watch.notesCount', { found, all: book.length })}
+                </button>
+                {#if notesOpen}
+                    <ul id="stage-notes" class="px-notes-list" aria-label={tf('stage.watch.notesOf', { name: name(`label.${now.who}`) })}>
+                        {#each book as entry (entry.key)}
+                            <li class:found={entry.found}>{entry.found ? name(entry.key) : `${t('stage.watch.unseen')} · ${t(`stage.watch.hint.${entry.kind}`)}`}</li>
+                        {/each}
+                    </ul>
+                {/if}
+            </div>
+        {/if}
         {#if !now.who && !now.auto && rooms.length > 1}
             <div class="px-box px-rooms">
                 {#each rooms as room (room)}
@@ -56,8 +84,8 @@
             <button type="button" class="px-room" class:on={now.auto} aria-pressed={!!now.auto}
                     onclick={() => engine.stageWatch({ auto: true })}>{t('stage.watch.tour')}</button>
             <button type="button" class="px-go px-back" onclick={() => engine.stageWatch(null)}>
-                <span>{state.isPartyMode ? t('stage.watch.backGala') : t('stage.watch.back')}</span>
-                {#if state.showHotkeys}<kbd class="px-key">ESC</kbd>{/if}
+                <span>{game.isPartyMode ? t('stage.watch.backGala') : t('stage.watch.back')}</span>
+                {#if game.showHotkeys}<kbd class="px-key">ESC</kbd>{/if}
             </button>
         </div>
     </div>

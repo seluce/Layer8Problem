@@ -404,6 +404,11 @@ export function freshArchive() {
         // looking around, by the stage's ids (8.0): all eight earn
         // ach_department. See engine_stage.stagePoked().
         pokedFloors: [],
+        // What the player has seen the people of the house do of their own
+        // while looking around, by the stage's keys (`life.egon.keys`): the
+        // notebook under the portraits counts them (8.0). See
+        // engine_stage.stageObserved() and stage/src/sim/lives.js.
+        observed: [],
         // Per compendium entry: how many notes had been read the last time it
         // was opened. An entry counts as unread again once it has more than
         // that, so a later note re-flags an entry that was already seen.

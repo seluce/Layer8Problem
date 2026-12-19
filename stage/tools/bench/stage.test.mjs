@@ -139,8 +139,10 @@ check('every place a scene walks to exists', () => {
   const missing = []; let seen = 0;
   // the house's own errands (sim/goings.js) and what it does about the day
   // (sim/noticing.js) go through planTo, on any floor
-  const anyFloor = new Set(['src/sim/goings.js', 'src/sim/noticing.js']);
-  for (const f of walk('src')) for (const m of readFileSync(f, 'utf8').matchAll(/\['go', '(\w+)'/g)) { seen++; if (!(anyFloor.has(f) ? PLACES : SP)[m[1]]) missing.push(`${f}: ${m[1]}`); }
+  // and so does a life (src/lives/): which of its walks are the IT floor's
+  // alone, tools/bench/lives.test.mjs holds
+  const anyFloor = f => f === 'src/sim/goings.js' || f === 'src/sim/noticing.js' || f.startsWith('src/lives/');
+  for (const f of walk('src')) for (const m of readFileSync(f, 'utf8').matchAll(/\['go', '(\w+)'/g)) { seen++; if (!(anyFloor(f) ? PLACES : SP)[m[1]]) missing.push(`${f}: ${m[1]}`); }
   assert.deepEqual(missing, []);
   assert.ok(seen > 100, `only ${seen} walks found: is the pattern still right?`);
 });
@@ -183,7 +185,7 @@ const { de } = await import('../../src/text/de.js');
 const { en } = await import('../../src/text/en.js');
 const { DAY_IDS } = await import('../../src/week/calendar.js');
 const AREAS = ['routine', 'random', 'world', 'pet', 'trace', 'sign', 'morning', 'day', 'name', 'label', 'room', 'poke', 'where'];
-const BUILT = ['morning', 'day', 'name', 'label', 'room', 'floor'];   // keys put together at runtime from an id
+const BUILT = ['morning', 'day', 'name', 'label', 'room', 'floor', 'life'];   // keys put together at runtime from an id (life: tools/bench/lives.test.mjs)
 const srcFiles = (function walk(d) { return readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? (e.name === 'text' ? [] : walk(`${d}/${e.name}`)) : e.name.endsWith('.js') ? [`${d}/${e.name}`] : []); })('src');
 const used = new Map();
 for (const f of srcFiles) for (const m of readFileSync(f, 'utf8').matchAll(/'((?:[a-z]+)\.[a-z0-9_.]+)'/g)) if (AREAS.includes(m[1].split('.')[0])) used.set(m[1], f);

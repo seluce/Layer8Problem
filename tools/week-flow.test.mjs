@@ -5244,6 +5244,42 @@ await ok('A thing poked on every floor of the house earns Not My Department', ()
     assert.match(bridge, /if \(sound\) \{ this\.playAudio\(sound\); this\.stagePoked\(hit\.floor\); \}/, 'the click no longer counts what the house answered');
 });
 
+await ok('What the player watched the house do is kept, and the stage gets the career it asks for', () => {
+    resetState();
+    // only a line of the stage's lives is kept, and each once
+    assert.equal(engine.stageObserved('life.egon.keys'), true, 'a first sighting was not kept');
+    assert.equal(engine.stageObserved('life.egon.keys'), false, 'a sighting was kept twice');
+    assert.equal(engine.stageObserved('room.kitchen'), false, 'a word of the stage that is no life was kept');
+    assert.equal(engine.stageObserved(null), false);
+    assert.deepEqual(state.archive.observed, ['life.egon.keys']);
+    // the career's, like the floors: both machines keep theirs, a reset none
+    const out = engine.mergeArchives({ observed: ['life.egon.keys'] }, { observed: ['life.egon.nap', 'life.egon.keys'] });
+    assert.deepEqual(out.observed, ['life.egon.keys', 'life.egon.nap'], 'the merge loses what one machine had watched');
+    assert.deepEqual(freshArchive().observed, [], 'a fresh archive starts with sightings');
+
+    // the career handed to the day: only what the lives ask about (LIFE_ASKS),
+    // and the run's counters, never its answers
+    state.archive.stats = { daysStarted: 12, weeksStarted: 3 };
+    state.archive.achievements = ['ach_keymaster', 'ach_department'];
+    state.archive.seenEvents = ['sq_raum_phoenix_2b', 'cof_milk_1'];
+    stageRun.mod = { LIFE_ASKS: ['ach_keymaster', 'sq_raum_phoenix_2b'] };
+    try {
+        assert.deepEqual(engine.stageCareer(), { days: 12, weeks: 3, badges: ['ach_keymaster'], seen: ['sq_raum_phoenix_2b'], observed: ['life.egon.keys'] });
+    } finally { stageRun.mod = null; }
+
+    // the bridge asks the stage only for what embed.js exports, and the
+    // career goes into every day the stage starts
+    const bridge = readFileSync(new URL('../src/engine/engine_stage.js', import.meta.url), 'utf-8');
+    const embed = readFileSync(new URL('../stage/src/embed.js', import.meta.url), 'utf-8');
+    for (const name of ['LIFE_ASKS', 'stageLifeBook', 'onStageObserved']) {
+        assert.ok(bridge.includes(name), `the bridge no longer asks for ${name}`);
+        assert.match(embed, new RegExp(`export (const|function) ${name}\\b`), `embed.js exports no ${name}`);
+    }
+    assert.match(bridge, /career: this\.stageCareer\(\),/, 'the day starts without the career');
+    assert.match(bridge, /mod\.onStageObserved\?\.\(key => this\.stageObserved\(key\)\);/, 'nothing keeps what the stage reports watched');
+    assert.match(embed, /setCareer\(a\[0\]\?\.career, a\[0\]\?\.seen\); startDay\(\.\.\.a\);/, 'the stage drops the career on its way in');
+});
+
 await ok('The side panel offers what was found, and not at the gala', () => {
     const src = readFileSync(new URL('../src/components/PanelDoors.svelte', import.meta.url), 'utf-8');
     for (const door of Object.keys(DOORS)) {

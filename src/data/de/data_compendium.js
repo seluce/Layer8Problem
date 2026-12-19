@@ -140,7 +140,7 @@ export const compendium = [
         id: "juergen",
         cat: "person",
         name: "Jürgen",
-        role: "Vertrieb, drittes Obergeschoss",
+        role: "Vertrieb, erstes Obergeschoss",
         summary: "Sucht Gesellschaft und findet sie zuverlässig bei dir. Er meint es gut, und genau das macht es so schwer.",
         seen: ["cof_juergen_1", "cof_juergen_2a", "cof_juergen_2b", "cof_juergen_2c", "sq_betting_pool", "mail_juergen_admin", "mail_allhands_lasagne_2"],
         notes: [

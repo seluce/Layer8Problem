@@ -934,7 +934,7 @@ export const lunch = [
     reqStory: "path_lunch_gelaufen",
     reqStoryAge: 1,
     title: "MITTAG: DER MUSKELKATER",
-    text: "Zehn Kilometer sind gestern deutlich weiter gewesen als in der Ankündigung. Die Treppe ins Untergeschoss hast du heute im Seitwärtsschritt genommen. In der Kantine winkt die Laufgruppe schon von weitem, und einer hält zwei Paar Schuhe hoch.",
+    text: "Zehn Kilometer sind gestern deutlich weiter gewesen als in der Ankündigung. Die Treppe ins Erdgeschoss hast du heute im Seitwärtsschritt genommen. In der Kantine winkt die Laufgruppe schon von weitem, und einer hält zwei Paar Schuhe hoch.",
     opts: [
         { t: "Wieder mitlaufen", m: 45, l: -10, a: 10, b: 0,
           r: "Du läufst wieder. Nach vier Kilometern hört der Schmerz auf und wird zu etwas anderem, das sich fast gut anfühlt. Zurück am Platz sitzt du eine halbe Stunde bewegungslos und bereust nichts, aber auch nicht nichts." },

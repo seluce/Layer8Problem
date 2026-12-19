@@ -1,0 +1,132 @@
+// Egon, the caretaker: the house's real ruler, a man of few words and fixed
+// times ('fm_mandy_podcast': the firmest routine in the building). Tea from a
+// flask, never the machine's coffee (meet_beamer_1, sq_raum_phoenix_2b); a
+// telephone on the wall of the workshop, never one in his hand.
+//
+// What the steps are and what `open` asks: sim/lives.js and sim/unlock.js.
+// Every name is a line under the picture, `life.egon.<name>` in the stage's
+// words (text/de.js, text/en.js).
+//
+// His floor is the basement: the workshop (his chair at egonSeat, the
+// workbench), the corridor with the fuse box, the server room behind the
+// door, the archive at the end. The IT floor sees him on visits.
+
+const sip = t => [['hands', 'drink', 'thermos'], ['wait', t.spell(1.8, 2.6)], ['hands', 'idle', 'thermos'], ['wait', t.spell(3, 6)]];
+
+export default {
+  id: 'egon',
+  cup: 'thermos',
+  refuses: ['phone'],
+  share: 0.45,
+  // aggro that high: his visits upstairs wait until it has come down
+  holdVisits: { vals: { a: ['>=', 80] } },
+
+  rituals: [
+    // the workshop's breakfast, roll and flask: what breaks now waits
+    { name: 'breakfast', at: [570, 600], place: 'egonSeat',
+      steps: t => [['home'], ...sip(t), ['hands', 'drink', 'bread'], ['wait', 1.2], ['hands', 'idle', 'bread'], ['wait', t.spell(5, 8)],
+        ['hands', 'drink', 'bread'], ['wait', 1.2], ['emote', 'note'], ['hands', 'idle', 'bread'], ['wait', t.spell(6, 10)], ...sip(t), ['hands', 'type', null]] },
+    // at the canteen's door to the yard; the lighter needs four goes
+    // (sq_janitor_talk). In the rain he stays in the doorway and shivers.
+    // Not before 10:25: at 10:10 the IT floor's lamp is his (sim/life.js).
+    { name: 'smoke', at: [625, 658], place: 'patioDoor', steps: t => smoke(t) },
+    { name: 'smoke_late', at: [870, 905], place: 'patioDoor', steps: t => smoke(t) },
+    // his lunch is the house's: the sandwich on the roof's bench and the
+    // crusts for the pigeons (sim/goings.js feed), not a ritual of his own
+    // Monday's round with the clipboard: the fuse box, the cooling, the racks
+    { name: 'check_round', at: [510, 570], days: [0], place: 'fuseBox',
+      steps: t => [['go', 'fuseBox'], ['face', 1], ['hands', 'inspect', 'clipboard'], ['wait', t.spell(3, 5)], ['hands', 'write', 'clipboard'], ['wait', 2],
+        ['go', 'cooling'], ['face', 1], ['hands', 'look', 'clipboard'], ['wait', t.spell(3, 5)], ['hands', 'write', 'clipboard'], ['wait', 2],
+        ['go', 'rackFront'], ['face', 1], ['hands', 'inspect', 'clipboard'], ['wait', t.spell(3, 5)], ['emote', '...'], ['hands', 'write', 'clipboard'], ['wait', 2], ['home']] },
+    // Thursday morning the archive's waste paper goes out of the front door
+    // for the collection, with a puff, short of the cars
+    { name: 'waste_paper', at: [500, 560], days: [3], place: 'archiveShelves',
+      steps: t => [['go', 'archiveShelves'], ['face', 1], ['hands', 'reach', null], ['wait', 1.4], ['hands', 'carry', 'box'], ['go', 'entrance'], ['at', 588, 140],
+        ['face', 1], ['hands', 'push', null], ['wait', 1], ['emote', 'sweat'], ['hands', 'idle', null], ['wait', t.spell(2, 4)], ['home']] },
+    // the training room's chairs have stood empty under 'Projekt Phoenix' for
+    // months: it is his midday rest (sq_raum_phoenix_2b). Answered there: not
+    // on Wednesdays (1), not on Tuesdays and Thursdays (2), never again (0).
+    { name: 'nap', at: [772, 800], place: 'trainingSeats',
+      open: { seen: ['sq_raum_phoenix_2b'], not: { any: [{ given: ['sq_raum_phoenix_2b', 0] }, { given: ['sq_raum_phoenix_2b', 1], days: [2] }, { given: ['sq_raum_phoenix_2b', 2], days: [1, 3] }] } },
+      steps: t => [['go', 'trainingSeats'], ['sit', -1], ['hands', 'look', 'paper'], ['wait', t.spell(3, 5)], ['hands', 'lean', 'paper'], ['emote', 'zzz'], ['wait', t.spell(12, 18)],
+        ['emote', 'zzz'], ['wait', t.spell(8, 12)], ['hands', 'look', 'paper'], ['wait', 2], ['stand'], ['hands', 'idle', null], ['home']] },
+  ],
+
+  habits: [
+    // the bunch before every locked door: two wrong ones, the third fits
+    { name: 'keys', again: 120, w: 1.4, place: 'serverDoor',
+      steps: t => [['go', 'serverDoor'], ['face', 1], ['hands', 'show', 'keyring'], ['wait', 1.6], ['hands', 'push', 'keyring'], ['wait', 1], ['emote', '?'], ['wait', 1],
+        ['hands', 'show', 'keyring'], ['wait', 1.2], ['hands', 'push', 'keyring'], ['wait', 1], ['emote', 'anger'], ['wait', 1], ['hands', 'push', 'keyring'], ['wait', 1.2], ['emote', '!'], ['wait', 1.4], ['hands', 'idle', null], ['home']] },
+    // his rest: both hands at the top of the broom
+    { name: 'broom', again: 90, w: 1.2, place: 'fuseBox', floor: 'ug',
+      steps: t => [['go', 'fuseBox'], ['face', -1], ['hands', 'sweep', 'broom'], ['wait', t.spell(4, 7)], ['hands', 'idle', 'broom'], ['wait', t.spell(8, 14)], ['emote', '...'], ['wait', 2],
+        ['hands', 'sweep', 'broom'], ['wait', t.spell(3, 5)], ['hands', 'idle', null], ['home']] },
+    // the rack is not to be trusted: an ear to it, three seconds
+    { name: 'listen', again: 120, w: 1, place: 'rackFront',
+      steps: t => [['go', 'rackFront'], ['face', 1], ['hands', 'inspect', null], ['wait', 3], ['emote', '...'], ['wait', 1.6], ['hands', 'scratch'], ['wait', 1.6], ['home']] },
+    // the corridor wiped in the morning, and he stands guard by it
+    { name: 'mop', w: 1, at: [480, 700], place: 'og1Door',
+      steps: t => [['go', 'og1Door'], ['face', -1], ['hands', 'mop', 'mop'], ['wait', t.spell(6, 10)], ['hands', 'idle', 'mop'], ['wait', t.spell(6, 10)], ['emote', '...'],
+        ['hands', 'mop', 'mop'], ['wait', t.spell(3, 6)], ['hands', 'idle', null], ['home']] },
+    // the plastic plant on the fourth floor gets its water all the same
+    { name: 'plants', w: 0.8, at: [800, 990], place: 'og4Plant',
+      steps: t => [['go', 'og4Plant'], ['face', 1], ['hands', 'reach', 'bucket'], ['wait', t.spell(3, 5)], ['hands', 'idle', 'bucket'], ['wait', 1.6], ['emote', 'note'], ['wait', 1.4], ['hands', 'idle', null], ['home']] },
+    // electrics with the tips of his fingers, the arm at full stretch
+    { name: 'fuse', w: 0.9, place: 'fuseBox', open: { tier: 'known' },
+      steps: t => [['go', 'fuseBox'], ['face', 1], ['hands', 'look', null], ['wait', 2], ['hands', 'point', null], ['wait', 1.4], ['emote', 'sweat'], ['wait', 1.2], ['hands', 'reach', null], ['wait', 1.6], ['hands', 'idle', null], ['wait', 1.4], ['home']] },
+    // what he picks up on his way goes into the box in the workshop
+    { name: 'lost_found', w: 0.8, place: 'waiting', open: { tier: 'known' },
+      steps: t => { const found = t.oneOf(['shoe', 'cassette', 'computermouse', 'key', 'toycar']);
+        return [['go', 'waiting'], ['face', -1], ['hands', 'reach', null], ['wait', 1.4], ['hands', 'look', found], ['wait', 2], ['emote', '?'], ['hands', 'idle', found], ['go', 'workbench'], ['face', -1], ['hands', 'push', found], ['wait', 1], ['hands', 'idle', null], ['home']]; } },
+    // a note in block capitals, at the workbench
+    { name: 'note', w: 0.8, place: 'workbench', open: { tier: 'known' },
+      steps: t => [['go', 'workbench'], ['face', -1], ['hands', 'write', 'paper'], ['wait', t.spell(5, 8)], ['hands', 'look', 'paper'], ['wait', 2], ['emote', '!'], ['hands', 'write', 'paper'], ['wait', 2], ['hands', 'idle', null], ['home']] },
+    // Thursdays the canteen's chairs, one after the other, are pulled firm
+    { name: 'chairs', w: 1.2, at: [540, 680], days: [3], place: 'canteenTable1', open: { tier: 'known' },
+      steps: t => [['go', 'canteenTable1'], ['face', 1], ['hands', 'push', null], ['wait', 1.2], ['hands', 'tinker', null], ['wait', 1.4], ['go', 'canteenTable2'], ['face', 1], ['hands', 'push', null], ['wait', 1.2], ['hands', 'tinker', null], ['wait', 1.4], ['emote', 'note'], ['home']] },
+    // the crossword, the pencil at his mouth
+    { name: 'crossword', w: 1, place: 'egonSeat', open: { tier: 'familiar' },
+      steps: t => [['home'], ['hands', 'look', 'paper'], ['wait', t.spell(5, 8)], ['emote', '?'], ['wait', 2], ['hands', 'write', 'paper'], ['wait', 1.6], ['hands', 'look', 'paper'], ['wait', t.spell(4, 6)], ['emote', 'idea'], ['hands', 'write', 'paper'], ['wait', 1.4], ['hands', 'type', null]] },
+    // he reads the new cooling's display, scratches his head and presses two
+    // buttons at random (rep_egon_filler_good_1)
+    { name: 'display', w: 0.9, place: 'cooling', open: { seen: ['rep_egon_filler_good_1'] },
+      steps: t => [['go', 'cooling'], ['face', 1], ['hands', 'look', null], ['wait', t.spell(3, 5)], ['hands', 'scratch', null], ['wait', 1.6], ['hands', 'push', null], ['wait', 0.6], ['hands', 'idle', null], ['wait', 0.4], ['hands', 'push', null], ['wait', 0.8], ['emote', '?'], ['wait', 1.4], ['home']] },
+    // the boss's radar high: he stands to attention at the broom until it passes
+    { name: 'attention', w: 1.6, place: 'fuseBox', floor: 'ug', open: { vals: { b: ['>=', 70] } },
+      steps: t => [['go', 'fuseBox'], ['face', -1], ['hands', 'idle', 'broom'], ['wait', t.spell(10, 16)], ['emote', '...'], ['wait', 2], ['hands', 'idle', null], ['home']] },
+  ],
+
+  visits: [
+    // the pipes behind the water cooler, with his bucket
+    { name: 'pipes', w: 1.2, place: 'cooler',
+      steps: t => [['hands', 'idle', 'bucket'], ['go', 'cooler'], ['face', 1], ['hands', 'tinker'], ['wait', t.spell(6, 10)], ['emote', '...'], ['home']] },
+    // the kitchen's bin emptied
+    { name: 'bin', w: 1, place: 'bin',
+      steps: () => [['go', 'bin'], ['face', -1], ['hands', 'carry', 'box'], ['wait', 2], ['home']] },
+    // the IT floor's rack, the same distrust as his own
+    { name: 'it_rack', w: 0.7, place: 'pipe',
+      steps: t => [['go', 'pipe'], ['face', 1], ['hands', 'inspect', null], ['wait', t.spell(4, 6)], ['emote', '...'], ['wait', 1.4], ['home']] },
+    // 'Montags grüßt er' (meet_beamer_1): in at the IT door, a nod, out
+    { name: 'greet', w: 2, at: [480, 720], days: [0], place: 'itDoorIn', open: { tier: 'known' },
+      steps: () => [['go', 'itDoorIn'], ['face', 1], ['hands', 'nod', null], ['wait', 1.4], ['hands', 'idle', null], ['wait', 0.8], ['home']] },
+    // laziness up: he stops in the IT door and shakes his head (rep_egon_story_1)
+    { name: 'headshake', w: 1.4, place: 'itDoorIn', open: { vals: { l: ['>=', 70] } },
+      steps: () => [['go', 'itDoorIn'], ['face', 1], ['hands', 'cross', null], ['wait', 1.6], ['face', -1], ['wait', 0.5], ['face', 1], ['wait', 0.5], ['face', -1], ['wait', 0.5], ['face', 1], ['emote', '...'], ['wait', 1.4], ['home']] },
+    // cold between them: he mops right in front of the IT door
+    { name: 'mop_it', w: 1.4, place: 'itDoorOut', open: { regard: 'cool' },
+      steps: t => [['go', 'itDoorOut'], ['face', 1], ['hands', 'mop', 'mop'], ['wait', t.spell(8, 12)], ['hands', 'idle', 'mop'], ['wait', 2], ['emote', 'anger'], ['hands', 'mop', 'mop'], ['wait', 3], ['home']] },
+    // war: he leans in the IT door and spoons his soup (rep_egon_nemesis_1)
+    { name: 'soup', w: 2, place: 'itDoorIn', open: { regard: 'hostile', seen: ['rep_egon_nemesis_1'] },
+      steps: t => [['go', 'itDoorIn'], ['face', 1], ['hands', 'idle', 'bowl'], ['wait', 1.4], ['hands', 'drink', 'bowl'], ['wait', 1.2], ['hands', 'idle', 'bowl'], ['wait', t.spell(4, 6)], ['hands', 'drink', 'bowl'], ['wait', 1.2], ['emote', '...'], ['hands', 'idle', 'bowl'], ['wait', t.spell(4, 6)], ['home']] },
+    // after his story (ach_keymaster): a look at the master key on its nail
+    { name: 'master_key', w: 1.6, place: 'behind', open: { badge: 'ach_keymaster' },
+      steps: () => [['go', 'behind'], ['face', 1], ['hands', 'look', null], ['wait', 2.4], ['hands', 'nod', null], ['wait', 1.2], ['hands', 'idle', null], ['home']] },
+  ],
+};
+
+function smoke(t) {
+  const rain = t.rain;
+  return [['go', 'patioDoor'], ['face', 1], ['hands', 'tinker', 'cigarette'], ['wait', 0.8], ['emote', '...'], ['wait', 0.8], ['hands', 'tinker', 'cigarette'], ['wait', 0.8], ['emote', 'anger'], ['wait', 0.8],
+    ['hands', 'tinker', 'cigarette'], ['wait', 0.9], ['hands', 'drink', 'cigarette'], ['wait', 1.4], ['hands', rain ? 'shiver' : 'idle', 'cigarette'], ['wait', t.spell(6, 10)],
+    ['hands', 'drink', 'cigarette'], ['wait', 1.2], ['hands', rain ? 'shiver' : 'idle', 'cigarette'], ['wait', t.spell(5, 9)], ['hands', 'drink', 'cigarette'], ['wait', 1], ['hands', 'idle', null], ['home']];
+}

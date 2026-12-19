@@ -102,7 +102,7 @@ export const intranet = {
         {
             id: "feed_kuehlschrank", author: "Frau Elster", handle: "@Buchhaltung",
             initials: "FE", tone: "#a78bfa",
-            text: "Der Kühlschrank in der Teeküche wird Freitag um 16 Uhr geleert. Alles ohne Namen wird entsorgt. Alles mit Namen wird zur Kenntnis genommen."
+            text: "Der Kühlschrank in der Teeküche wird Freitag um 14:30 Uhr geleert. Alles ohne Namen wird entsorgt. Alles mit Namen wird zur Kenntnis genommen."
         },
         {
             id: "feed_fundbuero", author: "Gabi", handle: "@Empfang",
@@ -112,7 +112,7 @@ export const intranet = {
         {
             id: "feed_drucker", author: "Markus", handle: "@Sales",
             initials: "MA", tone: "#fbbf24",
-            text: "An wen auch immer: Der Drucker im 3. OG steht wieder auf beidseitig. Wir verhandeln hier Verträge und keine Faltblätter."
+            text: "An wen auch immer: Der Drucker im 1. OG steht wieder auf beidseitig. Wir verhandeln hier Verträge und keine Faltblätter."
         },
         {
             id: "feed_backup", author: "Dr. Wichtig", handle: "@CEO",

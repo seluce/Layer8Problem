@@ -126,12 +126,26 @@ export function between(near, fromX, fromY, toX, toY) {
   return way;
 }
 
+// whether the walk under way ends in a seat: a sitting pose comes before the
+// next walk or wait in the plan
+const STOPS = new Set(['walk', 'go', 'at', 'wait', 'hide']);
+export function sitsAtEnd(c) {
+  for (const st of c.plan ?? []) {
+    if (st[0] === 'sit' || (st[0] === 'pose' && st[4])) return true;
+    if (STOPS.has(st[0])) return false;
+  }
+  return false;
+}
 // a stepper's question before the stretch to c.path[0]: the way round goes in
-// ahead of it, and every point of it is marked as asked
+// ahead of it, and every point of it is marked as asked. A walk to a seat is
+// not moved in front of a thing: the seat is never in what is drawn, only in
+// the margin for walking past, and moved there the sitter sat in the air (the
+// new man in controlling, beside the meeting table's chair behind the bio
+// cordon).
 export function onWay(c, floor) {
   const q = c.path[0];
   q.way = true;
-  if (q === c.path.at(-1)) q.y = clearOf(floor, q.x, q.y);
+  if (q === c.path.at(-1) && !sitsAtEnd(c)) q.y = clearOf(floor, q.x, q.y);
   const way = wayAround(floor, c.x, c.y, q.x, q.y);
   if (way.length) c.path.unshift(...way.map(([x, y]) => ({ x, y, way: true })));
 }

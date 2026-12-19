@@ -323,6 +323,22 @@ export function cutTorso(g) {
 export function prop(kind, hx, hy, skin) {
   switch (kind) {
     case 'mug': put(hx + 1, hy - 3, 5, 5, INK); put(hx + 2, hy - 2, 3, 3, '#f1f1ea'); put(hx + 2, hy - 2, 3, 1, '#5b3a24'); put(hx, hy - 2, 1, 2, INK); break;
+    // Egon's flask, green with a steel cup for a lid: he drinks no coffee
+    // (meet_beamer_1), and nothing out of the IT floor's machine
+    case 'thermos': put(hx + 1, hy - 6, 5, 9, INK); put(hx + 2, hy - 5, 3, 2, '#c9cfd6'); put(hx + 2, hy - 3, 3, 5, '#3f7a4a'); put(hx + 2, hy - 2, 1, 3, '#6aa877'); break;
+    // the house's keys on one ring: too many, and the right one always the third
+    case 'keyring':
+      put(hx, hy - 3, 5, 4, INK); put(hx + 1, hy - 2, 3, 2, '#c9cfd6'); put(hx + 2, hy - 2, 1, 1, INK);
+      put(hx, hy + 1, 1, 4, '#d4b24a'); put(hx + 2, hy + 1, 1, 5, '#c9cfd6'); put(hx + 4, hy + 1, 1, 3, '#d4b24a');
+      put(hx, hy + 5, 1, 1, INK); put(hx + 2, hy + 6, 1, 1, INK); put(hx + 4, hy + 4, 1, 1, INK);
+      break;
+    // Gabi's: the nail file at the counter, silver; the rubber stamp, its
+    // handle red; the old umbrella out of the lost property, rolled; the
+    // watering can for the plant by the bench
+    case 'nailfile': put(hx + 1, hy - 5, 2, 7, INK); put(hx + 1, hy - 4, 1, 4, '#d6dbe0'); put(hx + 1, hy, 1, 1, '#e8a0b4'); break;
+    case 'stamp': put(hx, hy - 5, 5, 8, INK); put(hx + 1, hy - 4, 3, 3, '#b8382f'); put(hx + 2, hy - 1, 1, 2, '#8a6a4a'); put(hx, hy + 1, 5, 2, '#2a2f38'); break;
+    case 'umbrella': put(hx + 1, hy - 9, 4, 12, INK); put(hx + 2, hy - 8, 2, 8, '#3f5f8a'); put(hx + 2, hy, 1, 3, '#c9cfd6'); put(hx + 3, hy + 2, 2, 1, '#8a6a4a'); break;
+    case 'wateringcan': put(hx - 1, hy - 4, 7, 6, INK); put(hx, hy - 3, 5, 4, '#4f9a6a'); put(hx + 5, hy - 6, 3, 2, INK); put(hx + 6, hy - 5, 2, 1, '#4f9a6a'); put(hx + 1, hy - 3, 3, 1, '#7fc69a'); break;
     case 'iced': put(hx + 1, hy - 5, 5, 7, INK); put(hx + 2, hy - 4, 3, 5, '#e3bf93'); put(hx + 2, hy - 4, 3, 1, '#fbf1e2'); put(hx + 4, hy - 7, 1, 3, '#f08fb8'); break;
     // the green smoothie from the feel-good meeting, a green straw
     case 'smoothie': put(hx + 1, hy - 5, 5, 7, INK); put(hx + 2, hy - 4, 3, 5, '#7fb83a'); put(hx + 2, hy - 4, 3, 1, '#b5dc78'); put(hx + 4, hy - 7, 1, 3, '#4f8a2a'); break;

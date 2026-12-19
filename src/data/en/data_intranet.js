@@ -130,7 +130,7 @@ export const intranet = {
         {
             id: "feed_kuehlschrank", author: "Frau Elster", handle: "@Accounts",
             initials: "FE", tone: "#a78bfa",
-            text: "The fridge in the kitchenette will be emptied on Friday at 16:00. Anything without a name on it will be thrown away. Anything with a name on it will be noted."
+            text: "The fridge in the kitchenette will be emptied on Friday at 14:30. Anything without a name on it will be thrown away. Anything with a name on it will be noted."
         },
         {
             id: "feed_fundbuero", author: "Gabi", handle: "@Reception",
@@ -140,7 +140,7 @@ export const intranet = {
         {
             id: "feed_drucker", author: "Markus", handle: "@Sales",
             initials: "MA", tone: "#fbbf24",
-            text: "To whoever it was: the third-floor printer is back on double-sided. We negotiate contracts up here, not leaflets."
+            text: "To whoever it was: the first-floor printer is back on double-sided. We negotiate contracts up here, not leaflets."
         },
         {
             id: "feed_backup", author: "Dr. Wichtig", handle: "@CEO",

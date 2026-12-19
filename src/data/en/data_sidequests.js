@@ -664,7 +664,7 @@ export const sidequests = [
             { 
                 t: "Throw them out of the window", 
                 m: 5, l: 0, a: -5, b: 20, 
-                r: "You frisbee the things out of the fourth floor one by one. Down below the security service complains about 'toxic rain'. The air is clean, though." 
+                r: "You frisbee the things out of the second floor one by one. Down below the security service complains about 'toxic rain'. The air is clean, though." 
             }
         ]
     },
@@ -1226,7 +1226,7 @@ export const sidequests = [
         id: "sq_package_help",
         kind: "text",
         title: "The Heavy Box",
-        text: "The new intern is nearly collapsing under an enormous parcel. 'Phew... this has to go to Marketing on the fourth floor... could you...?' She is already shaking, and the parcel is close to slipping out of her hands.",
+        text: "The new intern is nearly collapsing under an enormous parcel. 'Phew... this has to go to Marketing on the first floor... could you...?' She is already shaking, and the parcel is close to slipping out of her hands.",
         opts: [
             { 
                 t: "Shout 'Yes you can!'", 
@@ -1238,7 +1238,7 @@ export const sidequests = [
                 next: "path_package_helped", 
                 rep: { "Chantal": -10 },
                 m: 15, l: -20, a: 25, b: -10, 
-                r: "You heave the thing up. Oof. Concrete? You lug it, sweating, up to the fourth floor. Chantal from Marketing flings the door open: 'WHAT IS THIS?! I cancelled that! Take it straight back, you idiot!' BANG. Door shut. Your neck swells with rage." 
+                r: "You heave the thing up. Oof. Concrete? You lug it, sweating, down the stairs to the first floor. Chantal from Marketing flings the door open: 'WHAT IS THIS?! I cancelled that! Take it straight back, you idiot!' BANG. Door shut. Your neck swells with rage." 
             }
         ]
     },
@@ -3356,7 +3356,7 @@ export const sidequests = [
         id: "sq_workout_1",
         kind: "text",
         title: "Exorcism in the Office",
-        text: "You are on an errand on the third floor. When you look into the marketing office, your blood runs cold. Half the department is lying on the floor, twitching wildly, eyes rolled back, groaning loudly. It looks like a major medical emergency or a collective summoning of demons!",
+        text: "You are on an errand on the first floor. When you look into the marketing office, your blood runs cold. Half the department is lying on the floor, twitching wildly, eyes rolled back, groaning loudly. It looks like a major medical emergency or a collective summoning of demons!",
         opts: [
             { 
                 t: "Call an ambulance in a panic", 
