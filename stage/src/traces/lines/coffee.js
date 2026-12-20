@@ -24,6 +24,10 @@ export const MARKS_COFFEE = {
   // unplugged, a DEFEKT sign beside it; the machine stands still into the
   // follow-up
   path_grinder_ticket: { thing: 'defektSign', at: 'coffee', fate: { cof_grinder_2b: { 0: 'evening', 1: 'evening' } } },
+  // the dummy camera over the coffee fund, until Chantal finds it: made her
+  // ambassador's ward or sat out, it hangs on ('Die Attrappe hängt weiter');
+  // held up in the meeting as evidence, it is down
+  path_kasse_kamera: { thing: 'dummyCam', at: 'coffee', dx: -38, fate: { cof_kaffeekasse_2b: { 0: 'stays', 1: 'gone', 2: 'stays' } } },
   // the grinder burst, as the follow-up finds it: coffee up to the ceiling
   path_grinder_endure: { thing: 'groundsBurst', at: 'coffee', after: true },
   // the standing table that wobbles: screwed into the floor, a beer mat under
@@ -73,6 +77,9 @@ export const MARKS_COFFEE = {
   // real coffee stashed in the server room for the week without caffeine: the
   // French press behind the spare parts crates and the tin that says screws,
   // until the interim report praises IT for working without it
+  // the decaf notice on the [0] path: up until the pilot's end, whose scene
+  // finds only a corner of its foil (staging cof_deka_3 replaces it)
+  cof_deka_brav: { thing: 'clearHead', at: 'coffee', dx: -26, until: ['cof_deka_3'] },
   cof_deka_geheim: { thing: 'pressStash', at: 'cooling', fate: { cof_deka_4: { 0: 'stays', 1: 'gone', 2: 'stays' } } },
 
   // ---- Müller's desk and the doorway: what lands there in a follow-up ----

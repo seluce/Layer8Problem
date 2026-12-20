@@ -59,6 +59,9 @@ export const MARKS_SIDEQUESTS = {
   // the chair saved from the boss's skip, Paw Patrol stickers and all: both
   // answers bring it to his desk, and it stays his
   path_chair_new: { thing: 'pawStickers', at: 'muellerSeat', keeps: true },
+  // FIT IM BETRIEB: the basket stands, untouched, until the stand with the
+  // QR code has taken its place (sq_obstkorb_3, which plays that itself)
+  sq_obstkorb_steht: { thing: 'fruitBasket', at: 'ktable', until: ['sq_obstkorb_3'] },
   // the cables under his desk screwed and tied, the poetry Egon stumbles on;
   // nobody undoes it
   path_cable_order: { thing: 'cableOrder', at: 'muellerSeat', keeps: true },
@@ -115,5 +118,7 @@ export const MARKS_SIDEQUESTS = {
   // she stands at his desk
   path_kopfhoerer_behalten: { who: 'mueller', wears: 'headphones', fate: { sq_kopfhoerer_fund_2a: { 0: 'evening', 1: 'gone', 2: 'evening' } } },
   // the cake grabbed with the bare hand: cream on him for the day
+  path_service_cloud_wait: { thing: 'cloudPages', at: 'printer', days: 1, fate: { sq_service_cloud_2a: { 0: 'evening', 1: 'evening', 2: 'evening' } } },
+  orgone_desk: { thing: 'orgoneTray', at: 'muellerSeat', keeps: true },
   path_cake_sugar: { who: 'mueller', wears: 'cream', fate: { sq_cake_2a: { 0: 'evening', 1: 'evening' } } },
 };

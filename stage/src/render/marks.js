@@ -166,6 +166,17 @@ export function stain(hl, ht, x, U) {
   put(x - 3, U - 18, 3, 2, '#e3d79a'); put(x - 2, U - 16, 2, 2, '#e3d79a'); put(x - 2, U - 14, 1, 1, '#e3d79a');
   put(x - 3, U - 18, 1, 1, '#c8b86e'); put(x - 1, U - 16, 1, 1, '#c8b86e');
 }
+// hot coffee down the front of the shirt, darker where it soaked in
+// (Holger's 'MAHLZEIT!!!' straight into the ear)
+export function coffeeStain(hl, ht, x, U) {
+  put(x - 4, U - 19, 3, 2, '#7a5236'); put(x - 3, U - 17, 3, 2, '#7a5236'); put(x - 4, U - 15, 2, 2, '#7a5236'); put(x + 2, U - 18, 2, 2, '#7a5236');
+  put(x - 3, U - 18, 1, 1, '#4f3322'); put(x - 4, U - 14, 1, 1, '#4f3322'); put(x + 2, U - 17, 1, 1, '#4f3322');
+}
+// the printer's ink on the face after it bit him: a smear down the cheek,
+// wiped back towards the ear, clear of the eye ('Du hast Tinte im Gesicht')
+export function ink(hl, ht) {
+  put(hl + 5, ht + 8, 3, 1, '#34373e'); put(hl + 6, ht + 9, 2, 1, '#34373e'); put(hl + 5, ht + 7, 1, 1, '#4a4e56');
+}
 // cyan toner in the ear and along the edge of the face, where a wash in
 // the toilets does not reach ('blaue Ränder an den Ohren')
 export function tonerRims(hl, ht) {
@@ -250,7 +261,7 @@ export function keyprint(hl, ht) {
   put(hl + 5, ht + 8, 5, 3, 'rgba(214,120,104,0.55)');
   for (const dx of [6, 8]) put(hl + dx, ht + 8, 1, 3, 'rgba(150,52,44,0.6)');
 }
-export const WEARS = { headphones, plaster, stain, tonerRims, scarf, polar, tonerFace, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin, sweaty, stiff, keyprint };
+export const WEARS = { headphones, plaster, stain, coffeeStain, ink, tonerRims, scarf, polar, tonerFace, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin, sweaty, stiff, keyprint };
 /** What changes how a person walks rather than how they look (art/figures.js, sim/loop.js). */
 export const GAITS = { stiff: 'stiff' };
 

@@ -1,5 +1,5 @@
 import { rng } from '../../core/util.js';
-import { TR, age, has } from '../../week/calendar.js';
+import { TR, age, given, has } from '../../week/calendar.js';
 import { INK, PLANT } from '../../art/sprites.js';
 import { line, rect } from '../live.js';
 
@@ -20,6 +20,11 @@ export const sq_plant_1_draw = {
 
 export function drawFicus(t) {
   const x = 503, y = 126;
+  // Chantal's matcha in the pot (cof_chantal_tiktok_2a [0]): 'Der Ficus lässt
+  // sofort die Blätter hängen', olive and hanging for the rest of the week;
+  // the plastic one does not care
+  const wilt = given('cof_chantal_tiktok_2a') === 0, G1 = wilt ? '#8c8a3c' : '#3f9a4a', G2 = wilt ? '#a9a24c' : '#5cc264';
+  const leaf = (ax, ay, c) => { if (wilt) { rect(ax, ay + 1, 3, 4, INK); rect(ax + 1, ay + 2, 1, 3, c); } else { rect(ax, ay, 4, 3, INK); rect(ax + 1, ay, 2, 2, c); } };
   rect(x - 7, y - 9, 14, 9, INK); rect(x - 6, y - 8, 12, 7, '#b5653a'); rect(x - 6, y - 8, 12, 1, '#8a4a2a');
   const pi = age('path_plant_ignore');
   if (TR.ficusGone) {
@@ -40,19 +45,20 @@ export function drawFicus(t) {
   if (pc) {
     rect(x - 1, y - 70, 3, 62, '#6b4a2f');
     const r = rng(5);
-    for (let i = 0; i < 64; i++) { const ay = 46 + Math.floor(r() * 58), ax = (ay < 66 ? x - 13 : x - 20) + Math.floor(r() * (ay < 66 ? 30 : 38)); rect(ax, ay, 4, 3, INK); rect(ax + 1, ay, 2, 2, r() > 0.4 ? '#3f9a4a' : '#5cc264'); }
+    for (let i = 0; i < 64; i++) { const ay = 46 + Math.floor(r() * 58), ax = (ay < 66 ? x - 13 : x - 20) + Math.floor(r() * (ay < 66 ? 30 : 38)); leaf(ax, ay, r() > 0.4 ? G1 : G2); }
     if (pc >= 2) {
       // along the ceiling and on towards IT
       rect(x + 2, 47, 40, 2, '#6b4a2f');
       const r2 = rng(6);
-      for (let i = 0; i < 30; i++) { const ax = x + Math.floor(r2() * 44), ay = 46 + Math.floor(r2() * (ax > x + 26 ? 16 : 7)); rect(ax, ay, 4, 3, INK); rect(ax + 1, ay, 2, 2, r2() > 0.4 ? '#3f9a4a' : '#5cc264'); }
+      for (let i = 0; i < 30; i++) { const ax = x + Math.floor(r2() * 44), ay = 46 + Math.floor(r2() * (ax > x + 26 ? 16 : 7)); leaf(ax, ay, r2() > 0.4 ? G1 : G2); }
     }
     if (pc >= 3) { const r3 = rng(11); for (let i = 0; i < 18; i++) { const ax = x - 12 + Math.floor(r3() * (pc >= 2 ? 52 : 28)), ay = 47 + Math.floor(r3() * 50); rect(ax, ay, 2, 2, r3() > 0.5 ? '#f6a6c8' : '#fff4f8'); rect(ax, ay, 1, 1, '#f2c230'); } }
     return;
   }
   rect(x, y - 30, 2, 22, '#6b4a2f');
   const r = rng(9);
-  for (let i = 0; i < 16; i++) { const ax = x - 9 + Math.floor(r() * 18), ay = y - 34 + Math.floor(r() * 16); rect(ax, ay, 3, 4, INK); rect(ax + 1, ay + 1, 1, 3, '#5f7f3a'); }
+  for (let i = 0; i < 16; i++) { const ax = x - 9 + Math.floor(r() * 18), ay = y - 34 + Math.floor(r() * 16); rect(ax, ay + (wilt ? 3 : 0), 3, 4, INK); rect(ax + 1, ay + 1 + (wilt ? 3 : 0), 1, 3, wilt ? '#a8963c' : '#5f7f3a'); }
+  if (wilt) for (const [dx, dy] of [[-10, 1], [7, 2], [10, 0]]) rect(x + dx, y + dy, 2, 1, '#a8963c');
   if (!has('path_plant_donut')) { rect(x + 4, y - 22, 4, 4, INK); rect(x + 5, y - 21, 2, 2, '#f6e27a'); }
   else rect(x - 3, y - 9, 3, 1, '#f08fb8');
 }

@@ -158,14 +158,17 @@ check('every line is a thing at a place or something about a person, and the sta
 });
 
 // what an opening shows (lines/scenes.js): a thing at a place, keyed by an
-// event the chain knows (it sets a flag with a line, or follows from one)
-check('what an opening shows is a thing at a place, for an event of the chain', () => {
+// event the chain knows (it sets a flag with a line, or follows from one), or
+// by one whose day's line takes the same thing over once it has closed
+// (`closed`: the machine Egon has apart from the opening on)
+check('what an opening shows is a thing at a place, for an event of the chain or of a day\'s line that takes it over', () => {
   const bad = [], events = new Set(Object.values(CHAIN).flatMap(c => [...c.by.map(([id]) => id), ...c.then]));
   for (const [id, s] of Object.entries(MARK_SCENES)) {
     if (Object.keys(s).some(k => !['thing', 'at', 'dx'].includes(k))) bad.push(`${id}: keys ${Object.keys(s)}`);
     if (!THINGS[s.thing]) bad.push(`${id}: no thing ${s.thing}`);
     if (!PLACES[s.at]) bad.push(`${id}: no place ${s.at}`);
-    if (!events.has(id)) bad.push(`${id}: no event of the chain`);
+    const takenOver = Object.values(MARK_DAYS).some(d => d.closed && d.thing === s.thing && d.at === s.at && (d.dx || 0) === (s.dx || 0) && d.by.some(([e]) => e === id));
+    if (!events.has(id) && !takenOver) bad.push(`${id}: no event of the chain, nor a day's line that takes its thing over`);
   }
   assert.ok(Object.keys(MARK_SCENES).length, 'the bench has an opening that shows something');
   assert.deepEqual(bad, []);
@@ -175,12 +178,12 @@ check('what an opening shows is a thing at a place, for an event of the chain', 
 // An answer's line for the rest of its day: no flag, so the chain does not
 // know it, and its answers are named in the line itself. A misspelt event or
 // a result that is not there is a line that never stands, at 0 failures
-const EVENTS = {};
+const EVENTS = {}, POOL_OF = {};
 {
   const { POOL_NAMES } = await import('../../../src/data.js');
-  for (const name of POOL_NAMES) { const list = (await import(`../../../src/data/de/data_${name}.js`))[name]; if (Array.isArray(list)) for (const ev of list) EVENTS[ev.id] = ev; }
+  for (const name of POOL_NAMES) { const list = (await import(`../../../src/data/de/data_${name}.js`))[name]; if (Array.isArray(list)) for (const ev of list) { EVENTS[ev.id] = ev; POOL_OF[ev.id] = name; } }
 }
-const DAY_KEYS = new Set(['by', 'thing', 'at', 'rack', 'dx', 'also', 'who', 'wears', 'does', 'days', 'closed', 'from']);
+const DAY_KEYS = new Set(['by', 'thing', 'at', 'rack', 'dx', 'also', 'who', 'wears', 'does', 'days', 'closed', 'from', 'untilScene', 'wait']);
 const answers = ev => ev.nodes ? Object.keys(ev.results || {}) : (ev.opts || []).map((o, i) => i);
 check('every day\'s line names answers the game has, and is a thing at a place or something a person does or wears', () => {
   const bad = [];
@@ -197,6 +200,11 @@ check('every day\'s line names answers the game has, and is a thing at a place o
     if (l.days !== undefined && !(Number.isInteger(l.days) && l.days >= 1 && l.days <= MK.DAYS)) bad.push(`${f}: days ${l.days}`);
     // only the next morning: it needs mornings to stand on, and is a thing's
     if (l.from !== undefined && !(l.from === 1 && l.days >= 1 && l.thing && !l.closed)) bad.push(`${f}: from ${l.from}`);
+    // put right by the next scene there: no later mornings
+    if (l.untilScene !== undefined && !(l.untilScene === true && l.thing && l.days === undefined && l.from === undefined)) bad.push(`${f}: untilScene`);
+    // minutes after the answer, on its own day: a thing's, and not 'closed',
+    // which already waits for the scene
+    if (l.wait !== undefined && !(Number.isInteger(l.wait) && l.wait > 0 && l.wait < 480 && l.thing && !l.closed && l.from === undefined)) bad.push(`${f}: wait ${l.wait}`);
     if (l.thing) {
       if (!THINGS[l.thing] || !PLACES[l.at]) bad.push(`${f}: a thing at a place`);
       if (l.rack !== undefined && !(PLACES[l.at]?.floor === 'ug' && Number.isInteger(l.rack) && l.rack >= 1 && l.rack <= RACK_X.length)) bad.push(`${f}: rack ${l.rack}`);
@@ -462,7 +470,18 @@ const opened = (a, b) => MARK_SCENES[a.f] && b.scenes.every(id => follows(id, a.
 const hides = (a, b) => { const g = THINGS[a.form.thing].gone; if (!g || !b.form.rack) return false; reset(); for (const f of [a.f, b.f]) MARK_DAYS[f] ? (MK.MARKS.today[f] = 700) : (MK.MARKS.live[f] = true); const on = shownThings().map(m => m.flag); reset(); return on.includes(a.f) && !on.includes(b.f); };
 // and one gives way to the other (`yields`: Kevin's car to B-OSS 1)
 const yields = (a, b) => !!THINGS[a.form.thing].yields?.includes(b.form.thing);
-const apart = (a, b) => a.scenes.every(x => b.scenes.every(y => x === y || either(x, y))) || [[a, b], [b, a]].some(([p, q]) => overWith(p, q) || opened(p, q) || hides(p, q) || yields(p, q));
+// and two states of one room that the next scene there puts right
+// (lines/days.js `untilScene`): each one's scene is that next scene for the
+// other, so they never stand together - the paper on the machine out of
+// order and the one over the display after the descaling
+const { STAGING, stagingFor, ownPlace } = await import('../../src/staging/index.js');
+const { roomAt } = await import('../../src/sim/places.js');
+const roomOfLine = l => { const a = anchorOf(l); return `${a.floor}:${roomAt(a.floor, a.x)}`; };
+const placeOf = id => stagingFor(POOL_OF[id], id, EVENTS[id]).at;
+const roomOf = at => `${PLACES[at].floor}:${roomAt(PLACES[at].floor, PLACES[at].x)}`;
+const putRightThere = it => MARK_DAYS[it.f]?.untilScene && it.scenes.every(id => roomOf(placeOf(id)) === roomOfLine(MARK_DAYS[it.f]));
+const oneRoom = (a, b) => putRightThere(a) && putRightThere(b) && roomOfLine(MARK_DAYS[a.f]) === roomOfLine(MARK_DAYS[b.f]);
+const apart = (a, b) => a.scenes.every(x => b.scenes.every(y => x === y || either(x, y))) || oneRoom(a, b) || [[a, b], [b, a]].some(([p, q]) => overWith(p, q) || opened(p, q) || hides(p, q) || yields(p, q));
 check('a thing gives way to the things it names, and to nothing else', () => {
   const bad = [];
   for (const [k, th] of Object.entries(THINGS)) for (const y of th.yields ?? []) if (!THINGS[y] || y === k) bad.push(`${k} yields to ${y}`);
@@ -529,12 +548,14 @@ const HAND = [];
 {
   const dir = new URL('../../src/render/traces/', import.meta.url), power = W.power;
   W.power = 0;
-  const paintHand = (draw, flags, age) => {
+  const paintHand = (draw, flags, age, screen = false) => {
     const px = new Set();
     setDay(9); setFlags(Object.fromEntries(flags.map(f => [f, 10 - age])));
     for (const t of [0, 0.37, 0.71, 3.2, 6.4]) {
       painted.length = 0;
-      draw.display?.(109, 88, t); draw.back?.(t); draw.front?.(t);
+      draw.display?.(109, 88, t);
+      if (screen) { for (const r of painted) for (let x = Math.floor(r.x); x < r.x + r.w; x++) for (let y = Math.floor(r.y); y < r.y + r.h; y++) px.add(`og2:${x}:${y}`); continue; }
+      draw.back?.(t); draw.front?.(t);
       const items = []; draw.items?.(items, t); for (const [, f] of items) f();
       for (const d of DESKS) draw.desk?.(d, t);
       for (const r of painted) for (let x = Math.floor(r.x); x < r.x + r.w; x++) for (let y = Math.floor(r.y); y < r.y + r.h; y++) px.add(`og2:${x}:${y}`);
@@ -544,13 +565,15 @@ const HAND = [];
   for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js') && f !== 'index.js')) {
     const name = f.slice(0, -3), draw = (await import(new URL(f, dir)))[`${name}_draw`];
     const flags = [...new Set([...fs.readFileSync(new URL(f, dir), 'utf8').matchAll(/'([a-z][a-z0-9]*_[a-z0-9_]+)'/g)].map(m => m[1]))];
-    const bare = paintHand(draw, [], 1), px = new Set(), left = new Set(), was = hooks.gonePieces;
+    const bare = paintHand(draw, [], 1), px = new Set(), left = new Set(), screen = new Set(), was = hooks.gonePieces;
     for (let age = 1; age <= 6; age++) for (const k of paintHand(draw, flags, age)) if (!bare.has(k)) px.add(k);
+    // what it shows on the machine's display, which a pulled plug leaves dark
+    for (let age = 1; age <= 6; age++) for (const k of paintHand(draw, flags, age, true)) screen.add(k);
     // and what of it is left where the printer is gone
     hooks.gonePieces = () => new Set(['printer']);
     for (let age = 1; age <= 6; age++) for (const k of paintHand(draw, flags, age)) if (!bare.has(k)) left.add(k);
     hooks.gonePieces = was;
-    HAND.push({ name, px, left });
+    HAND.push({ name, px, left, screen });
     // and what it paints with no flag set at all: the new copier's box stands
     // in the corridor until somebody builds it, and a line behind it is gone
     if (bare.size) HAND.push({ name, px: bare, bare: true });
@@ -565,10 +588,71 @@ check('nor on what a hand-made trace paints on the IT floor', () => {
   for (const { f, scenes, form } of FORMS) {
     if (THINGS[form.thing].cover || ROUND.includes(f) || anchorOf(form).floor !== 'og2') continue;
     const px = pixelsOf(form, f);
-    for (const h of HAND) if (!scenes.includes(h.name)) { const n = [...px].filter(k => (THINGS[form.thing].gone?.includes('printer') && h.left || h.px).has(k)).length; if (n) bad.push(`${f} on ${h.name}${h.bare ? ' (with no flag set)' : ''}: ${n} pixels`); }
+    for (const h of HAND) if (!scenes.includes(h.name)) { const n = [...px].filter(k => (THINGS[form.thing].gone?.includes('printer') && h.left || h.px).has(k) && !(THINGS[form.thing].unplugs && h.screen?.has(k))).length; if (n) bad.push(`${f} on ${h.name}${h.bare ? ' (with no flag set)' : ''}: ${n} pixels`); }
   }
   assert.deepEqual(bad, []);
 });
+// which holds because the display paints nothing of a trace while the plug
+// is out (render/live.js coffeeDisplay): what covers it there is no clash
+const { coffeeDisplay } = await import('../../src/render/live.js');
+check('a thing that pulls the plug has the display dark, with nothing of a trace on it', () => {
+  const was = { un: hooks.coffeeUnplugged, tr: hooks.traceDisplay, power: W.power };
+  let asked = 0;
+  try {
+    W.power = 0; hooks.traceDisplay = () => { asked++; };
+    hooks.coffeeUnplugged = () => false; coffeeDisplay(0.37);
+    assert.equal(asked, 1, 'a working display shows the traces');
+    hooks.coffeeUnplugged = () => true; coffeeDisplay(0.37);
+    assert.equal(asked, 1, 'an unplugged one shows none');
+    assert.ok(HAND.some(h => h.screen.size), 'the bench has a trace that shows something on the display');
+  } finally { hooks.coffeeUnplugged = was.un; hooks.traceDisplay = was.tr; W.power = was.power; }
+});
+// A state of a piece the player's actions use lasts till the next scene in
+// its room (lines/days.js `untilScene`), for that scene has the machine
+// running: every thing that unplugs it is such a day's line, and never a
+// flag's, which would stand on into later mornings
+check('a state of the coffee machine is a day\'s line that the next scene in its room ends', () => {
+  const bad = [];
+  for (const [f, l] of Object.entries(MARK_LINES)) if (THINGS[l.thing]?.unplugs || THINGS[l.later?.thing]?.unplugs) bad.push(`${f}: a flag's line`);
+  for (const [f, l] of Object.entries(MARK_DAYS)) if ((THINGS[l.thing]?.unplugs || THINGS[l.also?.thing]?.unplugs) && !l.untilScene) bad.push(`${f}: not untilScene`);
+  assert.deepEqual(bad, []);
+});
+// a day taken up in the middle goes through its answers again, and only the
+// scene's own line says where it played (stage.js hands ownPlace over)
+const STATE_ROOMS = new Set(Object.values(MARK_DAYS).filter(l => l.untilScene).map(roomOfLine));
+check('every scene in the room of such a state names its own place', () => {
+  const bad = [];
+  for (const id of Object.keys(EVENTS)) if (POOL_OF[id] in STAGING && STATE_ROOMS.has(roomOf(placeOf(id))) && ownPlace(id) !== placeOf(id)) bad.push(id);
+  assert.ok(STATE_ROOMS.size, 'the bench has a state');
+  assert.deepEqual(bad, []);
+});
+{
+  const name = 'descaleSign', [ev, k] = MARK_DAYS[name].by[0], room = roomOfLine(MARK_DAYS[name]);
+  const kitchen = Object.keys(STAGING.coffee).find(id => id !== ev && roomOf(placeOf(id)) === room);
+  const away = Object.keys(EVENTS).find(id => POOL_OF[id] === 'calls' && roomOf(placeOf(id)) !== room);
+  const on = () => MK.marksOn().some(m => m.flag === name);
+  const play = (id, kk) => { stage.event('open', id, { pool: POOL_OF[id], char: EVENTS[id].char ?? null }); stage.event('answer', id, asInfo(kk)); stage.advance(5); };
+  check('the next scene in its room puts a state right, a scene elsewhere does not', () => {
+    stage.startDay({ dayIndex: 2, seen: [] });
+    play(ev, k);
+    assert.ok(on(), 'it does not stand after its answer');
+    play(away, answers(EVENTS[away])[0]);
+    assert.ok(on(), `a scene in another room (${away}) put it right`);
+    stage.event('open', kitchen, { pool: 'coffee' });
+    assert.ok(!on(), `the next scene in its room (${kitchen}) finds it standing`);
+    stage.advance(5);
+    assert.ok(!on(), 'it comes back once that scene has closed');
+  });
+  check('a day taken up in the middle knows which came first', () => {
+    const kk = answers(EVENTS[kitchen])[0];
+    stage.startDay({ dayIndex: 2, seen: [], answers: [{ id: ev, k, ago: 0 }, { id: kitchen, k: kk, ago: 0 }] });
+    assert.ok(!on(), 'a reload brings it back');
+    stage.startDay({ dayIndex: 2, seen: [], answers: [{ id: kitchen, k: kk, ago: 0 }, { id: ev, k, ago: 0 }] });
+    assert.ok(on(), 'a scene before its answer ended it');
+  });
+  reset();
+}
+
 // a thing may draw a piece of furniture in its own state (`replaces`): the
 // kitchen's standing table sawn down or kicked in. The floor then leaves its
 // own out, and only while the thing is shown
@@ -664,7 +748,27 @@ check("Gabi's cake stands on the table's top, sawn down or not, and she brings n
     reset(); stepMarks(); Object.assign(W, { cake: 0 }); env.time = 900; CH.gabi.off = true;
     assert.equal(cake.ok(), true, 'at a free table');
     W.cake = 899; assert.equal(cake.ok(), false, 'a second cake');
+    // nor while the fruit basket fills the table (FIT IM BETRIEB): hers
+    // would be drawn into it
+    reset(); show('sq_obstkorb_steht'); stepMarks(); Object.assign(W, { cake: 0 }); env.time = 900; CH.gabi.off = true;
+    assert.equal(cake.ok(), false, 'at the fruit basket');
   } finally { [W.cake, env.time, CH.gabi.off] = was; reset(); }
+});
+check('a day line that waits comes that many minutes after its answer, and at once on a restored day', () => {
+  const was = env.time;
+  try {
+    for (const [name, d] of Object.entries(MARK_DAYS)) {
+      if (!d.wait) continue;
+      const [id, k] = d.by[0], key = k === '*' ? answers(EVENTS[id])[0] : k, info = typeof key === 'string' ? { result: key } : { index: key };
+      const on = () => MK.marksOn().some(m => m.flag === name);
+      reset(); env.time = 600; MK.markAnswer(id, info);
+      assert.equal(on(), false, `${name}: there at once`);
+      env.time = 600 + d.wait - 1; assert.equal(on(), false, `${name}: there a minute early`);
+      env.time = 600 + d.wait; assert.equal(on(), true, `${name}: not there after ${d.wait} minutes`);
+      reset(); setGiven([{ id, k: key, ago: 0 }]); env.time = 610; MK.markNewDay([]);
+      assert.equal(on(), true, `${name}: waits again on a restored day`);
+    }
+  } finally { env.time = was; reset(); }
 });
 check('what covers is drawn first', () => {
   const f = FLAGS.find(x => THINGS[MARK_LINES[x].thing]?.cover);
@@ -887,12 +991,14 @@ check('a room\'s limit is its own: the rooms of other floors are not counted', (
 // ---------- what stands for days without a flag, and the house in another state ----------
 const LONG = Object.keys(MARK_DAYS).filter(f => MARK_DAYS[f].days), BRIEF = Object.keys(MARK_DAYS).filter(f => MARK_DAYS[f].thing && !MARK_DAYS[f].days);
 const keyOf = l => { const [id, k] = l.by[0]; return [id, k === '*' ? answers(EVENTS[id])[0] : k]; };
+// a line that waits (`wait`), as if its minutes had passed since the answer
+const waited = f => { const w = MARK_DAYS[f]?.wait; if (w && MK.MARKS.today[f] != null) MK.MARKS.today[f] = env.time - w; };
 check('a day line with `days` stands on so many mornings after its answer, and no line without', () => {
   assert.ok(LONG.length > 10 && BRIEF.length > 10, `${LONG.length} for days, ${BRIEF.length} for the one`);
   const bad = [];
   for (const f of [...LONG, ...BRIEF]) {
     const l = MARK_DAYS[f], [id, k] = keyOf(l), last = l.days ?? 0;
-    reset(); MK.markAnswer(id, asInfo(k)); const today = MK.marksOn().find(m => m.flag === f);
+    reset(); MK.markAnswer(id, asInfo(k)); waited(f); const today = MK.marksOn().find(m => m.flag === f);
     const later = [1, 2, 3, 4, 5].map(ago => { reset(); setGiven([{ id, k, ago }]); MK.markNewDay([id]); const m = MK.marksOn().find(q => q.flag === f); return m ? `${m.age}${m.live ? ' live' : ''}` : '-'; });
     // `from: 1`: the text has it come the next morning, so not on the answer's day
     if (l.from ? today : !today?.live || today.age !== 0) bad.push(`${f}: ${l.from ? 'there on the answer\'s day' : 'not there at once'}`);
@@ -904,7 +1010,7 @@ check('what its own scene plays stands there once that has closed, the rest from
   const bad = [];
   for (const f of [...LONG, ...BRIEF]) {
     const [id, k] = keyOf(MARK_DAYS[f]), on = () => MK.marksOn().some(m => m.flag === f);
-    reset(); MK.markOpen(id); MK.markAnswer(id, asInfo(k)); const open = on(); MK.markClose(id); const closed = on(); MK.markOpen('cof_x'); const next = on();
+    reset(); MK.markOpen(id); MK.markAnswer(id, asInfo(k)); waited(f); const open = on(); MK.markClose(id); const closed = on(); MK.markOpen('cof_x'); const next = on();
     const from = !!MARK_DAYS[f].from;
     if (String([open, closed, next]) !== String([!MARK_DAYS[f].closed && !from, !from, !from])) bad.push(`${f}: ${[open, closed, next]}`);
   }
@@ -1078,7 +1184,7 @@ check('what a line has somebody carry is in the hand over a routine\'s mug, stan
 // ---------- drawing ----------
 // a line stood up as after its answer, an opening's thing by its scene, a
 // day's line by its minute
-const stand = f => MARK_SCENES[f] ? MK.markOpen(f) : MARK_DAYS[f] ? (MK.MARKS.today[f] = 700) : show(f);
+const stand = f => MARK_SCENES[f] ? MK.markOpen(f) : MARK_DAYS[f] ? (MK.MARKS.today[f] = MARK_DAYS[f].wait ? env.time - MARK_DAYS[f].wait : 700) : show(f);
 const specOf = f => MARK_LINES[f] || MARK_SCENES[f] || MARK_DAYS[f];
 const STANDING = [...FLAGS.filter(f => MARK_LINES[f].thing), ...Object.keys(MARK_SCENES), ...Object.keys(MARK_DAYS).filter(f => MARK_DAYS[f].thing)];
 // every part on its own floor, painting round its own place: a second thing
@@ -1140,7 +1246,12 @@ check('the house draws every thing on its floor, and what people wear and carry'
     const c = l.who ? CH[l.who] : null, was = c?.visible;
     if (c) c.visible = true;
     const fl = a ? a.floor : 'og2', x = a ? a.x : c.x;
+    // one that pulls the coffee machine's plug against a frame with the plug
+    // out as well: the display going dark paints fewer, and is not the thing
+    const plug = hooks.coffeeUnplugged;
+    if (THINGS[l.thing]?.unplugs) hooks.coffeeUnplugged = () => true;
     const bare = frame(fl, x);
+    hooks.coffeeUnplugged = plug;
     stand(f); stepMarks();
     const marked = frame(fl, x);
     if (c) c.visible = was;

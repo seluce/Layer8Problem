@@ -778,7 +778,7 @@ export const ACTS_RACKS = worded({
     after: {
       0: { m: 'l sleep .0.6 ~thumbs say:1 ~cross .0.6 nod sad', kevin: 'sad .1 ! cheer/toycar heart .0.8 =4 .0.2 =-4 .0.2 =0 cheer/toycar heart' },
       1: { m: 'l ~cross say:1.2 cross .1.4 sad .0.6', kevin: 'sad .1.4 look/toycar sad .0.8 l *14 @560,138 hide' },
-      2: { things: ['toycar@og2:704,117,134+3.6'], m: 'l show/money say:0.8 push/money .0.4 reach/toycar .0.4 show/toycar .0.6 r push/toycar .0.6 idle/- push .0.3 note', kevin: 'sad ? .1.2 reach/money .0.4 cheer/money heart .0.8 ~thumbs/money' }
+      2: { things: ['lambo@og2:699,117,134+3.6'], m: 'l show/money say:0.8 push/money .0.4 reach/toycar .0.4 show/toycar .0.6 r push/toycar .0.6 idle/- push .0.3 note', kevin: 'sad ? .1.2 reach/money .0.4 cheer/money heart .0.8 ~thumbs/money' }
     }
   },
   srv_crypto_miner_2b: {

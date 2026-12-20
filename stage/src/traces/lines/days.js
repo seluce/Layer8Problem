@@ -14,6 +14,12 @@
 // and, for the things alone, `days`, and `closed` for one its own scene plays:
 // it stands there once that has closed. `from: 1` is for what the text has
 // come only the next morning: it does not stand on the day of the answer.
+// `wait` is for what it has come later that day, in minutes after the answer
+// ('Zwei Stunden später steht auf dem Flur ein neuer Karton'); a day taken
+// up from the save does not know the minute, and has it there at once.
+// `untilScene` is for a state of a piece the player's actions use, the
+// coffee machine taped over, apart or unplugged: the next scene in its room
+// ends it, for that scene has the machine running (src/traces/marks.js).
 export const MARK_DAYS = {
   // the extinguisher: 'Du hustest den halben Nachmittag'; and Egon comes by
   // later, looks at the rack and says 'Sauber gemacht.'
@@ -26,7 +32,7 @@ export const MARK_DAYS = {
   digger: { by: [['boss_excavator_1', '*']], thing: 'diggerSite', at: 'entrance', dx: 44 },
   diggerVisits: { by: [['boss_excavator_1', '*']], who: 'egon', does: 'standByDigger' },
   // plug pulled: 'KEIN KAFFEE MEHR HEUTE', and whoever comes for one goes again
-  noCoffee: { by: [['boss_coffee_crisis', 1]], thing: 'noCoffee', at: 'coffee' },
+  noCoffee: { by: [['boss_coffee_crisis', 1]], thing: 'noCoffee', at: 'coffee', untilScene: true },
   // window smashed: the cold air came in, and a few pigeons with it
   pigeons: { by: [['boss_heat', 0]], thing: 'pigeonsIn', at: 'racks', rack: 3 },
   // the swollen battery through the window: it went off outside
@@ -75,7 +81,7 @@ export const MARK_DAYS = {
   // five pallets of long-life milk the fridge ordered, until somebody knows where to
   milk: { by: [['call_fridge_2a', 1]], closed: true, thing: 'milkPallets', at: 'waiting', dx: -38 },
   // 'diese Woche testweise entkoffeiniert', whatever he does about it
-  clearHead: { by: [['cof_deka_1', '*']], closed: true, thing: 'clearHead', at: 'coffee', dx: -26, days: 4 },
+  clearHead: { by: [['cof_deka_1', 1], ['cof_deka_1', 2]], closed: true, thing: 'clearHead', at: 'coffee', dx: -26, days: 4 },
   // Kevin's racks: every colour for an evening, or all blue
   racksParty: { by: [['sq_kevin_origin_2', 'res_party']], thing: 'rackParty', at: 'racks', rack: 3 },
   racksBlue: { by: [['sq_kevin_origin_2', 'res_blue']], thing: 'rackBlue', at: 'racks', rack: 3, days: 4 },
@@ -92,6 +98,58 @@ export const MARK_DAYS = {
   kneeDesk: { by: [['sq_desk_rise_2c', 0]], thing: 'kneeDesk', at: 'eastSeat2', days: 4 },
   // Gabi with Müller's headphones on: 'hört ab jetzt nichts mehr davon'
   gabiPhones: { by: [['srv_usv_beep_2c', 0]], who: 'gabi', wears: 'headphones' },
+  // ---------- the IT floor, by how often a player meets them (19.12.2026) ----------
+  // the half sip: 'Der Rest-Zentimeter Kaffee steht dort noch drei Tage als Mahnmal'
+  lastCup: { by: [['cof_falle_letzte_tasse', 1]], closed: true, thing: 'lastCup', at: 'coffee', days: 3 },
+  // the oily beans filled in: 'Die Maschine steht, die Schlange wächst'
+  bioJam: { by: [['cof_falle_bio', 2]], closed: true, thing: 'bioJam', at: 'coffee', untilScene: true },
+  // 'Du klebst einen Zettel über das Display und machst dich schnell aus dem Staub'
+  descaleSign: { by: [['cof_descaling_1', 0]], closed: true, thing: 'descaleSign', at: 'coffee', untilScene: true },
+  // 'Die Kaffeemaschine ist zerlegt' - whatever Müller says, Egon is at it
+  // until the next scene in the kitchen (its follow-ups find it running again)
+  machineApart: { by: [['cof_egon_fix_1', '*']], closed: true, thing: 'machineApart', at: 'coffee', untilScene: true },
+  // ignored: '*ZZZAPP*. Dunkelheit im ganzen Stockwerk' - the dark is the
+  // scene's and its follow-up's (staging, `blackout`); the strip it burnt
+  // stays for the day, as after the plug pulled (lines/coffee.js)
+  blownFuse: { by: [['cof_machine_broke_1', 2]], closed: true, thing: 'scorchedStrip', at: 'coffee' },
+  // left alone: 'Zur Probe. Bis Ende der Woche.' - nobody comes for it
+  chromeStays: { by: [['cof_automat_1', 2]], closed: true, thing: 'chromeMachine', at: 'micro', dx: 30, days: 4 },
+  // 'ACHTUNG: STARK' - photographed, shared, ignored, 'Aber es hängt da'
+  strongSign: { by: [['cof_entkalken_2a', 1]], closed: true, thing: 'strongSign', at: 'coffee', days: 4 },
+  // the machine in service mode, a paper on it: till the next scene there
+  serviceSign: { by: [['cof_kaffeetrick_schlange', 3]], closed: true, thing: 'serviceSign', at: 'coffee', untilScene: true },
+  // the cup sensor taped over: the trick is over, nobody knows why
+  sensorTape: { by: [['cof_kaffeetrick_schlange', 0]], closed: true, thing: 'sensorTape', at: 'coffee', days: 4 },
+  // the second tin, 'IT-Notfallkasse': it has its ups and downs
+  emergencyTin: { by: [['cof_kaffeekasse_2a', 1]], thing: 'emergencyTin', at: 'coffee', days: 4 },
+  // the pipe taped: 'Das Provisorium wird hier die nächsten 10 Jahre bleiben'
+  tapedPipe: { by: [['boss_water_leak', 2]], closed: true, thing: 'tapedPipe', at: 'sink', days: 4 },
+  // Frau Elster's list stays on the fridge: Müller's name struck or not
+  razziaList: { by: [['cof_elster_razzia_2b', 0], ['cof_elster_razzia_2b', 1]], closed: true, thing: 'razziaList', at: 'fridge', days: 4 },
+  // the coffee on the shirt: 'Du bist nass, verbrannt und hast Mordgedanken'
+  coffeeShirt: { by: [['cof_silence_2a', 1]], who: 'mueller', wears: 'coffeeStain' },
+  // the printer's black pages, whatever stopped it, and its ink on his face
+  rageSheets: { by: [['boss_printer_rage', '*']], closed: true, thing: 'rageSheets', at: 'printer' },
+  printerInk: { by: [['boss_printer_rage', 2]], who: 'mueller', wears: 'ink' },
+  // Markus's book under the monitor: 'Endlich Nackenschmerzen weg'
+  monitorBook: { by: [['cof_markus_pitch_2c', 1]], closed: true, thing: 'monitorBook', at: 'muellerSeat', days: 4 },
+  // FIT IM BETRIEB: Müller first at the basket, and behind him the rustle of
+  // the others, all day; or the pineapple taken to his office for the week
+  basketRaided: { by: [['sq_obstkorb_1', 0]], closed: true, thing: 'fruitBasket', at: 'ktable' },
+  trophyPineapple: { by: [['sq_obstkorb_1', 1]], thing: 'trophyPineapple', at: 'muellerSeat', days: 4 },
+  // the toy Lambo bought off Kevin, on the desk
+  kevinPile: { by: [['cof_ceo_trap_2a', 0]], closed: true, thing: 'kevinPile', at: 'kevinSeat' },
+  newBox: { by: [['sq_moving_box', 0]], wait: 120, thing: 'newBox', at: 'kdoor', dx: 9, days: 4 },
+  milkNotice: { by: [['cof_milk_2c', '*']], closed: true, thing: 'milkNotice', at: 'kdoor', days: 4 },
+  splitPost: { by: [['srv_egon_stash_2c', 0]], thing: 'splitPost', at: 'itdoor' },
+  hallFan: { by: [['sq_smoke_2b', 1]], closed: true, thing: 'hallFan', at: 'board', dx: 10 },
+  paperHeap: { by: [['srv_acid_2c', 0]], closed: true, thing: 'paperHeap', at: 'itDoorOut' },
+  toyLambo: { by: [['srv_crypto_miner_2a', 2]], closed: true, thing: 'toyLambo', at: 'muellerSeat', days: 4 },
+  // the boss's call about the printer in the corridor, whatever it is called:
+  // nobody in any of the three answers sees to it
+  sootPrinter: { by: [['call_boss_wording', '*']], thing: 'sootPrinter', at: 'printer' },
+  // an hour on hold: the teeth in the edge of the desk, 'Als Mahnmal'
+  biteMark: { by: [['call_waiting_hell', 0]], thing: 'biteMark', at: 'muellerSeat', days: 4 },
 };
 // The gala's messes: what an answer leaves until the lights go. All of them
 // stand, however many, where a room else has its share (traces/marks.js)

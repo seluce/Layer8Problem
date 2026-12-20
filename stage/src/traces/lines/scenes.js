@@ -14,4 +14,11 @@ export const MARK_SCENES = {
   sq_lichterkette: { thing: 'cornerSetUp', at: 'mindCorner' },
   // a fat SUV across two places, Müller's one of them, plate B-OSS 1
   sq_parking_1: { thing: 'bossSuv', at: 'parking' },
+  // 'Die Kaffeemaschine ist zerlegt. Egon stochert mit einem Schraubenzieher
+  // im Mahlwerk.'
+  // (outside the chain: its day's line takes the machine over once the
+  // scene has closed, `closed` in lines/days.js)
+  cof_egon_fix_1: { thing: 'machineApart', at: 'coffee' },
+  // the basket is there when Müller comes in, before anybody has touched it
+  sq_obstkorb_1: { thing: 'fruitBasket', at: 'ktable' },
 };

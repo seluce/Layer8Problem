@@ -581,6 +581,8 @@ export const THINGS = {
   tapedTank: {
     spots: ['tank'],
     layer: 'wall',
+    // off with the front panel while Egon has the machine apart
+    yields: ['machineApart'],
     draw(x) {
       const L = x - 12, EDGE = '#4a5058';
       for (const [dy, a, b] of [[97, 0, 9], [99, 0, 11], [101, 0, 8], [103, 0, 10], [87, 0, 0], [89, 0, 0], [92, 0, 0], [95, 0, 0]]) {
@@ -785,6 +787,8 @@ export const THINGS = {
   dentedSlot: {
     spots: ['coin'],
     layer: 'wall',
+    // on the front panel, which Egon may have off
+    yields: ['machineApart'],
     draw(x) {
       const L = x + 3;
       lrect(L, 98, 6, 6, INK); lrect(L + 1, 99, 4, 4, '#9aa3ad'); lrect(L + 1, 99, 4, 1, '#c4cad1'); lrect(L + 2, 99, 1, 3, INK);

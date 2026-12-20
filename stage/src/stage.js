@@ -7,7 +7,7 @@ import { standing } from './sim/loop.js';
 import { resetHouse, stepHouse } from './sim/offstage.js';
 import { stepMarks } from './sim/marked.js';
 import { REP_NAMES, STANDING, reactToAnswer, reactToOpen, resetReactions, stepReactions } from './sim/reactions.js';
-import { stagingFor } from './staging/index.js';
+import { ownPlace, stagingFor } from './staging/index.js';
 import { GALA, GALA_END, enterGala, stepGala } from './sim/gala.js';
 import { resetGuests, stepGuests } from './sim/guests.js';
 import { resetMoments, stepMoments } from './sim/moments.js';
@@ -49,7 +49,7 @@ export function startDay({ dayIndex = 1, storyFlags = {}, mood = null, run: week
   hooks.newDay = () => { resetHouse(); resetGuests(); resetMoments(); resetReactions(); beginWeather(); };
   beginDay({ day: dayIndex - 1, flags: storyFlags });
   setGiven(answers);
-  markNewDay(seen);
+  markNewDay(seen, ownPlace);
   env.clock = 'game';
   env.target = env.time;
 }
@@ -106,7 +106,7 @@ export function event(step, eventId, info = {}) {
     if (st.dark) GALA.dark = true;
     current.event = { id: eventId, pool: info.pool, react: st.react, showOut: st.showOut };
     // a trace that waits for this scene stands when it opens (src/traces/marks.js)
-    markOpen(eventId);
+    markOpen(eventId, st.at);
     openScene({ ...st, id: eventId });
     reactToOpen(info);
   } else if (step === 'answer' || step === 'fail') {

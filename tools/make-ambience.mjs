@@ -47,11 +47,13 @@ const MODEL = 'eleven_text_to_sound_v3';
 
 // Every texture ends on the same request: a steady bed that loops, without
 // music and without words anybody could make out - the scene's text is the
-// narrator's, and a sentence in the room would talk over it.
+// narrator's, and a sentence in the room would talk over it. And no telephone:
+// a ring is the game's signal (a call coming in, the open-plan phone poked),
+// and a 20-second loop would ring every 20 seconds beside Müller's desk.
 const STEADY = 'Steady, seamless background loop, no music, no clear words.';
 /** The textures, by the stage's ids: what is asked for and for how long. */
 export const AMBIENCE_TAKES = {
-    office: { seconds: 20, text: `Open-plan office room tone: quiet keyboard typing from several desks, a mouse click now and then, soft indistinct murmur of colleagues further off, an office chair creaking, a telephone ringing once in the distance. ${STEADY}` },
+    office: { seconds: 20, text: `Open-plan office room tone: quiet keyboard typing from several desks, a mouse click now and then, soft indistinct murmur of colleagues further off, an office chair creaking, papers shuffled now and then. ${STEADY}` },
     canteen: { seconds: 20, text: `Company canteen at lunchtime: indistinct chatter of many people, cutlery on plates, trays set down, a chair scraping, dishes clinking behind a serving counter. ${STEADY}` },
     kitchen: { seconds: 20, text: `Small office kitchen: a fridge humming, a coffee machine gurgling and hissing now and then, a spoon stirring in a mug, a cupboard door closing softly. ${STEADY}` },
     workshop: { seconds: 20, text: `Caretaker's workshop in a basement: tools set down on a metal workbench now and then, a drawer of screws rattling, a short cordless drill far off, the low hum of a fluorescent lamp. ${STEADY}` },

@@ -77,6 +77,15 @@ export const GALA_PLACE = { dance: 'galaFloor', bar: 'counter', buffet: 'galaBuf
 // a pool's lines, as the game names the pool
 export const STAGING = { lunch: STAGE_LUNCH, bossfights: STAGE_BOSSFIGHTS, meetings: STAGE_MEETINGS, party: STAGE_PARTY, sidequests: STAGE_SIDEQUESTS, coffee: STAGE_COFFEE, server: STAGE_SERVER, calls: STAGE_CALLS, reputation: STAGE_REPUTATION };
 
+/** Where an event plays by its own line, or null. A day taken up in the
+ *  middle finds through this which of its scenes put a state of the house
+ *  right (traces/marks.js `untilScene`); every scene in such a room names
+ *  its place (tools/bench/marks.test.mjs). */
+export function ownPlace(id) {
+  for (const table of Object.values(STAGING)) if (table[id]?.at) return table[id].at;
+  return STAGE_LESSON[id]?.at ?? null;
+}
+
 /** A line's `caller` or `far` as a list of { id, at, pose, dir }: `at` null
  *  is the person's own place, `pose` null and `dir` 0 what the scene gives. */
 export function elsewhere(v) {

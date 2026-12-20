@@ -1012,7 +1012,7 @@ export const ACTS_ERRANDS_MORE = worded({
     }
   },
   sq_obstkorb_1: {
-    things: ['fruit@og2:150,115,139'], m: 'look .0.8 ? .0.6 l look .0.4 r look .0.6 again',
+    m: 'look .0.8 ? .0.6 l look .0.4 r look .0.6 again',
     after: {
       0: { m: 'reach .0.4 show/apple .0.4 drink/apple heart .0.6 r *30 @292,134 hide' },
       1: { m: 'reach .0.4 carry/pineapple .0.4 r *30 @292,134 hide' },
@@ -1020,7 +1020,7 @@ export const ACTS_ERRANDS_MORE = worded({
     }
   },
   sq_obstkorb_2: {
-    things: ['fruit@og2:150,115,139', thing('note', 'og2', 158, 104, { col: '#f4f4ef', big: true, depth: 140 })], m: 'look .0.8 inspect .0.6 ... .0.6 again',
+    m: 'look .0.8 inspect .0.6 ... .0.6 again',
     after: {
       0: { m: 'look .0.6 r *30 @292,134 hide' },
       1: { m: 'reach .0.3 write/pen .0.8 reach .0.3 show/banana .0.6 r *30 @292,134 hide' },
@@ -1029,10 +1029,10 @@ export const ACTS_ERRANDS_MORE = worded({
   },
   // ---------- eleventh part: the survey, the step challenge, Herr Brandt, the fire door, the washroom case, the orgone tray ----------
   sq_obstkorb_3: {
-    things: [thing('sign', 'og2', 150, 106, { text: ['IHRE MEINUNG ZÄHLT!', 'YOUR OPINION COUNTS!'], col: '#2f3b55', depth: 140 }), 'qrstand@og2:150,119,139'], m: 'look .0.8 ? .0.6 inspect .0.6 again',
+    things: [thing('sign', 'og2', 150, 106, { text: ['IHRE MEINUNG ZÄHLT!', 'YOUR OPINION COUNTS!'], col: '#2f3b55', depth: 140 }), thing('pic', 'og2', 150, 119, { p: 'qrstand', depth: 139, replaces: 'sq_obstkorb_steht' })], m: 'look .0.8 ? .0.6 inspect .0.6 again',
     after: {
-      0: { things: [thing('sign', 'og2', 150, 106, { text: ['IHRE MEINUNG ZÄHLT!', 'YOUR OPINION COUNTS!'], col: '#2f3b55', depth: 140 }), 'qrstand@og2:150,119,139', thing('slide', 'og2', 196, 96, { s: 'stars', zoom: true, late: 0.6, lasts: 2.4, depth: 700 })], m: 'phone/phone .0.6 push/phone .0.3 push/phone .0.3 idle/- nod r *30 @292,134 hide' },
-      1: { things: [thing('sign', 'og2', 150, 106, { text: ['IHRE MEINUNG ZÄHLT!', 'YOUR OPINION COUNTS!'], col: '#2f3b55', depth: 140 }), 'qrstand@og2:150,119,139', thing('slide', 'og2', 196, 96, { s: 'survey', zoom: true, late: 0.6, depth: 700 })], m: 'chat/phone .1.2 chat/phone .1 look/phone ! .0.6 ... .0.8 again' },
+      0: { things: [thing('sign', 'og2', 150, 106, { text: ['IHRE MEINUNG ZÄHLT!', 'YOUR OPINION COUNTS!'], col: '#2f3b55', depth: 140 }), thing('pic', 'og2', 150, 119, { p: 'qrstand', depth: 139, replaces: 'sq_obstkorb_steht' }), thing('slide', 'og2', 196, 96, { s: 'stars', zoom: true, late: 0.6, lasts: 2.4, depth: 700 })], m: 'phone/phone .0.6 push/phone .0.3 push/phone .0.3 idle/- nod r *30 @292,134 hide' },
+      1: { things: [thing('sign', 'og2', 150, 106, { text: ['IHRE MEINUNG ZÄHLT!', 'YOUR OPINION COUNTS!'], col: '#2f3b55', depth: 140 }), thing('pic', 'og2', 150, 119, { p: 'qrstand', depth: 139, replaces: 'sq_obstkorb_steht' }), thing('slide', 'og2', 196, 96, { s: 'survey', zoom: true, late: 0.6, depth: 700 })], m: 'chat/phone .1.2 chat/phone .1 look/phone ! .0.6 ... .0.8 again' },
       2: { m: 'phone/phone say:1 .0.6 phone/phone ! .0.6 look/phone sweat .0.8 idle/- look' }
     }
   },

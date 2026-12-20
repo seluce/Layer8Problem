@@ -1,6 +1,6 @@
 import { keepFresh } from '../core/fresh.js';
 import { env } from '../sim/state.js';
-import { PLACES, PLACE_ROWS } from '../sim/places.js';
+import { PLACES, PLACE_ROWS, roomAt } from '../sim/places.js';
 import { GIVEN, age } from '../week/calendar.js';
 import { MARK_DAYS, MARK_GALA, MARK_LINES, MARK_SCENES } from './lines/index.js';
 import { CHAIN } from './chain.js';
@@ -69,6 +69,11 @@ import { CHAIN } from './chain.js';
 // is there on that many mornings after, found by the week's answers (GIVEN).
 // One the scene itself plays (staging/acts-*.js) is `closed`: it takes over
 // when the scene has closed, or two cartons of Christmas things stood there.
+// A state of a piece the player's actions use (the coffee machine apart,
+// unplugged, taped over) is `untilScene`: the next scene in its room has it
+// put right, because that scene's text has the machine running, and the
+// newest text wins (the operator, 19.12.2026). Measured over 300 simulated
+// weeks: the next coffee scene comes after a median of one event.
 //
 // A room stays a room: a person wears one thing and carries one, a spot holds
 // one thing, and of what comes and goes a room shows at most ROOM_MARKS
@@ -133,7 +138,7 @@ export function markOn(flag) {
  *  answered today already (week/calendar.js GIVEN) is gone through again in
  *  its order, so a day taken up in the middle has its traces; what somebody
  *  does about an answer is not, or all of it would come at once. */
-export function markNewDay(ids = []) {
+export function markNewDay(ids = [], placeOf = () => null) {
   const today = [...GIVEN].filter(([, g]) => g.ago === 0);
   for (const k of Object.keys(MARKS.live)) delete MARKS.live[k];
   for (const k of Object.keys(MARKS.ended)) delete MARKS.ended[k];
@@ -144,9 +149,11 @@ export function markNewDay(ids = []) {
   MARKS.looked = false;
   MARKS.scene = null;
   for (const [id, { k }] of today) {
-    markOpen(id); if (k !== 'fail') markAnswer(id, { result: k }); markClose(id);
+    markOpen(id, placeOf(id)); if (k !== 'fail') markAnswer(id, { result: k }); markClose(id);
     for (const [name, d] of Object.entries(MARK_DAYS)) if (d.does && d.by.some(([e]) => e === id)) delete MARKS.today[name];
   }
+  // a restored day does not know when an answer was given: what waits has come
+  for (const [name, d] of Object.entries(MARK_DAYS)) if (d.wait && MARKS.today[name] != null) MARKS.today[name] -= d.wait;
 }
 
 /** An answer: `index` for an event, `result` for a call or a meeting. */
@@ -174,12 +181,26 @@ export function doing(who, does) {
   return null;
 }
 
-/** A scene opens: a line that waits for this follow-up starts. */
-export function markOpen(eventId) {
+/** A scene opens at the place `at`: a line that waits for this follow-up
+ *  starts, and a state of the house in its room is put right. */
+export function markOpen(eventId, at = null) {
   if (!eventId) return;
   MARKS.opened.push(eventId);
   MARKS.scene = eventId;
   for (const [flag, c] of Object.entries(CHAIN)) if (MARK_LINES[flag]?.after && c.then.includes(eventId)) { MARKS.live[flag] = true; started(flag); }
+  putRight(eventId, at);
+}
+/** Today's `untilScene` lines in the room of the place `at`, but for the
+ *  scene's own, end: the next scene there has the piece working again. */
+function putRight(eventId, at) {
+  const p = PLACES[at];
+  if (!p) return;
+  const room = roomAt(p.floor, p.x);
+  for (const [name, d] of Object.entries(MARK_DAYS)) {
+    if (!d.untilScene || MARKS.today[name] == null || d.by.some(([id]) => id === eventId)) continue;
+    const a = anchorOf(d);
+    if (a.floor === p.floor && roomAt(a.floor, a.x) === room) delete MARKS.today[name];
+  }
 }
 
 /** A scene closes: what it followed from has been shown for the last time
@@ -221,7 +242,8 @@ export function marksOn() {
   for (const [name, d] of Object.entries(MARK_DAYS)) {
     const ago = d.does ? null : dayAge(name);
     if (ago === null || (d.closed && d.by.some(([id]) => id === MARKS.scene))) continue;
-    const { by, days, closed, ...form } = d, m = { flag: name, live: !ago, age: ago, keeps: false, followed: false, day: true, gala: name in MARK_GALA, ...form };
+    if (d.wait && !ago && env.time < MARKS.today[name] + d.wait) continue;
+    const { by, days, closed, untilScene, ...form } = d, m = { flag: name, live: !ago, age: ago, keeps: false, followed: false, day: true, gala: name in MARK_GALA, ...form };
     all.push(m);
     if (d.also) all.push({ ...m, ...placeOnly(d.also), part: 1 });
   }

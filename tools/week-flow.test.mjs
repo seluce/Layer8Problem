@@ -9407,6 +9407,10 @@ console.log('The room sound while looking around:');
     const srcOf = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf-8');
     const { ambience, AMBIENCE_LINGER_MS, AMBIENCE_DUCK } = await import('../src/engine/engine_ambience.js');
     const { AMBIENCE_FILES } = await import('../src/engine/ambience_files.js');
+    // the bought textures stand aside: these checks are about the beds, and a
+    // test that wants a texture names its own file
+    const bought = { ...AMBIENCE_FILES };
+    for (const k of Object.keys(AMBIENCE_FILES)) delete AMBIENCE_FILES[k];
     const { CAR_VOICE, CAR_DOPPLER, AMBIENCE_BEDS } = await import('../src/engine/ambience_voices.js');
 
     // A context that builds every node the beds use and writes down where
@@ -9558,6 +9562,7 @@ console.log('The room sound while looking around:');
     } finally {
         stageRun.mod = was;
         globalThis.setInterval = realSet; globalThis.clearInterval = realClear;
+        Object.assign(AMBIENCE_FILES, bought);
     }
 }
 

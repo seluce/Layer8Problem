@@ -338,7 +338,7 @@ export const ACTS_KITCHEN = worded({
   cof_descaling_1: {
     view: MACHINE, things: [thing('drip', 'og2', 116, 100, { top: 95, every: 1.2, col: '#6b4a2f', depth: 127 })], shake: 0.06, m: 'r look .1.6 ... .1 scratch .1.2 ? again',
     after: {
-      0: { extras: { a: 'clerk1@og2:40,138> hidden', b: 'lena@og2:20,140> hidden' }, things: [thing('sign', 'og2', 117, 96, { text: ['DEFEKT', 'BROKEN'], depth: 128, late: 2.2 })], m: 'write/paper .1.6 reach .0.6 idle note *54 off:286,134', a: '.2.6 back @84,134 r ! sad .1.6 l *18 @10,138 hide', b: '.2.8 back @60,140 sad .1.6 ~shrug l *18 @-6,140 hide' },
+      0: { extras: { a: 'clerk1@og2:40,138> hidden', b: 'lena@og2:20,140> hidden' }, things: [thing('sign', 'og2', 123, 97, { text: ['DEFEKT', 'BROKEN'], depth: 128, late: 2.2 })], m: 'write/paper .1.6 reach .0.6 idle note *54 off:286,134', a: '.2.6 back @84,134 r ! sad .1.6 l *18 @10,138 hide', b: '.2.8 back @60,140 sad .1.6 ~shrug l *18 @-6,140 hide' },
       1: { extras: { a: 'clerk1@og2:52,138>', b: 'plomp@og2:32,140>', c: 'hrclerk@og2:12,138>' }, m: 'push .0.6 idle .1 ! l sweat ~show .1.6 ~shrug .1 sad .1 again', a: '.1.4 anger yell say:1.6 cross .1.6 again', b: '.1.8 cross .1 anger ~kick .1.6 again', c: '.2 yell say:1.4 ~point .1.6 again' },
       2: { m: 'cross look .3 ... .3 zzz .2 reach .0.5 drink/mug .0.8 sad idle/mug .2', things: [thing('drip', 'og2', 116, 100, { top: 95, every: 1.2, col: '#6b4a2f', depth: 127 })] }
     }
@@ -511,7 +511,7 @@ export const ACTS_KITCHEN = worded({
   },
   cof_silence_2a: {
     holger: 'r yell ! say:1.4 cheer/mug .0.8 idle/mug note .1.6 again', m: '^10 r cross zzz .0.5 ! cheer .0.3 shiver l sweat .1.8 again',
-    after: { 0: { m: 'l show/ball .0.25 yell .0.4 idle/- ! .0.8 note cross .1.6', holger: '.0.5 ! scratch yell say:1.6 idle/- ~point anger .0.8 scratch sad .1.4 again' }, 1: { m: 'push/mug .0.3 +stain shiver ! .1 idle/- look anger .1.4 scratch anger .1.2 again', holger: '.0.6 cheer note say:1.4 ~point clap note .1.4 again' } }
+    after: { 0: { m: 'l show/ball .0.25 yell .0.4 idle/- ! .0.8 note cross .1.6', holger: '.0.5 ! scratch yell say:1.6 idle/- ~point anger .0.8 scratch sad .1.4 again' }, 1: { m: 'push/mug .0.3 +coffeeStain shiver ! .1 idle/- look anger .1.4 scratch anger .1.2 again', holger: '.0.6 cheer note say:1.4 ~point clap note .1.4 again' } }
   },
   cof_silence_2b: {
     m: 'r look .1.4 ? .1 ! scratch .1.4 sweat again', line: { floor: 'eg', x: 826, y: 140, w: 130 }, extras: { w1: 'gabi@eg:780,148<', w2: 'markus@eg:802,150<', w3: 'lena@eg:824,148<' }, things: [thing('fireengine', 'eg', 846, 152, { dir: -1, depth: 152 })], w1: 'wave .1 idle .0.4 again', w2: '.0.4 wave .1 idle .0.5 again', w3: '.0.2 wave .0.9 idle .0.6 again',
@@ -698,7 +698,7 @@ export const ACTS_KITCHEN = worded({
   },
   cof_markus_pitch_2c: {
     things: ['book@og2:702,117,134'], markus: 'cheer .0.6 ~point say:2 heart .0.6 ~thumbs .1.4 again', m: 'l ... .1.6 r look .1 l ? again',
-    after: { 0: { things: [], m: 'look/manual .1.4 ? look/manual .1.4 ... shiver .0.6 idle/manual sad .1 again', markus: 'nod heart .1 l *30 off:560,138' }, 1: { things: ['book@og2:714,117,133'], m: 'r reach .0.6 push .0.6 idle .0.6 =2 heart .1.2 l ~thumbs .0.8 r type note .2', markus: '.1.6 ? .1 ~shrug .1 l *30 off:560,138' } }
+    after: { 0: { things: [], m: 'look/manual .1.4 ? look/manual .1.4 ... shiver .0.6 idle/manual sad .1 again', markus: 'nod heart .1 l *30 off:560,138' }, 1: { things: ['bookFlat@og2:710,117,133'], m: 'r reach .0.6 push .0.6 idle .0.6 =2 heart .1.2 l ~thumbs .0.8 r type note .2', markus: '.1.6 ? .1 ~shrug .1 l *30 off:560,138' } }
   },
   cof_gabi_break_1: {
     things: [thing('ficus', 'og2', 84, 134, { depth: 138 })], gabi: '^-8 r crouch look .1.2 sweat ~cross say:1.4 .0.8 again', extras: { ups: 'courier@og2:184,139< carry/box hidden' }, ups: '.1.6 back l .0.8 sweat r .0.8 l ? .1 again', m: '^8 l ! .1.2 ? .1.4 r .1 again',
@@ -805,11 +805,11 @@ export const ACTS_KITCHEN = worded({
     }
   },
   cof_elster_razzia_2b: {
-    things: ['certificate@og2:30,74,126'], m: 'l look .1 ! .1 anger scratch .1.4 again',
+    things: ['certificate@og2:19,102,126'], m: 'l look .1 ! .1 anger scratch .1.4 again',
     after: {
       0: { extras: { e: 'elster@og2:130,138< hidden' }, m: 'r .1.2 show/yoghurt say:1.2 ~show/yoghurt .0.8 idle/- heart .1.4', e: '.0.6 back *34 @70,134 l reach .0.6 look/yoghurt .0.8 nod heart say:1.2 ~thumbs/yoghurt' },
       1: { extras: { e: 'elster@og2:130,138< hidden' }, m: 'write/paper .2.2 r show/paper .1 idle/- cross .1.4 ? ...', e: '.2 back *34 @70,134 l look/paper .1.2 look/paper ... .0.8 push/folder .0.6 idle/folder nod' },
-      2: { things: ['certificate@og2:30,74,126-1'], m: 'l reach .0.5 push .0.5 idle r .0.6 note ~shrug .1.4 sweat' }
+      2: { things: ['certificate@og2:19,102,126-1'], m: 'l reach .0.5 push .0.5 idle r .0.6 note ~shrug .1.4 sweat' }
     }
   },
   cof_elster_razzia_2c: {
@@ -864,7 +864,7 @@ export const ACTS_KITCHEN = worded({
     view: { x: 170, z: 1.6 }, extras: { c: 'chantal@og2:176,138> phoneup/phone *70', k: 'kevin@og2:238,140< *90', a: 'clerk1@og2:60,139> idle/mug' }, c: 'call say:1 .0.3 look/phone .0.3 =16 say:0.8 ~point .0.3 =-10 again', k: 'yell ! .0.5 <16 cheer ! .0.4 >16 again', a: 'drink/mug .0.3 shiver .0.6 cheer/mug ! .0.4 again', m: 'l look .1 r ! .1 sweat look .1.4 again',
     after: {
       0: { m: 'cross note .1 lean heart .2 again', k: 'ground clap .0.3 reach .0.3 clap .0.3 reach .0.3 ! again', c: 'yell say:0.8 ! cheer .0.4 =14 yell say:0.8 =-10 again' },
-      1: { things: [thing('sign', 'og2', 116, 79, { text: ['ACHTUNG: STARK', 'CAUTION: STRONG'], col: '#b3261e', depth: 128, late: 1 })], m: 'reach .1 idle r ~point say:1 .0.8 ... .1.6', c: '*60 @152,134 l selfie/phone .0.8 note look/phone .0.5 r .0.6 again', k: '*80 @196,142 l phoneup/phone .0.6 reach .0.4 drink/mug ! shiver .0.4 again' },
+      1: { things: [thing('sign', 'og2', 151, 90, { text: ['STARK', 'STRONG'], depth: 128, late: 1 })], m: 'reach .1 idle r ~point say:1 .0.8 ... .1.6', c: '*60 @152,134 l selfie/phone .0.8 note look/phone .0.5 r .0.6 again', k: '*80 @196,142 l phoneup/phone .0.6 reach .0.4 drink/mug ! shiver .0.4 again' },
       2: { m: 'l tinker/driver .1.4 idle/driver .0.4 tinker/driver .0.8 idle/- cross .1.6 ...', c: '.1 *30 look/phone zzz .2 idle/- lean .1.4 again', k: '.1.2 lean/- ... .1.6 zzz .1.4 again', a: 'drink/mug .0.8 ... idle/mug lean .1.6 again' }
     }
   },
@@ -958,7 +958,7 @@ export const ACTS_KITCHEN = worded({
     }
   },
   cof_falle_bio: {
-    things: ['beans@og2:132,101,127'], chantal: 'r cheer heart say:1.6 ~show/bag say:1.4 ~point .0.6 again', m: 'l look ? .1.4 sweat scratch .1.2 again',
+    things: ['beans@og2:105,85,127'], chantal: 'r cheer heart say:1.6 ~show/bag say:1.4 ~point .0.6 again', m: 'l look ? .1.4 sweat scratch .1.2 again',
     after: {
       0: { m: '~cross say:1.2 .1 ~point say:1 cross zzz .2 again', chantal: '.1.2 ! anger cross .0.8 say:2 ~cross say:1.6 write/phone .0.8 again' },
       1: { things: ['beans@og2:132,101,127'], m: 'r look l .0.6 push/bag .0.8 idle/- sweat .0.6 show/mug .0.6 idle/- note', chantal: 'l look/phone .2.4 r reach .0.6 drink/mug heart .1 say:1 ~thumbs/mug .1.4' },
@@ -966,11 +966,11 @@ export const ACTS_KITCHEN = worded({
     }
   },
   cof_falle_letzte_tasse: {
-    things: ['kettle@og2:134,101,127'], m: 'r look ! .0.6 l .0.4 r sweat .0.8 look/mug .0.6 again',
+    things: ['kettle@og2:128,101,127'], m: 'r look ! .0.6 l .0.4 r sweat .0.8 look/mug .0.6 again',
     after: {
       0: { extras: { a: 'clerk1@og2:250,136< hidden' }, m: 'r idle/mug ~shrug/mug .0.6 *26 @190,138 r .1.4 l look anger .1 ... .1.4', a: '.0.4 back *30 @142,142 l reach .0.6 drink/mug heart .1.2 idle/mug note .1.4' },
       1: { m: 'push/mug .0.5 drink/mug .0.6 ! idle/mug sweat .1.6 ~shrug/mug .1.4' },
-      2: { things: ['kettle@og2:134,101,127', thing('steam', 'og2', 134, 92, { much: 0.5, depth: 130, late: 1 })], extras: { a: 'clerk1@og2:60,138> cross', b: 'plomp@og2:42,141> idle/mug', c: 'hrclerk@og2:24,139> cross' }, m: 'push/mug .0.6 idle/mug push/bag .0.8 idle/mug .1.6 l ~shrug/mug r again', a: 'look .2 ~point say:0.8 ? .1.4 again', b: 'look/mug .1 idle/mug zzz .2 again', c: '.1.4 ... .2 again' }
+      2: { things: ['kettle@og2:128,101,127', thing('steam', 'og2', 128, 92, { much: 0.5, depth: 130, late: 1 })], extras: { a: 'clerk1@og2:60,138> cross', b: 'plomp@og2:42,141> idle/mug', c: 'hrclerk@og2:24,139> cross' }, m: 'push/mug .0.6 idle/mug push/bag .0.8 idle/mug .1.6 l ~shrug/mug r again', a: 'look .2 ~point say:0.8 ? .1.4 again', b: 'look/mug .1 idle/mug zzz .2 again', c: '.1.4 ... .2 again' }
     }
   },
   cof_falle_spende: {
@@ -995,7 +995,7 @@ export const ACTS_KITCHEN = worded({
       0: { shake: 0, things: [], m: 'r .0.6 l *22 @126,130 push/tape .1 idle/tape .0.2 push/tape .0.6 idle/- r ~shrug note .1', chantal: 'l say:2.4 r push/mug .0.6 ? push/mug .0.6 sad .1', a: '.3 ? look .1.4 again', c: '.3.4 sad .1.4 again' },
       1: { m: '*26 @94,144 l .1 r r idle/mug .0.8 zzz .2 heart .1.4 again', a: 'nod .1.6 ~thumbs/mug .1 again' },
       2: { m: '*26 @236,134 r lean .1.6 l look .1.6 again', chantal: 'drink/mug heart .1 idle/mug l *24 off:-14,134', a: '.0.8 push/mug .0.6 idle/mug l *24 off:-14,138', b: '.1.2 l *24 off:-14,141', c: '.1.6 l *24 off:-14,138' },
-      3: { shake: 0, things: [thing('sign', 'og2', 116, 79, { text: ['AUSSER BETRIEB', 'OUT OF ORDER'], col: '#b3261e', depth: 129, late: 1.4 })], m: '*26 @126,130 push .0.5 idle write/paper .0.6 reach .0.4 idle r ... sweat .1.4', chantal: '.1.2 ! anger ~point say:1.2 cross .1 again', a: '.1.6 ! anger yell say:1 .1 again', b: '.1.8 cross anger .2 again', c: '.2 phone/phone say:1.6 .0.6 again', d: '.2.2 sad look/mug .1.6 again', markus: '.1.8 ! yell say:1.2 ~shrug again' }
+      3: { shake: 0, things: [thing('sign', 'og2', 161, 90, { text: ['AUSSER BETRIEB', 'OUT OF ORDER'], depth: 129, late: 1.4 })], m: '*26 @126,130 push .0.5 idle write/paper .0.6 reach .0.4 idle r ... sweat .1.4', chantal: '.1.2 ! anger ~point say:1.2 cross .1 again', a: '.1.6 ! anger yell say:1 .1 again', b: '.1.8 cross anger .2 again', c: '.2 phone/phone say:1.6 .0.6 again', d: '.2.2 sad look/mug .1.6 again', markus: '.1.8 ! yell say:1.2 ~shrug again' }
     }
   },
   cof_gabi_vorrat: {
@@ -1041,7 +1041,7 @@ export const ACTS_KITCHEN = worded({
     }
   },
   cof_deka_3: {
-    view: MACHINE, things: [thing('note', 'og2', 134, 82, { col: '#f4f4ef' }), thing('steam', 'og2', 112, 84, { much: 0.35, depth: 130 })], m: 'r look ! .1 l heart .1.4 again',
+    view: MACHINE, things: [thing('pic', 'og2', 92, 70, { p: 'foilRest', depth: 127, replaces: 'cof_deka_brav' }), thing('note', 'og2', 134, 82, { col: '#f4f4ef' }), thing('steam', 'og2', 112, 84, { much: 0.35, depth: 130 })], m: 'r look ! .1 l heart .1.4 again',
     after: {
       0: { m: 'reach .0.6 idle/mug .0.6 drink/mug .2 heart drink/mug .1.6 nod note again' },
       1: { extras: { s: 'sonntag@og3:70,138<', c: 'clerk1@og3:30,132>' }, view: { x: 150, z: 1.7 }, line: { floor: 'og3', x: 60, y: 132, w: 110 }, people: {}, m: 'r ~show say:1.2 ? .1.2 ! .0.6 cheer note .1.4', s: 'look/paper ! sad sweat .1 ~shrug say:1.2 again', c: 'show/paper ~point/paper say:1.4 anger .0.8 again' },
