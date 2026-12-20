@@ -142,6 +142,10 @@ export function walkFrame(c) {
 /** Legs that will not bend after a run (src/traces/lines/lunch.js): short
  *  steps either side of the passing frame, one frame every two pixels. */
 export const STIFF_STEPS = [4, 5, 4, 3, 12, 13, 12, 11];
+// the bent back (render/marks.js `bent`): the head bowed forward over the
+// stiff short steps, as if the next one hurt
+export const BOW = { fwd: 2, down: 2 };
+export const stepsStiff = c => c.gait === 'stiff' || c.gait === 'bent';
 export const stiffFrame = c => STIFF_STEPS[((Math.floor(strideSoFar(c) / 2) % STIFF_STEPS.length) + STIFF_STEPS.length) % STIFF_STEPS.length];
 // the upper body sits a pixel lower while a foot takes the weight (from just
 // before it lands until the legs close), the feet never leave the ground
@@ -665,7 +669,7 @@ export function drawChar(c, t) {
   const pal = PAL[c.id], treads = c.pose === 'tread' && !c.sit && !c.path.length, moving = c.path.length > 0 || treads;
   // drunk, Müller leans off his feet (render/drunk.js, set by the game alone)
   const x = Math.round(c.x + (c.ax || 0) + (hooks.drunkX?.(c, t) ?? 0)), y = Math.round(depthOf(c));
-  const frame = treads ? Math.floor(t * 11) % WALK.length : c.gait === 'stiff' ? stiffFrame(c) : walkFrame(c);
+  const frame = treads ? Math.floor(t * 11) % WALK.length : stepsStiff(c) ? stiffFrame(c) : walkFrame(c);
   // down on the floor (sim/acts.js), and how
   const low = lowOf(c), ground = !!low, crawls = low === 'crawl', sitDrop = ground ? DROP[low] : c.sit ? 3 : 0;
   // `feet` is the ground they stand on; the body above them sinks with the step
@@ -696,6 +700,9 @@ export function drawChar(c, t) {
   }
   const legs = c.sit ? null : moving ? LEGS[WALK[frame]] : poseOf(c) === 'kick' ? LEGS.kick : LEGS.stand;
   if (legs) grid(legs, pal, x - 7, feet - 11);
+  // where the legs are this frame, for what is worn on them (a wrapped ankle,
+  // render/marks.js): the grid as drawn, or the near shin of a sitter
+  c.legsAt = legs ? [legs, x - 7, feet - 11] : c.sit ? [null, x + 5, Y - 4] : null;
   const torso = cutTorso(TORSO[c.id]);
   if (crawls) grid(turned(torso), pal, x - 10, Y - 15); else grid(torso, pal, x - 5, U - 21);
   if (low) legsInFront(low, x, Y, pal);
@@ -711,7 +718,7 @@ export function drawChar(c, t) {
     put(x - 7, U - 12, 2, 6 + jg, INK); put(x - 7, U - 11, 1, 4 + jg, '#8a5a2c'); put(x - 9, U - 7 + jg, 5, 3, INK); put(x - 8, U - 6 + jg, 3, 1, '#5c6474');
     put(x + 2, U - 11, 5, 5, INK); put(x + 3, U - 10, 3, 3, '#4a311d'); put(x + 4, U - 14, 2, 3, INK); put(x + 4, U - 13, 1, 2, '#d94141');
   }
-  const down = c.pose === 'sleep' ? 4 : 0, fwd = c.pose === 'sleep' ? 2 : 0;
+  const bow = c.gait === 'bent' && !c.sit && !low ? BOW : null, down = c.pose === 'sleep' ? 4 : bow ? bow.down : 0, fwd = c.pose === 'sleep' ? 2 : bow ? bow.fwd : 0;
   const hl = x - 7 + fwd + (crawls ? 6 : 0), ht = (crawls ? Y - 25 : U - 33) + down + (c.pose === 'nod' && Math.sin(t * DANCE_BEAT) > 0 ? 1 : 0);
   grid(HEAD, pal, hl, ht, tint);
   const h = HAIR[c.id];

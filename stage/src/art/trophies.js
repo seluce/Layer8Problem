@@ -1,3 +1,4 @@
+import { hooks } from '../core/hooks.js';
 import { INK } from './sprites.js';
 import { lrect } from './furniture.js';
 
@@ -9,9 +10,11 @@ import { lrect } from './furniture.js';
 // `wall` is drawn with the room, before anybody; the rest with the desk.
 // x and y are the desk's (sim/state.js DESKS), so the bench can lay them out.
 export const TROPHIES = {
-  // Kevin's lucky RAM, on top of the monitor, where it makes the PC faster
+  // Kevin's lucky RAM, on top of the monitor, where it makes the PC faster;
+  // it goes with the monitor when that is taken away (render/marks.js PIECES)
   kevin_ram: {
     draw(x, y) {
+      if (hooks.gonePieces?.().has('monitor')) return;
       lrect(x + 13, y - 38, 9, 4, INK); lrect(x + 14, y - 37, 7, 1, '#2f8a4a'); lrect(x + 14, y - 36, 7, 1, '#e0b84a');
       lrect(x + 15, y - 37, 2, 1, '#1d2a22'); lrect(x + 18, y - 37, 2, 1, '#1d2a22');
     },

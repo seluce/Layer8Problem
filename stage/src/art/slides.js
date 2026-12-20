@@ -11,7 +11,7 @@ import { lrect } from './furniture.js';
 // is on them was read out of the meeting's own text, its words in both
 // languages.
 
-const MORE = { ':': '000010000010000', 'Ä': '101010101111101', '€': '011110100110011', '!': '010010010000010', '.': '000000000000010', '%': '101001010100101', '/': '001001010100100', '+': '000010111010000', J: '111001001101010', ',': '000000000010100', '>': '100010001010100' };
+const MORE = { ':': '000010000010000', '(': '010100100100010', ')': '010001001001010', 'Ä': '101010101111101', '€': '011110100110011', '!': '010010010000010', '.': '000000000000010', '%': '101001010100101', '/': '001001010100100', '+': '000010111010000', J: '111001001101010', ',': '000000000010100', '>': '100010001010100', 'É': '001111110100111' };
 const letters = s => [...s].reduce((w, ch) => w + (ch === ' ' ? 3 : '.,!:'.includes(ch) ? 3 : WIDE[ch] ? 6 : 4), -1);
 function write(s, x, y, col) {
   for (const ch of s) {
@@ -250,8 +250,13 @@ export const SLIDE_THINGS = {
     const L = (a, b, w, h, col) => lrect(x + 2 + a, top + 3 + b, w, h, col), T = (str, a, b, col) => write(str, x + 2 + a, top + 3 + b, col);
     SLIDES[s](L, T, (str, b, col, d = 0) => T(str, Math.max(0, Math.round((68 - letters(str)) / 2)) + d, b, col), t, age);
   },
-  // a notice on a door, a lid, a wall: `text` in both languages, its middle on x
-  sign(th, x) { const s = said(th.text), w = letters(s) + 6, l = x - Math.round(w / 2); lrect(l, th.y - 10, w, 10, INK); lrect(l + 1, th.y - 9, w - 2, 8, th.paper ?? '#fbfbf6'); write(s, l + 3, th.y - 7, th.col ?? RED); },
+  // a notice on a door, a lid, a wall: `text` in both languages, its middle on
+  // x; a line break in it puts the rest on a line of its own, centred
+  sign(th, x) {
+    const ls = said(th.text).split('\n'), w = Math.max(...ls.map(letters)) + 6, l = x - Math.round(w / 2), h = 2 + 8 * ls.length;
+    lrect(l, th.y - h, w, h, INK); lrect(l + 1, th.y - h + 1, w - 2, h - 2, th.paper ?? '#fbfbf6');
+    ls.forEach((s, i) => write(s, l + 3 + Math.round((w - 6 - letters(s)) / 2), th.y - h + 3 + 8 * i, th.col ?? RED));
+  },
   // a flip chart on its three legs; `lines` come one after the other, as they
   // are written, `under` with so many strokes beneath
   flipboard(th, x) {

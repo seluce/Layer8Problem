@@ -13,6 +13,9 @@ export const MARKS_SERVER = {
   path_ext_trap: { thing: 'powder', at: 'racks', fate: { srv_extinguisher_2b: { 1: 'evening' } } },
   // the hammer missed the raccoon and hit rack 2
   path_raccoon_fight: { thing: 'dent', at: 'racks', rack: 2, keeps: true, fate: { srv_raccoon_2a: { 2: 'gone' } } },
+  // the door shut on the raccoon: it sits on the core switch and gnaws till
+  // the follow-up finds what it did there (srv_raccoon_2c)
+  path_raccoon_ignore: { thing: 'coonLocked', at: 'racks', rack: 2 },
   // the hard drives smashed on the floor and left there for Egon
   path_hdd_hammer: { thing: 'shards', at: 'rackFront', fate: { srv_hdd_destroy_2b: { 1: 'evening' } } },
   // fed with a donut, the rat sits at rack 4 again
@@ -97,6 +100,9 @@ export const MARKS_SERVER = {
   path_hdd_trash: { thing: 'binDrives', at: 'entrance', dx: 44, fate: { srv_hdd_destroy_2c: { 0: 'evening', 1: 'evening' } } },
   // the scanners down: from the next morning the lorries queue on the road
   path_paywall_down: { thing: 'lorry', at: 'parking', dx: 14, from: 1, fate: { srv_paywall_2c: { 0: 'evening', 1: 'evening' } } },
+  // the lock struck with the hammer, 'Der Griff hängt schief', till the
+  // security firm's man has photographed it and the cylinder is replaced
+  path_door_hammer: { thing: 'doorDent', at: 'serverDoor', dx: -18, fate: { srv_door_stuck_2a: { 0: 'evening', 1: 'evening', 2: 'evening' } } },
   // a cool pack on the shoulder that hit the door, for the day
   path_door_force: { who: 'mueller', carries: 'coolpack', fate: { srv_door_stuck_2c: { 0: 'evening', 1: 'evening', 2: 'evening' } } },
   // and on the arm that cranked fifty drives

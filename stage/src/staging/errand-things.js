@@ -1,4 +1,5 @@
 import { thing } from './acts-kit.js';
+import { GATE_AT } from '../art/ground-left.js';
 
 // What the sidequests' scripts (src/staging/acts-errands*.js) share: the
 // things that stand in more than one scene, at the place they stand.
@@ -17,7 +18,7 @@ export const HIGHDESK = (o = {}) => thing('risingdesk', 'og3', 638, 132, { upTo:
 /** The laptop on top of it, out of reach. */
 export const HIGHLAPTOP = (o = {}) => pic('laptop', 'og3', 662, 87, { depth: 134, ...o });
 /** The canteen's new gate, which wants a smile. */
-export const GATE = (o = {}) => thing('smilegate', 'eg', 126, 138, { depth: 139, ...o });
+export const GATE = (o = {}) => thing('smilegate', 'eg', GATE_AT.x, GATE_AT.y, { depth: 139, ...o });
 /** The Smart-Shredder 4000 by the old copier. */
 export const SHREDDER = (o = {}) => thing('smartshredder', 'og3', 734, 124, { depth: 125, ...o });
 /** What it has spat out. */

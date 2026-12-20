@@ -1,4 +1,7 @@
 import { EVACUATED, alarmAt, onEg, onIt, onUg, roomLight, runTo, thing, toRouter } from './acts-kit.js';
+import { DOOR_PANE } from '../art/basement-left.js';
+import { FROST_BUCKET, FROST_GUTTER, FROST_TRAIL, LEAK_BUCKET, LEAK_DEAD, TOWERS, UPS_BATTERY } from '../art/rack-left.js';
+import { POWDER } from './server-things.js';
 
 // Emergencies that are played (src/staging/acts.js says how a line is read).
 // Each from its German text, the opening, the answers and the `fail`. Six
@@ -61,14 +64,14 @@ export const ACTS_BOSSFIGHTS = {
     play: { influencer: [['say', 2.6], ['pose', 'reach'], ['wait', 1.4], ['pose', 'selfie', 'phone'], ['say', 2], ['gest', 'cheer', 1.4], ['wait', 1.4], ['again']], mueller: [['emote', '!', 2], ['wait', 1.2], ['go', 8], ['pose', 'point'], ['say', 1.6], ['pose', 'idle'], ['wait', 4], ['again']] },
     after: {
       0: { extras: { guard: onUg('security', 560, 130, { dir: 1, speed: 44 }) }, play: { mueller: [['go', 14], ['pose', 'push', 'ties'], ['wait', 1.4], ['go', -6], ['face', 1], ['pose', 'cross', null]], influencer: [['wait', 0.8], ['pose', 'shiver', null], ['emote', 'anger', 3], ['wait', 3], ['say', 2], ['wait', 2], ['again']], guard: [['wait', 1.4], ['go', 48], ['face', 1], ['pose', 'cross']] } },
-      1: { things: [thing('cloud', 'ug', 682, 126, { late: 0.4, lasts: 7, r: 34, depth: 700 })], play: { mueller: [['pose', 'push', 'extinguisher'], ['wait', 3], ['pose', 'idle', null], ['gest', 'cheer', 2]], influencer: [['pose', 'idle', null], ['emote', '!', 1.4], ['wait', 1.6], ...runTo(870, 134, 80)] } },
+      1: { things: [thing('cloud', 'ug', 682, 126, { late: 0.4, lasts: 7, r: 34, depth: 700 }), { ...POWDER, late: 0.8 }], play: { mueller: [['pose', 'push', 'extinguisher'], ['wait', 3], ['pose', 'idle', null], ['gest', 'cheer', 2]], influencer: [['pose', 'idle', null], ['emote', '!', 1.4], ['wait', 1.6], ...runTo(870, 134, 80)] } },
       2: { things: [thing('shards', 'ug', 690, 108, { late: 0.5, lasts: 8, depth: 140 })], play: { mueller: [['speed', 90], ['go', 22], ['pose', 'push'], ['wait', 0.7], ['pose', 'cross'], ['emote', 'anger', 3]], influencer: [['wait', 0.3], ['pose', 'shrug', null], ['go', 22], ['face', -1], ['emote', 'sad', 4], ['wait', 1.4], ['pose', 'yell'], ['say', 2], ['wait', 1.6], ['pose', 'cross']] } },
       fail: { things: [thing('dead', 'ug', 536, 121, { n: 6, late: 1 })], play: { influencer: [['pose', 'reach', null], ['wait', 1], ['face', -1], ['pose', 'selfie', 'phone'], ['say', 3], ['gest', 'cheer', 2]], mueller: [['wait', 1.4], ['pose', 'scratch'], ['wait', 2], ['pose', 'yell'], ['say', 2], ['pose', 'cross']] } }
     }
   },
   // it has blown up like a balloon, and hisses
   boss_ups_battery: {
-    view: { x: 652, z: 2, y: 110 }, things: [thing('battery', 'ug', 658, 132)], play: { mueller: [['go', -16], ['face', 1], ['emote', 'sweat', 2.4], ['wait', 2], ['go', 0], ['face', 1], ['pose', 'push'], ['wait', 0.8], ['pose', 'idle'], ['wait', 1], ['again']] },
+    view: { x: 652, z: 2, y: 110 }, things: [thing('battery', 'ug', UPS_BATTERY.x, UPS_BATTERY.y)], play: { mueller: [['go', -16], ['face', 1], ['emote', 'sweat', 2.4], ['wait', 2], ['go', 0], ['face', 1], ['pose', 'push'], ['wait', 0.8], ['pose', 'idle'], ['wait', 1], ['again']] },
     after: {
       // through the shut window with it, and it goes off on the car park
       0: {
@@ -76,8 +79,8 @@ export const ACTS_BOSSFIGHTS = {
         extras: { passer: onEg('clerk1', 552, 150, { dir: 1, speed: 60 }) }, play: { mueller: [['pose', 'cheer'], ['wait', 1], ['pose', 'cross']], passer: [['wait', 1.2], ['emote', '!', 2], ['go', -24], ['face', 1], ['pose', 'scratch']] },
         shots: [{ floor: 'eg', x: 596, y: 114, z: 1.6, at: 0.7, secs: 6 }]
       },
-      1: { things: [thing('battery', 'ug', 658, 132, { taped: true, late: 2.4 }), thing('battery', 'ug', 658, 132, { lasts: 2.4 })], play: { mueller: [['face', 1], ['pose', 'push', 'tape'], ['wait', 2.6], ['pose', 'idle', null], ['wait', 0.6], ['go', -8], ['face', 1], ['pose', 'cross']] } },
-      fail: { things: [thing('battery', 'ug', 658, 132), thing('puddle', 'ug', 668, 138, { w: 110, grows: 7, col: '200,210,70', depth: 101 }), thing('smoulder', 'ug', 684, 134, { much: 0.6 })], play: { mueller: [['emote', '!', 2], ['go', -26], ['face', 1], ['pose', 'scratch']] } }
+      1: { things: [thing('battery', 'ug', UPS_BATTERY.x, UPS_BATTERY.y, { taped: true, late: 2.4 }), thing('battery', 'ug', UPS_BATTERY.x, UPS_BATTERY.y, { lasts: 2.4 })], play: { mueller: [['face', 1], ['pose', 'push', 'tape'], ['wait', 2.6], ['pose', 'idle', null], ['wait', 0.6], ['go', -8], ['face', 1], ['pose', 'cross']] } },
+      fail: { things: [thing('battery', 'ug', UPS_BATTERY.x, UPS_BATTERY.y), thing('puddle', 'ug', 668, 138, { w: 110, grows: 7, col: '200,210,70', depth: 101 }), thing('smoulder', 'ug', 684, 134, { much: 0.6 })], play: { mueller: [['emote', '!', 2], ['go', -26], ['face', 1], ['pose', 'scratch']] } }
     }
   },
   // the fire doors shut, and the room loses its air
@@ -85,8 +88,8 @@ export const ACTS_BOSSFIGHTS = {
     view: { x: 598, z: 1.5 }, things: [...alarmAt(560), thing('steam', 'ug', 600, 50, { dir: 1, much: 0.3, depth: 800 }), thing('steam', 'ug', 690, 50, { dir: -1, much: 0.3, depth: 800 })],
     play: { mueller: [['emote', '!', 2], ['speed', 50], ['to', 556, 127], ['face', -1], ['pose', 'push'], ['wait', 1.6], ['pose', 'yell'], ['say', 1.6], ['pose', 'push'], ['wait', 1.6], ['pose', 'scratch'], ['wait', 1.4], ['again']] },
     after: {
-      0: { things: [thing('shards', 'ug', 540, 92, { late: 1, depth: 140 })], play: { mueller: [['to', 556, 127], ['face', -1], ['pose', 'kick', 'hammer'], ['wait', 1.4], ['pose', 'idle', null], ['wait', 0.6], ['to', 512, 128], ['gest', 'cheer', 2.4]] } },
-      1: { things: [thing('shards', 'ug', 540, 92, { late: 0.8, depth: 140 })], play: { mueller: [['to', 560, 127], ['speed', 90], ['to', 546, 127], ['wear', 'armCut'], ['emote', 'anger', 3], ['wait', 0.8], ['speed', 26], ['to', 512, 128], ['pose', 'cross']] } },
+      0: { things: [thing('shards', 'ug', DOOR_PANE.x, DOOR_PANE.y, { late: 1, depth: 140 })], play: { mueller: [['to', 556, 127], ['face', -1], ['pose', 'kick', 'hammer'], ['wait', 1.4], ['pose', 'idle', null], ['wait', 0.6], ['to', 512, 128], ['gest', 'cheer', 2.4]] } },
+      1: { things: [thing('shards', 'ug', DOOR_PANE.x, DOOR_PANE.y, { late: 0.8, depth: 140 })], play: { mueller: [['to', 560, 127], ['speed', 90], ['to', 546, 127], ['wear', 'armCut'], ['emote', 'anger', 3], ['wait', 0.8], ['speed', 26], ['to', 512, 128], ['pose', 'cross']] } },
       2: { play: { mueller: [['to', 556, 127], ['face', -1], ['pose', 'tinker'], ['wait', 3], ['pose', 'idle', null], ['to', 512, 128], ['gest', 'cheer', 2.4]] } }
     }
   },
@@ -174,10 +177,10 @@ export const ACTS_BOSSFIGHTS = {
     view: { x: 654, z: 1.9 }, things: [thing('drip', 'ug', 664, 92, { every: 0.6, col: '#b07a4a', depth: 124 }), thing('drip', 'ug', 676, 72, { every: 0.9, col: '#b07a4a', depth: 124 }), thing('puddle', 'ug', 670, 136, { w: 50, grows: 12, col: '150,95,50', depth: 100 })],
     play: { mueller: WORRY },
     after: {
-      0: { things: [thing('drip', 'ug', 664, 118, { every: 0.6, col: '#b07a4a', depth: 124 }), thing('bucket', 'ug', 657, 133, { full: true, late: 2 })], play: { mueller: [['go', -40], ['wait', 0.4], ['pose', 'push'], ['go', 6], ['wait', 0.6], ['pose', 'idle'], ['go', 0], ['face', 1], ['gest', 'thumbs', 2]] } },
-      1: { people: { egon: { floor: 'ug', x: 470, y: 130, dir: 1 } }, things: [thing('drip', 'ug', 664, 92, { every: 0.4, col: '#b07a4a', depth: 124 }), thing('zap', 'ug', 668, 100, { depth: 123, lasts: 5 }), thing('dead', 'ug', 656, 121, { n: 2, late: 3 })], play: { mueller: [['pose', 'yell'], ['say', 1.6], ['pose', 'scratch'], ['wait', 3], ['pose', 'shrug']], egon: [['wait', 1.6], ['to', 612, 130], ['face', 1], ['pose', 'reach'], ['wait', 2], ['pose', 'idle'], ['gest', 'shrug', 2]] } },
+      0: { things: [thing('drip', 'ug', 664, 118, { every: 0.6, col: '#b07a4a', depth: 124 }), thing('bucket', 'ug', LEAK_BUCKET.x, LEAK_BUCKET.y, { full: true, late: 2 })], play: { mueller: [['go', -40], ['wait', 0.4], ['pose', 'push'], ['go', 6], ['wait', 0.6], ['pose', 'idle'], ['go', 0], ['face', 1], ['gest', 'thumbs', 2]] } },
+      1: { people: { egon: { floor: 'ug', x: 470, y: 130, dir: 1 } }, things: [thing('drip', 'ug', 664, 92, { every: 0.4, col: '#b07a4a', depth: 124 }), thing('zap', 'ug', 668, 100, { depth: 123, lasts: 5 }), thing('dead', 'ug', LEAK_DEAD.x, 121, { n: 2, late: 3 })], play: { mueller: [['pose', 'yell'], ['say', 1.6], ['pose', 'scratch'], ['wait', 3], ['pose', 'shrug']], egon: [['wait', 1.6], ['to', 612, 130], ['face', 1], ['pose', 'reach'], ['wait', 2], ['pose', 'idle'], ['gest', 'shrug', 2]] } },
       2: { things: [thing('drip', 'ug', 664, 92, { every: 0.4, col: '#b07a4a', lasts: 2.4, depth: 124 }), thing('puddle', 'ug', 670, 136, { w: 60, col: '150,95,50', depth: 100 })], play: { mueller: [['go', 14], ['pose', 'reach', 'tape'], ['wait', 2.8], ['pose', 'shiver', null], ['wait', 2], ['gest', 'thumbs', 2]] } },
-      3: { things: [thing('drip', 'ug', 664, 92, { every: 0.5, col: '#b07a4a', depth: 124 }), thing('dead', 'ug', 656, 121, { late: 4 })], play: { mueller: [['go', 10], ['face', 1], ['pose', 'reach', 'cable'], ['wait', 2], ['go', 40], ['face', 1], ['pose', 'reach', 'cable'], ['wait', 2], ['pose', 'cross', null]] } },
+      3: { things: [thing('drip', 'ug', 664, 92, { every: 0.5, col: '#b07a4a', depth: 124 }), thing('dead', 'ug', LEAK_DEAD.x, 121, { late: 4 })], play: { mueller: [['go', 10], ['face', 1], ['pose', 'reach', 'cable'], ['wait', 2], ['go', 40], ['face', 1], ['pose', 'reach', 'cable'], ['wait', 2], ['pose', 'cross', null]] } },
       fail: { things: [thing('zap', 'ug', 668, 100, { depth: 123, lasts: 2 }), thing('dead', 'ug', 536, 121, { n: 6, late: 1.2 })], play: { mueller: [['wait', 1.2], ['pose', 'scratch']] } }
     }
   },
@@ -274,11 +277,11 @@ export const ACTS_BOSSFIGHTS = {
   },
   // two degrees, rime on the cold aisle
   boss_frost: {
-    view: { x: 712, z: 1.8 }, things: [thing('frost', 'ug', 542, 130, { w: 214 }), thing('puddle', 'ug', 712, 137, { w: 70, depth: 100 }), roomLight('120,180,255', 0.16, { steady: true })],
+    view: { x: 712, z: 1.8 }, things: [thing('frost', 'ug', 542, 130, { w: 214 }), thing('puddle', 'ug', FROST_TRAIL.x, FROST_TRAIL.y, { w: FROST_TRAIL.w, depth: 100 }), roomLight('120,180,255', 0.16, { steady: true })],
     play: { mueller: [['pose', 'shiver'], ['wait', 3.4], ['pose', 'reach'], ['wait', 1], ['pose', 'shiver'], ['wait', 2], ['go', -10], ['go', 0], ['again']] },
     after: {
       0: { play: { mueller: [['face', 1], ['pose', 'tinker'], ['wait', 3.4], ['pose', 'idle', null], ['gest', 'thumbs', 2]] } },
-      1: { things: [thing('frost', 'ug', 542, 130, { w: 214 }), thing('puddle', 'ug', 712, 137, { w: 50, depth: 100 }), thing('bucket', 'ug', 700, 140, { full: true })], play: { mueller: [['go', -20, 6], ['pose', 'wash', 'tape'], ['wait', 3], ['pose', 'idle', null], ['gest', 'thumbs', 2]] } },
+      1: { things: [thing('frost', 'ug', 542, 130, { w: 214 }), thing('puddle', 'ug', FROST_TRAIL.x, FROST_TRAIL.y, { w: 50, depth: 100 }), thing('gutter', 'ug', FROST_GUTTER.x, FROST_GUTTER.y, { w: FROST_GUTTER.w, depth: 141, late: 2 }), thing('bucket', 'ug', FROST_BUCKET.x, FROST_BUCKET.y, { full: true })], play: { mueller: [['go', -20, 6], ['pose', 'wash', 'tape'], ['wait', 3], ['pose', 'idle', null], ['gest', 'thumbs', 2]] } },
       2: { things: [thing('puddle', 'ug', 700, 137, { w: 180, grows: 6, depth: 100 })], play: { mueller: [['pose', 'push'], ['wait', 1], ['pose', 'idle'], ['wait', 1.4], ['emote', 'sweat', 2.4]] } },
       3: { people: { egon: { floor: 'ug', x: 640, y: 130, dir: 1 } }, play: { egon: [['wait', 0.6], ['go', 74], ['pose', 'push', 'key'], ['wait', 2], ['pose', 'idle', null], ['face', 1], ['gest', 'shrug', 2], ['say', 1.6]], mueller: [['go', 24], ['face', -1], ['pose', 'shiver'], ['wait', 5], ['pose', 'idle']] } }
     }
@@ -287,7 +290,7 @@ export const ACTS_BOSSFIGHTS = {
   boss_delivery_block: {
     view: { x: 690, z: 1.7 }, things: [thing('boxes', 'ug', 662, 136, { n: 22, high: 4 })], play: { mueller: [['emote', '?', 2], ['wait', 1.6], ['go', 10], ['face', 1], ['pose', 'push'], ['wait', 1.4], ['pose', 'scratch'], ['wait', 1.6], ['pose', 'idle'], ['go', 0], ['face', 1], ['wait', 1.4], ['again']] },
     after: {
-      0: { things: [thing('boxes', 'ug', 662, 136, { n: 22, high: 4, lasts: 2 }), thing('boxes', 'ug', 676, 126, { n: 20, high: 5, late: 2 })], play: { mueller: [['go', 8], ['pose', 'push', 'ties'], ['wait', 2.4], ['pose', 'idle', null], ['gest', 'thumbs', 2]] } },
+      0: { things: [thing('boxes', 'ug', 662, 136, { n: 22, high: 4, lasts: 2 }), thing('boxes', 'ug', TOWERS.x, TOWERS.y, { n: TOWERS.n, high: TOWERS.high, late: 2 })], play: { mueller: [['go', 8], ['pose', 'push', 'ties'], ['wait', 2.4], ['pose', 'idle', null], ['gest', 'thumbs', 2]] } },
       1: { things: [thing('boxes', 'ug', 662, 136, { n: 22, high: 4, way: [[0.8, 662], [6, 702]] })], play: { mueller: [['go', 12], ['face', 1], ['pose', 'push'], ['wait', 0.6], ['speed', 8], ['go', 48], ['pose', 'push'], ['wait', 1], ['pose', 'idle'], ['emote', 'sweat', 2.4]] } },
       3: { people: { chantal: { floor: 'ug', x: 480, y: 130, dir: 1 } }, things: [thing('boxes', 'ug', 662, 136, { n: 22, high: 4 })], play: { mueller: [['pose', 'phone', 'phone'], ['say', 2], ['wait', 1], ['pose', 'idle', null], ['face', -1]], chantal: [['wait', 2.4], ['to', 612, 130], ['face', 1], ['gest', 'shrug', 2], ['say', 2], ['wait', 1], ['pose', 'push']] } }
     }

@@ -20,6 +20,9 @@ export const PICS = {
   pizza: ['OOOOOOOOOOOOOOOO', 'OeYRYYRYYYRYYReO', 'OmmmmmmmmmmmmmmO', 'OOOOOOOOOOOOOOOO'],
   sushi: ['.OOO.OOO.OOO.', 'OTTTOTTTORRRO', 'OWWWOWWWOWWWO', 'OOOOOOOOOOOOO', 'OkkkkkkkkkkkO', 'OOOOOOOOOOOOO'],
   cake: ['....O.O.O....', '....Y.Y.Y....', '.OOOOOOOOOOO.', '.OnGnGnGnGnO.', '.OmmmmmmmmmO.', '.OMmMmMmMmMO.', 'OWWWWWWWWWWWO', '.OOOOOOOOOOO.'],
+  // the birthday cake on the reception's counter, three tiers in pink
+  // icing (sq_bday_1); art/leftovers.js has it with Müller's piece cut out
+  pinkcake: ['......Y..Y..Y....', '......W..W..W....', '....OOOOOOOOO....', '....OPpPPpPPO....', '....OSPSSPSSO....', '..OOOOOOOOOOOOO..', '..OPPpPPPpPPPpO..', '..OSSPSSSSPSSSO..', 'OOOOOOOOOOOOOOOOO', 'OPPpPPPpPPPpPPPpO', 'OSSPSSSSPSSSSPSSO', 'OSSSSSSSSSSSSSSSO', 'wwwwwwwwwwwwwwwww'],
   // raw mince, with onions for its spines and an olive for the nose
   igel: ['....W.W.W.W...', '...WpWpWpWpW..', '.OOpPpPpPpPpO.', 'OkPPOPpPpPpPpO', '.OPPPPPPPPPPPO', 'OWWWWWWWWWWWWWO', '.OOOOOOOOOOOOO.'],
   // what a kitchen has standing about
@@ -45,6 +48,9 @@ export const PICS = {
   barcode: ['WWWWW', 'kWkkW', 'kWkkW', 'WWWWW'],
   pinkletter: ['OOOOOOOOO', 'OpPPPPPpO', 'OPpPPPpPO', 'OPPpRpPPO', 'OPPPPPPPO', 'OOOOOOOOO'],
   wanted: ['OOOOOOOOOOO', 'OeRRRRRRReO', 'OeeeeeeeeeO', 'OeeNNNNNeeO', 'OeeNSSSNeeO', 'OeeSkSkSeeO', 'OeeSSSSSeeO', 'OeeeSrSeeeO', 'OeebbbbbeeO', 'OeeeeeeeeeO', 'OOOOOOOOOOO'],
+  // Kevin's print job: Müller's face on a clown, white paint, red nose and
+  // mouth, a ruff in three colours (rep_kevin_nemesis_2b)
+  clownprint: ['OOOOOOOOOOO', 'OWWWWWWWWWO', 'OWTTNNNTTWO', 'OWTWWWWWTWO', 'OWWkWWWkWWO', 'OWWWWRWWWWO', 'OWWRrrrRWWO', 'OWYBYBYBYWO', 'OWWVVVVVWWO', 'OWWVVVVVWWO', 'OOOOOOOOOOO'],
   moustache: ['k...k', 'kkkkk', '.k.k.'],
   orgonetray: ['..ORO..OGO.....', '..RRR..GGG...C.', 'OOOOOOOOOOOOOOO', 'OTyyyyTTTTTCCTO', 'OyTTTTyTTTTTCTO', 'OOOOOOOOOOOOOOO'],
   espresso: ['OOOOOOOOOOOOOOOOOO', 'OwWWwwwwwwwwwwRGwO', 'OwwwwwwwwwwwwwwwwO', 'OOOOOOOOOOOOOOOOOO', '..OggO...OggO..Og.', 'NNNkkO.NNNkkO..Og.', '..............Og..', '..OWWO...OWWO.....', 'OOOOOOOOOOOOOOOOOO', 'OggggggggggggggggO', 'OOOOOOOOOOOOOOOOOO'],
@@ -130,6 +136,8 @@ export const PICS = {
   cart: ['O.............', 'OOOOOOOOOOOOOO', 'OmmmmmOeeeeeeO', 'OmmmmmOeeeeeeO', 'OOOOOOOOOOOOOO', 'O............O', 'OOOOOOOOOOOOOO', '..OO......OO..', '..OO......OO..'],
   suitcase: ['...OOOO...', '...O..O...', 'OOOOOOOOOO', 'ObbbbbbbbO', 'ObWbbbbWbO', 'ObbbbbbbbO', 'ObbbbbbbbO', 'OOOOOOOOOO'],
   safe: ['OOOOOOOOOOOOOO', 'OggggggggggggO', 'OgOOOOOOOOOOgO', 'OgOddddddddOgO', 'OgOddOOOdddOgO', 'OgOdOYYYOddOgO', 'OgOddOOOdddOgO', 'OgOddddddddOgO', 'OgOOOOOOOOOOgO', 'OOOOOOOOOOOOOO'],
+  // a battery lying on its side, its plus end to the right
+  battery: ['OOOOO.', 'OkkYYO', 'OOOOO.'],
   cable: ['..OOOOO..', '.OBBBBBO.', 'OBBOOOBBO', 'OBO...OBO', 'OBBOOOBBO', '.OBBBBBO.', '..OOOOO..'],
   robot: ['....O....', '..OOOOO..', '..OCkCO..', '..OOOOO..', '.OOwwwOO.', 'OwOwLwOwO', 'O.OwwwO.O', '..OOOOO..', '..OdOdO..', '..OO.OO..'],
   vacuum: ['..OOOOOOOO..', '.OddddddddO.', 'OddddLdddddO', 'OkkkkkkkkkkO', '.OOOOOOOOOO.'],

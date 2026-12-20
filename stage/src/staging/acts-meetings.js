@@ -1,5 +1,6 @@
 import { thing } from './acts-kit.js';
 import { worded } from './words.js';
+import { FLIP } from '../art/first-left.js';
 
 // The twelve meetings, every step of theirs and every way they end, from
 // the German texts. They sit in the meeting room on the first floor: Müller
@@ -8,7 +9,7 @@ import { worded } from './words.js';
 // step of the chain stands under `nodes`, an ending under `after`.
 const T = 'og1';
 const tv = (s, o = {}) => thing('slide', T, 558, 88, { s, depth: 2, ...o });
-const chart = (de, en, o = {}) => thing('flipboard', T, 521, 119, { lines: [de, en], depth: 119.5, ...o });
+const chart = (de, en, o = {}) => thing('flipboard', T, FLIP.x, FLIP.y, { lines: [de, en], depth: 119.5, ...o });
 const LAPTOP = 'laptop@og1:586,126,141';
 // (the two chairs behind the table stand there for good now: sim/places.js MEETING_SEATS)
 const on = (s, ...more) => [...(s ? [typeof s === 'string' ? tv(s) : s] : []), ...more];
@@ -33,7 +34,7 @@ export const ACTS_MEETINGS = worded({
       res_nicken: { things: on(tv('rings', { then: [[2, 'arrows'], [4, 'words'], [6, 'commitment']] })), m: 'zzz .2.4 lean .2 sleep', chef: 'write/clipboard .2 idle .2 zzz .2 sleep', brandtner: 'l say:3 ~show .1 say:3 ~point', vogl: 'look/clipboard .4 ~thumbs' },
       res_zweifel: { things: on('zeros', LAPTOP), m: '.0.8 lean .1.4 ... .1 note', brandtner: 'idle .1 ~thumbs heart', chef: '~thumbs write/clipboard .2 idle' },
       res_zerknirscht: { things: on('commitment'), m: 'sad ~thumbs .1 ~thumbs .1.4 l sweat', chef: '.0.4 ~thumbs .1 ~thumbs', vogl: '.0.6 ~thumbs .1 ~thumbs', brandtner: '.0.8 ~thumbs .1 ~thumbs note' },
-      res_einlenken: { things: on('synerqon', chart(['SYMPTOM', 'MÜLLER'], ['SYMPTOM', 'MÜLLER'], { under: 1 })), m: 'say:1 ~shrug .1.6 l ... .1 sad', vogl: '.1 heart say:1.6 ~point', chef: '.2 ~cheer note' },
+      res_einlenken: { things: on('synerqon', chart(FLIP.symptom.de, FLIP.symptom.en, { under: 1 })), m: 'say:1 ~shrug .1.6 l ... .1 sad', vogl: '.1 heart say:1.6 ~point', chef: '.2 ~cheer note' },
       res_frage: { things: on(tv('arrows')), m: 'say:1 .0.8 ! sweat .2 lean zzz', brandtner: '.1 heart ~cheer .0.6 l say:4 ~show .1 again', chef: '.1.8 l anger cross', vogl: '.2 lean' },
       res_aufdecken: { things: on('zeros', LAPTOP), m: 'say:1.6 ~point say:1.4 .1 ~show', chef: '.2 ? say:1 .1 ? say:1 .1 ! scratch', brandtner: '.2 look/paper .2', vogl: '.2 sweat look/clipboard' },
       res_ausweichen: { things: on('commitment'), m: '~cross say:1.6 .1 idle ...', vogl: '.1.4 write/clipboard .2 look/clipboard', chef: '.1.6 ... .2 cross .1 ~thumbs' }
@@ -289,7 +290,7 @@ export const ACTS_MEETINGS = worded({
       res_schreibweise: { things: on('depts', chart([''], [''])), m: '~point say:1.2 .1.4 ! sweat', expert: 'push .1.4 ~thumbs', chef: '.2 r ! .1 l cross ...' },
       res_auswertung: { things: on(tv('depts', { then: [[2.4, 'series']] }), chart([''], [''])), m: 'say:1 ? .2 note', expert: '.1 push ! .1 sweat say:1.4 ~shrug', chef: '.2.4 ?' },
       res_bereinigen_serien: { things: on('series', chart([''], [''])), m: '~thumbs say:1.2 .1.6 type/laptop sweat', chef: '.1 ~cheer heart', expert: '.1.4 write/clipboard ~thumbs' },
-      res_warum: { things: on('series', chart(['ZUSTÄN-', 'DIGKEIT'], ['RESPONSI-', 'BILITY'], { under: 2, late: 4.6 })), m: 'say:1.2 ? .2 l .2 ~thumbs', chef: '.1 ! look/clipboard sweat', expert: 'l ... .1 say:1 stand *44 @572,146 @552,147 l write .2.6 idle' },
+      res_warum: { things: on('series', chart(FLIP.duty.de, FLIP.duty.en, { under: 2, late: 4.6 })), m: 'say:1.2 ? .2 l .2 ~thumbs', chef: '.1 ! look/clipboard sweat', expert: 'l ... .1 say:1 stand *44 @572,146 @552,147 l write .2.6 idle' },
       res_auch_gf: { things: on('rules', chart(['3 REGELN', 'CHEF'], ['3 RULES', 'BOSS'], { late: 4 })), m: 'say:1.4 ? .1 cross', chef: '.1.4 ! say:0.8 ~thumbs .1 anger', expert: 'l .1.6 ... stand *44 @572,146 @552,147 l write .2 idle r ~thumbs' }
     }
   }

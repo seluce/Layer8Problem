@@ -180,15 +180,17 @@ export const SITE_THINGS = {
   dust(th, x) { if (fx() < (th.much ?? 0.3)) spawn({ kind: 'puff', x: x + (fx() - 0.5) * (th.w ?? 10), y: worldY(th.floor, th.y - 2), vx: (fx() - 0.5) * 26, vy: -4 - fx() * 10, life: 0.7 + fx() * 0.6 }); },
   // a cable across the floor (`col`), and the strips of tape over it
   cable(th, x) {
-    const { y, col = '#8a8f98', lit = '#c9cfd6' } = th;
-    for (let i = 0; i < 46; i++) { const dy = y + Math.round(Math.sin(i / 5) * 2); lrect(x + i, dy + 2, 1, 1, 'rgba(0,0,0,0.25)'); lrect(x + i, dy, 1, 2, i % 9 === 0 ? lit : col); }
-    if (th.taped) for (const d of [4, 18, 32]) for (let i = 0; i < 9; i++) { const dy = y - 4 + i; lrect(x + d + (i >> 1), dy, 8, 1, i === 0 || i === 8 ? '#6d7480' : i % 3 ? '#b4bac2' : '#9aa1ab'); }
+    const { y, col = '#8a8f98', lit = '#c9cfd6', len = 46 } = th;
+    for (let i = 0; i < len; i++) { const dy = y + Math.round(Math.sin(i / 5) * 2); lrect(x + i, dy + 2, 1, 1, 'rgba(0,0,0,0.25)'); lrect(x + i, dy, 1, 2, i % 9 === 0 ? lit : col); }
+    if (th.taped) for (let d = 4; d < len - 12; d += 14 * Math.max(1, Math.round(len / 92))) for (let i = 0; i < 9; i++) { const dy = y - 4 + i; lrect(x + d + (i >> 1), dy, 8, 1, i === 0 || i === 8 ? '#6d7480' : i % 3 ? '#b4bac2' : '#9aa1ab'); }
   },
   // a food truck, 96 long: somebody (`cook`) behind the hatch, its awning out
   foodtruck(th, x, t) {
     const { y, dir = 1, cook = 'hipster', body = '#4f9a6a', dark = '#3a7a52' } = th, F = facing(x, 96, dir);
     F(0, y - 48, 72, 40, INK); F(1, y - 47, 70, 38, body); F(1, y - 16, 70, 7, dark); F(8, y - 40, 40, 19, INK); F(9, y - 39, 38, 17, '#2a2622'); F(9, y - 39, 38, 2, '#f2c98a');
-    const q = { ...RIDER, id: cook, sit: false, x: Math.round(dir < 0 ? x + 96 - 22 : x + 22), y: y - 8, dir: -dir, pose: Math.sin(t * 0.7) > 0 ? 'tinker' : 'idle' }; drawInCab(q, t, dir < 0 ? x + 96 - 47 : x + 9, y - 39, 38, 17);
+    // `shut`: after lunch, the shutter down over the hatch and nobody inside
+    if (th.shut) { F(9, y - 39, 38, 17, '#a9b0b8'); for (let i = 0; i < 6; i++) F(9, y - 37 + i * 3, 38, 1, '#7d848f'); F(26, y - 24, 4, 2, INK); }
+    else { const q = { ...RIDER, id: cook, sit: false, x: Math.round(dir < 0 ? x + 96 - 22 : x + 22), y: y - 8, dir: -dir, pose: Math.sin(t * 0.7) > 0 ? 'tinker' : 'idle' }; drawInCab(q, t, dir < 0 ? x + 96 - 47 : x + 9, y - 39, 38, 17); }
     F(6, y - 22, 44, 3, INK); F(7, y - 21, 42, 1, '#e9ecef');
     for (let i = 0; i < 8; i++) { F(4 + i * 6, y - 46, 6, 6, i % 2 ? '#f4f4ef' : '#e0453a'); F(4 + i * 6, y - 40, 6, 1, INK); }
     F(53, y - 41, 14, 20, INK); F(54, y - 40, 12, 18, '#f4f4ef'); F(55, y - 38, 10, 2, '#e0453a'); for (let i = 0; i < 4; i++) F(55, y - 34 + i * 3, 6 + i * 3 % 4, 1, '#8a929c');

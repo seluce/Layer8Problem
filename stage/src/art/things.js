@@ -9,6 +9,7 @@ import { LEFTOVERS, asScript } from './leftovers.js';
 import { MIND, PATIO, TABLE_LEGS, TABLE_LOOK, TABLE_W, armchair, armchairLights, deskPhone, deskScreen, lrect, mindCandle, mindSign, netCabinetOpen, patioPane, patioView, sitStandDesk, standTable } from './furniture.js';
 import { env } from '../sim/state.js';
 import { phase } from '../sim/world.js';
+import { RAIL } from './ground-left.js';
 
 // ---------- what a decision leaves behind (src/traces/marks.js) ----------
 // Each thing is drawn at an anchor: the left edge of a rack where a line names
@@ -64,6 +65,14 @@ const suv = (x, y) => {
   lrect(L + 3, y - 20, 30, 7, INK); lrect(L + 4, y - 19, 28, 5, '#f4f4ef'); text3(lx, 'B-OSS 1', L + 5, y - 19, INK);
   return L;
 };
+
+// the sliding door's guide rails where the manager pushed against the ties
+// (sq_drafty_door_2a): the top one kinked, the floor one bowed up as the
+// scene has it (art/errands.js bentrail)
+function bentRail(L, top, t) {
+  lrect(L + 4, top - 3, 10, 1, '#7d848f'); lrect(L + 6, top - 4, 6, 1, '#7d848f');
+  asScript('bentrail', { y: RAIL.y }, RAIL.x, t);
+}
 
 export const THINGS = {
   // half a roll of silver tape round the yellow fibre where it broke, wound
@@ -1098,6 +1107,8 @@ export const THINGS = {
     spots: ['screen'],
     layer: 'item',
     depth: 0.6,
+    // (on a screen that has been taken away nothing is stuck)
+    yields: ['noMonitor'],
     draw(x, y) {
       const L = x + 14, T = y - 32;
       lrect(L, T, 6, 6, '#f5e663'); lrect(L, T + 5, 6, 1, '#d8c64a');
@@ -1351,6 +1362,8 @@ export const THINGS = {
     spots: ['chairBack'],
     layer: 'item',
     depth: -0.3,
+    // (on the chair that was taken, while another stands in its place)
+    yields: ['woodChair', 'poshChair'],
     draw(x, y) {
       const L = x - 7, T = y - 22;
       lrect(L, T + 1, 2, 2, '#2f6fd0'); lrect(L, T + 1, 1, 1, '#d94141');
@@ -1485,6 +1498,8 @@ export const THINGS = {
     spots: ['glitter'],
     layer: 'item',
     depth: 0.6,
+    // (on the seat too, which is another chair for a day: sq_furniture_1)
+    yields: ['woodChair', 'poshChair'],
     draw(x, y, t) {
       const tw = Math.floor(t * 3);
       const at = [[8, -14], [13, -13], [19, -14], [26, -13], [36, -14], [39, -13], [-5, -11], [-2, -11], [1, -11], [-6, -3], [0, -3],
@@ -1622,8 +1637,16 @@ export const THINGS = {
     draw(x, y, t, m) {
       const L = x - 14, { top } = PATIO;
       for (const dy of [8, 18, 28, 38]) { lrect(L + 11, top + dy, 6, 1, INK); lrect(L + 16, top + dy + 1, 1, 2, INK); }
-      if (m?.followed) { lrect(L + 4, top - 3, 10, 1, '#7d848f'); lrect(L + 6, top - 4, 6, 1, '#7d848f'); lrect(L + 9, top + 2, 1, 5, '#e8f0f4'); lrect(L + 10, top + 7, 1, 4, '#e8f0f4'); }
+      if (m?.followed) { bentRail(L, top, t); lrect(L + 9, top + 2, 1, 5, '#e8f0f4'); lrect(L + 10, top + 7, 1, 4, '#e8f0f4'); }
     },
+  },
+  // sq_drafty_door_2a, answer 1: the ties cut, the door 'kaputt UND offen' -
+  // stuck open as it was before them, and the rails bent where the manager
+  // pushed
+  patioBent: {
+    spots: ['door'],
+    layer: 'wall',
+    draw(x, y, t) { THINGS.patioOpen.draw(x, y, t); bentRail(x - 14, PATIO.top, t); },
   },
   // path_door_tape: a strip of tape over the motion sensor; from its follow-up
   // on three smokers outside behind the glass, hands on it, cigarettes lit

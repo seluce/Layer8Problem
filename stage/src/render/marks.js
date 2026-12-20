@@ -62,8 +62,10 @@ const onRack = m => !m.dx && THINGS[m.thing].spots?.some(k => ON_RACK.includes(k
  *  its place, or with something of its own there. Once it does it does until
  *  the scene closes, or the piece would come and go under it. The scene that
  *  took it away plays that itself (sim/acts.js, `gone`). 'paper' is no piece:
- *  it says that nothing is printed there (sim/everyday.js). */
-export const PIECES = { printer: { at: ['printer'], floor: 'og2', x: [398, 429] }, ...Object.fromEntries([1, 2, 3].map(n => [`rack${n}`, { at: ['racks'], floor: 'ug', x: [506 + n * 30, 532 + n * 30] }])) };
+ *  it says that nothing is printed there (sim/everyday.js). Müller's monitor
+ *  is back for a scene at his desk, where the text has him at it; his chair,
+ *  swapped for another, stays swapped (`at` none). */
+export const PIECES = { printer: { at: ['printer'], floor: 'og2', x: [398, 429] }, monitor: { at: ['muellerSeat'], floor: 'og2', x: [703, 723] }, muellerChair: { at: [], floor: 'og2', x: [0, 0] }, ...Object.fromEntries([1, 2, 3].map(n => [`rack${n}`, { at: ['racks'], floor: 'ug', x: [506 + n * 30, 532 + n * 30] }])) };
 const needed = { scene: null, pieces: new Set() };
 function playedOn(piece) {
   if (needed.scene !== SCENE.id) { needed.scene = SCENE.id; needed.pieces.clear(); }
@@ -161,6 +163,21 @@ export function plaster(hl, ht) {
   put(hl + 9, ht + 7, 6, 2, '#f7f1e6'); put(hl + 9, ht + 7, 1, 2, '#c9a27a'); put(hl + 14, ht + 7, 1, 2, '#c9a27a');
   put(hl + 11, ht + 7, 2, 2, '#e8b8b0');
 }
+// the backup server's dust wiped off with the sleeve, now down the front
+// and on the cuff ('Der Staub ist weg (auf deinem Pulli)', srv_dust_disaster_2b)
+export function dusty(hl, ht, x, U) {
+  const D = 'rgba(222,220,208,0.9)', d = 'rgba(176,174,164,0.9)';
+  put(x - 4, U - 17, 4, 2, D); put(x - 3, U - 15, 3, 1, d); put(x + 1, U - 16, 3, 1, D); put(x + 4, U - 12, 2, 2, D); put(x + 5, U - 11, 1, 1, d);
+}
+// soaked from the ladder under the leaking pipe: the hair dark and flat, the
+// shirt dark over the shoulders, a drop now and then ('Klitschnass',
+// boss_water_leak_1)
+export function soaked(hl, ht, x, U, t = 0) {
+  put(hl + 2, ht - 1, 10, 2, 'rgba(10,20,40,0.35)');
+  put(x - 5, U - 21, 11, 4, 'rgba(20,40,70,0.3)'); put(x - 3, U - 17, 6, 3, 'rgba(20,40,70,0.2)');
+  const k = (t * 0.9) % 1; if (k < 0.5) put(hl + 3, ht + 6 + Math.round(k * 14), 1, 2, '#8fd0f2');
+  const j = (t * 0.7 + 0.5) % 1; if (j < 0.5) put(x + 5, U - 12 + Math.round(j * 16), 1, 2, '#8fd0f2');
+}
 // remoulade down the shirt from the board's buffet, left of the tie
 export function stain(hl, ht, x, U) {
   put(x - 3, U - 18, 3, 2, '#e3d79a'); put(x - 2, U - 16, 2, 2, '#e3d79a'); put(x - 2, U - 14, 1, 1, '#e3d79a');
@@ -255,6 +272,21 @@ export function sweaty(hl, ht, x, U, t = 0) {
 // the morning after the run: nothing to see on him, it is in the legs
 // (art/figures.js walks him in short steps, sim/loop.js slower)
 export function stiff() {}
+// the bent back (sq_chair_2b, sq_fragile_drive_1): the stoop is the
+// figure's (art/figures.js BOW), the short steps too
+export function bent() {}
+// a sprained ankle wrapped white over the near shoe (cof_spill_2b), read off
+// the legs as art/figures.js drew them this frame, so it walks with them
+export function limp(hl, ht, x, U, t, c) {
+  const at = c?.legsAt; if (!at) return;
+  const [g, ox, oy] = at;
+  if (!g) { put(ox, oy, 2, 2, '#f4f1ea'); put(ox + 1, oy + 1, 1, 1, '#dcd8cc'); return; }
+  const r = g.findIndex(row => row.includes('K'));
+  for (const row of [r - 2, r - 1]) if (row >= 0) [...g[row]].forEach((ch, i) => { if (ch === 'P') put(ox + i, oy + row, 1, 1, (i + row) % 2 ? '#dcd8cc' : '#f4f1ea'); });
+}
+// a wasp's sting in the lower lip, fat and red: the pufferfish of
+// sq_fresh_air_wasp
+export function swollen(hl, ht) { put(hl + 7, ht + 9, 6, 3, INK); put(hl + 8, ht + 9, 4, 1, '#c25450'); put(hl + 8, ht + 10, 4, 1, '#e0827c'); }
 // woken on the keyboard: its keys pressed into the cheek in rows
 export function keyprint(hl, ht) {
   // keys pressed into the cheek, behind the mouth, the grooves darker
@@ -304,9 +336,9 @@ export function torn(hl, ht, x, U, t, c) {
 // Müller's jacket handed on to Kevin over his hoodie, the yoghurt from the
 // inside pocket come through in pink ('Er trägt sie trotzdem weiter, aus Stolz')
 export function yogJacket(hl, ht, x, U, t, c) { jacket(hl, ht, x, U); put(x + 4, U - 15, 2, 2, '#f2b8c6'); put(x + 5, U - 13, 1, 1, '#f2b8c6'); }
-export const WEARS = { headphones, plaster, stain, coffeeStain, ink, tonerRims, scarf, polar, tonerFace, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin, sweaty, stiff, keyprint, armCut, armWrap, fingerWrap, grease, torn, yogJacket };
+export const WEARS = { limp, swollen, headphones, plaster, stain, coffeeStain, dusty, soaked, ink, tonerRims, scarf, polar, tonerFace, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin, sweaty, stiff, keyprint, armCut, armWrap, fingerWrap, grease, torn, yogJacket, bent };
 /** What changes how a person walks rather than how they look (art/figures.js, sim/loop.js). */
-export const GAITS = { stiff: 'stiff' };
+export const GAITS = { stiff: 'stiff', limp: 'stiff', bent: 'bent' };
 
 // the IT floor's canvas is drawn by render/live.js through the trace layers
 export const marks_draw = {

@@ -15,7 +15,7 @@ import { knownKey, knows } from '../sim/known.js';
 import { wcBusy, wcDoorOpen } from '../sim/everyday.js';
 import { INK, faintly, lx } from '../art/sprites.js';
 import { chair, depthOf, drawChar, drawEmote, inFront, poseOf } from '../art/figures.js';
-import { FONT, WC, bg, drawBackground, signWidth, text3 } from '../art/rooms.js';
+import { FONT, IT_GLASS, WC, bg, drawBackground, signWidth, text3 } from '../art/rooms.js';
 import { PHONE_AT, deskPhone, drawItem, tableCake } from '../art/furniture.js';
 import { PROGRAMS, PROGRAMS_LIVE, PROGRAM_GLOW, deskProgram } from '../art/screens.js';
 import { P } from '../art/floors.js';
@@ -24,7 +24,7 @@ import { tableTop, takenAtSeat } from './marks.js';
 import { fixtureItems } from './fixtures.js';
 import { MUGS, drawMug, drawTrophies } from '../art/trophies.js';
 import { BARS } from '../sim/bars.js';
-import { drawWorld, houseLampOn, houseLights, wo } from './house.js';
+import { drawWorld, houseLampOn, houseLights, streakOnGlass, wo } from './house.js';
 import { dogPeekItems } from './animals.js';
 import { LIFE } from '../sim/lives.js';
 import { LEAN } from '../lives/egon.js';
@@ -236,8 +236,9 @@ export function drawDesk(d, t) {
   const x = d.x, y = d.y;
   rect(x + 5, y - 15, 38, 4, INK); rect(x + 6, y - 14, 36, 2, '#b08a5e'); rect(x + 6, y - 12, 36, 1, '#8a6a46');
   rect(x + 7, y - 11, 3, 11, INK); rect(x + 8, y - 11, 1, 10, '#6b5038'); rect(x + 38, y - 11, 3, 11, INK); rect(x + 39, y - 11, 1, 10, '#6b5038');
-  rect(x + 21, y - 19, 4, 4, '#3b4250'); rect(x + 17, y - 16, 12, 1, '#3b4250');
-  rect(x + 13, y - 34, 20, 16, INK); screen(d, t);
+  // his monitor may have been taken away for the day (render/marks.js PIECES)
+  const noScreen = d.owner === 'mueller' && hooks.gonePieces?.().has('monitor');
+  if (!noScreen) { rect(x + 21, y - 19, 4, 4, '#3b4250'); rect(x + 17, y - 16, 12, 1, '#3b4250'); rect(x + 13, y - 34, 20, 16, INK); screen(d, t); }
   rect(x + 8, y - 16, 9, 1, '#d6dadd');
   // Kevin's telephone is under the pizza box for as long as there is one
   if (!(d.owner === 'kevin' && W.pizza)) deskPhone(x, y, handsetUp(d), phoneLamp(d, t));
@@ -317,7 +318,8 @@ export function drawLive(t) {
   for (let i = 0; i < W.fridgeNotes; i++) { const [nx, ny] = [[20, 82], [27, 84], [22, 88], [18, 110], [28, 113]][i]; rect(nx, ny, 5, 5, INK); rect(nx + 1, ny + 1, 3, 3, i === 0 && W.fridgeOff ? '#ff8a7a' : '#f6e27a'); rect(nx + 1, ny + 2, 3, 1, '#9a8a3a'); }
   for (let i = 0; i < Math.min(W.dishes, 8); i++) { const dx = 47 + (i % 4) * 5, dy = 101 - Math.floor(i / 4) * 4; rect(dx, dy, 5, 4, INK); rect(dx + 1, dy + 1, 3, 2, ['#f1f1ea', '#d9534f', '#4a8fd1', '#f2c230'][i % 4]); }
   if (W.pigeon > 0) { const b = Math.floor(t * 3) % 2; rect(229, 85 - b, 7, 5, INK); rect(230, 86 - b, 5, 3, '#9aa3ad'); rect(234, 84 - b, 3, 3, INK); rect(235, 85 - b, 1, 1, '#c9cfd6'); rect(237, 86 - b, 1, 1, '#f2a23a'); }
-  if (env.rain || WEATHER.now === 'rain') for (const ox2 of [0, 544]) for (let i = 0; i < 16; i++) rect(219 + ox2 + (i * 37) % 40, Math.floor(73 + ((t * (14 + (i % 5) * 4) + i * 13) % 15)), 1, 2, 'rgba(205,222,255,0.55)');
+  // the rain down the kitchen's window and Müller's, behind the cactus on the sill
+  if (env.rain || WEATHER.now === 'rain') for (const q of IT_GLASS) for (let i = 0; i < 16; i++) streakOnGlass(q, q.x0 + (i * 37) % 40, Math.floor(73 + ((t * (14 + (i % 5) * 4) + i * 13) % 15)), 2, rect);
   // corridor
   if (W.stairs > 0 || GUEST_DOORS.stairs > 0) { rect(461, 67, 24, 45, '#2a3340'); rect(485, 66, 4, 46, '#7f9a8c'); }
   if (hooks.gonePieces?.().has('printer')) { /* the place is empty, or another one stands there */ } else {
@@ -347,7 +349,9 @@ export function drawLive(t) {
   glossFloor('og2', [...chars, ...guests, ...(hooks.actExtras?.('og2') ?? [])].filter(p => onFeet(p) && shown(p) >= 1), t);
   for (const p of guests) items.push([depthOf(p) + inFront(p), () => faintly(shown(p), () => drawChar(p, t))]);
   // the chair turns with whoever sits in it
-  for (const d of DESKS) { items.push([d.y - 0.5, () => chair(d.x, d.y, chars.find(c => c.visible && c.sit && Math.abs(c.x - d.x) < 4)?.dir ?? 1)]); items.push([d.y + 0.5, () => drawDesk(d, t)]); }
+  // (Müller's may be another one today, drawn as a trace: render/marks.js PIECES)
+  const chairGone = hooks.gonePieces?.().has('muellerChair');
+  for (const d of DESKS) { if (!(d.owner === 'mueller' && chairGone)) items.push([d.y - 0.5, () => chair(d.x, d.y, chars.find(c => c.visible && c.sit && Math.abs(c.x - d.x) < 4)?.dir ?? 1)]); items.push([d.y + 0.5, () => drawDesk(d, t)]); }
   // a trace may draw the table in its own state and take this one out (render/marks.js)
   items.push(Object.assign([KTABLE.y + 0.5, () => drawItem(KTABLE)], { piece: 'ktable' }));
   // Gabi's cake, on whatever table stands there today (render/marks.js)
@@ -423,7 +427,7 @@ export function lightsNow(t) {
   if (W.lights.kitchen && W.power <= 0) L.push({ x: 70, y: 84, r: 56, cut: 0.72, glow: 0.1, c: '255,232,170' }, { x: 180, y: 84, r: 50, cut: 0.72, glow: 0.1, c: '255,232,170' });
   if (W.power <= 0) {
     for (const d of DESKS) if (phoneLamp(d, t)) L.push({ x: d.x + PHONE_AT[0] + 4, y: d.y + PHONE_AT[1], r: 9, cut: 0.3, glow: 0.55, c: '255,70,60' });
-    for (const d of DESKS) if (d.owner === 'kevin' ? W.kevinPC : muellerScreenOn()) { const c = deskGlow(d.owner); if (c) L.push({ x: d.x + 23, y: d.y - 26, r: 36, cut: 0.6, glow: 0.18, c }); }
+    for (const d of DESKS) if (d.owner === 'kevin' ? W.kevinPC : muellerScreenOn() && !hooks.gonePieces?.().has('monitor')) { const c = deskGlow(d.owner); if (c) L.push({ x: d.x + 23, y: d.y - 26, r: 36, cut: 0.6, glow: 0.18, c }); }
     const state = coffeeShows(), dc = state === 'text' ? ACT.shows.coffee.col.match(/\w\w/g).map(h => parseInt(h, 16)).join() : state === 'doom' || state === 'melt' ? '255,92,60' : state === 'btc' ? '247,147,26' : state === 'empty' ? '255,90,80' : state === 'bsod' ? '90,140,255' : '93,255,138';
     if (state === 'melt') L.push({ x: 117, y: 95, r: 70, cut: 0.6, glow: 0.22 + Math.sin(t * 3) * 0.04, c: '255,70,40' });
     if (state !== 'dead') L.push({ x: 117, y: 91, r: 34, cut: 0.5, glow: 0.18, c: dc });

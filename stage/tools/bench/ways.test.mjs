@@ -240,12 +240,18 @@ const OVER = {
   gnawedCable: 'hangs off the front of Müller\'s desk',
   cableOrder: 'runs down beside the desk\'s leg',
   firedDesk: 'on Bernd\'s desk and in the bin under it',
+  heaterStrips: 'under the west desks, and the strips flat on the floor in front of them',
   shredSnow: 'snippets ankle-deep, walked through',
   cornerPlug: 'the mindfulness corner\'s own cabinet, opened',
   cornerTidy: 'the mindfulness corner\'s own cabinet, locked',
   cornerSetUp: 'the mindfulness corner\'s own cabinet, opened',
+  armSunk: 'on the meeting table, which is walked round',
+  cornerBattery: 'the mindfulness corner as the others have it, its cabinet shut and the box on the armchair',
   tankTaped: 'on the aquarium, and drips down its cabinet',
   chocoFlood: 'runs down the buffet\'s cloth and out over the floor, walked through',
+  woodChair: 'Müller\'s chair for the day, where his own stands',
+  fakeNote: 'on the counter\'s front, which the counter blocks already',
+  poshChair: 'Müller\'s chair for the day, where his own stands',
 };
 const forms = [...Object.entries(MARK_LINES), ...Object.entries(MARK_SCENES), ...Object.entries(MARK_DAYS)].flatMap(([flag, l]) => [l, l.later, l.also].filter(f => f?.thing).map(f => ({ ...f, flag, a: MK.anchorOf(f) })));
 check('every trace thing that stands up from the floor is walked round or named as walked over', () => {
@@ -299,8 +305,10 @@ const WEEK = await import('../../src/week/week.js');
 // stacks before Frau Elster's filing cabinet
 // Kevin's car fills the gap between the boss's and Müller's (call_diskret_3):
 // the logistics man's stop there at 7:55 is moved out in front of it, and
-// parkingTwo is the line's own place, which nobody walks to
-const IN_THINGS = ['kevinCar at parkingCeo', 'kevinCar at parkingTwo', 'logStacks at files', 'mergerJunk at itDoorIn'];
+// parkingTwo is the line's own place, which nobody walks to; the delivery's
+// four towers stand against the cooling unit (boss_delivery_block), and
+// whoever goes to its dials stops in front of them
+const IN_THINGS = ['deliveryTowers at cooling', 'kevinCar at parkingCeo', 'kevinCar at parkingTwo', 'logStacks at files', 'mergerJunk at itDoorIn'];
 const spotsOn = floor => [
   ...Object.entries(PLACES).filter(([k, p]) => p.floor === floor).map(([k, p]) => [k, p.x, p.y, IN_FURNITURE.includes(k)]),
   ...Object.entries(STAND_AT).filter(([k]) => PLACES[k].floor === floor).flatMap(([k, list]) => list.map(([x, y]) => [k, x, y, true])),

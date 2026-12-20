@@ -3,7 +3,7 @@ import { WW } from '../sim/world.js';
 import { W, clock, env } from '../sim/state.js';
 import { INK, PLANT, PLANT_PAL, lx } from './sprites.js';
 import { HANDSET, chair, poseOf } from './figures.js';
-import { BAYER, FONT, G, PANES, R, WIDE, box, bx, cityOf, clouds, drawWindow, grid0, signWidth, skyOf, text3 } from './rooms.js';
+import { BAYER, FONT, G, R, WIDE, box, bx, cityOf, clouds, drawWindow, grid0, signWidth, skyOf, text3 } from './rooms.js';
 import { CUPS, LIVED, freshCoffee, lunchHot, steamOff } from './lived.js';
 
 // Painters for the floors beyond the IT floor, in its style and its numbers:
@@ -114,7 +114,7 @@ export function wcDoor(x) {
   box(x, 66, 18, 46, '#9aa4ae'); box(x + 2, 68, 14, 44, '#c9cfd6'); R(x + 4, 70, 10, 40, '#d6dadd'); R(x + 12, 90, 2, 2, '#5c6474');
   box(x + 2, 57, 14, 7, '#28365a'); text3(bx, 'WC', x + 4, 58, '#f4f4ef');
 }
-export function windowAt(x, ph, cactus = false) { bx.save(); bx.translate(x - 213, 0); drawWindow(ph, cactus); bx.restore(); PANES.push({ x0: x + 6, x1: x + 46, top: 66, bottom: 88 }); }
+export function windowAt(x, ph, cactus = false) { bx.save(); bx.translate(x - 213, 0); drawWindow(ph, cactus, x - 213); bx.restore(); }
 // where the plants of the floor being painted stand: building.js empties it
 // before each floor and keeps a copy (PLANTS), so a click can find them
 export const POTS = [];

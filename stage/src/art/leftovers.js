@@ -1,11 +1,20 @@
 import { hooks } from '../core/hooks.js';
 import { given } from '../week/calendar.js';
 import { INK, lx } from './sprites.js';
+import { INKS } from './pics.js';
 import { text3 } from './rooms.js';
 import { SITE_THINGS } from './site.js';
 import { EFFECTS } from './effects.js';
-import { deskPhone, deskScreen, lrect, sitStandDesk } from './furniture.js';
+import { ITEM_DRAW, MIND, armchair, armchairLights, deskPhone, deskScreen, lrect, mindCandle, mindSign, sitStandDesk } from './furniture.js';
 import { PRINTER, box, matFort, noPrinter, note, printHub } from './pieces.js';
+import { CLOWN_PRINTS, DOOR_CAMERA, DOOR_TAPE, LEAD, NO_CHOCOLATE, PRINTER_BITS, TIPPED } from './corridor-left.js';
+import { CHARRED, CUT_CABLE, NOT_CAFE, PAGES, STAIR_DOOR, WRECK } from './it-left.js';
+import { DESK_BOTTLE, GOLF_BALLS } from './fifth-left.js';
+import { FLIP, MEET_ARM, RATTLE, WASP } from './first-left.js';
+import { SCORCH, EGON_CABLE, FLOOR_CABLE, HEATERS, HEATER_Y, LAVA, PASSWORD_NOTE, PRINT_RUN, ROOT_NOTE, ROUTERS, ROUTER_WALL, WALL_HOLE } from './third-left.js';
+import { CAKE, CAR_TWO, FAKE_NOTE, FOOD_TRUCK, GATE_AT, GATE_NOTE, PARCELS, SURVEY_BOX, TONER, TONER_PRINTS } from './ground-left.js';
+import { BILLY, LOANER, ARCHIVE_LOCK, ARCHIVE_PANE, BEAM_DOWN, CELLAR_WINDOW, COONS, COON_CRUMBS, COON_Y, DOOR_PANE, KICKED, NAMED_BOX, PRINTS, SEAL, SEAL_MESS, SERVER_LOCK, STOPPER, TROPHY, WET_SIGN } from './basement-left.js';
+import { GAS_SIGN, POPPED, TABLE_DOWN, TOWERS, ART_SIGN, BOWL, BUBBLE, BUMP, BURST, CALL_MAP, CAR_BATTERY, CISCO, CLOUD_BEAT, CLOUD_SIGN, COOLANT, COON_IN, CUPS, CUPS_EACH, DRIP_AT, DRIP_BUCKET, DRIP_NOTE, FANS, FORT_DOWN, FROST_BUCKET, FROST_GUTTER, FROST_TRAIL, GUIDE, KEVIN_PC, LEAK_BUCKET, LEAK_DEAD, MAINT_SIGN, MELT, NEON, PANEL_AT, RICE, RIG_AT, SHRINE, SLIP, SPRINKLED, STAIN, TILE, TITAN_IN, TORN, TRAPS, UPS_BATTERY, VALVE } from './rack-left.js';
 
 // ---------- what a scene brought into the house, or took out of it ----------
 // The things of lines/days.js that nobody takes away before the evening, or
@@ -24,6 +33,28 @@ import { PRINTER, box, matFort, noPrinter, note, printHub } from './pieces.js';
 // good: only one that draws from its numbers alone, nothing that ages with
 // the act or rolls the effects' dice
 export const asScript = (k, th, x, t) => (SITE_THINGS[k] ?? EFFECTS[k])({ born: -1e9, ...th }, Math.round(x), t, 1e9);
+
+// Egon's old switch on a wooden shield, hung on the wall like antlers: no
+// scene draws it, he puts it up after his own (call_egon_switch)
+function switchTrophy(x, y) {
+  lrect(x + 7, y - 2, 2, 2, '#5c6474');
+  lrect(x, y, 16, 14, INK); lrect(x + 1, y + 1, 14, 12, '#8a5a32'); lrect(x + 1, y + 1, 14, 1, '#a8703e'); lrect(x + 3, y + 14, 10, 2, INK); lrect(x + 4, y + 13, 8, 2, '#8a5a32'); lrect(x + 6, y + 16, 4, 1, INK);
+  lrect(x - 3, y + 3, 22, 6, INK); lrect(x - 2, y + 4, 20, 4, '#5c6474'); lrect(x - 2, y + 4, 20, 1, '#7d8894');
+  for (let i = 0; i < 6; i++) lrect(x - 1 + i * 3, y + 6, 2, 1, '#2a2f38');
+  lrect(x + 16, y + 5, 1, 1, '#3a2f2a');
+  lrect(x + 4, y + 10, 8, 2, '#d8b04a'); lrect(x + 5, y + 10, 6, 1, '#f2d27a');
+}
+// a carton with a name on it, put away in the store after the scene upstairs
+// (sq_bernd_schreibtisch)
+function namedBox(x, y, text) {
+  lrect(x, y - 16, 34, 16, INK); lrect(x + 1, y - 15, 32, 14, '#c08a52'); lrect(x + 1, y - 15, 32, 1, '#d8a468'); lrect(x + 1, y - 10, 32, 1, '#9a6a3a');
+  EFFECTS.sign({ text, y: y - 2, col: '#2f3b55' }, x + 17);
+}
+
+// the birthday cake of art/pics.js `pinkcake` with a massive piece out of its
+// bottom tier (sq_bday_1, path_cake_eat): no script draws it, the line takes
+// over at the answer
+const CUT_CAKE = ['......Y..Y..Y....', '......W..W..W....', '....OOOOOOOOO....', '....OPpPPpPPO....', '....OSPSSPSSO....', '..OOOOOOOOOOOOO..', '..OPPpPPPpPPPpO..', '..OSSPSSSSPSSSO..', 'OOOOOOOOOOOO.....', 'OPPpPPPpPPPpO....', 'OSSPSSSSPSSPO....', 'OSSSSSSSSSSSO....', 'wwwwwwwwwwwwwwwww'];
 
 // a strip of lights down both edges of each of the six racks, `cols` running
 // through them, or all blue and breathing (`x3`: the third rack's edge, the
@@ -111,12 +142,14 @@ export const LEFTOVERS = {
     },
   },
   // the four posters of Müller and his döner, pink; or what is left of them
-  // after he tore down those he could reach
-  donerPosters: { spots: ['posters'], layer: 'wall', draw(x, y, t) { for (const [dx, dy] of [[16, -5], [44, 2]]) asScript('pic', { p: 'mocking', y: 84 + dy }, x + dx, t); } },
+  // after he tore down those he could reach (one on the stairwell's door,
+  // which is not there while that door hangs kicked in)
+  donerPosters: { spots: ['posters'], layer: 'wall', yields: ['kickedDoor'], draw(x, y, t) { for (const [dx, dy] of [[16, -5], [44, 2]]) asScript('pic', { p: 'mocking', y: 84 + dy }, x + dx, t); } },
   donerPoster: { spots: ['poster'], layer: 'wall', draw(x, y, t) { asScript('pic', { p: 'mocking', y: 84 }, x, t); } },
   donerRags: {
     spots: ['posters'],
     layer: 'wall',
+    yields: ['kickedDoor'],
     draw(x, y, t) {
       asScript('pic', { p: 'mocking', y: 86 }, x + 44, t);
       // the corner that stayed under its tape
@@ -156,8 +189,9 @@ export const LEFTOVERS = {
       for (const [dx, dy] of [[2, 0], [3, 0]]) lrect(L + dx, T + dy, 1, 1, '#1e1812');
     },
   },
-  // fifty stinking rubber mats, an igloo round the monitor
-  matFort: { spots: ['fort', 'keyboard', 'monitor', 'screen'], layer: 'item', depth: 0.6, draw(x, y, t) { matFort(x + 18, y - 15, t); } },
+  // fifty stinking rubber mats, an igloo round the monitor (and not there
+  // while the monitor has been taken away)
+  matFort: { spots: ['fort', 'keyboard', 'monitor', 'screen'], layer: 'item', depth: 0.6, yields: ['noMonitor'], draw(x, y, t) { matFort(x + 18, y - 15, t); } },
   // the desk for two thousand euros, at knee height since the hammer
   kneeDesk: {
     spots: ['desk'],
@@ -379,7 +413,7 @@ export const LEFTOVERS = {
     spots: ['monitor'],
     layer: 'item',
     depth: 0.6,
-    yields: ['matFort'],
+    yields: ['matFort', 'sweetShop', 'egonJunk'],
     draw(x, y, t) { asScript('pic', { p: 'bookFlat', y: y - 15 }, x + 20, t); },
   },
   // the pineapple Müller saved from the basket, 'als Trophäe und
@@ -400,7 +434,7 @@ export const LEFTOVERS = {
     spots: ['keyboard'],
     layer: 'item',
     depth: 0.6,
-    yields: ['matFort'],
+    yields: ['matFort', 'sweetShop', 'egonJunk'],
     draw(x, y, t) { asScript('pic', { p: 'lambo', y: y - 15 }, x + 9, t); },
   },
   // Egon's mechanical solution: the machine's front panel off and leaning
@@ -573,6 +607,384 @@ export const LEFTOVERS = {
       lrect(x + 2, y - 8, 9, 5, '#fbfbf6'); lrect(x + 3, y - 7, 7, 1, '#c0392b'); lrect(x + 3, y - 5, 5, 1, '#c0392b');
     },
   },
+  // the board's machine on its pallet in front of the lift, where its scene
+  // put it: fourteen buttons, the touch display (cof_ceo_maschine_2b). What
+  // already stands there keeps its place, and the machine goes with its scene
+  boardMachine: {
+    spots: ['pallet'],
+    layer: 'item',
+    stands: true,
+    depth: 24,
+    yields: ['newBox', 'magentaCartridge', 'wallCableTape'],
+    draw(x, y, t) { asScript('bigmachine', { y: 138 }, x, t); },
+  },
+  // ---------- the IT floor's corridor ----------
+  // where the technician's cable was cut out of the floor, across the way:
+  // a ragged slit in the carpet, frayed at the edges (sq_loose_cable_2a)
+  carpetTear: {
+    spots: ['tear'],
+    layer: 'floor',
+    draw() {
+      const x = 412, y = 146;
+      for (let i = 0; i < 46; i++) {
+        const dy = y + Math.round(Math.sin(i / 5) * 2);
+        lrect(x + i, dy, 1, 1, '#2e322c');
+        if (i % 3 === 0) lrect(x + i, dy - 1, 1, 1, '#c4cbbf');
+        if (i % 4 === 1) lrect(x + i, dy + 1, 1, 1, '#c4cbbf');
+      }
+    },
+  },
+  // the boss's new camera at the IT office's door, beside its name plate,
+  // looking at whoever comes and goes (sq_loose_cable_2b)
+  corridorCam: { spots: ['camera'], layer: 'wall', draw(x, y, t) { asScript('pic', { p: 'camera', y: DOOR_CAMERA.y }, DOOR_CAMERA.x, t); } },
+  // the bits of grey plastic that came off the printer when Müller kicked it,
+  // where they fell, in front of it (sq_service_cloud_2b)
+  printerKicked: { spots: ['printerFloor'], layer: 'floor', draw(x, y, t) { asScript('shards', PRINTER_BITS, PRINTER_BITS.x, t); } },
+  // Müller as a clown, a thousand times over, all over the corridor's floor,
+  // in front of the copier, the printer and the water cooler (rep_kevin_nemesis_2b)
+  clownPrints: { spots: ['floorPrints'], layer: 'floor', draw(x, y, t) { for (const [p, px, py] of CLOWN_PRINTS) asScript('pic', { p, y: py }, px, t); } },
+  // the sign Müller wrote, at the IT office's door, under the whiteboard
+  // (rep_chantal_bad_2b)
+  noChocolate: { spots: ['doorSign'], layer: 'wall', draw(x, y, t) { asScript('sign', NO_CHOCOLATE, NO_CHOCOLATE.x, t); } },
+  // Egon's cable under red tape in front of the IT office's door
+  // (rep_egon_filler_bad_2)
+  doorTape: { spots: ['doorFloor'], layer: 'floor', draw(x, y, t) { asScript('redtaped', DOOR_TAPE, DOOR_TAPE.x, t); } },
+  // the extension cable from the corridor's socket across the floor and
+  // through the door to Müller's desk (rep_egon_simple_bad_2b)
+  flyingLead: { spots: ['lead'], layer: 'floor', draw(x, y, t) { asScript('lead', LEAD, LEAD.x, t); } },
+  // Müller's bin tipped out in the corridor, outside the IT office's door: a
+  // banana skin, paper, snippets (rep_egon_simple_bad_2a)
+  // (the snippets as they lie: EFFECTS.snippets keeps a few in the air)
+  tippedBin: {
+    spots: ['tipped'],
+    layer: 'floor',
+    draw(x, y, t) {
+      const c = ['#f4f4ef', '#e1e8ee', '#f2e27a', '#ffffff'], { x: at, y: sy, w, n } = TIPPED.snippets;
+      for (let i = 0; i < n; i++) lrect(at + i * 37 % w, sy - (i * 5 % 7), 2 + i % 2, 1, c[i % 4]);
+      for (const [p, px, py] of TIPPED.pics) asScript('pic', { p, y: py }, px, t);
+    },
+  },
+  // the stairwell's fire door the fire brigade kicked in: it hangs open till
+  // the evening (sq_alarm_fail_2)
+  kickedDoor: { spots: ['stairDoor'], layer: 'wall', swaps: true, draw(x, y, t) { asScript('kickeddoor', STAIR_DOOR, STAIR_DOOR.x, t); } },
+  // ---------- the IT office ----------
+  // 'Schild aufstellen: IT, nicht Café!', on the wall where the queue stood
+  // (cof_sticky_2a)
+  notCafe: { spots: ['queueSign'], layer: 'wall', draw(x, y, t) { asScript('sign', NOT_CAFE, NOT_CAFE.x, t); } },
+  // 'Dein Schreibtisch ist jetzt ein Süßwarenladen' (cof_sticky_2a): it
+  // covers the desk for the afternoon, as the fort of mats does
+  sweetShop: { spots: ['keyboard', 'desk', 'monitor'], layer: 'item', depth: 0.6, yields: ['egonJunk', 'matFort'], draw(x, y, t) { asScript('sweets', { y }, x, t); } },
+  // Kevin's four pages over his desk, 'wo es hängen bleibt' (srv_nach_rollback)
+  rollbackPages: { spots: ['pages'], layer: 'wall', draw(x, y, t) { asScript('pinned', PAGES, PAGES.x, t); } },
+  // the paper mountain set alight and put out together: charred and wet at
+  // the wall, the soot above it (rep_egon_nemesis_2b)
+  charredHeap: { spots: ['bags'], layer: 'wall', cover: true, draw(x, y, t) { asScript('charred', CHARRED, CHARRED.x, t); } },
+  // Egon's box tipped out over the desk: batteries, a cable, banana skins and
+  // paper (rep_egon_nemesis_2c), as its scene tipped it
+  egonJunk: {
+    spots: ['keyboard', 'desk', 'monitor'],
+    layer: 'item',
+    depth: 0.6,
+    yields: ['matFort'],
+    draw(x, y, t) { asScript('junk', { y }, x, t); },
+  },
+  // the network cable the boss tore out of the wall, cut through by Müller:
+  // 'Totalschaden' (rep_ceo_nemesis_2a)
+  cutCable: { spots: ['socket'], layer: 'floor', draw(x, y, t) { asScript('cutcable', CUT_CABLE, CUT_CABLE.x, t); } },
+  // 'Dein Monitor wurde abgeholt': its cables out of the wall behind the desk
+  // (rep_markus_nemesis_2a); the monitor itself is drawn live (render/live.js)
+  noMonitor: { spots: ['screen'], layer: 'wall', swaps: true, gone: ['monitor'], draw(x, y, t) { asScript('nomonitor', { y }, x, t); } },
+  // Müller's chair stolen: the wooden one from the nineties in its place,
+  // or the marketing's leather chair he took (sq_furniture_1)
+  woodChair: { spots: ['chairBack'], layer: 'item', depth: -0.5, swaps: true, gone: ['muellerChair'], draw(x, y, t) { asScript('woodchair', { y }, x, t); } },
+  poshChair: { spots: ['chairBack'], layer: 'item', depth: -0.5, swaps: true, gone: ['muellerChair'], draw(x, y, t) { asScript('poshchair', { y }, x, t); } },
+  // ---------- the basement ----------
+  // the old extinguisher as the server room's doorstop: 'Jetzt bleibt sie
+  // offen und es wird kühler' (srv_extinguisher_2a)
+  doorStopper: { spots: ['doorStop'], layer: 'item', stands: true, yields: ['wedgeChair', 'doorPane'], draw(x, y, t) { asScript('pic', { p: 'firebottle', y: STOPPER.y }, STOPPER.x, t); } },
+  // 'eine Waschbären-Kolonie vor der IT', with the crumbs of Egon's bread
+  // (srv_raccoon_2b)
+  raccoonColony: { spots: ['colony'], layer: 'item', stands: true, draw(x, y, t) { asScript('crumbs', COON_CRUMBS, COON_CRUMBS.x, t); for (const cx of COONS) asScript('raccoon', { y: COON_Y, walks: true }, cx, t); } },
+  // the server room taped off, 'Niemand darf rein!', and what the raccoon
+  // left in it, still there (srv_raccoon_2c)
+  sealedRoom: { spots: ['seal'], layer: 'item', stands: true, yields: ['doorKicked', 'doorPane', 'bigFan', 'canteenExtinguisher', 'wedgeChair'], draw(x, y, t) { asScript('tape', SEAL, SEAL.x, t); } },
+  sealedMess: { spots: ['sealMess'], layer: 'floor', yields: ['pigeonsIn'], draw(x, y, t) { asScript('puddle', SEAL_MESS, SEAL_MESS.x, t); } },
+  // the lock struck with the hammer, its handle hanging askew, till the
+  // security firm's man has looked at it (srv_door_stuck_1)
+  doorDent: { spots: ['lock'], layer: 'wall', yields: ['doorForced', 'wedgeChair'], draw(x, y, t) { asScript('dentlock', SERVER_LOCK, SERVER_LOCK.x, t); } },
+  // 'Der Chef lässt die Tür aufbrechen': forced at the lock, Egon's planks
+  // at the foot of the wall beside it (rep_egon_nemesis_2a)
+  doorForced: { spots: ['forced'], layer: 'wall', yields: ['wedgeChair'], draw(x, y, t) { asScript('pried', SERVER_LOCK, SERVER_LOCK.x, t); asScript('beamdown', BEAM_DOWN, BEAM_DOWN.x, t); } },
+  // the door's pane all over the floor: 'Du kletterst durch die Scherben'
+  // (boss_skynet_lock)
+  doorPane: { spots: ['pane'], layer: 'floor', yields: ['screws'], draw(x, y, t) { asScript('shards', DOOR_PANE, DOOR_PANE.x, t); } },
+  // 'Du trittst die Tür ein und reißt das Fenster auf' (lunch_server_fire):
+  // the splinters inside the door, and the cellar window standing open
+  doorKicked: { spots: ['kicked'], layer: 'floor', draw(x, y, t) { asScript('kickedin', KICKED, KICKED.x, t); } },
+  cellarOpen: { spots: ['cellarWindow'], layer: 'wall', yields: ['fort', 'returns', 'cartonsBehind'], draw(x, y, t) { asScript('windowopen', CELLAR_WINDOW, CELLAR_WINDOW.x, t); } },
+  // the store's door forced by the fire brigade, its glass on the floor
+  // (call_locked_in)
+  archiveForced: { spots: ['archiveLock'], layer: 'wall', draw(x, y, t) { asScript('pried', ARCHIVE_LOCK, ARCHIVE_LOCK.x, t); } },
+  archivePane: { spots: ['archivePane'], layer: 'floor', draw(x, y, t) { asScript('shards', ARCHIVE_PANE, ARCHIVE_PANE.x, t); } },
+  // 'Er stellt es sich in die Werkstatt, als Trophäe' (call_egon_switch)
+  switchTrophy: { spots: ['trophy'], layer: 'wall', draw() { switchTrophy(TROPHY.x, TROPHY.y); } },
+  // Detlef's carton in the store: 'Abgeholt wird er nie, weggeworfen aber
+  // auch nicht' (sq_bernd_schreibtisch)
+  namedBox: { spots: ['namedBox'], layer: 'item', stands: true, draw() { namedBox(NAMED_BOX.x, NAMED_BOX.y, NAMED_BOX.text); } },
+  // the prints across Egon's mopped corridor, and his sign that said so
+  // (rep_egon_simple_bad_1)
+  mudPrints: { spots: ['prints'], layer: 'floor', draw(x, y, t) { asScript('tracks', PRINTS, PRINTS.x, t); } },
+  wetSign: { spots: ['wetSign'], layer: 'item', stands: true, draw(x, y, t) { asScript('pic', { p: 'wetsign', y: WET_SIGN.y }, WET_SIGN.x, t); } },
+  // ---------- the IT floor's rack and the boss's office ----------
+  // 'Du hast den Zentralserver der KI zertrümmert. Sachschaden: 10.000€':
+  // what is left of it lies in front of the rack till the evening
+  // (call_skynet)
+  rackSmashed: { spots: ['wreck'], layer: 'floor', draw(x, y, t) { asScript('serverWreck', WRECK, WRECK.x, t); } },
+  // 'Er hat Golf spielen gedruckt - wir haben 500 Golfbälle in sein Büro
+  // geliefert': over the floor in front of the desk (sq_cable_hunt_2c)
+  golfBalls: { spots: ['golfBalls'], layer: 'floor', draw(x, y, t) { asScript('golfballs', GOLF_BALLS, GOLF_BALLS.x, t); } },
+  // 'Du stellst den Feuerlöscher auf seinen Schreibtisch': it stands there
+  // till the evening (sq_fire_drill_2a)
+  deskBottle: { spots: ['deskBottle'], layer: 'item', depth: -9, draw(x, y, t) { asScript('pic', { p: 'firebottle', y: DESK_BOTTLE.y }, DESK_BOTTLE.x, t); } },
+  // ---------- the basement's rest ----------
+  // 'Er zieht es triumphierend raus. Der Tisch kippt. Der Monitor fällt ihm
+  // auf den Fuß.' The table leans on its short leg till the evening, the
+  // monitor on the floor in its shards (srv_manual_2b)
+  tableDown: {
+    spots: ['tableDown'],
+    layer: 'item',
+    stands: true,
+    yields: ['shards', 'slush', 'ties', 'acidCardboard', 'whisky', 'treadmills', 'pigeonsIn', 'cartonRow', 'cartonsBehind', 'sealedRoom', 'sealedMess', 'titanIn', 'tapedBattery', 'fortDown', 'shrineTape', 'ratCisco', 'frostTrail', 'ratTraps', 'artSign', 'portGrave', 'leakBucket', 'burntRig', 'poppedWrap', 'deliveryTowers', 'kevinRackPc', 'carBattery', 'riceSwitch', 'dripBucket', 'cloudShow'],
+    depth: 9,
+    draw(x, y, t) {
+      const T = TABLE_DOWN;
+      asScript('oldtable', { y: T.y, lean: T.lean }, T.x, t);
+      asScript('pic', { p: 'monitor', y: T.monitor.y }, T.monitor.x, t);
+      asScript('shards', T.shards, T.shards.x, t);
+    }
+  },
+  // 'Du bindest die Kartons zu vier stabilen Türmen an der Wand, außerhalb
+  // des Laufwegs, beschriftet': waiting to be fetched (boss_delivery_block)
+  deliveryTowers: { spots: ['towers'], layer: 'item', stands: true, depth: -6, yields: ['pressStash', 'slush', 'fort', 'returns', 'acidLump', 'acidCardboard', 'nestPile', 'thermoTape', 'treadmills', 'ventTrap', 'doorKicked', 'cellarOpen', 'titanIn', 'fortDown', 'shrineTape', 'ratCisco', 'artSign', 'archiveForced', 'bubbleBowl', 'cocoon', 'cloudShow', 'cloudShut', 'portGrave', 'dripBucket', 'kevinRackPc', 'burntRig', 'leakSign', 'riceSwitch', 'fanLane', 'tapedBattery', 'greenDrip', 'tileOut', 'burstPipe', 'tapedValve', 'valveScorch'], draw(x, y, t) { asScript('boxes', TOWERS, TOWERS.x, t); } },
+  // 'Sie verbringt den halben Nachmittag im Serverraum und ploppt': the
+  // sheets lie flat where she sat (call_chantal_breakdown_2a)
+  poppedWrap: {
+    spots: ['popped'],
+    layer: 'floor',
+    yields: ['pigeonsIn', 'sealedRoom', 'sealedMess', 'ratTraps'],
+    draw() {
+      const { x, y } = POPPED;
+      for (const [dx, dy, l] of [[0, 0, 13], [11, 3, 12], [21, -1, 13]]) {
+        lrect(x + dx, y + dy, l, 5, 'rgba(40,60,80,0.45)'); lrect(x + dx + 1, y + dy + 1, l - 2, 3, '#e6f1f8');
+        for (let i = 2; i < l - 2; i += 2) for (const r of [1, 3]) lrect(x + dx + i - (r === 3 ? 1 : 0), y + dy + r, 1, 1, (i + r) % 6 ? '#9fb6c6' : '#ffffff');
+      }
+    }
+  },
+  // the extinguishing gas gone off: the sign over the racks flashes till the
+  // evening, in the machines' English (call_kevin_button_1 res_disaster)
+  gasSign: {
+    spots: ['gasSign'],
+    layer: 'wall',
+    yields: ['hatch', 'lasso'],
+    draw(x, y, t) {
+      const on = Math.floor(t * 2) % 2 === 0;
+      asScript('sign', { text: GAS_SIGN.text, y: GAS_SIGN.y, paper: on ? '#ffe08a' : '#6a665a', col: on ? '#c0392b' : '#3a3530' }, GAS_SIGN.x, t);
+    }
+  },
+  // 'Das Gerät bleibt dort. In vier Monaten wird jemand fragen, warum im
+  // Lager zwei Rechner stehen': the loaner open on the crate
+  // (call_update_mittag)
+  loanerLaptop: {
+    spots: ['loaner'],
+    layer: 'item',
+    depth: -20,
+    draw(x, y, t) {
+      asScript('pic', { p: 'laptop', y: LOANER.y }, LOANER.x, t);
+      lrect(LOANER.x + 3, LOANER.y - 5, 7, 1, 'rgba(170,210,255,0.6)');
+    }
+  },
+  // 'kaufst ein Billy-Regal von deinem eigenen Geld und baust es nachts auf.
+  // Niemand stellt Fragen' (sq_shelf_2c)
+  billyShelf: { spots: ['billy'], layer: 'item', stands: true, depth: 15, yields: ['shelfWarning'], draw(x, y, t) { asScript('billy', BILLY, BILLY.x, t); } },
+  // ---------- the server room ----------
+  // Kevin's fort kicked over: 'Du trittst die Kartons um' (srv_sleep_2a)
+  fortDown: { spots: ['rackFloor'], layer: 'item', yields: ['slush', 'fort', 'returns', 'whisky', 'treadmills', 'pigeonsIn', 'cartonRow', 'cartonsBehind'], stands: true, draw(x, y, t) { for (const [bx, by] of FORT_DOWN) asScript('boxes', { y: by, n: 1, high: 1 }, bx, t); } },
+  // the tape torn off the fibre: 'Das Kabel bricht sofort wieder' (srv_cable_2a)
+  tornTape: { spots: ['torn'], layer: 'floor', yields: ['cartonRow', 'doorKicked'], draw(x, y, t) { asScript('tapeshreds', TORN, TORN.x, t); } },
+  // the polisher's dent in rack 5: 'starrt schockiert auf die Beule'
+  // (srv_loose_rack_2a)
+  polisherDent: { spots: ['rackFace'], layer: 'wall', draw(x, y, t) { asScript('dent', BUMP, BUMP.x, t); } },
+  // the bubble under the pipe wrapped into a cocoon, or a bowl set under it,
+  // or let off into twenty cups that stand about till the evening (srv_leak_2a)
+  cocoon: { spots: ['bubble'], layer: 'wall', draw(x, y, t) { asScript('udder', { y: BUBBLE.y, taped: true }, BUBBLE.x, t); } },
+  bubbleBowl: { spots: ['bubbleBowl'], layer: 'item', draw(x, y, t) { asScript('udder', { y: BUBBLE.y }, BUBBLE.x, t); asScript('pic', { p: 'bowl', y: BOWL.y }, BOWL.x, t); } },
+  cupsAbout: { spots: ['rackFloor'], layer: 'item', yields: ['treadmills', 'cartonRow', 'cartonsBehind'], draw(x, y, t) { for (const [cx, cy] of CUPS) asScript('glasses', { y: cy, n: CUPS_EACH }, cx, t); } },
+  // the Titan-Master 9000 built into rack 5, glowing in five colours
+  // (srv_consultant_fail_2b)
+  titanIn: { spots: ['rackFace'], layer: 'wall', yields: ['ties'], draw(x, y, t) { asScript('titan', { y: TITAN_IN.y, on: true }, TITAN_IN.x, t); } },
+  // the cable art behind tape as a shrine, or signed as modern art
+  // (srv_cable_spaghetti_2ab)
+  shrineTape: { spots: ['rackFloor'], layer: 'item', yields: ['shards', 'slush', 'ties', 'acidLump', 'acidCardboard', 'treadmills', 'cartonRow', 'cartonsBehind', 'sealedRoom', 'sealedMess'], stands: true, draw(x, y, t) { asScript('tape', SHRINE, SHRINE.x, t); } },
+  artSign: { spots: ['rackFace'], layer: 'wall', yields: ['ties', 'iceBowls'], draw(x, y, t) { asScript('sign', { y: ART_SIGN.y, text: ['MODERN ART', 'MODERN ART'], col: '#22262e' }, ART_SIGN.x, t); } },
+  // Cisco at her place, her name on the rack, or Egon's traps where she sat
+  // (srv_rat_cable_2a)
+  ratCisco: { spots: ['rackFace', 'rackFloor'], layer: 'item', yields: ['ties'], draw(x, y, t) { asScript('rat', { y: CISCO.y, dir: -1 }, CISCO.x, t); asScript('sign', { y: CISCO.signY, text: ['CISCO', 'CISCO'], col: '#2f7a45' }, CISCO.x, t); } },
+  ratTraps: { spots: ['rackFloor'], layer: 'item', yields: ['treadmills', 'pigeonsIn', 'cartonRow', 'cartonsBehind', 'sealedRoom', 'sealedMess'], stands: true, draw(x, y, t) { for (const [tx, ty] of TRAPS) asScript('trap', { y: ty }, tx, t); } },
+  // rack 5 dressed as the private cloud for tomorrow's visitors, its blue
+  // lights in the beat (the glow of the scene was its show), or closed for
+  // maintenance till then (srv_cloud_2a)
+  cloudShow: {
+    spots: ['rackFace'],
+    layer: 'wall',
+    yields: ['ties', 'tidyCables', 'nestPile'],
+    draw(x, y, t) {
+      asScript('beat', { ...CLOUD_BEAT, col: '#5fb7f2', hz: 2 }, CLOUD_BEAT.x, t);
+      asScript('sign', { y: CLOUD_SIGN.y, text: ['PRIVATE CLOUD', 'PRIVATE CLOUD'], col: '#4a5b6b' }, CLOUD_SIGN.x, t);
+    },
+  },
+  cloudShut: { spots: ['rackFace'], layer: 'wall', yields: ['tidyCables', 'iceBowls'], draw(x, y, t) { asScript('sign', { y: MAINT_SIGN.y, text: ['WARTUNG', 'MAINTENANCE'], col: '#b5763a' }, MAINT_SIGN.x, t); } },
+  // 'Am nächsten Tag steht eine gebrauchte Autobatterie mit Starthilfekabeln
+  // neben der USV' (srv_usv_beep_2a)
+  carBattery: { spots: ['rackFloor'], layer: 'item', yields: ['whisky'], stands: true, draw(x, y, t) { asScript('pic', { p: 'carbattery', y: CAR_BATTERY.y }, CAR_BATTERY.x, t); } },
+  // port 23 with its cross of tape: 'Das Panel hat jetzt ein Mahnmal'
+  // (srv_patch23_2c)
+  portGrave: { spots: ['rackFace'], layer: 'wall', yields: ['ties'], draw(x, y, t) { asScript('patchpanel', { y: PANEL_AT.y, grave: true, live: true }, PANEL_AT.x, t); } },
+  // the honest makeshift: the drip, the bucket under it and the note on the
+  // rack, 'NICHT ENTFERNEN' (srv_falle_tape)
+  dripBucket: {
+    spots: ['rackFace', 'rackFloor'],
+    layer: 'item', yields: ['acidLump', 'acidCardboard', 'whisky', 'ventTrap'],
+    stands: true,
+    draw(x, y, t) {
+      EFFECTS.drip({ y: DRIP_BUCKET.y - 13, top: DRIP_AT.top, every: 1.4 }, DRIP_AT.x, t, t);
+      asScript('bucket', DRIP_BUCKET, DRIP_BUCKET.x, t);
+      asScript('note', { y: DRIP_NOTE.y, col: '#f2e27a' }, DRIP_NOTE.x, t);
+    },
+  },
+  // Kevin's computer left in the rack under the switch (srv_kevin_eigenbau)
+  kevinRackPc: { spots: ['rackFace'], layer: 'wall', yields: ['ties'], draw(x, y, t) { asScript('gamingpc', KEVIN_PC, KEVIN_PC.x, t); } },
+  // the reconstruction of the four calls, put up by the racks
+  // (srv_nach_anruf_2)
+  callMap: { spots: ['rackFace'], layer: 'wall', yields: ['ties'], draw(x, y, t) { asScript('pinned', CALL_MAP, CALL_MAP.x, t); } },
+  // Kevin's four pages made into a guide of two: 'Sie hängt drei Tage im
+  // Serverraum' (srv_nach_rollback)
+  teamGuide: { spots: ['guide'], layer: 'wall', draw(x, y, t) { asScript('pinned', GUIDE, GUIDE.x, t); } },
+  // the leak over the core switch: the bucket emptied every ten minutes, two
+  // switches dead, or the wet one nothing hangs on any more (boss_water_leak_1)
+  leakBucket: { spots: ['rackFloor'], layer: 'item', yields: ['shards', 'acidLump', 'acidCardboard', 'whisky'], stands: true, draw(x, y, t) { asScript('bucket', { y: LEAK_BUCKET.y, full: true }, LEAK_BUCKET.x, t); } },
+  deadSwitches: { spots: ['lights'], layer: 'wall', cover: true, draw(x, y, t) { asScript('dead', { n: 2 }, LEAK_DEAD.x, t); } },
+  wetSwitch: { spots: ['lights'], layer: 'wall', cover: true, draw(x, y, t) { asScript('dead', { n: 1 }, LEAK_DEAD.x, t); } },
+  // the frost: the water's trail to the rack, there the next morning still,
+  // or the gutter of tape that takes it to a bucket (boss_frost)
+  frostTrail: { spots: ['rackFloor'], layer: 'floor', yields: ['treadmills', 'cartonRow', 'cartonsBehind'], draw(x, y, t) { asScript('puddle', FROST_TRAIL, FROST_TRAIL.x, t); } },
+  frostGutter: { spots: ['rackFloor'], layer: 'item', yields: ['treadmills', 'cartonRow', 'cartonsBehind'], stands: true, draw(x, y, t) { asScript('gutter', FROST_GUTTER, FROST_GUTTER.x, t); asScript('bucket', { y: FROST_BUCKET.y, full: true }, FROST_BUCKET.x, t); } },
+  // ---------- the server room: the day's disasters ----------
+  // the sprinklers' pool across the room (srv_mining_2a), or the burst
+  // cooling's under racks 5 and 6 (call_egon_cooling_trap_1)
+  sprinklerPool: { spots: ['wet'], layer: 'floor', cover: true, draw(x, y, t) { asScript('puddle', SPRINKLED, SPRINKLED.x, t); } },
+  coolantPool: { spots: ['wet'], layer: 'floor', cover: true, draw(x, y, t) { asScript('puddle', COOLANT, COOLANT.x, t); } },
+  // the rig on its floor plate, dead and black after the fire (srv_mining_2a)
+  burntRig: {
+    spots: ['rackFloor'],
+    layer: 'item', yields: ['shards', 'slush', 'ties', 'acidLump', 'acidCardboard', 'whisky', 'treadmills', 'cartonRow', 'sealedRoom', 'cartonsBehind', 'sealedMess'],
+    stands: true,
+    draw(x, y, t) {
+      asScript('rig', { y: RIG_AT.y, off: true }, RIG_AT.x, t);
+      asScript('rigsoot', RIG_AT, RIG_AT.x, t);
+    },
+  },
+  // the sign in the pool beside the full bucket: 'Rechtlich bist du jetzt
+  // abgesichert' (srv_leak_2b)
+  leakSign: {
+    spots: ['rackFloor'],
+    layer: 'item', yields: ['treadmills', 'cartonRow', 'archiveForced', 'namedBox', 'archivePane'],
+    stands: true,
+    draw(x, y, t) {
+      asScript('bucket', { y: SLIP.bucket.y, full: true }, SLIP.bucket.x, t);
+      asScript('pic', { p: 'wetsign', y: SLIP.sign.y }, SLIP.sign.x, t);
+    },
+  },
+  // the canteen's rice in the core switch and around it, the switch dead
+  // anyway (srv_leak_2c)
+  riceSwitch: {
+    spots: ['rackFace', 'rackFloor'],
+    layer: 'item', yields: ['slush', 'treadmills', 'cartonRow', 'cartonsBehind'],
+    draw(x, y, t) {
+      asScript('crumbs', { ...RICE.inRack, cols: RICE.cols }, RICE.inRack.x, t);
+      asScript('crumbs', { ...RICE.spilt, cols: RICE.cols }, RICE.spilt.x, t);
+      asScript('pic', { p: 'bowl', y: RICE.bowl.y }, RICE.bowl.x, t);
+    },
+  },
+  // every fan of the house in a lane through the room, the doors open
+  // (srv_gabi_tipp_2b)
+  fanLane: {
+    spots: ['rackFloor'],
+    layer: 'item', yields: ['coonLocked', 'rat', 'slush', 'fort', 'returns', 'audit', 'cableTape', 'ketchup', 'iceBowls', 'manualBrick', 'screws', 'treadmills', 'pigeonsIn', 'cartonRow', 'sealedRoom', 'cartonsBehind', 'sealedMess'],
+    stands: true,
+    draw(x, y, t) {
+      for (const [fx0, fy] of FANS.dysons) asScript('dyson', { y: fy }, fx0, t);
+    },
+  },
+  // racks without a light: one shut down, two dead of the heat, four taken
+  // off the net, all six shut down one by one (srv_gabi_tipp_2b,
+  // call_climate_emergency, sq_pager, call_egon_cooling_trap_1)
+  rackDark: { spots: ['lights'], layer: 'wall', cover: true, draw(x, y, t) { asScript('dead', { n: 1 }, x, t); } },
+  racksDarkTwo: { spots: ['lights'], layer: 'wall', cover: true, draw(x, y, t) { asScript('dead', { n: 2 }, x, t); } },
+  racksDarkFour: { spots: ['lights'], layer: 'wall', cover: true, draw(x, y, t) { asScript('dead', { n: 4 }, x, t); } },
+  // (all six from rack 3's place, which stands within the bench's reach of both ends)
+  racksDarkSix: { spots: ['lights'], layer: 'wall', cover: true, draw(x, y, t) { asScript('dead', { n: 6 }, x - 60, t); } },
+  // the battery wrapped in a whole roll of tape: 'Zeitbombe entschärft (für
+  // heute)' (boss_ups_battery)
+  tapedBattery: { spots: ['rackFloor', 'rackFace'], layer: 'item', yields: ['shards', 'slush', 'ties', 'acidLump', 'acidCardboard', 'whisky'], stands: true, draw(x, y, t) { asScript('battery', { y: UPS_BATTERY.y, taped: true }, UPS_BATTERY.x, t); } },
+  // left to drip: the green drink through the ceiling, its pool, and the
+  // switch it shorted (call_egon)
+  greenDrip: {
+    spots: ['rackFace', 'rackFloor'],
+    layer: 'item', yields: ['slush', 'fort', 'returns', 'treadmills', 'cartonRow', 'cartonsBehind', 'cellarOpen'],
+    draw(x, y, t) {
+      EFFECTS.drip({ y: NEON.drip.y, col: NEON.col, every: 0.9 }, NEON.drip.x, t, t);
+      asScript('scorch', NEON.burnt, NEON.burnt.x, t);
+    },
+  },
+  // the wet ceiling tile pulled (call_egon), and the green in the floor
+  // upstairs: 'Teppich nicht'
+  tileOut: { spots: ['tile'], layer: 'wall', yields: ['cellarOpen'], draw(x, y, t) { asScript('tilehole', TILE, TILE.x, t); } },
+  // what ran out under the bucket and the green drip: lying under the rest
+  leakPool: { spots: ['pool'], layer: 'floor', cover: true, draw(x, y, t) { asScript('puddle', SLIP.pool, SLIP.pool.x, t); } },
+  neonPool: { spots: ['pool'], layer: 'floor', cover: true, draw(x, y, t) { asScript('puddle', { ...NEON.puddle, col: NEON.pool }, NEON.puddle.x, t); } },
+  // the rime along the wall's foot, and its glitter
+  rimeWall: { spots: ['rime'], layer: 'wall', cover: true, draw(x, y, t) { asScript('frost', BURST.rime, BURST.rime.x, t); } },
+  greenStain: { spots: ['stain'], layer: 'floor', cover: true, draw(x, y, t) { asScript('puddle', { ...STAIN, col: NEON.pool }, STAIN.x, t); } },
+  // the cooling unit iced over where its pipes burst, icicles off its top,
+  // and the rime along the wall: 'Die Rohre platzen mit einem lauten Knall'
+  // (call_climate_emergency). Its pipes are not drawn, so the ice tells it
+  burstPipe: {
+    spots: ['rackFace'],
+    layer: 'item', yields: ['thermoTape'],
+    draw(x, y, t) {
+      asScript('icicles', BURST.ice, BURST.ice.x, t);
+      for (const dx of [0, 19]) lrect(BURST.ice.x + dx, BURST.ice.y + 1, 7, 2, 'rgba(235,244,252,0.8)');
+    },
+  },
+  // the main valve on the cooling unit wrapped in tape that held four
+  // minutes, sharing the unit's top with the decaf stash, and the black where
+  // the sparks flew (call_egon_cooling_trap_1)
+  tapedValve: { spots: ['top'], layer: 'wall', draw(x, y, t) { asScript('tapedvalve', VALVE, VALVE.x, t); } },
+  valveScorch: { spots: ['rackFace'], layer: 'item', yields: ['slush'], draw(x, y, t) { asScript('scorch', VALVE.scorch, VALVE.scorch.x, t); } },
+  // the switch Kevin's miner melted, hanging out of rack 5 in its soot
+  // (sq_phone_kevin_crypto)
+  meltedSwitch: {
+    spots: ['soot'],
+    layer: 'wall',
+    cover: true,
+    draw(x, y, t) {
+      asScript('sootmark', { y: 117 }, x, t);
+      asScript('meltedswitch', MELT, MELT.x, t);
+    },
+  },
+  // the raccoon locked in on the core switch, gnawing, till the night shift
+  // or somebody does something about it (srv_raccoon_1)
+  coonLocked: { spots: ['coon'], layer: 'wall', yields: ['audit', 'manualBrick', 'carJack'], draw(x, y, t) { asScript('raccoon', { y: COON_IN.y }, COON_IN.x, t); } },
   // the cloud printer still printing black, as its scene showed it: pages
   // out of it, the pile they make and the ink in a puddle below, till the
   // support has called back (sq_service_cloud_1)
@@ -593,7 +1005,7 @@ export const LEFTOVERS = {
     spots: ['monitor'],
     layer: 'item',
     depth: 0.6,
-    yields: ['monitorBook', 'invoicePile', 'foamCrumbs', 'banana', 'toyLambo', 'matFort'],
+    yields: ['monitorBook', 'invoicePile', 'foamCrumbs', 'banana', 'toyLambo', 'matFort', 'sweetShop', 'egonJunk'],
     draw(x, y, t) {
       const L = x + 16, T = y - 16;
       lrect(L, T, 14, 1, '#d9902a'); lrect(L, T, 1, 1, INK); lrect(L + 13, T, 1, 1, INK);
@@ -668,4 +1080,183 @@ export const LEFTOVERS = {
       }
     },
   },
+  // ---------- the ground floor ----------
+  // Gabi's parcels stacked up to the ceiling beside the counter: 'Du reißt
+  // dich los' and nobody takes the tower down (cof_gabi_sad_2b)
+  parcelTower: { spots: ['parcels'], layer: 'item', stands: true, depth: -17, draw(x, y, t) { asScript('boxes', PARCELS, PARCELS.x, t); } },
+  // the food truck stays on the car park the afternoon through, its hatch
+  // shut once lunch is over (lunch_foodtruck); a construction site there
+  // sends it elsewhere
+  foodTruck: { spots: ['truck'], layer: 'item', stands: true, yields: ['diggerSite', 'diggerTaped'], draw(x, y, t) { asScript('foodtruck', { ...FOOD_TRUCK, shut: true }, FOOD_TRUCK.x, t); } },
+  // the digger by its trench on the mornings after, taped off: 'Der steht
+  // immer noch im Hof, mit Absperrband' (srv_nach_lte); drawn as diggerSite
+  // in art/things.js, six pixels right of the anchor
+  diggerTaped: {
+    spots: ['yard'],
+    layer: 'item',
+    stands: true,
+    depth: 4,
+    draw(ax, y, t) {
+      const x = ax + 6;
+      lrect(x - 44, y + 7, 42, 4, '#3b3026'); lrect(x - 44, y + 7, 42, 1, '#241d17'); lrect(x - 44, y + 10, 42, 1, '#6b5a45');
+      asScript('fibre', { y: y + 8 }, x - 32, t);
+      asScript('minidigger', { y: y + 4, dir: -1 }, x, t);
+      asScript('heap', { y: y + 2, w: 26 }, x + 46, t);
+      asScript('tape', { y: y + 13, w: 46 }, x - 48, t);
+    },
+  },
+  // the toner Gabi shook out, over the counter and the floor before it: wiped
+  // about into streaks where Müller helped (call_sekretary_2b)
+  tonerDust: { spots: ['toner'], layer: 'floor', cover: true, draw(x, y, t) { asScript('toner', TONER, TONER.x, t); } },
+  tonerSmeared: { spots: ['toner'], layer: 'floor', cover: true, draw(x, y, t) { asScript('toner', { ...TONER, smeared: true }, TONER.x, t); } },
+  // 'Du hinterlässt schwarze Fußabdrücke im Flur'
+  tonerPrints: { spots: ['prints'], layer: 'floor', cover: true, draw(x, y, t) { asScript('tracks', { ...TONER_PRINTS, col: 'rgba(14,15,19,0.75)' }, TONER_PRINTS.x, t); } },
+  // a carton with a slot in the foyer, 'drei Wochen' (call_chantal_umfrage)
+  surveyBox: {
+    spots: ['survey'],
+    layer: 'item',
+    stands: true,
+    draw() {
+      const { x, y } = SURVEY_BOX;
+      lrect(x, y - 13, 16, 13, INK); lrect(x + 1, y - 12, 14, 12, '#c08a52'); lrect(x + 1, y - 12, 14, 1, '#d8a468');
+      lrect(x + 4, y - 12, 8, 1, INK);
+      lrect(x + 3, y - 9, 10, 5, '#f4f4ef'); lrect(x + 4, y - 8, 4, 1, '#3b82c4'); lrect(x + 4, y - 6, 7, 1, '#5c6474');
+    },
+  },
+  // Gabi's notice on the counter: what a forged number looks like
+  // (call_falle_rueckruf)
+  fakeNote: {
+    spots: ['counterFront'],
+    layer: 'item',
+    depth: 1,
+    draw() {
+      const { x, y } = FAKE_NOTE;
+      lrect(x + 1, y + 1, 11, 10, 'rgba(20,22,27,0.35)'); lrect(x, y, 11, 10, '#f4f4ef'); lrect(x, y, 11, 2, '#c0392b');
+      for (const [dy, w] of [[4, 9], [6, 6], [8, 8]]) lrect(x + 1, y + dy, w, 1, '#5c6474');
+      lrect(x + 8, y + 6, 2, 1, '#c0392b');
+    },
+  },
+  // 'ab jetzt vorne parken': Müller's car on place 2 from the morning after,
+  // his own place left empty (call_diskret_3); B-OSS 1 across two places
+  // takes place 2 as well on its day
+  muellerCarTwo: {
+    spots: ['car'],
+    layer: 'item',
+    depth: -0.5,
+    replaces: 'muellerCar',
+    yields: ['bossSuv', 'suvBlocked', 'suvTaped'],
+    draw() { ITEM_DRAW.car({ ...CAR_TWO, body: '#4f81bd' }); },
+  },
+  // the smile gate before the canteen stuck open in its maintenance mode
+  // (path_smile_hack); a note on its speaker, or its eye taped over
+  // (sq_smile_gate_2b)
+  gateOpen: { spots: ['gate'], layer: 'item', stands: true, depth: 15, draw(x, y, t) { asScript('smilegate', { ...GATE_AT, open: true, err: true }, GATE_AT.x, t); } },
+  gateNoted: {
+    spots: ['gate'],
+    layer: 'item',
+    stands: true, depth: 15,
+    draw(x, y, t) { asScript('smilegate', { ...GATE_AT, open: true, loud: true }, GATE_AT.x, t); asScript('note', { y: GATE_NOTE.y, col: '#f4f4ef' }, GATE_NOTE.x, t); },
+  },
+  gateTaped: { spots: ['gate'], layer: 'item', stands: true, depth: 15, draw(x, y, t) { asScript('smilegate', { ...GATE_AT, open: true, taped: true }, GATE_AT.x, t); } },
+  // the birthday cake on the counter, whole (path_cake_panic) or with
+  // Müller's massive piece out of it (path_cake_eat)
+  cakeWhole: { spots: ['cake'], layer: 'item', draw(x, y, t) { asScript('pic', { p: 'pinkcake', y: CAKE.y }, CAKE.x, t); } },
+  cakeCut: { spots: ['cake'], layer: 'item', draw() { CUT_CAKE.forEach((row, r) => { for (let c = 0; c < row.length; c++) if (row[c] !== '.') lrect(CAKE.x + c, CAKE.y - CUT_CAKE.length + r, 1, 1, INKS[row[c]]); }); } },
+  // ---------- the first floor ----------
+  // the flipchart left in the meeting room with a meeting's word on it
+  // (it gives way to the empty meeting's projection, which it stands in
+  // front of, and to the cordon of the biogas, whose post meets a leg)
+  flipSymptom: { spots: ['flip'], layer: 'item', depth: -20.5, yields: ['idleBeamer', 'bioCordon'], draw(x, y, t) { const f = FLIP.symptom; asScript('flipboard', { y: FLIP.y, lines: [f.de, f.en], under: f.under }, FLIP.x, t); } },
+  flipDuty: { spots: ['flip'], layer: 'item', depth: -20.5, yields: ['idleBeamer', 'bioCordon'], draw(x, y, t) { const f = FLIP.duty; asScript('flipboard', { y: FLIP.y, lines: [f.de, f.en], under: f.under }, FLIP.x, t); } },
+  // the screen on its arm, sunk as far as it goes: the sales team presents
+  // stooping from now on
+  // (not among the twelve glasses of the empty meeting)
+  armSunk: { spots: ['arm'], layer: 'item', depth: -1, yields: ['idleGlasses'], draw(x, y, t) { asScript('arm', { y: MEET_ARM.y }, MEET_ARM.x, t); } },
+  // the wasp, round and round under the ceiling, in front of everything
+  // but the empty meeting's projection, which takes the wall it flies at
+  waspCircles: { spots: ['wasp'], layer: 'item', depth: 560, yields: ['idleBeamer'], draw(x, y, t) { asScript('wasp', { y: WASP.y, circles: true }, WASP.x, t); } },
+  // the copier rattling on: three strokes at its side, shaking. Not while
+  // the copier is gone (a print hub in its place)
+  printerRattle: {
+    spots: ['rattle'],
+    layer: 'item',
+    depth: 4,
+    draw(x, y, t) {
+      if (hooks.gonePieces?.().has('printer')) return;
+      const k = Math.floor(t * 9) % 2;
+      for (let i = 0; i < 3; i++) lrect(RATTLE.x + i * 2, RATTLE.y + i * 3 + (i % 2 ? 1 - k : k), 1, 3, INK);
+    }
+  },
+  // ---------- the third floor ----------
+  // Frau Meyer's power strip after the coffee: black round the sockets, one
+  // plug melted in, a brown edge where it ran (call_meyer_1, till Egon)
+  meyerStrip: {
+    spots: ['strip'],
+    layer: 'floor',
+    draw(x, y, t) {
+      const { x: sx, y: sy } = SCORCH;
+      lrect(sx - 4, sy - 2, 24, 4, 'rgba(30,24,20,0.4)'); lrect(sx + 12, sy + 1, 9, 2, 'rgba(110,70,40,0.55)');
+      lrect(sx - 10, sy - 1, 10, 1, INK);
+      lrect(sx, sy - 3, 16, 4, INK); lrect(sx + 1, sy - 2, 14, 2, '#d6dadd');
+      for (let i = 0; i < 3; i++) lrect(sx + 2 + i * 4, sy - 2, 2, 1, '#3a3f48');
+      lrect(sx + 9, sy - 4, 6, 3, '#2a2420'); lrect(sx + 10, sy - 5, 3, 1, '#2a2420');
+    }
+  },
+  // Herr Aluhut's router in tinfoil on the sill behind his desk, his
+  // headphones a crumpled ball at the desk's left end (path_aluhut_folie),
+  // and from his follow-up the three routers of purchasing
+  // (path_folie_bleibt); once they are out of the foil for good, on their
+  // brackets on the wall (sq_alufolie_einkauf)
+  foilRouter: {
+    spots: ['router'],
+    layer: 'item',
+    depth: 1,
+    draw(x, y, t) { asScript('foil', ROUTERS[0], ROUTERS[0].x, t); asScript('foil', { y: 117, w: 6, h: 5 }, 562, t); },
+  },
+  threeFoils: { spots: ['router'], layer: 'item', depth: 1, draw(x, y, t) { for (const r of ROUTERS) asScript('foil', r, r.x, t); } },
+  routersHung: { spots: ['router'], layer: 'wall', draw(x, y, t) { for (const rx of ROUTER_WALL.xs) asScript('wallrouter', { y: ROUTER_WALL.y }, rx, t); } },
+  // the blue network cable taped across purchasing's floor (sq_alufolie_einkauf)
+  floorCable: { spots: ['floor'], layer: 'floor', cover: true, draw(x, y, t) { asScript('cable', { y: FLOOR_CABLE.y, len: FLOOR_CABLE.w, col: '#3f7fd0', taped: true }, FLOOR_CABLE.x, t); } },
+  // the colleague's sticky note with Müller's password on her monitor's edge
+  // (call_lizenz_admin), and the root password on the first open-plan
+  // monitor (sq_zettel_monitor)
+  passwordNote: { spots: ['note'], layer: 'item', depth: 1.5, draw(x, y, t) { asScript('note', { y: PASSWORD_NOTE.y, col: '#f2e27a' }, PASSWORD_NOTE.x, t); } },
+  rootNote: { spots: ['note'], layer: 'item', depth: 1.5, draw(x, y, t) { asScript('note', { y: ROOT_NOTE.y, col: '#f2e27a' }, ROOT_NOTE.x, t); } },
+  // the first open-plan desk's monitor on its side and upside down
+  // (call_bildschirm_gedreht); a note on that monitor waits meanwhile
+  screenTurned: { spots: ['desk', 'note'], layer: 'item', depth: 0.5, replaces: 'openDesk1', draw(x, y, t) { asScript('turneddesk', { y: y + 0.5 }, x, t); } },
+  // the hole where the network socket came out of the wall, and the cat
+  // calendar hung over it (call_loose_contact_2a)
+  wallHole: { spots: ['hole'], layer: 'wall', draw(x, y, t) { asScript('wallhole', WALL_HOLE, WALL_HOLE.x, t); } },
+  catCalendar: { spots: ['hole'], layer: 'wall', draw(x, y, t) { asScript('wallhole', { ...WALL_HOLE, y: WALL_HOLE.y + 2, cat: true }, WALL_HOLE.x, t); } },
+  // three fan heaters under the west desks, each on its own labelled strip
+  // (sq_westfluegel_heizung)
+  heaterStrips: {
+    spots: ['heaters'],
+    layer: 'item',
+    depth: 1,
+    draw(x, y, t) { for (const hx of HEATERS) asScript('heater', { y: HEATER_Y }, hx, t); asScript('strips', { y: HEATER_Y, xs: HEATERS }, HEATERS[0], t); },
+  },
+  // the yellow cable taped flat along the renovation corner's wall
+  // (sq_phone_egon_cable)
+  cableTaped: { spots: ['cable'], layer: 'wall', draw(x, y, t) { asScript('cable', { y: EGON_CABLE.y, len: EGON_CABLE.len, col: '#f2c230', taped: true }, EGON_CABLE.x, t); } },
+  // the lava lamp alone on the corridor floor beside the locked cabinet
+  // (sq_lichterkette_2b): the corner is gone, so it takes the corner's spot
+  lavaAlone: { spots: ['corner'], layer: 'item', draw(x, y, t) { asScript('lavalamp', { y: LAVA.y }, LAVA.x, t); } },
+  // Chantal's corner rebuilt off the mains: the armchair, the sign, the
+  // candle and the lights on a battery box on the seat; the cabinet stays
+  // shut (sq_lichterkette_2a)
+  cornerBattery: {
+    spots: ['corner'],
+    layer: 'wall',
+    draw(x, y, t) {
+      armchair(lrect); mindSign(lrect); armchairLights(lrect, true, t); mindCandle(lrect, t);
+      const b = MIND.chair + 8;
+      lrect(b + 7, 111, 1, 2, '#2f3a2f');
+      lrect(b, 111, 7, 5, INK); lrect(b + 1, 112, 5, 3, '#3b4250'); lrect(b + 2, 113, 1, 1, Math.floor(t * 2) % 2 ? '#3ad46a' : '#1f6e3a'); lrect(b + 4, 113, 1, 1, '#9aa3ad');
+    },
+  },
+  // the copier printing four hundred pages till the evening, the stack
+  // growing beside it (call_plomp_tape)
+  printRun: { spots: ['print'], layer: 'item', depth: 2, stands: true, draw(x, y, t) { asScript('printstack', PRINT_RUN, PRINT_RUN.x, t); } },
 };

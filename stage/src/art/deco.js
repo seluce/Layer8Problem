@@ -50,7 +50,7 @@ export function golfCase(x, y) {
 
 /** By floor: [name, draw]. */
 export const DECO = {
-  og1: [['meetingClock', () => wallClock(542, 67)], ['dealBell', () => dealBell(842, 60)]],
+  og1: [['meetingClock', () => wallClock(542, 63)], ['dealBell', () => dealBell(842, 60)]],
   og4: [['hoop', () => hoop(866, 54)]],
   og5: [['golfCase', () => golfCase(736, 62)]],
   ug: [['dartboard', () => dartboard(166, 60)]]

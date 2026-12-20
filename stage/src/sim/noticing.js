@@ -105,6 +105,17 @@ export const DEEDS = {
       return begin('egon', 'standByDigger', [['go', 'entrance'], ['at', 584, 147], ['face', 1], ['hands', 'cross'], ['wait', spell(5, 10)], ['hands', 'scratch'], ['wait', 2], ['hands', 'idle'], ['home']], w);
     },
   },
+  // 'Kevin joggt jetzt 8 Stunden am Tag': down to the treadmills the boss
+  // left in the server room, a long stretch on the middle one, and back
+  // (rep_ceo_story_2c)
+  jog: {
+    when: () => doing('kevin', 'jog'), first: [15, 45], gap: [40, 90], most: 5, until: 600,
+    go() {
+      const w = atOwnDesk('kevin');
+      if (!w || !spotFree('cooling', 'kevin')) return false;
+      return begin('kevin', 'jog', [['go', 'cooling'], ['at', 723, 137], ['face', 1], ['hands', 'tread', null], ['wait', spell(30, 60)], ['emote', 'sweat'], ['wait', spell(10, 20)], ['emote', oneOf(['anger', 'sweat', '...'])], ['wait', 1.4], ['hands', 'idle'], ['home']], w);
+    },
+  },
   // left the room, Gabi phones from it, loud and in a good mood
   phoneInRoom: {
     when: () => doing('gabi', 'phoneInRoom'), first: [20, 60], gap: [70, 150], most: 5, until: 600,

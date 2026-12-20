@@ -1,5 +1,7 @@
 import { thing } from './acts-kit.js';
 import { worded } from './words.js';
+import { CELLAR_WINDOW, KICKED } from '../art/basement-left.js';
+import { FOOD_TRUCK } from '../art/ground-left.js';
 
 // Lunch, played (src/staging/acts.js says how a line is read, words.js the
 // short hand). Each from its German text.
@@ -63,7 +65,7 @@ export const ACTS_LUNCH = worded({
     }
   },
   lunch_foodtruck: {
-    view: { x: 764, z: 1.5 }, things: ['foodtruck@eg:630,150,151', 'steam@eg:650,112,152'], extras: { q1: 'tobias@eg:736,153<', q2: 'plomp@eg:756,155<' }, q1: '.1 <4 .3 home .2 again', q2: '.2 ~point .2 again',
+    view: { x: 764, z: 1.5 }, things: [thing('foodtruck', 'eg', FOOD_TRUCK.x, FOOD_TRUCK.y, { depth: 137 }), 'steam@eg:650,98,138'], extras: { q1: 'tobias@eg:736,153<', q2: 'plomp@eg:756,155<' }, q1: '.1 <4 .3 home .2 again', q2: '.2 ~point .2 again',
     after: {
       0: { line: null, m: 'off:560,140', extras: { me: 'mueller@og2:700,126<' }, me: '<14 idle/chocolate .0.6 drink/chocolate .1.6 sad idle/chocolate .1.4 drink/chocolate', shots: ['og2:690,112,2.1+1.6'] },
       1: { m: '@774,154 l ... .1.4 zzz .1.6 drink/burger .1.6 idle/burger .1 ?', people: { wichtig: 'eg:820,152< cross' }, wichtig: '.4.4 ~point say:2 anger' },
@@ -104,7 +106,7 @@ export const ACTS_LUNCH = worded({
   lunch_server_fire: {
     things: [thing('alarm', 'eg', 208, 62, { depth: 1 }), thing('glow', 'eg', 0, 18, { w: 300, h: 172, col: '255,60,40', a: 0.13, depth: 900 })], m: 'drink/bread .1 ! idle/bread .0.8 look/phone .1.4 idle/bread .0.8 again',
     after: {
-      0: { line: null, m: 'off:380,140', extras: { me: 'mueller@ug:548,130> idle/bread *70' }, things: [thing('alarm', 'ug', 610, 62, { depth: 1, lasts: 5 }), thing('glow', 'ug', 527, 18, { w: 230, h: 172, col: '255,60,40', a: 0.16, depth: 900, lasts: 5 }), thing('steam', 'ug', 735, 110, { depth: 126, lasts: 5 })], me: '.1.4 @716,130 r ~kick reach .1.4 idle/bread sweat .1 l drink/bread note', shots: ['ug:690,112,1.9+1.2'], people: { wichtig: 'ug:660,134>' }, wichtig: '.4.4 ~thumbs' },
+      0: { line: null, m: 'off:380,140', extras: { me: 'mueller@ug:548,130> idle/bread *70' }, things: [thing('alarm', 'ug', 610, 62, { depth: 1, lasts: 5 }), thing('glow', 'ug', 527, 18, { w: 230, h: 172, col: '255,60,40', a: 0.16, depth: 900, lasts: 5 }), thing('steam', 'ug', 735, 110, { depth: 126, lasts: 5 }), thing('kickedin', 'ug', KICKED.x, KICKED.y, { depth: 135 }), thing('windowopen', 'ug', CELLAR_WINDOW.x, 60, { depth: 1, late: 4.2 })], me: '.1.4 @716,130 r ~kick reach .1.4 idle/bread sweat .1 l drink/bread note', shots: ['ug:630,112,1.7+1.2'], people: { wichtig: 'ug:660,134>' }, wichtig: '.4.4 ~thumbs' },
       1: { things: [thing('glow', 'eg', 0, 18, { w: 300, h: 172, col: '8,10,24', a: 0.6, steady: true, depth: 900, late: 2.4 })], m: 'drink/bread .1.6 idle/bread .1 ! .1.4 drink/bread' },
       2: { m: 'phone/phone say:2 ~point .1 idle/bread sweat ~shrug', line: { floor: 'ug', x: 640, y: 132 }, people: { kevin: 'ug:590,132> *60' }, things: ['zap@ug:664,108,123+2.6'], kevin: '@638,132 r ! .0.4 push .1 shiver sweat:3 .1 scratch' }
     }

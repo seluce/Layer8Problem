@@ -3,6 +3,8 @@ import { worldY } from '../sim/places.js';
 import { spawn } from '../sim/particles.js';
 import { ACT } from '../sim/acts.js';
 import { INK } from './sprites.js';
+import { env } from '../sim/state.js';
+import { KICKED_BITS } from './basement-left.js';
 import { INKS, PICS, picSize } from './pics.js';
 import { SLIDE_THINGS } from './slides.js';
 import { RACK_THINGS } from './racks.js';
@@ -40,7 +42,13 @@ export const EFFECTS = {
   // one coin in the air, turning, and one after the other into the pig
   coinflip(th, x, t, age) { const k = Math.min(1, age / 1.5), up = Math.round(Math.sin(k * Math.PI) * 30), w = k < 1 ? 1 + Math.round(Math.abs(Math.cos(age * 16)) * 4) : 5; lrect(Math.round(x - w / 2), th.y - up - 5, w, 5, '#b98a1c'); lrect(Math.round(x - w / 2), th.y - up - 5, Math.max(1, w - 1), 4, '#f2c230'); },
   coinrain(th, x, t) { for (let i = 0; i < 2; i++) { const k = (t * 1.1 + i / 2) % 1; if (k < 0.7) lrect(x - 1, Math.round(th.y - 14 + (k / 0.7) ** 2 * 14), 3, 3, i ? '#f2c230' : '#c9cfd6'); } },
-  crumbs(th, x) { const { y, w = 24 } = th; for (let i = 0; i < w / 2; i++) lrect(x + i * 13 % w, y - 1 - i % 2, 1 + i % 2, 1, ['#c08a52', '#9a6a3a', '#e9dcc0'][i % 3]); },
+  crumbs(th, x) { const { y, w = 24, cols = ['#c08a52', '#9a6a3a', '#e9dcc0'] } = th; for (let i = 0; i < w / 2; i++) lrect(x + i * 13 % w, y - 1 - i % 2, 1 + i % 2, 1, cols[i % 3]); },
+  // a cable fixed to the floor under signal-red tape, three strips of it
+  redtaped(th, x) {
+    const { y, w = 46 } = th;
+    for (let i = 0; i < w; i++) { lrect(x + i, y, 1, 1, '#8a8f98'); lrect(x + i, y + 1, 1, 1, 'rgba(0,0,0,0.25)'); }
+    for (const d of [3, Math.round(w / 2) - 5, w - 13]) { lrect(x + d, y - 2, 10, 4, '#e0453a'); lrect(x + d, y - 2, 10, 1, '#ff7a6a'); lrect(x + d + 3, y - 2, 1, 4, '#b3261e'); }
+  },
   // red and white tape from one post to the other
   tape(th, x) { const { y, w = 40 } = th; for (const px of [x, x + w]) { lrect(px, y - 26, 2, 26, INK); lrect(px - 2, y - 1, 6, 2, INK); } for (let i = 0; i < w - 2; i += 4) { const dip = Math.round(Math.sin(i / w * Math.PI) * 3); lrect(x + 2 + i, y - 23 + dip, 4, 3, i % 8 ? '#f4f4ef' : '#e0453a'); } },
   // toilet rolls on the front of a rack, one to a unit
@@ -74,10 +82,264 @@ export const EFFECTS = {
   aura(th, x, t) { const { y } = th; for (const [r, c] of [[21, '155,106,208'], [18, '90,169,255'], [15, '143,224,170']]) { const a = 0.26 + 0.12 * Math.sin(t * 1.8 + r); for (let i = 0; i < 40; i++) { const g = i / 40 * Math.PI * 2, rr = r + Math.sin(t * 2 + i * 0.9); lrect(Math.round(x + Math.cos(g) * rr * 0.8), Math.round(y - 20 + Math.sin(g) * rr * 1.25), 2, 2, `rgba(${c},${a.toFixed(2)})`); } } },
   // a table in the corridor, for somebody who has set up shop
   desk(th, x) { const { y, w = 34 } = th; lrect(x, y - 16, w, 4, INK); lrect(x + 1, y - 15, w - 2, 2, '#c9a77a'); for (const px of [x + 2, x + w - 5]) lrect(px, y - 12, 3, 12, INK); },
-  // wet soles across a clean floor
-  tracks(th, x) { const { y, w = 80 } = th; for (let i = 0; i < w / 9; i++) { lrect(x + w - i * 9, y - 2 + i % 2 * 3, 5, 2, 'rgba(74,81,96,0.6)'); lrect(x + w - i * 9 + 6, y - 2 + i % 2 * 3, 2, 2, 'rgba(74,81,96,0.6)'); } },
-  // a cable across the floor, taut
-  leash(th, x) { const { y, w = 120 } = th; for (let i = 0; i < w; i++) lrect(x + i, y + Math.round(Math.sin(i / w * Math.PI) * 2), 1, 1, i % 12 < 2 ? '#8a929c' : '#3f7fd0'); },
+  // wet soles across a clean floor, or soles out of something (`col`)
+  tracks(th, x) { const { y, w = 80, col = 'rgba(74,81,96,0.6)' } = th; for (let i = 0; i < w / 9; i++) { lrect(x + w - i * 9, y - 2 + i % 2 * 3, 5, 2, col); lrect(x + w - i * 9 + 6, y - 2 + i % 2 * 3, 2, 2, col); } },
+  // the black toner come down on the floor, `w` wide round x: a fine dust
+  // with darker grains; `smeared`, wiped about into broad streaks
+  toner(th, x) {
+    const { y, w = 70, smeared } = th, L = x - Math.round(w / 2), DUST = 'rgba(20,22,27,0.32)', GRAIN = 'rgba(14,15,19,0.7)';
+    for (let i = 0; i < w; i += 2) { const d = Math.abs(i - w / 2) / (w / 2), h = Math.max(1, Math.round(5 * (1 - d * d))); lrect(L + i, y - h, 2, h * 2, DUST); }
+    for (let i = 0; i < 13; i++) lrect(L + 3 + (i * 23) % (w - 6), y - 4 + (i * 7) % 8, 1, 1, GRAIN);
+    if (!smeared) return;
+    for (const [dx, dy, len] of [[4, -3, 26], [18, 1, 34], [8, 4, 22], [36, -1, 24]]) { lrect(L + dx, y + dy, len, 2, 'rgba(14,15,19,0.55)'); lrect(L + dx + len, y + dy, 3, 1, 'rgba(14,15,19,0.35)'); }
+  },
+  // the first open-plan desk with its monitor turned on the stand, on its
+  // side and upside down: the taskbar at the top, a window's title bar under
+  // it (call_bildschirm_gedreht); the phone in its cradle
+  turneddesk(th, x) {
+    const { y, screen = '#24324a' } = th;
+    lrect(x + 5, y - 15, 38, 4, INK); lrect(x + 6, y - 14, 36, 2, '#b08a5e'); lrect(x + 6, y - 12, 36, 1, '#8a6a46');
+    lrect(x + 7, y - 11, 3, 11, INK); lrect(x + 8, y - 11, 1, 10, '#6b5038'); lrect(x + 38, y - 11, 3, 11, INK); lrect(x + 39, y - 11, 1, 10, '#6b5038');
+    lrect(x + 21, y - 19, 4, 4, '#3b4250'); lrect(x + 17, y - 16, 12, 1, '#3b4250');
+    lrect(x + 15, y - 38, 16, 20, INK); lrect(x + 16, y - 37, 14, 18, screen);
+    lrect(x + 16, y - 37, 14, 2, '#3b4250'); lrect(x + 27, y - 37, 2, 2, '#5aa9ff');
+    lrect(x + 18, y - 32, 10, 9, '#c9cfd6'); lrect(x + 18, y - 24, 10, 2, '#2f5f9e'); lrect(x + 19, y - 27, 6, 1, '#6d7480'); lrect(x + 21, y - 29, 6, 1, '#6d7480');
+    lrect(x + 8, y - 16, 9, 1, '#d6dadd');
+    deskPhone(x, y);
+  },
+  // power strips beside the fan heaters under the west desks, one each, a
+  // strip of masking tape with a word on it (sq_westfluegel_heizung): `xs`
+  // the heaters' left edges, `y` the floor; the strips lie a row in front of
+  // the desks, clear of their legs and of what stands under them
+  strips(th) {
+    const { y, xs } = th;
+    for (const hx of xs) {
+      lrect(hx + 12, y - 3, 1, 4, INK); lrect(hx + 12, y, 2, 1, INK);
+      lrect(hx + 14, y - 1, 12, 4, INK); lrect(hx + 15, y, 10, 2, '#e9ecef');
+      for (const d of [19, 22]) lrect(hx + d, y, 1, 1, '#3b4250');
+      lrect(hx + 15, y, 3, 2, '#f2e27a'); lrect(hx + 16, y + 1, 1, 1, '#2f3b55'); lrect(hx + 24, y, 1, 1, '#d94141');
+    }
+  },
+  // a lava lamp, its blobs rising and sinking in the orange, a faint glow
+  // round it (sq_lichterkette_2b)
+  lavalamp(th, x, t) {
+    const { y } = th;
+    lrect(x - 2, y - 14, 10, 14, 'rgba(240,163,90,0.14)');
+    lrect(x + 1, y - 13, 4, 1, INK); lrect(x, y - 12, 6, 8, INK); lrect(x + 1, y - 11, 4, 6, '#f0a35a');
+    lrect(x + 1, y - 10 + (Math.floor(t * 1.5) % 4), 2, 2, '#e0453a'); lrect(x + 3, y - 7 - (Math.floor(t * 1.1) % 3), 1, 2, '#e0453a');
+    lrect(x, y - 4, 6, 4, INK); lrect(x + 1, y - 3, 4, 2, '#3b4250');
+  },
+  // the copier printing four hundred pages: a page at a time out of its
+  // side tray (`tray`, the tray's x and y), the stack on the floor beside it
+  // with the left edge on x
+  printstack(th, x, t) {
+    const { y, tray } = th;
+    lrect(x - 1, y - 16, 14, 16, INK);
+    for (let r = 0; r < 15; r++) lrect(x + (r % 4 === 1 ? 1 : 0), y - 15 + r, 12, 1, r % 2 ? '#dfe3e8' : '#f4f4ef');
+    lrect(x + 2, y - 11, 8, 1, '#9aa3ad'); lrect(x + 3, y - 5, 7, 1, '#9aa3ad');
+    lrect(tray.x - 5, tray.y, 6, 1, INK); lrect(tray.x - 4, tray.y - 2, 5, 2, '#f4f4ef');
+    const k = (t * 0.7) % 1;
+    lrect(tray.x - Math.round(k * 7), tray.y - 3, 6, 1, '#f4f4ef');
+  },
+  // a router on a bracket on the wall, its lamps blinking: out of the foil
+  // and away from the desks (sq_alufolie_einkauf)
+  wallrouter(th, x, t) {
+    const { y } = th;
+    lrect(x - 1, y, 12, 2, INK); lrect(x, y, 10, 1, '#9aa3ad'); lrect(x + 1, y + 2, 1, 2, INK); lrect(x + 8, y + 2, 1, 2, INK);
+    lrect(x, y - 4, 10, 4, INK); lrect(x + 1, y - 3, 8, 2, '#e9ecef'); lrect(x + 2, y - 7, 1, 3, INK); lrect(x + 7, y - 7, 1, 3, INK);
+    for (let i = 0; i < 3; i++) lrect(x + 2 + i * 2, y - 2, 1, 1, Math.floor(t * 3 + i + x) % 3 ? '#3ad46a' : '#1f6e3a');
+  },
+  // an orange extension cable across the floor, its plug at the end
+  lead(th, x) { const { y, w = 120 } = th; for (let i = 0; i < w; i++) lrect(x + i, y + Math.round(Math.sin(i / w * Math.PI) * 2), 1, 1, i % 14 < 1 ? '#b8621a' : '#e8862a'); lrect(x + w, y - 1, 3, 3, INK); lrect(x + w, y, 2, 1, '#f4f4ef'); },
+  // sheets pinned to the wall in a row, `n` of them, `y` under their feet;
+  // the last one with a line marked yellow (srv_nach_rollback: what he will
+  // do differently next time)
+  pinned(th, x) {
+    const { y, n = 4 } = th;
+    for (let i = 0; i < n; i++) {
+      const L = x + i * 9, T = y - 10;
+      lrect(L, T, 7, 10, INK); lrect(L + 1, T + 1, 5, 8, '#f4f4ef');
+      for (const [dy, w] of [[2, 4], [4, 5], [6, 3], [8, 4]]) lrect(L + 1, T + dy, w, 1, i === n - 1 && dy === 6 ? '#f2d64a' : '#a9aeb6');
+      lrect(L + 3, T - 1, 1, 2, '#d94141');
+    }
+  },
+  // a network cable torn out of its socket at the foot of the wall and cut
+  // through: the stub out of the socket with its copper showing, the rest on
+  // the floor at `y` with the plug still on it (rep_ceo_nemesis_2a)
+  cutcable(th, x) {
+    const { y } = th;
+    lrect(x, 104, 6, 6, INK); lrect(x + 1, 105, 4, 4, '#f4f4ef'); lrect(x + 2, 107, 2, 2, '#5c6474');
+    lrect(x + 2, 110, 2, 5, '#3f7fd0'); lrect(x + 2, 110, 1, 5, '#2f5f9e');
+    lrect(x + 1, 115, 1, 1, '#d9902a'); lrect(x + 3, 115, 1, 2, '#b87333'); lrect(x + 2, 116, 1, 1, '#d9902a');
+    for (let i = 0; i < 14; i++) lrect(x - 16 + i, y + (i > 4 && i < 10 ? 1 : 0), 1, 1, i % 5 === 0 ? '#2f5f9e' : '#3f7fd0');
+    lrect(x - 2, y - 1, 1, 1, '#d9902a'); lrect(x - 2, y + 1, 1, 1, '#b87333');
+    lrect(x - 19, y - 1, 3, 3, INK); lrect(x - 18, y, 2, 1, '#c9e8f7');
+  },
+  // where the monitor stood: its two cables out of the wall behind the desk,
+  // hanging loose, one with its plug (rep_markus_nemesis_2a); `y` the desk's
+  nomonitor(th, x) {
+    const { y } = th, L = x + 11, T = y - 34;
+    lrect(L, T, 9, 5, INK); lrect(L + 1, T + 1, 7, 3, '#e9ecef'); lrect(L + 2, T + 2, 2, 1, '#5c6474'); lrect(L + 5, T + 2, 2, 1, '#5c6474');
+    for (let r = 0; r < 5; r++) lrect(L + 2 + (r > 2 ? 1 : 0), T + 5 + r, 1, 1, '#2a2f38');
+    lrect(L + 3, T + 10, 1, 1, '#b87333');
+    for (let r = 0; r < 3; r++) lrect(L + 6, T + 5 + r, 1, 1, '#2a2f38');
+    lrect(L + 5, T + 8, 3, 2, '#5c6474'); lrect(L + 6, T + 10, 1, 1, '#c9cfd6');
+  },
+  // the stairwell's fire door kicked in: it stands open into the stairwell,
+  // dented, a boot's print on it; the lock's plate torn off the frame,
+  // flakes of paint on the floor (sq_alarm_fail_2); `x` the frame's left edge
+  kickeddoor(th, x) {
+    lrect(x + 3, 67, 24, 45, '#2a3340');
+    for (let i = 0; i < 18; i++) lrect(x + 4 + i, 104 - i, 1, 1, '#465366');
+    for (let i = 0; i < 6; i++) lrect(x + 26 - i, 68 + i + (i > 3 ? 1 : 0), 1, 42 - i - (i > 3 ? 1 : 0), i ? '#7f9a8c' : '#5f7a6c');
+    for (const [dx, dy] of [[2, 30], [3, 31], [2, 32]]) lrect(x + 26 - dx, 66 + dy, 1, 1, '#4f6a5c');
+    lrect(x + 22, 93, 2, 4, '#4f6a5c'); lrect(x + 21, 97, 3, 2, '#4f6a5c');
+    lrect(x, 86, 2, 7, '#c9cfd6'); lrect(x + 1, 93, 1, 3, '#9aa3ad'); lrect(x + 2, 88, 1, 2, '#e9ecef');
+    for (let i = 0; i < 7; i++) lrect(x + 6 + (i * 9) % 20, 113 + (i % 3), 2, 1, i % 2 ? '#8fab9c' : '#c9cfd6');
+  },
+  // a worn wooden chair from the nineties where the office chair was: a back
+  // of two slats, one of them split, four legs (sq_furniture_1); at its seat
+  woodchair(th, x) {
+    const { y } = th, W = '#9a6a3e', D = '#6b4426';
+    lrect(x - 9, y - 25, 4, 25, INK); lrect(x - 8, y - 24, 2, 23, W);
+    for (const dy of [21, 15]) { lrect(x - 6, y - dy, 4, 3, INK); lrect(x - 6, y - dy + 1, 3, 1, dy === 15 ? D : W); }
+    lrect(x - 8, y - 11, 13, 3, INK); lrect(x - 7, y - 10, 11, 1, W);
+    lrect(x + 2, y - 8, 3, 8, INK); lrect(x + 3, y - 8, 1, 7, D); lrect(x - 2, y - 8, 1, 6, D);
+    lrect(x - 4, y - 18, 1, 1, '#3a2614');
+  },
+  // the marketing's leather chair, high-backed, red, on chrome (sq_furniture_1)
+  poshchair(th, x) {
+    const { y } = th, L = '#8a2f24', H = '#b44a3a';
+    lrect(x - 11, y - 31, 7, 22, INK); lrect(x - 10, y - 30, 5, 20, L); lrect(x - 10, y - 30, 5, 1, H);
+    for (const dy of [26, 20, 14]) lrect(x - 8, y - dy, 1, 1, '#4a1610');
+    lrect(x - 9, y - 12, 15, 4, INK); lrect(x - 8, y - 11, 13, 2, L); lrect(x - 8, y - 11, 13, 1, H);
+    lrect(x - 6, y - 16, 8, 2, INK); lrect(x - 5, y - 16, 6, 1, '#5c6474');
+    lrect(x - 2, y - 8, 2, 5, '#c9cfd6'); lrect(x - 8, y - 3, 14, 1, '#c9cfd6'); for (const dx of [-8, -2, 4]) lrect(x + dx, y - 2, 2, 2, INK);
+  },
+  // the paper mountain after the fire: charred, black and grey and wet,
+  // heaped at the wall, and the soot above it (rep_egon_nemesis_2b)
+  charred(th, x) {
+    const { y } = th;
+    for (let r = 0; r < 26; r++) {
+      const w = 10 + Math.round(r * 1.4), c = x + 24 + Math.round(Math.sin(r / 4) * 2), a = 0.4 - r * 0.014;
+      lrect(c - Math.round(w / 2), y - 10 - r, w, 1, `rgba(28,26,24,${(a * 0.55).toFixed(3)})`);
+      lrect(c - Math.round(w / 4), y - 10 - r, Math.round(w / 2), 1, `rgba(28,26,24,${(a * 0.7).toFixed(3)})`);
+    }
+    for (let r = 0; r < 9; r++) {
+      const w = 46 - r * 5, L = x + 24 - Math.round(w / 2) + (r % 2);
+      lrect(L, y - r, w, 1, r ? INK : '#14161b');
+      for (let k = 1; k < w - 1; k += 3) lrect(L + k, y - r, 2, 1, ['#2a2a2a', '#4a4a4a', '#3a332c', '#5c5c5c', '#6b6b6b'][(k + r * 2) % 5]);
+    }
+    for (const [dx, dy, c] of [[8, -2, '#8a6a46'], [16, -5, '#f4f4ef'], [30, -3, '#b88a52'], [21, -7, '#d6dadd'], [36, -1, '#8a6a46'], [12, -1, '#c9cfd6']]) lrect(x + dx, y + dy, 2, 1, c);
+    for (let i = 0; i < 14; i++) lrect(x + 2 + (i * 11) % 46, y + 2 + (i % 3), 3, 1, 'rgba(90,110,130,0.55)');
+  },
+  // a desk turned sweet shop: bars stacked on the keyboard, a box of
+  // biscuits before the monitor's foot with a bar on it, sweets between
+  // (cof_sticky_2a); `y`
+  // the desk's, and the sippy cup at its left edge and the mug at its right
+  // are left standing
+  sweets(th, x) {
+    const { y } = th, F = y - 15;
+    for (const [dx, dy] of [[10, 0], [11, -4]]) EFFECTS.pic({ p: 'chocolate', y: F + dy }, x + dx);
+    EFFECTS.pic({ p: 'cookies', y: F }, x + 21);
+    EFFECTS.pic({ p: 'chocolate', y: F - 5, flip: true }, x + 22);
+    for (const [dx, c] of [[9, '#d94141'], [20, '#f2c230'], [12, '#3f7fd0'], [33, '#3fae5a']]) lrect(x + dx, F - 1, 1, 1, c);
+  },
+  // Egon's box tipped out over a desk: paper, a cable, banana skins and
+  // batteries along its top (rep_egon_nemesis_2c); `y` the desk's
+  junk(th, x) {
+    const { y } = th, F = y - 15;
+    for (let i = 0; i < 18; i++) lrect(x + 10 + (i * 7) % 28, F - 1 - (i % 3), 2 + (i * 5) % 3, 1, ['#f4f4ef', '#2a2f38', '#9aa3ad', '#d6dadd', '#5c6474', '#c9a14a'][i % 6]);
+    EFFECTS.pic({ p: 'banana', y: F - 2 }, x + 13);
+    EFFECTS.pic({ p: 'banana', y: F, flip: true }, x + 27);
+    EFFECTS.pic({ p: 'cable', y: F - 1 }, x + 18);
+    for (const [dx, dy] of [[10, 0], [21, 0], [30, -1]]) EFFECTS.pic({ p: 'battery', y: F + dy }, x + dx);
+  },
+  // the two planks off a door, beside it: one down on the floor, one leant
+  // against the wall, the nails still in them
+  beamdown(th, x) {
+    const { y, w = 40 } = th;
+    lrect(x, y - 3, w, 3, INK); lrect(x + 1, y - 2, w - 2, 1, '#b5844a');
+    for (let i = 4; i < w - 2; i += 11) lrect(x + i, y - 2, 1, 1, '#8a6238');
+    for (const [dx, h] of [[9, 2], [31, 2]]) lrect(x + dx, y - 3 - h, 1, h, '#c9cfd6');
+    for (let i = 0; i < 26; i++) { const px = x + 15 + Math.floor(i / 3); lrect(px, y - 4 - i, 4, 1, INK); lrect(px + 1, y - 4 - i, 2, 1, i % 9 === 4 ? '#8a6238' : '#b5844a'); }
+    lrect(x + 25, y - 26, 2, 1, '#c9cfd6'); lrect(x + 22, y - 13, 2, 1, '#c9cfd6');
+  },
+  // a door in a cut wall forced at its lock: the plate bent out of it, the
+  // edge gouged where the bar went in above and below; `side` 1 has it
+  // forced from the right
+  pried(th, x) {
+    const { y } = th, e = th.side === 1 ? x + 7 : x, o = (dx, w) => th.side === 1 ? e - dx - w + 1 : e + dx;
+    lrect(o(-4, 5), y + 3, 5, 7, INK); lrect(o(-3, 3), y + 4, 3, 5, '#9aa3ad'); lrect(o(-3, 1), y + 4, 1, 1, '#d6dadd'); lrect(o(-2, 1), y + 6, 1, 1, '#2a2f38');
+    for (const dy of [-7, 15]) { lrect(o(0, 3), y + dy, 3, 2, INK); lrect(o(1, 2), y + dy + 2, 2, 1, '#5c6474'); }
+    lrect(o(1, 2), y + 1, 2, 11, '#5c6474'); lrect(o(3, 1), y + 3, 1, 6, '#d6dadd');
+  },
+  // a lock struck with a hammer: the plate dented round the cylinder, and
+  // the handle hanging off it at a slant
+  dentlock(th, x) {
+    const { y } = th;
+    lrect(x, y + 3, 1, 7, '#7d8894'); lrect(x + 1, y + 4, 2, 5, '#6f7a86'); lrect(x + 1, y + 3, 2, 1, '#4f5866'); lrect(x + 3, y + 5, 1, 3, '#5c6474');
+    lrect(x - 3, y + 1, 4, 11, INK); lrect(x - 2, y + 2, 2, 9, '#7d8894'); lrect(x - 2, y + 6, 2, 2, '#2a2f38'); lrect(x - 2, y + 3, 1, 1, '#e1e8ee');
+    lrect(x - 5, y + 3, 2, 3, INK);
+    for (let i = 0; i < 5; i++) { lrect(x - 6 - i, y + 5 + i, 2, 2, INK); lrect(x - 6 - i, y + 5 + i, 1, 1, '#c9cfd6'); }
+    lrect(x - 12, y + 9, 2, 3, INK);
+  },
+  // a door kicked in: its splinters on the floor behind it
+  kickedin(th, x) {
+    const { y } = th;
+    for (const [dx, dy, w, c] of KICKED_BITS) lrect(x + dx, y + dy, w, 1, c ? '#8a6a3e' : '#c9a26a');
+    lrect(x + 9, y + 3, 9, 2, INK); lrect(x + 10, y + 3, 7, 1, '#c9a26a');
+  },
+  // the cellar window flung open into the room: nothing between the room
+  // and the car park, the sash standing out beside the frame
+  windowopen(th, x) {
+    const h = env.time / 60, day = h >= 8 && h < 17, dusk = !day && h >= 7 && h < 18.5;
+    lrect(x, 47, 24, 12, INK); lrect(x + 1, 48, 22, 10, '#8a929c'); lrect(x + 2, 49, 20, 6, day ? '#b9dcf2' : dusk ? '#e0a878' : '#1d2740'); lrect(x + 2, 55, 20, 2, day ? '#7f9a6a' : '#2a3a34');
+    if (day) lrect(x + 4, 50, 5, 1, '#e6f4fc');
+    lrect(x + 23, 45, 6, 16, INK); lrect(x + 24, 46, 4, 14, '#8a929c'); lrect(x + 25, 47, 2, 12, day ? '#9fc4dc' : '#3b4a66'); lrect(x + 25, 52, 2, 1, '#3b4250');
+  },
+  // duct tape torn off a cable in strips and dropped, the sticky side up in
+  // places (srv_cable_2a)
+  tapeshreds(th, x) {
+    const { y } = th;
+    for (const [dx, dy, w, s] of [[0, 0, 7, 0], [9, -1, 5, 1], [16, 0, 8, 0], [5, -2, 3, 1], [26, -1, 4, 1]]) { lrect(x + dx - 1, y + dy - 1, w + 2, 3, INK); lrect(x + dx, y + dy, w, 1, s ? '#d8d2b8' : '#b4bac2'); }
+    lrect(x + 2, y, 3, 1, '#dde3e8'); lrect(x + 18, y, 3, 1, '#dde3e8');
+  },
+  // a gutter of duct tape along the floor, the condensate running down it
+  // into a bucket (boss_frost)
+  gutter(th, x, t) {
+    const { y, w } = th, k = Math.floor(t * 8) % 6;
+    lrect(x, y - 3, w, 4, INK); lrect(x + 1, y - 2, w - 2, 2, '#b4bac2'); lrect(x + 1, y - 2, w - 2, 1, '#dde3e8');
+    for (let i = k; i < w - 3; i += 6) lrect(x + w - 3 - i, y - 1, 2, 1, '#8fc7ee');
+  },
+  // a black blot where something burnt, its soot a little way up
+  scorch(th, x) { const { y } = th; for (let i = 0; i < 9; i++) { const h = 3 + (i * 5) % 6; lrect(x - 4 + i, y - h, 1, h + 2, 'rgba(18,18,22,0.6)'); } lrect(x - 2, y, 5, 2, '#14161b'); },
+  // the hole a ceiling tile leaves, `w` wide
+  tilehole(th, x) { const { w = 16 } = th; lrect(x, 44, w, 3, '#14161b'); lrect(x + 2, 46, w - 4, 1, '#2c313b'); },
+  // a pipe going up with three bands of tape round it, two shreds hanging off
+  tapedvalve(th, x) {
+    const { y } = th;
+    lrect(x - 1, y - 12, 5, 22, INK); lrect(x, y - 12, 3, 21, '#7d848f');
+    for (const d of [-4, 0, 4]) { lrect(x - 3, y + d - 1, 9, 3, INK); lrect(x - 2, y + d, 7, 1, '#c9cfd6'); }
+    for (const [dx, dy, h] of [[6, 2, 5], [-4, 3, 4]]) lrect(x + dx, y + dy, 1, h, '#8a96a8');
+  },
+  // a switch gone soft in the heat, hanging out of its rack in drops
+  meltedswitch(th, x) {
+    const { y } = th;
+    lrect(x - 1, y - 6, 18, 6, INK); lrect(x, y - 5, 16, 4, '#3a3f46');
+    for (const [dx, h] of [[2, 4], [6, 7], [11, 3], [14, 5]]) { lrect(x + dx - 1, y, 3, h, INK); lrect(x + dx, y, 1, h - 1, '#4a5160'); }
+  },
+  // what a fire leaves on a rig (`w` wide): its frame charred, ash run down
+  // its fans, and the black at its foot
+  rigsoot(th, x) {
+    const { y, w = 38 } = th;
+    lrect(x + 1, y - 25, w - 2, 1, '#3a2a20'); lrect(x + 1, y - 2, w - 2, 1, '#3a2a20');
+    for (let i = 0; i < w; i += 2) if ((i * 7) % 5 < 3) lrect(x + i, y - 26, 2, 1, INK);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) lrect(x + 5 + i * 10 + j * 2, y - 21 + (j * 3) % 4, 1, 4 + (i + j) % 3, 'rgba(170,170,165,0.55)');
+    lrect(x - 4, y, w + 8, 2, 'rgba(18,18,22,0.6)');
+  },
+  // icicles off an edge at `y`, `w` wide from `x`, and the rime along it
+  icicles(th, x) { const { y, w = 24 } = th; lrect(x, y, w, 1, 'rgba(240,248,255,0.95)'); for (let i = 1; i < w; i += 3) lrect(x + i, y + 1, 1, 2 + (i * 7) % 6, 'rgba(225,240,250,0.9)'); },
   // a plank across a door
   beam(th, x) { const { y, w = 40 } = th; for (const [dy, sl] of [[0, 1], [16, -1]]) for (let i = 0; i < w; i++) { const py = y + dy + Math.round((i - w / 2) * 0.12 * sl); lrect(x + i, py, 1, 6, INK); lrect(x + i, py + 1, 1, 4, i % 11 === 3 ? '#8a6238' : '#b5844a'); if (i === 3 || i === w - 4) lrect(x + i, py + 2, 1, 1, '#e1e8ee'); } },
   // what nobody has taken out for a week, `w` wide and `high`
@@ -184,7 +446,8 @@ export const EFFECTS = {
     for (let i = 0; i < n; i++) { const px = x + dir * (14 + (i * 13 % 26)) - (i % 2) * 5, py = floorY + (i * 5 % 9) - Math.floor(i / 5); lrect(px, py, 8, 3, edge); lrect(px + 1, py, 6, 2, page); }
   },
   // glass that bursts out of (x, y) and lies there
-  shards(th, x, t, age) { for (let i = 0; i < 16; i++) { const vx = (i * 29 % 17 - 8) * 5, vy = -20 - (i * 13 % 11) * 5, land = (th.floorY ?? 130) + i % 5, py = Math.min(land, th.y - (i * 7 % 20) + vy * age + 130 * age * age), fell = py >= land, k = fell ? Math.min(age, 0.9) : age; lrect(Math.round(x + vx * k), Math.round(py), i % 3 ? 2 : 3, i % 2 ? 2 : 1, i % 2 ? '#cfe6f5' : '#9fc6e0'); } },
+  // `spread` how far they fly, `rows` how deep they land, `inks` of what
+  shards(th, x, t, age) { const [a, b] = th.inks ?? ['#cfe6f5', '#9fc6e0']; for (let i = 0; i < 16; i++) { const vx = (i * 29 % 17 - 8) * (th.spread ?? 5), vy = -20 - (i * 13 % 11) * 5, land = (th.floorY ?? 130) + i % (th.rows ?? 5), py = Math.min(land, th.y - (i * 7 % 20) + vy * age + 130 * age * age), fell = py >= land, k = fell ? Math.min(age, 0.9) : age; lrect(Math.round(x + vx * k), Math.round(py), i % 3 ? 2 : 3, i % 2 ? 2 : 1, i % 2 ? a : b); } },
   // something that sparks, now and then
   zap(th, x, t) {
     const on = Math.sin(t * 5 + x) + Math.sin(t * 8.3) > 0.9;
@@ -283,6 +546,20 @@ export const EFFECTS = {
   arm(th, x, t, age) { const { y, holds } = th, low = holds ? 0 : Math.min(17, (age % 11) * 1.9), b = Math.round(y - 44 + low); lrect(x + 12, y - 22, 3, 22, INK); lrect(x + 6, y - 1, 15, 2, INK); lrect(x + 12, b + 8, 3, Math.max(2, y - 20 - b), '#8a8f98'); lrect(x, b, 27, 18, INK); lrect(x + 1, b + 1, 25, 16, '#e1e8ee'); lrect(x + 3, b + 3, 12, 2, '#2f6fb0'); for (let i = 0; i < 4; i++) lrect(x + 4 + i * 5, b + 14 - i * 2, 3, 2 + i * 2, '#2f9e5b'); },
   // the milling machine from the last century, its green screen asking for
   // disk two; `runs` mills, `wreck` has gone through its own table
+  // a server knocked out of a rack by a hammer, lying askew on the floor:
+  // the lid buckled where it hit, the front cracked, a drive caddy, a RAM
+  // stick and screws round it (call_skynet; art/it-left.js WRECK)
+  serverWreck(th, x) {
+    const { y } = th, L = x - 13;
+    lrect(L, y - 6, 26, 6, INK); lrect(L + 1, y - 5, 24, 4, '#7d8696'); lrect(L + 1, y - 5, 24, 1, '#a7b0bc');
+    lrect(L + 22, y - 8, 4, 2, INK); lrect(L + 23, y - 7, 2, 1, '#a7b0bc');
+    lrect(L + 9, y - 6, 7, 2, INK); lrect(L + 10, y - 5, 5, 1, '#2c313b');
+    for (let i = 0; i < 6; i++) lrect(L + 12 + i, y - 4 + (i & 1), 1, 1, INK);
+    lrect(L + 3, y - 3, 5, 1, '#2c313b'); lrect(L + 19, y - 3, 4, 1, '#2c313b'); lrect(L + 21, y - 3, 1, 1, '#5a1a10');
+    lrect(L + 29, y - 3, 6, 3, INK); lrect(L + 30, y - 2, 4, 1, '#8a93a0');
+    lrect(L - 4, y - 2, 6, 2, INK); lrect(L - 3, y - 2, 4, 1, '#2f9e5b'); lrect(L - 2, y - 1, 2, 1, '#d4b24a');
+    for (const [dx, dy] of [[4, 0], [27, -1], [17, 0], [37, 0]]) lrect(L + dx, y + dy, 1, 1, '#c9cfd6');
+  },
   mill(th, x, t) {
     const { y, runs, wreck } = th, j = runs ? Math.round(Math.sin(t * 34)) : 0, down = wreck ? 9 : runs ? 4 + Math.round(Math.sin(t * 2) * 2) : 0;
     lrect(x, y - 12, 56, 12, INK); lrect(x + 1, y - 11, 54, 10, '#5d7a6a'); lrect(x + 1, y - 11, 54, 2, '#7f9a8a');

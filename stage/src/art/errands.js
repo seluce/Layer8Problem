@@ -145,7 +145,7 @@ export const ERRAND_THINGS = {
     for (const d of [10, 62]) wheel(F, d, y, turn);
   },
   // golf balls on the carpet, `w` wide
-  golfballs(th, x) { const { y, w = 80 } = th; for (let i = 0; i < Math.floor(w / 9); i++) { const bx = x + (i * 53 % w), by = y - 2 - (i * 7 % 3); lrect(bx, by, 3, 3, INK); lrect(bx + 1, by + 1, 1, 1, '#ffffff'); } },
+  golfballs(th, x) { const { y, w = 80, n = Math.floor(w / 9) } = th; for (let i = 0; i < n; i++) { const bx = x + ((i * 61 + 17) % w), by = y - 2 - ((i * 5 + (i >> 2)) % 9); lrect(bx, by, 4, 4, INK); lrect(bx + 1, by + 1, 2, 2, '#e9ece6'); lrect(bx + 1, by + 1, 1, 1, '#ffffff'); } },
   // ---------- inflatable ----------
   // a pink flamingo from Crazy Harry's: `small`, or `grows` from small to big
   flamingo(th, x, t, age) {

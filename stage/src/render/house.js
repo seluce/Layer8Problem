@@ -15,7 +15,7 @@ import { ACT } from '../sim/acts.js';
 import { INK, drawInto, faintly, lo, lx } from '../art/sprites.js';
 import { depthOf, drawChar, drawEmote, inFront } from '../art/figures.js';
 import { dressExtras, dressGalaStaff, dressWalkOns } from '../art/cast.js';
-import { text3 } from '../art/rooms.js';
+import { behindPane, text3 } from '../art/rooms.js';
 import { drawItem, layerPlate, lrect, tellScreens } from '../art/furniture.js';
 import { STAFF, drawGalaOver, drawGalaUnder, galaItems, galaLampOn, galaLights } from '../art/gala.js';
 import { RACK_X, STOREYS } from '../art/floors.js';
@@ -158,7 +158,8 @@ export function drawFloorLive(f, t) {
   if (f === 'og1') items.push([0, () => room114(t)]);
   // rain down the glass and through the open walls, and in front of all on the roof
   if (WEATHER.now === 'rain') {
-    items.push([0, () => rainOnGlass(f, t)]);
+    // on the glass it is outside: everything on the floor stands in front of it
+    items.push([RAIN_ON_GLASS, () => rainOnGlass(f, t, false)], [0, () => rainOnGlass(f, t, true)]);
     if (f === 'roof' && RAIN_SHOW.falls) items.push([999, () => rainFalling(0, WW, 20, 121, t, 7)]);
   }
   // and what it brings into the ground floor (art/wet.js); the gala has its own drizzle
@@ -203,6 +204,8 @@ export function room114(t) {
  *  the open walls behind the people. */
 export const RAIN_SHOW = { falls: true };
 export const RAIN_COL = 'rgba(205,222,255,0.55)';
+/** Below the fixtures' and the covers' depth: the first thing on a floor. */
+export const RAIN_ON_GLASS = -10;
 /** Rain falling through a stretch of open air, x0..x1 and top..bottom. */
 export function rainFalling(x0, x1, top, bottom, t, seed = 0) {
   // a streak is three long, and ends where the air does
@@ -213,12 +216,19 @@ export function rainFalling(x0, x1, top, bottom, t, seed = 0) {
     lrect(x0 + (u >>> 3) % w, Math.floor(top + (t * speed + (u >>> 11) % h) % h), 1, 3, RAIN_COL);
   }
 }
-/** Rain down a floor's windows; through its open walls it falls. */
-export function rainOnGlass(f, t) {
+/** A streak of rain down a pane, behind whatever stands inside in front
+ *  of the glass (art/rooms.js PANES `over`): the cactus on the sill. */
+export function streakOnGlass(q, x, y, h, put = lrect) {
+  for (let k = 0; k < h; k++) if (!behindPane(q, x, y + k)) put(x, y + k, 1, 1, RAIN_COL);
+}
+/** Rain down a floor's windows and through its open walls, where it falls;
+ *  `open` true or false takes the one or the other alone. */
+export function rainOnGlass(f, t, open) {
   for (const q of GLASS[f] || []) {
+    if (open !== undefined && !q.open !== !open) continue;
     if (q.open) { rainFalling(q.x0, q.x1, q.top, q.bottom, t, q.x0); continue; }
     const w = q.x1 - q.x0, h = q.bottom - q.top - 6, n = Math.max(4, Math.round(w * h / 55));
-    for (let i = 0; i < n; i++) lrect(q.x0 + (i * 37) % w, Math.floor(q.top + 4 + (t * (14 + (i % 5) * 4) + i * 13) % h), 1, 2, RAIN_COL);
+    for (let i = 0; i < n; i++) streakOnGlass(q, q.x0 + (i * 37) % w, Math.floor(q.top + 4 + (t * (14 + (i % 5) * 4) + i * 13) % h), 2);
   }
 }
 

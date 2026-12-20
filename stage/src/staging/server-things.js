@@ -1,4 +1,5 @@
 import { thing } from './acts-kit.js';
+import { BUBBLE, BUMP, CISCO, KEVIN_PC, PANEL_AT, RIG_AT } from '../art/rack-left.js';
 
 // What several scripts of the server room stand around (src/staging/
 // acts-racks.js and acts-racks-more.js). The rack before Müller is the one at
@@ -25,14 +26,14 @@ export const POLISHER = thing('polisher', 'ug', 590, 141, { depth: 141 }), TITAN
 export const SPLAT = thing('puddle', 'ug', 618, 140, { w: 76, col: '120,84,40', depth: 100 });
 export const POWDER = thing('powder', 'ug', 628, 141, { w: 84, depth: 127 });
 export const COON = x => thing('raccoon', 'ug', x, 141, { walks: true, depth: 141 });
-export const RAT = ({ chews, ...o } = {}) => thing('rat', 'ug', 672, 140, { depth: 141, ...(chews ? { dir: -1 } : {}), ...o });
-export const RIG = thing('rig', 'ug', 656, 140, { depth: 140 }), TABLE = ug('oldtable', 654, 141, 140);
+export const RAT = ({ chews, ...o } = {}) => thing('rat', 'ug', CISCO.x, CISCO.y, { depth: 141, ...(chews ? { dir: -1 } : {}), ...o });
+export const RIG = thing('rig', 'ug', RIG_AT.x, RIG_AT.y, { depth: 140 }), TABLE = ug('oldtable', 654, 141, 140);
 export const SPAREDESK = ({ at = 652, ...o } = {}) => thing('sparedesk', 'ug', at, 141, { depth: 139, ...o });
 export const CABINET = ug('toolcabinet', 656, 138, 125), UPS = ug('ups', 660, 140, 140), BIGFAN = thing('bigfan', 'ug', 760, 143, { depth: 143 });
 export const VENT = ug('vent', 654, 40, 125), NEST = ug('nest', 730, 66, 125);
 
 // on the racks
-export const DENT = thing('dent', 'ug', 662, 84, { depth: 124 }), DENT2 = { ...DENT, replaces: 'path_raccoon_fight' }, LEANING = thing('tilt', 'ug', 656, 121, { from: 3, to: 5, secs: 20, depth: 124 });
+export const DENT = thing('dent', 'ug', BUMP.x, BUMP.y, { depth: 124 }), DENT2 = { ...DENT, replaces: 'path_raccoon_fight' }, LEANING = thing('tilt', 'ug', 656, 121, { from: 3, to: 5, secs: 20, depth: 124 });
 export const SMILEYDUST = thing('dustart', 'ug', 660, 90, { depth: 125, replaces: 'srv_dust_2b' }), SOOTMARK = thing('sootmark', 'ug', 656, 117, { depth: 124 });
 export const OLDNOTE = thing('note', 'ug', 664, 84, { big: true, col: '#e9dca0', depth: 124 });
 export const PORT42 = thing('warnlabel', 'ug', 658, 80, { crooked: true, depth: 125 });
@@ -43,12 +44,12 @@ export const SPAGHETTI = ug('spaghetti', 640, 64, 126), HATCH = ug('hatch', 656,
 export const ACID = thing('battery', 'ug', 662, 130), ICEACID = (o = {}) => thing('pic', 'ug', 654, 140, { p: 'acidice', depth: 140, ...o });
 export const LOOSERAIL = thing('rail', 'ug', 657, 84, { depth: 125 }), COUNTDOWN = ug('countdown', 658, 80, 125);
 export const OLDBOTTLE = thing('pic', 'ug', 664, 112, { p: 'oldbottle', depth: 125 });
-export const PANEL = ug('patchpanel', 657, 72, 125), STICK = ug('stick', 658, 84, 125), ODDBOX = ug('oddbox', 657, 82, 125), GAMINGPC = ug('gamingpc', 657, 74, 125);
+export const PANEL = ug('patchpanel', PANEL_AT.x, PANEL_AT.y, 125), STICK = ug('stick', 658, 84, 125), ODDBOX = ug('oddbox', 657, 82, 125), GAMINGPC = ug('gamingpc', KEVIN_PC.x, KEVIN_PC.y, 125);
 export const SWITCHES = ug('switches', 657, 74, 125), COOLER = ug('cooler', 655, 74, 125), ROUTER = ({ wiped, ...o } = {}) => thing('pic', 'ug', 662, 84, { p: wiped ? 'blankrouter' : 'router', depth: 125, ...o });
 
 // elsewhere down there
 export const SECRET = thing('secret', 'ug', 846, 126, { depth: 2 }), BUTTON = thing('bigbutton', 'ug', 772, 100, { depth: 3 });
-export const UDDER = ug('udder', 762, 70, 138), CASSETTES = ug('cassettes', 812, 78, 125);
+export const UDDER = ug('udder', BUBBLE.x, BUBBLE.y, 138), CASSETTES = ug('cassettes', 812, 78, 125);
 
 // who is at the other end of a mail or a call
 export const DESKS = { elster: { floor: 'og1', x: 672, y: 130 }, chantal: { floor: 'og1', x: 158, y: 130 }, markus: { floor: 'og1', x: 806, y: 130 }, clerk1: { floor: 'og3', x: 40, y: 130 } };

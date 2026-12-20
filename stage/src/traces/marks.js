@@ -152,8 +152,10 @@ export function markNewDay(ids = [], placeOf = () => null) {
     markOpen(id, placeOf(id)); if (k !== 'fail') markAnswer(id, { result: k }); markClose(id);
     for (const [name, d] of Object.entries(MARK_DAYS)) if (d.does && d.by.some(([e]) => e === id)) delete MARKS.today[name];
   }
-  // a restored day does not know when an answer was given: what waits has come
+  // a restored day does not know when an answer was given: what waits has
+  // come, and what stands for so many minutes is over
   for (const [name, d] of Object.entries(MARK_DAYS)) if (d.wait && MARKS.today[name] != null) MARKS.today[name] -= d.wait;
+  for (const [name, d] of Object.entries(MARK_DAYS)) if (d.minutes && MARKS.today[name] != null) MARKS.today[name] -= d.minutes;
 }
 
 /** An answer: `index` for an event, `result` for a call or a meeting. */
@@ -243,6 +245,7 @@ export function marksOn() {
     const ago = d.does ? null : dayAge(name);
     if (ago === null || (d.closed && d.by.some(([id]) => id === MARKS.scene))) continue;
     if (d.wait && !ago && env.time < MARKS.today[name] + d.wait) continue;
+    if (d.minutes && !ago && env.time >= MARKS.today[name] + (d.wait ?? 0) + d.minutes) continue;
     const { by, days, closed, untilScene, ...form } = d, m = { flag: name, live: !ago, age: ago, keeps: false, followed: false, day: true, gala: name in MARK_GALA, ...form };
     all.push(m);
     if (d.also) all.push({ ...m, ...placeOnly(d.also), part: 1 });

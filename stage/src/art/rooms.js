@@ -40,7 +40,7 @@ export const bgCtx = bg.getContext('2d');
 // background, or another floor's while it is painted (paintInto).
 export let bx = bgCtx;
 export function paintInto(ctx) { bx = ctx || bgCtx; }
-export function R(x, y, w, h, col) { bx.fillStyle = col; bx.fillRect(x, y, w, h); }
+export function R(x, y, w, h, col) { bx.fillStyle = col; bx.fillRect(x, y, w, h); if (PANES.length) overGlass(x, y, w, h); }
 export function box(x, y, w, h, fill) { R(x, y, w, h, INK); R(x + 1, y + 1, w - 2, h - 2, fill); }
 
 export const BAYER = [[0, 2], [3, 1]];
@@ -89,12 +89,27 @@ export function clouds(paint, x0, x1, top, bottom, ph, seed = 1) {
   }
 }
 /** The glass the floors' painters lay out (windowAt, skyWall), collected
- *  while a floor is painted (art/building.js GLASS): the rain runs down it. */
+ *  while a floor is painted (art/building.js GLASS): the rain runs down it.
+ *  Whatever is painted over a pane after its glass stands inside, in front
+ *  of it - the frame, the blind, the cactus on the sill, a cabinet before the
+ *  window - and goes into the pane's `over`: the rain runs behind it. */
 export const PANES = [];
+/** The IT floor's two panes, as drawBackground laid them out. */
+export const IT_GLASS = [];
+function overGlass(x, y, w, h) {
+  const m = bx.getTransform?.(), X = x + (m?.e ?? 0), Y = y + (m?.f ?? 0);
+  for (const q of PANES) if (!q.open && X < q.x1 && X + w > q.x0 && Y < q.bottom && Y + h > q.top) q.over.push([Math.max(X, q.x0), Math.max(Y, q.top), Math.min(X + w, q.x1), Math.min(Y + h, q.bottom)]);
+}
+/** Whether a pixel of a pane is out of the rain's sight: something inside
+ *  stands in front of the glass there. */
+export const behindPane = (q, x, y) => !!q.over?.some(([x0, y0, x1, y1]) => x >= x0 && x < x1 && y >= y0 && y < y1);
+/** A copy of the panes laid out so far, which ends the collecting. */
+export function takePanes() { const got = PANES.map(q => ({ ...q, over: [...(q.over || [])] })); PANES.length = 0; return got; }
 // room geometry, chibi scale: a figure is 34 px, the door 46, the counter 16
 export const G = { ceil: 44, base: 112, top: 105, front: 109, kick: 119, foot: 121 };
 
-export function drawWindow(ph, cactus = true) {
+// ox: where the painter has moved the window to, for the pane it lays out
+export function drawWindow(ph, cactus = true, ox = 0) {
   const gx = 219, gy = 66, gw = 40, gh = 22, sky = skyOf(ph);
   for (let y = 0; y < gh; y++) {
     const f = y / gh * (sky.length - 1), i = Math.floor(f), fr = f - i;
@@ -115,6 +130,8 @@ export function drawWindow(ph, cactus = true) {
     x += w + (rb() > 0.7 ? 1 : 0);
   }
   if (ph === 'day') for (let i = 0; i < 9; i++) { R(gx + 3 + i, gy + 20 - i, 1, 1, 'rgba(255,255,255,0.35)'); R(gx + 22 + i, gy + 20 - i, 1, 1, 'rgba(255,255,255,0.22)'); }
+  // the glass is done: from here on, what is painted stands in front of it
+  PANES.push({ x0: gx + ox, x1: gx + gw + ox, top: gy, bottom: gy + gh, over: [] });
   R(216, 63, 47, 3, '#eef1f3'); R(216, 88, 47, 2, '#eef1f3'); R(216, 63, 3, 27, '#eef1f3'); R(259, 63, 3, 27, '#eef1f3');
   R(238, 66, 2, 22, '#e1e6e9'); R(219, 77, 40, 1, '#e1e6e9');
   R(215, 62, 49, 1, INK); R(215, 62, 1, 29, INK); R(262, 62, 1, 29, INK);
@@ -188,7 +205,7 @@ export function corridorAndIT(ph) {
   R(600, G.base - 3, 246, 1, '#3a4250');
   box(742, 92, 15, 29, '#a7b0b8'); R(743, 100, 13, 1, '#8a939c'); R(743, 109, 13, 1, '#8a939c'); R(748, 95, 3, 1, '#6d7680'); R(748, 104, 3, 1, '#6d7680'); R(748, 113, 3, 1, '#6d7680');
   box(743, 85, 4, 8, '#d94141'); box(747, 85, 4, 8, '#3b82c4'); box(751, 86, 4, 7, '#f2c230');
-  bx.save(); bx.translate(544, 0); drawWindow(ph, false); bx.restore();
+  bx.save(); bx.translate(544, 0); drawWindow(ph, false, 544); bx.restore();
   R(826, 68, 2, 52, '#6b4a2f'); R(822, 68, 10, 2, '#6b4a2f'); R(823, 118, 8, 2, '#4a311d');
   box(846, 70, 28, 51, '#22262e'); R(848, 72, 24, 1, '#3a404c');
   for (let y = 76; y < 116; y += 6) { R(849, y, 22, 4, '#2c313b'); R(850, y + 1, 12, 1, '#4a5263'); }
@@ -219,6 +236,7 @@ export function decoration() {
 
 export function drawBackground(time) {
   const ph = phase(time);
+  PANES.length = 0;
   drawFloor();
   // the floor above: its lower part, its slab, our ceiling void
   R(0, 0, WW, 18, '#a9b5c4'); R(0, 15, WW, 3, '#8794a5');
@@ -291,6 +309,7 @@ export function drawBackground(time) {
 
   if (WC.on) drawWc();
   if (env.deco) decoration(); else if (!WC.on) grid0(PLANT, PLANT_PAL, 264, 104);
+  IT_GLASS.splice(0, IT_GLASS.length, ...takePanes());
 }
 export function grid0(g, pal, left, top) {
   for (let r = 0; r < g.length; r++) for (let i = 0; i < g[r].length; i++) { const col = pal[g[r][i]]; if (col) R(left + i, top + r, 1, 1, col); }

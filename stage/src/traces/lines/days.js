@@ -132,6 +132,209 @@ export const MARK_DAYS = {
   throneDown: { by: [['cof_sugar_2b', 0]], closed: true, thing: 'throneDown', at: 'bin' },
   // the consultant walked past: 'Später hängt in der Teeküche ein Aushang'
   transformNotice: { by: [['sq_berater_3', 1]], wait: 60, thing: 'transformNotice', at: 'micro', dx: 30, days: 4 },
+  // 'Vor der Küche steht eine Palette. Dr. Wichtig hat ... die
+  // Vorstandsmaschine bestellen lassen' - whatever Müller answers, it stays
+  // where its scene put it till the evening; nobody carries it in (the
+  // operator, 20.12.2026: the kitchen and the corridor have no room for it)
+  boardMachine: { by: [['cof_ceo_maschine_2b', '*']], closed: true, thing: 'boardMachine', at: 'elev', dx: -23 },
+  // ---------- the corridor ----------
+  // 'Ihr schneidet das Kabel gemeinsam aus dem Boden. Der Teppich hat jetzt
+  // einen hässlichen Riss.' (sq_loose_cable_2a)
+  carpetTear: { by: [['sq_loose_cable_2a', 0]], closed: true, thing: 'carpetTear', at: 'hallMid', days: 4 },
+  // 'Er montiert die Kamera. Sie zeigt jetzt direkt auf DEINE Bürotür.'
+  // (sq_loose_cable_2b)
+  corridorCam: { by: [['sq_loose_cable_2b', 1]], closed: true, thing: 'corridorCam', at: 'itdoor', days: 4 },
+  // 'Ein Plastikteil bricht ab. Jetzt druckt er gar nicht mehr.'
+  // (sq_service_cloud_2b)
+  printerKicked: { by: [['sq_service_cloud_2b', 2]], closed: true, thing: 'printerKicked', at: 'printer' },
+  // 'Du rennst rum und ziehst Stecker. Der Boden ist voller Clown-Bilder.'
+  // (rep_kevin_nemesis_2b)
+  clownPrints: { by: [['rep_kevin_nemesis_2b', 2]], closed: true, thing: 'clownPrints', at: 'hallMid' },
+  // 'Du schreibst ein wütendes Schild an deine Tür.' (rep_chantal_bad_2b)
+  noChocolate: { by: [['rep_chantal_bad_2b', 1]], closed: true, thing: 'noChocolate', at: 'itdoor', days: 4 },
+  // 'Du ignorierst es und quetschst dich jeden Tag durch den Spalt.'
+  // (rep_egon_filler_bad_2)
+  doorTape: { by: [['rep_egon_filler_bad_2', 2]], closed: true, thing: 'doorTape', at: 'itdoor', days: 4 },
+  // 'Du legst eine fliegende Leitung quer durch den Flur. Jetzt ist es eine
+  // Stolperfalle.' (rep_egon_simple_bad_2b)
+  flyingLead: { by: [['rep_egon_simple_bad_2b', 2]], closed: true, thing: 'flyingLead', at: 'kevinSeat' },
+  // 'Eskalation. Jetzt liegt der Müll im Flur.' (rep_egon_simple_bad_2a)
+  tippedBin: { by: [['rep_egon_simple_bad_2a', 0]], closed: true, thing: 'tippedBin', at: 'ficusStrip' },
+  // 'Du hörst, wie draußen Türen eingetreten werden.' (sq_alarm_fail_2)
+  kickedDoor: { by: [['sq_alarm_fail_2', 2]], closed: true, thing: 'kickedDoor', at: 'stairs' },
+  // ---------- the IT office ----------
+  // 'Schild aufstellen: IT, nicht Café!' - for the queue, for weeks
+  notCafe: { by: [['cof_sticky_2a', 0]], closed: true, thing: 'notCafe', at: 'queue', days: 4 },
+  // 'Dein Schreibtisch ist jetzt ein Süßwarenladen.'
+  sweetShop: { by: [['cof_sticky_2a', 1]], closed: true, thing: 'sweetShop', at: 'muellerSeat' },
+  // 'Am Ende druckt er es aus und hängt es über seinen Schreibtisch, wo es
+  // hängen bleibt.' (srv_nach_rollback)
+  rollbackPages: { by: [['srv_nach_rollback', 0]], closed: true, thing: 'rollbackPages', at: 'kevinSeat', days: 4 },
+  // 'Du hältst ein Feuerzeug dran ... Ihr löscht es gemeinsam.'
+  // (rep_egon_nemesis_2b)
+  charredHeap: { by: [['rep_egon_nemesis_2b', 1]], closed: true, thing: 'charredHeap', at: 'queue' },
+  // 'Egon kippt den Karton auf deinen Schreibtisch aus und geht.'
+  // (rep_egon_nemesis_2c)
+  egonJunk: { by: [['rep_egon_nemesis_2c', 2]], closed: true, thing: 'egonJunk', at: 'muellerSeat' },
+  // 'Du schneidest das Kabel einfach durch. Tja. Totalschaden.'
+  // (rep_ceo_nemesis_2a)
+  cutCable: { by: [['rep_ceo_nemesis_2a', 0]], closed: true, thing: 'cutCable', at: 'queue' },
+  // 'Dein Monitor wurde abgeholt.' - whatever Müller does about it, today
+  // (rep_markus_nemesis_2a); its scene has it gone from the start
+  noMonitor: { by: [['rep_markus_nemesis_2a', '*']], closed: true, thing: 'noMonitor', at: 'muellerSeat' },
+  // 'Stattdessen steht da ein knarrender, zerschlissener Holzstuhl', unless
+  // Müller takes one from the open-plan office (sq_furniture_1)
+  woodChair: { by: [['sq_furniture_1', 0], ['sq_furniture_1', 1]], closed: true, thing: 'woodChair', at: 'muellerSeat' },
+  poshChair: { by: [['sq_furniture_1', 2]], closed: true, thing: 'poshChair', at: 'muellerSeat' },
+  // ---- the basement: the corridor, the server room's door, the workshop, the store ----
+  // 'Du stellst ihn vor die Serverraum-Tür. Jetzt bleibt sie offen'
+  doorStopper: { by: [['srv_extinguisher_2a', 0]], closed: true, thing: 'doorStopper', at: 'serverDoor' },
+  // 'Jetzt hast du eine Waschbären-Kolonie vor der IT', and Egon feeds them
+  raccoonColony: { by: [['srv_raccoon_2b', 0]], closed: true, thing: 'raccoonColony', at: 'fuseBox', dx: 60, days: 4 },
+  // 'Raum versiegeln': taped off, the mess left inside till tomorrow
+  sealedRoom: { by: [['srv_raccoon_2c', 2]], closed: true, thing: 'sealedRoom', at: 'serverDoor', dx: 20, also: { thing: 'sealedMess', at: 'racks', dx: 18 } },
+  // 'Der Chef lässt die Tür aufbrechen'
+  doorForced: { by: [['rep_egon_nemesis_2a', 0]], closed: true, thing: 'doorForced', at: 'serverDoor', dx: -18, days: 4 },
+  // 'Klirr! Du kletterst durch die Scherben', and the elbow's 'Es splittert'
+  doorPane: { by: [['boss_skynet_lock', 0], ['boss_skynet_lock', 1]], closed: true, thing: 'doorPane', at: 'serverDoor', dx: 6 },
+  // 'Du trittst die Tür ein und reißt das Fenster auf'
+  doorKicked: { by: [['lunch_server_fire', 0]], closed: true, thing: 'doorKicked', at: 'serverDoor', dx: 8, also: { thing: 'cellarOpen', at: 'cooling', dx: -40 } },
+  // 'Die Feuerwehr hat die Tür aufgebrochen'
+  archiveForced: { by: [['call_locked_in', 2]], closed: true, thing: 'archiveForced', at: 'archiveShelves', dx: -64, also: { thing: 'archivePane', at: 'archiveShelves', dx: -50 } },
+  // 'Er stellt es sich in die Werkstatt, als Trophäe'
+  switchTrophy: { by: [['call_egon_switch', 2]], closed: true, thing: 'switchTrophy', at: 'workbench', dx: 60, days: 4 },
+  // 'Der Karton steht danach acht Monate im Lager'
+  namedBox: { by: [['sq_bernd_schreibtisch', 3]], closed: true, thing: 'namedBox', at: 'archiveShelves', dx: -28, days: 4 },
+  // 'Du hinterlässt dreckige Abdrücke', across the floor Egon has just mopped
+  mudPrints: { by: [['rep_egon_simple_bad_1', 1]], closed: true, thing: 'mudPrints', at: 'fuseBox', dx: -20, also: { thing: 'wetSign', at: 'fuseBox', dx: -8 } },
+  // ---------- the IT floor's rack, the boss's office, Müller's back ----------
+  // the AI's central server under the hammer: 'Sachschaden: 10.000€'
+  rackSmashed: { by: [['call_skynet', 2]], closed: true, thing: 'rackSmashed', at: 'rack' },
+  // 'wir haben 500 Golfbälle in sein Büro geliefert'
+  golfBalls: { by: [['sq_cable_hunt_2c', 0]], closed: true, thing: 'golfBalls', at: 'ceoCarpet' },
+  // the extinguisher left on the boss's desk
+  deskBottle: { by: [['sq_fire_drill_2a', 1]], closed: true, thing: 'deskBottle', at: 'ceoSeat' },
+  // 'Du bewegst dich im 45-Grad-Winkel durch den Flur', 'du läufst heute wie
+  // der Glöckner von Notre-Dame': bent, in short steps, for the day
+  backBent: { by: [['sq_chair_2b', 0], ['sq_chair_2b', 1], ['sq_fragile_drive_1', 1]], closed: true, who: 'mueller', wears: 'bent' },
+  // ---------- the basement's rest ----------
+  // the book pulled from under the table's leg: 'Der Tisch kippt. Der Monitor
+  // fällt ihm auf den Fuß'
+  tableDown: { by: [['srv_manual_2b', 0]], closed: true, thing: 'tableDown', at: 'rackFront' },
+  // the delivery in four labelled towers against the wall, waiting to be fetched
+  deliveryTowers: { by: [['boss_delivery_block', 0]], closed: true, thing: 'deliveryTowers', at: 'rackFront' },
+  // Chantal popping bubble wrap in the server room half the afternoon
+  poppedWrap: { by: [['call_chantal_breakdown_2a', 0]], thing: 'poppedWrap', at: 'rackFront' },
+  // 'Das Löschgas flutet den Serverraum': the sign over the racks
+  gasSign: { by: [['call_kevin_button_1', 'res_disaster']], thing: 'gasSign', at: 'serverDoor' },
+  // the loaner stays in the store: 'In vier Monaten wird jemand fragen'
+  loanerLaptop: { by: [['call_update_mittag', 2]], closed: true, thing: 'loanerLaptop', at: 'archiveLadder', days: 4 },
+  // the Billy shelf, put up at night
+  billyShelf: { by: [['sq_shelf_2c', 2]], closed: true, thing: 'billyShelf', at: 'archiveShelves', days: 4 },
+  // 'Kevin joggt jetzt 8 Stunden am Tag': on the treadmills, on and off
+  kevinJogs: { by: [['rep_ceo_story_2c', 1]], who: 'kevin', does: 'jog' },
+  // ---------- the server room ----------
+  // 'Du trittst die Kartons um. Kevin weint fast.'
+  fortDown: { by: [['srv_sleep_2a', 1]], closed: true, thing: 'fortDown', at: 'racks', rack: 5, days: 2 },
+  // 'Du reißt das Tape ab. Das Kabel bricht sofort wieder.'
+  tornTape: { by: [['srv_cable_2a', 1]], closed: true, thing: 'tornTape', at: 'racks', dx: -60 },
+  // 'Ein Wisch mit dem Ärmel. Der Staub ist weg (auf deinem Pulli).'
+  dustyJumper: { by: [['srv_dust_disaster_2b', 1]], who: 'mueller', wears: 'dusty' },
+  // 'Der Putzmann starrt schockiert auf die Beule.'
+  polisherDent: { by: [['srv_loose_rack_2a', '*']], closed: true, thing: 'polisherDent', at: 'racks', rack: 5, days: 4 },
+  // 'Hoffentlich platzt der nie.' / 'Du stellst eine Schüssel ... auf den
+  // Boden und fliehst.' / 'Du brauchst 20 Becher, aber die Blase ist weg.'
+  cocoon: { by: [['srv_leak_2a', 0]], closed: true, thing: 'cocoon', at: 'racks', dx: 150, days: 4 },
+  bubbleBowl: { by: [['srv_leak_2a', 1]], closed: true, thing: 'bubbleBowl', at: 'racks', dx: 150, days: 2 },
+  cupsAbout: { by: [['srv_leak_2a', 2]], closed: true, thing: 'cupsAbout', at: 'racks', rack: 5 },
+  // 'Handgelötet, RGB-Beleuchtung' - 'Bauen Sie es ein.' / 'Es leuchtet in
+  // Regenbogenfarben.'
+  titanIn: { by: [['srv_consultant_fail_2b', '*']], closed: true, thing: 'titanIn', at: 'racks', rack: 5, days: 4 },
+  // 'Dein Werk wird jetzt wie ein heiliger Schrein behandelt.' / 'Du klebst
+  // ein Schild dran: Modern Art - Do not touch.'
+  shrineTape: { by: [['srv_cable_spaghetti_2ab', 1]], closed: true, thing: 'shrineTape', at: 'racks', rack: 5, days: 4 },
+  artSign: { by: [['srv_cable_spaghetti_2ab', 2]], closed: true, thing: 'artSign', at: 'racks', rack: 5, days: 4 },
+  // 'Du nennst sie Cisco und lässt sie in Frieden.' / 'Egon stellt gnadenlos
+  // Fallen auf.'
+  ratCisco: { by: [['srv_rat_cable_2a', 0]], closed: true, thing: 'ratCisco', at: 'racks', rack: 5, days: 4 },
+  ratTraps: { by: [['srv_rat_cable_2a', 1]], closed: true, thing: 'ratTraps', at: 'racks', rack: 5, days: 2 },
+  // the visit is tomorrow: 'PRIVATE CLOUD - ZUTRITT NUR FÜR PREMIUM' and blue
+  // LED light / 'Bedauerlicherweise ist die Cloud morgen in Wartung.'
+  cloudShow: { by: [['srv_cloud_2a', 0]], closed: true, thing: 'cloudShow', at: 'racks', rack: 5, days: 1 },
+  cloudShut: { by: [['srv_cloud_2a', 2]], closed: true, thing: 'cloudShut', at: 'racks', rack: 5, days: 1 },
+  // 'Am nächsten Tag steht eine gebrauchte Autobatterie mit Starthilfekabeln
+  // neben der USV.'
+  carBattery: { by: [['srv_usv_beep_2a', 2]], from: 1, thing: 'carBattery', at: 'racks', rack: 5, days: 3 },
+  // 'Das Panel hat jetzt ein Mahnmal.'
+  portGrave: { by: [['srv_patch23_2c', 0]], closed: true, thing: 'portGrave', at: 'racks', rack: 5, days: 4 },
+  // 'Provisorien haben hier bekanntlich die längste Lebenserwartung im Haus.'
+  dripBucket: { by: [['srv_falle_tape', 0]], closed: true, thing: 'dripBucket', at: 'racks', rack: 5, days: 4 },
+  // 'Das Gehäuse mit dem Drachen bleibt im Rack.' / '... und danach steht
+  // dort ein Gerät, von dem das Netzwerk weiß.'
+  kevinRackPc: { by: [['srv_kevin_eigenbau', 0], ['srv_kevin_eigenbau', 2]], closed: true, thing: 'kevinRackPc', at: 'racks', rack: 5, days: 4 },
+  // 'Du hängst die Rekonstruktion neben den Racks auf, wo sie außer dir
+  // niemand liest.'
+  callMap: { by: [['srv_nach_anruf_2', 1]], closed: true, thing: 'callMap', at: 'racks', rack: 5, days: 4 },
+  // 'Sie hängt drei Tage im Serverraum, bis jemand sie mitnimmt.'
+  teamGuide: { by: [['srv_nach_rollback', 2]], closed: true, thing: 'teamGuide', at: 'racks', dx: -30, days: 3 },
+  // 'du musst ihn alle 10 Minuten leeren' / 'Zwei Switches sterben den
+  // Wassertod.' / 'Klitschnass, aber es hält dicht.' / 'Egon findet ihn zwei
+  // Tage später'
+  leakBucket: { by: [['boss_water_leak_1', 0]], closed: true, thing: 'leakBucket', at: 'racks', rack: 5 },
+  deadSwitches: { by: [['boss_water_leak_1', 1]], closed: true, thing: 'deadSwitches', at: 'racks', rack: 5 },
+  soakedShirt: { by: [['boss_water_leak_1', 2]], who: 'mueller', wears: 'soaked' },
+  wetSwitch: { by: [['boss_water_leak_1', 3]], closed: true, thing: 'wetSwitch', at: 'racks', rack: 5, days: 2 },
+  // 'Nur die Wasserspur bleibt und wird morgen früh jemandem auffallen' /
+  // 'Du klebst eine Rinne aus Panzertape ... es hält vier Wochen länger als
+  // geplant.'
+  frostTrail: { by: [['boss_frost', 0]], closed: true, thing: 'frostTrail', at: 'racks', rack: 5, days: 1 },
+  frostGutter: { by: [['boss_frost', 1]], closed: true, thing: 'frostGutter', at: 'racks', rack: 5, days: 4 },
+  // ---------- the server room: the day's disasters ----------
+  // 'Die Sprinkleranlage geht an. Du bist nass, der Serverraum ist nass' /
+  // 'Das Feuer ist aus, die Hardware ist Schrott.' / 'Die Feuerwehr regelt das.'
+  sprinkled: { by: [['srv_mining_2a', 1]], closed: true, thing: 'sprinklerPool', at: 'racks' },
+  sprinkledShirt: { by: [['srv_mining_2a', 1]], who: 'mueller', wears: 'soaked' },
+  burntRig: { by: [['srv_mining_2a', 0], ['srv_mining_2a', 2]], closed: true, thing: 'burntRig', at: 'racks', rack: 5 },
+  // 'Technisch gesehen steht der Stromverteiler immer noch im Wasser. Aber du
+  // hast Feierabend.'
+  leakSign: { by: [['srv_leak_2b', 0]], closed: true, thing: 'leakSign', at: 'racks', rack: 5, also: { thing: 'leakPool', at: 'racks', dx: 150 } },
+  // 'Du kippst den Kantinen-Reis in den Server. ... Der Switch stirbt trotzdem.'
+  riceSwitch: { by: [['srv_leak_2c', 1]], closed: true, thing: 'riceSwitch', at: 'racks', rack: 5, also: { thing: 'rackDark', at: 'racks', rack: 6 } },
+  // 'Server 3 kontrolliert herunterfahren' / 'Du organisierst jeden
+  // Ventilator des Gebäudes und baust eine Windschneise.'
+  rackShut: { by: [['srv_gabi_tipp_2b', 1]], closed: true, thing: 'rackDark', at: 'racks', rack: 5 },
+  fanLane: { by: [['srv_gabi_tipp_2b', 2]], closed: true, thing: 'fanLane', at: 'racks', rack: 5 },
+  // 'Die Server sind staubig, aber sicher.'
+  tiktokPowder: { by: [['boss_tiktok', 1]], closed: true, thing: 'powder', at: 'racks' },
+  // 'Es hält den Druck... gerade so. Zeitbombe entschärft (für heute).'
+  tapedBattery: { by: [['boss_ups_battery', 1]], closed: true, thing: 'tapedBattery', at: 'racks', rack: 5 },
+  // 'Egal, lass tropfen' - 'Ein Switch ist kurzgeschlossen.' / 'ziehst die
+  // nasse Deckenplatte ... Server gerettet, Teppich nicht.'
+  greenDrip: { by: [['call_egon', 0]], closed: true, thing: 'greenDrip', at: 'racks', rack: 5, also: { thing: 'neonPool', at: 'racks', rack: 6 } },
+  tileOut: { by: [['call_egon', 1]], closed: true, thing: 'tileOut', at: 'racks', rack: 6, also: { thing: 'greenStain', at: 'canteenTable1', dx: 32 } },
+  // 'Er zieht den Hauptstecker. Es wird warm, aber der Server ist tot.' /
+  // 'Die Rohre platzen mit einem lauten Knall. Egon ist jetzt ein Eiszapfen.'
+  climateDead: { by: [['call_climate_emergency', 0]], closed: true, thing: 'racksDarkTwo', at: 'racks', rack: 5 },
+  burstPipe: { by: [['call_climate_emergency', 1]], closed: true, thing: 'burstPipe', at: 'racks', rack: 5, also: { thing: 'rimeWall', at: 'racks', rack: 5 } },
+  egonPolar: { by: [['call_climate_emergency', 1]], who: 'egon', wears: 'polar' },
+  // 'BLUE SCREEN OF DEATH. Alles stürzt ab! Der Serverraum brennt!'
+  restoreSoot: { by: [['call_time_2', 1]], closed: true, thing: 'sootRack', at: 'racks', rack: 4 },
+  // 'Die Server sterben den plötzlichen Hitzetod.' / 'fährst 40 Maschinen
+  // panisch einzeln herunter ... nassgeschwitzt' / 'Es hält genau vier. Dann
+  // gibt es einen lauten Knall, Funkenflug'
+  coolantWet: { by: [['call_egon_cooling_trap_1', 0], ['call_egon_cooling_trap_1', 1], ['call_egon_cooling_trap_1', 2]], closed: true, thing: 'coolantPool', at: 'racks' },
+  coolantDark: { by: [['call_egon_cooling_trap_1', 0]], closed: true, thing: 'racksDarkTwo', at: 'racks', rack: 5 },
+  coolantDown: { by: [['call_egon_cooling_trap_1', 1]], closed: true, thing: 'racksDarkSix', at: 'racks', rack: 3 },
+  coolantSweat: { by: [['call_egon_cooling_trap_1', 1]], who: 'mueller', wears: 'sweaty' },
+  tapedValve: { by: [['call_egon_cooling_trap_1', 2]], closed: true, thing: 'tapedValve', at: 'cooling', also: { thing: 'valveScorch', at: 'racks', rack: 5 } },
+  // the firefighters: 'aus dem oberen Rack schlagen Flammen' - burnt out
+  fireOut: { by: [['boss_fire', 0]], closed: true, thing: 'sootRack', at: 'racks', rack: 5, days: 4 },
+  // 'Server wird heruntergefahren. Verbindung getrennt.' / 'Der Rauchmelder im
+  // Serverraum geht an.'
+  pagerDark: { by: [['sq_pager', 'shutdown']], closed: true, thing: 'racksDarkFour', at: 'racks', rack: 3 },
+  pagerFire: { by: [['sq_pager', 'ignore']], closed: true, thing: 'sootRack', at: 'racks', rack: 5 },
+  // 'Kevin hat tatsächlich einen Switch zum Schmelzen gebracht.'
+  meltedSwitch: { by: [['sq_phone_kevin_crypto', 'res_fire']], closed: true, thing: 'meltedSwitch', at: 'racks', rack: 5 },
   // the pipe taped: 'Das Provisorium wird hier die nächsten 10 Jahre bleiben'
   tapedPipe: { by: [['boss_water_leak', 2]], closed: true, thing: 'tapedPipe', at: 'sink', days: 4 },
   // Frau Elster's list stays on the fridge: Müller's name struck or not
@@ -191,6 +394,86 @@ export const MARK_DAYS = {
   // the jacket with the yoghurt in it, handed on: 'Kevin strahlt und zieht sie
   // sofort an' - he comes for it in the scene with it on
   kevinJacket: { by: [['cof_elster_razzia_2c', 1]], who: 'kevin', wears: 'yogJacket' },
+
+  // ---------- the ground floor ----------
+  // 'Du reißt dich los und rennst zurück zum Kaffee': nobody takes Gabi's
+  // parcel tower down
+  parcelTower: { by: [['cof_gabi_sad_2b', 1]], closed: true, thing: 'parcelTower', at: 'receptionDesk', dx: 38 },
+  // 'Auf dem Parkplatz stehen Food Trucks.': whatever Müller does about
+  // lunch, the truck stands till the evening
+  foodTruck: { by: [['lunch_foodtruck', '*']], closed: true, thing: 'foodTruck', at: 'entrance', dx: 108 },
+  // the LTE router's day after: 'Der steht immer noch im Hof, mit
+  // Absperrband' (srv_nach_lte, a day or more later)
+  diggerTaped: { by: [['boss_excavator_1', 2]], thing: 'diggerTaped', at: 'entrance', dx: 44, from: 1, days: 4 },
+  // 'Eine schwarze Staubwolke explodiert im Raum': the toner come down on
+  // the floor before the counter; 'Er schmiert nur noch mehr' where Müller
+  // helped wipe
+  tonerSmeared: { by: [['call_sekretary_2b', 0]], closed: true, thing: 'tonerSmeared', at: 'receptionDesk', dx: -12 },
+  tonerDust: { by: [['call_sekretary_2b', 1], ['call_sekretary_2b', 2]], closed: true, thing: 'tonerDust', at: 'receptionDesk', dx: -12 },
+  // 'Du hinterlässt schwarze Fußabdrücke im Flur'
+  tonerPrints: { by: [['call_sekretary_2b', 2]], closed: true, thing: 'tonerPrints', at: 'receptionDesk', dx: -53 },
+  // Gabi was in the cloud too: 'Nach einer Stunde sehen ihr beide aus wie
+  // Bergarbeiter', and nothing washes it off in the other two
+  gabiSoot: { by: [['call_sekretary_2b', '*']], who: 'gabi', wears: 'soot' },
+  // 'Die Kiste steht drei Wochen im Foyer': Chantal has it set up within
+  // the half hour
+  surveyBox: { by: [['call_chantal_umfrage', 2]], thing: 'surveyBox', at: 'receptionDesk', dx: -56, wait: 30, days: 4 },
+  // 'Sie hängt binnen zehn Minuten einen Zettel an die Empfangstheke'
+  fakeNote: { by: [['call_falle_rueckruf', 3]], thing: 'fakeNote', at: 'receptionDesk', dx: 22, wait: 10, days: 4 },
+  // 'Annehmen und ab jetzt vorne parken': place 2 from the next morning on
+  muellerCarTwo: { by: [['call_diskret_3', 1]], thing: 'muellerCarTwo', at: 'parkingTwo', from: 1, days: 4 },
+  // the gate stuck open: 'Du klebst einen Zettel an den Lautsprecher', or
+  // 'Den Lautsprecher mit Tape abkleben' (sq_smile_gate_2b)
+  gateNoted: { by: [['sq_smile_gate_2b', 0]], closed: true, thing: 'gateNoted', at: 'menuBoard', dx: -34 },
+  gateTaped: { by: [['sq_smile_gate_2b', 1]], closed: true, thing: 'gateTaped', at: 'menuBoard', dx: -34 },
+  // 'Die Tür ist jetzt kaputt UND offen' (sq_drafty_door_2a)
+  patioBent: { by: [['sq_drafty_door_2a', 1]], thing: 'patioBent', at: 'patioDoor', days: 4 },
+  // ---------- the first floor ----------
+  // 'Auf dem Flipchart steht jetzt SYMPTOM, darunter dein Name in Klammern'
+  flipSymptom: { by: [['meet_review_1', 'res_einlenken']], closed: true, thing: 'flipSymptom', at: 'meetingTable' },
+  // 'Sie schreibt ZUSTÄNDIGKEIT ans Flipchart, doppelt unterstrichen'
+  flipDuty: { by: [['meet_kultur_1', 'res_warum']], closed: true, thing: 'flipDuty', at: 'meetingTable' },
+  // 'Bis dahin rattert der Kopierer weiter durch den Boden, und die
+  // Buchhaltung arbeitet mit Gehörschutz. Frau Elster trägt ihren mit einer
+  // Würde': the technician comes in three days
+  elsterEars: { by: [['call_printer_noise', 0]], closed: true, who: 'elster', wears: 'headphones' },
+  // and the copier with it, for the three days
+  printerRattle: { by: [['call_printer_noise', 0]], thing: 'printerRattle', at: 'printer', days: 3 },
+  // 'Chantal humpelt mit bandagiertem Knöchel', whatever Müller answers
+  chantalLimps: { by: [['cof_spill_2b', 0], ['cof_spill_2b', 1]], who: 'chantal', wears: 'limp' },
+  // 'Der Vertrieb präsentiert ab sofort leicht gebückt'
+  armSunk: { by: [['call_monitor_arm', 2]], closed: true, thing: 'armSunk', at: 'meetingTable', days: 4 },
+  // 'Sie sticht den Vertriebsleiter direkt in die Lippe': the follow-up
+  // finds him 'wie ein Kugelfisch' hours later
+  markusLip: { by: [['sq_fresh_air', 1]], closed: true, who: 'markus', wears: 'swollen' },
+  // ---------- the third floor ----------
+  // 'Du verlegst ein Netzwerkkabel quer durchs Büro und klebst es mit dem
+  // Rest deines Tapes fest'
+  floorCable: { by: [['sq_alufolie_einkauf', 0]], closed: true, thing: 'floorCable', at: 'eastSeat1', days: 4 },
+  // 'die Geräte an eine Wandhalterung zu setzen, weg von den Schreibtischen'
+  routersHung: { by: [['sq_alufolie_einkauf', 2]], closed: true, thing: 'routersHung', at: 'eastSeat2', days: 4 },
+  // 'Der Zettel klebt ab morgen an ihrem Monitor'
+  passwordNote: { by: [['call_lizenz_admin', 2]], thing: 'passwordNote', at: 'eastSeat1', from: 1, days: 4 },
+  // 'Der Zettel hängt bis Freitag'
+  rootNote: { by: [['sq_zettel_monitor', 3]], closed: true, thing: 'rootNote', at: 'openSeat1', days: 4 },
+  // 'Er arbeitet zwei Stunden an einem hochkant stehenden, um 180 Grad
+  // gedrehten Bildschirm, bevor jemand vorbeikommt und fragt'
+  screenTurned: { by: [['call_bildschirm_gedreht', 3]], closed: true, thing: 'screenTurned', at: 'openSeat1', minutes: 120 },
+  // the socket and a piece of wall in the namesake's hand: the cat calendar
+  // over the hole for days, or the hole waiting for Egon till the evening
+  catCalendar: { by: [['call_loose_contact_2a', 0]], closed: true, thing: 'catCalendar', at: 'openSeat2', days: 4 },
+  wallHole: { by: [['call_loose_contact_2a', 1], ['call_loose_contact_2a', 2]], closed: true, thing: 'wallHole', at: 'openSeat2' },
+  // 'Du verteilst die Geräte auf drei getrennte Kreise und beschriftest die
+  // Leisten'
+  heaterStrips: { by: [['sq_westfluegel_heizung', 3]], closed: true, thing: 'heaterStrips', at: 'openSeat2' },
+  // 'Du läufst ins 3. OG und klebst das Kabel sicher und flach an die Wand'
+  cableTaped: { by: [['sq_phone_egon_cable', 'res_tape']], closed: true, thing: 'cableTaped', at: 'renovation', days: 4 },
+  // 'die Lavalampe steht verwaist im Flur wie ein Mahnmal'
+  lavaAlone: { by: [['sq_lichterkette_2b', 2]], closed: true, thing: 'lavaAlone', at: 'mindCorner', days: 4 },
+  // 'baut die Ecke neu auf, diesmal stromnetzunabhängig': within the hour
+  cornerBattery: { by: [['sq_lichterkette_2a', 1]], thing: 'cornerBattery', at: 'mindCorner', wait: 45, days: 4 },
+  // 'Der Drucker im dritten Stock hat den Rest des Tages zu tun'
+  printRun: { by: [['call_plomp_tape', 1]], closed: true, thing: 'printRun', at: 'oldCopier' },
 };
 // The gala's messes: what an answer leaves until the lights go. All of them
 // stand, however many, where a room else has its share (traces/marks.js)

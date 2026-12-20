@@ -40,6 +40,10 @@ export const MARKS_SIDEQUESTS = {
   path_shelf_iso: { thing: 'shelfTies', at: 'archiveShelves', keeps: true },
   // the corridor cordoned off from the biogas follow-up on, for the day
   path_bio_hazard: { thing: 'bioCordon', at: 'meetingTable', after: true },
+  // the wasp let in through the window circles in the meeting room until
+  // the follow-up 'Stunden später': locked in with the board it goes on till
+  // the evening, swatted with a file it is gone
+  path_wasp_chaos: { thing: 'waspCircles', at: 'meetingTable', fate: { sq_fresh_air_wasp: { 0: 'evening', 1: 'gone' } } },
   // the snippets of the forced shredder from its scene on (vacuumed in one
   // answer, swept by Kevin in another by the evening)
   path_shred_force: { thing: 'shredSnow', at: 'oldCopier', after: 'scene', fate: { sq_shredder_2b: { 0: 'gone', 1: 'evening' } } },
@@ -85,6 +89,14 @@ export const MARKS_SIDEQUESTS = {
   // again, and the ties outlast the other
   path_door_zip: { thing: 'patioTied', at: 'patioDoor', fate: { sq_drafty_door_2a: { 0: 'stays', 1: 'gone' } } },
   path_door_tape: { thing: 'sensorTaped', at: 'patioDoor', fate: { sq_drafty_door_2b: { 0: 'evening', 1: 'gone' } } },
+  // the smile gate hacked: 'Die Tür springt auf und bleibt offen stehen',
+  // in its maintenance mode, and it is still open when Müller comes past
+  // again, whatever he does about its voice; somebody sees to it overnight
+  path_smile_hack: { thing: 'gateOpen', at: 'menuBoard', dx: -34, fate: { sq_smile_gate_2b: { 0: 'evening', 1: 'evening', 2: 'evening' } } },
+  // the birthday cake on the counter, whole until the guards carry it off,
+  // or with Müller's piece out of it for the day
+  path_cake_panic: { thing: 'cakeWhole', at: 'receptionDesk', dx: 0, days: 0, fate: { sq_bday_2b: { 0: 'gone', 1: 'gone' } } },
+  path_cake_eat: { thing: 'cakeCut', at: 'receptionDesk', dx: 0, days: 0, fate: { sq_bday_2a: { 0: 'evening', 1: 'evening' } } },
   // the mindfulness corner on the third floor: the multi-plug compromise,
   // which by its follow-up has become the floor's socket, and one answer
   // sends it all home; or the tidy fixture under zip ties, which stays

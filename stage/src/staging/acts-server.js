@@ -1,4 +1,5 @@
 import { alarmAt, onIt, onUg, roomLight, runTo, thing } from './acts-kit.js';
+import { COON_IN } from '../art/rack-left.js';
 
 // The server room's events that are played (src/staging/acts.js says how a
 // line is read). The racks stand from 536 to 712, 26 wide and 30 apart;
@@ -57,11 +58,11 @@ export const ACTS_SERVER = {
   },
   // he sits on the main switch and chews
   srv_raccoon_1: {
-    things: [thing('raccoon', 'ug', 576, 126)], view: { x: 564, z: 2.1, y: 110 }, play: { mueller: [['face', 1], ['emote', '!', 2], ['wait', 2], ['go', 10], ['face', 1], ['pose', 'point'], ['say', 1], ['emote', '...', 2], ['pose', 'idle'], ['go', -2], ['face', 1], ['wait', 2.4], ['again']] },
+    things: [thing('raccoon', 'ug', COON_IN.x, COON_IN.y)], view: { x: 564, z: 2.1, y: 110 }, play: { mueller: [['face', 1], ['emote', '!', 2], ['wait', 2], ['go', 10], ['face', 1], ['pose', 'point'], ['say', 1], ['emote', '...', 2], ['pose', 'idle'], ['go', -2], ['face', 1], ['wait', 2.4], ['again']] },
     after: {
-      0: { things: [thing('raccoon', 'ug', 576, 126, { lasts: 1.8 }), thing('raccoon', 'ug', 566, 136, { late: 1.8, walks: true, way: [[1.8, 566], [6, 452]], lasts: 4.4 })], view: { x: 530, z: 1.8, y: 108 }, play: { mueller: [['face', -1], ['pose', 'reach', 'donut'], ['wait', 0.8], ['pose', 'idle', null], ['go', 18, -2], ['face', -1], ['wait', 4.4], ['pose', 'push'], ['wait', 0.8], ['pose', 'cross']] } },
-      1: { things: [thing('raccoon', 'ug', 576, 126)], play: { mueller: [['go', -14], ['face', 1], ['pose', 'push'], ['wait', 0.8], ['pose', 'idle'], ['emote', 'note', 3], ['speed', 20], ['to', 430, 130]] } },
-      2: { things: [thing('raccoon', 'ug', 576, 126, { lasts: 1 }), thing('raccoon', 'ug', 580, 138, { late: 1, walks: true, dir: 1, way: [[1, 580], [3.4, 700]], lasts: 2.4 }), thing('zap', 'ug', 578, 104, { late: 1, lasts: 1, depth: 124 })], view: { x: 600, z: 1.8, y: 108 }, play: { mueller: [['go', 18], ['face', 1], ['pose', 'kick', 'hammer'], ['wait', 1.6], ['pose', 'idle', null], ['emote', 'anger', 2.4], ['pose', 'cross']] } }
+      0: { things: [thing('raccoon', 'ug', COON_IN.x, COON_IN.y, { lasts: 1.8 }), thing('raccoon', 'ug', 566, 136, { late: 1.8, walks: true, way: [[1.8, 566], [6, 452]], lasts: 4.4 })], view: { x: 530, z: 1.8, y: 108 }, play: { mueller: [['face', -1], ['pose', 'reach', 'donut'], ['wait', 0.8], ['pose', 'idle', null], ['go', 18, -2], ['face', -1], ['wait', 4.4], ['pose', 'push'], ['wait', 0.8], ['pose', 'cross']] } },
+      1: { things: [thing('raccoon', 'ug', COON_IN.x, COON_IN.y)], play: { mueller: [['go', -14], ['face', 1], ['pose', 'push'], ['wait', 0.8], ['pose', 'idle'], ['emote', 'note', 3], ['speed', 20], ['to', 430, 130]] } },
+      2: { things: [thing('raccoon', 'ug', COON_IN.x, COON_IN.y, { lasts: 1 }), thing('raccoon', 'ug', 580, 138, { late: 1, walks: true, dir: 1, way: [[1, 580], [3.4, 700]], lasts: 2.4 }), thing('zap', 'ug', 578, 104, { late: 1, lasts: 1, depth: 124 })], view: { x: 600, z: 1.8, y: 108 }, play: { mueller: [['go', 18], ['face', 1], ['pose', 'kick', 'hammer'], ['wait', 1.6], ['pose', 'idle', null], ['emote', 'anger', 2.4], ['pose', 'cross']] } }
     }
   },
   // a screw is missing, and rack 5 hums along

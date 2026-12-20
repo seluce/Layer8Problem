@@ -108,7 +108,7 @@ export const FIXTURES = {
     } },
     { id: 'vent', x: 654, plays: ['vent'], gives: ['ventTrap'], draw(x) { box(x, 40, 30, 16, '#8a96a8'); for (let i = 0; i < 4; i++) lrect(x + 3, 43 + i * 3, 24, 1, INK); } },
     // a strip of daylight, at the height of the car park's tyres
-    { id: 'cellarWindow', x: 689, draw(x) {
+    { id: 'cellarWindow', x: 689, plays: ['windowopen'], gives: ['cellarOpen'], draw(x) {
       const h = env.time / 60, day = h >= 8 && h < 17, dusk = !day && h >= 7 && h < 18.5;
       box(x, 47, 24, 12, '#8a929c'); lrect(x + 2, 49, 20, 8, day ? '#b9dcf2' : dusk ? '#e0a878' : '#1d2740'); lrect(x + 2, 55, 20, 2, day ? '#7f9a6a' : '#2a3a34');
       if (day) lrect(x + 4, 50, 5, 1, '#e6f4fc'); for (const dx of [6, 11, 16]) lrect(x + dx, 48, 1, 10, '#3b4250');

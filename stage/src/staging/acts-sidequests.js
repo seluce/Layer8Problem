@@ -1,4 +1,5 @@
 import { officeAlarm, onEg, onIt, onOg1, runTo, thing } from './acts-kit.js';
+import { STAIR_DOOR } from '../art/it-left.js';
 
 // Sidequests that are played (src/staging/acts.js says how a line is read).
 //
@@ -111,7 +112,7 @@ export const ACTS_SIDEQUESTS = {
     after: {
       0: { play: { mueller: [['face', -1], ['gest', 'point', 2], ['say', 2], ['wait', 3], ['pose', 'cross']], man1: [['wait', 2], ['pose', 'thumbs'], ['say', 1.8], ['pose', 'idle'], ['face', -1], ['speed', 30], ['to', 330, 130], ['hide']], man2: [['wait', 3.4], ['speed', 30], ['to', 326, 136], ['hide']], man3: [['wait', 3], ['to', 316, 128], ['hide']] } },
       1: { play: { man1: [['pose', 'drink', 'mug'], ['wait', 3], ['say', 2], ['again']], man2: [['ground'], ['pose', 'drink', 'mug'], ['wait', 5], ['say', 2], ['again']], man3: [['to', 378, 146], ['face', 1], ['ground'], ['pose', 'drink', 'mug'], ['wait', 4], ['emote', 'note', 2], ['again']], mueller: [['gest', 'show', 1.6, 'mug'], ['wait', 2], ['pose', 'drink', 'mug']] } },
-      2: { play: { mueller: runTo(472, 126, 74), man1: [['wait', 1.6], ['to', 440, 128], ['face', 1], ['pose', 'kick'], ['wait', 0.8], ['pose', 'idle'], ['wait', 0.6], ['pose', 'kick'], ['wait', 1.6], ['pose', 'shrug']], man3: [['wait', 2], ['face', -1], ['pose', 'kick'], ['wait', 1], ['pose', 'idle']] } }
+      2: { things: [thing('kickeddoor', 'og2', STAIR_DOOR.x, 112, { depth: 1, late: 2.6 })], play: { mueller: runTo(472, 126, 74), man1: [['wait', 1.6], ['to', 440, 128], ['face', 1], ['pose', 'kick'], ['wait', 0.8], ['pose', 'idle'], ['wait', 0.6], ['pose', 'kick'], ['wait', 1.6], ['pose', 'shrug']], man3: [['wait', 2], ['face', -1], ['pose', 'kick'], ['wait', 1], ['pose', 'idle']] } }
     }
   },
   // once a year, and the boss has the stopwatch

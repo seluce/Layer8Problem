@@ -1,5 +1,7 @@
 import { thing } from './acts-kit.js';
 import { worded } from './words.js';
+import { NOT_CAFE } from '../art/it-left.js';
+import { PARCELS } from '../art/ground-left.js';
 
 // The kitchen, played (src/staging/acts.js says how a line is read, words.js
 // the short hand). Each from its German text.
@@ -254,7 +256,7 @@ export const ACTS_KITCHEN = worded({
   },
   cof_sticky_2a: {
     m: 'l ! .1.4 ... r type .1.6 idle again',
-    after: { 0: { things: [thing('sign', 'og2', 712, 104, { text: ['IT, NICHT CAFÉ!', 'IT, NOT A CAFÉ!'], depth: 136, late: 1.8 })], m: 'write/paper .1.6 l point say:1.2 idle .1 r type note .2' }, 1: { things: ['chocolate@og2:702,117,134+2', 'cookies@og2:732,117,134+4'], m: 'l ~show say:1.6 reach .0.6 show/chocolate heart .1.4 r drink/chocolate note .1.6 again' } }
+    after: { 0: { things: [thing('sign', 'og2', NOT_CAFE.x, NOT_CAFE.y, { ...NOT_CAFE, depth: 2, late: 1.8 })], m: 'write/paper .1.6 l point say:1.2 idle .1 r type note .2' }, 1: { things: [thing('sweets', 'og2', 690, 132, { depth: 133, late: 2 })], m: 'l ~show say:1.6 reach .0.6 show/chocolate heart .1.4 r drink/chocolate note .1.6 again' } }
   },
   cof_sticky_2b: {
     view: MACHINE, things: [thing('note', 'og2', 84, 80, { big: true }), 'pot@og2:130,101,125'], extras: { a: 'clerk1@og2:56,138>', b: 'hrclerk@og2:168,142<' }, a: 'anger say:1.6 ~point cross .1.4 again', b: '.1 cross anger .2 say:1.4 .1 again', m: 'l sweat .1.4 r look .1.6 again',
@@ -360,7 +362,7 @@ export const ACTS_KITCHEN = worded({
     after: { 0: { things: ['bin@og2:652,132,131'], m: 'show/sippy anger .0.6 l push/sippy .0.35 idle/- .0.4 cross anger .1.6 r type .2' }, 1: { things: [], extras: { a: 'clerk1@og2:640,136>', b: 'lena@og2:618,138>' }, m: 'drink/sippy .1.4 idle/sippy anger .1.4 again', a: 'note cheer .0.6 l say:1 r .1.4 again', b: '.0.8 note r ~point say:1 .1.4 again' } }
   },
   cof_spill_2b: {
-    chantal: 'r show/paper anger yell/paper say:2 ~point/paper =-2 .0.4 =0 .0.6 again', m: 'l ! .1.6 sweat .1.2 again',
+    chantal: '+limp r show/paper anger yell/paper say:2 ~point/paper =-2 .0.4 =0 .0.6 again', m: 'l ! .1.6 sweat .1.2 again',
     after: { 0: { m: '~point say:3 ~show say:3 ~cross .0.4 again', chantal: 'cross/paper .2 anger .1.4 ~yell/paper say:1 .0.8 *14 off:10,140' }, 1: { m: 'show/chocolate say:1.2 .0.6 idle/- heart .2 again', chantal: '.1.4 ! reach .0.5 drink/chocolate heart .1.4 idle/chocolate ~point say:1.4 .1 again' } }
   },
   cof_elster_fight_1: {
@@ -421,7 +423,7 @@ export const ACTS_KITCHEN = worded({
     after: { 0: { m: 'reach .0.4 tinker/box .1.2 show/box heart note .1.6 idle/box .1 again', gabi: 'idle/- ~thumbs say:1.4 heart .1.4 l .0.6 r again' }, 1: { m: 'reach .0.4 idle/box say:1.6 ~thumbs .2 again', gabi: 'idle/- .1.2 ! cheer heart .0.8 clap .1.2 ~thumbs .1 again' } }
   },
   cof_gabi_sad_2b: {
-    view: { x: 420, z: 1.8 }, things: [thing('boxes', 'eg', 444, 141, { n: 8, high: 8, depth: 133 })], gabi: 'stand *90 @436,126 cheer/box .0.2 reach .0.15 @420,126 l reach .0.15 idle/box .0.1 r again', wichtig: 'r yell anger say:2 ~point .0.6 cross .1 again', m: '! .1.4 l sweat ~shrug .1 r ? .1 again',
+    view: { x: 420, z: 1.8 }, things: [thing('boxes', 'eg', PARCELS.x, PARCELS.y, { ...PARCELS, depth: 133 })], gabi: 'stand *90 @436,126 cheer/box .0.2 reach .0.15 @420,126 l reach .0.15 idle/box .0.1 r again', wichtig: 'r yell anger say:2 ~point .0.6 cross .1 again', m: '! .1.4 l sweat ~shrug .1 r ? .1 again',
     after: { 0: { m: 'cheer say:0.8 .0.8 *36 @446,143 r reach .0.6 idle/box =-20 .0.6 =0 reach/- .0.6 sweat idle/box .0.6 again', wichtig: '.0.8 anger yell say:2 ~point cross .2 again' }, 1: { m: '~cross say:1 *84 off:330,146', wichtig: '.1.4 ! yell anger say:2 ~kick .1 cross .2 again' } }
   },
   cof_gabi_sad_2c: {

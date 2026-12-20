@@ -142,9 +142,10 @@ export const STOREYS = {
     },
     items: [
       // the second east desk is the sick colleague's sit-stand desk (`riser`),
-      // which a trace draws going up and stuck (`piece`, render/marks.js)
+      // which a trace draws going up and stuck (`piece`, render/marks.js), and
+      // the first open-plan desk, whose monitor a trace turns on its stand
       ...['openSeat1', 'openSeat2', 'openSeat3', 'eastSeat1', 'eastSeat2'].flatMap((s, i) => [
-        { k: 'chair', x: P[s].x, y: P[s].y - 0.5 }, { k: 'desk', x: P[s].x, y: P[s].y + 0.5, prog: ['clerk1', 'clerk2', 'open3', 'east1', 'east2'][i], screen: ['#24324a', '#2f5f9e', '#0c0f14', '#24324a', '#3b4250'][i], mug: i === 1 ? '#c0392b' : null, ...(s === 'eastSeat2' ? { riser: true, piece: 'sitStandDesk' } : {}) }]),
+        { k: 'chair', x: P[s].x, y: P[s].y - 0.5 }, { k: 'desk', x: P[s].x, y: P[s].y + 0.5, prog: ['clerk1', 'clerk2', 'open3', 'east1', 'east2'][i], screen: ['#24324a', '#2f5f9e', '#0c0f14', '#24324a', '#3b4250'][i], mug: i === 1 ? '#c0392b' : null, ...(s === 'eastSeat2' ? { riser: true, piece: 'sitStandDesk' } : {}), ...(s === 'openSeat1' ? { piece: 'openDesk1' } : {}) }]),
       { k: 'copier', x: P.oldCopier.x - 16, y: P.oldCopier.y }, { k: 'sawhorse', x: P.renovation.x - 20, y: P.renovation.y + 8 }
     ],
     lamps: [[72, 'open_plan'], [232, 'open_plan'], [412, 'corridor'], [592, 'open_plan_east'], [712, 'open_plan_east']]
@@ -197,7 +198,7 @@ export const STOREYS = {
       // window the snack machine stands, art/fixtures.js)
       windowAt(208, ph); if (!gala) plantAt(142);
       patioView(R, ph); patioFrame(R); patioPane(R, PATIO.x); patioPane(R, PATIO.x + 14);
-      PANES.push({ x0: PATIO.x, x1: PATIO.x + PATIO.w, top: PATIO.top, bottom: PATIO.ground });
+      PANES.push({ x0: PATIO.x, x1: PATIO.x + PATIO.w, top: PATIO.top, bottom: PATIO.ground, over: [] });
       liftFrame(); stairDoor(); layerPlate(447, 2);
       // the alarm code, the one the events keep (GLOSSAR: 4711), on a note beside the panel
       alarmPad(495, 76); if (knows('alarm')) stickyNote(492, 63, ['4711']);

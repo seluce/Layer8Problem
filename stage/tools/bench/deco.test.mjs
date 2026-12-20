@@ -16,6 +16,7 @@ const own = {
   save() { saved.push([...at]); },
   restore() { at = saved.pop() || [0, 0]; },
   translate(x, y) { at = [at[0] + x, at[1] + y]; },
+  getTransform() { return { e: at[0], f: at[1] }; },
   scale() { throw new Error('a scaled painting is not recorded where it lands'); }
 };
 const ctx = new Proxy(own, { get: (o, k) => k in o ? o[k] : (k === 'createImageData' || k === 'getImageData' ? (w, h) => ({ data: new Uint8ClampedArray(Math.max(1, w * h * 4)) }) : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop: noop }) : k === 'measureText' ? () => ({ width: 0 }) : noop), set: (o, k, v) => { o[k] = v; return true; } });
@@ -146,6 +147,51 @@ check('every poster is as wide as its words, in both languages', () => {
     const s = t.match(new RegExp(`'${key.replace('.', '\\.')}': "([^"]*)"`))[1];
     assert.ok(signWidth(s) - 1 <= w - 2, `${key}: "${s}" takes ${signWidth(s) - 1} of ${w - 2}`);
   }
+});
+
+// ---------- the rain on the glass ----------
+// It runs down the outside, so whatever stands inside in front of a window
+// stands in front of the rain too: the cactus on the kitchen's sill, the
+// anteroom's cabinet before its window, the gold frame over the board's.
+const ROOMS = await import('../../src/art/rooms.js');
+const { GLASS } = await import('../../src/art/building.js');
+const { RAIN_ON_GLASS, rainOnGlass, streakOnGlass } = await import('../../src/render/house.js');
+const { FIXTURE_DEPTH } = await import('../../src/render/fixtures.js');
+const { DEPTH } = await import('../../src/render/marks.js');
+const panesOf = f => {
+  record(() => { ROOMS.PANES.length = 0; STOREYS[f].paint('day'); for (const [x] of STOREYS[f].lamps) lampHousing(x - 32); paintDeco(f); });
+  return ROOMS.takePanes();
+};
+const IN_FRONT = [['og5', 236, 84, 'the anteroom\'s cabinet'], ['og5', 655, 70, 'the gold frame'], ['og2', 251, 84, 'the cactus on the kitchen\'s sill']];
+check('what stands inside before a window is known to its pane', () => {
+  record(() => ROOMS.drawBackground(600));
+  const glass = { og2: ROOMS.IT_GLASS, og5: panesOf('og5') };
+  const missed = IN_FRONT.filter(([f, x, y]) => { const q = glass[f].find(p => !p.open && x >= p.x0 && x < p.x1 && y >= p.top && y < p.bottom); return !q || !ROOMS.behindPane(q, x, y); });
+  assert.deepEqual(missed.map(m => m[3]), []);
+  assert.equal(ROOMS.PANES.length, 0, 'the collecting ends with the floor');
+});
+check('the rain runs down the glass and behind them, on every floor', () => {
+  const bad = [];
+  let wet = 0;
+  for (const f of Object.keys(STOREYS)) {
+    GLASS[f] = panesOf(f);
+    for (const t of [0, 0.37, 1.1, 2.9, 5.3]) for (const r of record(() => rainOnGlass(f, t))) {
+      const q = GLASS[f].find(p => !p.open && r.x >= p.x0 && r.x < p.x1 && r.y >= p.top && r.y < p.bottom);
+      if (!q) continue;
+      wet++;
+      for (let y = r.y; y < r.y + r.h; y++) if (ROOMS.behindPane(q, r.x, y)) bad.push(`${f} ${r.x},${y}`);
+    }
+  }
+  assert.ok(wet > 100, `${wet} drops on the glass`);
+  assert.deepEqual([...new Set(bad)].slice(0, 8), []);
+});
+check('the IT floor\'s rain goes the same way, and on a floor the glass is drawn first', () => {
+  const live = fs.readFileSync(new URL('../../src/render/live.js', import.meta.url), 'utf8');
+  assert.match(live, /for \(const q of IT_GLASS\)[^\n]*streakOnGlass\(/);
+  assert.ok(RAIN_ON_GLASS < FIXTURE_DEPTH && RAIN_ON_GLASS < DEPTH.cover && RAIN_ON_GLASS < DEPTH.wall, `${RAIN_ON_GLASS}`);
+  // a streak over the cactus leaves it out
+  const q = ROOMS.IT_GLASS[0], out = record(() => streakOnGlass(q, 251, 80, 3));
+  assert.deepEqual(out, []);
 });
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
