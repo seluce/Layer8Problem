@@ -210,7 +210,7 @@ export const LEFTOVERS = {
   lastCup: {
     spots: ['worktopRight', 'right'],
     layer: 'wall',
-    yields: ['descaleSign'],
+    yields: ['descaleSign', 'kalkSign'],
     draw(x, y, t) { asScript('pic', { p: 'kettle', y: 101 }, x + 10, t); },
   },
   // Chantal's oily beans: the grinder glued after four cups, the brown run
@@ -333,7 +333,7 @@ export const LEFTOVERS = {
     layer: 'item',
     depth: 0.7,
     fillsTable: true,
-    yields: ['cakeTrayEmpty', 'zucchiniCake'],
+    yields: ['cakeTrayEmpty', 'zucchiniCake', 'mettigel'],
     draw(x, y, t, m) {
       const top = hooks.tableSurface?.();
       if (top == null) return;
@@ -427,6 +427,58 @@ export const LEFTOVERS = {
       lrect(L - 13, 109, 5, 2, '#0b0f12');
     },
   },
+  // the machine dead of its scale and Müller's paper on the tiles beside it,
+  // where the scene hangs it: 'DEFEKT - Techniker informiert'
+  // (cof_entkalken_2b). Nobody is
+  kalkSign: {
+    spots: ['right'],
+    layer: 'wall',
+    unplugs: true,
+    draw(x, y, t) { asScript('sign', { y: 90, text: ['DEFEKT', 'BROKEN'], col: '#b3261e' }, x + 26, t); },
+  },
+  // Frau Elster's Mettigel, left to the heat (lunch_mettigel): on the table
+  // where the scene has it until the evening, and the flies have found it
+  mettigel: {
+    spots: ['tray'],
+    layer: 'item',
+    depth: 0.7,
+    fillsTable: true,
+    draw(x, y, t) {
+      const top = hooks.tableSurface?.();
+      if (top == null) return;
+      asScript('pic', { p: 'igel', y: top }, x - 25, t);
+      for (let i = 0; i < 3; i++) lrect(x - 18 + Math.round(Math.sin(t * (1.7 + i * 0.6) + i * 2) * 7), top - 8 + Math.round(Math.cos(t * (2.3 + i * 0.4) + i) * 2), 1, 1, '#1a1d22');
+    },
+  },
+  // the consultant's first result, the meeting walked past (sq_berater_3):
+  // 'Transformationsprojekt: erste Ergebnisse folgen.' Three circles and the
+  // lines to come, on the tiles beside the microwave, where the chrome machine
+  // stands while it is there
+  transformNotice: {
+    spots: ['beside'],
+    layer: 'wall',
+    yields: ['chromeMachine'],
+    draw(x) {
+      const L = x - 4;
+      lrect(L, 83, 13, 16, INK); lrect(L + 1, 84, 11, 14, '#f4f4ef'); lrect(L + 1, 84, 11, 2, '#2f5fa8');
+      for (const [cx, cy, c] of [[L + 3, 88, '#2f5fa8'], [L + 6, 88, '#c0392b'], [L + 4, 90, '#2f7a45']]) { lrect(cx, cy, 3, 1, c); lrect(cx, cy + 2, 3, 1, c); lrect(cx - 1, cy + 1, 1, 1, c); lrect(cx + 3, cy + 1, 1, 1, c); }
+      lrect(L + 2, 94, 9, 1, '#9aa3ad'); lrect(L + 2, 96, 7, 1, '#9aa3ad');
+      lrect(L + 5, 82, 3, 2, 'rgba(230,232,220,0.85)');
+    },
+  },
+  // Bernd's throne of copy paper stormed (cof_sugar_2b): the reams where it
+  // came down, and the sugar the colleagues missed all over the kitchen;
+  // flat on the floor, so whoever comes by walks over it
+  throneDown: {
+    spots: ['heap'],
+    layer: 'floor',
+    draw(x) {
+      const ream = (rx, ry) => { lrect(rx, ry, 17, 5, INK); lrect(rx + 1, ry + 1, 15, 3, '#f1eee4'); lrect(rx + 1, ry + 3, 15, 1, '#cfc9b8'); lrect(rx + 5, ry + 2, 6, 1, '#5aa9ff'); };
+      ream(x - 13, 131); ream(x + 4, 133); ream(x - 5, 127); ream(x + 18, 138); ream(x - 22, 139);
+      for (const [i, [dx, dy]] of [[-41, 144], [-40, 141], [-30, 137], [-20, 144], [-8, 144], [-2, 126], [12, 130], [20, 144], [28, 129], [34, 136], [-34, 136], [38, 142]].entries()) lrect(x + dx, dy, 2, 1, ['#f4f4ef', '#a8743a', '#f49ac8', '#f4f4ef'][i % 4]);
+      for (const [dx, dy] of [[-28, 141], [10, 128], [-36, 139]]) lrect(x + dx, dy, 4, 1, '#fbfbf6');
+    },
+  },
   // ---------- the server room ----------
   // three racks fewer: their outline on the floor, the cables that went into
   // them, and a number on the wall for each
@@ -512,6 +564,7 @@ export const LEFTOVERS = {
   newBox: {
     spots: ['removal'],
     layer: 'item',
+    stands: true,
     depth: 5,
     draw(x) {
       const y = 123;

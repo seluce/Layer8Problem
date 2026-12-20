@@ -86,7 +86,7 @@ export const ACTS_BOSSFIGHTS = {
     play: { mueller: [['emote', '!', 2], ['speed', 50], ['to', 556, 127], ['face', -1], ['pose', 'push'], ['wait', 1.6], ['pose', 'yell'], ['say', 1.6], ['pose', 'push'], ['wait', 1.6], ['pose', 'scratch'], ['wait', 1.4], ['again']] },
     after: {
       0: { things: [thing('shards', 'ug', 540, 92, { late: 1, depth: 140 })], play: { mueller: [['to', 556, 127], ['face', -1], ['pose', 'kick', 'hammer'], ['wait', 1.4], ['pose', 'idle', null], ['wait', 0.6], ['to', 512, 128], ['gest', 'cheer', 2.4]] } },
-      1: { things: [thing('shards', 'ug', 540, 92, { late: 0.8, depth: 140 })], play: { mueller: [['to', 560, 127], ['speed', 90], ['to', 546, 127], ['emote', 'anger', 3], ['wait', 0.8], ['speed', 26], ['to', 512, 128], ['pose', 'cross']] } },
+      1: { things: [thing('shards', 'ug', 540, 92, { late: 0.8, depth: 140 })], play: { mueller: [['to', 560, 127], ['speed', 90], ['to', 546, 127], ['wear', 'armCut'], ['emote', 'anger', 3], ['wait', 0.8], ['speed', 26], ['to', 512, 128], ['pose', 'cross']] } },
       2: { play: { mueller: [['to', 556, 127], ['face', -1], ['pose', 'tinker'], ['wait', 3], ['pose', 'idle', null], ['to', 512, 128], ['gest', 'cheer', 2.4]] } }
     }
   },

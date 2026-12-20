@@ -143,7 +143,7 @@ export const ACTS_RACKS_MORE = worded({
   srv_spilled_screws_2a: {
     things: [thing('crumbs', 'ug', 658, 141, { w: 34 }), 'fluff@ug:676,141,142', 'fluff@ug:646,142,143'], m: 'r show/fluff ! .0.8 shiver .0.5 push/- .0.4 look sad .0.6 wash .0.5 again',
     after: {
-      0: { m: 'r wash .0.8 +stain idle .0.5 look .0.6 cross note .1 ~thumbs' },
+      0: { m: 'r wash .0.8 +grease idle .0.5 look .0.6 cross note .1 ~thumbs' },
       1: { line: null, shots: ['washroom:60,112,2+0.4-9'], extras: { me: 'mueller@washroom:45,124>', a: 'clerk2@washroom:69,124> wash' }, m: 'hide', me: 'r wash/- .3 look .0.5 wash .2 show .0.6 note', a: 'wash .0.8 l look ! .0.6 *30 =26 look ... .1.2 wash .1' }
     }
   },

@@ -1888,6 +1888,7 @@ export const THINGS = {
   // none that day and an empty tray waits for the day after
   zucchiniCake: {
     spots: ['tray'],
+    yields: ['mettigel'],
     layer: 'item',
     depth: 0.7,
     fillsTable: true,

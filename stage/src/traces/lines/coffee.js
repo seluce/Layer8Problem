@@ -74,12 +74,13 @@ export const MARKS_COFFEE = {
   // Müller on the kitchen floor popping bubble wrap: the sheet left where he
   // sat, for the day
   path_machine_confused: { thing: 'bubbleWrap', at: 'coffee', days: 0 },
+  // the decaf notice on the [0] path: up through the group staring at it in
+  // cof_deka_2 until the pilot's end, whose scene finds only a corner of its
+  // foil (staging cof_deka_3 replaces it)
+  cof_deka_brav: { thing: 'clearHead', at: 'coffee', dx: -26, until: ['cof_deka_3'] },
   // real coffee stashed in the server room for the week without caffeine: the
   // French press behind the spare parts crates and the tin that says screws,
   // until the interim report praises IT for working without it
-  // the decaf notice on the [0] path: up until the pilot's end, whose scene
-  // finds only a corner of its foil (staging cof_deka_3 replaces it)
-  cof_deka_brav: { thing: 'clearHead', at: 'coffee', dx: -26, until: ['cof_deka_3'] },
   cof_deka_geheim: { thing: 'pressStash', at: 'cooling', fate: { cof_deka_4: { 0: 'stays', 1: 'gone', 2: 'stays' } } },
 
   // ---- Müller's desk and the doorway: what lands there in a follow-up ----

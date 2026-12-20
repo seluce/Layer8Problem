@@ -269,10 +269,11 @@ export const segment = (x0, y0, x1, y1) => {
   for (let i = 0; i <= n; i++) pts.push([Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n)]);
   return pts;
 };
-/** The arm's pixels from shoulder to hand, through the elbow. */
+/** The arm's pixels from shoulder to hand, through the elbow, which is the
+ *  list's `elbow`-th. */
 export function armPoints(sx, sy, hx, hy, elbow = null) {
   const [ex, ey] = elbow || elbowOf(sx, sy, hx, hy), a = segment(sx, sy, Math.round(ex), Math.round(ey));
-  return a.concat(segment(...a[a.length - 1], hx, hy).slice(1));
+  return Object.assign(a.concat(segment(...a[a.length - 1], hx, hy).slice(1)), { elbow: a.length - 1 });
 }
 // The near sleeve catches the light. Where the arm lies on the body it casts a
 // shadow behind and below it, in the body's own colour darkened; against the
@@ -733,11 +734,15 @@ export function drawChar(c, t) {
       for (const [g, left, top] of sheets) { const ch = g[py - top]?.[px - left]; if (ch && ch !== '.' && pal[ch]) return ch === 'O' ? null : pal[ch]; }
       return null;
     };
-    arm(near, sh, hx, hy, mix(pal.arm, '#ffffff', SLEEVE_LIGHT), hand, under, arms.elbow && [near + arms.elbow[0], sh + arms.elbow[1]]);
+    const elbow = arms.elbow && [near + arms.elbow[0], sh + arms.elbow[1]];
+    arm(near, sh, hx, hy, mix(pal.arm, '#ffffff', SLEEVE_LIGHT), hand, under, elbow);
     const inHand = arms.prop || (moving ? null : scriptedProp(c));
     if (inHand) prop(inHand, hx, hy, skin);
     c.mug = [FL ? 2 * CX - hx - 4 : hx + 3, hy - 3];
-  }
+    // where the near arm lies, shoulder to hand, for what is worn on it (a
+    // bandage, render/marks.js), in the figure's own frame like the rest
+    c.nearArm = armPoints(near, sh, hx, hy, elbow);
+  } else c.nearArm = null;
   hooks.decoChar?.(c, crawls ? x - 5 : x, Y, U, hl, ht, t);
   c.head = [crawls ? x + (c.dir < 0 ? -6 : 6) : x, ht];
   mirror(CX, false);

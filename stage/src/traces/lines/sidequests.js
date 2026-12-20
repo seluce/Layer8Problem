@@ -117,8 +117,12 @@ export const MARKS_SIDEQUESTS = {
   // the consultant's headphones pocketed: worn through the afternoon until
   // she stands at his desk
   path_kopfhoerer_behalten: { who: 'mueller', wears: 'headphones', fate: { sq_kopfhoerer_fund_2a: { 0: 'evening', 1: 'gone', 2: 'evening' } } },
-  // the cake grabbed with the bare hand: cream on him for the day
+  // the printer printing black on, its ink dripping: 'Bitte warten Sie auf
+  // Rückruf ... Die schwarzen Seiten kommen weiter', until the callback
   path_service_cloud_wait: { thing: 'cloudPages', at: 'printer', days: 1, fate: { sq_service_cloud_2a: { 0: 'evening', 1: 'evening', 2: 'evening' } } },
+  // the orgone tray under the monitor: 'Der Monitor steht jetzt vier
+  // Zentimeter höher'; it stays there
   orgone_desk: { thing: 'orgoneTray', at: 'muellerSeat', keeps: true },
+  // the cake grabbed with the bare hand: cream on him for the day
   path_cake_sugar: { who: 'mueller', wears: 'cream', fate: { sq_cake_2a: { 0: 'evening', 1: 'evening' } } },
 };

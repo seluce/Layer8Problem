@@ -49,6 +49,8 @@ export const THING_BLOCKS = {
   'mergerJunk@og2:itDoorIn@0+': [[544, 567, 128, 134.5], [569, 586, 128, 134.5]],
   'milkPallets@eg:waiting@-38': [[461, 487, 154, 160.5], [488, 514, 154, 160.5]],
   'milkPallets@eg:waiting@-38+': [[461, 487, 154, 160.5], [488, 514, 154, 160.5]],
+  'newBox@og2:kdoor@9': [[301, 315, 117, 123.5]],
+  'newBox@og2:kdoor@9+': [[301, 315, 117, 123.5]],
   'ringLight@og3:openSeat2@50': [[156, 170, 126, 132.5]],
   'ringLight@og3:openSeat2@50+': [[156, 170, 126, 132.5]],
   'siteHeater@eg:waiting@0': [[489, 509, 132, 138.5]],

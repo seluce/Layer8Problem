@@ -113,7 +113,7 @@ export const ACTS_REPUTATION = worded({
   rep_kevin_nemesis_2a: {
     view: { x: 636, z: 1.6 }, m: 'r =2 .0.25 =-2 .0.25 ! =2 .0.25 =0 ? .0.6 anger push .0.4 idle .0.4 again', kevin: 'r phoneup/phone say:1 note .1.2 again',
     after: {
-      0: { things: [thing('snippets', 'og2', 682, 128, { w: 14, n: 8, inks: ['#3f5157', '#313f44'], late: 0.8, depth: 131 })], m: '=3 .0.3 =-3 .0.3 stand yell ! .0.4 *104 @560,138 hide', kevin: 'phoneup/phone .1.4 ! cheer l *110 @546,138 hide' },
+      0: { things: [thing('snippets', 'og2', 682, 128, { w: 14, n: 8, inks: ['#3f5157', '#313f44'], late: 0.8, depth: 131 })], m: '=3 .0.3 =-3 .0.3 stand +torn yell ! .0.4 *104 @560,138 hide', kevin: 'phoneup/phone .1.4 ! cheer l *110 @546,138 hide' },
       1: { m: 'clap cheer note .1 ~thumbs say:1 .0.6 tinker .1 stand heart .1', kevin: '.1 ... idle/phone .0.8 ? .0.6 *34 @664,134 r tinker/bottle .1.2 idle/- ~thumbs .1' },
       2: { m: 'cross .1.4 look .1.2 idea .0.8 note l look .1.2 r again', kevin: 'phoneup/phone .1 idle/phone .0.8 cheer note r .1 l *24 @546,138 hide' }
     }

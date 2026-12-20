@@ -261,7 +261,50 @@ export function keyprint(hl, ht) {
   put(hl + 5, ht + 8, 5, 3, 'rgba(214,120,104,0.55)');
   for (const dx of [6, 8]) put(hl + dx, ht + 8, 1, 3, 'rgba(150,52,44,0.6)');
 }
-export const WEARS = { headphones, plaster, stain, coffeeStain, ink, tonerRims, scarf, polar, tonerFace, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin, sweaty, stiff, keyprint };
+// What is worn on the near arm follows it (art/figures.js keeps its pixels,
+// shoulder to hand, as c.nearArm, and which of them is the elbow): the hand
+// is its last two. At the desk the forearm and the elbow lie under the
+// desk's top (Müller's starts a pixel past his elbow); what is just above the
+// elbow stays in sight, sitting and walking.
+const atElbow = c => { const a = c?.nearArm; return a && a.elbow >= 3 ? a.slice(a.elbow - 3, a.elbow) : null; };
+// the elbow through the glass of the server room door ('Scheibe mit dem
+// Ellbogen rammen ... Dein Arm blutet und pocht wie wild'): the sleeve red
+// there while the scene plays it, then the gauze round it for the day
+export function armCut(hl, ht, x, U, t, c) {
+  const e = atElbow(c); if (!e) return;
+  for (const [i, [px, py]] of e.entries()) put(px, py, 2, 2, i % 2 ? '#9a2a22' : '#c0392b');
+  put(e[1][0], e[1][1], 1, 1, '#e7b48f');
+}
+export function armWrap(hl, ht, x, U, t, c) {
+  const e = atElbow(c); if (!e) return;
+  for (const [i, [px, py]] of e.entries()) put(px, py, 2, 2, i % 2 ? '#dcd8cc' : '#f4f1ea');
+  put(e[1][0] + 1, e[1][1], 1, 1, '#c0392b');
+}
+// Kevin's finger, caught by the fan without its guard and taped up by
+// Müller: the tip of the hand in white, a spot come through
+export function fingerWrap(hl, ht, x, U, t, c) {
+  const a = c?.nearArm; if (!a) return;
+  const [px, py] = a[a.length - 1]; put(px, py, 2, 2, '#f4f1ea'); put(px + 1, py + 1, 1, 1, '#d24a3c');
+}
+// the raised floor's black wiped off on the trousers: 'Du siehst jetzt aus
+// wie ein KFZ-Mechaniker' - down the thigh standing, along the lap seated,
+// behind the hanging hand
+export function grease(hl, ht, x, U, t, c) {
+  const G = '#121316', F = '#8a8f96';
+  if (c?.sit) { put(x - 2, U - 13, 2, 1, G); put(x - 1, U - 12, 2, 1, G); put(x + 2, U - 13, 2, 1, G); put(x + 3, U - 12, 2, 1, G); put(x + 5, U - 13, 1, 1, F); }
+  else { put(x - 3, U - 10, 2, 1, G); put(x - 3, U - 9, 3, 1, G); put(x - 2, U - 8, 2, 1, G); put(x, U - 7, 2, 1, G); put(x + 1, U - 6, 1, 1, G); put(x - 1, U - 5, 1, 1, F); }
+}
+// the seat of the trousers left on the glued chair: 'Ratsch. Deine Hose reißt
+// am Hintern auf' - white shorts with red dots through the tear, at the back
+export function torn(hl, ht, x, U, t, c) {
+  const B = '#f1f1ea', R = '#d94141';
+  if (c?.sit) { put(x - 4, U - 13, 2, 2, B); put(x - 3, U - 13, 1, 1, R); }
+  else { put(x - 4, U - 10, 2, 3, B); put(x - 4, U - 9, 1, 1, R); put(x - 3, U - 10, 1, 1, R); put(x - 2, U - 9, 1, 1, '#2c3530'); }
+}
+// Müller's jacket handed on to Kevin over his hoodie, the yoghurt from the
+// inside pocket come through in pink ('Er trägt sie trotzdem weiter, aus Stolz')
+export function yogJacket(hl, ht, x, U, t, c) { jacket(hl, ht, x, U); put(x + 4, U - 15, 2, 2, '#f2b8c6'); put(x + 5, U - 13, 1, 1, '#f2b8c6'); }
+export const WEARS = { headphones, plaster, stain, coffeeStain, ink, tonerRims, scarf, polar, tonerFace, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin, sweaty, stiff, keyprint, armCut, armWrap, fingerWrap, grease, torn, yogJacket };
 /** What changes how a person walks rather than how they look (art/figures.js, sim/loop.js). */
 export const GAITS = { stiff: 'stiff' };
 
@@ -274,5 +317,5 @@ export const marks_draw = {
     for (let i = items.length; i--;) if (gone.has(items[i].piece)) items.splice(i, 1);
   },
   // what a played scene puts on somebody (sim/acts.js, `wear`) goes over what the day has them in
-  deco(c, x, Y, U, hl, ht, t) { const on = c.donned || c.wear; if (on && WEARS[on]) WEARS[on](hl, ht, x, U, t); },
+  deco(c, x, Y, U, hl, ht, t) { const on = c.donned || c.wear; if (on && WEARS[on]) WEARS[on](hl, ht, x, U, t, c); },
 };

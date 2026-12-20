@@ -499,7 +499,7 @@ export const ACTS_RACKS = worded({
     things: [{ ...FANRACK, open: true }, thing('snippets', 'ug', 632, 141, { w: 12, n: 8, inks: ['#c0392b', '#e0453a'] })], kevin: 'r sad shiver .0.6 show sad yell .0.6 shiver .0.6 say:0.8 again', m: 'l ! .0.6 look .0.6 shiver sweat .0.8 again',
     after: {
       0: { m: 'l ~cross say:1.2 show/towel .0.5 push/towel .0.4 idle/- ~shrug', kevin: '? sad .1.6 reach/towel .0.4 wash/towel sad .0.8 l *22 @552,138 hide' },
-      1: { things: [{ ...FANRACK, open: true }, 'firstaid@ug:630,142,143'], m: 'l kneel reach .0.5 tinker/tape .1.4 sweat say:0.8 tinker/tape .0.8 heart', kevin: 'huddle sad show .1 shiver .0.8 idle .0.8 nod sad .0.6 ~thumbs' }
+      1: { things: [{ ...FANRACK, open: true }, 'firstaid@ug:630,142,143'], m: 'l kneel reach .0.5 tinker/tape .1.4 sweat say:0.8 tinker/tape .0.8 heart', kevin: 'huddle sad show .1 shiver .0.8 idle .0.8 +fingerWrap nod sad .0.6 ~thumbs' }
     }
   },
   // ---------- the door that sticks ----------

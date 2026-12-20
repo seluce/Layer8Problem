@@ -11,8 +11,8 @@
 //                   second one in the same way
 //   who, wears      something about a person, as in the flag lines
 //   who, does       something a person does about it (sim/noticing.js)
-// and, for the things alone, `days`, and `closed` for one its own scene plays:
-// it stands there once that has closed. `from: 1` is for what the text has
+// and, for the things alone, `days`; `closed` is for one its own scene plays,
+// a thing or what is worn: it stands there once that has closed. `from: 1` is for what the text has
 // come only the next morning: it does not stand on the day of the answer.
 // `wait` is for what it has come later that day, in minutes after the answer
 // ('Zwei Stunden später steht auf dem Flur ein neuer Karton'); a day taken
@@ -55,8 +55,9 @@ export const MARK_DAYS = {
   ventTrap: { by: [['srv_marder_4', 0]], closed: true, thing: 'ventTrap', at: 'rackFront', dx: 14 },
   // the power nap in the server room: 'mit Tastatur-Abdruck im Gesicht'
   keyprint: { by: [['lunch_sleep', 0]], who: 'mueller', wears: 'keyprint' },
-  // back from the döner shop: 'die Kollegen rümpfen die Nase'
-  garlic: { by: [['lunch_vegan', 0], ['lunch_doener', 1], ['lunch_microwave_war', 0]], who: 'mueller', does: 'garlic' },
+  // back from the döner shop: 'die Kollegen rümpfen die Nase'; or the yoghurt
+  // zipped into the jacket: 'Kollegen halten beim Vorbeigehen unauffällig die Luft an'
+  garlic: { by: [['lunch_vegan', 0], ['lunch_doener', 1], ['lunch_microwave_war', 0], ['cof_elster_razzia_2c', 0]], who: 'mueller', does: 'garlic' },
   // ---------- the house in another state, or something standing about ----------
   // 'Ersatz kommt in 6-8 Wochen aus Übersee': the empty place, all week
   printerGone: { by: [['sq_printer_2a', 0]], thing: 'noPrinter', at: 'printer', days: 4 },
@@ -122,6 +123,15 @@ export const MARK_DAYS = {
   sensorTape: { by: [['cof_kaffeetrick_schlange', 0]], closed: true, thing: 'sensorTape', at: 'coffee', days: 4 },
   // the second tin, 'IT-Notfallkasse': it has its ups and downs
   emergencyTin: { by: [['cof_kaffeekasse_2a', 1]], thing: 'emergencyTin', at: 'coffee', days: 4 },
+  // the machine dead of its scale: 'DEFEKT - Techniker informiert', and no
+  // technician is; till the next scene there
+  kalkDead: { by: [['cof_entkalken_2b', 0]], closed: true, thing: 'kalkSign', at: 'coffee', untilScene: true },
+  // the Mettigel left alone: 'die tickende biologische Zeitbombe'
+  mettigel: { by: [['lunch_mettigel', 0]], closed: true, thing: 'mettigel', at: 'ktable' },
+  // the throne stormed: 'Zuckerpäckchen regnen wie Konfetti durch das Büro'
+  throneDown: { by: [['cof_sugar_2b', 0]], closed: true, thing: 'throneDown', at: 'bin' },
+  // the consultant walked past: 'Später hängt in der Teeküche ein Aushang'
+  transformNotice: { by: [['sq_berater_3', 1]], wait: 60, thing: 'transformNotice', at: 'micro', dx: 30, days: 4 },
   // the pipe taped: 'Das Provisorium wird hier die nächsten 10 Jahre bleiben'
   tapedPipe: { by: [['boss_water_leak', 2]], closed: true, thing: 'tapedPipe', at: 'sink', days: 4 },
   // Frau Elster's list stays on the fridge: Müller's name struck or not
@@ -137,19 +147,50 @@ export const MARK_DAYS = {
   // the others, all day; or the pineapple taken to his office for the week
   basketRaided: { by: [['sq_obstkorb_1', 0]], closed: true, thing: 'fruitBasket', at: 'ktable' },
   trophyPineapple: { by: [['sq_obstkorb_1', 1]], thing: 'trophyPineapple', at: 'muellerSeat', days: 4 },
-  // the toy Lambo bought off Kevin, on the desk
+  // Dr. Wichtig's invoices with his post-it, pushed onto Kevin's desk: 'Er wird
+  // es nicht merken, bis es zu spät ist'
   kevinPile: { by: [['cof_ceo_trap_2a', 0]], closed: true, thing: 'kevinPile', at: 'kevinSeat' },
+  // the box carried to the container: 'Zwei Stunden später steht auf dem Flur
+  // ein neuer Karton. Darauf: NICHT WEGWERFEN'
   newBox: { by: [['sq_moving_box', 0]], wait: 120, thing: 'newBox', at: 'kdoor', dx: 9, days: 4 },
+  // the laminated notice at the kitchen door, and the camera it announces
   milkNotice: { by: [['cof_milk_2c', '*']], closed: true, thing: 'milkNotice', at: 'kdoor', days: 4 },
+  // the door kicked in: 'Das Schloss bricht. Die Tür ist offen, aber der Rahmen
+  // ist hin'; the floor has no door leaf there, the post shows it
   splitPost: { by: [['srv_egon_stash_2c', 0]], thing: 'splitPost', at: 'itdoor' },
+  // the corridor smelling of campfire: 'Einen Ventilator aufstellen'
   hallFan: { by: [['sq_smoke_2b', 1]], closed: true, thing: 'hallFan', at: 'board', dx: 10 },
+  // the bin locked by Egon: 'Du kippst deinen Papiermüll trotzig vor die Tür'
   paperHeap: { by: [['srv_acid_2c', 0]], closed: true, thing: 'paperHeap', at: 'itDoorOut' },
+  // the toy Lambo bought off Kevin, on the desk
   toyLambo: { by: [['srv_crypto_miner_2a', 2]], closed: true, thing: 'toyLambo', at: 'muellerSeat', days: 4 },
   // the boss's call about the printer in the corridor, whatever it is called:
   // nobody in any of the three answers sees to it
   sootPrinter: { by: [['call_boss_wording', '*']], thing: 'sootPrinter', at: 'printer' },
   // an hour on hold: the teeth in the edge of the desk, 'Als Mahnmal'
   biteMark: { by: [['call_waiting_hell', 0]], thing: 'biteMark', at: 'muellerSeat', days: 4 },
+  // ---------- what the IT floor's people wear for the rest of the day (20.12.2026) ----------
+  // Each scene puts it on where its text does, and the day keeps it from
+  // when the scene has closed (`closed`).
+  // the elbow through the glass: 'Dein Arm blutet und pocht wie wild'
+  armWrap: { by: [['boss_skynet_lock', 1]], closed: true, who: 'mueller', wears: 'armWrap' },
+  // Kevin's finger caught by the fan: 'Es blutet wie Sau. Du verarztest ihn'
+  kevinFinger: { by: [['srv_cable_mess_2b', 1]], closed: true, who: 'kevin', wears: 'fingerWrap' },
+  // the dirt of the raised floor: 'Einfach an der Hose abwischen'
+  greasy: { by: [['srv_spilled_screws_2a', 0]], closed: true, who: 'mueller', wears: 'grease' },
+  // the toner shaken: 'Du siehst aus wie ein Schornsteinfeger aus dem 19. Jahrhundert'
+  tonerSoot: { by: [['sq_package_open_2b', 1]], closed: true, who: 'mueller', wears: 'soot' },
+  // made unpaid fire officer: 'Du ziehst die Weste an. Du fühlst die Macht'
+  fireVest: { by: [['sq_fire_drill_2a', 0]], closed: true, who: 'mueller', wears: 'vest' },
+  // Chantal's makeover, 'Team Love', and her polo for the client meeting:
+  // 'Du siehst schrecklich aus, aber sie ist glücklich'
+  teamLove: { by: [['rep_chantal_nemesis_2c', 2]], closed: true, who: 'mueller', wears: 'pinkpolo' },
+  innovator: { by: [['rep_chantal_filler_good_2', 0]], closed: true, who: 'mueller', wears: 'greenpolo' },
+  // glued to the chair: 'Deine Hose reißt am Hintern auf'
+  tornSeat: { by: [['rep_kevin_nemesis_2a', 0]], closed: true, who: 'mueller', wears: 'torn' },
+  // the jacket with the yoghurt in it, handed on: 'Kevin strahlt und zieht sie
+  // sofort an' - he comes for it in the scene with it on
+  kevinJacket: { by: [['cof_elster_razzia_2c', 1]], who: 'kevin', wears: 'yogJacket' },
 };
 // The gala's messes: what an answer leaves until the lights go. All of them
 // stand, however many, where a room else has its share (traces/marks.js)

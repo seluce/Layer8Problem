@@ -215,7 +215,8 @@ check('every day\'s line names answers the game has, and is a thing at a place o
       if (!!l.wears === !!l.does) bad.push(`${f}: wears or does, one of them`);
       if (l.wears && !WEARS[l.wears]) bad.push(`${f}: cannot wear ${l.wears}`);
       if (l.also) bad.push(`${f}: also is for a thing's line`);
-      if (l.days !== undefined || l.closed !== undefined) bad.push(`${f}: days and closed are for a thing's line`);
+      // what is worn may wait for the scene that puts it on; a deed may not
+      if (l.days !== undefined || (l.closed !== undefined && !l.wears)) bad.push(`${f}: days are for a thing's line, closed for a thing's or what is worn`);
     }
   }
   assert.ok(Object.keys(MARK_DAYS).length, 'the bench has a day\'s line');
@@ -989,7 +990,7 @@ check('a room\'s limit is its own: the rooms of other floors are not counted', (
 }));
 
 // ---------- what stands for days without a flag, and the house in another state ----------
-const LONG = Object.keys(MARK_DAYS).filter(f => MARK_DAYS[f].days), BRIEF = Object.keys(MARK_DAYS).filter(f => MARK_DAYS[f].thing && !MARK_DAYS[f].days);
+const LONG = Object.keys(MARK_DAYS).filter(f => MARK_DAYS[f].days), BRIEF = Object.keys(MARK_DAYS).filter(f => (MARK_DAYS[f].thing || MARK_DAYS[f].wears) && !MARK_DAYS[f].days);
 const keyOf = l => { const [id, k] = l.by[0]; return [id, k === '*' ? answers(EVENTS[id])[0] : k]; };
 // a line that waits (`wait`), as if its minutes had passed since the answer
 const waited = f => { const w = MARK_DAYS[f]?.wait; if (w && MK.MARKS.today[f] != null) MK.MARKS.today[f] = env.time - w; };
