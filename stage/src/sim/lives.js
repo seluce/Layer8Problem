@@ -147,12 +147,28 @@ function startTrip(id, life, w) {
   // `often`: on what share of the days a trip happens at all, rolled once a day
   const d = pick(id, life.trips.filter(d => openNow(id, d) && (LIFE.today[`${id}:${d.name}`] ??= lifeDice() < (d.often ?? 1)) && (!d.place || spotFree(d.place, id))));
   if (!d || lifeDice() > TRIP.chance) return false;
-  const way = STAIR_PEOPLE.has(id) ? 'stairs' : 'elev';
-  if (!run(w.p, [['stand'], ['prop', null], ['go', way], [`${way}In`]], 'everyday')) return false;
+  if (!leave(id, w)) return false;
   LIFE.trip = { id, d, state: 'leaving', since: LIFE.clock };
-  LIFE.lastTrip = env.time;
   LIFE.done[`${id}:${d.name}`] = env.time;
   LIFE.log.push([LIFE.clock, id, d.name, env.time]);
+  return true;
+}
+function leave(id, w) {
+  const way = STAIR_PEOPLE.has(id) ? 'stairs' : 'elev';
+  if (!run(w.p, [['stand'], ['prop', null], ['go', way], [`${way}In`]], 'everyday')) return false;
+  LIFE.lastTrip = env.time;
+  return true;
+}
+/** A trip a day's line asks for (sim/noticing.js: Kevin on the treadmills
+ *  after rep_ceo_story_2c). A `go` of the IT floor's own knows the IT floor
+ *  alone, so whatever takes one of them to another floor goes this way. The
+ *  deed's own clock decides, so no dice and no gap; and it is no habit of
+ *  theirs: no look of the camera, nothing for the notebook to have watched.
+ *  `d` is { floor, place, steps } with the steps drawn already. */
+export function sendOff(id, d, w) {
+  if (!LIFE.on || LIFE.trip || SCENE.id || HELD.power || GALA.on || nextCall(id) - env.time <= TRIP.clear || (d.place && !spotFree(d.place, id))) return false;
+  if (!leave(id, w)) return false;
+  LIFE.trip = { id, d: { ...d, asked: true }, state: 'leaving', since: LIFE.clock };
   return true;
 }
 /** Where the house's figure goes instead of home (hooks.tripOf): the trip's
@@ -161,7 +177,9 @@ export function tripOf(p) {
   const tr = LIFE.trip;
   if (!LIFE.on || tr?.id !== p.id || tr.state !== 'leaving') return null;
   tr.state = 'away';
-  const d = tr.d, look = ['do', () => lookHere(p.id, { ...d, ritual: true }, { floor: d.floor, p })];
+  const d = tr.d;
+  if (d.asked) return { floor: d.floor, plan: there => [...stepsFor(p.id, false, d.floor, d.steps), ...goUp(there)] };
+  const look = ['do', () => lookHere(p.id, { ...d, ritual: true }, { floor: d.floor, p })];
   return { floor: d.floor, plan: there => [...stepsFor(p.id, false, d.floor, [look, ...stepsOf(p.id, d)]), ...goUp(there)] };
 }
 /** The routine waits for a trip under way (hooks.routineHeld). */

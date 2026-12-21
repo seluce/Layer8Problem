@@ -2,6 +2,8 @@ import { hooks } from '../core/hooks.js';
 import { strideSoFar } from '../core/stride.js';
 import { CX, FL, HAIR, HAIRBACK, HEAD, HOOD, INK, LEGS, PAL, SKIRT, TORSO, WALK, grid, lx, mirror, mix, put } from './sprites.js';
 import { PLACES } from '../sim/places.js';
+import { IN_HAND, pin } from './inhand.js';
+import { MOVE } from '../core/moves.js';
 
 // ---------- the rest of the cast ----------
 HAIR.elster = { ox: 0, oy: 0, g: [
@@ -170,6 +172,8 @@ export const bareSeat = c => (c.sit && BARE_SEATS.find(({ place }) => {
   // the house seats them up to two pixels either side of the place
   return c.floor === P.floor && Math.abs(c.x - P.x) <= 3 && Math.abs(c.y - P.y) < 2;
 })) || null;
+/** Seconds since the gesture began, for the moves that are timed from it. */
+export const since = (c, t) => Math.max(0, t - (c.gestAt ?? t));
 export function armsFor(c, t, moving) {
   if (moving) {
     // along the corridor with the eyes on the phone
@@ -190,7 +194,8 @@ export function armsFor(c, t, moving) {
       return { front: [9, 4 + (j > 0 ? 1 : 0)], back: [5, 5 - (j > 0 ? 1 : 0)] };
     // the hands behind the head: the elbows point out of the picture
     case 'lean': return { front: [-5, -8], elbow: [-1, -4], back: [-7, -8] };
-    case 'sleep': return { front: [8, 5], back: [4, 5] };
+    // a standing doze holds what put him to sleep (sim/items.js)
+    case 'sleep': return c.doze && !c.sit ? { front: HANG, back: FAR_HANG, prop: c.doze } : { front: [8, 5], back: [4, 5] };
     // the mobile at the ear, the forearm up the side of the head and not
     // across the face
     case 'phone': return { front: [-4, -8], elbow: [-2, 0], back: FAR_HANG, prop: 'phone' };
@@ -234,6 +239,36 @@ export function armsFor(c, t, moving) {
     case 'dance': return Math.sin(t * DANCE_BEAT) > 0 ? { front: [7, -11], elbow: [6, -3], back: [-5, 1], prop: held } : { front: [6, 1], back: [3, -13], prop: held };
     case 'tread': { const s = Math.round(Math.sin(t * 8.6) * 3); return held ? { front: [7, 1], back: [4, 2], prop: held } : { front: [4 + s, 2], elbow: [1, 5], back: [2 - s, 3] }; }
     case 'nod': return { front: [6, 1], back: FAR_HANG, prop: held };
+    // what a hand does with an item of the backpack (sim/items.js), timed
+    // from the gesture's own start (`gestAt`): a squeeze, a bite or a stab
+    // begins when the gesture does, whatever the clock says
+    case 'hold': return { front: [8, -2], back: FAR_HANG, prop: held };
+    case 'squeeze': { const on = since(c, t) % MOVE.squeeze < MOVE.squeeze * 0.45; return { front: [7, -2 + (on ? 1 : 0)], back: FAR_HANG, prop: on ? 'ballflat' : 'ball' }; }
+    case 'toss': { const q = (since(c, t) % MOVE.toss) / MOVE.toss; return { front: [7, q < 0.12 || q > 0.88 ? 0 : -1], back: FAR_HANG, prop: 'ball', at: [0, -Math.round(4 * MOVE.tossUp * q * (1 - q))] }; }
+    case 'bounce': { const q = (since(c, t) % MOVE.bounce) / MOVE.bounce; return { front: [9, -1], back: FAR_HANG, prop: 'ball', at: [1, Math.round(MOVE.bounceDown * Math.sin(Math.PI * q))] }; }
+    case 'bite': return { front: since(c, t) < MOVE.bite ? [5, -5] : [8, -2], back: FAR_HANG, prop: held };
+    case 'knock': return { front: since(c, t) % MOVE.knock > MOVE.knock * 0.7 ? [9, 3] : [9, -3], back: FAR_HANG, prop: held };
+    case 'dunk': { const g = since(c, t); return { front: g > 0.25 && g < 0.75 ? [10, 5] : [8, -2], back: FAR_HANG, prop: held }; }
+    // the can tipped up at the mouth, a little higher than a sip ('drink')
+    case 'chug': return { front: [5, -7], back: FAR_HANG, prop: held, at: [0, -1] };
+    // the doll in the near hand, the pin in the far one coming down into it
+    case 'stab': {
+      const g = since(c, t), d = g < MOVE.stab ? Math.round((1 - g / MOVE.stab) * 7) : 0;
+      return { front: [8, -3], back: g < MOVE.stab ? [10, -13 - d] : FAR_HANG, prop: held, paint: (hx, hy) => pin(hx + 2, hy - 11 - d) };
+    }
+    case 'twist': { const on = Math.floor(since(c, t) / MOVE.twist) % 2 === 1; return { front: [8, -3], back: on ? [10, -9] : [9, -6], prop: on ? 'dolltwist' : 'dollbare' }; }
+    case 'whisper': return { front: [4, -6], back: FAR_HANG, prop: held };
+    case 'pop': return { front: [8, -2], back: [7, -1 + (Math.floor(since(c, t) / MOVE.pop) % 2)], prop: 'wrap' };
+    case 'wring': { const s = Math.sin(since(c, t) * 34) > 0 ? 1 : -1; return { front: [8, -3 + s], back: [7, -2 - s], prop: 'wrap' }; }
+    case 'raise': return { front: [6, -13], elbow: [6, -4], back: FAR_HANG, prop: held };
+    // the hand above the near eye, the forearm up beside the face, not across it
+    case 'brow': return { front: [4, -12], elbow: [7, -3], back: FAR_HANG, prop: held };
+    case 'jiggle': { const k = Math.sin(since(c, t) * 40) > 0 ? 1 : 0; return { front: [7 + k, -6 - k], back: FAR_HANG, prop: held }; }
+    case 'typefast': { const k = Math.sin(t * 44) > 0 ? 1 : 0; return { front: [9, 4 + k], back: [5, 5 - k] }; }
+    // what the boss does when the pin goes in: up with both arms, then a hand
+    // to the small of the back
+    case 'jolt': return { front: [8, -11], elbow: [7, -4], back: [-5, -11] };
+    case 'clutch': return { front: [-7, 5], elbow: [-6, 0], back: FAR_HANG };
     // seated, the hands rest in the lap; what is pressed to the body stays there
     default: if (PRESSED[held]) return { ...PRESSED[held], back: c.sit ? [4, 7] : FAR_HANG, prop: held };
       if (bare && !held && poseOf(c) === 'idle') return { front: [3, 7], back: [4, 7], prop: bare.prop };
@@ -530,6 +565,8 @@ export function prop(kind, hx, hy, skin) {
     case 'scanner': put(hx, hy - 4, 4, 7, INK); put(hx + 1, hy - 3, 2, 2, '#8fd9a8'); put(hx + 1, hy - 1, 2, 3, '#4a4f5a'); put(hx + 2, hy - 7, 6, 4, INK); put(hx + 3, hy - 6, 4, 2, '#f2c230'); put(hx + 8, hy - 6, 5, 1, 'rgba(255,64,64,0.8)'); put(hx + 13, hy - 7, 1, 3, 'rgba(255,64,64,0.55)'); break;
     case 'torch': put(hx, hy - 2, 6, 4, INK); put(hx + 1, hy - 1, 3, 2, '#4a4f5a'); put(hx + 4, hy - 1, 1, 2, '#fff2b0'); put(hx + 7, hy - 2, 4, 1, 'rgba(255,242,176,0.7)'); put(hx + 7, hy, 6, 1, 'rgba(255,242,176,0.7)'); put(hx + 7, hy + 2, 4, 1, 'rgba(255,242,176,0.7)'); break;
     case 'cake': put(hx - 4, hy - 7, 12, 9, INK); put(hx - 3, hy - 4, 10, 5, '#f4efe1'); put(hx - 3, hy - 4, 10, 1, '#f08fb8'); put(hx + 2, hy - 7, 1, 3, '#f2c230'); put(hx + 2, hy - 8, 1, 1, '#ff8a3a'); break;
+    // what an item of the backpack becomes in the using (art/inhand.js)
+    default: IN_HAND[kind]?.(hx, hy, skin);
   }
 }
 
@@ -744,7 +781,8 @@ export function drawChar(c, t) {
     const elbow = arms.elbow && [near + arms.elbow[0], sh + arms.elbow[1]];
     arm(near, sh, hx, hy, mix(pal.arm, '#ffffff', SLEEVE_LIGHT), hand, under, elbow);
     const inHand = arms.prop || (moving ? null : scriptedProp(c));
-    if (inHand) prop(inHand, hx, hy, skin);
+    if (inHand) prop(inHand, hx + (arms.at?.[0] ?? 0), hy + (arms.at?.[1] ?? 0), skin);
+    arms.paint?.(hx, hy);
     c.mug = [FL ? 2 * CX - hx - 4 : hx + 3, hy - 3];
     // where the near arm lies, shoulder to hand, for what is worn on it (a
     // bandage, render/marks.js), in the figure's own frame like the rest

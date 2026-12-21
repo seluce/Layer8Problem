@@ -8693,6 +8693,7 @@ console.log('The pixel stage:');
             event: (step, id, info) => told.push(['event', step, id, info]),
             mail: (step, id, sender) => told.push(['mail', step, id, sender]),
             radio: (on, spot) => told.push(['radio', on, spot]),
+            item: (id) => told.push(['item', id]),
         },
         playStage: (on) => told.push(['play', on]),
         stageMinute: () => minute,
@@ -8853,7 +8854,9 @@ console.log('The pixel stage:');
     await ok('Every hook the bridge names is called where the game does that thing', () => {
         const ev = srcOf('src/engine/engine_events.js'), core = srcOf('src/engine/engine_core.js');
         const ui = srcOf('src/engine/engine_ui.js'), radio = srcOf('src/engine/engine_radio.js');
+        const inv = srcOf('src/engine/engine_inventory.js');
         const WHERE = [
+            [inv, 'confirmUseItem', 'this.stageItem?.(id)'],
             [ev, 'triggerMorningMood', 'stageNewDay?.('],
             [ev, 'renderTerminal', 'stageOpen?.(ev, type)'],
             [ev, 'triggerBossFight', "stageOpen?.(boss, 'boss')"],
@@ -8884,6 +8887,39 @@ console.log('The pixel stage:');
         assert.equal(bodyOf(ev, 'handlePhoneChoice').split("stageFollow?.('idle')").length - 1, 2,
             'one way out of a chat leaves its scene standing');
         assert.match(srcOf('src/engine.js'), /onLanguageChange\(\(\) => \{[^}]*engine\.stageLanguage\(\)/, 'a language switch does not reach the stage');
+    });
+
+    await ok('A used item reaches the stage once no window stands over the terminal, and never the next day', async () => {
+        fresh();
+        state.time = 480;
+        engine.triggerMorningMood();
+        assert.equal(stageRun.day, true);
+        const shown = engine.windowOverTerminal;
+        let covered = true;
+        engine.windowOverTerminal = () => covered;
+        try {
+            // the backpack stays open after a use: he would eat it behind the window
+            state.inventory = [{ id: 'donut', used: false }];
+            state.pendingItem = 'donut';
+            engine.confirmUseItem();
+            assert.deepEqual(steps('item'), [], 'the stage played the doughnut behind the backpack');
+            assert.ok(stageRun.itemWait, 'nothing asks again once the window has gone');
+            covered = false;
+            engine.stageItemsOut();                    // what the timer does
+            assert.deepEqual(steps('item'), [['item', 'donut']]);
+            // one still waiting when the day ends is not eaten tomorrow
+            covered = true;
+            state.inventory = [{ id: 'chocolate', used: false }];
+            state.pendingItem = 'chocolate';
+            engine.confirmUseItem();
+            engine.stageEndDay();
+            covered = false;
+            engine.stageItemsOut();
+            assert.equal(steps('item').length, 1, 'yesterday\'s chocolate came today');
+            // and the stage's sounds play only in the pixel look
+            const sounds = srcOf('src/engine/engine_stage.js');
+            assert.match(sounds, /mod\.onStageSound\?\.\(name => \{ if \(this\.state\.stageLive\) this\.playAudio\(name\); \}\);/, 'nothing plays what the stage hands back');
+        } finally { engine.windowOverTerminal = shown; clearTimeout(stageRun.itemWait); stageRun.itemWait = null; }
     });
 
     await ok('The bridge asks the stage only for what stage/src/embed.js exports', () => {

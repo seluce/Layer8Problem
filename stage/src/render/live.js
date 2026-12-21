@@ -366,6 +366,8 @@ export function drawLive(t) {
   items.push(...(hooks.actItems?.('og2', t) ?? []));
   // and what the player poked while looking around (render/pokes.js)
   items.push(...(hooks.pokeItems?.('og2', t) ?? []));
+  // and what flies off an item of the backpack in his hands (render/items.js)
+  items.push(...(hooks.itemItems?.('og2', t) ?? []));
   // the secret dog looking out from under Müller's desk (render/animals.js)
   items.push(...dogPeekItems(t));
   items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());

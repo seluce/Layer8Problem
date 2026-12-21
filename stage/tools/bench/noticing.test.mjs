@@ -1,6 +1,7 @@
 // What the house does about what the day left (src/sim/noticing.js, the
 // lines in src/traces/lines/days.js): Müller coughing or running to the
 // toilet, Egon at the burnt rack and by the digger, the boss at his koi,
+// Kevin on the treadmills in the cellar,
 // Gabi phoning from the meeting room, people looking at the zucchini cake,
 // noses near the garlic, and the coffee machine that sends everybody back.
 // What GlobalCorp FM announces: the cake in the kitchenette.
@@ -39,6 +40,8 @@ const { vals } = ST;
 const { SP } = await import('../../src/sim/places.js');
 const { STANDING, REP_NAMES } = await import('../../src/sim/reactions.js');
 const { go } = await import('../../src/sim/life.js');
+const { WAYS } = await import('../../src/sim/ways.js');
+const { doingOf } = await import('../../src/sim/lives.js');
 
 let failures = 0;
 const check = (name, f) => { try { f(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message.split('\n').slice(0, 12).join(' | ')); } };
@@ -47,7 +50,7 @@ const until = (secs, f) => run(secs, () => !!f());
 const src = name => readFileSync(new URL(`../../src/${name}`, import.meta.url), 'utf8');
 const GAME = new URL('../../../src/', import.meta.url);
 const events = new Map();
-for (const pool of ['lunch', 'coffee', 'bossfights']) for (const e of (await import(new URL(`data/de/data_${pool}.js`, GAME)))[pool]) events.set(e.id, { pool, e });
+for (const pool of ['lunch', 'coffee', 'bossfights', 'reputation']) for (const e of (await import(new URL(`data/de/data_${pool}.js`, GAME)))[pool]) events.set(e.id, { pool, e });
 const open = id => { const { pool, e } = events.get(id); gameStage.event('open', id, { pool, char: e.char, loc: e.loc }); };
 /** A fresh morning at half past ten, nothing of the day's lines standing. */
 const morning = () => { gameStage.startDay({ dayIndex: 3 }); jumpStage(150); run(2); };
@@ -143,6 +146,32 @@ check('Müller runs for the toilet from his desk', () => {
   stand('runs', 'runs');
   assert.ok(happens('runs'), `not by ${env.time}`);
   assert.ok(until(240, () => EVERY.log.some(([, id, name]) => id === 'mueller' && name === 'runs')));
+});
+morning();
+check('Kevin goes down to the middle treadmill, jogs on its belt, and comes back to his desk', () => {
+  // the way the game gets there: the scene stands the treadmills up, whose
+  // belts a walk is moved out of, and the answer Kevin's day's line
+  open('rep_ceo_story_2c'); run(0.5);
+  gameStage.event('answer', 'rep_ceo_story_2c', { index: 1 }); run(0.5);
+  leapStage(5, 'rep_ceo_story_2c'); run(1.5);
+  assert.ok(WAYS.things('ug').some(([x0, x1, y0, y1]) => N.JOG.x > x0 && N.JOG.x < x1 && N.JOG.y > y0 && N.JOG.y < y1), 'no belt under the spot');
+  assert.notEqual(MK.doing('kevin', 'jog'), null);
+  run(0.1); N.NOTICE.next.jog = 0;
+  assert.ok(happens('jog'), `not by ${env.time}`);
+  let ran = false, watched = null;
+  assert.ok(until(400, () => {
+    const p = HOUSE.kevin, c = CH.kevin;
+    if (p.floor === 'ug' && p.visible && p.pose === 'tread' && !p.path.length && Math.abs(p.x - N.JOG.x) < 3 && Math.abs(p.y - N.JOG.y) < 1) ran = true;
+    watched ??= doingOf('kevin');
+    return ran && c.visible && !c.off && c.sit && !c.act;
+  }), `Kevin ${ran ? 'not back at his desk' : 'never on the belt'} by ${env.time}`);
+  // a day's line, not a habit of his: nothing the notebook counts as watched
+  assert.equal(watched, null);
+});
+morning();
+check('every deed is played here at least once', () => {
+  const me = readFileSync(new URL(import.meta.url), 'utf8');
+  assert.deepEqual(Object.keys(N.DEEDS).filter(k => !new RegExp(`(happens|did)\\('${k}'`).test(me)), []);
 });
 morning();
 check('somebody of the IT floor goes and looks at the cake, and leaves it', () => {

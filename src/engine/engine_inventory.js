@@ -154,6 +154,8 @@ export const inventory = {
                 // through the change - and the diary, which derives its peak
                 // from the same history, could call such a day calm.
                 this.recordStatPoint();
+                // and Müller uses it in the pixel look (stage/src/sim/items.js)
+                this.stageItem?.(id);
             }
         }
 

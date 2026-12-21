@@ -336,7 +336,12 @@ export function torn(hl, ht, x, U, t, c) {
 // Müller's jacket handed on to Kevin over his hoodie, the yoghurt from the
 // inside pocket come through in pink ('Er trägt sie trotzdem weiter, aus Stolz')
 export function yogJacket(hl, ht, x, U, t, c) { jacket(hl, ht, x, U); put(x + 4, U - 15, 2, 2, '#f2b8c6'); put(x + 5, U - 13, 1, 1, '#f2b8c6'); }
-export const WEARS = { limp, swollen, headphones, plaster, stain, coffeeStain, dusty, soaked, ink, tonerRims, scarf, polar, tonerFace, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin, sweaty, stiff, keyprint, armCut, armWrap, fingerWrap, grease, torn, yogJacket, bent };
+// the emergency tie from the backpack (data_items tie, passive against Dr.
+// Wichtig), worn while his scene stands (sim/items.js): 'Dunkelblau mit
+// diagonalen Streifen - exakt das Modell, das Dr. Wichtig trägt', so it is his
+// blue (art/sprites.js PAL.wichtig T) over Müller's grey one, column for column
+export function tie(hl, ht, x, U) { put(x + 2, U - 20, 1, 5, '#1f3566'); put(x + 2, U - 19, 1, 1, '#4a6aa8'); put(x + 2, U - 17, 1, 1, '#4a6aa8'); }
+export const WEARS = { tie, limp, swollen, headphones, plaster, stain, coffeeStain, dusty, soaked, ink, tonerRims, scarf, polar, tonerFace, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin, sweaty, stiff, keyprint, armCut, armWrap, fingerWrap, grease, torn, yogJacket, bent };
 /** What changes how a person walks rather than how they look (art/figures.js, sim/loop.js). */
 export const GAITS = { stiff: 'stiff', limp: 'stiff', bent: 'bent' };
 
@@ -349,5 +354,6 @@ export const marks_draw = {
     for (let i = items.length; i--;) if (gone.has(items[i].piece)) items.splice(i, 1);
   },
   // what a played scene puts on somebody (sim/acts.js, `wear`) goes over what the day has them in
-  deco(c, x, Y, U, hl, ht, t) { const on = c.donned || c.wear; if (on && WEARS[on]) WEARS[on](hl, ht, x, U, t, c); },
+  // and what an item of the backpack leaves on him for a while (sim/items.js): over the day's, under the scene's
+  deco(c, x, Y, U, hl, ht, t) { const on = c.donned || c.itemWear || c.wear; if (on && WEARS[on]) WEARS[on](hl, ht, x, U, t, c); },
 };

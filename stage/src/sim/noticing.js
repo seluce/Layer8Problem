@@ -9,6 +9,7 @@ import { atDesk } from './goings.js';
 import { dayOn, doing } from '../traces/marks.js';
 import { STANDING } from './reactions.js';
 import { BERTH } from './bars.js';
+import { sendOff } from './lives.js';
 
 // What the house does about what the day left (src/traces/lines/days.js).
 //
@@ -57,6 +58,9 @@ const atOwnDesk = id => { const w = atLeisure(id); return w?.own && w.p.sit ? w 
 // a piece). The game says which spot is on air (stage.js radio, heardOnAir
 // below), and the IT floor goes for a piece (radioCake).
 export const ON_AIR = { cake: 'fm_notice_cake', gone: 50, left: 50 };
+// the middle treadmill of art/things.js `treadmills` at the cooling (x 713
+// to 733, its belt at y 136 to 138), and the floor behind it
+export const JOG = { x: 722, y: 137, behind: 129 };
 
 // ---------- what is done ----------
 // `when`: the minute the day line stands since, or null; `first` seconds
@@ -107,13 +111,17 @@ export const DEEDS = {
   },
   // 'Kevin joggt jetzt 8 Stunden am Tag': down to the treadmills the boss
   // left in the server room, a long stretch on the middle one, and back
-  // (rep_ceo_story_2c)
+  // (rep_ceo_story_2c). The cellar is another floor, so it is a trip
+  // (sim/lives.js sendOff): a `go` of the IT floor's own knows the IT floor
+  // alone. The belt stands in the margin a walk is moved out of, so he
+  // steps on and off it from behind on a line of his own (`way`)
   jog: {
     when: () => doing('kevin', 'jog'), first: [15, 45], gap: [40, 90], most: 5, until: 600,
     go() {
       const w = atOwnDesk('kevin');
       if (!w || !spotFree('cooling', 'kevin')) return false;
-      return begin('kevin', 'jog', [['go', 'cooling'], ['at', 723, 137], ['face', 1], ['hands', 'tread', null], ['wait', spell(30, 60)], ['emote', 'sweat'], ['wait', spell(10, 20)], ['emote', oneOf(['anger', 'sweat', '...'])], ['wait', 1.4], ['hands', 'idle'], ['home']], w);
+      const belt = (x, y) => ['do', p => { p.path = [{ x, y, way: true }]; }];
+      return sendOff('kevin', { floor: 'ug', place: 'cooling', steps: [['at', JOG.x, JOG.behind], belt(JOG.x, JOG.y), ['face', 1], ['hands', 'tread', null], ['wait', spell(30, 60)], ['emote', 'sweat'], ['wait', spell(10, 20)], ['emote', oneOf(['anger', 'sweat', '...'])], ['wait', 1.4], ['hands', 'idle', null], belt(JOG.x, JOG.behind)] }, w);
     },
   },
   // left the room, Gabi phones from it, loud and in a good mood

@@ -35,6 +35,8 @@ import { goingItems } from './render/goings.js';
 import { pokeItems, pokeLights, pokeThing, resetPokes, thingAt } from './render/pokes.js';
 import { LIVED } from './art/lived.js';
 import { earsOf, peopleOn } from './render/ears.js';
+import { ITEMS, endItems, itemSeed, resetItems, tickItems, tieFor, useItem } from './sim/items.js';
+import { itemItems } from './render/items.js';
 
 // The stage inside the game. The game loads this module and nothing else of
 // the stage (src/engine/engine_stage.js in the repository): what main.js does
@@ -75,9 +77,9 @@ let stageViewer = null, stageSeen = '';
 // dark finds the leap done first: the minutes before the scene that follows.
 const landed = f => (...args) => { stageLand(); return f(...args); };
 export const gameStage = {
-  startDay: landed((...a) => { DRUNK.v = 0; endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); resetPokes(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); const seed = resetEveryday(); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: lifeDaytime, lifeRefuses, cupOf, guestRound, petWants, routineFor: lifeRoutine, routineHeld, tripOf }); lifeMorning(); stageWatching = null; stageGoHome(); }),
+  startDay: landed((...a) => { DRUNK.v = 0; endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); resetPokes(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); const seed = resetEveryday(); resetItems(itemSeed(seed)); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: lifeDaytime, lifeRefuses, cupOf, guestRound, petWants, routineFor: lifeRoutine, routineHeld, tripOf }); lifeMorning(); stageWatching = null; stageGoHome(); }),
   event: landed((step, id, info = {}) => {
-    if (step === 'open') { stageWatching = null; settleArrival(stepFrame); stageComing = null; director.home = null; }
+    if (step === 'open') { stageWatching = null; settleArrival(stepFrame); stageComing = null; director.home = null; endItems(); stageItemShot = false; tieFor(id, info.char); }
     if (step === 'open' || step === 'close') clearActs();
     if (step === 'open') { learn(id); MET.add(id); } else if (step === 'answer') learn(id, info.result ?? info.index);
     event(step, id, info);
@@ -88,8 +90,10 @@ export const gameStage = {
     // what goes on in the house gives way wherever the scene and its script look
     if (step !== 'close') for (const f of stageSceneFloors()) endGoingsOn(f);
   }),
-  endDay: landed(() => { stageWatching = null; director.home = null; director.hold = 0; resetPokes(); endGoings(); endNoticing(); endLives(); endBars(); endDay(); }),
-  values: v => { if (Number.isFinite(v?.time)) DIAL.minute = v.time; values(v); },
+  endDay: landed(() => { stageWatching = null; director.home = null; director.hold = 0; resetItems(); stageItemShot = false; resetPokes(); endGoings(); endNoticing(); endLives(); endBars(); endDay(); }),
+  values: v => { if (Number.isFinite(v?.time)) DIAL.minute = v.time; if (Array.isArray(v?.items)) ITEMS.carry = new Set(v.items); values(v); },
+  // an item of the backpack used: Müller uses it in the picture (sim/items.js)
+  item: id => useItem(id),
   mail, radio, idle
 };
 
@@ -109,7 +113,7 @@ export function mountStage(canvas) {
   WC.on = WAYS.wc = ACTS.on = PROGRAMS_LIVE.on = GLOSS.on = LIVED.on = true;
   KNOWN.all = false;
   dressActs();
-  Object.assign(hooks, { actItems, actLights, actExtras, actPlays, actReplaces, actThings, goingItems, pokeItems, pokeLights, drunkX: staggerX, drunkChar: hiccup, drunkPicture: (ox, o, t) => stageCalm?.matches || swayPicture(ox, o, t), sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain() });
+  Object.assign(hooks, { actItems, actLights, actExtras, actPlays, actReplaces, actThings, goingItems, pokeItems, pokeLights, itemItems, itemCam: stageItemCam, itemSound: name => stageSounder?.(name), drunkX: staggerX, drunkChar: hiccup, drunkPicture: (ox, o, t) => stageCalm?.matches || swayPicture(ox, o, t), sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain() });
   frame.on = true;
   attach(canvas);
   stageCanvas = canvas;
@@ -149,6 +153,7 @@ function stageFrame(now) {
   else if (stageFront !== null) stageFrontStep(dt);
   stepFrame(dt);
   if (!stageLeap) { tickGoings(dt); tickNoticing(dt); tickLives(dt); pileCups(); }
+  tickItems(dt, stageItemFree());
   if (stageWatching) stageObserve();
   keepValues();
   stepAside(dt, stageCrowd());
@@ -192,6 +197,8 @@ export function jumpStage(minutes) {
  *  are by then. Whoever is still on the way walks the rest at a walk. */
 export function leapStage(minutes = 0, close = null) {
   if (stageLeap) { stageLeap.minutes += Math.max(0, minutes); stageLeap.close ??= close; return; }
+  // a use of an item stops where it is: the minutes pass in the dark
+  endItems(); stageItemShot = false;
   stageLeap = { minutes: Math.max(0, minutes), close };
   // home first: the minutes are played with the director awake, and what it
   // finds worth a cut on the way would take the camera off the floor again
@@ -209,6 +216,28 @@ function stageGoHome() {
   stageComing = stageFront = null;
   Object.assign(director, { home: STAGE_HOME, follow: null });
   setCam(STAGE_HOME.x, STAGE_HOME.y, STAGE_HOME.z, 2.5, true);
+}
+
+// ---------- an item of the backpack ----------
+// Müller uses one (sim/items.js): the camera comes to him in `come`, near
+// enough to see the doughnut, cuts up to the boss and back for the doll, and
+// goes home in `go`. Only from the camera's rest at home, never while the
+// player looks around - then the picture is theirs, and he uses it unfilmed.
+export const ITEM_SHOT = { z: 2.2, y: 112, lead: 6, come: 3, go: 2 };
+let stageItemShot = false, stageSounder = null;
+/** The game's ear for the sounds of a use (src/engine/engine_stage.js). */
+export function onStageSound(f) { stageSounder = f; }
+// while the player looks around the house runs ahead of the clock, and he
+// uses it all the same, unfilmed
+const stageItemFree = () => !stageLeap && !SCENE.id && !director.staged && !GALA.on && !ARRIVAL.on && stageComing === null && stageFront === null
+  && fade.dir === 0 && fade.v === 0 && (stageWatching ? !stageWatching.scene : idle() && !!director.home && stageStands());
+function stageItemCam(how, who) {
+  if (stageWatching || (how !== 'in' && !stageItemShot)) return false;
+  const near = c => [c.x + c.dir * ITEM_SHOT.lead, worldY(CH[c.id] === c ? 'og2' : c.floor, ITEM_SHOT.y), ITEM_SHOT.z];
+  if (how === 'in') { stageItemShot = true; setCam(...near(who), ITEM_SHOT.come); }
+  else if (how === 'home') { stageItemShot = false; setCam(STAGE_HOME.x, STAGE_HOME.y, STAGE_HOME.z, ITEM_SHOT.go); }
+  else cut(() => setCam(...near(who), 2.5, true));
+  return true;
 }
 
 // ---------- before the day ----------
@@ -297,7 +326,7 @@ export function onStageView(f) { stageViewer = f; stageSeen = ''; }
 const stageStands = () => Math.abs(cam.x - camT.x) < 0.5 && Math.abs(cam.y - camT.y) < 0.5 && Math.abs(cam.z - camT.z) < 0.002;
 function stageTell() {
   if (!stageViewer) return;
-  const still = fade.dir <= 0 && fade.v < 0.85 && !!director.home && !stageWatching && stageComing === null && stageFront === null && stageStands() && Object.keys(stageCover).every(k => Math.abs(frame[k] - stageCover[k] * stageRatio) < 1);
+  const still = fade.dir <= 0 && fade.v < 0.85 && !!director.home && !stageItemShot && !stageWatching && stageComing === null && stageFront === null && stageStands() && Object.keys(stageCover).every(k => Math.abs(frame[k] - stageCover[k] * stageRatio) < 1);
   const name = stageWatching ? stageWhere() : null;
   const key = still ? `home ${out.width} ${out.height} ${stageRatio} ${Object.values(frame).join()}` : name ? `watch ${JSON.stringify(name)}` : 'away';
   if (key === stageSeen) return;
@@ -362,6 +391,7 @@ export function watchStage(how) {
     return;
   }
   stageLand();
+  stageItemShot = false;
   const scene = stageWatching ? stageWatching.scene : director.staged;
   director.staged = false;
   stageWatching = { ...how, ahead, scene };

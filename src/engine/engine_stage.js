@@ -94,7 +94,12 @@ export const stageRun = {
     pick: null,         // { index } or { result } of the option just taken
     answer: null,       // [event id, step, info] of the last answer: a look switched on over its result plays it
     measure: null,      // the ResizeObserver behind stageMeasure()
+    items: [],          // items used while a window stood over the terminal (stageItem)
+    itemWait: null,     // the timer that asks again
 };
+
+/** How often an item used behind a window asks whether the window has gone. */
+export const ITEM_WAIT_MS = 400;
 
 // What stands on the picture and covers a part of it, by the edge it stands
 // at (stageMeasure).
@@ -167,6 +172,7 @@ export const stage = {
                 mod.stageLanguage(language());
                 mod.onStageView?.(view => this.stageSeen(view));
                 mod.onStageObserved?.(key => this.stageObserved(key));
+                mod.onStageSound?.(name => { if (this.state.stageLive) this.playAudio(name); });
                 this.stageWire(canvas);
                 this.stageSync();
             }).catch(err => {
@@ -472,8 +478,32 @@ export const stage = {
         try { stageRun.mod.gameStage.radio(this.state.fmStation === 'onair', spot); } catch { /* only the picture */ }
     },
 
+    /**
+     * An item of the backpack used: Müller uses it in the picture
+     * (stage/src/sim/items.js). The bars have moved already. The backpack
+     * stays open after a use, so the stage hears of it only once no window
+     * covers the terminal, or he would eat the doughnut behind the window and
+     * the player would see the empty hand.
+     */
+    stageItem: function(id) {
+        if (!stageRun.day || !id) return;
+        stageRun.items.push(id);
+        this.stageItemsOut();
+    },
+    stageItemsOut: function() {
+        const run = stageRun;
+        clearTimeout(run.itemWait);
+        run.itemWait = null;
+        if (!run.day) { run.items.length = 0; return; }
+        if (!run.items.length) return;
+        if (this.windowOverTerminal() || this.state.isEmailOpen) { run.itemWait = setTimeout(() => this.stageItemsOut(), ITEM_WAIT_MS); return; }
+        for (const id of run.items.splice(0)) try { run.mod.gameStage.item(id); } catch { /* only the picture */ }
+    },
+
     /** The game's day is over: the stage plays its evening on its own. */
     stageEndDay: function() {
+        clearTimeout(stageRun.itemWait);
+        stageRun.items.length = 0;
         if (!stageRun.day) return;
         this.state.stageWatching = null;
         try { stageRun.mod.gameStage.endDay(); } catch (err) { console.error('The stage missed the evening:', err); }
