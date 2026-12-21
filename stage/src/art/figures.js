@@ -322,14 +322,17 @@ export const SLEEVE_LIGHT = 0.12, SLEEVE_SHADOW = 0.65;
 /** `under(x, y)` is the colour of the body beneath a pixel, or null where
  *  there is room or the body's own outline; the far arm, behind everything,
  *  goes without and is ringed in ink. */
+// a pixel as one whole number, which a Set finds far quicker than an "x,y"
+// string: every figure's near arm was a few hundred of those a frame
+const pixelKey = (x, y) => (x + 32768) * 65536 + (y + 32768);
 export function arm(sx, sy, hx, hy, col, skin, under = null, elbow = null) {
   const pts = armPoints(sx, sy, hx, hy, elbow), n = pts.length - 1;
   if (!under) for (const [x, y] of pts) put(x - 1, y - 1, 4, 4, INK);
   else {
     const fill = new Set(), edge = new Map();
-    for (const [x, y] of pts) for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) fill.add(`${x + i},${y + j}`);
+    for (const [x, y] of pts) for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) fill.add(pixelKey(x + i, y + j));
     for (const [x, y] of pts) for (let i = -1; i < 3; i++) for (let j = -1; j < 3; j++) {
-      const k = `${x + i},${y + j}`;
+      const k = pixelKey(x + i, y + j);
       if (!fill.has(k)) edge.set(k, [x + i, y + j, edge.get(k)?.[2] || i < 0 || j > 1]);
     }
     for (const [ex, ey, lee] of edge.values()) {

@@ -10,7 +10,8 @@ import { DAYTIME, HOUSE, STAIR_PEOPLE, goUp, nextCall } from './offstage.js';
 import { EVERY, WALKERS_MOST, atLeisure, begin, heldNow, seen, spotFree, stepsFor, walkersOnFloor } from './everyday.js';
 import { GOINGS, goingWants } from './goings.js';
 import { ROUNDS, TODAY, allGuests, deedSteps, guestFigure, homeSteps, leaveSteps } from './guests.js';
-import { DAY, elevBroken } from '../week/calendar.js';
+import { DAY, elevBroken, given } from '../week/calendar.js';
+import { blocks, isOut } from './broken.js';
 import { kindOf, open } from './unlock.js';
 import { LIVES } from '../lives/index.js';
 import { LAMP_MORNING, LAMP_WEEK } from '../lives/egon.js';
@@ -27,11 +28,13 @@ import { GUEST_LIVES } from '../lives/guests.js';
 //
 // It runs in the game alone, like the goings and the noticing: the everyday
 // asks it through hooks the game sets (hooks.lifeDeed, hooks.lifeVisits,
-// hooks.daytime, hooks.lifeRefuses, hooks.cupOf in src/embed.js), so the
-// recorded days and the director page never meet it. It draws its own dice,
-// seeded from the everyday's; it starts nothing in a leap or a jump, where
-// nobody sees it; and what it starts is one of the everyday's errands
-// (begin()), out of which a scene takes its people as out of any other.
+// hooks.daytime, hooks.skipsLunch, hooks.lifeHolds, hooks.lifeKeeps, hooks.lifeRefuses,
+// hooks.cupOf in src/embed.js), so the recorded days and the director page
+// never meet it.
+// It draws its own dice, seeded from the everyday's; it starts nothing in a
+// leap or a jump, where nobody sees it; and what it starts is one of the
+// everyday's errands (begin()), out of which a scene takes its people as out
+// of any other.
 //
 // What comes with time is the `open` of a ritual, a habit or a visit, a
 // condition sim/unlock.js answers.
@@ -43,6 +46,8 @@ import { GUEST_LIVES } from '../lives/guests.js';
 //   holdVisits a condition under which they do not come up at all
 //   daytime    [{ arrive, leave, open }]: the first that holds replaces
 //              the house's DAYTIME (only in the game: the recorded days keep it)
+//   noLunch    [{ open }]: while one holds, the canteen is left out (a ritual
+//              has them eat at their place; hooks.skipsLunch)
 //   rituals    once a day in a window of the game's minutes, `at: [from, to]`
 //   habits     drawn by weight when they have nothing to do
 //   visits     what brings them up to the IT floor, in place of VISITS
@@ -50,11 +55,16 @@ import { GUEST_LIVES } from '../lives/guests.js';
 //              `floor` where it goes, `steps` what the house's figure does
 //              there, `back` what they do on coming up again (tickTrip)
 // and every one of the last four is
-//   { name, at, days, open, place, floor, w, again, where, steps }
+//   { name, at, days, open, place, floor, w, again, where, keeps, steps }
 // `at` the game's minutes it may begin in, `days` the weekdays (0 Monday);
 // `place` has to be free, `floor` is where they have to be for a habit;
 // `again` how many game minutes a habit or a visit waits before it is likely
 // again (AGAIN unless it says; 600 is once a day);
+// `keeps` a ritual that meets somebody coming at a fixed hour (Blaschke on
+// Tuesdays): while its window is open and it has not been, no new habit or
+// visit is begun, or one begun just before it outlasts the window;
+// `when` a ritual that begins only once what it is for is there, asked of the
+// tools below each time it is tried (the courier in the house);
 // `where: 'og2'` is a ritual of somebody from
 // another floor that is played on the IT floor; `steps` is the everyday's
 // steps (sim/everyday.js stepsFor), or a function of the tools below.
@@ -74,10 +84,49 @@ export const lifeTools = {
   get time() { return env.time; },
   /** Whether a guest is in the house on that floor just now (a guest's `when`). */
   guestOn: (id, floor) => { const o = guestFigure(id); return !!o && o.visible && (o.round || o.on) && o.floor === floor; },
+  /** Whether a guest has come to the place and stands there (within `near`
+   *  pixels): for an ['until'] that waits for them to meet them. */
+  guestNear: (id, place, near = 40) => {
+    const o = guestFigure(id), q = PLACES[place];
+    return !!o && !!q && o.visible && (o.round || o.on) && o.floor === q.floor && !o.path.length && Math.abs(o.x - q.x) < near;
+  },
+  /** Whether somebody of the house is at a place just now with nothing on
+   *  hand, free to answer (Gabi back behind her counter, off the phone): for
+   *  an ['until'] before a ['react']. */
+  there: (id, place, near = 30) => {
+    const p = HOUSE[id], q = PLACES[place];
+    return !!p && !!q && p.visible !== false && p.floor === q.floor && !p.path.length && Math.abs(p.x - q.x) < near && !!atLeisure(id);
+  },
+  /** Whether somebody of the house stands at a place just now, busy or not
+   *  (Chantal at the counter with her photos, while Gabi waits for her in a
+   *  ritual of her own): `there` without the leisure. */
+  near: (id, place, near = 30) => {
+    const p = HOUSE[id], q = PLACES[place];
+    return !!p && !!q && p.visible !== false && p.floor === q.floor && !p.path.length && Math.abs(p.x - q.x) < near;
+  },
+  /** Steps: wait until `cond`, but no more than `minutes` of the game's clock
+   *  from when the wait begins. An ['until']'s own limit is stage seconds,
+   *  which are a game minute each on the auto clock and a sixth of one while
+   *  the player watches (WATCH_PACE, src/embed.js). */
+  waitFor: (cond, minutes, limit = 900) => { let by = Infinity; return [['do', () => { by = env.time + minutes; }], ['until', () => cond() || env.time > by, limit]]; },
+  /** Where a guest is just now: floor, x and whether walking; null if unseen. */
+  guestWhere: id => { const o = guestFigure(id); return o?.visible ? { floor: o.floor, x: o.x, walking: !!o.path.length } : null; },
+  /** Whether somebody of the house is in the middle of their life's deed `name`. */
+  doing: (id, name) => doingOf(id) === lifeKey(id, name),
+  /** Whether a guest's hands are in `pose` just now (Blaschke's ear to the
+   *  wall after his two knocks): for an ['until'] that waits for their part. */
+  guestPose: (id, pose) => guestFigure(id)?.pose === pose,
+  /** The answer the game gave to an event this week, by its place, or null
+   *  (week/calendar.js GIVEN): for a deed that goes a little otherwise after
+   *  it, where a condition of its own would be a second deed at the same hour. */
+  given: id => given(id),
   /** Whether the parcel van is turning in just now (sim/goings.js). */
   get vanComing() { return GOINGS.post?.van.step === 'in'; },
   /** Whether a thing a decision left is drawn just now (render/marks.js). */
   shows: name => !!hooks.thingShown?.(name),
+  /** Whether something the house uses is out of order (sim/broken.js
+   *  OUT_OF_ORDER, by its id): a life that knows a way round asks. */
+  out: id => isOut(id),
   /** A step that notes the game's minute under `name` in LIFE.cues, for a
    *  picture that answers it (render/animals.js: the cat's saucer). Kept for
    *  the day; a cue nobody reads is a deed that shows nothing more. */
@@ -166,7 +215,7 @@ function leave(id, w) {
  *  theirs: no look of the camera, nothing for the notebook to have watched.
  *  `d` is { floor, place, steps } with the steps drawn already. */
 export function sendOff(id, d, w) {
-  if (!LIFE.on || LIFE.trip || SCENE.id || HELD.power || GALA.on || nextCall(id) - env.time <= TRIP.clear || (d.place && !spotFree(d.place, id))) return false;
+  if (!LIFE.on || LIFE.trip || SCENE.id || HELD.power || GALA.on || nextCall(id) - env.time <= TRIP.clear || (d.place && (!spotFree(d.place, id) || blocks(d.place)))) return false;
   if (!leave(id, w)) return false;
   LIFE.trip = { id, d: { ...d, asked: true }, state: 'leaving', since: LIFE.clock };
   return true;
@@ -241,9 +290,36 @@ export function doingOf(id) {
   if (!p.doing || (p.act ?? p.plan) !== p.doingOf) return null;
   return p.act || p.plan?.length || p.path.length || p.wait > 0 ? p.doing : null;
 }
-const stepsOf = (id, d) => marked(lifeKey(id, d.name), typeof d.steps === 'function' ? d.steps(lifeTools) : d.steps);
+// ['react', who, steps] as in a guest's deed: somebody near answers, or nobody
+const stepsOf = (id, d) => marked(lifeKey(id, d.name), (typeof d.steps === 'function' ? d.steps(lifeTools) : d.steps).map(st => (st[0] === 'react' ? ['do', p => react(p, st[1], st[2])] : st)));
 const inWindow = (at, t = env.time) => !at || (t >= at[0] && t < at[1]);
 const openNow = (id, d) => inWindow(d.at) && (!d.days || d.days.includes(DAY)) && open(d.open, id);
+/** A ritual that `keeps` its person is due, or will be within KEEP_LEAD
+ *  minutes, and has not been: a habit or a visit begun just before the window
+ *  runs into it (Egon's mop on the first floor, begun at 8:02, took him past
+ *  Blaschke's whole window; ten game minutes is a minute of the stage's while
+ *  the player watches). */
+export const KEEP_LEAD = 12;
+const kept = id => (LIVES[id]?.rituals ?? []).some(r => r.keeps && LIFE.done[`${id}:${r.name}`] === undefined
+  && openNow(id, { ...r, at: r.at && [r.at[0] - KEEP_LEAD, r.at[1]] }));
+/** A deed on a floor of the house is not begun while its person is up on the
+ *  IT floor as one of its own: their `home` there is the lift, which hands
+ *  them back to the house and drops the rest of the deed (Gabi's duck, begun
+ *  at the coffee machine upstairs, came down as nothing). */
+/** The everyday takes nobody away from their place while such a ritual is
+ *  close (hooks.lifeKeeps, sim/everyday.js decide): Egon's errand to the far
+ *  end of the basement took 8:04 to 8:13 and Blaschke's window with it. */
+export const lifeKeeps = id => LIFE.on && !LIFE.jumping && kept(id);
+/** The ritual that keeps them, begun the moment they are free and what it
+ *  waits for is there - not on the next of tickLives' tries, two to five
+ *  seconds on: the vendor sits on the bench for twenty, and a desk deed of
+ *  the everyday took the moment once a parcel round had let Gabi go. */
+function keptNow(id, w) {
+  const r = (LIVES[id]?.rituals ?? []).find(r => r.keeps && r.where !== 'og2' && LIFE.done[`${id}:${r.name}`] === undefined && openNow(id, r)
+    && (!r.when || r.when(lifeTools)) && !upstairs(r, w) && (!r.place || spotFree(r.place, id)));
+  return !!r && start(id, { ...r, ritual: true }, w);
+}
+const upstairs = (d, w) => w.own && !!d.place && PLACES[d.place]?.floor !== w.floor;
 
 /** The tour comes to look: at a ritual, and at whatever the player has never
  *  watched them do. Only while it is the director's choice (render/camera.js
@@ -268,10 +344,14 @@ function start(id, d, w) {
  *  of their habits, or false and the everyday's menu decides. */
 export function lifeDeed(id, w) {
   const life = LIVES[id];
-  if (!LIFE.on || LIFE.jumping || goingWants(id)) return false;
+  if (!LIFE.on || LIFE.jumping) return false;
+  // a ritual that keeps them goes before a going that is due (the goings
+  // wait for it, sim/goings.js atDesk)
+  if (kept(id)) return keptNow(id, w);
+  if (goingWants(id)) return false;
   if (w.own && life?.trips && startTrip(id, life, w)) return true;
   if (!life?.habits || lifeDice() > (life.share ?? 0.55)) return false;
-  const pool = life.habits.filter(h => openNow(id, h) && (!h.place || spotFree(h.place, id)) && (!h.floor || h.floor === w.floor));
+  const pool = life.habits.filter(h => openNow(id, h) && !upstairs(h, w) && (!h.place || spotFree(h.place, id)) && (!h.floor || h.floor === w.floor));
   const h = pick(id, pool);
   return !!h && start(id, h, w);
 }
@@ -307,6 +387,8 @@ export function lifeVisits(id, base = []) {
   if (!LIFE.on || LIFE.jumping || !life?.visits) return null;
   // what keeps them downstairs for now (Egon's visits wait out a high aggro)
   if (life.holdVisits && open(life.holdVisits, id)) return [];
+  // and nothing upstairs while a ritual that keeps them is due
+  if (kept(id)) return [];
   const own = life.visits.filter(v => openNow(id, v)).map(v => [v.name, () => (v.w ?? 1) * damp(id, v), v.place, () => { noteVisit(id, v); return stepsOf(id, v); }]);
   return life.addsVisits ? [...base, ...own] : own;
 }
@@ -329,6 +411,13 @@ export function lifeDaytime(id) {
   }
   return dayTimes[id];
 }
+/** Whether somebody leaves the canteen out today (hooks.skipsLunch, sim/offstage.js):
+ *  a life's `noLunch`, the conditions under which a ritual of its own has them
+ *  eat at their place. */
+export const lifeSkipsLunch = id => LIFE.on && !!LIVES[id]?.noLunch?.some(x => open(x.open, id));
+/** Whether somebody is in the middle of a ritual that keeps them
+ *  (hooks.lifeHolds): the IT floor's own day does not call them away from it. */
+export const lifeHolds = id => LIFE.on && !!LIVES[id]?.rituals?.some(r => r.keeps && doingOf(id) === lifeKey(id, r.name));
 /** The everyday's desk deeds somebody never does (hooks.lifeRefuses). */
 export const lifeRefuses = (id, deed) => !!LIVES[id]?.refuses?.includes(deed);
 /** What somebody drinks from at the desk (hooks.cupOf). */
@@ -348,11 +437,13 @@ export function tickLives(dt) {
       const k = `${id}:${r.name}`;
       if (LIFE.done[k] !== undefined || LIFE.clock < (LIFE.next[k] ?? 0) || !openNow(id, r)) continue;
       LIFE.next[k] = LIFE.clock + spell(2, 5);
+      // `when`: begun only once what it waits for is there (the courier in the house)
+      if (r.when && !r.when(lifeTools)) continue;
       const d = { ...r, ritual: true };
       if (r.where === 'og2') upToIt(id, d);
       else {
         const w = atLeisure(id);
-        if (w && (!r.place || spotFree(r.place, id))) start(id, d, w);
+        if (w && !upstairs(r, w) && (!r.place || spotFree(r.place, id))) start(id, d, w);
       }
     }
   }
@@ -451,10 +542,12 @@ function tickGuests() {
     const k = `guest:${id}`;
     if (LIFE.clock < (LIFE.next[k] ?? 0)) continue;
     LIFE.next[k] = LIFE.clock + spell(...GUEST_ASK);
-    const r = (life.rituals ?? []).find(x => LIFE.done[`${id}:${x.name}`] === undefined && openNow(id, x) && guestRoom(x.place, g) && (!x.when || x.when(lifeTools)));
+    // nothing at a place that is out of order (sim/broken.js): a guest's deed
+    // has no way of finding it so, it is simply not done
+    const r = (life.rituals ?? []).find(x => LIFE.done[`${id}:${x.name}`] === undefined && openNow(id, x) && guestRoom(x.place, g) && !blocks(x.place) && (!x.when || x.when(lifeTools)));
     if (r) { startGuest(id, g, d, r); continue; }
     if (!life.habits || lifeDice() > (life.share ?? GUEST_SHARE)) continue;
-    const h = pick(id, life.habits.filter(x => openNow(id, x) && guestRoom(x.place, g) && (!x.when || x.when(lifeTools))));
+    const h = pick(id, life.habits.filter(x => openNow(id, x) && guestRoom(x.place, g) && !blocks(x.place) && (!x.when || x.when(lifeTools))));
     if (h) startGuest(id, g, d, h);
   }
 }

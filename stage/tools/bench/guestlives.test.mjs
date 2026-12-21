@@ -5,14 +5,25 @@
 // they do comes when it should and not before, and nobody is left in the
 // house for it.
 // node tools/bench/guestlives.test.mjs [--static]   (exit code 1 on a failure)
+//
+// The ten played days (a fresh week, a regular's week) take most of the time
+// and do not need each other: PARTS processes (5 unless told, 1 plays them
+// here one after another) each play the days j with j % PARTS === i, as
+// --share=i/PARTS, and hand them back as JSON; the checks run here.
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { fakeContext } from './canvas.mjs';
+
+const SHARE = process.argv.find(x => x.startsWith('--share='))?.slice(8).split('/').map(Number);
+// a share speaks only its JSON
+if (SHARE) console.log = () => {};
 
 let a = 7 >>> 0;
 Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const noop = () => {};
-const grad = { addColorStop: noop };
-const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'createImageData' || k === 'getImageData' ? (w, h) => ({ data: new Uint8ClampedArray(Math.max(1, w * h * 4)) }) : /Gradient|Pattern/.test(String(k)) ? () => grad : k === 'measureText' ? () => ({ width: 10 }) : noop), set: (o, k, v) => { o[k] = v; return true; } });
+const ctx = fakeContext();
 const el = () => ({ width: 640, height: 360, clientWidth: 640, style: {}, getContext: () => ctx, getBoundingClientRect: () => ({ width: 640, height: 360 }), addEventListener: noop, classList: { add: noop, remove: noop, toggle: noop }, append: noop });
 let frame = null, now = 0;
 globalThis.window = { addEventListener: noop, devicePixelRatio: 1 };
@@ -273,8 +284,27 @@ function day(dayIndex, career, week = {}) {
   watchStage(null);
   return rec;
 }
-const FRESH = [1, 2, 3, 4, 5].map(d => day(d, CAREERS.fresh));
-const ALL = [1, 2, 3, 4, 5].map(d => day(d, CAREERS.all, { answers: ANSWERS, flags: FLAGS }));
+const DAYS = [...[1, 2, 3, 4, 5].map(d => [d, CAREERS.fresh, {}]), ...[1, 2, 3, 4, 5].map(d => [d, CAREERS.all, { answers: ANSWERS, flags: FLAGS }])];
+if (SHARE) {
+  const [i, n] = SHARE;
+  process.stdout.write(JSON.stringify(DAYS.flatMap((x, j) => (j % n === i ? [[j, day(...x)]] : []))), () => process.exit(0));
+  await new Promise(() => {});
+}
+const PARTS = Math.max(1, Math.min(+(process.env.PARTS ?? 5), DAYS.length));
+const played = Array(DAYS.length), broken = [];
+if (PARTS === 1) DAYS.forEach((x, j) => { played[j] = day(...x); });
+else {
+  const shares = await Promise.all(Array.from({ length: PARTS }, (_, i) => new Promise(done => execFile(process.execPath, [fileURLToPath(import.meta.url), `--share=${i}/${PARTS}`], { maxBuffer: 1 << 28 }, (err, out) => {
+    try { done(JSON.parse(out)); } catch { broken.push(`share ${i}/${PARTS}: ${err?.message?.split('\n')[0] ?? 'says nothing'}`); done([]); }
+  }))));
+  for (const [j, rec] of shares.flat()) played[j] = rec;
+}
+check(`the ten days were played${PARTS > 1 ? `, in ${PARTS} processes` : ''}`, () => {
+  assert.deepEqual(broken, []);
+  assert.deepEqual(DAYS.map((_, j) => j).filter(j => !played[j]), [], 'days nobody played');
+});
+const none = { got: [], left: [], back: [], out: [] };
+const FRESH = played.slice(0, 5).map(r => r ?? none), ALL = played.slice(5).map(r => r ?? none);
 const fresh = FRESH.flatMap(r => r.got), all = ALL.flatMap(r => r.got);
 const deedOf = (id, name) => KINDS.flatMap(k => GUEST_LIVES[id]?.[k] ?? []).find(d => d.name === name);
 

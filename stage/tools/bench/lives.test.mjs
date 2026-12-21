@@ -5,12 +5,12 @@
 // node tools/bench/lives.test.mjs [--static]   (exit code 1 on a failure)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fakeContext } from './canvas.mjs';
 
 let a = 5 >>> 0;
 Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const noop = () => {};
-const grad = { addColorStop: noop };
-const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'createImageData' || k === 'getImageData' ? (w, h) => ({ data: new Uint8ClampedArray(Math.max(1, w * h * 4)) }) : /Gradient|Pattern/.test(String(k)) ? () => grad : k === 'measureText' ? () => ({ width: 10 }) : noop), set: (o, k, v) => { o[k] = v; return true; } });
+const ctx = fakeContext();
 const el = () => ({ width: 640, height: 360, clientWidth: 640, style: {}, getContext: () => ctx, getBoundingClientRect: () => ({ width: 640, height: 360 }), addEventListener: noop, classList: { add: noop, remove: noop, toggle: noop }, append: noop });
 let frame = null, now = 0;
 globalThis.window = { addEventListener: noop, devicePixelRatio: 1 };
@@ -22,12 +22,13 @@ globalThis.cancelAnimationFrame = noop;
 const { CH, env } = await import('../../src/sim/state.js');
 const { PLACES, SP } = await import('../../src/sim/places.js');
 const { DAYTIME, HOUSE, LUNCH } = await import('../../src/sim/offstage.js');
+const { ROUNDS } = await import('../../src/sim/guests.js');
 const { REACT_KINDS } = await import('../../src/sim/reactions.js');
 const { ROUTINE } = await import('../../src/sim/life.js');
 const { WEATHER_KINDS } = await import('../../src/sim/weather.js');
-const { AT_DESK, atLeisure } = await import('../../src/sim/everyday.js');
+const { AT_DESK, EVERY, atLeisure } = await import('../../src/sim/everyday.js');
 const { LIVES } = await import('../../src/lives/index.js');
-const { LIFE, AGAIN, doingOf, lifeDeed, lifeKey, lifeTools } = await import('../../src/sim/lives.js');
+const { LIFE, AGAIN, doingOf, lifeDeed, lifeHolds, lifeKey, lifeTools } = await import('../../src/sim/lives.js');
 const G = await import('../../src/sim/goings.js');
 const { kindOf, CONDITION_KEYS } = await import('../../src/sim/unlock.js');
 const { de } = await import('../../src/text/de.js');
@@ -63,7 +64,9 @@ const KINDS = ['rituals', 'habits', 'visits', 'trips'];
 const deeds = Object.values(LIVES).flatMap(l => KINDS.flatMap(kind => (l[kind] ?? []).map(d => ({ id: l.id, kind, d, at: `${l.id}.${kind}.${d.name}` }))));
 const tools = { ...lifeTools, spell: (lo) => lo, oneOf: list => list[0], chance: () => true, rain: false, time: 600 };
 const written = (d, rain = false) => typeof d.steps === 'function' ? d.steps({ ...tools, rain }) : d.steps;
-const STEP_KINDS = new Set(['go', 'at', 'hands', 'face', 'wait', 'emote', 'do', 'until', 'reads', 'wc', 'home', 'prop', 'stand', 'sit']);
+const STEP_KINDS = new Set(['go', 'at', 'hands', 'face', 'wait', 'emote', 'do', 'until', 'reads', 'wc', 'home', 'prop', 'stand', 'sit', 'react']);
+// ['react', who, steps]: somebody near answers, in these words only (sim/lives.js react)
+const REACT_STEPS = new Set(['hands', 'face', 'wait', 'emote']);
 const onIt = x => x.kind === 'visits' || x.d.where === 'og2';
 
 console.log('\nWhat a life names');
@@ -90,6 +93,12 @@ check('every step is one the everyday knows, and every place is there - on the I
       if (k === 'hands' && !POSES.has(u)) bad.push(`${x.at} pose ${u}`);
       if ((k === 'hands' && typeof v === 'string' && !PROPS.has(v)) || (k === 'prop' && u && !PROPS.has(u))) bad.push(`${x.at} holds ${k === 'prop' ? u : v}`);
       if (k === 'emote' && !FACES.has(u)) bad.push(`${x.at} face ${u}`);
+      if (k === 'react') {
+        if (!HOUSE[u] && !CH[u] && !ROUNDS[u]) bad.push(`${x.at} answered by ${u}, who is nobody`);
+        if (u === x.id) bad.push(`${x.at} answers itself`);
+        if (!Array.isArray(v) || !v.length) bad.push(`${x.at} react without steps`);
+        else for (const [r, q] of v) { if (!REACT_STEPS.has(r)) bad.push(`${x.at} ${u} answers with ${r}`); if (r === 'hands' && !POSES.has(q)) bad.push(`${x.at} ${u} pose ${q}`); if (r === 'emote' && !FACES.has(q)) bad.push(`${x.at} ${u} face ${q}`); }
+      }
     }
   }
   // what a cup at the desk is, and what the everyday's desk deeds may be refused
@@ -161,11 +170,17 @@ check('a ritual keeps to the hours its person is in the house, and to one at a t
     // them home (Kevin: 8:32 and 16:50)
     const rituals = l.rituals ?? [], own = l.daytime ?? [], floor = (ROUTINE[l.id] ?? []).map(([t]) => t);
     const hours = DAYTIME[l.id]?.[0] != null ? DAYTIME[l.id] : floor.length ? [Math.min(...floor), Math.max(...floor)] : [480, 1050];
-    const arrive = Math.max(hours[0], ...own.map(d => d.arrive ?? 0)), leave = Math.min(hours[1], ...own.map(d => d.leave ?? 1440));
+    // a day of their own counts on the ritual's weekdays only (Gabi leaves
+    // at 16:55 on Fridays); any other condition is taken as holding
+    const onDays = (o, days) => !o?.days || !days || days.some(d => o.days.includes(d));
+    const hoursOn = r => { const mine = own.filter(d => onDays(d.open, r.days)); return [Math.max(hours[0], ...mine.map(d => d.arrive ?? 0)), Math.min(hours[1], ...mine.map(d => d.leave ?? 1440))]; };
+    // the canteen left out on every one of the ritual's weekdays (noLunch)
+    const noLunch = r => !!r.days && (l.noLunch ?? []).some(x => Object.keys(x.open ?? {}).join() === 'days' && r.days.every(d => x.open.days.includes(d)));
     for (const r of rituals) {
       if (!(r.at?.length === 2 && r.at[0] < r.at[1])) { bad.push(`${l.id}.${r.name}: no window`); continue; }
+      const [arrive, leave] = hoursOn(r);
       if (r.at[0] < arrive || r.at[1] > leave) bad.push(`${l.id}.${r.name} outside ${arrive}-${leave}`);
-      if (LUNCH[l.id] && r.at[0] < LUNCH[l.id] + 40 && r.at[1] > LUNCH[l.id]) bad.push(`${l.id}.${r.name} at lunch`);
+      if (LUNCH[l.id] && r.at[0] < LUNCH[l.id] + 40 && r.at[1] > LUNCH[l.id] && !noLunch(r)) bad.push(`${l.id}.${r.name} at lunch`);
       // the IT floor's own day fetches them at fixed minutes (sim/life.js)
       for (const [t] of ROUTINE[l.id] ?? []) if (r.at[0] < t + 10 && r.at[1] > t - 10) bad.push(`${l.id}.${r.name} at the floor's ${t}`);
     }
@@ -365,6 +380,172 @@ check('a going that is due keeps its person: no habit takes him from his desk th
   } finally { LIVES.egon.habits = own; }
 });
 
+check('a ritual that keeps its person: no habit takes him while it is due and has not been, the ritual itself does', () => {
+  // Blaschke's Tuesday (lives/egon.js): a habit begun at 8:05 kept Egon away
+  // from the fuse box until the window had shut; the same open probe habit
+  // as above, so the check does not hang on his own being open
+  const own = LIVES.egon.habits;
+  LIVES.egon.habits = [{ name: 'probe', steps: [['wait', 1]] }];
+  try {
+    gameStage.startDay({ dayIndex: 2, career: CAREERS.all });
+    jumpStage(470 - env.time);
+    for (let i = 0; i < 40 && !atLeisure('egon')?.p?.sit; i++) run(1);
+    const w = atLeisure('egon');
+    assert.ok(w && !w.own, `Egon is not at leisure by ${env.time}`);
+    env.time = 488;
+    assert.equal(LIFE.done['egon:blaschke'], undefined, 'Blaschke has been already');
+    let taken = null;
+    for (let i = 0; i < 200 && !taken; i++) if (lifeDeed('egon', w)) taken = LIFE.log.at(-1)?.[2] ?? 'something';
+    // the everyday's asking begins the ritual at once (keptNow), never the habit
+    assert.equal(taken, 'blaschke', taken ? 'a habit took him' : 'the ritual was not begun');
+    // once it has been, the same tries give him one
+    LIFE.done['egon:blaschke'] = 488;
+    let free = false;
+    for (let i = 0; i < 200 && !free; i++) free = lifeDeed('egon', w);
+    assert.ok(free, 'no habit once it has been, so the half above proves nothing');
+  } finally { LIVES.egon.habits = own; }
+});
+
+// the week's encounters (stage/EIGENLEBEN.md §8): who comes to Egon on
+// which weekday, and that the other one answers. Followed from the morning,
+// in the stage's own dice: a ritual that keeps its person has to come
+{
+  const answered = (who, from) => EVERY.log.some(([c, id, name]) => c >= from && id === who && name === 'meet');
+  const { guestFigure } = await import('../../src/sim/guests.js');
+  const { seen } = await import('../../src/sim/everyday.js');
+  // Egon at work while his guest stands there: his knocks beside Blaschke at
+  // the fuse box, his nods beside the old admin at the workbench. Which of
+  // their signs they draw is their dice; that the two meet is the ritual's
+  const beside = (guest, place, pose) => { const e = seen('egon'), o = guestFigure(guest), q = PLACES[place];
+    return !!e && !!o && o.visible && o.floor === q.floor && !o.path.length && Math.abs(o.x - q.x) < 60 && e.floor === q.floor && Math.abs(e.p.x - q.x) < 60 && e.p.pose === pose; };
+  const days = {};
+  for (const [day, stretch] of [[2, [480, 620]], [5, [530, 660]]]) {
+    gameStage.startDay({ dayIndex: day, career: CAREERS.all, answers: day === 5 ? [{ id: 'srv_fremder_stick_2c', k: 1, ago: 2 }] : [] });
+    gameStage.values({ l: 20, a: 20, b: 20, rep: {} });
+    jumpStage(Math.max(0, stretch[0] - 10 - env.time));
+    const mark = LIFE.log.length, clock = EVERY.clock, met = new Set();
+    while (env.time < stretch[1]) { watchStage(null); watchStage({ who: 'egon' }); run(60, () => {
+      for (const id of ['gabi', 'egon']) if (answered(id, clock)) met.add(id);
+      if (beside('blaschke', 'fuseBox', 'push')) met.add('blaschke');
+      if (beside('oldadmin', 'workbench', 'nod')) met.add('oldadmin');
+    }); }
+    watchStage(null);
+    days[day] = { names: startedIn(mark).map(([, id, name]) => `${id}:${name}`), met };
+  }
+  // whether Egon nods back to the carpenter is his own dice: busy at his
+  // desk, he does not (guestlives holds that whoever is free answers)
+  check('Tuesdays Blaschke at the fuse box and the carpenter at the workbench', () => {
+    const { names, met } = days[2];
+    for (const n of ['egon:blaschke', 'carpenter:real_wood']) assert.ok(names.includes(n), `${n} never came: ${names.join(' ')}`);
+    assert.ok(met.has('blaschke'), 'Egon did not knock while Blaschke stood at the fuse box');
+  });
+  // Gabi does answer: the box waits until she is back and free (t.there)
+  check('Fridays the box goes up to Gabi, who answers, and the old admin talks shop at the workbench', () => {
+    const { names, met } = days[5];
+    for (const n of ['egon:box_to_gabi', 'egon:shop_talk']) assert.ok(names.includes(n), `${n} never came: ${names.join(' ')}`);
+    assert.ok(met.has('gabi'), 'Gabi did not answer the box');
+    assert.ok(met.has('oldadmin'), 'Egon did not nod while the old admin stood at the workbench');
+    assert.ok(!names.includes('egon:smoke'), 'he smoked on a Friday morning, with the old admin due');
+  });
+}
+
+// Gabi's week (lives/gabi.js): Monday Chantal with the weekend's photos,
+// Tuesday the vendor kept at the door and the heavy parcel ducked, Wednesday
+// the courier asked for a word, Thursday lunch at the counter, Friday the
+// weekend wished and gone at 16:55. Followed from shortly before, in the
+// stage's own dice
+{
+  const { guestFigure } = await import('../../src/sim/guests.js');
+  const { seen } = await import('../../src/sim/everyday.js');
+  const days = {};
+  const SENT_ON = [{ id: 'rep_gabi_filler_good_1', k: 1, ago: 1 }];
+  for (const [day, stretch] of [[1, [570, 640]], [2, [800, 860]], [3, [570, 600]], [4, [745, 800]], [5, [980, 1030]]]) {
+    gameStage.startDay({ dayIndex: day, career: CAREERS.all, answers: day === 2 ? SENT_ON : [] });
+    gameStage.values({ l: 20, a: 20, b: 20, rep: {} });
+    jumpStage(Math.max(0, stretch[0] - env.time));
+    const mark = LIFE.log.length, got = { photos: false, biscuit: false, clue: false, ducked: false, raised: false, canteen: false, gone: null, outFront: false, shown: false };
+    while (env.time < stretch[1]) { watchStage(null); watchStage({ who: 'gabi' }); run(60, () => {
+      const g = seen('gabi'), c = guestFigure('courier'), ch = seen('chantal');
+      const courier = c?.visible && c.floor === 'eg' && !c.path.length && Math.abs(c.x - 420) < 64;
+      if (g?.p.pose === 'lean' && ch?.floor === 'eg' && Math.abs(ch.p.x - 420) < 56) got.photos = true;
+      // and Chantal holds the phone out while Gabi is at it, not after
+      if (ch?.floor === 'eg' && ch.p.pose === 'show' && ch.p.prop === 'phone' && doingOf('gabi') === lifeKey('gabi', 'photos')) got.shown = true;
+      if (courier && g?.p.prop === 'cookie') got.biscuit = true;
+      if (courier && g?.p.prop === 'paper') got.clue = true;
+      if (courier && g?.p.ground === 'huddle') got.ducked = true;
+      // down and up again behind the counter, never round the front of it
+      if (HOUSE.gabi.doing === lifeKey('gabi', 'duck') && g?.floor === 'eg' && g.p.x > 380 && g.p.x < 460 && g.p.y > 132) got.outFront = true;
+      if (g?.p.pose === 'raise') got.raised = true;
+      if (HOUSE.gabi.lunchDone) got.canteen = true;
+      // on her way out: the house's way home ends in ['hide', 'gone'], and the
+      // walk to the car park may take a few of the watched game minutes
+      // (not merely out of sight: in the lift she is that too)
+      if (got.gone === null && env.time > 990 && (HOUSE.gabi.state === 'gone' || HOUSE.gabi.plan.some(st => st[0] === 'hide' && st[1] === 'gone'))) got.gone = env.time;
+    }); }
+    watchStage(null);
+    days[day] = { names: startedIn(mark).map(([, id, name]) => `${id}:${name}`), ...got };
+  }
+  const came = (day, list) => { for (const n of list) assert.ok(days[day].names.includes(n), `${n} never came: ${days[day].names.join(' ')}`); };
+  check('Gabi: Monday Chantal comes down with the weekend on her phone, and Gabi leans over to it', () => {
+    came(1, ['gabi:photos', 'chantal:weekend', 'gabi:biscuit']);
+    assert.ok(days[1].photos, 'Gabi did not lean over while Chantal stood there');
+    assert.ok(days[1].shown, 'Chantal held the phone out to nobody (t.doing)');
+    assert.ok(days[1].biscuit, 'no biscuit while the courier stood at the counter');
+  });
+  check('Gabi: Tuesday the vendor kept at the door and sent up to sales, the heavy parcel ducked', () => {
+    came(2, ['gabi:doorkeeper', 'gabi:duck']);
+    assert.ok(days[2].raised, 'she did not point him upstairs (rep_gabi_filler_good_1, answer 1)');
+    assert.ok(days[2].ducked, 'she was not down behind the counter while the courier stood there');
+    assert.ok(!days[2].outFront, 'she went round the front of the counter to duck behind it');
+  });
+  check('Gabi: Wednesday the courier is asked for a word, no biscuit', () => {
+    came(3, ['gabi:clue']);
+    assert.ok(days[3].clue, 'the crossword not held out while the courier stood at the counter');
+    assert.ok(!days[3].names.includes('gabi:biscuit'), 'the biscuit on her crossword day');
+  });
+  check('Gabi: Thursday lunch at the counter, not in the canteen', () => {
+    came(4, ['gabi:counter_lunch']);
+    assert.ok(!days[4].canteen, 'she went to the canteen');
+  });
+  check('Gabi: Friday the weekend wished, and on her way out before five', () => {
+    came(5, ['gabi:weekend']);
+    assert.ok(!days[5].names.includes('gabi:closing'), 'the weekday closing on a Friday');
+    assert.ok(days[5].gone !== null && days[5].gone < 1020, `still there at ${days[5].gone}`);
+  });
+  // the IT floor's gossip at 13:50 (sim/life.js summonGabi) must not call her
+  // up out of a ritual that keeps her downstairs (hooks.lifeHolds)
+  check('the gossip upstairs does not call Gabi away from a ritual that keeps her (lifeHolds)', () => {
+    gameStage.startDay({ dayIndex: 2, career: CAREERS.all });
+    jumpStage(900 - env.time);
+    for (let i = 0; i < 600 && !(atLeisure('gabi')?.p?.sit && !atLeisure('gabi').own); i++) run(0.5);
+    const p = HOUSE.gabi, plan = [['wait', 99]];
+    Object.assign(p, { plan, doing: lifeKey('gabi', 'doorkeeper'), doingOf: plan });
+    assert.ok(lifeHolds('gabi'), 'the vendor at the door does not hold her');
+    p.doing = lifeKey('gabi', 'counter_lunch');
+    assert.ok(!lifeHolds('gabi'), 'a ritual that does not keep her holds her as well, so the half above proves nothing');
+    p.doing = null; p.plan = [];
+  });
+  // her chair stands behind the reception counter: the house's lane point,
+  // moved out in front of it, took her round its end and back before nearly
+  // every deed (seventeen times in eighty minutes, sim/offstage.js walkTo)
+  check('Gabi goes to her chair behind the counter, never round the front of it', () => {
+    gameStage.startDay({ dayIndex: 3, career: CAREERS.all });
+    jumpStage(900 - env.time);
+    // first at her chair and free, or the house's own plan for her takes over
+    for (let i = 0; i < 600 && !(atLeisure('gabi')?.p?.sit && !atLeisure('gabi').own); i++) run(0.5);
+    assert.ok(atLeisure('gabi') && !atLeisure('gabi').own, `Gabi is not at leisure by ${env.time}`);
+    const g = HOUSE.gabi, front = {};
+    for (const [name, x, y] of [['from the lift', 337, 120], ['from her chair', 421, 124], ['from the menu board', 160, 124]]) {
+      Object.assign(g, { floor: 'eg', x, y, visible: true, sit: false, pose: 'idle', state: 'free', plan: [['walk', 420, 124], ['sit', 1]], path: [], wait: 0 });
+      let most = y;
+      for (let i = 0; i < 1200 && (g.plan.length || g.path.length); i++) run(0.05, () => { most = Math.max(most, g.y); });
+      assert.ok(Math.abs(g.x - 420) < 4 && g.sit, `${name}: she did not sit down (${Math.round(g.x)}, ${Math.round(g.y)})`);
+      front[name] = most;
+    }
+    for (const [name, most] of Object.entries(front)) assert.ok(most < 130, `${name} she went out to y ${most.toFixed(0)}, in front of the counter (from 130)`);
+  });
+}
+
 // Egon's corridor lamp as a week (lives/egon.js LAMP_WEEK): the recorded days
 // fix it every morning, the game's week takes till Thursday
 {
@@ -504,7 +685,10 @@ console.log('\nOff the IT floor for a while');
     gameStage.values({ l: 20, a: 20, b: 20, rep: {} });
     jumpStage(780 - env.time);
     Object.assign(LIFE.today, { 'kevin:club': true, 'kevin:car': true });
-    CH.kevin.act = null; LIFE.trip = null;
+    // at his desk with nothing on: where 13:00 finds him is the dice's, and
+    // busy, on his way or at the lift the routine waits anyway (a probe that
+    // moved the dice had the line 'not run once he was back')
+    Object.assign(CH.kevin, { act: null, path: [], inElev: false, atElev: false }); LIFE.trip = null;
   }
   check('one trip an hour at most', () => {
     const chance = TRIP.chance;

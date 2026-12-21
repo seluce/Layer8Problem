@@ -1,5 +1,6 @@
 import { hooks } from '../core/hooks.js';
 import { freshState, onFresh } from '../core/fresh.js';
+import { framed } from '../core/frame.js';
 import { fx } from '../core/util.js';
 import { countStride, endStride } from '../core/stride.js';
 import { WW, phase } from './world.js';
@@ -154,7 +155,8 @@ export function update(dt) {
 export function standing() { return env.clock === 'game' && env.time >= env.target; }
 
 // One real frame of `dt` seconds, in steps of at most 0.05 s of stage time.
-export function stepFrame(dt) {
+export function stepFrame(dt) { return framed(frameStep, dt); }
+function frameStep(dt) {
   hooks.react?.(env.paused ? 0 : dt);
   // what people wear and carry while a trace stands (sim/marked.js)
   hooks.marks?.();

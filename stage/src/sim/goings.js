@@ -86,7 +86,10 @@ const later = (k, s) => { GOINGS.next[k] = GOINGS.clock + s; };
 const WANTS = { post: 'gabi', visit: 'gabi', round: 'egon', feed: 'egon', golf: 'wichtig' };
 export const goingWants = id => GOINGS.on && Object.entries(WANTS).some(([k, who]) => who === id && !GOINGS[k] && due(k) && (k !== 'round' || GOINGS.corner > 0));
 /** At their own desk with nothing to do, and no call coming for them. */
-export const atDesk = id => { const w = atLeisure(id); return w && !w.own && (w.p.sit || STANDS.has(id)) && !AWAY.has(id) && nextCall(id) - env.time > 40 ? w : null; };
+// (and not while a ritual of their life that keeps them is close, the
+// game's only: Egon's round of the floors, begun at 10:20, took him through
+// the old admin's window at the workbench, sim/lives.js lifeKeeps)
+export const atDesk = id => { const w = atLeisure(id); return w && !w.own && (w.p.sit || STANDS.has(id)) && !AWAY.has(id) && nextCall(id) - env.time > 40 && !hooks.lifeKeeps?.(id) ? w : null; };
 const say = (p, s) => { p.talk = s; p.talkTo = EVERY.clock + s; };
 /** Steps that only run while `ok` still holds; otherwise the plan ends there. */
 const whileOk = ok => ['do', p => { if (!ok()) p.plan.length = 0; }];
@@ -152,7 +155,7 @@ const FLOOR_UP = ['ug', 'eg', 'og1', 'og2', 'og3', 'og4', 'og5', 'roof'];
 const ON_FLOOR = { og1: 'beanbag', og3: 'besideFreeDesk', og4: 'og4Plant', og5: 'og5Portrait' };
 function beginRound() {
   const w = atLeisure('egon');
-  if (!w || w.own || GOINGS.corner <= 0) return false;
+  if (!w || w.own || GOINGS.corner <= 0 || hooks.lifeKeeps?.('egon')) return false;
   const free = DROPS.filter(d => !GOINGS.dropped.some(o => o.who === d.who));
   if (!free.length) { GOINGS.corner = 0; return false; }
   const take = [];
@@ -305,7 +308,7 @@ export const BIRD = { walk: 9, peck: [0.7, 1.4], look: [0.8, 2.4], high: 160, fl
 const FEEDS = 'feeds';
 function beginFeed() {
   const w = atLeisure('egon');
-  if (!w || w.own) return false;
+  if (!w || w.own || hooks.lifeKeeps?.('egon')) return false;
   if (WEATHER.now === 'rain' || goDice() < FEED.skips) return 'skip';
   const feed = GOINGS.feed = { since: GOINGS.clock, crumbs: [], birds: [], n: FEED.birds[0] + Math.floor(goDice() * (FEED.birds[1] - FEED.birds[0] + 1)), thrown: 0, seated: false, landed: false, leaving: false, left: false, lastCrumb: 0 };
   const throws = FEED.throws[0] + Math.floor(goDice() * (FEED.throws[1] - FEED.throws[0] + 1));

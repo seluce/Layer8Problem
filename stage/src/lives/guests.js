@@ -341,6 +341,12 @@ export const GUEST_LIVES = {
   // 'Echtholzfurnier, kein Karton!' (srv_cold_2a).
   carpenter: {
     share: 0.35,
+    // Tuesdays at Egon's workbench (sim/guests.js): two knocks on its top, a
+    // nod - real wood - and Egon, if he is there, nods back
+    signs: [
+      { name: 'real_wood', round: 0, after: 0, steps: [['hands', 'push', null], ['wait', 0.5], ['hands', 'idle', null], ['wait', 0.4], ['hands', 'push', null], ['wait', 0.8], ['hands', 'nod', null], ['wait', 0.6],
+        ['react', 'egon', [['hands', 'nod', null], ['wait', 1.2]]], ['hands', 'idle', null], ['wait', 1.6]] },
+    ],
     habits: [
       { name: 'splinter', w: 1, steps: t => [['hands', 'tinker', 'hammer'], ['wait', t.spell(2, 3)], ['hands', 'wave', null], ['emote', 'anger'], ['wait', 1.4], ['hands', 'tinker', null]] },
       { name: 'measure', w: 1.2, at: [486, 720], steps: t => [['hands', 'reach', 'ruler'], ['wait', t.spell(2, 3)], ['hands', 'write', 'pen'], ['wait', 1.4], ['hands', 'tinker', null]] },
@@ -363,6 +369,9 @@ export const GUEST_LIVES = {
       // the label on the top carton, read with the hand scanner: it beeps, he looks, it beeps again
       { name: 'scan', round: 0, w: 2, steps: t => [['hands', 'point', 'scanner'], ['wait', 0.7], ['hands', 'look', 'scanner'], ['wait', t.spell(0.8, 1.4)], ['hands', 'point', 'scanner'], ['wait', 0.6], ['emote', 'note'], ['hands', 'idle', 'box'], ['wait', 0.8]] },
       { name: 'date', round: 0, w: 3, open: { seen: ['srv_sleep_2c'] }, steps: [['hands', 'inspect', 'box'], ['wait', 1.6], ['hands', 'scratch', null], ['emote', '?'], ['wait', 1.4], ['hands', 'idle', 'box']] },
+      // Wednesday, Gabi's crossword day: asked for a word over the counter,
+      // he scratches his head and has it (lives/gabi.js clue)
+      { name: 'clue', round: 0, w: 12, days: [WED], open: { tier: 'known' }, steps: [['hands', 'scratch', null], ['emote', '?'], ['wait', 1.6], ['emote', 'idea'], ['say', 1.4], ['hands', 'idle', 'box'], ['wait', 0.8]] },
     ],
   },
   // the technician: the screwdriver, a donut against his low blood sugar, and
@@ -415,6 +424,8 @@ export const GUEST_LIVES = {
   oldadmin: {
     signs: [
       { name: 'slap', after: 0, steps: [['hands', 'push', null], ['wait', 0.4], ['hands', 'idle', null], ['wait', 0.5], ['hands', 'push', null], ['say', 1], ['wait', 1], ['emote', 'heart'], ['wait', 1]] },
+      // at the workbench Egon and he talk shop, each nodding (stage/EIGENLEBEN.md §8)
+      { name: 'shop', after: 1, w: 1.5, steps: [['hands', 'nod', null], ['say', 1.4], ['react', 'egon', [['hands', 'nod', null], ['wait', 1.4], ['emote', '...'], ['wait', 0.8], ['hands', 'nod', null], ['wait', 1]]], ['wait', 1.6], ['hands', 'nod', null], ['wait', 1.2]] },
     ],
   },
   // Herr Blaschke of building management: two knocks on every cover, an ear

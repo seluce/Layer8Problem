@@ -5,6 +5,7 @@
 // node tools/bench/fixtures.test.mjs   (exit code 1 on a failure; with
 // --list it prints every thing of a scene that lies over a fixture)
 import assert from 'node:assert/strict';
+import { fakeContext } from './canvas.mjs';
 
 let a = 11 >>> 0;
 Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -15,8 +16,7 @@ const own = {
   fillRect(x, y, w, h) { painted.push({ x: x + at[0], y: y + at[1], w, h, col: ctx.fillStyle }); },
   save() { saved.push([...at]); }, restore() { at = saved.pop() || [0, 0]; }, translate(x, y) { at = [at[0] + x, at[1] + y]; }
 };
-const grad = { addColorStop: noop };
-const ctx = new Proxy(own, { get: (o, k) => (k in o ? o[k] : k === 'createImageData' || k === 'getImageData' ? (w, h) => ({ data: new Uint8ClampedArray(Math.max(1, w * h * 4)) }) : /Gradient|Pattern/.test(String(k)) ? () => grad : k === 'measureText' ? () => ({ width: 8 }) : noop), set: (o, k, v) => (o[k] = v, true) });
+const ctx = fakeContext(own, { width: 8 });
 const el = () => ({ width: 640, height: 360, clientWidth: 640, style: {}, getContext: () => ctx, getBoundingClientRect: () => ({ width: 640, height: 360 }), addEventListener: noop, classList: { add: noop, remove: noop, toggle: noop }, setAttribute: noop, appendChild: noop, remove: noop });
 let frame = null, now = 0;
 globalThis.window = { addEventListener: noop, devicePixelRatio: 1 };

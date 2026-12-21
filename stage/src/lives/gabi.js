@@ -11,16 +11,34 @@
 // receptionDesk in front), the portafilter at its left end, the bench by the
 // door, her parcel corner by the washroom (goings.js CORNER). The IT floor's
 // own day has her at 10:00 with the post and at 14:40 with a pink parcel
-// (sim/life.js ROUTINE), lunch at 12:36: her rituals keep clear of all three.
+// (sim/life.js ROUTINE), lunch at 12:36: her rituals keep clear of all three,
+// but for Thursday's and Friday's lunch, which she eats at the counter.
+//
+// Her week: Monday the weekend's news (and Chantal's photos, lives/chantal.js),
+// Tuesday the door kept against the vendor and the heavy parcel ducked,
+// Wednesday the crossword, Thursday the parcel again and lunch at the
+// counter, Friday lunch there too, the lost property, and gone at 16:55.
 
 // the portafilter stands at the counter's left end (art/fixtures.js, x 381)
 const PORTA = [388, 124];
+const MON = 0, TUE = 1, WED = 2, THU = 3, FRI = 4;
+// on the phone until the courier stands at the counter: his round begins up
+// to eight minutes late at the barrier, and the walk from there takes six;
+// counted in the game's minutes (t.waitFor: an `until`'s own limit is stage
+// seconds, six to a game minute while the player watches)
+const courier = (t, minutes) => [['hands', 'call', null], ...t.waitFor(() => t.guestNear('courier', 'receptionDesk', 64), minutes)];
+// straight along behind the counter (the cook's way, sim/everyday.js behind)
+const behind = (x, y) => ['do', p => { p.path = [{ x, y, way: true }]; }];
 const espresso = t => [['go', 'gabiSeat'], ['at', ...PORTA], ['face', -1], ['hands', 'reach', null], ['wait', 1.2], ['hands', 'push', null], ['wait', 0.8], ['hands', 'push', null], ['wait', 0.6],
   ['hands', 'idle', null], ['wait', t.spell(3, 5)], ['hands', 'drink', 'mug'], ['wait', 1.6], ['emote', 'heart'], ['hands', 'idle', 'mug'], ['wait', t.spell(2, 3)]];
 
 export default {
   id: 'gabi',
   share: 0.5,
+  // Thursday and Friday she eats at the counter (counter_lunch)
+  noLunch: [{ open: { days: [THU, FRI] } }],
+  // Friday at 16:55 she is gone, five minutes before everybody else
+  daytime: [{ leave: 1015, open: { days: [FRI] } }],
 
   rituals: [
     // in at 7:32: the portafilter first, a cup for herself, then the chair
@@ -35,12 +53,61 @@ export default {
     // door, and down again before he comes at 9:26
     { name: 'tea', at: [552, 563], place: 'anteDesk', open: { given: ['cof_ceo_maschine_2a', 2, 'Tee'] },
       steps: t => [['hands', 'idle', 'thermos'], ['go', 'anteDesk'], ['face', -1], ['hands', 'push', 'thermos'], ['wait', 1], ['hands', 'idle', null], ['wait', 0.8], ['emote', 'note'], ['wait', t.spell(1, 2)], ['home']] },
+    // 9:45, the daily courier at the counter: a biscuit across it. Only the
+    // heavy one on Tuesdays and Thursdays is ducked (duck)
+    // (he brings the post she takes up at ten: until then she stays, and the
+    // floor's line waits for her)
+    { name: 'biscuit', at: [576, 590], days: [MON, TUE, THU, FRI], place: 'gabiSeat', keeps: true,
+      steps: t => [['home'], ...courier(t, 20), ['hands', 'lean', null], ['wait', 0.8], ['hands', 'reach', 'cookie'], ['wait', 1.4],
+        ['hands', 'idle', null], ['emote', 'heart'], ['wait', t.spell(1.5, 2.5)], ['hands', 'call', null]] },
+    // Monday at ten past ten Chantal comes down with the weekend on her phone
+    // (lives/chantal.js weekend): Gabi leans over the counter, '!', and once
+    // Chantal has gone types on at once, '...' - about Chantal too (EIGENLEBEN §8)
+    { name: 'photos', at: [612, 632], days: [MON], place: 'gabiSeat', keeps: true, when: t => t.near('chantal', 'receptionDesk', 56),
+      steps: t => [['home'], ['hands', 'lean', null], ['wait', 1.2], ['emote', '!'], ['wait', 1.6], ['hands', 'look', null], ['wait', 1.4],
+        ['emote', 'heart'], ...t.waitFor(() => !t.near('chantal', 'receptionDesk', 56), 4), ['wait', 0.6], ['hands', 'type', null], ['wait', 1.6], ['emote', '...'], ['wait', 1.4], ['hands', 'call', null]] },
+    // Wednesday is her crossword day, and the courier is asked for a word:
+    // the paper held out, a '?', and she waits until he has scratched his head
+    // (his sign `clue`, lives/guests.js)
+    { name: 'clue', at: [576, 590], days: [WED], place: 'gabiSeat', keeps: true, open: { tier: 'known' },
+      steps: t => [['home'], ...courier(t, 20), ['hands', 'lean', null], ['wait', 0.6], ['hands', 'show', 'paper'], ['emote', '?'], ['wait', 1.6],
+        ['hands', 'look', 'paper'], ...t.waitFor(() => t.guestPose('courier', 'scratch'), 3), ['wait', 1.8], ['hands', 'write', 'paper'], ['wait', 1.4], ['emote', 'idea'], ['wait', 1.2], ['hands', 'call', null]] },
+    // Tuesday 13:38 the printer-leasing man waits on the bench (vendor), and
+    // she keeps the door: arms crossed, a call, a shake of the head. Sent on
+    // to sales (rep_gabi_filler_good_1, answer 1: 'Schick ihn zu Markus'),
+    // she points him upstairs
+    { name: 'doorkeeper', at: [814, 834], days: [TUE], place: 'gabiSeat', keeps: true, when: t => t.guestNear('vendor', 'waiting', 30),
+      steps: t => [['home'], ['face', 1], ['hands', 'cross', null], ['wait', t.spell(2.5, 3.5)], ['hands', 'look', null], ['wait', 1.4],
+        ['hands', 'call', null], ['wait', t.spell(1.6, 2.4)], ['hands', 'shrug', null], ['emote', '...'], ['wait', 1.4], ['hands', 'cross', null],
+        ...t.waitFor(() => t.guestNear('vendor', 'receptionDesk', 60), 25), ['face', -1], ['wait', 0.8],
+        ...(t.given('rep_gabi_filler_good_1') === 1 ? [['hands', 'raise', null], ['emote', '!'], ['wait', 1.8]] : [['hands', 'cross', null], ['emote', '...'], ['wait', 1.6]]),
+        ['hands', 'idle', null], ['wait', 1], ['hands', 'call', null]] },
+    // the heavy one, Tuesdays and Thursdays at 14:02, thirty kilos: since she
+    // hid from it (cof_gabi_break_1) she ducks behind the counter the moment
+    // he comes in at the barrier, and is up again once he stands at the lift
+    // with his back to her. Off the chair and down at the counter's left
+    // half, straight there behind it (a walk of the house went round the
+    // front): only her hair shows above it, by the label printer
+    { name: 'duck', at: [840, 850], days: [TUE, THU], place: 'gabiSeat', keeps: true, open: { seen: ['cof_gabi_break_1'] },
+      steps: t => [['home'], ['hands', 'call', null], ...t.waitFor(() => t.guestOn('courier', 'eg'), 18), ['wait', 0.6], ['hands', 'idle', null], ['emote', '!'],
+        behind(404, 131), ['face', -1], t.low('huddle'),
+        ...t.waitFor(() => { const c = t.guestWhere('courier'); return !c || c.floor !== 'eg' || c.x < 380; }, 8),
+        ['wait', t.spell(1.4, 2.2)], t.rise, behind(420, 124), ['face', 1], ['wait', 0.8], ['emote', '...'], ['home'], ['hands', 'call', null]] },
+    // Thursday and Friday lunch at the counter, headphones on, nodding in
+    // time (the house's canteen is left out, noLunch above)
+    { name: 'counter_lunch', at: [756, 772], days: [THU, FRI], place: 'gabiSeat',
+      steps: t => [['home'], ...Array.from({ length: 4 }, () => [['hands', 'drink', 'bread'], ['wait', 0.8], ['hands', 'idle', 'bread'], ['wait', t.spell(1.6, 2.6)]]).flat(),
+        ['hands', 'idle', null], ['hands', 'nod', 'headphones'], ['wait', t.spell(6, 9)], ['emote', 'note'], ['wait', t.spell(4, 6)], ['hands', 'nod', 'headphones'], ['wait', t.spell(3, 5)], ['hands', 'call', null]] },
     // 16:28 to 16:46 in front of the counter, the day's news ready for
-    // whoever goes home (fm_countdown_way_out)
-    { name: 'closing', at: [988, 1006], place: 'receptionDesk',
+    // whoever goes home (fm_countdown_way_out); on Fridays the headphones
+    // already in her hand, and the weekend wished to everybody (weekend)
+    { name: 'closing', at: [988, 1006], days: [MON, TUE, WED, THU], place: 'receptionDesk',
       steps: t => [['go', 'receptionDesk'], ['face', 1], ['hands', 'cross', null], ['wait', t.spell(5, 8)], ['hands', 'point', null], ['wait', 1.4], ['emote', '!'], ['hands', 'cross', null], ['wait', t.spell(5, 8)], ['home']] },
+    { name: 'weekend', at: [988, 1006], days: [FRI], place: 'receptionDesk', keeps: true,
+      steps: t => [['go', 'receptionDesk'], ['face', 1], ['hands', 'idle', 'headphones'], ['wait', t.spell(3, 5)], ['hands', 'wave', null], ['wait', 1.2], ['emote', 'heart'], ['hands', 'idle', 'headphones'], ['wait', t.spell(4, 6)],
+        ['hands', 'wave', null], ['wait', 1.2], ['emote', 'note'], ['hands', 'idle', 'headphones'], ['wait', t.spell(2, 3)], ['home']] },
     // and the plant by the bench before she goes
-    { name: 'plant', at: [1008, 1018], place: 'waiting',
+    { name: 'plant', at: [1006, 1014], place: 'waiting',
       steps: t => [['go', 'waiting'], ['face', 1], ['hands', 'reach', 'wateringcan'], ['wait', t.spell(3, 4)], ['hands', 'idle', 'wateringcan'], ['wait', 1], ['emote', 'note'], ['hands', 'idle', null], ['home']] },
     // Friday from three is the lost property's deadline (sq_kopfhoerer_fund):
     // an old umbrella held up, a shake of the head
@@ -62,7 +129,15 @@ export default {
     // after lunch, headphones on, nodding to the beat
     { name: 'headphones', w: 2, at: [796, 840], place: 'gabiSeat',
       steps: t => [['home'], ['hands', 'nod', 'headphones'], ['wait', t.spell(6, 9)], ['emote', 'note'], ['wait', t.spell(4, 6)], ['hands', 'idle', null], ['hands', 'call', null]] },
-    // the crossword in the quiet of the afternoon (rep_gabi_simple_good_2a)
+    // Monday: the weekend's news, down the line one call after another
+    { name: 'weekend_news', w: 2.6, at: [480, 760], days: [MON], place: 'gabiSeat',
+      steps: t => [['home'], ['hands', 'call', null], ['wait', t.spell(1.4, 2)], ['emote', '!'], ['wait', 1.6], ['hands', 'lean', null], ['wait', 1.2], ['emote', 'heart'], ['wait', 1.4],
+        ['hands', 'call', null], ['wait', t.spell(1.6, 2.4)], ['emote', t.oneOf(['note', '!', '...'])], ['wait', 1.4], ['hands', 'push', null], ['wait', 0.6], ['hands', 'call', null]] },
+    // the crossword in the quiet of the afternoon (rep_gabi_simple_good_2a);
+    // on Wednesday, her crossword day, from the morning on
+    { name: 'crossword_day', w: 3, at: [480, 990], days: [WED], place: 'gabiSeat', open: { tier: 'known' },
+      steps: t => [['home'], ['hands', 'write', 'paper'], ['wait', t.spell(3, 5)], ['hands', 'scratch', null], ['wait', 1.2], ['emote', '?'], ['wait', 1.6], ['hands', 'write', 'paper'], ['wait', t.spell(2, 3)],
+        ['hands', 'look', 'paper'], ['wait', 1.4], ['emote', t.oneOf(['idea', '?'])], ['wait', 1.2], ['hands', 'call', null]] },
     { name: 'crossword', w: 1.2, at: [780, 930], place: 'gabiSeat', open: { tier: 'known' },
       steps: t => [['home'], ['hands', 'write', 'paper'], ['wait', t.spell(3, 5)], ['hands', 'scratch', null], ['wait', 1.2], ['emote', '?'], ['wait', 1.6], ['emote', 'idea'], ['hands', 'write', 'paper'], ['wait', 2], ['hands', 'call', null]] },
     // every parcel in her corner shaken, held to the ear, stacked again

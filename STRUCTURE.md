@@ -664,7 +664,9 @@ machine, the scene of the event that is open, the faces an answer leaves, and
 the traces a decision leaves for the rest of the week. It is a separate
 program with its own benches (`stage/tools/`, run from `stage/`) and its own
 director page (`stage/index.html`); it reads the game's data trees to hold its
-lines against them, and it never writes to the game.
+lines against them, and it never writes to the game. `node tools/bench/all.mjs`
+runs every bench, several at once and at the lowest priority, with each one's
+output in `stage/tools/work/bench/`.
 
 The game reaches it through one module, `src/engine/engine_stage.js`, spread
 into the engine like the others. It loads `stage/src/embed.js` with a dynamic

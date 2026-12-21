@@ -9,6 +9,7 @@ import { AWAY, HOUSE, STAIR_PEOPLE, STANDS, goHome, goUp, leaving, nextCall, pla
 import { SCENE } from './scene.js';
 import { GALA } from './gala.js';
 import { dayOn } from '../traces/marks.js';
+import { outOfOrder } from './broken.js';
 
 // The working day between two appointments, in the game.
 //
@@ -139,7 +140,7 @@ export function withoutPaper(steps) {
 /** Off they go. `name` is what the benches count and the log says. */
 export function begin(id, name, steps, w = seen(id)) {
   if (!w) return false;
-  const list = stepsFor(id, w.own, w.floor, withoutPaper(withoutCoffee(steps)));
+  const list = stepsFor(id, w.own, w.floor, outOfOrder(id, withoutPaper(withoutCoffee(steps)), w.floor));
   if (w.own) { if (!run(w.p, list, 'everyday')) return false; } else w.p.plan = list;
   EVERY.done[`${id}:${name}`] = EVERY.clock;
   EVERY.log.push([EVERY.clock, id, name]); if (EVERY.log.length > 400) EVERY.log.shift();
@@ -389,6 +390,9 @@ function decide(id) {
   if (hooks.lifeDeed?.(id, w)) return;
   const away = w.own ? 0.34 * ((likes(id, 'walk') + likes(id, 'coffee')) / 2) : 0.22 * likes(id, 'walk');
   const r = everyDice();
+  // a meeting at a fixed hour is close (hooks.lifeKeeps, the game's only):
+  // nothing that takes them away from their place, only what they do there
+  if (hooks.lifeKeeps?.(id)) { const a = pickDeed(id, AT_DESK, x => !hooks.lifeRefuses?.(id, x[0])); if (a && !STANDS.has(id)) begin(id, a[0], a[2](id), w); return; }
   if (r < 0.13 * likes(id, 'talk')) {
     const near = neighbours(id, w);
     if (near.length) { dropBy(id, oneOf(near).id); return; }
@@ -441,7 +445,7 @@ function stepVisits() {
     if (p.state !== 'up') continue;
     EVERY.visits.splice(i, 1);
     const way = STAIR_PEOPLE.has(v.id) ? 'stairs' : 'elev';
-    run(c, [[`${way}Out`], ...stepsFor(v.id, true, 'og2', withoutPaper(withoutCoffee(v.a[3]())))], 'everyday');
+    run(c, [[`${way}Out`], ...stepsFor(v.id, true, 'og2', outOfOrder(v.id, withoutPaper(withoutCoffee(v.a[3]())), 'og2'))], 'everyday');
     EVERY.log.push([EVERY.clock, v.id, `visit:${v.a[0]}`]);
   }
 }

@@ -5,6 +5,7 @@
 // node tools/bench/pokes.test.mjs   (exit code 1 on a failure)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fakeContext } from './canvas.mjs';
 
 let a = 23 >>> 0, draws = 0;
 Math.random = () => { draws++; a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -12,11 +13,7 @@ Math.random = () => { draws++; a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul
 // come when they are asked for
 const noop = () => {};
 const painted = [];
-const grad = { addColorStop: noop };
-const ctx = new Proxy({ fillStyle: '', fillRect(x, y, w, h) { painted.push({ x, y, w, h, c: String(this.fillStyle) }); } }, {
-  get: (o, k) => (k in o ? o[k] : k === 'createImageData' || k === 'getImageData' ? (w, h) => ({ data: new Uint8ClampedArray(Math.max(1, w * h * 4)) }) : /Gradient|Pattern/.test(String(k)) ? () => grad : k === 'measureText' ? () => ({ width: 10 }) : noop),
-  set: (o, k, v) => { o[k] = v; return true; },
-});
+const ctx = fakeContext({ fillStyle: '', fillRect(x, y, w, h) { painted.push({ x, y, w, h, c: String(this.fillStyle) }); } });
 const el = () => ({ width: 640, height: 360, clientWidth: 640, style: {}, getContext: () => ctx, getBoundingClientRect: () => ({ width: 640, height: 360, left: 0, top: 0 }), addEventListener: noop, classList: { add: noop, remove: noop, toggle: noop } });
 let frame = null, now = 0;
 globalThis.window = { addEventListener: noop, devicePixelRatio: 1 };

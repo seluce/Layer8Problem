@@ -10,6 +10,7 @@ import { marksOn } from '../traces/marks.js';
 import { housePeople, offTheLift, onStream, planTo, stepHousePerson } from './offstage.js';
 import { WALKERS, inScene } from './walkons.js';
 import { GALA } from './gala.js';
+import { blocks, outOfOrderStop } from './broken.js';
 
 // The walk-ons' own days. A text brings the courier, the cleaning man or
 // Jörg in his sandals on for one scene (sim/walkons.js); here they have the
@@ -219,12 +220,15 @@ export const leaveSteps = (g, floor) => wayTo(g, floor, 'entrance').concat([['wa
  *  (hooks.guestRound, sim/lives.js): `{ after, steps }`, `after` the stop's
  *  index or -1 for before the first, `steps` in the words of deedSteps. */
 export function roundSteps(g, task, home) {
-  const steps = [], own = hooks.guestRound?.(g, task) ?? null;
+  const steps = [], sign = hooks.guestRound?.(g, task) ?? null;
+  // a sign that goes where something is out of order is left out (sim/broken.js)
+  const own = sign && !sign.steps.some(st => st[0] === 'go' && blocks(st[1])) ? sign : null;
   let floor = g.floor;
   const add = () => { const [more, to] = deedSteps(g, floor, own.steps); steps.push(...more, ['pose', 'idle', ROUNDS[g.walkOn].carries || null]); floor = to; };
   if (own?.after < 0) add();
   task.stops.forEach((stop, k) => {
-    steps.push(...stopSteps(g, floor, stop)); floor = placeNamed(stop[0]).floor;
+    const at = outOfOrderStop(stop);
+    steps.push(...stopSteps(g, floor, at)); floor = placeNamed(at[0]).floor;
     if (own && own.after === k) add();
   });
   steps.push(...(home ? homeSteps(g, floor, home) : leaveSteps(g, floor)));

@@ -23,6 +23,13 @@ export default {
     // turned to the light (fm_weather_pollen, call_workout_2b)
     { name: 'workspace', at: [548, 600], place: 'chantalSeat',
       steps: t => [['home'], ['stand'], ['hands', 'reach', null], ['wait', 1.4], ['hands', 'inspect', 'crystal'], ['wait', t.spell(2, 3)], ['emote', 'idea'], ['hands', 'reach', 'crystal'], ['wait', 1], ['hands', 'look', null], ['wait', 1.6], ['emote', 'heart'], ['home']] },
+    // Monday after her first round: down to reception with the weekend on
+    // her phone, and Gabi has it from her (lives/gabi.js photos)
+    { name: 'weekend', at: [612, 624], days: [0], place: 'receptionDesk', keeps: true,
+      steps: t => [['hands', 'idle', 'phone'], ['go', 'receptionDesk'], ['at', 466, 138], ['face', -1],
+        // until Gabi has turned to her (the counter's phone may hold her a while)
+        ...t.waitFor(() => t.doing('gabi', 'photos'), 8),
+        ['hands', 'show', 'phone'], ['wait', 1.8], ['hands', 'selfie', 'phone'], ['wait', 1.6], ['emote', 'note'], ['hands', 'show', 'phone'], ['wait', 2.4], ['emote', 'heart'], ['wait', 1.2], ['hands', 'idle', 'phone'], ['wait', 0.6], ['home']] },
     // 10:28 brainstorming at the meeting table, the laptop open, pointing at
     // the screen (cof_meeting_1)
     { name: 'brainstorm', at: [628, 648], place: 'meetingScreen',

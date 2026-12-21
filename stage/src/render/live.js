@@ -1,4 +1,5 @@
 import { hooks } from '../core/hooks.js';
+import { framed } from '../core/frame.js';
 import { hhmm } from '../core/util.js';
 import { lang } from '../core/text.js';
 import { WW, phase } from '../sim/world.js';
@@ -464,7 +465,8 @@ export const TINT = {
 /** The dark of the hour, and a grey day's on top of it (sim/weather.js). */
 export const darkNow = () => env.dark + (phase(env.time) === 'night' ? 0 : WEATHER_DIM[WEATHER.now] || 0);
 
-export function render(t) {
+export function render(t) { return framed(picture, t); }
+function picture(t) {
   // the signs on the walls are words, so the language belongs in the key too
   // and the gala, which repaints the ground floor
   const key = phase(env.time) + env.deco + lang() + (GALA.on ? 'gala' : '') + WEATHER.now + knownKey();

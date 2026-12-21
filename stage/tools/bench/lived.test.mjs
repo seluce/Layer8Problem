@@ -5,14 +5,14 @@
 // node tools/bench/lived.test.mjs   (exit code 1 on a failure)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fakeContext } from './canvas.mjs';
 
 let a = 11 >>> 0;
 Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // a canvas that draws nothing but counts what is filled and clipped
 const noop = () => {};
-const grad = { addColorStop: noop };
 const drawn = { fills: 0, clips: 0, rects: [] };
-const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'fillRect' ? (x, y, w, h) => { drawn.fills++; } : k === 'clip' ? () => { drawn.clips++; } : k === 'rect' ? (...r) => drawn.rects.push(r) : k === 'createImageData' || k === 'getImageData' ? (w, h) => ({ data: new Uint8ClampedArray(Math.max(1, w * h * 4)) }) : /Gradient|Pattern/.test(String(k)) ? () => grad : k === 'measureText' ? () => ({ width: 10 }) : noop), set: (o, k, v) => { o[k] = v; return true; } });
+const ctx = fakeContext({ fillRect: (x, y, w, h) => { drawn.fills++; }, clip: () => { drawn.clips++; }, rect: (...r) => drawn.rects.push(r) });
 const el = () => ({ width: 640, height: 360, clientWidth: 640, style: {}, getContext: () => ctx, getBoundingClientRect: () => ({ width: 640, height: 360 }), addEventListener: noop, classList: { add: noop, remove: noop, toggle: noop }, append: noop });
 globalThis.window = { addEventListener: noop, devicePixelRatio: 1 };
 globalThis.document = { createElement: el, getElementById: el };

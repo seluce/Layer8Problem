@@ -1,7 +1,8 @@
-import { keepFresh } from '../core/fresh.js';
+import { keepFresh, onFresh } from '../core/fresh.js';
+import { FRAME } from '../core/frame.js';
 import { env } from '../sim/state.js';
 import { PLACES, PLACE_ROWS, roomAt } from '../sim/places.js';
-import { GIVEN, age } from '../week/calendar.js';
+import { GIVEN, WRITTEN, age } from '../week/calendar.js';
 import { MARK_DAYS, MARK_GALA, MARK_LINES, MARK_SCENES } from './lines/index.js';
 import { CHAIN } from './chain.js';
 
@@ -97,6 +98,21 @@ export const ROOM_MARKS = 3;
 export const MARKS = { live: {}, ended: {}, opened: [], seen: [], looked: false, scene: null, today: {}, nth: {} };
 keepFresh(MARKS);
 
+// Every step round a thing that stands, every lamp and every desk asks which
+// lines stand, dozens of times a frame and with the same answer: worked out
+// afresh each time it was half of what a bench spent. Inside a frame
+// (core/frame.js) marksOn keeps its answer while the clock stands and nothing
+// it reads is written: through the functions of this module (`touched`), the
+// calendar's (WRITTEN) or a fresh start. Outside a frame it is worked out
+// every time, which is what a bench writing MARKS by hand relies on. The
+// clock matters only where a day's line waits for its minutes or stands for
+// so many (`wait`, `minutes`), so the answer holds from the last of those
+// moments before it was worked out to the first after: a frame's many steps
+// of the clock ask once.
+const KEPT = { rev: 0, frame: -1, from: 0, until: 0, written: -1, revOf: -1, on: null };
+const touched = () => { KEPT.rev++; KEPT.on = null; };
+onFresh(touched);
+
 /** How long a line stands on the mornings after: a person's part only on
  *  the day itself unless it leaves something `later`. */
 export const daysOf = spec => spec.days ?? (spec.who && !spec.later ? 0 : DAYS);
@@ -139,6 +155,7 @@ export function markOn(flag) {
  *  its order, so a day taken up in the middle has its traces; what somebody
  *  does about an answer is not, or all of it would come at once. */
 export function markNewDay(ids = [], placeOf = () => null) {
+  touched();
   const today = [...GIVEN].filter(([, g]) => g.ago === 0);
   for (const k of Object.keys(MARKS.live)) delete MARKS.live[k];
   for (const k of Object.keys(MARKS.ended)) delete MARKS.ended[k];
@@ -160,6 +177,7 @@ export function markNewDay(ids = [], placeOf = () => null) {
 
 /** An answer: `index` for an event, `result` for a call or a meeting. */
 export function markAnswer(eventId, info = {}) {
+  touched();
   const answerKey = info.result ?? info.index;
   if (answerKey != null) GIVEN.set(eventId, { k: answerKey, ago: 0 });
   for (const flag of Object.keys(MARK_LINES)) if (enders(flag).includes(eventId) && fateOf(flag, eventId) === 'gone') end(flag);
@@ -179,14 +197,19 @@ export function dayAge(name) {
 export const dayOn = name => MARKS.today[name] ?? null;
 /** The minute since which `who` has `does` to do today, or null. */
 export function doing(who, does) {
-  for (const [name, d] of Object.entries(MARK_DAYS)) if (d.who === who && d.does === does && MARKS.today[name] != null) return MARKS.today[name];
+  for (const name of DOES.get(`${who}:${does}`) ?? []) if (MARKS.today[name] != null) return MARKS.today[name];
   return null;
 }
+// the day lines by who and what they do, in their order: noticing asks every
+// frame for every deed it knows
+const DOES = new Map();
+for (const [name, d] of Object.entries(MARK_DAYS)) if (d.does) DOES.set(`${d.who}:${d.does}`, [...(DOES.get(`${d.who}:${d.does}`) ?? []), name]);
 
 /** A scene opens at the place `at`: a line that waits for this follow-up
  *  starts, and a state of the house in its room is put right. */
 export function markOpen(eventId, at = null) {
   if (!eventId) return;
+  touched();
   MARKS.opened.push(eventId);
   MARKS.scene = eventId;
   for (const [flag, c] of Object.entries(CHAIN)) if (MARK_LINES[flag]?.after && c.then.includes(eventId)) { MARKS.live[flag] = true; started(flag); }
@@ -210,6 +233,7 @@ function putRight(eventId, at) {
  *  unless it was for the scene alone), or whatever the answer said of it. */
 export function markClose(eventId) {
   if (!eventId) return;
+  touched();
   if (MARKS.scene === eventId) MARKS.scene = null;
   for (const [flag, spec] of Object.entries(MARK_LINES)) {
     if (!enders(flag).includes(eventId)) continue;
@@ -231,6 +255,22 @@ export function anchorOf(m) {
  *  as { flag, live, age, keeps, ...what }: a person's line on a later
  *  morning in its `later` form, and one thing per person and hand. */
 export function marksOn() {
+  if (!FRAME.depth) return linesOn();
+  const t = env.time;
+  if (KEPT.on && KEPT.frame === FRAME.n && t >= KEPT.from && t < KEPT.until && KEPT.written === WRITTEN.n && KEPT.revOf === KEPT.rev) return KEPT.on;
+  let from = -Infinity, until = Infinity;
+  for (const [name, at] of Object.entries(MARKS.today)) {
+    const d = MARK_DAYS[name];
+    for (const turn of [d?.wait ? at + d.wait : null, d?.minutes ? at + (d.wait ?? 0) + d.minutes : null]) {
+      if (turn === null) continue;
+      if (turn <= t) from = Math.max(from, turn); else until = Math.min(until, turn);
+    }
+  }
+  const on = Object.freeze(linesOn());
+  Object.assign(KEPT, { frame: FRAME.n, from, until, written: WRITTEN.n, revOf: KEPT.rev, on });
+  return on;
+}
+function linesOn() {
   const all = [];
   for (const flag of Object.keys(MARK_LINES)) {
     if (!markOn(flag)) continue;
@@ -275,4 +315,4 @@ const placeOnly = also => ({ rack: undefined, dx: undefined, ...also, also: unde
 export const laterForm = spec => (spec.later.thing ? spec.later : { who: spec.who, ...spec.later });
 
 /** The camera has had its look this morning (render/camera.js). */
-export function markLooked() { MARKS.looked = true; }
+export function markLooked() { MARKS.looked = true; touched(); }

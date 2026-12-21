@@ -31,7 +31,8 @@ export default {
     // at the canteen's door to the yard; the lighter needs four goes
     // (sq_janitor_talk). In the rain he stays in the doorway and shivers.
     // Not before 10:25: at 10:10 the IT floor's lamp is his (sim/life.js).
-    { name: 'smoke', at: [625, 658], place: 'patioDoor', steps: t => smoke(t) },
+    // not on Fridays: the old admin comes at 10:36 (shop_talk)
+    { name: 'smoke', at: [625, 658], days: [0, 1, 2, 3], place: 'patioDoor', steps: t => smoke(t) },
     { name: 'smoke_late', at: [870, 905], place: 'patioDoor', steps: t => smoke(t) },
     // his lunch is the house's: the sandwich on the roof's bench and the
     // crusts for the pigeons (sim/goings.js feed), not a ritual of his own
@@ -40,6 +41,50 @@ export default {
       steps: t => [['go', 'fuseBox'], ['face', 1], ['hands', 'inspect', 'clipboard'], ['wait', t.spell(3, 5)], ['hands', 'write', 'clipboard'], ['wait', 2],
         ['go', 'cooling'], ['face', 1], ['hands', 'look', 'clipboard'], ['wait', t.spell(3, 5)], ['hands', 'write', 'clipboard'], ['wait', 2],
         ['go', 'rackFront'], ['face', 1], ['hands', 'inspect', 'clipboard'], ['wait', t.spell(3, 5)], ['emote', '...'], ['hands', 'write', 'clipboard'], ['wait', 2], ['home']] },
+    // Tuesdays and Thursdays Herr Blaschke of building management does the
+    // fuse box (sim/guests.js): the two men of the building, arms folded.
+    // Blaschke knocks twice and puts his ear to the wall (lives/guests.js),
+    // Egon knocks twice back, and not a word (stage/EIGENLEBEN.md §8).
+    // Should Blaschke not come, Egon has knocked on a cover the way he does.
+    { name: 'blaschke', at: [486, 494], days: [1, 3], place: 'fuseBox', keeps: true,
+      // Egon knocks the moment Blaschke stands there - his stop is nine stage
+      // seconds - and Blaschke knocks back after it and puts his ear to the
+      // wall (his sign `knock`; on a day he draws another he is not waited
+      // for long). The waits end on the game's clock: his round is at 8:15
+      // and up to eight minutes late
+      steps: t => [['go', 'fuseBox'], ['at', 366, 124], ['face', 1], ['hands', 'cross', null], ['until', () => t.guestNear('blaschke', 'fuseBox') || t.time > 512, 900], ['wait', 0.6],
+        ['hands', 'push', null], ['wait', 0.4], ['hands', 'cross', null], ['wait', 0.3], ['hands', 'push', null], ['wait', 0.8], ['hands', 'cross', null],
+        ...t.waitFor(() => t.guestPose('blaschke', 'lean'), 3), ['wait', t.spell(2, 3)],
+        ['face', -1], ['wait', 0.4], ['face', 1], ['wait', 0.4], ['face', -1], ['wait', 0.4], ['face', 1], ['emote', '...'], ['wait', 1.4], ['hands', 'idle', null], ['home']] },
+    // Friday the week's lost and found goes up to Gabi in its box: the
+    // umbrella waits with her, the bunch of forty keys goes back with him
+    // (fm_notice_lost_found). Since she knew his song off the stray stick
+    // (srv_fremder_stick_2c, 'Egons Lieblingslied') they hum it at each other.
+    { name: 'box_to_gabi', at: [540, 568], days: [4], place: 'receptionDesk',
+      steps: t => { const hum = t.given('srv_fremder_stick_2c') === 1;
+        return [['go', 'workbench'], ['face', -1], ['hands', 'reach', null], ['wait', 1.4], ['hands', 'carry', 'box'], ['go', 'receptionDesk'], ['at', 462, 136], ['face', -1],
+          // she answers the moment she is free: looks up while he lifts the
+          // box onto the counter, reaches for it as he lets go
+          ['until', () => t.there('gabi', 'gabiSeat') || t.time > 596, 900],
+          ['react', 'gabi', [['hands', 'look', null], ['wait', 1.2], ['hands', 'reach', null], ['wait', 1.4], ['emote', hum ? 'note' : '!'], ['wait', 1.4]]],
+          ['hands', 'carry', 'box'], ['wait', 1.4], ['hands', 'idle', null], ['wait', 1.4],
+          ['hands', 'show', 'keyring'], ['wait', 1.2], ['emote', hum ? 'note' : '...'], ['wait', 1.2], ['hands', 'idle', null], ['home']]; } },
+    // Fridays the old admin comes down (sim/guests.js, 10:36): first the racks,
+    // then Egon's workbench, where the two talk shop and nod (stage/EIGENLEBEN.md §8)
+    { name: 'shop_talk', at: [624, 640], days: [4], place: 'workbench', keeps: true,
+      steps: t => [['go', 'workbench'], ['face', -1], ['hands', 'tinker', 'driver'], ['until', () => t.guestNear('oldadmin', 'workbench', 60) || t.time > 676, 900], ['wait', 0.8],
+        ['face', 1], ['hands', 'idle', null], ['wait', 1.2], ['hands', 'nod', null], ['wait', t.spell(2, 3)], ['emote', '...'], ['wait', 1.2], ['hands', 'nod', null], ['wait', 1.6],
+        ['hands', 'point', null], ['wait', 1], ['hands', 'nod', null], ['wait', 1.4], ['hands', 'idle', null], ['home']] },
+    // Wednesdays the IT floor's radiator, under the window: bled with the key,
+    // a mug under the valve - 'Egon sagt, das ist Luft im System'
+    // (fm_talk_radiator) - and turned down from Müller's five to two
+    // (sq_window_2c: 'auf Anschlag gedrehte Heizkörper'). The day it is gone for
+    // 'Wartungsarbeiten' (rep_egon_nemesis_1) he looks at the bare wall.
+    { name: 'radiator', at: [540, 566], days: [2], where: 'og2', place: 'iwin', open: { tier: 'known' },
+      steps: t => (t.shows('noRadiator')
+        ? [['go', 'iwin'], ['at', 772, 126], ['face', 1], ['hands', 'cross', null], ['wait', t.spell(2, 3)], ['emote', '...'], ['wait', 1.4], ['hands', 'idle', null], ['home']]
+        : [['go', 'iwin'], ['at', 798, 126], ['face', 1], t.low('kneel'), ['hands', 'tinker', 'key'], ['wait', t.spell(2.5, 3.5)], ['hands', 'show', 'mug'], ['wait', 2.4],
+          ['hands', 'tinker', 'key'], ['wait', 1.2], t.rise, ['hands', 'reach', null], ['wait', 1.2], ['hands', 'idle', null], ['emote', '...'], ['wait', 1.2], ['home']]) },
     // Thursday morning the archive's waste paper goes out of the front door
     // for the collection, with a puff, short of the cars
     { name: 'waste_paper', at: [500, 560], days: [3], place: 'archiveShelves',
@@ -128,7 +173,10 @@ export default {
 
 function smoke(t) {
   const rain = t.rain;
-  return [['go', 'patioDoor'], ['face', 1], ['hands', 'tinker', 'cigarette'], ['wait', 0.8], ['emote', '...'], ['wait', 0.8], ['hands', 'tinker', 'cigarette'], ['wait', 0.8], ['emote', 'anger'], ['wait', 0.8],
+  // the courtyard door tied shut or its sensor taped over (sim/broken.js):
+  // he has given that door up, and smokes at the front one
+  const door = t.out?.('patio') ? 'entrance' : 'patioDoor';
+  return [['go', door], ['face', 1], ['hands', 'tinker', 'cigarette'], ['wait', 0.8], ['emote', '...'], ['wait', 0.8], ['hands', 'tinker', 'cigarette'], ['wait', 0.8], ['emote', 'anger'], ['wait', 0.8],
     ['hands', 'tinker', 'cigarette'], ['wait', 0.9], ['hands', 'drink', 'cigarette'], ['wait', 1.4], ['hands', rain ? 'shiver' : 'idle', 'cigarette'], ['wait', t.spell(6, 10)],
     ['hands', 'drink', 'cigarette'], ['wait', 1.2], ['hands', rain ? 'shiver' : 'idle', 'cigarette'], ['wait', t.spell(5, 9)], ['hands', 'drink', 'cigarette'], ['wait', 1], ['hands', 'idle', null], ['home']];
 }

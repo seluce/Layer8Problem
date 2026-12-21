@@ -7,6 +7,7 @@ import { ROOM, SP } from './places.js';
 import { CH, PEOPLE, S, W, clock, env, memo, timers, vals } from './state.js';
 import { DAY, TR, age, elevBroken, gossipAtBox, propFor, useStairs } from '../week/calendar.js';
 import { puff } from './particles.js';
+import { outOfOrderRun } from './broken.js';
 
 // ---------- the life of the floor ----------
 export function later(s, f) { timers.push({ at: clock + s, f }); }
@@ -49,6 +50,9 @@ export function run(c, steps, label) {
   if (c.act?.hold) return false;
   steps = steps.slice();
   if (useStairs(c)) steps = steps.map(st => st[0] === 'elevOut' ? ['stairsOut'] : st[0] === 'elevIn' ? ['stairsIn'] : st[0] === 'go' && st[1] === 'elev' ? ['go', 'stairs'] : st);
+  // what is out of order (sim/broken.js): not for a trace or a scene, which
+  // play their text, nor for the everyday's, which has asked already
+  if (label !== 'trace' && label !== 'scene' && label !== 'everyday') steps = outOfOrderRun(c, steps);
   const arrival = steps[0] && (steps[0][0] === 'elevOut' || steps[0][0] === 'stairsOut');
   if (arrival && !c.off) steps.shift();
   else if (!arrival && c.off) return false;
@@ -176,7 +180,10 @@ export const ROUTINE = {
 
 export function summonGabi() {
   const g = CH.gabi;
-  if (busy(g) || !g.off) return;
+  // not out of a meeting downstairs (the vendor kept at the door: a ritual
+  // that keeps her, sim/lives.js lifeHolds, the game's only); Chantal then
+  // gossips on her own
+  if (busy(g) || !g.off || hooks.lifeHolds?.('gabi')) return;
   run(g, [['elevOut'], ['go', [SP.gossip[0] + 17, SP.gossip[1] + 2]], ['face', -1], ['pose', 'idle']], 'gossip');
 }
 export function gabiAtCooler() { const g = CH.gabi; return g.visible && !g.off && !g.path.length && Math.abs(g.x - SP.gossip[0] - 17) < 8; }

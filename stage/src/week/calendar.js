@@ -6,7 +6,10 @@ import { tx } from '../core/text.js';
 export const DAY_IDS = ['mon', 'tue', 'wed', 'thu', 'fri'];
 export const dayName = d => tx(`day.${DAY_IDS[d]}`);
 export let DAY = 0;
-export function setDay(d) { DAY = d; }
+export function setDay(d) { DAY = d; WRITTEN.n++; }
+/** Counts every change of the day, the flags and the answers, so what is
+ *  worked out from them knows it is out of date (traces/marks.js marksOn). */
+export const WRITTEN = { n: 0 };
 export const BOX = { x: 360, w: 26, y: 141, h: 30 };
 
 // story flags as the game keeps them: name -> the dayIndex it was set on
@@ -22,10 +25,10 @@ export function setFlags(flags) { for (const k of Object.keys(FLAGS)) delete FLA
 // since, 0 for today. A flag says that a decision was made, this says which
 // way the scene that followed from it went.
 export const GIVEN = new Map();
-export function setGiven(answers = []) { GIVEN.clear(); for (const { id, k, ago = 0 } of answers) GIVEN.set(id, { k, ago }); }
+export function setGiven(answers = []) { GIVEN.clear(); for (const { id, k, ago = 0 } of answers) GIVEN.set(id, { k, ago }); WRITTEN.n++; }
 /** The answer `id` got this week, or null. */
 export const given = id => GIVEN.get(id)?.k ?? null;
-export function recount() { AGE.clear(); for (const [f, set] of Object.entries(FLAGS)) if (typeof set === 'number' && set - 1 < DAY) AGE.set(f, DAY + 1 - set); }
+export function recount() { WRITTEN.n++; AGE.clear(); for (const [f, set] of Object.entries(FLAGS)) if (typeof set === 'number' && set - 1 < DAY) AGE.set(f, DAY + 1 - set); }
 // ---------- world state that follows the flags and their age ----------
 export const TR = { leak: 0, puddle: 0, udder: 2, dysonGone: false, ficusGone: false, frame: null, sneeze: 25, heartAt: 0, kitchenHeart: 0, splash: 0, pile: 0, seen: {} };
 export function elevBroken() { const a = age('path_elevator_tech'); return a > 0 && (a <= 2 || (a === 3 && !TR.elevFixed)); }

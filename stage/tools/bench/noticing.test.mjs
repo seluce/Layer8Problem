@@ -11,12 +11,12 @@
 // node tools/bench/noticing.test.mjs   (exit code 1 on a failure)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fakeContext } from './canvas.mjs';
 
 let a = 29 >>> 0, draws = 0;
 Math.random = () => { draws++; a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const noop = () => {};
-const grad = { addColorStop: noop };
-const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'createImageData' || k === 'getImageData' ? (w, h) => ({ data: new Uint8ClampedArray(Math.max(1, w * h * 4)) }) : /Gradient|Pattern/.test(String(k)) ? () => grad : k === 'measureText' ? () => ({ width: 10 }) : noop), set: (o, k, v) => { o[k] = v; return true; } });
+const ctx = fakeContext();
 const el = () => ({ width: 640, height: 360, clientWidth: 640, style: {}, getContext: () => ctx, getBoundingClientRect: () => ({ width: 640, height: 360 }), addEventListener: noop, classList: { add: noop, remove: noop, toggle: noop } });
 let frame = null, now = 0;
 globalThis.window = { addEventListener: noop, devicePixelRatio: 1 };
@@ -208,8 +208,9 @@ check('whoever goes for a coffee turns round at the machine', () => {
 });
 check('every way of the everyday to the coffee goes through it', () => {
   const t = src('sim/everyday.js');
-  assert.match(t, /stepsFor\(id, w\.own, w\.floor, withoutPaper\(withoutCoffee\(steps\)\)\)/);
-  assert.match(t, /stepsFor\(v\.id, true, 'og2', withoutPaper\(withoutCoffee\(v\.a\[3\]\(\)\)\)\)/);
+  // and through what is out of order after it (sim/broken.js, broken.test.mjs)
+  assert.match(t, /stepsFor\(id, w\.own, w\.floor, outOfOrder\(id, withoutPaper\(withoutCoffee\(steps\)\), w\.floor\)\)/);
+  assert.match(t, /stepsFor\(v\.id, true, 'og2', outOfOrder\(v\.id, withoutPaper\(withoutCoffee\(v\.a\[3\]\(\)\)\), 'og2'\)\)/);
 });
 
 console.log('\nThe place where the printer was');

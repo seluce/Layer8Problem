@@ -4,8 +4,9 @@ import { countStride, endStride } from '../core/stride.js';
 import { WW } from './world.js';
 import { CANTEEN_SEATS, FLOORS, LIFT_A, STAIRWELL, placeNamed } from './places.js';
 import { CH, env } from './state.js';
-import { inFront, onWay } from './ways.js';
+import { blocksOn, inFront, onWay } from './ways.js';
 import { elevBroken } from '../week/calendar.js';
+import { liftOut } from './broken.js';
 import { SCHED } from './loop.js';
 import { WALKERS } from './walkons.js';
 
@@ -56,8 +57,9 @@ export const STAIR_PEOPLE = new Set(['egon', 'elster', 'kevin', 'tobias']);
 export const climbs = p => STAIR_PEOPLE.has(p.id) || !!p.stairs;
 /** Stairs or lift, for so many floors: three at most on foot, and a guest
  *  every one of them while the sign hangs on the IT floor's lift, or its
- *  doors would open for him behind „AUSSER BETRIEB“. */
-export const onFoot = (p, floorCount) => (climbs(p) && floorCount <= 3) || (!!p.walkOn && elevBroken());
+ *  doors would open for him behind „AUSSER BETRIEB“. In the game everybody
+ *  climbs then (sim/broken.js): the cabin is the one with the sign. */
+export const onFoot = (p, floorCount) => (climbs(p) && floorCount <= 3) || (!!p.walkOn && elevBroken()) || liftOut();
 export const EXTRA_IDS = ['lena', 'koch', 'torben', 'tobias', 'clerk1', 'clerk2', 'hrclerk'];
 
 // a person of the house: the fields drawChar reads, nothing from mk()
@@ -134,7 +136,14 @@ export function walkTo(p, x, y) {
   const lane = 124 + (houseRng() - 0.5) * 6;
   const doors = p.floor === 'og2' ? IT_DOORS.filter(([dx]) => dx > Math.min(p.x, x) && dx < Math.max(p.x, x)) : [];
   if (p.x > x) doors.reverse();
-  p.path = [...(doors.length ? doors.map(([dx, dy]) => ({ x: dx, y: dy })) : [{ x, y: inFront(p.floor, x, lane) }]), { x, y }];
+  // a place wholly behind what stands at the lane (Gabi's chair behind the
+  // reception counter), from behind it too: straight along there, the ways
+  // going round whatever is in between. The lane point, moved out in front,
+  // took her round the counter's end and back before nearly every deed. A
+  // chair at a desk is not behind it but in its margin, and keeps the lane
+  const b = doors.length ? null : blocksOn(p.floor).find(o => x > o[0] && x < o[1] && lane < o[3]);
+  if (b && y < b[2] && p.y < b[2]) p.path = Math.abs(p.x - x) < 12 && Math.abs(p.y - y) < 6 ? [{ x, y, way: true }] : [{ x, y }];
+  else p.path = [...(doors.length ? doors.map(([dx, dy]) => ({ x: dx, y: dy })) : [{ x, y: inFront(p.floor, x, lane) }]), { x, y }];
   p.sit = false; p.pose = 'idle';
 }
 export function ride(p, to) {
@@ -246,7 +255,8 @@ export function think(p, dt) {
     // stairwell. A trip of the game's lives (sim/lives.js tripOf) takes them
     // where it goes instead of home
     const trip = p.state === 'og2' && !leaving(p) ? hooks.tripOf?.(p) ?? null : null;
-    const byStairs = c ? Math.abs(c.x - STAIRWELL) < 30 : STAIR_PEOPLE.has(p.id), dest = leaving(p) ? 'eg' : trip ? trip.floor : homePlace(p).floor;
+    // in the game nobody is handed to a lift with the sign on it (sim/broken.js)
+    const byStairs = liftOut() || (c ? Math.abs(c.x - STAIRWELL) < 30 : STAIR_PEOPLE.has(p.id)), dest = leaving(p) ? 'eg' : trip ? trip.floor : homePlace(p).floor;
     Object.assign(p, { floor: 'og2', x: byStairs ? STAIRWELL : LIFT_A, y: 106, visible: false, path: [], wait: 0, sit: false, pose: 'idle' });
     if (byStairs) { p.state = 'stairs'; p.stairTo = dest; p.stairT = 2.2 * Math.abs(FI(dest) - FI('og2')); STAIR_DOORS.og2 = 1.2; }
     else { p.state = 'lift'; callCab(p, 'og2', dest); }
@@ -268,8 +278,9 @@ export function think(p, dt) {
   // the schedule wants them on the IT floor soon: up they go
   const call = c ? nextCall(p.id) : Infinity;
   if (call > t && call - t < 10 + 1.2 * Math.abs(FI('og2') - FI(p.floor))) { p.plan = goUp(p); return; }
-  // lunch in the canteen
-  if (LUNCH[p.id] && !p.lunchDone && t >= LUNCH[p.id] && t < LUNCH[p.id] + 40) {
+  // lunch in the canteen, unless a life of the game's has them eat at their
+  // place today (hooks.skipsLunch, sim/lives.js: Gabi on Thursday and Friday)
+  if (LUNCH[p.id] && !p.lunchDone && t >= LUNCH[p.id] && t < LUNCH[p.id] + 40 && !hooks.skipsLunch?.(p.id)) {
     p.lunchDone = true;
     p.plan = mealAt(p, 16 + houseRng() * 12).concat(goHome({ id: p.id, floor: 'eg' }));
     return;

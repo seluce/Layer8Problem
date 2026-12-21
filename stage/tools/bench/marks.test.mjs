@@ -1459,5 +1459,59 @@ check('the marten trap stands behind the grille where its scene shut it, empty, 
   assert.ok(String(THINGS.ventTrap.draw).includes(`y: ${v.y}, trap: true`), String(THINGS.ventTrap.draw));
 });
 
+
+// ---------- the lines kept for a frame (core/frame.js) ----------
+console.log('\nThe lines kept for a frame');
+const { framed } = await import('../../src/core/frame.js');
+const { recount } = await import('../../src/week/calendar.js');
+{
+  // a line with a thing that its answer starts and its follow-up's close ends
+  const plain = Object.keys(MARK_LINES).find(f => { const l = MARK_LINES[f], c = CHAIN[f]; return l.thing && !l.after && !l.from && !l.keeps && !l.fate && !l.days && c?.by?.length && c.then?.length; });
+  const [ev, k] = CHAIN[plain].by[0], follow = CHAIN[plain].then[0];
+  const opening = Object.keys(MARK_SCENES).find(id => !MARK_LINES[id]);
+  const later = Object.keys(MARK_DAYS).find(n => { const d = MARK_DAYS[n]; return d.days >= 1 && !d.does && !d.from && !d.wait && d.by[0][1] !== '*'; });
+  const stands = () => { reset(); setDay(1); MK.markAnswer(ev, { result: k }); };
+  const WRITES = {
+    markAnswer: [() => { reset(); setDay(1); }, () => MK.markAnswer(ev, { result: k })],
+    markOpen: [stands, () => MK.markOpen(opening)],
+    markClose: [stands, () => MK.markClose(follow)],
+    // the new day knows the follow-up as played, so the morning's line is over
+    markNewDay: [() => { reset(); setDay(1); setFlags({ [plain]: 1 }); }, () => MK.markNewDay([follow])],
+    setGiven: [() => { reset(); setDay(1); }, () => setGiven([{ id: MARK_DAYS[later].by[0][0], k: MARK_DAYS[later].by[0][1], ago: 1 }])],
+    setFlags: [() => { reset(); setDay(1); }, () => setFlags({ [plain]: 1 })],
+    recount: [() => { reset(); setDay(1); setFlags({ [plain]: 1 }); }, () => { setDay(4 + 3); recount(); }],
+    freshen: [stands, () => { freshState.dirty = true; freshen(); }],
+  };
+  const json = () => JSON.stringify(MK.marksOn());
+  check('a frame keeps its answer: asked twice, it is the same list', () => {
+    stands();
+    framed(() => assert.equal(MK.marksOn(), MK.marksOn()));
+    assert.notEqual(MK.marksOn(), MK.marksOn(), 'kept outside a frame too');
+  });
+  for (const [name, [before, write]] of Object.entries(WRITES)) check(`inside a frame, ${name} is seen at once`, () => {
+    before();
+    const [was, now] = framed(() => { const a = json(); write(); return [a, json()]; });
+    assert.notEqual(was, now, `${name} changes nothing here: the check sees nothing`);
+    assert.equal(now, json(), `${name}: the frame kept what stood before it`);
+  });
+  check('inside a frame, the clock moving on is seen at once', () => {
+    // a day's line that comes some minutes after its answer
+    const name = Object.keys(MARK_DAYS).find(n => { const d = MARK_DAYS[n]; return d.wait && !d.does && !d.from; }), d = MARK_DAYS[name];
+    const [id, k] = d.by[0], was = env.time;
+    reset(); setDay(1); env.time = 600; MK.markAnswer(id, { result: k === '*' ? 0 : k });
+    try {
+      const [before, after] = framed(() => { const a = json(); env.time = 600 + d.wait; return [a, json()]; });
+      assert.notEqual(before, after, `${name} stands before its minutes: the check sees nothing`);
+      assert.equal(after, json(), 'the frame kept what stood before the clock moved');
+    } finally { env.time = was; }
+  });
+  check('outside a frame a hand-written state is seen at once', () => {
+    stands();
+    const a = json(); MK.MARKS.ended[plain] = true;
+    assert.notEqual(a, json());
+  });
+  reset();
+}
+
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
 process.exit(failures ? 1 : 0);
