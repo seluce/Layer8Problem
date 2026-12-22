@@ -3,31 +3,27 @@
 GlobalCorp gets a building, and everything you decide happens in it.
 
 The pixel look:
-* The whole house now stands behind the game, drawn in pixels: seven floors, the lift, the weather and everybody going about their day. Every event is acted out where it happens, with the people it is about, and the answer you pick has its own ending. Whoever it calls for walks in, and a phone call shows who is ringing.
-* What you decide stays behind. A digger in the courtyard, a cake nobody touches, the empty spot where the printer was: some of it is gone by the evening, some stays for days, and how you settle the matter later decides which. At the gala you can look around the hall, and whatever goes wrong there stays on the carpet until the lights go out.
-* The house carries on between events. Colleagues eat in the canteen, smoke on the roof, sign for parcels and get visitors, and the boss putts in his office. Cars, a bus and cyclists go by behind the car park, and the coffee steams on the desks. Look around, follow a colleague through the building and click on what you find: there is something in every room, from the workshop in the basement to the roof, and a new achievement for touching something on every floor.
-* Every colleague has a day of their own. Frau Elster airs the IT floor with a stopwatch, Gabi pulls her first espresso at reception, Kevin celebrates 13:37 and the boss rehearses his gala speech on Fridays. More comes with time and with what you decide, and a notebook in the watching view keeps what you have seen each of them do. The guests and visitors have their habits too, and the koi, the cat and a pigeon at the window react to how your week is going. Now and then Kevin slips off the IT floor for a while, and the office dog has habits of its own.
-* Miller comes to work a different way every morning of the week: by car, by bus, by bike or on foot, under an umbrella when it rains, and in the mood the morning screen describes.
-* While you look around, you hear the room you are looking at: the servers in the basement, the clatter of the canteen, the wind on the roof, the traffic behind the car park, rain at the windows. The music steps back while you watch. The room sound follows the effects volume.
-* The house knows how you stand. Colleagues greet you or glare as they pass and give you a wide berth when you are fuming. Miller's desk shows what you have found on your way through the week, and the dirty mugs pile up on it while you slack off. After the whisky the picture sways and sees double, while the text stays sharp; with screen shake off, it holds still.
-* It is on by default in windows wider than 1024 pixels, the tutorial included. The classic view with the terminal is one switch away (Options, Display), at any time and in the middle of an event. Phones keep the classic view.
-
-News ticker:
-* The company's headlines are easier to read: larger, no longer all in capitals, and they run smoothly without the letters flickering. Rest the pointer on one and it stops. If your system asks for less motion, it turns pages instead of running.
-
-GlobalCorp FM:
-* What the station says can now be read along, line by line, at the top where the headlines run. The switch is in the audio settings.
+* The whole house now stands behind the game, drawn in pixels: from the workshop in the basement to the roof, with the lift, the weather and everybody going about their day. Every event is acted out where it happens, and the answer you pick has its own ending.
+* What you decide stays behind. A digger in the courtyard, a cake nobody touches, the empty spot where the printer was: some of it is gone by the evening, some stays for days, and how you settle the matter later decides which.
+* Look around between two events, follow a colleague through the building, hear the room you are looking at and click on what you find. A notebook keeps what you have seen, and there is a new achievement for touching something on every floor.
+* Every colleague has a day of their own, with habits that change with the weekday and with what you decide. Miller comes to work a different way every morning of the week: by car, by bus, by bike or on foot.
+* The house knows how you stand: who greets you, who glares, who gives you a wide berth, and what piles up on Miller's desk.
+* It is on by default in windows wider than 1024 pixels. The classic view with the terminal is one switch away (Settings, Display), at any time and in the middle of an event. Phones keep the classic view. Anyone who played before is asked once which of the two they want.
+* If it stutters, or the battery has to last: Settings, Display, Pixel stage performance, Light.
 
 Pictures beside the scenes:
-* Scenes that used to show the same coffee pot or telephone every time now show what they are about: the yogurt in the fridge, the rat in the rack, the excavator outside. 130 new pictures, and where a scene is about a colleague, you see their face. The result keeps the picture.
+* 130 new pictures. Every scene shows what it is about, and where it is about a colleague, you see their face.
+
+GlobalCorp FM and news ticker:
+* What the station says can now be read along, line by line. The switch is in the audio settings.
+* The company's headlines are larger, no longer all in capitals, and run smoothly.
+
+Steam version:
+* The size of the window can be chosen (Settings, Display): full screen, or a window of a fixed size, for a stream or a screen share. The game remembers it.
 
 Bug fixes:
-* Bernd from sales stays gone once security has walked him out. The colleague who left in February, whose computer the new man in sales inherits, is now Detlef.
-* A few side quests fit together better: Sabine works in HR in every scene, the headphones from the server room are the same make when found and when claimed, and Kevin is there to see the intern get your chocolate.
-* A few scenes put the boss on the wrong floor, had Egon drinking coffee or cleared the fridge at the wrong time; they now match the house.
-* Telling the head of IT that his tidy rack still needs work no longer costs you goodwill with Dr Wichtig, who was not there.
-* On the German GlobalCorp FM, both presenters now say "IT" properly.
-* The German narrator now says "IT" properly in compound words such as "IT-Abteilung".
+* Several scenes and side quests fit together better: who works where, who is in the room, and that whoever was walked out by security stays gone.
+* The German voices now say "IT" properly.
 * Pressing DE or EN twice in quick succession no longer leaves the game in the wrong language or without its texts.
 
 [7.2.2] - 2026-11-25

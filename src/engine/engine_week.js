@@ -373,6 +373,7 @@ export const week = {
     startWeekSelect: function() {
         this.playMusic('office');
         this.hideOverlay('intro-modal');
+        if (this.offerLook?.(() => this.startWeekSelect())) return;
         // Only a stored WEEK is offered here; a stored day waits for its button.
         if (this.offerResume('week')) return;
 

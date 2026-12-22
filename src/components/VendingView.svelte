@@ -252,7 +252,7 @@
 
                 <!-- MEHRWERT -->
                 {#if taken === 'magazine'}
-                    {@const M = V.magazine}
+                    {const M = $derived(V.magazine)}
                     <h3 {@attach reveal} class="text-[0.65rem] tracking-[0.2em] uppercase text-[#c9a24a] pb-1.5 mb-2.5 mt-6 border-b border-slate-800 scroll-mt-4">{M.heading}</h3>
                     <p class="text-xs mb-3 text-slate-400">{M.drop}</p>
                     <div class="grid md:grid-cols-[16rem_1fr] gap-4 items-start">
@@ -292,7 +292,7 @@
 
                 <!-- CHANTAL'S PRINTOUT -->
                 {#if taken === 'printout'}
-                    {@const P = V.printout}
+                    {const P = $derived(V.printout)}
                     <h3 {@attach reveal} class="text-[0.65rem] tracking-[0.2em] uppercase text-[#cfc9bb] pb-1.5 mb-2.5 mt-6 border-b border-slate-800 scroll-mt-4">{P.heading}</h3>
                     <p class="text-xs mb-3 text-slate-400">{P.drop}</p>
                     <div class="printout relative px-5 py-5 md:px-6 text-[#3f444c]">

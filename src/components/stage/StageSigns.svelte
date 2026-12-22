@@ -65,15 +65,14 @@
 
 {#if open}
     {#each things as thing (thing.id)}
-        {@const place = game.stageHome[thing.at]}
-        <button type="button" id={thing.id} class="px-thing"
-                class:px-thing-quiet={thing.quiet} class:px-thing-below={thing.below} class:px-thing-urgent={thing.urgent}
-                class:px-thing-lesson={lesson && thing.id === game.tutorialUnlocked} class:px-thing-off={lesson && thing.id !== game.tutorialUnlocked}
+        {const place = $derived(game.stageHome[thing.at])}
+        <button type="button" id={thing.id} class={['px-thing', { 'px-thing-quiet': thing.quiet, 'px-thing-below': thing.below, 'px-thing-urgent': thing.urgent,
+                    'px-thing-lesson': lesson && thing.id === game.tutorialUnlocked, 'px-thing-off': lesson && thing.id !== game.tutorialUnlocked }]}
                 disabled={lesson && thing.id !== game.tutorialUnlocked}
                 data-fm-station={thing.fm ? '' : undefined} aria-label={t(thing.label)}
                 style="left: {place.x}px; top: {place.y}px; width: {place.w}px; height: {place.h}px"
                 onclick={(e) => { thing.press(); if (thing.fm) e.currentTarget.blur(); }}>
-            <span class="px-sign px-thing-sign" class:px-folded={!thing.quiet && !thing.open && !(lesson ? thing.id === game.tutorialUnlocked : game.stageNames)} bind:offsetWidth={sizes[thing.id]}
+            <span class={['px-sign px-thing-sign', { 'px-folded': !thing.quiet && !thing.open && !(lesson ? thing.id === game.tutorialUnlocked : game.stageNames) }]} bind:offsetWidth={sizes[thing.id]}
                   style="margin-left: {shift(place, sizes[thing.id])}px">
                 <span class="px-thing-name">{t(thing.label)}</span>
                 {#if thing.key}<kbd class="px-key">{thing.key}</kbd>{:else if !thing.quiet}<i class="px-arrow" aria-hidden="true"></i>{/if}

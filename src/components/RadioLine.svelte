@@ -7,6 +7,7 @@
   every line of it twice.
 -->
 <script>
+    import { fromAction } from 'svelte/attachments';
     import { state as game } from '../engine/engine_state.svelte.js';
     import { captionAt, captionPieces } from '../engine/captions.js';
     import { t } from '../i18n/i18n.svelte.js';
@@ -32,7 +33,7 @@
 
 <div class="news-strip flex items-center w-full min-w-0 h-5 text-[0.8125rem] text-left" aria-hidden="true">
     <span class="news-label hidden shrink-0 mr-3 text-amber-500 font-bold text-[0.625rem] {game.stageLive ? 'sm:inline' : ''}">{t('fm.station')}</span>
-    <div class="news-run fm-line flex-1 min-w-0 truncate text-slate-200" use:fits>{line}</div>
+    <div class="news-run fm-line flex-1 min-w-0 truncate text-slate-200" {@attach fromAction(fits)}>{line}</div>
 </div>
 
 <style>

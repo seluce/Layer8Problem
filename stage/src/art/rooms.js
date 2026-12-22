@@ -4,6 +4,7 @@ import { WH, WW, phase } from '../sim/world.js';
 import { env } from '../sim/state.js';
 import { WEATHER } from '../sim/weather.js';
 import { INK, PLANT, PLANT_PAL } from './sprites.js';
+import { town } from './town.js';
 
 // ---------- the kitchen, drawn once per time-of-day into bg ----------
 export const FONT = {
@@ -108,8 +109,9 @@ export function takePanes() { const got = PANES.map(q => ({ ...q, over: [...(q.o
 // room geometry, chibi scale: a figure is 34 px, the door 46, the counter 16
 export const G = { ceil: 44, base: 112, top: 105, front: 109, kick: 119, foot: 121 };
 
-// ox: where the painter has moved the window to, for the pane it lays out
-export function drawWindow(ph, cactus = true, ox = 0) {
+// ox: where the painter has moved the window to, for the pane it lays out;
+// it and the floor decide what of the town is seen through it
+export function drawWindow(ph, cactus = true, ox = 0, floor = 'og2') {
   const gx = 219, gy = 66, gw = 40, gh = 22, sky = skyOf(ph);
   for (let y = 0; y < gh; y++) {
     const f = y / gh * (sky.length - 1), i = Math.floor(f), fr = f - i;
@@ -118,17 +120,8 @@ export function drawWindow(ph, cactus = true, ox = 0) {
   const r = rng(7);
   if (WEATHER.now !== 'clear') clouds(R, gx, gx + gw, gy + 1, gy + 12, ph, 7);
   else if (ph === 'night') { for (let i = 0; i < 10; i++) R(gx + Math.floor(r() * gw), gy + 7 + Math.floor(r() * 8), 1, 1, r() > 0.5 ? '#e8ecff' : '#9aa6d8'); R(gx + 29, gy + 8, 3, 3, '#f3f0d8'); }
-  let x = gx; const rb = rng(11);
-  while (x < gx + gw) {
-    const w = 3 + Math.floor(rb() * 5), h = 4 + Math.floor(rb() * 10), col = cityOf(ph)[rb() > 0.5 ? 0 : 1];
-    R(x, gy + gh - h, Math.min(w, gx + gw - x), h, col);
-    for (let yy = gy + gh - h + 1; yy < gy + gh - 1; yy += 3) for (let xx = x + 1; xx < Math.min(x + w - 1, gx + gw); xx += 2) {
-      const lit = rb();
-      if (ph === 'night' && lit > 0.5) R(xx, yy, 1, 1, lit > 0.85 ? '#f6d98a' : '#c9a85a');
-      else if (ph === 'evening' && lit > 0.75) R(xx, yy, 1, 1, '#f2c27a');
-    }
-    x += w + (rb() > 0.7 ? 1 : 0);
-  }
+  // the town, as this window shows it (art/town.js)
+  town(R, { x: gx, y: gy, w: gw, h: gh, ...(floor === 'eg' && { foot: gy + gh }) }, { floor, x: gx + gw / 2 + ox }, { ph, city: cityOf(ph), sky });
   if (ph === 'day') for (let i = 0; i < 9; i++) { R(gx + 3 + i, gy + 20 - i, 1, 1, 'rgba(255,255,255,0.35)'); R(gx + 22 + i, gy + 20 - i, 1, 1, 'rgba(255,255,255,0.22)'); }
   // the glass is done: from here on, what is painted stands in front of it
   PANES.push({ x0: gx + ox, x1: gx + gw + ox, top: gy, bottom: gy + gh, over: [] });

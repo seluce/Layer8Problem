@@ -64,6 +64,7 @@ export const KEYS = {
     // once the player chooses; until then the default decides, so the day
     // the stage is released reaches players who never touched the switch.
     stage:         'layer8_stage',
+    stageDetail:   'layer8_stage_detail',  // 'light' on a machine that has little to give
 
     // --- Audio and music (survive the hard reset as well) ---
     audioVolume:   'layer8_volume',

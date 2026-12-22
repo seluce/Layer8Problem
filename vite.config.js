@@ -38,7 +38,7 @@ export default defineConfig({
         rolldownOptions: {
             output: {
                 codeSplitting: {
-                    groups: [{ name: id => /staging\/(acts-[\w-]+)\.js$/.exec(id)?.[1], test: /stage\/src\/staging\/acts-/ }]
+                    groups: [{ debugName: 'staging', name: id => /staging\/(acts-[\w-]+)\.js$/.exec(id)?.[1], test: /stage\/src\/staging\/acts-/ }]
                 }
             }
         }

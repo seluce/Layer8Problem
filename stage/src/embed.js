@@ -25,7 +25,7 @@ import { DAY } from './week/calendar.js';
 import { KNOWN, knownFrom, learn } from './sim/known.js';
 import { SCENE } from './sim/scene.js';
 import { GALA } from './sim/gala.js';
-import { PACE, framed } from './core/frame.js';
+import { DETAIL, DETAILS, PACE, framed } from './core/frame.js';
 import { stepFrame } from './sim/loop.js';
 import { advance, endDay, event, idle, keepValues, mail, radio, startDay, values } from './stage.js';
 import { attach, cam, camT, cut, fade, frame, out, render, resize, setCam, toOut, view } from './render/live.js';
@@ -121,7 +121,8 @@ function stageSceneFloors() {
 export function mountStage(canvas) {
   if (stageCanvas === canvas) return;
   Object.assign(hooks, TRACE_DRAWING);
-  WC.on = WAYS.wc = ACTS.on = PROGRAMS_LIVE.on = GLOSS.on = LIVED.on = MOODS.on = SHEETS.kept = true;
+  WC.on = WAYS.wc = ACTS.on = PROGRAMS_LIVE.on = LIVED.on = MOODS.on = SHEETS.kept = true;
+  GLOSS.on = DETAIL.gloss;
   throughTheGate();
   KNOWN.all = false;
   dressActs();
@@ -134,6 +135,12 @@ export function mountStage(canvas) {
   stageWatch.observe(canvas);
   stageFit();
   stageGoHome();
+}
+/** What a picture may cost: 'full', or 'light' for a machine that has little
+ *  to give (core/frame.js DETAILS). Any time, and before mountStage too. */
+export function stageDetail(level) {
+  Object.assign(DETAIL, DETAILS[level] ?? DETAILS.full);
+  if (stageCanvas) { GLOSS.on = DETAIL.gloss; stageFit(); }
 }
 function stageFit() {
   resize();
@@ -160,7 +167,7 @@ let stageRests = false, stageStood = 0;
 function stageFrame(now) {
   if (!stageRunning) return;
   // before the first one `now` may lie behind stageLast (see below)
-  if (!(now - stageLast >= 0 && now - stageLast < (stageRests ? PACE.calm : PACE.least))) framed(stageFrameOf, now);
+  if (!(now - stageLast >= 0 && now - stageLast < (stageRests ? PACE.calm : DETAIL.least))) framed(stageFrameOf, now);
   stageFrameId = requestAnimationFrame(stageFrame);
 }
 function stageFrameOf(now) {

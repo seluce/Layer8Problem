@@ -11,6 +11,7 @@
   screen; at the end of its run it takes itself down (engine.endNews()).
 -->
 <script>
+    import { fromAction } from 'svelte/attachments';
     import { state } from '../engine/engine_state.svelte.js';
     import { engine } from '../engine.js';
     import { t, tf } from '../i18n/i18n.svelte.js';
@@ -170,7 +171,7 @@
                 <div class="news-strip news-fade flex items-center w-full min-w-0 h-5 text-[0.8125rem] text-left">
                     <span class="news-label hidden sm:inline shrink-0 mr-3 text-amber-500 font-bold text-[0.625rem]">{t('ticker.broadcast')}</span>
                     <div class="news-window flex-1 min-w-0 overflow-hidden sm:pointer-events-auto">
-                        <div class="news-run w-max whitespace-nowrap text-slate-200" use:runs>
+                        <div class="news-run w-max whitespace-nowrap text-slate-200" {@attach fromAction(runs)}>
                             <span class="news-lead sm:hidden mr-2 text-amber-500 font-bold">{t('ticker.broadcast')}</span>{news}
                         </div>
                     </div>

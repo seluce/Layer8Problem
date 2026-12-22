@@ -955,7 +955,7 @@ export const ui = {
      * either - so Escape fell through to the bottom and opened the settings on
      * top of the picker, the same way it did for the knowledge modal.
      */
-    STARTUP_OVERLAYS: ['intro-modal', 'resume-modal', 'difficulty-modal', 'week-modal'],
+    STARTUP_OVERLAYS: ['intro-modal', 'look-modal', 'resume-modal', 'difficulty-modal', 'week-modal'],
 
     isStartupOverlayOpen: function() {
         return this.STARTUP_OVERLAYS.some(id => this.isOverlayOpen(id));
@@ -1906,10 +1906,20 @@ export const ui = {
         platform.openExternal(url);
     },
 
-    // Fullscreen is handled by the shell. In a browser the user has F11,
-    // so the button that calls this is hidden there anyway.
+    // Full screen and the window's size are the shell's (electron/window.cjs).
+    // In a browser the player has F11, so the button that calls this is hidden
+    // there, and the row in the display settings never appears: without a
+    // shell there are no sizes to offer.
     toggleFullscreen: function() {
-        platform.fullscreen();
+        return this.setWindowMode('toggle');
+    },
+
+    /** 'full', a size, 'toggle' - or nothing, to read how the window stands. */
+    setWindowMode: async function(want) {
+        const got = await platform.windowMode(want);
+        if (!got) return;
+        this.state.windowMode = got.mode;
+        this.state.windowSizes = got.sizes;
     },
 
     // Contents are rendered by components/GlobalStatsView.svelte. `from` is
@@ -2254,6 +2264,8 @@ export const ui = {
         this.toggleScanlines(true);
         // Not remembered: the default decides again, released or not.
         this.toggleStage(this.stageDefault(), false);
+        this.setStageDetail('full');
+        this.setWindowMode('full');
 
         // Gameplay. The week's preset was on the page and not in here until
         // the settings were rebuilt into tabs - a reset left it standing.

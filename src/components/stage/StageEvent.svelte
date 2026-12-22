@@ -34,7 +34,7 @@
     {#if ev.type === 'boss'}
         <!-- The emergency's clock burns along the card's top edge. The width
              comes from state, see EventView. -->
-        <div class="px-fuse"><div class="px-fuse-left" class:px-fuse-low={state.bossBarPercent < 30} style="width: {state.bossBarPercent}%"></div></div>
+        <div class="px-fuse"><div class={['px-fuse-left', { 'px-fuse-low': state.bossBarPercent < 30 }]} style="width: {state.bossBarPercent}%"></div></div>
     {/if}
 
     <StagePortrait person={portrait} {name} {initials} {motif}
@@ -57,10 +57,10 @@
             {/if}
         </div>
         <h2 class="px-title">{ev.title}</h2>
-        <p class="px-text" class:px-text-long={long}>{#each paragraphs as line, i}{#if i > 0}<br>{/if}{line}{/each}</p>
+        <p class={['px-text', { 'px-text-long': long }]}>{#each paragraphs as line, i}{#if i > 0}<br>{/if}{line}{/each}</p>
     </div>
 
-    <div class="px-options" class:px-options-many={options.length > 4}>
+    <div class={['px-options', { 'px-options-many': options.length > 4 }]}>
         {#each options as o (o.index)}
             <button data-option class="px-option" disabled={!!o.locked}
                     onclick={() => engine.chooseOption(o.opt, o.index)}>

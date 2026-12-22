@@ -34,17 +34,17 @@
 
 <div id="ticket-container" class="px-box px-hud-box" title={t('header.openTickets')}>
     <img src="assets/img/ui/ui_ticket.webp" alt={t('header.openTickets')} class="px-hud-icon">
-    <span class="px-tickets" class:px-alarm={state.tickets >= TICKET_WARNING}><span id="ticket-count">{ticketText}</span>/10</span>
+    <span class={['px-tickets', { 'px-alarm': state.tickets >= TICKET_WARNING }]}><span id="ticket-count">{ticketText}</span>/10</span>
 </div>
 
 <!-- With the numbers hidden (the blind setting) the bars are what is left to
      read: a small window, which shows one of the two, then keeps those. -->
-<div class="px-box px-hud-box px-bars" class:px-blind={state.blindStats}>
+<div class={['px-box px-hud-box px-bars', { 'px-blind': state.blindStats }]}>
     {#each bars as bar (bar.id)}
-        <div id="stat-row-{bar.id}" class="px-stat" class:px-alarm={bar.alarm} title={t(bar.name)}>
+        <div id="stat-row-{bar.id}" class={['px-stat', { 'px-alarm': bar.alarm }]} title={t(bar.name)}>
             <img src="assets/img/ui/{bar.img}.webp" alt={t(bar.name)} class="px-hud-icon">
             <span class="px-bar {bar.tone}" aria-hidden="true">
-                {#each { length: SEGMENTS } as _, i}<i class:on={i < lit(bar.value)}></i>{/each}
+                {#each { length: SEGMENTS } as _, i}<i class={{ on: i < lit(bar.value) }}></i>{/each}
             </span>
             <span id="val-{bar.id}" class="px-value">{bar.text}</span>
         </div>

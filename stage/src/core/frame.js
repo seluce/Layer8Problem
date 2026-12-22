@@ -14,6 +14,16 @@ export const FRAME = { depth: 0, n: 0 };
 // rest. `calm`: while nothing travels through the picture - people sit, talk
 // and type - every second picture of 60 Hz does.
 export const PACE = { least: 13, calm: 26 };
+// What a picture may cost, as the player set it (src/embed.js stageDetail).
+// `wide`: the most pixels across it is drawn in, the browser makes it as wide
+// as the window - a pixel of the house is several of the screen's either way,
+// and past 2560 only the graphics card notices. `least`: see PACE. `gloss`:
+// the shining floors and the light that spills (render/gloss.js). Measured on
+// 22.12.2026 at the car park: a laptop's built-in graphics on a 4K screen,
+// 26 pictures a second in full 4K and 31 in light; no graphics card at all,
+// 13 and 26.
+export const DETAILS = { full: { wide: 2560, least: PACE.least, gloss: true }, light: { wide: 1280, least: PACE.calm, gloss: false } };
+export const DETAIL = { ...DETAILS.full };
 /** `f(arg)` as one frame, or as part of the frame it is called in. */
 export function framed(f, arg) {
   if (!FRAME.depth++) FRAME.n++;

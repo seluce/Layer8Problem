@@ -321,8 +321,8 @@
 </script>
 
 {#snippet tile(entry, index)}
-    {@const quest = !!entry.item.quest}
-    {@const pos = tooltipPosition(index)}
+    {const quest = $derived(!!entry.item.quest)}
+    {const pos = $derived(tooltipPosition(index))}
     <div class="aspect-square rounded-sm border {itemBorder(entry.unlocked, quest)} flex items-center justify-center text-xl cursor-help transition-all relative group {pinned === entry.id ? 'ring-2 ring-slate-400/70' : ''}"
          data-arch-tile role="button" tabindex="0"
          aria-label={entry.unlocked ? entry.item.name : (quest ? '???' : t('archive.unknown'))}

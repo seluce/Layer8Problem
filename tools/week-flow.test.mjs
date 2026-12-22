@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 
 // --- browser shims -----------------------------------------------------------
 const store = new Map();
@@ -4574,7 +4575,7 @@ await ok('A headline takes itself down, and stands while a pointer rests on it',
     assert.equal(state.activeNews, null);
     assert.equal(state.newsTimer, null);
     const src = readFileSync(new URL('../src/components/TerminalHeader.svelte', import.meta.url), 'utf-8');
-    for (const part of ['use:runs', 'tickerRun({', 'onfinish = () => engine.endNews()', "addEventListener('pointerenter', hold)", "addEventListener('pointerleave', letGo)",
+    for (const part of ['{@attach fromAction(runs)}', 'tickerRun({', 'onfinish = () => engine.endNews()', "addEventListener('pointerenter', hold)", "addEventListener('pointerleave', letGo)",
         "matchMedia('(prefers-reduced-motion: reduce)')", 'left: at.left']) assert.ok(src.includes(part), `the header does without ${part}`);
     assert.doesNotMatch(src.slice(src.indexOf('news-strip')), /uppercase/, 'a paragraph in capitals');
 });
@@ -7555,6 +7556,46 @@ await ok('The gala scores the day it followed, and its clock earns no workday ac
     }
 });
 
+await ok('The window has a few fixed sizes, and a wrong one changes nothing', async () => {
+    // electron/window.cjs: what the display settings offer in the desktop
+    // version. Up to 7.2 there was full screen or 1366 by 768, forgotten at
+    // every start.
+    const { SIZES, FULL, fitting, parse, choose } = createRequire(import.meta.url)('../electron/window.cjs');
+    for (const [k, [w, h]] of Object.entries(SIZES)) {
+        assert.equal(k, `${w}x${h}`, 'a size under another name');
+        assert.ok(w > 1024, `${k} would put the game into its phone layout`);
+        assert.equal(w * 9, h * 16, `${k} is not 16:9`);
+    }
+    assert.deepEqual(fitting({ width: 1920, height: 1040 }), ['1280x720', '1600x900'], 'a window under the taskbar is offered');
+    assert.deepEqual(fitting({ width: 1280, height: 680 }), ['1280x720'], 'the smallest has to be there on any screen');
+    // The file: nothing, rubbish and an unknown size are the first start.
+    for (const text of [null, '', '{', '[]', 'null', '{"size":"9x9"}', '{"size":"toString"}']) assert.deepEqual(parse(text), { full: true, size: '1280x720' }, `${text}`);
+    const kept = { full: false, size: '1600x900' };
+    assert.deepEqual(parse(JSON.stringify(kept)), kept, 'the choice is not read back');
+    assert.deepEqual(choose(kept, 'toggle'), { full: true, size: '1600x900' });
+    assert.deepEqual(choose(choose(kept, 'toggle'), 'toggle'), kept, 'leaving full screen forgets the size');
+    assert.deepEqual(choose(kept, FULL), { full: true, size: '1600x900' });
+    for (const want of ['constructor', '1x1', '', undefined]) assert.equal(choose(kept, want), kept, `${want} changed the window`);
+
+    // The engine takes the shell's answer, and a browser has none.
+    const { platform } = await import('../src/platform.js');
+    const { ui } = await import('../src/engine/engine_ui.js');
+    const real = platform.windowMode, asked = [];
+    const page = { state: { windowMode: 'full', windowSizes: [] }, setWindowMode: ui.setWindowMode };
+    await page.setWindowMode();
+    assert.deepEqual(page.state, { windowMode: 'full', windowSizes: [] }, 'the row appears in a browser');
+    try {
+        platform.windowMode = async (want) => { asked.push(want); return { mode: '1280x720', sizes: ['1280x720'] }; };
+        await ui.toggleFullscreen.call(page);
+        assert.deepEqual([asked, page.state], [['toggle'], { windowMode: '1280x720', windowSizes: ['1280x720'] }]);
+    } finally { platform.windowMode = real; }
+
+    // main.cjs starts with the kept choice, and the size is the game's own.
+    const main = readFileSync(new URL('../electron/main.cjs', import.meta.url), 'utf-8');
+    assert.match(main, /useContentSize: true/); assert.match(main, /fullscreen: chosen\.full,/);
+    assert.match(readFileSync(new URL('../src/components/SettingsView.svelte', import.meta.url), 'utf-8'), /game\.windowSizes\.length \? \[\{ kind: 'select'/, 'the row is there without a window to size');
+});
+
 await ok('The desktop page has no Node, and one door to the main process', () => {
     // Until 7.0 the window ran with nodeIntegration on and contextIsolation
     // off: the page could require('electron') and reach every channel - and
@@ -9549,7 +9590,7 @@ console.log('The pixel stage:');
         engine.stageOpen({ id: 'cof_note' }, 'coffee');
         assert.equal(state.stageNames, false);
         const signs = srcOf('src/components/stage/StageSigns.svelte');
-        assert.match(signs, /class:px-folded=\{[^}]*!\(lesson \? thing\.id === game\.tutorialUnlocked : game\.stageNames\)\}/);
+        assert.match(signs, /'px-folded': [^}]*!\(lesson \? thing\.id === game\.tutorialUnlocked : game\.stageNames\) \}/);
         // folded, the name is gone from the picture but not from the button
         assert.match(signs, /aria-label=\{t\(thing\.label\)\}/);
         // "reprimanded" and "valve used" stand in the headline's own row: hung
@@ -9584,6 +9625,73 @@ console.log('The pixel stage:');
         const gone = [...wanted].filter(id => !drawn.includes(id) && !page.includes(`id="${id}"`));
         assert.deepEqual(gone, [], 'neither index.html nor the tutorial\'s bubble has these');
         assert.ok(wanted.size > 10);
+    });
+
+    await ok('Whoever played before the pixel look is asked about it once, and nobody else', () => {
+        const phoneLayout = engine.phoneLayout;
+        const asked = (career, { chosen = null, narrow = false, met = false } = {}) => {
+            fresh();
+            state.archive = Object.assign(freshArchive(), { lookMet: met });
+            Object.assign(state.archive.stats, career);
+            if (chosen === null) store.delete(KEYS.stage); else store.set(KEYS.stage, chosen);
+            engine.phoneLayout = () => narrow;
+            let went = 0;
+            const shown = engine.offerLook(() => went++);
+            assert.equal(calls.overlays.includes('look-modal'), shown, 'what it says and what it shows differ');
+            return { shown, met: state.archive.lookMet, went: () => went };
+        };
+        try {
+            // a day or a week behind them, no choice made: asked, and nothing decided yet
+            for (const career of [{ daysStarted: 3 }, { weeksStarted: 1 }]) {
+                const q = asked(career);
+                assert.deepEqual([q.shown, q.met, q.went()], [true, false, 0], JSON.stringify(career));
+            }
+            // the answer is kept, and what was pressed goes on, once
+            for (const [look, kept] of [['classic', 'false'], ['pixel', 'true']]) {
+                const q = asked({ daysStarted: 3 });
+                engine.chooseLook(look);
+                assert.equal(store.get(KEYS.stage), kept, `${look} was not kept`);
+                assert.deepEqual([state.archive.lookMet, q.went()], [true, 1]);
+                assert.equal(engine.offerLook(() => {}), false, 'asked a second time');
+                engine.chooseLook(look);
+                assert.equal(q.went(), 1, 'a second click started a second time');
+            }
+            // a first day ever, or a choice already made: not asked, and never again
+            for (const q of [asked({}), asked({ daysStarted: 3 }, { chosen: 'false' }), asked({ daysStarted: 3 }, { met: true })])
+                assert.deepEqual([q.shown, q.met], [false, true]);
+            // a narrow window has no look to offer: not now, but the next time
+            const phone = asked({ daysStarted: 3 }, { narrow: true });
+            assert.deepEqual([phone.shown, phone.met], [false, false]);
+        } finally { engine.phoneLayout = phoneLayout; store.delete(KEYS.stage); fresh(); }
+
+        // It stands in front of both buttons, and before the question about an
+        // interrupted run, which would otherwise open in the other look.
+        for (const [file, name] of [['engine_core', 'start'], ['engine_week', 'startWeekSelect']])
+            assert.match(bodyOf(srcOf(`src/engine/${file}.js`), name), new RegExp(`offerLook\\?\\.\\(\\(\\) => this\\.${name}\\(\\)\\)\\) return;[\\s\\S]*offerResume`), `${name}() does not ask`);
+        assert.ok(ui.STARTUP_OVERLAYS.includes('look-modal'), 'the keyboard plays on behind the question');
+        // and the second machine is told by the save
+        assert.equal(engine.mergeArchives({ lookMet: false }, { lookMet: true }).lookMet, true);
+        assert.equal(engine.mergeArchives({ lookMet: true }, {}).lookMet, true);
+        assert.equal(freshArchive().lookMet, false);
+    });
+
+    await ok('What the house may cost: chosen, kept, told to the stage and given back by the reset', () => {
+        fresh(); store.delete(KEYS.stageDetail);
+        const levels = [], mod = stageRun.mod;
+        stageRun.mod = { ...(mod ?? {}), stageDetail: l => levels.push(l) };
+        try {
+            engine.setStageDetail('light');
+            assert.equal(state.stageDetail, 'light'); assert.equal(store.get(KEYS.stageDetail), 'light');
+            // the next start reads it back before the stage is loaded
+            state.stageDetail = 'full'; engine.stageBoot();
+            assert.equal(state.stageDetail, 'light', 'forgotten by the next start');
+            engine.setStageDetail('anything'); assert.equal(state.stageDetail, 'full', 'an unknown level is full');
+            assert.deepEqual(levels, ['light', 'full']);
+        } finally { stageRun.mod = mod; store.delete(KEYS.stageDetail); state.stageDetail = 'full'; }
+        const bridge = srcOf('src/engine/engine_stage.js');
+        assert.ok(bridge.indexOf('mod.stageDetail?.(this.state.stageDetail)') > 0
+            && bridge.indexOf('mod.stageDetail?.(this.state.stageDetail)') < bridge.indexOf('mod.mountStage(canvas)'), 'the first picture is a full one');
+        assert.match(bodyOf(srcOf('src/engine/engine_ui.js'), 'resetSettings'), /setStageDetail\('full'\)/);
     });
 
     await ok('Switched off, the stage hears nothing and the reset hands it back to the default', () => {

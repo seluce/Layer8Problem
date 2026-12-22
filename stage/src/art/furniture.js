@@ -4,6 +4,7 @@ import { W, clock, env } from '../sim/state.js';
 import { INK, PLANT, PLANT_PAL, lx } from './sprites.js';
 import { HANDSET, chair, poseOf } from './figures.js';
 import { BAYER, FONT, G, R, WIDE, box, bx, cityOf, clouds, drawWindow, grid0, signWidth, skyOf, text3 } from './rooms.js';
+import { EYE_LINE, town } from './town.js';
 import { CUPS, LIVED, freshCoffee, lunchHot, steamOff } from './lived.js';
 
 // Painters for the floors beyond the IT floor, in its style and its numbers:
@@ -114,7 +115,7 @@ export function wcDoor(x) {
   box(x, 66, 18, 46, '#9aa4ae'); box(x + 2, 68, 14, 44, '#c9cfd6'); R(x + 4, 70, 10, 40, '#d6dadd'); R(x + 12, 90, 2, 2, '#5c6474');
   box(x + 2, 57, 14, 7, '#28365a'); text3(bx, 'WC', x + 4, 58, '#f4f4ef');
 }
-export function windowAt(x, ph, cactus = false) { bx.save(); bx.translate(x - 213, 0); drawWindow(ph, cactus, x - 213); bx.restore(); }
+export function windowAt(x, ph, floor, cactus = false) { bx.save(); bx.translate(x - 213, 0); drawWindow(ph, cactus, x - 213, floor); bx.restore(); }
 // where the plants of the floor being painted stand: building.js empties it
 // before each floor and keeps a copy (PLANTS), so a click can find them
 export const POTS = [];
@@ -526,12 +527,8 @@ export function patioView(paint, ph, a = PATIO.x, b = PATIO.x + PATIO.w) {
     for (let px = x; px < x + w; px++) clip(px, top + y, 1, 1, sky[(fr * 4 > BAYER[y & 1][px & 1] + 0.5) ? Math.min(i + 1, sky.length - 1) : i]);
   }
   clouds(clip, x, x + w, top + 1, top + 14, ph, 13);
-  const rb = rng(29);
-  for (let px = x; px < x + w;) {
-    const bw = 4 + Math.floor(rb() * 6), bh = 6 + Math.floor(rb() * 14), col = cityOf(ph)[rb() > 0.5 ? 0 : 1];
-    clip(px, ground - 3 - bh, Math.min(bw, x + w - px), bh, col);
-    px += bw + 1;
-  }
+  // the same houses as in the window beside it, down to the courtyard's wall
+  town(clip, { x, y: top, w, h, line: 66 + EYE_LINE, foot: ground - 3 }, { floor: 'eg', x: x + w / 2 }, { ph, city: cityOf(ph), sky });
   clip(x, ground - 3, w, 3, '#8a8478'); clip(x, ground, w, bottom - ground, '#a49d90');
   for (let px = x + 3; px < x + w; px += 7) clip(px, ground + 2, 1, bottom - ground - 2, '#8f897d');
   clip(x + 4, ground - 12, 1, 12, '#5c6474'); clip(x + 2, ground - 13, 5, 2, '#5c6474');

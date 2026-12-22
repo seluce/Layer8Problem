@@ -1,5 +1,5 @@
 import { hooks } from '../core/hooks.js';
-import { FRAME, framed } from '../core/frame.js';
+import { DETAIL, FRAME, framed } from '../core/frame.js';
 import { hhmm } from '../core/util.js';
 import { lang } from '../core/text.js';
 import { WW, phase } from '../sim/world.js';
@@ -47,7 +47,7 @@ export function attach(canvas) { out = canvas; ox = canvas.getContext('2d'); res
 
 export function resize() {
   if (!out) return;
-  const r = out.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const r = out.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1, DETAIL.wide / Math.max(1, r.width));
   out.width = Math.max(320, Math.round(r.width * dpr)); out.height = Math.max(180, Math.round(r.height * dpr));
   lm.width = Math.ceil(out.width / 2); lm.height = Math.ceil(out.height / 2);
 }

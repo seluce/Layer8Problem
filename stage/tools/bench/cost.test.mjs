@@ -33,7 +33,7 @@ let failures = 0;
 const check = (name, f) => { try { f(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message.split('\n').slice(0, 14).join(' | ')); } };
 const run = (frames, ms = 1000 / 60) => { rects = onIt = 0; for (let i = 0; i < frames; i++) { now += ms; frame(now); } return [Math.round(rects / frames), Math.round(onIt / frames)]; };
 
-E.mountStage(el()); E.playStage(true);
+const canvas = el(); E.mountStage(canvas); E.playStage(true);
 E.gameStage.startDay({ dayIndex: 2, career: { days: 10, weeks: 2, badges: [], seen: [] }, answers: [], storyFlags: {} });
 E.jumpStage(120); run(120);
 
@@ -101,5 +101,23 @@ check('whoever walks through it gets them all, from the first step on', () => {
 check('the car park and the roof are never at rest: the street, the birds, the sky', () => {
   for (const [floor, room] of [['eg', 'parking'], ['roof', null]]) { E.watchStage({ floor, ...(room && { room }) }); drawn(4); nobody = floor; assert.ok(drawn(4) >= 58, floor); nobody = null; }
   E.watchStage(null); drawn(3);
+});
+console.log('\nWhat the player may turn down');
+const { GLOSS } = await import('../../src/render/gloss.js');
+const wideAt = (level, dpr) => { window.devicePixelRatio = dpr; E.stageDetail(level); return canvas.width; };
+check('full stops at 2560 across, light at 1280, and neither draws more than the window has', () => {
+  assert.deepEqual([wideAt('full', 1), wideAt('full', 1.25), wideAt('full', 2)], [1920, 2400, 2560]);
+  assert.deepEqual([wideAt('light', 1), wideAt('light', 2)], [1280, 1280]);
+  assert.equal(canvas.height, 720, 'the picture lost its shape');
+  assert.equal(wideAt('nonsense', 1), 1920, 'an unknown level is full');
+});
+check('light: every second picture while they walk, no gloss, and full is the same as before', () => {
+  E.watchStage({ floor: 'eg', room: 'parking' }); drawn(4);
+  const at = level => { E.stageDetail(level); drawn(1); const n = drawn(4), [calls] = run(120); return { n, calls, gloss: GLOSS.on }; };
+  const full = at('full'), light = at('light'), again = at('full');
+  assert.ok(full.n >= 58 && again.n >= 58, `full got ${full.n} and ${again.n} of 60`);
+  assert.ok(light.n >= 28 && light.n <= 36, `light got ${light.n} of 60`);
+  assert.deepEqual([full.gloss, light.gloss, again.gloss], [true, false, true]);
+  E.watchStage(null);
 });
 console.log(failures ? `\n${failures} FAILED` : '\nall within what they may cost'); process.exit(failures ? 1 : 0);

@@ -253,7 +253,7 @@
 </script>
 
 {#snippet slot(row, index)}
-    {@const pos = tooltipPosition(index)}
+    {const pos = $derived(tooltipPosition(index))}
     <!-- Tile and caption sit in one column instead of the caption hanging
          below the tile in absolute position. That used to need a fixed
          margin under every tile, which added to the grid gap and made the

@@ -87,6 +87,15 @@
         ['xlarge', t('set.textSize.xlarge')]
     ]);
 
+    // The desktop window's sizes, as numbers: they read the same everywhere.
+    // One the window was given on a larger screen stays in the list.
+    const WINDOW_MODES = $derived([
+        ['full', t('set.window.full')],
+        ...[...new Set([...game.windowSizes, ...(game.windowMode === 'full' ? [] : [game.windowMode])])].map(s => [s, s.replace('x', ' × ')])
+    ]);
+
+    const STAGE_DETAILS = $derived([['full', t('set.stageDetail.full')], ['light', t('set.stageDetail.light')]]);
+
     // Each language names itself, so the entry stays readable from the wrong
     // side: 'Deutsch' and 'English' read the same in both dictionaries.
     // i18n-uses: language.name.de, language.name.en
@@ -217,6 +226,11 @@
             lead: t('set.tab.display.lead'),
             sections: [
                 { title: t('set.section.layout'), accent: 'text-cyan-400', grid: true, rows: [
+                    // Only the desktop version has a window to size.
+                    ...(game.windowSizes.length ? [{ kind: 'select', icon: '🖥️', img: 'ui_fullscreen', title: t('set.window.title'),
+                      desc: t('set.window.desc'),
+                      focus: 'focus:border-cyan-500', options: WINDOW_MODES,
+                      get: () => game.windowMode, set: (v) => engine.setWindowMode(v) }] : []),
                     { kind: 'select', icon: '🔠', img: 'set_textsize', title: t('set.textSize.title'),
                       desc: t('set.textSize.desc'),
                       focus: 'focus:border-cyan-500', options: TEXT_SIZES,
@@ -231,6 +245,10 @@
                       inactive: () => !wide,
                       inactiveNote: t('set.stage.narrow'),
                       get: () => game.stageEnabled, set: (v) => engine.toggleStage(v) },
+                    ...(wide && game.stageEnabled ? [{ kind: 'select', icon: '⚡', img: 'set_stage', title: t('set.stageDetail.title'),
+                      desc: t('set.stageDetail.desc'),
+                      focus: 'focus:border-cyan-500', options: STAGE_DETAILS,
+                      get: () => game.stageDetail, set: (v) => engine.setStageDetail(v) }] : []),
                     { kind: 'toggle', icon: '📱', img: 'set_phonemin', title: t('set.autoHidePhone.title'),
                       desc: t('set.autoHidePhone.desc'),
                       inactive: () => wide,
@@ -264,6 +282,10 @@
     // The tab the player last looked at. The component is mounted once and
     // stays, so reopening the menu finds the same tab again.
     let active = $state('general');
+
+    // How the window stands is the shell's to say: ask when the row is about
+    // to be seen. In a browser the answer is nothing, and the row stays away.
+    $effect(() => { if (active === 'display') engine.setWindowMode(); });
 
     // A key half-bound when the tab changes would swallow the next key the
     // player presses anywhere - binding mode listens to the whole document.
@@ -314,7 +336,7 @@
 {/snippet}
 
 {#snippet switchInput(row)}
-    {@const off = row.inactive?.() ?? false}
+    {const off = $derived(row.inactive?.() ?? false)}
     <label class="relative inline-flex items-center shrink-0 {off ? 'cursor-not-allowed' : 'cursor-pointer'}">
         <input type="checkbox" class="sr-only peer" aria-label={row.title} disabled={off}
                checked={row.get()} onchange={(e) => row.set(e.currentTarget.checked)}>
@@ -323,7 +345,7 @@
 {/snippet}
 
 {#snippet toggleRow(row)}
-    {@const off = row.inactive?.() ?? false}
+    {const off = $derived(row.inactive?.() ?? false)}
     <!-- An option without effect is greyed out and says why, instead of
          silently swallowing the click. It keeps its stored value: made
          narrower again, it works as before. -->
@@ -405,7 +427,7 @@
   player who switched everything off asks next.
 -->
 {#snippet narratorRow(row)}
-    {@const off = !game.narrationEnabled}
+    {const off = $derived(!game.narrationEnabled)}
     <div class="flex flex-col gap-3 group bg-slate-800/50 p-3 rounded-lg border border-slate-700/50">
         <!-- The third column has a width of its own so the speed row below can
              use the same grid: its slider then starts and ends exactly under
@@ -455,7 +477,7 @@
             <span class="text-xs text-slate-400 leading-snug">{t('set.narration.kinds.desc')}</span>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-1">
                 {#each KINDS as kind (kind)}
-                    {@const title = t(`set.narration.kind.${kind}.title`)}
+                    {const title = $derived(t(`set.narration.kind.${kind}.title`))}
                     <div class="flex justify-between items-center gap-3 bg-slate-900/60 border border-slate-700/60 rounded-md px-3 py-2">
                         <div class="flex flex-col min-w-0">
                             <span class="text-xs font-bold {off ? 'text-slate-400' : 'text-slate-200'} leading-tight">{title}</span>

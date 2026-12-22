@@ -208,14 +208,16 @@ check('no key stands twice in a tree (the later one wins, and nothing says so)',
     assert.ok(keys.length > 150, `${f}: only ${keys.length} keys read: is the pattern still right?`);
   }
 });
+// the wall calendar's month, put together where it is painted
+const MONTHS = srcFiles.some(f => readFileSync(f, 'utf8').includes('`sign.month.${')) ? Array.from({ length: 12 }, (_, i) => `sign.month.${i + 1}`) : [];
 check('no text is left that nothing writes', () => {
-  const runtime = new Set([...FLOORS.map(f => `where.${f}`), ...COFFEE_STATES.map(s => `poke.coffee_${s}`)]);
+  const runtime = new Set([...FLOORS.map(f => `where.${f}`), ...COFFEE_STATES.map(s => `poke.coffee_${s}`), ...MONTHS]);
   assert.deepEqual(Object.keys(de).filter(k => !BUILT.includes(k.split('.')[0]) && !runtime.has(k) && !used.has(k)), []);
 });
 check('every figure, weekday and room has its words', () => {
   const want = [...Object.keys(CH).flatMap(id => [`name.${id}`, `label.${id}`]), ...DAY_IDS.flatMap(d => [`day.${d}`, `morning.${d}`]),
     ...Object.values(ROOMS).flat().map(r => `room.${Array.isArray(r) ? r[0] : r}`), ...FLOORS.flatMap(f => [`floor.${f}`, `where.${f}`]),
-    ...COFFEE_STATES.map(s => `poke.coffee_${s}`)];
+    ...COFFEE_STATES.map(s => `poke.coffee_${s}`), ...MONTHS];
   assert.deepEqual(want.filter(k => de[k] === undefined), []);
 });
 

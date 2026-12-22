@@ -42,7 +42,7 @@
 {#if now}
     <nav class="px-box px-floors" aria-label={t('stage.watch.floors')}>
         {#each floors as f (f.floor)}
-            <button type="button" class="px-floor" class:on={f.floor === now.floor}
+            <button type="button" class={['px-floor', { on: f.floor === now.floor }]}
                     aria-label={name(`where.${f.floor}`)} aria-pressed={f.floor === now.floor}
                     onclick={() => engine.stageWatch({ floor: f.floor })}>{name(`floor.${f.floor}`)}</button>
         {/each}
@@ -59,7 +59,7 @@
                 {#if notesOpen}
                     <ul id="stage-notes" class="px-notes-list" aria-label={tf('stage.watch.notesOf', { name: name(`label.${now.who}`) })}>
                         {#each book as entry (entry.key)}
-                            <li class:found={entry.found}>{entry.found ? name(entry.key) : `${t('stage.watch.unseen')} · ${t(`stage.watch.hint.${entry.kind}`)}`}</li>
+                            <li class={{ found: entry.found }}>{entry.found ? name(entry.key) : `${t('stage.watch.unseen')} · ${t(`stage.watch.hint.${entry.kind}`)}`}</li>
                         {/each}
                     </ul>
                 {/if}
@@ -68,20 +68,20 @@
         {#if !now.who && !now.auto && rooms.length > 1}
             <div class="px-box px-rooms">
                 {#each rooms as room (room)}
-                    <button type="button" class="px-room" class:on={room === now.room} aria-pressed={room === now.room}
+                    <button type="button" class={['px-room', { on: room === now.room }]} aria-pressed={room === now.room}
                             onclick={() => engine.stageWatch({ floor: now.floor, room })}>{name(`room.${room}`)}</button>
                 {/each}
             </div>
         {/if}
         <div class="px-box px-watch">
             {#each PEOPLE as who (who)}
-                <button type="button" class="px-who" class:on={now.who === who} aria-pressed={now.who === who}
+                <button type="button" class={['px-who', { on: now.who === who }]} aria-pressed={now.who === who}
                         title={name(`label.${who}`)} aria-label={name(`label.${who}`)}
                         onclick={() => engine.stageWatch({ who })}>
                     <img src="assets/img/chars/{who}.webp" alt="">
                 </button>
             {/each}
-            <button type="button" class="px-room" class:on={now.auto} aria-pressed={!!now.auto}
+            <button type="button" class={['px-room', { on: now.auto }]} aria-pressed={!!now.auto}
                     onclick={() => engine.stageWatch({ auto: true })}>{t('stage.watch.tour')}</button>
             <button type="button" class="px-go px-back" onclick={() => engine.stageWatch(null)}>
                 <span>{game.isPartyMode ? t('stage.watch.backGala') : t('stage.watch.back')}</span>

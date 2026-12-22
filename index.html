@@ -532,6 +532,30 @@
         </div>
     </div>
 
+    <!-- Asked once, of a player who knows the game from before the pixel look:
+         engine_stage.offerLook() -->
+    <div id="look-modal" role="dialog" aria-modal="true" data-i18n-attr="aria-label=look.title" class="fixed inset-0 bg-black/90 z-1000 hidden items-center justify-center p-4">
+        <div class="neon-box accent-purple bg-slate-900 max-w-4xl w-full p-6 md:p-8 shadow-2xl text-center max-h-[90vh] overflow-y-auto">
+            <h2 class="text-3xl font-black text-white mb-2" data-i18n="look.title">GLOBALCORP NOW HAS A BUILDING</h2>
+            <p class="text-slate-400 mb-6" data-i18n="look.subtitle">Every event is now played where it happens. How would you like to play?</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button data-action="chooseLook" data-arg="pixel" class="flex flex-col justify-start text-center group relative bg-slate-800 border border-amber-500 hover:bg-amber-900/20 p-4 rounded-xl transition-all">
+                    <img src="assets/img/ui/look_pixel_en.webp" alt="The server room in pixels, with the scene's text along the foot" data-i18n-attr="src=look.pixel.src;alt=look.pixel.alt" width="640" height="360" class="w-full h-auto mb-4 pointer-events-none select-none">
+                    <h3 class="text-xl font-bold text-amber-400 mb-2" data-i18n="look.pixel.name">NEW VIEW</h3>
+                    <div class="text-xs text-slate-300" data-i18n="look.pixel.desc">The whole house in pixels. Between two events you can look around in it.</div>
+                </button>
+
+                <button data-action="chooseLook" data-arg="classic" class="flex flex-col justify-start text-center group relative bg-slate-800 border border-blue-500 hover:bg-blue-900/20 p-4 rounded-xl transition-all">
+                    <img src="assets/img/ui/look_classic_en.webp" alt="The same scene in the terminal, with portrait and answers" data-i18n-attr="src=look.classic.src;alt=look.classic.alt" width="640" height="360" class="w-full h-auto mb-4 pointer-events-none select-none">
+                    <h3 class="text-xl font-bold text-blue-400 mb-2" data-i18n="look.classic.name">CLASSIC VIEW</h3>
+                    <div class="text-xs text-slate-300" data-i18n="look.classic.desc">The terminal, the way you know it.</div>
+                </button>
+            </div>
+            <p class="mt-6 text-xs text-slate-400" data-i18n="look.hint">It is the same game with the same save. You can switch at any time under Settings, Display, even in the middle of a scene.</p>
+        </div>
+    </div>
+
     <div id="difficulty-modal" role="dialog" aria-modal="true" data-i18n-attr="aria-label=diff.title" class="fixed inset-0 bg-black/90 z-1000 hidden items-center justify-center p-4">
         <div class="neon-box accent-purple bg-slate-900 max-w-5xl w-full p-6 md:p-8 shadow-2xl text-center max-h-[90vh] overflow-y-auto">
             <h2 class="text-3xl font-black text-white mb-2" data-i18n="diff.title">CHOOSE YOUR DAY</h2>

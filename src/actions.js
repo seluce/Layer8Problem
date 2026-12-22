@@ -63,6 +63,7 @@ const ACTIONS = {
     closeItemConfirm:   () => engine.closeItemConfirm(),
 
     // --- the day and the week ------------------------------------------
+    chooseLook:         (arg) => engine.chooseLook(arg),
     resumeDay:          () => engine.resumeDay(),
     discardDay:         () => engine.discardDay(),
     setDifficulty:      (arg) => engine.setDifficulty(arg),

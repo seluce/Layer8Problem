@@ -13,6 +13,7 @@ changelog.md
 electron/
   main.cjs              Electron main process, loads docs/, holds the Steam session
   preload.cjs           the page's one door to it: twelve named functions
+  window.cjs            the window's sizes and what the player chose
 
 src/
   main.js               entry point: stylesheet, engine, mounting the components
@@ -569,7 +570,7 @@ written in the week's layout, as a week of one day.
 and hands them back by position, so a position never changes its meaning: a
 new field goes on the end, with a new `FORMAT`, and `decodeDetails()` keeps
 reading the old one. `encodeDetails()` writes one value more than the layout
-needs, because steamworks-ffi-node 0.11.3 reads the details back with a koffi
+needs, because steamworks-ffi-node (up to 0.13.0) reads the details back with a koffi
 call whose last argument is a length rather than an index and loses the final
 value; `normalizeDetails()` reads both that shape and a corrected one.
 
@@ -580,6 +581,13 @@ and the gala that follows a day - and both call `submitDayScore()`. All of
 it lives in `engine_scores.js`. `electron/main.cjs` keeps its own list of the
 six board names, each with its ceiling, because it cannot import from
 `src/`; the week suite holds the two together.
+
+**The window's size is the shell's** (`electron/window.cjs`): full screen, or
+one of a few fixed sizes that fit the screen. The page asks through
+`platform.windowMode()`, the display settings show the answer, and the choice is
+kept in `window.json` beside the save rather than in it, because the save
+travels to the player's other machines. In a browser the answer is null and the
+row never appears.
 
 **The Steamworks SDK is not in the repository.** steamworks-ffi-node loads
 `steamworks_sdk/redistributable_bin/` from beside the app, and Valve's licence
@@ -888,6 +896,18 @@ through the picture 60 Hz gets every second one (`PACE` in `core/frame.js`,
 times a second (`STRIP` in `render/gloss.js`). All of it in the game only.
 `sheets.test.mjs` compares both ways of painting pixel by pixel, for everybody
 in every pose; `cost.test.mjs` counts the calls and the pictures.
+
+**The player may turn it down** (Settings, Display, Pixel stage performance).
+`DETAILS` in `core/frame.js` holds the two levels, `stageDetail()` in `embed.js`
+puts one on: full draws at most 2560 pixels across, light 1280, every second
+picture and no gloss; the browser scales the canvas up to the window.
+
+**Every window has a view of its own** (`stage/src/art/town.js`). There is one
+town, laid out along the house; a window shows the stretch of it that lies
+before it, from the height of its floor: the houses behind the courtyard in the
+canteen, the street from the first floor on, the roofs from the fifth.
+`windowAt()` therefore takes the floor, and `town.test.mjs` fails on a window
+without one, on two windows with the same view and on a pixel outside the glass.
 
 **How people show what they feel** (`stage/src/art/moods.js`). A script says
 `cheer`, `yell`, `cross`, `thumbs` ... and up to 8.0 that was one picture for

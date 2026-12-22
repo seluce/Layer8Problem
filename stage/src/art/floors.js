@@ -84,7 +84,7 @@ export const STOREYS = {
       floorStrip([fspan(0, 300, 'carpet', '#7a6a8a', '#716180'), fspan(300, 520, 'carpet', '#8a3b3b', '#803535'), fspan(520, WW, 'wood', '#8a5a3a', '#7a4e32')], 5);
       outerWall(0, -1);
       wainscot(8, 296); wainscot(524, WW);
-      windowAt(196, ph); windowAt(612, ph); windowAt(800, ph);
+      windowAt(196, ph, 'og5'); windowAt(612, ph, 'og5'); windowAt(800, ph, 'og5');
       cabinet(232, true); goldFrame(112, 64, 30, 20, '#7aa0b8'); R(117, 72, 20, 8, '#5a7a4e');
       bench(40, 44); plantAt(14);
       liftFrame(); stairDoor(); layerPlate(447, 7); portrait(P.og5Portrait.x - 8, 64);
@@ -105,7 +105,7 @@ export const STOREYS = {
       shell(rooms);
       floorStrip([fspan(0, 300, 'carpet', '#8f96a8', '#868d9f'), fspan(300, 520, 'tile', '#98a096', '#8f978d'), fspan(520, 720, 'carpet', '#9a8f7a', '#8f846f'), fspan(720, WW, 'wood', '#b59a6a', '#a88d5e')], 6);
       outerWall(0, -1);
-      cabinet(18); cabinet(P.hrCabinet.x + 2); windowAt(126, ph);
+      cabinet(18); cabinet(P.hrCabinet.x + 2); windowAt(126, ph, 'og4');
       poster(48, 62, 72, 12, '#f4f4ef', [tx('sign.family')], '#c0392b');
       flipchart(208); pinboard(254, 64, 9);
       liftFrame(); stairDoor(); layerPlate(447, 6); goldFrame(374, 62, 22, 26, '#f4f4ef'); R(380, 66, 10, 10, '#efc4a0'); R(379, 76, 12, 9, '#3b82c4');
@@ -129,7 +129,7 @@ export const STOREYS = {
       shell(rooms);
       floorStrip([fspan(0, 300, 'carpet', '#7d8796', '#737d8c'), fspan(300, 520, 'tile', '#98a096', '#8f978d'), fspan(520, 760, 'carpet', '#7d8796', '#737d8c'), fspan(760, WW, 'concrete', '#9a958a')], 7);
       outerWall(0, -1);
-      windowAt(60, ph); windowAt(210, ph); windowAt(570, ph);
+      windowAt(60, ph, 'og3'); windowAt(210, ph, 'og3'); windowAt(570, ph, 'og3');
       for (const x of [94, 176]) { R(x, 96, 3, 25, '#5c6474'); box(x - 2, 92, 7, 6, '#8a929c'); }
       liftFrame(); stairDoor(); layerPlate(447, 5); bin(400); bin(412);
       // the floor's network cabinet, round which the mindfulness corner grows (art/furniture.js)
@@ -156,7 +156,7 @@ export const STOREYS = {
       shell(rooms);
       floorStrip([fspan(0, 300, 'wood', '#c9a982', '#bc9c76'), fspan(300, 520, 'tile', '#98a096', '#8f978d'), fspan(520, 640, 'carpet', '#7a8494', '#717b8b'), fspan(640, 780, 'carpet', '#9a9480', '#8f8975'), fspan(780, WW, 'carpet', '#7f8fa4', '#76869b')], 8);
       outerWall(0, -1);
-      neon(96, 58, tx('sign.mindset')); windowAt(196, ph); plantAt(10); plantAt(272);
+      neon(96, 58, tx('sign.mindset')); windowAt(196, ph, 'og1'); plantAt(10); plantAt(272);
       box(124, 98, 2, 23, '#5c6474'); box(119, 92, 12, 7, '#f4f4ef');
       liftFrame(); stairDoor(); layerPlate(447, 3);
       // the room the man in grey moved into, that nobody had booked (sq: Raum 1.14); its light is live (render/house.js)
@@ -196,7 +196,7 @@ export const STOREYS = {
       // the window, and right of it the door to the courtyard, shut (the
       // plant stood there and has moved to the counter's end: left of the
       // window the snack machine stands, art/fixtures.js)
-      windowAt(208, ph); if (!gala) plantAt(142);
+      windowAt(208, ph, 'eg'); if (!gala) plantAt(142);
       patioView(R, ph); patioFrame(R); patioPane(R, PATIO.x); patioPane(R, PATIO.x + 14);
       PANES.push({ x0: PATIO.x, x1: PATIO.x + PATIO.w, top: PATIO.top, bottom: PATIO.ground, over: [] });
       liftFrame(); stairDoor(); layerPlate(447, 2);

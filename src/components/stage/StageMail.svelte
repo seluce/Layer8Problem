@@ -58,7 +58,7 @@
     {#if outcome}
     <div class="px-mail-foot">
         {#if sent}
-            <div class="px-mail-sent" class:px-mail-binned={sent.ignoreEmail}>
+            <div class={['px-mail-sent', { 'px-mail-binned': sent.ignoreEmail }]}>
                 {#if sent.ignoreEmail}<img src="assets/img/ui/ui_trash.webp" alt={t('email.delete')} class="px-option-icon">{:else}<span aria-hidden="true">&gt;</span>{/if}
                 <span class="px-option-text">{sent.t}</span>
             </div>
@@ -74,7 +74,7 @@
     {:else}
     <div id="email-actions" class="px-mail-foot px-options">
         {#each options as o (o.index)}
-            <button type="button" class="px-option" class:px-option-bin={o.isDelete} onclick={(e) => choose(e, o.opt)}>
+            <button type="button" class={['px-option', { 'px-option-bin': o.isDelete }]} onclick={(e) => choose(e, o.opt)}>
                 {#if o.key}<kbd class="px-key">{o.key}</kbd>{/if}
                 {#if o.isDelete}<img src="assets/img/ui/ui_trash.webp" alt={t('email.delete')} class="px-option-icon">{/if}
                 <span class="px-option-text">{o.opt.t}</span>

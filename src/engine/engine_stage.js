@@ -132,9 +132,56 @@ export const stage = {
         let saved = null;
         try { saved = localStorage.getItem(KEYS.stage); } catch { /* the default stands */ }
         this.state.stageEnabled = saved === null ? this.stageDefault() : saved === 'true';
+        try { if (localStorage.getItem(KEYS.stageDetail) === 'light') this.state.stageDetail = 'light'; } catch { /* full */ }
         // A window drawn narrower than the pixel look needs, or wide again.
         globalThis.window?.matchMedia?.(this.PHONE_LAYOUT).addEventListener?.('change', () => this.stageSync());
         this.stageSync();
+    },
+
+    /** What a picture of the house may cost: 'full' or 'light'. */
+    setStageDetail: function(level) {
+        this.state.stageDetail = level === 'light' ? 'light' : 'full';
+        try { localStorage.setItem(KEYS.stageDetail, this.state.stageDetail); } catch { /* the session keeps it */ }
+        stageRun.mod?.stageDetail?.(this.state.stageDetail);
+    },
+
+    /**
+     * The pixel look is on by default since 8.0, and somebody who played
+     * before would find another game behind the button they always pressed.
+     * They are asked once, with the house already standing behind the
+     * question; `then` goes on where the button left off. True while it asks.
+     *
+     * A window too narrow for the look is told nothing and remembers nothing:
+     * it may be wide the next time.
+     */
+    offerLook: function(then) {
+        const archive = this.state.archive;
+        if (archive.lookMet) return false;
+        let chosen = false;
+        try { chosen = localStorage.getItem(KEYS.stage) !== null; } catch { /* not chosen, then */ }
+        const played = (archive.stats?.daysStarted ?? 0) + (archive.stats?.weeksStarted ?? 0) > 0;
+        const modal = globalThis.document?.getElementById('look-modal');
+        if (played && !chosen && modal) {
+            if (!this.stageFits()) return false;
+            this._afterLook = then;
+            this.showOverlay(modal);
+            return true;
+        }
+        archive.lookMet = true;
+        this.saveSystem();
+        return false;
+    },
+
+    /** The answer, 'pixel' or 'classic', and on to what the player pressed. */
+    chooseLook: function(look) {
+        this.state.archive.lookMet = true;
+        this.saveSystem();
+        this.toggleStage(look !== 'classic');
+        this.playAudio('ui');
+        this.hideOverlay('look-modal');
+        const then = this._afterLook;
+        this._afterLook = null;
+        then?.();
     },
 
     /**
@@ -168,6 +215,7 @@ export const stage = {
             // A literal path, so the build makes the stage a chunk of its own.
             run.loading = import('../../stage/src/embed.js').then(mod => {
                 run.mod = mod;
+                mod.stageDetail?.(this.state.stageDetail);
                 mod.mountStage(canvas);
                 mod.stageLanguage(language());
                 mod.onStageView?.(view => this.stageSeen(view));

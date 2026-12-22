@@ -404,6 +404,9 @@ export function freshArchive() {
         // looking around, by the stage's ids (8.0): all eight earn
         // ach_department. See engine_stage.stagePoked().
         pokedFloors: [],
+        // Whether this career knows the pixel look, so that nobody is asked
+        // about it twice (8.0). See engine_stage.offerLook().
+        lookMet: false,
         // What the player has seen the people of the house do of their own
         // while looking around, by the stage's keys (`life.egon.keys`): the
         // notebook under the portraits counts them (8.0). See
@@ -700,6 +703,11 @@ export const state = $state({
     scanlines: localStorage.getItem(KEYS.scanlines) !== 'false',
     autoChart: localStorage.getItem(KEYS.autoChart) === 'true',
     screenShake: localStorage.getItem(KEYS.screenShake) !== 'false',
+    // The desktop window: 'full' or a size, and the sizes this screen has room
+    // for. Read from the shell when the display settings are looked at, and
+    // kept there (electron/window.cjs); in a browser the list stays empty.
+    windowMode: 'full',
+    windowSizes: [],
     // The pixel look (engine_stage.js): switched on (set at boot by
     // stageBoot(), the stored choice or the default), and on screen, which is
     // what the components branch on. Then what the stage tells them: where the
@@ -707,6 +715,7 @@ export const state = $state({
     // what the player is watching, and whose scene is open, for the portrait
     // beside its result. None of it is in the save.
     stageEnabled: false,
+    stageDetail: 'full',      // or 'light', see stage/src/core/frame.js DETAILS
     stageLive: false,
     stageHome: null,
     stageWatching: null,

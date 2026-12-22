@@ -197,6 +197,8 @@ export const core = {
         // and null until the evening happens. Without this, a machine that
         // never got there would out-vote the one that did.
         out.gala = out.gala ?? c.gala ?? null;
+        // Present and false on the machine that has not asked yet, likewise.
+        out.lookMet = !!(out.lookMet || c.lookMet);
 
         // Whatever a future version adds: local wins, the cloud fills gaps.
         for (const [k, v] of Object.entries(c)) {
@@ -1202,6 +1204,9 @@ export const core = {
     start: function() {
 		this.playMusic('office');
         this.hideOverlay('intro-modal');
+
+        // Knows the game from before the pixel look? Asked once, before all else.
+        if (this.offerLook?.(() => this.start())) return;
 
         // Is there an interrupted DAY? Asking about it comes before the
         // difficulty picker, otherwise the first click would discard it.

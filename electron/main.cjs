@@ -1,10 +1,12 @@
 // CommonJS on purpose: package.json declares "type": "module" for the Vite
 // side, so the Electron main process keeps the .cjs extension.
-const { app, BrowserWindow, shell, nativeTheme, ipcMain } = require('electron');
+const { app, BrowserWindow, shell, nativeTheme, ipcMain, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const windows = require('./window.cjs');
 
-let win; // Kept global so the fullscreen toggle can reach it
+let win; // Kept global so the window channel can reach it
+let chosen = windows.parse(null); // full screen or a size, see window.cjs
 
 const STEAM_APP_ID = 4487580;
 
@@ -300,10 +302,13 @@ ipcMain.handle('steam-get-global-stats', async () => {
 function createWindow () {
   nativeTheme.themeSource = 'dark';
 
+  try { chosen = windows.parse(fs.readFileSync(windowFile(), 'utf8')); } catch { /* the first start: full screen */ }
+  const [width, height] = windows.SIZES[chosen.size];
   win = new BrowserWindow({
-    width: 1366,
-    height: 768,
-    fullscreen: true, // Start fullscreen by default
+    width,
+    height,
+    useContentSize: true, // the game gets the size, not the game and its title bar
+    fullscreen: chosen.full,
     autoHideMenuBar: true,
     icon: path.join(__dirname, '..', 'build', 'logo.png'),
     // The page gets no Node and no Electron: it runs sandboxed and isolated,
@@ -317,6 +322,12 @@ function createWindow () {
       sandbox: true
     }
   });
+
+  // The window manager can end full screen without asking the page, and a
+  // window asked to change is not there yet: what counts is the choice, and
+  // these two keep it true.
+  win.on('enter-full-screen', () => { chosen = { ...chosen, full: true }; });
+  win.on('leave-full-screen', () => { chosen = { ...chosen, full: false }; });
 
   // Vite builds to docs/ (served by GitHub Pages straight from the branch). In development, `npm run dev` serves the game and
   // ELECTRON_START_URL points here instead, which keeps hot reload working.
@@ -380,15 +391,33 @@ win.webContents.setWindowOpenHandler(({ url }) => {
   });
 }
 
-// Fullscreen toggle requested by the renderer
-ipcMain.on('toggle-fullscreen', () => {
-    if (win.isFullScreen()) {
-        win.setFullScreen(false);
-        win.center();
-    } else {
-        win.setFullScreen(true);
+// Full screen or a window of a chosen size (window.cjs). The page asks with
+// 'full', a size or 'toggle', or with nothing to learn how things stand, and
+// is told both: what is chosen, and which sizes this screen has room for.
+const windowFile = () => path.join(app.getPath('userData'), 'window.json');
+ipcMain.handle('window-mode', (event, want) => {
+    const next = windows.choose(chosen, want);
+    if (next !== chosen) {
+        chosen = next;
+        applyWindow();
+        try { fs.writeFileSync(windowFile(), JSON.stringify(chosen), 'utf8'); }
+        catch (err) { console.warn("The window's size could not be kept:", err); }
     }
+    return { mode: chosen.full ? windows.FULL : chosen.size, sizes: windows.fitting(screen.getDisplayMatching(win.getBounds()).workArea) };
 });
+
+function applyWindow() {
+    if (chosen.full) { win.setFullScreen(true); return; }
+    const size = () => {
+        if (chosen.full) return; // back in full screen before it had left it
+        if (win.isMaximized()) win.unmaximize();
+        win.setContentSize(...windows.SIZES[chosen.size]);
+        win.center();
+    };
+    // A window still in full screen takes no size: wait until it has left.
+    if (win.isFullScreen()) { win.once('leave-full-screen', size); win.setFullScreen(false); }
+    else size();
+}
 
 // Steam overlay hook for Electron. Must run BEFORE whenReady().
 //
