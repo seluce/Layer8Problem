@@ -3,7 +3,8 @@
 // and gives him back as he was, never the same way twice running, every sound
 // it gives is one the game plays, every pose and prop is drawn, the camera
 // comes to him and goes home, the doll cuts up to the boss and back, a scene
-// ends a use and what waits plays after it, the player looking around keeps
+// ends a use and what waits plays after it, on another floor the picture cuts
+// to him and home again, the player looking around keeps
 // the camera, and the emergency tie is worn with the boss. Only the game.
 // node tools/bench/items.test.mjs   (exit code 1 on a failure)
 import assert from 'node:assert/strict';
@@ -23,7 +24,7 @@ globalThis.requestAnimationFrame = f => { frame = f; return 1; };
 globalThis.cancelAnimationFrame = noop;
 
 const { CH } = await import('../../src/sim/state.js');
-const { HOUSE } = await import('../../src/sim/offstage.js');
+const { CAB, HOUSE } = await import('../../src/sim/offstage.js');
 const { floorOfY } = await import('../../src/sim/places.js');
 const { SCENE } = await import('../../src/sim/scene.js');
 const { REP_NAMES } = await import('../../src/sim/reactions.js');
@@ -34,6 +35,8 @@ const { cam, camT } = await import('../../src/render/live.js');
 const { gameStage, mountStage, playStage, jumpStage, leapStage, watchStage, onStageSound, STAGE_HOME } = await import('../../src/embed.js');
 const { ITEM_SOUNDS, STAGE_SOUNDS, VENDING_SOUNDS } = await import('../../../src/engine/engine_audio.js');
 const { ITEM_ACTS, ITEMS, useItem, muellerFree } = I;
+const { EVERY, TALK_HANDS, chatTogether } = await import('../../src/sim/everyday.js');
+const { hooks: hooksOf } = await import('../../src/core/hooks.js');
 
 let failures = 0;
 const check = (name, f) => { try { f(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message.split('\n').slice(0, 12).join(' | ')); } };
@@ -208,6 +211,117 @@ check('while the player looks around, he uses it and the camera stays theirs', (
   assert.equal(floorOfY(cam.y), 'og3');
   watchStage(null);
   run(3);
+});
+
+// On his way back from an event downstairs the house's figure of him plays it.
+console.log('\nOn another floor');
+const h = () => HOUSE.mueller;
+/** An event in the canteen is over, and he is on his way up. */
+const fromCanteen = () => {
+  until(60, () => Math.abs(cam.z - STAGE_HOME.z) < 0.01 && !ITEMS.now && muellerFree(m));
+  gameStage.event('open', 'lunch_ceo_table', { pool: 'lunch' }); run(1);
+  leapStage(0, SCENE.id); run(1);
+  assert.ok(h().visible && h().floor === 'eg' && m.off, `he is on ${h().floor}, ${h().state}`);
+};
+const home = () => assert.ok(until(90, () => !m.off && m.visible && m.sit && !m.act), `he never came back to his desk (${h().state}, ${h().floor}, ${m.act?.label})`);
+check('the picture cuts to him, he uses it there, and the picture comes home', () => {
+  fromCanteen();
+  const plan = h().plan, at = h().path.at(-1);
+  let was = cam.y, leap = 0;
+  const travel = () => { leap = Math.max(leap, Math.abs(cam.y - was)); was = cam.y; };
+  gameStage.item('bubble_wrap'); ITEMS.queue[0].way = 'wring';
+  run(0.2, travel);
+  assert.ok(ITEMS.now, 'it waited for him to come back');
+  assert.equal(ITEMS.now.m, h());
+  const x = h().x, seen = new Set(), bits = new Set(); let near = false;
+  run(12, () => { travel(); if (!ITEMS.now) return true; if (h().gestT > 0) seen.add(h().gest); for (const b of ITEMS.bits) bits.add(b.on); if (floorOfY(cam.y) === 'eg' && cam.z > 1.6) near = true; assert.ok(Math.abs(h().x - x) < 1, 'he walked on'); });
+  assert.ok(near, 'the picture never went to him');
+  assert.ok(leap > 150, `it travelled through the ceilings instead of cutting (${Math.round(leap)} px in one picture)`);
+  assert.deepEqual([[...seen].sort(), [...bits]], [['hold', 'wring'], ['eg']]);
+  assert.deepEqual([h().plan === plan, h().path.at(-1) === at, h().gest, h().act ?? null], [true, true, null, null], 'he is not given back as he was');
+  assert.ok(until(3, () => floorOfY(cam.y) === 'og2' && Math.abs(cam.z - STAGE_HOME.z) < 0.01), 'the picture stayed downstairs');
+  home();
+});
+check('what flies off it is drawn on his floor alone', () => {
+  const { itemItems } = hooksOf;
+  ITEMS.bits.push({ kind: 'fleck', on: 'eg', x: 0, y: 0, vx: 0, vy: 0, g: 0, floor: 9, life: 1, age: 0, col: '#fff' });
+  assert.deepEqual([itemItems('eg').length, itemItems('og2').length], [1, 0]);
+  ITEMS.bits.length = 0;
+  assert.match(src('render/house.js'), /hooks\.itemItems\?\.\(f, t\)/);
+});
+check('looking around from the very moment it ends, the player keeps the picture', () => {
+  fromCanteen();
+  useItem('sandwich', 'leaf');
+  until(14, () => ITEMS.now); until(14, () => !ITEMS.now);
+  // the floor the picture is still on: nothing cuts, but the way home was due
+  assert.equal(floorOfY(cam.y), 'eg');
+  watchStage({ floor: 'eg' });
+  run(2);
+  assert.equal(floorOfY(cam.y), 'eg', 'the picture was taken home from under the player');
+  watchStage(null); run(3);
+  home();
+});
+check('in the queue for the lift he steps out of it and is fetched afterwards', () => {
+  fromCanteen();
+  assert.ok(until(40, () => h().state === 'lift' && !h().inCab), 'he never waited for the lift');
+  useItem('sandwich', 'leaf'); run(0.1);
+  assert.ok(ITEMS.now && !CAB.queue.some(q => q.p === h()), 'the lift would take him away');
+  until(12, () => !ITEMS.now);
+  assert.ok(h().state === 'lift' && CAB.queue.filter(q => q.p === h()).length === 1, `${h().state}, nobody fetches him`);
+  home();
+});
+check('in the cabin nobody sees him: he uses it as soon as he is out', () => {
+  fromCanteen();
+  assert.ok(until(60, () => h().inCab), 'he never rode');
+  useItem('chocolate', 'row'); run(0.1);
+  assert.equal(ITEMS.now, null, 'he eats in a shut cabin');
+  let t = 0; until(30, () => { t += 0.05; return ITEMS.now; });
+  assert.ok(ITEMS.now && t < 20, `after ${t.toFixed(1)} s`);
+  until(12, () => !ITEMS.now);
+  home();
+});
+check('away from his desk he neither types nor dunks, and dozes without a keyboard', () => {
+  fromCanteen();
+  assert.equal(ITEM_ACTS.donut.dunk.ok(h()), false);
+  h().sit = true;
+  assert.equal(ITEM_ACTS.donut.dunk.ok(h()), false, 'he dunks into a mug that stands two floors up');
+  useItem('energy', 'sip');
+  const seen = new Set(), poses = new Set();
+  until(12, () => { if (h().gestT > 0) seen.add(h().gest); if (ITEMS.now) poses.add(h().pose); return seen.size && !ITEMS.now; });
+  assert.ok(seen.has('chug') && !seen.has('typefast') && !poses.has('type'), [...seen, ...poses].join());
+  h().sit = false;
+  home();
+});
+check('taken up by the IT floor in the middle of it, nothing of it is left', () => {
+  fromCanteen();
+  useItem('stressball', 'squeeze'); run(2);
+  assert.ok(ITEMS.now);
+  const p = h();
+  Object.assign(m, { visible: true, off: false }); run(0.2);
+  assert.deepEqual([ITEMS.now, p.gest, p.act ?? null, p.wait, p.visible], [null, null, null, 0, false]);
+  until(5, () => floorOfY(cam.y) === 'og2' && Math.abs(cam.z - STAGE_HOME.z) < 0.01);
+  assert.equal(floorOfY(cam.y), 'og2');
+});
+check('a hop shows on every floor, the boss\'s at the pin too, and he lands again', () => {
+  morning(); until(60, () => Math.abs(cam.z - STAGE_HOME.z) < 0.01);
+  const w = HOUSE.wichtig; let low = 0;
+  useItem('voodoo_doll', 'pin');
+  until(20, () => { low = Math.min(low, w.bob); return ITEMS.played.at(-1) === 'voodoo_doll:pin' && !ITEMS.now; });
+  assert.ok(low <= -1, `he never left the chair (${low})`);
+  assert.deepEqual([w.bob, w.jump], [0, 0]);
+});
+
+check('somebody chatting with him does not take the item out of his hands', () => {
+  morning();
+  const seen = new Set(), talks = [];
+  for (let k = 0; k < 6; k++) {
+    assert.ok(until(90, () => muellerFree(m) && m.sit && !CH.kevin.off && !CH.kevin.path.length), 'the two are never at their desks');
+    talks.push(chatTogether(m, CH.kevin, 8, { look: false }));
+    useItem('stressball', 'squeeze');
+    until(12, () => { if (ITEMS.now && m.gestT > 0) seen.add(m.gest); return seen.size && !ITEMS.now; });
+  }
+  assert.ok(talks.every(t => t.over || EVERY.talks.includes(t)) && seen.has('squeeze'));
+  assert.deepEqual([...seen].filter(g => TALK_HANDS.includes(g)), []);
 });
 
 console.log('\nThe tie');

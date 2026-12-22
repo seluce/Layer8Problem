@@ -149,6 +149,8 @@ export function drawFloorLive(f, t) {
   items.push(...(hooks.goingItems?.(f, t) ?? []));
   // what Müller came with this morning, in the game (sim/coming.js)
   items.push(...(hooks.comingItems?.(f, t) ?? []));
+  // what flies off an item he uses down here (render/items.js)
+  items.push(...(hooks.itemItems?.(f, t) ?? []));
   if (f === 'eg') items.push([0, () => drawTimeClock()]);
   // the street behind the car park, and the dishes steaming at lunch (art/lived.js)
   items.push(...streetItems(f, t));

@@ -205,5 +205,56 @@ check('a sitter is never given a move that needs legs', () => {
   assert.deepEqual(up, []);
 });
 
+// ---------- hands on the desk ----------
+// A desk is drawn over whoever sits at it, its top as high as their shoulder:
+// everybody who typed had their hands under the wood, and they showed again
+// below it (the operator, 22.12.2026).
+console.log('\nAt a desk');
+const { DESK_SEATS, DESK_EDGE, DESK_TOP, SHOULDER, atDesk } = await import('../../src/art/figures.js');
+const { PLACES } = await import('../../src/sim/places.js');
+const { STOREYS } = await import('../../src/art/floors.js');
+const { DESKS } = await import('../../src/sim/state.js');
+const { ITEM_DRAW } = await import('../../src/art/furniture.js');
+const { drawDesk } = await import('../../src/render/live.js');
+const deskItems = [...DESKS.map(d => ({ floor: 'og2', d, draw: () => drawDesk(d, 0) })), ...Object.entries(STOREYS).flatMap(([floor, s]) => (s.items ?? []).filter(i => i.k === 'desk').map(d => ({ floor, d, draw: () => ITEM_DRAW.desk(d, []) })))];
+const deskAt = P => deskItems.find(({ floor, d }) => floor === P.floor && Math.abs(d.x - P.x) < 1 && Math.abs(d.y - P.y) < 2);
+check('the seats with a desk are the ones a desk is drawn at', () => {
+  assert.deepEqual(Object.keys(PLACES).filter(n => deskAt(PLACES[n])).filter(n => !DESK_SEATS.some(s => ['floor', 'x', 'y'].every(k => PLACES[s][k] === PLACES[n][k]))), [], 'a desk where the hands go through the wood');
+  assert.deepEqual(DESK_SEATS.filter(n => !PLACES[n] || !deskAt(PLACES[n])), [], 'a seat without its desk');
+  assert.ok(DESK_SEATS.length >= 13);
+});
+// the top edge of a desk beside the keyboard, and where its wood begins
+const topOf = P => { painted.length = 0; drawInto(ctx); deskAt(P).draw(); drawInto(null); return Math.round(Math.min(...painted.filter(([x, , w]) => x <= P.x + 6 && x + w > P.x + 6).map(([, y]) => y))); };
+const sitter = (name, set) => { const P = PLACES[name]; return somebody('kevin', { sit: true, floor: P.floor, x: P.x, y: P.y, ...set }); };
+/** Skin painted below the desk's top, past its edge: a hand through the wood
+ *  (a hand in the lap ends at the edge, a pixel past it at most). */
+const through = (name, set, t, top) => { afresh(); shown(sitter(name, set), t); return painted.filter(([x, y, w, h, col]) => col === PAL.kevin.S && x + w > PLACES[name].x + DESK_EDGE + 1 && y + h > top); };
+check('no hand of a sitter goes through the desk, whatever they do there and however they feel', () => {
+  const bad = new Set();
+  for (const name of DESK_SEATS) {
+    const top = topOf(PLACES[name]);
+    for (const pose of POSES.filter(p => p !== 'sleep')) for (const t of [0.05, 0.31, 0.77, 1.4]) if (through(name, { pose }, t, top).length) bad.add(`${pose} at ${name}`);
+    for (const emote of Object.keys(M.MOOD_MOVES)) for (const t of [0.05, 0.31, 0.77, 1.4, 2.2]) if (through(name, { pose: 'type', emote, emoteT: 2, emoteAge: 0.4 }, t, top).length) bad.add(`${emote} at ${name}`);
+  }
+  assert.deepEqual([...bad], []);
+});
+check('who types has both hands on the keyboard, one and then the other', () => {
+  for (const name of DESK_SEATS) {
+    const top = topOf(PLACES[name]), sh = Math.round(PLACES[name].y) + 3 + SHOULDER.y, seen = { type: new Set(), typefast: new Set() };
+    for (const pose of Object.keys(seen)) for (let t = 0; t < 1.2; t += 0.03) {
+      const { front, back } = armsFor(sitter(name, { pose }), t, false);
+      for (const [x, y] of [front, back]) assert.ok(x >= 8 && x <= 16 && sh + y + 2 <= top + 1 && sh + y + 5 >= top, `${pose} at ${name}: a hand at ${x}, ${sh + y}, the top at ${top}`);
+      assert.ok(back[0] > front[0], `${pose} at ${name}: one hand on the other`);
+      seen[pose].add(`${front[1]} ${back[1]}`);
+    }
+    for (const pose of Object.keys(seen)) assert.ok(seen[pose].size >= 2, `${pose} at ${name}: the hands lie still`);
+  }
+});
+check('only there: on a bench, in the canteen or turned away the hands stay where they were', () => {
+  const P = PLACES.lenaSeat;
+  for (const set of [{ x: P.x + 20 }, { floor: 'eg' }, { dir: -1 }, { sit: false }, { ground: true }]) assert.ok(!atDesk(sitter('lenaSeat', set)), JSON.stringify(set));
+  assert.ok(atDesk(sitter('lenaSeat', {})) && DESK_TOP < 0);
+});
+
 console.log(failures ? `\n${failures} failed` : '\nall moods checks ok');
 process.exit(failures ? 1 : 0);

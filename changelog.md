@@ -1,3 +1,10 @@
+[Unreleased]
+
+Bug fixes (pixel look):
+* Use an item while Miller is on another floor, and the picture goes to him there. Before, nothing happened until he was back.
+* Whoever types at a desk has their hands on the keyboard, no longer under the tabletop.
+* Miller finds his way back to his desk when one event follows right after another. Before, he sometimes left the building or stayed downstairs.
+
 [8.0.0] - 2026-12-22
 
 GlobalCorp gets a building, and everything you decide happens in it.

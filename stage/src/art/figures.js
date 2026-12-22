@@ -183,10 +183,38 @@ export function armsFor(c, t, moving) {
   const arms = armsOf(c, t, moving);
   return moving ? arms : seated(c, arms);
 }
+/** The seats with a desk before them, its keyboard under the hands. A desk is
+ *  drawn over whoever sits at it, and its top is as high as their shoulder:
+ *  a hand reaching out below that went through the wood and showed again
+ *  underneath, with everybody who typed (the operator, 22.12.2026). There it
+ *  lies on the top. The boss's desk, Gabi's counter and the tables are lower
+ *  than any hand. desk.test.mjs holds the list to the desks that are drawn. */
+export const DESK_SEATS = ['kevinSeat', 'muellerSeat', 'anteDesk', 'hrSeat', 'openSeat1', 'openSeat2', 'openSeat3', 'eastSeat1', 'eastSeat2', 'lenaSeat', 'chantalSeat', 'elsterSeat', 'markusSeat'];
+export const atDesk = c => !!c.sit && !c.ground && c.dir > 0 && DESK_SEATS.some(place => {
+  const P = PLACES[place];
+  return (c.floor ?? 'og2') === P.floor && Math.abs(c.x - P.x) <= 3 && Math.abs(c.y - P.y) < 2;
+});
+/** The desk's edge and its top, from the shoulder; and where an elbow stays
+ *  before the edge, in sight. */
+export const DESK_EDGE = 5, DESK_TOP = -2;
+const DESK_ELBOW = [3, 3];
+const onDesk = h => (h && h[0] >= DESK_EDGE && h[1] > DESK_TOP ? [Math.max(h[0], 8), DESK_TOP] : h);
+/** The elbow of an arm that reaches over the desk: never under its top. */
+function deskElbow(h, elbow) {
+  if (!h || h[0] < DESK_EDGE) return elbow;
+  const [ex, ey] = elbow ?? elbowOf(0, 0, ...h);
+  return ex >= DESK_ELBOW[0] && ey > 0 ? DESK_ELBOW : elbow;
+}
 function seated(c, arms) {
   if (!c.sit || c.ground) return arms;
   const rest = h => (h && h[1] >= HANGS ? LAP : h);
-  return { ...arms, front: rest(arms.front), back: rest(arms.back) };
+  const out = { ...arms, front: rest(arms.front), back: rest(arms.back) };
+  // asleep, the head lies where the hands would
+  if (poseOf(c) === 'sleep' || !atDesk(c)) return out;
+  // folded arms (no far hand) stay on the chest, before the edge
+  if (!out.back) return { ...out, front: out.front && out.front[0] >= DESK_EDGE && out.front[1] > 0 ? [DESK_EDGE - 1, out.front[1]] : out.front };
+  const front = onDesk(out.front), back = onDesk(out.back);
+  return { ...out, front, back, elbow: deskElbow(front, out.elbow), backElbow: deskElbow(back, null) };
 }
 function armsOf(c, t, moving) {
   if (moving) {
@@ -205,6 +233,8 @@ function armsOf(c, t, moving) {
   switch (poseOf(c)) {
     case 'tinker': { const b = Math.round(Math.sin(t * 11)); return { front: [8, 2 + b], back: [4, 4 - b], prop: c.shows || 'driver' }; }
     case 'type': if (bare) return { front: [5, 4], back: FAR_HANG, prop: held || bare.prop };
+      // on the keyboard, one hand and then the other
+      if (atDesk(c)) return { front: [9, DESK_TOP - (j > 0 ? 1 : 0)], back: [12, DESK_TOP - (j > 0 ? 0 : 1)] };
       return { front: [9, 4 + (j > 0 ? 1 : 0)], back: [5, 5 - (j > 0 ? 1 : 0)] };
     // the hands behind the head: the elbows point out of the picture
     case 'lean': return { front: [-5, -8], elbow: [-1, -4], back: [-7, -8] };
@@ -259,7 +289,7 @@ function armsOf(c, t, moving) {
     case 'hold': return { front: [8, -2], back: FAR_HANG, prop: held };
     case 'squeeze': { const on = since(c, t) % MOVE.squeeze < MOVE.squeeze * 0.45; return { front: [7, -2 + (on ? 1 : 0)], back: FAR_HANG, prop: on ? 'ballflat' : 'ball' }; }
     case 'toss': { const q = (since(c, t) % MOVE.toss) / MOVE.toss; return { front: [7, q < 0.12 || q > 0.88 ? 0 : -1], back: FAR_HANG, prop: 'ball', at: [0, -Math.round(4 * MOVE.tossUp * q * (1 - q))] }; }
-    case 'bounce': { const q = (since(c, t) % MOVE.bounce) / MOVE.bounce; return { front: [9, -1], back: FAR_HANG, prop: 'ball', at: [1, Math.round(MOVE.bounceDown * Math.sin(Math.PI * q))] }; }
+    case 'bounce': { const q = (since(c, t) % MOVE.bounce) / MOVE.bounce; return { front: [9, -7], elbow: [6, 0], back: FAR_HANG, prop: 'ball', at: [1, Math.round(MOVE.bounceDown * Math.sin(Math.PI * q))] }; }
     case 'bite': return { front: since(c, t) < MOVE.bite ? [5, -5] : [8, -2], back: FAR_HANG, prop: held };
     case 'knock': return { front: since(c, t) % MOVE.knock > MOVE.knock * 0.7 ? [9, 3] : [9, -3], back: FAR_HANG, prop: held };
     case 'dunk': { const g = since(c, t); return { front: g > 0.25 && g < 0.75 ? [10, 5] : [8, -2], back: FAR_HANG, prop: held }; }
@@ -278,7 +308,7 @@ function armsOf(c, t, moving) {
     // the hand above the near eye, the forearm up beside the face, not across it
     case 'brow': return { front: [4, -12], elbow: [7, -3], back: FAR_HANG, prop: held };
     case 'jiggle': { const k = Math.sin(since(c, t) * 40) > 0 ? 1 : 0; return { front: [7 + k, -6 - k], back: FAR_HANG, prop: held }; }
-    case 'typefast': { const k = Math.sin(t * 44) > 0 ? 1 : 0; return { front: [9, 4 + k], back: [5, 5 - k] }; }
+    case 'typefast': { const k = Math.sin(t * 44) > 0 ? 1 : 0; if (atDesk(c)) return { front: [9, DESK_TOP - k], back: [12, DESK_TOP - 1 + k] }; return { front: [9, 4 + k], back: [5, 5 - k] }; }
     // what the boss does when the pin goes in: up with both arms, then a hand
     // to the small of the back
     case 'jolt': return { front: [8, -11], elbow: [7, -4], back: [-5, -11] };
@@ -772,7 +802,7 @@ export function drawChar(c, t) {
   const arms = low ? lowArms(low, arms0, c, t, sh, Y) : arms0;
   if ((!c.sit || ground) && !c.lift) shadow(x, y);
   const hand = c.hands || skin;
-  if (arms.back) arm(far, sh, far + arms.back[0], sh + arms.back[1], pal.armF, hand);
+  if (arms.back) arm(far, sh, far + arms.back[0], sh + arms.back[1], pal.armF, hand, null, arms.backElbow && [far + arms.backElbow[0], sh + arms.backElbow[1]]);
   if (HAIRBACK[c.id]) grid(HAIRBACK[c.id], pal, crawls ? x - 4 : x - 10, crawls ? Y - 20 : U - 28);
   if (ground && low !== 'flat') legsBehind(low, x, Y, pal);
   else if (ground) {

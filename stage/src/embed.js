@@ -5,6 +5,7 @@ import { FLOORS, LIFT_A, STAIRWELL, drawnRooms, floorOfY, isSet, roomAt, setAt, 
 import { CH, DESKS, DIAL, W, chars, clock, env, parts } from './sim/state.js';
 import { POKE, emote } from './sim/life.js';
 import { CAB, FI, HOUSE, nextCall } from './sim/offstage.js';
+import { floorOfFigure } from './sim/reactions.js';
 import { WAYS } from './sim/ways.js';
 import { stepAside } from './sim/aside.js';
 import { EVERY, resetEveryday, stepEveryday } from './sim/everyday.js';
@@ -271,7 +272,8 @@ function stageGoHome() {
 // ---------- an item of the backpack ----------
 // Müller uses one (sim/items.js): the camera comes to him in `come`, near
 // enough to see the doughnut, cuts up to the boss and back for the doll, and
-// goes home in `go`. Only from the camera's rest at home, never while the
+// goes home in `go`. On another floor it cuts to him and cuts home.
+// Only from the camera's rest at home, never while the
 // player looks around - then the picture is theirs, and he uses it unfilmed.
 export const ITEM_SHOT = { z: 2.2, y: 112, lead: 6, come: 3, go: 2 };
 let stageItemShot = false, stageSounder = null;
@@ -283,9 +285,10 @@ const stageItemFree = () => !stageLeap && !SCENE.id && !director.staged && !GALA
   && fade.dir === 0 && fade.v === 0 && (stageWatching ? !stageWatching.scene : idle() && !!director.home && stageStands());
 function stageItemCam(how, who) {
   if (stageWatching || (how !== 'in' && !stageItemShot)) return false;
-  const near = c => [c.x + c.dir * ITEM_SHOT.lead, worldY(CH[c.id] === c ? 'og2' : c.floor, ITEM_SHOT.y), ITEM_SHOT.z];
-  if (how === 'in') { stageItemShot = true; setCam(...near(who), ITEM_SHOT.come); }
-  else if (how === 'home') { stageItemShot = false; setCam(STAGE_HOME.x, STAGE_HOME.y, STAGE_HOME.z, ITEM_SHOT.go); }
+  const near = c => [c.x + c.dir * ITEM_SHOT.lead, worldY(floorOfFigure(c), ITEM_SHOT.y), ITEM_SHOT.z];
+  const here = floorOfFigure(who) === 'og2';
+  if (how === 'in') { stageItemShot = true; if (here) setCam(...near(who), ITEM_SHOT.come); else cut(() => { if (stageItemShot) setCam(...near(who), 2.5, true); }); }
+  else if (how === 'home') { stageItemShot = false; if (here) setCam(STAGE_HOME.x, STAGE_HOME.y, STAGE_HOME.z, ITEM_SHOT.go); else cut(() => { if (!stageWatching) stageGoHome(); }); }
   else cut(() => setCam(...near(who), 2.5, true));
   return true;
 }

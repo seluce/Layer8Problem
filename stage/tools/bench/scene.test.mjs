@@ -631,5 +631,30 @@ for (const [id, pool, where] of [['cof_elster_fight_1', 'coffee', 'at the fridge
   });
 }
 
+// ---------- a second scene while he is on his way back from the first ----------
+// He comes up through the house, and the next event takes him on the way: on
+// the IT floor, downstairs again, in the washroom, and with the lift's doors
+// opening. Up to 8.0 he was out in the street after it, or had a coffee in
+// the canteen, and the floor went without him (sim/scene.js stillOnTheWay).
+for (const [where, id, pool, secs] of [
+  ['on the IT floor', 'lunch_pizza', 'lunch', 4], ['on another floor', 'lunch_rooftop', 'lunch', 4], ['in the washroom, from the queue for the lift', 'sq_wc_2b', 'sidequests', 4], ['in the washroom, from his walk to it', 'sq_wc_2b', 'sidequests', 1],
+  ['in the washroom, the lift opening upstairs', 'sq_wc_2b', 'sidequests', null], ['on the IT floor, the lift opening', 'lunch_pizza', 'lunch', null]]) {
+  stage.startDay({ dayIndex: 1, storyFlags: {} }); stage.endDay();
+  stage.startDay({ dayIndex: 1, storyFlags: {} });
+  stage.advance(130); run(140);
+  const m = CH.mueller, p = () => HOUSE.mueller;
+  stage.event('open', 'lunch_ceo_table', { pool: 'lunch' }); run(1); stage.event('close', 'lunch_ceo_table');
+  if (secs) run(secs); else for (let i = 0; i < 60 * 120 && m.act?.cur?.[0] !== 'elevOut'; i++) stepFrame(FRAME);
+  check(`he is on his way back (${where})`, () => assert.ok(secs ? SC.SCENE.returns.some(r => r.id === 'mueller') : m.act?.cur?.[0] === 'elevOut', `${p().state}, ${m.act?.label}`));
+  stage.event('open', id, { pool }); run(1); stage.event('close', id);
+  check(`and is at his desk again a minute after the second scene (${where})`, () => {
+    let out = false;
+    for (let i = 0; i < 60 * 90 && !(m.visible && !m.off && m.sit && near(m.x, PLACES.muellerSeat.x, 3)); i++) { stepFrame(FRAME); if (p().state === 'out') out = true; }
+    assert.ok(m.visible && !m.off && m.sit && near(m.x, PLACES.muellerSeat.x, 3), `${p().state} on ${p().floor}, ${m.act?.label}`);
+    assert.ok(!out, 'he left the house');
+    assert.ok(!SC.SCENE.returns.some(r => r.id === 'mueller'), 'a way back is left over');
+  });
+}
+
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
 process.exit(failures ? 1 : 0);

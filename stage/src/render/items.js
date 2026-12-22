@@ -5,10 +5,11 @@ import { ITEMS } from '../sim/items.js';
 // What flies off an item of the backpack while Müller uses it (sim/items.js):
 // crumbs, the bubble wrap's flecks, the can's foam, the lettuce leaf, the
 // orgone's sparks and its zap, and the stress ball on its way to his head.
-// Only on the IT floor, where he uses them; hooks.itemItems, set by src/embed.js.
+// On the floor he uses it on; hooks.itemItems, set by src/embed.js.
 export const ITEM_DEPTH = 140;
-function drawBits() {
+function drawBits(floor) {
   for (const b of ITEMS.bits) {
+    if (b.on !== floor) continue;
     const x = Math.round(b.x), y = Math.round(b.y), fade = b.age > b.life * 0.7;
     switch (b.kind) {
       case 'ball': rect(x - 2, y - 2, 4, 4, INK); rect(x - 1, y - 1, 2, 2, '#e0453a'); rect(x - 1, y - 1, 1, 1, '#f5a195'); break;
@@ -20,5 +21,5 @@ function drawBits() {
   }
 }
 export function itemItems(floor) {
-  return floor === 'og2' && ITEMS.bits.length ? [[ITEM_DEPTH, drawBits]] : [];
+  return ITEMS.bits.some(b => b.on === floor) ? [[ITEM_DEPTH, () => drawBits(floor)]] : [];
 }

@@ -1,10 +1,13 @@
 import { hooks } from '../core/hooks.js';
 import { rng } from '../core/util.js';
 import { MOVE } from '../core/moves.js';
-import { CH, PEOPLE, clock } from './state.js';
+import { WW } from './world.js';
+import { LIFT_A, SP } from './places.js';
+import { CH, clock } from './state.js';
 import { emote, say } from './life.js';
-import { HOUSE } from './offstage.js';
-import { REP_NAMES, onItFloor, sameFloor, turnTo, whereIs } from './reactions.js';
+import { CAB, HOUSE, outOfQueue } from './offstage.js';
+import { EVERY, heldNow } from './everyday.js';
+import { REP_NAMES, bystanders, floorOfFigure, onItFloor, sameFloor, turnTo, whereIs } from './reactions.js';
 import { SCENE } from './scene.js';
 
 // What Müller does with an item of the backpack, in the game only (the
@@ -12,6 +15,11 @@ import { SCENE } from './scene.js';
 // voodoo doll's pin - and five floors up the boss jerks. The bars have moved
 // already when the game tells the stage (src/engine/engine_stage.js
 // stageItem); the picture shows it and decides nothing.
+//
+// He uses it where he is, on any floor: the IT floor's own figure (CH), or
+// the house's while he is on his way back from an event downstairs (HOUSE).
+// Up to 8.0 the use waited until he was back at the IT floor's lift, half a
+// minute after the player had pressed the button.
 //
 // Every item has several ways of being used, drawn with dice of their own,
 // never the same one twice running. A way is a list of steps, read in turn:
@@ -21,7 +29,7 @@ import { SCENE } from './scene.js';
 //   ['w', secs]                         nothing for so long
 //   ['s', sound]  ['e', face, secs]  ['say', secs]  ['jump']
 //   ['bits', kind, n]                   crumbs, flecks, foam, a leaf, sparks
-//   ['type', secs]                      typing at twice the speed, if he sits
+//   ['type', secs]                      typing at twice the speed, at his desk
 //   ['pose', pose]                      his own pose (null: back to work)
 //   ['fly', from, to, secs, up]         the stress ball through the air
 //   ['smear', secs]                     chocolate round the mouth for so long
@@ -35,6 +43,10 @@ import { SCENE } from './scene.js';
 const B = MOVE;
 const bite = (prop, after, s = 'munch', bits = 'crumbs') => ['g', 'bite', 0.75, prop, { at: B.bite * 0.8, s, bits, prop: after }];
 const sits = m => !!m.sit;
+/** At his own desk: the keyboard and the mug are there, on no canteen table. */
+export const atOwnDesk = m => !!m.sit && CH.mueller === m && Math.abs(m.x - SP.muellerSeat[0]) < 4 && Math.abs(m.y - SP.muellerSeat[1]) < 4;
+/** His hands between two gestures. */
+const rest = m => (atOwnDesk(m) ? 'type' : 'idle');
 export const ITEM_ACTS = {
   stressball: {
     squeeze: { w: 3, steps: [['e', 'anger', 1.2], ['g', 'squeeze', B.squeeze * 6, null, { every: B.squeeze, s: 'squish' }], ['g', 'hold', 0.7, 'ball'], ['e', '...', 1.6], ['w', 0.6]] },
@@ -58,7 +70,7 @@ export const ITEM_ACTS = {
     bites: { w: 2, steps: [['g', 'hold', 0.5, 'donut'], bite('donut', 'donut1'), ['w', 0.3], bite('donut1', 'donut2'), ['w', 0.3], bite('donut2', null), ['e', 'heart', 1.6], ['w', 0.6]] },
     // it is old: it knocks on the desk like wood, and is eaten anyway
     knock: { w: 2, ok: sits, steps: [['g', 'hold', 0.4, 'donut'], ['g', 'knock', B.knock * 3, 'donut', { every: B.knock, from: B.knock * 0.72, s: 'klonk' }], ['e', '?', 1.2], ['g', 'hold', 0.5, 'donut'], bite('donut', 'donut1', 'crunch'), ['e', 'sweat', 1.4], bite('donut1', null, 'crunch'), ['w', 0.5]] },
-    dunk: { w: 1, ok: sits, steps: [['g', 'hold', 0.4, 'donut'], ['g', 'dunk', 1.0, 'donut', { at: 0.3, s: 'plop' }], bite('donut', 'donut2'), ['e', 'heart', 1.4], bite('donut2', null), ['w', 0.5]] }
+    dunk: { w: 1, ok: atOwnDesk, steps: [['g', 'hold', 0.4, 'donut'], ['g', 'dunk', 1.0, 'donut', { at: 0.3, s: 'plop' }], bite('donut', 'donut2'), ['e', 'heart', 1.4], bite('donut2', null), ['w', 0.5]] }
   },
   energy: {
     chug: { w: 2, steps: [['g', 'hold', 0.5, 'can', { at: 0.15, s: 'fizz' }], ['g', 'chug', 1.8, 'can', { at: 0.2, s: 'glug' }], ['g', 'hold', 0.6, 'canflat', { at: 0, s: 'crush' }], ['e', '!', 1.2], ['type', 1.8]] },
@@ -85,11 +97,10 @@ export const ITEM_ACTS = {
 export const ITEM_IDS = Object.keys(ITEM_ACTS);
 
 /** How long the camera takes to come to him, and how many uses wait at most.
- *  A use waits while he finishes what he is doing (an errand to the coffee
- *  machine takes half a minute, the toilet up to 130 seconds with its queue,
- *  sim/everyday.js 'wc'); one whose Müller does not come free at all is given
- *  up after `giveUp` seconds the stage could have played it. */
-export const ITEM_PACE = { come: 1, queue: 3, giveUp: 150 };
+ *  A use waits only while no floor shows him (a lift, the stairs, the toilet:
+ *  half a minute at the very most); one whose Müller does not come at all is
+ *  given up after `giveUp` seconds the stage could have played it. */
+export const ITEM_PACE = { come: 1, queue: 3, giveUp: 45 };
 /** How near somebody on his floor has to sit to hear the bubble wrap, and how
  *  near the boss has to stand to be seen in the same picture. */
 export const ITEM_NEAR = { annoy: 130, boss: 150 };
@@ -119,14 +130,20 @@ export function useItem(id, way = null) {
 
 /** Somebody of his floor near enough to hear him, the dog and the boss aside. */
 export function neighbour(m) {
-  return PEOPLE.find(p => p !== m && p.id !== 'wichtig' && onItFloor(p) && !p.wc && Math.abs(p.x - m.x) < ITEM_NEAR.annoy) ?? null;
+  return bystanders(m).find(p => p.id !== 'wichtig' && p.id !== 'dog' && !p.wc && !p.inCab && Math.abs(p.x - m.x) < ITEM_NEAR.annoy) ?? null;
 }
-/** Müller where a use can be played: on his floor and in sight. What he is
- *  doing waits for it (stopped mid-walk, he goes on afterwards), unless he is
- *  on his way off the floor, a scene holds him, or he is up a ladder. */
-const OFF_FLOOR = new Set(['elevIn', 'stairsIn', 'hide']);
-const leaving = a => !!a && (OFF_FLOOR.has(a.cur?.[0]) || a.steps.some(st => OFF_FLOOR.has(st[0])));
-export const muellerFree = m => onItFloor(m) && !m.wc && !m.ground && !m.atElev && !m.act?.hold && m.act?.label !== 'item' && !(m.lift > 0) && !leaving(m.act);
+/** Whether a use can be played by this figure of his: in sight, held by no
+ *  scene, not up a ladder, and not going through a door just now - the lift's
+ *  shut on their own time, and the toilet's would take him away mid-bite.
+ *  What he is doing waits for it: stopped mid-walk, or out of the queue for
+ *  the lift, he goes on afterwards. */
+const DOORWAY = new Set(['elevIn', 'stairsIn', 'hide']);
+const inDoorway = p => Math.abs(p.x - LIFT_A) < 12 && p.y < 112;
+const houseShows = p => p.visible && !p.inCab && (p.state === 'free' || p.state === 'lift') && !p.behindWall && !inDoorway(p) && p.x < WW - 12;
+export const muellerFree = m => !!m && (CH.mueller === m ? onItFloor(m) && !m.atElev && !DOORWAY.has(m.act?.cur?.[0]) : houseShows(m))
+  && !m.wc && EVERY.wc?.p !== m && !m.ground && !heldNow(m) && m.act?.label !== 'item' && !(m.lift > 0);
+/** The figure of his that can play a use now, on whichever floor, or null. */
+export const muellerNow = () => (onItFloor(CH.mueller) ? [CH.mueller] : [HOUSE.mueller]).find(muellerFree) ?? null;
 
 function pick(id, m) {
   const may = Object.entries(ITEM_ACTS[id]).filter(([, v]) => !v.ok || v.ok(m));
@@ -147,8 +164,8 @@ export function tickItems(dt, free) {
   const n = ITEMS.now;
   if (n) { playOn(n, dt); return; }
   if (!ITEMS.queue.length || !free) { ITEMS.waited = 0; return; }
-  const m = CH.mueller;
-  if (!muellerFree(m)) {
+  const m = muellerNow();
+  if (!m) {
     if ((ITEMS.waited += dt) > ITEM_PACE.giveUp) { ITEMS.queue.shift(); ITEMS.waited = 0; }
     return;
   }
@@ -160,18 +177,29 @@ function begin({ id, way }, m) {
   const name = way ?? pick(id, m);
   ITEMS.last[id] = name;
   ITEMS.played.push(`${id}:${name}`);
-  ITEMS.now = { id, name, steps: ITEM_ACTS[id][name].steps.slice(), wait: ITEM_PACE.come, gT: 0, beats: [], boss: null,
+  const own = CH.mueller === m;
+  ITEMS.now = { id, name, m, own, steps: ITEM_ACTS[id][name].steps.slice(), wait: ITEM_PACE.come, gT: 0, beats: [], boss: null,
     home: { pose: m.pose, prop: m.prop, dir: m.dir },
     // what he was doing, put aside to the step and the metre
-    away: { act: m.act, path: m.path, actWait: m.actWait, actCont: m.actCont, untilF: m.untilF, untilT: m.untilT } };
-  Object.assign(m, { act: { steps: [], label: 'item' }, path: [], actWait: 0, actCont: null, untilF: null });
-  if (m.pose === 'sleep') m.pose = m.sit ? 'type' : 'idle';
-  m.prop = null;
+    away: own ? { act: m.act, path: m.path, actWait: m.actWait, actCont: m.actCont, untilF: m.untilF, untilT: m.untilT }
+      : { act: m.act, path: m.path, plan: m.plan, wait: m.wait, state: m.state },
+    // his place in the queue for the cabin
+    ride: own ? null : CAB.queue.find(q => q.p === m) ?? null };
+  if (own) Object.assign(m, { actWait: 0, actCont: null, untilF: null });
+  // the house finds him nothing else to do while he waits (sim/offstage.js think)
+  else { outOfQueue(m); landed(m); Object.assign(m, { plan: [], wait: Infinity, state: 'free' }); }
+  Object.assign(m, { act: { steps: [], label: 'item' }, path: [], pose: rest(m), prop: null });
   hooks.itemCam?.('in', m);
 }
+/** The IT floor has taken him up meanwhile: the house's figure of him is gone. */
+const taken = n => !n.own && (n.m.state !== 'free' || HOUSE.mueller !== n.m);
 
 function playOn(n, dt) {
-  const m = CH.mueller;
+  const m = n.m;
+  if (taken(n)) { finish(n, m); return; }
+  // a hop on another floor: only the IT floor's own have theirs counted down
+  // (sim/loop.js), and the boss jerked at the pin without moving
+  hopOn(m, dt);
   n.gT += dt;
   for (const b of n.beats) if (!b.done && n.gT >= b.at) { b.done = true; beat(b, m); }
   if (n.boss) stepBoss(n, dt);
@@ -183,6 +211,13 @@ function playOn(n, dt) {
   }
 }
 
+function hopOn(c, dt) {
+  if (CH[c.id] === c || !(c.jump > 0)) return;
+  c.jump -= dt;
+  c.bob = c.jump > 0 ? -Math.abs(Math.sin(c.jump * 10)) * 3 : 0;
+}
+const landed = c => { if (CH[c.id] !== c) Object.assign(c, { jump: 0, bob: 0 }); };
+
 /** One step; true if it takes time. */
 function step(st, n, m) {
   const [k, a, b, c] = st;
@@ -191,17 +226,18 @@ function step(st, n, m) {
     case 'w': n.wait = a; return true;
     case 's': sound(a); return false;
     case 'e': emote(m, a, b); return false;
-    case 'say': say(m, a); return false;
+    // on another floor the everyday ends what somebody says (sim/everyday.js)
+    case 'say': say(m, a); if (!n.own) m.talkTo = EVERY.clock + a; return false;
     case 'jump': m.jump = 0.3; return false;
     case 'bits': spawnBits(a, b, m); return false;
     case 'type':
-      if (m.sit) n.steps.unshift(['g', 'typefast', a, null, { every: 1, s: 'clatter' }]);
+      if (atOwnDesk(m)) n.steps.unshift(['g', 'typefast', a, null, { every: 1, s: 'clatter' }]);
       else n.steps.unshift(['jump'], ['g', 'hold', a / 2, null]);
       return false;
     case 'fly': gest(m, 'hold', c, null); flyBall(m, a, b, c, st[4]); n.wait = c; return true;
     // standing, he dozes off with the box hanging from his hand; at a desk
     // he sleeps on it as everybody does (art/figures.js, 'sleep')
-    case 'pose': m.pose = a ?? (m.sit ? 'type' : 'idle'); m.doze = a === 'sleep' && !m.sit ? b ?? null : null; return false;
+    case 'pose': m.pose = a ?? rest(m); m.doze = a === 'sleep' && !m.sit ? b ?? null : null; return false;
     case 'smear': if (!m.itemWear) { m.itemWear = 'choc'; ITEMS.smear = a; } return false;
     case 'boss': n.wait = boss(n, m, a); return n.wait > 0;
     case 'annoy': { const p = neighbour(m); if (p) { turnTo(p, m.x); emote(p, 'anger', 2.2); } return false; }
@@ -241,20 +277,22 @@ function boss(n, m, how) {
   return cut ? BOSS_BEATS.end + BOSS_BEATS.cut : BOSS_BEATS.end - BOSS_BEATS.cut;
 }
 function stepBoss(n, dt) {
-  const o = n.boss, w = o.w, m = CH.mueller, early = o.cut ? 0 : BOSS_BEATS.cut;
+  const o = n.boss, w = o.w, m = n.m, early = o.cut ? 0 : BOSS_BEATS.cut;
   o.t += dt;
+  hopOn(w, dt);
   // without the cut there is no dark to wait for
   const at = (name, f) => { if (!o.done.has(name) && o.t >= BOSS_BEATS[name] - early) { o.done.add(name); f(); } };
   at('jerk', () => { w.jump = 0.35; if (o.how === 'stab') gest(w, 'jolt', 0.7, null); sound('yelp'); emote(w, '!', 1.2); });
   at('clutch', () => { gest(w, 'clutch', 1.8, null); emote(w, o.how === 'stab' ? '?' : 'anger', 1.6); if (o.near) { turnTo(w, m.x); m.gestProp = null; emote(m, 'sweat', 1.6); } });
   at('look', () => { if (!o.near) w.dir = -w.dir; });
   at('back', () => { if (!o.near) w.dir = o.dir; });
-  at('end', () => { if (o.cut) hooks.itemCam?.('back', m); n.boss = null; });
+  at('end', () => { landed(w); if (o.cut) hooks.itemCam?.('back', m); n.boss = null; });
 }
 function bossBack(n) {
   const o = n?.boss;
   if (!o) return;
   Object.assign(o.w, { gest: null, gestT: 0, gestProp: null, dir: o.dir });
+  landed(o.w);
   n.boss = null;
 }
 
@@ -265,16 +303,20 @@ function finish(n, m) {
 }
 function restore(n, m) {
   bossBack(n);
-  Object.assign(m, { gest: null, gestT: 0, gestProp: null, gestAt: null, doze: null, prop: n.home.prop, dir: n.home.dir });
-  m.pose = n.home.pose === 'sleep' ? (m.sit ? 'type' : 'idle') : n.home.pose;
-  if (m.act?.label === 'item') Object.assign(m, n.away);
+  Object.assign(m, { gest: null, gestT: 0, gestProp: null, gestAt: null, doze: null });
+  landed(m);
+  if (taken(n)) { m.act = null; return; }
+  Object.assign(m, { prop: n.home.prop, dir: n.home.dir, pose: n.home.pose === 'sleep' ? rest(m) : n.home.pose });
+  if (m.act?.label !== 'item') return;
+  Object.assign(m, n.away);
+  if (n.ride) CAB.queue.push(n.ride);
 }
 
 /** A scene opens, the day ends: the use stops where it is, and Müller is
  *  given back as he was. What waits is played after the scene. */
 export function endItems() {
   const n = ITEMS.now;
-  if (n) { restore(n, CH.mueller); ITEMS.now = null; }
+  if (n) { restore(n, n.m); ITEMS.now = null; }
   ITEMS.bits.length = 0;
   unsmear();
 }
@@ -300,11 +342,12 @@ function unsmear() {
 }
 
 // ---------- what flies ----------
-// In the IT floor's coordinates, drawn by render/items.js among its things.
+// In the coordinates of the floor he is on (`on`), drawn by render/items.js
+// among its things.
 const hand = m => m.mug ? [m.mug[0], m.mug[1] + 2] : [m.x + m.dir * 10, m.y - (m.sit ? 22 : 26)];
 const head = m => m.head ? [m.head[0] + m.dir, m.head[1] - 1] : [m.x, m.y - 36];
 function spawnBits(kind, n, m) {
-  const [x, y] = hand(m);
+  const [x, y] = hand(m), from = ITEMS.bits.length;
   for (let i = 0; i < n; i++) {
     const r = () => dice() - 0.5;
     if (kind === 'crumbs') ITEMS.bits.push({ kind, x: x + r() * 4, y: y - 2, vx: r() * 14, vy: -6 + r() * 8, g: 120, floor: m.y + 1, life: 1.2, age: 0, col: dice() < 0.3 ? '#f49ac8' : '#c08a52' });
@@ -314,10 +357,11 @@ function spawnBits(kind, n, m) {
     else if (kind === 'spark') ITEMS.bits.push({ kind, x: x + 2 + r() * 14, y: y - 6 + r() * 12, vx: r() * 6, vy: -8 - dice() * 8, g: 0, floor: 999, life: 0.8, age: 0, col: dice() < 0.5 ? '#b98ae8' : '#8fd0f2' });
     else if (kind === 'zap') ITEMS.bits.push({ kind, x: x + 3, y: y - 10, vx: 0, vy: 0, g: 0, floor: 999, life: 0.25, age: 0, col: '#fff27a' });
   }
+  for (const b of ITEMS.bits.slice(from)) b.on = floorOfFigure(m);
 }
 function flyBall(m, from, to, secs, up) {
   const where = w => (w === 'head' ? head(m) : hand(m));
-  ITEMS.bits.push({ kind: 'ball', from: where(from), to: where(to), up, life: secs, age: 0, x: 0, y: 0 });
+  ITEMS.bits.push({ kind: 'ball', on: floorOfFigure(m), from: where(from), to: where(to), up, life: secs, age: 0, x: 0, y: 0 });
 }
 function stepBits(dt) {
   const bits = ITEMS.bits;
