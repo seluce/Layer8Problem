@@ -5,7 +5,7 @@
 //
 // node tools/bench/all.mjs [--slots=n] [--only=acts,seats] [--skip=golden]
 //
-// A bench that shares its work out itself (acts, seats, guestlives: PARTS processes)
+// A bench that shares its work out itself (acts, seats, guestlives, golden and the two with parts.mjs, lives and broken: PARTS processes)
 // takes as many slots as it starts processes and is told how many it got.
 // A new bench is started only while the machine has MIN_FREE_MB to spare for
 // it, and none may grow past HEAP_MB, so a runaway one dies on its own rather
@@ -24,9 +24,9 @@ const TIMES = `${OUT}times.json`;
 const HEAP_MB = 3072, MIN_FREE_MB = 2500, LIMIT_S = 7200;
 // the benches that share out their own work, and into how many processes
 // beside themselves (each counts its own: seats runs PARTS + 1), and at most
-// how many parts help one: guestlives has ten days, two to a process
-const SHARES = { 'acts.test.mjs': n => n, 'seats.test.mjs': n => n + 1, 'guestlives.test.mjs': n => n };
-const MOST = { 'guestlives.test.mjs': 5 };
+// how many parts help one: guestlives has ten days, two to a process, lives ten parts of unequal length
+const SHARES = { 'acts.test.mjs': n => n, 'seats.test.mjs': n => n + 1, 'guestlives.test.mjs': n => n, 'lives.test.mjs': n => n, 'golden.mjs': n => n, 'broken.test.mjs': n => n };
+const MOST = { 'guestlives.test.mjs': 5, 'lives.test.mjs': 5, 'golden.mjs': 6, 'broken.test.mjs': 5 };
 // the order of a first run, before times.json knows better
 const FIRST = ['guestlives.test.mjs', 'acts.test.mjs', 'seats.test.mjs', 'comes.test.mjs', 'lives.test.mjs', 'broken.test.mjs', 'render-smoke.mjs', 'watch.test.mjs', 'golden.mjs', 'one-process.mjs'];
 

@@ -60,7 +60,7 @@ export default {
     // umbrella waits with her, the bunch of forty keys goes back with him
     // (fm_notice_lost_found). Since she knew his song off the stray stick
     // (srv_fremder_stick_2c, 'Egons Lieblingslied') they hum it at each other.
-    { name: 'box_to_gabi', at: [540, 568], days: [4], place: 'receptionDesk',
+    { name: 'box_to_gabi', at: [540, 568], days: [4], place: 'receptionDesk', keeps: true,
       steps: t => { const hum = t.given('srv_fremder_stick_2c') === 1;
         return [['go', 'workbench'], ['face', -1], ['hands', 'reach', null], ['wait', 1.4], ['hands', 'carry', 'box'], ['go', 'receptionDesk'], ['at', 462, 136], ['face', -1],
           // she answers the moment she is free: looks up while he lifts the
@@ -80,7 +80,7 @@ export default {
     // (fm_talk_radiator) - and turned down from Müller's five to two
     // (sq_window_2c: 'auf Anschlag gedrehte Heizkörper'). The day it is gone for
     // 'Wartungsarbeiten' (rep_egon_nemesis_1) he looks at the bare wall.
-    { name: 'radiator', at: [540, 566], days: [2], where: 'og2', place: 'iwin', open: { tier: 'known' },
+    { name: 'radiator', at: [540, 566], days: [2], where: 'og2', place: 'iwin', keeps: true, open: { tier: 'known' },
       steps: t => (t.shows('noRadiator')
         ? [['go', 'iwin'], ['at', 772, 126], ['face', 1], ['hands', 'cross', null], ['wait', t.spell(2, 3)], ['emote', '...'], ['wait', 1.4], ['hands', 'idle', null], ['home']]
         : [['go', 'iwin'], ['at', 798, 126], ['face', 1], t.low('kneel'), ['hands', 'tinker', 'key'], ['wait', t.spell(2.5, 3.5)], ['hands', 'show', 'mug'], ['wait', 2.4],

@@ -237,7 +237,10 @@ function smallTalk() {
     const here = onFloor(floor).filter(({ p }) => !p.sit && !p.path.length && reachable(p) && !talking(p) && p.pose !== 'call' && p.pose !== 'phone');
     for (let i = 0; i < here.length; i++) for (let j = i + 1; j < here.length; j++) {
       const a = here[i].p, b = here[j].p;
-      if (Math.abs(a.x - b.x) > 46 || Math.abs(a.y - b.y) > 16 || everyDice() > 0.45) continue;
+      if (Math.abs(a.x - b.x) > 46 || Math.abs(a.y - b.y) > 16) continue;
+      // nobody talks into somebody's appointment (sim/lives.js, the game's only)
+      if (hooks.appointment && hooks.appointment(a) !== hooks.appointment(b)) continue;
+      if (everyDice() > 0.45) continue;
       chatTogether(a, b, spell(4, 9)); return;
     }
   }

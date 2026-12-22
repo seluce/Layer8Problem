@@ -75,8 +75,9 @@ const deeds = Object.entries(GUEST_LIVES).flatMap(([id, l]) => KINDS.flatMap(kin
 const kindOfDeed = Object.fromEntries(deeds.map(x => [`${x.id}:${x.d.name}`, x.kind]));
 const tools = { ...lifeTools, spell: lo => lo, oneOf: list => list[0], chance: () => true, guestOn: () => true, vanComing: true };
 const variants = d => typeof d.steps === 'function' ? [d.steps(tools), d.steps({ ...tools, oneOf: list => list.at(-1) })] : d.steps ? [d.steps] : [];
-// the words of sim/guests.js deedSteps, and ['react', who, steps]
-const STEP_KINDS = new Set(['go', 'at', 'hands', 'sit', 'stand', 'smoke', 'face', 'wait', 'emote', 'say', 'do', 'react']);
+// the words of sim/guests.js deedSteps, ['react', who, steps], and ['until'],
+// which the house's step runner they walk in knows (sim/offstage.js nextHouseStep)
+const STEP_KINDS = new Set(['go', 'at', 'hands', 'sit', 'stand', 'smoke', 'face', 'wait', 'emote', 'say', 'do', 'until', 'react']);
 const REACT_STEPS = new Set(['hands', 'face', 'wait', 'emote']);
 const homeAt = id => { const r = G.ROUNDS[id]; if (!r.home) return null; const p = placeNamed(r.home[0]), o = r.home[3] || {}; return { floor: p.floor, x: p.x + (o.dx || 0), y: p.y + (o.dy || 0) }; };
 const ownPlaces = [...Object.entries(G.ROUNDS).filter(([, r]) => r.home).map(([id]) => ({ id, ...homeAt(id) })), ...Object.entries(HOME).map(([id, name]) => ({ id, ...PLACES[name] }))];

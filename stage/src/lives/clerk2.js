@@ -10,6 +10,10 @@ export default {
   share: 0.4,
 
   rituals: [
+    // Thursday, the boss at her desk with a coloured sheet: how far is it?
+    // (lives/wichtig.js vision_tour)
+    { name: 'vision_asked', at: [634, 666], days: [3], place: 'eastSeat1', keeps: t => !t.cued('visionShrug'), open: { not: { seen: ['sq_gemba_walk'] } }, when: t => t.cued('visionAsk'),
+      steps: t => [['home'], ['face', -1], ['hands', 'look', null], ['wait', 1.2], t.cue('visionShrug'), ['hands', 'shrug', null], ['emote', '?'], ['wait', 2.4], ['hands', 'type', null]] },
     // the heating goes off at half past four: cold, a little before
     { name: 'cold', at: [980, 998], place: 'eastSeat1',
       steps: t => [['home'], ['hands', 'shiver', null], ['wait', t.spell(2, 3)], ['emote', '...'], ['wait', 1], ['hands', 'type', null]] },

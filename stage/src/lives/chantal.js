@@ -9,6 +9,16 @@
 // meeting table and its screen, the window at the west end. The IT floor's own
 // day has her at 8:55, 11:00 and 13:50 (sim/life.js ROUTINE), lunch at 12:15:
 // her rituals keep clear of all four. She comes at 8:46 and goes at 16:05.
+//
+// Her week: Monday the weekend for Gabi and the week's motto on the flipchart,
+// Tuesday the feel-good round with the one apple, Wednesday the smoothies with
+// Lena and the floor pilates (once the player has walked in on it), Thursday
+// the circle of appreciation in the lunch break (circle.js), Friday the tech
+// talk with Kevin and the analogue hour.
+
+import { toCircle } from './circle.js';
+
+const MON = 0, TUE = 1, WED = 2, THU = 3, FRI = 4;
 
 // the window at the west end of the first floor, beside her desk
 const WINDOW = [196, 130];
@@ -25,19 +35,54 @@ export default {
       steps: t => [['home'], ['stand'], ['hands', 'reach', null], ['wait', 1.4], ['hands', 'inspect', 'crystal'], ['wait', t.spell(2, 3)], ['emote', 'idea'], ['hands', 'reach', 'crystal'], ['wait', 1], ['hands', 'look', null], ['wait', 1.6], ['emote', 'heart'], ['home']] },
     // Monday after her first round: down to reception with the weekend on
     // her phone, and Gabi has it from her (lives/gabi.js photos)
-    { name: 'weekend', at: [612, 624], days: [0], place: 'receptionDesk', keeps: true,
+    { name: 'weekend', at: [612, 624], days: [MON], place: 'receptionDesk', keeps: true,
       steps: t => [['hands', 'idle', 'phone'], ['go', 'receptionDesk'], ['at', 466, 138], ['face', -1],
         // until Gabi has turned to her (the counter's phone may hold her a while)
         ...t.waitFor(() => t.doing('gabi', 'photos'), 8),
         ['hands', 'show', 'phone'], ['wait', 1.8], ['hands', 'selfie', 'phone'], ['wait', 1.6], ['emote', 'note'], ['hands', 'show', 'phone'], ['wait', 2.4], ['emote', 'heart'], ['wait', 1.2], ['hands', 'idle', 'phone'], ['wait', 0.6], ['home']] },
     // 10:28 brainstorming at the meeting table, the laptop open, pointing at
     // the screen (cof_meeting_1)
-    { name: 'brainstorm', at: [628, 648], place: 'meetingScreen',
+    { name: 'brainstorm', at: [628, 648], days: [TUE, THU], place: 'meetingScreen', keeps: true,
       steps: t => [['go', 'meetingScreen'], ['face', 1], ['hands', 'show', 'laptop'], ['wait', t.spell(3, 5)], ['hands', 'point', null], ['wait', 1.6], ['emote', 'idea'], ['wait', 1.4], ['hands', 'point', null], ['wait', t.spell(2, 4)], ['emote', '!'], ['home']] },
-    // Friday at three, the 'analogue hour': the monitor off, demonstratively,
-    // and the work goes on on the phone, walking (intranet blog)
-    { name: 'analogue_hour', at: [900, 918], days: [4], place: 'chantalSeat',
-      steps: t => [['home'], ['hands', 'push', null], ['wait', 0.8], ['emote', 'note'], ['stand'], ['hands', 'phone', 'phone'], ['go', 'og1Door'], ['face', -1], ['wait', t.spell(4, 6)], ['hands', 'phoneup', 'phone'], ['wait', t.spell(3, 5)], ['home']] },
+    // Wednesday and Friday at the same hour the smoothies with Lena, at her
+    // own desk (lives/lena.js smoothie; cof_meeting_1: 'Es gibt Smoothies')
+    { name: 'smoothie', at: [628, 645], days: [WED, FRI], place: 'chantalSeat', keeps: true,
+      steps: t => [['home'], ['hands', 'idle', 'smoothie'], ...t.waitFor(() => t.near('lena', 'chantalSeat', 40), 8), ['hands', 'drink', 'smoothie'], ['wait', 1.4], ['hands', 'phoneup', 'phone'], ['wait', t.spell(1.6, 2.4)], ['emote', 'heart'],
+        ['hands', 'idle', 'smoothie'], ['wait', t.spell(2, 3)], ['hands', 'drink', 'smoothie'], ['wait', 1.4], ['emote', 'note'], ['hands', 'type', null]] },
+    // Monday before lunch the week's motto on the flipchart, a heart and a sun
+    // and not a word (art/fixtures.js draws them): it stands there all week
+    { name: 'motto', at: [690, 703], days: [MON], place: 'meetingTable', keeps: true,
+      steps: t => [['go', 'meetingTable'], ['at', 514, 128], ['face', 1], ['hands', 'look', null], ['wait', 1.4], ['emote', 'idea'], ['hands', 'write', 'pen'], ['wait', t.spell(2, 3)], t.cue('mottoHeart'), ['wait', t.spell(2, 3)], t.cue('mottoSun'),
+        ['hands', 'idle', 'pen'], ['wait', 1], ['hands', 'selfie', 'phone'], ['wait', t.spell(1.6, 2.4)], ['emote', 'heart'], ['home']] },
+    // Tuesday's feel-good round (fm_notice_feelgood): 'Es gibt Obst. Das Obst
+    // ist ein Apfel, und der Apfel ist für Chantal.' The new man in controlling
+    // sits at that table all day and reaches for it
+    { name: 'feelgood', at: [690, 703], days: [TUE], place: 'meetingTable', keeps: true,
+      steps: t => [['go', 'meetingTable'], ['at', 616, 143], ['face', -1], ['hands', 'cheer', null], ['wait', 1.4], ['hands', 'show', 'apple'], ['wait', t.spell(1.6, 2.4)],
+        ['react', 'newbie', [['hands', 'reach', null], ['emote', 'heart'], ['wait', 2.4], ['hands', 'look', null], ['emote', '...'], ['wait', 1.6]]], ['wait', 1.8], ['hands', 'drink', 'apple'], ['wait', 1.4], ['emote', 'heart'], ['hands', 'drink', 'apple'], ['wait', 1.2], ['home']] },
+    // Wednesday afternoon, agile floor pilates by the beanbag with Lena, the
+    // legs in the air - once the player has taken it for an exorcism
+    // (sq_workout_1). The hipster on the beanbag looks on, and tries an arm
+    { name: 'pilates', at: [866, 878], days: [WED], place: 'beanbag', keeps: true, gathers: true, open: { seen: ['sq_workout_1'] },
+      steps: t => [['go', 'beanbag'], ['at', 208, 147], ['face', 1], t.low('flat'), ['hands', 'reach', null], t.cue('pilates'), ...t.waitFor(() => t.cued('pilatesLena'), 6),
+        ...[0, 1, 2, 3, 4, 5].flatMap(i => [['hands', 'cheer', null], ['wait', 1.2], ['hands', 'reach', null], ['wait', 1.2], ...(i === 1 ? [['react', 'hipster', [['hands', 'look', 'can'], ['emote', '?'], ['wait', 1.6], ['hands', 'cheer', 'can'], ['wait', 1.4], ['hands', 'idle', 'can'], ['wait', 1]]]] : [])]),
+        t.rise, t.cue('pilatesOver'), ['hands', 'clap', null], ['wait', 1.2], ['emote', 'heart'], ['home']] },
+    // and a quarter to three up to the boss's green: a putt for the reel, as
+    // many takes as it needs, three at most (lives/wichtig.js reel)
+    { name: 'reel', at: [882, 896], days: [WED], place: 'ceoGolf', keeps: true, gathers: true,
+      steps: t => [['hands', 'idle', 'phone'], ['go', 'ceoGolf', 36], ['face', -1], ['hands', 'phoneup', 'phone'], ...t.waitFor(() => t.cued('reelDone'), 16), ['wait', 1], ...t.onlyIf(() => t.cued('reelDone'), [['hands', 'thumbs', null], ['emote', 'heart'], ['wait', 2]]), ['hands', 'idle', 'phone'], ['home']] },
+    // Thursday the circle of appreciation, in the lunch break (circle.js): she
+    // claps it open, praises Lena, then Bernd, and photographs the tears
+    { name: 'circle', at: [727, 735], days: [THU], place: 'meetingTable', keeps: true, gathers: true,
+      steps: t => [...toCircle('chantal'), ['hands', 'clap', null], t.cue('circle'), ['react', 'newbie', [['hands', 'look', null], ['emote', '?'], ['wait', 2]]], ['wait', 1.4], ['hands', 'idle', null], ...t.waitFor(() => t.cued('circleLena'), 8), ['wait', 0.8],
+        ['hands', 'point', null], ['emote', 'heart'], ['wait', 1.8], t.cue('praiseLena'), ['hands', 'idle', null], ['wait', 2.2], ...t.waitFor(() => t.cued('circleBernd'), 6),
+        ['face', 1], ['hands', 'point', null], ['emote', 'heart'], ['wait', 1.8], t.cue('praiseBernd'), ['hands', 'idle', null], ['wait', 2], ...t.onlyIf(() => t.cued('circleBernd'), [['hands', 'phoneup', 'phone'], ['wait', 1.8], ['emote', 'heart']]),
+        ['hands', 'clap', null], ['wait', 1.4], t.cue('circleOver'), ['stand']] },
+    // Friday at three, the 'analogue hour': the monitor off, demonstratively
+    // (art/screens.js keeps it black), and the work goes on on the phone,
+    // walking (intranet blog: 'einfach mobil zu erledigen')
+    { name: 'analogue_hour', at: [900, 918], days: [FRI], place: 'chantalSeat', keeps: true,
+      steps: t => [['home'], ['hands', 'push', null], ['wait', 0.8], t.cue('analogue'), ['emote', 'note'], ['stand'], ['hands', 'phone', 'phone'], ['go', 'og1Door'], ['face', -1], ['wait', t.spell(4, 6)], ['hands', 'phoneup', 'phone'], ['wait', t.spell(3, 5)], ['home']] },
     // 15:25 golden hour at the window, against the light; sunny days only
     // (rep_chantal_simple_good_1: 'Neon-Hölle')
     { name: 'golden_hour', at: [925, 945], place: 'chantalSeat', open: { weather: ['clear'] },
@@ -46,6 +91,17 @@ export default {
     // a wave to the camera
     { name: 'evening_story', at: [948, 962], place: 'chantalSeat',
       steps: t => [['home'], ['stand'], ['hands', 'reach', null], ['wait', 1], ['hands', 'selfie', 'phone'], ['wait', t.spell(2, 3)], ['hands', 'wave', null], ['wait', 1.2], ['emote', 'heart'], ['home']] },
+  ],
+
+  // the IT floor's own lines of hers (sim/life.js ROUTINE), in its step words
+  routineWeek: [
+    // Friday at ten to two, instead of the gossip at the cooler: the tech talk
+    // ('Tech-Talk mit Kevin', jeden Freitag - sq_kevin_voice_2a, answer 1).
+    // She holds the microphone, he talks (his half is lives/kevin.js)
+    { at: 830, name: 'tech_talk', days: [, , , , t => (t.given('sq_kevin_voice_2a') !== 1 ? null : [
+      ['elevOut'], ['prop', 'mic'], ['go', [458, 129]], ['face', 1], ['pose', 'idle'], ['note', 'routine.chantal.tech_talk', 2], t.cue('techTalk'),
+      ...t.waitFor(() => t.cued('techTalkKevin'), 8), ['pose', 'show', 'mic'], ...t.waitFor(() => t.cued('techTalkOver') || !t.cued('techTalkKevin'), 16),
+      t.uncue('techTalk'), ['pose', 'cheer', 'mic'], ['emote', 'heart'], ['wait', 1.6], ['pose', 'idle', 'mic'], ['go', 'elev'], ['elevIn']])] },
   ],
 
   habits: [
@@ -67,10 +123,6 @@ export default {
     // the vision board on the wall behind her desk: one picture more (fm_mandy_chair)
     { name: 'vision_board', w: 1, again: 600, at: [560, 735], place: 'chantalSeat', open: { tier: 'known' },
       steps: t => [['home'], ['stand'], ['face', -1], ['hands', 'reach', 'paper'], ['wait', t.spell(2, 3)], ['hands', 'look', null], ['wait', 1.4], ['emote', 'idea'], ['home']] },
-    // Tuesday's feel-good round: the apple on the table, and she eats it herself
-    // (fm_notice_feelgood)
-    { name: 'feelgood', w: 2, at: [560, 735], days: [1], place: 'meetingTable',
-      steps: t => [['go', 'meetingTable'], ['face', 1], ['hands', 'cheer', null], ['wait', 1.4], ['hands', 'show', 'apple'], ['wait', t.spell(2, 3)], ['hands', 'drink', 'apple'], ['wait', 1.2], ['emote', 'heart'], ['home']] },
     // the rhinestones on the tower under her desk (rep_chantal_filler_bad_1, answer 1)
     { name: 'rhinestones', w: 1.6, again: 600, place: 'chantalSeat', open: { given: ['rep_chantal_filler_bad_1', 1, 'Glitzersteine'] },
       steps: t => [['home'], ['stand'], ['hands', 'reach', null], ['wait', 1.2], ['hands', 'tinker', 'crystal'], ['wait', t.spell(4, 6)], ['emote', 'heart'], ['home']] },

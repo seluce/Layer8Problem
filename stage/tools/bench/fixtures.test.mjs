@@ -46,8 +46,9 @@ const { ACT, actThings } = await import('../../src/sim/acts.js');
 const { MARK_LINES, MARK_SCENES, MARK_DAYS } = await import('../../src/traces/lines/index.js');
 const MK = await import('../../src/traces/marks.js');
 const { anchorOf } = MK;
-const { setGiven, setFlags } = await import('../../src/week/calendar.js');
+const { setGiven, setFlags, setDay } = await import('../../src/week/calendar.js');
 const { MOMENTS } = await import('../../src/sim/moments.js');
+const { LIFE } = await import('../../src/sim/lives.js');
 const { MOMENT_DRAW } = await import('../../src/render/moments.js');
 const { lang, setLang } = await import('../../src/core/text.js');
 const { gameStage, mountStage, playStage, jumpStage } = await import('../../src/embed.js');
@@ -61,8 +62,13 @@ const under = (x, rects) => { let n = 0; for (const k of x.px) { const [px, py] 
 const common = (p, q) => { let n = 0; for (const k of p) if (q.has(k)) n++; return n; };
 const run = secs => { for (let i = 0; i < secs * 20; i++) { now += 50; frame(now); } };
 
-// what each paints, at several moments
-for (const x of FIXTURE_LIST) { x.px = new Set(); for (let t = 0; t < 9; t += 0.31) for (const k of pixels(record(() => x.draw(x.x, t)))) x.px.add(k); }
+// what each paints, at several moments; one of somebody's week (`week`) on the
+// day and with the cue it stands with
+const paints = x => { const px = new Set(); for (let t = 0; t < 9; t += 0.31) for (const k of pixels(record(() => x.draw(x.x, t)))) px.add(k); return px; };
+const inWeek = (x, f) => { const [day, cue] = x.week, was = LIFE.on; LIFE.on = true; setDay(day); LIFE.cues[cue] = env.time; try { return f(); } finally { LIFE.on = was; setDay(0); delete LIFE.cues[cue]; } };
+const WEEKLY = FIXTURE_LIST.filter(x => x.week);
+const outside = WEEKLY.map(x => [x.id, paints(x).size]);
+for (const x of FIXTURE_LIST) x.px = x.week ? inWeek(x, () => paints(x)) : paints(x);
 const named = kinds => FIXTURE_LIST.filter(x => x[kinds]).flatMap(x => x[kinds].map(k => ({ x, k })));
 const parts = Object.entries(STAGE_ACTS).flatMap(([id, row]) => [[id, row], ...['nodes', 'after'].flatMap(w => Object.entries(row[w] || {}).map(([k, p]) => [`${id}/${k}`, p]))]);
 const props = parts.flatMap(([id, p]) => (p.things || []).map(th => ({ id, th, kind: th.p ?? th.k })));
@@ -81,6 +87,11 @@ check('each has a name of its own, a floor of the house, and paints something on
 });
 check('each paints where its `x` says, within a few pixels', () => {
   assert.deepEqual(FIXTURE_LIST.filter(x => { const xs = [...x.px].map(k => +k.split(':')[0]); return Math.min(...xs) < x.x - 16 || Math.min(...xs) > x.x + 4 || Math.max(...xs) > x.x + 44; }).map(x => x.id), []);
+});
+check('what somebody\'s week puts there is there on its day alone, and never outside the game', () => {
+  assert.ok(WEEKLY.length >= 2, `${WEEKLY.length}`);
+  assert.deepEqual(outside.filter(([, n]) => n), []);
+  assert.deepEqual(WEEKLY.filter(x => inWeek({ week: [0, x.week[1]] }, () => paints(x)).size).map(x => x.id), [], 'there on Monday already');
 });
 check('they draw no die of the page, and paint the same at the same moment', () => {
   const was = Math.random; Math.random = () => { throw new Error('a die'); };

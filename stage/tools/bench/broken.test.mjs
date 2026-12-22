@@ -4,10 +4,12 @@
 // lift with the sign on its doors, walks into a sealed server room or out
 // through a door tied shut. Each of the four is held against the same day
 // with the table switched off, so the measure is known to see something.
-// node tools/bench/broken.test.mjs [--static]   (exit code 1 on a failure)
+// node tools/bench/broken.test.mjs [--static] [--part=<name>]   (exit code 1 on a failure)
+// The days do not need each other: each is a process of its own (parts.mjs).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fakeContext } from './canvas.mjs';
+import { partsOf } from './parts.mjs';
 
 let a = 5 >>> 0;
 Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -167,8 +169,7 @@ if (process.argv.includes('--static')) { console.log(failures ? `\n${failures} F
 
 // ---------- the day, as the player watches it ----------
 console.log('\nIn the game\'s day');
-mountStage(el());
-playStage(true);
+const { part, playParts } = partsOf(import.meta.url, { reset: () => { failures = 0; }, mount: () => { mountStage(el()); playStage(true); } });
 const run = (secs, each = noop) => { for (let i = 0; i < secs * 20; i++) { now += 50; frame(now); each(); } };
 const CAREER = { days: 40, weeks: 6, badges: [], seen: [] };
 const everybody = () => [...PEOPLE, ...housePeople(), ...allGuests().filter(Boolean)];
@@ -201,14 +202,14 @@ function coffees(off) {
   } });
   return got;
 }
-check('the machine dead of its scale: people come to it and nobody leaves with a coffee', () => {
+await part('the coffee machine', () => check('the machine dead of its scale: people come to it and nobody leaves with a coffee', () => {
   gameStage.startDay({ dayIndex: 2, career: CAREER, ...kalk });
   assert.ok(hooks.coffeeUnplugged?.(), 'the machine is not dead that day');
   const on = coffees(false), off = coffees(true);
   assert.ok(off.cups >= 2, `with the table off only ${off.cups} coffees: the measure sees nothing`);
   assert.equal(on.cups, 0, `${on.cups} coffees from a dead machine`);
   assert.ok(on.came.size >= 3, `only ${[...on.came]} came to it`);
-});
+}));
 
 // the lift with its sign: path_elevator_tech set on Monday, Tuesday the second day
 const sign = { storyFlags: { path_elevator_tech: 1 } };
@@ -220,27 +221,27 @@ function rides(off) {
   } });
   return got;
 }
-check('the lift with its sign: nobody rides it, the house climbs', () => {
+await part('the lift', () => check('the lift with its sign: nobody rides it, the house climbs', () => {
   const on = rides(false), off = rides(true);
   assert.ok(off.cab > 0, 'with the table off nobody rides: the measure sees nothing');
   assert.equal(on.cab, 0, `${on.cab} frames of somebody in or waiting for the cabin`);
   assert.ok(on.climbs.size >= 4, `only ${[...on.climbs]} climbed`);
-});
+}));
 
 // the server room sealed after the raccoon (srv_raccoon_2c answer 2)
 const sealed = { answers: [{ id: 'srv_raccoon_2c', k: 2, ago: 0 }] }, SERVER = B.OUT_OF_ORDER.find(o => o.id === 'server');
-function inside(off) {
+function inside(off, stretch) {
   const got = new Set();
-  watch({ start: sealed, off, stretches: [[500, 720], [780, 960]], each: () => {
+  watch({ start: sealed, off, stretches: [stretch], each: () => {
     for (const p of everybody()) if (p.visible && shut(SERVER, p.floor, p.x) && !p.act?.hold && p.state !== 'scene') got.add(p.id);
   } });
   return got;
 }
-check('the server room sealed: nobody goes in, nor to the archive behind it', () => {
-  const on = inside(false), off = inside(true);
+for (const [half, stretch] of [['before lunch', [500, 720]], ['after it', [780, 960]]]) await part(`the server room, ${half}`, () => check(`the server room sealed: nobody goes in, nor to the archive behind it, ${half}`, () => {
+  const on = inside(false, stretch), off = inside(true, stretch);
   assert.ok(off.size > 0, 'with the table off nobody goes in: the measure sees nothing');
   assert.deepEqual([...on], [], 'in the sealed room or behind it');
-});
+}));
 
 // the courtyard door tied shut (path_door_zip, set on Monday)
 const tied = { storyFlags: { path_door_zip: 1 } };
@@ -253,7 +254,7 @@ function smokes(off) {
   } });
   return got;
 }
-check('the courtyard door tied shut: Egon smokes at the front door, and the saucer stays in', () => {
+await part('the courtyard door', () => check('the courtyard door tied shut: Egon smokes at the front door, and the saucer stays in', () => {
   gameStage.startDay({ dayIndex: 2, career: CAREER, ...tied });
   assert.ok(hooks.thingShown?.('patioTied'), 'the door is not tied that day');
   const on = smokes(false), off = smokes(true);
@@ -261,7 +262,8 @@ check('the courtyard door tied shut: Egon smokes at the front door, and the sauc
   assert.equal(on.door, 0, `${on.door} frames smoking in a door tied shut`);
   assert.ok(on.front > 0, 'he does not smoke at the front door');
   assert.equal(on.bowl, false, 'the cook opened the door for the cat');
-});
+}));
 
+failures += await playParts(failures);
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
 process.exit(failures ? 1 : 0);

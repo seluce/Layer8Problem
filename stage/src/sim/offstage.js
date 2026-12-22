@@ -210,12 +210,15 @@ const seatFree = (i, id) => { const b = BOOKED.get(i); return (!b || b.id === id
  *  the canteen, the dish from the counter first. With every chair taken the
  *  tray goes to the desk; whoever has none stands at the menu board. */
 export function mealAt(p, minutes, eats = true) {
-  const own = eats && OWN_FOOD[p.id], food = !eats ? 'mug' : own || housePick(DISHES);
+  const own = eats && OWN_FOOD[p.id], picked = !eats ? 'mug' : own || housePick(DISHES);
+  // what a life does at the counter first (hooks.atCounter, sim/lives.js, the
+  // game's only): no draw of houseRng, so the recorded days see nothing
+  const first = eats && !own ? hooks.atCounter?.(p) : null, food = first?.food ?? picked;
   const steps = [];
   if (eats && !own) {
     steps.push(...planTo(p, 'counter'));
     steps[steps.length - 1][1] = 40 + houseRng() * 70;
-    steps.push(['pose', 'idle', null, -1], ['wait', 1 + houseRng() * 1.5], ['hands', 'idle', food]);
+    steps.push(['pose', 'idle', null, -1], ...(first?.steps ?? []), ['wait', 1 + houseRng() * 1.5], ['hands', 'idle', food]);
   }
   const free = SEAT_ORDER.filter(i => seatFree(i, p.id)), i = free.length ? free[Math.floor(houseRng() * Math.min(3, free.length))] : null;
   const from = steps.length ? { id: p.id, floor: 'eg' } : p;

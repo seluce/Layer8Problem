@@ -11,7 +11,7 @@ import { EVERY, resetEveryday, stepEveryday } from './sim/everyday.js';
 import { endGoings, endGoingsOn, goingSeed, resetGoings, stepGoings, tickGoings } from './sim/goings.js';
 import { endNoticing, heardOnAir, noticeSeed, resetNoticing, tickNoticing } from './sim/noticing.js';
 import { berth, endBars, pileCups, resetBars } from './sim/bars.js';
-import { LIFE, bookOfLife, cupOf, doingOf, endLives, guestRound, lifeDaytime, lifeDeed, lifeRefuses, lifeHolds, lifeKeeps, lifeSeed, lifeSkipsLunch, lifeVisits, lifeMorning, lifeRoutine, observe, petWants, resetLives, routineHeld, tickLives, tripOf } from './sim/lives.js';
+import { LIFE, bookOfLife, cupOf, doingOf, endLives, guestRound, lifeAppointment, lifeAtCounter, lifeDaytime, lifeDeed, lifeRefuses, lifeHolds, lifeKeeps, lifeSeed, lifeSkipsLunch, lifeVisits, lifeMorning, lifeRoutine, observe, petWants, resetLives, routineHeld, tickLives, tripOf } from './sim/lives.js';
 import { MET, asks, hear, setCareer } from './sim/unlock.js';
 import { LIVES } from './lives/index.js';
 import { GUEST_LIVES } from './lives/guests.js';
@@ -77,7 +77,7 @@ let stageViewer = null, stageSeen = '';
 // dark finds the leap done first: the minutes before the scene that follows.
 const landed = f => (...args) => { stageLand(); return f(...args); };
 export const gameStage = {
-  startDay: landed((...a) => { DRUNK.v = 0; endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); resetPokes(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); const seed = resetEveryday(); resetItems(itemSeed(seed)); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: lifeDaytime, lifeRefuses, cupOf, guestRound, petWants, routineFor: lifeRoutine, routineHeld, skipsLunch: lifeSkipsLunch, lifeHolds, lifeKeeps, tripOf, outOfOrder: true }); lifeMorning(); stageWatching = null; stageGoHome(); }),
+  startDay: landed((...a) => { DRUNK.v = 0; endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); resetPokes(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); const seed = resetEveryday(); resetItems(itemSeed(seed)); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: lifeDaytime, lifeRefuses, cupOf, guestRound, petWants, routineFor: lifeRoutine, routineHeld, skipsLunch: lifeSkipsLunch, atCounter: lifeAtCounter, lifeHolds, lifeKeeps, appointment: lifeAppointment, tripOf, outOfOrder: true }); lifeMorning(); stageWatching = null; stageGoHome(); }),
   event: landed((step, id, info = {}) => {
     if (step === 'open') { stageWatching = null; settleArrival(stepFrame); stageComing = null; director.home = null; endItems(); stageItemShot = false; tieFor(id, info.char); }
     if (step === 'open' || step === 'close') clearActs();

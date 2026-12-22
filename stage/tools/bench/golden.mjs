@@ -7,16 +7,24 @@
 // floor, a new scene), that change goes in with --bless, and the diff of
 // golden.json in the commit shows which days it touched.
 //
+// Every day is a process of its own and needs no other: PARTS of them (5
+// unless told) run side by side.
+//
 //   node tools/bench/golden.mjs            compare
 //   node tools/bench/golden.mjs --bless    write the record anew
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { promisify } from 'node:util';
 import { CASES as cases } from './cases.mjs';
 
 const FILE = 'tools/bench/golden.json';
 const bless = process.argv.includes('--bless');
-const now = {};
-for (const c of cases) now[c.key] = JSON.parse(execFileSync(process.execPath, ['tools/bench/day.mjs', String(c.day), String(c.seed), c.flags, 'snaps'], { encoding: 'utf8' }));
+const now = {}, open = [...cases], runs = promisify(execFile);
+// in the order of the cases, whichever day is through first (--bless writes it)
+for (const c of cases) now[c.key] = null;
+await Promise.all(Array.from({ length: Math.max(1, +(process.env.PARTS ?? 5)) }, async () => {
+  for (let c; (c = open.shift());) now[c.key] = JSON.parse((await runs(process.execPath, ['tools/bench/day.mjs', String(c.day), String(c.seed), c.flags, 'snaps'], { encoding: 'utf8', maxBuffer: 2 ** 26 })).stdout);
+}));
 const lines = Object.values(now).reduce((n, r) => n + r.log.length, 0);
 
 if (bless || !existsSync(FILE)) {

@@ -2,6 +2,7 @@ import { clock, env, wichtigNear } from '../sim/state.js';
 import { deskShows } from '../sim/acts.js';
 import { slotOf } from '../sim/places.js';
 import { DAY } from '../week/calendar.js';
+import { LIFE } from '../sim/lives.js';
 import { INK, lx } from './sprites.js';
 import { text3 } from './rooms.js';
 
@@ -170,7 +171,10 @@ export function programOn(owner, minute, day = DAY) {
 export function houseScreen({ x: seat, prog }, x, y, people = []) {
   if (!PROGRAMS_LIVE.on) return;
   const boss = people.some(q => q.id === 'wichtig' && Math.abs(q.x - seat) < 170), someone = people.some(q => q.sit && Math.abs(q.x - seat) < 6);
-  const runs = prog === 'east2' ? 'off' : someone ? programOn(prog, env.time) : 'saver', told = deskShows(prog);
+  // Chantal's Friday 'analogue hour': switched off, demonstratively, for the
+  // rest of the day (lives/chantal.js, the game's only)
+  const dark = prog === 'east2' || (prog === 'chantal' && LIFE.cues.analogue != null);
+  const runs = dark ? 'off' : someone ? programOn(prog, env.time) : 'saver', told = deskShows(prog);
   // what an event says is on it stays there, whoever comes in
   PROGRAMS[told ?? (boss && FUN.has(runs) ? 'sheet' : runs)](x, y, clock);
 }

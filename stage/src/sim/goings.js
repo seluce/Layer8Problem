@@ -9,6 +9,7 @@ import { SCENE } from './scene.js';
 import { GALA } from './gala.js';
 import { momentNow } from './moments.js';
 import { WEATHER } from './weather.js';
+import { DAY } from '../week/calendar.js';
 
 // What happens in the house while nobody needs it: the parcel van at the
 // door, Gabi signing for it and stacking the parcels in her corner, Egon
@@ -187,20 +188,43 @@ function thanks(id) {
 export const GREEN = { tee: 812, ball: 824, end: 874, y: 135 };
 export const golfHole = () => PLACES.ceoGolf.x + 7;
 export const BALL_DRAG = 30;
-function beginGolf() {
-  const w = atDesk('wichtig');
-  if (!w || w.p.floor !== 'og5' || momentNow()?.[0].floor === 'og5') return false;
-  const golf = { since: GOINGS.clock, ball: null, lying: [], putts: 0, holed: false };
+/** His handicap, by weekday: how likely a putt goes in, and the third one.
+ *  Monday hardly any, Friday nearly all of them. */
+export const HANDICAP = [[0.12, 0.35], [0.24, 0.5], [0.34, 0.6], [0.48, 0.75], [0.9, 1]];
+/** `how` for the rounds of his week (lives/wichtig.js): `film`, where no ball
+ *  goes in and the third lies just short of the hole; `sure`, where the first
+ *  one does; `win`, `miss` and `last`, the steps after a ball that went in,
+ *  one that did not, and the third that did not. */
+function newGolf(how = {}) {
+  const golf = { since: GOINGS.clock, ball: null, lying: [], putts: 0, holed: false, ...how };
   golf.putt = () => [['hands', 'idle', 'putter'], ['wait', spell(0.8, 1.6)], ['hands', 'push', 'putter'], ['do', () => strike(golf)], ['wait', 0.35], ['hands', 'idle', 'putter'],
     ['until', () => !golf.ball || golf.ball.still, 7], ['do', p => afterPutt(golf, p)]];
+  return golf;
+}
+/** Whether nothing rolls or lies on the green just now. */
+export const greenFree = () => !GOINGS.golf && momentNow()?.[0].floor !== 'og5';
+/** A round as steps for a deed of his: the green is his, `before` (a guest's
+ *  putt waited for), and then his own. */
+export function golfRound(how, before = []) {
+  const golf = newGolf(how);
+  return [['do', () => { golf.since = GOINGS.clock; GOINGS.golf = golf; }], ...before, ['at', GREEN.tee, 139], ['face', 1], ...golf.putt()];
+}
+/** A guest's putt on his round (Markus, Fridays): just short, every time. */
+export const guestPutt = () => [['at', GREEN.tee, 139], ['face', 1], ['hands', 'idle', 'putter'], ['wait', spell(0.8, 1.6)], ['hands', 'push', 'putter'], ['do', () => strike(GOINGS.golf, true)], ['wait', 0.35],
+  ['hands', 'idle', 'putter'], ['until', () => !GOINGS.golf?.ball || GOINGS.golf.ball.still, 7], ['do', () => { if (GOINGS.golf) GOINGS.golf.ball = null; }]];
+function beginGolf() {
+  const w = atDesk('wichtig');
+  if (!w || w.p.floor !== 'og5' || !greenFree()) return false;
+  const golf = newGolf();
   if (!begin('wichtig', 'minigolf', [['stand'], ['at', GREEN.tee, 139], ['face', 1], ...golf.putt()], w)) return false;
   GOINGS.golf = golf;
   return true;
 }
-function strike(golf) {
-  if (GOINGS.golf !== golf) return;
-  golf.putts++;
-  const gap = golfHole() - GREEN.ball, r = goDice(), sink = golf.putts === 3 ? 0.6 : 0.34;
+function strike(golf, guest = false) {
+  if (!golf || GOINGS.golf !== golf) return;
+  if (!guest) golf.putts++;
+  const [usual, third] = HANDICAP[DAY] ?? HANDICAP[2];
+  const gap = golfHole() - GREEN.ball, short = guest || (golf.film && golf.putts === 3), r = short ? 0.1 : goDice(), sink = guest || golf.film ? 0 : golf.sure ? 1 : golf.putts === 3 ? third : usual;
   // how far it would roll on its own: into the hole, short of it, or past it
   const roll = r < sink ? gap + 3 : r < sink + 0.33 ? gap - spell(5, 12) : gap + spell(9, 16);
   golf.ball = { x: GREEN.ball, v: Math.sqrt(2 * BALL_DRAG * roll), still: false, into: r < sink };
@@ -217,8 +241,9 @@ function afterPutt(golf, p) {
   golf.ball = null;
   if (GOINGS.golf !== golf) return;
   const face = golf.holed ? ['cheer', 'heart'] : oneOf([['cross', 'anger'], ['scratch', '...'], ['cross', 'sweat']]);
-  const steps = [['hands', face[0], 'putter'], ['emote', face[1]], ['wait', golf.holed ? 1.8 : 1.2]];
-  if (!golf.holed && golf.putts < 3) steps.push(...golf.putt());
+  const again = !golf.holed && golf.putts < 3, own = golf.holed ? golf.win : again ? golf.miss : golf.last;
+  const steps = own ? [...own] : [['hands', face[0], 'putter'], ['emote', face[1]], ['wait', golf.holed ? 1.8 : 1.2]];
+  if (again) steps.push(...golf.putt());
   else {
     // the balls that missed are picked up on the way back
     for (const x of [...golf.lying].sort((a, b) => a - b)) steps.push(['at', Math.round(x) - 6, 139], ['face', 1], ['hands', 'reach', 'putter'], ['wait', 0.5], ['do', () => { golf.lying = golf.lying.filter(v => v !== x); }]);

@@ -11,11 +11,17 @@
 // a can at 10:40, the microwave at 12:25, the can at 14:30, gone at 16:50 -
 // and his rituals keep clear of every one of those minutes.
 
+const [MON, TUE, WED, THU, FRI] = [0, 1, 2, 3, 4];
+
 export default {
   id: 'kevin',
   share: 0.45,
 
   rituals: [
+    // Thursday at two the boss, whom he calls 'Doc' (sq_gemba_walk_2c, answer
+    // 0): that cable there (lives/wichtig.js doc)
+    { name: 'doc', at: [838, 860], days: [THU], place: 'kevinSeat', keeps: true, open: { given: ['sq_gemba_walk_2c', 0, 'Patch-Buddy'] }, when: t => t.cued('docHere'),
+      steps: t => [['home'], ['hands', 'point', null], ['emote', '!'], ['wait', 1.4], t.cue('docCable'), ...t.waitFor(() => t.cued('docClick'), 4), ['hands', 'thumbs', null], ['emote', 'idea'], ['wait', 2], ['hands', 'type', null]] },
     // in, and only now really here: stretched, the cap put right, a yawn
     { name: 'settle', at: [524, 548], place: 'kevinSeat',
       steps: t => [['home'], ['stand'], ['hands', 'reach', null], ['wait', 1], ['hands', 'scratch', null], ['wait', 1.2], ['emote', 'zzz'], ['wait', t.spell(1.5, 2.5)], ['hands', 'drink', 'can'], ['wait', 1.4], ['home']] },
@@ -24,9 +30,33 @@ export default {
     { name: 'leet', at: [817, 820], place: 'kevinSeat',
       steps: () => [['home'], ['stand'], ['hands', 'point', null], ['wait', 1.2], ['emote', '!'], ['hands', 'cheer', null], ['wait', 1.4], ['home']] },
     // Friday's tech talk for Chantal's channel in front of the ficus
-    // (sq_kevin_voice_2a, answer 1: 'jeden Freitag')
-    { name: 'tech_talk', at: [830, 858], days: [4], place: 'ficusPhoto', open: { given: ['sq_kevin_voice_2a', 1, 'Voice-Content'] },
-      steps: t => [['go', 'ficusPhoto'], ['face', 1], ['hands', 'show', null], ['wait', t.spell(3, 5)], ['emote', 'note'], ['hands', 'point', null], ['wait', 1.4], ['hands', 'show', null], ['wait', t.spell(3, 5)], ['emote', 'idea'], ['home']] },
+    // (sq_kevin_voice_2a, answer 1: 'jeden Freitag'): she stands there with the
+    // microphone (lives/chantal.js), and he talks into it with both hands
+    { name: 'tech_talk', at: [826, 858], days: [FRI], place: 'ficusPhoto', keeps: true, open: { given: ['sq_kevin_voice_2a', 1, 'Voice-Content'] }, when: t => t.cued('techTalk'),
+      steps: t => [['go', 'ficusPhoto'], ['face', -1], t.cue('techTalkKevin'), ['hands', 'show', null], ['wait', t.spell(3, 4)], ['emote', 'note'], ['hands', 'point', null], ['wait', 1.4], ['hands', 'show', null], ['wait', t.spell(3, 4)], ['emote', 'idea'], ['wait', 1], t.cue('techTalkOver'), ['home']] },
+    // Monday, the weekend on his phone, held out over Müller's desk: he goes
+    // only when Müller sits there, who stays and hears it out. A yawn after it
+    { name: 'weekend_story', at: [572, 628], days: [MON], place: 'behind', when: t => t.muellerIn,
+      steps: t => [['hands', 'idle', 'phone'], ['go', 'behind'], ['face', 1],
+        ...t.waitFor(() => t.muellerHears([['face', -1], t.cue('weekend'), ['hands', 'look', null], ['wait', 3.4], ['emote', '...'], ['wait', 3.4], ['hands', 'nod', null], ['wait', 1.4]]), 5),
+        ...t.onlyIf(() => t.cued('weekend'), [['hands', 'show', 'phone'], ['emote', 'note'], ['wait', 2.2], ['hands', 'cheer', 'phone'], ['wait', 1.4], ['hands', 'show', 'phone'], ['wait', 1.8], ['emote', 'heart'], ['wait', 1.4]]),
+        ['hands', 'scratch', null], ['emote', 'zzz'], ['wait', 1.6], ['home']] },
+    // Tuesday an old fan taken apart, to see what is in it
+    { name: 'fan_apart', at: [688, 706], days: [TUE], place: 'kevinSeat', keeps: true,
+      steps: t => [['home'], ['hands', 'show', 'fan'], ['wait', 1.6], ['hands', 'tinker', 'driver'], ['wait', t.spell(3, 5)], ['hands', 'look', 'fan'], ['wait', 1.2], ['hands', 'tinker', 'driver'], ['wait', t.spell(3, 5)], ['emote', '!'], ['wait', 1], ['hands', 'look', 'screw'], ['emote', 'sweat'], ['wait', 1.4], ['hands', 'type', null]] },
+    // Wednesday it is put together again and stands on his monitor, turning,
+    // for the rest of the week (render/live.js reads the cue). One screw is
+    // left over; nobody has seen it
+    { name: 'fan_whole', at: [688, 706], days: [WED], place: 'kevinSeat', keeps: true,
+      steps: t => [['home'], ['hands', 'tinker', 'driver'], ['wait', t.spell(3, 5)], ['hands', 'show', 'fan'], ['wait', 1.4], ['hands', 'reach', 'fan'], ['wait', 0.8], t.cue('fanUp'), ['hands', 'cheer', null], ['wait', 1.4], ['hands', 'look', 'screw'], ['emote', '?'], ['wait', 1.8],
+        ['face', -1], ['wait', 0.8], ['face', 1], ['hands', 'idle', null], ['emote', '...'], ['wait', 1.2], ['hands', 'type', null]] },
+    // Thursday, tonight's stream set up (rep_kevin_simple_good_1: 'Ich will
+    // meinen Stream professionalisieren'): headphones, a wave to nobody yet
+    { name: 'stream', at: [896, 916], days: [THU], place: 'kevinSeat', keeps: true,
+      steps: t => [['home'], ['hands', 'type', 'headphones'], ['wait', t.spell(2, 3)], ['hands', 'wave', 'headphones'], ['emote', 'note'], ['wait', 1.8], ['hands', 'nod', 'headphones'], ['wait', t.spell(2, 3)], ['hands', 'wave', 'headphones'], ['wait', 1.4], t.bubble('mueller', '...'), ['hands', 'cheer', 'headphones'], ['emote', 'heart'], ['wait', 1.6], ['hands', 'type', null]] },
+    // Friday the backpack is on his knees two hours early
+    { name: 'countdown_early', at: [892, 912], days: [FRI], place: 'kevinSeat', keeps: true,
+      steps: t => [['home'], ['hands', 'reach', 'rucksack'], ['wait', 1], ['hands', 'idle', 'rucksack'], ['wait', t.spell(4, 6)], ['hands', 'look', 'phone'], ['wait', 1.6], ['emote', '...'], ['hands', 'idle', 'rucksack'], ['wait', t.spell(3, 5)], ['hands', 'type', null]] },
     // the countdown: sitting on the edge of the chair, the phone, half an hour early
     { name: 'countdown', at: [975, 998], place: 'kevinSeat',
       steps: t => [['home'], ['hands', 'phone', 'phone'], ['wait', t.spell(6, 9)], ['emote', '...'], ['wait', t.spell(4, 6)], ['hands', 'look', 'phone'], ['wait', 2], ['hands', 'type', null]] },

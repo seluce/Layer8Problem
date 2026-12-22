@@ -8,6 +8,8 @@
 // deed at the counter begins with `home`, which brings him round its end from
 // a table or the board, as cookDeed does.
 
+const coffee = t => [['go', 'coffee'], ['face', -1], ['hands', 'look', null], ['wait', t.spell(2.5, 4)], ['hands', 'idle', 'mug'], ['go', t.oneOf(['ktable', 'kwin'])], ['face', -1], ['wait', t.spell(7, 16)], ['hands', 'drink', 'mug'], ['wait', 1.4], ['hands', 'idle', null], ['home']];
+
 export default {
   id: 'koch',
   share: 0.35,
@@ -51,5 +53,14 @@ export default {
     // arms crossed, a narrow look
     { name: 'little_ladle', w: 1.2, again: 150, place: 'counter', open: [{ given: ['call_canteen_fix', 2, 'kleine Kelle'] }, { given: ['cof_chef_title', 0, 'schwarze'] }],
       steps: t => [['home'], ['hands', 'cross', null], ['wait', t.spell(3, 5)], ['emote', 'anger'], ['wait', 1.2], ['hands', 'idle', 'ladle']] },
+  ],
+
+  // A coffee in the IT floor's kitchen, as the house's KITCHEN has for him
+  // (sim/everyday.js), but never in the lunch hour: then he is behind his
+  // counter (Markus' schnitzel on Thursday, lunch_schnitzel_gate). In place
+  // of KITCHEN, whose soup in the microwave is not a cook's.
+  visits: [
+    { name: 'coffee_morning', w: 2, at: [436, 700], place: 'coffee', steps: t => coffee(t) },
+    { name: 'coffee_afternoon', w: 2, at: [800, 900], place: 'coffee', steps: t => coffee(t) },
   ],
 };

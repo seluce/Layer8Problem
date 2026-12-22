@@ -16,8 +16,10 @@
 //
 // Her week: Monday the weekend's news (and Chantal's photos, lives/chantal.js),
 // Tuesday the door kept against the vendor and the heavy parcel ducked,
-// Wednesday the crossword, Thursday the parcel again and lunch at the
-// counter, Friday lunch there too, the lost property, and gone at 16:55.
+// Wednesday the crossword, Thursday the parcel again, lunch at the counter
+// and the box K1 kept free for accounts' birthday round (lives/k1.js),
+// Friday lunch there too, the lost property, and gone at 16:55.
+import { K1_AT, K1_OPEN, k1Stands } from './k1.js';
 
 // the portafilter stands at the counter's left end (art/fixtures.js, x 381)
 const PORTA = [388, 124];
@@ -82,6 +84,15 @@ export default {
         ...t.waitFor(() => t.guestNear('vendor', 'receptionDesk', 60), 25), ['face', -1], ['wait', 0.8],
         ...(t.given('rep_gabi_filler_good_1') === 1 ? [['hands', 'raise', null], ['emote', '!'], ['wait', 1.8]] : [['hands', 'cross', null], ['emote', '...'], ['wait', 1.6]]),
         ['hands', 'idle', null], ['wait', 1], ['hands', 'call', null]] },
+    // Thursday the box K1 she reserved for accounts' birthday round (lives/k1.js):
+    // up before two to keep it free, arms crossed, the candles lit on Frau
+    // Sonntag's cake, a song, and back down before the heavy parcel comes
+    { name: 'birthday', at: [824, 834], days: [THU], where: 'og2', place: 'board', keeps: true, open: K1_OPEN, when: k1Stands,
+      // the candles at two, not before, whenever the cake came
+      steps: t => [['go', 'board'], ['at', ...K1_AT.gabi], ['face', -1], ['hands', 'cross', null], ...t.waitFor(() => (t.cued('k1Cake') && t.time >= 839) || t.time >= 842, 18),
+        ...t.onlyIf(() => t.cued('k1Cake'), [['hands', 'reach', null], ['wait', 1.4], t.cue('k1Candles'), ['hands', 'idle', null], ['emote', 'note'], ['wait', t.spell(2, 3)], ['emote', 'note'],
+          ...t.waitFor(() => t.cued('k1Cut') || t.time >= 844, 4), ['emote', 'heart'], ['wait', 1.2]]),
+        ['emote', '!'], ['wait', 0.6], ['home']] },
     // the heavy one, Tuesdays and Thursdays at 14:02, thirty kilos: since she
     // hid from it (cof_gabi_break_1) she ducks behind the counter the moment
     // he comes in at the barrier, and is up again once he stands at the lift
@@ -95,7 +106,7 @@ export default {
         ['wait', t.spell(1.4, 2.2)], t.rise, behind(420, 124), ['face', 1], ['wait', 0.8], ['emote', '...'], ['home'], ['hands', 'call', null]] },
     // Thursday and Friday lunch at the counter, headphones on, nodding in
     // time (the house's canteen is left out, noLunch above)
-    { name: 'counter_lunch', at: [756, 772], days: [THU, FRI], place: 'gabiSeat',
+    { name: 'counter_lunch', at: [756, 772], days: [THU, FRI], place: 'gabiSeat', keeps: true,
       steps: t => [['home'], ...Array.from({ length: 4 }, () => [['hands', 'drink', 'bread'], ['wait', 0.8], ['hands', 'idle', 'bread'], ['wait', t.spell(1.6, 2.6)]]).flat(),
         ['hands', 'idle', null], ['hands', 'nod', 'headphones'], ['wait', t.spell(6, 9)], ['emote', 'note'], ['wait', t.spell(4, 6)], ['hands', 'nod', 'headphones'], ['wait', t.spell(3, 5)], ['hands', 'call', null]] },
     // 16:28 to 16:46 in front of the counter, the day's news ready for
@@ -111,7 +122,7 @@ export default {
       steps: t => [['go', 'waiting'], ['face', 1], ['hands', 'reach', 'wateringcan'], ['wait', t.spell(3, 4)], ['hands', 'idle', 'wateringcan'], ['wait', 1], ['emote', 'note'], ['hands', 'idle', null], ['home']] },
     // Friday from three is the lost property's deadline (sq_kopfhoerer_fund):
     // an old umbrella held up, a shake of the head
-    { name: 'lost_property', at: [905, 935], days: [4], place: 'receptionDesk',
+    { name: 'lost_property', at: [905, 935], days: [4], place: 'receptionDesk', keeps: true,
       steps: t => [['go', 'receptionDesk'], ['face', -1], ['hands', 'reach', null], ['wait', 1.4], ['hands', 'show', 'umbrella'], ['wait', 2], ['face', 1], ['wait', 0.4], ['face', -1], ['wait', 0.4], ['face', 1],
         ['emote', '...'], ['hands', 'reach', 'umbrella'], ['wait', 1], ['hands', 'show', 'umbrella'], ['wait', t.spell(2, 3)], ['emote', '?'], ['hands', 'idle', null], ['home']] },
   ],

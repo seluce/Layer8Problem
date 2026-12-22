@@ -20,10 +20,15 @@
 //
 // One step more than sim/guests.js deedSteps knows: ['react', who, steps],
 // somebody within reach answers - one of the house at leisure, or a guest at
-// their place - and nobody answers if nobody is there.
+// their place - and nobody answers if nobody is there. ['until'] waits as it
+// does for the house (sim/offstage.js nextHouseStep), whose steps the guests
+// walk in.
 //
 // Never shows what a text keeps from the player: nothing here draws a code or
 // a secret before its event, and the deputy's server is a wall.
+
+import { BERND_AT } from './circle.js';
+import { K1_CUES, K1_OPEN, k1Off, k1Stands } from './k1.js';
 
 const MON = 0, TUE = 1, WED = 2, THU = 3, FRI = 4;
 /** To the koi barrel beside the meeting table with a bucket, a scoop, and
@@ -245,6 +250,14 @@ export const GUEST_LIVES = {
       { name: 'steps', at: [748, 762], steps: [['go', 'og1Door', 30], ['go', 'meetingTable', 20, 8], ['go', 'og1Door', 30], ['hands', 'look', 'watch'], ['wait', 1.4], ['go', 'meetingTable', 20, 8], ['hands', 'look', 'watch'], ['wait', 1.2]] },
       { name: 'marble_cake', at: [470, 500], days: [FRI], open: { seen: ['cof_sonntag_2'] }, steps: [['hands', 'idle', 'cake'], ['go', 'itDoorIn', -8], ['face', 1], ['hands', 'reach', 'cake'], ['wait', 1.2], ['hands', 'idle', null], ['wait', 0.6]] },
       { name: 'signature', at: [470, 520], days: [MON], steps: [['go', 'board', 2, 27], ['face', -1], ['hands', 'write', 'pen'], ['wait', 2.5]] },
+      // Thursday at two the birthday round at box K1 (lives/k1.js): her marble
+      // cake up to the IT floor and onto the box, a piece once Holger has had
+      // his two, and the plate back down with whatever is left on it
+      { name: 'birthday', at: [830, 840], days: [THU], open: K1_OPEN, when: k1Stands,
+        steps: t => [['hands', 'idle', 'loaf'], k1Off('sonntag'), ['face', -1], ['hands', 'reach', 'loaf'], ['wait', 1.2], t.cue('k1Cake'), ['hands', 'idle', null], ...t.waitFor(() => t.cued('k1Cut'), 10),
+          ...t.onlyIf(() => t.cued('k1Cut'), [...t.waitFor(() => t.cued('k1Piece2'), 4), ['hands', 'reach', null], ['wait', 0.8], t.cue('k1Piece3'), ['hands', 'drink', 'marble'], ['wait', 1.2],
+            ['hands', 'idle', 'marble'], ['wait', t.spell(2, 3)], ['hands', 'drink', 'marble'], ['wait', 1]]),
+          ['hands', 'reach', null], ['wait', 0.8], ...K1_CUES.map(c => t.uncue(c)), ['hands', 'idle', 'plate'], ['wait', 0.6]] },
       // the koi fetched for a pond in accounts (srv_nach_kois, Gabi asked): one of the two with buckets
       { name: 'koi_buckets', at: [878, 905], open: { given: ['srv_nach_kois', 2, 'Eimern'] }, when: t => t.shows('koiBarrel'), steps: KOI_BUCKET(70, 2) },
     ],
@@ -273,6 +286,21 @@ export const GUEST_LIVES = {
     ],
     rituals: [
       { name: 'koi_buckets', at: [908, 935], open: { given: ['srv_nach_kois', 2, 'Eimern'] }, when: t => t.shows('koiBarrel'), steps: KOI_BUCKET(66, 10) },
+      // Tuesday, a receipt for the sales printer's toner ('Toner gibt es bei
+      // Frau Elster gegen Beleg', fm_ad_printer): over to her desk once she
+      // is at it (not while she airs the IT floor), and there until she hands
+      // him a cartridge (lives/elster.js), then to the printer with it
+      { name: 'toner', at: [600, 624], days: [TUE], when: t => t.near('elster', 'elsterSeat'),
+        steps: t => [['go', 'elsterSeat', 24, 6], ['face', -1], ['hands', 'show', 'paper'], ['wait', 1.2], ['hands', 'idle', 'paper'], ...t.waitFor(() => t.cued('tonerOut'), 9),
+          ...t.onlyIf(() => t.cued('tonerOut'), [['hands', 'idle', 'toner'], ['emote', 'note'], ['wait', 0.8], ['go', 'markusPrinter', 10, 4], ['face', -1], ['hands', 'reach', 'toner'], ['wait', 2.2], ['hands', 'idle', null], ['wait', 0.8]]),
+          ...t.onlyIf(() => !t.cued('tonerOut'), [['emote', '...'], ['wait', 1]])] },
+      // Thursday at two the birthday round at box K1 (lives/k1.js): two pieces
+      // of the marble cake, one straight after the other
+      { name: 'birthday', at: [834, 844], days: [THU], open: K1_OPEN, when: k1Stands,
+        steps: t => [k1Off('holger'), ['face', 1], ['hands', 'idle', null], ...t.waitFor(() => t.cued('k1Cut'), 12),
+          ...t.onlyIf(() => t.cued('k1Cut'), [['hands', 'reach', null], ['wait', 0.8], t.cue('k1Piece1'), ['hands', 'drink', 'marble'], ['wait', 1], ['hands', 'idle', 'marble'], ['wait', 1.2], ['hands', 'drink', 'marble'], ['wait', 1],
+            ['hands', 'reach', null], ['wait', 0.6], t.cue('k1Piece2'), ['hands', 'drink', 'marble'], ['wait', 1], ['hands', 'drink', 'marble'], ['wait', 0.8], ['emote', 'heart'], ['wait', 1.2]]),
+          ...t.onlyIf(() => !t.cued('k1Cut'), [['hands', 'shrug', null], ['emote', '?'], ['wait', 1.2]])] },
     ],
   },
 
@@ -281,6 +309,14 @@ export const GUEST_LIVES = {
   // cof_falle_spende, srv_bernd_1). Walked out after the betrayal (goneAfter).
   bernd: {
     share: 0.3,
+    rituals: [
+      // Thursday, called to Chantal's circle (lives/circle.js): 'Ein Kollege
+      // aus dem Vertrieb hat geweint' - it was the air conditioning, he says,
+      // and points at it
+      { name: 'circle', at: [727, 766], days: [THU], when: t => t.cued('circle') && !t.cued('circleOver'),
+        steps: t => [BERND_AT, ['face', -1], t.cue('circleBernd'), ['hands', 'look', null], ...t.waitFor(() => t.cued('praiseBernd'), 12), ...t.onlyIf(() => t.cued('praiseBernd'), [['hands', 'scratch', 'hanky'], ['emote', 'sweat'], ['wait', 2.2], ['hands', 'idle', 'hanky'], ['wait', 1]]),
+          ...t.waitFor(() => t.cued('circleOver'), 6), ['hands', 'point', 'hanky'], ['emote', '...'], ['wait', 1.8]] },
+    ],
     signs: [
       // two answer to the name since the dog got it (sq_dog_found_2a): somebody
       // of the IT floor calls it across the floor, and both turn round - the
@@ -398,10 +434,17 @@ export const GUEST_LIVES = {
       { name: 'kai_uwe', round: 1, open: { seen: ['rep_markus_nemesis_1'] }, steps: [['go', 'markusSeat', -40, 6], ['face', 1], ['hands', 'look', 'laptop'], ['react', 'markus', [['hands', 'thumbs', null], ['wait', 1.2]]], ['wait', 2]] },
     ],
   },
-  // the vendor's slide held out to Gabi, who has seen it
+  // the vendor's slide held out to Gabi, who has seen it; and sent on to
+  // sales (rep_gabi_filler_good_1, answer 1: 'Schick ihn zu Markus'), up to
+  // Markus after her, who pitches back while he pitches ('Der Vertriebler
+  // nervt den Vertriebler', lives/markus.js vendor) until he gives up
   vendor: {
     signs: [
       { name: 'slide', steps: [['hands', 'show', 'folder'], ['react', 'gabi', [['hands', 'look', null], ['emote', '...'], ['wait', 1.4]]], ['wait', 1.6]] },
+      { name: 'to_sales', round: 0, after: 1, w: 50, open: { given: ['rep_gabi_filler_good_1', 1, 'Markus'] },
+        steps: t => [['go', 'markusSeat', 26, 6], ['face', -1], ['hands', 'show', 'folder'], ['say', 2], ...t.waitFor(() => t.cued('pitchBack'), 10),
+          ...t.onlyIf(() => t.cued('pitchBack'), [['say', 1.6], ['hands', 'show', 'folder'], ['say', 1.4], ['emote', '?'], ['wait', 1.4], ['say', 1.2]]),
+          ['hands', 'idle', 'folder'], ['emote', '...'], ['wait', 1], t.cue('vendorGives')] },
     ],
   },
   // Herr Kowalski, posing as in his brochure (cof_automat_2)

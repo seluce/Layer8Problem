@@ -5,6 +5,10 @@
 // His desk is torbenDesk; the board, the beanbag and the training screen are
 // his room. In at 9:22, out at 16:52, lunch at 12:22.
 
+import { toCircle } from './circle.js';
+
+const MON = 0, THU = 3;
+
 export default {
   id: 'torben',
   share: 0.5,
@@ -15,8 +19,13 @@ export default {
     { name: 'standup', at: [572, 592], place: 'torbenBoard',
       steps: t => [['go', 'torbenBoard'], ['face', -1], ['hands', 'reach', 'paper'], ['wait', 1.2], ['hands', 'look', null], ['wait', t.spell(2, 3)], ['hands', 'reach', 'paper'], ['wait', 1.2], ['emote', 'idea'], ['hands', 'clap', null], ['wait', 1], ['home']] },
     // Monday's feelings round at the training screen (mail_meeting_1)
-    { name: 'feelings', at: [600, 618], days: [0], place: 'trainingScreen',
+    { name: 'feelings', at: [600, 618], days: [MON], place: 'trainingScreen', keeps: true,
       steps: t => [['go', 'trainingScreen'], ['face', 1], ['hands', 'clap', null], ['wait', 1.4], ['hands', 'dance', null], ['wait', t.spell(3, 5)], ['emote', 'heart'], ['hands', 'clap', null], ['wait', 1.2], ['home']] },
+    // Thursday down to Chantal's circle in the lunch break (circle.js), where
+    // he nods at everything - until she has had to be rescued from him
+    // (call_chantal_hostage_1): then nobody asks him any more
+    { name: 'circle', at: [721, 740], days: [THU], place: 'meetingTable', keeps: true, gathers: true, open: { not: { seen: ['call_chantal_hostage_1'] } },
+      steps: t => [...toCircle('torben'), ...t.waitFor(() => t.cued('praiseLena'), 14), ['hands', 'nod', null], ['wait', 2], ['emote', 'heart'], ...t.waitFor(() => t.cued('circleOver'), 14), ['hands', 'clap', null], ['wait', 1.4], ['stand']] },
     // two o'clock, breathing on the beanbag, the hands folded
     { name: 'breathing', at: [838, 858], place: 'torbenBeanbag',
       steps: t => [['go', 'torbenBeanbag'], ['sit', 1], ['hands', 'nod', null], ['wait', t.spell(8, 12)], ['emote', 'zzz'], ['wait', t.spell(4, 6)], ['emote', 'heart'], ['home']] },

@@ -1,12 +1,14 @@
 import { tx } from '../core/text.js';
 import { env } from '../sim/state.js';
 import { GALA } from '../sim/gala.js';
-import { given } from '../week/calendar.js';
+import { DAY, given } from '../week/calendar.js';
 import { INK, lx } from './sprites.js';
 import { signWidth, text3 } from './rooms.js';
 import { SNACK, lrect } from './furniture.js';
 import { EFFECTS } from './effects.js';
 import { MICRO } from '../sim/canteen.js';
+import { LIFE } from '../sim/lives.js';
+import { open } from '../sim/unlock.js';
 
 /** The canteen's microwave: where it stands on the worktop behind the counter,
  *  and its window's colour switched off (render/pokes.js, pokes.test.mjs). */
@@ -53,6 +55,25 @@ export const FIXTURES = {
     { id: 'radiatorIt', x: 764, gives: ['noRadiator'], draw(x) {
       box(x, 98, 40, 12, '#e4e8ea'); for (let i = 3; i < 38; i += 4) { lrect(x + i, 99, 1, 10, '#b3bbc2'); } lrect(x + 1, 99, 38, 1, '#ffffff');
       lrect(x + 2, 110, 1, 2, '#9aa3ad'); lrect(x + 37, 110, 1, 2, '#9aa3ad'); lrect(x + 40, 99, 3, 4, INK); lrect(x + 40, 100, 2, 2, '#d94141');
+    } }
+  ],
+  og5: [
+    // the boss's vision of the week (lives/wichtig.js, the game's only):
+    // printed in colour on the anteroom's desk from Tuesday's half past ten
+    // until he comes across it on Friday. `week`: a day and a cue it stands
+    // with, for the bench; outside the game it is not there at all
+    { id: 'visionSheet', x: 189, y: 132.6, week: [1, 'visionOut'], draw(x) {
+      if (!LIFE.on || !(DAY === 1 ? LIFE.cues.visionOut != null : DAY === 4 ? LIFE.cues.visionGone == null : DAY > 1)) return;
+      box(x, 105, 9, 11, '#f4f4ef'); lrect(x + 1, 106, 7, 3, '#3b82c4'); lrect(x + 2, 111, 1, 4, '#2f9e5b'); lrect(x + 4, 113, 1, 2, '#e0a91a'); lrect(x + 6, 110, 1, 5, '#d94141');
+    } },
+    // and the consultant's synergy on the wall behind the big desk, from
+    // Wednesday to Thursday, once Herr Brandt has been here: three circles,
+    // and an arrow that comes back to where it began
+    { id: 'synergySheet', x: 708, week: [2, 'synergy'], draw(x) {
+      if (!LIFE.on || !(DAY === 2 ? LIFE.cues.synergy != null : DAY === 3 && open({ seen: ['sq_brandt_1'] }))) return;
+      box(x, 72, 22, 26, '#f4f4ef'); lrect(x + 8, 71, 6, 2, '#e4d9a8');
+      for (const [dx, dy, c] of [[4, 77, '#3b82c4'], [10, 77, '#d94141'], [7, 82, '#2f9e5b']]) { lrect(x + dx + 1, dy, 5, 1, c); lrect(x + dx + 1, dy + 6, 5, 1, c); lrect(x + dx, dy + 1, 1, 5, c); lrect(x + dx + 6, dy + 1, 1, 5, c); }
+      lrect(x + 4, 94, 13, 1, INK); lrect(x + 17, 91, 1, 4, INK); lrect(x + 4, 91, 1, 3, INK); lrect(x + 3, 92, 3, 1, INK); lrect(x + 4, 91, 13, 1, INK);
     } }
   ],
   eg: [
@@ -123,7 +144,14 @@ export const FIXTURES = {
     { id: 'projector', x: 587, plays: ['projector'], gives: ['idleBeamer'], draw(x) { lrect(x + 6, 44, 2, 6, '#5c6474'); box(x, 50, 14, 6, '#d9dde2'); lrect(x + 2, 52, 3, 2, '#5aa9ff'); lrect(x + 8, 52, 4, 1, '#9aa3ad'); } },
     { id: 'flipOg1', x: 524, stands: true, plays: ['flipboard'], draw(x) {
       for (const dx of [2, 8, 15]) lrect(x + dx, 80, 1, 41, '#5c6474'); box(x, 78, 18, 23, '#f4f4ef'); lrect(x + 1, 79, 16, 2, '#c9d0d6');
-      lrect(x + 3, 84, 9, 1, '#3b6ea8'); lrect(x + 3, 87, 12, 1, '#3b6ea8'); lrect(x + 3, 92, 4, 5, '#2f9e5b'); lrect(x + 8, 90, 3, 7, '#e0a91a'); lrect(x + 12, 94, 3, 3, '#d94141');
+      // Chantal's motto of the week from Monday before lunch on, a heart and
+      // a sun and not a word (lives/chantal.js motto, the game's only): the
+      // sheet with the figures is turned over the back for it
+      const heart = LIFE.on && (DAY > 0 || LIFE.cues.mottoHeart != null), sun = LIFE.on && (DAY > 0 || LIFE.cues.mottoSun != null);
+      if (!heart) { lrect(x + 3, 84, 9, 1, '#3b6ea8'); lrect(x + 3, 87, 12, 1, '#3b6ea8'); lrect(x + 3, 92, 4, 5, '#2f9e5b'); lrect(x + 8, 90, 3, 7, '#e0a91a'); lrect(x + 12, 94, 3, 3, '#d94141'); return; }
+      lrect(x + 3, 84, 2, 1, '#e0617a'); lrect(x + 6, 84, 2, 1, '#e0617a'); lrect(x + 2, 85, 7, 2, '#e0617a'); lrect(x + 3, 87, 5, 1, '#e0617a'); lrect(x + 4, 88, 3, 1, '#e0617a'); lrect(x + 5, 89, 1, 1, '#e0617a');
+      if (!sun) return;
+      lrect(x + 11, 91, 3, 5, '#e0a91a'); lrect(x + 10, 92, 5, 3, '#e0a91a'); for (const [dx, dy] of [[12, 89], [12, 97], [8, 93], [16, 93], [9, 90], [15, 90], [9, 96], [15, 96]]) lrect(x + dx, dy, 1, 1, '#e0a91a');
     } }
   ],
   og3: [

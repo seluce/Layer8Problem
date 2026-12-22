@@ -1,8 +1,26 @@
 import { fx } from '../../core/util.js';
 import { BOX, TR, age, boxBuilt } from '../../week/calendar.js';
+import { LIFE } from '../../sim/lives.js';
 import { INK, lx } from '../../art/sprites.js';
 import { text3 } from '../../art/rooms.js';
 import { line, rect } from '../live.js';
+
+// the accounts' birthday round on Thursdays (src/lives/k1.js), by the cues
+// its four leave in LIFE.cues, the game's only: the marble cake right of the
+// plant, two candles while lit, then three pieces, taken one by one
+const candlesLit = () => LIFE.cues.k1Candles != null && LIFE.cues.k1Cut == null;
+function birthdayCake(x, top, t) {
+  const c = LIFE.cues;
+  if (c.k1Cake == null) return;
+  rect(x - 1, top - 1, 11, 1, INK); rect(x, top - 2, 9, 1, '#f4f4ef');
+  if (c.k1Cut == null) {
+    rect(x, top - 7, 9, 5, INK); rect(x + 1, top - 6, 7, 3, '#d9b27a'); rect(x + 2, top - 5, 2, 1, '#6a4428'); rect(x + 5, top - 6, 1, 2, '#6a4428');
+    if (candlesLit()) for (const [cx, col] of [[x + 2, '#f4f4ef'], [x + 6, '#f08fb8']]) { rect(cx, top - 10, 1, 3, col); rect(cx, top - 11, 1, 1, Math.floor(t * 7 + cx) % 2 ? '#ffd24a' : '#ff8a3a'); }
+    return;
+  }
+  const left = 3 - ['k1Piece1', 'k1Piece2', 'k1Piece3'].filter(k => c[k] != null).length;
+  for (let i = 3 - left; i < 3; i++) { rect(x + 3 * i, top - 7, 3, 5, INK); rect(x + 1 + 3 * i, top - 6, 2, 3, '#d9b27a'); rect(x + 1 + 3 * i, top - 5, 1, 1, '#6a4428'); }
+}
 
 // what the box leaves to see (event sq_kopierer_karton)
 export const sq_kopierer_karton_draw = {
@@ -16,6 +34,7 @@ export const sq_kopierer_karton_draw = {
         rect(x + 3, y - 16, 12, 9, INK); rect(x + 4, y - 15, 10, 7, '#f4f4ef'); text3(lx, 'K1', x + 5, y - 14, '#2f5f9e');
         rect(x + 3, y - h - 1, 5, 1, '#3a2a20'); rect(x + 15, y - h - 1, 5, 1, '#3a2a20');
         rect(x + 9, y - h - 6, 7, 6, INK); rect(x + 10, y - h - 5, 5, 4, '#b5653a'); rect(x + 10, y - h - 12, 2, 7, '#3f8a4a'); rect(x + 13, y - h - 10, 2, 5, '#3f8a4a'); rect(x + 8, y - h - 9, 2, 3, '#3f8a4a');
+        birthdayCake(x + 17, y - h, t);
       } else rect(x + 17, y - h - 5, 5, 5, INK), rect(x + 18, y - h - 4, 3, 3, '#f1f1ea');
       if (kp) {
         rect(x + 3, y - 14, 18, 7, INK); rect(x + 4, y - 13, 16, 5, '#f4f4ef'); for (let i = 0; i < 14; i += 2) rect(x + 5 + i, y - 12, 1, 3, INK); rect(x + 16, y - 20, 6, 6, '#d94141');
@@ -32,6 +51,7 @@ export const sq_kopierer_karton_draw = {
   },
   lights(L, t) {
     const ka = boxBuilt() ? 0 : age('path_karton_kult');
+    if (ka && candlesLit()) L.push({ x: BOX.x + 21, y: BOX.y - BOX.h - 10, r: 10, cut: 0.5, glow: 0.25, c: '255,190,110' });
     if (ka >= 4 || (ka === 3 && TR.lights)) L.push({ x: 377, y: 96, r: 22, cut: 0.45, glow: 0.2, c: '255,200,120' });
   },
 };

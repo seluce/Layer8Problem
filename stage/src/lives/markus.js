@@ -11,7 +11,19 @@
 // corridor to the stairs. The IT floor's own day has him at 9:05, 13:10 and at
 // its printer at 16:00 (sim/life.js ROUTINE), lunch at 12:04: his rituals
 // keep clear of all four.
+//
+// His week, 'the deal of the week': on Monday he asks Müller about the
+// weekend on his way out of the lift (mood_normal_5); on Tuesday the
+// printer-leasing man Gabi sent up meets him (rep_gabi_filler_good_1, answer
+// 1: 'Der Vertriebler nervt den Vertriebler'); on Wednesday a second duel
+// with the printer; on Thursday the last schnitzel at the counter
+// (lunch_schnitzel_gate) and the bell for it; on Friday two meetings at two
+// (fm_friday), and gone by half past three.
 
+import { CH, W, env } from '../sim/state.js';
+import { emote, note, printerJam, say } from '../sim/life.js';
+
+const MON = 0, TUE = 1, WED = 2, THU = 3, FRI = 4;
 // the sales team's bell on the wall (render/pokes.js dealBell, x 842)
 const BELL = [846, 130];
 const pace = t => [['hands', 'phone', 'phone'], ['wait', t.spell(2, 4)]];
@@ -22,7 +34,9 @@ export default {
   // the first to go: straight after the IT floor's printer at 16:00, and
   // before Chantal (16:05). Not earlier: that printer is his in the floor's
   // own day, and it would fetch him back out of the lift after he had gone.
-  daytime: [{ leave: 962 }],
+  // On Friday at half past three (fm_friday, EIGENLEBEN 9.4), and the floor's
+  // printer at four goes without him (routineWeek).
+  daytime: [{ leave: 930, open: { days: [FRI] } }, { leave: 962 }],
   // the boss's radar high: being seen with IT is no good to him
   holdVisits: { vals: { b: ['>=', 70] } },
 
@@ -32,6 +46,27 @@ export default {
     { name: 'printer_duel', at: [505, 530], place: 'markusPrinter',
       steps: t => [['go', 'markusPrinter'], ['face', 1], ['hands', 'push', null], ['wait', 1], ['hands', 'cross', null], ['wait', t.spell(3, 5)], ['hands', 'kick', null], ['wait', 0.8], ['emote', 'anger'],
         ['hands', 'phoneup', 'phone'], ['wait', t.spell(3, 4)], ['emote', '!'], ['hands', 'idle', null], ['home']] },
+    // Wednesday 15:00 the second duel (EIGENLEBEN 9.4: 'Mi: zwei
+    // Druckerduelle'); once he has seen the boss lose to it
+    // (boss_printer_rage) he no longer speaks to it, he turns his back on it
+    { name: 'printer_again', at: [896, 914], days: [WED], place: 'markusPrinter', keeps: true, open: { not: { seen: ['boss_printer_rage'] } },
+      steps: t => [['go', 'markusPrinter'], ['face', 1], ['hands', 'push', null], ['wait', 1], ['hands', 'cross', null], ['wait', t.spell(3, 5)], ['hands', 'push', null], ['wait', 0.6], ['hands', 'kick', null], ['wait', 0.8], ['emote', 'anger'],
+        ['hands', 'phoneup', 'phone'], ['wait', t.spell(2, 3)], ['emote', '!'], ['hands', 'idle', null], ['home']] },
+    { name: 'printer_back', at: [896, 914], days: [WED], place: 'markusPrinter', keeps: true, open: { seen: ['boss_printer_rage'] },
+      steps: t => [['go', 'markusPrinter'], ['face', 1], ['hands', 'push', null], ['wait', 1], ['face', -1], ['hands', 'cross', null], ['wait', t.spell(4, 6)], ['emote', '...'], ['wait', 1],
+        ['hands', 'phoneup', 'phone'], ['wait', t.spell(2, 3)], ['hands', 'idle', null], ['home']] },
+    // Thursday after the schnitzel, the bell for it: rung twice, both arms
+    // up, a look round the office for anybody who saw
+    { name: 'schnitzel_bell', at: [806, 824], days: [THU], place: 'markusSeat', keeps: true,
+      steps: t => [['home'], ['emote', 'money'], ['wait', 0.8], ['go', 'markusSeat'], ['at', ...BELL], ['face', 1], ['hands', 'reach', null], ['wait', 0.6], ['hands', 'idle', null], ['wait', 0.4], ['hands', 'reach', null], ['wait', 0.8],
+        ['hands', 'cheer', null], ['wait', t.spell(1.6, 2.2)], ['face', -1], ['wait', 0.8], ['emote', '!'], ['face', 1], ['wait', 0.6], ['home']] },
+    // Tuesday, the printer-leasing man Gabi sent up (rep_gabi_filler_good_1,
+    // answer 1, his sign `to_sales` in lives/guests.js): up out of his chair
+    // at him, pitching back while the other pitches, until the man gives up
+    { name: 'vendor', at: [812, 876], days: [TUE], place: 'markusSeat', keeps: t => !!t.guestWhere('vendor'), open: { given: ['rep_gabi_filler_good_1', 1, 'Markus'] }, when: t => t.guestNear('vendor', 'markusSeat', 50),
+      steps: t => [['home'], ['stand'], ['face', 1], ['hands', 'point', null], ['wait', 1.2], t.cue('pitchBack'), ['emote', 'money'], ['wait', 1.4], ['hands', 'show', 'watch'], ['wait', 1.4],
+        ['hands', 'point', null], ['wait', 1.2], ...t.waitFor(() => t.cued('vendorGives') || !t.guestNear('vendor', 'markusSeat', 60), 3), ['emote', '!'], ['hands', 'phoneup', 'phone'], ['wait', t.spell(1.6, 2.4)],
+        t.uncue('pitchBack'), t.uncue('vendorGives'), ['home']] },
     // 10:28, 'Ich habe zehn Minuten' (meet_neuling_1): at the head of the
     // meeting table, pointing, staying eleven, out on the phone
     { name: 'ten_minutes', at: [628, 652], place: 'meetingTable',
@@ -40,14 +75,21 @@ export default {
     // 14:00 in the IT floor's stairwell, passing through: the phone up, loud
     // (call_hotline_queue_2c). Friday the sales team has two meetings at two
     // (fm_friday), and he walks between them.
-    { name: 'stair_call', at: [836, 852], days: [0, 1, 2, 3], where: 'og2', place: 'stairs',
+    // Not on the Tuesday the printer-leasing man comes up to him (vendor).
+    { name: 'stair_call', at: [836, 852], days: [MON, TUE, WED, THU], where: 'og2', place: 'stairs', open: { not: { days: [TUE], given: ['rep_gabi_filler_good_1', 1, 'Markus'] } },
       steps: t => [['go', 'stairs'], ['face', -1], ['hands', 'phoneup', 'phone'], ['wait', t.spell(3, 5)], ['hands', 'yell', 'phone'], ['wait', 1.6], ['emote', '!'], ['hands', 'phoneup', 'phone'], ['wait', t.spell(2, 4)], ['home']] },
-    { name: 'two_meetings', at: [836, 852], days: [4], place: 'meetingTable',
+    // Friday at eleven, up to the boss's green with a putter of his own: his
+    // ball stays just short of the hole, a shrug, and the boss may win
+    // (lives/wichtig.js golf_markus)
+    { name: 'golf', at: [652, 668], days: [FRI], place: 'ceoGolf', keeps: true, gathers: true,
+      steps: t => [['hands', 'idle', 'putter'], ['go', 'ceoGolf', -80], ['face', 1], ...t.waitFor(() => t.cued('golfOpen'), 10), ...t.onlyIf(() => t.cued('golfOpen'), [...t.guestPutt(), ['hands', 'shrug', 'putter'], ['emote', '...'], ['wait', 1.4], t.cue('golfMarkus'),
+        ['at', 776, 139], ['face', 1], ['hands', 'idle', 'putter'], ...t.waitFor(() => t.cued('golfWon'), 6), ['hands', 'clap', null], ['wait', 2.2]]), ['hands', 'idle', 'putter'], ['home']] },
+    { name: 'two_meetings', at: [836, 852], days: [FRI], place: 'meetingTable', keeps: true,
       steps: t => [['go', 'meetingTable'], ['face', 1], ['hands', 'point', null], ['wait', t.spell(2, 3)], ['go', 'og1Door'], ['face', -1], ['hands', 'phone', 'phone'], ['wait', t.spell(2, 3)],
         ['go', 'meetingTable'], ['face', -1], ['hands', 'point', null], ['wait', t.spell(2, 3)], ['go', 'og1Door'], ['emote', 'sweat'], ['wait', 1], ['home']] },
     // from 15:25 Solitaire on the phone, leaning back; 'Zeit ist Geld!' now
     // and then without looking up (fm_countdown_coats)
-    { name: 'solitaire', at: [925, 948], place: 'markusSeat',
+    { name: 'solitaire', at: [925, 948], days: [MON, TUE, WED, THU], place: 'markusSeat',
       steps: t => [['home'], ['hands', 'lean', 'phone'], ['wait', t.spell(8, 12)], ['emote', 'money'], ['wait', 1.4], ['hands', 'look', 'phone'], ['wait', t.spell(6, 9)], ['hands', 'lean', 'phone'], ['wait', t.spell(5, 8)], ['hands', 'idle', null], ['hands', 'type', null]] },
   ],
 
@@ -121,5 +163,35 @@ export default {
     // badly: turned away, louder on the phone (fm_shout_markus)
     { name: 'loud_call', w: 1.6, place: 'hallMid', open: { regard: 'cool' },
       steps: t => [['go', 'hallMid'], ['face', -1], ['hands', 'phone', 'phone'], ['wait', t.spell(3, 5)], ['hands', 'yell', 'phone'], ['wait', 2], ['emote', 'money'], ['hands', 'yell', 'phone'], ['wait', 1.6], ['home']] },
+  ],
+
+  // Thursday is schnitzel Thursday (lunch_schnitzel_gate): at the counter he
+  // points at the last one, the cook crosses his arms, and he takes it anyway
+  counter: [
+    { name: 'schnitzel', days: [THU], food: 'schnitzel',
+      // the cook may be at the back table with his cloth: he points at it until
+      // the man is back behind the counter
+      steps: t => [['hands', 'point', null], ['wait', 1.2], ...t.waitFor(() => t.there('koch', 'cookSpot', 60), 4), ['react', 'koch', [['hands', 'cross', null], ['wait', 2]]], ['emote', 'money'], ['wait', 1.4], ['hands', 'reach', null], ['wait', 0.8], ['hands', 'cross', null], ['wait', 1.2]] },
+  ],
+
+  // the IT floor's own lines of his (sim/life.js ROUTINE), in its step words
+  routineWeek: [
+    // Monday 9:05, out of the lift: the weekend asked after at Müller's desk
+    // ('Und, gutes Wochenende gehabt?' - 'Mhm.', mood_normal_5), and then the
+    // printer as on every other morning
+    // - but only if Müller is at his desk; he waits three minutes for him,
+    // and asks an empty chair nothing
+    { at: 545, name: 'weekend', days: [
+      () => {
+        const there = c => { const m = CH.mueller; return !!m && m.visible && !m.off && Math.abs(m.x - c.x) < 40; };
+        let from = 0, asked = false;
+        return [['elevOut'], ['prop', 'phone'], ['pose', 'phone'], ['go', 'behind'], ['face', 1], ['pose', 'idle'], ['do', () => { from = env.time; }], ['until', () => there(CH.markus) || env.time - from > 3, 60],
+          ['do', c => { asked = there(c); if (asked) { say(c, 2); note('routine.markus.weekend', c.x, 2, c.id); } else emote(c, '?', 1.4); }], ['wait', 1.4],
+          ['do', c => { if (asked && there(c)) emote(CH.mueller, '...', 1.8); }], ['wait', 1.6],
+          ['pose', 'phone'], ['go', 'printer'], ['face', 1], ['pose', 'idle'], ['do', () => { W.printer = 'printing'; W.printT = 4; }], ['wait', 4], ['do', c => printerJam(c)]];
+      },
+    ] },
+    // Friday he has gone by half past three: the printer at four without him
+    { at: 960, name: 'print2', days: [, , , , () => []] },
   ],
 };

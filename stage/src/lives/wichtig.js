@@ -1,4 +1,4 @@
-// Dr. Wichtig, the boss: a vision a day, a portrait from 2011, koi, golf and
+// Dr. Wichtig, the boss: a vision a week, a portrait from 2011, koi, golf and
 // a telephone that is always in a tunnel. He decides by nodding. The tie is
 // dark blue (the item 'tie' is a copy of it, sq_brandtuer_1).
 //
@@ -10,6 +10,8 @@
 // the putting green. In at 9:26, out at 18:05. The IT floor's own day may
 // fetch him at 12:40 and 15:25, when the radar is up (sim/life.js ROUTINE):
 // his rituals keep clear of both.
+
+const [MON, TUE, WED, THU, FRI] = [0, 1, 2, 3, 4];
 
 export default {
   id: 'wichtig',
@@ -33,13 +35,62 @@ export default {
     // (meet_kennzahlen_1, fm_ad_magazine)
     { name: 'portrait', at: [615, 630], place: 'og5Portrait',
       steps: t => [['go', 'og5Portrait'], ['face', -1], ['hands', 'reach', null], ['wait', 1.2], ['hands', 'idle', null], ['face', 1], ['wait', 0.5], ['face', -1], ['hands', 'cross', null], ['wait', t.spell(3, 5)], ['emote', 'heart'], ['home']] },
-    // 10:30, the vision of the day: an idea at the window, written down, and
-    // handed in at the anteroom (fm_board_paperless)
-    { name: 'vision', at: [630, 652], place: 'ceoWindow',
+    // The vision of the week (fm_board_paperless: a paperless office by the end
+    // of the year, printed in colour for every department). Monday half past
+    // ten an idea at the window, written down and handed in at the anteroom
+    { name: 'vision', at: [630, 652], days: [MON], place: 'ceoWindow', keeps: true,
       steps: t => [['go', 'ceoWindow'], ['face', 1], ['hands', 'look', null], ['wait', t.spell(3, 4)], ['emote', 'idea'], ['hands', 'write', 'paper'], ['wait', t.spell(3, 4)], ['go', 'anteDesk'], ['face', -1], ['hands', 'push', 'paper'], ['wait', 1], ['hands', 'idle', null], ['home']] },
+    // Tuesday it is there, printed in colour, and stays on the anteroom's desk
+    // (art/fixtures.js reads the cues)
+    { name: 'vision_print', at: [630, 642], days: [TUE], place: 'anteDesk', keeps: true,
+      steps: t => [['go', 'anteDesk'], ['at', 176, 137], ['face', -1], ['hands', 'reach', null], ['wait', 1], ['hands', 'show', 'vision'], ['wait', t.spell(3, 4)], ['emote', 'heart'], ['hands', 'reach', 'vision'], ['wait', 1], t.cue('visionOut'), ['hands', 'thumbs', null], ['wait', 1.6], ['home']] },
+    // and at eleven Frau Elster comes up with a folder: whispering at his
+    // portrait, a look left and right first (rep_elster_story_2a,
+    // fm_gossip_wichtig). Which cost centre it is, one of them points at:
+    // down, once either has had enough of the IT
+    { name: 'whisper', at: [652, 668], days: [TUE], place: 'og5Portrait', keeps: true, gathers: true, when: t => t.cued('whisperElster') || t.near('elster', 'og5Portrait', 40),
+      steps: t => [['go', 'og5Portrait', -9], ['face', 1], ...t.waitFor(() => t.cued('whisperElster'), 4), t.cue('whisperBoss'), ['face', -1], ['wait', 0.8], ['face', 1], ['wait', 0.8], ['hands', 'look', null], ...t.waitFor(() => t.cued('whisperFolder'), 5), ['wait', 1.4],
+        ['hands', 'nod', null], ['wait', 1.8], ...t.onlyIf(() => t.regard('wichtig', 'cool') || t.regard('elster', 'cool'), [['hands', 'point', null], ['wait', 1.4]]), t.cue('whisperOver'), ['hands', 'idle', null], ['wait', 0.8], ['home']] },
+    // Wednesday, once Herr Brandt has been in the house (sq_brandt_1): the
+    // consultant's synergy goes up on the wall, three circles and an arrow
+    // that points at itself
+    { name: 'synergy', at: [864, 880], days: [WED], place: 'ceoAquarium', keeps: true, open: { seen: ['sq_brandt_1'] },
+      steps: t => [['go', 'ceoAquarium'], ['at', 712, 128], ['face', 1], ['hands', 'reach', 'paper'], ['wait', 1.4], t.cue('synergy'), ['hands', 'idle', null], ['at', 702, 134], ['face', 1], ['hands', 'cross', null], ['wait', t.spell(3, 4)], ['emote', 'idea'], ['wait', 1.2], ['home']] },
+    // Wednesday, a quarter to three: a putt for Chantal's reel (srv_reel_2c,
+    // fm_ad_magazine). It misses, so there is another take, three at most;
+    // the last ball lies just short of the hole, and he cheers anyway
+    { name: 'reel', at: [886, 906], days: [WED], place: 'ceoGolf', keeps: true, gathers: true, when: t => t.near('chantal', 'ceoGolf', 60) && t.greenFree,
+      steps: t => [['stand'], ...t.golf({ film: true,
+        miss: [['hands', 'cross', 'putter'], ['emote', 'anger'], ['wait', 1.2], ['hands', 'point', 'putter'], ['wait', 0.8]],
+        last: [t.cue('reelDone'), ['hands', 'cheer', 'putter'], ['emote', 'heart'], ['wait', 2.6]] })] },
+    // Thursday it is carried out: he takes the sheet to the third floor and
+    // asks how far they are, and nobody knows with what
+    { name: 'vision_tour', at: [632, 660], days: [THU], place: 'eastSeat1', keeps: true, gathers: true, open: { not: { seen: ['sq_gemba_walk'] } },
+      steps: t => [['go', 'eastSeat1'], ['at', 533, 134], ['face', 1], ['hands', 'show', 'vision'], t.cue('visionAsk'), ...t.waitFor(() => t.cued('visionShrug'), 5), ['wait', t.spell(2, 2.6)], ['emote', '?'], ['wait', 1.2],
+        ['go', 'oldCopier'], ['face', 1], ['hands', 'show', 'vision'], ['wait', t.spell(2, 3)], ['hands', 'thumbs', null], ['wait', 1.4], ['home']] },
+    // or as a gemba walk, once he has read the book (sq_gemba_walk): a metre
+    // behind people on the third floor, nodding with dignity, writing
+    { name: 'gemba', at: [632, 660], days: [THU], place: 'eastSeat1', keeps: true, gathers: true, open: { seen: ['sq_gemba_walk'] },
+      steps: t => [['go', 'eastSeat1'], ['at', 576, 134], ['face', -1], ['hands', 'look', 'clipboard'], ['wait', t.spell(3, 5)], ['hands', 'nod', null], ['wait', 1], ['hands', 'write', 'clipboard'], ['wait', 2],
+        ['go', 'oldCopier'], ['face', 1], ['hands', 'look', 'clipboard'], ['wait', t.spell(3, 4)], ['hands', 'write', 'clipboard'], ['wait', 1.6], ['emote', 'idea'], ['home']] },
+    // Thursday at two, his hour at the patch panel with Kevin, who calls him
+    // 'Doc' (sq_gemba_walk_2c, answer 0), with a small screwdriver of his own
+    { name: 'doc', at: [842, 858], days: [THU], where: 'og2', place: 'itDoorIn', keeps: true, open: { given: ['sq_gemba_walk_2c', 0, 'Patch-Buddy'] },
+      steps: t => [['go', 'itDoorIn'], ['at', 578, 134], ['face', 1], ['hands', 'idle', 'driver'], t.cue('docHere'), ...t.waitFor(() => t.cued('docCable'), 6), ['wait', 1], ['hands', 'reach', 'driver'], ['wait', 1.6],
+        t.cue('docClick'), ['hands', 'cheer', 'driver'], ['emote', 'heart'], ['wait', 2.6], ['hands', 'idle', null], ['home']] },
+    // Friday it is forgotten: what is this sheet? The back of it is free, and
+    // the next one goes with him to the desk, for the gala
+    { name: 'vision_forgotten', at: [630, 646], days: [FRI], place: 'anteDesk', keeps: true,
+      steps: t => [['go', 'anteDesk'], ['at', 176, 137], ['face', -1], ['hands', 'look', null], ['wait', 1.4], ['emote', '?'], ['wait', 1.6], ['hands', 'reach', null], ['wait', 0.8], t.cue('visionGone'), ['hands', 'show', 'vision'], ['wait', t.spell(2, 3)], ['hands', 'shrug', 'vision'], ['wait', 1.4],
+        ['emote', 'idea'], ['hands', 'write', 'paper'], ['wait', t.spell(3, 4)], ['hands', 'idle', 'paper'], ['go', 'ceoSeat'], ['home']] },
+    // Friday at eleven Markus brings a putter of his own and lets him win:
+    // his ball stays just short, and he shrugs (rep_markus_story_2b)
+    { name: 'golf_markus', at: [654, 674], days: [FRI], place: 'ceoGolf', keeps: true, gathers: true, when: t => t.near('markus', 'ceoGolf', 100) && t.greenFree,
+      steps: t => [['stand'], ['at', 796, 145], ['face', 1], ['hands', 'idle', 'putter'], ...t.golf({ sure: true, win: [['hands', 'cheer', 'putter'], ['emote', 'heart'], t.cue('golfWon'), ['wait', 3]] },
+        [t.cue('golfOpen'), ...t.waitFor(() => t.cued('golfMarkus'), 8), ['emote', 'money'], ['wait', 1]])] },
     // Friday afternoon, the gala speech rehearsed on the carpet, to the window
     // (party_start, meet_kennzahlen_1)
-    { name: 'speech', at: [880, 912], days: [4], place: 'ceoCarpet',
+    { name: 'speech', at: [880, 912], days: [FRI], place: 'ceoCarpet',
       steps: t => [['go', 'ceoCarpet'], ['face', -1], ['hands', 'show', 'mic'], ['wait', t.spell(4, 6)], ['emote', '!'], ['wait', 1.4], ['hands', 'cheer', 'mic'], ['wait', 1.2], ['hands', 'show', 'mic'], ['wait', t.spell(4, 6)], ['emote', 'idea'],
         ['hands', 'cheer', 'mic'], ['wait', 1.4], ['emote', 'money'], ['hands', 'idle', null], ['home']] },
   ],
@@ -63,11 +114,6 @@ export default {
     // after lunch: his own magazine, MEHRWERT (fm_ad_magazine)
     { name: 'magazine', again: 150, w: 1.4, at: [780, 860], place: 'ceoSeat',
       steps: t => [['home'], ['hands', 'show', 'paper'], ['wait', t.spell(4, 6)], ['emote', 'heart'], ['hands', 'look', 'paper'], ['wait', t.spell(4, 6)], ['hands', 'type', null]] },
-    // Thursday's gemba walk (sq_gemba_walk): a metre behind people on the
-    // third floor, nodding with dignity, writing
-    { name: 'gemba', w: 2, again: 600, at: [600, 690], days: [3], place: 'eastSeat1', open: { seen: ['sq_gemba_walk'] },
-      steps: t => [['go', 'eastSeat1'], ['at', 576, 134], ['face', -1], ['hands', 'look', 'clipboard'], ['wait', t.spell(3, 5)], ['hands', 'nod', null], ['wait', 1], ['hands', 'write', 'clipboard'], ['wait', 2],
-        ['go', 'oldCopier'], ['face', 1], ['hands', 'look', 'clipboard'], ['wait', t.spell(3, 4)], ['hands', 'write', 'clipboard'], ['wait', 1.6], ['emote', 'idea'], ['home']] },
     // a devotion at the racks in the basement (srv_ceo_visit): red blinks, he leaves
     { name: 'racks', w: 0.8, again: 600, place: 'racks', open: { seen: ['srv_ceo_visit'] },
       steps: t => [['go', 'racks'], ['face', 1], ['hands', 'look', null], ['wait', t.spell(3, 5)], ['emote', '!'], ['wait', 1], ['emote', 'sweat'], ['home']] },

@@ -28,6 +28,7 @@ import { BARS } from '../sim/bars.js';
 import { drawWorld, houseLampOn, houseLights, streakOnGlass, wo } from './house.js';
 import { dogPeekItems } from './animals.js';
 import { LIFE } from '../sim/lives.js';
+import { DAY } from '../week/calendar.js';
 import { LEAN } from '../lives/egon.js';
 import { drawSet, setLights, so } from './sets.js';
 import { bloom, glossFloor, onFeet } from './gloss.js';
@@ -233,6 +234,17 @@ function leaningLadder() {
     if (r % 5 === 3) rect(x + 1 - s, yy, 6, 1, '#c9a14a');
   }
 }
+/** The old fan Kevin took apart on Tuesday, whole again on his monitor from
+ *  Wednesday (lives/kevin.js fan_whole): it turns, and stands
+ *  still while the power is out. */
+export const kevinFanUp = () => LIFE.on && (DAY > 2 || (DAY === 2 && LIFE.cues.fanUp != null));
+function kevinFan(x, y, t) {
+  rect(x + 3, y + 8, 3, 2, INK); rect(x + 1, y + 10, 7, 1, INK);
+  rect(x + 1, y, 7, 1, INK); rect(x + 1, y + 8, 7, 1, INK); rect(x, y + 1, 1, 7, INK); rect(x + 8, y + 1, 1, 7, INK); rect(x + 1, y + 1, 7, 7, '#c9cfd6');
+  if (W.power <= 0 && Math.floor(t * 9) % 2) { rect(x + 2, y + 2, 2, 2, '#7a8592'); rect(x + 5, y + 5, 2, 2, '#7a8592'); rect(x + 5, y + 2, 2, 2, '#9aa4b0'); rect(x + 2, y + 5, 2, 2, '#9aa4b0'); }
+  else { rect(x + 4, y + 1, 1, 7, '#7a8592'); rect(x + 1, y + 4, 7, 1, '#7a8592'); }
+  rect(x + 4, y + 4, 1, 1, INK);
+}
 export function drawDesk(d, t) {
   const x = d.x, y = d.y;
   rect(x + 5, y - 15, 38, 4, INK); rect(x + 6, y - 14, 36, 2, '#b08a5e'); rect(x + 6, y - 12, 36, 1, '#8a6a46');
@@ -244,6 +256,7 @@ export function drawDesk(d, t) {
   // Kevin's telephone is under the pizza box for as long as there is one
   if (!(d.owner === 'kevin' && W.pizza)) deskPhone(x, y, handsetUp(d), phoneLamp(d, t));
   if (d.owner === 'kevin') {
+    if (kevinFanUp()) kevinFan(x + 18, y - 45, t);
     if (W.pizza) { rect(x + 22, y - 18, 12, 3, INK); rect(x + 23, y - 17, 10, 1, '#c0884a'); }
     for (let i = 0; i < Math.min(W.cans, 9); i++) { const cx = x + 34 + (i % 3) * 3, cy = y - 19 - Math.floor(i / 3) * 4; rect(cx, cy, 3, 4, INK); rect(cx + 1, cy + 1, 1, 2, '#5fd35f'); }
   } else {

@@ -409,6 +409,11 @@ export function prop(kind, hx, hy, skin) {
     case 'fan': put(hx - 3, hy - 9, 9, 12, INK); put(hx - 2, hy - 8, 7, 10, '#c9cfd6'); put(hx, hy - 6, 3, 5, INK); put(hx + 1, hy - 5, 1, 3, '#7a8592'); break;
     case 'frame': put(hx, hy - 5, 8, 7, INK); put(hx + 1, hy - 4, 6, 5, '#e08a3a'); put(hx + 2, hy - 4, 1, 1, '#f4f4ef'); break;
     case 'paper': put(hx, hy - 6, 6, 8, INK); put(hx + 1, hy - 5, 4, 6, '#e9e4d6'); put(hx + 1, hy - 4, 4, 1, '#8a8f99'); put(hx + 1, hy - 2, 3, 1, '#8a8f99'); break;
+    // the screw left over from Kevin's fan, and his backpack
+    case 'screw': put(hx + 1, hy - 4, 4, 2, INK); put(hx + 2, hy - 2, 2, 5, INK); put(hx + 2, hy - 3, 2, 1, '#c9cfd6'); put(hx + 2, hy - 1, 1, 3, '#c9cfd6'); break;
+    case 'rucksack': put(hx - 3, hy - 8, 12, 13, INK); put(hx - 2, hy - 7, 10, 11, '#3f7fd0'); put(hx - 2, hy - 7, 10, 3, '#2f5f9e'); put(hx, hy - 1, 6, 4, '#2f5f9e'); put(hx + 1, hy - 10, 4, 2, INK); break;
+    // the boss's vision of the week, printed in colour (fm_board_paperless)
+    case 'vision': put(hx, hy - 6, 8, 8, INK); put(hx + 1, hy - 5, 6, 6, '#f4f4ef'); put(hx + 1, hy - 5, 6, 2, '#3b82c4'); put(hx + 1, hy - 2, 2, 3, '#2f9e5b'); put(hx + 3, hy - 1, 2, 2, '#e0a91a'); put(hx + 5, hy - 3, 2, 4, '#d94141'); break;
     case 'bucket': put(hx - 2, hy - 3, 8, 7, INK); put(hx - 1, hy - 2, 6, 5, '#8a96a8'); put(hx - 1, hy - 2, 6, 1, '#5aa9ff'); break;
     // the game's items, held up when an answer uses, takes or gives one (ITEM_PROP)
     case 'jack': put(hx - 4, hy - 1, 9, 3, INK); put(hx - 3, hy, 7, 1, '#5c6474'); put(hx - 2, hy + 1, 6, 8, INK); put(hx - 1, hy + 2, 4, 6, '#f2b21c'); put(hx - 1, hy + 5, 4, 1, '#c98d10'); put(hx, hy + 9, 2, 6, INK); break;
@@ -462,6 +467,11 @@ export function prop(kind, hx, hy, skin) {
     case 'hotdog': put(hx, hy - 3, 9, 5, INK); put(hx + 1, hy - 2, 7, 1, '#b5572e'); put(hx + 1, hy - 1, 7, 2, '#d9a25f'); put(hx + 3, hy - 2, 1, 1, '#f2c230'); put(hx + 5, hy - 2, 1, 1, '#f2c230'); break;
     // a piece of the kitchen's cake on a paper plate (sim/noticing.js radioCake)
     case 'slice': put(hx - 3, hy - 1, 9, 2, INK); put(hx - 2, hy - 1, 7, 1, '#f4f4ef'); put(hx - 1, hy - 4, 5, 3, INK); put(hx, hy - 3, 3, 2, '#f4efe1'); put(hx, hy - 3, 3, 1, '#f08fb8'); break;
+    // the last schnitzel of schnitzel Thursday (lunch_schnitzel_gate): breaded, with a lemon slice
+    case 'schnitzel': put(hx - 4, hy - 1, 11, 2, INK); put(hx - 3, hy - 1, 9, 1, '#f4f4ef'); put(hx - 3, hy - 4, 8, 3, INK); put(hx - 2, hy - 3, 6, 2, '#c98a3c'); put(hx - 1, hy - 3, 2, 1, '#e0a854'); put(hx + 3, hy - 4, 2, 2, '#f2dc4a'); break;
+    // Frau Sonntag's marble cake on its plate (cof_sonntag_2), and a piece of it
+    case 'loaf': put(hx - 4, hy - 1, 12, 2, INK); put(hx - 3, hy - 1, 10, 1, '#f4f4ef'); put(hx - 2, hy - 6, 9, 5, INK); put(hx - 1, hy - 5, 7, 3, '#d9b27a'); put(hx, hy - 4, 2, 1, '#6a4428'); put(hx + 3, hy - 5, 1, 2, '#6a4428'); break;
+    case 'marble': put(hx - 3, hy - 1, 9, 2, INK); put(hx - 2, hy - 1, 7, 1, '#f4f4ef'); put(hx - 1, hy - 4, 5, 3, INK); put(hx, hy - 3, 3, 2, '#d9b27a'); put(hx + 1, hy - 3, 1, 1, '#6a4428'); break;
     case 'plate': put(hx - 3, hy - 2, 11, 4, INK); put(hx - 2, hy - 1, 9, 2, '#f4f4ef'); put(hx, hy - 3, 5, 2, '#c08a52'); put(hx + 3, hy - 3, 2, 1, '#5fb85a'); break;
     // the canteen's menu, as it comes out of the freezer: a block in frost
     case 'frozen': put(hx - 3, hy - 5, 10, 6, INK); put(hx - 2, hy - 4, 8, 4, '#d9eef8'); put(hx - 1, hy - 4, 3, 1, '#ffffff'); put(hx + 2, hy - 2, 3, 1, '#9cc7e0'); break;
@@ -474,6 +484,10 @@ export function prop(kind, hx, hy, skin) {
     // a bunch of flowers, a putter, the soldering iron, a torch
     case 'flowers': put(hx + 1, hy - 2, 4, 5, INK); put(hx + 2, hy - 1, 2, 3, '#5fb85a'); for (const [dx, dy, col] of [[0, -5, '#f49ac8'], [2, -6, '#f2c230'], [4, -5, '#e0453a'], [1, -3, '#ffffff'], [3, -3, '#f49ac8']]) { put(hx + dx, hy + dy, 2, 2, col); } break;
     case 'pen': put(hx + 1, hy - 4, 2, 6, INK); put(hx + 1, hy - 3, 1, 3, '#5aa9ff'); put(hx + 1, hy, 1, 1, '#f2c230'); break;
+    // Frau Elster's red pen, for what was not in by the deadline
+    case 'redpen': put(hx + 1, hy - 4, 2, 6, INK); put(hx + 1, hy - 3, 1, 3, '#d94141'); put(hx + 1, hy, 1, 1, '#f4f4ef'); break;
+    // a toner cartridge for the sales printer, black in its grey band
+    case 'toner': put(hx - 3, hy - 5, 12, 6, INK); put(hx - 2, hy - 4, 10, 4, '#2a3039'); put(hx - 2, hy - 4, 10, 1, '#5c6474'); put(hx + 1, hy - 2, 4, 1, '#f2c230'); break;
     case 'cocktail': put(hx, hy - 7, 7, 5, INK); put(hx + 1, hy - 6, 5, 3, '#ff5fb0'); put(hx + 1, hy - 6, 5, 1, '#ffb3da'); put(hx + 3, hy - 2, 1, 4, INK); put(hx + 1, hy + 1, 5, 1, INK); put(hx - 2, hy - 10, 5, 2, INK); put(hx - 1, hy - 10, 3, 1, '#5fb85a'); put(hx + 6, hy - 12, 1, 5, '#c9cfd6'); put(hx + 5, hy - 14, 3, 3, '#f2c230'); put(hx + 6, hy - 13, 1, 1, '#ffffff'); break;
     case 'mojito': put(hx + 1, hy - 5, 5, 7, INK); put(hx + 2, hy - 4, 3, 5, '#d8f0e6'); put(hx + 2, hy - 3, 1, 1, '#3f9a63'); put(hx + 4, hy - 1, 1, 1, '#3f9a63'); put(hx + 3, hy - 7, 2, 3, '#3f9a63'); break;
     case 'bluedrink': put(hx + 1, hy - 7, 5, 9, INK); put(hx + 2, hy - 6, 3, 7, '#3aa6c4'); put(hx + 2, hy - 6, 3, 2, '#e8e2b8'); put(hx + 2, hy - 2, 3, 1, '#b8c86a'); break;
