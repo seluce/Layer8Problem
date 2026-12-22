@@ -1,5 +1,5 @@
 import { hooks } from '../core/hooks.js';
-import { framed } from '../core/frame.js';
+import { FRAME, framed } from '../core/frame.js';
 import { hhmm } from '../core/util.js';
 import { lang } from '../core/text.js';
 import { WW, phase } from '../sim/world.js';
@@ -14,7 +14,7 @@ import { SCENE, shownInScene } from '../sim/scene.js';
 import { ACT, deskShows } from '../sim/acts.js';
 import { knownKey, knows } from '../sim/known.js';
 import { wcBusy, wcDoorOpen } from '../sim/everyday.js';
-import { INK, faintly, lx } from '../art/sprites.js';
+import { INK, SHEETS, faintly, lx } from '../art/sprites.js';
 import { chair, depthOf, drawChar, drawEmote, inFront, poseOf } from '../art/figures.js';
 import { FONT, IT_GLASS, WC, bg, drawBackground, signWidth, text3 } from '../art/rooms.js';
 import { PHONE_AT, deskPhone, drawItem, tableCake } from '../art/furniture.js';
@@ -25,7 +25,7 @@ import { tableTop, takenAtSeat } from './marks.js';
 import { fixtureItems } from './fixtures.js';
 import { MUGS, drawMug, drawTrophies } from '../art/trophies.js';
 import { BARS } from '../sim/bars.js';
-import { drawWorld, houseLampOn, houseLights, streakOnGlass, wo } from './house.js';
+import { drawWorld, floorsIn, houseLampOn, houseLights, streakOnGlass, wo } from './house.js';
 import { dogPeekItems } from './animals.js';
 import { LIFE } from '../sim/lives.js';
 import { DAY } from '../week/calendar.js';
@@ -478,14 +478,25 @@ export const TINT = {
 /** The dark of the hour, and a grey day's on top of it (sim/weather.js). */
 export const darkNow = () => env.dark + (phase(env.time) === 'night' ? 0 : WEATHER_DIM[WEATHER.now] || 0);
 
+// The IT floor is painted on a canvas of its own before the picture of the
+// house takes it over, which in the recorded pages happens every time. In the
+// game only for a picture that has the floor in it: the big one, or the
+// corner of a telephone call (drawInset), and once for both.
+let itOf = 0;
+function itFloor(t, v) {
+  if (itOf === FRAME.n || (SHEETS.kept && (v.set || !floorsIn(v).includes('og2')))) return;
+  itOf = FRAME.n;
+  drawLive(t);
+}
+
 export function render(t) { return framed(picture, t); }
 function picture(t) {
   // the signs on the walls are words, so the language belongs in the key too
   // and the gala, which repaints the ground floor
   const key = phase(env.time) + env.deco + lang() + (GALA.on ? 'gala' : '') + WEATHER.now + knownKey();
   if (env.bgKey !== key) { drawBackground(env.time); drawHouse(env.time); env.bgKey = key; }
-  drawLive(t);
   const v = view(), b = v.b;
+  itFloor(t, v);
   if (v.set) drawSet(v.set, t); else drawWorld(t, v);
   const src = v.set ? so : wo;
   const sx0 = Math.max(b.x0, Math.floor(v.x0)), sy0 = Math.max(b.y0, Math.floor(v.y0));
@@ -596,6 +607,7 @@ export function drawInset(v, t) {
   pip.a = Math.max(0, Math.min(1, pip.a + (want ? dt : -dt) / INSET.ease));
   if (pip.a <= 0 || !pip.line) return;
   const pv = insetView(pip.line), b = pv.b;
+  itFloor(t, pv);
   drawWorld(t, pv);
   const K = Math.max(1, Math.min(4, Math.ceil(pv.s)));
   const sx = Math.floor(pv.x0), sy = Math.floor(pv.y0), iw = Math.ceil(pv.vw) + 1, ih = Math.ceil(pv.vh) + 1;

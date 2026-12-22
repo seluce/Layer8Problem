@@ -1,7 +1,7 @@
 import { hooks } from '../core/hooks.js';
 import { keepFresh } from '../core/fresh.js';
 import { WW } from './world.js';
-import { CANTEEN_SEATS, MEETING_SEATS, PLACES, SETS, drawnRooms, inCanteen, isSet, placeOf, roomAt, slotOf } from './places.js';
+import { CANTEEN_SEATS, MEETING_SEATS, OUTSIDE, PLACES, SETS, drawnRooms, inCanteen, isSet, placeOf, roomAt, slotOf } from './places.js';
 import { CH, HELD, clock, env } from './state.js';
 import { inFront } from './ways.js';
 import { weatherSays } from './weather.js';
@@ -357,7 +357,7 @@ export function sendAway(id) {
   }
   if (c) Object.assign(c, { visible: false, off: true, inElev: false, atElev: false, path: [], arrive: null, untilF: null, actWait: 0, actCont: null, act: goneAct() });
 }
-export const walkOut = p => planTo(p, 'entrance').concat([['walk', WW + 24, 132], ['hide', 'out']]);
+export const walkOut = p => planTo(p, 'entrance').concat([['walk', OUTSIDE.to, 132], ['hide', 'out']]);
 
 /** An answer that sees somebody out of the house (srv_bernd_1: reported,
  *  and two minutes later the security guard has him by the arm): the guard

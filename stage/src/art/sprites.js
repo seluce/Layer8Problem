@@ -356,6 +356,34 @@ export const LEGS = {
 "OKKKO....OkkkO",
 "OKKKKO...OkkkO",
 ".OOOO....OOOO.",
+],
+  // what a mood does with the feet (art/moods.js): the toe up, tapping, and
+  // the knee up, before the foot is stamped down
+  tap: [
+"...OPPPPPPO...",
+"...OpPPPPPO...",
+"...OppPPPPO...",
+"...OppPPPO....",
+"...OppPPPO....",
+"...OppPPPO....",
+"...OppPPPOOO..",
+"...OppPPPKKKO.",
+"...OkkKKKKKKO.",
+"...OkkKKKOOO..",
+"....OOOOO.....",
+],
+  lift: [
+"...OPPPPPPO...",
+"...OpPPPPPPO..",
+"...OppOPPPPO..",
+"...OppOOPPPPO.",
+"...OppO.OPPPO.",
+"...OppO.OPPPO.",
+"...OppO.OKKKKO",
+"...OppO.OKKKKO",
+"...OkkkO.OOOO.",
+"...OkkkO......",
+"....OOO.......",
 ]
 };
 export const WALK = Array.from({ length: 16 }, (_, i) => 'w' + i);
@@ -425,15 +453,49 @@ export let lx = loCtx;
 export function drawInto(ctx) { lx = ctx || loCtx; }
 
 export function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+const MIXED = new Map();
 export function mix(a, b, t) {
-  const A = hexRgb(a), B = hexRgb(b);
-  return '#' + A.map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join('');
+  const key = a + b + t;
+  let c = MIXED.get(key);
+  if (!c) {
+    const A = hexRgb(a), B = hexRgb(b);
+    c = '#' + A.map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join('');
+    // a skin going red asks for a new one in every frame
+    if (MIXED.size > 4000) MIXED.clear();
+    MIXED.set(key, c);
+  }
+  return c;
 }
 
 // Mirror state for the figure being drawn: every pixel goes through put().
 export let CX = 0, FL = false;
 export function put(x, y, w, h, col) { lx.fillStyle = col; lx.fillRect(FL ? 2 * CX - x - w : x, y, w, h); }
+// A sheet of pixels (a head, its hair, a torso, a pair of legs) looks the same
+// in every picture, and painting it pixel by pixel was nine tenths of all that
+// was drawn: some 450 calls for one figure, 13,000 for a quiet office, in
+// every frame (measured 22.12.2026). In the game each is painted once per
+// palette and side and put down whole from then on. The recorded pages and
+// the benches that read pixels paint them as before (`SHEETS.kept`).
+export const SHEETS = { kept: false };
+const sheets = new WeakMap();
+/** `g` in the colours of `pal`, painted once; `flip` as the mirror has it. */
+export function sheetOf(g, pal, flip) {
+  let by = sheets.get(g);
+  if (!by) sheets.set(g, by = new WeakMap());
+  let two = by.get(pal);
+  if (!two) by.set(pal, two = [null, null]);
+  const i = flip ? 1 : 0;
+  if (!two[i]) {
+    const w = Math.max(...g.map(row => row.length)), o = document.createElement('canvas');
+    o.width = w; o.height = g.length;
+    const q = o.getContext('2d');
+    g.forEach((row, r) => { for (let x = 0; x < row.length; x++) { const col = row[x] !== '.' && pal[row[x]]; if (col) { q.fillStyle = col; q.fillRect(flip ? w - 1 - x : x, r, 1, 1); } } });
+    two[i] = o;
+  }
+  return two[i];
+}
 export function grid(g, pal, left, top, tint) {
+  if (SHEETS.kept && !tint) { const o = sheetOf(g, pal, FL); lx.drawImage(o, FL ? 2 * CX - left - o.width : left, top); return; }
   for (let r = 0; r < g.length; r++) {
     const row = g[r];
     for (let i = 0; i < row.length; i++) {

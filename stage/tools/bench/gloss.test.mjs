@@ -40,6 +40,17 @@ mountStage(el()); playStage(true);
 check('the game has', () => { assert.equal(GLOSS.on, true); assert.equal(turned(() => glossFloor('og2', [man(left + 80)], 0)), 1); });
 check('a carpet gives nobody back', () => assert.equal(turned(() => glossFloor('og2', [man(carpet + 80)], 0)), 0));
 check('who sits, rides or is behind a door is not given back', () => { for (const k of ['sit', 'inElev', 'upstairs', 'wc']) assert.ok(!onFeet({ ...man(80), [k]: true }), k); assert.ok(!onFeet({ ...man(80), visible: false })); assert.ok(onFeet(man(80))); });
+check('the wall is copied off some ten times a second, and at once after a while away', () => {
+  const real = document.createElement; let copies = 0;
+  document.createElement = k => { const c = real(k), x = Object.create(c.getContext('2d')); x.drawImage = () => { copies++; }; c.getContext = () => x; return c; };
+  const at = t => { const before = copies; glossFloor('og5', [], t); return copies - before; };
+  try {
+    assert.equal(at(100), 1, 'not at the first look');
+    let n = 0; for (let i = 1; i <= 60; i++) n += at(100 + i / 60);
+    assert.ok(n >= 5 && n <= 12, `${n} in a second`);
+    assert.equal(at(140), 1, 'after a while away'); assert.equal(at(3), 1, 'after the clock was set back');
+  } finally { document.createElement = real; }
+});
 check('the glow leaves the canvas as it found it', () => {
   const ctx = { imageSmoothingEnabled: false, globalAlpha: 1, globalCompositeOperation: 'source-over', drawImage() {} };
   bloom(ctx, 640, 360, {}, [0, 0, 320, 180]);

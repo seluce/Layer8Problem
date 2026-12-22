@@ -52,7 +52,7 @@ const GAME = new URL('../../../src/', import.meta.url);
 const events = new Map();
 for (const pool of ['lunch', 'coffee', 'bossfights', 'reputation']) for (const e of (await import(new URL(`data/de/data_${pool}.js`, GAME)))[pool]) events.set(e.id, { pool, e });
 const open = id => { const { pool, e } = events.get(id); gameStage.event('open', id, { pool, char: e.char, loc: e.loc }); };
-/** A fresh morning at half past ten, nothing of the day's lines standing. */
+/** A fresh morning at ten, nothing of the day's lines standing. */
 const morning = () => { gameStage.startDay({ dayIndex: 3 }); jumpStage(150); run(2); };
 /** A day's line stands from now, and its deed is due at once. */
 const stand = (name, deed) => { MK.MARKS.today[name] = env.time; if (deed) { run(0.1); N.NOTICE.next[deed] = 0; } };
@@ -331,6 +331,8 @@ check('the stage takes the game\'s names for who stands with him, and nobody els
 });
 check('in passing they show what they think of him, or of his mood', () => {
   morning(); const was = told(), keep = { ...STANDING };
+  // ten o'clock may find him in the washroom or the lift
+  assert.ok(until(90, () => seen('mueller') && !CH.mueller.path.length), 'Müller never comes to rest');
   // whoever of the IT floor is at work and has a standing with him
   const o = CH[onFloor('og2').map(q => q.id).find(id => id !== 'mueller' && Object.values(REP_NAMES).includes(id))], m = seen('mueller'), at0 = { x: o.x, y: o.y };
   const shown = () => {

@@ -176,6 +176,9 @@ export function onLanguageChange(fn) {
     return () => listeners.delete(fn);
 }
 
+let wanted = null;      // the language of the last press
+let switching = null;   // the switch under way
+
 /**
  * Changes the language, on the running page.
  *
@@ -199,24 +202,37 @@ export function onLanguageChange(fn) {
  * setLanguage() throws, nothing has been swapped, and a reload starts the whole
  * ladder again from the stored choice - which is exactly what 6.0 did always.
  *
+ * One switch at a time, and the last press wins. A second press used to run
+ * alongside the first: on the same language it found the data already claimed
+ * and flipped the rune over the emptied tree, on the old one it returned at
+ * once, because `active` had not moved yet, and the page stayed in the
+ * language that was not asked for.
+ *
  * @param {string} lang
  */
-export async function switchLanguage(lang) {
-    if (!LANGUAGES.includes(lang) || lang === active) return;
+export function switchLanguage(lang) {
+    if (!LANGUAGES.includes(lang) || (!switching && lang === active)) return switching ?? Promise.resolve();
+    wanted = lang;
     try {
         localStorage.setItem(KEYS.language, lang);
     } catch { /* private mode: the switch still works for this session */ }
+    return switching ??= runSwitch().finally(() => { switching = null; });
+}
 
-    try {
-        await useLanguage(lang);
-    } catch (err) {
-        console.error(`Language "${lang}" could not be switched to live, reloading.`, err);
-        location.reload();
-        return;
+async function runSwitch() {
+    while (wanted !== active) {
+        const lang = wanted;
+        try {
+            await useLanguage(lang);
+        } catch (err) {
+            console.error(`Language "${lang}" could not be switched to live, reloading.`, err);
+            location.reload();
+            return;
+        }
     }
 
     applyStaticStrings();
-    for (const fn of listeners) fn(lang);
+    for (const fn of listeners) fn(active);
 }
 
 /**

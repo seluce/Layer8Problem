@@ -37,7 +37,7 @@ const down = (k, shoe) => { const g = LEGS[WALK[k]]; return g[9].includes(shoe) 
 // ---------- the frames ----------
 check('sixteen frames, each eleven rows of fourteen, in the legs\' own letters', () => {
   assert.equal(N, 16);
-  for (const name of [...WALK, 'stand', 'kick']) {
+  for (const name of [...WALK, 'stand', 'kick', 'tap', 'lift']) {
     const g = LEGS[name]; assert.ok(g, name); assert.equal(g.length, 11, name);
     for (const row of g) { assert.equal(row.length, 14, `${name}: ${row}`); assert.match(row, /^[.OPpKk]+$/, `${name}: ${row}`); }
   }

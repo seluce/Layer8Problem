@@ -1,7 +1,7 @@
 import { rng } from '../core/util.js';
 import { hooks } from '../core/hooks.js';
-import { WW, phase } from './world.js';
-import { BENCH, PLACES } from './places.js';
+import { phase } from './world.js';
+import { BENCH, OUTSIDE, PLACES } from './places.js';
 import { S, env } from './state.js';
 import { AWAY, CAB, HOME, HOUSE, STANDS, goHome, nextCall, onStream, planTo, stepHousePerson } from './offstage.js';
 import { EVERY, atLeisure, begin, chatTogether, heldNow, stepsFor } from './everyday.js';
@@ -41,7 +41,7 @@ const oneOf = list => list[Math.floor(goDice() * list.length)];
 
 /** A figure of its own, shaped as the house's people are. */
 export function goingFigure(look) {
-  return { id: look, x: WW + 16, y: 132, floor: 'eg', dir: -1, pose: 'idle', path: [], walkT: 0, blinkAt: 2, blink: 0, talk: 0, talkTo: 0, red: 0, prop: null, visible: false,
+  return { id: look, x: OUTSIDE.from, y: 132, floor: 'eg', dir: -1, pose: 'idle', path: [], walkT: 0, blinkAt: 2, blink: 0, talk: 0, talkTo: 0, red: 0, prop: null, visible: false,
     bob: 0, speed: 26, sit: false, lift: 0, emote: null, emoteT: 0, emoteAge: 1, emoteReal: false, plan: [], wait: 0, state: 'out', inCab: false, stairs: true };
 }
 export const POSTMAN = goingFigure('postman');
@@ -97,7 +97,7 @@ const whileOk = ok => ['do', p => { if (!ok()) p.plan.length = 0; }];
 
 // ---------- the parcel van ----------
 // It backs up to the door, its rear to the entrance, and drives off forward.
-export const VAN = { stop: 572, from: WW + 40, y: 166, in: 5.5, out: 4.5 };
+export const VAN = { stop: 572, get from() { return OUTSIDE.van; }, y: 166, in: 5.5, out: 4.5 };
 export const vanAt = v => {
   if (v.step === 'in') { const k = Math.min(1, v.t / VAN.in); return VAN.from + (VAN.stop - VAN.from) * (1 - (1 - k) ** 2); }
   if (v.step === 'out') { const k = Math.min(1, v.t / VAN.out); return VAN.stop + (VAN.from - VAN.stop) * k * k; }
@@ -268,7 +268,7 @@ function beginVisit(gabi) {
   // beside the desk, or for the boss on the carpet before his, which he sits behind
   const stand = host === 'wichtig' ? { x: PLACES.ceoCarpet.x - 18, y: PLACES.ceoCarpet.y } : { x: seat.x - 24, y: seat.y + 4 };
   const v = GOINGS.visit = { since: GOINGS.clock, host, look, gift, step: 'desk', talk: null, stand, end: false };
-  Object.assign(VISITOR, { id: look, floor: 'eg', x: WW + 16, y: 132, dir: -1, visible: true, state: 'free', prop: gift, pose: 'idle', sit: false, path: [], wait: 0,
+  Object.assign(VISITOR, { id: look, floor: 'eg', x: OUTSIDE.from, y: 132, dir: -1, visible: true, state: 'free', prop: gift, pose: 'idle', sit: false, path: [], wait: 0,
     plan: [['walk', 540, 134], ['walk', 466, 138], ['face', -1], ['do', () => { v.step = 'ask'; }], ['until', () => v.step !== 'ask' && v.step !== 'asking', 30]] });
   // Gabi has a word with them, and rings upstairs
   begin('gabi', 'visitor', [['until', () => v.step !== 'desk' || v.end, 40], whileOk(() => !v.end), ['face', 1], ['until', () => v.talk?.over || v.end, 10],
@@ -310,7 +310,7 @@ function leave(v) {
   if (v.step === 'gone') return;
   v.step = 'gone'; v.end = true;
   VISITOR.sit = false; VISITOR.prop = null; VISITOR.talk = 0;
-  VISITOR.plan = [['wait', 0.6], ...(VISITOR.floor === 'eg' ? [] : planTo(VISITOR, 'entrance').slice(0, -1)), ['walk', 540, 134], ['walk', WW + 24, 132], ['do', () => { GOINGS.visit = null; }], ['hide', 'out']];
+  VISITOR.plan = [['wait', 0.6], ...(VISITOR.floor === 'eg' ? [] : planTo(VISITOR, 'entrance').slice(0, -1)), ['walk', 540, 134], ['walk', OUTSIDE.to, 132], ['do', () => { GOINGS.visit = null; }], ['hide', 'out']];
 }
 
 // ---------- Egon and the pigeons ----------

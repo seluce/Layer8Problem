@@ -187,6 +187,13 @@ export const ST = 172, SKY_H = 64, GROUND_H = 30, SIDE = 64, SET_GAP = 96;
 export const FLOOR_Y = Object.fromEntries(FLOORS.map((f, i) => [f, (i - FLOORS.indexOf('og2')) * ST]));
 export const Y_TOP = 18 + FLOOR_Y.roof - SKY_H, Y_BOTTOM = 190 + FLOOR_Y.ug + GROUND_H;
 export const X_LEFT = -SIDE, X_RIGHT = WW + SIDE;
+/** Where people come from and go to over the car park, and the van's place out
+ *  there. The recorded days have them end just past the wall, in the middle of
+ *  lift B's steel frame, where the player saw them vanish (the operator,
+ *  22.12.2026); the game has them go on along the drive and out of the picture
+ *  (`throughTheGate`, src/embed.js). Read when a way is planned. */
+export const OUTSIDE = { home: WW + 20, from: WW + 16, to: WW + 24, van: WW + 40 };
+export const throughTheGate = () => Object.assign(OUTSIDE, { home: X_RIGHT + 16, from: X_RIGHT + 14, to: X_RIGHT + 16, van: X_RIGHT + 4 });
 // the street runs along the top of the basement
 export const STREET_Y = 18 + FLOOR_Y.ug;
 // the sets, each in a band of its own under the building, a storey tall

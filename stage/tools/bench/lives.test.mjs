@@ -216,6 +216,24 @@ check('a ritual of one or two weekdays with a window of half an hour or less kee
   assert.deepEqual(loose, []);
 });
 
+// a guest has no `keeps`: whoever a kept ritual counts on is named in its
+// `awaits`, and no errand of their round falls into it
+check('a ritual that keeps its person and asks a guest for an answer awaits them, and none of their rounds is due then', () => {
+  const bad = [];
+  let named = 0;
+  for (const l of Object.values(LIVES)) for (const r of l.rituals ?? []) {
+    const asked = new Set((JSON.stringify(typeof r.steps === 'function' ? r.steps(tools) : r.steps).match(/\["react","\w+"/g) ?? []).map(m => m.slice(10, -1)).filter(id => ROUNDS[id]));
+    if (r.keeps) for (const id of asked) if (!r.awaits?.includes(id)) bad.push(`${l.id}.${r.name} asks ${id} and does not await them`);
+    for (const id of r.awaits ?? []) {
+      named++;
+      if (!r.keeps || !asked.has(id)) bad.push(`${l.id}.${r.name} awaits ${id} for nothing`);
+      for (const q of ROUNDS[id]?.rounds ?? []) if ((!q.days || !r.days || q.days.some(d => r.days.includes(d))) && q.at > r.at[0] - 20 && q.at < r.at[1] + 10) bad.push(`${id} is on an errand at ${q.at}, ${l.id}.${r.name} is at ${r.at}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+  assert.ok(named >= 3, `only ${named} named`);
+});
+
 // ---------- the day, as the player watches it ----------
 // (--static stops here: the tables alone, in seconds instead of minutes)
 if (process.argv.includes('--static')) { console.log(failures ? `\n${failures} FAILED` : '\nall passed'); process.exit(failures ? 1 : 0); }
@@ -858,6 +876,42 @@ await part('an appointment', async () => {
   check('nobody coming past talks to somebody who keeps an appointment, nor turns them round', () => {
     assert.ok(beside > 200, `Müller stood beside her for ${beside} frames`);
     assert.deepEqual([turned, talked], [0, 0]);
+  });
+});
+
+// Whom a ritual awaits begins nothing of their own before it and answers
+// nobody else (`awaits`): the new man was asking Frau Elster something while
+// Chantal held up the one apple he reaches for
+await part('awaited', async () => {
+  const { GUEST_LIVES } = await import('../../src/lives/guests.js');
+  const { guestFigure } = await import('../../src/sim/guests.js');
+  const { awaitedBy, react } = await import('../../src/sim/lives.js');
+  const round = LIVES.chantal.rituals.find(r => r.name === 'feelgood'), life = GUEST_LIVES.newbie, was = [round.awaits, life.share];
+  const got = {};
+  life.share = 1;     // he would begin something whenever he may
+  for (const on of [true, false]) {
+    round.awaits = on ? ['newbie'] : [];
+    gameStage.startDay({ dayIndex: 2, career: CAREERS.fresh });
+    gameStage.values({ l: 20, a: 20, b: 20, rep: {} });
+    jumpStage(680 - env.time);
+    let began = 0, others = null, hers = null;
+    while (env.time < 689) { watchStage(null); watchStage({ who: 'chantal' }); run(6); }
+    began = LIFE.log.filter(([, id, name, t]) => id === 'newbie' && t >= 679 && life.habits.some(h => h.name === name)).length;
+    const g = guestFigure('newbie');
+    if (on) {
+      const by = awaitedBy('newbie');
+      others = react({ id: 'lena', floor: g.floor, x: g.x + 20 }, 'newbie', [['wait', 1]]);
+      hers = react({ id: 'chantal', floor: g.floor, x: g.x + 20 }, 'newbie', [['wait', 1]]);
+      got.by = by;
+    }
+    got[on] = { began, others, hers };
+  }
+  watchStage(null);
+  [round.awaits, life.share] = was;
+  check('whoever is awaited begins nothing before it and answers nobody but the one who waits', () => {
+    assert.equal(got.by, 'chantal');
+    assert.deepEqual(got.true, { began: 0, others: false, hers: true });
+    assert.ok(got.false.began > 0, 'and without it he begins something: the measure sees it');
   });
 });
 

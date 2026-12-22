@@ -856,6 +856,40 @@ pixels. The street is cut away where the painter put the wall, the pillars,
 the lamp and the reserved sign (`IN_FRONT`); `stage/tools/bench/lived.test.mjs`
 holds those numbers against `art/floors.js` and `art/furniture.js`.
 
+**Out past the car park.** Who comes from outside or goes home does it past
+the edge of the picture: the drive and its low wall go on beyond the last
+pillar (`art/building.js drive()`), and lift B's steel is drawn once more over
+whoever goes by behind it (`hoistFrame`, `render/house.js drawHoist`). The end
+of the way is `OUTSIDE` in `sim/places.js`; the game moves it out
+(`throughTheGate()`), the recorded days keep it just past the wall. A script
+sends somebody out with `@980,… hide`. `gate.test.mjs` plays three days for it.
+
+**What a picture costs.** Up to the audit before 8.0 every figure was painted
+pixel by pixel in every frame: 13,500 calls for a quiet office, 17,300 for the
+car park, at whatever rate the monitor asked. Now a sheet of a figure (a head,
+its hair, a torso) is painted once per palette and side and put down whole
+(`SHEETS`, `sheetOf()` in `stage/src/art/sprites.js`); the IT floor is painted
+only for a picture that shows it (`itFloor()` in `render/live.js`); a monitor
+over 75 Hz gets every second or fourth frame, and while nothing travels
+through the picture 60 Hz gets every second one (`PACE` in `core/frame.js`,
+`stageTravels()` in `embed.js`); and the wall in a shining floor is copied ten
+times a second (`STRIP` in `render/gloss.js`). All of it in the game only.
+`sheets.test.mjs` compares both ways of painting pixel by pixel, for everybody
+in every pose; `cost.test.mjs` counts the calls and the pictures.
+
+**How people show what they feel** (`stage/src/art/moods.js`). A script says
+`cheer`, `yell`, `cross`, `thumbs` ... and up to 8.0 that was one picture for
+everybody, so two angry people shook the same fist in step. Every such pose
+(`POSE_MOVES`) and every bubble or mood over idle hands (`MOOD_MOVES`) has
+several moves, each a function of the seconds since it began: where the hands
+go, and what the head, the feet and the legs do along with it. Everybody has
+their own favourites (`STYLE`), takes the next one the next time (`DONE`) and
+never the one somebody near them is making. `up` marks a move that needs legs,
+`free` one that needs both hands; sitters and people holding something get the
+others. Drawn only and in the game only (`MOODS.on`), without a die:
+`moods.test.mjs` holds the tables, `acts.test.mjs` looks at every pair in every
+scene.
+
 **Not My Department.** A poke the house answers (a sound came back) reports
 its floor to `engine_stage.stagePoked()`, which keeps the floors in
 `archive.pokedFloors` across days and machines; all eight (`STAGE_FLOORS`,

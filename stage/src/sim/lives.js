@@ -62,7 +62,7 @@ import { GUEST_LIVES } from '../lives/guests.js';
 //              in its place on the weekdays `days` has a list for, in the
 //              floor's own step words; an empty list leaves the line out
 // and every one of the rituals, habits, visits, trips and counter is
-//   { name, at, days, open, place, floor, w, again, where, keeps, steps }
+//   { name, at, days, open, place, floor, w, again, where, keeps, awaits, steps }
 // (`keeps` true, or t => whether the meeting is on: see keepsNow; `gathers`:
 // several meet at the place, each at a spot of their own, so nobody waits for
 // it to be free - Chantal's circle at the meeting table)
@@ -581,6 +581,19 @@ function startGuest(id, g, d, deed) {
   noteGuest(id, deed);
 }
 
+/** Who of the house counts on this guest to answer them (`awaits`, a list of
+ *  guests beside `keeps`), from KEEP_LEAD minutes before the ritual's window
+ *  until it is over: they begin nothing of their own and answer nobody else.
+ *  A guest has no `keeps`; the new man in controlling was asking Frau Elster
+ *  something when Chantal held up the one apple he reaches for. */
+export function awaitedBy(id) {
+  for (const [who, l] of Object.entries(LIVES)) for (const r of l.rituals ?? []) {
+    if (!r.awaits?.includes(id)) continue;
+    if (doingOf(who) === lifeKey(who, r.name) || (LIFE.done[`${who}:${r.name}`] === undefined && openNow(who, { ...r, at: [r.at[0] - KEEP_LEAD, r.at[1]] }))) return who;
+  }
+  return null;
+}
+
 /** Somebody near the guest answers: one of the house at leisure (begin, the
  *  everyday's own errand), or a guest at their place. Nobody near, nothing. */
 export function react(g, who, steps) {
@@ -589,6 +602,7 @@ export function react(g, who, steps) {
   if (ROUNDS[who]) {
     const o = guestFigure(who), d = TODAY[who];
     if (!guestAtHome(o, d) || o.floor !== g.floor || Math.abs(o.x - g.x) > NEAR) return false;
+    if ((awaitedBy(who) ?? g.id) !== g.id) return false;
     o.plan = [...deedSteps(o, o.floor, [face(o.x), ...steps])[0], homeAgain(o, d.home)];
     return true;
   }
@@ -610,7 +624,7 @@ function tickGuests() {
       const w = seen(m.who);
       return !!w && w.floor === g.floor && w.p.path.length > 0 && Math.abs(w.p.x - g.x) < (m.near ?? NEAR / 2);
     });
-    if (met) { startGuest(id, g, d, met); continue; }
+    if (met && !awaitedBy(id)) { startGuest(id, g, d, met); continue; }
     const k = `guest:${id}`;
     if (LIFE.clock < (LIFE.next[k] ?? 0)) continue;
     LIFE.next[k] = LIFE.clock + spell(...GUEST_ASK);
@@ -618,7 +632,7 @@ function tickGuests() {
     // has no way of finding it so, it is simply not done
     const r = (life.rituals ?? []).find(x => LIFE.done[`${id}:${x.name}`] === undefined && openNow(id, x) && guestRoom(x.place, g) && !blocks(x.place) && (!x.when || x.when(lifeTools)));
     if (r) { startGuest(id, g, d, r); continue; }
-    if (!life.habits || lifeDice() > (life.share ?? GUEST_SHARE)) continue;
+    if (!life.habits || lifeDice() > (life.share ?? GUEST_SHARE) || awaitedBy(id)) continue;
     const h = pick(id, life.habits.filter(x => openNow(id, x) && guestRoom(x.place, g) && !blocks(x.place) && (!x.when || x.when(lifeTools))));
     if (h) startGuest(id, g, d, h);
   }

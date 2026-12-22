@@ -202,7 +202,7 @@ export const ACTS_LUNCH = worded({
     m: 'l look/phone .2 idle/- r ... .1.6 again', line: { floor: 'eg', x: 640, y: 150 }, extras: { rider: 'courier@eg:622,152> idle/pizza *44' }, rider: '@664,152 ? l @620,154 r scratch .0.8 idle/pizza again',
     after: {
       0: { m: 'l yell .1 idle anger .1.4 look/phone .1 cross .2 again', rider: '@664,152 ? .1 l @624,152 ~thumbs .0.6 wave/- .2' },
-      1: { m: 'look/phone .0.6 ~cross:1 @760,130 idle/chocolate .0.6 drink/chocolate anger .1.6 idle/chocolate', rider: '.1 look/phone ? sad .1 off:900,152', line: { floor: 'eg', x: 640, y: 150 } },
+      1: { m: 'look/phone .0.6 ~cross:1 @760,130 idle/chocolate .0.6 drink/chocolate anger .1.6 idle/chocolate', rider: '.1 look/phone ? sad .1 off:980,152', line: { floor: 'eg', x: 640, y: 150 } },
       2: { line: null, m: 'off:540,132', extras: { me: 'mueller@eg:560,154> *44' }, me: '.1.6 @650,156 l ? .0.8 r @740,156 ! .0.4 idle/pizza sweat shiver', rider: '@770,152 l scratch .3 idle/pizza say:1 idle/- ~shrug', shots: ['eg:700,112,1.7+1.4'] }
     }
   },

@@ -13,7 +13,31 @@ export const SHINY = { og5: ['ceo'], og4: ['corridor'], og3: ['corridor'], og2: 
 // where the wall meets the floor, how far up it is given back, and how far
 // down the floor reaches
 const WALL_FOOT = 113, DEEP = 46, FLOOR_DEEP = 74;
-let strip = null, sx = null, fades = null;
+// What the wall gives back is copied off it ten times a second and not in every
+// picture: each copy has the whole canvas under it set aside first, and the
+// reflections were a fifth of what the stage costs (22.12.2026). Whoever
+// walks over the floor is given back in every picture, as before.
+export const STRIP = { every: 0.1 };
+const strips = new Map();
+
+function stripOf(key, a, w, t, dx, dy) {
+  let q = strips.get(key);
+  if (!q) {
+    const c = document.createElement('canvas'), x = c.getContext('2d'), fades = x.createLinearGradient(0, 0, 0, DEEP);
+    c.width = w; c.height = DEEP;
+    for (let k = 0; k <= 4; k++) fades.addColorStop(k / 4, `rgba(0,0,0,${(1 - k / 4) ** 1.3})`);
+    // each a little later than the last, so that they do not all fall into one picture
+    strips.set(key, q = { c, x, fades, at: -Infinity, every: STRIP.every * (1 + strips.size * 0.07) });
+  }
+  // not looked at for a while, or the clock set back: afresh at once
+  if (t - q.at < (STRIP.every && q.every) && t >= q.at) return q.c;
+  q.at = t;
+  q.x.setTransform(1, 0, 0, -1, 0, DEEP); q.x.globalCompositeOperation = 'copy';
+  q.x.drawImage(lx.canvas, a - dx, WALL_FOOT - DEEP + dy, w, DEEP, 0, 0, w, DEEP);
+  q.x.setTransform(1, 0, 0, 1, 0, 0); q.x.globalCompositeOperation = 'destination-in';
+  q.x.fillStyle = q.fades; q.x.fillRect(0, 0, w, DEEP);
+  return q.c;
+}
 
 /** The floor `f` as it has been painted so far, wall and furniture's backs,
  *  turned over onto its shining rooms, and `people` who stand there. `dx`,
@@ -23,13 +47,7 @@ export function glossFloor(f, people, t, dx = 0, dy = 0) {
   for (const [room, a, b] of drawnRooms(f)) {
     if (!SHINY[f]?.includes(room)) continue;
     const w = b - a;
-    if (!strip) { strip = document.createElement('canvas'); sx = strip.getContext('2d'); }
-    if (strip.width < w) { strip.width = w; strip.height = DEEP; fades = null; }
-    if (!fades) { fades = sx.createLinearGradient(0, 0, 0, DEEP); for (let k = 0; k <= 4; k++) fades.addColorStop(k / 4, `rgba(0,0,0,${(1 - k / 4) ** 1.3})`); }
-    sx.setTransform(1, 0, 0, -1, 0, DEEP); sx.globalCompositeOperation = 'copy';
-    sx.drawImage(lx.canvas, a - dx, WALL_FOOT - DEEP + dy, w, DEEP, 0, 0, w, DEEP);
-    sx.setTransform(1, 0, 0, 1, 0, 0); sx.globalCompositeOperation = 'destination-in';
-    sx.fillStyle = fades; sx.fillRect(0, 0, w, DEEP);
+    const strip = stripOf(`${f} ${room}`, a, w, t, dx, dy);
     lx.save(); lx.beginPath(); lx.rect(a, WALL_FOOT, w, FLOOR_DEEP); lx.clip();
     lx.globalAlpha = GLOSS.floor; lx.drawImage(strip, 0, 0, w, DEEP, a, WALL_FOOT, w, DEEP);
     lx.globalAlpha = GLOSS.floor * 1.1;

@@ -2,7 +2,7 @@ import { hooks } from '../core/hooks.js';
 import { onFresh } from '../core/fresh.js';
 import { rng } from '../core/util.js';
 import { WW } from './world.js';
-import { BENCH, LIFT_A, placeNamed, roomAt } from './places.js';
+import { BENCH, LIFT_A, OUTSIDE, placeNamed, roomAt } from './places.js';
 import { PEOPLE, env } from './state.js';
 import { inFront } from './ways.js';
 import { DAY, has } from '../week/calendar.js';
@@ -214,7 +214,7 @@ export function wayTo(g, floor, place) {
   const k = GUEST_IDS.indexOf(g.walkOn);
   return planTo({ id: g.id, floor, stairs: g.stairs }, place).map(st => (st[0] === 'walk' && st[1] === LIFT_A + 5 ? ['walk', st[1] + (k % 5 - 2) * 6, st[2] + (k % 3) * 3] : st));
 }
-export const leaveSteps = (g, floor) => wayTo(g, floor, 'entrance').concat([['walk', WW + 24, 132], ['hide', 'out']]);
+export const leaveSteps = (g, floor) => wayTo(g, floor, 'entrance').concat([['walk', OUTSIDE.to, 132], ['hide', 'out']]);
 /** A round from where the guest is: its stops, then home again or out. In
  *  the game a guest's own life may add something after one of the stops
  *  (hooks.guestRound, sim/lives.js): `{ after, steps }`, `after` the stop's
@@ -275,7 +275,7 @@ export const homeOf = (g, d) => (d?.home && g.waits) || d?.home || null;
 export function homeSteps(g, floor, home) { g.homeIs = home; return stopSteps(g, floor, homeStop(home), true); }
 
 export function comeIn(g) {
-  Object.assign(g, { floor: 'eg', x: WW + 16, y: 132, dir: -1, visible: true, state: 'free', round: true, sit: false, pose: 'idle', prop: ROUNDS[g.walkOn].carries || null,
+  Object.assign(g, { floor: 'eg', x: OUTSIDE.from, y: 132, dir: -1, visible: true, state: 'free', round: true, sit: false, pose: 'idle', prop: ROUNDS[g.walkOn].carries || null,
     path: [], plan: [], wait: 0, inCab: false, emote: null, talk: 0, behind: null });
 }
 export function vanish(g) { offTheLift(g); Object.assign(g, { round: false, state: 'out', plan: [], path: [], wait: 0, visible: true, talk: 0, emote: null, sit: false, pose: 'idle', prop: null, aside: false, behind: null }); }

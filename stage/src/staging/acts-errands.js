@@ -1060,9 +1060,9 @@ export const ACTS_ERRANDS = worded({
     line: { floor: 'eg', x: 800, y: 150, w: 100 }, extras: { u: 'rowdy@eg:800,152<' }, m: 'r look/phone ? .0.8 scratch/phone .0.6 again', u: 'chat/phone .0.5 l look .0.3 r look .0.3 chat/phone .0.4 again',
     nodes: { tech_joke: { m: 'r chat/phone note .0.6 cheer/phone .0.5 again', u: 'look/phone ? .0.6 scratch/phone .0.5 chat/phone .0.5 again' }, http_joke: { m: 'r chat/phone .0.6 cross/phone .0.6 again', u: 'look/phone anger .0.5 yell/phone .0.4 chat/phone .0.5 again' } },
     after: {
-      boring: { m: 'r push/phone .0.4 idle/- ~shrug .0.5 type', u: 'look/phone ! .0.5 ~shrug/phone .0.4 r *22 @870,154 hide' },
-      confused: { m: 'r look/phone .0.6 cheer/phone .0.6 sleep heart', u: 'look/phone ! .0.5 shiver/phone sweat .0.3 r *70 @890,154 hide' },
-      block: { m: 'r type/- .0.6 ~point .0.4 push/phone .0.4 cross/- heart', u: 'look/phone ! .0.4 l look .0.2 r look .0.2 *70 @890,154 hide' }
+      boring: { m: 'r push/phone .0.4 idle/- ~shrug .0.5 type', u: 'look/phone ! .0.5 ~shrug/phone .0.4 r *22 @980,154 hide' },
+      confused: { m: 'r look/phone .0.6 cheer/phone .0.6 sleep heart', u: 'look/phone ! .0.5 shiver/phone sweat .0.3 r *70 @980,154 hide' },
+      block: { m: 'r type/- .0.6 ~point .0.4 push/phone .0.4 cross/- heart', u: 'look/phone ! .0.4 l look .0.2 r look .0.2 *70 @980,154 hide' }
     }
   },
   sq_ebay_1: {
@@ -1140,8 +1140,8 @@ export const ACTS_ERRANDS = worded({
     line: { floor: 'eg', x: 890, y: 150, w: 100 }, extras: { c: 'courier@eg:880,152> idle/bag' }, things: ['bintall@eg:884,146,147', 'bintall@eg:898,146,146'], m: 'r look ! .0.6 ~point .0.4 chat/phone .0.5 again', c: 'l look ? .0.5 r look/bag .0.4 phone/phone .0.5 idle/bag again',
     nodes: { directions: { m: 'r ~point .0.4 yell/phone .0.4 ~point .0.4 chat/phone sweat .0.4 again', c: 'look/bag ? .0.4 ~shrug/bag .0.4 r push/bag .0.4 look/- .0.4 loop scratch .0.6 look .0.5 again', things: ['bintall@eg:884,146,147', 'bintall@eg:898,146,146', 'bag@eg:884,113,148+1.4'] } },
     after: {
-      run: { line: null, holds: 11, shots: ['eg:860,116,1.8+1.8-11'], extras: { me: 'mueller@eg:760,154> hidden *66' }, m: 'push/phone .0.2 *60 @700,134 hide', me: '.1.6 back @858,154 wash sweat .0.8 show/bag .0.4 heart drink/doener .0.6', c: 'look/bag .2.8 ! push/bag .0.5 idle/- ~thumbs .0.3 r *36 @934,154 hide' },
-      too_late: { line: null, holds: 11, shots: ['eg:880,116,1.8+1.8-11'], things: ['bintall@eg:884,146,147', 'bintall@eg:898,146,146', 'bag@eg:884,113,148', thing('rat', 'eg', 880, 146, { depth: 149, way: [[2.4, 840], [3.6, 886]] })], extras: { me: 'mueller@eg:780,154> hidden *50' }, m: 'push/phone .0.2 *60 @700,134 hide', me: '.1.8 back @852,154 look ! .0.8 sleep sad .0.6 again', c: 'r *40 @934,154 hide' }
+      run: { line: null, holds: 11, shots: ['eg:860,116,1.8+1.8-11'], extras: { me: 'mueller@eg:760,154> hidden *66' }, m: 'push/phone .0.2 *60 @700,134 hide', me: '.1.6 back @858,154 wash sweat .0.8 show/bag .0.4 heart drink/doener .0.6', c: 'look/bag .2.8 ! push/bag .0.5 idle/- ~thumbs .0.3 r *36 @980,154 hide' },
+      too_late: { line: null, holds: 11, shots: ['eg:880,116,1.8+1.8-11'], things: ['bintall@eg:884,146,147', 'bintall@eg:898,146,146', 'bag@eg:884,113,148', thing('rat', 'eg', 880, 146, { depth: 149, way: [[2.4, 840], [3.6, 886]] })], extras: { me: 'mueller@eg:780,154> hidden *50' }, m: 'push/phone .0.2 *60 @700,134 hide', me: '.1.8 back @852,154 look ! .0.8 sleep sad .0.6 again', c: 'r *40 @980,154 hide' }
     }
   },
   sq_ai_sad: {

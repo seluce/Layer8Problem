@@ -21,7 +21,7 @@ globalThis.requestAnimationFrame = () => 1;
 globalThis.cancelAnimationFrame = noop;
 
 const { env } = await import('../../src/sim/state.js');
-const { PLACES } = await import('../../src/sim/places.js');
+const { PLACES, X_RIGHT } = await import('../../src/sim/places.js');
 const { drawInto } = await import('../../src/art/sprites.js');
 const L = await import('../../src/art/lived.js');
 const S = await import('../../src/render/street.js');
@@ -63,7 +63,12 @@ check('the game has', () => assert.equal(L.LIVED.on, true));
 check('the street stands where the painter left the car park open', () => {
   // the wall over the street and the car park's span (art/floors.js eg)
   assert.match(floorsSrc, new RegExp(`\\['parking', ${S.STREET.x0}, WW, 'open'\\]`), 'the car park moved: STREET.x0');
-  assert.match(floorsSrc, new RegExp(`R\\(${S.STREET.x0}, ${S.STREET.wall}, ${S.STREET.x1 - S.STREET.x0}, 8,`), 'the wall over the street moved');
+  assert.match(floorsSrc, new RegExp(`R\\(${S.STREET.x0}, ${S.STREET.wall}, ${900 - S.STREET.x0}, 8,`), 'the wall over the street moved');
+  // and on past the last pillar to the edge of the picture (art/building.js drive)
+  assert.equal(S.STREET.x1, X_RIGHT);
+  const house = readFileSync(new URL('../../src/art/building.js', import.meta.url), 'utf-8');
+  assert.match(house, new RegExp(`H\\(WW, at\\(${S.STREET.wall}\\), w, 8,`), 'the wall ends with the car park');
+  assert.match(house, /for \(const x of \[-6, WW\]\) \{ const tall = f === 'eg' && x === WW \? G\.foot - 18 : ST; H\(x, worldY\(f, 18\), 6, tall,/, 'the corner of the house is painted some other way');
   const pillars = floorsSrc.match(/for \(const x of \[([\d, ]+)\]\) pillar\(x\); streetLamp\((\d+)\)/);
   assert.ok(pillars, 'the pillars and the lamp are painted some other way now');
   const [p1, p2] = pillars[1].split(',').map(Number), lamp = Number(pillars[2]);
@@ -71,10 +76,10 @@ check('the street stands where the painter left the car park open', () => {
   assert.match(furnSrc, /export function pillar\(x\) \{ R\(x, 44, 12, 77,/);
   assert.match(furnSrc, /export function streetLamp\(x\) \{ R\(x, 54, 2, 67, '#4b5260'\); R\(x - 6, 52, 10, 3,/);
   assert.match(floorsSrc, /box\(P\.parkingCeo\.x - 18, 92, 26, 10, '#f4f4ef'\)/, 'the reserved sign moved');
-  const want = [[p1, 44, 12, 77], [p2, 44, 12, 77], [lamp - 6, 52, 10, 3], [lamp, 55, 2, 66], [PLACES.parkingCeo.x - 18, 92, 26, 10]];
+  const want = [[p1, 44, 12, 77], [p2, 44, 12, 77], [900, 44, 6, 77], [lamp - 6, 52, 10, 3], [lamp, 55, 2, 66], [PLACES.parkingCeo.x - 18, 92, 26, 10]];
   assert.deepEqual(S.IN_FRONT, want, 'what stands in front of the street is not where it is painted');
 });
-check('the cut-out leaves the wall and all four in front', () => {
+check('the cut-out leaves the wall and all of them in front', () => {
   let p = null; for (let t = 0; t < 600 && !p; t += 0.5) if (S.passers(t).length) p = t;
   assert.notEqual(p, null, 'nobody went by in ten minutes');
   drawInto(ctx); drawn.rects = []; drawn.clips = 0;

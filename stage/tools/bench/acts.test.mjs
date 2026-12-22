@@ -33,6 +33,8 @@ const { SCENE } = await import('../../src/sim/scene.js');
 const { WALKERS, WALKONS } = await import('../../src/sim/walkons.js');
 const { FLOORS, PLACES, PLACE_ROWS, SETS, isSet, worldY } = await import('../../src/sim/places.js');
 const { WW } = await import('../../src/sim/world.js');
+const { OUTSIDE, X_RIGHT } = await import('../../src/sim/places.js');
+const { NEAR, movesNow } = await import('../../src/art/moods.js');
 const { BOX } = await import('../../src/week/calendar.js');
 const { hooks } = await import('../../src/core/hooks.js');
 const { GESTURES, REACT_KINDS } = await import('../../src/sim/reactions.js');
@@ -147,9 +149,15 @@ check('a script names where it plays: a place with one spot, not a row of them',
   assert.deepEqual(rows.map(([id]) => id), []);
 });
 
+check('whoever a script sends out past the car park goes out of the picture and is gone', () => {
+  const bad = [];
+  for (const { at, st, who, p } of steps) if (st[0] === 'to' && st[1] > WW - 10) { const list = p.play[who], next = list[list.indexOf(st) + 1]; if (st[1] < X_RIGHT + 14 || next?.[0] !== 'hide') bad.push(`${at} ${st} ${next}`); }
+  assert.deepEqual(bad, []);
+});
+
 console.log('\nPlayed from beginning to end');
 const open = id => { const { pool, e } = events.get(id); gameStage.event('open', id, { pool, char: e.char, loc: e.loc }); };
-const lost = [], jumps = [], errors = [], stuck = [], unseen = [], absent = [];
+const lost = [], jumps = [], errors = [], stuck = [], unseen = [], absent = [], same = [], flicker = [];
 /** Looked for from one shot of a scene to the next: what stands on a floor
  *  the camera visits has to be in one of its pictures. */
 const TALL = { boxes: 40, pizzas: 24, rat: 4, puddle: 3, drip: 10, snippets: 20, wallhole: -18 };
@@ -173,14 +181,24 @@ function picture(what, secs, part) {
 }
 const all = () => [...ACT.players.filter(p => p.p.visible).map(p => [p.id, p.p, p.floor])];
 function watch(what) {
-  const last = new Map();
+  const last = new Map(), begun = new Map(); let had = new Map();
   return () => {
     for (const [id, p, floor] of all()) {
-      if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || p.x < 10 || p.x > (SETS[floor]?.w ?? WW) - 10 || p.y < 100 || p.y > 186) lost.push(`${what} ${id} ${Math.round(p.x)}/${Math.round(p.y)}`);
+      if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || p.x < 10 || p.x > (floor === 'eg' ? OUTSIDE.to + 2 : (SETS[floor]?.w ?? WW) - 10) || p.y < 100 || p.y > 186) lost.push(`${what} ${id} ${Math.round(p.x)}/${Math.round(p.y)}`);
       const q = last.get(id);
       if (q && Math.abs(p.x - q) > p.speed * 0.05 + 1.5) jumps.push(`${what} ${id} ${Math.round(q)} -> ${Math.round(p.x)}`);
       last.set(id, p.x);
     }
+    // two beside each other who feel the same do not do the same (src/art/moods.js)
+    const now = movesNow(), at = Math.max(...now.map(([, d]) => d.seen));
+    // and nobody begins anew in every picture, as somebody made up for the drawing did
+    // (told apart by figure: two investors in one scene go by one name)
+    const on = now.filter(([, d]) => d.seen === at), anew = new Map();
+    for (const [p, d] of on) if (had.get(p) !== d.since) anew.set(`${p.id ?? p}@${d.floor}`, d.kind);
+    for (const id of begun.keys()) if (!anew.has(id)) begun.delete(id);
+    for (const [id, kind] of anew) { const n = (begun.get(id) ?? 0) + 1; begun.set(id, n); if (n === 4) flicker.push(`${what} ${id} ${kind}`); }
+    had = new Map(on.map(([p, d]) => [p, d.since]));
+    for (const [i, [p, d]] of now.entries()) for (const [q, o] of now.slice(i + 1)) if (d.seen === at && o.seen === at && d.move === o.move && d.floor === o.floor && Math.abs(d.x - o.x) < NEAR * 0.6) { const said = `${what} ${p.id ?? p} ${q.id ?? q} ${d.kind}/${d.name} ${Math.round(Math.abs(d.x - o.x))}`; if (!same.includes(said)) same.push(said); }
     for (const floor of FLOORS) for (const th of actThings(floor)) if (!Number.isFinite(thingX(th))) lost.push(`${what} ${th.k}`);
   };
 }
@@ -193,7 +211,7 @@ function ways(id, row) {
   walk(e.startNode ?? 'root', []);
   return out;
 }
-const played = new Set(), found = { lost, jumps, errors, stuck, unseen, absent };
+const played = new Set(), found = { lost, jumps, errors, stuck, unseen, absent, same, flicker };
 const only = process.argv[2]?.startsWith('--') ? '' : process.argv[2] ?? '';
 function playShare([nr, of]) {
 for (const [i, [id, row]] of lines.filter(([n]) => new RegExp(`^(${only})`).test(n)).filter((l, i) => i % of === nr).entries()) {
@@ -227,6 +245,8 @@ check('nobody leaves the house, or the ground', () => assert.deepEqual([...new S
 check('nobody jumps from one place to another in sight', () => assert.deepEqual([...new Set(jumps)].slice(0, 12), []));
 check('what is played is in the picture: every thing and everybody brought in, opening and answer', () => assert.deepEqual([...new Set(unseen)], []));
 check('whoever a part has steps for is there by then, on every way through a chain', () => assert.deepEqual([...new Set(absent)], []));
+check('two beside each other who feel the same show it in ways of their own', () => assert.deepEqual([...new Set(same)].slice(0, 20), []));
+check('and nobody begins theirs anew in every picture', () => assert.deepEqual([[...new Set(flicker)].length, [...new Set(flicker)].slice(0, 20)], [0, []]));
 check('every act ends with its scene', () => assert.deepEqual(stuck, []));
 
 console.log('\nWhat a scene leaves behind');

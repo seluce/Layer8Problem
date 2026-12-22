@@ -20,7 +20,7 @@ import { drawItem, layerPlate, lrect, tellScreens } from '../art/furniture.js';
 import { STAFF, drawGalaOver, drawGalaUnder, galaItems, galaLampOn, galaLights } from '../art/gala.js';
 import { RACK_X, STOREYS } from '../art/floors.js';
 import { houseScreen } from '../art/screens.js';
-import { GLASS, HOIST, house } from '../art/building.js';
+import { GLASS, HOIST, hoistFrame, house } from '../art/building.js';
 import { mopItems, wetItems } from '../art/wet.js';
 import { mopView } from '../sim/mopping.js';
 import { gonePieces, markItems, replacedPieces } from './marks.js';
@@ -103,7 +103,7 @@ export function drawFloorLive(f, t) {
   const open = cabFloor() === f ? CAB.open : 0;
   if (open > 0) {
     lrect(318, 64, 30, 48, '#ddd5b9'); lrect(318, 64, 30, 3, '#f4efd8'); lrect(320, 92, 26, 1, '#9aa3ad'); lrect(318, 108, 30, 4, '#8a8f99');
-    CAB.riders.forEach((r, i) => drawChar({ ...r.p, x: 328 + (i % 3) * 5, y: 106, visible: true, path: [], sit: false, dir: 1 }, t));
+    CAB.riders.forEach((r, i) => drawChar({ ...r.p, self: r.p, x: 328 + (i % 3) * 5, y: 106, visible: true, path: [], sit: false, dir: 1 }, t));
   }
   const w = Math.round(15 * (1 - open));
   if (w > 0) { lrect(318, 64, w, 48, '#b3bcc6'); lrect(318 + w - 1, 64, 1, 48, '#8f99a4'); lrect(348 - w, 64, w, 48, '#b3bcc6'); lrect(348 - w, 64, 1, 48, '#8f99a4'); }
@@ -251,11 +251,13 @@ export function drawShaft(shown) {
 }
 
 // lift B's cage on its rails, outside the east wall
-export function drawHoist() {
+export function drawHoist(shown = FLOORS, right = X_RIGHT) {
+  // whoever goes by down at the street goes by behind its steel
+  if (shown.includes('eg') && right > HOIST.x0) hoistFrame(lrect, worldY('eg', 44), worldY('eg', 186));
   const y = cabTop(HOIST_CAGE.pos) + 48;
   lrect(HOIST.x0 + 3, y - 46, HOIST.x1 - HOIST.x0 - 6, 46, '#1c1f2b');
   lrect(HOIST.x0 + 4, y - 45, HOIST.x1 - HOIST.x0 - 8, 44, '#3a404c');
-  for (const r of HOIST_CAGE.riders) drawChar({ ...r, x: (HOIST.x0 + HOIST.x1) / 2, y: y - 2, visible: true, path: [], sit: false }, 0);
+  for (const r of HOIST_CAGE.riders) drawChar({ ...r, self: r, x: (HOIST.x0 + HOIST.x1) / 2, y: y - 2, visible: true, path: [], sit: false }, 0);
   for (let x = HOIST.x0 + 6; x < HOIST.x1 - 4; x += 4) lrect(x, y - 45, 1, 44, '#c9a227');
   lrect(HOIST.x0 + 4, y - 3, HOIST.x1 - HOIST.x0 - 8, 3, '#8a929c');
 }
@@ -276,7 +278,7 @@ export function drawWorld(t, v) {
   }
   wctx.setTransform(1, 0, 0, 1, -X_LEFT, -Y_TOP);
   drawShaft(shown);
-  drawHoist();
+  drawHoist(shown, v.x0 + v.vw);
   // the rain beside the house and above it, where nothing stands in front
   if (WEATHER.now === 'rain' && RAIN_SHOW.falls) {
     const roofTop = worldY('roof', 18);

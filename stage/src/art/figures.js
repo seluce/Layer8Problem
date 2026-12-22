@@ -3,6 +3,7 @@ import { strideSoFar } from '../core/stride.js';
 import { CX, FL, HAIR, HAIRBACK, HEAD, HOOD, INK, LEGS, PAL, SKIRT, TORSO, WALK, grid, lx, mirror, mix, put } from './sprites.js';
 import { PLACES } from '../sim/places.js';
 import { IN_HAND, pin } from './inhand.js';
+import { AT_EASE, moveOf } from './moods.js';
 import { MOVE } from '../core/moves.js';
 
 // ---------- the rest of the cast ----------
@@ -174,7 +175,20 @@ export const bareSeat = c => (c.sit && BARE_SEATS.find(({ place }) => {
 })) || null;
 /** Seconds since the gesture began, for the moves that are timed from it. */
 export const since = (c, t) => Math.max(0, t - (c.gestAt ?? t));
+/** On a chair no arm hangs: straight down it ended below the seat, a hand
+ *  dangling under the chair (the operator, 22.12.2026). It rests in the lap. */
+export const LAP = [4, 7];
+const HANGS = 8;
 export function armsFor(c, t, moving) {
+  const arms = armsOf(c, t, moving);
+  return moving ? arms : seated(c, arms);
+}
+function seated(c, arms) {
+  if (!c.sit || c.ground) return arms;
+  const rest = h => (h && h[1] >= HANGS ? LAP : h);
+  return { ...arms, front: rest(arms.front), back: rest(arms.back) };
+}
+function armsOf(c, t, moving) {
   if (moving) {
     // along the corridor with the eyes on the phone
     if (c.reads) return { front: [8, -5 + (Math.floor(t * 3) % 5 === 0 ? 1 : 0)], back: [HANG[0] - ARM_SWING[walkFrame(c)], HANG[1]], prop: 'phone' };
@@ -270,9 +284,9 @@ export function armsFor(c, t, moving) {
     case 'jolt': return { front: [8, -11], elbow: [7, -4], back: [-5, -11] };
     case 'clutch': return { front: [-7, 5], elbow: [-6, 0], back: FAR_HANG };
     // seated, the hands rest in the lap; what is pressed to the body stays there
-    default: if (PRESSED[held]) return { ...PRESSED[held], back: c.sit ? [4, 7] : FAR_HANG, prop: held };
+    default: if (PRESSED[held]) return { ...PRESSED[held], back: c.sit ? LAP : FAR_HANG, prop: held };
       if (bare && !held && poseOf(c) === 'idle') return { front: [3, 7], back: [4, 7], prop: bare.prop };
-      return { front: held ? [3, 7] : c.sit ? [4, 7] : HANG, back: c.sit ? [4, 7] : FAR_HANG, prop: held };
+      return { front: held ? [3, 7] : c.sit ? LAP : HANG, back: c.sit ? LAP : FAR_HANG, prop: held };
   }
 }
 
@@ -322,23 +336,27 @@ export const SLEEVE_LIGHT = 0.12, SLEEVE_SHADOW = 0.65;
 /** `under(x, y)` is the colour of the body beneath a pixel, or null where
  *  there is room or the body's own outline; the far arm, behind everything,
  *  goes without and is ringed in ink. */
-// a pixel as one whole number, which a Set finds far quicker than an "x,y"
-// string: every figure's near arm was a few hundred of those a frame
-const pixelKey = (x, y) => (x + 32768) * 65536 + (y + 32768);
+// (the pixels round a sleeve are marked in one table kept for all of them: a
+// Set of them, made anew for every arm, was a fifth of a figure's time)
+const SLEEVE = new Uint8Array(48 * 48);
 export function arm(sx, sy, hx, hy, col, skin, under = null, elbow = null) {
   const pts = armPoints(sx, sy, hx, hy, elbow), n = pts.length - 1;
   if (!under) for (const [x, y] of pts) put(x - 1, y - 1, 4, 4, INK);
   else {
-    const fill = new Set(), edge = new Map();
-    for (const [x, y] of pts) for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) fill.add(pixelKey(x + i, y + j));
+    // the sleeve's own pixels, then those round it: 1 inside, 2 at the edge, 4 on the lee side
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [x, y] of pts) { x0 = Math.min(x0, x - 1); y0 = Math.min(y0, y - 1); x1 = Math.max(x1, x + 3); y1 = Math.max(y1, y + 3); }
+    const w = x1 - x0, h = y1 - y0, on = w * h <= SLEEVE.length ? SLEEVE.fill(0, 0, w * h) : new Uint8Array(w * h);
+    for (const [x, y] of pts) for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) on[(y + j - y0) * w + x + i - x0] = 1;
     for (const [x, y] of pts) for (let i = -1; i < 3; i++) for (let j = -1; j < 3; j++) {
-      const k = pixelKey(x + i, y + j);
-      if (!fill.has(k)) edge.set(k, [x + i, y + j, edge.get(k)?.[2] || i < 0 || j > 1]);
+      const k = (y + j - y0) * w + x + i - x0;
+      if (on[k] !== 1) on[k] |= i < 0 || j > 1 ? 6 : 2;
     }
-    for (const [ex, ey, lee] of edge.values()) {
-      const c = under(ex, ey);
+    for (let k = 0; k < w * h; k++) {
+      if (on[k] < 2) continue;
+      const ex = x0 + k % w, ey = y0 + Math.floor(k / w), c = under(ex, ey);
       if (!c) put(ex, ey, 1, 1, INK);
-      else if (lee) put(ex, ey, 1, 1, mix(c, INK, SLEEVE_SHADOW));
+      else if (on[k] & 4) put(ex, ey, 1, 1, mix(c, INK, SLEEVE_SHADOW));
     }
   }
   pts.forEach(([x, y], i) => put(x, y, 2, 2, i >= n - 1 ? skin : col));
@@ -712,9 +730,22 @@ function lowArms(low, arms, c, t, sh, Y) {
     const b = pose === 'shiver' ? Math.round(Math.sin(t * 24)) : 0;
     return { ...arms, front: [8 + b, 2], back: [7 - b, 3], elbow: null };
   }
-  const out = { ...arms };
-  for (const k of ['front', 'back']) if (out[k] && sh + out[k][1] > Y - 3) out[k] = [out[k][0] + 1, Y - 3 - sh];
+  // flat on the floor a hand rests on it, a pixel in the ink; the others keep theirs above it
+  const out = { ...arms }, floor = low === 'flat' ? Y - 2 : Y - 3;
+  for (const k of ['front', 'back']) if (out[k] && sh + out[k][1] > floor) out[k] = [out[k][0] + 1, floor - sh];
   return out;
+}
+/** The moods that last a whole scene and show in the hands as well. */
+const MOOD_HANDS = { sad: 'sad', anger: 'anger', fed: '...' };
+/** The arms of a figure that stands or sits, in its own way of doing it
+ *  (art/moods.js): `move` carries what else of the body goes along. */
+function movedArms(c, t) {
+  const base = armsFor(c, t, false), pose = poseOf(c), held = scriptedProp(c) || (base.prop !== 'thumb' && base.prop) || null;
+  const mood = AT_EASE.has(pose) && held ? null : c.emote ?? MOOD_HANDS[c.mood] ?? null;
+  const m = moveOf(c, t, { pose, mood, held, sits: !!c.sit });
+  if (!m) return [base, null];
+  const move = m.move.at(m.s);
+  return [seated(c, { ...base, elbow: null, at: null, front: move.front, back: move.back, ...(move.elbow && { elbow: move.elbow }), ...(m.move.prop && { prop: m.move.prop }) }), move];
 }
 export function drawChar(c, t) {
   // behind the toilet door (sim/everyday.js) nobody is seen
@@ -726,18 +757,19 @@ export function drawChar(c, t) {
   const frame = treads ? Math.floor(t * 11) % WALK.length : stepsStiff(c) ? stiffFrame(c) : walkFrame(c);
   // down on the floor (sim/acts.js), and how
   const low = lowOf(c), ground = !!low, crawls = low === 'crawl', sitDrop = ground ? DROP[low] : c.sit ? 3 : 0;
+  const [arms0, move] = moving || low ? [armsFor(c, t, moving && !treads), null] : movedArms(c, t), stands = move && !c.sit;
   // `feet` is the ground they stand on; the body above them sinks with the step
-  const feet = y - Math.round(c.lift || 0) + Math.round(c.bob) - (c.pose === 'dance' && !moving && Math.abs(Math.sin(t * DANCE_BEAT)) > 0.6 ? 1 : 0), Y = feet + (moving && !c.sit ? WALK_SINK[frame] : 0);
-  mirror(x, c.dir < 0);
+  const feet = y - (stands && move.hop || 0) - Math.round(c.lift || 0) + Math.round(c.bob) - (c.pose === 'dance' && !moving && Math.abs(Math.sin(t * DANCE_BEAT)) > 0.6 ? 1 : 0), Y = feet + (moving && !c.sit ? WALK_SINK[frame] : 0);
+  mirror(x, (c.dir < 0) !== !!(stands && move.turn));
   // the skin reddens with anger; a trace line can give it a tone of its own
   // (toner on Frau Elster, render/marks.js), which anger then covers
   const tone = hooks.skinTone?.(c);
   const tint = c.red > 0.05 ? (ch, col) => (ch === 'S' || ch === 's') ? mix(col, '#e0533d', Math.min(1, c.red) * 0.6) : col
     : tone ? (ch, col) => (ch === 'S' || ch === 's') ? mix(col, tone[0], tone[1]) : col : null;
   const skin = tint ? tint('S', pal.S) : pal.S;
-  const U = Y + sitDrop;
+  const U = Y + sitDrop + (stands && move.sink || 0);
   const near = x + SHOULDER.near, far = x + SHOULDER.far, sh = crawls ? Y - 11 : U + SHOULDER.y;
-  const arms = low && low !== 'flat' ? lowArms(low, armsFor(c, t, moving && !treads), c, t, sh, Y) : armsFor(c, t, moving && !treads);
+  const arms = low ? lowArms(low, arms0, c, t, sh, Y) : arms0;
   if ((!c.sit || ground) && !c.lift) shadow(x, y);
   const hand = c.hands || skin;
   if (arms.back) arm(far, sh, far + arms.back[0], sh + arms.back[1], pal.armF, hand);
@@ -752,7 +784,7 @@ export function drawChar(c, t) {
     put(x + 4, Y - 8, 4, 8, INK); put(x + 5, Y - 7, 2, 6, pal.P);
     put(x + 4, Y - 2, 6, 3, INK); put(x + 5, Y - 1, 4, 1, pal.K);
   }
-  const legs = c.sit ? null : moving ? LEGS[WALK[frame]] : poseOf(c) === 'kick' ? LEGS.kick : LEGS.stand;
+  const legs = c.sit ? null : moving ? LEGS[WALK[frame]] : poseOf(c) === 'kick' ? LEGS.kick : LEGS[move?.legs] ?? LEGS.stand;
   if (legs) grid(legs, pal, x - 7, feet - 11);
   // where the legs are this frame, for what is worn on them (a wrapped ankle,
   // render/marks.js): the grid as drawn, or the near shin of a sitter
@@ -773,7 +805,7 @@ export function drawChar(c, t) {
     put(x + 2, U - 11, 5, 5, INK); put(x + 3, U - 10, 3, 3, '#4a311d'); put(x + 4, U - 14, 2, 3, INK); put(x + 4, U - 13, 1, 2, '#d94141');
   }
   const bow = c.gait === 'bent' && !c.sit && !low ? BOW : null, down = c.pose === 'sleep' ? 4 : bow ? bow.down : 0, fwd = c.pose === 'sleep' ? 2 : bow ? bow.fwd : 0;
-  const hl = x - 7 + fwd + (crawls ? 6 : 0), ht = (crawls ? Y - 25 : U - 33) + down + (c.pose === 'nod' && Math.sin(t * DANCE_BEAT) > 0 ? 1 : 0);
+  const hl = x - 7 + fwd + (crawls ? 6 : 0) + (move?.head?.[0] ?? 0), ht = (crawls ? Y - 25 : U - 33) + down + (move?.head?.[1] ?? 0) + (c.pose === 'nod' && !move && Math.sin(t * DANCE_BEAT) > 0 ? 1 : 0);
   grid(HEAD, pal, hl, ht, tint);
   const h = HAIR[c.id];
   if (h) grid(h.g, pal, hl + h.ox, ht + (h.oy || 0));

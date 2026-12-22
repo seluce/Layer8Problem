@@ -1,8 +1,7 @@
 import { hooks } from '../core/hooks.js';
 import { rng } from '../core/util.js';
 import { countStride, endStride } from '../core/stride.js';
-import { WW } from './world.js';
-import { CANTEEN_SEATS, FLOORS, LIFT_A, STAIRWELL, placeNamed } from './places.js';
+import { CANTEEN_SEATS, FLOORS, LIFT_A, OUTSIDE, STAIRWELL, placeNamed } from './places.js';
 import { CH, env } from './state.js';
 import { blocksOn, inFront, onWay } from './ways.js';
 import { elevBroken } from '../week/calendar.js';
@@ -64,7 +63,7 @@ export const EXTRA_IDS = ['lena', 'koch', 'torben', 'tobias', 'clerk1', 'clerk2'
 
 // a person of the house: the fields drawChar reads, nothing from mk()
 export function housePerson(id) {
-  return { id, x: WW + 20, y: 132, floor: 'eg', dir: -1, pose: 'idle', path: [], walkT: 0, blinkAt: 1 + houseRng() * 3, blink: 0, talk: 0, red: 0, prop: null,
+  return { id, x: OUTSIDE.home, y: 132, floor: 'eg', dir: -1, pose: 'idle', path: [], walkT: 0, blinkAt: 1 + houseRng() * 3, blink: 0, talk: 0, red: 0, prop: null,
     visible: false, bob: 0, speed: 26, sit: false, lift: 0, emote: null, emoteT: 0, emoteAge: 0, plan: [], wait: 0, state: 'out', lunchDone: false, extra: EXTRA_IDS.includes(id) };
 }
 export const HOUSE = Object.fromEntries([...Object.keys(CH).filter(id => DAYTIME[id]), ...EXTRA_IDS].map(id => [id, housePerson(id)]));
@@ -241,7 +240,7 @@ function bites(food, minutes) {
   for (let t = 0; t < minutes;) { const a = 0.5 + houseRng() * 0.6, b = 1.2 + houseRng() * 2.4; out.push(['hands', 'drink', food], ['wait', a], ['hands', 'idle', food], ['wait', b]); t += a + b; }
   return out;
 }
-export const goOut = p => planTo(p, 'entrance').concat([['walk', WW + 24, 132], ['hide', 'gone']]);
+export const goOut = p => planTo(p, 'entrance').concat([['walk', OUTSIDE.to, 132], ['hide', 'gone']]);
 
 export function think(p, dt) {
   const c = CH[p.id], [arrive] = daytimeOf(p.id) || [null], t = env.time;
@@ -271,7 +270,7 @@ export function think(p, dt) {
   if (p.state === 'out') {
     const soon = c && nextCall(p.id) > t && nextCall(p.id) - t < 30;
     if (arrive !== null ? t >= arrive && !leaving(p) : c && c.off && t >= 440 && t < 900 && soon) {
-      Object.assign(p, { floor: 'eg', x: WW + 16, y: 132, visible: true, state: 'free', dir: -1 });
+      Object.assign(p, { floor: 'eg', x: OUTSIDE.from, y: 132, visible: true, state: 'free', dir: -1 });
       p.plan = soon ? goUp(p) : goHome(p);
     }
     return;

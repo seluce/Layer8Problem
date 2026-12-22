@@ -78,7 +78,7 @@ export function washroomItems(t, dress, figures) {
   const seen = figures.filter(f => !f.sit && f.y >= 118 && f.y <= 133 && f.x >= mirX + 4 && f.x <= mirX + mirW - 4);
   items.push([100, () => {
     lx.save(); lx.beginPath(); lx.rect(mirX + 1, 59, mirW - 2, 26); lx.clip(); lx.globalAlpha = 0.45;
-    for (const f of seen) drawChar({ ...f, y: f.y - 30, emote: null }, t);
+    for (const f of seen) drawChar({ ...f, self: f, mirrored: true, y: f.y - 30, emote: null }, t);
     lx.restore();
     for (let k = 0; k < 8; k++) lrect(mirX + 4 + k, 60 + k * 2, 1, 2, '#ffffff55');
     for (let k = 0; k < 5; k++) lrect(mirX + mirW - 12 + k, 62 + k * 2, 1, 2, '#ffffff55');

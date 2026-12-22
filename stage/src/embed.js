@@ -1,14 +1,14 @@
 import { hooks } from './core/hooks.js';
 import { lang, setLang, tx } from './core/text.js';
 import { WW } from './sim/world.js';
-import { FLOORS, LIFT_A, STAIRWELL, drawnRooms, floorOfY, isSet, roomAt, setAt, worldY } from './sim/places.js';
-import { CH, DESKS, DIAL, chars, clock, env } from './sim/state.js';
+import { FLOORS, LIFT_A, STAIRWELL, drawnRooms, floorOfY, isSet, roomAt, setAt, throughTheGate, worldY } from './sim/places.js';
+import { CH, DESKS, DIAL, W, chars, clock, env, parts } from './sim/state.js';
 import { POKE, emote } from './sim/life.js';
 import { CAB, FI, HOUSE, nextCall } from './sim/offstage.js';
 import { WAYS } from './sim/ways.js';
 import { stepAside } from './sim/aside.js';
 import { EVERY, resetEveryday, stepEveryday } from './sim/everyday.js';
-import { endGoings, endGoingsOn, goingSeed, resetGoings, stepGoings, tickGoings } from './sim/goings.js';
+import { endGoings, endGoingsOn, goingPeople, goingSeed, resetGoings, stepGoings, tickGoings } from './sim/goings.js';
 import { endNoticing, heardOnAir, noticeSeed, resetNoticing, tickNoticing } from './sim/noticing.js';
 import { berth, endBars, pileCups, resetBars } from './sim/bars.js';
 import { LIFE, bookOfLife, cupOf, doingOf, endLives, guestRound, lifeAppointment, lifeAtCounter, lifeDaytime, lifeDeed, lifeRefuses, lifeHolds, lifeKeeps, lifeSeed, lifeSkipsLunch, lifeVisits, lifeMorning, lifeRoutine, observe, petWants, resetLives, routineHeld, tickLives, tripOf } from './sim/lives.js';
@@ -16,7 +16,7 @@ import { MET, asks, hear, setCareer } from './sim/unlock.js';
 import { LIVES } from './lives/index.js';
 import { GUEST_LIVES } from './lives/guests.js';
 import { ARRIVAL, CLOCK_IN, COMES_AT, arrivalFloor, beginArrival, clockIn, resetArrival, settleArrival, stepArrival } from './sim/arrival.js';
-import { ACT, ACTS, actExtras, actPlays, actReplaces, actThings, answerAct, nodeAct, clearActs, openAct, stepActs } from './sim/acts.js';
+import { ACT, ACTS, actExtras, actPlays, actReplaces, actThings, answerAct, thingX, nodeAct, clearActs, openAct, stepActs } from './sim/acts.js';
 import { actItems, actLights, dressActs } from './art/site.js';
 import { PROGRAMS_LIVE } from './art/screens.js';
 import { WC } from './art/rooms.js';
@@ -24,16 +24,20 @@ import { WEATHER, beginWeather } from './sim/weather.js';
 import { KNOWN, knownFrom, learn } from './sim/known.js';
 import { SCENE } from './sim/scene.js';
 import { GALA } from './sim/gala.js';
+import { PACE, framed } from './core/frame.js';
 import { stepFrame } from './sim/loop.js';
 import { advance, endDay, event, idle, keepValues, mail, radio, startDay, values } from './stage.js';
 import { attach, cam, camT, cut, fade, frame, out, render, resize, setCam, toOut, view } from './render/live.js';
 import { DRUNK, hiccup, staggerX, swayPicture } from './render/drunk.js';
 import { GLOSS } from './render/gloss.js';
+import { floorsIn } from './render/house.js';
 import { TRACE_DRAWING } from './render/traces.js';
 import { director, updateView } from './render/camera.js';
 import { goingItems } from './render/goings.js';
 import { pokeItems, pokeLights, pokeThing, resetPokes, thingAt } from './render/pokes.js';
 import { LIVED } from './art/lived.js';
+import { MOODS, resetMoves } from './art/moods.js';
+import { SHEETS } from './art/sprites.js';
 import { earsOf, peopleOn } from './render/ears.js';
 import { ITEMS, endItems, itemSeed, resetItems, tickItems, tieFor, useItem } from './sim/items.js';
 import { itemItems } from './render/items.js';
@@ -77,7 +81,7 @@ let stageViewer = null, stageSeen = '';
 // dark finds the leap done first: the minutes before the scene that follows.
 const landed = f => (...args) => { stageLand(); return f(...args); };
 export const gameStage = {
-  startDay: landed((...a) => { DRUNK.v = 0; endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); resetPokes(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); const seed = resetEveryday(); resetItems(itemSeed(seed)); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: lifeDaytime, lifeRefuses, cupOf, guestRound, petWants, routineFor: lifeRoutine, routineHeld, skipsLunch: lifeSkipsLunch, atCounter: lifeAtCounter, lifeHolds, lifeKeeps, appointment: lifeAppointment, tripOf, outOfOrder: true }); lifeMorning(); stageWatching = null; stageGoHome(); }),
+  startDay: landed((...a) => { DRUNK.v = 0; endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); resetPokes(); resetMoves(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); const seed = resetEveryday(); resetItems(itemSeed(seed)); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: lifeDaytime, lifeRefuses, cupOf, guestRound, petWants, routineFor: lifeRoutine, routineHeld, skipsLunch: lifeSkipsLunch, atCounter: lifeAtCounter, lifeHolds, lifeKeeps, appointment: lifeAppointment, tripOf, outOfOrder: true }); lifeMorning(); stageWatching = null; stageGoHome(); }),
   event: landed((step, id, info = {}) => {
     if (step === 'open') { stageWatching = null; settleArrival(stepFrame); stageComing = null; director.home = null; endItems(); stageItemShot = false; tieFor(id, info.char); }
     if (step === 'open' || step === 'close') clearActs();
@@ -110,7 +114,8 @@ function stageSceneFloors() {
 export function mountStage(canvas) {
   if (stageCanvas === canvas) return;
   Object.assign(hooks, TRACE_DRAWING);
-  WC.on = WAYS.wc = ACTS.on = PROGRAMS_LIVE.on = GLOSS.on = LIVED.on = true;
+  WC.on = WAYS.wc = ACTS.on = PROGRAMS_LIVE.on = GLOSS.on = LIVED.on = MOODS.on = SHEETS.kept = true;
+  throughTheGate();
   KNOWN.all = false;
   dressActs();
   Object.assign(hooks, { actItems, actLights, actExtras, actPlays, actReplaces, actThings, goingItems, pokeItems, pokeLights, itemItems, itemCam: stageItemCam, itemSound: name => stageSounder?.(name), drunkX: staggerX, drunkChar: hiccup, drunkPicture: (ox, o, t) => stageCalm?.matches || swayPicture(ox, o, t), sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain() });
@@ -142,8 +147,16 @@ export function playStage(on) {
   else cancelAnimationFrame(stageFrameId);
 }
 
+// One frame from the step to the picture: which lines stand (traces/marks.js)
+// is worked out once for all of it.
+let stageRests = false, stageStood = 0;
 function stageFrame(now) {
   if (!stageRunning) return;
+  // before the first one `now` may lie behind stageLast (see below)
+  if (!(now - stageLast >= 0 && now - stageLast < (stageRests ? PACE.calm : PACE.least))) framed(stageFrameOf, now);
+  stageFrameId = requestAnimationFrame(stageFrame);
+}
+function stageFrameOf(now) {
   // never backwards: a frame's stamp may lie before the performance.now()
   // taken on switching on (and a bench counts its own from 0, which made the
   // first frame run the house back by however long the loading had taken)
@@ -164,8 +177,31 @@ function stageFrame(now) {
   cam.y += jolt;
   render(clock);
   cam.y -= jolt;
+  stageRests = !stageTravels();
   stageTell();
-  stageFrameId = requestAnimationFrame(stageFrame);
+}
+
+/** Whether anything went from one place to another since the last picture:
+ *  the camera, a cut, somebody on their way, the lift, a thing of the scene.
+ *  Out of doors something always does (the street, the birds, the rain). */
+function stageTravels() {
+  const v = view(), floors = v.set ? [v.set] : floorsIn(v), before = stageStood;
+  if (fade.v > 0 || fade.dir || stageLeap || ACT.shake || DRUNK.v > 0 || ITEMS.now || W.plane || parts.some(p => p.kind === 'spark') || floors.includes('roof')) return true;
+  if (floors.includes('eg') && roomAt('eg', Math.min(WW - 1, v.x0 + v.vw)) === 'parking') return true;
+  if (WEATHER.now === 'rain' && !v.set && (v.x0 < 0 || v.x0 + v.vw > WW)) return true;
+  let n = 0, i = 1;
+  const at = (...where) => { for (const q of where) n += q * (i += 1.37); };
+  // the camera's last hundredths, which it comes to rest over, are nobody's to see
+  at(Math.round(v.x0 * 10), Math.round(v.y0 * 10), Math.round(v.s * 50));
+  const seen = (x, w = 30) => x > v.x0 - w && x < v.x0 + v.vw + w;
+  if (!v.set && seen(LIFT_A, 40)) at(CAB.pos, CAB.open);
+  for (const f of floors) {
+    for (const p of peopleOn(f)) if (seen(p.x)) at(p.x + (p.ax || 0), p.y, p.lift || 0);
+    for (const th of actThings(f)) { const x = thingX(th); if (seen(x, 160)) at(x); }
+  }
+  for (const p of goingPeople()) if (seen(p.x) && floors.includes(p.floor)) at(p.x, p.y);
+  if (CH.dog?.visible && floors.includes('og2') && seen(CH.dog.x)) at(CH.dog.x, CH.dog.y);
+  return (stageStood = n) !== before;
 }
 
 /** How far the ground has the picture just now: a played scene may shake

@@ -199,7 +199,7 @@ check('he goes home again with his hands empty', () => {
   assert.equal(HOUSE.egon.prop, null);
 });
 check('the house draws the crumbs and the pigeons on the roof', () => {
-  noon(); until(120, () => G.GOINGS.feed?.birds.some(b => b.st === 'walk' || b.st === 'peck'));
+  noon(); until(120, () => G.GOINGS.feed?.birds.filter(b => b.st === 'walk' || b.st === 'peck').length >= 2);
   assert.ok(G.GOINGS.feed?.crumbs.length, 'no crumbs to draw');
   counting = true;
   rects.length = 0; drawFloorLive('roof', 3); const withIt = rects.length;

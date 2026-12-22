@@ -2,6 +2,7 @@ import { hooks } from '../core/hooks.js';
 import { rng } from '../core/util.js';
 import { CH, HELD } from './state.js';
 import { isSet, roomAt } from './places.js';
+import { WW } from './world.js';
 import { blocksOn, inBlock } from './ways.js';
 import { AWAY, HOUSE, onStream, stepHousePerson } from './offstage.js';
 import { WALKERS, WALKONS } from './walkons.js';
@@ -73,7 +74,8 @@ const extra = ([id, x]) => ({ id: x.look || id, name: id, floor: x.floor, x: x.x
 const find = id => ACT.players.find(a => a.id === id);
 function actWalk(a, x, y) {
   const p = a.p;
-  x = clampX(x, a.floor);
+  // out of the picture is meant: the drive past the car park goes on to its edge
+  if (!(a.floor === 'eg' && x > WW)) x = clampX(x, a.floor);
   if (Math.abs(p.x - x) < 1 && Math.abs(p.y - y) < 1) return;
   if (a.e) { a.e.spot.sit = false; a.e.walks = true; }
   Object.assign(p, { sit: false, ground: false, path: [{ x, y }] });

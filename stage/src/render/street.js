@@ -1,4 +1,4 @@
-import { slotOf } from '../sim/places.js';
+import { X_RIGHT, slotOf } from '../sim/places.js';
 import { env } from '../sim/state.js';
 import { phase } from '../sim/world.js';
 import { INK, PAL, lx } from '../art/sprites.js';
@@ -23,17 +23,19 @@ import { LIVED } from '../art/lived.js';
 /** The car park's open back in the ground floor's numbers: from x0 to x1,
  *  under the ceiling at `top`, over the wall at `wall`. Two lanes, the far one
  *  to the west; `slot` is the seconds one lane keeps for one passer. */
-export const STREET = { floor: 'eg', x0: 520, x1: 900, top: 44, wall: 104, slot: 14, lanes: [{ y: 109, dir: -1 }, { y: 113, dir: 1 }] };
+export const STREET = { floor: 'eg', x0: 520, x1: X_RIGHT, top: 44, wall: 104, slot: 14, lanes: [{ y: 109, dir: -1 }, { y: 113, dir: 1 }] };
 /** What stands in front of the street, as the painter put it there: the two
- *  pillars, the street lamp's head and its pole, the boss's reserved sign. */
-export const IN_FRONT = [[596, 44, 12, 77], [756, 44, 12, 77], [860, 52, 10, 3], [866, 55, 2, 66], [672, 92, 26, 10]];
+ *  pillars and the last one, the building's corner (art/building.js), the
+ *  street lamp's head and its pole, the boss's reserved sign. Lift B's steel is
+ *  drawn over all of it (render/house.js drawHoist). */
+export const IN_FRONT = [[596, 44, 12, 77], [756, 44, 12, 77], [900, 44, 6, 77], [860, 52, 10, 3], [866, 55, 2, 66], [672, 92, 26, 10]];
 
 /** Who goes by, out of a hundred: a car (one in eight a taxi, now and then
  *  the police), the bus, a bike. */
 const KINDS = [[60, 'car'], [68, 'taxi'], [71, 'police'], [84, 'bus'], [100, 'bike']];
 export const LONG = { car: 66, taxi: 66, police: 66, bus: 112, bike: 26 };
 /** Pixels a second: twelve to a metre. */
-const SPEED = { car: [90, 125], taxi: [105, 125], police: [140, 160], bus: [55, 62], bike: [30, 36] };
+const SPEED = { car: [90, 125], taxi: [105, 125], police: [140, 160], bus: [55, 62], bike: [35, 41] };
 const PAINT = ['#c0392b', '#2f5f9e', '#e9ecef', '#3b4250', '#2f9e5b', '#7d848f', '#8a3a3a', '#1c1f2b'];
 
 /** How busy the street is at minute `m`, as the share of slots with somebody
@@ -92,7 +94,7 @@ function bike(p, t) {
   for (const d of [0, 15]) wheel(F, d, y, 5, p.moved / 5);
   F(5, y - 6, 12, 1, '#5c6474'); F(9, y - 13, 1, 7, '#5c6474'); F(17, y - 15, 1, 9, '#5c6474'); F(7, y - 14, 5, 1, INK); F(16, y - 16, 4, 1, INK);
   dressRiders();
-  drawChar({ ...RIDER, id: RIDERS[slotOf(key + 'r', RIDERS.length)], x: Math.round(dir < 0 ? x + p.long - 10 : x + 10), y: y - 5, dir }, t);
+  drawChar({ ...RIDER, self: key, id: RIDERS[slotOf(key + 'r', RIDERS.length)], x: Math.round(dir < 0 ? x + p.long - 10 : x + 10), y: y - 5, dir }, t);
 }
 
 function drawPasser(p, t) {

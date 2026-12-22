@@ -212,13 +212,14 @@ export const SITE_THINGS = {
   },
   box(th, x) { const { y } = th; lrect(x, y - 22, 28, 22, INK); lrect(x + 1, y - 21, 26, 20, '#c08a52'); lrect(x + 1, y - 15, 26, 2, '#9a6a3a'); lrect(x + 12, y - 21, 4, 20, '#d8b483'); lrect(x + 18, y - 9, 7, 6, '#f4f4ef'); }
 };
-const RIDER = { pose: 'idle', prop: null, path: [], walkT: 0, blink: 0, red: 0, bob: 0, lift: 0, sit: true, visible: true, emote: null, talk: 0 };
+const RIDER = { pose: 'idle', prop: null, path: [], walkT: 0, blink: 0, red: 0, bob: 0, lift: 0, sit: true, visible: true, emote: null, talk: 0, floor: 'glass' };
 // who hammers on a pane, in turn
 const AT_THE_GLASS = ['push', 'yell', 'shiver', 'push', 'reach', 'yell'];
 /** Somebody behind a cab's glass: what of them shows inside it. */
 function drawInCab(q, t, x, y, w, h) {
   lx.save(); lx.beginPath(); lx.rect(Math.round(x), Math.round(y), w, h); lx.clip();
-  drawChar(q, t);
+  // made anew in every picture: `self` says that it is still the same one
+  drawChar({ ...q, self: `${q.id} behind glass` }, t);
   lx.restore();
 }
 

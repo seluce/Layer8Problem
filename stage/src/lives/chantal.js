@@ -57,13 +57,13 @@ export default {
     // Tuesday's feel-good round (fm_notice_feelgood): 'Es gibt Obst. Das Obst
     // ist ein Apfel, und der Apfel ist für Chantal.' The new man in controlling
     // sits at that table all day and reaches for it
-    { name: 'feelgood', at: [690, 703], days: [TUE], place: 'meetingTable', keeps: true,
+    { name: 'feelgood', at: [690, 703], days: [TUE], place: 'meetingTable', keeps: true, awaits: ['newbie'],
       steps: t => [['go', 'meetingTable'], ['at', 616, 143], ['face', -1], ['hands', 'cheer', null], ['wait', 1.4], ['hands', 'show', 'apple'], ['wait', t.spell(1.6, 2.4)],
         ['react', 'newbie', [['hands', 'reach', null], ['emote', 'heart'], ['wait', 2.4], ['hands', 'look', null], ['emote', '...'], ['wait', 1.6]]], ['wait', 1.8], ['hands', 'drink', 'apple'], ['wait', 1.4], ['emote', 'heart'], ['hands', 'drink', 'apple'], ['wait', 1.2], ['home']] },
     // Wednesday afternoon, agile floor pilates by the beanbag with Lena, the
     // legs in the air - once the player has taken it for an exorcism
     // (sq_workout_1). The hipster on the beanbag looks on, and tries an arm
-    { name: 'pilates', at: [866, 878], days: [WED], place: 'beanbag', keeps: true, gathers: true, open: { seen: ['sq_workout_1'] },
+    { name: 'pilates', at: [866, 878], days: [WED], place: 'beanbag', keeps: true, gathers: true, awaits: ['hipster'], open: { seen: ['sq_workout_1'] },
       steps: t => [['go', 'beanbag'], ['at', 208, 147], ['face', 1], t.low('flat'), ['hands', 'reach', null], t.cue('pilates'), ...t.waitFor(() => t.cued('pilatesLena'), 6),
         ...[0, 1, 2, 3, 4, 5].flatMap(i => [['hands', 'cheer', null], ['wait', 1.2], ['hands', 'reach', null], ['wait', 1.2], ...(i === 1 ? [['react', 'hipster', [['hands', 'look', 'can'], ['emote', '?'], ['wait', 1.6], ['hands', 'cheer', 'can'], ['wait', 1.4], ['hands', 'idle', 'can'], ['wait', 1]]]] : [])]),
         t.rise, t.cue('pilatesOver'), ['hands', 'clap', null], ['wait', 1.2], ['emote', 'heart'], ['home']] },
@@ -73,7 +73,7 @@ export default {
       steps: t => [['hands', 'idle', 'phone'], ['go', 'ceoGolf', 36], ['face', -1], ['hands', 'phoneup', 'phone'], ...t.waitFor(() => t.cued('reelDone'), 16), ['wait', 1], ...t.onlyIf(() => t.cued('reelDone'), [['hands', 'thumbs', null], ['emote', 'heart'], ['wait', 2]]), ['hands', 'idle', 'phone'], ['home']] },
     // Thursday the circle of appreciation, in the lunch break (circle.js): she
     // claps it open, praises Lena, then Bernd, and photographs the tears
-    { name: 'circle', at: [727, 735], days: [THU], place: 'meetingTable', keeps: true, gathers: true,
+    { name: 'circle', at: [727, 735], days: [THU], place: 'meetingTable', keeps: true, gathers: true, awaits: ['newbie'],
       steps: t => [...toCircle('chantal'), ['hands', 'clap', null], t.cue('circle'), ['react', 'newbie', [['hands', 'look', null], ['emote', '?'], ['wait', 2]]], ['wait', 1.4], ['hands', 'idle', null], ...t.waitFor(() => t.cued('circleLena'), 8), ['wait', 0.8],
         ['hands', 'point', null], ['emote', 'heart'], ['wait', 1.8], t.cue('praiseLena'), ['hands', 'idle', null], ['wait', 2.2], ...t.waitFor(() => t.cued('circleBernd'), 6),
         ['face', 1], ['hands', 'point', null], ['emote', 'heart'], ['wait', 1.8], t.cue('praiseBernd'), ['hands', 'idle', null], ['wait', 2], ...t.onlyIf(() => t.cued('circleBernd'), [['hands', 'phoneup', 'phone'], ['wait', 1.8], ['emote', 'heart']]),

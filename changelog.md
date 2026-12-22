@@ -18,6 +18,7 @@ Bug fixes:
 * Telling the head of IT that his tidy rack still needs work no longer costs you goodwill with Dr Wichtig, who was not there.
 * On the German GlobalCorp FM, both presenters now say "IT" properly.
 * The German narrator now says "IT" properly in compound words such as "IT-Abteilung".
+* Pressing DE or EN twice in quick succession no longer leaves the game in the wrong language or without its texts.
 
 [7.2.2] - 2026-11-25
 

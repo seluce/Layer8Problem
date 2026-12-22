@@ -128,7 +128,7 @@ export const ACTS_ERRANDS_MORE = worded({
     },
     after: {
       res_block: { line: null, m: 'r push/phone .0.3 idle/- type' },
-      res_scare: { m: 'r look/phone .0.6 cheer/phone heart .0.6 push/phone idle/- type', s: 'look/phone ! .0.3 push/phone .0.2 shiver/- r *70 @890,154 hide' },
+      res_scare: { m: 'r look/phone .0.6 cheer/phone heart .0.6 push/phone idle/- type', s: 'look/phone ! .0.3 push/phone .0.2 shiver/- r *70 @980,154 hide' },
       res_trojan: { things: [thing('glow', 'eg', 846, 120, { w: 14, h: 14, col: '40,90,255', a: 0.45, depth: 153 })], m: 'r look/phone .0.4 cheer/phone note .0.6 clap/- heart .0.6 type', s: 'look/phone ! .0.4 shiver/phone .0.4 yell/phone anger .0.6 ~kick .0.4 again' }
     }
   },
@@ -224,8 +224,8 @@ export const ACTS_ERRANDS_MORE = worded({
     m: 'r look/phone ? .0.6 chat/phone ... .0.6 again', line: { floor: 'eg', x: 790, y: 150, w: 100 }, extras: { c: 'chantal@eg:780,152> chat/phone' }, things: [pic('bag', 'eg', 800, 150, { depth: 151 })], c: 'chat/phone .0.5 cheer/phone .0.5 chat/phone .0.6 again',
     nodes: { chan_ticket: { m: 'r chat/phone .0.6 cross .0.6 again', c: 'look/phone anger .0.5 yell/phone .0.4 chat/phone .0.5 again' }, chan_reset: { m: 'r chat/phone .0.4 type .0.6 push .0.3 look/phone .0.5 again', c: 'look/phone ! cheer/phone heart .0.6 again' } },
     after: {
-      res_chan_mad: { m: 'r push/phone .0.3 idle/- sleep .0.8 type', c: 'chat/phone anger .0.6 r *30 @880,154 hide' },
-      res_chan_happy: { m: 'r push/phone .0.3 idle/- type note .0.6', c: 'cheer/phone heart .0.6 r *30 @880,154 hide' }
+      res_chan_mad: { m: 'r push/phone .0.3 idle/- sleep .0.8 type', c: 'chat/phone anger .0.6 r *30 @980,154 hide' },
+      res_chan_happy: { m: 'r push/phone .0.3 idle/- type note .0.6', c: 'cheer/phone heart .0.6 r *30 @980,154 hide' }
     }
   },
   sq_phone_amazon: {

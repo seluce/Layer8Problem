@@ -2,7 +2,7 @@ import { rng } from '../core/util.js';
 import { tx } from '../core/text.js';
 import { WH, WW, phase } from '../sim/world.js';
 import { FLOORS, LIFT_B_STOPS, ST, STREET_Y, X_LEFT, X_RIGHT, Y_BOTTOM, Y_TOP, worldY } from '../sim/places.js';
-import { PANES, bg, cityOf, clouds, paintInto, skyOf, takePanes, text3 } from './rooms.js';
+import { G, PANES, bg, cityOf, clouds, paintInto, skyOf, takePanes, text3 } from './rooms.js';
 import { POTS, lampHousing } from './furniture.js';
 import { STOREYS } from './floors.js';
 import { paintDeco } from './deco.js';
@@ -32,6 +32,27 @@ export const H = (x, y, w, h, col) => { hctx.fillStyle = col; hctx.fillRect(HX(x
 
 // the steel frame of lift B, from the street up to the board's floor
 export const HOIST = { x0: 904, x1: 930, top: worldY('og5', 44), bottom: STREET_Y };
+
+/** Its two rails and their bracing between two heights, painted by `draw`: on
+ *  the house, and once more over whoever goes by behind it (render/house.js). */
+export function hoistFrame(draw, from = HOIST.top, to = HOIST.bottom) {
+  const { x0, x1, top, bottom } = HOIST, on = y => y >= from && y < to;
+  for (const x of [x0, x1 - 3]) draw(x, Math.max(top, from), 3, Math.min(bottom, to) - Math.max(top, from), '#b8860b');
+  for (let y = top; y < bottom - 12; y += 14) for (let i = 0; i < 12; i++) if (on(y + i)) { const d = Math.round(i * (x1 - x0 - 6) / 12); draw(x0 + 3 + d, y + i, 1, 1, '#8a6508'); draw(x1 - 4 - d, y + i, 1, 1, '#8a6508'); }
+}
+
+/** The drive from the car park out to the street: its asphalt and its low wall
+ *  go on past the last pillar to the edge of the picture, as art/furniture.js
+ *  floorStrip has them inside. */
+function drive() {
+  const w = X_RIGHT - WW, at = y => worldY('eg', y), r = rng(23);
+  H(WW, at(104), w, 8, '#7d838b'); H(WW, at(104), w, 1, '#9aa0a8');
+  for (let y = G.base; y < 186; y++) {
+    const k = 1 - Math.max(0, 1 - (y - G.base) / 7) * 0.22, tone = q => `rgb(${[93, 97, 104].map(c => Math.round(c * k * q)).join(',')})`;
+    H(WW, at(y), w, 1, tone(1));
+    for (let x = WW; x < X_RIGHT; x++) if (r() < 0.3) H(x, at(y), 1, 1, tone(0.92));
+  }
+}
 
 /** Each floor's glass, as its painter laid it out: windows, and walls of open air. */
 export const GLASS = {};
@@ -68,17 +89,18 @@ export function drawHouse(time) {
     }
     hctx.drawImage(src, 0, 18, WW, ST, HX(0), HY(worldY(f, 18)), WW, ST);
   }
+  drive();
   // the building's flanks, the parapet, the sign on the roof
-  for (const f of FLOORS) if (f !== 'roof') for (const x of [-6, WW]) { H(x, worldY(f, 18), 6, ST, '#8d939b'); H(x === -6 ? x : x + 5, worldY(f, 18), 1, ST, '#6f757d'); }
+  // (on the ground floor the east one is the last pillar of the car park: the drive goes out past it)
+  for (const f of FLOORS) if (f !== 'roof') for (const x of [-6, WW]) { const tall = f === 'eg' && x === WW ? G.foot - 18 : ST; H(x, worldY(f, 18), 6, tall, '#8d939b'); H(x === -6 ? x : x + 5, worldY(f, 18), 1, tall, '#6f757d'); }
   H(-6, worldY('og5', 18) - 6, WW + 12, 6, '#8d939b'); H(-6, worldY('og5', 18) - 6, WW + 12, 1, '#b5bcc4');
   const sy = worldY('roof', SIGN.y), sxx = SIGN.x;
   for (const x of [sxx + 14, sxx + 112]) H(x, sy + SIGN.h, 2, worldY('roof', 112) - sy - SIGN.h, '#4b5260');
   H(sxx, sy, SIGN.w, SIGN.h, '#1c1f2b'); H(sxx + 1, sy + 1, SIGN.w - 2, SIGN.h - 2, '#c0504d');
   hctx.save(); hctx.translate(HX(sxx + SIGN.dx), HY(sy + SIGN.dy)); hctx.scale(2, 2); text3(hctx, SIGN.word, 0, 0, SIGN.unlit); hctx.restore();
   // lift B: two rails and their bracing, bolted to the east wall
-  const { x0, x1, top, bottom } = HOIST;
-  for (const x of [x0, x1 - 3]) H(x, top, 3, bottom - top, '#b8860b');
-  for (let y = top; y < bottom - 12; y += 14) { for (let i = 0; i < 12; i++) { H(x0 + 3 + Math.round(i * (x1 - x0 - 6) / 12), y + i, 1, 1, '#8a6508'); H(x1 - 4 - Math.round(i * (x1 - x0 - 6) / 12), y + i, 1, 1, '#8a6508'); } }
+  const { x0, x1, top } = HOIST;
+  hoistFrame(H);
   for (const f of LIFT_B_STOPS) H(WW, worldY(f, 108), x0 - WW, 4, '#5c6474');
   H(x0 - 4, top - 6, x1 - x0 + 8, 6, '#5c6474');
   // the floor plaques on the west side

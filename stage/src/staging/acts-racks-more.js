@@ -673,7 +673,7 @@ export const ACTS_RACKS_MORE = worded({
     things: [NEST()], m: 'l look ? .0.5 r =6 inspect .0.7 ! .0.4 shiver sleep .0.4 =0 ~cross .0.4 again',
     after: {
       0: { things: [NEST({ lasts: 2.4 }), NEST({ spins: true, late: 2.4 }), 'ladder@ug:762,141,120', 'taped@ug:726,142,142+2'], m: 'r =12 ^12,-12 tinker/driver .0.6 reach/straw .0.4 push/straw .0.3 reach/straw .0.5 ^12,0 =0 show/pen ? .0.6 look/pen ! .0.5' },
-      1: { line: { floor: 'eg', x: 800, y: 138, w: 110 }, extras: { b: 'blaschke@eg:800,140> talks' }, things: [NEST()], m: 'l phone/phone say:0.6 ~point:1 .0.8 sad idle/- sleep nod', b: 'phone/phone .0.6 nod/phone .0.3 ~point/phone say:0.8 money .0.5 ~thumbs/phone r *30 @880,140 hide' },
+      1: { line: { floor: 'eg', x: 800, y: 138, w: 110 }, extras: { b: 'blaschke@eg:800,140> talks' }, things: [NEST()], m: 'l phone/phone say:0.6 ~point:1 .0.8 sad idle/- sleep nod', b: 'phone/phone .0.6 nod/phone .0.3 ~point/phone say:0.8 money .0.5 ~thumbs/phone r *30 @980,140 hide' },
       2: { things: [NEST(), thing('stink', 'ug', 730, 90, { w: 70 }), thing('wind', 'ug', 716, 110, { w: 60, dir: -1 })], m: 'l push .0.5 idle sleep .0.5 ~thumbs sweat .0.4 ~shrug *28 @640,138 hide' }
     }
   },
