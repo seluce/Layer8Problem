@@ -62,6 +62,12 @@ body.stage-day #stage-frame, body.stage-front #stage-frame { visibility: visible
    stand on the house instead of on black. */
 body.stage-live.stage-front :is(#stats-header, #panel-tools, #stage-watch) { display: none; }
 body.stage-front [role="dialog"] { background-color: rgb(10 12 22 / 0.3); }
+/* The page has loaded and the house has not (index.html, stageShow): the start
+   screen waits for it, so both come in one picture. It waits no longer than a
+   second and a half - on a slow line it stands there first, already in this
+   look, and the house comes in behind it. */
+@keyframes px-wait { 0%, 100% { opacity: 0; } }
+body.stage-wait :is([role="dialog"], #achievement-container, #storage-notice) { animation: px-wait 1.5s; }
 body.stage-live #stage-canvas { display: block; width: 100%; height: 100%; }
 /* a jolt of the page goes 8 px to either side: without this the bare window shows there */
 body.stage-live.animate-shake #stage-canvas { transform: scale(1.02); }
@@ -471,6 +477,16 @@ body.stage-live #modal-overlay [data-modal-continue] { margin-top: 1rem; backgro
 body.stage-live [role="dialog"] .neon-box :is(select, input:not([type="checkbox"]):not([type="range"]), textarea) {
     border: 0; background-color: var(--px-ink); color: var(--px-cream); font-family: var(--px-font); font-size: 1rem; box-shadow: 0 0 0 3px var(--px-slot);
 }
+/* The open list of a dropdown (src/app.css): a box like the others, and the
+   entry under the mouse lit like an answer. */
+body.stage-live select::picker(select) {
+    margin: 0.5625rem 0; padding: 0.1875rem; border: 0; border-radius: 0; background: var(--px-ink); color: var(--px-cream);
+    font: 400 1rem/1.2 var(--px-font); box-shadow: 0 0 0 3px var(--px-slot), 0 0 0 6px var(--px-ink);
+}
+body.stage-live select option { padding: 0.5rem 0.625rem; border-radius: 0; font-family: var(--px-font); }
+body.stage-live select option:is(:hover, :focus-visible) { background: #4a3a22; color: var(--px-gold); }
+body.stage-live select option:checked { color: var(--px-gold); }
+body.stage-live select option::checkmark { content: ''; width: 0.5rem; height: 0.5rem; background: var(--px-gold); }
 /* a notice keeps the colour of what it says along its upper edge */
 body.stage-live #modal-overlay > div { border-top-width: 6px; }
 body.stage-live .achievement-toast {

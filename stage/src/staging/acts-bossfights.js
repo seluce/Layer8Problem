@@ -95,11 +95,11 @@ export const ACTS_BOSSFIGHTS = {
   },
   // the machine shakes on its counter and blows steam
   boss_coffee_crisis: {
-    shake: 0.8, view: { x: 122, z: 2, y: 108 }, things: [thing('steam', 'og2', 112, 92, { dir: 1, much: 0.7, depth: 130 }), thing('steam', 'og2', 108, 88, { dir: -1, much: 0.4, depth: 130 })],
+    shake: 0.8, view: { x: 122, z: 2, y: 108 }, things: [thing('steam', 'og2', 112, 92, { dir: 1, much: 0.7, depth: 113 }), thing('steam', 'og2', 108, 88, { dir: -1, much: 0.4, depth: 113 })],
     play: { mueller: [['emote', '!', 1.8], ['go', 18], ['face', -1], ['pose', 'scratch'], ['wait', 1.4], ['pose', 'idle'], ['go', 6], ['face', -1], ['pose', 'reach'], ['wait', 0.7], ['pose', 'idle'], ['again']] },
     after: {
-      0: { shake: 0, things: [thing('steam', 'og2', 112, 86, { dir: 1, much: 1, lasts: 2.5, depth: 130 })], extras: { fan1: onIt('clerk1', 206, 134, { dir: -1, speed: 40 }), fan2: onIt('clerk2', 226, 138, { dir: -1, speed: 40 }) }, play: { mueller: [['go', 4], ['face', -1], ['pose', 'reach'], ['wait', 2.6], ['face', 1], ['pose', 'cheer'], ['wait', 2.4], ['pose', 'cross']], fan1: [['wait', 1.6], ['go', -24], ['pose', 'cheer'], ['wait', 3], ['pose', 'idle']], fan2: [['wait', 1.4], ['go', -22], ['pose', 'cheer'], ['wait', 4], ['gest', 'thumbs', 2]] } },
-      1: { shake: 0, things: [thing('steam', 'og2', 112, 92, { dir: 1, much: 0.3, lasts: 4, depth: 130 })], play: { mueller: [['pose', 'push'], ['wait', 0.7], ...runTo(288, 126, 70)] }, extras: { late1: onIt('clerk2', 176, 140, { dir: -1, speed: 34 }) } },
+      0: { shake: 0, things: [thing('steam', 'og2', 112, 86, { dir: 1, much: 1, lasts: 2.5, depth: 113 })], extras: { fan1: onIt('clerk1', 206, 134, { dir: -1, speed: 40 }), fan2: onIt('clerk2', 226, 138, { dir: -1, speed: 40 }) }, play: { mueller: [['go', 4], ['face', -1], ['pose', 'reach'], ['wait', 2.6], ['face', 1], ['pose', 'cheer'], ['wait', 2.4], ['pose', 'cross']], fan1: [['wait', 1.6], ['go', -24], ['pose', 'cheer'], ['wait', 3], ['pose', 'idle']], fan2: [['wait', 1.4], ['go', -22], ['pose', 'cheer'], ['wait', 4], ['gest', 'thumbs', 2]] } },
+      1: { shake: 0, things: [thing('steam', 'og2', 112, 92, { dir: 1, much: 0.3, lasts: 4, depth: 113 })], play: { mueller: [['pose', 'push'], ['wait', 0.7], ...runTo(288, 126, 70)] }, extras: { late1: onIt('clerk2', 176, 140, { dir: -1, speed: 34 }) } },
       fail: { shake: 1.2, things: [thing('cloud', 'og2', 112, 108, { r: 60, lasts: 8, cols: ['#4a3020', '#6b4a2f', '#8a6a4a'], depth: 800 }), thing('puddle', 'og2', 126, 134, { w: 120, grows: 4, col: '90,55,30', depth: 100 })], play: { mueller: [['go', 24], ['face', -1], ['pose', 'shrug']] } }
     }
   },
@@ -132,7 +132,7 @@ export const ACTS_BOSSFIGHTS = {
     after: {
       0: { things: [thing('drip', 'og2', 78, 130, { top: 98, every: 0.7, depth: 123 }), thing('puddle', 'og2', 120, 133, { w: 130, depth: 100 })], play: { mueller: [['go', 8], ['face', 1], ['pose', 'push'], ['wait', 4], ['emote', 'anger', 3], ['wait', 5], ['again']] } },
       1: { things: [thing('jet', 'og2', 70, 96, { to: 112, fall: 22, depth: 123 }), thing('bucket', 'og2', 106, 130, { full: true }), thing('puddle', 'og2', 118, 134, { w: 160, grows: 5, depth: 100 }), thing('zap', 'og2', 158, 112, { late: 2.4, lasts: 2, depth: 124 })], play: { mueller: [['go', 26, 4], ['pose', 'push'], ['wait', 0.8], ['pose', 'idle'], ['wait', 1.2], ['emote', '!', 2], ['go', 4], ['face', 1], ['pose', 'scratch']] } },
-      2: { things: [thing('jet', 'og2', 70, 96, { to: 110, fall: 22, lasts: 2, depth: 123 }), thing('drip', 'og2', 71, 104, { top: 98, every: 2.2, late: 2, depth: 123 }), thing('puddle', 'og2', 120, 133, { w: 130, depth: 100 })], play: { mueller: [['go', 8], ['face', 1], ['pose', 'push', 'tape'], ['wait', 2.4], ['pose', 'idle', null], ['wait', 0.6], ['gest', 'thumbs', 2]] } },
+      2: { things: [thing('jet', 'og2', 70, 96, { to: 110, fall: 22, lasts: 2, depth: 123 }), thing('drip', 'og2', 71, 104, { top: 98, every: 2.2, late: 2, depth: 108 }), thing('puddle', 'og2', 120, 133, { w: 130, depth: 100 })], play: { mueller: [['go', 8], ['face', 1], ['pose', 'push', 'tape'], ['wait', 2.4], ['pose', 'idle', null], ['wait', 0.6], ['gest', 'thumbs', 2]] } },
       fail: { blackout: true, things: [thing('zap', 'og2', 158, 112, { depth: 124, lasts: 3 }), thing('puddle', 'og2', 120, 133, { w: 160, depth: 100 })], play: { mueller: [['pose', 'shrug'], ['wait', 2], ['pose', 'scratch']] } }
     }
   },

@@ -59,6 +59,10 @@ import BoardView from './components/BoardView.svelte';
 import VendingView from './components/VendingView.svelte';
 import IntranetView from './components/intranet/IntranetView.svelte';
 
+// The pixel look is wanted (index.html): its code loads beside the data and not
+// after it. engine_stage.js asks for the same file and finds it there.
+if (document.body.classList.contains('stage-wait')) import('../stage/src/embed.js').catch(() => { /* reported there */ });
+
 // 1. Which language, 2. that language's core data, 3. the engine, 4. the screen.
 const language = await initLanguage();
 applyStaticStrings();

@@ -46,7 +46,7 @@ export const ACTS_ERRANDS_MORE = worded({
     },
     after: {
       res_party: { holds: 9, shots: ['ug:620,100,1.9+1.4-7'], extras: { k: 'kevin@ug:640,132> hidden' }, things: [thing('disco', 'ug', 536, 120, { w: 176, late: 1.4 })], m: 'r look/phone .0.8 ! .0.6 look/phone .5 note .0.6 clap/-', kevin: 'stand *40 @556,130 hide', k: '.1.4 back dance .0.8 phoneup .0.8 dance .0.6 again' },
-      res_boring: { things: [thing('glow', 'og2', 596, 112, { w: 36, h: 20, col: '255,80,200', a: 0.35, late: 2.4, depth: 131 })], m: 'r look/phone .0.6 l look .0.6 r nod .0.4 type', kevin: 'look/phone sad .0.6 stand kneel reach/cable .0.6 push/cable .0.8 stand sit sad .0.6 type' },
+      res_boring: { things: [thing('glow', 'og2', 596, 112, { w: 36, h: 20, col: '255,80,200', a: 0.35, late: 2.4, depth: 129 })], m: 'r look/phone .0.6 l look .0.6 r nod .0.4 type', kevin: 'look/phone sad .0.6 stand kneel reach/cable .0.6 push/cable .0.8 stand sit sad .0.6 type' },
       res_blue: { holds: 9, shots: ['ug:620,100,1.9+1-6'], extras: { k: 'kevin@ug:600,132> hidden' }, things: [thing('glow', 'ug', 536, 60, { w: 176, h: 62, col: '70,130,255', a: 0.3, late: 1, depth: 700 }), ZOOM('temp', { late: 6 })], m: 'r chat/phone .0.4 ! .0.6 look/phone .5.4 ... .0.6 ~shrug', kevin: 'stand *40 @556,130 hide', k: '.1 back phoneup .1 cheer note .0.6 phoneup .1 again' }
     }
   },
@@ -124,12 +124,12 @@ export const ACTS_ERRANDS_MORE = worded({
     m: 'r look/phone ? .0.6 look/phone ... .0.6 again', line: { floor: 'eg', x: 860, y: 150, w: 100 }, extras: { s: 'rowdy@eg:850,152> chat/phone' }, s: 'chat/phone .0.6 l look .0.4 r chat/phone money .0.6 again',
     nodes: {
       scam_ip: { m: 'r chat/phone note .0.5 look/phone .0.5 again', s: 'look/phone ! .0.4 shiver/phone .0.4 l look .0.3 r look .0.3 chat/phone sweat .0.4 again' },
-      scam_trojan: { m: 'r chat/phone .0.5 cheer/phone .0.5 again', s: 'look/phone ? .0.5 ! shiver/phone .0.4 again', things: [thing('glow', 'eg', 846, 120, { w: 14, h: 14, col: '255,60,40', a: 0.4, depth: 153 })] }
+      scam_trojan: { m: 'r chat/phone .0.5 cheer/phone .0.5 again', s: 'r look/phone ? .0.7 ! .0.7 sweat .0.5 again', things: [thing('glow', 'eg', 855, 126, { w: 8, h: 8, col: '255,60,40', a: 0.4, depth: 153 })] }
     },
     after: {
       res_block: { line: null, m: 'r push/phone .0.3 idle/- type' },
       res_scare: { m: 'r look/phone .0.6 cheer/phone heart .0.6 push/phone idle/- type', s: 'look/phone ! .0.3 push/phone .0.2 shiver/- r *70 @980,154 hide' },
-      res_trojan: { things: [thing('glow', 'eg', 846, 120, { w: 14, h: 14, col: '40,90,255', a: 0.45, depth: 153 })], m: 'r look/phone .0.4 cheer/phone note .0.6 clap/- heart .0.6 type', s: 'look/phone ! .0.4 shiver/phone .0.4 yell/phone anger .0.6 ~kick .0.4 again' }
+      res_trojan: { things: [thing('glow', 'eg', 855, 126, { w: 8, h: 8, col: '40,90,255', a: 0.45, depth: 153, lasts: 0.9 })], m: 'r look/phone .0.4 cheer/phone note .0.6 clap/- heart .0.6 type', s: 'r look/phone ! .0.4 shiver/phone .0.4 yell/phone anger .0.6 ~kick .0.4 again' }
     }
   },
   sq_phone_ceo_smarthome: {
@@ -744,7 +744,7 @@ export const ACTS_ERRANDS_MORE = worded({
   sq_kopierer_karton: {
     things: [BIGBOX], m: 'look .0.6 inspect .0.8 ? .0.4 r lean .1 again',
     after: {
-      0: { things: [BIGBOX, 'mug@og3:744,90,124+0.8', thing('sign', 'og3', 750, 102, { text: ['MEETINGPOINT K1', 'MEETING POINT K1'], col: '#2f3b55', late: 1.4, depth: 125 })], m: 'reach .0.4 push/mug .0.4 idle/- reach .0.4 push/paper .0.4 idle/- ~thumbs' },
+      0: { view: { x: 738 }, things: [BIGBOX, 'mug@og3:744,90,124+0.8', thing('sign', 'og3', 760, 102, { text: ['MEETINGPOINT K1', 'MEETING POINT K1'], col: '#2f3b55', late: 1.4, depth: 123.5 })], m: 'reach .0.4 push/mug .0.4 idle/- reach .0.4 push/paper .0.4 idle/- ~thumbs' },
       1: { things: [thing('boxes', 'og3', 736, 124, { n: 2, high: 2, depth: 123, lasts: 1.6 }), 'bubblewrap@og3:760,132,131+1.6'], m: 'r reach .0.4 push/cutters .0.6 tinker/cutters .0.6 idle/- reach .0.3 show/manual .0.8 tinker .1 look/manual .0.6 nod/manual' },
       2: { m: 'chat/phone .0.8 type/phone .0.6 chat/phone .0.6 sleep ... .0.8' }
     }

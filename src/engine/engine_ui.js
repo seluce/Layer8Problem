@@ -1914,12 +1914,13 @@ export const ui = {
         return this.setWindowMode('toggle');
     },
 
-    /** 'full', a size, 'toggle' - or nothing, to read how the window stands. */
+    /** 'full', 'window', a size, 'toggle' - or nothing, to read how it stands. */
     setWindowMode: async function(want) {
         const got = await platform.windowMode(want);
         if (!got) return;
         this.state.windowMode = got.mode;
         this.state.windowSizes = got.sizes;
+        this.state.windowScreen = got.screen;
     },
 
     // Contents are rendered by components/GlobalStatsView.svelte. `from` is

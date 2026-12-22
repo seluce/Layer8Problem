@@ -708,6 +708,7 @@ export const state = $state({
     // kept there (electron/window.cjs); in a browser the list stays empty.
     windowMode: 'full',
     windowSizes: [],
+    windowScreen: '',  // what full screen is on this screen, '2560x1440'
     // The pixel look (engine_stage.js): switched on (set at boot by
     // stageBoot(), the stored choice or the default), and on screen, which is
     // what the components branch on. Then what the stage tells them: where the

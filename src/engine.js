@@ -15,7 +15,7 @@ import { ambience } from './engine/engine_ambience.js';
 import { switchLanguage, language, onLanguageChange, t } from './i18n/i18n.svelte.js';
 
 const engine = {
-    VERSION: "v7.2.2",
+    VERSION: "v8.0.0",
 
     // 1. Attach the mutable game state
     state: state,
@@ -188,6 +188,11 @@ document.addEventListener('keydown', (event) => {
         }
         return;
     }
+
+    // An open dropdown has the keyboard to itself: Escape shuts the list, not
+    // the menu around it. Its entries are elements of the page since the list
+    // is drawn by us (src/app.css), so their keys come through here.
+    if (event.target.tagName === 'OPTION') return;
 
     // Ignore keystrokes inside form fields
     if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') return;

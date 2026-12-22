@@ -199,7 +199,7 @@ export const STAGE_COFFEE = {
   cof_ceo_maschine_2a: { at: 'muellerSeat', medium: 'calendar' },
   cof_ceo_maschine_2b: { at: 'kitchenDoorway', cast: ['elster'] },
   cof_ceo_maschine_2c: { at: 'muellerSeat', medium: 'mail' },
-  cof_entkalken: { at: 'coffee' },
+  cof_entkalken: { at: 'coffeeSide' },
   cof_entkalken_2a: { at: 'coffee' },
   cof_entkalken_2b: { at: 'coffee', cast: ['kevin'], react: { 2: { kevin: 'money' } } },
   cof_entkalken_2c: { at: 'coffee' },

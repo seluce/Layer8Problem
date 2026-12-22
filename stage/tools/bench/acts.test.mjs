@@ -149,6 +149,15 @@ check('a script names where it plays: a place with one spot, not a row of them',
   assert.deepEqual(rows.map(([id]) => id), []);
 });
 
+/** What flies, sprays or hangs in the air in front of somebody. */
+const IN_THE_AIR = ['jet', 'zap', 'shards', 'stink', 'tune', 'coinrain'];
+check('what stands on the kitchen\'s worktop, or hangs on its wall, is behind whoever stands in front of it', () => {
+  // (the depth is where its foot is on the floor: up to 8.0 the machine's red
+  // light lay over Müller's face, and the chocolate on his head)
+  const bad = parts.flatMap(([id, k, p]) => (p.things || []).filter(th => th.floor === 'og2' && th.x < 212 && th.y <= 106 && (th.depth ?? th.y) >= 122 && (th.depth ?? th.y) < 138 && !IN_THE_AIR.includes(th.k)).map(th => `${id}${k} ${th.k} ${th.x},${th.y} ${th.depth}`));
+  assert.deepEqual([...new Set(bad)], []);
+});
+
 check('whoever a script sends out past the car park goes out of the picture and is gone', () => {
   const bad = [];
   for (const { at, st, who, p } of steps) if (st[0] === 'to' && st[1] > WW - 10) { const list = p.play[who], next = list[list.indexOf(st) + 1]; if (st[1] < X_RIGHT + 14 || next?.[0] !== 'hide') bad.push(`${at} ${st} ${next}`); }
@@ -157,7 +166,7 @@ check('whoever a script sends out past the car park goes out of the picture and 
 
 console.log('\nPlayed from beginning to end');
 const open = id => { const { pool, e } = events.get(id); gameStage.event('open', id, { pool, char: e.char, loc: e.loc }); };
-const lost = [], jumps = [], errors = [], stuck = [], unseen = [], absent = [], same = [], flicker = [];
+const lost = [], jumps = [], errors = [], stuck = [], unseen = [], absent = [], same = [], flicker = [], lit = [];
 /** Looked for from one shot of a scene to the next: what stands on a floor
  *  the camera visits has to be in one of its pictures. */
 const TALL = { boxes: 40, pizzas: 24, rat: 4, puddle: 3, drip: 10, snippets: 20, wallhole: -18 };
@@ -199,6 +208,13 @@ function watch(what) {
     for (const [id, kind] of anew) { const n = (begun.get(id) ?? 0) + 1; begun.set(id, n); if (n === 4) flicker.push(`${what} ${id} ${kind}`); }
     had = new Map(on.map(([p, d]) => [p, d.since]));
     for (const [i, [p, d]] of now.entries()) for (const [q, o] of now.slice(i + 1)) if (d.seen === at && o.seen === at && d.move === o.move && d.floor === o.floor && Math.abs(d.x - o.x) < NEAR * 0.6) { const said = `${what} ${p.id ?? p} ${q.id ?? q} ${d.kind}/${d.name} ${Math.round(Math.abs(d.x - o.x))}`; if (!same.includes(said)) same.push(said); }
+    // a light belongs to what shines: it does not lie over the face of whoever
+    // stands there (one that fills the room, from depth 600 on, may)
+    for (const floor of FLOORS) for (const th of actThings(floor)) if (th.k === 'glow' && th.depth < 600) for (const [id, p, on] of all()) {
+      if (on !== floor || !p.head || depthOf(p) + 0.1 > th.depth) continue;
+      const [hx, ht] = p.head, x = thingX(th), w = Math.min(x + th.w, hx + 5) - Math.max(x, hx - 5), h = Math.min(th.y + th.h, ht + 13) - Math.max(th.y, ht + 1);
+      if (w > 1 && h > 1) lit.push(`${what} ${id}`);
+    }
     for (const floor of FLOORS) for (const th of actThings(floor)) if (!Number.isFinite(thingX(th))) lost.push(`${what} ${th.k}`);
   };
 }
@@ -211,7 +227,7 @@ function ways(id, row) {
   walk(e.startNode ?? 'root', []);
   return out;
 }
-const played = new Set(), found = { lost, jumps, errors, stuck, unseen, absent, same, flicker };
+const played = new Set(), found = { lost, jumps, errors, stuck, unseen, absent, same, flicker, lit };
 const only = process.argv[2]?.startsWith('--') ? '' : process.argv[2] ?? '';
 function playShare([nr, of]) {
 for (const [i, [id, row]] of lines.filter(([n]) => new RegExp(`^(${only})`).test(n)).filter((l, i) => i % of === nr).entries()) {
@@ -247,6 +263,7 @@ check('what is played is in the picture: every thing and everybody brought in, o
 check('whoever a part has steps for is there by then, on every way through a chain', () => assert.deepEqual([...new Set(absent)], []));
 check('two beside each other who feel the same show it in ways of their own', () => assert.deepEqual([...new Set(same)].slice(0, 20), []));
 check('and nobody begins theirs anew in every picture', () => assert.deepEqual([[...new Set(flicker)].length, [...new Set(flicker)].slice(0, 20)], [0, []]));
+check('no light lies over somebody\'s face', () => assert.deepEqual([...new Set(lit)], []));
 check('every act ends with its scene', () => assert.deepEqual(stuck, []));
 
 console.log('\nWhat a scene leaves behind');

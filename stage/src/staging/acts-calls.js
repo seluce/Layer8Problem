@@ -452,7 +452,7 @@ export const ACTS_CALLS = {
   call_domain_2b: { after: { 0: both(null, [['say', 1], ['emote', 'money', 2.2], ...sigh]), 1: both(null, [['pose', 'yell'], ['emote', 'anger', 2.4], ['say', 2.6], ['wait', 1], ['pose', 'idle'], ['wait', 1], ['emote', '!', 2], ['pose', 'type'], ['emote', 'sweat', 2.6]]) } },
   call_domain_2c: { play: { mueller: earful(4) }, after: { 0: both(null, [['say', 1.4], ...earful(3), ['emote', 'money', 2.2], ...sweats]), 1: both(null, [['emote', 'sweat', 1.8], ['say', 2.6], ['wait', 2], ['emote', 'note', 2.4], ...pleased]) } },
   // the fridge rings
-  call_fridge_1: { play: { mueller: [['emote', '?', 2.4], ['wait', 2], ['pose', 'show', 'handset'], ['wait', 2], ['pose', 'call', null]] }, things: [thing('glow', 'og2', 34, 62, { w: 18, h: 26, col: '110,200,255', a: 0.5, depth: 125 })], after: {
+  call_fridge_1: { play: { mueller: [['emote', '?', 2.4], ['wait', 2], ['pose', 'show', 'handset'], ['wait', 2], ['pose', 'call', null]] }, things: [thing('glow', 'og2', 34, 62, { w: 18, h: 26, col: '110,200,255', a: 0.5, depth: 108 })], after: {
     0: both(null, [['say', 1.4], ['emote', 'note', 2], ['pose', 'idle'], ['gest', 'cheer', 1], ['wait', 1.4], ['pose', 'type']]), 1: both(null, [['pose', 'look', 'paper'], ['say', 3.4], ['wait', 1.4], ['emote', 'heart', 2.2], ['pose', 'idle', null], ['wait', 1], ['pose', 'type']]),
     2: { line: null, silent: true, extras: { me: onIt('mueller', 130, 136, { dir: -1, speed: 46 }) }, shots: [{ floor: 'og2', x: 64, y: 112, z: 2, at: 1.5 }], play: { mueller: [['pose', 'idle'], ['wait', 0.4], ...runTo(560, 134)], me: [['wait', 1.4], ['to', 58, 130], ['face', -1], ['pose', 'wash', 'paper'], ['wait', 5], ['pose', 'idle', null], ['gest', 'thumbs', 1.6]] } }
   } },

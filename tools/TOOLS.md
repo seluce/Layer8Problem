@@ -21,6 +21,8 @@ the repository root.
 | Generation run | `npm run voice:audio -- [--trial=x] [--pool=p] [--limit=n]` | turns the manifest into audio; costs money, needs `ELEVENLABS_API_KEY` |
 | Radio run | `npm run voice:fm -- [--trial=x] [--voice=id] [--key=a,b] [--spell=w:s]` | the same for GlobalCorp FM's spots, in a set of its own (7.2) |
 | Audio guard | `node tools/check-audio.mjs` | runs as `prebuild`; restores `public/audio/` from `docs/` so a build cannot drop it |
+| koffi for Windows | `node tools/koffi-win.mjs` | runs in `build:win`; fetches the native file npm installs on Windows only, in the version and with the checksum `package-lock.json` names, into `build/koffi/` (gitignored) |
+| Desktop guard | `tools/check-desktop.cjs` | electron-builder's `afterPack`; stops a desktop build that lacks koffi's native file or Valve's library for its system |
 | Music master | `npm run music:master [-- --cue=<id>] [-- --list]` | after a new take or a new cut; offline, ffmpeg only |
 | Room textures | `npm run ambience:make -- --dry-run [--only=<id>] [--takes=n]` | what the takes cost; the real run costs credits, needs `ELEVENLABS_API_KEY`, the operator starts it |
 | Texture master | `npm run ambience:master -- --pick=<id>:<take>,...` | after choosing takes by ear; offline, ffmpeg only |

@@ -82,7 +82,7 @@ export const ACTS_LUNCH = worded({
     }
   },
   lunch_microwave_war: {
-    things: ['fish@og2:174,101,125', 'steam@og2:182,92,126'], view: { x: 208, z: 1.9 }, m: 'r shiver .1.4 cross anger .2 again',
+    things: ['fish@og2:180,101,108', 'steam@og2:182,92,109'], view: { x: 208, z: 1.9 }, m: 'r shiver .1.4 cross anger .2 again',
     after: { 0: { m: 'sweat .0.4 off:300,132 .1.4 back *40 home drink/doener heart .2' }, 1: { things: [], m: 'l reach .0.8 idle ~shrug note', '+salesman': '.1.4 ? anger ~yell .1.4 ~shrug', '+clerk1': '.2 ~cheer', '+hrclerk': '.2.4 ~cheer .0.4 heart' }, 2: { m: 'r ~yell:2 anger say:2 ~yell', '+salesman': '.1.4 ~yell say:2 .1 cross again', '+clerk1': '.2 ~point say:1.6 .2 again', '+hrclerk': '.1 ! .3 ~yell .2 again' } }
   },
   lunch_jogging: {
@@ -142,11 +142,11 @@ export const ACTS_LUNCH = worded({
     after: { 0: { m: '<6 r ground .0.6 cross .1 note .3 zzz .3' }, 1: { things: [thing('wind', 'roof', 90, 130, { w: 160 }), thing('glider', 'roof', 178, 98, { late: 2.6, depth: 700 }), thing('glider', 'roof', 178, 98, { late: 6, depth: 700 })], m: '>14 r tinker/paper .1 show/plane .0.4 cheer/- .0.8 tinker/paper .1.4 show/plane .0.4 cheer/- note' }, 2: { things: [], m: 'drink/can .1.4 idle/can .0.6 drink/can .1 cheer/can shiver .1.6 again' } }
   },
   lunch_tupper_gamble: {
-    things: ['tuppers@og2:56,101,125', 'tupper@og2:88,101,125'], m: '.1 look .1.4 scratch .1.4 idle .1.4 again',
+    things: ['tuppers@og2:56,101,108', 'tupper@og2:99,101,108'], m: '.1 look .1.4 scratch .1.4 idle .1.4 again',
     after: {
       0: { m: `idle/bread ${EATS}`, '+clerk1': '.0.6 ~shrug say:1.6' },
-      1: { things: ['tupper@og2:88,101,125'], m: 'r reach .0.8 drink/plate .0.6 heart cheer/plate .1.2 drink/plate', '+clerk1': '.1 ~cheer', '+hrclerk': '.1.4 sad' },
-      2: { things: ['mould@og2:56,101,125', 'steam@og2:62,94,126'], m: 'r reach .0.6 ! shiver .1 sweat off:282,132', '+clerk1': '.0.8 ! *40 >22 l ~point', '+hrclerk': '.1 ! shiver' }
+      1: { things: ['tupper@og2:99,101,108'], m: 'r reach .0.8 drink/plate .0.6 heart cheer/plate .1.2 drink/plate', '+clerk1': '.1 ~cheer', '+hrclerk': '.1.4 sad' },
+      2: { things: ['mould@og2:56,101,108', 'steam@og2:62,94,109'], m: 'r reach .0.6 ! shiver .1 sweat off:282,132', '+clerk1': '.0.8 ! *40 >22 l ~point', '+hrclerk': '.1 ! shiver' }
     }
   },
   lunch_fancy_restaurant: {
@@ -191,7 +191,7 @@ export const ACTS_LUNCH = worded({
     }
   },
   lunch_microwave_queue: {
-    silent: true, extras: { q1: 'clerk1@og2:198,128<', q2: 'meyer@og2:218,130< cross' }, things: ['chicken@og2:178,101,125', 'steam@og2:186,92,126'], markus: 'cross note .3 look/phone .2 again', m: 'idle/plate ... .2 l anger .2 again', q1: '.2 ~shrug .3 again', q2: 'zzz .5 again',
+    silent: true, extras: { q1: 'clerk1@og2:198,128<', q2: 'meyer@og2:218,130< cross' }, things: ['chicken@og2:178,101,108', 'steam@og2:186,92,109'], markus: 'cross note .3 look/phone .2 again', m: 'idle/plate ... .2 l anger .2 again', q1: '.2 ~shrug .3 again', q2: 'zzz .5 again',
     after: { 0: { m: 'look/phone zzz .2 idle/- cross .1.4 drink/plate ! shiver sweat .2' }, 1: { m: 'r show/donut say:1 .0.6 idle/- .0.6 l .1 drink/plate heart .1.6', q1: '.1 reach .0.4 drink/donut *20 >16 l heart' }, 2: { m: 'anger drink/plate .0.6 idle/plate .0.4 drink/plate .0.6 sweat shiver .1.4 kick .1 cross' } }
   },
   lunch_smalltalk_hell: {
@@ -240,19 +240,19 @@ export const ACTS_LUNCH = worded({
     }
   },
   lunch_fish_microwave: {
-    things: ['fish@og2:176,101,125', 'steam@og2:184,92,126', 'steam@og2:170,96,126'], m: 'shiver sweat .1.4 cross anger .2 again', kevin: 'r look heart .2 ~show .2 again', silent: true,
+    things: ['fish@og2:176,101,108', 'steam@og2:184,92,109', 'steam@og2:170,96,109'], m: 'shiver sweat .1.4 cross anger .2 again', kevin: 'r look heart .2 ~show .2 again', silent: true,
     after: {
-      0: { things: ['fish@og2:176,101,125'], m: 'r reach .0.8 idle l ~point say:2 .0.6 drink/plate sad', kevin: '.1 ! .1.4 sad idle' },
+      0: { things: ['fish@og2:176,101,108'], m: 'r reach .0.8 idle l ~point say:2 .0.6 drink/plate sad', kevin: '.1 ! .1.4 sad idle' },
       1: { m: 'shiver .0.8 off:300,130', kevin: '.1 ? ~shrug', line: null },
       2: { things: ['cloud@og2:176,104,700+0.8'], m: '<0 push/extinguisher .2 idle/extinguisher note', kevin: '.0.8 ! shiver off:310,134' }
     }
   },
   lunch_tupperware: {
-    things: ['mould@og2:58,101,125'], m: 'look ! .1 l r shiver .1.4 idle .1 again',
+    things: ['mould@og2:58,101,108'], m: 'look ! .1 l r shiver .1.4 idle .1 again',
     after: {
-      0: { things: ['mould@og2:58,101,125-2.4', 'taped@og2:58,101,125+2.4'], m: 'r idle/tape .0.4 wash/- .0.8 tinker/tape .1.2 idle/- sweat ~thumbs' },
-      1: { things: ['mould@og2:58,101,125', 'steam@og2:62,94,126', 'steam@og2:70,96,126', thing('glow', 'og2', 20, 60, { w: 90, h: 70, col: '110,190,90', a: 0.25, depth: 900, late: 0.8 })], m: 'r reach .0.6 ! shiver .1 sweat *44 @240,128 r sad huddle', view: { x: 150, z: 1.9 } },
-      2: { things: ['mould@og2:58,101,125-3'], m: 'phone say:1.4 idle ~point .2 ~thumbs' }
+      0: { things: ['mould@og2:58,101,108-2.4', 'taped@og2:58,101,108+2.4'], m: 'r idle/tape .0.4 wash/- .0.8 tinker/tape .1.2 idle/- sweat ~thumbs' },
+      1: { things: ['mould@og2:58,101,108', 'steam@og2:62,94,109', 'steam@og2:70,96,109', thing('glow', 'og2', 20, 60, { w: 90, h: 70, col: '110,190,90', a: 0.25, depth: 900, late: 0.8 })], m: 'r reach .0.6 ! shiver .1 sweat *44 @240,128 r sad huddle', view: { x: 150, z: 1.9 } },
+      2: { things: ['mould@og2:58,101,108-3'], m: 'phone say:1.4 idle ~point .2 ~thumbs' }
     }
   },
   lunch_kicker_bros: {
@@ -288,11 +288,11 @@ export const ACTS_LUNCH = worded({
     }
   },
   lunch_fridge_thief: {
-    things: ['pudding@og2:58,101,125'], m: 'r look .1 l r ... .1.6 again',
+    things: ['pudding@og2:58,101,108'], m: 'r look .1 l r ... .1.6 again',
     after: {
-      0: { things: ['pudding@og2:58,101,125', 'postit@og2:59,99,126+2'], m: 'write/paper .1.4 reach/- .0.6 idle note ~thumbs', extras: { th: 'student@og2:150,130< *34' }, th: '.2 @92,128 reach .0.6 ! shiver *60 @170,130' },
+      0: { things: ['pudding@og2:58,101,108', 'postit@og2:59,99,109+2'], m: 'write/paper .1.4 reach/- .0.6 idle note ~thumbs', extras: { th: 'student@og2:150,130< *34' }, th: '.2 @92,128 reach .0.6 ! shiver *60 @170,130' },
       1: { m: '@86,138 l knees look .2 ... .2 zzz .2 ~shrug .1 again' },
-      2: { m: 'r tinker/ties .1.6 idle/- .0.4 ~thumbs note .1 drink/plate heart', things: ['taped@og2:57,101,125+1.6'] }
+      2: { m: 'r tinker/ties .1.6 idle/- .0.4 ~thumbs note .1 drink/plate heart', things: ['taped@og2:57,101,108+1.6'] }
     }
   },
   lunch_server_zen: {
@@ -317,11 +317,11 @@ export const ACTS_LUNCH = worded({
     }
   },
   lunch_thermomix: {
-    view: { x: 180 }, silent: true, things: ['thermomix@og2:196,101,125', 'steam@og2:202,90,126', 'strip@og2:150,101,125', thing('glow', 'og2', 148, 92, { w: 20, h: 12, col: '255,110,40', a: 0.4, depth: 126 })], extras: { c: 'meyer@og2:214,128<', g1: 'clerk1@og2:236,132<', g2: 'plomp@og2:130,130>' }, c: 'reach .1.4 idle say:2 heart .1 again', g1: 'heart .4 ~cheer .1 again', g2: '.1 ~point .3 again', m: 'l look ! .1.4 r .1.4 again',
+    view: { x: 180 }, silent: true, things: ['thermomix@og2:196,101,108', 'steam@og2:202,90,109', 'strip@og2:150,101,108', thing('glow', 'og2', 148, 92, { w: 20, h: 12, col: '255,110,40', a: 0.4, depth: 109 })], extras: { c: 'meyer@og2:214,128<', g1: 'clerk1@og2:236,132<', g2: 'plomp@og2:130,130>' }, c: 'reach .1.4 idle say:2 heart .1 again', g1: 'heart .4 ~cheer .1 again', g2: '.1 ~point .3 again', m: 'l look ! .1.4 r .1.4 again',
     after: {
-      0: { things: ['thermomix@og2:196,101,125', 'steam@og2:202,90,126', 'strip@og2:150,101,125'], m: 'idle/cable .0.4 l tinker/cable .1.4 write/tape .1 idle/- ~thumbs .0.6 drink/plate heart' },
-      1: { things: ['thermomix@og2:196,101,125', 'strip@og2:150,101,125'], m: 'l reach .0.6 idle/cable r ~point say:2 .0.6 cross', c: '.1 ! .1.4 anger .1 push sad', g1: '.1.4 anger ~yell', g2: '.1.4 sad cross' },
-      2: { things: ['thermomix@og2:196,101,125', 'zap@og2:156,98,126+3', 'cloud@og2:152,90,126+3.4'], m: 'r drink/plate heart .1.4 idle/plate .1.2 ! l sweat', c: 'cheer .1 idle .2 ! l', g1: 'drink/plate .1.4 idle/plate .2 ! anger' }
+      0: { things: ['thermomix@og2:196,101,108', 'steam@og2:202,90,109', 'strip@og2:150,101,108'], m: 'idle/cable .0.4 l tinker/cable .1.4 write/tape .1 idle/- ~thumbs .0.6 drink/plate heart' },
+      1: { things: ['thermomix@og2:196,101,108', 'strip@og2:150,101,108'], m: 'l reach .0.6 idle/cable r ~point say:2 .0.6 cross', c: '.1 ! .1.4 anger .1 push sad', g1: '.1.4 anger ~yell', g2: '.1.4 sad cross' },
+      2: { things: ['thermomix@og2:196,101,108', 'zap@og2:156,98,109+3', 'cloud@og2:152,90,109+3.4'], m: 'r drink/plate heart .1.4 idle/plate .1.2 ! l sweat', c: 'cheer .1 idle .2 ! l', g1: 'drink/plate .1.4 idle/plate .2 ! anger' }
     }
   },
   lunch_gruppenfoto: {

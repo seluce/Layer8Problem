@@ -126,7 +126,7 @@ const held = (ctx, t, { wave = 'square', freq, to = freq, dur, peak, release = 0
     o.stop(t + dur + 0.02);
 };
 
-// --- What the house answers when it is poked (unreleased) -------------------
+// --- What the house answers when it is poked (8.0) -------------------
 // While the player looks around in the pixel look, a click on a thing of the
 // house makes it answer (stage/src/render/pokes.js), and the stage hands back
 // the name of its sound. A name the stage gives that is in neither table plays
@@ -373,7 +373,7 @@ const STAGE_VOICES = {
 /** The names the stage may hand back for a poked thing. pokes.test.mjs checks them. */
 export const STAGE_SOUNDS = Object.keys(STAGE_VOICES);
 
-// --- What Müller does with an item of the backpack (unreleased) ------------
+// --- What Müller does with an item of the backpack (8.0) ------------
 // The pixel look plays the using (stage/src/sim/items.js) and hands back each
 // sound's name on its beat. It may name one of the house's above (the can's
 // glug, the doll's creak); these are the ones no poke needs.

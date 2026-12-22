@@ -157,6 +157,22 @@
    classes like .neon-box, and actively harmful for the compact mode, which
    overrides Tailwind's own .text-xl and .text-2xl.
    Cascade order is unchanged: utilities still override components. */
+/* The list a dropdown opens is drawn by us and not by the system, whose bar is
+   blue in every look (8.0). A browser without `base-select` shows its own. */
+@layer base {
+    @supports (appearance: base-select) {
+        select, select::picker(select) { appearance: base-select; }
+        select { display: inline-flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+        select::picker-icon { content: ''; width: 0.4375rem; height: 0.4375rem; margin: 0 0.125rem 0.1875rem 0; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; transition: none; }
+        select:open::picker-icon { rotate: 225deg; margin-bottom: -0.1875rem; }
+        select::picker(select) { margin: 0.375rem 0; padding: 0.25rem; border: 1px solid #475569; border-radius: 0.375rem; background: #0f172a; color: #e2e8f0; box-shadow: 0 10px 25px rgb(0 0 0 / 0.5); }
+        option { display: flex; align-items: center; gap: 0.5rem; padding: 0.375rem 0.625rem; border-radius: 0.25rem; cursor: pointer; }
+        option::checkmark { order: 1; margin-left: auto; color: #38bdf8; }
+        option:is(:hover, :focus-visible) { background: #1e293b; outline: none; }
+        option:checked { color: #38bdf8; }
+    }
+}
+
 @layer components {
     /* KEYCAPS (shortcut hints)
        A small mechanical key instead of a grey box — a Model M

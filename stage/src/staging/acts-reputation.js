@@ -659,7 +659,7 @@ export const ACTS_REPUTATION = worded({
 
   // ---------- Frau Elster ----------
   rep_elster_story_1: {
-    view: { x: 116, z: 2.05, y: 106 }, things: ['beans@og2:104,101,128'], elster: 'r reach/magnifier .1 look/magnifier anger .0.6 l show/magnifier say:0.8 r write/book .1 ~cross/book .0.6 again', m: 'l look .0.8 ? .1 look ! .0.8 again',
+    view: { x: 116, z: 2.05, y: 106 }, things: ['beans@og2:126,101,111'], elster: 'r reach/magnifier .1 look/magnifier anger .0.6 l show/magnifier say:0.8 r write/book .1 ~cross/book .0.6 again', m: 'l look .0.8 ? .1 look ! .0.8 again',
     after: {
       0: { m: '~show say:0.8 ~shrug .1.2 sweat .0.8', elster: 'r look .0.8 cross anger .0.8 say:1 write/book .1.2 ~point/book .0.6' },
       1: { m: '~point say:0.6 .0.8 =-4 lean heart .0.8 nod .0.6 nod zzz .0.8 ~thumbs .0.6', elster: 'r ! .0.6 heart say:0.8 show/phone .0.8 ~show/phone .0.4 push/phone .0.3 show/phone heart .0.8 push/phone .0.3 show/phone .0.6' },

@@ -114,6 +114,9 @@ export const GALA_HUB = 'party_hub';
 export const STAGE_FLOORS = ['roof', 'og5', 'og4', 'og3', 'og2', 'og1', 'eg', 'ug'];
 const STAGE_COVERS = { top: 'stats-header', card: 'terminal-content', phone: 'smartphone', watch: 'stage-watch' };
 
+/** `then` in the n-th frame from now, or at once without a screen. */
+const afterFrames = (n, then) => n && globalThis.requestAnimationFrame ? requestAnimationFrame(() => afterFrames(n - 1, then)) : then();
+
 export const stage = {
 
     /** On or off for a player who has not chosen. */
@@ -225,6 +228,7 @@ export const stage = {
                 this.stageSync();
             }).catch(err => {
                 console.error('The stage did not load:', err);
+                this.stageShow(false); // index.html had promised it
             }).finally(() => { run.loading = null; });
             return;
         }
@@ -270,6 +274,10 @@ export const stage = {
         marks?.toggle('stage-live', !!on);
         marks?.toggle('stage-day', !!on && stageRun.day);
         marks?.toggle('stage-front', !!on && !stageRun.day && stageRun.front);
+        // index.html set this before anything had loaded: the start screen comes
+        // with the house's first picture, and the frame that switches the stage
+        // on does not draw one yet.
+        if (marks?.contains?.('stage-wait')) afterFrames(on ? 3 : 0, () => marks.remove('stage-wait'));
         this.stageMeasure();
         // drunk is a blur in the classic look and the picture in this one
         if (changed) this.drunkBlur?.();

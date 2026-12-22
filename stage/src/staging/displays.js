@@ -32,6 +32,8 @@ export const DISPLAYS = {
   cof_kevin_hack_2c: { coffee: { like: 'bsod' } },
   cof_elster_audit_2a: says(RED, 'LIMIT ERREICHT', 'LIMIT REACHED'),
   cof_descale_absurd_1: { ...says(RED, 'ENTKALKUNG NOTWENDIG', 'DESCALING REQUIRED'), after: { 0: FINE, 2: FINE } },
+  cof_entkalken: { ...says(RED, 'ENTKALKEN', 'DESCALE'), after: { 0: FINE, 1: FINE, 2: FINE } },
+  cof_entkalken_2b: { ...DARK, after: { 1: FINE } },
   cof_sonntag_1: { ...says(RED, 'E-52'), after: { 1: FINE, 2: FINE } },
   cof_machine_broke_1: { after: { 1: DARK } },
   // Müller's monitor, where the text says what is on it

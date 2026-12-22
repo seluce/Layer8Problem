@@ -580,7 +580,7 @@ export const ACTS_RACKS_MORE = worded({
     after: {
       0: { things: [CASSETTES({ lasts: 1.4 }), 'bin@ug:846,141,141'], m: 'r reach .0.3 carry/box .0.4 push/box .0.5 idle/- wash .0.5 ~thumbs l *28 @700,136 hide' },
       1: { things: [CASSETTES(), thing('tapedrive', 'ug', 858, 118, { depth: 127 })], m: 'r crouch reach/cassette .0.4 stand =20 push/cassette .0.3 anger idle push/cassette .0.3 anger idle push/cassette .0.5 ! cheer/- heart .0.6 sleep sad' },
-      2: { things: [CASSETTES(), 'paper@ug:824,78,125+3'], m: 'r look/cassette .0.4 write/clipboard .0.5 look/cassette .0.4 write/clipboard .0.5 reach/paper .0.5 idle/- cross heart' },
+      2: { things: [CASSETTES(), 'paper@ug:824,78,111+3'], m: 'r look/cassette .0.4 write/clipboard .0.5 look/cassette .0.4 write/clipboard .0.5 reach/paper .0.5 idle/- cross heart' },
       3: { things: [CASSETTES()], m: 'r crouch reach/cassette .0.5 stand show/cassette .0.5 nod/cassette .0.4 l *28 @700,136 hide' }
     }
   },

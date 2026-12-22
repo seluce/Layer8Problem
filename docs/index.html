@@ -22,10 +22,21 @@
 
 
     <style>.platform-desktop{display:none!important}.lang-opt{color:#94a3b8}.lang-opt:hover{color:#e2e8f0}html[lang=de] .lang-opt[data-lang=de],html[lang=en] .lang-opt[data-lang=en]{color:#60a5fa;cursor:default}</style>
-  <script type="module" crossorigin src="./build/index-DYt5EfGx.js"></script>
-  <link rel="stylesheet" crossorigin href="./build/index-BRpjdVHY.css">
+  <script type="module" crossorigin src="./build/index-Dn1vS_qx.js"></script>
+  <link rel="stylesheet" crossorigin href="./build/index-D0vNfIMo.css">
 </head>
 <body class="text-xs md:text-sm">
+    <script>
+        // Which look the player has is known before the first picture is drawn,
+        // the look itself takes a second to load. Without this the game began in
+        // the classic one and changed over in sight. The marks are the ones
+        // engine_stage.js sets; `stage-wait` keeps the start screen back until
+        // the house stands behind it (src/stage.css, stageShow).
+        try {
+            if (localStorage.getItem('layer8_stage') !== 'false' && !matchMedia('(max-width: 1024px)').matches)
+                document.body.classList.add('stage-live', 'stage-front', 'stage-wait');
+        } catch { /* no storage: the engine decides, a moment later */ }
+    </script>
     
     <div id="achievement-container"></div>
 

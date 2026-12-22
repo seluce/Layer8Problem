@@ -91,12 +91,11 @@
         ['xlarge', t('set.textSize.xlarge')]
     ]);
 
-    // The desktop window's sizes, as numbers: they read the same everywhere.
-    // One the window was given on a larger screen stays in the list.
-    const WINDOW_MODES = $derived([
-        ['full', t('set.window.full')],
-        ...[...new Set([...game.windowSizes, ...(game.windowMode === 'full' ? [] : [game.windowMode])])].map(s => [s, s.replace('x', ' × ')])
-    ]);
+    // The desktop window. In full screen the resolution is the screen's own and
+    // stands there greyed; which windows it has room for is the shell's to say
+    // (electron/window.cjs).
+    const WINDOW_MODES = $derived([['full', t('set.window.full')], ['window', t('set.window.window')]]);
+    const RESOLUTIONS = $derived((game.windowMode === 'full' ? [game.windowScreen] : game.windowSizes).map(s => [s, s.replace('x', ' × ')]));
 
     const STAGE_LOOKS = $derived([['pixel', t('set.stage.pixel')], ['classic', t('set.stage.classic')]]);
     const STAGE_DETAILS = $derived([['full', t('set.stageDetail.full')], ['light', t('set.stageDetail.light')]]);
@@ -242,15 +241,21 @@
                       inactive: () => !fits,
                       inactiveNote: t('set.stage.narrow'),
                       get: () => game.stageEnabled ? 'pixel' : 'classic', set: (v) => engine.toggleStage(v === 'pixel') },
-                    ...(classic ? [] : [{ kind: 'select', icon: '✨', img: 'set_quality', title: t('set.stageDetail.title'),
-                      desc: t('set.stageDetail.desc'),
-                      focus: 'focus:border-cyan-500', options: STAGE_DETAILS,
-                      get: () => game.stageDetail, set: (v) => engine.setStageDetail(v) }]),
                     // Only the desktop version has a window to size.
                     ...(game.windowSizes.length ? [{ kind: 'select', icon: '🖥️', img: 'ui_fullscreen', title: t('set.window.title'),
                       desc: t('set.window.desc'),
                       focus: 'focus:border-cyan-500', options: WINDOW_MODES,
-                      get: () => game.windowMode, set: (v) => engine.setWindowMode(v) }] : []),
+                      get: () => game.windowMode === 'full' ? 'full' : 'window', set: (v) => engine.setWindowMode(v) },
+                    { kind: 'select', icon: '📐', img: 'set_resolution', title: t('set.resolution.title'),
+                      desc: t('set.resolution.desc'),
+                      focus: 'focus:border-cyan-500', options: RESOLUTIONS,
+                      inactive: () => game.windowMode === 'full',
+                      inactiveNote: t('set.resolution.full'),
+                      get: () => game.windowMode === 'full' ? game.windowScreen : game.windowMode, set: (v) => engine.setWindowMode(v) }] : []),
+                    ...(classic ? [] : [{ kind: 'select', icon: '✨', img: 'set_quality', title: t('set.stageDetail.title'),
+                      desc: t('set.stageDetail.desc'),
+                      focus: 'focus:border-cyan-500', options: STAGE_DETAILS,
+                      get: () => game.stageDetail, set: (v) => engine.setStageDetail(v) }]),
                     { kind: 'select', icon: '🔠', img: 'set_textsize', title: t('set.textSize.title'),
                       desc: t('set.textSize.desc'),
                       focus: 'focus:border-cyan-500', options: TEXT_SIZES,

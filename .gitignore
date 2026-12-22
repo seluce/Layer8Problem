@@ -48,6 +48,10 @@ voice/index.*.html
 # desktop build packs it from here.
 steamworks_sdk/
 
+# koffi's native file for Windows, fetched by tools/koffi-win.mjs before the
+# Windows build.
+/build/koffi/
+
 # The pixel stage's local material (stage/). Its working plans are German and
 # internal, like the handover, so they stay out of the repository; so do the
 # frozen prototype the identity check holds the modules against, the pages

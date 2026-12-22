@@ -30,7 +30,7 @@ export const RAT = ({ chews, ...o } = {}) => thing('rat', 'ug', CISCO.x, CISCO.y
 export const RIG = thing('rig', 'ug', RIG_AT.x, RIG_AT.y, { depth: 140 }), TABLE = ug('oldtable', 654, 141, 140);
 export const SPAREDESK = ({ at = 652, ...o } = {}) => thing('sparedesk', 'ug', at, 141, { depth: 139, ...o });
 export const CABINET = ug('toolcabinet', 656, 138, 125), UPS = ug('ups', 660, 140, 140), BIGFAN = thing('bigfan', 'ug', 760, 143, { depth: 143 });
-export const VENT = ug('vent', 654, 40, 125), NEST = ug('nest', 730, 66, 125);
+export const VENT = ug('vent', 654, 40, 125), NEST = ug('nest', 730, 66, 110);
 
 // on the racks
 export const DENT = thing('dent', 'ug', BUMP.x, BUMP.y, { depth: 124 }), DENT2 = { ...DENT, replaces: 'path_raccoon_fight' }, LEANING = thing('tilt', 'ug', 656, 121, { from: 3, to: 5, secs: 20, depth: 124 });
@@ -49,7 +49,7 @@ export const SWITCHES = ug('switches', 657, 74, 125), COOLER = ug('cooler', 655,
 
 // elsewhere down there
 export const SECRET = thing('secret', 'ug', 846, 126, { depth: 2 }), BUTTON = thing('bigbutton', 'ug', 772, 100, { depth: 3 });
-export const UDDER = ug('udder', BUBBLE.x, BUBBLE.y, 138), CASSETTES = ug('cassettes', 812, 78, 125);
+export const UDDER = ug('udder', BUBBLE.x, BUBBLE.y, 138), CASSETTES = ug('cassettes', 812, 78, 110);
 
 // who is at the other end of a mail or a call
 export const DESKS = { elster: { floor: 'og1', x: 672, y: 130 }, chantal: { floor: 'og1', x: 158, y: 130 }, markus: { floor: 'og1', x: 806, y: 130 }, clerk1: { floor: 'og3', x: 40, y: 130 } };

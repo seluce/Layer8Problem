@@ -1,4 +1,4 @@
-[Unreleased]
+[8.0.0] - 2026-12-22
 
 GlobalCorp gets a building, and everything you decide happens in it.
 
@@ -19,7 +19,7 @@ GlobalCorp FM and news ticker:
 * The company's headlines are larger, no longer all in capitals, and run smoothly.
 
 Steam version:
-* The size of the window can be chosen (Settings, Display): full screen, or a window of a fixed size, for a stream or a screen share. The game remembers it.
+* Display mode and resolution can be chosen (Settings, Display): full screen, or a window in one of the sizes that fit your screen, for a stream or a screen share. The game remembers it.
 
 Bug fixes:
 * Several scenes and side quests fit together better: who works where, who is in the room, and that whoever was walked out by security stays gone.

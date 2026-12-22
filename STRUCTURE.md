@@ -204,7 +204,7 @@ npm run sim            day simulation for balance
 npm run sim:week       week simulation for balance
 npm start              builds and starts Electron
 npm run start:dev      Electron on the existing build
-npm run build:win      desktop build (Windows)
+npm run build:win      desktop build (Windows); fetches koffi's Windows file first
 npm run build:linux    desktop build (Linux)
 ```
 

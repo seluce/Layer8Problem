@@ -22,7 +22,7 @@ export const ACTS_COFFEE = {
     view: MACHINE, things: [thing('zap', 'og2', 136, 100, { depth: 130 }), thing('smoulder', 'og2', 138, 98, { much: 0.4 })], play: { mueller: [['go', -8], ['face', 1], ['emote', '!', 2], ['wait', 1.6], ['pose', 'inspect'], ['wait', 1.6], ['pose', 'idle'], ['go', -14], ['face', 1], ['wait', 1], ['again']] },
     after: {
       0: { extras: { bjoern: onIt('neighbour', 264, 130, { dir: -1, speed: 56, talks: true }) }, things: [thing('zap', 'og2', 136, 100, { depth: 130, lasts: 1.2 })], play: { mueller: [['go', 2], ['face', 1], ['pose', 'push', 'cable'], ['wait', 1.2], ['pose', 'show', 'cable'], ['wait', 1.4], ['pose', 'idle', null], ['face', 1]], bjoern: [['wait', 1.6], ['to', 164, 132], ['face', -1], ['pose', 'yell'], ['say', 2.6], ['pose', 'cross'], ['emote', 'anger', 2.6], ['wait', 1.6], ['pose', 'yell'], ['say', 2], ['pose', 'cross']] } },
-      1: { things: [thing('fire', 'og2', 128, 100, { w: 20, h: 26, depth: 130, late: 1.6, lasts: 3 }), thing('sprinkler', 'og2', 40, 134, { w: 250, late: 3.6, depth: 800 }), thing('puddle', 'og2', 150, 136, { w: 190, grows: 8, late: 4, depth: 100 })], play: { mueller: [['go', -22, 4], ['face', 1], ['pose', 'drink', 'can'], ['wait', 4], ['pose', 'shiver', null]] } }
+      1: { things: [thing('fire', 'og2', 128, 100, { w: 20, h: 26, depth: 113, late: 1.6, lasts: 3 }), thing('sprinkler', 'og2', 40, 134, { w: 250, late: 3.6, depth: 800 }), thing('puddle', 'og2', 150, 136, { w: 190, grows: 8, late: 4, depth: 100 })], play: { mueller: [['go', -22, 4], ['face', 1], ['pose', 'drink', 'can'], ['wait', 4], ['pose', 'shiver', null]] } }
     }
   },
   // a lake of cold coffee

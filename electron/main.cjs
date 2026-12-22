@@ -303,13 +303,17 @@ function createWindow () {
   nativeTheme.themeSource = 'dark';
 
   try { chosen = windows.parse(fs.readFileSync(windowFile(), 'utf8')); } catch { /* the first start: full screen */ }
-  const [width, height] = windows.SIZES[chosen.size];
+  const first = screen.getPrimaryDisplay();
+  // Full screen comes a moment after the window: opened small, the page would
+  // draw its first picture for the small one, on some screens in the other look.
+  const { width, height } = chosen.full ? first.size : windows.place(first, chosen.size);
   win = new BrowserWindow({
     width,
     height,
     useContentSize: true, // the game gets the size, not the game and its title bar
     fullscreen: chosen.full,
     autoHideMenuBar: true,
+    backgroundColor: '#0d0f18', // until the page has drawn: it was white
     icon: path.join(__dirname, '..', 'build', 'logo.png'),
     // The page gets no Node and no Electron: it runs sandboxed and isolated,
     // and reaches the main process only through the twelve functions
@@ -317,6 +321,7 @@ function createWindow () {
     // platform_steam.js required 'electron' itself.
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
+      zoomFactor: windows.zoomOn(first, chosen), // from the first picture on: the page picks its look by its width
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true
@@ -326,8 +331,8 @@ function createWindow () {
   // The window manager can end full screen without asking the page, and a
   // window asked to change is not there yet: what counts is the choice, and
   // these two keep it true.
-  win.on('enter-full-screen', () => { chosen = { ...chosen, full: true }; });
-  win.on('leave-full-screen', () => { chosen = { ...chosen, full: false }; });
+  win.on('enter-full-screen', () => { chosen = { ...chosen, full: true }; pinZoom(); });
+  win.on('leave-full-screen', () => { chosen = { ...chosen, full: false }; toSize(); });
 
   // Vite builds to docs/ (served by GitHub Pages straight from the branch). In development, `npm run dev` serves the game and
   // ELECTRON_START_URL points here instead, which keeps hot reload working.
@@ -360,7 +365,7 @@ function createWindow () {
   // Block zooming at the engine level as well (mouse wheel, native shortcuts)
   win.webContents.on('did-finish-load', () => {
     win.webContents.setVisualZoomLevelLimits(1, 1);
-    win.webContents.setZoomFactor(1); // pin zoom at 100%
+    pinZoom();
   });
 
   // The game is one page. A link without a target - or anything that ever
@@ -392,7 +397,7 @@ win.webContents.setWindowOpenHandler(({ url }) => {
 }
 
 // Full screen or a window of a chosen size (window.cjs). The page asks with
-// 'full', a size or 'toggle', or with nothing to learn how things stand, and
+// 'full', 'window', a size or 'toggle', or with nothing to learn how things stand, and
 // is told both: what is chosen, and which sizes this screen has room for.
 const windowFile = () => path.join(app.getPath('userData'), 'window.json');
 ipcMain.handle('window-mode', (event, want) => {
@@ -403,20 +408,26 @@ ipcMain.handle('window-mode', (event, want) => {
         try { fs.writeFileSync(windowFile(), JSON.stringify(chosen), 'utf8'); }
         catch (err) { console.warn("The window's size could not be kept:", err); }
     }
-    return { mode: chosen.full ? windows.FULL : chosen.size, sizes: windows.fitting(screen.getDisplayMatching(win.getBounds()).workArea) };
+    const on = display();
+    return { mode: chosen.full ? windows.FULL : windows.sizeOn(on, chosen.size), sizes: windows.fitting(on), screen: windows.whole(on) };
 });
 
+/** The screen the window is on, and how large the page is drawn there. */
+const display = () => screen.getDisplayMatching(win.getBounds());
+const pinZoom = () => win.webContents.setZoomFactor(windows.zoomOn(display(), chosen));
+
 function applyWindow() {
-    if (chosen.full) { win.setFullScreen(true); return; }
-    const size = () => {
-        if (chosen.full) return; // back in full screen before it had left it
-        if (win.isMaximized()) win.unmaximize();
-        win.setContentSize(...windows.SIZES[chosen.size]);
-        win.center();
-    };
-    // A window still in full screen takes no size: wait until it has left.
-    if (win.isFullScreen()) { win.once('leave-full-screen', size); win.setFullScreen(false); }
-    else size();
+    // A window still in full screen takes no size: it gets it on having left.
+    if (chosen.full || win.isFullScreen()) win.setFullScreen(chosen.full);
+    else toSize();
+}
+
+function toSize() {
+    const { width, height } = windows.place(display(), chosen.size);
+    if (win.isMaximized()) win.unmaximize();
+    win.setContentSize(width, height);
+    win.center();
+    pinZoom();
 }
 
 // Steam overlay hook for Electron. Must run BEFORE whenReady().

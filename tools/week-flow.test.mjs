@@ -7560,40 +7560,131 @@ await ok('The window has a few fixed sizes, and a wrong one changes nothing', as
     // electron/window.cjs: what the display settings offer in the desktop
     // version. Up to 7.2 there was full screen or 1366 by 768, forgotten at
     // every start.
-    const { SIZES, FULL, fitting, parse, choose } = createRequire(import.meta.url)('../electron/window.cjs');
+    const { SIZES, FULL, fitting, whole, sizeOn, place, zoomOn, parse, choose } = createRequire(import.meta.url)('../electron/window.cjs');
     for (const [k, [w, h]] of Object.entries(SIZES)) {
         assert.equal(k, `${w}x${h}`, 'a size under another name');
         assert.ok(w > 1024, `${k} would put the game into its phone layout`);
         assert.equal(w * 9, h * 16, `${k} is not 16:9`);
     }
-    assert.deepEqual(fitting({ width: 1920, height: 1040 }), ['1280x720', '1600x900'], 'a window under the taskbar is offered');
-    assert.deepEqual(fitting({ width: 1280, height: 680 }), ['1280x720'], 'the smallest has to be there on any screen');
+    // A screen as Electron describes it: `w` by `h` pixels at a scale, with a
+    // taskbar of 40 points. The sizes are the screen's pixels, not its points.
+    const display = (w, h, scaleFactor = 1, bar = 40) => {
+        const size = { width: Math.round(w / scaleFactor), height: Math.round(h / scaleFactor) };
+        return { size, scaleFactor, workArea: { ...size, height: size.height - bar } };
+    };
+    const offered = {
+        'a small laptop': [display(1366, 768), ['1280x720']],
+        'Full HD': [display(1920, 1080), ['1600x900', '1280x720']],
+        'Full HD, no taskbar': [display(1920, 1080, 1, 0), ['1600x900', '1280x720']],
+        'Full HD at 150 %': [display(1920, 1080, 1.5), ['1600x900', '1280x720']],
+        '1920 by 1200': [display(1920, 1200), ['1920x1080', '1600x900', '1280x720']],
+        'WQHD': [display(2560, 1440), ['1920x1080', '1600x900', '1280x720']],
+        'WQHD at 150 %': [display(2560, 1440, 1.5), ['1920x1080', '1600x900', '1280x720']],
+        '4K at 200 %': [display(3840, 2160, 2), ['2560x1440', '1920x1080', '1600x900', '1280x720']],
+    };
+    for (const [name, [on, sizes]] of Object.entries(offered)) assert.deepEqual(fitting(on), sizes, name);
+    for (const [w, h] of [[1920, 1080], [2560, 1440], [3840, 2160], [1366, 768]]) for (const scale of [1, 1.25, 1.5, 1.75, 2])
+        assert.equal(whole(display(w, h, scale)), `${w}x${h}`, `full screen under a wrong name at ${scale}`);
+    // The window is that many pixels wide whatever the scale, and the page in
+    // it never narrower than the layout for a window needs.
+    for (const scale of [1, 1.25, 1.5, 2, 2.5]) for (const k of Object.keys(SIZES)) {
+        const at = place(display(3840, 2160, scale), k);
+        assert.ok(Math.abs(at.width * scale - SIZES[k][0]) <= scale && Math.abs(at.height * scale - SIZES[k][1]) <= scale, `${k} at ${scale} is ${at.width * scale} pixels wide`);
+        for (const full of [false, true]) for (const [w, h] of [[3840, 2160], [1920, 1080]]) {
+            const on = display(w, h, scale), zoom = zoomOn(on, { full, size: k });
+            assert.ok((full ? on.size : place(on, k)).width / zoom > 1279 && zoom <= 1, `${full ? 'full screen' : k} on ${w} at ${scale} shows the phone's layout`);
+        }
+    }
+    assert.deepEqual(place(display(1920, 1080), '1280x720'), { width: 1280, height: 720 });
+    assert.deepEqual([zoomOn(display(1920, 1080), { full: true, size: '1280x720' }), zoomOn(display(1920, 1080), { full: false, size: '1280x720' })], [1, 1], 'an ordinary screen is drawn smaller');
+    // Chosen at the desk, opened on the laptop: the largest there is room for.
+    assert.equal(sizeOn(display(1920, 1080), '2560x1440'), '1600x900');
+    assert.equal(sizeOn(display(1366, 768), '1920x1080'), '1280x720');
+    assert.equal(sizeOn(display(2560, 1440), '1600x900'), '1600x900');
     // The file: nothing, rubbish and an unknown size are the first start.
-    for (const text of [null, '', '{', '[]', 'null', '{"size":"9x9"}', '{"size":"toString"}']) assert.deepEqual(parse(text), { full: true, size: '1280x720' }, `${text}`);
+    for (const text of [null, '', '{', '[]', 'null', '{"size":"9x9"}', '{"size":"toString"}']) assert.deepEqual(parse(text), { full: true, size: null }, `${text}`);
     const kept = { full: false, size: '1600x900' };
     assert.deepEqual(parse(JSON.stringify(kept)), kept, 'the choice is not read back');
     assert.deepEqual(choose(kept, 'toggle'), { full: true, size: '1600x900' });
     assert.deepEqual(choose(choose(kept, 'toggle'), 'toggle'), kept, 'leaving full screen forgets the size');
     assert.deepEqual(choose(kept, FULL), { full: true, size: '1600x900' });
+    assert.deepEqual(choose(choose(kept, FULL), 'window'), kept);
+    // Never chosen: the largest there is room for, which is the one to recommend.
+    assert.deepEqual([[1920, 1080], [2560, 1440], [3840, 2160]].map(([w, h]) => sizeOn(display(w, h), choose(parse(null), 'window').size)), ['1600x900', '1920x1080', '2560x1440']);
     for (const want of ['constructor', '1x1', '', undefined]) assert.equal(choose(kept, want), kept, `${want} changed the window`);
 
     // The engine takes the shell's answer, and a browser has none.
     const { platform } = await import('../src/platform.js');
     const { ui } = await import('../src/engine/engine_ui.js');
     const real = platform.windowMode, asked = [];
-    const page = { state: { windowMode: 'full', windowSizes: [] }, setWindowMode: ui.setWindowMode };
+    const page = { state: { windowMode: 'full', windowSizes: [], windowScreen: '' }, setWindowMode: ui.setWindowMode };
     await page.setWindowMode();
-    assert.deepEqual(page.state, { windowMode: 'full', windowSizes: [] }, 'the row appears in a browser');
+    assert.deepEqual(page.state, { windowMode: 'full', windowSizes: [], windowScreen: '' }, 'the row appears in a browser');
     try {
-        platform.windowMode = async (want) => { asked.push(want); return { mode: '1280x720', sizes: ['1280x720'] }; };
+        platform.windowMode = async (want) => { asked.push(want); return { mode: '1280x720', sizes: ['1280x720'], screen: '1366x768' }; };
         await ui.toggleFullscreen.call(page);
-        assert.deepEqual([asked, page.state], [['toggle'], { windowMode: '1280x720', windowSizes: ['1280x720'] }]);
+        assert.deepEqual([asked, page.state], [['toggle'], { windowMode: '1280x720', windowSizes: ['1280x720'], windowScreen: '1366x768' }]);
     } finally { platform.windowMode = real; }
 
     // main.cjs starts with the kept choice, and the size is the game's own.
     const main = readFileSync(new URL('../electron/main.cjs', import.meta.url), 'utf-8');
+    assert.match(main, /zoomFactor: windows\.zoomOn\(/, 'the first picture is drawn before the zoom is set');
     assert.match(main, /useContentSize: true/); assert.match(main, /fullscreen: chosen\.full,/);
-    assert.match(readFileSync(new URL('../src/components/SettingsView.svelte', import.meta.url), 'utf-8'), /game\.windowSizes\.length \? \[\{ kind: 'select'/, 'the row is there without a window to size');
+    assert.match(readFileSync(new URL('../src/components/SettingsView.svelte', import.meta.url), 'utf-8'), /game\.windowSizes\.length \? \[\{ kind: 'select'/, 'the rows are there without a window to size');
+    // An open list is drawn by the page: its keys are not the game's.
+    assert.match(readFileSync(new URL('../src/engine.js', import.meta.url), 'utf-8'), /if \(event\.target\.tagName === 'OPTION'\) return;[\s\S]*key === 'escape'/, 'Escape in an open list shuts the menu');
+});
+
+await ok('The start is in the look the player has, from the first picture', async () => {
+    // index.html decides before anything has loaded, with the engine's own key
+    // and width written out - a script in the markup cannot import them.
+    const { STAGE_RELEASED } = await import('../src/engine/engine_stage.js');
+    const src = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf-8');
+    const page = src('index.html'), first = page.match(/<body[^>]*>\s*<script>([\s\S]*?)<\/script>/)?.[1];
+    assert.ok(first, 'the script is not the first thing in the body: the start screen is drawn before it');
+    const layout = src('src/engine/engine_ui.js').match(/PHONE_LAYOUT: '([^']+)'/)[1];
+    const marksFor = (stored, narrow) => {
+        const marks = [];
+        new Function('localStorage', 'matchMedia', 'document', first)(
+            { getItem: (k) => { assert.equal(k, KEYS.stage, 'another key than the switch writes'); return stored; } },
+            (q) => { assert.equal(q, layout, 'another width than the engine asks for'); return { matches: narrow }; },
+            { body: { classList: { add: (...c) => marks.push(...c) } } });
+        return marks;
+    };
+    const pixel = ['stage-live', 'stage-front', 'stage-wait'];
+    assert.deepEqual([marksFor(null, false), marksFor('true', false)], [STAGE_RELEASED ? pixel : [], pixel]);
+    assert.deepEqual([marksFor('false', false), marksFor(null, true)], [[], []], 'the classic look starts in the other one');
+    // And the engine takes the wait back, whether the house came or not.
+    const engine = src('src/engine/engine_stage.js');
+    assert.match(engine, /afterFrames\(on \? 3 : 0, \(\) => marks\.remove\('stage-wait'\)\)/);
+    assert.match(engine, /The stage did not load:', err\);\s*this\.stageShow\(false\)/, 'a house that never comes leaves the look half on');
+    assert.match(src('src/stage.css'), /body\.stage-wait [^{]*\[role="dialog"\][^{]*\{ animation: px-wait 1\.5s; \}/, 'nothing brings the start screen when the house is late');
+});
+
+await ok('A desktop build carries what Steam needs for the system it is for', async () => {
+    // koffi's native file is a package per system, and npm installs the one of
+    // the computer it runs on: built on Linux, the Windows game found no Steam.
+    const pack = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf-8'));
+    const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf-8')).packages;
+    assert.match(pack.scripts['build:win'], /node tools\/koffi-win\.mjs && electron-builder --win/);
+    assert.deepEqual(pack.build.win.extraResources, [{ from: 'build/koffi', to: 'koffi' }]);
+    assert.equal(pack.build.afterPack, 'tools/check-desktop.cjs');
+    assert.equal(lock['node_modules/@koromix/koffi-win32-x64'].version, lock['node_modules/koffi'].version, 'koffi and its Windows half are of two versions');
+    // the guard itself, on a package put together here
+    const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os'), { join, dirname } = await import('node:path');
+    const guard = createRequire(import.meta.url)('./check-desktop.cjs'), out = mkdtempSync(join(tmpdir(), 'l8p-pack-'));
+    const put = (f) => { mkdirSync(dirname(join(out, 'resources', f)), { recursive: true }); writeFileSync(join(out, 'resources', f), ''); };
+    try {
+        put('app.asar.unpacked/node_modules/@koromix/koffi-linux-x64/linux_x64/koffi.node');
+        put('app.asar.unpacked/steamworks_sdk/redistributable_bin/linux64/libsteam_api.so');
+        put('app.asar.unpacked/steamworks_sdk/redistributable_bin/win64/steam_api64.dll');
+        assert.deepEqual(guard.missing(out, 'linux'), []);
+        assert.equal(guard.missing(out, 'win32').length, 1, 'the Linux file passes for the Windows one');
+        await assert.rejects(guard({ appOutDir: out, electronPlatformName: 'win32' }), /would start without Steam/);
+        put('koffi/win32_x64/koffi.node');
+        assert.deepEqual(guard.missing(out, 'win32'), []);
+    } finally { rmSync(out, { recursive: true, force: true }); }
 });
 
 await ok('The desktop page has no Node, and one door to the main process', () => {
@@ -8849,7 +8940,7 @@ console.log('GlobalCorp FM:');
     });
 }
 
-// ------------------------------------------------------- the pixel stage (7.3)
+// ------------------------------------------------------- the pixel stage (8.0)
 console.log('The pixel stage:');
 {
     const srcOf = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf-8');
