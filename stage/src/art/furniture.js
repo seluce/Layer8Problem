@@ -240,7 +240,10 @@ export function coolingDials(x, lines, read = true, second = null) {
   if (second) stickyNote(x + 4, 103, second, '#f4f4ef');
   for (const [dx, col] of [[6, '#3b82c4'], [17, '#d94141']]) { box(x + dx, 96, 5, 5, '#5c6474'); R(x + dx + 1, 97, 3, 3, col); }
 }
-export function wallClock(x, y) { box(x - 4, y - 4, 9, 9, '#f4f4ef'); R(x, y - 2, 1, 3, INK); R(x, y, 2, 1, INK); }
+// the square clocks, by the floor they hang on: the face is painted, the
+// hands go live (render/house.js drawWallClock)
+export const WALL_CLOCKS = { og1: { x: 542, y: 63 }, og3: { x: 646, y: 60 } };
+export function wallClock(f) { const { x, y } = WALL_CLOCKS[f]; box(x - 4, y - 4, 9, 9, '#f4f4ef'); }
 // the time clock by the lift: a dial, the slot under it and its little lamp,
 // and the rack with everybody's card below. Its hands and its lamp are drawn
 // live (render/house.js drawTimeClock).

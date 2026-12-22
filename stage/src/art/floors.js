@@ -135,7 +135,7 @@ export const STOREYS = {
       // the floor's network cabinet, round which the mindfulness corner grows (art/furniture.js)
       netCabinet(R); R(401, 106, 7, 2, '#2f9e5b'); R(413, 106, 7, 2, '#3b82c4'); plantAt(430);
       // the pinboard between the partition and the window: at 612 it hung over the window's frame
-      wallClock(646, 60); cabinet(668); pinboard(531, 66, 13);
+      wallClock('og3'); cabinet(668); pinboard(531, 66, 13);
       // the intern's password, named after his hamster (GLOSSAR: Puschel123), pinned up for all to read
       if (knows('hamster')) { stickyNote(532, 72, ['Puschel', '123'], '#f4f4ef'); R(545, 72, 1, 1, '#d94141'); }
       sheeting(770, 812); buckets(816); ladderStatic(RENO.ladder); R(760, 118, 140, 3, '#7d776b'); snackMachine(RENO.snack); hoistDoor();

@@ -4,6 +4,11 @@ Bug fixes (pixel look):
 * Use an item while Miller is on another floor, and the picture goes to him there. Before, nothing happened until he was back.
 * Whoever types at a desk has their hands on the keyboard, no longer under the tabletop.
 * Miller finds his way back to his desk when one event follows right after another. Before, he sometimes left the building or stayed downstairs.
+* Reloading the page no longer shows the classic buttons for a moment before the house appears.
+* Switch the language while looking around, and the names of the floors and rooms change at once.
+* Look around the moment you have gone on, and the picture goes to the room you picked. Before, it could stay where it was.
+* The square clocks in the house show the time. They used to say three o'clock all day.
+* The table in the server room stands on its leg again when the Windows 95 manual is under it, and the leg no longer sticks out through the top when it tips over.
 
 [8.0.0] - 2026-12-22
 

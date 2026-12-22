@@ -9290,6 +9290,34 @@ console.log('The pixel stage:');
         assert.equal(steps('front').length, 1, 'the start screen\'s house came back over the day');
     });
 
+    await ok('While the house is loading, the interface is in the look index.html began with', () => {
+        // The components stood there in the classic look until the stage had
+        // come: with the start screen held back, its four buttons were the
+        // first thing a reload showed.
+        const { getElementById, body } = globalThis.document;
+        const marks = new Set();
+        const loading = () => { fresh(); state.stageLive = false; stageRun.mod = null; stageRun.loading = Promise.resolve(); engine.stageSync(); return state.stageLive; };
+        globalThis.document.getElementById = (id) => (id === 'stage-canvas' ? {} : getElementById.call(globalThis.document, id));
+        globalThis.document.body = { ...body, classList: { ...body?.classList, contains: (c) => marks.has(c), toggle() {}, add() {}, remove() {} } };
+        try {
+            assert.equal(loading(), false, 'switched on in the middle of the classic look, the buttons go before the house is there');
+            marks.add('stage-live');
+            assert.equal(loading(), true, 'the classic buttons stand there until the house has loaded');
+        } finally { globalThis.document.getElementById = getElementById; globalThis.document.body = body; fresh(); }
+    });
+
+    await ok('A name from the stage is in the language on the screen, not in the one before', async () => {
+        // The language rune moves first and the listeners are called after it,
+        // so the watching bar drew itself anew with the stage still in English.
+        fresh();
+        let spoken = null;
+        stageRun.mod = { ...recording, stageLanguage: (l) => { spoken = l; }, stageWord: (key) => `${spoken}:${key}` };
+        const before = language();
+        try {
+            for (const l of ['de', 'en', 'de']) { await useLanguage(l); assert.equal(engine.stageName('room.it'), `${l}:room.it`); }
+        } finally { await useLanguage(before); fresh(); }
+    });
+
     await ok('A chat in the phone is a scene too, and is over with the chat', async () => {
         await ensure('sidequests');
         fresh();

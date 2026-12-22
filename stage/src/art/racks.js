@@ -95,7 +95,8 @@ export const RACK_THINGS = {
   // side hangs, `book`, `wedge` or `taped` what it is propped up with
   oldtable(th, x, t, age) {
     const { y, lean = 0, wobbles, book, wedge, taped, slides } = th, hang = lean + (wobbles ? Math.round(Math.sin(t * 5) * 2) : 0), dip = i => Math.round(hang * i / 46), out = slides ? Math.round(share(age, 9) * 9) : 0;
-    for (const [dx, h] of [[2, 25], [40, 25 - (book || wedge ? 4 : 0)]]) { lrect(x + dx, y - h - 1 + dip(dx) * 0, 4, h + 1, INK); lrect(x + dx + 1, y - h, 2, h - 1, '#8a6a4a'); }
+    // each leg from under the top down to the floor; the short one ends on what it stands on
+    for (const [dx, up] of [[2, 0], [40, book || wedge ? 4 : 0]]) { const top = y - 26 + dip(dx), h = y - up - top; lrect(x + dx, top, 4, h, INK); lrect(x + dx + 1, top + 1, 2, h - 2, '#8a6a4a'); }
     for (let i = 0; i < 46; i++) { lrect(x + i, y - 30 + dip(i), 1, 5, INK); lrect(x + i, y - 29 + dip(i), 1, 3, i % 11 ? '#a97a4c' : '#8a6238'); }
     const sx = x + 9 + out, sy = y - 30 + dip(20 + out); box(sx, sy - 18, 27, 18, '#2c313b'); for (let r = 0; r < 3; r++) { lrect(sx + 3, sy - 15 + r * 5, 14, 2, '#4a5263'); lrect(sx + 21, sy - 15 + r * 5, 2, 2, blink(t + r, 1.6) ? '#5dff8a' : '#14161b'); }
     if (book) { box(x + 36, y - 5, 13, 5, '#2f5fa8'); lrect(x + 38, y - 4, 6, 1, '#f2c230'); lrect(x + 37, y - 2, 11, 1, '#f4f4ef'); }

@@ -445,6 +445,9 @@ export function watchStage(how) {
     return;
   }
   stageLand();
+  // the minutes of the last answer are played: their dark no longer refuses
+  // the cut to where the player wants to look
+  fade.keep = false;
   stageItemShot = false;
   const scene = stageWatching ? stageWatching.scene : director.staged;
   director.staged = false;

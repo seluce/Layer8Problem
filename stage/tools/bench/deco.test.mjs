@@ -1,6 +1,8 @@
 // What hangs on the walls for the room's sake (src/art/deco.js): on bare
 // wall, clear of everything a decision leaves behind and of the floors'
 // moments and live lights, above the furniture, and never on the IT floor.
+// And two things drawn beside them: the wall clocks' hands, and the table in
+// the server room, which has to stand on its legs.
 // node tools/bench/deco.test.mjs   (exit code 1 on a failure)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -30,7 +32,11 @@ const { STOREYS } = await import('../../src/art/floors.js');
 const { DECO, paintDeco } = await import('../../src/art/deco.js');
 const { lampHousing } = await import('../../src/art/furniture.js');
 const { G } = await import('../../src/art/rooms.js');
-const { drawFloorLive } = await import('../../src/render/house.js');
+const { drawFloorLive, drawWallClock } = await import('../../src/render/house.js');
+const { WALL_CLOCKS } = await import('../../src/art/furniture.js');
+const { DIAL } = await import('../../src/sim/state.js');
+const { EFFECTS } = await import('../../src/art/effects.js');
+const { STAGE_ACTS } = await import('../../src/staging/acts.js');
 const { MOMENTS } = await import('../../src/sim/moments.js');
 const { MOMENT_DRAW } = await import('../../src/render/moments.js');
 const { MARK_LINES, MARK_SCENES, MARK_DAYS } = await import('../../src/traces/lines/index.js');
@@ -92,9 +98,50 @@ check('nor under what the live layer draws there', () => {
     const live = new Set();
     for (let t = 0; t < 600; t += 0.7) for (const k of pixels(record(() => drawFloorLive(f, t)))) live.add(k);
     assert.ok(live.size > 100, `${f}: the live layer is seen`);
+    // the hands lie on their own clock, and nothing else does
+    if (WALL_CLOCKS[f]) for (const k of pixels(record(() => drawWallClock(f)))) live.delete(k);
     for (const p of PIECES.filter(q => q.floor === f)) { const n = [...p.px].filter(k => live.has(k)).length; if (n) bad.push(`${p.name}: ${n} pixels`); }
   }
   assert.deepEqual(bad, []);
+});
+// they stood at three o'clock all day, painted into the wall
+check('every wall clock shows the game\'s minute', () => {
+  const at = (rects, x, y) => rects.findLast(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h)?.col;
+  const hands = [[900, [0, -3], [2, 0]], [555, [3, 0], [-2, 0]], [1050, [0, 3], [1, 2]]];   // 15:00, 9:15, 17:30: the minute's tip, the hour's
+  assert.ok(Object.keys(WALL_CLOCKS).length >= 2);
+  for (const [f, { x, y }] of Object.entries(WALL_CLOCKS)) {
+    const wall = record(() => { STOREYS[f].paint('day'); paintDeco(f); });
+    for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) assert.equal(at(wall, x + dx, y + dy), '#f4f4ef', `${f}: something is painted on the face`);
+    for (const [minute, m, h] of hands) {
+      DIAL.minute = minute;
+      const live = record(() => drawFloorLive(f, 1)), inFace = (dx, dy) => at(live, x + dx, y + dy);
+      assert.ok(inFace(...m), `${f} at ${minute}: the minute hand is not at ${m}`);
+      assert.ok(inFace(...h), `${f} at ${minute}: the hour hand is not at ${h}`);
+      const lit = record(() => drawWallClock(f));
+      assert.ok(lit.every(r => Math.abs(r.x - x) <= 3 && Math.abs(r.y - y) <= 3), `${f} at ${minute}: a hand reaches over the rim`);
+    }
+  }
+  DIAL.minute = null;
+});
+// Its short leg was drawn short at the top: with the manual under it, three
+// rows of wall stood between the leg and the table. And where the table tips,
+// the leg came out through its top.
+check('the old table stands on its legs, whatever is under them', () => {
+  const tables = [], find = o => { if (Array.isArray(o)) o.forEach(find); else if (o && typeof o === 'object') { if (o.k === 'oldtable') tables.push(o); Object.values(o).forEach(find); } };
+  find(STAGE_ACTS);
+  assert.ok(tables.length >= 12 && ['book', 'wedge', 'taped', 'lean', 'slides', 'wobbles'].every(k => tables.some(th => th[k])), `${tables.length} tables`);
+  const bad = new Set();
+  for (const th of [...tables, { k: 'oldtable', y: 141, wobbles: true }]) for (let t = 0; t < 1.3; t += 0.1) {
+    const px = pixels(record(() => EFFECTS.oldtable({ born: 0, ...th }, 654, t, 5)));
+    for (const [leg, x] of [['left', 657], ['right', 695]]) {
+      const ys = [...Array(80).keys()].map(n => th.y - 80 + n).filter(y => px.has(`${x}:${y}`));
+      if (ys.length !== th.y - ys[0]) bad.add(`${leg} leg, ${JSON.stringify({ ...th, x: undefined, floor: undefined })}`);
+    }
+    // what slides stands over the leg itself
+    const upper = dx => Math.min(...[...px].filter(k => k.startsWith(`${654 + dx}:`)).map(k => +k.split(':')[1]));
+    if (!th.slides && upper(41) < upper(39) - 1) bad.add(`a leg through the top, ${JSON.stringify({ ...th, x: undefined, floor: undefined })}`);
+  }
+  assert.deepEqual([...bad], []);
 });
 // every form a decision leaves on a floor, and what an opening shows: at
 // three moments of its motion and in every state its thing draws
