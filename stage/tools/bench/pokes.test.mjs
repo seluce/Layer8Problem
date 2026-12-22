@@ -65,7 +65,8 @@ const lastsOf = (th, p) => typeof KINDS[th.kind].lasts === 'function' ? KINDS[th
 
 mountStage(el());
 playStage(true);
-gameStage.startDay({ dayIndex: 2, storyFlags: {} });
+// a morning on which Müller comes by car (src/sim/coming.js), or it is not there to poke
+gameStage.startDay({ dayIndex: 2, storyFlags: {}, mood: 'mood_normal_2' });
 run(4);
 const ALL = pokeables();
 // the gala's hall is there on its evening only; poked with the evening on

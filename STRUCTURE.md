@@ -24,14 +24,19 @@ src/
   platform.js           platform interface, web version
   platform_steam.js     Steam bridge over window.desktopBridge, only under Electron
 
-  components/           46 Svelte components, 8 of them for the intranet
-  engine/               28 modules; engine_state.svelte.js holds the state,
+  components/           56 Svelte components, 8 of them for the intranet
+                        and 9 for the pixel look
+  engine/               34 modules; engine_state.svelte.js holds the state,
                         engine_week.js the week mode, engine_hooks.js the
                         observer list the tutorial listens on,
                         engine_vending.js the machine on the third floor,
                         engine_radio.js GlobalCorp FM, the station that
                         speaks in the quiet moments (its kinds of spot in
-                        radio_kinds.js, which the data checker reads too),
+                        radio_kinds.js, which the data checker reads too;
+                        its words, a line at a time, in captions.js),
+                        ticker.js how a headline runs, motifs.js which
+                        picture stands beside a scene (drawn by
+                        tools/make-motifs.mjs),
                         leaderboard.js what a day or a week is worth on
                         Steam, engine_scores.js the sending of it,
                         music_cues.js which piece of music comes next and
@@ -67,6 +72,8 @@ tools/
   lint-assets.mjs       every image reference against the stock, npm run lint:assets
   simulate-day.mjs      day simulation, npm run sim
   simulate-week.mjs     week simulation, npm run sim:week
+  make-motifs.mjs       the pictures beside the scenes, as code, into
+                        public/assets/img/motifs/
   master-music.mjs      the house band from music/ to public/audio/music/,
                         npm run music:master
   make-ambience.mjs     the room textures from the provider into ambience/,
@@ -787,8 +794,13 @@ every trace on the ground floor.
 **The morning and the start screen.** While the boot lines run and the morning
 screen stands there, Müller comes to work (`stage/src/sim/arrival.js`): from
 his car past Gabi to the time clock, and up in the lift. The morning screen
-puts his card in (`stageClockIn`); whoever goes on before he is at his desk
-passes the rest in the dark. On Monday, Wednesday and Friday the cleaner is
+puts his card in (`stageClockIn`). Whoever goes on before he is at his desk
+passes the rest in the dark. How he comes is `stage/src/sim/coming.js`, the
+game's only: by car, by bus, by bike, on foot or with the car already there,
+each once in five mornings, in the manner of the mood the morning screen will
+show (`comingMood()` draws it before he sets off) and under an umbrella in the
+rain. `stage/src/render/coming.js` draws what he comes with, and
+`coming.test.mjs` plays every way in every mood and weather. On Monday, Wednesday and Friday the cleaner is
 still mopping the way in (`stage/src/sim/mopping.js`): Müller walks across the
 wet tiles, the cleaner glares, goes over his prints once more and goes home
 with the bucket. The figure is the walk-on of the cleaner's evening round,

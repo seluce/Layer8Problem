@@ -667,6 +667,13 @@ export const state = $state({
     // spot belongs to the session, never to the save.
     fmEnabled: localStorage.getItem(KEYS.fm) !== 'false',
     fmOnAir: false,
+    // What it says, for whoever cannot hear it (components/RadioLine.svelte):
+    // the switch, the words of the spot on air, whether the jingle plays
+    // first, and how much of the recording has played, 0 to 1.
+    fmCaptions: localStorage.getItem(KEYS.fmCaptions) !== 'false',
+    fmWords: null,
+    fmJingle: false,
+    fmDone: 0,
     // What the sign above the terminal shows (7.2.1): 'off', 'idle', 'ready',
     // 'asked' or 'onair'. Written by radioSync() and nowhere else.
     fmStation: 'off',
@@ -704,6 +711,8 @@ export const state = $state({
     stageHome: null,
     stageWatching: null,
     stageScene: null,
+    // the morning's mood, drawn while Müller is still on his way (comingMood)
+    nextMoodId: null,
     // the four things to press still say what they are (StageSigns)
     stageNames: false,
 

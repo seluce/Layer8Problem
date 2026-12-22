@@ -493,7 +493,7 @@ export function render(t) { return framed(picture, t); }
 function picture(t) {
   // the signs on the walls are words, so the language belongs in the key too
   // and the gala, which repaints the ground floor
-  const key = phase(env.time) + env.deco + lang() + (GALA.on ? 'gala' : '') + WEATHER.now + knownKey();
+  const key = phase(env.time) + env.deco + env.month + lang() + (GALA.on ? 'gala' : '') + WEATHER.now + knownKey();
   if (env.bgKey !== key) { drawBackground(env.time); drawHouse(env.time); env.bgKey = key; }
   const v = view(), b = v.b;
   itFloor(t, v);

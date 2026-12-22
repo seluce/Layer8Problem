@@ -153,6 +153,12 @@ check('the places inside furniture are seats, counters, tables and machines, and
   env.deco = was;
   assert.deepEqual(found, IN_FURNITURE);
 });
+check('in the game neither tree nor plant is in the way outside December', () => {
+  const was = env.deco, at = x => blocksOn('og2').some(b => inBlock(b, x, 118));
+  WY.WAYS.wc = true; env.deco = true; const dec = [at(270), at(319)]; env.deco = false; const july = [at(270), at(281)], n = blocksOn('og2').length;
+  WY.WAYS.wc = false; const plain = blocksOn('og2').length; env.deco = was;
+  assert.deepEqual([dec, july, n], [[false, true], [false, false], plain - 1]);
+});
 check('in the game the little tree stands clear of the toilet door and of the lift', () => {
   WY.WAYS.wc = true;
   const inside = ['wcDoor', 'wcQueue', 'kitchenDoorway', 'kdoor', 'elev', 'elevWait', 'elevPanel'].filter(k => blocksOn('og2').some(b => inBlock(b, PLACES[k].x, PLACES[k].y)));

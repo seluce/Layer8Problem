@@ -56,6 +56,7 @@ const { stage, stageRun, STAGE_FLOORS } = await import('../src/engine/engine_sta
 // The hooks travel with the engine in src/engine.js, so the bench composes the
 // same way: without them emit() is missing and the inventory throws.
 const { hooks } = await import('../src/engine/engine_hooks.js');
+const { tickerRun, NEWS_MAX_MS } = await import('../src/engine/ticker.js');
 const { inventory } = await import('../src/engine/engine_inventory.js');
 const { vendingMachine, crankDelays } = await import('../src/engine/engine_vending.js');
 const { voice } = await import('../src/engine/engine_voice.js');
@@ -4537,6 +4538,47 @@ await ok('A headline ends with the clock that takes it down', () => {
     assert.equal(state.activeNews, null, 'the headline outlives the clock that removes it');
 });
 
+await ok('A headline runs in whole pixels of the screen, at a pace that can be read', () => {
+    // Up to 7.2.2 it ran 118 px a second: beside the pixel in most pictures,
+    // and its letters went blurred and sharp again twice a second.
+    const at = (q, dpr) => Math.abs(q * dpr - Math.round(q * dpr)) < 1e-6;
+    // the pixel look, the classic one, a phone, screens scaled by a quarter and a tenth
+    for (const [left, strip, perChar, dpr] of [[338, 894, 12, 1], [286, 723, 7.8, 1], [33, 324, 7.8, 3], [338.4, 782, 12, 1.25], [159.3, 862, 7.8, 1.1], [16, 2000, 12, 1.5]]) {
+        for (const chars of [51, 255, 385]) {
+            const width = perChar * chars, r = tickerRun({ left, strip, width, chars, dpr });
+            const one = (r.from - r.to) / r.steps, tag = `${strip}/${dpr}/${chars}`;
+            assert.ok(at(one, dpr) && Math.round(one * dpr) === 1, `${tag}: a step is ${one * dpr} pixels of the screen`);
+            assert.ok(at(left + r.from, dpr), `${tag}: it begins between two pixels`);
+            const perPicture = r.steps / (r.ms / 1000) / 60;
+            assert.ok(Math.abs(perPicture - Math.round(perPicture)) < 1e-6 && perPicture > 0.99, `${tag}: ${perPicture} pixels per picture`);
+            const speed = (r.from - r.to) / (r.ms / 1000) / perChar;
+            assert.ok(speed >= 5 && speed <= 11, `${tag}: ${speed.toFixed(1)} characters a second`);
+            assert.ok(r.from >= strip - 1 && r.to <= -width + 1, `${tag}: it does not run from edge to edge`);
+            assert.ok(r.ms < NEWS_MAX_MS, `${tag}: the clock takes it down before its end`);
+            assert.ok(r.lead > 0 && r.lead < r.ms / r.steps, `${tag}: a picture on the edge between two steps`);
+        }
+    }
+    // for less motion it stands in pages, and every word is on one of them
+    const r = tickerRun({ strip: 782, width: 3060, chars: 255, still: true }), page = (r.from - r.to) / r.steps;
+    assert.ok(r.steps < 10 && r.ms / r.steps > 4000, 'pages that jump by faster than they can be read');
+    assert.ok(page < 782 - 48, 'a page begins where the last one had not ended');
+    assert.ok(r.from - (r.steps - 1) * page + 3060 <= 782, 'the last page leaves words off');
+});
+
+await ok('A headline takes itself down, and stands while a pointer rests on it', () => {
+    resetState();
+    state.activeNews = { msg: 'probe headline' };
+    ui.renderHeader.call({ state });
+    assert.ok(state.newsTimer, 'nothing under a headline that never runs');
+    ui.endNews.call({ state });
+    assert.equal(state.activeNews, null);
+    assert.equal(state.newsTimer, null);
+    const src = readFileSync(new URL('../src/components/TerminalHeader.svelte', import.meta.url), 'utf-8');
+    for (const part of ['use:runs', 'tickerRun({', 'onfinish = () => engine.endNews()', "addEventListener('pointerenter', hold)", "addEventListener('pointerleave', letGo)",
+        "matchMedia('(prefers-reduced-motion: reduce)')", 'left: at.left']) assert.ok(src.includes(part), `the header does without ${part}`);
+    assert.doesNotMatch(src.slice(src.indexOf('news-strip')), /uppercase/, 'a paragraph in capitals');
+});
+
 await ok('A browser that refuses its storage still boots', async () => {
     // Some browsers throw on the mere mention of localStorage: site data
     // blocked, some private modes, third-party storage blocked for a game
@@ -7018,7 +7060,6 @@ await ok('A language switch restarts the news ticker clock', () => {
         relocaliseScene: events.relocaliseScene,
         relocalisePhone() {}, relocaliseMail() {},
         renderHeader: ui.renderHeader,
-        newsDuration: ui.newsDuration,
     };
     state.activeNews = { msg: 'probe headline' };
     mini.renderHeader();
@@ -7639,6 +7680,8 @@ console.log('GlobalCorp FM:');
     const { MUSIC_DIR, MUSIC_STINGS } = await import('../src/engine/music_files.js');
     const JINGLE = MUSIC_DIR + MUSIC_STINGS.fm_jingle.stereo;
     const { drawAmong, returnToBag, stillInBag } = await import('../src/engine/draw_bag.js');
+    const { captionAt, captionPieces } = await import('../src/engine/captions.js');
+    const { ui } = await import('../src/engine/engine_ui.js');
     await ensure('radio');
     const wait = (ms) => new Promise(r => setTimeout(r, ms));
     const srcOf = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf-8');
@@ -7972,6 +8015,106 @@ console.log('GlobalCorp FM:');
             DB.radio = real;
             store.delete(KEYS.drawBags);
         }
+        done();
+    });
+
+    await ok('Every spot can be read along: cut to the line, not a word lost, in step with the recording', () => {
+        for (const max of [28, 36, 60, 100]) {
+            for (const sp of DB.radio) {
+                const pieces = captionPieces(sp.text, max);
+                assert.equal(pieces.map(x => x.text).join(' '), sp.text.replace(/\s+/g, ' ').trim(), `${sp.id} lost or gained a word at ${max}`);
+                assert.deepEqual(pieces.filter(x => x.text.length > max).map(x => x.text), [], `${sp.id} does not fit a line of ${max}`);
+                assert.deepEqual(pieces.filter(x => /(^|\s)(Dr|Mr|Mrs|Nr)\.$/.test(x.text)).map(x => x.text), [], `${sp.id} breaks after a title at ${max}`);
+                assert.equal(pieces[0].from, 0);
+                assert.ok(Math.abs(pieces.at(-1).to - 1) < 1e-9, `${sp.id} does not last to its end`);
+                pieces.forEach((x, i) => {
+                    assert.ok(x.to > x.from && (!i || x.from === pieces[i - 1].to), `${sp.id} has a hole or an overlap`);
+                    assert.equal(captionAt(pieces, (x.from + x.to) / 2), x.text, `${sp.id} shows another line than the one being said`);
+                });
+                assert.equal(captionAt(pieces, 1), pieces.at(-1).text, 'the last line went before the end');
+            }
+        }
+        assert.deepEqual(captionPieces('', 40), []);
+        assert.equal(captionAt([], 0.5), '');
+        // a word longer than the line stands alone instead of hanging the cut
+        assert.deepEqual(captionPieces('Die Donaudampfschifffahrtsgesellschaft ruft', 16).map(x => x.text), ['Die', 'Donaudampfschifffahrtsgesellschaft', 'ruft']);
+    });
+
+    await ok('The words come with the spot, not with its jingle, and go when it ends', async () => {
+        const fm = onAir();
+        const words = () => [state.fmWords, state.fmJingle, state.fmDone];
+        fm.radioNewDay();
+        clock.now += RADIO_FIRST_MS;
+        fm.radioTick();
+        const text = DB.radio[fm.radioIndex].text;
+        assert.deepEqual(words(), [text, true, 0]);
+        // How far the jingle has come says nothing about the spot.
+        Object.assign(fm.radioEl, { duration: 4, currentTime: 3 });
+        fm.radioEl._h.timeupdate();
+        assert.equal(state.fmDone, 0, 'the jingle moved the words on');
+        fm.radioEl._h.ended();
+        assert.deepEqual(words(), [text, false, 0]);
+        fm.radioEl.duration = NaN;
+        fm.radioEl._h.timeupdate();
+        assert.equal(state.fmDone, 0, 'a recording of unknown length moved the words');
+        Object.assign(fm.radioEl, { duration: 20, currentTime: 5 });
+        fm.radioEl._h.timeupdate();
+        assert.equal(state.fmDone, 0.25);
+        fm.cutRadio();
+        assert.deepEqual(words(), [null, false, 0], 'words were left standing after the cut');
+        // The fade still plays, and still reports where it is.
+        fm.radioEl._h.timeupdate();
+        assert.equal(state.fmDone, 0, 'the fade moved the words of the next spot');
+        await wait(400);
+        done();
+    });
+
+    await ok('One line to read at a time: a headline is let out first, unless the player asks for the station', () => {
+        const fm = onAir();
+        const kept = state.fmCaptions;
+        fm.endNews = ui.endNews;
+        try {
+            state.fmCaptions = true;
+            state.activeNews = { ref: { p: 'newsTicker', path: [0] } };
+            fm.radioTick();
+            assert.equal(state.fmOnAir, false, 'a spot came over a running headline');
+            fm.askRadio();
+            assert.deepEqual([state.fmOnAir, state.activeNews], [true, null], 'the headline kept the line the player asked for');
+            fm.radioEl._h.ended();
+            // Without the words nothing is in the way, and the ticker runs on.
+            state.fmCaptions = false;
+            state.activeNews = { ref: { p: 'newsTicker', path: [0] } };
+            Object.assign(fm, { radioNextAt: 0, radioStillSince: clock.now - 60_000, radioMinute: null });
+            fm.radioTick();
+            assert.equal(state.fmOnAir, true, 'the headline held up a station without words');
+            assert.ok(state.activeNews, 'the headline went for a station without words');
+            // And the ticker waits for the words in turn.
+            const news = { ...fm, renderHeader() {}, checkForNews: ui.checkForNews };
+            const dice = Math.random;
+            Math.random = () => 0;
+            try {
+                for (const [on, comes] of [[true, false], [false, true]]) {
+                    Object.assign(state, { fmCaptions: on, activeNews: null, time: 700, lastNewsTime: 0 });
+                    news.checkForNews();
+                    assert.equal(!!state.activeNews, comes, `with words ${on}: the headline`);
+                }
+            } finally { Math.random = dice; }
+            fm.radioEl._h.ended();
+        } finally { Object.assign(state, { fmCaptions: kept, activeNews: null }); }
+        done();
+    });
+
+    await ok('The words are switched off for good, back on by a reset, and hidden from a screen reader', () => {
+        const fm = onAir();
+        fm.toggleRadioCaptions(false);
+        assert.deepEqual([state.fmCaptions, store.get(KEYS.fmCaptions)], [false, 'false']);
+        fm.toggleRadioCaptions(true);
+        assert.deepEqual([state.fmCaptions, store.get(KEYS.fmCaptions)], [true, 'true']);
+        assert.ok(srcOf('engine/engine_ui.js').includes('this.toggleRadioCaptions(true);'), 'a reset leaves the words as they are');
+        // Heard AND read out, every line would come twice.
+        assert.match(srcOf('components/RadioLine.svelte'), /<div class="news-strip[^>]*aria-hidden="true"/);
+        const head = srcOf('components/TerminalHeader.svelte');
+        assert.ok(head.indexOf('{#if words}\n            <RadioLine />') > 0, 'the header does not show the words');
         done();
     });
 
@@ -8976,6 +9119,31 @@ console.log('The pixel stage:');
         state.stageEnabled = true;
     });
 
+    await ok('The morning\'s text is drawn before he sets off, and the morning screen shows that one', () => {
+        fresh();
+        state.time = 480; state.morningMoodShown = false; state.lastMoodId = null; state.nextMoodId = null;
+        const draw = engine.drawMood; let draws = 0;
+        engine.drawMood = function (...a) { draws++; return draw.apply(this, a); };
+        try {
+            engine.stageFollow('boot');
+            const told1 = steps('startDay').at(-1)[1].mood;
+            assert.ok(DB.moods.some(m => m.id === told1), `the stage sets him off in the mood ${told1}`);
+            engine.stageFollow('boot');                    // the boot lines drawn once more
+            assert.equal(steps('startDay').at(-1)[1].mood, told1);
+            state.morningMoodShown = true;
+            engine.triggerMorningMood();
+            assert.equal(state.lastMoodId, told1, 'he came in one mood and the screen tells of another');
+            assert.deepEqual([draws, state.nextMoodId], [1, null], 'a second mood was taken out of the bag');
+            // a mood asked for by name wins, and the tutorial has none at all
+            state.nextMoodId = 'mood_lazy_1';
+            engine.triggerMorningMood('snack');
+            assert.match(state.lastMoodId, /^mood_snack_/);
+            const lesson = engine.lesson;
+            engine.lesson = { isActive: true };
+            try { assert.equal(engine.comingMood(), null); } finally { engine.lesson = lesson; }
+        } finally { engine.drawMood = draw; state.morningMoodShown = false; state.time = 480; }
+    });
+
     await ok('The house stands behind the start screen, and goes when the day begins', () => {
         fresh();
         state.morningMoodShown = false;
@@ -9600,6 +9768,66 @@ console.log('The room sound while looking around:');
         globalThis.setInterval = realSet; globalThis.clearInterval = realClear;
         Object.assign(AMBIENCE_FILES, bought);
     }
+}
+
+// --- The picture beside a scene's text (engine/motifs.js) --------------------
+{
+    const { MOTIFS, faceOf, motifOf } = await import('../src/engine/motifs.js');
+    const { ART, svgOf } = await import('./make-motifs.mjs');
+    const { POOL_NAMES } = await import('../src/data.js');
+    await ensure(...POOL_NAMES);
+    // Every scene that comes on a card: with answers of its own or a chain of
+    // them, no mail and no chat, which have windows of their own.
+    const scenes = new Map();
+    for (const [pool, list] of Object.entries(DB)) {
+        if (!Array.isArray(list) || pool === 'emails') continue;
+        for (const ev of list) if (ev?.id && (ev.opts || ev.nodes) && ev.kind !== 'phone') scenes.set(ev.id, ev);
+    }
+    // The scenes that keep the drawing of their kind: a call that is about
+    // nothing but who is on the line, the quiet of the server room, the gala's
+    // plain ending. A new scene goes into motifs.js, or in here on purpose.
+    const PLAIN = ['call_vip_1', 'call_vip_2', 'call_silence_creepy', 'call_recruit_1', 'call_orgone_hotline',
+        'tut_srv_1', 'lunch_server_zen', 'party_finale_standard'];
+
+    await ok('Every scene without a colleague has a picture of what it is about', () => {
+        assert.ok(scenes.size > 1000, `only ${scenes.size} scenes found`);
+        const bare = [...scenes.values()].filter(ev => !ev.char && !MOTIFS[ev.id]).map(ev => ev.id);
+        assert.deepEqual(bare.sort(), [...PLAIN].sort());
+    });
+
+    await ok('The table of pictures names scenes that exist, and each of them once', () => {
+        assert.deepEqual(Object.keys(MOTIFS).filter(id => !scenes.has(id)), []);
+        const table = readFileSync(new URL('../src/engine/motifs.js', import.meta.url), 'utf8').split('const TABLE = `')[1].split('`')[0];
+        const named = table.split('\n').filter(l => l.includes(':')).flatMap(l => l.slice(l.indexOf(':') + 1).trim().split(/\s+/));
+        assert.deepEqual(named.filter((id, i) => named.indexOf(id) !== i), [], 'named twice');
+        assert.equal(named.length, Object.keys(MOTIFS).length);
+        // A portrait is looked up by its file, so the face has to be one.
+        for (const id of named) {
+            const face = faceOf(id);
+            if (face) assert.ok(DB.chars.some(c => c.img?.endsWith(`/${face}.webp`)), `${id}: no colleague ${face}`);
+            assert.ok(!face !== !motifOf(id), `${id}: a face and a picture, or neither`);
+        }
+    });
+
+    await ok('Every drawing is used, and its file is what its code draws', () => {
+        const dir = new URL('../public/assets/img/motifs/', import.meta.url);
+        assert.deepEqual(readdirSync(dir).sort(), Object.keys(ART).map(n => `${n}.svg`).sort(), 'run tools/make-motifs.mjs');
+        const used = new Set(Object.values(MOTIFS));
+        for (const [name, parts] of Object.entries(ART)) {
+            assert.ok(used.has(name), `${name} stands beside no scene`);
+            assert.equal(readFileSync(new URL(`${name}.svg`, dir), 'utf8'), svgOf(parts), `${name}: run tools/make-motifs.mjs`);
+        }
+    });
+
+    await ok('Both looks show the picture, and the result keeps it', () => {
+        const src = (f) => readFileSync(new URL(`../src/components/${f}.svelte`, import.meta.url), 'utf8');
+        const event = src('EventView');
+        assert.match(event, /motifOf\(state\.currentEventId\)/);
+        assert.match(event, /<StageEvent [^>]*\{name\} \{motif\}/, 'the pixel look is not told');
+        assert.equal(event.match(/<img src=\{motif\}/g)?.length, 2, 'the classic look shows it beside the text and on a phone in the head');
+        for (const f of ['StageEvent', 'StageResult']) assert.match(src(`stage/${f}`), /<StagePortrait [^>]*\{motif\}/, f);
+        assert.match(src('stage/StagePortrait'), /<img src=\{motif\}/);
+    });
 }
 
 console.log(`\n${passed} checks passed.`);

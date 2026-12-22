@@ -161,7 +161,7 @@ check('somebody drawn as a copy, in the cabin, keeps their move', () => {
   assert.equal(names.size, 1, [...names].join());
   assert.equal(M.movesNow().length, 1);
   let copies = 0;
-  for (const dir of ['art', 'render']) for (const f of readdirSync(new URL(`../../src/${dir}/`, import.meta.url)).filter(n => n.endsWith('.js'))) for (const line of readFileSync(new URL(`../../src/${dir}/${f}`, import.meta.url), 'utf8').split('\n')) if (/drawChar\(\{/.test(line)) { copies++; assert.match(line, /self:/, `${f}: a copy that says not whose it is`); }
+  for (const dir of ['art', 'render']) for (const f of readdirSync(new URL(`../../src/${dir}/`, import.meta.url)).filter(n => n.endsWith('.js'))) for (const line of readFileSync(new URL(`../../src/${dir}/${f}`, import.meta.url), 'utf8').split('\n')) if (/drawChar\(\{/.test(line)) { copies++; assert.match(line, /drawChar\(\{[^}]*\bself\b/, `${f}: a copy that says not whose it is`); }
   assert.ok(copies >= 5, `only ${copies} copies found`);
 });
 check('hands that hold something keep it, and hands at work are left alone', () => {

@@ -11,6 +11,7 @@
     import ReadButton from '../ReadButton.svelte';
     import ResultPills from '../ResultPills.svelte';
     import StagePortrait from './StagePortrait.svelte';
+    import { faceOf, motifOf } from '../../engine/motifs.js';
 
     let { view, parts, canRead } = $props();
 
@@ -22,15 +23,21 @@
         if (!path || path.at(-1) !== 'r' || !path.includes('opts')) return null;
         return renderRecipe({ ref: { ...ref, path: [...path.slice(0, -1), 't'] } });
     });
-    const name = $derived(state.stageScene?.char ?? null);
-    const person = $derived(name ? tree().chars?.find(c => c.name === name) ?? null : null);
+    // The same face or picture as the scene it concludes, see EventView.
+    const scene = $derived(state.stageScene ? state.currentEventId : null);
+    const person = $derived.by(() => {
+        const who = state.stageScene?.char, face = who ? null : faceOf(scene);
+        return tree().chars?.find(c => who ? c.name === who : face && c.img?.endsWith(`/${face}.webp`)) ?? null;
+    });
+    const name = $derived(state.stageScene?.char ?? person?.name ?? null);
+    const motif = $derived(name ? null : motifOf(scene));
     const initials = $derived((name ?? '').split(/\s+/).map(w => w[0]?.toUpperCase() ?? '').join('').slice(0, 2));
 
     const key = $derived(state.showHotkeys ? (state.keyBinds.confirm ?? '').replace(/^Arrow/, '').toUpperCase() : '');
 </script>
 
 <div class="px-box px-card px-card-result fade-in">
-    <StagePortrait {person} {name} {initials} img="assets/img/ui/ui_result.webp" icon="📋" />
+    <StagePortrait {person} {name} {initials} {motif} img="assets/img/ui/ui_result.webp" icon="📋" />
 
     <div class="px-prose">
         <div class="px-head">

@@ -244,12 +244,15 @@ export const stage = {
             mod.gameStage.startDay({
                 dayIndex: week.active ? week.dayIndex : (DAY_MODE_WEEKDAY[this.difficultyKey()] ?? 3),
                 storyFlags: { ...this.state.storyFlags },
-                mood: this.state.lastMoodId ?? null,
+                // before the morning screen it is the one that screen will show
+                mood: (this.state.morningMoodShown ? this.state.lastMoodId : this.comingMood?.()) ?? null,
                 // anything that tells this run from the last, for the weather
                 run: week.active ? `week${stats.weeksStarted ?? 0}` : `day${stats.daysStarted ?? 0}`,
                 seen: [...this.state.usedIDs],
                 answers: this.stageAnswers(),
                 career: this.stageCareer(),
+                // the real one: the tree stands in December alone
+                month: new Date().getMonth() + 1,
             });
             stageRun.day = true; stageRun.front = false; stageRun.open = null;
             // the things to press say what they are until the day's first

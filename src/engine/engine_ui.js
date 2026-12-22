@@ -8,6 +8,7 @@ import { WEEK_DIFFS, dayName } from './engine_week.js';
 import { BOARD_NAMES, LEVELS } from './leaderboard.js';
 import { recipeKey, renderRecipe } from './recipe.js';
 import { drawIndex } from './draw_bag.js';
+import { NEWS_MAX_MS } from './ticker.js';
 import { REPORT_FORM } from './report_form.js';
 
 // Maximum number of lines kept in the activity log. A whole day, since the end
@@ -213,6 +214,8 @@ export const ui = {
     // --- NEWS TICKER ---
     checkForNews: function() {
         if (this.state.activeNews !== null) return;
+        // GlobalCorp FM's words stand in the same line (RadioLine.svelte)
+        if (this.state.fmOnAir && this.state.fmCaptions) return;
         
         if (typeof DB === 'undefined' || !DB.newsTicker) return;
 
@@ -233,30 +236,23 @@ export const ui = {
         }
     },
 
-    // How long a ticker takes to cross the screen.
-    //
-    // It used to be a flat 30 seconds regardless of length, so the longest
-    // headline (386 characters) scrolled almost twice as fast as the shortest
-    // (206) — exactly backwards for reading. Scaling with the text keeps the
-    // speed constant instead.
-    //
-    // Both the animation and the timeout that clears the news read this, so
-    // they cannot drift apart.
-    newsDuration: function(text) {
-        const BASE_MS = 7000;        // time to traverse the empty panel
-        const MS_PER_CHAR = 95;      // roughly 6px per character at 65px/s
-        return BASE_MS + (text?.length ?? 0) * MS_PER_CHAR;
-    },
-
-    // The header line is components/TerminalHeader.svelte; this only decides
-    // how long a news item stays before the version number returns.
+    // The header line is components/TerminalHeader.svelte, and it measures and
+    // runs the headline itself (ticker.js); at the end of the run it calls
+    // endNews(). The clock started here is only the net under it, for a
+    // headline nothing on screen has run to its end.
     renderHeader: function() {
         if (this.state.activeNews === null) return;
 
         if (this.state.newsTimer) clearTimeout(this.state.newsTimer);
         this.state.newsTimer = setTimeout(() => {
             this.state.activeNews = null;
-        }, this.newsDuration(renderRecipe(this.state.activeNews)));
+        }, NEWS_MAX_MS);
+    },
+
+    endNews: function() {
+        clearTimeout(this.state.newsTimer);
+        this.state.newsTimer = null;
+        this.state.activeNews = null;
     },
 
     updateUI: function() {
@@ -2283,6 +2279,7 @@ export const ui = {
         this.setNarrationRate(DEFAULT_NARRATION_RATE);
         for (const kind of Object.keys(DEFAULT_NARRATION_KINDS)) this.setNarrationKind(kind, DEFAULT_NARRATION_KINDS[kind]);
         this.toggleRadio(true);
+        this.toggleRadioCaptions(true);
 
         // Keyboard: bindings and the key cap hints
         this.resetKeybinds();

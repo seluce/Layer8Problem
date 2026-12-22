@@ -1864,6 +1864,46 @@ export const events = {
         this.log({ ref: { p: 'special', path: ['leet', pick] } }, "text-cyan-400 italic");
     },
 
+    /** Draws a morning's mood out of its bags. */
+    drawMood: function(forceEffect = null) {
+        // The CATEGORY by the real distribution, the
+        //    TEXT out of that category's own bag (see draw_bag.js).
+        //
+        //    Drawing an index into the whole list and taking its category
+        //    keeps the odds exactly where they were - a category's chance IS
+        //    its share of the 118 entries. One bag over all 118 would get the
+        //    odds right only across a full cycle of some twenty-four weeks,
+        //    and would guarantee a late stretch with no quiet morning left in
+        //    it at all, because the 60 quiet entries would be used up. 63 of
+        //    the 118 never appeared in twenty weeks before this.
+        let effect = forceEffect;                 // test path, see the comment above
+        if (effect && !DB.moods.some(m => m.effect === effect)) {
+            const known = [...new Set(DB.moods.map(m => m.effect))].join(', ');
+            console.warn(`Unknown morning category "${effect}". Available: ${known}`);
+            effect = null;
+        }
+        if (!effect) effect = DB.moods[Math.floor(Math.random() * DB.moods.length)].effect;
+
+        const group = DB.moods.filter(m => m.effect === effect);
+        let mood = group[drawIndex('mood_' + effect, group.length)];
+        // An immediate repeat can now only happen at a bag's boundary; one
+        // further draw settles it.
+        if (group.length > 1 && mood.id === this.state.lastMoodId) {
+            mood = group[drawIndex('mood_' + effect, group.length)];
+        }
+        return mood;
+    },
+
+    /** The id of the mood the coming morning will have, drawn early: the pixel
+     *  stage has Müller on his way in while the boot lines still run, and what
+     *  he comes with goes with the text (stage/src/sim/coming.js). The morning
+     *  screen takes this one then. The tutorial's day has no morning. */
+    comingMood: function() {
+        if (this.lesson?.isActive || !DB.moods?.length) return null;
+        this.state.nextMoodId ??= this.drawMood().id;
+        return this.state.nextMoodId;
+    },
+
     /**
      * A point on the day's curve.
      *
@@ -1906,35 +1946,16 @@ export const events = {
         this.disableButtons(false);
         this.state.activeEvent = false;
 
-        // 1. Draw the morning mood: the CATEGORY by the real distribution, the
-        //    TEXT out of that category's own bag (see draw_bag.js).
-        //
-        //    Drawing an index into the whole list and taking its category
-        //    keeps the odds exactly where they were - a category's chance IS
-        //    its share of the 118 entries. One bag over all 118 would get the
-        //    odds right only across a full cycle of some twenty-four weeks,
-        //    and would guarantee a late stretch with no quiet morning left in
-        //    it at all, because the 60 quiet entries would be used up. 63 of
-        //    the 118 never appeared in twenty weeks before this.
-        let effect = forceEffect;                 // test path, see the comment above
-        if (effect && !DB.moods.some(m => m.effect === effect)) {
-            const known = [...new Set(DB.moods.map(m => m.effect))].join(', ');
-            console.warn(`Unknown morning category "${effect}". Available: ${known}`);
-            effect = null;
-        }
-        if (!effect) effect = DB.moods[Math.floor(Math.random() * DB.moods.length)].effect;
-
-        const group = DB.moods.filter(m => m.effect === effect);
-        let mood = group[drawIndex('mood_' + effect, group.length)];
-        // An immediate repeat can now only happen at a bag's boundary; one
-        // further draw settles it.
-        if (group.length > 1 && mood.id === this.state.lastMoodId) {
-            mood = group[drawIndex('mood_' + effect, group.length)];
-        }
-        this.state.lastMoodId = mood.id; // remembered for next time
+        // 1. The morning's mood: the one the pixel stage already brought him
+        //    in with (comingMood), or drawn here.
+        const drawn = forceEffect ? null : DB.moods.find(m => m.id === this.state.nextMoodId);
+        const mood = drawn ?? this.drawMood(forceEffect);
+        this.state.lastMoodId = this.state.nextMoodId = mood.id; // remembered for next time
         // The pixel stage starts its day here, at 7:30, with this morning's
-        // mood for its weather (engine_stage.js).
+        // mood for its weather (engine_stage.js) - unless it began with the
+        // boot lines. Only then is the mood used up.
         this.stageNewDay?.();
+        this.state.nextMoodId = null;
         
         // 2. Apply the mechanics safely
         let statHtml = null;

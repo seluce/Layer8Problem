@@ -4,16 +4,19 @@
   running.
 
   The crossfade is a CSS transition on opacity and blur. The {#key} block
-  recreates the element whenever the text changes, which restarts the scrolling
-  animation — a news item that reused the element would start mid-scroll.
+  recreates the element whenever the text changes, which starts the run afresh -
+  a news item that reused the element would start mid-scroll.
 
-  How long a ticker stays is decided by the engine, not here.
+  How a headline runs is worked out in engine/ticker.js from what stands on
+  screen; at the end of its run it takes itself down (engine.endNews()).
 -->
 <script>
     import { state } from '../engine/engine_state.svelte.js';
     import { engine } from '../engine.js';
     import { t, tf } from '../i18n/i18n.svelte.js';
     import { renderRecipe } from '../engine/recipe.js';
+    import { tickerRun } from '../engine/ticker.js';
+    import RadioLine from './RadioLine.svelte';
 
     // The day records WHICH headline is running; the words come back out of the
     // tree, so the ticker follows a language switch.
@@ -36,6 +39,10 @@
     // while one runs. From sm up there is room for both, and the ON AIR stop
     // stays in reach.
     const show = $derived(news ? 'hidden sm:inline-flex' : 'inline-flex');
+    // What the station says, in place of the headline and the version. On a
+    // phone the sign shrinks to its lamp and two letters beside it: it is the
+    // stop, and stays.
+    const words = $derived(state.fmOnAir && state.fmCaptions);
     const tag = $derived(station === 'ready' ? t('fm.ready')
                        : station === 'asked' ? t('fm.asked')
                        : station === 'onair' ? t('fm.onAir') : '');
@@ -67,6 +74,51 @@
         engine.askRadio();
         e.currentTarget.blur();
     }
+
+    /**
+     * Runs the headline along its strip, and holds it while a pointer rests on
+     * it. Strip and text are measured, not assumed, and measured again when
+     * either changes its size - another window, the other look, the font that
+     * has only now arrived - with the run carrying on from where it was.
+     */
+    function runs(node) {
+        const strip = node.parentElement;
+        let run = null, ms = 0, held = false;
+        const start = () => {
+            if (!strip.clientWidth) return;
+            const done = run ? run.currentTime / ms : 0;
+            const at = strip.getBoundingClientRect();
+            const r = tickerRun({
+                left: at.left,
+                strip: at.width,
+                width: node.getBoundingClientRect().width,
+                chars: node.innerText.length,      // without the label where it is hidden
+                dpr: window.devicePixelRatio || 1,
+                still: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+            });
+            run?.cancel();
+            ms = r.ms;
+            run = node.animate(
+                [{ transform: `translateX(${r.from}px)` }, { transform: `translateX(${r.to}px)` }],
+                { duration: ms, easing: `steps(${r.steps}, end)`, fill: 'both' });
+            run.currentTime = Math.max(done * ms, r.lead);
+            run.onfinish = () => engine.endNews();
+            if (held) run.pause();
+        };
+        const hold = () => { held = true; run?.pause(); };
+        const letGo = () => { held = false; run?.play(); };
+        const watch = new ResizeObserver(start);
+        watch.observe(strip);
+        watch.observe(node);
+        strip.addEventListener('pointerenter', hold);
+        strip.addEventListener('pointerleave', letGo);
+        return {
+            destroy() {
+                watch.disconnect();
+                run?.cancel();
+            }
+        };
+    }
 </script>
 
 <div class="flex items-center gap-3 w-full min-w-0">
@@ -87,8 +139,9 @@
                 aria-keyshortcuts={key || undefined}
                 onclick={press}>
             <span class="w-1.5 h-1.5 rounded-full {look.dot}" aria-hidden="true"></span>
-            <span class="font-bold {look.name}">{t('fm.station')}</span>
-            {#if tag}<span class="text-slate-300">{tag}</span>{/if}
+            {#if words}<span class="font-bold sm:hidden {look.name}">{t('fm.short')}</span>{/if}
+            <span class="font-bold {words ? 'hidden sm:inline' : ''} {look.name}">{t('fm.station')}</span>
+            {#if tag}<span class="text-slate-300 {words ? 'hidden sm:inline' : ''}">{tag}</span>{/if}
         </button>
     {/if}
 
@@ -104,20 +157,22 @@
     {/if}
 
     <div class="flex-1 min-w-0 text-right">
-        {#if news}
+        {#if words}
+            <RadioLine />
+        {:else if news}
             {#key news}
-                <div class="w-full h-4 overflow-hidden flex items-center news-fade"
-                     style="-webkit-mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent); mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent);">
-                    <!-- Duration from the engine's own formula, so the scroll and the
-                         timeout that clears the news can never drift apart: the text
-                         leaves the screen in the same moment the engine removes it. -->
-                    <div class="whitespace-nowrap inline-block"
-                         style="padding-left: 100%; animation: newsScroll linear forwards; animation-duration: {engine.newsDuration(news)}ms;">
-                        <!-- Identical in both languages on purpose: a machine speaking, see
-                             GLOSSAR 2a. It sits in the dictionary all the same, so the
-                             sameness is a recorded decision and not a missed string. -->
-                        <span class="text-amber-500 font-bold mr-2">{t('ticker.broadcast')}</span>
-                        <span class="text-slate-300 font-normal uppercase tracking-wide">{news}</span>
+                <!-- The label stands, the headline runs out from behind it. Below
+                     sm the label would take half the line, so it runs along at
+                     the head of the text there.
+                     Identical in both languages on purpose: a machine speaking,
+                     see GLOSSAR 2a. It sits in the dictionary all the same, so
+                     the sameness is a recorded decision and not a missed string. -->
+                <div class="news-strip news-fade flex items-center w-full min-w-0 h-5 text-[0.8125rem] text-left">
+                    <span class="news-label hidden sm:inline shrink-0 mr-3 text-amber-500 font-bold text-[0.625rem]">{t('ticker.broadcast')}</span>
+                    <div class="news-window flex-1 min-w-0 overflow-hidden sm:pointer-events-auto">
+                        <div class="news-run w-max whitespace-nowrap text-slate-200" use:runs>
+                            <span class="news-lead sm:hidden mr-2 text-amber-500 font-bold">{t('ticker.broadcast')}</span>{news}
+                        </div>
                     </div>
                 </div>
             {/key}
@@ -139,5 +194,10 @@
     @keyframes news-appear {
         from { opacity: 0; filter: blur(4px); }
         to   { opacity: 1; filter: blur(0); }
+    }
+
+    /* The headline comes and goes at the edges instead of being cut off. */
+    .news-window {
+        mask-image: linear-gradient(to right, transparent, black 1.5rem, black calc(100% - 1.5rem), transparent);
     }
 </style>

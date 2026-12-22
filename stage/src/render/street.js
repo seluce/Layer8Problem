@@ -1,5 +1,6 @@
 import { X_RIGHT, slotOf } from '../sim/places.js';
-import { env } from '../sim/state.js';
+import { clock, env } from '../sim/state.js';
+import { BUS_STOP, COMING } from '../sim/coming.js';
 import { phase } from '../sim/world.js';
 import { INK, PAL, lx } from '../art/sprites.js';
 import { look } from '../art/cast.js';
@@ -58,7 +59,16 @@ export function passerIn(i, t, m = env.time) {
   const x = lane.dir > 0 ? STREET.x0 - long + u * v : STREET.x1 - u * v;
   return { kind, x, long, dir: lane.dir, y: lane.y, key, moved: u * v };
 }
-export const passers = t => (LIVED.on ? STREET.lanes.map((_, i) => passerIn(i, t)).filter(Boolean) : []);
+export const passers = t => (LIVED.on ? STREET.lanes.map((_, i) => (i === 1 && stopTaken(t) ? null : passerIn(i, t))).filter(Boolean) : []);
+/** The near lane is the bus's while it lets Müller off (sim/coming.js), and
+ *  stays free until whoever would be passing just then has gone by: a car
+ *  popped up in the middle of the street as the bus drove off. */
+const stop = { held: false };
+function stopTaken(t) {
+  if (COMING.on && COMING.way === 'bus' && (COMING.bus || clock - COMING.began < BUS_STOP.gone)) stop.held = true;
+  else if (stop.held && !passerIn(1, t)) stop.held = false;
+  return stop.held;
+}
 
 const facing = (x, w, dir) => (dx, y, rw, h, col) => lrect(Math.round(dir < 0 ? x + w - dx - rw : x + dx), Math.round(y), rw, h, col);
 const wheel = (F, dx, y, r, turn) => {
@@ -68,7 +78,7 @@ const wheel = (F, dx, y, r, turn) => {
 const night = () => phase(env.time) !== 'day';
 
 // the city's bus, line 8, its windows lit at night
-function bus(p, t) {
+function bus(p) {
   const { x, y, dir } = p, F = facing(x, p.long, dir), lit = night(), pane = lit ? '#f6e7a8' : '#8fb3c8';
   F(0, y - 42, 112, 35, INK); F(1, y - 41, 110, 33, '#f2c94c'); F(1, y - 41, 110, 2, '#fbe7a0'); F(1, y - 18, 110, 3, '#2f5f9e');
   for (let i = 0; i < 6; i++) F(5 + i * 14, y - 36, 11, 11, pane);
@@ -78,7 +88,12 @@ function bus(p, t) {
   text3(lx, '8', sx + 5, y - 41, '#f2a23a');
   F(109, y - 15, 2, 4, '#f6e27a'); F(1, y - 15, 2, 4, '#d94141');
   for (const d of [12, 84]) wheel(F, d, y, 5, p.moved / 5);
+  // at the stop, its door open
+  if (p.opens) { F(90, y - 33, 7, 21, INK); F(91, y - 32, 2, 19, pane); F(94, y - 32, 2, 19, '#3b4250'); }
 }
+/** The bus with its left edge at `x` in the near lane, for the one that stops
+ *  (render/coming.js). */
+export const busAt = (x, dir, turn, opens) => bus({ x, y: STREET.lanes[1].y, dir, long: LONG.bus, moved: turn * 5, opens });
 
 // somebody on a bike: the house's own figures, three of them who are not of the house
 const RIDER = { pose: 'idle', prop: null, path: [], walkT: 0, blink: 0, red: 0, bob: 0, lift: 0, sit: true, visible: true, emote: null, talk: 0, jump: 0 };
@@ -94,8 +109,10 @@ function bike(p, t) {
   for (const d of [0, 15]) wheel(F, d, y, 5, p.moved / 5);
   F(5, y - 6, 12, 1, '#5c6474'); F(9, y - 13, 1, 7, '#5c6474'); F(17, y - 15, 1, 9, '#5c6474'); F(7, y - 14, 5, 1, INK); F(16, y - 16, 4, 1, INK);
   dressRiders();
-  drawChar({ ...RIDER, self: key, id: RIDERS[slotOf(key + 'r', RIDERS.length)], x: Math.round(dir < 0 ? x + p.long - 10 : x + 10), y: y - 5, dir }, t);
+  rideOn(RIDERS[slotOf(key + 'r', RIDERS.length)], Math.round(dir < 0 ? x + p.long - 10 : x + 10), y - 5, t, dir, key);
 }
+/** Somebody in the saddle at (x, y). */
+export function rideOn(id, x, y, t, dir = -1, self = id) { drawChar({ ...RIDER, self, id, x, y, dir }, t); }
 
 function drawPasser(p, t) {
   if (p.kind === 'bus') bus(p, t);
@@ -115,14 +132,17 @@ export function streetItems(f, t) {
   if (f !== STREET.floor) return [];
   const now = passers(t);
   if (!now.length) return [];
-  return [[-1, () => {
-    const { x0, x1, top, wall } = STREET;
-    lx.save(); lx.beginPath(); lx.rect(x0, top, x1 - x0, wall - top);
-    for (const [x, y, w, h] of IN_FRONT) lx.rect(x, y, w, Math.min(h, wall - y));
-    lx.clip('evenodd');
-    for (const p of now) drawPasser(p, t);
-    lx.restore();
-  }]];
+  return [[-1, () => clippedToStreet(() => { for (const p of now) drawPasser(p, t); })]];
+}
+/** Draws `f` as something on the street: behind the wall, the pillars, the
+ *  lamp and the sign. */
+export function clippedToStreet(f) {
+  const { x0, x1, top, wall } = STREET;
+  lx.save(); lx.beginPath(); lx.rect(x0, top, x1 - x0, wall - top);
+  for (const [x, y, w, h] of IN_FRONT) lx.rect(x, y, w, Math.min(h, wall - y));
+  lx.clip('evenodd');
+  f();
+  lx.restore();
 }
 /** Their head lamps for the light pass, at dusk and at night - inside the
  *  car park's open back (`box`): a car turning off behind the reception's wall

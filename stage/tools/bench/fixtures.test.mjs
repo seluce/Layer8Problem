@@ -182,7 +182,14 @@ check('at the gala none stands in the evening\'s furniture, and the desk is in f
 });
 
 console.log('\nIn the game');
-mountStage(el()); playStage(true); gameStage.startDay({ dayIndex: 2 }); jumpStage(60); env.deco = false;
+mountStage(el()); playStage(true);
+check('the tree and the garland come with December, and the calendar shows the month', () => {
+  // with minutes played in between: a day after that puts the world back first
+  const at = month => { gameStage.startDay({ dayIndex: 2, month }); jumpStage(30); return [env.month, env.deco]; };
+  assert.deepEqual([at(7), at(12), at(1)], [[7, false], [12, true], [1, false]]);
+  env.month = 12;
+});
+gameStage.startDay({ dayIndex: 2 }); jumpStage(60); env.deco = false;
 const { POOL_NAMES } = await import('../../../src/data.js'), poolOf = {};
 for (const pool of POOL_NAMES) for (const e of [(await import(`../../../src/data/de/data_${pool}.js`))[pool]].flat()) if (e?.id) poolOf[e.id] = pool;
 check('a scene that plays the thing has the fixture away as long as it does, and no longer', () => {

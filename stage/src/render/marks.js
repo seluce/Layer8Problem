@@ -65,7 +65,7 @@ const onRack = m => !m.dx && THINGS[m.thing].spots?.some(k => ON_RACK.includes(k
  *  it says that nothing is printed there (sim/everyday.js). Müller's monitor
  *  is back for a scene at his desk, where the text has him at it; his chair,
  *  swapped for another, stays swapped (`at` none). */
-export const PIECES = { printer: { at: ['printer'], floor: 'og2', x: [398, 429] }, monitor: { at: ['muellerSeat'], floor: 'og2', x: [703, 723] }, muellerChair: { at: [], floor: 'og2', x: [0, 0] }, ...Object.fromEntries([1, 2, 3].map(n => [`rack${n}`, { at: ['racks'], floor: 'ug', x: [506 + n * 30, 532 + n * 30] }])) };
+export const PIECES = { printer: { at: ['printer'], floor: 'og2', x: [398, 429] }, monitor: { at: ['muellerSeat'], floor: 'og2', x: [703, 723] }, muellerChair: { at: [], floor: 'og2', x: [0, 0] }, muellerCar: { at: ['parking'], floor: 'eg', x: [765, 835] }, ...Object.fromEntries([1, 2, 3].map(n => [`rack${n}`, { at: ['racks'], floor: 'ug', x: [506 + n * 30, 532 + n * 30] }])) };
 const needed = { scene: null, pieces: new Set() };
 function playedOn(piece) {
   if (needed.scene !== SCENE.id) { needed.scene = SCENE.id; needed.pieces.clear(); }
@@ -76,8 +76,14 @@ function playedOn(piece) {
 }
 /** The pieces of the house that are not there right now, by name: taken by
  *  what an answer left, or by the scene that is taking them. */
-export const gonePieces = () => new Set([...shownThings().flatMap(m => THINGS[m.thing].gone ?? []), ...['og2', 'ug'].flatMap(f => hooks.actThings?.(f) ?? []).flatMap(th => th.gone ?? [])]);
+export const gonePieces = () => new Set([...(carGone() ? ['muellerCar'] : []), ...shownThings().flatMap(m => THINGS[m.thing].gone ?? []), ...['og2', 'ug'].flatMap(f => hooks.actThings?.(f) ?? []).flatMap(th => th.gone ?? [])]);
 hooks.gonePieces = gonePieces;
+/** Müller's car, which he left at home this morning or is just backing into
+ *  its place (render/coming.js, the game's only): not there, unless a scene
+ *  plays at it or an answer left something on it. */
+const carGone = () => !!hooks.carNotThere?.() && !playedOn('muellerCar') && !shownThings().some(m => THINGS[m.thing].spots?.includes('car'));
+/** Another car stands in his place, or his own on the one beside it. */
+hooks.carTaken = () => shownThings().some(m => THINGS[m.thing].replaces === 'muellerCar');
 /** Which of THING_BLOCKS a shown thing stands as (tools/make-blocks.mjs):
  *  the thing at its spot, and after its follow-up as it is drawn then. */
 export const standKey = m => `${m.thing}@${PLACES[m.at].floor}:${m.rack ? `rack${m.rack}` : m.at}@${m.dx || 0}${m.followed ? '+' : ''}`;
@@ -94,7 +100,7 @@ WAYS.things = thingBlocks;
  *  kicked in, the third floor's sit-stand desk, Müller's car in the car park
  *  (art/things.js). The floor tags such an item with `piece`: the IT floor
  *  in render/live.js, the others in art/floors.js (render/house.js). */
-export const replacedPieces = () => new Set([...shownThings().map(m => THINGS[m.thing].replaces).filter(Boolean), ...(hooks.actReplaces?.() ?? [])]);
+export const replacedPieces = () => new Set([...(carGone() ? ['muellerCar'] : []), ...shownThings().map(m => THINGS[m.thing].replaces).filter(Boolean), ...(hooks.actReplaces?.() ?? [])]);
 /** The y of the kitchen table's top today: the table's own, the top of what
  *  a trace draws in its place (`top`), or null where that is no table to
  *  put anything on (kicked in). */

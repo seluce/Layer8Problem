@@ -203,7 +203,12 @@
                       desc: t('set.fm.desc'),
                       get: () => game.fmEnabled, set: (v) => engine.toggleRadio(v),
                       inactive: () => !(game.narrationVolume > 0),
-                      inactiveNote: t('set.fm.silent') }
+                      inactiveNote: t('set.fm.silent') },
+                    { kind: 'toggle', icon: '💬', title: t('set.fmCaptions.title'),
+                      desc: t('set.fmCaptions.desc'),
+                      get: () => game.fmCaptions, set: (v) => engine.toggleRadioCaptions(v),
+                      inactive: () => !game.fmEnabled || !(game.narrationVolume > 0),
+                      inactiveNote: t('set.fmCaptions.silent') }
                 ] }
             ]
         },

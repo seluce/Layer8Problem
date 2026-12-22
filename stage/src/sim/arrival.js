@@ -5,11 +5,13 @@ import { useStairs } from '../week/calendar.js';
 import { SCHED } from './loop.js';
 import { CAB, FI, HOUSE, housePerson } from './offstage.js';
 import { beginMopping, resetMopping, stepMopping } from './mopping.js';
+import { COMING, beginComing, comingSteps, endComing, stepComing } from './coming.js';
 
 // Müller comes to work. Only in the game, where the boot lines and the morning
-// screen stand in front of it: from his car through the entrance, past Gabi,
-// his card into the time clock, up, a coffee, his desk. The stage's clock
-// waits at CLOCK_IN until he has stamped.
+// screen stand in front of it: across the car park - by one of five ways and
+// in the mood of the morning (sim/coming.js) - through the entrance, past
+// Gabi, his card into the time clock, up, a coffee, his desk. The stage's
+// clock waits at CLOCK_IN until he has stamped.
 //
 // He is two figures, as everybody is who works on the IT floor: the house's
 // own as far as the lift (sim/offstage.js), the simulation's from its doors
@@ -26,9 +28,10 @@ export const TIME_CLOCK = { x: 302, y: 74, stand: [321, 119] };
 const BY_THE_CAR = [744, 146], SAYS_HELLO = 470;
 
 /** `minute` is the game's when the morning screen has come, and what the time
- *  clock then shows; `stamped` the stage's second at which it did. */
-export const ARRIVAL = { on: false, minute: null, stamped: null, upstairs: false, stairs: false };
-export function resetArrival() { Object.assign(ARRIVAL, { on: false, minute: null, stamped: null, upstairs: false, stairs: false }); resetMopping(); }
+ *  clock then shows; `stamped` the stage's second at which it did, `refused`
+ *  the one at which it would not have the card. */
+export const ARRIVAL = { on: false, minute: null, stamped: null, refused: null, upstairs: false, stairs: false };
+export function resetArrival() { Object.assign(ARRIVAL, { on: false, minute: null, stamped: null, refused: null, upstairs: false, stairs: false }); resetMopping(); endComing(); }
 
 export function beginArrival() {
   const me = HOUSE.mueller;
@@ -37,14 +40,25 @@ export function beginArrival() {
   ARRIVAL.stairs = useStairs(CH.mueller);
   for (const list of [CAB.queue, CAB.riders]) for (let i = list.length - 1; i >= 0; i--) if (list[i].p === me) list.splice(i, 1);
   Object.assign(me, housePerson('mueller'), { x: BY_THE_CAR[0], y: BY_THE_CAR[1], visible: true, inCab: false, state: 'free', speed: 34, stairs: ARRIVAL.stairs });
+  // without a day of the game's there is no way in to tell (sim/coming.js)
+  const comes = COMING.way ? comingSteps([SAYS_HELLO, 133]) : [['walk', SAYS_HELLO, 133], ['do', sayHello]];
+  if (COMING.way) beginComing(me);
   me.plan = [
-    ['walk', SAYS_HELLO, 133], ['do', sayHello], ['walk', ...TIME_CLOCK.stand], ['face', -1],
-    ['until', () => ARRIVAL.minute !== null, 120], ['hands', 'reach'], ['wait', 0.5], ['do', stamp], ['wait', 0.9], ['hands', 'idle'],
+    ...comes, ['walk', ...TIME_CLOCK.stand], ['face', -1],
+    ['until', () => ARRIVAL.minute !== null, 120], ...(COMING.way ? CARD[COMING.card] : []), ['hands', 'reach'], ['wait', 0.5], ['do', stamp], ['wait', 0.9], ['hands', 'idle'],
     ['walk', ARRIVAL.stairs ? STAIRWELL : LIFT_A + 5, ARRIVAL.stairs ? 114 : 122], ['ride', 'og2'], ['hide', 'up']
   ];
   // and on three mornings of the week the cleaner is not quite done at the door
   beginMopping();
 }
+/** What comes before his card goes in. */
+const CARD = {
+  fine: [],
+  // the wrong way round
+  turned: [['hands', 'reach'], ['wait', 0.5], ['do', () => { ARRIVAL.refused = clock; }], ['wait', 0.5], ['hands', 'idle'], ['emote', '?'], ['wait', 0.9]],
+  // not in this pocket, nor in that one
+  pockets: [['hands', 'look'], ['wait', 0.6], ['hands', 'scratch'], ['emote', '?'], ['wait', 1], ['emote', '!'], ['hands', 'idle'], ['wait', 0.5]]
+};
 /** The morning screen has come, at this minute of the game's day. */
 export function clockIn(minute = CLOCK_IN) { if (ARRIVAL.on) ARRIVAL.minute ??= minute; }
 
@@ -57,6 +71,8 @@ function sayHello(me) {
 }
 function stamp() {
   ARRIVAL.stamped = clock;
+  // the clock tells him how late it has got
+  if (ARRIVAL.minute > CLOCK_IN + 10) emote(HOUSE.mueller, 'sweat', 1.8);
   if (!CAB.riders.length && CAB.open <= 0) CAB.to = FI('eg');
   env.target = Math.max(env.target, CLOCK_IN); env.ff = 1;
 }
@@ -65,7 +81,7 @@ function stamp() {
 export function stepArrival() {
   if (!ARRIVAL.on) return;
   const me = HOUSE.mueller, c = CH.mueller;
-  stepMopping(me);
+  stepMopping(me); stepComing();
   // the whole house comes in at this hour and one lift takes them one by one:
   // the player is watching this one, so he goes first
   const turn = CAB.queue.findIndex(q => q.p === me);
@@ -79,7 +95,7 @@ export function stepArrival() {
     day.list[0][1](c);
     return;
   }
-  if (c.visible && !c.off && c.sit && !c.act) { me.stairs = false; ARRIVAL.on = false; }
+  if (c.visible && !c.off && c.sit && !c.act) { me.stairs = false; ARRIVAL.on = false; endComing(); }
 }
 /** How far up the house he is, as a floor's index with the way between two:
  *  what the camera rides along with. */

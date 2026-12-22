@@ -14,7 +14,7 @@
     import StagePortrait from './StagePortrait.svelte';
     import { GALA_HUB } from '../../engine/engine_stage.js';
 
-    let { ev, style, paragraphs, portrait, initials, options, showExcuse, canRead } = $props();
+    let { ev, style, paragraphs, portrait, name, motif, initials, options, showExcuse, canRead } = $props();
 
     // The longest scenes step down a size before the card takes the window:
     // half of all texts are under 200 characters, one in a hundred over 370.
@@ -37,7 +37,7 @@
         <div class="px-fuse"><div class="px-fuse-left" class:px-fuse-low={state.bossBarPercent < 30} style="width: {state.bossBarPercent}%"></div></div>
     {/if}
 
-    <StagePortrait person={portrait} name={ev.charName} {initials}
+    <StagePortrait person={portrait} {name} {initials} {motif}
                    img="assets/img/actions/{style.img}.webp" icon={style.icon} />
 
     <div class="px-prose">

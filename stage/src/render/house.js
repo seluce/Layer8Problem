@@ -124,7 +124,8 @@ export function drawFloorLive(f, t) {
   }, 1);
   // a scene whose text has the room empty has it empty (sim/scene.js)
   const shown = p => given(p) * shownInScene(p, f);
-  const people = housePeople().filter(p => p.visible && p.floor === f && shown(p) > 0);
+  // (Müller behind the car park's wall is on the street: render/coming.js)
+  const people = housePeople().filter(p => p.visible && p.floor === f && !p.behindWall && shown(p) > 0);
   // a piece a trace draws in its own state is left out (render/marks.js)
   const gone = replacedPieces();
   const items = (gala ? galaItems() : storey.items.filter(it => !gone.has(it.piece))).map(it => [it.y, () => drawItem(it, extras.length ? [...people, ...extras] : people)]);
@@ -146,6 +147,8 @@ export function drawFloorLive(f, t) {
   items.push(...(hooks.pokeItems?.(f, t) ?? []));
   // and what goes on there between two scenes, in the game (sim/goings.js)
   items.push(...(hooks.goingItems?.(f, t) ?? []));
+  // what Müller came with this morning, in the game (sim/coming.js)
+  items.push(...(hooks.comingItems?.(f, t) ?? []));
   if (f === 'eg') items.push([0, () => drawTimeClock()]);
   // the street behind the car park, and the dishes steaming at lunch (art/lived.js)
   items.push(...streetItems(f, t));
@@ -178,7 +181,7 @@ export function drawTimeClock() {
   const { x, y } = TIME_CLOCK, cx = x + 6, cy = y + 6, hand = (turn, long, col) => { for (let i = 1; i <= long; i++) lrect(cx + Math.round(Math.sin(turn * Math.PI * 2) * i), cy - Math.round(Math.cos(turn * Math.PI * 2) * i), 1, 1, col); };
   hand(dialTime() / 720, 2, INK); hand(dialTime() / 60, 3, '#5c6474'); lrect(cx, cy, 1, 1, '#d94141');
   const age = ARRIVAL.stamped === null ? Infinity : clock - ARRIVAL.stamped, lit = age < STAMP_SHOWS;
-  lrect(x + 10, y + 11, 2, 2, lit ? '#5dff8a' : '#1f5a32');
+  lrect(x + 10, y + 11, 2, 2, lit ? '#5dff8a' : ARRIVAL.refused !== null && clock - ARRIVAL.refused < 0.8 ? '#ff5d5d' : '#1f5a32');
   if (!lit) return;
   const s = hhmm(ARRIVAL.minute ?? CLOCK_IN), w = 21, up = Math.min(3, Math.floor(age * 12));
   lrect(x - 4, y - 11 - up, w, 9, INK); lrect(x - 3, y - 10 - up, w - 2, 7, '#12321f'); text3(lx, s, x - 2, y - 9 - up, '#5dff8a');

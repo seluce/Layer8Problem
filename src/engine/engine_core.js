@@ -7,6 +7,7 @@ import { buildDiary } from './engine_diary.js';
 import { platform, applyPlatformVisibility } from '../platform.js';
 import { freshDay, freshArchive, DAY_TIMERS, TUTORIAL_FIELDS, snapshotDay, formatClock } from './engine_state.svelte.js';
 import { PRESENCE_TYPES, PRESENCE_TOKEN } from './presence.js';
+import { MOTIFS, motifOf } from './motifs.js';
 import { GALA_HUB } from './engine_stage.js';
 
 /**
@@ -264,7 +265,8 @@ export const core = {
         const urls = [
             ...(DB.chars ?? []).map(c => c.img),
             ...Object.values(DB.items ?? {}).map(i => i.img),
-            ...(DB.achievements ?? []).map(a => a.img)
+            ...(DB.achievements ?? []).map(a => a.img),
+            ...new Set(Object.keys(MOTIFS).map(motifOf))
         ].filter(Boolean);
 
         const warm = () => {

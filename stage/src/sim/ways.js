@@ -30,9 +30,13 @@ export const LADDER = [403, 413, 125.5, 130];
 export const grown = ([a, b, back, front]) => [a - RX, b + RX, back - RY, front + RY];
 export const cache = {};
 export function blocksOn(floor) {
-  // in the game the little tree stands by the lift, out of the toilet door (art/rooms.js WC)
-  if (floor === 'og2' && WAYS.wc) cache['og2.wc'] ||= BLOCKS['og2.deco'].map(b => grown(b[0] === 274 ? [304, 317, 0, 121] : b));
-  const key = floor === 'og2' && WAYS.wc ? 'og2.wc' : floor === 'og2' && env.deco ? 'og2.deco' : floor === 'eg' && WAYS.gala ? 'eg.gala' : floor;
+  // in the game the little tree stands by the lift, out of the toilet door (art/rooms.js WC),
+  // and in the other eleven months neither it nor the plant whose place the door has
+  if (floor === 'og2' && WAYS.wc) {
+    cache['og2.wc'] ||= BLOCKS['og2.deco'].map(b => grown(b[0] === 274 ? [304, 317, 0, 121] : b));
+    cache['og2.wc.plain'] ||= BLOCKS.og2.filter(b => b[0] !== 264).map(grown);
+  }
+  const key = floor === 'og2' && WAYS.wc ? (env.deco ? 'og2.wc' : 'og2.wc.plain') : floor === 'og2' && env.deco ? 'og2.deco' : floor === 'eg' && WAYS.gala ? 'eg.gala' : floor;
   const list = cache[key] ||= (BLOCKS[key] || []).map(grown);
   const more = WAYS.things?.(floor) || [];
   if (floor === 'og2' && W.ladder) more.push(LADDER);

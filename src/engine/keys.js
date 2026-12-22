@@ -76,6 +76,7 @@ export const KEYS = {
     // GlobalCorp FM (7.2), on or off. A key of its own, not the retired music
     // style: a name on RETIRED_KEYS is never taken again.
     fm:               'layer8_fm',
+    fmCaptions:       'layer8_fm_captions',
 };
 
 /**

@@ -166,13 +166,21 @@ body.stage-live #inv-badge { position: absolute; right: 0; bottom: 0; }
    that shares itself out, so neither can lie on the other. */
 body.stage-live #terminal-header-right {
     position: fixed; inset: auto; top: calc(var(--px-edge) + 4rem); left: var(--px-edge); z-index: 19;
-    width: min(44rem, 100vw - 2 * var(--px-edge));
+    width: min(76rem, 100vw - 2 * var(--px-edge) - 25rem);      /* clear of the phone */
     font: 400 1rem/1 var(--px-font); text-shadow: none; color: var(--px-gold);
 }
 .px-mark { flex: none; height: 2rem; padding: 0 0.625rem 0.125rem; pointer-events: auto; text-shadow: none; }
 .px-mark-icon { width: 1.125rem; height: 1.125rem; }
-body.stage-live #terminal-header-right .news-fade { height: 2rem; padding: 0 0.75rem; background: #0c1018; box-shadow: 0 0 0 4px var(--px-ink); }
-body.stage-live #terminal-header-right .news-fade span { color: var(--px-gold); font-weight: 400; letter-spacing: 0; }
+@media (max-width: 87rem) { body.stage-live #terminal-header-right { width: calc(100vw - 2 * var(--px-edge)); } }
+/* The words are set like the prose on the cards, larger because they move;
+   the name in front of them is a sign that stands still. */
+body.stage-live #terminal-header-right .news-strip { height: 2.5rem; background: #0c1018; box-shadow: 0 0 0 4px var(--px-ink); }
+body.stage-live #terminal-header-right .news-label {
+    align-self: stretch; display: flex; align-items: center; margin: 0; padding: 0 0.75rem 0.125rem;
+    background: #2c3350; color: var(--px-gold); font: 700 1rem/1 var(--px-font);
+}
+body.stage-live #terminal-header-right .fm-line { margin: 0 0.75rem; }
+body.stage-live #terminal-header-right .news-run { color: var(--px-cream); font: 800 1.25rem/2.5rem 'JetBrains Mono', monospace; }
 
 /* ---------- the card along the foot ---------- */
 body.stage-live #terminal {
@@ -203,6 +211,7 @@ body.stage-live #terminal-content:empty { padding: 0; }
 }
 .px-portrait-face { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); }
 .px-portrait-icon { width: 5rem; height: 5rem; }
+.px-portrait-motif { width: 78%; height: 78%; }
 .px-portrait-initials { font: 700 3rem/1 var(--px-font); color: var(--px-cream); }
 /* Over the portrait's lower edge, and the column is as wide as the name. */
 .px-portrait-name { position: relative; margin-top: -0.75rem; max-width: 12rem; white-space: normal; text-align: center; }

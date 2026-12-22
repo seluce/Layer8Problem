@@ -4,7 +4,7 @@ import { keepFresh, onFresh } from '../core/fresh.js';
 // env.clock: 'auto' runs a minute of the day per second (the demo pages);
 // 'game' stands until advance() raises env.target, then catches up at env.ff
 // minutes per second. See stage.js.
-export const env = { time: 450, rain: false, dark: 0.8, deco: true, speed: 1, paused: false, bgKey: '', clock: 'auto', target: 450, ff: 1 };
+export const env = { time: 450, rain: false, dark: 0.8, deco: true, month: 12, speed: 1, paused: false, bgKey: '', clock: 'auto', target: 450, ff: 1 };
 // What the clocks on the walls show. In the game that is the game's own
 // minute: an answer books its minutes at once, the house plays them only when
 // the player goes on, and until then the kitchen would contradict the header.

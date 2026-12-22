@@ -36,6 +36,7 @@
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
 import { join, relative } from 'path';
+import { MOTIFS } from '../src/engine/motifs.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const PUBLIC = join(ROOT, 'public');
@@ -188,6 +189,21 @@ const RUNTIME_PATTERNS = [
         candidates: () => [...(source('src/components/stage/StageMail.svelte')
             .match(/const FACES = \{([^}]+)\}/)?.[1] ?? '').matchAll(/: '(\w+)'/g)].map(m => m[1]),
         buildPath: (v) => `assets/img/chars/${v}.webp`,
+    },
+    // The picture beside a scene's text (engine/motifs.js): a drawing of its
+    // own, a station of the gala, or a colleague's portrait. The portrait's
+    // path is in data_chars; what is built is the look for it.
+    {
+        where: 'src/engine/motifs.js',
+        what: 'assets/img/motifs/{motif}.svg',
+        candidates: () => Object.values(MOTIFS).filter(m => !/^@|^party\//.test(m)),
+        buildPath: (v) => `assets/img/motifs/${v}.svg`,
+    },
+    {
+        where: 'src/engine/motifs.js',
+        what: 'assets/img/{motif}.webp',
+        candidates: () => Object.values(MOTIFS).filter(m => /^@|^party\//.test(m)).map(m => m.replace('@', 'chars/')),
+        buildPath: (v) => `assets/img/${v}.webp`,
     },
 ];
 

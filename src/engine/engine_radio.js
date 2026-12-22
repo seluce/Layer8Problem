@@ -322,6 +322,8 @@ export const radio = {
         const s = this.state;
         if (!RADIO_MODES.includes(s.terminal?.mode)) return false;
         if (s.phone?.open) return false;
+        // Its words stand where a headline runs: that one is read first.
+        if (s.fmCaptions && s.activeNews) return false;
         if (globalThis.document?.hidden) return false;
         // The narrator speaking, or owed a line it was made to pause.
         if (this.speaking || this.interrupted || this.heldLine || this.pausedByTab) return false;
@@ -456,6 +458,12 @@ export const radio = {
         this.radioSpotAt = jingle ? null : this.radioClock();
         this.radioIndex = index;
         this.state.fmOnAir = true;
+        // The words of the recording, not of the tree: a switch of the language
+        // leaves the spot that is on air in the one it began in.
+        Object.assign(this.state, { fmWords: spots[index].text, fmJingle: !!jingle, fmDone: 0 });
+        // Two lines to read at once are none: the headline makes way for the
+        // spot the player asked for (an unasked one waits, radioMayStart).
+        if (this.state.fmCaptions && this.state.activeNews) this.endNews?.();
         this.setRadioLevel(this.state.narrationVolume);
         if (this.audioCtx?.state === 'suspended') this.audioCtx.resume();
         this.duckMusic(true, 'radio');
@@ -473,6 +481,7 @@ export const radio = {
         el.preload = 'none';
         el.addEventListener('ended', () => this.radioNext());
         el.addEventListener('error', () => this.radioNext());
+        el.addEventListener('timeupdate', () => this.radioSaid());
         this.radioEl = el;
         return el;
     },
@@ -485,7 +494,7 @@ export const radio = {
     radioNext: function() {
         if (this.radioIndex === null) return;
         if (!this.radioJingle) { this.radioDone(); return; }
-        this.radioJingle = false;
+        this.radioJingle = this.state.fmJingle = false;
         // The station ID has been heard; only the spot can still be taken back.
         if (this.radioUndo) this.radioUndo.sinceJingle = this.radioSinceJingle;
         this.radioSpotAt = this.radioClock();
@@ -494,6 +503,13 @@ export const radio = {
         el.currentTime = 0;
         const src = el.src;
         el.play().catch(() => { if (el.src === src) this.radioDone(); });
+    },
+
+    /** How far the spot has come, for its words in the header. */
+    radioSaid: function() {
+        const el = this.radioEl;
+        if (this.radioIndex === null || this.radioJingle || !(el?.duration > 0)) return;
+        this.state.fmDone = Math.min(1, el.currentTime / el.duration);
     },
 
     /**
@@ -506,6 +522,7 @@ export const radio = {
         this.radioOwned = false;
         this.radioPausedByTab = false;
         this.state.fmOnAir = false;
+        Object.assign(this.state, { fmWords: null, fmJingle: false, fmDone: 0 });
         const now = this.radioClock();
         this.radioNextAt = now + RADIO_GAP_MS + this.radioRandom() * RADIO_GAP_SPREAD_MS;
         this.radioStillSince = now;
@@ -641,5 +658,11 @@ export const radio = {
         try { localStorage.setItem(KEYS.fm, String(!!isOn)); } catch { /* the session keeps it */ }
         if (!isOn) this.cutRadio();
         this.radioSync();
+    },
+
+    /** Its words along with it, or not. */
+    toggleRadioCaptions: function(isOn) {
+        this.state.fmCaptions = !!isOn;
+        try { localStorage.setItem(KEYS.fmCaptions, String(!!isOn)); } catch { /* the session keeps it */ }
     },
 };

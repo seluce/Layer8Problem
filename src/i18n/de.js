@@ -106,6 +106,9 @@ export const de = {
     'set.fm.title':              'GlobalCorp FM',
     'set.fm.desc':               'Der Betriebsfunk meldet sich in ruhigen Momenten: Verkehr im Haus, Wetter im Serverraum, die Kantine. Er spricht so laut wie der Sprecher und schweigt, sobald das Spiel etwas zu sagen hat.',
     'set.fm.silent':             'Der Sprecher steht auf null, und damit schweigt auch der Funk.',
+    'set.fmCaptions.title':      'Funk zum Mitlesen',
+    'set.fmCaptions.desc':       'Zeigt Satz für Satz, was GlobalCorp FM gerade durchsagt. Der Text steht oben in der Zeile, in der sonst die Schlagzeilen laufen.',
+    'set.fmCaptions.silent':     'Der Funk schweigt gerade, also gibt es nichts mitzulesen.',
     'set.textSize.title':        'Textgröße',
     'set.textSize.desc':         'Dieses Spiel ist zum Lesen da. Nimm die Größe, die dir liegt.',
     'set.compact.title':         'Kompaktmodus',
@@ -454,6 +457,7 @@ export const de = {
     // The header while a GlobalCorp FM spot is on air (7.2). The station's
     // name and the studio sign read the same in both languages, on purpose.
     'fm.station':                  'GlobalCorp FM',
+    'fm.short':                    'FM',
     'fm.onAir':                    'ON AIR',
     'fm.stop':                     'Spot beenden',
     // The sign's other states (7.2.1): a spot waiting to be played, one asked

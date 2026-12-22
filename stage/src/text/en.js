@@ -221,7 +221,8 @@ export const en = {
   'sign.no_coffee': "NO COFFEE",
   'sign.no_coffee_today': "NO|COFFEE",
   'sign.no_support': "NO SUPPORT",
-  'sign.december': "DEC",
+  // the wall calendar in the IT office, by the month of the real date
+  'sign.month.1': "JAN", 'sign.month.2': "FEB", 'sign.month.3': "MAR", 'sign.month.4': "APR", 'sign.month.5': "MAY", 'sign.month.6': "JUN", 'sign.month.7': "JUL", 'sign.month.8': "AUG", 'sign.month.9': "SEP", 'sign.month.10': "OCT", 'sign.month.11': "NOV", 'sign.month.12': "DEC",
   'sign.coffee': "COFFEE",
   'sign.wifi': "WIFI",
   'sign.out_of': "OUT OF",
