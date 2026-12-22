@@ -237,7 +237,7 @@ export const board = [
         id: "board_vibes", kind: "note", paper: "#fdf2f8", tilt: "-1deg", pin: "#ec4899",
         reqStory: "path_licht_hart",
         title: "RIP MINDFULNESS CORNER", titleTone: "#db2777",
-        body: "Some people are frightened of energy. <br>The corner on the second floor was a <strong>Safe Space</strong>. Now it is a corridor with a network cabinet in it again.<br>#officevibes #rip",
+        body: "Some people are frightened of energy. <br>The corner on the third floor was a <strong>Safe Space</strong>. Now it is a corridor with a network cabinet in it again.<br>#officevibes #rip",
         sign: "- Marketing"
     },
     {

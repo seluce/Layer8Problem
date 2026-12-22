@@ -110,6 +110,360 @@ const VENDING_VOICES = {
 /** The names a `sound` in data_vending.js may carry. lint-data checks them. */
 export const VENDING_SOUNDS = Object.keys(VENDING_VOICES);
 
+/** A tone held at one level and let go: a horn, a buzzer, a fridge's hum. */
+const held = (ctx, t, { wave = 'square', freq, to = freq, dur, peak, release = 0.04 }) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = wave;
+    o.frequency.setValueAtTime(freq, t);
+    if (to !== freq) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.012);
+    g.gain.setValueAtTime(peak, t + dur - release);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+};
+
+// --- What the house answers when it is poked (8.0) -------------------
+// While the player looks around in the pixel look, a click on a thing of the
+// house makes it answer (stage/src/render/pokes.js), and the stage hands back
+// the name of its sound. A name the stage gives that is in neither table plays
+// nothing at all - stage/tools/bench/pokes.test.mjs holds them together.
+const STAGE_VOICES = {
+    // Air through the water cooler's bottle: three bubbles, each a sine that leaps up.
+    bubble: (ctx, t, v) => {
+        for (const [dt, f] of [[0, 320], [0.16, 410], [0.31, 360]]) ring(ctx, t + dt, { freq: f, to: f * 2.6, dur: 0.07, peak: 0.16 * v });
+    },
+    // Poked once too often: it gulps, lower and longer.
+    glug: (ctx, t, v) => {
+        for (let i = 0; i < 6; i++) ring(ctx, t + i * 0.1, { freq: 170 + (i % 3) * 40, to: 480 + (i % 2) * 90, dur: 0.11, peak: 0.15 * v });
+        burst(ctx, t, { dur: 0.6, filter: 'lowpass', freq: 500, peak: 0.08 * v, attack: 0.05 });
+    },
+    // The coffee machine rattles on the counter and hisses.
+    brew: (ctx, t, v) => {
+        for (let i = 0; i < 9; i++) burst(ctx, t + i * 0.055, { dur: 0.025, freq: 900 + (i % 3) * 150, q: 3, peak: 0.15 * v });
+        burst(ctx, t + 0.2, { dur: 0.9, filter: 'highpass', freq: 3500, peak: 0.12 * v, attack: 0.08 });
+    },
+    // Without power, or its plug pulled: the button gives a dry click and nothing else.
+    dead: (ctx, t, v) => burst(ctx, t, { dur: 0.02, freq: 1800, q: 2, peak: 0.24 * v }),
+    // The fridge: the seal lets go, it hums with the door open, the door thuds
+    // shut and the bottles in it clink.
+    fridge: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.08, filter: 'lowpass', freq: 700, peak: 0.2 * v });
+        held(ctx, t + 0.08, { wave: 'sine', freq: 118, dur: 1.4, peak: 0.03 * v, release: 0.1 });
+        ring(ctx, t + 1.55, { freq: 120, to: 55, dur: 0.2, peak: 0.3 * v });
+        burst(ctx, t + 1.55, { dur: 0.07, filter: 'lowpass', freq: 400, peak: 0.25 * v });
+        for (const dt of [1.6, 1.67]) ring(ctx, t + dt, { freq: 2400, dur: 0.08, peak: 0.02 * v });
+    },
+    // The printer draws a sheet through: the rollers whirr, the sheet lands.
+    print: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.75, freq: 420, to: 900, q: 1.4, peak: 0.32 * v, attack: 0.06 });
+        VENDING_VOICES.paper(ctx, t + 0.8, v);
+    },
+    // A machine that will not: a short, flat buzz.
+    buzz: (ctx, t, v) => held(ctx, t, { freq: 150, dur: 0.32, peak: 0.03 * v }),
+    // The old copier: its lamp hums along under the lid, then out comes the copy.
+    copy: (ctx, t, v) => {
+        held(ctx, t, { wave: 'triangle', freq: 210, dur: 1.0, peak: 0.05 * v, release: 0.15 });
+        burst(ctx, t, { dur: 1.0, freq: 600, q: 0.8, peak: 0.07 * v, attack: 0.1 });
+        VENDING_VOICES.paper(ctx, t + 1.05, v);
+    },
+    // Leaves: three short rustles of high noise.
+    rustle: (ctx, t, v) => {
+        for (const [dt, f] of [[0, 4800], [0.09, 6200], [0.2, 5400]]) burst(ctx, t + dt, { dur: 0.07, freq: f, q: 0.9, peak: 0.2 * v, attack: 0.01 });
+    },
+    // A rack that does not like being touched: three quick beeps.
+    servers: (ctx, t, v) => {
+        for (const dt of [0, 0.12, 0.24]) held(ctx, t + dt, { freq: 1760, dur: 0.06, peak: 0.03 * v, release: 0.01 });
+    },
+    // H.A.L.G.E.R.D. looks back: a low tone and its octave, slow to come and go.
+    halgerd: (ctx, t, v) => {
+        ring(ctx, t, { freq: 62, dur: 1.8, peak: 0.2 * v, attack: 0.35 });
+        ring(ctx, t, { freq: 124, dur: 1.4, peak: 0.08 * v, attack: 0.4 });
+    },
+    // The time clock reads no card and beeps anyway.
+    beep: (ctx, t, v) => {
+        held(ctx, t, { freq: 1975, dur: 0.12, peak: 0.025 * v, release: 0.02 });
+        burst(ctx, t, { dur: 0.03, freq: 1200, q: 2, peak: 0.12 * v });
+    },
+    // Müller's car, locked from afar: two chirps.
+    chirp: (ctx, t, v) => {
+        for (const dt of [0, 0.22]) held(ctx, t + dt, { freq: 2350, to: 2600, dur: 0.07, peak: 0.03 * v, release: 0.015 });
+    },
+    // The boss's car: its horn, two notes at once, held.
+    horn: (ctx, t, v) => {
+        for (const f of [415, 523]) held(ctx, t, { wave: 'sawtooth', freq: f, dur: 0.45, peak: 0.04 * v, release: 0.05 });
+    },
+    // Poked again: its alarm, a tone that wails up and up.
+    alarm: (ctx, t, v) => {
+        for (let i = 0; i < 6; i++) held(ctx, t + i * 0.42, { wave: 'sawtooth', freq: 650, to: 1300, dur: 0.4, peak: 0.03 * v, release: 0.05 });
+    },
+    // GlobalCorp FM's mast on the roof: a burst of radio static, crackling,
+    // and a whistle sliding through it.
+    static: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.55, freq: 2200, q: 0.6, peak: 0.17 * v, attack: 0.02 });
+        for (const [dt, f] of [[0.04, 3000], [0.12, 1800], [0.21, 4200], [0.3, 2600], [0.42, 3400]]) burst(ctx, t + dt, { dur: 0.012, freq: f, q: 2, peak: 0.2 * v });
+        held(ctx, t + 0.08, { wave: 'sine', freq: 1700, to: 2300, dur: 0.36, peak: 0.016 * v, release: 0.08 });
+    },
+    // An air-conditioning unit: its relay clicks, the fan runs up, hums, and runs down.
+    hvac: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.03, freq: 1400, q: 3, peak: 0.12 * v });
+        burst(ctx, t + 0.02, { dur: 2.6, filter: 'lowpass', freq: 300, to: 1100, peak: 0.075 * v, attack: 0.8 });
+        held(ctx, t + 0.02, { wave: 'triangle', freq: 48, to: 96, dur: 2.2, peak: 0.04 * v, release: 0.7 });
+    },
+    // A fingernail on the ashtray's metal bowl.
+    tink: (ctx, t, v) => {
+        ring(ctx, t, { freq: 2650, dur: 0.35, peak: 0.08 * v });
+        ring(ctx, t, { freq: 3980, dur: 0.18, peak: 0.03 * v });
+        burst(ctx, t, { dur: 0.01, freq: 5000, q: 2, peak: 0.08 * v });
+    },
+    // The gala's hall (stage/src/render/pokes.js GALA_HALL). The tap opens
+    // with a hiss, the beer runs and the foam crackles.
+    pour: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.06, filter: 'highpass', freq: 2500, peak: 0.1 * v });
+        burst(ctx, t + 0.04, { dur: 1.0, freq: 1300, to: 800, q: 1.2, peak: 0.09 * v, attack: 0.12 });
+        for (let i = 0; i < 6; i++) ring(ctx, t + 0.5 + i * 0.12, { freq: 2600 + (i % 3) * 450, dur: 0.03, peak: 0.02 * v });
+    },
+    // A speaker: two beats of bass, felt more than heard.
+    thump: (ctx, t, v) => {
+        for (const dt of [0, 0.26]) ring(ctx, t + dt, { freq: 110, to: 45, dur: 0.22, peak: 0.35 * v });
+    },
+    // The DJ pulls the record back and lets it go.
+    scratch: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.12, freq: 700, to: 1800, q: 2.5, peak: 0.18 * v });
+        burst(ctx, t + 0.13, { dur: 0.16, freq: 1800, to: 500, q: 2.5, peak: 0.18 * v });
+    },
+    // A balloon rubbed between two fingers.
+    squeak: (ctx, t, v) => {
+        ring(ctx, t, { freq: 620, to: 980, dur: 0.18, peak: 0.07 * v });
+        ring(ctx, t + 0.2, { freq: 760, to: 520, dur: 0.14, peak: 0.05 * v });
+    },
+    // The ladle against the glass of the bowl that is only for management.
+    clink: (ctx, t, v) => {
+        ring(ctx, t, { freq: 2900, dur: 0.25, peak: 0.08 * v });
+        ring(ctx, t + 0.12, { freq: 3500, dur: 0.18, peak: 0.05 * v });
+    },
+    // The rooms that had nothing to poke (the operator, 18.12.2026). Egon's
+    // radio on the workbench: four bars of an old hit through a small
+    // speaker, a square wave with a wobble in it.
+    tune: (ctx, t, v) => {
+        const notes = [523, 659, 784, 659, 698, 880, 784, 0, 587, 698, 880, 698, 659, 523, 587, 523];
+        notes.forEach((f, i) => { if (f) held(ctx, t + i * 0.13, { freq: f, dur: 0.11, peak: 0.018 * v, release: 0.03 }); });
+        burst(ctx, t, { dur: 2.1, freq: 2400, q: 0.7, peak: 0.02 * v, attack: 0.1 });
+    },
+    // A dart into the board: a short knock of wood and its little quiver.
+    dart: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.04, freq: 900, q: 2, peak: 0.3 * v });
+        ring(ctx, t + 0.01, { freq: 210, to: 160, dur: 0.12, peak: 0.12 * v });
+    },
+    // A spanner off the pegboard onto the bench.
+    clang: (ctx, t, v) => {
+        ring(ctx, t, { wave: 'triangle', freq: 1320, dur: 0.5, peak: 0.07 * v });
+        ring(ctx, t, { freq: 2140, dur: 0.3, peak: 0.04 * v });
+        ring(ctx, t + 0.16, { wave: 'triangle', freq: 1250, dur: 0.25, peak: 0.035 * v });
+        burst(ctx, t, { dur: 0.03, freq: 3000, q: 1.5, peak: 0.12 * v });
+    },
+    // Four digits on the store's keypad, then its answer.
+    keypad: (ctx, t, v) => {
+        for (let i = 0; i < 4; i++) held(ctx, t + i * 0.16, { freq: 1480, dur: 0.07, peak: 0.022 * v, release: 0.015 });
+        held(ctx, t + 0.78, { freq: 880, dur: 0.3, peak: 0.02 * v, release: 0.05 });
+    },
+    // The fuse box: an arc that crackles and a hum that sags.
+    zap: (ctx, t, v) => {
+        for (const [dt, f] of [[0, 3600], [0.05, 2400], [0.09, 4200], [0.2, 3000]]) burst(ctx, t + dt, { dur: 0.03, freq: f, q: 1.5, peak: 0.16 * v });
+        held(ctx, t, { wave: 'sawtooth', freq: 100, to: 70, dur: 0.6, peak: 0.02 * v, release: 0.2 });
+    },
+    // The archive's ladder takes a weight it was not made for, and a file lands.
+    creak: (ctx, t, v) => {
+        ring(ctx, t, { wave: 'sawtooth', freq: 180, to: 140, dur: 0.35, peak: 0.03 * v, attack: 0.05 });
+        ring(ctx, t + 0.3, { wave: 'sawtooth', freq: 150, to: 210, dur: 0.25, peak: 0.025 * v, attack: 0.04 });
+        burst(ctx, t + 0.75, { dur: 0.12, filter: 'lowpass', freq: 900, peak: 0.25 * v });
+    },
+    // A video call joins: two soft notes going up.
+    chime: (ctx, t, v) => {
+        ring(ctx, t, { freq: 784, dur: 0.35, peak: 0.06 * v, attack: 0.01 });
+        ring(ctx, t + 0.16, { freq: 1175, dur: 0.5, peak: 0.06 * v, attack: 0.01 });
+    },
+    // The adding machine: the keys, the drum, the strip coming out.
+    rattle: (ctx, t, v) => {
+        for (let i = 0; i < 7; i++) burst(ctx, t + i * 0.09, { dur: 0.02, freq: 2200 + (i % 3) * 300, q: 3, peak: 0.14 * v });
+        burst(ctx, t + 0.7, { dur: 0.35, freq: 600, q: 1.5, peak: 0.08 * v, attack: 0.03 });
+        burst(ctx, t + 1.05, { dur: 0.02, freq: 1400, q: 2, peak: 0.16 * v });
+    },
+    // The sales team's brass bell, struck twice: a deal.
+    bell: (ctx, t, v) => {
+        for (const dt of [0, 0.22]) for (const [f, p, d] of [[2349, 0.07, 1.1], [3520, 0.03, 0.6], [5870, 0.012, 0.3]]) ring(ctx, t + dt, { freq: f, dur: d, peak: p * v });
+    },
+    // A desk telephone nobody picks up: twice, the old double ring.
+    trill: (ctx, t, v) => {
+        for (const dt of [0, 1.1]) for (let i = 0; i < 2; i++) for (let k = 0; k < 8; k++) held(ctx, t + dt + i * 0.36 + k * 0.035, { wave: 'triangle', freq: k % 2 ? 1300 : 1100, dur: 0.03, peak: 0.022 * v, release: 0.008 });
+    },
+    // The canteen's microwave: the hum, the turntable, and done.
+    ping: (ctx, t, v) => {
+        held(ctx, t, { wave: 'sawtooth', freq: 60, dur: 1.6, peak: 0.012 * v, release: 0.1 });
+        burst(ctx, t, { dur: 1.6, filter: 'lowpass', freq: 500, peak: 0.03 * v, attack: 0.1 });
+        ring(ctx, t + 1.75, { freq: 1568, dur: 0.9, peak: 0.07 * v });
+        ring(ctx, t + 1.75, { freq: 3136, dur: 0.4, peak: 0.02 * v });
+    },
+    // The rooms with nothing but a plant to poke (22.12.2026,
+    // stage/src/render/pokes-rooms.js). A gleam on a tooth: three high notes
+    // on top of each other.
+    bling: (ctx, t, v) => {
+        for (const [dt, f] of [[0, 2093], [0.06, 2637], [0.12, 3520]]) ring(ctx, t + dt, { freq: f, dur: 0.5, peak: 0.045 * v });
+    },
+    // Somebody in oils clears his throat, twice.
+    ahem: (ctx, t, v) => {
+        for (const [dt, d] of [[0, 0.14], [0.24, 0.26]]) {
+            burst(ctx, t + dt, { dur: d, freq: 420, to: 260, q: 2, peak: 0.3 * v, attack: 0.03 });
+            held(ctx, t + dt, { wave: 'sawtooth', freq: 118, to: 92, dur: d, peak: 0.03 * v, release: 0.05 });
+        }
+    },
+    // A lens looks for its focus: its little motor there and back and there.
+    focus: (ctx, t, v) => {
+        for (const [dt, f, g] of [[0, 520, 900], [0.42, 880, 560], [0.95, 600, 760]]) held(ctx, t + dt, { wave: 'triangle', freq: f, to: g, dur: 0.3, peak: 0.028 * v, release: 0.05 });
+        burst(ctx, t + 1.4, { dur: 0.02, freq: 2400, q: 3, peak: 0.12 * v });
+    },
+    // A camera: mirror up, mirror down, and the flash charging after it.
+    shutter: (ctx, t, v) => {
+        for (const [dt, f] of [[0, 2600], [0.07, 1900]]) burst(ctx, t + dt, { dur: 0.03, freq: f, q: 1.5, peak: 0.24 * v });
+        ring(ctx, t + 0.12, { freq: 1900, to: 4200, dur: 0.7, peak: 0.012 * v, attack: 0.1 });
+    },
+    // A steel drawer on its rails, and its stop.
+    drawer: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.22, freq: 500, to: 1100, q: 1.2, peak: 0.28 * v, attack: 0.03 });
+        burst(ctx, t + 0.22, { dur: 0.05, filter: 'lowpass', freq: 900, peak: 0.32 * v });
+        ring(ctx, t + 0.22, { wave: 'triangle', freq: 310, dur: 0.18, peak: 0.06 * v });
+    },
+    // A floor's network goes: a relay, everything runs down, and up again.
+    outage: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.02, freq: 1500, q: 2, peak: 0.24 * v });
+        held(ctx, t + 0.02, { wave: 'triangle', freq: 420, to: 70, dur: 0.6, peak: 0.05 * v, release: 0.2 });
+        for (let i = 0; i < 5; i++) held(ctx, t + 1.8 + i * 0.2, { freq: 1200 + i * 140, dur: 0.05, peak: 0.018 * v, release: 0.015 });
+    },
+    // The heating: three knocks somewhere in the pipes.
+    pipes: (ctx, t, v) => {
+        for (const [dt, p] of [[0, 1], [0.24, 0.7], [0.62, 0.9]]) {
+            ring(ctx, t + dt, { wave: 'triangle', freq: 392, to: 370, dur: 0.4, peak: 0.09 * p * v });
+            ring(ctx, t + dt, { freq: 1180, dur: 0.2, peak: 0.03 * p * v });
+            burst(ctx, t + dt, { dur: 0.02, freq: 1600, q: 2, peak: 0.12 * p * v });
+        }
+    },
+    // Knuckles on an office door.
+    knock: (ctx, t, v) => {
+        for (const dt of [0, 0.18, 0.36]) {
+            burst(ctx, t + dt, { dur: 0.05, filter: 'lowpass', freq: 800, peak: 0.34 * v });
+            ring(ctx, t + dt, { freq: 190, to: 140, dur: 0.09, peak: 0.16 * v });
+        }
+    },
+    // Paper on the rim of the hoop: a dull ring, and it is off.
+    rim: (ctx, t, v) => {
+        ring(ctx, t + 0.55, { wave: 'triangle', freq: 560, to: 520, dur: 0.35, peak: 0.08 * v });
+        burst(ctx, t + 0.55, { dur: 0.03, freq: 1400, q: 1.5, peak: 0.16 * v });
+        burst(ctx, t + 1.2, { dur: 0.05, filter: 'lowpass', freq: 1200, peak: 0.12 * v });
+    },
+    // And through the net.
+    swish: (ctx, t, v) => {
+        burst(ctx, t + 0.52, { dur: 0.3, freq: 3200, to: 1800, q: 0.8, peak: 0.2 * v, attack: 0.05 });
+        burst(ctx, t + 1.3, { dur: 0.05, filter: 'lowpass', freq: 1200, peak: 0.12 * v });
+    },
+};
+
+/** The names the stage may hand back for a poked thing. pokes.test.mjs checks them. */
+export const STAGE_SOUNDS = Object.keys(STAGE_VOICES);
+
+// --- What Müller does with an item of the backpack (8.0) ------------
+// The pixel look plays the using (stage/src/sim/items.js) and hands back each
+// sound's name on its beat. It may name one of the house's above (the can's
+// glug, the doll's creak); these are the ones no poke needs.
+// stage/tools/bench/items.test.mjs holds every name an item's act gives
+// against the three tables, and every one here against an act.
+const ITEM_VOICES = {
+    // The stress ball pressed flat: a soft squelch of foam.
+    squish: (ctx, t, v) => burst(ctx, t, { dur: 0.16, filter: 'lowpass', freq: 900, to: 300, peak: 0.24 * v, attack: 0.02 }),
+    // Caught again: a dull pat in the palm.
+    pat: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.05, filter: 'lowpass', freq: 700, peak: 0.26 * v });
+        ring(ctx, t, { freq: 180, to: 120, dur: 0.06, peak: 0.1 * v });
+    },
+    // Off the desk and up again: rubber.
+    boing: (ctx, t, v) => {
+        ring(ctx, t, { freq: 240, to: 520, dur: 0.18, peak: 0.1 * v });
+        burst(ctx, t, { dur: 0.03, filter: 'lowpass', freq: 600, peak: 0.2 * v });
+    },
+    // Onto his own head.
+    bonk: (ctx, t, v) => {
+        ring(ctx, t, { freq: 420, to: 160, dur: 0.16, peak: 0.16 * v });
+        burst(ctx, t, { dur: 0.04, freq: 1200, q: 1.5, peak: 0.22 * v });
+    },
+    // The pin goes into the doll: a prick and a squeak of cloth.
+    stab: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.02, filter: 'highpass', freq: 4000, peak: 0.12 * v });
+        ring(ctx, t + 0.02, { freq: 1500, to: 2200, dur: 0.08, peak: 0.04 * v });
+    },
+    // And five floors up the boss yelps, a voice sliding up and down.
+    yelp: (ctx, t, v) => {
+        ring(ctx, t, { wave: 'triangle', freq: 380, to: 760, dur: 0.12, peak: 0.07 * v, attack: 0.01 });
+        ring(ctx, t + 0.12, { wave: 'triangle', freq: 760, to: 420, dur: 0.18, peak: 0.06 * v });
+    },
+    // Whispered into the doll's ear: low noise in syllables.
+    mutter: (ctx, t, v) => {
+        for (let i = 0; i < 6; i++) burst(ctx, t + i * 0.17, { dur: 0.13, freq: 320 + (i % 3) * 70, q: 2.5, peak: 0.22 * v, attack: 0.03 });
+    },
+    // The orgone accumulator charges: a hum, and a shimmer climbing over it.
+    hum: (ctx, t, v) => {
+        held(ctx, t, { wave: 'triangle', freq: 110, to: 132, dur: 1.8, peak: 0.035 * v, release: 0.4 });
+        for (let i = 0; i < 5; i++) ring(ctx, t + 0.2 + i * 0.3, { freq: 1800 + i * 260, dur: 0.4, peak: 0.018 * v, attack: 0.05 });
+    },
+    // A bite, and the chewing after it.
+    munch: (ctx, t, v) => {
+        for (const [dt, p] of [[0, 0.24], [0.17, 0.12], [0.32, 0.1]]) burst(ctx, t + dt, { dur: 0.07, filter: 'lowpass', freq: 1500, to: 600, peak: p * v, attack: 0.008 });
+    },
+    // Something stale between the teeth.
+    crunch: (ctx, t, v) => {
+        for (let i = 0; i < 5; i++) burst(ctx, t + i * 0.035, { dur: 0.025, freq: 2400 + (i % 2) * 900, q: 1.5, peak: 0.2 * v });
+    },
+    // The old doughnut knocked on the desk: wood on wood.
+    klonk: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.04, freq: 800, q: 2, peak: 0.3 * v });
+        ring(ctx, t, { freq: 260, to: 200, dur: 0.08, peak: 0.12 * v });
+    },
+    // Dunked in the coffee.
+    plop: (ctx, t, v) => ring(ctx, t, { freq: 300, to: 900, dur: 0.09, peak: 0.16 * v }),
+    // The can opened: a crack, and the hiss after it.
+    fizz: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.03, freq: 2000, q: 2, peak: 0.25 * v });
+        burst(ctx, t + 0.02, { dur: 0.6, filter: 'highpass', freq: 4000, to: 6000, peak: 0.12 * v, attack: 0.01 });
+    },
+    // The empty can crushed in the fist.
+    crush: (ctx, t, v) => {
+        for (let i = 0; i < 4; i++) burst(ctx, t + i * 0.04, { dur: 0.03, freq: 3000 - i * 400, q: 3, peak: 0.16 * v });
+        ring(ctx, t, { wave: 'triangle', freq: 900, to: 600, dur: 0.12, peak: 0.03 * v });
+    },
+    // Typing at twice the speed.
+    clatter: (ctx, t, v) => {
+        for (let i = 0; i < 14; i++) burst(ctx, t + i * 0.07 + (i % 3) * 0.008, { dur: 0.015, freq: 2600 + (i % 4) * 300, q: 3, peak: 0.1 * v });
+    },
+    // One bubble of the wrap.
+    pop: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.012, filter: 'highpass', freq: 1800, peak: 0.3 * v });
+        ring(ctx, t, { freq: 900, to: 400, dur: 0.03, peak: 0.05 * v });
+    },
+    // The whole sheet wrung at once.
+    popburst: (ctx, t, v) => {
+        for (let i = 0; i < 12; i++) burst(ctx, t + i * 0.025 + (i % 4) * 0.006, { dur: 0.012, filter: 'highpass', freq: 1600 + (i % 3) * 400, peak: 0.24 * v });
+    },
+    // A row of chocolate broken off.
+    snap: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.02, freq: 3200, q: 2, peak: 0.3 * v });
+        ring(ctx, t, { freq: 1100, to: 700, dur: 0.04, peak: 0.04 * v });
+    },
+};
+
+/** The names an item's act in the pixel look may give. items.test.mjs checks them. */
+export const ITEM_SOUNDS = Object.keys(ITEM_VOICES);
+
 // --- The heavy hit (7.2) -----------------------------------------------------
 // A decision landed hard (reportImpact: +30 aggro or radar, the screen
 // shakes): Mueller's heart thumps twice and his ears ring. Chosen by ear on a
@@ -173,8 +527,8 @@ export const audio = {
             
             const t = this.audioCtx.currentTime + 0.015; 
 
-            // The vending machine's sounds build their own graphs.
-            const voice = VENDING_VOICES[type];
+            // The vending machine's sounds build their own graphs, and so do the house's and an item's.
+            const voice = VENDING_VOICES[type] ?? STAGE_VOICES[type] ?? ITEM_VOICES[type];
             if (voice) { voice(this.audioCtx, t, vol); return; }
             if (type === 'impact') { heartbeat(this.audioCtx, t, vol); return; }
 
@@ -487,6 +841,7 @@ export const audio = {
                 this.syncMusicToVisibility();
                 this.syncNarrationToVisibility();
                 this.syncRadioToVisibility?.();
+                this.syncAmbience?.();
             });
         }
         this.bgmTracks = {};
@@ -1068,7 +1423,10 @@ export const audio = {
         // without the soundtrack audibly breathing in and out at every line.
         narration: 0.50,
         // Under a GlobalCorp FM spot (7.2): the same voice-over-bed rule.
-        radio: 0.50
+        radio: 0.50,
+        // While the player looks around (8.0): the band steps back for the
+        // room the camera is over (engine_ambience.js), seven decibels.
+        watching: 0.45
     },
     // Built on first use rather than here. The module object is SPREAD into the
     // engine, and spread copies a reference: one Set written at module scope
@@ -1099,8 +1457,9 @@ export const audio = {
         if (!this.state.musicEnabled || !this.isAudible(key)) return;
         // Down quickly enough to be under the first syllable, back up slowly
         // enough not to be a swell of its own. The machine's fall keeps the
-        // slower pair it was tuned with.
-        const slow = reason === 'vending';
+        // slower pair it was tuned with, and so does looking around: no word
+        // to clear there, the band only makes way for the room.
+        const slow = reason === 'vending' || reason === 'watching';
         this.fadeTrack(key, this.musicTarget(key), after < before ? (slow ? 900 : 180) : (slow ? 700 : 450));
     },
 

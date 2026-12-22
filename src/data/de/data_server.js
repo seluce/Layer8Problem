@@ -1028,10 +1028,10 @@ export const server = [
                 r: "Bloß kein Augenkontakt. Die Peinlichkeit von vorhin sitzt noch tief. Du huschst in den Serverraum." 
             },
             { 
-                t: "Ihm einen Kaffee bringen",
+                t: "Ihm einen Tee bringen",
                 rep: { "Egon": 10 }, 
                 m: 10, l: 0, a: -5, b: 5, 
-                r: "Du holst ihm einen Automatenkaffee. 'Danke Jung.' Er wirkt versöhnt. Kleine Geschenke erhalten die Freundschaft (und schnelle Rettung)." 
+                r: "Du holst ihm einen Tee aus dem Automaten. 'Danke Jung.' Er wirkt versöhnt. Kleine Geschenke erhalten die Freundschaft (und schnelle Rettung)." 
             }
         ]
     },
@@ -1466,7 +1466,7 @@ export const server = [
                 loot: "headphones", 
                 next: "found_headphones_2",
                 m: 5, l: 5, a: 0, b: 0, 
-                r: "Bose Noise-Cancelling. Sehr schick. Sie sind noch leicht warm und riechen etwas nach Haargel. Aber hey: Gratis ist gratis." 
+                r: "Sennheiser mit Noise-Cancelling. Sehr schick. Sie sind noch leicht warm und riechen etwas nach Haargel. Aber hey: Gratis ist gratis." 
             }
         ]
     },
@@ -2706,7 +2706,6 @@ export const server = [
         opts: [
             { 
                 t: "'Wir müssen aber arbeiten.'", 
-				rep: { "Dr. Wichtig": -5 },
                 m: 5, l: 0, a: 5, b: 5, 
                 r: "'Chef, ich muss an Port 43.' Er funkelt dich böse an. 'Wagen Sie es nicht, die Symmetrie zu zerstören!' Toll, jetzt ist das Rack nutzlos." 
             },
@@ -3613,10 +3612,10 @@ export const server = [
         text: "Egon betritt den Serverraum und tritt genau auf eine der verbliebenen, scharfen Schrauben. Sie bohrt sich tief in seine dicke Arbeitsschuhsohle. Er brüllt den ganzen Flur zusammen.",
         opts: [
             { 
-                t: "Ihm einen Kaffee als Entschuldigung bringen", 
+                t: "Ihm einen Tee als Entschuldigung bringen", 
                 rep: { "Egon": 5 },
                 m: 10, l: 0, a: 5, b: 0, 
-                r: "Du kaufst dir seine Vergebung. Egon liebt Kaffee mehr als heile Schuhe." 
+                r: "Du kaufst dir seine Vergebung. Egon liebt Tee mehr als heile Schuhe." 
             },
             { 
                 t: "Sich leise im Büro verstecken", 

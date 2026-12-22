@@ -28,7 +28,10 @@
     const idle = $derived(IDLE[state.terminal.variant] ?? IDLE.system);
 </script>
 
-{#if state.terminal.mode === 'idle'}
+{#if state.terminal.mode === 'idle' && state.stageLive}
+    <!-- Nothing: with the pixel stage on, the floor itself asks what comes
+         next, and the four actions hang in it (stage/StageSigns.svelte). -->
+{:else if state.terminal.mode === 'idle'}
     <!--
       Responsive sizes on purpose. The old code wrote fixed text-6xl / text-2xl
       whenever it reset the panel, so the first reset silently dropped the

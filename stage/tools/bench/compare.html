@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Node vs browser</title></head>
+<body>
+<p>The same day in Node (no page, no drawing) and in the demo page: the logs must match.
+Run <code>node tools/bench/make-node-logs.mjs</code> first.</p>
+<pre id="out">running…</pre>
+<script>
+const probe = (file, hash) => new Promise(res => {
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-2000px;width:900px;height:600px';
+  f.src = file + hash; document.body.append(f);
+  f.onload = () => setTimeout(() => {
+    try {
+      const out = f.contentWindow.eval(`(() => { env.paused = true; let steps = 0;
+        while (env.time < 1150 && steps < 20000) { update(0.05); if (++steps % 20 === 0) render(clock); }
+        for (let i = 0; i < 600; i++) { update(0.05); if (i % 20 === 0) render(clock); }
+        return log.map(e => [+e.time.toFixed(3), e.text, e.x, e.weight, e.who]); })()`);
+      f.remove(); res(out);
+    } catch (e) { f.remove(); res({ fatal: e.message }); }
+  }, 300);
+});
+(async () => {
+  const cases = await (await fetch('out/cases.json', { cache: 'no-store' })).json();
+  const out = document.getElementById('out'); const bad = []; let lines = 0;
+  for (const c of cases) {
+    const b = await probe(`../identity/new_${c.page}.html`, c.hash);
+    lines += c.log.length;
+    if (JSON.stringify(b) !== JSON.stringify(c.log)) {
+      const i = Array.isArray(b) ? b.findIndex((x, k) => JSON.stringify(x) !== JSON.stringify(c.log[k])) : -1;
+      bad.push(`${c.page}${c.hash}: ${b.fatal || `first difference at line ${i}: ${JSON.stringify(b[i])} vs ${JSON.stringify(c.log[i])}`}`);
+    }
+    out.textContent = `${cases.indexOf(c) + 1}/${cases.length}, ${lines} lines, ${bad.length} different`;
+  }
+  window.DONE = true;
+  out.textContent += bad.length ? '\n' + bad.join('\n') : '\nALL IDENTICAL';
+})();
+</script>
+</body></html>

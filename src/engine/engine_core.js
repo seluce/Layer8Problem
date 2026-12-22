@@ -7,6 +7,8 @@ import { buildDiary } from './engine_diary.js';
 import { platform, applyPlatformVisibility } from '../platform.js';
 import { freshDay, freshArchive, DAY_TIMERS, TUTORIAL_FIELDS, snapshotDay, formatClock } from './engine_state.svelte.js';
 import { PRESENCE_TYPES, PRESENCE_TOKEN } from './presence.js';
+import { MOTIFS, motifOf } from './motifs.js';
+import { GALA_HUB } from './engine_stage.js';
 
 /**
  * The gala runs on its own clock. Twelve stations at half an hour each carry
@@ -113,7 +115,7 @@ export const core = {
         const out = JSON.parse(JSON.stringify(local ?? {}));
         const c = cloud ?? {};
 
-        for (const key of ['items', 'achievements', 'seenEvents', 'seenFlags', 'doors']) {
+        for (const key of ['items', 'achievements', 'seenEvents', 'seenFlags', 'doors', 'pokedFloors', 'observed']) {
             const list = Array.isArray(out[key]) ? out[key] : (out[key] = []);
             const seen = new Set(list.map(x => JSON.stringify(x)));
             for (const x of (Array.isArray(c[key]) ? c[key] : [])) {
@@ -195,6 +197,8 @@ export const core = {
         // and null until the evening happens. Without this, a machine that
         // never got there would out-vote the one that did.
         out.gala = out.gala ?? c.gala ?? null;
+        // Present and false on the machine that has not asked yet, likewise.
+        out.lookMet = !!(out.lookMet || c.lookMet);
 
         // Whatever a future version adds: local wins, the cloud fills gaps.
         for (const [k, v] of Object.entries(c)) {
@@ -212,6 +216,7 @@ export const core = {
         if (this.state.compactMode) document.body.classList.add('compact-mode');
         if (this.state.textSize && this.state.textSize !== 'normal') document.documentElement.classList.add('text-size-' + this.state.textSize);
         if (!this.state.scanlines) document.body.classList.add('no-scanlines');
+        this.stageBoot?.();
 
         // The tutorial only runs in day mode: it scripts a fixed sequence
         // and assumes a starting state the week does not have (it claims one
@@ -262,7 +267,8 @@ export const core = {
         const urls = [
             ...(DB.chars ?? []).map(c => c.img),
             ...Object.values(DB.items ?? {}).map(i => i.img),
-            ...(DB.achievements ?? []).map(a => a.img)
+            ...(DB.achievements ?? []).map(a => a.img),
+            ...new Set(Object.keys(MOTIFS).map(motifOf))
         ].filter(Boolean);
 
         const warm = () => {
@@ -719,6 +725,7 @@ export const core = {
         // answered one stays on screen until it is closed (7.1), and a save
         // taken meanwhile would otherwise restore the flag without the window:
         // checkRandomEmail asks isEmailOpen first, and no mail would come again.
+        if (this.state.isEmailOpen) this.stageMail?.('close');
         this.state.isEmailOpen = false;
         this.state.emailOutcome = null;
         // GlobalCorp FM keeps nothing in the save, so a restored day is a new
@@ -1198,6 +1205,9 @@ export const core = {
 		this.playMusic('office');
         this.hideOverlay('intro-modal');
 
+        // Knows the game from before the pixel look? Asked once, before all else.
+        if (this.offerLook?.(() => this.start())) return;
+
         // Is there an interrupted DAY? Asking about it comes before the
         // difficulty picker, otherwise the first click would discard it.
         // A stored week is not offered here - it belongs to the other button.
@@ -1377,7 +1387,7 @@ export const core = {
                 // Which version of the hub shows depends on how far the
                 // evening has come: arrival, peak, and the hour in which the
                 // room slowly empties.
-                const hub = DB.party.find(e => e.id === 'party_hub');
+                const hub = DB.party.find(e => e.id === GALA_HUB);
                 const staged = this.partyStageText(hub);
                 this.renderTerminal(staged ? { ...hub, text: staged } : hub, 'party');
             }
@@ -1444,6 +1454,9 @@ export const core = {
             clearInterval(this.state[key]);
             this.state[key] = null;
         }
+        // The headline goes with the clock that would have taken it down, or
+        // it stands until the next day: an empty strip over the end screen.
+        this.state.activeNews = null;
     },
 
     // Restarts the workday without touching settings, archive or difficulty.
@@ -2134,12 +2147,16 @@ export const core = {
         // wrote stats into the finished day. Closed the way the boss fight
         // closes it before rendering.
         if (this.state.isEmailOpen) {
+            this.stageMail?.('close');
             if (this.state.emailTimer) { clearTimeout(this.state.emailTimer); this.state.emailTimer = null; }
             const emailModal = document.getElementById('email-modal');
             if (emailModal) this.hideOverlay(emailModal);
             this.state.isEmailOpen = false;
             this.state.emailOutcome = null;
         }
+
+        // The pixel stage plays its evening on its own clock.
+        this.stageEndDay?.();
 
         // The day's windows the same way (6.3): intranet, noticeboard,
         // chronicle, vending machine and the excuse. A mail answered over one
@@ -2231,6 +2248,7 @@ export const core = {
         // confirm key reaches the button behind it - the gala then began under
         // an open mail whose countdown clearDayTimers() had just killed.
         if (this.state.isEmailOpen) {
+            this.stageMail?.('close');
             if (this.state.emailTimer) { clearTimeout(this.state.emailTimer); this.state.emailTimer = null; }
             this.hideOverlay('email-modal');
             this.state.isEmailOpen = false;

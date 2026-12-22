@@ -98,6 +98,13 @@ export function freshDay(mult = 1.0) {
         usedIDs: new SvelteSet(),
         usedEmails: new SvelteSet(),
         storyFlags: {},
+        // Which way each scene went, in the order they were answered: event id
+        // -> [day, answer], the answer an option's index, a chain's or chat's
+        // result or 'fail'. A story flag says that a decision was made; the
+        // pixel stage has to know what came of it, or a notice torn off at ten
+        // hangs there again after a reload (engine_stage.js). Nothing in the
+        // game reads it. An older save has none.
+        answers: {},
         achievements: [],
         // Ids of the achievements earned today. Resolved to words only when
         // the end screen renders, so a saved day carries no language.
@@ -393,6 +400,18 @@ export function freshArchive() {
         // The windows a scene opened once and the side panel keeps since
         // (7.1): 'intranet', 'board'. See engine_ui.DOORS.
         doors: [],
+        // The floors of the house on which the player poked something while
+        // looking around, by the stage's ids (8.0): all eight earn
+        // ach_department. See engine_stage.stagePoked().
+        pokedFloors: [],
+        // Whether this career knows the pixel look, so that nobody is asked
+        // about it twice (8.0). See engine_stage.offerLook().
+        lookMet: false,
+        // What the player has seen the people of the house do of their own
+        // while looking around, by the stage's keys (`life.egon.keys`): the
+        // notebook under the portraits counts them (8.0). See
+        // engine_stage.stageObserved() and stage/src/sim/lives.js.
+        observed: [],
         // Per compendium entry: how many notes had been read the last time it
         // was opened. An entry counts as unread again once it has more than
         // that, so a later note re-flags an entry that was already seen.
@@ -651,6 +670,13 @@ export const state = $state({
     // spot belongs to the session, never to the save.
     fmEnabled: localStorage.getItem(KEYS.fm) !== 'false',
     fmOnAir: false,
+    // What it says, for whoever cannot hear it (components/RadioLine.svelte):
+    // the switch, the words of the spot on air, whether the jingle plays
+    // first, and how much of the recording has played, 0 to 1.
+    fmCaptions: localStorage.getItem(KEYS.fmCaptions) !== 'false',
+    fmWords: null,
+    fmJingle: false,
+    fmDone: 0,
     // What the sign above the terminal shows (7.2.1): 'off', 'idle', 'ready',
     // 'asked' or 'onair'. Written by radioSync() and nowhere else.
     fmStation: 'off',
@@ -677,6 +703,28 @@ export const state = $state({
     scanlines: localStorage.getItem(KEYS.scanlines) !== 'false',
     autoChart: localStorage.getItem(KEYS.autoChart) === 'true',
     screenShake: localStorage.getItem(KEYS.screenShake) !== 'false',
+    // The desktop window: 'full' or a size, and the sizes this screen has room
+    // for. Read from the shell when the display settings are looked at, and
+    // kept there (electron/window.cjs); in a browser the list stays empty.
+    windowMode: 'full',
+    windowSizes: [],
+    windowScreen: '',  // what full screen is on this screen, '2560x1440'
+    // The pixel look (engine_stage.js): switched on (set at boot by
+    // stageBoot(), the stored choice or the default), and on screen, which is
+    // what the components branch on. Then what the stage tells them: where the
+    // things to press are while the camera rests (null otherwise), whom or
+    // what the player is watching, and whose scene is open, for the portrait
+    // beside its result. None of it is in the save.
+    stageEnabled: false,
+    stageDetail: 'full',      // or 'light', see stage/src/core/frame.js DETAILS
+    stageLive: false,
+    stageHome: null,
+    stageWatching: null,
+    stageScene: null,
+    // the morning's mood, drawn while Müller is still on his way (comingMood)
+    nextMoodId: null,
+    // the four things to press still say what they are (StageSigns)
+    stageNames: false,
 
     // Which weekday a new day starts on, or 'ask' for the picker. The odd one
     // out among the settings: a hard reset removes it, because it is a decision

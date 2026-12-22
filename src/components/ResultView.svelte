@@ -14,6 +14,7 @@
     import { renderRecipe } from '../engine/recipe.js';
     import ReadButton from './ReadButton.svelte';
     import ResultPills from './ResultPills.svelte';
+    import StageResult from './stage/StageResult.svelte';
 
     const view = $derived(state.terminal.result ?? {});
 
@@ -35,6 +36,9 @@
     );
 </script>
 
+{#if state.stageLive}
+<StageResult {view} {parts} {canRead} />
+{:else}
 <div class="w-full max-w-2xl text-left fade-in my-auto shrink-0 mx-auto
             bg-slate-900 border border-emerald-500/40 rounded-xl p-4 md:p-6
             shadow-[0_0_12px_rgba(16,185,129,0.12)]">
@@ -62,3 +66,4 @@
         {t(view.buttonKey ?? 'terminal.btn.continue')}
     </button>
 </div>
+{/if}

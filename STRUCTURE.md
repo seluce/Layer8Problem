@@ -13,6 +13,7 @@ changelog.md
 electron/
   main.cjs              Electron main process, loads docs/, holds the Steam session
   preload.cjs           the page's one door to it: twelve named functions
+  window.cjs            the window's sizes and what the player chose
 
 src/
   main.js               entry point: stylesheet, engine, mounting the components
@@ -24,14 +25,19 @@ src/
   platform.js           platform interface, web version
   platform_steam.js     Steam bridge over window.desktopBridge, only under Electron
 
-  components/           46 Svelte components, 8 of them for the intranet
-  engine/               26 modules; engine_state.svelte.js holds the state,
+  components/           56 Svelte components, 8 of them for the intranet
+                        and 9 for the pixel look
+  engine/               34 modules; engine_state.svelte.js holds the state,
                         engine_week.js the week mode, engine_hooks.js the
                         observer list the tutorial listens on,
                         engine_vending.js the machine on the third floor,
                         engine_radio.js GlobalCorp FM, the station that
                         speaks in the quiet moments (its kinds of spot in
-                        radio_kinds.js, which the data checker reads too),
+                        radio_kinds.js, which the data checker reads too;
+                        its words, a line at a time, in captions.js),
+                        ticker.js how a headline runs, motifs.js which
+                        picture stands beside a scene (drawn by
+                        tools/make-motifs.mjs),
                         leaderboard.js what a day or a week is worth on
                         Steam, engine_scores.js the sending of it,
                         music_cues.js which piece of music comes next and
@@ -39,7 +45,12 @@ src/
                         engine_audio.js plays it; the radio's jingle is
                         a sting there), music_files.js the files and
                         their measurements (written by
-                        tools/master-music.mjs)
+                        tools/master-music.mjs), engine_stage.js the
+                        bridge to the pixel stage, see below;
+                        engine_ambience.js the room sound while
+                        looking around (8.0), ambience_voices.js its
+                        synthesised beds, ambience_files.js its bought
+                        textures (written by tools/master-ambience.mjs)
   data/de/              25 data files, the German source
   data/en/              the same 25, in English
   i18n/                 language selection and interface strings
@@ -49,6 +60,12 @@ public/
   assets/               copied verbatim, see below
   licenses/             the font licences, shipped with the fonts
 
+stage/                  the pixel stage: the house drawn behind the
+                        interface, see "The pixel stage" below
+  src/                  its modules; embed.js is the game's one entry
+  tools/                its benches and checkers, run from stage/
+  index.html            the director page, to watch and stage scenes
+
 tools/
   lint-data.mjs         data check, npm run lint:data (and :en)
   lint-i18n.mjs         interface strings, npm run lint:i18n
@@ -56,8 +73,16 @@ tools/
   lint-assets.mjs       every image reference against the stock, npm run lint:assets
   simulate-day.mjs      day simulation, npm run sim
   simulate-week.mjs     week simulation, npm run sim:week
+  make-motifs.mjs       the pictures beside the scenes, as code, into
+                        public/assets/img/motifs/
   master-music.mjs      the house band from music/ to public/audio/music/,
                         npm run music:master
+  make-ambience.mjs     the room textures from the provider into ambience/,
+                        npm run ambience:make (--dry-run costs nothing)
+  master-ambience.mjs   the chosen takes into public/audio/ambience/,
+                        npm run ambience:master
+  ambience-loudness.js  the beds' loudness, measured in the browser
+  make-pixel-font.mjs   the pixel look's letters, drawn in the file itself
   report-prose.mjs      prose and style report, node tools/report-prose.mjs [pool]
   scan-fields.mjs       every text field of both trees, with no word floor
   make-steam-presence.mjs      friends-list strings for Steamworks
@@ -179,7 +204,7 @@ npm run sim            day simulation for balance
 npm run sim:week       week simulation for balance
 npm start              builds and starts Electron
 npm run start:dev      Electron on the existing build
-npm run build:win      desktop build (Windows)
+npm run build:win      desktop build (Windows); fetches koffi's Windows file first
 npm run build:linux    desktop build (Linux)
 ```
 
@@ -545,7 +570,7 @@ written in the week's layout, as a week of one day.
 and hands them back by position, so a position never changes its meaning: a
 new field goes on the end, with a new `FORMAT`, and `decodeDetails()` keeps
 reading the old one. `encodeDetails()` writes one value more than the layout
-needs, because steamworks-ffi-node 0.11.3 reads the details back with a koffi
+needs, because steamworks-ffi-node (up to 0.13.0) reads the details back with a koffi
 call whose last argument is a length rather than an index and loses the final
 value; `normalizeDetails()` reads both that shape and a corrected one.
 
@@ -556,6 +581,13 @@ and the gala that follows a day - and both call `submitDayScore()`. All of
 it lives in `engine_scores.js`. `electron/main.cjs` keeps its own list of the
 six board names, each with its ceiling, because it cannot import from
 `src/`; the week suite holds the two together.
+
+**The window's size is the shell's** (`electron/window.cjs`): full screen, or
+one of a few fixed sizes that fit the screen. The page asks through
+`platform.windowMode()`, the display settings show the answer, and the choice is
+kept in `window.json` beside the save rather than in it, because the save
+travels to the player's other machines. In a browser the answer is null and the
+row never appears.
 
 **The Steamworks SDK is not in the repository.** steamworks-ffi-node loads
 `steamworks_sdk/redistributable_bin/` from beside the app, and Valve's licence
@@ -639,6 +671,324 @@ swallowed the refusal with nothing failing.
 The engine reads `engine.lesson`, which the tutorial registers itself in at
 load. That is what opened the import circle: `tutorial.js → engine.js` is a
 line, and no global is left.
+
+## The pixel stage
+
+`stage/` draws the IT floor of GlobalCorp as it lives: the desks, the coffee
+machine, the scene of the event that is open, the faces an answer leaves, and
+the traces a decision leaves for the rest of the week. It is a separate
+program with its own benches (`stage/tools/`, run from `stage/`) and its own
+director page (`stage/index.html`); it reads the game's data trees to hold its
+lines against them, and it never writes to the game. `node tools/bench/all.mjs`
+runs every bench, several at once and at the lowest priority, with each one's
+output in `stage/tools/work/bench/`.
+
+The game reaches it through one module, `src/engine/engine_stage.js`, spread
+into the engine like the others. It loads `stage/src/embed.js` with a dynamic
+import the first time the stage is wanted, so the build makes it a chunk of its
+own and a phone, or a player who has switched it off, never downloads it. Until it
+has loaded, every call in the bridge does nothing.
+
+The bridge tells the stage what happened, by id only: a new morning, an event
+opening (with its pool, character and station), the option or result taken
+with its numbers, the terminal going idle, a mail arriving, answered, run out
+or closed, the three bars and the tickets, GlobalCorp FM on air, the end of the
+day, a language switch. The stage keeps its own clock. Once the player goes on
+from a result, the minutes it cost pass in the dark of one cut (`leapStage`),
+and everybody stands where they are by then; so the stage follows the clock
+without listening to it. Nothing of it goes into a save; a restored day starts
+the stage where the game stands.
+
+**Two looks, one game.** `state.stageEnabled` is the switch (Display tab,
+`KEYS.stage`), `state.stageLive` says which look is on screen. With the stage
+on, which is the default (`STAGE_RELEASED`), it fills the window and the
+interface stands on it; switched off, or in a window of 1024 px or less, the
+classic look stands there unchanged (`stageFits`). The tutorial runs in either:
+its bubble finds its button by id and waits until the stage has hung it up
+(`pointAt`), and a look that changes under it points anew (`relook`). The scene components (`EventView`,
+`ResultView`, `MorningView`, `StatsHeader`, `ActionBar`, `EmailView`) work
+their values out once and hand them to a twin in `src/components/stage/`. `src/stage.css` puts
+the containers of `index.html` where the pixel look wants them, by their ids
+and only under `body.stage-live`. Its letters are our own drawing
+(`tools/make-pixel-font.mjs`). The windows have no twin: the same markup takes
+one frame from there, through `.neon-box` inside a dialog. Notebook, noticeboard,
+intranet and chronicle keep their own material.
+
+**What a wall may say.** Four notes in the house carry a code an event tells in
+passing and another one asks for later. In the game each hangs there only once
+its event has told it (`stage/src/sim/known.js`); the director page shows them
+all. And where a text has a room empty, its staging line says `empty`, and
+whoever is not in the scene is not drawn in there. `stage/tools/bench/known.test.mjs`
+holds both.
+
+**What an event tells, in three tables**, all written from the event's text and
+read by `stage/src/sim/acts.js`: `staging/acts-*.js` (a script of its own),
+`staging/comes.js` (who comes in with an answer, or stands there from the start
+without being of the cast) and `staging/displays.js` (what the coffee machine,
+the racks, Müller's monitor and, by `desks`, everybody else's show meanwhile).
+Where no event has a say, the
+monitors of the house run programs of `art/screens.js`, worked out from the
+desk, the day and the minute alone. `acts.test.mjs` and `comes.test.mjs` in
+`stage/tools/bench/` play every line.
+
+In the other direction the stage reports two things: where on the screen the
+coffee machine, the lift, the stairs, Müller's desk and the two doors are while
+the camera rests (`state.stageHome`, where `StageSigns` lays its buttons, folded
+down to their keys after the day's first action), and what the camera is over while the player looks around (`state.stageWatching`,
+`StageWatch`); whoever is followed takes the camera along in the lift and on
+the stairs, and the bar says which door they are behind. The game's clock
+stands meanwhile and a mail waits.
+
+Between two scenes the game's clock stands, and people get on with their day
+all the same: `stage/src/sim/everyday.js` has them look at their phones, fetch
+coffee, talk and go to the toilet, with dice of its own. It runs in the game
+only, so the stage's recorded days never see it.
+
+**Things that happen to the house** (`stage/src/sim/goings.js`, drawn by
+`render/goings.js`), on the same terms: in the game only, with dice of their
+own, and never while a scene stands. Once a morning a parcel van backs up to
+the door, the driver brings two to four parcels to the desk and Gabi signs;
+she takes them to her corner, and Egon later puts one down beside a desk on
+each floor. Dr. Wichtig putts on his green, and now and then somebody gets a
+visitor, who asks at the desk, waits on the bench and is fetched. On a dry
+day Egon eats his sandwich on the roof bench at lunch and throws the crusts:
+pigeons come down onto the deck, peck and fly off once he has gone (`FEED`,
+`BIRD`); it is the one thing of the house that reads the sky. The
+decisions follow the frame (`tickGoings`) and the walking the house's step
+(`stepGoings`), so a leap or a jump begins none. A scene on a floor winds up
+what plays there (`endGoingsOn`), and the end of the day all of it.
+`stage/tools/bench/goings.test.mjs` holds each.
+
+**What the day left** (`stage/src/traces/lines/days.js`, `MARK_DAYS`). Most
+traces follow a story flag across days; a day's line follows an answer until
+the evening and needs no flag, so it names its answers itself (`by`: the event
+and the option's index, a result's name, or `'*'` for any). It is a thing at a
+place - the digger and its trench, the paper on the cupboard and the dark
+coffee machine, Sabine's cake on the kitchen table - something worn, or
+something a person does (`does`). What they do is `stage/src/sim/noticing.js`,
+on the goings' terms: Müller coughs or runs for the toilet, Egon looks in at
+the burnt rack, the boss visits his koi, Gabi phones from the meeting room
+nobody came to, noses wrinkle near the garlic. Whoever goes for a coffee while
+the plug is out turns round at the machine (`withoutCoffee` in
+`sim/everyday.js`). A line may carry a second thing elsewhere (`also`: the koi
+in the barrel and the empty tank upstairs), and a thing may borrow a drawing
+of the scenes (`asScript` in `art/things.js`), so what stands after a scene is
+what the scene showed. `marks.test.mjs` and `noticing.test.mjs` hold both
+halves. The gala's answers leave their mess the same way, until the lights
+go: beer and a blue puddle at the bar, the champagne on the boss's card,
+Chantal's drink, the chocolate fountain run over, the ketchup, the flood
+under the washroom door. A day's line always shows; it fills the room's
+share of `ROOM_MARKS`, so older lines give way, but is never left out itself.
+
+**What Müller has, and how he is.** The bridge also hands over the ids in the
+backpack and the reputation by name. The quest items stand at his desk, on
+the wall behind it and on the window sill (`stage/src/art/trophies.js`, keyed
+by item id). `stage/src/sim/bars.js` turns the bars into the house: mugs pile
+up on the desk with laziness, one at a time and gone by morning, and at high
+aggro whoever passes his place walks round it along the front (`berth`, a
+hook in `life.js` that only the game sets). In passing, colleagues show what
+they think of him (`inPassing` in `sim/noticing.js`). `desk.test.mjs` holds
+the places against everything a decision can leave on the IT floor.
+
+**What the station and the sky bring in.** The bridge sends the id of the
+spot on air with the radio, and `heardOnAir` (`sim/noticing.js`, a hook the
+game alone sets) puts what a spot announces into the house: GlobalCorp FM's
+cake stands on the kitchen table with two pieces gone, and the IT floor goes
+for the rest. A rainy day leaves puddles on the car park, umbrellas by the way
+in and wet footprints at the reception (`stage/src/art/wet.js`), drawn only,
+like the weather; `wet.test.mjs` holds them clear of the furniture and of
+every trace on the ground floor.
+
+**The morning and the start screen.** While the boot lines run and the morning
+screen stands there, Müller comes to work (`stage/src/sim/arrival.js`): from
+his car past Gabi to the time clock, and up in the lift. The morning screen
+puts his card in (`stageClockIn`). Whoever goes on before he is at his desk
+passes the rest in the dark. How he comes is `stage/src/sim/coming.js`, the
+game's only: by car, by bus, by bike, on foot or with the car already there,
+each once in five mornings, in the manner of the mood the morning screen will
+show (`comingMood()` draws it before he sets off) and under an umbrella in the
+rain. `stage/src/render/coming.js` draws what he comes with, and
+`coming.test.mjs` plays every way in every mood and weather. On Monday, Wednesday and Friday the cleaner is
+still mopping the way in (`stage/src/sim/mopping.js`): Müller walks across the
+wet tiles, the cleaner glares, goes over his prints once more and goes home
+with the bucket. The figure is the walk-on of the cleaner's evening round,
+lent for the morning; the floor is drawn from `mopView()` by
+`stage/src/art/wet.js`, and `arrival.test.mjs` plays it. Behind the start screen the house lives on a
+bright morning of its own (`frontStage`, `body.stage-front`), which the first
+day replaces.
+
+**Things that answer a poke.** While the player looks around, a click on a
+thing of the house makes it answer for a moment (`stage/src/render/pokes.js`):
+the water cooler bubbles, the coffee machine hisses and puts a word on its
+display, the fridge opens, the printer prints or will not, the old copier
+makes a black copy, the koi dart, a rack's lights panic and H.A.L.G.E.R.D.'s
+lens looks back, the time clock shows the minute, Müller's car blinks and
+puts its headlights on, the boss's honks, a plant drops a leaf, and the old
+snack machine at the back of the third floor rings under a knock on its glass
+(every fourth knock, what is stuck in C4 slides and catches again). The stage
+hands back the name of a sound, which the game plays from `STAGE_VOICES` in
+`src/engine/engine_audio.js`. `stageHit()` looks for a thing only while the
+player watches, and after the people; nothing of it draws a die or writes the
+world. `stage/tools/bench/pokes.test.mjs` holds the sounds against the game's,
+the IT floor's things against the colours `art/rooms.js` paints there, the
+snack machine against its place in `RENO` (`art/floors.js`) and the plants
+against the floors' pots. The machine's coils stand in `SNACK`
+(`art/furniture.js`), which the paint and the poke both read; what lies on them
+follows the window of `src/components/VendingView.svelte`.
+
+The rooms that had nothing but a plant have theirs in
+`stage/src/render/pokes-rooms.js`: the anteroom's landscape hangs crooked and
+comes off its nail (there is a safe behind it), its cabinet lets golf balls
+out, the boss's portrait winks, his VISION goes out of focus; the employee of
+the month is replaced, a card on Torben's board is sent back, FAIL FAST falls
+fast, paper flies at his hoop; the third floor's network goes down, its two
+bins swap a bag; in the IT office a letter of the whiteboard is wiped, a poke
+is a ticket, the cable drawer swells and the radiator goes from five to two;
+the neon sign of marketing keeps a word of its own (`sign.mindset_left`), the
+softbox flashes, the award loses its seal and room 1.14 turns its light off
+(`ROOM_114.dark`, `render/house.js`). The lift's button lights on every floor
+and is dead while the lift is out of order (`elevBroken()`). What both files
+share, who looks round and what a display spells, is `render/poke-help.js`.
+
+**The roof.** `stage/src/render/roof.js` draws what the roof shows of the day:
+the GlobalCorp sign lights up outside the day, its second O stuttering and
+going out on hashes of the clock (`SIGN_FLICKER`, no die), and the aerial
+blinks red at night and sends rings while a spot is on air (`W.radio`). The
+sign's numbers stand once, in `SIGN` (`art/building.js`), and the machines'
+and the mast's in `ROOF` (`art/floors.js`); the paint and the pokes both read
+them. Poked, the aerial crackles, a machine starts its fan (not the one the
+pigeons sit on) and the ashtray smoulders. Bernd and Jürgen go up for a smoke
+twice a day, rounds of `sim/guests.js` that take drags (`smokes`, `puffs()`).
+Looking around, the camera stands `ROOF_SKY` higher over the roof
+(`src/embed.js`), so the sign is in the picture; `pokes.test.mjs` holds that,
+the sign, the rings and the machines against their colours.
+
+**The street and the signs of life.** `stage/src/render/street.js` sends
+cars, taxis, now and then the police, the city's bus (line 8) and cyclists
+past the back of the car park, behind its low wall: more on the way in and
+home, few at night, with their lamps lit in the dark and in the light pass.
+`stage/src/art/lived.js` has a cup steam while somebody sits at it over a
+fresh coffee, the canteen's dishes steam at lunch, the basement corridor's
+tube stutter (its light with it) and the IT floor's water cooler gulp. All of
+it is read off the clock with `slotOf()`, never off a die, and drawn in the
+game only (`LIVED.on`, set in `mountStage`), so the recorded pages keep their
+pixels. The street is cut away where the painter put the wall, the pillars,
+the lamp and the reserved sign (`IN_FRONT`); `stage/tools/bench/lived.test.mjs`
+holds those numbers against `art/floors.js` and `art/furniture.js`.
+
+**Out past the car park.** Who comes from outside or goes home does it past
+the edge of the picture: the drive and its low wall go on beyond the last
+pillar (`art/building.js drive()`), and lift B's steel is drawn once more over
+whoever goes by behind it (`hoistFrame`, `render/house.js drawHoist`). The end
+of the way is `OUTSIDE` in `sim/places.js`; the game moves it out
+(`throughTheGate()`), the recorded days keep it just past the wall. A script
+sends somebody out with `@980,… hide`. `gate.test.mjs` plays three days for it.
+
+**What a picture costs.** Up to the audit before 8.0 every figure was painted
+pixel by pixel in every frame: 13,500 calls for a quiet office, 17,300 for the
+car park, at whatever rate the monitor asked. Now a sheet of a figure (a head,
+its hair, a torso) is painted once per palette and side and put down whole
+(`SHEETS`, `sheetOf()` in `stage/src/art/sprites.js`); the IT floor is painted
+only for a picture that shows it (`itFloor()` in `render/live.js`); a monitor
+over 75 Hz gets every second or fourth frame, and while nothing travels
+through the picture 60 Hz gets every second one (`PACE` in `core/frame.js`,
+`stageTravels()` in `embed.js`); and the wall in a shining floor is copied ten
+times a second (`STRIP` in `render/gloss.js`). All of it in the game only.
+`sheets.test.mjs` compares both ways of painting pixel by pixel, for everybody
+in every pose; `cost.test.mjs` counts the calls and the pictures.
+
+**The player may turn it down** (Settings, Display, Graphics quality).
+`DETAILS` in `core/frame.js` holds the two levels ('light' is what the page calls Low), `stageDetail()` in `embed.js`
+puts one on: full draws at most 2560 pixels across, light 1280, every second
+picture and no gloss; the browser scales the canvas up to the window.
+
+**Every window has a view of its own** (`stage/src/art/town.js`). There is one
+town, laid out along the house; a window shows the stretch of it that lies
+before it, from the height of its floor: the houses behind the courtyard in the
+canteen, the street from the first floor on, the roofs from the fifth.
+`windowAt()` therefore takes the floor, and `town.test.mjs` fails on a window
+without one, on two windows with the same view and on a pixel outside the glass.
+
+**How people show what they feel** (`stage/src/art/moods.js`). A script says
+`cheer`, `yell`, `cross`, `thumbs` ... and up to 8.0 that was one picture for
+everybody, so two angry people shook the same fist in step. Every such pose
+(`POSE_MOVES`) and every bubble or mood over idle hands (`MOOD_MOVES`) has
+several moves, each a function of the seconds since it began: where the hands
+go, and what the head, the feet and the legs do along with it. Everybody has
+their own favourites (`STYLE`), takes the next one the next time (`DONE`) and
+never the one somebody near them is making. `up` marks a move that needs legs,
+`free` one that needs both hands; sitters and people holding something get the
+others. Drawn only and in the game only (`MOODS.on`), without a die:
+`moods.test.mjs` holds the tables, `acts.test.mjs` looks at every pair in every
+scene.
+
+**Not My Department.** A poke the house answers (a sound came back) reports
+its floor to `engine_stage.stagePoked()`, which keeps the floors in
+`archive.pokedFloors` across days and machines; all eight (`STAGE_FLOORS`,
+held against the stage's `FLOORS` by the week suite) earn `ach_department`.
+Steamworks knows it as index 27, appended in `tools/make-steam-achievements.mjs`.
+
+**The room sound (8.0).** While the player looks around, the picture is heard.
+`stage/src/render/ears.js` says what the camera hears, by ids: each drawn room
+has a kind (`ROOM_KIND`), each kind a mix of eight **beds** (air, hum,
+servers, fridge, buzz, wind, traffic, rain) and at most one **texture**
+(office, canteen, kitchen, workshop, roof) as full as the room is of people
+(`crowd`). A room counts by its share of the picture, so three rooms are no
+louder than one; the night quietens the town and the empty rooms, the rain is
+loud on the roof and the car park and faint at the windows, the basement's
+tube buzzes only while it is lit, and the cars behind the car park are heard
+where they are, panned, with a little pitch coming and going. It reads the
+clock and the same lists the picture is drawn from, and draws no die.
+
+The game asks it five times a second (`stageEars()`, `engine_ambience.js`)
+and plays it: the beds are synthesised (`ambience_voices.js`, no files, every
+bed levelled to `BED_LUFS` by its measured `BED_TRIM`), a texture is a bought
+loop that is played only once its file is in `ambience_files.js`. The room
+takes the effects slider and switch, steps back to half under GlobalCorp FM
+and under the narrator, and is silent behind a window, a mail and a hidden
+tab; the band ducks to `DUCK.watching` while it plays, except at the gala,
+where the band is the hall. Watching ends, the room fades and its graph is
+taken down after `AMBIENCE_LINGER_MS`. `stage/tools/bench/ears.test.mjs`
+holds the stage's half, the week suite the game's.
+
+**Müller drunk.** After the whisky with Bernd or the rum cake,
+`drunkEndTime` stands an hour past the drinking, and `drunkLevel()`
+(`src/engine/engine_ui.js`) falls from 1 to 0 over that hour. The classic
+look blurs the terminal, the phone and the mail (`drunkBlur()`); the pixel
+look keeps the words sharp, since the narrator reads them, and the bridge
+tells the stage how drunk instead (`stageValues`, with the screen shake
+setting; the value stands in `stage/src/core/drunk.js`, which imports
+nothing). `stage/src/render/drunk.js` sways the whole picture and lays a
+second one over it, and leans and hiccups Müller, drawn only and off the
+clock; the game sets its three hooks in `mountStage`, so the recorded days
+never see them. Without screen shake, or with the system asking for reduced
+motion, the picture holds still and only Müller staggers.
+`stage/tools/bench/drunk.test.mjs` holds the stage's half, the week suite
+the bridge's.
+
+**What an event tells is played.** While an event stands on the screen, its
+script runs behind it: the excavator comes for the hole, the raccoon sits on
+the switch, the rack leans. `stage/src/staging/acts-*.js` holds one line per
+event - who walks where and does what, the things and strangers it brings, and
+a part of its own for an answer; `stage/src/sim/acts.js` plays them and says how
+a line is read, `stage/src/art/site.js` and `effects.js` draw what is not
+furniture. An event without a line still lives: whoever is in it talks in turns,
+looks about and paces. `stage/tools/bench/acts.test.mjs` plays every script with
+every answer, or with `'call_'` only those whose ids begin that way.
+
+**Every call has a script** (`acts-calls.js`). Müller is in the picture, whoever
+rings is in its corner (`SCENE.line`, `drawInset()`), so the corner's window has
+to hold what is played there, in height as well as in width; the bench measures
+both. A caller who is nobody of the house (`art/voices.js`) sits at a desk of
+the house, and an extra that `rings` or `owns` it has it alone: whoever works
+there is not drawn until they are a few steps away.
+
+**Floors that shine** (`stage/src/render/gloss.js`): the wall and whoever stands
+on a polished floor, upside down and faint, and a bloom around what is bright.
+In the game only, like everything behind a flag in `mountStage()`.
+
+`STAGE_RELEASED` in the bridge decides the default for a player who never
+touched the switch.
 
 ## What deliberately does not live in components
 

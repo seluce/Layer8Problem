@@ -23,6 +23,8 @@
     import { engine } from '../engine.js';
     import { t } from '../i18n/i18n.svelte.js';
     import { GLOW_CLASSES } from '../tutorial.js';
+    import StageSigns from './stage/StageSigns.svelte';
+    import StageWatch from './stage/StageWatch.svelte';
 
     // The emoji stays in the table as a fallback: if an icon file is ever
     // missing, the button keeps its meaning instead of showing an empty box.
@@ -63,6 +65,11 @@
     };
 </script>
 
+{#if state.stageLive}
+<!-- In the pixel look the four actions hang on the things they are about. -->
+<StageSigns {keyLabel} />
+<StageWatch />
+{:else}
 {#each ACTIONS as action (action.id)}
     <button id={action.id}
             class="action-btn relative {action.tone} {tutorialLook(action.id)}"
@@ -87,3 +94,4 @@
         {/if}
     </button>
 {/each}
+{/if}

@@ -69,6 +69,9 @@ export const achievements = [
 	{ id: "ach_lore", icon: "🕯️", img: "assets/img/achievements/ach_lore.webp", title: "The Historian", desc: "You have read the chronicle. Now you know why we worship floppy disks.", hint: "Find and read the secret history of the company.", toast: "You know the truth now. Some doors are better left shut." },
 	{ id: "ach_wolf", icon: "📈", img: "assets/img/achievements/ach_wolf.webp", title: "Wolf of Wall Street", desc: "You have beaten the boss. The contract is yours.", hint: "Win the hard negotiation against the final boss." },
 
+	// THE HOUSE (8.0) - earned through engine_stage.stagePoked(), while looking around in the pixel look
+	{ id: "ach_department", icon: "👆", img: "assets/img/achievements/ach_department.webp", title: "Not My Department", desc: "Touched something on every floor that is none of your business. From the basement to the roof.", hint: "Look around the house and touch something that isn't yours, on every floor.", toast: "Egon will wipe off the fingerprints tomorrow." },
+
 	// GALA PARTY
 	{ id: "ach_party", once: true, icon: "🎉", img: "assets/img/achievements/ach_party.webp", title: "Synergy Veteran", desc: "You survived the legendary company party and passed into history.", hint: "Win over everyone in the house - and find out what the company is not saying." }
 

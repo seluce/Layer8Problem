@@ -420,7 +420,7 @@ export const calls = [
 		opts: [
 			{ t: "'Die Firewall-Matrix hat negative Polarität.'", next: "path_junior_matrix",rep: { "Dr. Wichtig": -2 }, m: 15, l: 5, a: 0, b: -5, r: "Du brabbelst technisches Kauderwelsch. Er checkt es nicht, murmelt 'Scheiß Technik' und legt auf. Gefahr gebannt." },
 			{ t: "Sofort die Ports öffnen", next: "path_junior_ports", rep: { "Dr. Wichtig": 10 }, m: 10, l: 20, a: 0, b: 10, r: "Der Junge ist glücklich. 2 Stunden später ist das Firmennetz voller russischer Bots, weil du alles aufgemacht hast. Das wird ein Nachspiel haben." },
-			{ t: "'Hör zu, Kleiner...'", next: "path_junior_eskal", rep: { "Dr. Wichtig": -10 }, m: 5, l: 0, a: -20, b: 30, r: "Du erklärst ihm lautstark, dass er ein verzogenes Balg ist. Er fängt an zu schreien. Der Chef kommt bereits die Treppe runtergestampft." }
+			{ t: "'Hör zu, Kleiner...'", next: "path_junior_eskal", rep: { "Dr. Wichtig": -10 }, m: 5, l: 0, a: -20, b: 30, r: "Du erklärst ihm lautstark, dass er ein verzogenes Balg ist. Er fängt an zu schreien. Der Aufzug des Chefs ist bereits auf dem Weg nach unten." }
 		]
 	},
 	{
@@ -1662,7 +1662,7 @@ export const calls = [
             { 
                 t: "Ich renne runter und unterschreibe physisch mit Blut!", 
                 m: 20, l: -10, a: 25, b: -5, 
-                r: "Du sprintest über die Treppen in den 2. Stock, reißt ihr das Papier aus der Hand und unterschreibst händisch. Das Budget ist in der letzten Sekunde gerettet. Deine Lunge brennt." 
+                r: "Du sprintest die Treppe hinunter in den 1. Stock, reißt ihr das Papier aus der Hand und unterschreibst händisch. Das Budget ist in der letzten Sekunde gerettet. Deine Lunge brennt." 
             }
         ]
     },
@@ -3198,7 +3198,7 @@ export const calls = [
 		text: "'Der neue Kollege im Vertrieb fängt in zehn Minuten an. Er bräuchte einen Rechner, ein Konto, ein Postfach, ein Telefon und den Zugang zum Warenwirtschaftssystem.'\n\nDu hörst zum ersten Mal von ihm.",
 		opts: [
 			{
-				t: "Ihn an den alten Rechner von Bernd setzen",
+				t: "Ihn an den alten Rechner von Detlef setzen",
 				m: 15, l: -5, a: 0, b: 15,
 				next: "path_bernd_rechner",
 				r: "Der Rechner steht noch da, mit allen Rechten und allen Daten seines Vorgängers. Es funktioniert sofort und ist gleichzeitig das Schlimmste, was du heute tun konntest. Aufgefallen ist es niemandem."
@@ -3451,7 +3451,7 @@ export const calls = [
 		reqStory: "path_bernd_rechner",
 		char: "Frau Elster",
 		title: "Frau Elster (Buchhaltung)",
-		text: "'Herr Müller. Auf einer frischen Rechnungsfreigabe steht als Bearbeiter ein Name, der seit Februar nicht mehr im Haus ist.'\n\nDer neue Kollege sitzt an Bernds Rechner. Mit Bernds Anmeldung. Mit Bernds Freigaberechten.",
+		text: "'Herr Müller. Auf einer frischen Rechnungsfreigabe steht als Bearbeiter ein Name, der seit Februar nicht mehr im Haus ist.'\n\nDer neue Kollege sitzt an Detlefs Rechner. Mit Detlefs Anmeldung. Mit Detlefs Freigaberechten.",
 		opts: [
 			{
 				t: "Sofort ein eigenes Konto einrichten",
@@ -3462,7 +3462,7 @@ export const calls = [
 			{
 				t: "Die Freigaben aus dem alten Konto entfernen",
 				m: 15, l: -5, a: 0, b: -5,
-				r: "Du nimmst die Rechte weg, das Konto bleibt. Der neue Kollege arbeitet weiter unter Bernds Namen, kann aber nichts mehr freigeben. Ein Zwischenzustand, der erfahrungsgemäß drei Jahre hält."
+				r: "Du nimmst die Rechte weg, das Konto bleibt. Der neue Kollege arbeitet weiter unter Detlefs Namen, kann aber nichts mehr freigeben. Ein Zwischenzustand, der erfahrungsgemäß drei Jahre hält."
 			},
 			{
 				t: "'Der Rechner war ja noch eingerichtet.'",
@@ -3471,7 +3471,7 @@ export const calls = [
 				r: "Du erklärst, dass es praktisch war. Sie wiederholt das Wort 'praktisch' einmal, sehr langsam. Der Vorgang liegt ab morgen als Ausdruck bei der Geschäftsleitung, ordentlich abgeheftet."
 			},
 			{
-				t: "Fragen, warum Bernds Konto noch aktiv ist",
+				t: "Fragen, warum Detlefs Konto noch aktiv ist",
 				m: 10, l: 0, a: 10, b: 10,
 				r: "Weil niemand die Abmeldung geschickt hat. Die Abmeldung schickt die Personalabteilung. Die Personalabteilung wartet auf die Bestätigung der IT. Auf die Bestätigung wartet sie seit Februar."
 			}

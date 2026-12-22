@@ -1,3 +1,31 @@
+[8.0.0] - 2026-12-22
+
+GlobalCorp gets a building, and everything you decide happens in it.
+
+The pixel look:
+* The whole house now stands behind the game, drawn in pixels: from the workshop in the basement to the roof, with the lift, the weather and everybody going about their day. Every event is acted out where it happens, and the answer you pick has its own ending.
+* What you decide stays behind. A digger in the courtyard, a cake nobody touches, the empty spot where the printer was: some of it is gone by the evening, some stays for days, and how you settle the matter later decides which.
+* Look around between two events, follow a colleague through the building, hear the room you are looking at and click on what you find. A notebook keeps what you have seen, and there is a new achievement for touching something on every floor.
+* Every colleague has a day of their own, with habits that change with the weekday and with what you decide. Miller comes to work a different way every morning of the week: by car, by bus, by bike or on foot.
+* The house knows how you stand: who greets you, who glares, who gives you a wide berth, and what piles up on Miller's desk.
+* It is on by default in windows wider than 1024 pixels. The classic view with the terminal is one switch away (Settings, Display), at any time and in the middle of an event. Phones keep the classic view. Anyone who played before is asked once which of the two they want.
+* If it stutters, or the battery has to last: Settings, Display, Graphics quality, Low.
+
+Pictures beside the scenes:
+* 130 new pictures. Every scene shows what it is about, and where it is about a colleague, you see their face.
+
+GlobalCorp FM and news ticker:
+* What the station says can now be read along, line by line. The switch is in the audio settings.
+* The company's headlines are larger, no longer all in capitals, and run smoothly.
+
+Steam version:
+* Display mode and resolution can be chosen (Settings, Display): full screen, or a window in one of the sizes that fit your screen, for a stream or a screen share. The game remembers it.
+
+Bug fixes:
+* Several scenes and side quests fit together better: who works where, who is in the room, and that whoever was walked out by security stays gone.
+* The German voices now say "IT" properly.
+* Pressing DE or EN twice in quick succession no longer leaves the game in the wrong language or without its texts.
+
 [7.2.2] - 2026-11-25
 
 GlobalCorp FM keeps to the working day.

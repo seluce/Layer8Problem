@@ -19,7 +19,7 @@ const flag = (n, d) => { const h = args.find(a => a.startsWith(`--${n}=`)); retu
 const LANG = flag('lang', 'de');
 
 const { sha1Hex, voiceHash } = await import('../src/engine/sha1.js');
-const { collectEntries, TERMINAL, MAIL_POOL, SPOKEN_KEYS, SPOKEN_LISTS, CHRONICLE, fileFor, spokenForm, oneCallPerText } = await import('./voice-text.mjs');
+const { collectEntries, collectRadio, TERMINAL, MAIL_POOL, SPOKEN_KEYS, SPOKEN_LISTS, CHRONICLE, fileFor, spokenForm, trialSpelling, oneCallPerText } = await import('./voice-text.mjs');
 
 let passed = 0;
 const ok = async (name, fn) => {
@@ -273,8 +273,16 @@ await ok('a placeholder cannot be recorded', () => {
 // H.A.L.G.E.R.D. A provider reading those dots gets a hardware list, and the
 // mistake is only audible - the file is there, the hash matches, the checker is
 // green.
+//
+// The station's spots go through the same rules (collectRadio seals them like
+// the narrator's pieces), so the word surveys below read both. Up to 7.2.2
+// they read the narrator alone: a spot with a new boot form would have gone to
+// the provider undecided, and nothing would have said so.
+const { entries: radioSpots } = await collectRadio(LANG);
+const voiced = [...entries, ...radioSpots];
+
 await ok('the dotted name is sent as a word', () => {
-    const dotted = entries.filter(e => /H\.A\.L\.G\.E\.R\.D\./.test(e.src));
+    const dotted = voiced.filter(e => /H\.A\.L\.G\.E\.R\.D\./.test(e.src));
     assert.ok(dotted.length >= 3, `expected the three H.A.L.G.E.R.D. pieces, found ${dotted.length}`);
     for (const e of dotted) {
         assert.ok(!/H\.A\.L/.test(spokenForm(e.src, LANG)), `${e.key} would be spelled out`);
@@ -296,7 +304,7 @@ await ok(`a respelling reaches the ${LANG} tree and only where it belongs`, () =
     // would be the exception, and this is where it would turn up: in German
     // nothing may survive the rules in ANY spelling, so a lowercase arrival
     // fails here and names itself instead of going quietly to the provider.
-    const written = entries.filter(e => /\bracks?\b/i.test(e.src));
+    const written = voiced.filter(e => /\bracks?\b/i.test(e.src));
     // Over a hundred pieces in each tree carry it. The floor is low enough that
     // ordinary editing does not move it and high enough to catch a set that has
     // collapsed to nothing, which is what a broken rule looks like from here.
@@ -322,10 +330,12 @@ await ok(`a respelling reaches the ${LANG} tree and only where it belongs`, () =
 await ok(`"booten" is sent as the English verb in German and left alone elsewhere`, () => {
     // Every boot word the German rule leaves alone, by name. A new form - a
     // "gebootet", a "Reboot" in a scene - is not respelled by guesswork: it
-    // fails here and somebody decides which kind of word it is.
-    const GERMAN_BOOT = ['U-Boot'];
+    // fails here and somebody decides which kind of word it is. The bare
+    // "Boot" is the one the board takes for its strategy retreat
+    // (fm_board_offsite), a boat twice over.
+    const GERMAN_BOOT = ['U-Boot', 'Boot'];
     const words = (text) => text.match(/[\p{L}-]*boot[\p{L}-]*/giu) ?? [];
-    const written = entries.filter(e => /boot/i.test(e.src));
+    const written = voiced.filter(e => /boot/i.test(e.src));
     if (LANG === 'de') {
         assert.ok(written.length >= 8, `expected the boot pieces, found ${written.length}`);
         for (const e of written) {
@@ -345,23 +355,72 @@ await ok(`"booten" is sent as the English verb in German and left alone elsewher
 
 await ok(`"IT" is sent as the English letters in German and left alone elsewhere`, () => {
     const written = entries.filter(e => /\bIT/.test(e.src));
+    const station = radioSpots.filter(e => /\bIT/.test(e.src));
     if (LANG === 'de') {
         // Close to two hundred pieces: the floor catches a rule that has
         // collapsed, not ordinary editing.
         assert.ok(written.length > 150, `expected the IT pieces, found ${written.length}`);
         for (const e of written) {
-            assert.ok(!/\bIT(?:ler)?\b/.test(e.spoken), `${e.key} still sends "IT" as two German letters`);
+            // the front of a compound goes as written (18.12.2026)
+            assert.ok(!/\bIT(?:ler)?\b(?!-\p{L})/u.test(e.spoken), `${e.key} still sends "IT" as two German letters`);
+            // and "IT-Held" came out wrong in every spelling heard (7.0 and
+            // 18.12.2026): the line says "Held der IT" instead
+            assert.ok(!/\bIT-Held/u.test(e.src), `${e.key} says "IT-Held", which no spelling reads right`);
         }
-        assert.equal(spokenForm("Na, IT-Held? Die Schatten-IT der ITler.", 'de'), "Na, Ei-Ti-Held? Die Schatten-Ei-Ti der Ei-Tiler.");
+        // The station's presenters say it right as written and wrong as
+        // "Ei-Ti" (heard 17.12.2026), so the station keeps the word.
+        assert.ok(station.length > 20, `expected the station's IT spots, found ${station.length}`);
+        for (const e of station) {
+            assert.ok(/\bIT\b/.test(e.spoken) && !/Ei-Ti/.test(e.spoken), `${e.key} sends the narrator's "Ei-Ti" to the station`);
+        }
+        assert.equal(spokenForm("Na, Held der IT? Die Schatten-IT der ITler, die IT-Abteilung, IT-Sicherheits-Audit und die IT.", 'de'),
+            "Na, Held der Ei-Ti? Die Schatten-Ei-Ti der Ei-Tiler, die IT-Abteilung, IT-Sicherheits-Audit und die Ei-Ti.");
+        assert.ok(written.some(e => /\bIT-\p{L}/u.test(e.spoken)), 'no compound sent as written - the front rule has collapsed');
         // Capitals inside a word are not the abbreviation.
         for (const caps of ['MITTAG', 'BITTE', 'FIT', 'KRITISCH', 'ROOTKIT', 'ITEMS']) {
             assert.equal(spokenForm(caps, 'de'), caps, `${caps} was respelled`);
         }
     } else {
-        for (const e of written) assert.ok(!/Ei-Ti/.test(e.spoken), `${e.key} carries the German respelling`);
+        for (const e of [...written, ...station]) assert.ok(!/Ei-Ti/.test(e.spoken), `${e.key} carries the German respelling`);
         assert.equal(spokenForm('Ask IT. The IT department.', 'en'), 'Ask IT. The IT department.');
     }
-    for (const e of written) assert.ok(!/Ei-Ti/.test(e.src), `${e.key} has the respelling in its PROSE`);
+    for (const e of [...written, ...station]) assert.ok(!/Ei-Ti/.test(e.src), `${e.key} has the respelling in its PROSE`);
+});
+
+await ok('a voice set\'s own spelling takes the place of the language\'s, for that set alone', () => {
+    // GlobalCorp FM's presenters read "Ei-Ti" wrongly (16.12.2026): a set may
+    // spell a word its own way, and a trial tries candidates before one is set.
+    const line = LANG === 'de' ? 'Die IT-Abteilung, die IT, MITTAG und das Rack.' : 'The IT department and the rack.';
+    const narrator = spokenForm(line, LANG);
+    assert.match(spokenForm(line, LANG, 'narrator', trialSpelling('IT:IT')), /\bIT\b/, 'a candidate as written was respelled all the same');
+    assert.equal(spokenForm(line, LANG, 'fm', trialSpelling('IT:Ai-Ti')), narrator.replace(/Ei-Ti/g, 'Ai-Ti').replace(/\bIT\b/g, 'Ai-Ti'));
+    assert.match(spokenForm(line, LANG, 'fm', trialSpelling('IT:Ai-Ti')), /MITTAG|rack/, 'the candidate reached into a word');
+    if (LANG === 'de') assert.match(spokenForm(line, LANG, 'fm', trialSpelling('IT:IT')), /Räck/, 'the other rules went with it');
+    assert.throws(() => spokenForm(line, LANG, 'tv'), /unknown voice set/);
+    for (const bad of ['IT', 'IT:', ':x', 'I T:x', 'IT--:x', '-:x']) assert.throws(() => trialSpelling(bad), /--spell/, bad);
+    // The front of a compound is a candidate of its own, ending on a space if
+    // it likes; the word standing alone keeps the language's rule.
+    if (LANG === 'de') {
+        assert.equal(spokenForm('Das IT-Audit, die IT, Schatten-IT.', 'de', 'narrator', trialSpelling('IT-:Ei-Ti ')), 'Das Ei-Ti Audit, die Ei-Ti, Schatten-Ei-Ti.');
+        assert.equal(spokenForm('Das IT-Audit.', 'de', 'narrator', trialSpelling('IT-:EiTi-')), 'Das EiTi-Audit.');
+        // and a candidate as written stays as written: the word's rule comes
+        // after it and must not take "IT-" back (18.12.2026)
+        assert.equal(spokenForm('Das IT-Audit, die IT, Schatten-IT.', 'de', 'narrator', trialSpelling('IT-:IT-')), 'Das IT-Audit, die Ei-Ti, Schatten-Ei-Ti.');
+    }
+});
+
+await ok('a candidate spelling is for a trial only, and each one hears itself', async () => {
+    const { spawnSync } = await import('node:child_process');
+    const env = { ...process.env }; delete env.ELEVENLABS_API_KEY;
+    const run = (...a) => spawnSync(process.execPath, ['tools/make-audio.mjs', '--set=fm', `--lang=${LANG}`, '--dry-run', ...a], { cwd: ROOT, env, encoding: 'utf8' });
+    const real = run('--spell=IT:IT');
+    assert.notEqual(real.status, 0, 'the real run took a candidate');
+    assert.match(real.stderr, /--spell is for a trial/);
+    const outOf = r => r.stdout.match(/out\s+(\S+)/)?.[1];
+    const a = run('--trial=probe', '--key=fm_alert_boss_asks', '--spell=IT:IT'), b = run('--trial=probe', '--key=fm_alert_boss_asks', '--spell=IT:Ai-Ti');
+    assert.equal(a.status, 0, a.stderr); assert.equal(b.status, 0, b.stderr);
+    assert.notEqual(outOf(a), outOf(b), 'two candidates write into one folder');
+    assert.ok(outOf(a).startsWith('voice/trial/probe/'), outOf(a));
 });
 
 await ok('a break is sent as a space and emphasis as nothing', () => {
@@ -737,7 +796,7 @@ await ok('GlobalCorp FM is a set of its own, in a folder of its own', async () =
     assert.deepEqual(entries.filter(e => e.key.startsWith(`${FM_POOL}/`)).map(e => e.key), [],
         'the narrator collects the radio\'s spots - they would be bought in his voice');
     for (const e of spots) {
-        assert.equal(e.spoken, spokenForm(e.src, LANG), `${e.key} is not sent through the spelling rules`);
+        assert.equal(e.spoken, spokenForm(e.src, LANG, 'fm'), `${e.key} is not sent through the station's spelling rules`);
         assert.equal(fileFor(e), voiceHash(e.src), `${e.key} is filed under a name the browser cannot ask for`);
     }
 

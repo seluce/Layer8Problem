@@ -25,6 +25,7 @@ import { storageLost } from './storage_guard.js';
 import { mount } from 'svelte';
 
 import './app.css';
+import './stage.css';
 import './tutorial.js';
 import { engine } from './engine.js';
 import { wireActions } from './actions.js';
@@ -53,9 +54,14 @@ import InventoryFull from './components/InventoryFull.svelte';
 import SettingsView  from './components/SettingsView.svelte';
 import AchievementToasts from './components/AchievementToasts.svelte';
 import TerminalHeader from './components/TerminalHeader.svelte';
+import StageRadio from './components/stage/StageRadio.svelte';
 import BoardView from './components/BoardView.svelte';
 import VendingView from './components/VendingView.svelte';
 import IntranetView from './components/intranet/IntranetView.svelte';
+
+// The pixel look is wanted (index.html): its code loads beside the data and not
+// after it. engine_stage.js asks for the same file and finds it there.
+if (document.body.classList.contains('stage-wait')) import('../stage/src/embed.js').catch(() => { /* reported there */ });
 
 // 1. Which language, 2. that language's core data, 3. the engine, 4. the screen.
 const language = await initLanguage();
@@ -91,6 +97,7 @@ mount(InventoryFull,  { target: document.getElementById('full-inventory-grid') }
 mount(SettingsView,   { target: document.getElementById('settings-list') });
 mount(AchievementToasts, { target: document.getElementById('achievement-container') });
 mount(TerminalHeader, { target: document.getElementById('terminal-header-right') });
+mount(StageRadio,     { target: document.getElementById('panel-radio') });
 mount(BoardView,      { target: document.getElementById('board-notes') });
 mount(IntranetView,   { target: document.getElementById('intranet-root') });
 mount(VendingView,    { target: document.getElementById('vending-root') });

@@ -191,8 +191,8 @@
              and settles. The mode has to match: a day's answer never stands
              under a week. No data-modal-continue - see the note below. -->
         {#if isFinal && game.scoreSubmit && game.scoreSubmit.mode === (modal.isWeek ? 'week' : 'day')}
-            {@const sent = game.scoreSubmit}
-            {@const points = Number(sent.score).toLocaleString(language())}
+            {const sent = $derived(game.scoreSubmit)}
+            {const points = $derived(Number(sent.score).toLocaleString(language()))}
             <div class="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs font-mono">
                 <span class="min-w-0 {sent.scoreChanged ? 'text-amber-400 font-bold' : 'text-slate-300'}" aria-live="polite">
                     {sent.pending ? t(sent.mode === 'day' ? 'leaderboard.submit.pendingDay' : 'leaderboard.submit.pending')

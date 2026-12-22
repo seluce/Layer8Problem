@@ -1,10 +1,12 @@
 // CommonJS on purpose: package.json declares "type": "module" for the Vite
 // side, so the Electron main process keeps the .cjs extension.
-const { app, BrowserWindow, shell, nativeTheme, ipcMain } = require('electron');
+const { app, BrowserWindow, shell, nativeTheme, ipcMain, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const windows = require('./window.cjs');
 
-let win; // Kept global so the fullscreen toggle can reach it
+let win; // Kept global so the window channel can reach it
+let chosen = windows.parse(null); // full screen or a size, see window.cjs
 
 const STEAM_APP_ID = 4487580;
 
@@ -300,11 +302,18 @@ ipcMain.handle('steam-get-global-stats', async () => {
 function createWindow () {
   nativeTheme.themeSource = 'dark';
 
+  try { chosen = windows.parse(fs.readFileSync(windowFile(), 'utf8')); } catch { /* the first start: full screen */ }
+  const first = screen.getPrimaryDisplay();
+  // Full screen comes a moment after the window: opened small, the page would
+  // draw its first picture for the small one, on some screens in the other look.
+  const { width, height } = chosen.full ? first.size : windows.place(first, chosen.size);
   win = new BrowserWindow({
-    width: 1366,
-    height: 768,
-    fullscreen: true, // Start fullscreen by default
+    width,
+    height,
+    useContentSize: true, // the game gets the size, not the game and its title bar
+    fullscreen: chosen.full,
     autoHideMenuBar: true,
+    backgroundColor: '#0d0f18', // until the page has drawn: it was white
     icon: path.join(__dirname, '..', 'build', 'logo.png'),
     // The page gets no Node and no Electron: it runs sandboxed and isolated,
     // and reaches the main process only through the twelve functions
@@ -312,11 +321,18 @@ function createWindow () {
     // platform_steam.js required 'electron' itself.
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
+      zoomFactor: windows.zoomOn(first, chosen), // from the first picture on: the page picks its look by its width
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true
     }
   });
+
+  // The window manager can end full screen without asking the page, and a
+  // window asked to change is not there yet: what counts is the choice, and
+  // these two keep it true.
+  win.on('enter-full-screen', () => { chosen = { ...chosen, full: true }; pinZoom(); });
+  win.on('leave-full-screen', () => { chosen = { ...chosen, full: false }; toSize(); });
 
   // Vite builds to docs/ (served by GitHub Pages straight from the branch). In development, `npm run dev` serves the game and
   // ELECTRON_START_URL points here instead, which keeps hot reload working.
@@ -349,7 +365,7 @@ function createWindow () {
   // Block zooming at the engine level as well (mouse wheel, native shortcuts)
   win.webContents.on('did-finish-load', () => {
     win.webContents.setVisualZoomLevelLimits(1, 1);
-    win.webContents.setZoomFactor(1); // pin zoom at 100%
+    pinZoom();
   });
 
   // The game is one page. A link without a target - or anything that ever
@@ -380,36 +396,38 @@ win.webContents.setWindowOpenHandler(({ url }) => {
   });
 }
 
-// Fullscreen toggle requested by the renderer
-ipcMain.on('toggle-fullscreen', () => {
-    if (win.isFullScreen()) {
-        win.setFullScreen(false);
-        win.center();
-    } else {
-        win.setFullScreen(true);
+// Full screen or a window of a chosen size (window.cjs). The page asks with
+// 'full', 'window', a size or 'toggle', or with nothing to learn how things stand, and
+// is told both: what is chosen, and which sizes this screen has room for.
+const windowFile = () => path.join(app.getPath('userData'), 'window.json');
+ipcMain.handle('window-mode', (event, want) => {
+    const next = windows.choose(chosen, want);
+    if (next !== chosen) {
+        chosen = next;
+        applyWindow();
+        try { fs.writeFileSync(windowFile(), JSON.stringify(chosen), 'utf8'); }
+        catch (err) { console.warn("The window's size could not be kept:", err); }
     }
+    const on = display();
+    return { mode: chosen.full ? windows.FULL : windows.sizeOn(on, chosen.size), sizes: windows.fitting(on), screen: windows.whole(on) };
 });
 
-// Linux, hybrid graphics: skip Chromium's Vulkan probe.
-//
-// The overlay hook below forces --in-process-gpu (so Steam's renderer can
-// reach our GL context). That moves GPU initialisation
-// into the main process - and on a laptop with two cards the probe walks every
-// installed driver profile, which wakes the discrete GPU. Measured on Linux
-// Mint with an RTX 3060 beside an AMD Cezanne: seconds before the window
-// appears, long enough for a launch through Steam to give up. Without the
-// overlay preloaded the same build starts instantly, which is why it only ever
-// failed under Steam.
-//
-// Skipping the Vulkan probe removes the stall (measured: instant) and costs
-// nothing here - the game is DOM and composites through GL either way.
-//
-// Two switches that fixed it in testing and are deliberately NOT used:
-// __GLX_VENDOR_LIBRARY_NAME=mesa would drop a machine whose only card is the
-// NVIDIA one to software rendering, and --use-gl=desktop no longer exists in
-// this Electron ("Requested GL implementation (gl=none,angle=none) not found").
-if (process.platform === 'linux') {
-    app.commandLine.appendSwitch('disable-features', 'Vulkan');
+/** The screen the window is on, and how large the page is drawn there. */
+const display = () => screen.getDisplayMatching(win.getBounds());
+const pinZoom = () => win.webContents.setZoomFactor(windows.zoomOn(display(), chosen));
+
+function applyWindow() {
+    // A window still in full screen takes no size: it gets it on having left.
+    if (chosen.full || win.isFullScreen()) win.setFullScreen(chosen.full);
+    else toSize();
+}
+
+function toSize() {
+    const { width, height } = windows.place(display(), chosen.size);
+    if (win.isMaximized()) win.unmaximize();
+    win.setContentSize(width, height);
+    win.center();
+    pinZoom();
 }
 
 // Steam overlay hook for Electron. Must run BEFORE whenReady().

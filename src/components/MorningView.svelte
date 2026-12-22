@@ -12,6 +12,7 @@
     import { t } from '../i18n/i18n.svelte.js';
     import { renderRecipe } from '../engine/recipe.js';
     import ReadButton from './ReadButton.svelte';
+    import StageMorning from './stage/StageMorning.svelte';
 
     const view = $derived(state.terminal.morning ?? {});
 
@@ -20,6 +21,9 @@
     const canRead = $derived(engine.canReplayNarration());
 </script>
 
+{#if state.stageLive}
+<StageMorning {view} {canRead} />
+{:else}
 <div class="w-full max-w-2xl text-left fade-in bg-slate-900 border border-slate-400 p-4 md:p-6 rounded-xl shadow-2xl mx-auto my-auto shrink-0 relative">
     <div class="flex items-center gap-3 mb-4 md:mb-6 border-b border-slate-600 pb-3 md:pb-4">
         <img src="assets/img/ui/ui_morning.webp" alt=""
@@ -48,3 +52,4 @@
         {t('morning.start')}
     </button>
 </div>
+{/if}

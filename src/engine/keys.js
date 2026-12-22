@@ -60,6 +60,11 @@ export const KEYS = {
     textSize:      'layer8_textsize',
     scanlines:     'layer8_scanlines',
     autoChart:     'layer8_autochart',
+    // The pixel stage behind the terminal (engine_stage.js). Written only
+    // once the player chooses; until then the default decides, so the day
+    // the stage is released reaches players who never touched the switch.
+    stage:         'layer8_stage',
+    stageDetail:   'layer8_stage_detail',  // 'light' on a machine that has little to give
 
     // --- Audio and music (survive the hard reset as well) ---
     audioVolume:   'layer8_volume',
@@ -72,6 +77,7 @@ export const KEYS = {
     // GlobalCorp FM (7.2), on or off. A key of its own, not the retired music
     // style: a name on RETIRED_KEYS is never taken again.
     fm:               'layer8_fm',
+    fmCaptions:       'layer8_fm_captions',
 };
 
 /**

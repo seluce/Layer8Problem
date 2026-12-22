@@ -36,6 +36,7 @@
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
 import { join, relative } from 'path';
+import { MOTIFS } from '../src/engine/motifs.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const PUBLIC = join(ROOT, 'public');
@@ -151,6 +152,58 @@ const RUNTIME_PATTERNS = [
         what: 'assets/img/party/{o.opt.checkPool}.webp',
         candidates: () => PARTY_POOLS,
         buildPath: (v) => `assets/img/party/${v}.webp`,
+    },
+    // The pixel look's twins (src/components/stage/). An event's icon reaches
+    // StageEvent as the `style` EventView looked up, so the values are read
+    // where they are written.
+    {
+        where: 'src/components/stage/StageEvent.svelte',
+        what: 'assets/img/actions/{style.img}.webp',
+        candidates: () => [...source('src/components/EventView.svelte')
+            .matchAll(/img:\s*'(act_[A-Za-z0-9_-]+)'/g)].map(m => m[1]),
+        buildPath: (v) => `assets/img/actions/${v}.webp`,
+    },
+    {
+        where: 'src/components/stage/StageEvent.svelte',
+        what: 'assets/img/party/{o.opt.checkPool}.webp',
+        candidates: () => PARTY_POOLS,
+        buildPath: (v) => `assets/img/party/${v}.webp`,
+    },
+    {
+        where: 'src/components/stage/StageHud.svelte',
+        what: 'assets/img/ui/{bar.img}.webp',
+        candidates: () => [...source('src/components/stage/StageHud.svelte')
+            .matchAll(/img:\s*'([A-Za-z0-9_-]+)'/g)].map(m => m[1]),
+        buildPath: (v) => `assets/img/ui/${v}.webp`,
+    },
+    {
+        where: 'src/components/stage/StageWatch.svelte',
+        what: 'assets/img/chars/{who}.webp',
+        candidates: () => source('src/components/stage/StageWatch.svelte')
+            .match(/const PEOPLE = \[([^\]]+)\]/)?.[1].match(/\w+/g) ?? [],
+        buildPath: (v) => `assets/img/chars/${v}.webp`,
+    },
+    {
+        where: 'src/components/stage/StageMail.svelte',
+        what: 'assets/img/chars/{face}.webp',
+        candidates: () => [...(source('src/components/stage/StageMail.svelte')
+            .match(/const FACES = \{([^}]+)\}/)?.[1] ?? '').matchAll(/: '(\w+)'/g)].map(m => m[1]),
+        buildPath: (v) => `assets/img/chars/${v}.webp`,
+    },
+    // The picture beside a scene's text (engine/motifs.js): a drawing of its
+    // own, a station of the gala, or a colleague's portrait. The portrait's
+    // path is in data_chars; what is built is the look for it.
+    {
+        where: 'src/engine/motifs.js',
+        what: 'assets/img/motifs/{motif}.svg',
+        candidates: () => Object.values(MOTIFS).filter(m => !/^@|^party\//.test(m)),
+        buildPath: (v) => `assets/img/motifs/${v}.svg`,
+    },
+    {
+        where: 'src/engine/motifs.js',
+        what: 'assets/img/{motif}.webp',
+        candidates: () => Object.values(MOTIFS).filter(m => /^@|^party\//.test(m)).map(m => m.replace('@', 'chars/')),
+        buildPath: (v) => `assets/img/${v}.webp`,
     },
 ];
 

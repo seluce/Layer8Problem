@@ -86,7 +86,7 @@ export const coffee = [
     {
         id: "cof_flirt_1",
         title: "Der Schwarm",
-        text: "Sarah aus der HR steht da. Sie lächelt dich an. 'Na, IT-Held? Alles im Griff oder brennt der Server?'",
+        text: "Sarah aus der HR steht da. Sie lächelt dich an. 'Na, Held der IT? Alles im Griff oder brennt der Server?'",
         opts: [
             { 
                 t: "Panisch weglaufen", 
@@ -675,6 +675,7 @@ export const coffee = [
     },
     {
         id: "cof_milk_1",
+        blockStory: "path_bernd_snitch",
         title: "High Noon in der Küche",
         text: "Kollege Bernd (der Typ, der Fisch in der Mikrowelle warm macht) greift nach der allerletzten Packung H-Milch. Deine Hand landet im selben Moment darauf. Eure Blicke treffen sich. Die Luft knistert. Im Hintergrund spielt leise Western-Musik.",
         opts: [
@@ -700,6 +701,7 @@ export const coffee = [
     },
     {
         id: "cof_milk_2a",
+        blockStory: "path_bernd_snitch",
         title: "Die Revanche",
         reqStory: "path_milk_duel",
         text: "Bernd fängt dich am Kopierer ab. Er wirkt unruhig und hält eine Münze in der Hand. 'Das mit der Milch war Glück, Müller. Ich fordere Genugtuung. Kopf oder Zahl um den letzten Keks im Meetingraum?'",
@@ -718,6 +720,7 @@ export const coffee = [
     },
     {
         id: "cof_milk_2b",
+        blockStory: "path_bernd_snitch",
         title: "Calcium-Mangel",
         reqStory: "path_milk_yield",
         text: "Du triffst Bernd wieder. Er sieht extrem zufrieden aus und klopft sich auf den Bauch. 'Danke nochmal für die Milch. Mein Tee war heute besonders cremig. Man muss sich auch mal was gönnen, nicht wahr?'",
@@ -2503,6 +2506,7 @@ export const coffee = [
     },
     {
         id: "cof_sugar_1",
+        blockStory: "path_bernd_snitch",
         title: "Der Zucker-Baron",
         text: "Du hörst ein hektisches Rascheln. Bernd (Vertrieb) steht gebückt vor dem Vorratsschrank. Seine Anzugtaschen beulen sich verdächtig aus. Er schwitzt. 'Psst! Die da oben wollen rationalisieren! Der Great Reset kommt! Ich sichere das weiße Gold!' Er starrt dich irre an. 'Bist du dabei oder bist du ein Schaf?'",
         opts: [
@@ -2529,6 +2533,7 @@ export const coffee = [
     },
     {
         id: "cof_sugar_2a",
+        blockStory: "path_bernd_snitch",
         title: "Der Margin Call",
         reqStory: "path_sugar_junkie",
         text: "Bernd fängt dich ab. Er vibriert förmlich. Seine Pupillen sind riesig, überall an seinem Mund kleben weiße Krümel. 'Der Markt ist gecrasht! Ich hab alles selbst verbraucht! Ich brauche meine Einlage zurück! Hast du den Stoff?!'",
@@ -2547,6 +2552,7 @@ export const coffee = [
     },
     {
         id: "cof_sugar_2b",
+        blockStory: "path_bernd_snitch",
         title: "Das Embargo",
         reqStory: "path_sugar_embargo",
         text: "Kaffee wäre da. Die Zuckerdose ist leer. Stattdessen klebt ein Zettel daran: 'Wegen Lieferkettenproblemen temporär außer Betrieb. Gez. Bernd'. Bernd sitzt drei Tische weiter auf einem Thron aus Kopierpapier und grinst dich böse an.",
@@ -2565,6 +2571,7 @@ export const coffee = [
     },
     {
         id: "cof_sugar_2c",
+        blockStory: "path_bernd_snitch",
         title: "Schwarzmarkt",
         reqStory: "path_sugar_dealer",
         text: "Im Flur herrscht reges Treiben. Bernd hat einen kleinen Stand aufgebaut. Er verkauft Zucker gegen Kugelschreiber, Post-its und Kantinen-Gutscheine. Das Geschäft brummt.",
@@ -2683,7 +2690,7 @@ export const coffee = [
                 t: "Nur den Kaffee klauen", 
                 next: "path_cat_gossip", 
                 m: 5, l: -10, a: -5, b: 0, 
-                r: "Du füllst deinen Becher mit dem guten 'Arabica Gold'. Sabine vom Empfang fängt dich an der Tür ab. Sie grinst wissend. Sie hat dich gesehen." 
+                r: "Du füllst deinen Becher mit dem guten 'Arabica Gold'. Sabine von HR fängt dich an der Tür ab. Sie grinst wissend. Sie hat dich gesehen." 
             }
         ]
     },
@@ -3889,7 +3896,7 @@ export const coffee = [
     id: "cof_elster_razzia_2a",
     title: "Das Artefakt",
     reqStory: "path_razzia_helfen",
-    text: "Ganz hinten im untersten Fach findet ihr es: einen beschlagenen Behälter ohne Beschriftung. Frau Elster hält ihn mit ausgestrecktem Arm ins Licht. 'Der stand schon hier, als ich angefangen habe.' Sie hat 2019 angefangen. Ihr schaut euch an.",
+    text: "Ganz hinten im untersten Fach findet ihr es: einen beschlagenen Behälter ohne Beschriftung. Frau Elster hält ihn mit ausgestrecktem Arm ins Licht. 'Der stand schon hier, als ich angefangen habe.' Sie hat vor elf Jahren angefangen. Ihr schaut euch an.",
     opts: [
         {
             t: "Ungeöffnet in doppelter Tüte entsorgen",
@@ -4456,6 +4463,7 @@ export const coffee = [
 },
 {
     id: "cof_falle_spende",
+    blockStory: "path_bernd_snitch",
     title: "Der Spendenlauf",
     text: "Bernd aus dem Vertrieb steht mit einer Liste an der Maschine: 'Ich lauf beim Firmenlauf mit! Für den guten Zweck! Trägst du dich ein? Zwei Euro pro Kilometer, sind ja nur zehn Kilometer.' Zwanzig Euro. Die Liste ist gut gefüllt. Alle schauen.",
     opts: [

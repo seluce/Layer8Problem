@@ -707,6 +707,7 @@ export const coffee = [
     },
     {
         id: "cof_milk_1",
+        blockStory: "path_bernd_snitch",
         title: "High Noon in the Kitchen",
         text: "Bernd from down the corridor (the one who heats fish in the microwave) reaches for the very last carton of long-life milk. Your hand lands on it at the same instant. Your eyes meet. The air crackles. Somewhere in the background, western music is playing quietly.",
         opts: [
@@ -732,6 +733,7 @@ export const coffee = [
     },
     {
         id: "cof_milk_2a",
+        blockStory: "path_bernd_snitch",
         title: "The Rematch",
         reqStory: "path_milk_duel",
         text: "Bernd heads you off at the copier. He looks restless and is holding a coin. 'That business with the milk was luck, Miller. I demand satisfaction. Heads or tails for the last biscuit in the meeting room?'",
@@ -750,6 +752,7 @@ export const coffee = [
     },
     {
         id: "cof_milk_2b",
+        blockStory: "path_bernd_snitch",
         title: "Calcium Deficiency",
         reqStory: "path_milk_yield",
         text: "You run into Bernd again. He looks extremely pleased with himself and pats his stomach. 'Thanks again for the milk. My tea was particularly creamy today. You have to treat yourself now and then, do you not?'",
@@ -2535,6 +2538,7 @@ export const coffee = [
     },
     {
         id: "cof_sugar_1",
+        blockStory: "path_bernd_snitch",
         title: "The Sugar Baron",
         text: "You hear frantic rustling. Bernd (Sales) is bent over in front of the supply cupboard. His suit pockets are bulging suspiciously. He is sweating. 'Pssst! That lot upstairs want to rationalise! The Great Reset is coming! I am securing the white gold!' He stares at you wildly. 'Are you in, or are you a sheep?'",
         opts: [
@@ -2561,6 +2565,7 @@ export const coffee = [
     },
     {
         id: "cof_sugar_2a",
+        blockStory: "path_bernd_snitch",
         title: "The Margin Call",
         reqStory: "path_sugar_junkie",
         text: "Bernd heads you off. He is practically vibrating. His pupils are enormous and there are white crumbs stuck all round his mouth. 'The market has crashed! I used it all myself! I need my stake back! Have you got the gear?!'",
@@ -2579,6 +2584,7 @@ export const coffee = [
     },
     {
         id: "cof_sugar_2b",
+        blockStory: "path_bernd_snitch",
         title: "The Embargo",
         reqStory: "path_sugar_embargo",
         text: "Coffee there is. The sugar bowl is empty. Stuck to it instead is a note: 'Temporarily out of service owing to supply chain problems. Signed, Bernd'. Bernd is sitting three desks away on a throne of copier paper, grinning at you nastily.",
@@ -2597,6 +2603,7 @@ export const coffee = [
     },
     {
         id: "cof_sugar_2c",
+        blockStory: "path_bernd_snitch",
         title: "Black Market",
         reqStory: "path_sugar_dealer",
         text: "The corridor is bustling. Bernd has set up a small stall. He sells sugar for pens, Post-its and canteen vouchers. Business is booming.",
@@ -2715,7 +2722,7 @@ export const coffee = [
                 t: "Steal only the coffee", 
                 next: "path_cat_gossip", 
                 m: 5, l: -10, a: -5, b: 0, 
-                r: "You fill your cup with the good 'Arabica Gold'. Sabine from Reception heads you off at the door. She grins knowingly. She saw you." 
+                r: "You fill your cup with the good 'Arabica Gold'. Sabine from HR heads you off at the door. She grins knowingly. She saw you." 
             }
         ]
     },
@@ -3921,7 +3928,7 @@ export const coffee = [
     id: "cof_elster_razzia_2a",
     title: "The Artefact",
     reqStory: "path_razzia_helfen",
-    text: "Right at the back of the bottom shelf you find it: a misted-up container with no label. Ms Elster holds it up to the light at arm's length. 'That was already here when I started.' She started in 2019. You look at each other.",
+    text: "Right at the back of the bottom shelf you find it: a misted-up container with no label. Ms Elster holds it up to the light at arm's length. 'That was already here when I started.' She started eleven years ago. You look at each other.",
     opts: [
         {
             t: "Dispose of it unopened, double-bagged",
@@ -4488,6 +4495,7 @@ export const coffee = [
 },
 {
     id: "cof_falle_spende",
+    blockStory: "path_bernd_snitch",
     title: "The Charity Run",
     text: "Bernd from Sales is standing at the machine with a list: 'I am running in the company run! For a good cause! Will you put your name down? Two euros a kilometre, it is only ten kilometres.' Twenty euros. The list is well filled. Everybody is watching.",
     opts: [

@@ -199,6 +199,27 @@ await ok('The rune moves only once the data tree is in place', async () => {
     assert.equal(currentLanguage(), 'en');
 });
 
+await ok('Two quick presses: the last one wins, over a loaded tree', async () => {
+    const { DB } = await import('../src/data.js');
+    for (const [from, presses, to] of [['de', ['en', 'en'], 'en'], ['en', ['de', 'en'], 'en'], ['de', ['en', 'de'], 'de'], ['de', ['en', 'de', 'en'], 'en']]) {
+        reset(['de-DE']);
+        await i18n.useLanguage(from);
+        const heard = [];
+        const off = i18n.onLanguageChange((lang) => heard.push(lang));
+        const running = presses.map(lang => i18n.switchLanguage(lang));
+        const what = `${from}, pressed ${presses.join(' and ')}`;
+        // whichever press is waited for, the page it finds is complete
+        await running.at(-1);
+        assert.ok(DB.chars, `${what}: the page moved over an emptied tree`);
+        await Promise.all(running);
+        off();
+        assert.equal(i18n.language(), to, `${what}: the wrong language is on screen`);
+        assert.equal(localStorage.getItem(KEYS.language), to, `${what}: the wrong language is remembered`);
+        assert.deepEqual(heard, [to], `${what}: the listeners heard something else`);
+        assert.equal(reloaded, false);
+    }
+});
+
 await ok('The running language triggers nothing', async () => {
     reset(['de-DE']);
     await i18n.useLanguage('de');

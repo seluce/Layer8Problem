@@ -102,14 +102,12 @@ export const compendium = [
         name: "Bernd",
         role: "Vertrieb, bis zu seinem letzten Tag",
         summary: "Der Kollege, an dem sich zeigt, wie weit dieses Haus jemanden fallen lässt, bevor es nachfragt. Am Ende war es nicht weit genug.",
-        seen: ["srv_bernd_1", "cof_milk_1", "cof_sugar_1", "sq_moral_bernd", "sq_bernd_schreibtisch"],
+        seen: ["srv_bernd_1", "cof_milk_1", "cof_sugar_1", "sq_moral_bernd"],
         notes: [
             { seen: "cof_milk_1",           text: "Griff nach der letzten H-Milch, nach dem letzten Zucker, nach dem letzten von allem. In der Teeküche war er berechenbar." },
             { seen: "srv_bernd_1",          text: "Saß irgendwann weinend zwischen den warmen Racks, mit einer Flasche Whisky und dem Satz, dass alles weg sei. Er hatte recht, nur die Reihenfolge stimmte nicht." },
             { flag: "path_bernd_snitch",    text: "Ein anonymer Anruf bei der Personalabteilung genügt. Zwei Minuten später trägt die Security ihn hinaus, und er ruft dabei etwas auf Latein." },
-            { seen: "sq_moral_bernd",       text: "Bot fünfzig Euro bar für das Löschen einer Mail. Der Preis für ein Gewissen war ihm nie peinlich, nur die Summe." },
-            { seen: "sq_bernd_schreibtisch", text: "Sein Platz wurde geräumt, während sein Rechner noch lief. Zwei Kartons, ein Locher, eine Tasse mit Fußballwappen." },
-            { seen: "sq_bernd_schreibtisch", text: "Der Karton mit den privaten Sachen steht acht Monate im Lager. Abgeholt wird er nie, weggeworfen aber auch nicht." }
+            { seen: "sq_moral_bernd",       text: "Bot fünfzig Euro bar für das Löschen einer Mail. Der Preis für ein Gewissen war ihm nie peinlich, nur die Summe." }
         ]
     },
     {
@@ -133,7 +131,7 @@ export const compendium = [
         summary: "Steht an der Kaffeemaschine, lächelt und fragt, ob der Server brennt. Beides gleichzeitig zu beantworten ist schwerer, als es aussieht.",
         seen: ["cof_flirt_1", "cof_flirt_2a"],
         notes: [
-            { seen: "cof_flirt_1",      text: "Ihre Begrüßung lautet 'Na, IT-Held?'. Wer darauf 'Error 404' antwortet und wegrennt, spielt sich die Szene den ganzen Flur lang vor." },
+            { seen: "cof_flirt_1",      text: "Ihre Begrüßung lautet 'Na, Held der IT?'. Wer darauf 'Error 404' antwortet und wegrennt, spielt sich die Szene den ganzen Flur lang vor." },
             { flag: "path_flirt_date",  text: "Ein Kompliment über Feuer und Löschen genügt, damit sie eine Haarsträhne zwirbelt. So einfach ist es sonst nie." },
             { seen: "cof_flirt_2a",     text: "Fragt selbst nach einem Drink, der nicht aus dem Automaten kommt. Wer sich auf Überstunden rausredet, wird ausgerechnet vom vorbeigehenden Chef dafür gelobt." }
         ]
@@ -142,7 +140,7 @@ export const compendium = [
         id: "juergen",
         cat: "person",
         name: "Jürgen",
-        role: "Vertrieb, drittes Obergeschoss",
+        role: "Vertrieb, erstes Obergeschoss",
         summary: "Sucht Gesellschaft und findet sie zuverlässig bei dir. Er meint es gut, und genau das macht es so schwer.",
         seen: ["cof_juergen_1", "cof_juergen_2a", "cof_juergen_2b", "cof_juergen_2c", "sq_betting_pool", "mail_juergen_admin", "mail_allhands_lasagne_2"],
         notes: [
@@ -635,7 +633,7 @@ export const compendium = [
     {
         id: "raum_211",
         cat: "place",
-        name: "Raum 2.11",
+        name: "Raum 1.14",
         role: "Besprechungsraum, laut Belegung frei",
         summary: "Ein Raum, der offiziell leer steht und trotzdem nie leer ist. Wer hier sitzt, gehört dazu — das genügt diesem Haus als Nachweis.",
         seen: ["sq_berater_1", "sq_berater_2", "sq_berater_3"],

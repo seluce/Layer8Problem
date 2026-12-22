@@ -51,7 +51,7 @@
  *            still uses the British address without a full stop (Mr
  *            Blaschke, Ms Sonntag), exactly as GLOSSAR §4 has it.
  *   places   English throughout - they are descriptions, not names:
- *   matters  The Server Room, The Lift, Room 2.11, Emergency Plan 2009.
+ *   matters  The Server Room, The Lift, Room 1.14, Emergency Plan 2009.
  *   jokes    English where the meaning IS the name, because leaving it
  *            German would leave the joke untranslated: Herr Aluhut becomes
  *            Mr Tinfoil, Der Baron von Gier becomes Baron von Greed, Die
@@ -135,14 +135,12 @@ export const compendium = [
         name: "Bernd",
         role: "Sales, until his last day",
         summary: "The colleague who shows how far this building will let someone fall before it asks. In the end it was not far enough.",
-        seen: ["srv_bernd_1", "cof_milk_1", "cof_sugar_1", "sq_moral_bernd", "sq_bernd_schreibtisch"],
+        seen: ["srv_bernd_1", "cof_milk_1", "cof_sugar_1", "sq_moral_bernd"],
         notes: [
             { seen: "cof_milk_1",           text: "Went for the last of the long-life milk, the last of the sugar, the last of everything. In the kitchenette he was predictable." },
             { seen: "srv_bernd_1",          text: "Sat crying between the warm racks one day, with a bottle of whisky and the line that it was all gone. He was right; only the order was wrong." },
             { flag: "path_bernd_snitch",    text: "One anonymous call to HR is enough. Two minutes later security is carrying him out, and he is shouting something in Latin on the way." },
-            { seen: "sq_moral_bernd",       text: "Offered fifty euros in cash for deleting an email. The price of a conscience never embarrassed him, only the amount." },
-            { seen: "sq_bernd_schreibtisch", text: "His desk was cleared while his machine was still running. Two boxes, a hole punch, a mug with a football crest." },
-            { seen: "sq_bernd_schreibtisch", text: "The box with his personal things stands in the stores for eight months. Nobody ever collects it, and nobody throws it out either." }
+            { seen: "sq_moral_bernd",       text: "Offered fifty euros in cash for deleting an email. The price of a conscience never embarrassed him, only the amount." }
         ]
     },
     {
@@ -175,7 +173,7 @@ export const compendium = [
         id: "juergen",
         cat: "person",
         name: "Jürgen",
-        role: "Sales, third floor",
+        role: "Sales, first floor",
         summary: "Looks for company and reliably finds it in you. He means well, and that is precisely what makes it so hard.",
         seen: ["cof_juergen_1", "cof_juergen_2a", "cof_juergen_2b", "cof_juergen_2c", "sq_betting_pool", "mail_juergen_admin", "mail_allhands_lasagne_2"],
         notes: [
@@ -670,7 +668,7 @@ export const compendium = [
     {
         id: "raum_211",
         cat: "place",
-        name: "Room 2.11",
+        name: "Room 1.14",
         role: "Meeting room, free according to the bookings",
         summary: "A room that officially stands empty and is never empty. Whoever is sitting in here belongs — and that is proof enough for this building.",
         seen: ["sq_berater_1", "sq_berater_2", "sq_berater_3"],

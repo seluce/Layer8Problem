@@ -32,6 +32,11 @@ voice/trial/
 # the files the site plays, out of the repository with it.
 /music/
 
+# /ambience/ holds the provider's takes for the room textures (8.0,
+# tools/make-ambience.mjs) and their ledger. Anchored for the same reason:
+# docs/audio/ambience is what the site plays.
+/ambience/
+
 # The listening index is generated from the manifest and the rendered audio in
 # a second (`npm run voice:listen`). 3.2 MiB a language that would otherwise
 # change on every edited line.
@@ -42,3 +47,21 @@ voice/index.*.html
 # developer copies it in from their own SDK download (see README). The
 # desktop build packs it from here.
 steamworks_sdk/
+
+# koffi's native file for Windows, fetched by tools/koffi-win.mjs before the
+# Windows build.
+/build/koffi/
+
+# The pixel stage's local material (stage/). Its working plans are German and
+# internal, like the handover, so they stay out of the repository; so do the
+# frozen prototype the identity check holds the modules against, the pages
+# make_pages.py builds from it, pictures and scratch files.
+stage/PLAN.md
+stage/EIGENLEBEN.md
+stage/eigenleben/
+stage/prototype/
+stage/tools/identity/old_*.html
+stage/tools/identity/new_*.html
+stage/shots/
+stage/tools/work/
+__pycache__/

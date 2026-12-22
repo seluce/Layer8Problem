@@ -4,6 +4,7 @@ import { platform } from '../platform.js';
 import { PLAYER_CHAR, charDisplayName } from './chars.js';
 import { findEventById, itemNameValue, renderRecipe } from './recipe.js';
 import { drawIndex } from './draw_bag.js';
+import { GALA_HUB } from './engine_stage.js';
 
 /**
  * One coloured sentence for the morning screen's status line.
@@ -172,32 +173,38 @@ export const events = {
         // finished day. It keeps its place (emailPending) and asks again on
         // a timer every day restart clears. A notice is not such a window:
         // a mail still drops onto that.
-        if (this.windowOverTerminal()) {
+        // Looking around the building (engine_stage.stageWatch) is the same
+        // kind of away, though no window stands there.
+        if (this.windowOverTerminal() || this.state.stageWatching) {
             this.state.emailDelayTimer = setTimeout(() => this.triggerEmail(forcedId), this.MAIL_WAIT_MS);
             return;
         }
         // -------------------------------
 		
-		this.playAudio('email');
-        this.state.emailPending = false; 
+        this.state.emailPending = false;
+        if(!DB.emails) return;
 
-        if(!DB.emails) return; 
-        
+        // The story gate, which no mail asked before blockStory: a mail from
+        // a colleague who has been dismissed does not come, and neither does
+        // the reply he sends to an answer given before (a linked one). Chosen
+        // before the chime, so a mail that does not come is not announced.
         let email;
         if (forcedId) {
             email = DB.emails.find(e => e.id === forcedId);
+            if (email && !this.storyGateOpen(email)) email = null;
         } else {
             let availableEmails = DB.emails.filter(e => 
-                !this.state.usedEmails.has(e.id) && !e.linked
+                !this.state.usedEmails.has(e.id) && !e.linked && this.storyGateOpen(e)
             );
             if(availableEmails.length === 0) {
                 this.state.usedEmails.clear(); 
-                availableEmails = DB.emails.filter(e => !e.linked);
+                availableEmails = DB.emails.filter(e => !e.linked && this.storyGateOpen(e));
             }
             email = availableEmails[Math.floor(Math.random() * availableEmails.length)];
         }
 
         if (!email) return;
+        this.playAudio('email');
 
         // The first mail of a career gets a word of warning first, and opens
         // from its continuation - with the flag already set, that second pass
@@ -221,6 +228,7 @@ export const events = {
         // Everything the window shows comes from here; components/
         // EmailView.svelte does the rendering, including the countdown bar.
         this.state.email = email;
+        this.stageMail?.('arrive');
         // A fresh letter, unanswered. A window closed from outside (an
         // emergency, the end of the day) can leave the last outcome behind.
         this.state.emailOutcome = null;
@@ -394,8 +402,16 @@ export const events = {
      * Both are unsatisfiable outside a running week, so dated chain parts
      * are week-exclusive without any mode flag - and same-day follow-ups
      * with an age are excluded by definition.
+     *
+     * blockStory is the other way round: once that flag is set, the event
+     * never comes again. Bernd's scenes, mails and chat carry the flag of
+     * his dismissal, which until then could be followed by his complaint
+     * about the music. Only the pools whose draws ask this function for
+     * EVERY event may carry it (lint-data section 9); the mail draw asks
+     * since it does.
      */
     storyGateOpen: function(ev) {
+        if (ev.blockStory && this.state.storyFlags[ev.blockStory]) return false;
         if (ev.reqStory && !this.state.storyFlags[ev.reqStory]) return false;
         if (ev.reqStoryAge != null) {
             const set = this.state.storyFlags[ev.reqStory];
@@ -585,6 +601,7 @@ export const events = {
         // otherwise answer it twice.
         if (!this.state.isEmailOpen || this.state.emailOutcome) return;
         // -------------------------
+        this.stageMail?.(timeout ? 'expire' : 'answer');
 
         this.markDayStarted();
         // ---------------------------------------------
@@ -752,6 +769,7 @@ export const events = {
     closeEmail: function(byTimer = false) {
         const outcome = this.state.emailOutcome;
         if (!this.state.isEmailOpen || !outcome) return;
+        this.stageMail?.('close');
 
         if (!byTimer) this.playAudio('ui');
         if (this.state.emailTimer) clearTimeout(this.state.emailTimer);
@@ -957,6 +975,7 @@ export const events = {
         this.state.emailPending = false;
         
         // Force the modal shut if it was mid-open
+        if (this.state.isEmailOpen) this.stageMail?.('close');
         const emailModal = document.getElementById('email-modal');
         if (emailModal) {
             this.hideOverlay(emailModal);
@@ -1001,6 +1020,7 @@ export const events = {
         //    notes trigger on boss ids and could never light up.
         this.state.currentEventId = boss.id;
         this.state.currentEventType = 'boss';
+        this.stageOpen?.(boss, 'boss');
         this.recordSeen('event', boss.id);
 
 		// ---> Boss music <---
@@ -1060,6 +1080,7 @@ export const events = {
     },
 
     resolveBossFail: function(failData) {
+        this.stagePick?.({ fail: true });
         this.resolveTerminal(failData, 'boss',
             this.state.currentEventId ? { ref: { i: this.state.currentEventId, path: ['fail', 'r'] } } : null);
     },
@@ -1106,6 +1127,8 @@ export const events = {
             this.state.currentEventType = 'sidequest';   // the pool it came from
             this.updatePresence('sidequest');
             this.applyPassiveItems(ev.char);
+            // The pixel stage shows Müller with the phone, and who is writing.
+            this.stageOpen?.(ev, 'sidequest');
 
             // Show the notification
             this.state.phone.notification = true;
@@ -1147,6 +1170,8 @@ export const events = {
         this.disableButtons(true);
         this.recordSeen('event', ev.id);
         this.applyPassiveItems(ev.char);
+        // The pixel stage cuts to the scene's place (engine_stage.js).
+        this.stageOpen?.(ev, type);
 
 
 
@@ -1370,6 +1395,8 @@ export const events = {
         // Which door was taken, for the draw's second stage. terminal.event
         // carries the options actually on screen, a chain node's as much as
         // a plain event's, so one line covers both.
+        // The pixel stage puts that option's faces on (engine_stage.js).
+        if (located) this.stagePick?.({ index });
         if (located) {
             this.recordOption(this.state.currentEventId,
                               ev.isChain ? this.state.currentChainNode : null,
@@ -1413,6 +1440,7 @@ export const events = {
 
         // Case 1: another node
         if (ev.nodes && ev.nodes[nextId]) {
+            this.stageNode?.(nextId);
             this.renderChainNode(nextId);
             return;
         }
@@ -1420,6 +1448,8 @@ export const events = {
         // Case 2: a result, ending the chain
         if (ev.results && ev.results[nextId]) {
             const res = ev.results[nextId];
+            // a chain ends in a named result; the stage's faces go by it
+            this.stagePick?.({ result: nextId });
             // A result names its text `txt`; the effects carry the same letters
             // as an option. It used to accept min/fl/al/cr as second names as
             // well - an alias kept for events that have long since gone, and
@@ -1666,7 +1696,7 @@ export const events = {
         }
         
         // --- COUNT PARTY PROGRESS ---
-        if (this.state.isPartyMode && type === 'party' && next === 'party_hub') {
+        if (this.state.isPartyMode && type === 'party' && next === GALA_HUB) {
             this.state.partyProgress++;
         }
         
@@ -1726,6 +1756,8 @@ export const events = {
                 }
             }
         }
+
+        this.stageAnswer?.(opt);
 
         this.setTerminalResult(recipe ?? { msg: String(res ?? '') },
                                m, l, finalA, finalB, btnAction, btnKey, btnColor,
@@ -1832,6 +1864,46 @@ export const events = {
         this.log({ ref: { p: 'special', path: ['leet', pick] } }, "text-cyan-400 italic");
     },
 
+    /** Draws a morning's mood out of its bags. */
+    drawMood: function(forceEffect = null) {
+        // The CATEGORY by the real distribution, the
+        //    TEXT out of that category's own bag (see draw_bag.js).
+        //
+        //    Drawing an index into the whole list and taking its category
+        //    keeps the odds exactly where they were - a category's chance IS
+        //    its share of the 118 entries. One bag over all 118 would get the
+        //    odds right only across a full cycle of some twenty-four weeks,
+        //    and would guarantee a late stretch with no quiet morning left in
+        //    it at all, because the 60 quiet entries would be used up. 63 of
+        //    the 118 never appeared in twenty weeks before this.
+        let effect = forceEffect;                 // test path, see the comment above
+        if (effect && !DB.moods.some(m => m.effect === effect)) {
+            const known = [...new Set(DB.moods.map(m => m.effect))].join(', ');
+            console.warn(`Unknown morning category "${effect}". Available: ${known}`);
+            effect = null;
+        }
+        if (!effect) effect = DB.moods[Math.floor(Math.random() * DB.moods.length)].effect;
+
+        const group = DB.moods.filter(m => m.effect === effect);
+        let mood = group[drawIndex('mood_' + effect, group.length)];
+        // An immediate repeat can now only happen at a bag's boundary; one
+        // further draw settles it.
+        if (group.length > 1 && mood.id === this.state.lastMoodId) {
+            mood = group[drawIndex('mood_' + effect, group.length)];
+        }
+        return mood;
+    },
+
+    /** The id of the mood the coming morning will have, drawn early: the pixel
+     *  stage has Müller on his way in while the boot lines still run, and what
+     *  he comes with goes with the text (stage/src/sim/coming.js). The morning
+     *  screen takes this one then. The tutorial's day has no morning. */
+    comingMood: function() {
+        if (this.lesson?.isActive || !DB.moods?.length) return null;
+        this.state.nextMoodId ??= this.drawMood().id;
+        return this.state.nextMoodId;
+    },
+
     /**
      * A point on the day's curve.
      *
@@ -1874,32 +1946,16 @@ export const events = {
         this.disableButtons(false);
         this.state.activeEvent = false;
 
-        // 1. Draw the morning mood: the CATEGORY by the real distribution, the
-        //    TEXT out of that category's own bag (see draw_bag.js).
-        //
-        //    Drawing an index into the whole list and taking its category
-        //    keeps the odds exactly where they were - a category's chance IS
-        //    its share of the 118 entries. One bag over all 118 would get the
-        //    odds right only across a full cycle of some twenty-four weeks,
-        //    and would guarantee a late stretch with no quiet morning left in
-        //    it at all, because the 60 quiet entries would be used up. 63 of
-        //    the 118 never appeared in twenty weeks before this.
-        let effect = forceEffect;                 // test path, see the comment above
-        if (effect && !DB.moods.some(m => m.effect === effect)) {
-            const known = [...new Set(DB.moods.map(m => m.effect))].join(', ');
-            console.warn(`Unknown morning category "${effect}". Available: ${known}`);
-            effect = null;
-        }
-        if (!effect) effect = DB.moods[Math.floor(Math.random() * DB.moods.length)].effect;
-
-        const group = DB.moods.filter(m => m.effect === effect);
-        let mood = group[drawIndex('mood_' + effect, group.length)];
-        // An immediate repeat can now only happen at a bag's boundary; one
-        // further draw settles it.
-        if (group.length > 1 && mood.id === this.state.lastMoodId) {
-            mood = group[drawIndex('mood_' + effect, group.length)];
-        }
-        this.state.lastMoodId = mood.id; // remembered for next time
+        // 1. The morning's mood: the one the pixel stage already brought him
+        //    in with (comingMood), or drawn here.
+        const drawn = forceEffect ? null : DB.moods.find(m => m.id === this.state.nextMoodId);
+        const mood = drawn ?? this.drawMood(forceEffect);
+        this.state.lastMoodId = this.state.nextMoodId = mood.id; // remembered for next time
+        // The pixel stage starts its day here, at 7:30, with this morning's
+        // mood for its weather (engine_stage.js) - unless it began with the
+        // boot lines. Only then is the mood used up.
+        this.stageNewDay?.();
+        this.state.nextMoodId = null;
         
         // 2. Apply the mechanics safely
         let statHtml = null;
@@ -2228,6 +2284,7 @@ export const events = {
                 this.closePhone();
                 this.state.activeEvent = false;
                 this.disableButtons(false);
+                this.stageFollow?.('idle');
             }, 2000);
             return;
         }
@@ -2235,6 +2292,8 @@ export const events = {
         // FALL A: STORY ENDE (Result)
         if (ev.results && ev.results[nextId]) {
             let res = ev.results[nextId];
+            this.stagePick?.({ result: nextId });
+            this.stageAnswer?.(res);
 
             // The authored removal, finally applied - and BEFORE the loot, so
             // the freed slot is there for it. res.rem was never read anywhere:
@@ -2287,7 +2346,8 @@ export const events = {
         
         // --- Fast chat handling, case A ---
             let typingTime = this.state.fastChat ? 0 : 1500;
-            let readTime = this.state.fastChat ? 3000 : 4500;
+            // Where the picture plays this outcome, the chat waits for it.
+            let readTime = Math.max(this.state.fastChat ? 3000 : 4500, this.stageHolds?.() ?? 0);
             let loadingId = null;   // set when the typing bubble is shown
 
             // Only render when fast chat is off
@@ -2322,6 +2382,9 @@ export const events = {
                     } else {
                         this.state.activeEvent = false;
                         this.disableButtons(false);
+                        // The terminal was idle behind the chat all along, so
+                        // nothing else tells the stage that this is over.
+                        this.stageFollow?.('idle');
                         this.checkRandomEmail(); 
                     }
                 }, readTime); 
@@ -2330,7 +2393,7 @@ export const events = {
         }
         // CASE B: the conversation continues
         else if (ev.nodes[nextId]) {
-            
+            this.stageNode?.(nextId);
             let loadingId = null;   // set when the typing bubble is shown
             
             // --- Fast chat handling, case B ---

@@ -34,6 +34,6 @@ contextBridge.exposeInMainWorld('desktopBridge', Object.freeze({
     leaderboardEntries: (board, scope) => ipcRenderer.invoke('steam-leaderboard-entries', { board, scope }),
 
     // The window
-    toggleFullscreen:   () => ipcRenderer.send('toggle-fullscreen'),
+    windowMode:         (want) => ipcRenderer.invoke('window-mode', want ? String(want) : null),
     openExternal:       (url) => ipcRenderer.send('open-external-browser', String(url)),
 }));

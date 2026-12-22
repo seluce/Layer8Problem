@@ -8,6 +8,7 @@ import { WEEK_DIFFS, dayName } from './engine_week.js';
 import { BOARD_NAMES, LEVELS } from './leaderboard.js';
 import { recipeKey, renderRecipe } from './recipe.js';
 import { drawIndex } from './draw_bag.js';
+import { NEWS_MAX_MS } from './ticker.js';
 import { REPORT_FORM } from './report_form.js';
 
 // Maximum number of lines kept in the activity log. A whole day, since the end
@@ -213,6 +214,8 @@ export const ui = {
     // --- NEWS TICKER ---
     checkForNews: function() {
         if (this.state.activeNews !== null) return;
+        // GlobalCorp FM's words stand in the same line (RadioLine.svelte)
+        if (this.state.fmOnAir && this.state.fmCaptions) return;
         
         if (typeof DB === 'undefined' || !DB.newsTicker) return;
 
@@ -233,30 +236,23 @@ export const ui = {
         }
     },
 
-    // How long a ticker takes to cross the screen.
-    //
-    // It used to be a flat 30 seconds regardless of length, so the longest
-    // headline (386 characters) scrolled almost twice as fast as the shortest
-    // (206) — exactly backwards for reading. Scaling with the text keeps the
-    // speed constant instead.
-    //
-    // Both the animation and the timeout that clears the news read this, so
-    // they cannot drift apart.
-    newsDuration: function(text) {
-        const BASE_MS = 7000;        // time to traverse the empty panel
-        const MS_PER_CHAR = 95;      // roughly 6px per character at 65px/s
-        return BASE_MS + (text?.length ?? 0) * MS_PER_CHAR;
-    },
-
-    // The header line is components/TerminalHeader.svelte; this only decides
-    // how long a news item stays before the version number returns.
+    // The header line is components/TerminalHeader.svelte, and it measures and
+    // runs the headline itself (ticker.js); at the end of the run it calls
+    // endNews(). The clock started here is only the net under it, for a
+    // headline nothing on screen has run to its end.
     renderHeader: function() {
         if (this.state.activeNews === null) return;
 
         if (this.state.newsTimer) clearTimeout(this.state.newsTimer);
         this.state.newsTimer = setTimeout(() => {
             this.state.activeNews = null;
-        }, this.newsDuration(renderRecipe(this.state.activeNews)));
+        }, NEWS_MAX_MS);
+    },
+
+    endNews: function() {
+        clearTimeout(this.state.newsTimer);
+        this.state.newsTimer = null;
+        this.state.activeNews = null;
     },
 
     updateUI: function() {
@@ -296,30 +292,7 @@ export const ui = {
         // Clock, stat bars, ticket counter and the phone's standby clock are
         // all rendered by components and update themselves from $state.
 		
-		// --- DRUNK EFFECT RENDERING ---
-        let blurVal = 0;
-        
-        if (this.state.drunkEndTime > this.state.time) {
-            const remaining = this.state.drunkEndTime - this.state.time;
-            // 3px when the drinking is over (drunkEndTime sits an hour past
-            // it), fading to 0 over that hour of game time
-            blurVal = Math.max(0, (remaining / 60) * 3);
-        }
-
-        // Elements that get blurred
-        const blurTargets = ['terminal', 'smartphone', 'email-modal'];
-
-        blurTargets.forEach(id => {
-            const el = document.getElementById(id);
-            if (el) {
-                if (blurVal > 0.1) { // small tolerance avoids pointless work
-                    el.style.filter = `blur(${blurVal}px)`;
-                    el.style.transition = "filter 1s ease";
-                } else {
-                    el.style.filter = 'none';
-                }
-            }
-        });
+        this.drunkBlur();
 
         // --- INVENTORY UPDATE (full view and mini slots) ---
         
@@ -329,6 +302,39 @@ export const ui = {
         this.checkAchievements();
         this.checkEndConditions();
         this.updatePhoneVisibility();
+        this.stageValues?.();
+    },
+
+    /**
+     * How drunk Müller is after the whisky with Bernd or the rum cake:
+     * drunkEndTime sits an hour past the drinking, and this falls from 1 to 0
+     * over that hour of game time.
+     */
+    drunkLevel: function() {
+        const left = this.state.drunkEndTime - this.state.time;
+        return left > 0 ? left / 60 : 0;
+    },
+
+    /**
+     * The classic look blurs the terminal, the phone and the mail, 3px when
+     * the drinking is over and less with every minute after: the only place
+     * being drunk could show. The pixel look keeps the
+     * words sharp - the narrator reads them anyway - and makes the picture
+     * drunk instead (stage/src/render/drunk.js, told by stageValues), so a
+     * change of look calls this too.
+     */
+    drunkBlur: function() {
+        const blurVal = this.state.stageLive ? 0 : this.drunkLevel() * 3;
+        for (const id of ['terminal', 'smartphone', 'email-modal']) {
+            const el = document.getElementById(id);
+            if (!el?.style) continue;
+            if (blurVal > 0.1) { // small tolerance avoids pointless work
+                el.style.filter = `blur(${blurVal}px)`;
+                el.style.transition = "filter 1s ease";
+            } else {
+                el.style.filter = 'none';
+            }
+        }
     },
     
     // --- VISUAL FEEDBACK: item flies into the backpack ---
@@ -346,9 +352,11 @@ export const ui = {
         const targetX = targetRect.left + (targetRect.width / 2);
         const targetY = targetRect.top + (targetRect.height / 2);
 
-        // Start point, roughly 60px above the backpack
+        // Start point, roughly 60px above the backpack - or below it in the
+        // pixel look, where the backpack stands at the window's top edge.
+        const drop = this.state.stageLive ? -60 : 60;
         const startX = targetX;
-        const startY = targetY - 60;
+        const startY = targetY - drop;
 
         // 2. Create the ghost image
         const ghost = document.createElement('img');
@@ -371,7 +379,7 @@ export const ui = {
         setTimeout(() => {
             // Drops 60px onto the button while shrinking and fading out
             ghost.style.opacity = '0'; 
-            ghost.style.transform = `translateY(60px) scale(0.1)`;
+            ghost.style.transform = `translateY(${drop}px) scale(0.1)`;
         }, 10);
 
         // 4. Clean up and bump the backpack icon.
@@ -520,6 +528,8 @@ export const ui = {
         // absence is how every other screen stops the voice: idle, morning,
         // boot. See engine_voice.narrate().
         this.showTerminal();
+        // And the one place the pixel stage learns that the player went on.
+        this.stageFollow?.(extra?.mode);
         this.narrate(extra?.speak ?? null, extra?.kind ?? (extra?.mode === 'morning' ? 'morning' : 'events'));
     },
 
@@ -945,7 +955,7 @@ export const ui = {
      * either - so Escape fell through to the bottom and opened the settings on
      * top of the picker, the same way it did for the knowledge modal.
      */
-    STARTUP_OVERLAYS: ['intro-modal', 'resume-modal', 'difficulty-modal', 'week-modal'],
+    STARTUP_OVERLAYS: ['intro-modal', 'look-modal', 'resume-modal', 'difficulty-modal', 'week-modal'],
 
     isStartupOverlayOpen: function() {
         return this.STARTUP_OVERLAYS.some(id => this.isOverlayOpen(id));
@@ -1471,6 +1481,7 @@ export const ui = {
 
         const target = document.getElementById(elementId);
         if (!target) return;
+        if (this.state.stageLive) return this.showFloatingSign(target, value);
 
         // 1. Create the element (prefixed with + or -)
         const floatEl = document.createElement('div');
@@ -1525,6 +1536,27 @@ export const ui = {
         }, 3000);
     },
     
+    /**
+     * The same number in the pixel look: a small sign hanging from the box of
+     * the bars, under the bar it belongs to. It is a child of that box, not
+     * of the page - measured off the window it hung in the middle of the
+     * picture, and a jolt of the page took it along. A second one for the
+     * same bar hangs below the first.
+     */
+    showFloatingSign: function(target, value) {
+        const stat = target.closest('.px-stat'), box = stat?.parentElement;
+        if (!box) return;
+        const above = box.querySelectorAll(`.px-float[data-of="${target.id}"]`).length;
+        const sign = document.createElement('span');
+        sign.className = 'px-float';
+        sign.dataset.of = target.id;
+        sign.textContent = this.state.blindStats ? '?' : `${value > 0 ? '+' : ''}${value}`;
+        sign.style.left = `${stat.offsetLeft + stat.offsetWidth / 2}px`;
+        sign.style.setProperty('--px-below', above);
+        box.appendChild(sign);
+        setTimeout(() => sign.remove(), 3000);
+    },
+
     /**
      * A decision landed hard - say so, on every channel the player left on.
      *
@@ -1874,10 +1906,21 @@ export const ui = {
         platform.openExternal(url);
     },
 
-    // Fullscreen is handled by the shell. In a browser the user has F11,
-    // so the button that calls this is hidden there anyway.
+    // Full screen and the window's size are the shell's (electron/window.cjs).
+    // In a browser the player has F11, so the button that calls this is hidden
+    // there, and the row in the display settings never appears: without a
+    // shell there are no sizes to offer.
     toggleFullscreen: function() {
-        platform.fullscreen();
+        return this.setWindowMode('toggle');
+    },
+
+    /** 'full', 'window', a size, 'toggle' - or nothing, to read how it stands. */
+    setWindowMode: async function(want) {
+        const got = await platform.windowMode(want);
+        if (!got) return;
+        this.state.windowMode = got.mode;
+        this.state.windowSizes = got.sizes;
+        this.state.windowScreen = got.screen;
     },
 
     // Contents are rendered by components/GlobalStatsView.svelte. `from` is
@@ -2065,6 +2108,12 @@ export const ui = {
 
         this.dressResetButtons();
 
+        // The version, at the menu's foot: the pixel look has no line above
+        // the terminal to carry it, and here somebody writing a bug report
+        // looks for it.
+        const version = document.getElementById('menu-version');
+        if (version) version.textContent = `TicketSystem ${this.VERSION}`;
+
         // The first tile goes back to where the menu was opened from: the
         // desk during a day, the start screen before one. "Back to work"
         // over the start screen would promise a desk that is not there.
@@ -2135,6 +2184,8 @@ export const ui = {
     toggleShake: function(isOn) {
         this.state.screenShake = isOn;
         localStorage.setItem(KEYS.screenShake, isOn);
+        // the drunk picture of the pixel look sways only with it on
+        this.stageValues?.();
     },
     
     toggleOneClick: function(isOn) {
@@ -2212,6 +2263,10 @@ export const ui = {
         this.toggleShake(true);
         this.toggleFastChat(false);
         this.toggleScanlines(true);
+        // Not remembered: the default decides again, released or not.
+        this.toggleStage(this.stageDefault(), false);
+        this.setStageDetail('full');
+        this.setWindowMode('full');
 
         // Gameplay. The week's preset was on the page and not in here until
         // the settings were rebuilt into tabs - a reset left it standing.
@@ -2237,6 +2292,7 @@ export const ui = {
         this.setNarrationRate(DEFAULT_NARRATION_RATE);
         for (const kind of Object.keys(DEFAULT_NARRATION_KINDS)) this.setNarrationKind(kind, DEFAULT_NARRATION_KINDS[kind]);
         this.toggleRadio(true);
+        this.toggleRadioCaptions(true);
 
         // Keyboard: bindings and the key cap hints
         this.resetKeybinds();

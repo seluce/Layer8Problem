@@ -10,10 +10,12 @@ import { voice } from './engine/engine_voice.js';
 import { radio } from './engine/engine_radio.js';
 import { week } from './engine/engine_week.js';
 import { scores } from './engine/engine_scores.js';
+import { stage } from './engine/engine_stage.js';
+import { ambience } from './engine/engine_ambience.js';
 import { switchLanguage, language, onLanguageChange, t } from './i18n/i18n.svelte.js';
 
 const engine = {
-    VERSION: "v7.2.2",
+    VERSION: "v8.0.0",
 
     // 1. Attach the mutable game state
     state: state,
@@ -32,6 +34,8 @@ const engine = {
     ...radio,
     ...week,
     ...scores,
+    ...stage,
+    ...ambience,
 
     // 3. Language. Not a module of its own: these two are all the rest of the
     //    game needs, and the shell reaches them through src/actions.js.
@@ -71,6 +75,8 @@ onLanguageChange(() => {
     engine.hushNarration();
     // And the radio: its spot is a recording in the old language too.
     engine.cutRadio();
+    // The pixel stage's signs and names.
+    engine.stageLanguage();
     engine.relocaliseScene();
     engine.dressResetButtons();
     // Painted straight into the DOM with no repaint path of its own, and its
@@ -183,6 +189,11 @@ document.addEventListener('keydown', (event) => {
         return;
     }
 
+    // An open dropdown has the keyboard to itself: Escape shuts the list, not
+    // the menu around it. Its entries are elements of the page since the list
+    // is drawn by us (src/app.css), so their keys come through here.
+    if (event.target.tagName === 'OPTION') return;
+
     // Ignore keystrokes inside form fields
     if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') return;
 
@@ -262,7 +273,10 @@ document.addEventListener('keydown', (event) => {
         // tiles first: one level up, the way it leads from the statistics or
         // the leaderboard back into the menu. It used to close the whole menu
         // from a page, and from a window opened on that page it went back.
-        if (isVisible('settings-modal')) {
+        if (!isVisible('settings-modal') && engine.state.stageWatching) {
+            // Looking around the building: Escape is back to work.
+            engine.stageWatch(null);
+        } else if (isVisible('settings-modal')) {
             if (engine.menuPage() !== 'menu-main-view') engine.showMenuPage('menu-main-view');
             else engine.closeSettings();
         } else {
@@ -417,8 +431,10 @@ document.addEventListener('keydown', (event) => {
     // Only while no event, no open mail and no window is up. The scroll lock
     // alone did not say so: the noticeboard opens without it, and Q started a
     // coffee break behind the board.
+    // Nor while the player looks around the building: the four signs are off
+    // the screen then, and the way back is Escape or its button.
     if (!engine.state.activeEvent && !engine.state.isEmailOpen && !document.body.classList.contains('overflow-hidden')
-        && !engine.windowOverTerminal()) {
+        && !engine.windowOverTerminal() && !engine.state.stageWatching) {
         // preventDefault spelled out rather than wrapped: i18n.test.mjs reads
         // the four trigger() calls out of this file to hold the friends-list
         // activities against PRESENCE_TYPES, and a wrapper hides them from it.

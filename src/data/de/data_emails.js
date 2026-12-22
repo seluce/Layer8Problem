@@ -329,9 +329,9 @@ export const emails = [
 		sender: "Dr. Wichtig",
 		senderId: "boss",
 		subj: "WG: (Kein Betreff)",
-		body: "Müller,\n\ndanke für die Weiterleitung.\n\nSagen Sie Wuttke, er soll Paprika reinmachen, sonst schmeckt das nicht. Und wenn er schon kocht, soll er mir eine Portion in den 4. Stock bringen.\n\n(Sie kriegen nichts, Verräter mag niemand.)",
+		body: "Müller,\n\ndanke für die Weiterleitung.\n\nSagen Sie Wuttke, er soll Paprika reinmachen, sonst schmeckt das nicht. Und wenn er schon kocht, soll er mir eine Portion in den 5. Stock bringen.\n\n(Sie kriegen nichts, Verräter mag niemand.)",
 		opts: [
-			{ t: "Na toll...", r: "Wuttke kocht am Wochenende für den 4. Stock, der Chef lobt öffentlich die 'gelebte Firmenkultur'. Dein Name fällt in der ganzen Geschichte kein einziges Mal. Du warst nur der Postbote des Schicksals.", m: 2, l: 0, a: 15, b: 0 },
+			{ t: "Na toll...", r: "Wuttke kocht am Wochenende für den 5. Stock, der Chef lobt öffentlich die 'gelebte Firmenkultur'. Dein Name fällt in der ganzen Geschichte kein einziges Mal. Du warst nur der Postbote des Schicksals.", m: 2, l: 0, a: 15, b: 0 },
 			{ t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
 		]
 	},
@@ -419,6 +419,7 @@ export const emails = [
 	},
 	{ 
 		id: "mail_chain_letter",
+		blockStory: "path_bernd_snitch",
 		sender: "Bernd (Vertrieb)", 
 		senderId: "bernd_sales",
 		subj: "FWD: FWD: Unbedingt lesen sonst Unglück!!!",
@@ -613,6 +614,7 @@ export const emails = [
     },
     {
         id: "mail_noise_1",
+        blockStory: "path_bernd_snitch",
         sender: "Bernd (Vertrieb)",
         senderId: "bernd_sales",
         subj: "Deine Musik...",
@@ -625,6 +627,7 @@ export const emails = [
     },
     {
         id: "mail_noise_2",
+        blockStory: "path_bernd_snitch",
         linked: true,
         sender: "Bernd (Vertrieb)",
         senderId: "bernd_sales",
@@ -909,6 +912,7 @@ export const emails = [
     },
     {
         id: "mail_video_2",
+        blockStory: "path_bernd_snitch",
         linked: true,
         sender: "Bernd (Vertrieb)",
         senderId: "bernd_sales",
@@ -1183,6 +1187,7 @@ export const emails = [
 
     {
         id: "mail_lights_1",
+        blockStory: "path_bernd_snitch",
         sender: "Smart Office App",
         senderId: "smart_office_app",
         subj: "Lichtsteuerung: Beta Test",
@@ -1201,12 +1206,13 @@ export const emails = [
         subj: "AUGENKREBS",
         body: "Wer macht hier Party?! Ich versuche zu telefonieren! Schalten Sie das sofort aus, oder ich schalte SIE aus!",
         opts: [
-            { t: "Sorry, Finger abgerutscht.", r: "Du stellst auf Neutralweiß zurück, bevor der Chef die Treppe geschafft hat. Als er ankommt, blinzelt er misstrauisch in völlig unauffälliges Bürolicht. Beweislage: dünn. Sein Blick: lang.", m: 2, l: 0, a: 10, b: 0 },
+            { t: "Sorry, Finger abgerutscht.", r: "Du stellst auf Neutralweiß zurück, bevor der Chef aus dem Aufzug ist. Als er ankommt, blinzelt er misstrauisch in völlig unauffälliges Bürolicht. Beweislage: dünn. Sein Blick: lang.", m: 2, l: 0, a: 10, b: 0 },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
     {
         id: "mail_lights_dark",
+        blockStory: "path_bernd_snitch",
         linked: true,
         sender: "Bernd (Vertrieb)",
         senderId: "bernd_sales",
@@ -1267,6 +1273,7 @@ export const emails = [
     },
     {
         id: "mail_coffee_decaf_2",
+        blockStory: "path_bernd_snitch",
         linked: true,
         sender: "Bernd (Vertrieb)",
         senderId: "bernd_sales",
@@ -1964,10 +1971,11 @@ export const emails = [
 
 {
     id: "mail_allhands_lasagne",
+    blockStory: "path_bernd_snitch",
     sender: "Bernd (Vertrieb)",
     senderId: "bernd_sales",
     subj: "WER hat meine Lasagne aus dem Kühlschrank genommen???",
-    body: "Liebe 'Kollegen',\n\nmeine Lasagne (BESCHRIFTET!) ist aus dem Kühlschrank verschwunden. Die Tupperdose war ein Geschenk meiner Mutter.\n\nIch erwarte Aufklärung.\n\n- Bernd (2. OG)\n\n[An: Alle. Es liegen bereits 23 Antworten an alle vor.]",
+    body: "Liebe 'Kollegen',\n\nmeine Lasagne (BESCHRIFTET!) ist aus dem Kühlschrank verschwunden. Die Tupperdose war ein Geschenk meiner Mutter.\n\nIch erwarte Aufklärung.\n\n- Bernd (1. OG)\n\n[An: Alle. Es liegen bereits 23 Antworten an alle vor.]",
     opts: [
         {
             t: "Die 23 Antworten genüsslich lesen",
@@ -1990,11 +1998,12 @@ export const emails = [
 },
 {
     id: "mail_allhands_lasagne_2",
+    blockStory: "path_bernd_snitch",
     linked: true,
     sender: "Jürgen (Vertrieb)",
     senderId: "juergen_sales",
     subj: "Re: WER hat meine Lasagne... (PRIVAT)",
-    body: "Herr Müller,\n\nkurze private Nachfrage unter uns: Diese 'Küchen-Logs'... was genau loggen die? Und seit wann?\n\nRein interessehalber.\n\n- Jürgen (3. OG)",
+    body: "Herr Müller,\n\nkurze private Nachfrage unter uns: Diese 'Küchen-Logs'... was genau loggen die? Und seit wann?\n\nRein interessehalber.\n\n- Jürgen (1. OG)",
     opts: [
         {
             t: "'Jürgen. Wir beide wissen es.'",

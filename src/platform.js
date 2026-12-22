@@ -44,8 +44,13 @@ export const platform = {
      */
     presence: (token) => {},
 
-    /** Toggles fullscreen. The browser handles this natively, so it is a no-op here. */
-    fullscreen: () => {},
+    /**
+     * Full screen or a window of a fixed size: `want` is 'full', a size such
+     * as '1280x720', or 'toggle', and nothing at all only asks. Resolves to
+     * { mode, sizes }, the choice and what the screen has room for - or null
+     * in a browser, whose window is not the game's to set.
+     */
+    windowMode: async (want) => null,
 
     /** Closes the game window. Not possible from a browser tab. */
     quit: () => {},

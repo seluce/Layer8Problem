@@ -664,7 +664,7 @@ export const sidequests = [
             { 
                 t: "Throw them out of the window", 
                 m: 5, l: 0, a: -5, b: 20, 
-                r: "You frisbee the things out of the fourth floor one by one. Down below the security service complains about 'toxic rain'. The air is clean, though." 
+                r: "You frisbee the things out of the second floor one by one. Down below the security service complains about 'toxic rain'. The air is clean, though." 
             }
         ]
     },
@@ -1226,7 +1226,7 @@ export const sidequests = [
         id: "sq_package_help",
         kind: "text",
         title: "The Heavy Box",
-        text: "The new intern is nearly collapsing under an enormous parcel. 'Phew... this has to go to Marketing on the fourth floor... could you...?' She is already shaking, and the parcel is close to slipping out of her hands.",
+        text: "The new intern is nearly collapsing under an enormous parcel. 'Phew... this has to go to Marketing on the first floor... could you...?' She is already shaking, and the parcel is close to slipping out of her hands.",
         opts: [
             { 
                 t: "Shout 'Yes you can!'", 
@@ -1238,7 +1238,7 @@ export const sidequests = [
                 next: "path_package_helped", 
                 rep: { "Chantal": -10 },
                 m: 15, l: -20, a: 25, b: -10, 
-                r: "You heave the thing up. Oof. Concrete? You lug it, sweating, up to the fourth floor. Chantal from Marketing flings the door open: 'WHAT IS THIS?! I cancelled that! Take it straight back, you idiot!' BANG. Door shut. Your neck swells with rage." 
+                r: "You heave the thing up. Oof. Concrete? You lug it, sweating, down the stairs to the first floor. Chantal from Marketing flings the door open: 'WHAT IS THIS?! I cancelled that! Take it straight back, you idiot!' BANG. Door shut. Your neck swells with rage." 
             }
         ]
     },
@@ -3015,7 +3015,7 @@ export const sidequests = [
                 next: "path_intern_choc", 
                 rep: { "Kevin": 15 },
                 m: 10, l: 0, a: -10, b: 0, 
-                r: "You press the chocolate into his hand. The chewing calms him at once and he stops crying." 
+                r: "You press the chocolate into his hand. The chewing calms him at once and he stops crying. Kevin is leaning on the banister above and has seen all of it. As you pass him, he holds the door open for you without a word." 
             },
             { 
                 t: "Reach deep into the bag of tricks for a recovery", 
@@ -3356,7 +3356,7 @@ export const sidequests = [
         id: "sq_workout_1",
         kind: "text",
         title: "Exorcism in the Office",
-        text: "You are on an errand on the third floor. When you look into the marketing office, your blood runs cold. Half the department is lying on the floor, twitching wildly, eyes rolled back, groaning loudly. It looks like a major medical emergency or a collective summoning of demons!",
+        text: "You are on an errand on the first floor. When you look into the marketing office, your blood runs cold. Half the department is lying on the floor, twitching wildly, eyes rolled back, groaning loudly. It looks like a major medical emergency or a collective summoning of demons!",
         opts: [
             { 
                 t: "Call an ambulance in a panic", 
@@ -3917,6 +3917,7 @@ export const sidequests = [
     },
     { 
         id: "sq_moral_bernd", 
+        blockStory: "path_bernd_snitch",
         kind: "phone", 
         appName: "Teams", 
         title: "Bernd (Sales)", 
@@ -4686,7 +4687,7 @@ export const sidequests = [
         startNode: "root", 
         nodes: { 
             "root": { 
-                text: "[Image received: Gabi with a cocktail at the lake] Gabi: 'Do you think I can put this in my story or will the boss see it? I am supposed to be off sick today 🤫'", 
+                text: "[Image received: Gabi with a cocktail at the lake] Gabi: 'Do you think I can put this in my story or will the boss see it? I went home sick earlier 🤫'", 
                 opts: [ 
                     { t: "Go on, post it! The boss cannot even spell Insta.", next: "encourage" }, 
                     { t: "Are you mad? Do not do that, it means summary dismissal.", next: "warn" }, 
@@ -6804,7 +6805,7 @@ export const sidequests = [
     kind: "text",
     char: "Chantal",
     title: "The Mindfulness Corner",
-    text: "Something is taking shape in the second-floor corridor: Chantal is draping a string of fairy lights round an armchair, with a sign ('MINDFULNESS CORNER - here you may simply BE') and a scented candle. The fairy lights draw their power from a socket in the opened network cabinet. The floor switch next to it is off. Half the floor is offline. Chantal beams: 'Lovely, isn't it?'",
+    text: "Something is taking shape in the third-floor corridor: Chantal is draping a string of fairy lights round an armchair, with a sign ('MINDFULNESS CORNER - here you may simply BE') and a scented candle. The fairy lights draw their power from a socket in the opened network cabinet. The floor switch next to it is off. Half the floor is offline. Chantal beams: 'Lovely, isn't it?'",
     opts: [
         {
             t: "Switch back in, fairy lights out",
@@ -6865,7 +6866,7 @@ export const sidequests = [
         {
             t: "Put up an official charging station",
             m: 20, l: -10, a: 5, b: -5,
-            r: "You obtain an extension lead on its own circuit, mount it OPPOSITE the network cabinet and label it: 'Charging Point, Second Floor'. The devices move over voluntarily. People follow infrastructure the way water follows a slope. You only have to build the slope properly."
+            r: "You obtain an extension lead on its own circuit, mount it OPPOSITE the network cabinet and label it: 'Charging Point, Third Floor'. The devices move over voluntarily. People follow infrastructure the way water follows a slope. You only have to build the slope properly."
         },
         {
             t: "Confiscate the lava lamp",
@@ -7634,7 +7635,7 @@ export const sidequests = [
         reqStory: "path_bernd_rechner",
         kind: "text",
         title: "A Desk Is Cleared",
-        text: "In Sales the new colleague is standing at Bernd's old desk. Two boxes, a hole punch, a coffee mug with a football crest, a photograph.\n\n'I am supposed to tidy up here. But the machine is on, and there are all sorts of files on it that are not mine.'",
+        text: "In Sales the new colleague is standing at Detlef's old desk. Two boxes, a hole punch, a coffee mug with a football crest, a photograph.\n\n'I am supposed to tidy up here. But the machine is on, and there are all sorts of files on it that are not mine.'",
         opts: [
             {
                 t: "Let him decide for himself",
@@ -7646,17 +7647,17 @@ export const sidequests = [
                 t: "Back the data up and rebuild the machine",
                 m: 45, l: -25, a: 5, b: -20,
                 rep: { "Frau Elster": 10, "Markus": 5 },
-                r: "You pull Bernd's files onto a network drive, document the process and rebuild the device cleanly. Half the afternoon has gone, and in return the workplace now belongs to somebody."
+                r: "You pull Detlef's files onto a network drive, document the process and rebuild the device cleanly. Half the afternoon has gone, and in return the workplace now belongs to somebody."
             },
             {
                 t: "Only swap the login over",
                 m: 20, l: -10, a: 0, b: -5,
-                r: "New account, old machine, old files. It is quick, it works, and in six months somebody will ask why Bernd's tax papers are sitting in a Sales folder."
+                r: "New account, old machine, old files. It is quick, it works, and in six months somebody will ask why Detlef's tax papers are sitting in a Sales folder."
             },
             {
                 t: "Set the box of personal things aside",
                 m: 15, l: -5, a: 5, b: -5,
-                r: "You pack the mug, the photograph and the hole punch into one of the boxes and write Bernd's name on it. The box then stands in the stores for eight months. It is never collected, and it is never thrown out either."
+                r: "You pack the mug, the photograph and the hole punch into one of the boxes and write Detlef's name on it. The box then stands in the stores for eight months. It is never collected, and it is never thrown out either."
             }
         ]
     },
@@ -7817,7 +7818,7 @@ export const sidequests = [
             t: "Hold the door. It will be fine.",
             m: 5, l: 5, a: 0, b: 5,
             next: "sq_berater_drin",
-            r: "'Many thanks.' He walks purposefully down the corridor, turns into Room 2.11 and closes the door quietly. Purposefully. Into a building he supposedly does not know."
+            r: "'Many thanks.' He walks purposefully down the corridor, turns into Room 1.14 and closes the door quietly. Purposefully. Into a building he supposedly does not know."
         }
     ]
 },
@@ -7832,14 +7833,14 @@ export const sidequests = [
     startNode: "root",
     nodes: {
         root: {
-            text: "Gabi: 'Tell me. Did YOU let a man in grey in?'\n\nGabi: 'He has been sitting in 2.11 since yesterday. With a laptop. He fetches coffee in the mornings and greets everybody by their first name.'\n\nGabi: 'Nobody knows who he belongs to. EVERYBODY thinks he belongs to somebody else.'",
+            text: "Gabi: 'Tell me. Did YOU let a man in grey in?'\n\nGabi: 'He has been sitting in 1.14 since yesterday. With a laptop. He fetches coffee in the mornings and greets everybody by their first name.'\n\nGabi: 'Nobody knows who he belongs to. EVERYBODY thinks he belongs to somebody else.'",
             opts: [
                 { t: "'He says he is from the Transformation Project.'", next: "projekt" },
                 { t: "'Never seen him.'", next: "end_leugnen" }
             ]
         },
         projekt: {
-            text: "Gabi: 'There is no Transformation Project.'\n\nGabi: 'I checked the room bookings. 2.11 is booked as free.'\n\nGabi: 'He has put a meeting in for tomorrow. Title: \"Kick-off\". Four people have already accepted.'",
+            text: "Gabi: 'There is no Transformation Project.'\n\nGabi: 'I checked the room bookings. 1.14 is booked as free.'\n\nGabi: 'He has put a meeting in for tomorrow. Title: \"Kick-off\". Four people have already accepted.'",
             opts: [
                 { t: "[Tell the registration desk]", next: "end_melden" },
                 { t: "[Watch for now. Perhaps it will sort itself out.]", next: "end_beobachten" }
@@ -7848,11 +7849,11 @@ export const sidequests = [
     },
     results: {
         end_melden: {
-            txt: "Gabi: 'I am in. I will send security up.'\n\nGabi: 'If he REALLY is from something, it was not you. 🙃'\n\nSecurity finds Room 2.11 empty. On the table: a flipchart with three circles and the word SYNERGY.",
+            txt: "Gabi: 'I am in. I will send security up.'\n\nGabi: 'If he REALLY is from something, it was not you. 🙃'\n\nSecurity finds Room 1.14 empty. On the table: a flipchart with three circles and the word SYNERGY.",
             m: 10, l: 0, a: 5, b: -10
         },
         end_beobachten: {
-            txt: "Gabi: 'YOU want to watch. He has a name badge by now.'\n\nGabi: 'Self-laminated. I recognise our laminator.'\n\nYou resolve to walk past 2.11 tomorrow. Purely by chance.",
+            txt: "Gabi: 'YOU want to watch. He has a name badge by now.'\n\nGabi: 'Self-laminated. I recognise our laminator.'\n\nYou resolve to walk past 1.14 tomorrow. Purely by chance.",
             m: 5, l: 5, a: 0, b: 5
         },
         end_leugnen: {
@@ -7866,8 +7867,8 @@ export const sidequests = [
     kind: "text",
     reqStory: "sq_berater_drin",
     reqStoryAge: 2,
-    title: "Kick-Off in 2.11",
-    text: "You see it through the glass panel of Room 2.11 as you pass: the man in grey is standing at the flipchart, six people are sitting round the table, on the paper three circles and the word SYNERGY. Two of the six are taking notes. One is from Management.",
+    title: "Kick-Off in 1.14",
+    text: "You see it through the glass panel of Room 1.14 as you pass: the man in grey is standing at the flipchart, six people are sitting round the table, on the paper three circles and the word SYNERGY. Two of the six are taking notes. One is from Management.",
     opts: [
         {
             t: "Go in and put the pass question in front of everyone",

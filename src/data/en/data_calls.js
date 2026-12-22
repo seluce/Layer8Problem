@@ -424,7 +424,7 @@ export const calls = [
 		opts: [
 			{ t: "'The firewall matrix has negative polarity.'", next: "path_junior_matrix",rep: { "Dr. Wichtig": -2 }, m: 15, l: 5, a: 0, b: -5, r: "You babble technical gibberish at him. He does not get any of it, mutters 'crap tech' and hangs up. Danger averted." },
 			{ t: "Open the ports straight away", next: "path_junior_ports", rep: { "Dr. Wichtig": 10 }, m: 10, l: 20, a: 0, b: 10, r: "The boy is happy. 2 hours later the company network is full of Russian bots, because you opened everything up. There will be consequences." },
-			{ t: "'Listen here, sonny...'", next: "path_junior_eskal", rep: { "Dr. Wichtig": -10 }, m: 5, l: 0, a: -20, b: 30, r: "You explain to him at volume that he is a spoilt brat. He starts screaming. The boss is already stamping down the stairs." }
+			{ t: "'Listen here, sonny...'", next: "path_junior_eskal", rep: { "Dr. Wichtig": -10 }, m: 5, l: 0, a: -20, b: 30, r: "You explain to him at volume that he is a spoilt brat. He starts screaming. The boss's lift is already on its way down." }
 		]
 	},
 	{
@@ -1666,7 +1666,7 @@ export const calls = [
             {
                 t: "I will run down and sign it physically, in blood!",
                 m: 20, l: -10, a: 25, b: -5,
-                r: "You sprint up the stairs to the 2nd floor, snatch the paper out of her hand and sign it by hand. The budget is saved with a second to spare. Your lungs are burning."
+                r: "You sprint down the stairs to the first floor, snatch the paper out of her hand and sign it by hand. The budget is saved with a second to spare. Your lungs are burning."
             }
         ]
     },
@@ -3202,7 +3202,7 @@ export const calls = [
 		text: "'The new colleague in Sales starts in ten minutes. He will need a machine, an account, a mailbox, a phone and access to the stock control system.'\n\nThis is the first you have heard of him.",
 		opts: [
 			{
-				t: "Sit him down at Bernd's old machine",
+				t: "Sit him down at Detlef's old machine",
 				m: 15, l: -5, a: 0, b: 15,
 				next: "path_bernd_rechner",
 				r: "The machine is still standing there, with all the rights and all the data of the man before him. It works immediately and is at the same time the worst thing you could have done today. Nobody has noticed."
@@ -3455,7 +3455,7 @@ export const calls = [
 		reqStory: "path_bernd_rechner",
 		char: "Frau Elster",
 		title: "Frau Elster (Accounts)",
-		text: "'Mr Miller. A fresh invoice approval has a handler on it who has not been in the building since February.'\n\nThe new colleague is sitting at Bernd's machine. With Bernd's login. With Bernd's approval rights.",
+		text: "'Mr Miller. A fresh invoice approval has a handler on it who has not been in the building since February.'\n\nThe new colleague is sitting at Detlef's machine. With Detlef's login. With Detlef's approval rights.",
 		opts: [
 			{
 				t: "Set him up an account of his own straight away",
@@ -3466,7 +3466,7 @@ export const calls = [
 			{
 				t: "Strip the approval rights from the old account",
 				m: 15, l: -5, a: 0, b: -5,
-				r: "You take the rights away, the account stays. The new colleague carries on working under Bernd's name and can no longer approve anything. An interim state which, in this building, holds for about three years."
+				r: "You take the rights away, the account stays. The new colleague carries on working under Detlef's name and can no longer approve anything. An interim state which, in this building, holds for about three years."
 			},
 			{
 				t: "'Well, the machine was still set up.'",
@@ -3475,7 +3475,7 @@ export const calls = [
 				r: "You explain that it was convenient. She repeats the word 'convenient' once, very slowly. From tomorrow the matter will be sitting with management as a printout, neatly filed."
 			},
 			{
-				t: "Ask why Bernd's account is still active",
+				t: "Ask why Detlef's account is still active",
 				m: 10, l: 0, a: 10, b: 10,
 				r: "Because nobody sent the leaver notice. The leaver notice is sent by HR. HR is waiting for confirmation from IT. It has been waiting for that confirmation since February."
 			}

@@ -14,6 +14,8 @@
     import { state } from '../engine/engine_state.svelte.js';
     import { engine } from '../engine.js';
     import ReadButton from './ReadButton.svelte';
+    import StageEvent from './stage/StageEvent.svelte';
+    import { faceOf, motifOf } from '../engine/motifs.js';
 
     import { t, tf, tree } from '../i18n/i18n.svelte.js';
     // i18n-uses: event.type.calls, event.type.boss, event.type.rep
@@ -46,9 +48,17 @@
     // \n in the data files means a paragraph break in the prose.
     const paragraphs = $derived((ev.text ?? '').split('\n'));
 
-    const portrait = $derived(
-        ev.charName ? tree().chars?.find(c => c.name === ev.charName) ?? null : null
-    );
+    // Who the scene is with - or, with nobody named in the data, whoever its
+    // text is about (engine/motifs.js), and else the picture of what it is
+    // about. The event itself carries no id; the game keeps it beside.
+    const portrait = $derived.by(() => {
+        const chars = tree().chars;
+        if (ev.charName) return chars?.find(c => c.name === ev.charName) ?? null;
+        const face = faceOf(state.currentEventId);
+        return face ? chars?.find(c => c.img?.endsWith(`/${face}.webp`)) ?? null : null;
+    });
+    const name  = $derived(ev.charName ?? portrait?.name ?? null);
+    const motif = $derived(name ? null : motifOf(state.currentEventId));
 
     // Meeting-local voices (v5.0): a node char without a data_chars entry
     // (the interchangeable consultants) renders as name plus initials -
@@ -145,6 +155,11 @@
     const OPEN_CLASS   = 'w-full text-left p-2.5 rounded-sm border border-slate-600 bg-slate-800 hover:bg-slate-700 hover:border-slate-400 hover:text-white transition-all text-slate-200 font-bold shadow-md flex justify-between items-center group';
 </script>
 
+{#if state.stageLive}
+<!-- The pixel look (components/stage/) draws the same scene its own way;
+     what can be pressed and why not is decided above, once for both. -->
+<StageEvent {ev} {style} {paragraphs} {portrait} {name} {motif} {initials} {options} {showExcuse} {canRead} />
+{:else}
 <div class="w-full max-w-2xl text-left fade-in {style.bg} border {style.border} p-4 md:p-6 rounded-xl shadow-2xl mx-auto my-auto shrink-0">
 
     <div class="flex items-center gap-3 mb-4 md:mb-6 border-b border-slate-600 pb-3 md:pb-4">
@@ -152,9 +167,15 @@
              above is only the fallback for a missing file. The four action
              pools share theirs with the button bar, so an action looks the
              same wherever it turns up. -->
+        <!-- A phone has no room for the box beside the text, so the picture of
+             what the scene is about stands here instead of its kind's. -->
+        {#if motif}
+            <img src={motif} alt="" width="40" height="40" class="sm:hidden w-10 h-10 shrink-0 select-none"
+                 onerror={(e) => e.currentTarget.remove()}>
+        {/if}
         {#if style.img}
             <img src="assets/img/actions/{style.img}.webp" alt=""
-                 width="40" height="40" class="w-10 h-10 shrink-0 select-none"
+                 width="40" height="40" class="{motif ? 'hidden sm:block' : ''} w-10 h-10 shrink-0 select-none"
                  onerror={(e) => e.currentTarget.outerHTML = `<span class="text-3xl shrink-0">${style.icon}</span>`}>
         {:else}
             <span class="text-3xl shrink-0">{style.icon}</span>
@@ -210,6 +231,11 @@
             <div class="hidden sm:flex shrink-0 w-28 h-28 md:w-32 md:h-32 bg-slate-900 border border-slate-600 rounded-xl shadow-lg flex-col items-center justify-center gap-1.5 px-1">
                 <div class="w-14 h-14 rounded-full bg-slate-700 border border-slate-500 flex items-center justify-center text-xl font-black text-slate-200">{initials}</div>
                 <span class="text-[0.625rem] text-slate-400 font-mono text-center leading-tight">{ev.charName}</span>
+            </div>
+        {:else if motif}
+            <div class="hidden sm:flex shrink-0 w-28 h-28 md:w-32 md:h-32 bg-slate-800 border border-slate-600 rounded-xl shadow-lg items-center justify-center">
+                <img src={motif} alt="" class="w-20 h-20 md:w-24 md:h-24 select-none"
+                     onerror={(e) => e.currentTarget.parentElement.remove()}>
             </div>
         {/if}
     </div>
@@ -277,3 +303,4 @@
         {/if}
     </div>
 </div>
+{/if}

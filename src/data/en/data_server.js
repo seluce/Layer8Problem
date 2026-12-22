@@ -1055,10 +1055,10 @@ export const server = [
                 r: "No eye contact, whatever happens. The embarrassment from earlier still sits deep. You slip into the server room." 
             },
             { 
-                t: "Bring him a coffee",
+                t: "Bring him a tea",
                 rep: { "Egon": 10 }, 
                 m: 10, l: 0, a: -5, b: 5, 
-                r: "You fetch him a coffee from the machine. 'Cheers, lad.' He seems mollified. Small gifts keep a friendship alive (and a rescue quick)." 
+                r: "You fetch him a tea from the machine. 'Cheers, lad.' He seems mollified. Small gifts keep a friendship alive (and a rescue quick)." 
             }
         ]
     },
@@ -1493,7 +1493,7 @@ export const server = [
                 loot: "headphones", 
                 next: "found_headphones_2",
                 m: 5, l: 5, a: 0, b: 0, 
-                r: "Bose noise-cancelling. Very smart. They are still slightly warm and smell faintly of hair gel. Free is free, though." 
+                r: "Sennheisers, noise-cancelling. Very smart. They are still slightly warm and smell faintly of hair gel. Free is free, though." 
             }
         ]
     },
@@ -2733,7 +2733,6 @@ export const server = [
         opts: [
             { 
                 t: "'We do have to work, though.'", 
-				rep: { "Dr. Wichtig": -5 },
                 m: 5, l: 0, a: 5, b: 5, 
                 r: "'Boss, I need to get at Port 43.' He glares at you. 'Do not dare destroy the symmetry!' Wonderful. Now the rack is useless." 
             },
@@ -3640,10 +3639,10 @@ export const server = [
         text: "Egon steps into the server room and treads squarely on one of the remaining sharp screws. It drills deep into the thick sole of his work boot. He bellows the whole corridor down.",
         opts: [
             { 
-                t: "Bring him a coffee by way of apology", 
+                t: "Bring him a tea by way of apology", 
                 rep: { "Egon": 5 },
                 m: 10, l: 0, a: 5, b: 0, 
-                r: "You buy his forgiveness. Egon loves coffee more than intact boots." 
+                r: "You buy his forgiveness. Egon loves tea more than intact boots." 
             },
             { 
                 t: "Hide quietly in your office", 

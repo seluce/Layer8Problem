@@ -61,12 +61,16 @@
     // anything from 1024px up. Without this the switch flips and nothing
     // happens, which reads as a broken setting rather than an inactive one.
     let wide = $state(typeof window !== 'undefined' && window.innerWidth >= 1024);
+    // The pixel look wants one pixel more (PHONE_LAYOUT, engine_ui.js).
+    let fits = $state(typeof window !== 'undefined' && window.innerWidth > 1024);
     $effect(() => {
-        const onResize = () => (wide = window.innerWidth >= 1024);
+        const onResize = () => { wide = window.innerWidth >= 1024; fits = window.innerWidth > 1024; };
         window.addEventListener('resize', onResize);
         onResize();
         return () => window.removeEventListener('resize', onResize);
     });
+
+    const classic = $derived(!fits || !game.stageEnabled);
 
     // The reset button swaps its colours rather than layering !important on top
     // of them, which is why the resting state keeps its hover utilities and the
@@ -86,6 +90,15 @@
         ['large',  t('set.textSize.large')],
         ['xlarge', t('set.textSize.xlarge')]
     ]);
+
+    // The desktop window. In full screen the resolution is the screen's own and
+    // stands there greyed; which windows it has room for is the shell's to say
+    // (electron/window.cjs).
+    const WINDOW_MODES = $derived([['full', t('set.window.full')], ['window', t('set.window.window')]]);
+    const RESOLUTIONS = $derived((game.windowMode === 'full' ? [game.windowScreen] : game.windowSizes).map(s => [s, s.replace('x', ' × ')]));
+
+    const STAGE_LOOKS = $derived([['pixel', t('set.stage.pixel')], ['classic', t('set.stage.classic')]]);
+    const STAGE_DETAILS = $derived([['full', t('set.stageDetail.full')], ['light', t('set.stageDetail.light')]]);
 
     // Each language names itself, so the entry stays readable from the wrong
     // side: 'Deutsch' and 'English' read the same in both dictionaries.
@@ -203,7 +216,12 @@
                       desc: t('set.fm.desc'),
                       get: () => game.fmEnabled, set: (v) => engine.toggleRadio(v),
                       inactive: () => !(game.narrationVolume > 0),
-                      inactiveNote: t('set.fm.silent') }
+                      inactiveNote: t('set.fm.silent') },
+                    { kind: 'toggle', icon: '💬', title: t('set.fmCaptions.title'),
+                      desc: t('set.fmCaptions.desc'),
+                      get: () => game.fmCaptions, set: (v) => engine.toggleRadioCaptions(v),
+                      inactive: () => !game.fmEnabled || !(game.narrationVolume > 0),
+                      inactiveNote: t('set.fmCaptions.silent') }
                 ] }
             ]
         },
@@ -211,11 +229,41 @@
             id: 'display', icon: '🖥️', img: 'ui_eye', label: t('set.tab.display'),
             lead: t('set.tab.display.lead'),
             sections: [
-                { title: t('set.section.layout'), accent: 'text-cyan-400', grid: true, rows: [
+                // Every row over the full width, so the controls stand in one
+                // column. Lists and pairs of switches mixed in one grid left
+                // holes and nothing to follow (22.12.2026).
+                { title: t('set.section.picture'), accent: 'text-cyan-400', rows: [
+                    // The pixel look (engine_stage.js). A narrow window keeps
+                    // the classic one whatever is chosen.
+                    { kind: 'select', icon: '🏢', img: 'set_stage', title: t('set.stage.title'),
+                      desc: t('set.stage.desc'),
+                      focus: 'focus:border-cyan-500', options: STAGE_LOOKS,
+                      inactive: () => !fits,
+                      inactiveNote: t('set.stage.narrow'),
+                      get: () => game.stageEnabled ? 'pixel' : 'classic', set: (v) => engine.toggleStage(v === 'pixel') },
+                    // Only the desktop version has a window to size.
+                    ...(game.windowSizes.length ? [{ kind: 'select', icon: '🖥️', img: 'ui_fullscreen', title: t('set.window.title'),
+                      desc: t('set.window.desc'),
+                      focus: 'focus:border-cyan-500', options: WINDOW_MODES,
+                      get: () => game.windowMode === 'full' ? 'full' : 'window', set: (v) => engine.setWindowMode(v) },
+                    { kind: 'select', icon: '📐', img: 'set_resolution', title: t('set.resolution.title'),
+                      desc: t('set.resolution.desc'),
+                      focus: 'focus:border-cyan-500', options: RESOLUTIONS,
+                      inactive: () => game.windowMode === 'full',
+                      inactiveNote: t('set.resolution.full'),
+                      get: () => game.windowMode === 'full' ? game.windowScreen : game.windowMode, set: (v) => engine.setWindowMode(v) }] : []),
+                    ...(classic ? [] : [{ kind: 'select', icon: '✨', img: 'set_quality', title: t('set.stageDetail.title'),
+                      desc: t('set.stageDetail.desc'),
+                      focus: 'focus:border-cyan-500', options: STAGE_DETAILS,
+                      get: () => game.stageDetail, set: (v) => engine.setStageDetail(v) }]),
                     { kind: 'select', icon: '🔠', img: 'set_textsize', title: t('set.textSize.title'),
                       desc: t('set.textSize.desc'),
                       focus: 'focus:border-cyan-500', options: TEXT_SIZES,
-                      get: () => game.textSize ?? 'normal', set: (v) => engine.setTextSize(v) },
+                      get: () => game.textSize ?? 'normal', set: (v) => engine.setTextSize(v) }
+                ] },
+                // These three do nothing in the pixel look, as the quality does
+                // nothing in the classic one: each is there with its look.
+                ...(classic ? [{ title: t('set.section.classic'), accent: 'text-cyan-400', rows: [
                     { kind: 'toggle', icon: '🗜️', img: 'set_compact', title: t('set.compact.title'),
                       desc: t('set.compact.desc'),
                       get: () => game.compactMode, set: (v) => engine.toggleCompactMode(v) },
@@ -223,9 +271,12 @@
                       desc: t('set.autoHidePhone.desc'),
                       inactive: () => wide,
                       inactiveNote: t('set.autoHidePhone.inactive'),
-                      get: () => game.autoHidePhone, set: (v) => engine.toggleAutoHidePhone(v) }
-                ] },
-                { title: t('set.section.effects'), accent: 'text-cyan-400', grid: true, rows: [
+                      get: () => game.autoHidePhone, set: (v) => engine.toggleAutoHidePhone(v) },
+                    { kind: 'toggle', icon: '📺', img: 'set_scanlines', title: t('set.scanlines.title'),
+                      desc: t('set.scanlines.desc'),
+                      get: () => game.scanlines !== false, set: (v) => engine.toggleScanlines(v) }
+                ] }] : []),
+                { title: t('set.section.effects'), accent: 'text-cyan-400', rows: [
                     { kind: 'toggle', icon: '💓', img: 'set_pulse', title: t('set.fx.title'),
                       desc: t('set.fx.desc'),
                       get: () => game.visualFX, set: (v) => engine.toggleFX(v) },
@@ -234,10 +285,7 @@
                       get: () => game.screenShake, set: (v) => engine.toggleShake(v) },
                     { kind: 'toggle', icon: '💬', img: 'set_chatanim', title: t('set.fastChat.title'),
                       desc: t('set.fastChat.desc'),
-                      get: () => game.fastChat, set: (v) => engine.toggleFastChat(v) },
-                    { kind: 'toggle', icon: '📺', img: 'set_scanlines', title: t('set.scanlines.title'),
-                      desc: t('set.scanlines.desc'),
-                      get: () => game.scanlines !== false, set: (v) => engine.toggleScanlines(v) }
+                      get: () => game.fastChat, set: (v) => engine.toggleFastChat(v) }
                 ] }
             ]
         },
@@ -252,6 +300,10 @@
     // The tab the player last looked at. The component is mounted once and
     // stays, so reopening the menu finds the same tab again.
     let active = $state('general');
+
+    // How the window stands is the shell's to say: ask when the row is about
+    // to be seen. In a browser the answer is nothing, and the row stays away.
+    $effect(() => { if (active === 'display') engine.setWindowMode(); });
 
     // A key half-bound when the tab changes would swallow the next key the
     // player presses anywhere - binding mode listens to the whole document.
@@ -302,7 +354,7 @@
 {/snippet}
 
 {#snippet switchInput(row)}
-    {@const off = row.inactive?.() ?? false}
+    {const off = $derived(row.inactive?.() ?? false)}
     <label class="relative inline-flex items-center shrink-0 {off ? 'cursor-not-allowed' : 'cursor-pointer'}">
         <input type="checkbox" class="sr-only peer" aria-label={row.title} disabled={off}
                checked={row.get()} onchange={(e) => row.set(e.currentTarget.checked)}>
@@ -311,7 +363,7 @@
 {/snippet}
 
 {#snippet toggleRow(row)}
-    {@const off = row.inactive?.() ?? false}
+    {const off = $derived(row.inactive?.() ?? false)}
     <!-- An option without effect is greyed out and says why, instead of
          silently swallowing the click. It keeps its stored value: made
          narrower again, it works as before. -->
@@ -359,19 +411,26 @@
 {/snippet}
 
 {#snippet selectRow(row)}
-    <!-- A select spans both columns of a grid: its control is 13rem wide and
-         wants the room. -->
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 group bg-slate-800/50 p-3 rounded-lg border border-slate-700/50 md:col-span-2">
+    {const off = $derived(row.inactive?.() ?? false)}
+    <!-- Always the full width: the control is 13rem wide and wants the room,
+         and a column of them lines up. Without effect it is greyed and says
+         why, like a switch. -->
+    <div class="flex flex-col gap-1 group bg-slate-800/50 p-3 rounded-lg border border-slate-700/50">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
         <div class="flex items-start gap-3 flex-1 w-full min-w-0">
-            {@render info(row, 'text-base opacity-70 group-hover:opacity-100 transition-opacity mt-0.5')}
+            {@render info(row, off ? 'text-base mt-0.5' : 'text-base opacity-70 group-hover:opacity-100 transition-opacity mt-0.5', off)}
         </div>
-        <select class="w-full sm:w-52 bg-slate-900 border border-slate-600 text-white text-xs rounded-sm px-2 py-1.5 {row.focus} outline-hidden cursor-pointer shadow-xs shrink-0"
-                aria-label={row.title}
+        <select class="w-full sm:w-52 bg-slate-900 border border-slate-600 text-xs rounded-sm px-2 py-1.5 {row.focus} outline-hidden shadow-xs shrink-0 {off ? 'text-slate-400 cursor-not-allowed' : 'text-white cursor-pointer'}"
+                aria-label={row.title} disabled={off}
                 value={row.get()} onchange={(e) => row.set(e.currentTarget.value)}>
             {#each row.options as [value, label] (value)}
                 <option {value}>{label}</option>
             {/each}
         </select>
+    </div>
+        {#if off && row.inactiveNote}
+            <p class="text-xs text-amber-500/80 pl-9">{row.inactiveNote}</p>
+        {/if}
     </div>
 {/snippet}
 
@@ -393,7 +452,7 @@
   player who switched everything off asks next.
 -->
 {#snippet narratorRow(row)}
-    {@const off = !game.narrationEnabled}
+    {const off = $derived(!game.narrationEnabled)}
     <div class="flex flex-col gap-3 group bg-slate-800/50 p-3 rounded-lg border border-slate-700/50">
         <!-- The third column has a width of its own so the speed row below can
              use the same grid: its slider then starts and ends exactly under
@@ -443,7 +502,7 @@
             <span class="text-xs text-slate-400 leading-snug">{t('set.narration.kinds.desc')}</span>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-1">
                 {#each KINDS as kind (kind)}
-                    {@const title = t(`set.narration.kind.${kind}.title`)}
+                    {const title = $derived(t(`set.narration.kind.${kind}.title`))}
                     <div class="flex justify-between items-center gap-3 bg-slate-900/60 border border-slate-700/60 rounded-md px-3 py-2">
                         <div class="flex flex-col min-w-0">
                             <span class="text-xs font-bold {off ? 'text-slate-400' : 'text-slate-200'} leading-tight">{title}</span>

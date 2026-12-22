@@ -198,11 +198,18 @@ const SPOKEN_AS = {
         [/(?<!U-)\b([Bb])oot(?=(?:en|et|est)\b|-)/g, '$1uht'],
         // "IT" came back as two German letters, "Ih-Teh" (7.0, Sarah's
         // "IT-Held"). Capital and both boundaries, so MITTAG, BITTE and FIT
-        // are never touched; the hyphen is a boundary, so IT-Abteilung and
-        // Schatten-IT are. "Ti" rather than "Tie": a voice that knows English
-        // reads "Tie" as the necktie.
+        // are never touched. "Ti" rather than "Tie": a voice that knows
+        // English reads "Tie" as the necktie.
+        //
+        // The front of a compound goes AS WRITTEN (18.12.2026): sent as
+        // "Ei-Ti-Sicherheits-Audit" it came out as one German word, "Eiti",
+        // and so did "Ei-Ti " and "EiTi-", while "IT-Sicherheits-Audit" and
+        // "IT-Abteilung" came out right. Schatten-IT is no front and keeps
+        // the rule. "IT-Held" came out wrong in every form - "Ih-Teh" as
+        // written, "Äiti" as Ei-Ti-Held - so Sarah now greets the "Held der
+        // IT", and voice.test.mjs keeps the word out of the tree.
         [/\bIT(?=ler\b)/g, 'Ei-Ti'],
-        [/\bIT\b/g, 'Ei-Ti'],
+        [/\bIT\b(?!-\p{L})/gu, 'Ei-Ti'],
     ],
     en: [],
 };
@@ -223,15 +230,73 @@ const SPOKEN_AS = {
 const KNOWN_TAGS = /<\/?(?:br|b|i|em|strong)\s*\/?>/gi;
 const BREAK_TAG = /<br\s*\/?>/gi;
 
-export function spokenForm(s, lang) {
+/**
+ * A voice set's own respellings (VOICE_SETS), by language. GlobalCorp FM is
+ * read by two other voices than the narrator, and a respelling is tuned to the
+ * voice it was heard in: "Ei-Ti" fixed the narrator's IT and came out of the
+ * station's host as something like "Ih-Ti-Ih" (the operator, 16.12.2026).
+ *
+ * A rule here takes the place of the language's rule with the SAME pattern,
+ * which is also how a set says "leave it as written": `[/\bIT\b/g, 'IT']`.
+ * The same holds for the trial's candidates (make-audio --spell), which go
+ * ahead of these. Only what somebody has heard goes in - see SPOKEN_AS.
+ */
+const SPOKEN_AS_SET = {
+    fm: {
+        // Heard in the trial (the operator, 17.12.2026): sent as written, both
+        // presenters say IT the English way; "Ai-Ti" and "I.T." were the other
+        // candidates. The station's tree has no "ITler", so its rule stays.
+        // Its patterns are the narrator's IT rules, which they take the place
+        // of: a set's rule replaces the language's only where the two are
+        // the same pattern, or the station's IT would be "Ei-Ti" again.
+        de: [[/\bIT\b(?!-\p{L})/gu, 'IT']],
+        en: [],
+    },
+};
+
+export function spokenForm(s, lang, set = 'narrator', trial = []) {
     const own = SPOKEN_AS[lang];
     // Thrown rather than defaulted: a caller that forgets the language would
     // otherwise get the shared rules alone and silently buy German prose read
     // as German, which is the fault this argument exists for.
     if (!own) throw new Error(`spokenForm: no spoken-form rules for language "${lang}".`);
+    if (set !== 'narrator' && !SPOKEN_AS_SET[set]) throw new Error(`spokenForm: unknown voice set "${set}".`);
+    const first = [...trial.map(([from, to]) => [from, to, true]), ...(SPOKEN_AS_SET[set]?.[lang] ?? [])];
+    const taken = new Set(first.map(([from]) => from.source));
     let out = s.replace(BREAK_TAG, ' ').replace(KNOWN_TAGS, '');
-    for (const [from, to] of [...SPOKEN_AS.all, ...own]) out = out.replace(from, to);
-    return out.replace(/\s+/g, ' ').trim();
+    // A candidate is what the voice is sent, so no rule after it may rewrite
+    // what it wrote: 'IT-:IT-' (the front sent as written) came back as
+    // "Ei-Ti-" from the word's own rule. Its words are shelved until the
+    // rules are through.
+    const shelf = [];
+    for (const [from, to, trialled] of [...first.filter(([from], i) => first.findIndex(([f]) => f.source === from.source) === i),
+                                        ...[...SPOKEN_AS.all, ...own].filter(([from]) => !taken.has(from.source))]) {
+        out = trialled ? out.replace(from, () => `\uE000${shelf.push(to) - 1}\uE001`) : out.replace(from, to);
+    }
+    return out.replace(/\uE000(\d+)\uE001/g, (_, i) => shelf[i]).replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * The candidates of a trial, `--spell=IT:Ai-Ti` or several with commas: a
+ * whole word, and what the voice is sent instead. A candidate equal to the
+ * word sends it as written.
+ */
+export function trialSpelling(arg) {
+    if (!arg) return [];
+    // Only the front is trimmed: a candidate may END on a space ("IT-:Ei-Ti "
+    // sends "Ei-Ti Sicherheits-Audit"), and a quoted argument keeps it.
+    return arg.split(',').map(p => p.replace(/^\s+/, '')).filter(p => p.trim()).map(p => {
+        const at = p.indexOf(':');
+        if (at < 1 || at === p.length - 1) throw new Error(`--spell wants <word>:<spoken>, not "${p}".`);
+        const word = p.slice(0, at);
+        // A word with a hyphen after it is the FRONT of a compound (IT- in
+        // IT-Abteilung): its own pattern, so the word's rule still takes the
+        // word standing alone. The narrator read "Ei-Ti-Sicherheits-Audit"
+        // wrong while "Ei-Ti" alone came out right (the operator, 18.12.2026).
+        const front = word.endsWith('-');
+        if (!/^[\p{L}\d]+$/u.test(front ? word.slice(0, -1) : word)) throw new Error(`--spell takes a whole word or the front of a compound, not "${word}".`);
+        return [front ? new RegExp(`\\b${word}(?=\\p{L})`, 'gu') : new RegExp(`\\b${word}\\b`, 'g'), p.slice(at + 1)];
+    });
 }
 
 export const sha = (s) => createHash('sha1').update(s, 'utf8').digest('hex').slice(0, 12);
@@ -458,13 +523,13 @@ export async function collectEntries(lang) {
  * refuses a duplicate key or a checksum shared by two different texts. One
  * function for both sets, so a spot and a scene are filed by the same rule.
  */
-function seal(entries, lang) {
+function seal(entries, lang, set = 'narrator') {
     const seen = new Set();
     const byHash = new Map();
     for (const e of entries) {
         if (seen.has(e.key)) throw new Error(`Duplicate key: ${e.key}`);
         seen.add(e.key);
-        e.spoken = spokenForm(e.src, lang);
+        e.spoken = spokenForm(e.src, lang, set);
         e.sha = sha(e.src);
         e.spk = sha(e.spoken);
         e.chars = e.spoken.length;
@@ -493,7 +558,8 @@ function seal(entries, lang) {
  * shared a sentence with a scene would play the scene's recording.
  *
  * The same spelling rules apply (SPOKEN_AS): the presenter says Räck and
- * Halgerd the way the narrator does.
+ * Halgerd the way the narrator does - unless the set has a rule of its own
+ * for the word (SPOKEN_AS_SET).
  */
 export const FM_POOL = 'radio';
 
@@ -521,7 +587,7 @@ export async function collectRadio(lang) {
         // reads the spot (speakerFor). The manifest does not record it.
         entries.push({ key: `${FM_POOL}/${spot.id}/text`, src: v, kind: spot.kind });
     }
-    seal(entries, lang);
+    seal(entries, lang, 'fm');
     return { entries, unknownTags };
 }
 

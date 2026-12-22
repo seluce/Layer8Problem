@@ -119,11 +119,12 @@ export const desktop = {
         }
     },
 
-    fullscreen: () => {
+    windowMode: async (want) => {
         try {
-            bridge.toggleFullscreen();
+            return await bridge.windowMode(want);
         } catch (err) {
-            console.warn("Fullscreen could not be toggled.", err);
+            console.warn("The window could not be changed.", err);
+            return null;
         }
     },
 

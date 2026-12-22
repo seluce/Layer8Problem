@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>GlobalCorp - Eine Woche in der IT-Etage</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b1020;color:#e2e8f0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1500px;margin:0 auto;padding:12px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;align-items:start}
+@media (max-width:1000px){.top{grid-template-columns:1fr}}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:10px}
+#out{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+[hidden]{display:none!important}
+.where,.tag{position:absolute;left:1.2%;top:2%;font:600 clamp(10px,1.1vw,13px) ui-monospace,"DejaVu Sans Mono",monospace;background:rgba(10,14,28,.8);color:#cbd5e1;padding:3px 8px;border:2px solid #334155;pointer-events:none}
+.tag{top:auto;bottom:3%;left:50%;transform:translateX(-50%);color:#fde68a;border-color:#fde68a;max-width:80%;text-align:center}
+.chip{position:absolute;right:1.5%;top:2.5%;font:700 clamp(12px,1.6vw,20px) ui-monospace,monospace;color:#fde68a;background:rgba(10,14,28,.78);padding:3px 10px;border:2px solid #fde68a}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin:-.1em 0 .6em}
+.pill{font:600 clamp(10px,1.1vw,13px) ui-monospace,monospace;padding:1px 6px;background:#1f2740;border:2px solid #334155;color:#e2e8f0}
+button{font:inherit;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:4px 10px;cursor:pointer}
+button.on{border-color:#38bdf8;background:#0c4a6e}
+.tb{position:absolute;left:2.2%;right:2.2%;bottom:3%;display:flex;gap:2.2%;align-items:flex-start;background:#141a2e;padding:1.2% 1.8%;
+  box-shadow:0 0 0 3px #e9dcc3,0 0 0 6px #1c1f2b,0 6px 0 6px rgba(0,0,0,.35)}
+.tb img{width:15%;flex:none;margin-top:-7%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.45))}
+.tbName{font-family:ui-monospace,"DejaVu Sans Mono",monospace;font-weight:700;color:#fde68a;font-size:clamp(12px,1.7vw,19px);letter-spacing:.5px}
+#tbPlace{font-family:ui-monospace,"DejaVu Sans Mono",monospace;font-weight:500;color:#94a3b8;font-size:clamp(10px,1.2vw,14px);margin-left:10px}
+.tb p{margin:.4em 0 .6em;line-height:1.45;color:#f1f5f9;font-size:clamp(11px,1.35vw,15px)}
+#tbOpts{display:flex;flex-direction:column;gap:4px}
+#tbOpts button{text-align:left;border-radius:0;background:#1f2740;border:2px solid #334155;font-size:clamp(10px,1.25vw,14px);padding:2px 8px}
+#tbOpts button:hover{border-color:#fde68a}
+kbd{display:inline-block;min-width:1.4em;text-align:center;font:700 .85em ui-monospace,monospace;background:#334155;padding:0 .3em;margin-right:.4em;color:#fde68a}
+.side{background:#111827;border:1px solid #1f2a44;border-radius:10px;padding:10px 10px 4px;height:100%;max-height:calc((100vw - 380px) * 9 / 16);min-height:300px;display:flex;flex-direction:column}
+@media (max-width:1000px){.side{max-height:320px}}
+.side h2{font:700 13px ui-monospace,monospace;color:#fde68a;margin:0 0 6px;letter-spacing:.5px}
+#log{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+#log li button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:0;border-bottom:1px solid #1f2a44;padding:5px 2px;color:#cbd5e1;font-size:13px;line-height:1.35}
+#log li button:hover{background:#172036}
+#log li.w2 button{color:#e2e8f0}
+#log li.w3 button{color:#fde68a}
+#log time{font:600 12px ui-monospace,monospace;color:#94a3b8}
+.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-top:12px}
+.grp{background:#111827;border:1px solid #1f2a44;border-radius:10px;padding:8px 10px}
+.grp h3{font:700 12px ui-monospace,monospace;color:#94a3b8;margin:0 0 6px;text-transform:uppercase;letter-spacing:.6px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.sl{display:grid;grid-template-columns:90px 1fr 32px;align-items:center;gap:8px;margin:3px 0}
+.sl label{color:#cbd5e1}
+.sl output{font:600 12px ui-monospace,monospace;color:#fde68a;text-align:right}
+.note{color:#94a3b8;font-size:13px;margin:10px 2px 0;line-height:1.5}
+.hist{margin-top:10px}
+#hist{columns:3 300px;column-gap:18px}
+.hroom{font:700 12px ui-monospace,monospace;color:#fde68a;margin:6px 0 4px;break-after:avoid}
+.hrow{display:grid;grid-template-columns:1fr;gap:2px;margin:0 0 8px;break-inside:avoid;color:#cbd5e1;font-size:13px}
+.hhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.hstat{font:600 11px ui-monospace,monospace;color:#94a3b8;white-space:nowrap}
+.hstat.live{color:#fde68a}
+.hsel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}
+.hrow select{font:inherit;font-size:12px;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:3px 6px;max-width:100%;min-width:0}
+.hrow select:disabled{color:#64748b}
+.week{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.week .lbl{font:700 12px ui-monospace,monospace;color:#94a3b8;margin-right:4px}
+</style>
+</head>
+<body data-day="week">
+<div class="wrap">
+  <div class="top">
+    <div class="stage">
+      <canvas id="out"></canvas>
+      <div id="where" class="where"></div>
+      <div id="tag" class="tag" hidden></div><div id="chip" class="chip" hidden></div>
+      <div id="tb" class="tb" hidden><img id="tbImg" alt=""><div style="flex:1;min-width:0"><div><span class="tbName" id="tbName"></span><span id="tbPlace"></span></div><p id="tbText"></p><div id="tbOpts"></div></div></div>
+    </div>
+    <aside class="side"><h2>Logbuch</h2><ol id="log"></ol></aside>
+  </div>
+  <div class="panel">
+    <div class="grp"><h3>Zeit</h3><div class="btns">
+      <button data-speed="0">Pause (P)</button><button data-speed="1" class="on">1×</button><button data-speed="4">4×</button><button data-speed="12">12×</button>
+      <button id="restart">Tag neu starten</button>
+      <button id="lang" title="Sprache der Bühne: Logbuch, Schilder, Namen">EN</button>
+    </div></div>
+    <div class="grp"><h3>Kamera</h3><div class="btns">
+      <button data-view="auto" class="on">Zuschauen (1)</button><button data-view="all">Übersicht (2)</button><button data-view="kitchen">Küche (3)</button><button data-view="corridor">Flur (4)</button><button data-view="it">IT (5)</button><button data-view="house" title="Das ganze Haus im Schnitt">Haus (6)</button><button data-view="mueller">Müller</button>
+    </div></div>
+    <div class="grp"><h3>Zustand</h3>
+      <div class="sl"><label for="s-l">Faulheit</label><input id="s-l" type="range" min="0" max="100"><output id="v-l"></output></div>
+      <div class="sl"><label for="s-a">Aggro</label><input id="s-a" type="range" min="0" max="100"><output id="v-a"></output></div>
+      <div class="sl"><label for="s-b">Chef-Radar</label><input id="s-b" type="range" min="0" max="100"><output id="v-b"></output></div>
+      <div class="sl"><label for="s-tickets">Tickets</label><input id="s-tickets" type="range" min="0" max="15"><output id="v-tickets"></output></div>
+      <div class="btns" title="Wie eine Antwort, die den Ruf bewegt. Die Regler oben wirken beim Loslassen ebenso."><select id="rep-who" aria-label="Wessen Ruf"><option>Kevin</option><option>Chantal</option><option>Egon</option><option>Dr. Wichtig</option><option>Frau Elster</option><option>Markus</option><option>Gabi</option></select><button data-rep="15">Ruf +15</button><button data-rep="-15">Ruf −15</button></div>
+    </div>
+    <div class="grp"><h3>Szene</h3><div class="btns" title="Ein Ereignis an seinem Ort, mit seinen Leuten. Antwort setzt die Gesichter der Inszenierungszeile, Weiter schickt alle zurück.">
+      <select id="scene-ev" aria-label="Ereignis"></select>
+      <button data-scene="open">Öffnen</button><button data-scene="0">Antwort 1</button><button data-scene="1">2</button><button data-scene="2">3</button><button data-scene="close">Weiter</button>
+    </div></div>
+    <div class="grp"><h3>Gala</h3><div class="btns" title="Der Abend der Synergy-Gala im Erdgeschoss. An setzt die Uhr auf 20:00 und holt alle hinunter.">
+      <button data-gala="on">An</button><button data-gala="dark">Stromausfall</button><button data-gala="off">Aus</button>
+    </div></div>
+    <div class="grp"><h3>Fundstücke und Wetter</h3><div class="btns">
+      <button data-toggle="trophies">Fundstücke</button>
+      <button data-toggle="board">Pinnwand gefunden</button><button data-toggle="intranet">Intranet gefunden</button>
+      <button data-toggle="deco">Dezember</button><button data-toggle="rain">Regen</button><button data-toggle="radio">GlobalCorp FM</button>
+      <button data-weather="day">Wetter des Tages</button><button data-weather="clear">Klar</button><button data-weather="cloudy">Bewölkt</button><button data-weather="rain">Regenwetter</button>
+    </div></div>
+  </div>
+  <section class="grp hist"><h3>Die Woche: was an welchem Tag passiert ist</h3>
+    <div class="week"><span class="lbl">Heute ist</span><span id="days" class="btns"></span><button id="nextday">Nächster Tag ▶</button></div>
+    <div class="btns" style="margin-bottom:8px"><button id="h-demo">Vorschlag</button><button id="h-rand">Zufällig</button><button id="h-none">Nichts erlebt</button></div>
+    <div id="hist"></div>
+  </section>
+  <p class="note">Jedes Ereignis bekommt eine Antwort aus den Daten und einen Tag. Am Tag danach hinterlässt es seine Spur, und die Spur lebt weiter: Ein Eimer läuft über, wird ein zweiter Eimer und am dritten Tag Panzertape. Der Ficus wächst bis an die Decke und blüht dann. Manches verschwindet wieder, manches bleibt für immer. Mit „Nächster Tag“ geht die Woche weiter, die Vorgeschichte reist mit. Änderungen an einer Antwort gelten sofort, auch mitten am Tag.</p>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

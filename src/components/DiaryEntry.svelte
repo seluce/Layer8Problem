@@ -71,9 +71,7 @@
                             {p.text}
                         </p>
                     {:else}
-                        <p class:font-semibold={p.final}
-                           class:text-amber-900={p.warn}
-                           class="{p.final ? 'border-t border-[#d8cdb4] pt-2' : ''}">
+                        <p class={{ 'font-semibold border-t border-[#d8cdb4] pt-2': p.final, 'text-amber-900': p.warn }}>
                             {p.text}
                         </p>
                     {/if}

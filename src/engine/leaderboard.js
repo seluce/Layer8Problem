@@ -109,8 +109,8 @@ export function dayScore(run) {
  * ended on is not in it yet; its figures are the run's own, taken at the
  * moment it ended, which is what "with which values did it end" means.
  *
- * One value more than the layout holds: steamworks-ffi-node 0.11.3 reads the
- * details back with koffi.decode(ptr, 'int32', j), whose third argument is a
+ * One value more than the layout holds: steamworks-ffi-node (up to 0.13.0,
+ * looked at on 22.12.2026) reads the details back with koffi.decode(ptr, 'int32', j), whose third argument is a
  * LENGTH, not an index - entry j comes back as the first j values, and the
  * last value is lost. The trailing zero is that value. normalizeDetails()
  * reads both the broken shape and a fixed one.

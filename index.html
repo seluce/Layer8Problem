@@ -43,16 +43,20 @@
             color: #60a5fa;
             cursor: default;
         }
-
-        /* News ticker. Was injected into the header on every news item, which
-           re-created the rule dozens of times per day. */
-        @keyframes newsScroll {
-            0%   { transform: translateX(0); }
-            100% { transform: translateX(-100%); }
-        }
     </style>
 </head>
 <body class="text-xs md:text-sm">
+    <script>
+        // Which look the player has is known before the first picture is drawn,
+        // the look itself takes a second to load. Without this the game began in
+        // the classic one and changed over in sight. The marks are the ones
+        // engine_stage.js sets; `stage-wait` keeps the start screen back until
+        // the house stands behind it (src/stage.css, stageShow).
+        try {
+            if (localStorage.getItem('layer8_stage') !== 'false' && !matchMedia('(max-width: 1024px)').matches)
+                document.body.classList.add('stage-live', 'stage-front', 'stage-wait');
+        } catch { /* no storage: the engine decides, a moment later */ }
+    </script>
     
     <div id="achievement-container"></div>
 
@@ -229,11 +233,17 @@
 		</div>
 	</div>
 	
+    <!-- The pixel stage (src/engine/engine_stage.js, stage/): the whole
+         window, under everything else. Not there in the classic look;
+         src/stage.css arranges the containers below for the pixel one, by
+         the ids they carry. -->
+    <div id="stage-frame" aria-hidden="true"><canvas id="stage-canvas"></canvas></div>
+
     <!-- Rendered by src/components/StatsHeader.svelte. The grid classes stay
          here so the component can render the five boxes directly into it. -->
     <div id="stats-header" class="grid grid-cols-2 lg:grid-cols-5 gap-2 lg:gap-4 h-auto lg:h-24 mb-4 shrink-0"></div>
 
-    <div class="flex-1 flex flex-col lg:flex-row gap-4 min-h-0 mb-4 overflow-hidden">
+    <div id="main-row" class="flex-1 flex flex-col lg:flex-row gap-4 min-h-0 mb-4 overflow-hidden">
 
         <div id="terminal" class="flex-2 neon-box panel-sunken terminal-screen p-4 md:p-6 overflow-y-auto flex flex-col relative min-h-[300px] shrink-0">
             <!-- Above the terminal's content and see-through for the pointer: the
@@ -246,7 +256,7 @@
             <div id="terminal-content" class="flex-1 flex flex-col justify-center items-center text-center opacity-60"></div>
         </div>
 
-        <div class="flex-1 flex flex-col gap-4 min-w-0 lg:min-w-[350px] h-full overflow-hidden">
+        <div id="side-column" class="flex-1 flex flex-col gap-4 min-w-0 lg:min-w-[350px] h-full overflow-hidden">
             
             <div id="smartphone" class="flex-2 shrink-0 min-h-[300px] flex flex-col">
                 <!-- Rendered by src/components/PhoneView.svelte -->
@@ -260,7 +270,7 @@
                      the room left over between them. Three equal ones cut
                      "EINSTELLUNGEN" by 4 px at 375 and by 23 at 320, while the
                      column beside it had room to spare. -->
-                <div class="grid grid-cols-[repeat(3,auto)] justify-between gap-y-1.5 items-center [&>*]:min-w-0
+                <div id="panel-tools" class="grid grid-cols-[repeat(3,auto)] justify-between gap-y-1.5 items-center [&>*]:min-w-0
                             sm:flex sm:flex-wrap sm:gap-x-4 sm:gap-y-1
                             border-b border-slate-800 pb-1.5 sm:pb-1 mb-2 shrink-0">
                     <div class="contents">
@@ -291,9 +301,14 @@
                         </div>
                     </div>
 
+                    <!-- GlobalCorp FM in the pixel look:
+                         src/components/stage/StageRadio.svelte -->
+                    <div id="panel-radio" class="contents"></div>
+
                     <!-- col-start-3: the right edge on a phone, also when the found
                          windows (7.1) push it into a row of its own. -->
                     <span data-action="toggleLog" role="button" tabindex="0" class="text-[0.625rem] text-slate-400 font-bold cursor-pointer lg:pointer-events-none lg:cursor-default flex items-center gap-1 col-start-3 justify-self-end sm:justify-self-auto sm:ml-auto">
+                        <img src="assets/img/ui/ui_result.webp" alt="" class="stage-only">
                         <span data-i18n="nav.log">LOG</span> <span id="log-arrow" class="text-[0.625rem] lg:hidden">▼</span>
                     </span>
                 </div>
@@ -525,6 +540,30 @@
                 </div>
                 <p class="text-[0.625rem] text-slate-400 text-center" data-i18n="resume.discardHint">Discarding deletes the unfinished run for good.</p>
             </div>
+        </div>
+    </div>
+
+    <!-- Asked once, of a player who knows the game from before the pixel look:
+         engine_stage.offerLook() -->
+    <div id="look-modal" role="dialog" aria-modal="true" data-i18n-attr="aria-label=look.title" class="fixed inset-0 bg-black/90 z-1000 hidden items-center justify-center p-4">
+        <div class="neon-box accent-purple bg-slate-900 max-w-4xl w-full p-6 md:p-8 shadow-2xl text-center max-h-[90vh] overflow-y-auto">
+            <h2 class="text-3xl font-black text-white mb-2" data-i18n="look.title">GLOBALCORP NOW HAS A BUILDING</h2>
+            <p class="text-slate-400 mb-6" data-i18n="look.subtitle">Every event is now played where it happens. How would you like to play?</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button data-action="chooseLook" data-arg="pixel" class="flex flex-col justify-start text-center group relative bg-slate-800 border border-amber-500 hover:bg-amber-900/20 p-4 rounded-xl transition-all">
+                    <img src="assets/img/ui/look_pixel_en.webp" alt="The server room in pixels, with the scene's text along the foot" data-i18n-attr="src=look.pixel.src;alt=look.pixel.alt" width="640" height="360" class="w-full h-auto mb-4 pointer-events-none select-none">
+                    <h3 class="text-xl font-bold text-amber-400 mb-2" data-i18n="look.pixel.name">NEW VIEW</h3>
+                    <div class="text-xs text-slate-300" data-i18n="look.pixel.desc">The whole house in pixels. Between two events you can look around in it.</div>
+                </button>
+
+                <button data-action="chooseLook" data-arg="classic" class="flex flex-col justify-start text-center group relative bg-slate-800 border border-blue-500 hover:bg-blue-900/20 p-4 rounded-xl transition-all">
+                    <img src="assets/img/ui/look_classic_en.webp" alt="The same scene in the terminal, with portrait and answers" data-i18n-attr="src=look.classic.src;alt=look.classic.alt" width="640" height="360" class="w-full h-auto mb-4 pointer-events-none select-none">
+                    <h3 class="text-xl font-bold text-blue-400 mb-2" data-i18n="look.classic.name">CLASSIC VIEW</h3>
+                    <div class="text-xs text-slate-300" data-i18n="look.classic.desc">The terminal, the way you know it.</div>
+                </button>
+            </div>
+            <p class="mt-6 text-xs text-slate-400" data-i18n="look.hint">It is the same game with the same save. You can switch at any time under Settings, Display, even in the middle of a scene.</p>
         </div>
     </div>
 
@@ -788,6 +827,7 @@
                     <span data-i18n="settings.quit">Quit the game</span>
                 </button>
             </div>
+            <p id="menu-version" class="text-[0.625rem] text-slate-400 text-right"></p>
         </div>
 
         <!-- Save game: export, import and the hard reset, as cards in the

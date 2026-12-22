@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <img src="screenshots/server_room.webp" width="100%" alt="The server room: Markus wants to know which of the boxes is the private cloud he has already sold">
+  <img src="screenshots/house.webp" width="100%" alt="The GlobalCorp building in pixels: the coffee kitchen, the lift, the server room door and the IT office, with colleagues going about their day on three floors">
 </p>
 
 ---
@@ -98,9 +98,18 @@ and you lose the whole week.
 - **German and English**, in full — not just the menus, but every single event.
   You can switch mid-game: the save file does not depend on the language, so the
   week carries on exactly where it was.
+- **A whole building behind it** — seven floors in pixels, with everybody going
+  about their day, and your event played where it happens. What you decide stays
+  behind, sometimes for days. Between events you can look around, follow a
+  colleague through the house and click on things: every room has something to
+  find. Prefer plain text? The classic terminal view is one switch away.
 - **Read out loud** — every scene and every outcome, in both languages, by a
   synthetic voice (the credits say which). Choose what it reads and how fast,
   or switch it off and let a button read a single scene when you want one.
+- **GlobalCorp FM and a house band** — in the quiet moments the company radio
+  comes on with traffic news from the lifts, the weather in the server room and
+  adverts for the company's own services. The music follows the day: calm in
+  the morning, busier as the tickets and the boss radar climb.
 - **Decisions with a memory.** The machine you had Kevin reinstall turns up in
   the rack hours later — with a dragon sticker and a program selling compute
   power overseas. Leave Gabi hanging and you will find a drawer in the tea
@@ -109,7 +118,7 @@ and you lose the whole week.
   and pay you back eventually. In both directions.
 - **33 items** to find and repurpose creatively. Duct tape fixes more than it
   should, and some things work without being touched at all.
-- **27 achievements**, graded by difficulty, plus an archive, a diary that
+- **28 achievements**, graded by difficulty, plus an archive, a diary that
   narrates your day every evening, and a company chronicle to keep writing.
 - **Full keyboard support** with freely assignable keys. There is a tutorial
   too, if you would rather be walked through it.

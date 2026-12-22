@@ -1,6 +1,6 @@
 {
   "name": "layer8problem",
-  "version": "7.2.2",
+  "version": "8.0.0",
   "description": "A satirical sysadmin simulator - you are GlobalCorp's entire IT department.",
   "author": "seluce",
   "license": "MIT",
@@ -27,12 +27,14 @@
     "lint:all": "npm run lint:data && npm run lint:data:en && npm run lint:i18n && npm run lint:parity && npm run lint:assets && npm run lint:voice",
     "start": "npm run build && electron .",
     "start:dev": "electron .",
-    "build:win": "npm run build && electron-builder --win --x64",
+    "build:win": "npm run build && node tools/koffi-win.mjs && electron-builder --win --x64",
     "build:linux": "npm run build && electron-builder --linux --x64",
     "sim": "node tools/simulate-day.mjs",
     "test": "node --conditions browser --import ./tools/register.mjs tools/week-foundation.test.mjs && node --conditions browser --import ./tools/register.mjs tools/week-flow.test.mjs && node --conditions browser --import ./tools/register.mjs tools/dev-script.test.mjs && node --conditions browser --import ./tools/register.mjs tools/i18n.test.mjs && node --conditions browser --import ./tools/register.mjs tools/voice.test.mjs && node --conditions browser --import ./tools/register.mjs tools/week-foundation.test.mjs --lang=en && node --conditions browser --import ./tools/register.mjs tools/week-flow.test.mjs --lang=en && node --conditions browser --import ./tools/register.mjs tools/dev-script.test.mjs --lang=en && node --conditions browser --import ./tools/register.mjs tools/i18n.test.mjs --lang=en && node --conditions browser --import ./tools/register.mjs tools/voice.test.mjs --lang=en",
     "sim:week": "node tools/simulate-week.mjs",
     "music:master": "node tools/master-music.mjs",
+    "ambience:make": "node tools/make-ambience.mjs",
+    "ambience:master": "node tools/master-ambience.mjs",
     "sim:coverage": "node --conditions browser --import ./tools/register.mjs tools/simulate-coverage.mjs",
     "voice:manifest": "node --conditions browser --import ./tools/register.mjs tools/make-voice.mjs --write && node --conditions browser --import ./tools/register.mjs tools/make-voice.mjs --write --lang=en && node --conditions browser --import ./tools/register.mjs tools/make-voice.mjs --write --set=fm && node --conditions browser --import ./tools/register.mjs tools/make-voice.mjs --write --set=fm --lang=en",
     "test:de": "node --conditions browser --import ./tools/register.mjs tools/week-foundation.test.mjs && node --conditions browser --import ./tools/register.mjs tools/week-flow.test.mjs && node --conditions browser --import ./tools/register.mjs tools/dev-script.test.mjs && node --conditions browser --import ./tools/register.mjs tools/i18n.test.mjs && node --conditions browser --import ./tools/register.mjs tools/voice.test.mjs",
@@ -51,6 +53,7 @@
     "directories": {
       "output": "release"
     },
+    "afterPack": "tools/check-desktop.cjs",
     "files": [
       "docs/**/*",
       "electron/**/*",
@@ -65,7 +68,13 @@
     ],
     "win": {
       "target": "dir",
-      "icon": "build/logo.ico"
+      "icon": "build/logo.ico",
+      "extraResources": [
+        {
+          "from": "build/koffi",
+          "to": "koffi"
+        }
+      ]
     },
     "linux": {
       "target": "dir",
@@ -73,16 +82,16 @@
     }
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tailwindcss/vite": "^4.3.5",
-    "acorn": "^8.19.0",
-    "electron": "^45.5.0",
+    "acorn": "^8.19.2",
+    "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
-    "svelte": "^5.59.2",
+    "svelte": "^5.63.0",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.3.8"
+    "vite": "^8.4.5"
   },
   "dependencies": {
-    "steamworks-ffi-node": "0.11.3"
+    "steamworks-ffi-node": "0.13.0"
   }
 }

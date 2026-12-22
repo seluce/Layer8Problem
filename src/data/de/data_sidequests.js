@@ -616,7 +616,7 @@ export const sidequests = [
             { 
                 t: "Aus dem Fenster werfen", 
                 m: 5, l: 0, a: -5, b: 20, 
-                r: "Du frisbeest die Dinger einzeln aus dem 4. Stock. Unten beschwert sich der Sicherheitsdienst über 'giftigen Regen'. Aber die Luft ist rein." 
+                r: "Du frisbeest die Dinger einzeln aus dem zweiten Stock. Unten beschwert sich der Sicherheitsdienst über 'giftigen Regen'. Aber die Luft ist rein." 
             }
         ]
     },
@@ -1178,7 +1178,7 @@ export const sidequests = [
         id: "sq_package_help",
         kind: "text",
         title: "Die schwere Kiste",
-        text: "Die neue Praktikantin bricht fast unter einem riesigen Paket zusammen. 'Puh... das muss zum Marketing in den 4. Stock... können Sie...?' Sie zittert schon, und das Paket rutscht ihr fast aus den Händen.",
+        text: "Die neue Praktikantin bricht fast unter einem riesigen Paket zusammen. 'Puh... das muss zum Marketing in den 1. Stock... können Sie...?' Sie zittert schon, und das Paket rutscht ihr fast aus den Händen.",
         opts: [
             { 
                 t: "'Tschakka!' rufen", 
@@ -1190,7 +1190,7 @@ export const sidequests = [
                 next: "path_package_helped", 
                 rep: { "Chantal": -10 },
                 m: 15, l: -20, a: 25, b: -10, 
-                r: "Du wuchtest das Ding hoch. Uff. Beton? Du schleppst es schwitzend in den 4. Stock. Chantal vom Marketing reißt die Tür auf: 'WAS SOLL DAS HIER?! Das habe ich storniert! Nimm das sofort wieder mit, du Idiot!' PENG. Tür zu. Dein Hals schwillt vor Wut." 
+                r: "Du wuchtest das Ding hoch. Uff. Beton? Du schleppst es schwitzend die Treppe hinunter in den 1. Stock. Chantal vom Marketing reißt die Tür auf: 'WAS SOLL DAS HIER?! Das habe ich storniert! Nimm das sofort wieder mit, du Idiot!' PENG. Tür zu. Dein Hals schwillt vor Wut." 
             }
         ]
     },
@@ -2967,7 +2967,7 @@ export const sidequests = [
                 next: "path_intern_choc", 
                 rep: { "Kevin": 15 },
                 m: 10, l: 0, a: -10, b: 0, 
-                r: "Du drückst ihm die Schokolade in die Hand. Das Kauen beruhigt ihn sofort und er hört auf zu weinen." 
+                r: "Du drückst ihm die Schokolade in die Hand. Das Kauen beruhigt ihn sofort und er hört auf zu weinen. Oben am Geländer lehnt Kevin und hat alles gesehen. Als du an ihm vorbeikommst, hält er dir wortlos die Tür auf." 
             },
             { 
                 t: "Für die Recovery tief in die Trickkiste greifen", 
@@ -3308,7 +3308,7 @@ export const sidequests = [
         id: "sq_workout_1",
         kind: "text",
         title: "Exorzismus im Büro",
-        text: "Du bist auf einem Dienstgang im 3. Stock. Als du ins Marketing-Büro schaust, gefriert dir das Blut in den Adern. Die halbe Abteilung liegt auf dem Boden, zuckt wild, verdreht die Augen und stöhnt laut. Es sieht aus wie ein massiver medizinischer Notfall oder eine kollektive Dämonenbeschwörung!",
+        text: "Du bist auf einem Dienstgang im 1. Stock. Als du ins Marketing-Büro schaust, gefriert dir das Blut in den Adern. Die halbe Abteilung liegt auf dem Boden, zuckt wild, verdreht die Augen und stöhnt laut. Es sieht aus wie ein massiver medizinischer Notfall oder eine kollektive Dämonenbeschwörung!",
         opts: [
             { 
                 t: "Panisch den Notarzt rufen", 
@@ -3869,6 +3869,7 @@ export const sidequests = [
     },
     { 
         id: "sq_moral_bernd", 
+        blockStory: "path_bernd_snitch",
         kind: "phone", 
         appName: "Teams", 
         title: "Bernd (Vertrieb)", 
@@ -4638,7 +4639,7 @@ export const sidequests = [
         startNode: "root", 
         nodes: { 
             "root": { 
-                text: "[Bild empfangen: Gabi mit Cocktail am Baggersee] Gabi: 'Glaubst du, ich kann das in meine Story posten oder sieht der Chef das? Bin ja heute eigentlich krank gemeldet 🤫'", 
+                text: "[Bild empfangen: Gabi mit Cocktail am Baggersee] Gabi: 'Glaubst du, ich kann das in meine Story posten oder sieht der Chef das? Hab mich vorhin krankgemeldet 🤫'", 
                 opts: [ 
                     { t: "Klar, hau raus! Der Chef weiß nicht mal, wie man Insta buchstabiert.", next: "encourage" }, 
                     { t: "Bist du irre? Lass das bloß sein, das gibt ne fristlose Kündigung.", next: "warn" }, 
@@ -6756,7 +6757,7 @@ export const sidequests = [
     kind: "text",
     char: "Chantal",
     title: "Die Achtsamkeits-Ecke",
-    text: "Im Flur der zweiten Etage entsteht etwas: Chantal drapiert eine Lichterkette um einen Sessel, dazu ein Schild ('ACHTSAMKEITS-ECKE - hier darfst du SEIN') und eine Duftkerze. Die Lichterkette bezieht ihren Strom aus einer Steckdose im geöffneten Netzwerkschrank. Der Etagen-Switch daneben ist aus. Die halbe Etage ist offline. Chantal strahlt: 'Schön, oder?'",
+    text: "Im Flur der dritten Etage entsteht etwas: Chantal drapiert eine Lichterkette um einen Sessel, dazu ein Schild ('ACHTSAMKEITS-ECKE - hier darfst du SEIN') und eine Duftkerze. Die Lichterkette bezieht ihren Strom aus einer Steckdose im geöffneten Netzwerkschrank. Der Etagen-Switch daneben ist aus. Die halbe Etage ist offline. Chantal strahlt: 'Schön, oder?'",
     opts: [
         {
             t: "Switch rein, Lichterkette raus",
@@ -6817,7 +6818,7 @@ export const sidequests = [
         {
             t: "Eine offizielle Ladestation aufstellen",
             m: 20, l: -10, a: 5, b: -5,
-            r: "Du besorgst eine Steckdosenleiste mit eigenem Stromkreis, montierst sie GEGENÜBER dem Netzwerkschrank und beschriftest sie: 'Ladepunkt 2. OG'. Die Geräte ziehen freiwillig um. Menschen folgen Infrastruktur wie Wasser dem Gefälle. Man muss das Gefälle nur richtig bauen."
+            r: "Du besorgst eine Steckdosenleiste mit eigenem Stromkreis, montierst sie GEGENÜBER dem Netzwerkschrank und beschriftest sie: 'Ladepunkt 3. OG'. Die Geräte ziehen freiwillig um. Menschen folgen Infrastruktur wie Wasser dem Gefälle. Man muss das Gefälle nur richtig bauen."
         },
         {
             t: "Die Lavalampe konfiszieren",
@@ -7586,7 +7587,7 @@ export const sidequests = [
         reqStory: "path_bernd_rechner",
         kind: "text",
         title: "Ein Schreibtisch wird geräumt",
-        text: "Im Vertrieb steht der neue Kollege vor Bernds altem Platz. Zwei Kartons, ein Locher, eine Kaffeetasse mit Fußballwappen, ein Foto.\n\n'Ich soll hier aufräumen. Aber der Rechner ist an, und da sind lauter Dateien drauf, die nicht mir gehören.'",
+        text: "Im Vertrieb steht der neue Kollege vor Detlefs altem Platz. Zwei Kartons, ein Locher, eine Kaffeetasse mit Fußballwappen, ein Foto.\n\n'Ich soll hier aufräumen. Aber der Rechner ist an, und da sind lauter Dateien drauf, die nicht mir gehören.'",
         opts: [
             {
                 t: "Ihn selbst entscheiden lassen",
@@ -7598,17 +7599,17 @@ export const sidequests = [
                 t: "Die Daten sichern und den Rechner neu aufsetzen",
                 m: 45, l: -25, a: 5, b: -20,
                 rep: { "Frau Elster": 10, "Markus": 5 },
-                r: "Du ziehst Bernds Dateien auf ein Netzlaufwerk, dokumentierst den Vorgang und setzt das Gerät sauber neu auf. Der halbe Nachmittag ist weg, dafür gehört der Arbeitsplatz jetzt jemandem."
+                r: "Du ziehst Detlefs Dateien auf ein Netzlaufwerk, dokumentierst den Vorgang und setzt das Gerät sauber neu auf. Der halbe Nachmittag ist weg, dafür gehört der Arbeitsplatz jetzt jemandem."
             },
             {
                 t: "Nur die Anmeldung tauschen",
                 m: 20, l: -10, a: 0, b: -5,
-                r: "Neues Konto, alter Rechner, alte Dateien. Es ist schnell, es funktioniert, und in einem halben Jahr wird jemand fragen, warum in einem Vertriebsordner Bernds Steuerunterlagen liegen."
+                r: "Neues Konto, alter Rechner, alte Dateien. Es ist schnell, es funktioniert, und in einem halben Jahr wird jemand fragen, warum in einem Vertriebsordner Detlefs Steuerunterlagen liegen."
             },
             {
                 t: "Die Kiste mit den privaten Sachen beiseitestellen",
                 m: 15, l: -5, a: 5, b: -5,
-                r: "Du packst Tasse, Foto und Locher in einen der Kartons und schreibst Bernds Namen drauf. Der Karton steht danach acht Monate im Lager. Abgeholt wird er nie, weggeworfen aber auch nicht."
+                r: "Du packst Tasse, Foto und Locher in einen der Kartons und schreibst Detlefs Namen drauf. Der Karton steht danach acht Monate im Lager. Abgeholt wird er nie, weggeworfen aber auch nicht."
             }
         ]
     },
@@ -7769,7 +7770,7 @@ export const sidequests = [
             t: "Die Tür aufhalten. Wird schon stimmen.",
             m: 5, l: 5, a: 0, b: 5,
             next: "sq_berater_drin",
-            r: "'Vielen Dank.' Er geht zielstrebig den Flur hinunter, biegt in Raum 2.11 ab und schließt leise die Tür. Zielstrebig. In ein Gebäude, das er angeblich nicht kennt."
+            r: "'Vielen Dank.' Er geht zielstrebig den Flur hinunter, biegt in Raum 1.14 ab und schließt leise die Tür. Zielstrebig. In ein Gebäude, das er angeblich nicht kennt."
         }
     ]
 },
@@ -7784,14 +7785,14 @@ export const sidequests = [
     startNode: "root",
     nodes: {
         root: {
-            text: "Gabi: 'Sag mal. Hast DU einen Mann in Grau reingelassen?'\n\nGabi: 'Er sitzt seit gestern in 2.11. Mit Laptop. Er holt sich morgens Kaffee und grüßt alle mit Vornamen.'\n\nGabi: 'Niemand weiß, zu wem er gehört. ALLE denken, er gehört zu jemand anderem.'",
+            text: "Gabi: 'Sag mal. Hast DU einen Mann in Grau reingelassen?'\n\nGabi: 'Er sitzt seit gestern in 1.14. Mit Laptop. Er holt sich morgens Kaffee und grüßt alle mit Vornamen.'\n\nGabi: 'Niemand weiß, zu wem er gehört. ALLE denken, er gehört zu jemand anderem.'",
             opts: [
                 { t: "'Er sagt, er ist vom Transformationsprojekt.'", next: "projekt" },
                 { t: "'Nie gesehen.'", next: "end_leugnen" }
             ]
         },
         projekt: {
-            text: "Gabi: 'Es gibt kein Transformationsprojekt.'\n\nGabi: 'Ich hab die Raumbelegung geprüft. 2.11 ist als frei gebucht.'\n\nGabi: 'Er hat für morgen einen Termin eingestellt. Titel: \"Kick-off\". Vier Leute haben schon zugesagt.'",
+            text: "Gabi: 'Es gibt kein Transformationsprojekt.'\n\nGabi: 'Ich hab die Raumbelegung geprüft. 1.14 ist als frei gebucht.'\n\nGabi: 'Er hat für morgen einen Termin eingestellt. Titel: \"Kick-off\". Vier Leute haben schon zugesagt.'",
             opts: [
                 { t: "[Der Anmeldung Bescheid geben]", next: "end_melden" },
                 { t: "[Erst mal beobachten. Vielleicht regelt es sich.]", next: "end_beobachten" }
@@ -7800,11 +7801,11 @@ export const sidequests = [
     },
     results: {
         end_melden: {
-            txt: "Gabi: 'Mach ich mit. Ich schick den Sicherheitsdienst hoch.'\n\nGabi: 'Falls er WIRKLICH von irgendwas ist, warst du das nicht. 🙃'\n\nDer Sicherheitsdienst findet Raum 2.11 leer. Auf dem Tisch: ein Flipchart mit drei Kreisen und dem Wort SYNERGIE.",
+            txt: "Gabi: 'Mach ich mit. Ich schick den Sicherheitsdienst hoch.'\n\nGabi: 'Falls er WIRKLICH von irgendwas ist, warst du das nicht. 🙃'\n\nDer Sicherheitsdienst findet Raum 1.14 leer. Auf dem Tisch: ein Flipchart mit drei Kreisen und dem Wort SYNERGIE.",
             m: 10, l: 0, a: 5, b: -10
         },
         end_beobachten: {
-            txt: "Gabi: 'DU willst beobachten. Er hat inzwischen ein Namensschild.'\n\nGabi: 'Selbst laminiert. Ich erkenne unser Laminiergerät.'\n\nDu beschließt, morgen mal an 2.11 vorbeizugehen. Rein zufällig.",
+            txt: "Gabi: 'DU willst beobachten. Er hat inzwischen ein Namensschild.'\n\nGabi: 'Selbst laminiert. Ich erkenne unser Laminiergerät.'\n\nDu beschließt, morgen mal an 1.14 vorbeizugehen. Rein zufällig.",
             m: 5, l: 5, a: 0, b: 5
         },
         end_leugnen: {
@@ -7818,8 +7819,8 @@ export const sidequests = [
     kind: "text",
     reqStory: "sq_berater_drin",
     reqStoryAge: 2,
-    title: "Kick-off in 2.11",
-    text: "Im Vorbeigehen siehst du es durch die Glasscheibe von Raum 2.11: Der Herr in Grau steht am Flipchart, sechs Leute sitzen um den Tisch, auf dem Papier drei Kreise und das Wort SYNERGIE. Zwei der sechs machen sich Notizen. Einer ist aus der Geschäftsleitung.",
+    title: "Kick-off in 1.14",
+    text: "Im Vorbeigehen siehst du es durch die Glasscheibe von Raum 1.14: Der Herr in Grau steht am Flipchart, sechs Leute sitzen um den Tisch, auf dem Papier drei Kreise und das Wort SYNERGIE. Zwei der sechs machen sich Notizen. Einer ist aus der Geschäftsleitung.",
     opts: [
         {
             t: "Reingehen und die Ausweisfrage stellen, vor allen",

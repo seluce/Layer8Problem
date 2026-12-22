@@ -89,6 +89,7 @@ missing or deliberately absent.
 | `reqStory` | coffee, server room, calls, errands, encounters, lunch break, boss fights | Precondition: the event only appears once this story flag is set, and a continuation jumps the queue with the same `FOLLOWUP_CHANCE` as everywhere else. **The party does not evaluate the field** — there it is a silent dud, and `lint-data` rejects it as an unknown field at that position. The lunch break and the boss fights both used to ignore it and no longer do; see section 8 for what a gated emergency means. |
 | `reqStoryAge` | coffee, server room, calls, errands, lunch break, boss fights — only together with `reqStory` | Week mode: the flag has to be at least this many **nights** old (1 = tomorrow at the earliest). Never satisfiable in day mode, see section 3. |
 | `reqWeekDayMin` | coffee, server room, calls, errands | Week mode: appears **from** this weekday onwards (2 = Tuesday … 5 = Friday), not only on it. Never satisfiable in day mode. |
+| `blockStory` | coffee, server room, calls, errands, boss fights, mails | The other way round from `reqStory`: once this story flag is set, the event never comes again, in either mode. For a colleague who has left the building - Bernd's scenes, mails and chat carry `path_bernd_snitch`, the flag of his dismissal. A mail with it is held back in the draw **and** as a `nextEmail` reply to an answer given earlier. Not in the encounters or the lunch break: their draws ask only continuations about flags, so the block would be ignored there, and `lint-data` rejects it as an unknown field. |
 | `reqRep` | encounters, effectively compulsory there | Reputation threshold, see section 6. 139 of the 140 encounters carry one; the exception is a follow-up for which the `reqStory` suffices as a precondition. |
 | `kind` | errands, compulsory there | `"text"` (terminal) or `"phone"` (phone chat). All 309 carry it. |
 | `appName` | errand chat, compulsory there | Which app displays the chat, e.g. `"WhatsApp"`, `"Teams"`, `"Signal"`. All 57 chats carry it. **Display text, not an identifier** — generic words are translated (`"Anruf"` → `"Call"`), brand names are not. |
@@ -823,7 +824,10 @@ translated, `senderId` **never** — it is the same word in both trees.
 
 What does **not** work here: `req` and `rem`. A mail can give items (`loot`) but
 cannot demand or consume any. There is no `char` either; the inbox shows only the
-sender.
+sender. And no `reqStory`: the one story condition a mail knows is `blockStory`
+(see the field table), for a sender who is no longer in the house. A new mail from
+`bernd_sales` needs `blockStory: "path_bernd_snitch"`; the week suite holds
+every one of his to it.
 
 Three conventions:
 

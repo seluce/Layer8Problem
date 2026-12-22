@@ -113,7 +113,7 @@ function career(rule) {
         const used = new Set();             // one day's memory, as the engine has it
         for (let k = 0; k < DRAWS_PER_DAY; k++) {
             const pool = DB[rnd(POOLS)].filter(ev =>
-                !used.has(ev.id) && (!ev.reqStory || flags.has(ev.reqStory)) && !ev.webOnly);
+                !used.has(ev.id) && (!ev.reqStory || flags.has(ev.reqStory)) && !(ev.blockStory && flags.has(ev.blockStory)) && !ev.webOnly);
             if (!pool.length) continue;
 
             // pickFromPool: follow-ups first, at the engine's own chance.

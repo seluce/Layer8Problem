@@ -273,7 +273,7 @@
 {/snippet}
 
 {#snippet row(entry)}
-    {@const expanded = open === rowKey(entry)}
+    {const expanded = $derived(open === rowKey(entry))}
     <li>
         <button type="button" onclick={() => toggle(entry)} aria-expanded={expanded}
                 class="w-full text-left px-3 py-2 rounded-lg border transition-colors flex items-center gap-3 min-w-0
@@ -369,7 +369,7 @@
              the podium as a whole, where there is room for them. -->
         <div class="flex items-end gap-2 sm:gap-4 pt-2">
             {#each podium as p (rowKey(p.row))}
-                {@const m = MEDAL[p.medal]}
+                {const m = $derived(MEDAL[p.medal])}
                 <button type="button" onclick={() => toggle(p.row)} aria-expanded={open === rowKey(p.row)}
                         class="flex-1 min-w-0 flex flex-col items-center gap-1.5 group">
                     {@render avatar(p.row, `${m.avatar} ${p.row.me ? 'ring-4 ring-amber-400' : `ring-2 ${m.ring}`}`, p.medal === 0 ? 'w-14 h-14 text-base' : 'w-11 h-11 text-sm')}
