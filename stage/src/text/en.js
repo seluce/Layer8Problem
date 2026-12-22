@@ -235,6 +235,9 @@ export const en = {
   'sign.employee': "EMPLOYEE OF THE MONTH",
   'sign.fail_fast': "FAIL FAST",
   'sign.mindset': "MINDSET",
+  // the letters of it that stay lit once it has been poked too often: they stand
+  // in this order in the word above (render/pokes-rooms.js neon)
+  'sign.mindset_left': "MINE",
   'sign.menu': "MENU",
   'sign.welcome': "WELCOME",
   'sign.note_blue': "BLUE",

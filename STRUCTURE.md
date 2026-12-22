@@ -816,6 +816,20 @@ against the floors' pots. The machine's coils stand in `SNACK`
 (`art/furniture.js`), which the paint and the poke both read; what lies on them
 follows the window of `src/components/VendingView.svelte`.
 
+The rooms that had nothing but a plant have theirs in
+`stage/src/render/pokes-rooms.js`: the anteroom's landscape hangs crooked and
+comes off its nail (there is a safe behind it), its cabinet lets golf balls
+out, the boss's portrait winks, his VISION goes out of focus; the employee of
+the month is replaced, a card on Torben's board is sent back, FAIL FAST falls
+fast, paper flies at his hoop; the third floor's network goes down, its two
+bins swap a bag; in the IT office a letter of the whiteboard is wiped, a poke
+is a ticket, the cable drawer swells and the radiator goes from five to two;
+the neon sign of marketing keeps a word of its own (`sign.mindset_left`), the
+softbox flashes, the award loses its seal and room 1.14 turns its light off
+(`ROOM_114.dark`, `render/house.js`). The lift's button lights on every floor
+and is dead while the lift is out of order (`elevBroken()`). What both files
+share, who looks round and what a display spells, is `render/poke-help.js`.
+
 **The roof.** `stage/src/render/roof.js` draws what the roof shows of the day:
 the GlobalCorp sign lights up outside the day, its second O stuttering and
 going out on hashes of the clock (`SIGN_FLICKER`, no die), and the aerial

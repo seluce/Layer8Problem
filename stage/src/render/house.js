@@ -186,10 +186,12 @@ export function drawTimeClock() {
 
 // Room 1.14 (art/floors.js, roomDoor), where the man in grey moved in: its
 // light is on at every hour, through the glass strip and under the door, and
-// now and then somebody crosses it inside.
-export const ROOM_114 = { x: 362, every: 41, cross: 2.4 };
+// now and then somebody crosses it inside. Knocked at (render/pokes-rooms.js),
+// it goes out until `dark`, on the stage's clock.
+export const ROOM_114 = { x: 362, every: 41, cross: 2.4, dark: 0 };
 export function room114(t) {
   const x = ROOM_114.x, k = (t % ROOM_114.every) / ROOM_114.cross;
+  if (t < ROOM_114.dark) return;
   lrect(x + 7, 73, 3, 18, '#f1dfa0'); lrect(x + 7, 73, 1, 18, '#f8ecc0');
   lrect(x + 4, 111, 18, 1, '#fff0b8'); lrect(x + 2, 112, 22, 1, 'rgba(255,231,163,0.5)'); lrect(x, 113, 26, 1, 'rgba(255,231,163,0.25)'); lrect(x + 3, 114, 20, 1, 'rgba(255,231,163,0.1)');
   if (k >= 1) return;
@@ -293,7 +295,7 @@ export function houseLights(v, t = 0) {
     for (const l of hooks.actLights?.(f, t) ?? []) lamps.push({ ...l, y: worldY(f, l.y) });
     for (const l of hooks.pokeLights?.(f, t) ?? []) lamps.push({ ...l, y: worldY(f, l.y) });
     if (f === 'ug' && RACK_GLOW[ACT.shows.racks] !== null) for (const x of racksThere()) lamps.push({ x: x + 13, y: worldY(f, 92), r: 24, cut: 0.45, glow: 0.12, c: RACK_GLOW[ACT.shows.racks] ?? '93,255,138' });
-    if (f === 'og1') lamps.push({ x: ROOM_114.x + 13, y: worldY(f, 110), r: 26, cut: 0.6, glow: 0.2, c: '255,226,150' });
+    if (f === 'og1' && t >= ROOM_114.dark) lamps.push({ x: ROOM_114.x + 13, y: worldY(f, 110), r: 26, cut: 0.6, glow: 0.2, c: '255,226,150' });
     if (f === 'roof') for (const l of roofLights(t)) lamps.push({ ...l, y: worldY(f, l.y) });
     if (f === 'eg') for (const l of streetLights(t)) lamps.push({ ...l, y: worldY(f, l.y), box: [l.box[0], worldY(f, l.box[1]), l.box[2], worldY(f, l.box[3])] });
   }

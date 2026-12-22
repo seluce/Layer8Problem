@@ -46,6 +46,12 @@ const { DECO } = await import('../../src/art/deco.js');
 const { FIXTURES, MICROWAVE } = await import('../../src/art/fixtures.js');
 const { KNOWN } = await import('../../src/sim/known.js');
 const { KINDS, LIGHTS_FOR, STREAK_GAP, pokeItems, pokeLights, pokeThing, pokeables, pokedNow, resetPokes, thingAt } = P;
+const PR = await import('../../src/render/pokes-rooms.js');
+const CAL = await import('../../src/week/calendar.js');
+const { drawFloorLive, houseLights } = await import('../../src/render/house.js');
+const { G } = await import('../../src/art/rooms.js');
+const { de } = await import('../../src/text/de.js');
+const { en } = await import('../../src/text/en.js');
 const { view } = await import('../../src/render/live.js');
 const { gameStage, mountStage, playStage, stageHit, watchStage } = await import('../../src/embed.js');
 const { STAGE_SOUNDS, VENDING_SOUNDS } = await import('../../../src/engine/engine_audio.js');
@@ -93,10 +99,11 @@ const STATES = [
   () => { W.printer = 'jam'; },
   () => { W.fridgeOff = true; },
   () => { hooks.coffeeUnplugged = () => true; },
+  () => { CAL.AGE.set('path_elevator_tech', 1); },
 ];
 const heard = {};
 const keep = { power: W.power, printer: W.printer, fridgeOff: W.fridgeOff, unplugged: hooks.coffeeUnplugged };
-const restore = () => { W.power = keep.power; W.printer = keep.printer; W.fridgeOff = keep.fridgeOff; hooks.coffeeUnplugged = keep.unplugged; };
+const restore = () => { W.power = keep.power; W.printer = keep.printer; W.fridgeOff = keep.fridgeOff; hooks.coffeeUnplugged = keep.unplugged; CAL.AGE.delete('path_elevator_tech'); };
 check('a thing answers only with the sounds its kind names, and every one of them comes', () => {
   for (const set of STATES) {
     set();
@@ -224,11 +231,13 @@ check('things stand inside one room of their floor and in nobody else\'s box', (
 
 check('each thing of the IT floor stands where art/rooms.js paints it', () => {
   painted.length = 0; paintInto(ctx); drawBackground(600); paintInto(null);
-  const COLOUR = { fridge: '#e6eaed', coffee: '#2c313c', printer: '#d9dde2', cooler: '#9fd3ef' };
+  // the radiator is a fixture, drawn live, and the lift's panel is a small thing
+  for (const x of FIXTURES.og2) if (x.id === 'radiatorIt') x.draw(x.x, 0);
+  const COLOUR = { fridge: '#e6eaed', coffee: '#2c313c', printer: '#d9dde2', cooler: '#9fd3ef', whiteboard: '#f4f6f7', ticketScreen: '#1a1e26', cableDrawer: '#a7b0b8', radiatorIt: '#e4e8ea', 'liftButton:og2': '#c9cfd6' };
   for (const th of pokeables('og2')) {
     const [x0, y0, x1, y1] = th.box, c = COLOUR[th.id];
     assert.ok(c, `${th.id} has no colour to be found by`);
-    assert.ok(painted.some(r => r.c === c && r.w * r.h >= 60 && r.x >= x0 && r.y >= y0 && r.x + r.w <= x1 && r.y + r.h <= y1), `${th.id} is not painted inside ${th.box}`);
+    assert.ok(painted.some(r => r.c === c && r.w * r.h >= (th.kind === 'liftbutton' ? 21 : 60) && r.x >= x0 && r.y >= y0 && r.x + r.w <= x1 && r.y + r.h <= y1), `${th.id} is not painted inside ${th.box}`);
   }
 });
 
@@ -286,6 +295,92 @@ check('each thing of the rooms that had nothing to poke stands where it is paint
       assert.ok(painted.some(r => FOUND[th.id](r) && r.x >= x0 && r.y >= y0 && r.x + r.w <= x1 && r.y + r.h <= y1), `${th.id} is not painted inside ${th.box}`);
     }
   }
+});
+
+// the anteroom, the corridors, Torben's room, the IT office and marketing had
+// nothing but a plant (22.12.2026, render/pokes-rooms.js)
+check('every room the house draws has a thing of its own to poke, beside plants and the lift\'s button', () => {
+  const bare = PL.FLOORS.flatMap(f => PL.drawnRooms(f).map(([room]) => [f, room])).filter(([f, room]) => !ALL.some(t => t.floor === f && !['plant', 'liftbutton'].includes(t.kind) && !inHall(t) && roomAt(f, (t.box[0] + t.box[2]) / 2) === room));
+  assert.deepEqual(bare, []);
+});
+
+check('each thing of render/pokes-rooms.js stands where it is painted, and the wall behind it is the room\'s', () => {
+  const is = (c, w, h) => r => r.c === c && r.w === w && r.h === h;
+  const FOUND = {
+    antePainting: [is('#c9a227', 28, 18)], anteCabinet: [is('#a7b0b8', 13, 39)], bossPortrait: [is('#2c3e50', 12, 16)], visionPoster: [is('#28365a', 38, 10)],
+    employee: [is('#f4f4ef', 18, 22)], kanban: [is('#f4f6f7', 50, 28)], failFast: [is('#2f9e5b', 42, 10)], hoop: [is('#e07020', 10, 1)],
+    netCabinet: [is('#5a6270', 14, 26)], bins: [is('#2f9e5b', 7, 2), is('#3b82c4', 7, 2)],
+    neonSign: [is('#2a1f33', 33, 9)], softbox: [is('#f4f4ef', 10, 5)], room114: [is('#c6ae86', 16, 41)], award: [is('#c9a227', 6, 6)],
+  };
+  const things = ALL.filter(t => PR.ROOM_KINDS[t.kind] && t.floor !== 'og2');
+  const lifts = things.filter(t => t.kind === 'liftbutton');
+  assert.deepEqual(things.filter(t => t.kind !== 'liftbutton').map(t => t.id).sort(), Object.keys(FOUND).sort());
+  assert.deepEqual(lifts.map(t => t.floor).sort(), PL.FLOORS.filter(f => f !== 'roof' && f !== 'og2').sort(), 'a floor of the lift without its button');
+  for (const f of new Set(things.map(t => t.floor))) {
+    painted.length = 0; paintInto(ctx); STOREYS[f].paint('day'); paintInto(null);
+    for (const [, draw] of DECO[f] || []) draw();
+    for (const th of things.filter(t => t.floor === f)) {
+      const [x0, y0, x1, y1] = th.box, inside = q => q.x >= x0 && q.y >= y0 && q.x + q.w <= x1 && q.y + q.h <= y1;
+      for (const found of FOUND[th.id] ?? [is('#c9cfd6', 3, 7)]) assert.ok(painted.some(q => found(q) && inside(q)), `${th.id} is not painted inside ${th.box}`);
+      // what comes off the wall leaves the wall's own colour behind
+      const wall = { antePainting: 'anteroom', failFast: 'torben', bins: 'corridor' }[th.id];
+      if (wall) assert.ok(painted.some(q => q.c === PR.WALL[wall] && q.h === G.base - G.ceil && q.x <= x0 && q.x + q.w >= x1), `${th.id}: the wall there is not ${PR.WALL[wall]}`);
+    }
+  }
+});
+
+check('the lift\'s button is dead while the lift is out of order, and says something from the third press on', () => {
+  resetPokes(); quiet();
+  const three = () => [0, 1, 2].map(() => { const s = pokeThing('liftButton:og4'); pass(0.3); return s; });
+  assert.deepEqual(three(), ['beep', 'beep', 'buzz']);
+  quiet(); CAL.AGE.set('path_elevator_tech', 1);
+  assert.ok(CAL.elevBroken(), 'the lift is not out of order');
+  assert.deepEqual(three(), ['dead', 'dead', 'dead']);
+  CAL.AGE.delete('path_elevator_tech');
+  quiet(); assert.equal(pokeThing('liftButton:og4'), 'beep', 'repaired, and still dead');
+});
+
+check('what a decision has taken or opened is not there to poke, and a moment on the wall is not poked over', () => {
+  const there = id => pokeables().some(t => t.id === id);
+  assert.ok(there('netCabinet') && there('radiatorIt'));
+  for (const flag of ['path_licht_deal']) { MK.MARKS.live[flag] = true; assert.ok(!there('netCabinet'), `${flag}: the shut cabinet is poked while the open one stands there`); delete MK.MARKS.live[flag]; }
+  MK.MARKS.today.noRadiator = env.time; assert.ok(!there('radiatorIt'), 'the radiator is off the wall'); delete MK.MARKS.today.noRadiator;
+  assert.ok(there('netCabinet') && there('radiatorIt'), 'not back again');
+  for (const [moment, id] of [['portrait', 'employee'], ['mindset', 'neonSign']]) {
+    Object.assign(momentState, { now: MOMENTS.find(m => m.id === moment), start: momentState.clock - 0.5 });
+    resetPokes(); assert.equal(pokeThing(id), null, `poked over the moment ${moment}`);
+    Object.assign(momentState, { now: null }); quiet(); assert.ok(pokeThing(id), id);
+  }
+});
+
+check('knocked at, the light in room 1.14 goes out, under the door as well, and comes back', () => {
+  const wide = { y0: worldY('og1', 18), vh: 170 };
+  const lit = () => { painted.length = 0; drawFloorLive('og1', ST.clock); return [painted.some(q => q.c === '#f1dfa0'), houseLights(wide, ST.clock).some(l => l.c === '255,226,150')]; };
+  resetPokes(); quiet(); assert.deepEqual(lit(), [true, true]);
+  assert.equal(pokeThing('room114'), 'knock'); pass(0.5); assert.deepEqual(lit(), [false, false], 'a knock, and it stays on');
+  pass(lastsOf(ALL.find(t => t.id === 'room114'), pokedNow('room114'))); assert.deepEqual(lit(), [true, true], 'it never comes back');
+  pokeThing('room114'); resetPokes(); assert.deepEqual(lit(), [true, true], 'a new day begins in the dark');
+});
+
+check('the neon sign loses letters, and from the third poke on only its word is lit, in both languages', () => {
+  for (const [lang, tree] of [['de', de], ['en', en]]) {
+    const word = tree['sign.mindset_left']; let i = 0;
+    for (const ch of tree['sign.mindset']) if (ch === word[i]) i++;
+    assert.ok(i === word.length && word.length < tree['sign.mindset'].length, `${lang}: ${word} does not stand in ${tree['sign.mindset']}`);
+  }
+  resetPokes(); quiet();
+  const words = [0, 1, 2].map(() => { pokeThing('neonSign'); const { word } = pokedNow('neonSign'); pass(0.3); return word; });
+  assert.deepEqual(words, [false, false, true]);
+});
+
+check('the boss likes his portrait, and whoever else is near only looks round', () => {
+  const boss = HOUSE.wichtig, near = HOUSE.elster, was = [boss, near].map(q => ({ q, was: { visible: q.visible, floor: q.floor, x: q.x, emote: q.emote, inCab: q.inCab } }));
+  const at = (q, x) => Object.assign(q, { visible: true, floor: 'og5', x, emote: null, inCab: false });
+  resetPokes(); quiet(); at(boss, 470); at(near, 395);
+  pokeThing('bossPortrait'); assert.ok(boss.emote === 'heart' && !near.emote, `the boss ${boss.emote}, Elster ${near.emote}`);
+  quiet(); at(near, 395); Object.assign(boss, { floor: 'og1', emote: null });
+  pokeThing('bossPortrait'); assert.ok(near.emote && !boss.emote, 'nobody looked round');
+  for (const { q, was: w } of was) Object.assign(q, w); resetPokes(); quiet();
 });
 
 check('the store\'s keypad opens with the code the player has been told, and with no other', () => {

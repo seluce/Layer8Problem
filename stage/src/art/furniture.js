@@ -162,10 +162,16 @@ export function portrait(x, y) {
   goldFrame(x, y, 16, 20, '#2c3e50');
   R(x + 5, y + 5, 6, 6, '#efc4a0'); R(x + 5, y + 4, 6, 2, '#c9cbcf'); R(x + 4, y + 11, 8, 7, '#4a5160'); R(x + 7, y + 11, 2, 4, '#9b2c2c');
 }
+/** The cards on a kanban board painted at (x, y): [x, y, colour, column]
+ *  (render/pokes-rooms.js pushes one of them on). */
+export function kanbanCards(x, y, seed = 4) {
+  const r = rng(seed);
+  return Array.from({ length: 14 }, () => { const col = Math.floor(r() * 3), row = Math.floor(r() * 5), cx = x + 3 + col * 17 + Math.floor(r() * 6); return [cx, y + 3 + row * 5, ['#f6e27a', '#f08fb8', '#9fd3ef', '#a8e6a1'][Math.floor(r() * 4)], col]; });
+}
 export function kanban(x, y, seed = 4) {
-  const r = rng(seed); box(x, y, 52, 30, '#f4f6f7');
+  box(x, y, 52, 30, '#f4f6f7');
   for (const cx of [x + 17, x + 34]) R(cx, y + 2, 1, 26, '#c9d2da');
-  for (let i = 0; i < 14; i++) { const col = Math.floor(r() * 3), row = Math.floor(r() * 5); R(x + 3 + col * 17 + Math.floor(r() * 6), y + 3 + row * 5, 4, 4, ['#f6e27a', '#f08fb8', '#9fd3ef', '#a8e6a1'][Math.floor(r() * 4)]); }
+  for (const [cx, cy, c] of kanbanCards(x, y, seed)) R(cx, cy, 4, 4, c);
 }
 export function flipchart(x) {
   R(x + 2, 76, 1, 45, '#5c6474'); R(x + 15, 76, 1, 45, '#5c6474'); R(x + 8, 76, 1, 45, '#5c6474');

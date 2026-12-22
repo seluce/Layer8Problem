@@ -307,6 +307,67 @@ const STAGE_VOICES = {
         ring(ctx, t + 1.75, { freq: 1568, dur: 0.9, peak: 0.07 * v });
         ring(ctx, t + 1.75, { freq: 3136, dur: 0.4, peak: 0.02 * v });
     },
+    // The rooms with nothing but a plant to poke (22.12.2026,
+    // stage/src/render/pokes-rooms.js). A gleam on a tooth: three high notes
+    // on top of each other.
+    bling: (ctx, t, v) => {
+        for (const [dt, f] of [[0, 2093], [0.06, 2637], [0.12, 3520]]) ring(ctx, t + dt, { freq: f, dur: 0.5, peak: 0.045 * v });
+    },
+    // Somebody in oils clears his throat, twice.
+    ahem: (ctx, t, v) => {
+        for (const [dt, d] of [[0, 0.14], [0.24, 0.26]]) {
+            burst(ctx, t + dt, { dur: d, freq: 420, to: 260, q: 2, peak: 0.3 * v, attack: 0.03 });
+            held(ctx, t + dt, { wave: 'sawtooth', freq: 118, to: 92, dur: d, peak: 0.03 * v, release: 0.05 });
+        }
+    },
+    // A lens looks for its focus: its little motor there and back and there.
+    focus: (ctx, t, v) => {
+        for (const [dt, f, g] of [[0, 520, 900], [0.42, 880, 560], [0.95, 600, 760]]) held(ctx, t + dt, { wave: 'triangle', freq: f, to: g, dur: 0.3, peak: 0.028 * v, release: 0.05 });
+        burst(ctx, t + 1.4, { dur: 0.02, freq: 2400, q: 3, peak: 0.12 * v });
+    },
+    // A camera: mirror up, mirror down, and the flash charging after it.
+    shutter: (ctx, t, v) => {
+        for (const [dt, f] of [[0, 2600], [0.07, 1900]]) burst(ctx, t + dt, { dur: 0.03, freq: f, q: 1.5, peak: 0.24 * v });
+        ring(ctx, t + 0.12, { freq: 1900, to: 4200, dur: 0.7, peak: 0.012 * v, attack: 0.1 });
+    },
+    // A steel drawer on its rails, and its stop.
+    drawer: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.22, freq: 500, to: 1100, q: 1.2, peak: 0.28 * v, attack: 0.03 });
+        burst(ctx, t + 0.22, { dur: 0.05, filter: 'lowpass', freq: 900, peak: 0.32 * v });
+        ring(ctx, t + 0.22, { wave: 'triangle', freq: 310, dur: 0.18, peak: 0.06 * v });
+    },
+    // A floor's network goes: a relay, everything runs down, and up again.
+    outage: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.02, freq: 1500, q: 2, peak: 0.24 * v });
+        held(ctx, t + 0.02, { wave: 'triangle', freq: 420, to: 70, dur: 0.6, peak: 0.05 * v, release: 0.2 });
+        for (let i = 0; i < 5; i++) held(ctx, t + 1.8 + i * 0.2, { freq: 1200 + i * 140, dur: 0.05, peak: 0.018 * v, release: 0.015 });
+    },
+    // The heating: three knocks somewhere in the pipes.
+    pipes: (ctx, t, v) => {
+        for (const [dt, p] of [[0, 1], [0.24, 0.7], [0.62, 0.9]]) {
+            ring(ctx, t + dt, { wave: 'triangle', freq: 392, to: 370, dur: 0.4, peak: 0.09 * p * v });
+            ring(ctx, t + dt, { freq: 1180, dur: 0.2, peak: 0.03 * p * v });
+            burst(ctx, t + dt, { dur: 0.02, freq: 1600, q: 2, peak: 0.12 * p * v });
+        }
+    },
+    // Knuckles on an office door.
+    knock: (ctx, t, v) => {
+        for (const dt of [0, 0.18, 0.36]) {
+            burst(ctx, t + dt, { dur: 0.05, filter: 'lowpass', freq: 800, peak: 0.34 * v });
+            ring(ctx, t + dt, { freq: 190, to: 140, dur: 0.09, peak: 0.16 * v });
+        }
+    },
+    // Paper on the rim of the hoop: a dull ring, and it is off.
+    rim: (ctx, t, v) => {
+        ring(ctx, t + 0.55, { wave: 'triangle', freq: 560, to: 520, dur: 0.35, peak: 0.08 * v });
+        burst(ctx, t + 0.55, { dur: 0.03, freq: 1400, q: 1.5, peak: 0.16 * v });
+        burst(ctx, t + 1.2, { dur: 0.05, filter: 'lowpass', freq: 1200, peak: 0.12 * v });
+    },
+    // And through the net.
+    swish: (ctx, t, v) => {
+        burst(ctx, t + 0.52, { dur: 0.3, freq: 3200, to: 1800, q: 0.8, peak: 0.2 * v, attack: 0.05 });
+        burst(ctx, t + 1.3, { dur: 0.05, filter: 'lowpass', freq: 1200, peak: 0.12 * v });
+    },
 };
 
 /** The names the stage may hand back for a poked thing. pokes.test.mjs checks them. */

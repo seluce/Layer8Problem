@@ -1,11 +1,10 @@
 import { hooks } from '../core/hooks.js';
 import { hhmm } from '../core/util.js';
-import { CH, W, chars, clock, dialTime } from '../sim/state.js';
+import { W, clock, dialTime } from '../sim/state.js';
 import { PLACES } from '../sim/places.js';
 import { GALA } from '../sim/gala.js';
 import { ARRIVAL, TIME_CLOCK } from '../sim/arrival.js';
-import { momentNow } from '../sim/moments.js';
-import { HOUSE, housePeople } from '../sim/offstage.js';
+import { HOUSE } from '../sim/offstage.js';
 import { emote } from '../sim/life.js';
 import { tx } from '../core/text.js';
 import { knows, told } from '../sim/known.js';
@@ -19,6 +18,8 @@ import { PLANTS } from '../art/building.js';
 import { replacedPieces, shownThings } from './marks.js';
 import { fixturesOn } from './fixtures.js';
 import { MAST } from './roof.js';
+import { blink, displaySays, lerp, letterAt, lookRound, playing, powerOut } from './poke-help.js';
+import { ROOM_KINDS, resetRooms, roomThings } from './pokes-rooms.js';
 import { CAR_TWO } from '../art/ground-left.js';
 
 // What a thing of the house does when the player clicks it while looking
@@ -92,6 +93,7 @@ export function pokeables(f) {
   const away = hooks.gonePieces?.() ?? new Set();
   if (on('og2')) for (const t of IT_FLOOR) if (!away.has(t.id)) list.push({ ...t, floor: 'og2' });
   for (const t of QUIET_ROOMS) if (on(t.floor)) list.push(t);
+  list.push(...roomThings(on));
   if (on('og3')) {
     for (const c of STOREYS.og3.items.filter(it => it.k === 'copier')) list.push({ id: 'copier', kind: 'copier', floor: 'og3', box: [c.x, c.y - 30, c.x + 32, c.y], x: c.x, y: c.y });
     list.push({ id: 'snack', kind: 'snack', floor: 'og3', box: [RENO.snack, SNACK.top, RENO.snack + SNACK.w, SNACK.top + SNACK.h], x: RENO.snack });
@@ -146,7 +148,7 @@ export function thingAt(f, x, y) {
 // what has been poked today: id -> { at, n, streak, sound, lights }
 const POKED = new Map();
 export const pokedNow = id => POKED.get(id) ?? null;
-export function resetPokes() { POKED.clear(); }
+export function resetPokes() { POKED.clear(); resetRooms(); }
 
 /** Poke the thing `id`: its picture starts, and the name of the sound to play
  *  comes back - null when it does not answer (a moment of its own is playing
@@ -190,34 +192,8 @@ export function pokeLights(f, t) {
 }
 
 // ---------- helpers ----------
-const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
-const blink = (a, hz) => Math.floor(a * hz * 2) % 2 === 0;
-const powerOut = () => W.power > 0;
+// (what every kind shares: render/poke-help.js)
 const emptyTank = () => shownThings().some(m => m.thing === 'emptyTank');
-/** Whether the rare moment `id` of render/moments.js is playing now. */
-const playing = id => momentNow()?.[0].id === id;
-/** Whoever stands nearest on the floor looks round (a bubble, as a poke of a person gives). */
-function lookRound(f, x, kind) {
-  const near = (f === 'og2' ? chars.filter(c => c.visible && !c.off && !c.inElev && !c.upstairs && c !== CH.dog) : housePeople().filter(q => q.visible && q.floor === f && !q.inCab))
-    .map(q => [q, Math.abs(q.x - x)]).filter(([, d]) => d < 140).sort((a, b) => a[1] - b[1])[0];
-  if (near) emote(near[0], kind, 1.8);
-}
-/** A word on a machine's display, scrolled through when it is wider than the glass. */
-function displaySays(s, X, Y, w, col, a, bg = '#0b0f12') {
-  const sw = signWidth(s) - 1;
-  lrect(X - 1, Y - 1, w + 2, 9, bg);
-  lx.save(); lx.beginPath(); lx.rect(X, Y, w, 7); lx.clip();
-  text3(lx, s, sw <= w ? X + Math.floor((w - sw) / 2) : X + w - Math.floor(a * 20) % (sw + w + 6), Y + 1, col);
-  lx.restore();
-}
-/** The letter of a sign that comes off with the `n`th poke: [x, letter, width],
- *  the sign `s` painted centred over `w` from `x0` (art/furniture.js poster). */
-function letterAt(s, x0, w, n) {
-  const out = [];
-  let cx = x0 + Math.max(2, Math.floor((w - signWidth(s) + 1) / 2));
-  for (const ch of s) { const step = signWidth(ch); if (ch !== ' ') out.push([cx, ch, step - 1]); cx += step; }
-  return out.length ? out[((n - 1) * 7) % out.length] : null;
-}
 /** What somebody who does not know the store's code tries on its keypad. */
 const GUESSES = ['1234', '1111', '2580'];
 /** A koi of the boss's tank: the body, and the other colour at its head. */
@@ -817,4 +793,7 @@ export const KINDS = {
       lrect(fx, fy, 2, 1, '#3f9a63'); lrect(fx + (k < 1 ? 1 : 2), fy, 1, 1, '#276749');
     },
   },
+  // the corridors, the anteroom, Torben's room, the IT office and marketing
+  // (render/pokes-rooms.js)
+  ...ROOM_KINDS,
 };
