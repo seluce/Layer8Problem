@@ -9694,6 +9694,22 @@ console.log('The pixel stage:');
         assert.match(bodyOf(srcOf('src/engine/engine_ui.js'), 'resetSettings'), /setStageDetail\('full'\)/);
     });
 
+    await ok('What belongs to the classic look stays out of the pixel one, on screen and in the settings', () => {
+        // Squeezed to 3.5rem, #action-bar took the way to look around with it
+        // behind the clock: it is the whole window in the pixel look.
+        const rules = srcOf('src/app.css').replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{};]*\.compact-mode[^{]*\{/g);
+        assert.ok(rules.length > 8, 'the compact mode has gone');
+        for (const rule of rules) for (const one of rule.split(','))
+            assert.match(one, /body\.compact-mode:not\(\.stage-live\) /, `compact in the pixel look: ${one.trim()}`);
+        // and each of the two has its own rows
+        const page = srcOf('src/components/SettingsView.svelte');
+        const old = page.match(/\.\.\.\(classic \? \[\{[\s\S]*?\n {16}\] \}\] : \[\]\)/)?.[0] ?? '';
+        const setters = part => [...part.matchAll(/engine\.(\w+)\(v/g)].map(m => m[1]).sort();
+        assert.deepEqual(setters(old), ['toggleAutoHidePhone', 'toggleCompactMode', 'toggleScanlines']);
+        assert.match(page, /\(classic \? \[\] : \[\{ kind: 'select'[^\n]*set\.stageDetail\.title/, 'the quality is offered where nothing uses it');
+        assert.match(page, /const classic = \$derived\(!fits \|\| !game\.stageEnabled\);/);
+    });
+
     await ok('Switched off, the stage hears nothing and the reset hands it back to the default', () => {
         fresh();
         engine.toggleStage(false);

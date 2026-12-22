@@ -897,8 +897,8 @@ times a second (`STRIP` in `render/gloss.js`). All of it in the game only.
 `sheets.test.mjs` compares both ways of painting pixel by pixel, for everybody
 in every pose; `cost.test.mjs` counts the calls and the pictures.
 
-**The player may turn it down** (Settings, Display, Pixel stage performance).
-`DETAILS` in `core/frame.js` holds the two levels, `stageDetail()` in `embed.js`
+**The player may turn it down** (Settings, Display, Graphics quality).
+`DETAILS` in `core/frame.js` holds the two levels ('light' is what the page calls Low), `stageDetail()` in `embed.js`
 puts one on: full draws at most 2560 pixels across, light 1280, every second
 picture and no gloss; the browser scales the canvas up to the window.
 

@@ -9,7 +9,7 @@ The pixel look:
 * Every colleague has a day of their own, with habits that change with the weekday and with what you decide. Miller comes to work a different way every morning of the week: by car, by bus, by bike or on foot.
 * The house knows how you stand: who greets you, who glares, who gives you a wide berth, and what piles up on Miller's desk.
 * It is on by default in windows wider than 1024 pixels. The classic view with the terminal is one switch away (Settings, Display), at any time and in the middle of an event. Phones keep the classic view. Anyone who played before is asked once which of the two they want.
-* If it stutters, or the battery has to last: Settings, Display, Pixel stage performance, Light.
+* If it stutters, or the battery has to last: Settings, Display, Graphics quality, Low.
 
 Pictures beside the scenes:
 * 130 new pictures. Every scene shows what it is about, and where it is about a colleague, you see their face.

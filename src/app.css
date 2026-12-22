@@ -203,7 +203,7 @@
             0 1px 2px rgba(0, 0, 0, 0.45);
     }
 
-    body.compact-mode .key-hint { font-size: 0.625rem; padding: 2px 5px 3px; }
+    body.compact-mode:not(.stage-live) .key-hint { font-size: 0.625rem; padding: 2px 5px 3px; }
     /* PANELS
        Every panel carries a coloured top edge — the one element of this design
        that is not generic. It comes from a variable so the terminal can change
@@ -516,17 +516,19 @@
     /* COMPACT MODE
        Written flat on purpose. Nesting these under & produced invalid
        selectors such as `:is(.compact-mode)body #action-bar`, which browsers
-       drop silently — a type selector cannot follow a pseudo-class. */
-    body.compact-mode #action-bar { height: 3.5rem !important; }
-    body.compact-mode .action-btn { padding: 0.25rem !important; flex-direction: row; gap: 0.5rem; }
-    body.compact-mode .action-btn span:first-child { font-size: 1.25rem; }
-    body.compact-mode .neon-box { padding: 0.5rem !important; }
-    body.compact-mode #terminal { padding: 0.5rem 1rem !important; }
-    body.compact-mode #terminal button { padding: 0.4rem 1rem !important; margin-bottom: 0.25rem !important; font-size: 0.85rem !important; }
-    body.compact-mode #terminal button .text-xl { font-size: 1.1rem !important; }
-    body.compact-mode .text-2xl { font-size: 1.25rem !important; line-height: 1.5rem !important; }
-    body.compact-mode p.text-lg { font-size: 1rem !important; line-height: 1.6rem !important; margin-bottom: 0.5rem !important; }
-    body.compact-mode #clock-container, body.compact-mode #ticket-container { padding: 0.25rem !important; }
+       drop silently — a type selector cannot follow a pseudo-class.
+       The classic look alone: in the pixel look #action-bar is the whole
+       window, and squeezed to 3.5rem it took the way to look around with it. */
+    body.compact-mode:not(.stage-live) #action-bar { height: 3.5rem !important; }
+    body.compact-mode:not(.stage-live) .action-btn { padding: 0.25rem !important; flex-direction: row; gap: 0.5rem; }
+    body.compact-mode:not(.stage-live) .action-btn span:first-child { font-size: 1.25rem; }
+    body.compact-mode:not(.stage-live) .neon-box { padding: 0.5rem !important; }
+    body.compact-mode:not(.stage-live) #terminal { padding: 0.5rem 1rem !important; }
+    body.compact-mode:not(.stage-live) #terminal button { padding: 0.4rem 1rem !important; margin-bottom: 0.25rem !important; font-size: 0.85rem !important; }
+    body.compact-mode:not(.stage-live) #terminal button .text-xl { font-size: 1.1rem !important; }
+    body.compact-mode:not(.stage-live) .text-2xl { font-size: 1.25rem !important; line-height: 1.5rem !important; }
+    body.compact-mode:not(.stage-live) p.text-lg { font-size: 1rem !important; line-height: 1.6rem !important; margin-bottom: 0.5rem !important; }
+    body.compact-mode:not(.stage-live) #clock-container, body.compact-mode:not(.stage-live) #ticket-container { padding: 0.25rem !important; }
 }
 
 /* 3. EFFECTS
