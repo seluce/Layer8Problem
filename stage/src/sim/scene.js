@@ -276,17 +276,24 @@ export function backSteps(pre) {
 // Two more are left out like them, where scripts are played (sim/acts.js):
 // whoever a script has somebody play - the real Elster walked past her own
 // double at the fridge -, and whoever crosses right in front of the people the
-// text is about. The last one stays half there: they do walk by.
+// text is about. The last one stays half there: they do walk by. Whoever stops
+// there waits beside the scene (sim/aside.js), and where there is no room for
+// them they are not seen: Egon stood between Müller and Kevin as a ghost for as
+// long as the text was read (the operator, 22.12.2026).
 const GONE_IN = 0.3, PASSING = 0.3, seenOf = new WeakMap();
 const passesBefore = (p, e) => Math.abs(e.spot.x - p.x) < 15 && p.y > e.spot.y + 1 && p.y < e.spot.y + 28;
+/** Whether the scene is about `p`. */
+export const ofScene = p => p.id === 'mueller' || SCENE.people.some(e => e.id === p.id) || SCENE.walkOn.includes(p.walkOn);
+/** Where the people of the scene stand on `floor`, those it brings on included. */
+export const scenePlaces = floor => [...SCENE.people.filter(e => e.floor === floor).map(e => e.spot), ...SCENE.walkOn.map(w => WALKERS[w]).filter(w => w?.on && w.floor === floor)];
 const emptied = (empty, place) => (!empty || isSet(place.floor) ? [] : drawnRooms(place.floor).filter(([room]) => (empty === true ? room === roomAt(place.floor, place.x) : empty.includes(room))).map(([, a, b]) => [a, b]));
 /** How much of `p` the scene leaves to be seen on `floor`, from 0 to 1. */
 export function shownInScene(p, floor) {
-  if (p.id === 'mueller' || SCENE.people.some(e => e.id === p.id) || SCENE.walkOn.includes(p.walkOn)) return 1;
+  if (ofScene(p)) return 1;
   const twice = hooks.actPlays?.(p.id, floor, p), here = floor === SCENE.floor;
-  const passing = here && hooks.actPlays && SCENE.people.some(e => (e.floor ?? floor) === floor && passesBefore(p, e));
+  const passing = here && hooks.actPlays && !p.onlooks && p.id !== 'dog' && SCENE.people.some(e => (e.floor ?? floor) === floor && passesBefore(p, e));
   if (!twice && !passing && (!here || !SCENE.empty.length) && !seenOf.has(p)) return 1;
-  const want = twice || (here && SCENE.empty.some(([a, b]) => p.x > a && p.x < b)) ? 0 : passing ? PASSING : 1, was = seenOf.get(p);
+  const want = twice || (here && SCENE.empty.some(([a, b]) => p.x > a && p.x < b)) ? 0 : passing ? (p.path?.length ? PASSING : 0) : 1, was = seenOf.get(p);
   // the scene's first look at them is in the dark of the cut: no fading there
   if (!was || was.of !== SCENE.empty || clock < was.at) { seenOf.set(p, { of: SCENE.empty, at: clock, much: want }); return want; }
   const step = (clock - was.at) / GONE_IN;

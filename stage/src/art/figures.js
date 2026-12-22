@@ -1,5 +1,5 @@
 import { hooks } from '../core/hooks.js';
-import { strideSoFar } from '../core/stride.js';
+import { putStride, strideSoFar } from '../core/stride.js';
 import { CX, FL, HAIR, HAIRBACK, HEAD, HOOD, INK, LEGS, PAL, SKIRT, TORSO, WALK, grid, lx, mirror, mix, put } from './sprites.js';
 import { PLACES } from '../sim/places.js';
 import { IN_HAND, pin } from './inhand.js';
@@ -781,6 +781,10 @@ export function drawChar(c, t) {
   // behind the toilet door (sim/everyday.js) nobody is seen
   if (!c.visible || c.wc) { c.head = null; return; }
   if (c.id === 'dog') return drawDog(c, t);
+  // whoever waits beside a scene (sim/aside.js) stands there and looks on,
+  // whatever their day has them do on the spot the scene has taken; afterwards
+  // they walk over to where they are, a step for every pixel they come nearer
+  if (c.onlooks || c.strolls) { const on = putStride({ ...c, onlooks: 0, strolls: 0, self: c, dir: c.onlooks || c.strolls, pose: 'idle', path: c.onlooks ? [] : [c] }, 400 - Math.abs(c.ax)); drawChar(on, t); c.head = on.head; return; }
   const pal = PAL[c.id], treads = c.pose === 'tread' && !c.sit && !c.path.length, moving = c.path.length > 0 || treads;
   // drunk, Müller leans off his feet (render/drunk.js, set by the game alone)
   const x = Math.round(c.x + (c.ax || 0) + (hooks.drunkX?.(c, t) ?? 0)), y = Math.round(depthOf(c));

@@ -184,7 +184,7 @@ function stageFrameOf(now) {
   tickItems(dt, stageItemFree());
   if (stageWatching) stageObserve();
   keepValues();
-  stepAside(dt, stageCrowd());
+  stepAside(dt, stageCrowd(), fade.v > 0.6);
   updateView(dt);
   if (fade.v > 0.6) stageTakeEdges();
   else { const k = 1 - Math.exp(-7 * dt); for (const e of Object.keys(stageCover)) { const to = stageCover[e] * stageRatio; frame[e] += (to - frame[e]) * k; if (Math.abs(to - frame[e]) < 0.5) frame[e] = to; } }

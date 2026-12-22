@@ -9,6 +9,7 @@ Bug fixes (pixel look):
 * Look around the moment you have gone on, and the picture goes to the room you picked. Before, it could stay where it was.
 * The square clocks in the house show the time. They used to say three o'clock all day.
 * The table in the server room stands on its leg again when the Windows 95 manual is under it, and the leg no longer sticks out through the top when it tips over.
+* Whoever has something to do right where a scene plays waits beside it and looks on. Before, they stood half see-through in the middle of it. Scenes that nobody should walk in on have the room to themselves.
 
 [8.0.0] - 2026-12-22
 

@@ -1,7 +1,8 @@
 // What a wall may show before the player has been told (src/sim/known.js), and
-// the rooms a text has empty (a staging line's `empty`, src/sim/scene.js),
+// the rooms a text has empty (a staging line's `empty`, src/sim/scene.js), and
+// who waits beside a scene instead of stopping in it (src/sim/aside.js),
 // through the game's own entry and without a browser.
-// node tools/bench/known.test.mjs   (exit code 1 on a failure)
+// node tools/bench/known.test.mjs [words of a check's name]   (exit code 1 on a failure)
 import assert from 'node:assert/strict';
 import { fakeContext } from './canvas.mjs';
 
@@ -19,18 +20,22 @@ globalThis.cancelAnimationFrame = noop;
 
 const { KNOWN, LEARNT, knownKey, knows } = await import('../../src/sim/known.js');
 const { CH, env } = await import('../../src/sim/state.js');
-const { housePeople } = await import('../../src/sim/offstage.js');
+const { CAB, HOUSE, housePeople } = await import('../../src/sim/offstage.js');
 const { walkersOn } = await import('../../src/sim/walkons.js');
 const { SCENE, closeScene, openScene, shownInScene } = await import('../../src/sim/scene.js');
 const { PLACES, drawnRooms, isSet, roomAt } = await import('../../src/sim/places.js');
 const { STAGING, stagingFor } = await import('../../src/staging/index.js');
 const { STAGE_LESSON } = await import('../../src/staging/acts-lesson.js');
+const { stepAside } = await import('../../src/sim/aside.js');
+const { drawChar } = await import('../../src/art/figures.js');
+const { SHEETS, drawInto } = await import('../../src/art/sprites.js');
 const { STOREYS } = await import('../../src/art/floors.js');
 const { paintInto } = await import('../../src/art/rooms.js');
 const { noteText } = await import('../../src/art/furniture.js');
 
 let failures = 0;
-const check = (name, f) => { try { f(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message.split('\n').slice(0, 12).join(' | ')); } };
+const only = process.argv[2] ? new RegExp(process.argv[2]) : null;
+const check = (name, f) => { if (only && !only.test(name)) return; try { f(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message.split('\n').slice(0, 12).join(' | ')); } };
 const run = secs => { for (let i = 0; i < secs * 20; i++) { now += 50; frame(now); } };
 
 const GAME = new URL('../../../src/', import.meta.url);
@@ -133,6 +138,7 @@ for (const { pool, id, l } of EMPTY) check(`${id}: nobody but its own people`, (
   }
 });
 check('and there was somebody to leave out', () => assert.ok(hidden > 20, `${hidden}`));
+check('the scenes nobody may walk in on have their room to themselves', () => assert.deepEqual(['srv_awkward_1', 'sq_secret_meeting_1', 'sq_raum_phoenix_2b'].filter(id => !EMPTY.some(e => e.id === id)), []));
 check('whoever the scene is about is seen, whoever else is in the room is not', () => {
   gameStage.startDay({ dayIndex: 2 }); jumpStage(150);
   openScene({ id: 'nothing', at: 'coffee', cast: ['kevin'], empty: true });
@@ -158,10 +164,93 @@ check('whoever a script has somebody play is not in the picture a second time', 
 check('who crosses in front of the people the text is about stays half there, who passes behind or beside them whole', () => {
   gameStage.startDay({ dayIndex: 2 }); jumpStage(150);
   openScene({ id: 'nothing', at: 'coffee', cast: ['kevin'] });
-  const { x, y } = SCENE.people.find(e => e.id === 'kevin').spot, at = (dx, dy) => shownInScene({ id: 'gabi', x: x + dx, y: y + dy }, 'og2');
+  const { x, y } = SCENE.people.find(e => e.id === 'kevin').spot, at = (dx, dy, path = [{ x: 0, y }]) => shownInScene({ id: 'gabi', x: x + dx, y: y + dy, path }, 'og2');
   assert.deepEqual([at(0, 8), at(0, -6), at(40, 8)], [0.3, 1, 1]);
+  assert.deepEqual([at(0, 8, []), at(0, -6, []), at(40, 8, [])], [0, 1, 1], 'who stops there is no ghost');
   closeScene();
 });
+
+console.log('\nWho means to stop among the people of a scene');
+const { WAIT_BESIDE, sceneGroups } = await import('../../src/sim/aside.js');
+const { EVERY, begin } = await import('../../src/sim/everyday.js');
+// somebody with no part of their own on the IT floor, which would call them up
+const one = () => HOUSE.clerk2, seenAt = p => p.x + (p.ax || 0);
+/** What is painted of somebody, as if they stood at the middle of the floor. */
+function painted(p) {
+  const rects = [], c = new Proxy({}, { get: (o, k) => (k === 'fillRect' ? (x, y, w, h) => rects.push([x - Math.round(seenAt(p)), y, w, h, o.fillStyle]) : k in o ? o[k] : ctx[k]), set: (o, k, v) => { o[k] = v; return true; } });
+  const kept = SHEETS.kept; SHEETS.kept = false; drawInto(c); drawChar(p, 1); drawInto(null); SHEETS.kept = kept;
+  return JSON.stringify(rects);
+}
+/** Somebody of the house in the server room, with an errand at the very rack of the scene. */
+function errand(x, y, steps) {
+  gameStage.startDay({ dayIndex: 2 }); jumpStage(150); run(1);
+  Object.assign(one(), { floor: 'ug', x, y, dir: 1, sit: false, pose: 'idle', prop: null, visible: true, state: 'free', path: [], wait: 0, plan: [], inCab: false, wc: false, ax: 0, ay: 0, onlooks: 0 });
+  EVERY.talks.length = 0; EVERY.wc = null;
+  for (const list of [CAB.queue, CAB.riders]) for (let k = list.length - 1; k >= 0; k--) if (list[k].p === one()) list.splice(k, 1);
+  assert.ok(begin('clerk2', 'errand', steps, { p: one(), floor: 'ug', own: false }));
+  openScene({ id: 'srv_coffee_cup_1', at: 'rackFront', cast: ['kevin'] });
+}
+const TO_RACK = [['go', 'rackFront'], ['face', 1], ['hands', 'inspect', 'clipboard'], ['wait', 5], ['hands', 'idle'], ['go', 'fuseBox'], ['wait', 60]];
+check('who comes in on foot waits beside them on the side they come from, looks on, and is never one of them', () => {
+  errand(545, 130, TO_RACK); run(0.1);
+  const [[x0, x1]] = sceneGroups('ug'); let waited = 0, there = 0, most = 0, behind = 0, spot = null, before = seenAt(one());
+  for (let i = 0; i < 400; i++) {
+    run(0.05);
+    const x = seenAt(one()); most = Math.max(most, Math.abs(x - before)); before = x;
+    assert.ok(one().floor !== 'ug' || x <= x0 - WAIT_BESIDE + 0.01, `seen at ${Math.round(x)}, they stand from ${x0} to ${x1}`);
+    if (!one().onlooks) continue;
+    // he stands there, though his day has him walking on to the rack
+    if (one().path.length) { behind++; const { onlooks, ...e } = one(); assert.ok(painted(one()) === painted({ ...e, path: [], pose: 'idle', dir: 1 }), 'walks on the spot'); }
+    waited += 0.05; there = Math.max(there, one().x);
+    // (a step further out when somebody stands there already)
+    spot ??= x; assert.deepEqual([one().onlooks, shownInScene(one(), 'ug'), x], [1, 1, spot]);
+  }
+  assert.ok(behind > 10, `${behind} pictures`);
+  assert.ok(waited > 5 && Math.abs(there - PLACES.rackFront.x) < 2, `waited ${waited.toFixed(1)} s, his day took him to ${Math.round(there)}`);
+  assert.ok(x0 - spot >= 24, `only ${x0 - spot} pixels beside them`);
+  assert.ok(most < 5, `moved ${most.toFixed(1)} pixels from one picture to the next`);
+  assert.ok(!one().onlooks && Math.abs(one().ax) < 0.01 && one().x < x0 - WAIT_BESIDE, 'and is let go when he walks on');
+  closeScene();
+});
+check('who stands there as it opens stands beside them from the first picture on', () => {
+  errand(PLACES.rackFront.x - 8, PLACES.rackFront.y + 6, [['wait', 30]]); const [[x0, x1]] = sceneGroups('ug');
+  run(0.1); // a picture is not drawn at every call
+  for (let i = 0; i < 40; i++) { run(0.05); const x = seenAt(one()); assert.ok(x <= x0 - WAIT_BESIDE || x >= x1 + WAIT_BESIDE, `${x}`); assert.equal(shownInScene(one(), 'ug'), 1); }
+  closeScene(); run(3);
+  assert.deepEqual([!!one().onlooks, Math.abs(one().ax) <= 14], [false, true], 'and is where his day has him after it');
+});
+check('somebody in the way for whom there is no room beside them is not a ghost in front of them', () => {
+  errand(PLACES.rackFront.x, PLACES.rackFront.y + 6, [['wait', 30]]);
+  assert.equal(shownInScene({ ...one(), onlooks: 0 }, 'ug'), 0); closeScene();
+});
+check('who walks to a chair among them sits down in it', () => {
+  gameStage.startDay({ dayIndex: 2 }); jumpStage(150); run(1);
+  openScene({ id: 'nothing', at: 'muellerSeat', cast: [] });
+  const m = PLACES.muellerSeat;
+  assert.ok(sceneGroups('og2').length === 1 && !SCENE.people.some(e => e.id === 'kevin'));
+  /** Whether somebody who comes in from the right with these steps before them is held beside the scene. */
+  const held = after => {
+    const p = { id: 'kevin', x: m.x + 40, y: m.y + 6, path: [{ x: m.x + 8, y: m.y }], sit: false, visible: true, ...after };
+    let was = false; for (let i = 0; i < 24; i++) { p.x -= 1; stepAside(0.05, [['og2', [CH.mueller, p]]]); was ||= !!p.onlooks; } return was;
+  };
+  assert.deepEqual([held({ plan: [['wait', 4]] }), held({ plan: [['sit', 1, 'type']] }), held({ act: { steps: [['sit', 1, 'type']] } })], [true, false, false]);
+  closeScene();
+});
+check('and who stands where his day has him by the time they are gone walks over to it, he does not slide', () => {
+  errand(545, 130, [['go', 'rackFront'], ['wait', 60]]); run(8);
+  assert.ok(one().onlooks && one().ax < -20, `${one().ax}`);
+  // the scene goes in the open, without the dark of going on
+  const e = { ...one(), onlooks: 0 }; closeScene(); let walked = 0; const legs = new Set();
+  for (let i = 0; i < 40; i++) { const was = one().ax; run(0.05); if (Math.abs(was) > 14 && Math.abs(one().ax - was) > 0.4) { walked++; assert.equal(one().strolls, 1, `slides at ${Math.round(one().ax)}`); legs.add(painted({ ...e, strolls: 1, ax: one().ax })); } }
+  assert.ok(walked > 3 && legs.size > 2, `${walked} pictures, ${legs.size} of them different`);
+  assert.deepEqual([one().strolls, Math.abs(one().ax) <= 14], [0, true]);
+});
+check('in the dark of going on nobody has to walk over: they are there', () => {
+  errand(545, 130, [['go', 'rackFront'], ['wait', 60]]); run(8);
+  assert.ok(one().ax < -20); closeScene(); stepAside(0.05, [['ug', [one()]]], true);
+  assert.deepEqual([one().onlooks, one().strolls, Math.abs(one().ax) <= 14], [0, 0, true]);
+});
+check('and with no scene nobody waits for one', () => { run(2); assert.deepEqual([...housePeople(), ...Object.values(CH)].filter(p => p.onlooks).map(p => p.id), []); });
 
 console.log(failures ? `\n${failures} FAILED` : '\nall passed');
 process.exit(failures ? 1 : 0);
