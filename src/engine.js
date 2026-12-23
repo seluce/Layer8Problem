@@ -11,6 +11,7 @@ import { radio } from './engine/engine_radio.js';
 import { week } from './engine/engine_week.js';
 import { scores } from './engine/engine_scores.js';
 import { stage } from './engine/engine_stage.js';
+import { film } from './engine/engine_film.js';
 import { ambience } from './engine/engine_ambience.js';
 import { switchLanguage, language, onLanguageChange, t } from './i18n/i18n.svelte.js';
 
@@ -35,6 +36,7 @@ const engine = {
     ...week,
     ...scores,
     ...stage,
+    ...film,
     ...ambience,
 
     // 3. Language. Not a module of its own: these two are all the rest of the
@@ -213,6 +215,14 @@ document.addEventListener('keydown', (event) => {
 
     let key = event.key.toLowerCase();
     if (key === ' ') key = 'space'; // normalise the space bar
+
+    // 1c. The day's film has the picture to itself. The keys that lead on
+    // lead to its end, and nothing else reaches the game behind it.
+    if (engine.state.film) {
+        event.preventDefault();
+        if (!event.repeat && (key === 'escape' || key === 'enter' || key === engine.state.keyBinds.confirm.toLowerCase())) engine.skipFilm();
+        return;
+    }
 
     // 2. Escape always closes the topmost overlay
     if (key === 'escape') {

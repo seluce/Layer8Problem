@@ -54,6 +54,8 @@ const { events } = await import('../src/engine/engine_events.js');
 const { week } = await import('../src/engine/engine_week.js');
 const { scores } = await import('../src/engine/engine_scores.js');
 const { stage, stageRun, STAGE_FLOORS } = await import('../src/engine/engine_stage.js');
+const { film, filmPicks, FILM_MUSIC, FILM_AWAY_MS } = await import('../src/engine/engine_film.js');
+const { MUSIC_DIR, MUSIC_FILES } = await import('../src/engine/music_files.js');
 // The hooks travel with the engine in src/engine.js, so the bench composes the
 // same way: without them emit() is missing and the inventory throws.
 const { hooks } = await import('../src/engine/engine_hooks.js');
@@ -93,6 +95,9 @@ const engine = {
     // every call in it does nothing, and its own section below loads a
     // recording one.
     ...stage,
+    // The day's film over it, real as well: it runs only where the recording
+    // stage has a playFilm, which its own test gives it.
+    ...film,
     // The real narrator, not a stub. It builds no Audio element until it is
     // given something to say, and finishGame() calls it to stop the voice
     // reading the day's last result over the night screen - a stub there would
@@ -9075,9 +9080,12 @@ console.log('The pixel stage:');
         fresh();
         state.stageEnabled = false; stageRun.mod = null;
         Object.assign(state.week, { active: true, dayIndex: 2, level: 'normal' });
-        const answered = (id, pick, opt = { m: 5 }) => { state.currentEventId = id; engine.stagePick(pick); engine.stageAnswer(opt); };
+        // The minute is the one it was picked at, its own not yet passed: the
+        // day's film (engine_film.js) plays the scene there.
+        const answered = (id, pick, opt = { m: 5 }) => { state.currentEventId = id; engine.stagePick(pick); state.time += opt.m; engine.stageAnswer(opt); };
+        state.time = 600;
         answered('probe_option', { index: 0 }); answered('probe_chat', { result: 'end_fast' }); answered('probe_boss', { fail: true });
-        assert.deepEqual(state.answers, { probe_option: [2, 0], probe_chat: [2, 'end_fast'], probe_boss: [2, 'fail'] });
+        assert.deepEqual(state.answers, { probe_option: [2, 0, 600], probe_chat: [2, 'end_fast', 605], probe_boss: [2, 'fail', 610] });
         const saved = JSON.parse(JSON.stringify(snapshotDay(state)));
         assert.deepEqual(Object.keys(saved.answers), ['probe_option', 'probe_chat', 'probe_boss'], 'the save lost the answers or their order');
 
@@ -9098,13 +9106,225 @@ console.log('The pixel stage:');
         // a save from before the field
         state.answers = undefined;
         assert.deepEqual(engine.stageAnswers(), []);
+        state.time = 700;
         answered('probe_option', { index: 1 });
-        assert.deepEqual(state.answers, { probe_option: [3, 1] });
+        assert.deepEqual(state.answers, { probe_option: [3, 1, 700] });
         engine.endWeek?.(); state.week.active = false;
         // the day mode has no days to count
         fresh();
         answered('probe_option', { index: 1 });
         assert.deepEqual(engine.stageAnswers(), [{ id: 'probe_option', k: 1, ago: 0 }]);
+    });
+
+    // The day's film (8.1): src/engine/engine_film.js over a recording stage.
+    const filmDay = async () => {
+        await ensure('server', 'coffee', 'bossfights');
+        fresh();
+        const plays = {};
+        Object.assign(stageRun, { day: true, mod: {
+            ...recording, stagePlays: (id, k) => plays[`${id}:${k}`] ?? 1,
+            playFilm: (day, tell) => { told.push(['film', day, tell]); }, rollFilm: () => told.push(['roll']),
+            skipFilm: () => { told.push(['skip']); steps('film').at(-1)?.[2]({ kind: 'end' }); },
+        } });
+        Object.assign(state, { stageLive: true, dayFilm: true, musicEnabled: false, film: null });
+        return plays;
+    };
+    const say = (answers) => { state.answers = Object.fromEntries(answers.map(([id, k, at]) => [id, [0, k, at]])); };
+    // two that did harm, one that did good: boss_fire +10/+25, the excavator +15/+30, the photographs -10/+5
+    const DAY = [['boss_excavator_1', 0, 890], ['srv_awkward_1', 2, 565], ['boss_fire', 0, 785]];
+    const picked = () => engine.filmScenes().filter(s => s.pick).map(s => [s.id, s.pick]);
+    /** Runs `f` with a page whose body keeps its marks and timers that wait. */
+    const onPage = async (f) => {
+        const { body } = globalThis.document, { setTimeout: real, clearTimeout: drop } = globalThis;
+        const marks = new Set(), due = new Map(); let n = 0;
+        globalThis.document.body = { classList: { add: c => marks.add(c), remove: c => marks.delete(c), toggle: (c, on) => (on ? marks.add(c) : marks.delete(c)), contains: c => marks.has(c) } };
+        globalThis.setTimeout = (fn, ms) => { due.set(++n, { fn, ms }); return n; };
+        globalThis.clearTimeout = (id) => due.delete(id);
+        const run = (ms) => { for (const [id, d] of [...due]) if (d.ms === ms) { due.delete(id); d.fn(); } };
+        try { await f({ marks, due, run }); }
+        finally { Object.assign(globalThis, { setTimeout: real, clearTimeout: drop }); globalThis.document.body = body; state.film = null; fresh(); }
+    };
+
+    await ok('The day\'s film shows what went best and what went worst, in the order of the day', async () => {
+        const plays = await filmDay();
+        say(DAY);
+        assert.deepEqual(engine.filmScenes().map(s => s.minute), [565, 785, 890], 'the scenes are not in the order of the day');
+        assert.deepEqual(picked(), [['srv_awkward_1', 'good'], ['boss_excavator_1', 'bad']]);
+        const [good] = engine.filmScenes();
+        assert.equal(good.head, 'film.good');
+        assert.deepEqual([good.info.index, good.info.a, good.info.b], [2, -10, 5], 'the stage gets other numbers than the scene had');
+        assert.equal(good.said, tf('film.quote', { text: DB.server.find(e => e.id === 'srv_awkward_1').opts[2].t }));
+
+        // An answer that is acted out goes before one that is only talked about.
+        plays['boss_fire:0'] = 2;
+        assert.deepEqual(picked().at(-1), ['boss_fire', 'bad'], 'a scene that is played lost to one that is not');
+        plays['srv_awkward_1:2'] = 0;
+        assert.deepEqual(picked(), [['boss_fire', 'bad'], ['boss_excavator_1', 'bad']], 'a scene the house has no picture for was picked');
+        assert.deepEqual(engine.filmScenes().filter(s => s.pick).map(s => s.head), ['film.bad', 'film.badToo'], 'the same heading twice');
+
+        // An emergency that ran out goes before every answer, and says so.
+        await filmDay();
+        say([...DAY, ['boss_gas', 'fail', 900]].filter(([id]) => DB.bossfights.some(e => e.id === id) || id === 'srv_awkward_1'));
+        const boss = DB.bossfights.find(e => e.fail && e.id !== 'boss_fire' && e.id !== 'boss_excavator_1');
+        say([...DAY, [boss.id, 'fail', 900]]);
+        assert.deepEqual(picked().at(-1), [boss.id, 'bad']);
+        assert.equal(engine.filmScenes().at(-1).said, t('film.tooLate'));
+        assert.equal(engine.filmScenes().at(-1).step, 'fail', 'the stage would play an answer nobody gave');
+
+        // What was said in single quotes is not quoted twice.
+        const spoken = DB.coffee.find(e => e.opts?.some(o => /^'[^']*'$/.test(o.t))), k = spoken.opts.findIndex(o => /^'[^']*'$/.test(o.t));
+        say([[spoken.id, k, 600]]);
+        assert.equal(engine.filmScenes()[0].said, tf('film.quote', { text: spoken.opts[k].t.slice(1, -1) }));
+
+        // A day begun before 8.1 has no minutes, one of another day none here.
+        state.answers = { srv_awkward_1: [0, 2], boss_fire: [1, 0, 785] };
+        assert.equal(engine.filmReady(), false, 'a scene without its minute, or yesterday\'s, made a film');
+        assert.deepEqual(filmPicks([]), {});
+        // Aggro and radar count alike, and an emergency run out weighs more
+        // than its numbers.
+        const of = (id, a, b, step = 'answer') => ({ id, step, plays: 1, open: { pool: 'server' }, info: { a, b } });
+        assert.deepEqual(filmPicks([of('calm', -5, 0), of('unseen', 0, -9), of('loud', 9, 0), of('noticed', 2, 20)]), { unseen: 'good', noticed: 'bad' }, 'the radar does not count');
+        assert.deepEqual(filmPicks([of('late', 5, 5, 'fail'), of('worse', 10, 10)]), { late: 'bad', worse: 'bad' });
+        assert.deepEqual(filmPicks([of('late', 5, 5, 'fail'), of('worse', 10, 10), of('mild', 1, 0), of('good', -1, 0)]), { good: 'good', late: 'bad' }, 'an emergency nobody dealt with lost to an answer');
+        assert.deepEqual(filmPicks([of('a', 0, 0), of('b', 0, 0)]), { a: 'okay', b: 'okay' });
+        assert.deepEqual(filmPicks([{ ...of('gala', -9, 0), open: { pool: 'party' } }]), {}, 'the evening is not the day');
+        fresh();
+    });
+
+    await ok('The film runs after a day survived, before its window, and only where it is wanted', async () => {
+        const evening = async (isWin, change = () => {}) => {
+            let films = 0;
+            await filmDay(); say(DAY); change();
+            const { playFilm } = engine, order = [];
+            const { clearDay, submitDayScore } = engine;
+            Object.assign(engine, { playFilm: (then) => { films++; order.push('film'); assert.equal(calls.end, null, 'the window came first'); then(); },
+                clearDay: () => order.push('clear'), submitDayScore: () => order.push('score') });
+            calls.end = null;
+            state.pendingEnd = { title: 'x', isWin, isEnd: true };
+            try { engine.finishGame(); } finally { Object.assign(engine, { playFilm, clearDay, submitDayScore }); }
+            assert.ok(calls.end, 'the day\'s window never came');
+            assert.deepEqual(order.slice(0, 2), ['score', 'clear'], 'the day was not booked before its film');
+            return films;
+        };
+        assert.equal(await evening(true), 1, 'no film after a day survived');
+        assert.equal(await evening(false), 0, 'a film after a day lost');
+        assert.equal(await evening(true, () => engine.toggleDayFilm(false)), 0, 'the switch is off');
+        assert.equal(store.get(KEYS.dayFilm), 'false', 'the switch is not remembered');
+        assert.ok(engine.filmReady(), 'switched off, the button in the day\'s window went as well');
+        assert.equal(await evening(true, () => { state.stageLive = false; }), 0, 'a film in the classic look');
+        assert.equal(await evening(true, () => { state.answers = {}; }), 0, 'a film of nothing');
+        const { matchMedia } = globalThis;
+        globalThis.matchMedia = (q) => ({ matches: /reduced-motion: reduce/.test(q) });
+        try { assert.equal(await evening(true), 0, 'the system asks for less motion'); } finally { globalThis.matchMedia = matchMedia; }
+        globalThis.document.hidden = true;
+        try { assert.equal(await evening(true), 0, 'a film for nobody'); } finally { globalThis.document.hidden = false; }
+        fresh();
+    });
+
+    await ok('The film goes from shot to shot, can be left at any time and never keeps the window', async () => {
+        await filmDay(); say(DAY);
+        await onPage(async ({ marks, due, run }) => {
+            let shown = 0;
+            const begin = () => { shown = 0; told.length = 0; engine.playFilm(() => { shown++; }); };
+            begin();
+            assert.ok(marks.has('film-on') && engine.windowOverTerminal(), 'keys, radio and mail reach the game under the film');
+            run(FILM_AWAY_MS);
+            const [, day, tell] = steps('film')[0];
+            assert.deepEqual([day.start.answers, day.start.storyFlags, day.start.seen], [[], {}, []], 'the day began with what it had yet to do');
+            assert.deepEqual(day.scenes.map(s => s.id), ['srv_awkward_1', 'boss_fire', 'boss_excavator_1']);
+            tell({ kind: 'ready', bars: 6.5 });
+            run(0);                                      // no music: it does not wait for any
+            assert.equal(steps('roll').length, 1, 'the picture was never told to begin');
+            tell({ kind: 'title' }); assert.equal(state.film.shot, 'title');
+            tell({ kind: 'scene', id: 'srv_awkward_1' });
+            assert.deepEqual([state.film.minute, state.film.head, state.film.tone], [565, t('film.good'), 'good']);
+            tell({ kind: 'left', id: 'boss_fire' });
+            assert.deepEqual([state.film.head, state.film.text], [t('film.left'), DB.bossfights.find(e => e.id === 'boss_fire').title]);
+            tell({ kind: 'left', id: null });
+            assert.deepEqual([state.film.head, state.film.text], [t('film.quiet'), t('film.quietText')], 'nothing is left, and it says what is');
+            tell({ kind: 'end' });
+            assert.deepEqual([shown, state.film, marks.has('film-on'), marks.has('film-end')], [1, null, false, true]);
+            assert.equal([...due.values()].length, 0, 'a timer of the film outlived it');
+
+            // The key that ended the day is still down: it does not skip.
+            begin();
+            engine.skipFilm(); assert.equal(shown, 0, 'the click that ended the day ended its film');
+            state.film.since -= 1000; engine.skipFilm(); assert.equal(shown, 1, 'Space did not lead to the window');
+            // before the picture had begun, and in the middle of it
+            begin(); engine.skipFilm(true); assert.equal(shown, 1);
+            run(FILM_AWAY_MS); assert.equal(steps('film').length, 0, 'a film began behind the window');
+            begin(); run(FILM_AWAY_MS); steps('film')[0][2]({ kind: 'ready', bars: 6.5 }); engine.skipFilm(true);
+            assert.deepEqual([shown, steps('skip').length], [1, 1]);
+            steps('film')[0][2]({ kind: 'end' }); steps('film')[0][2]({ kind: 'title' });
+            assert.deepEqual([shown, state.film], [1, null], 'a late word from the house brings the film back over the window');
+            // the window grows narrow: the classic look has no film
+            begin(); engine.stageShow(false); assert.equal(shown, 1, 'the film went on in the classic look');
+            state.stageLive = true;
+            // a picture that never comes
+            begin(); const late = [...due.values()].find(d => d.ms > 5000); late.fn(); assert.equal(shown, 1, 'without a picture the day\'s window never comes');
+            // a stage that throws
+            stageRun.mod.playFilm = () => { throw new Error('no'); };
+            const { error } = console; console.error = () => {};
+            try { begin(); run(FILM_AWAY_MS); } finally { console.error = error; }
+            assert.equal(shown, 1, 'a stage that throws keeps the window');
+
+            // An achievement earned with the day waits for the window.
+            state.toasts = []; state.film = { shot: 'title' }; engine._toastLastDue = 0;
+            engine.showToast({ title: 'x' }); assert.equal(state.toasts.length, 0, 'an achievement covered the film');
+            state.film = null; run(500); assert.equal(state.toasts.length, 1, 'the achievement was lost');
+            state.toasts = [];
+        });
+    });
+
+    await ok('The film is cut to its piece, which ends with it', async () => {
+        const stageSrc = srcOf('stage/src/film.js'), css = srcOf('src/stage.css');
+        assert.match(stageSrc, /FILM_BAR = 60 \/ 107\.8 \* 4;/);
+        assert.equal(FILM_MUSIC.bar, 60 / 107.8 * 4, 'the picture and the piece count other bars');
+        const edge = Number(stageSrc.match(/FILM_EDGE = \{ bar: ([\d.]+)/)[1]);
+        assert.equal(css.match(/\.px-film-bar \{[^}]*height: ([\d.]+)vh/)[1], String(edge * 100), 'a scene is framed for other bars than the page draws');
+        for (const m of css.matchAll(/film-on [^{]*\{[^}]*transform (\d+)ms/g)) assert.ok(Number(m[1]) <= FILM_AWAY_MS, 'the picture begins before the interface has gone');
+
+        const { Audio: had } = globalThis, made = [];
+        globalThis.Audio = class { constructor(src) { this.src = src; this.volume = 1; this.currentTime = 0; this.on = {}; made.push(this); }
+            addEventListener(k, f) { this.on[k] = f; } play() { this.playing = true; return Promise.resolve(); } pause() { this.playing = false; } };
+        await filmDay(); say(DAY);
+        const kept = engine.volumeWorks; engine.volumeWorks = true;
+        try {
+            await onPage(async ({ run }) => {
+                Object.assign(state, { musicEnabled: true, musicVolume: 0.3 });
+                engine.playFilm(() => {}); run(FILM_AWAY_MS);
+                const tell = steps('film')[0][2];
+                tell({ kind: 'ready', bars: 6.5 });
+                const el = made.at(-1), bars = (el.currentTime - FILM_MUSIC.phase) / FILM_MUSIC.bar;
+                assert.equal(el.src, MUSIC_DIR + MUSIC_FILES.day_3.stereo);
+                assert.ok(Math.abs(bars + 6.5 - 75.5) < 1e-9, `the film ends at bar ${bars + 6.5} of the piece`);
+                assert.equal(el.volume, engine.musicTarget('day_3'));
+                assert.equal(steps('roll').length, 0, 'the picture did not wait for the first sound');
+                el.on.playing(); assert.equal(steps('roll').length, 1);
+                run(900); assert.equal(steps('roll').length, 1, 'the picture began twice');
+                engine.hushFilmMusic(); engine.endFilm();
+
+                // the piece does not come: the picture begins without it
+                engine.playFilm(() => {}); run(FILM_AWAY_MS); steps('film').at(-1)[2]({ kind: 'ready', bars: 6.5 });
+                run(900); assert.equal(steps('roll').length, 2, 'without its music there is no film');
+                engine.endFilm();
+                const before = made.length;
+                state.musicEnabled = false; engine.playFilm(() => {}); assert.equal(made.length, before, 'music although it is switched off');
+                engine.endFilm();
+            });
+        } finally { globalThis.Audio = had; engine.volumeWorks = kept; state.musicEnabled = true; fresh(); }
+    });
+
+    await ok('While the film runs no key and no other tab reaches the game behind it', () => {
+        const keys = srcOf('src/engine.js'), branch = keys.indexOf('if (engine.state.film) {');
+        assert.ok(branch > 0 && branch < keys.indexOf('2. Escape always closes the topmost overlay'), 'a window behind the film takes the key first');
+        assert.match(keys.slice(branch, branch + 420), /event\.preventDefault\(\);[\s\S]*!event\.repeat[\s\S]*'escape'[\s\S]*keyBinds\.confirm[\s\S]*engine\.skipFilm\(\);\s*\}?\s*return;/, 'the film does not end on the keys that lead on');
+        assert.match(srcOf('src/engine/engine_audio.js'), /if \(document\.hidden\) this\.skipFilm\?\.\(true\)/, 'in a tab nobody looks at the film goes on');
+        const end = srcOf('src/components/EndModal.svelte');
+        assert.match(end, /hasFilm = \$derived\(isFinal && !modal\.isWeek && game\.stageLive && engine\.filmReady\(\)\)/);
+        assert.match(end, /\{#if hasFilm\}\s*<button onclick=\{\(\) => engine\.watchFilm\(\)\}/, 'the day\'s window has no button for the film');
+        const page = srcOf('src/components/SettingsView.svelte');
+        assert.match(page, /classic \? \[\] : \[\s*\{[^}]*set\.dayFilm\.title/, 'the classic look offers a film it does not have');
     });
 
     await ok('A mail shut from outside is shut on the stage too', async () => {
@@ -9201,10 +9421,11 @@ console.log('The pixel stage:');
         // Two repositories' worth of code meet here; a rename on either side
         // would only show as a stage that never moves.
         // the room sound (8.0) listens to the stage through the same door
-        const bridge = srcOf('src/engine/engine_stage.js') + srcOf('src/engine/engine_ambience.js');
+        const bridge = srcOf('src/engine/engine_stage.js') + srcOf('src/engine/engine_ambience.js') + srcOf('src/engine/engine_film.js');
         const embed = srcOf('stage/src/embed.js');
         assert.ok(/stageRun\.mod\?\.stageEars\?\.\(\)/.test(srcOf('src/engine/engine_ambience.js')), 'the room sound no longer asks the stage what it hears');
-        const exported = new Set([...embed.matchAll(/^export (?:function|const|let) (\w+)/gm)].map(m => m[1]));
+        const exported = new Set([...[...embed.matchAll(/^export (?:function|const|let) (\w+)/gm)].map(m => m[1]),
+            ...[...embed.matchAll(/^export \{([^}]+)\} from/gm)].flatMap(m => m[1].split(',').map(n => n.trim()))]);
         const asked = new Set([...bridge.matchAll(/\bmod\??\.(\w+)/g)].map(m => m[1]).filter(n => n !== 'gameStage'));
         const missing = [...asked].filter(n => !exported.has(n));
         assert.deepEqual(missing, [], 'the bridge calls what the stage does not export');

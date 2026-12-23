@@ -842,6 +842,8 @@ export const audio = {
                 this.syncNarrationToVisibility();
                 this.syncRadioToVisibility?.();
                 this.syncAmbience?.();
+                // the day's film is for somebody who is looking (engine_film.js)
+                if (document.hidden) this.skipFilm?.(true);
             });
         }
         this.bgmTracks = {};

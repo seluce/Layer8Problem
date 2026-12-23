@@ -99,8 +99,9 @@ export function freshDay(mult = 1.0) {
         usedEmails: new SvelteSet(),
         storyFlags: {},
         // Which way each scene went, in the order they were answered: event id
-        // -> [day, answer], the answer an option's index, a chain's or chat's
-        // result or 'fail'. A story flag says that a decision was made; the
+        // -> [day, answer, minute], the answer an option's index, a chain's or
+        // chat's result or 'fail', the minute when it was taken (since 8.1, for
+        // the day's film: engine_film.js). A story flag says that a decision was made; the
         // pixel stage has to know what came of it, or a notice torn off at ten
         // hangs there again after a reload (engine_stage.js). Nothing in the
         // game reads it. An older save has none.
@@ -703,6 +704,8 @@ export const state = $state({
     scanlines: localStorage.getItem(KEYS.scanlines) !== 'false',
     autoChart: localStorage.getItem(KEYS.autoChart) === 'true',
     screenShake: localStorage.getItem(KEYS.screenShake) !== 'false',
+    dayFilm: localStorage.getItem(KEYS.dayFilm) !== 'false',
+    film: null,       // while the day's film runs: what it shows (engine_film.js)
     // The desktop window: 'full' or a size, and the sizes this screen has room
     // for. Read from the shell when the display settings are looked at, and
     // kept there (electron/window.cjs); in a browser the list stays empty.

@@ -402,6 +402,20 @@ check('and his round goes on after it', () => assert.ok(runUntil(() => juergen.f
   });
 }
 
+{
+  // on the way to the canteen's chair, and a scene wants the floor there: he
+  // waved in the air beside it (the full run, 23.12.2026)
+  day(2);
+  const holger = WK.WALKERS.holger, bound = () => holger.round && holger.floor === 'eg' && holger.path.length > 0 && holger.plan[0]?.[0] === 'pose' && holger.plan[0][4] === true;
+  check('whoever steps aside on the way to a chair does not sit down beside it', () => {
+    assert.ok(runUntil(bound, 600), `${holger.floor} ${Math.round(holger.x)} ${env.time.toFixed(0)}`);
+    G.guestsAside([{ x: holger.x + 2, y: holger.y }], 'eg');
+    let sat = 0, waved = 0;
+    runUntil(() => { sat += holger.sit; waved += holger.pose === 'wave'; return holger.floor !== 'eg'; }, 90);
+    assert.deepEqual([sat, waved > 0, holger.floor !== 'eg'], [0, true, true], 'seated where no chair is, or his round ended there');
+  });
+}
+
 day(4);   // Friday
 until(700);
 const before = G.allGuests().filter(g => g.round).length;

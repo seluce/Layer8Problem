@@ -55,6 +55,7 @@ import SettingsView  from './components/SettingsView.svelte';
 import AchievementToasts from './components/AchievementToasts.svelte';
 import TerminalHeader from './components/TerminalHeader.svelte';
 import StageRadio from './components/stage/StageRadio.svelte';
+import FilmView from './components/stage/FilmView.svelte';
 import BoardView from './components/BoardView.svelte';
 import VendingView from './components/VendingView.svelte';
 import IntranetView from './components/intranet/IntranetView.svelte';
@@ -92,6 +93,7 @@ mount(GlobalStatsView,{ target: document.getElementById('global-stats-content') 
 mount(LeaderboardView,{ target: document.getElementById('leaderboard-content') });
 mount(EndModal,       { target: document.getElementById('modal-overlay') });
 mount(TutorialPointer,{ target: document.getElementById('tut-pointer-root') });
+mount(FilmView,       { target: document.getElementById('film-root') });
 mount(ExcuseText,     { target: document.getElementById('excuse-text-root') });
 mount(InventoryFull,  { target: document.getElementById('full-inventory-grid') });
 mount(SettingsView,   { target: document.getElementById('settings-list') });

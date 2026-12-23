@@ -1,5 +1,7 @@
 [Unreleased]
 
+* The day ends with a short film: your best moment, your worst one, what is left of them, and the lights go out in the house. Skip it at any time with Space, switch it off under Display, or watch it again from the day's window. Pixel look only, after a working day you survived.
+
 Small things in the pixel look:
 * On a dry Wednesday afternoon the boss drives to the golf club, and his parking space stays empty.
 * Once you have met the boss's son, he waits on the bench outside his father's office on some afternoons.
@@ -10,6 +12,10 @@ Small things in the pixel look:
 Bug fixes:
 * Gabi and the boss stand beside the desk in the anteroom, no longer in the middle of whoever sits there.
 * Lena and Chantal wait for each other before they drink their smoothies.
+* A visitor who makes room for an event on the way to lunch no longer sits down beside the chair.
+* The narrator starts together with the text of a result, no longer a moment after it.
+* With the music off, the sound output no longer falls asleep between two lines. That could cost the narrator his first words.
+* The note under Screen shake says what the switch does in the pixel look.
 
 [8.0.1] - 2026-12-23
 

@@ -420,6 +420,10 @@ export function guestsAside(spots, floor) {
     const free = x => x > 14 && x < WW - 14 && roomAt(floor, x) === room && !spots.some(q => Math.abs(q.x - x) < ASIDE_CLEAR);
     const x = [1, -1, 2, -2, 3, -3, 4, -4].map(k => s.x + k * side * ASIDE_STEP).find(free) ?? s.x + side * ASIDE_STEP;
     Object.assign(g, { sit: false, pose: 'idle', path: [{ x, y: inFront(floor, x, g.y + 3) }], wait: Math.max(g.wait, 4), aside: true });
+    // the chair they were on the way to is not where they stand now: what the
+    // plan has seated is done on their feet until it leads somewhere again
+    const on = g.plan.findIndex(s => s[0] === 'walk' || s[0] === 'ride');
+    g.plan = g.plan.map((s, i) => (s[0] === 'pose' && s[4] && (on < 0 || i < on) ? [...s.slice(0, 4), false, ...s.slice(5)] : s));
   }
 }
 /** After the scene: who stepped aside at their own place goes back to it. */

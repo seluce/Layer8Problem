@@ -47,6 +47,8 @@ import { SHEETS } from './art/sprites.js';
 import { earsOf, peopleOn } from './render/ears.js';
 import { ITEMS, endItems, itemSeed, resetItems, tickItems, tieFor, useItem } from './sim/items.js';
 import { itemItems } from './render/items.js';
+import { FILM, beginFilm, filmEdges, filmPicture, filmPush, filmRuns, filmStep, resetFilm } from './film.js';
+export { rollFilm, skipFilm, stagePlays } from './film.js';
 
 // The stage inside the game. The game loads this module and nothing else of
 // the stage (src/engine/engine_stage.js in the repository): what main.js does
@@ -91,7 +93,7 @@ const landed = f => (...args) => { stageLand(); return f(...args); };
 // fresh page has it; without a month it stays what the recorded days have.
 function setMonth(month) { if (month) { env.month = month; env.deco = month === 12; } }
 export const gameStage = {
-  startDay: landed((...a) => { DRUNK.v = 0; endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); resetPokes(); resetMoves(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); setMonth(a[0]?.month); planComing(DAY, a[0]?.mood ?? null); const seed = resetEveryday(); resetItems(itemSeed(seed)); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: lifeDaytime, lifeRefuses, cupOf, guestRound, petWants, routineFor: lifeRoutine, routineHeld, skipsLunch: lifeSkipsLunch, atCounter: lifeAtCounter, lifeHolds, lifeKeeps, appointment: lifeAppointment, tripOf, outOfOrder: true }); lifeMorning(); stageWatching = null; stageGoHome(); }),
+  startDay: landed((...a) => { DRUNK.v = 0; if (!FILM.on) resetFilm(); endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); resetPokes(); resetMoves(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); setMonth(a[0]?.month); planComing(DAY, a[0]?.mood ?? null); const seed = resetEveryday(); resetItems(itemSeed(seed)); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: lifeDaytime, lifeRefuses, cupOf, guestRound, petWants, routineFor: lifeRoutine, routineHeld, skipsLunch: lifeSkipsLunch, atCounter: lifeAtCounter, lifeHolds, lifeKeeps, appointment: lifeAppointment, tripOf, outOfOrder: true }); lifeMorning(); stageWatching = null; stageGoHome(); }),
   event: landed((step, id, info = {}) => {
     if (step === 'open') { stageWatching = null; settleArrival(stepFrame); stageComing = null; director.home = null; endItems(); stageItemShot = false; tieFor(id, info.char); }
     if (step === 'open' || step === 'close') clearActs();
@@ -129,7 +131,7 @@ export function mountStage(canvas) {
   throughTheGate();
   KNOWN.all = false;
   dressActs();
-  Object.assign(hooks, { actItems, actLights, actExtras, actPlays, actReplaces, actThings, goingItems, golfItems, golfCarOut, comingItems, carNotThere, pokeItems, pokeLights, itemItems, itemCam: stageItemCam, itemSound: name => stageSounder?.(name), drunkX: staggerX, drunkChar: hiccup, drunkPicture: (ox, o, t) => stageCalm?.matches || swayPicture(ox, o, t), sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain() });
+  Object.assign(hooks, { actItems, actLights, actExtras, actPlays, actReplaces, actThings, goingItems, golfItems, golfCarOut, filmPicture, comingItems, carNotThere, pokeItems, pokeLights, itemItems, itemCam: stageItemCam, itemSound: name => stageSounder?.(name), drunkX: staggerX, drunkChar: hiccup, drunkPicture: (ox, o, t) => stageCalm?.matches || swayPicture(ox, o, t), sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain() });
   frame.on = true;
   attach(canvas);
   stageCanvas = canvas;
@@ -181,6 +183,7 @@ function stageFrameOf(now) {
   if (stageWatching) stageWatchStep(dt);
   else if (stageComing !== null) stageRideIn(dt);
   else if (stageFront !== null) stageFrontStep(dt);
+  filmStep();
   stepFrame(dt);
   if (!stageLeap) { tickGoings(dt); tickNoticing(dt); tickLives(dt); pileCups(); }
   tickItems(dt, stageItemFree());
@@ -190,10 +193,11 @@ function stageFrameOf(now) {
   updateView(dt);
   if (fade.v > 0.6) stageTakeEdges();
   else { const k = 1 - Math.exp(-7 * dt); for (const e of Object.keys(stageCover)) { const to = stageCover[e] * stageRatio; frame[e] += (to - frame[e]) * k; if (Math.abs(to - frame[e]) < 0.5) frame[e] = to; } }
-  const jolt = stageJolt();
-  cam.y += jolt;
+  filmEdges();
+  const jolt = stageJolt(), push = filmPush();
+  cam.y += jolt; cam.z *= push;
   render(clock);
-  cam.y -= jolt;
+  cam.y -= jolt; cam.z /= push;
   stageRests = !stageTravels();
   stageTell();
 }
@@ -203,7 +207,7 @@ function stageFrameOf(now) {
  *  Out of doors something always does (the street, the birds, the rain). */
 function stageTravels() {
   const v = view(), floors = v.set ? [v.set] : floorsIn(v), before = stageStood;
-  if (fade.v > 0 || fade.dir || stageLeap || ACT.shake || DRUNK.v > 0 || ITEMS.now || W.plane || parts.some(p => p.kind === 'spark') || floors.includes('roof')) return true;
+  if (filmRuns() || fade.v > 0 || fade.dir || stageLeap || ACT.shake || DRUNK.v > 0 || ITEMS.now || W.plane || parts.some(p => p.kind === 'spark') || floors.includes('roof')) return true;
   if (floors.includes('eg') && roomAt('eg', Math.min(WW - 1, v.x0 + v.vw)) === 'parking') return true;
   if (WEATHER.now === 'rain' && !v.set && (v.x0 < 0 || v.x0 + v.vw > WW)) return true;
   let n = 0, i = 1;
@@ -293,6 +297,16 @@ function stageItemCam(how, who) {
   else if (how === 'home') { stageItemShot = false; if (here) setCam(STAGE_HOME.x, STAGE_HOME.y, STAGE_HOME.z, ITEM_SHOT.go); else cut(() => { if (!stageWatching) stageGoHome(); }); }
   else cut(() => setCam(...near(who), 2.5, true));
   return true;
+}
+
+// ---------- after the day ----------
+/** The day's film over the picture (film.js): `day` is { start, scenes }. The
+ *  game hears how far it is through `tell`, and starts it with rollFilm(). */
+export function playFilm(day, tell) {
+  stageLand();
+  stageWatching = stageComing = stageFront = null; stageItemShot = false;
+  FILM.kit = { startDay: gameStage.startDay, event: gameStage.event, jump: jumpStage, step: stepFrame, minute: stageMinute };
+  beginFilm(day, tell);
 }
 
 // ---------- before the day ----------

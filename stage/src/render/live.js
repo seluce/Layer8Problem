@@ -570,6 +570,8 @@ function picture(t) {
   ox.fillStyle = vg; ox.fillRect(0, 0, Wd, Hd);
   // drunk, the picture sways (render/drunk.js); the call's corner holds still
   hooks.drunkPicture?.(ox, out, t);
+  // the floors that go dark at the end of the day's film (film.js)
+  hooks.filmPicture?.(v);
   drawInset(v, t);
   if (fade.v > 0) { ox.fillStyle = `rgba(0,0,0,${fade.v})`; ox.fillRect(0, 0, Wd, Hd); }
 }

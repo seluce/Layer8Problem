@@ -913,6 +913,7 @@ export const ui = {
     windowOverTerminal: function() {
         const s = this.state;
         if (s.intranetOpen || s.loreOpen || s.vendingOpen) return true;
+        if (s.film) return true;      // the day's film, over everything (engine_film.js)
         return WINDOWS_OVER_TERMINAL.some(id => this.isOverlayOpen(id));
     },
 
@@ -2261,6 +2262,7 @@ export const ui = {
         this.toggleAutoHidePhone(false);
         this.toggleFX(true);
         this.toggleShake(true);
+        this.toggleDayFilm(true);
         this.toggleFastChat(false);
         this.toggleScanlines(true);
         // Not remembered: the default decides again, released or not.

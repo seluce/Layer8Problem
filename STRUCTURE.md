@@ -27,7 +27,7 @@ src/
 
   components/           56 Svelte components, 8 of them for the intranet
                         and 9 for the pixel look
-  engine/               34 modules; engine_state.svelte.js holds the state,
+  engine/               35 modules; engine_state.svelte.js holds the state,
                         engine_week.js the week mode, engine_hooks.js the
                         observer list the tutorial listens on,
                         engine_vending.js the machine on the third floor,
@@ -50,7 +50,8 @@ src/
                         engine_ambience.js the room sound while
                         looking around (8.0), ambience_voices.js its
                         synthesised beds, ambience_files.js its bought
-                        textures (written by tools/master-ambience.mjs)
+                        textures (written by tools/master-ambience.mjs),
+                        engine_film.js the day's film (8.1)
   data/de/              25 data files, the German source
   data/en/              the same 25, in English
   i18n/                 language selection and interface strings
@@ -950,6 +951,32 @@ tab; the band ducks to `DUCK.watching` while it plays, except at the gala,
 where the band is the hall. Watching ends, the room fades and its graph is
 taken down after `AMBIENCE_LINGER_MS`. `stage/tools/bench/ears.test.mjs`
 holds the stage's half, the week suite the game's.
+
+**The day's film (8.1).** After a day survived, the interface slides away and
+the house shows the day once more: the answer that went best, the one that went
+worst, what is left of it all, and the lights go out; then the day's window
+comes. `src/engine/engine_film.js` picks the scenes (`filmPicks()`: the least
+and the most aggro and radar), has the words and the music and decides when it
+runs (`filmWanted()`); `stage/src/film.js` is the picture. Nothing in it is
+recorded: the stage plays the day again, answer by answer at its own minute, in
+the dark before each cut, so what stands in the house at the end is what the
+day put there. That is what the third element of `state.answers` is for, the
+minute an answer was given at; one without it (a day begun before 8.1) is left
+out.
+
+The day is booked, scored and cleared before the first picture, so a page
+closed in the middle loses nothing. Space, Escape and the button lead straight
+to the window, as do a hidden tab, a window grown narrow and a picture that
+does not come (`filmDue()`). `state.film` is what is shown while it runs, and
+`windowOverTerminal()` is true for it. The switch is "End-of-day film" in the
+Display tab (pixel look only); the button "Watch the film" in the day's window
+stays when it is off, and is there after a lost day too. A week has none yet.
+
+It is cut to the last bars of `day_3`: `FILM_MUSIC` counts back from the bar
+the piece ends with, `FILM_BAR` is a bar on the stage's side, and the week
+suite holds the two together. `stage/tools/bench/film.test.mjs` holds the cuts
+(dark for the eighth before one, for a quarter where the house has more than two
+hours to go), the camera, what is left and the evening after every way of leaving.
 
 **Müller drunk.** After the whisky with Bernd or the rum cake,
 `drunkEndTime` stands an hour past the drinking, and `drunkLevel()`

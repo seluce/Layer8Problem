@@ -229,6 +229,7 @@ export const events = {
         // EmailView.svelte does the rendering, including the countdown bar.
         this.state.email = email;
         this.stageMail?.('arrive');
+        this.loadAhead?.((email.opts ?? []).map(o => o.r), 'mails');
         // A fresh letter, unanswered. A window closed from outside (an
         // emergency, the end of the day) can leave the last outcome behind.
         this.state.emailOutcome = null;
@@ -1206,12 +1207,15 @@ export const events = {
 
         // Build the shared HTML
         this.setTerminalEvent(type, ev.title || t('event.title.call'), node.text, node.opts, true, charName, ev.nodes, !!ev.reqStory);
+        this.loadAhead?.((node.opts ?? []).map(o => ev.results?.[o.next]?.txt ?? ev.nodes?.[o.next]?.text));
     },
 
     // 2. OLD SYSTEM (simple events)
     // Hands the event to the terminal component, which renders it.
     renderEventHTML: function(ev, type) {
         this.setTerminalEvent(type, ev.title, ev.text, ev.opts, false, charDisplayName(ev.char), null, !!ev.reqStory);
+        // the emergency's own outcome too: its clock may choose it
+        this.loadAhead?.([...(ev.opts ?? []).map(o => o.r), ev.fail?.r]);
     },
 
     /**
@@ -1345,6 +1349,7 @@ export const events = {
         const fresh = (DB.emails ?? []).find(m => m.id === id);
         if (!fresh) return;
         this.state.email = fresh;
+        this.loadAhead?.((fresh.opts ?? []).map(o => o.r), 'mails');
         // An answered one is read again in the new language, like a result
         // screen: the outcome is an index into the letter, so the sentence
         // on screen IS the new tree's, and its checksum is the new recording.

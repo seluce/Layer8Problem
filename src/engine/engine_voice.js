@@ -127,6 +127,50 @@ export const voice = {
         // benches compose the voice without the radio.
         if (on) this.cutRadio?.();
         else this.radioActivity?.();
+        this._keepAwake();
+    },
+
+    awakeTone: null,        // { osc, gain } while the output is held awake
+    awakeTimer: null,
+    dozing: false,          // let go with the tab, taken up again with it
+    KEEP_AWAKE_MS: 5 * 60 * 1000,
+
+    /**
+     * Holds the sound output awake between two lines.
+     *
+     * With the music off, Chromium - the desktop build with it - lets its
+     * output go after about 28 s of silence, and five seconds later the system
+     * puts the device to sleep (measured 23.12.2026; Firefox keeps it). The
+     * next line then starts into a device that is still waking up, and
+     * headsets eat the first word or two. So a 20 Hz tone at -88 dB runs on
+     * underneath: far below what anybody hears, and not silence.
+     *
+     * For as long as somebody is being read to: until five minutes after the
+     * last line, and not in a tab nobody is looking at.
+     */
+    _keepAwake: function() {
+        if (!this.state.narrationEnabled || this.state.narrationVolume <= 0 || globalThis.document?.hidden) return;
+        if (!this.awakeTone) {
+            try {
+                const ctx = this.audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator(), gain = ctx.createGain();
+                osc.frequency.value = 20;
+                gain.gain.value = 0.00004;
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                this.awakeTone = { osc, gain };
+            } catch { return; }     // no audio context: the voice plays without it
+        }
+        clearTimeout(this.awakeTimer);
+        this.awakeTimer = setTimeout(() => this._letSleep(), this.KEEP_AWAKE_MS);
+    },
+    _letSleep: function() {
+        clearTimeout(this.awakeTimer);
+        if (!this.awakeTone) return;
+        this.awakeTone.osc.stop();
+        this.awakeTone.gain.disconnect();
+        this.awakeTone = null;
     },
 
     _done: function() {
@@ -312,7 +356,7 @@ export const voice = {
         if (!this._mayRead(kind, onDemand)) return;
 
         const el = this._element();
-        el.src = `audio/${language()}/${voiceHash(text)}.opus`;
+        el.src = this._fileOf(text);
         // From its first word. A position set on a line that never loaded -
         // the scene the mail gave back, paused again by a warning before its
         // file arrived - is kept by the browser as the start of whatever loads
@@ -342,6 +386,37 @@ export const voice = {
         this.duckMusic(true, 'narration');
         this._play(el);
     },
+
+    // What loadAhead() has already asked for, by address.
+    _ahead: new Set(),
+
+    /**
+     * Fetches recordings the player may hear next, while they are still
+     * reading: every outcome the scene on screen can lead to.
+     *
+     * A line used to be asked for in the moment its text appeared. Over the
+     * net that is a round trip in front of the first word - on the live page
+     * the voice came 0.3 to 0.7 s behind the text (23.12.2026). Fetched
+     * ahead, the file comes out of the browser's cache and starts within
+     * 5 ms, in Firefox and Chromium alike, without a second request.
+     *
+     * Only over http: the desktop build reads its own disk. Only what would
+     * be read at all, and not for somebody who has asked their browser to
+     * save data. A file nobody recorded is a normal answer here too.
+     */
+    loadAhead: function(texts, kind = 'events') {
+        if (!/^https?:$/.test(globalThis.location?.protocol ?? '')) return;
+        if (!this._mayRead(kind, false) || globalThis.navigator?.connection?.saveData) return;
+        for (const text of texts) {
+            if (typeof text !== 'string' || !text || /^CMD:/.test(text)) continue;
+            const url = this._fileOf(text);
+            if (this._ahead.has(url)) continue;
+            this._ahead.add(url);
+            // Read to the end: a body nobody takes is not kept in the cache.
+            fetch(url, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => this._ahead.delete(url));
+        }
+    },
+    _fileOf: (text) => `audio/${language()}/${voiceHash(text)}.opus`,
 
     /**
      * Starts the element. A refusal ends the line - no gesture yet, or no
@@ -565,6 +640,8 @@ export const voice = {
     syncNarrationToVisibility: function() {
         const el = this.narrator;
         if (globalThis.document?.hidden) {
+            this.dozing = !!this.awakeTone;
+            this._letSleep();
             if (!this.speaking || !el || el.paused) return;
             el.pause();
             this.pausedByTab = true;
@@ -572,6 +649,8 @@ export const voice = {
             this.duckMusic(false, 'narration');
             return;
         }
+        if (this.dozing) this._keepAwake();
+        this.dozing = false;
         if (!this.pausedByTab) return;
         this.pausedByTab = false;
         // Not over a window the player opened in the meantime - unless the
@@ -592,7 +671,7 @@ export const voice = {
     toggleNarration: function(isOn) {
         this.state.narrationEnabled = isOn;
         localStorage.setItem(KEYS.narrationEnabled, isOn);
-        if (!isOn) { this.hushNarration(); return; }
+        if (!isOn) { this.hushNarration(); this._letSleep(); return; }
         this.previewNarration();
     },
 
@@ -640,7 +719,7 @@ export const voice = {
         // stopped it had already disappeared, because zero is when it is not
         // offered. Found by the narration audit (01.11.2026).
         // The radio speaks at the narrator's level, so zero ends a spot too.
-        if (this.state.narrationVolume <= 0) { this.hushNarration(); this.cutRadio?.(); return; }
+        if (this.state.narrationVolume <= 0) { this.hushNarration(); this.cutRadio?.(); this._letSleep(); return; }
         if (this.speaking) this._setNarratorVolume(this.state.narrationVolume);
         this.followRadioLevel?.();
     },

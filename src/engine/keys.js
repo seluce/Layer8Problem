@@ -49,6 +49,7 @@ export const KEYS = {
     keyBinds:      'layer8_keybinds',
     visualFX:      'layer8_fx',
     screenShake:   'layer8_shake',
+    dayFilm:       'layer8_dayfilm',
     oneClickItem:  'layer8_oneclick',
     fastChat:      'layer8_fastchat',
     blindStats:    'layer8_blindstats',

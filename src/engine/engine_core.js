@@ -1835,6 +1835,8 @@ export const core = {
         this._toastLastDue = now + delay;
 
         const show = () => {
+            // not over the day's film: it waits for the window behind it
+            if (this.state.film) { setTimeout(show, 500); return; }
             const neighbours = this.state.toasts.length;
             this.state.toasts.push({ id, title, desc, upgrade });
             const life = Math.min(this.TOAST_LIFE_MAX_MS,
@@ -2212,8 +2214,10 @@ export const core = {
 
             // The day is over, the saved progress can go.
             this.clearDay();
-            this.showEnd(end);
             this.state.pendingEnd = null; // Reset
+            // Everything is booked: the day's film (8.1), then its window.
+            if (end.isWin && this.filmWanted?.()) this.playFilm(() => this.showEnd(end));
+            else this.showEnd(end);
         }
     },
     

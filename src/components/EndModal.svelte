@@ -94,6 +94,8 @@
     // so the flag alone answers this, and the list of German title fragments
     // that used to stand beside it answered nothing it did not.
     const isFinal = $derived(!!modal.isEnd);
+    // the day's film once more (engine_film.js): a day of its own, not a week
+    const hasFilm = $derived(isFinal && !modal.isWeek && game.stageLive && engine.filmReady());
 
     const hasChart = $derived((game.statHistory?.length ?? 0) > 2);
     const hasDiary = $derived(!!modal.diary);
@@ -309,6 +311,12 @@
                            uppercase tracking-widest transition-colors">
                 <span id="text-share-card">{t('end.share.btn')}</span>
             </button>
+            {#if hasFilm}
+                <button onclick={() => engine.watchFilm()}
+                        class="mt-2 mx-2 bg-slate-800 hover:bg-slate-700 border border-slate-600 hover:border-cyan-500
+                               text-slate-300 hover:text-white px-5 py-2 rounded-sm text-xs font-bold
+                               uppercase tracking-widest transition-colors">{t('film.watch')}</button>
+            {/if}
         {/if}
 
         <!-- data-modal-continue is the confirm key's anchor (engine.js). The

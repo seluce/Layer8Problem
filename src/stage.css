@@ -555,3 +555,34 @@ body.stage-boot #terminal-content {
 @media (max-width: 1100px) {
     html.text-size-xlarge body.stage-live #panel-tools :is([role="button"], button) { width: 1.8125rem; }
 }
+
+/* ---------- the day's film (8.1) ---------- */
+/* The interface slides off the picture and the black bars come in; the length
+   is engine_film.js FILM_AWAY_MS. When it is over the window of the day slides
+   up over the dark house, which stays in sight behind it. */
+body.stage-live.film-on :is(#stats-header, #panel-tools, #terminal-header-right) { transform: translateY(-9rem); transition: transform 420ms cubic-bezier(0.5, 0, 0.8, 0.4); }
+body.stage-live.film-on :is(#terminal, #action-bar, #inventory-grid, #smartphone) { transform: translateY(100vh); transition: transform 420ms cubic-bezier(0.5, 0, 0.8, 0.4); }
+body.stage-live.film-end :is(#stats-header, #panel-tools, #terminal-header-right, #terminal, #action-bar, #inventory-grid, #smartphone) { visibility: hidden; }
+body.stage-live.film-end :is(#stats-header, #panel-tools, #terminal-header-right, #terminal, #action-bar, #inventory-grid, #smartphone) * { visibility: hidden; }
+body.stage-live.film-end #modal-overlay { background: rgb(6 8 18 / 0.45); }
+@keyframes px-film-in { 0% { transform: translateY(105vh); } }
+body.stage-live.film-end #modal-content { animation: px-film-in 620ms cubic-bezier(0.16, 0.9, 0.24, 1); }
+
+.px-film { position: fixed; inset: 0; overflow: hidden; color: var(--px-cream); font: 400 1.5rem/1.2 var(--px-font); }
+.px-film-bar { position: absolute; left: 0; right: 0; height: 12.5vh; background: #0a0c14; }
+.px-film-top { top: 0; border-bottom: 4px solid var(--px-ink); animation: px-film-top 460ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.px-film-foot { bottom: 0; border-top: 4px solid var(--px-ink); display: flex; align-items: center; justify-content: flex-end; padding-right: 1.75rem; animation: px-film-foot 460ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes px-film-top { 0% { transform: translateY(-100%); } }
+@keyframes px-film-foot { 0% { transform: translateY(100%); } }
+.px-film-skip { display: flex; align-items: center; gap: 0.75rem; padding: 0.375rem 0.5rem; color: var(--px-mute); font: 400 1rem/1 var(--px-font); }
+.px-film-skip:hover { color: var(--px-cream); }
+.px-film-title { position: absolute; inset: 12.5vh 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.375rem; padding: 0 5vw; text-align: center; background: rgb(8 10 20 / 0.5); }
+.px-film-title b { font: 700 4rem/1 var(--px-font); text-shadow: 6px 6px 0 #0a0c14; }
+.px-film-title span { color: var(--px-gold); text-shadow: 3px 3px 0 #0a0c14; }
+.px-film-shade { position: absolute; left: 0; right: 0; bottom: 12.5vh; height: 26vh; background: linear-gradient(transparent, rgb(8 10 20 / 0.88)); }
+.px-film-line { position: absolute; left: 4vw; right: 4vw; bottom: 16vh; text-shadow: 3px 3px 0 #0a0c14; }
+.px-film-line b { display: block; margin-bottom: 0.5rem; color: var(--px-gold); font-weight: 700; }
+.px-film-line .px-film-bad { color: #ff6b5e; }
+.px-film-line span { display: block; }
+@media (min-width: 1240px) { .px-film { font-size: 2rem; } .px-film-title b { font-size: 5rem; } }
+@media (min-width: 1800px) { .px-film { font-size: 3rem; } .px-film-title b { font-size: 7.5rem; } .px-film-skip { font-size: 1.5rem; } }
