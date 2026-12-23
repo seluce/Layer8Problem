@@ -193,7 +193,7 @@ const speakUp = (p, s) => { p.talk = s; p.talkTo = EVERY.clock + s; };
 const bubble = (p, kind, s = 2) => { p.emote = kind; p.emoteT = s; p.emoteAge = 0; p.emoteReal = false; };
 // a hand that holds something keeps it: most gestures are drawn empty-handed,
 // and a mug or a cake would vanish for as long as one lasts
-const gesturing = (p, pose, s) => { if (p.path.length || p.prop) return; p.gest = pose; p.gestT = s; p.gestProp = null; };
+const gesturing = (p, pose, s) => { if (p.path.length || p.prop || p.act?.label === 'item') return; p.gest = pose; p.gestT = s; p.gestProp = null; };
 function stepTalks() {
   for (const t of EVERY.talks) {
     const { a, b } = t;

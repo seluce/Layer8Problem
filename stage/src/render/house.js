@@ -16,7 +16,7 @@ import { INK, drawInto, faintly, lo, lx } from '../art/sprites.js';
 import { depthOf, drawChar, drawEmote, inFront } from '../art/figures.js';
 import { dressExtras, dressGalaStaff, dressWalkOns } from '../art/cast.js';
 import { behindPane, text3 } from '../art/rooms.js';
-import { drawItem, layerPlate, lrect, tellScreens } from '../art/furniture.js';
+import { WALL_CLOCKS, drawItem, layerPlate, lrect, tellScreens } from '../art/furniture.js';
 import { STAFF, drawGalaOver, drawGalaUnder, galaItems, galaLampOn, galaLights } from '../art/gala.js';
 import { RACK_X, STOREYS } from '../art/floors.js';
 import { houseScreen } from '../art/screens.js';
@@ -149,7 +149,10 @@ export function drawFloorLive(f, t) {
   items.push(...(hooks.goingItems?.(f, t) ?? []));
   // what Müller came with this morning, in the game (sim/coming.js)
   items.push(...(hooks.comingItems?.(f, t) ?? []));
+  // what flies off an item he uses down here (render/items.js)
+  items.push(...(hooks.itemItems?.(f, t) ?? []));
   if (f === 'eg') items.push([0, () => drawTimeClock()]);
+  if (WALL_CLOCKS[f]) items.push([0, () => drawWallClock(f)]);
   // the street behind the car park, and the dishes steaming at lunch (art/lived.js)
   items.push(...streetItems(f, t));
   if (f === 'eg' && !GALA.on && LIVED.on && lunchHot()) items.push([0, () => { for (const x of CANTEEN_DISHES) steamOff(x + 5, 66, t + x, 2); }]);
@@ -174,12 +177,19 @@ export function drawFloorLive(f, t) {
   for (const p of [...people, ...walkers]) if (p.emote && p.head && shown(p) >= 1) drawEmote(p.head[0], p.head[1], p.emote, p.emoteAge);
 }
 
+// A clock's hands at the minute the game shows, and the pin they turn on.
+function clockHands(cx, cy) {
+  const hand = (turn, long, col) => { for (let i = 1; i <= long; i++) lrect(cx + Math.round(Math.sin(turn * Math.PI * 2) * i), cy - Math.round(Math.cos(turn * Math.PI * 2) * i), 1, 1, col); };
+  hand(dialTime() / 720, 2, INK); hand(dialTime() / 60, 3, '#5c6474'); lrect(cx, cy, 1, 1, '#d94141');
+}
+export function drawWallClock(f) { clockHands(WALL_CLOCKS[f].x, WALL_CLOCKS[f].y); }
+
 // The time clock's hands, and what it answers when Müller's card goes in in
 // the morning (sim/arrival.js): the lamp, and the minute on a little sign.
 const STAMP_SHOWS = 2.6;
 export function drawTimeClock() {
-  const { x, y } = TIME_CLOCK, cx = x + 6, cy = y + 6, hand = (turn, long, col) => { for (let i = 1; i <= long; i++) lrect(cx + Math.round(Math.sin(turn * Math.PI * 2) * i), cy - Math.round(Math.cos(turn * Math.PI * 2) * i), 1, 1, col); };
-  hand(dialTime() / 720, 2, INK); hand(dialTime() / 60, 3, '#5c6474'); lrect(cx, cy, 1, 1, '#d94141');
+  const { x, y } = TIME_CLOCK;
+  clockHands(x + 6, y + 6);
   const age = ARRIVAL.stamped === null ? Infinity : clock - ARRIVAL.stamped, lit = age < STAMP_SHOWS;
   lrect(x + 10, y + 11, 2, 2, lit ? '#5dff8a' : ARRIVAL.refused !== null && clock - ARRIVAL.refused < 0.8 ? '#ff5d5d' : '#1f5a32');
   if (!lit) return;

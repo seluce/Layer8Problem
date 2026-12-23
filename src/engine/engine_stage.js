@@ -214,6 +214,9 @@ export const stage = {
         }
         if (!run.mod) {
             const canvas = globalThis.document?.getElementById?.('stage-canvas');
+            // index.html has put the look on already: the components begin in
+            // it too, or the classic buttons stand there until the house comes.
+            if (canvas && globalThis.document.body?.classList?.contains?.('stage-live')) this.state.stageLive = true;
             if (run.loading || !canvas) return;
             // A literal path, so the build makes the stage a chunk of its own.
             run.loading = import('../../stage/src/embed.js').then(mod => {
@@ -708,5 +711,10 @@ export const stage = {
     /** The floors from the top down with their rooms, by id, and a name the
      *  stage already carries in both languages. */
     stageFloors: function() { return stageRun.mod?.stageHouse() ?? []; },
-    stageName: function(key) { return stageRun.mod?.stageWord(key) ?? ''; },
+    stageName: function(key) {
+        // Whoever shows a name draws it again as soon as the language rune
+        // moves, and that is before the listeners tell the stage.
+        stageRun.mod?.stageLanguage(language());
+        return stageRun.mod?.stageWord(key) ?? '';
+    },
 };

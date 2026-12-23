@@ -175,7 +175,7 @@ export const STAGE_SERVER = {
   srv_spilled_screws_2b: { at: 'rackFront' },
   srv_spilled_screws_2c: { at: 'rackFront', cast: ['egon'], react: { 1: { egon: 'anger' } } },
   srv_workout_2c: { at: 'rackFront' },
-  srv_awkward_1: { at: 'rackFront', cast: ['kevin'], react: { 0: { kevin: 'sweat' }, 2: { kevin: 'sad' } } },
+  srv_awkward_1: { at: 'rackFront', empty: true, cast: ['kevin'], react: { 0: { kevin: 'sweat' }, 2: { kevin: 'sad' } } },
   srv_tool_desk: { at: 'rackFront' },
   srv_reel: { at: 'rackFront', cast: ['chantal'] },
   srv_reel_2a: { at: 'muellerSeat', medium: 'chat' },

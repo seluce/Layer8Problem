@@ -15,7 +15,7 @@ import { ambience } from './engine/engine_ambience.js';
 import { switchLanguage, language, onLanguageChange, t } from './i18n/i18n.svelte.js';
 
 const engine = {
-    VERSION: "v8.0.0",
+    VERSION: "v8.0.1",
 
     // 1. Attach the mutable game state
     state: state,

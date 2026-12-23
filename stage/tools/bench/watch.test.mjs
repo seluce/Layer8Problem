@@ -21,10 +21,10 @@ globalThis.cancelAnimationFrame = noop;
 
 const { CH, env } = await import('../../src/sim/state.js');
 const { CAB, HOUSE } = await import('../../src/sim/offstage.js');
-const { FLOORS, LIFT_A, worldY } = await import('../../src/sim/places.js');
+const { FLOORS, LIFT_A, floorOfY, worldY } = await import('../../src/sim/places.js');
 const { walkersOn } = await import('../../src/sim/walkons.js');
 const { cam } = await import('../../src/render/live.js');
-const { gameStage, mountStage, playStage, jumpStage, onStageView, stageHouse, watchStage } = await import('../../src/embed.js');
+const { arriveStage, gameStage, leapStage, mountStage, playStage, stageClockIn, jumpStage, onStageView, stageHouse, watchStage } = await import('../../src/embed.js');
 
 let failures = 0;
 const check = (name, f) => { try { f(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message.split('\n').slice(0, 24).join(' | ')); } };
@@ -36,6 +36,21 @@ let view = null;
 onStageView(v => { view = v; });
 const PEOPLE = ['mueller', 'kevin', 'chantal', 'elster', 'markus', 'gabi', 'egon', 'wichtig'];
 const SAYS = ['lift', 'stairs', 'wc', 'out'];
+
+// Going on closes the scene in the dark, and that dark refused the cut: the
+// bar named the room asked for, and the picture stayed in the car park.
+check('looking around in the very dark of going on goes where it was asked to', () => {
+  for (const after of ['morning', 'event']) for (const wait of [0, 0.1, 0.4]) {
+    gameStage.startDay({ dayIndex: 1 }); arriveStage(); run(2); stageClockIn(480);
+    if (after === 'event') { leapStage(0); run(2); gameStage.event('open', 'lunch_ceo_table', { pool: 'lunch' }); run(2); leapStage(15, 'lunch_ceo_table'); } else leapStage(0);
+    run(wait);
+    watchStage({ floor: 'og3', room: 'open_plan_east' });
+    run(3);
+    assert.equal(floorOfY(cam.y), 'og3', `${wait} s after the ${after} the picture stays on ${floorOfY(cam.y)}`);
+    watchStage(null); run(2);
+    assert.equal(floorOfY(cam.y), 'og2', 'and home again');
+  }
+});
 
 // everybody is followed for two minutes at four hours of the day, on three days
 const gone = [], behind = [], words = new Set(), odd = new Set();

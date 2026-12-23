@@ -154,9 +154,24 @@ export function lineOf(there) {
   return { floor: a.floor, x: (Math.min(...xs) + Math.max(...xs)) / 2, y: a.y, span: Math.max(...xs) - Math.min(...xs), people: near.length };
 }
 
+/** What a scene before this one took them from, while they are still on the
+ *  way back to it: up through the house (`SCENE.returns`), or coming out of
+ *  the lift. The next scene brings them back to that. Taken for somebody who
+ *  is not on the IT floor, Müller went out into the street after the second
+ *  of two events, or down to the canteen for a coffee. Out of a set the cut
+ *  puts them back on their way through the house (backFromSet), and it goes
+ *  on from there; but not on one whose doors were opening already. */
+function stillOnTheWay(id, floor) {
+  const i = isSet(floor) ? -1 : SCENE.returns.findIndex(r => r.id === id);
+  if (i >= 0) return SCENE.returns.splice(i, 1)[0].pre;
+  const a = CH[id]?.act;
+  return a?.label === 'scene' && a.pre && ARRIVES.has(a.cur?.[0]) ? a.pre : null;
+}
+const ARRIVES = new Set(['elevOut', 'stairsOut']);
+
 export function holdInScene(s, floor) {
   const c = CH[s.id], p = HOUSE[s.id];
-  const pre = c ? { x: c.x, y: c.y, dir: c.dir, sit: c.sit, pose: c.pose, prop: c.prop, onFloor: !c.off && c.visible && !c.inElev, rest: restOf(c) } : null;
+  const pre = stillOnTheWay(s.id, floor) ?? (c ? { x: c.x, y: c.y, dir: c.dir, sit: c.sit, pose: c.pose, prop: c.prop, onFloor: !c.off && c.visible && !c.inElev, rest: restOf(c) } : null);
   if (c) takenHold(c);
   if (p) for (const list of [CAB.queue, CAB.riders]) for (let i = list.length - 1; i >= 0; i--) if (list[i].p === p) list.splice(i, 1);
   if (floor === 'og2' && c) {
@@ -261,17 +276,24 @@ export function backSteps(pre) {
 // Two more are left out like them, where scripts are played (sim/acts.js):
 // whoever a script has somebody play - the real Elster walked past her own
 // double at the fridge -, and whoever crosses right in front of the people the
-// text is about. The last one stays half there: they do walk by.
+// text is about. The last one stays half there: they do walk by. Whoever stops
+// there waits beside the scene (sim/aside.js), and where there is no room for
+// them they are not seen: Egon stood between Müller and Kevin as a ghost for as
+// long as the text was read (the operator, 22.12.2026).
 const GONE_IN = 0.3, PASSING = 0.3, seenOf = new WeakMap();
 const passesBefore = (p, e) => Math.abs(e.spot.x - p.x) < 15 && p.y > e.spot.y + 1 && p.y < e.spot.y + 28;
+/** Whether the scene is about `p`. */
+export const ofScene = p => p.id === 'mueller' || SCENE.people.some(e => e.id === p.id) || SCENE.walkOn.includes(p.walkOn);
+/** Where the people of the scene stand on `floor`, those it brings on included. */
+export const scenePlaces = floor => [...SCENE.people.filter(e => e.floor === floor).map(e => e.spot), ...SCENE.walkOn.map(w => WALKERS[w]).filter(w => w?.on && w.floor === floor)];
 const emptied = (empty, place) => (!empty || isSet(place.floor) ? [] : drawnRooms(place.floor).filter(([room]) => (empty === true ? room === roomAt(place.floor, place.x) : empty.includes(room))).map(([, a, b]) => [a, b]));
 /** How much of `p` the scene leaves to be seen on `floor`, from 0 to 1. */
 export function shownInScene(p, floor) {
-  if (p.id === 'mueller' || SCENE.people.some(e => e.id === p.id) || SCENE.walkOn.includes(p.walkOn)) return 1;
+  if (ofScene(p)) return 1;
   const twice = hooks.actPlays?.(p.id, floor, p), here = floor === SCENE.floor;
-  const passing = here && hooks.actPlays && SCENE.people.some(e => (e.floor ?? floor) === floor && passesBefore(p, e));
+  const passing = here && hooks.actPlays && !p.onlooks && p.id !== 'dog' && SCENE.people.some(e => (e.floor ?? floor) === floor && passesBefore(p, e));
   if (!twice && !passing && (!here || !SCENE.empty.length) && !seenOf.has(p)) return 1;
-  const want = twice || (here && SCENE.empty.some(([a, b]) => p.x > a && p.x < b)) ? 0 : passing ? PASSING : 1, was = seenOf.get(p);
+  const want = twice || (here && SCENE.empty.some(([a, b]) => p.x > a && p.x < b)) ? 0 : passing ? (p.path?.length ? PASSING : 0) : 1, was = seenOf.get(p);
   // the scene's first look at them is in the dark of the cut: no fading there
   if (!was || was.of !== SCENE.empty || clock < was.at) { seenOf.set(p, { of: SCENE.empty, at: clock, much: want }); return want; }
   const step = (clock - was.at) / GONE_IN;
@@ -342,6 +364,9 @@ export function backFromSet(e, c, p) {
   }
   const w = e.was, moving = w.state === 'lift' || w.state === 'stairs';
   Object.assign(p, { floor: w.floor, x: w.x, y: w.y, dir: w.dir, sit: w.sit, pose: w.pose, visible: moving || w.visible, state: moving ? 'free' : w.state, plan: moving ? [] : w.plan, path: moving ? [] : w.path });
+  // called up to the IT floor and waiting for the cabin: they call it again,
+  // or they stand before the lift downstairs for good
+  if (moving && SCENE.returns.some(r => r.id === e.id)) p.plan = goUp(p);
   if (c) c.act = null;
 }
 /** Gone before the scene begins, for the rest of the day: Gabi texting from
@@ -436,6 +461,7 @@ export function stepScene() {
     SCENE.returns.splice(i, 1);
     c.act = null;
     run(c, [['elevOut'], ...resumeSteps(r.pre)], 'scene');
+    if (c.act) c.act.pre = r.pre;
   }
 }
 keepFresh(SCENE);
