@@ -7,7 +7,8 @@
 //
 // His floor is the fifth: the anteroom with its desk and bench, his portrait
 // in the corridor, the office with the window, the aquarium, the carpet and
-// the putting green. In at 9:26, out at 18:05. The IT floor's own day may
+// the putting green. In at 9:26, out at 18:05, on Wednesday to the golf club
+// at half past three. The IT floor's own day may
 // fetch him at 12:40 and 15:25, when the radar is up (sim/life.js ROUTINE):
 // his rituals keep clear of both.
 
@@ -22,7 +23,7 @@ export default {
     // desk when he comes, he takes it in passing and nods as if he had decided
     // something. Put there by Müller (answer 0) or, unknown to him, by Gabi (2).
     { name: 'the_usual', at: [568, 585], place: 'anteDesk', open: [{ given: ['cof_ceo_maschine_2a', 0, 'Thermoskanne'] }, { given: ['cof_ceo_maschine_2a', 2, 'Tee'] }],
-      steps: t => [['go', 'anteDesk'], ['face', -1], ['hands', 'reach', null], ['wait', 0.8], ['hands', 'idle', 'thermos'], ['go', 'ceoSeat'], ['sit', 1], ['hands', 'drink', 'mug'], ['wait', 1.4],
+      steps: t => [['go', 'anteDesk', 52], ['face', -1], ['hands', 'reach', null], ['wait', 0.8], t.cue('flaskTaken'), ['hands', 'idle', 'thermos'], ['go', 'ceoSeat'], ['sit', 1], ['hands', 'drink', 'mug'], ['wait', 1.4],
         ['hands', 'nod', null], ['wait', 1.2], ['emote', 'idea'], ['wait', t.spell(2, 3)], ['hands', 'type', null]] },
     // 9:46 at the window with the clipboard, now and then a look down
     // (mood_radar_5, mood_noexcuse_2)
@@ -39,7 +40,7 @@ export default {
     // of the year, printed in colour for every department). Monday half past
     // ten an idea at the window, written down and handed in at the anteroom
     { name: 'vision', at: [630, 652], days: [MON], place: 'ceoWindow', keeps: true,
-      steps: t => [['go', 'ceoWindow'], ['face', 1], ['hands', 'look', null], ['wait', t.spell(3, 4)], ['emote', 'idea'], ['hands', 'write', 'paper'], ['wait', t.spell(3, 4)], ['go', 'anteDesk'], ['face', -1], ['hands', 'push', 'paper'], ['wait', 1], ['hands', 'idle', null], ['home']] },
+      steps: t => [['go', 'ceoWindow'], ['face', 1], ['hands', 'look', null], ['wait', t.spell(3, 4)], ['emote', 'idea'], ['hands', 'write', 'paper'], ['wait', t.spell(3, 4)], ['go', 'anteDesk', 52], ['face', -1], ['hands', 'push', 'paper'], ['wait', 1], ['hands', 'idle', null], ['home']] },
     // Tuesday it is there, printed in colour, and stays on the anteroom's desk
     // (art/fixtures.js reads the cues)
     { name: 'vision_print', at: [630, 642], days: [TUE], place: 'anteDesk', keeps: true,
@@ -63,6 +64,15 @@ export default {
       steps: t => [['stand'], ...t.golf({ film: true,
         miss: [['hands', 'cross', 'putter'], ['emote', 'anger'], ['wait', 1.2], ['hands', 'point', 'putter'], ['wait', 0.8]],
         last: [t.cue('reelDone'), ['hands', 'cheer', 'putter'], ['emote', 'heart'], ['wait', 2.6]] })] },
+    // and at half past three to the golf club, unless it rains (sq_phone_parking_blocked):
+    // a look at the watch, the bag over the shoulder, down to his car, the bag
+    // into the boot, and he is gone for the day (sim/golfclub.js). If the cat
+    // sits on the roof of it, he waits until she has made up her mind. Not
+    // on the day his son waits for him upstairs
+    { name: 'golf_club', at: [935, 970], days: [WED], place: 'parkingCeo', keeps: true, gathers: true, open: { not: { weather: ['rain'] } }, when: t => !t.cued('sonMet'),
+      steps: t => [['stand'], ['hands', 'look', 'watch'], ['wait', 1.4], ['emote', '!'], ['wait', 0.8], ['hands', 'idle', 'golfbag'], ['go', 'entrance'], ['at', 640, 152],
+        ...t.onlyIf(() => t.moment === 'cat', [['face', 1], ['hands', 'cross', 'golfbag'], ['wait', 1], ['emote', '...'], ...t.waitFor(() => t.moment !== 'cat', 8)]),
+        ['face', 1], ['hands', 'carry', 'golfbag'], ['wait', 1.2], ['hands', 'reach', null], ['wait', 0.5], ['hands', 'idle', null], ['wait', 0.4], ['at', 684, 153], ['face', -1], ['hands', 'reach', null], ['wait', 0.7], t.driveOff] },
     // Thursday it is carried out: he takes the sheet to the third floor and
     // asks how far they are, and nobody knows with what
     { name: 'vision_tour', at: [632, 660], days: [THU], place: 'eastSeat1', keeps: true, gathers: true, open: { not: { seen: ['sq_gemba_walk'] } },
@@ -78,6 +88,11 @@ export default {
     { name: 'doc', at: [842, 858], days: [THU], where: 'og2', place: 'itDoorIn', keeps: true, open: { given: ['sq_gemba_walk_2c', 0, 'Patch-Buddy'] },
       steps: t => [['go', 'itDoorIn'], ['at', 578, 134], ['face', 1], ['hands', 'idle', 'driver'], t.cue('docHere'), ...t.waitFor(() => t.cued('docCable'), 6), ['wait', 1], ['hands', 'reach', 'driver'], ['wait', 1.6],
         t.cue('docClick'), ['hands', 'cheer', 'driver'], ['emote', 'heart'], ['wait', 2.6], ['hands', 'idle', null], ['home']] },
+    // a quarter to four, when his son is on the bench outside (sq_wc_fall_3):
+    // out of the door, and whether he has done his homework. A shrug
+    { name: 'homework', at: [938, 958], days: [MON, TUE, THU], place: 'anteBench', keeps: true, open: { seen: ['sq_wc_fall_3'] }, awaits: ['junior'], when: t => t.guestNear('junior', 'anteBench'),
+      steps: t => [['go', 'anteBench', 56, 8], ['face', -1], ['hands', 'cross', null], ['wait', 1.4], ['hands', 'point', null], ['emote', '?'], ['wait', 0.6],
+        ['react', 'junior', [['hands', 'look', null], ['wait', 1.2], ['hands', 'shrug', null], ['wait', 1.8], ['hands', 'look', 'phone'], ['wait', 1]]], ['wait', 2.6], ['hands', 'idle', null], ['emote', '...'], ['wait', 1.4], ['hands', 'nod', null], ['wait', 1], ['home']] },
     // Friday it is forgotten: what is this sheet? The back of it is free, and
     // the next one goes with him to the desk, for the gala
     { name: 'vision_forgotten', at: [630, 646], days: [FRI], place: 'anteDesk', keeps: true,

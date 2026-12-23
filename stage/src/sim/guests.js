@@ -37,6 +37,8 @@ import { blocks, outOfOrderStop } from './broken.js';
 // rounds, out at `out` (null: stays the evening). A guest without one comes
 // in from the car park for every round and leaves after it.
 // `days` are weekdays from 0, Monday; `carries` is in the hand all day.
+// `told`: comes only once a condition of sim/unlock.js holds, in the game
+// alone (sim/lives.js planGuests); the table's days know nothing of them.
 export const MON = 0, TUE = 1, WED = 2, THU = 3, FRI = 4;
 export const roundAt = (minute, ...stops) => ({ at: minute, stops });
 export const onDays = (weekdays, r) => ({ ...r, days: weekdays });
@@ -140,7 +142,11 @@ export const ROUNDS = {
     // never to the barrier itself: it stands at the picture's edge, and
     // whoever turns round there seems to have forgotten why they came
     roundAt(475, ['parkingCeo', 7, 'point', null, { dx: 52, dy: -2, dir: -1 }]),
-    roundAt(790, ['receptionDesk', 6, 'show', 'clipboard', { dx: 50, dy: -4, dir: -1, emote: 'sweat' }])] }
+    roundAt(790, ['receptionDesk', 6, 'show', 'clipboard', { dx: 50, dy: -4, dir: -1, emote: 'sweat' }])] },
+  // the boss's son waits on the bench outside the office until Papa is done,
+  // since the player has met him there (sq_wc_fall_3). Not on Wednesday,
+  // which is the golf club's (lives/wichtig.js), nor on the gala's Friday
+  junior: { told: { seen: ['sq_wc_fall_3'] }, days: [MON, TUE, THU], in: 868, out: 1020, home: ['anteBench', 'look', 'phone', { dx: 14, dy: ON_ANTE_BENCH, sit: true, dir: 1 }], rounds: [] }
 };
 export const GUEST_IDS = Object.keys(ROUNDS);
 /** Who waits for the lift even for a floor or two: those with their hands
@@ -170,6 +176,8 @@ export function resetGuests() {
     const r = ROUNDS[id], g = guestFigure(id);
     Object.assign(g, { round: false, state: 'out', plan: [], path: [], wait: 0, visible: true, inCab: false, sit: false, pose: 'idle', prop: null, talk: 0, emote: null,
       aside: false, stairs: !GUEST_LIFT.has(id), homeIs: null, behind: null });
+    // no die either: the day is the same without them
+    if (r.told) continue;
     const late = someMinutes(8);
     if (r.days && !r.days.includes(DAY)) continue;
     const tasks = r.rounds.filter(v => !v.days || v.days.includes(DAY)).map(v => ({ at: v.at + someMinutes(8), stops: v.stops })).sort((a, b) => a.at - b.at);

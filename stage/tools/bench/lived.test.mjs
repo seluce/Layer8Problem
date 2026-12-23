@@ -25,7 +25,7 @@ const { PLACES, X_RIGHT } = await import('../../src/sim/places.js');
 const { drawInto } = await import('../../src/art/sprites.js');
 const L = await import('../../src/art/lived.js');
 const S = await import('../../src/render/street.js');
-const { houseLights } = await import('../../src/render/house.js');
+const { houseLampOn, houseLights } = await import('../../src/render/house.js');
 const { ITEM_DRAW } = await import('../../src/art/furniture.js');
 const { drawDesk, lightRect, toOut } = await import('../../src/render/live.js');
 const { worldY } = await import('../../src/sim/places.js');
@@ -112,6 +112,8 @@ check('busy on the way in and home, quieter by day, few at night, and all five k
   const share = k => goneBy(0, 36000, 700).filter(p => p.kind === k).length / goneBy(0, 36000, 700).length;
   assert.ok(share('police') < 0.06 && share('car') > 0.45, `police ${share('police').toFixed(3)}, car ${share('car').toFixed(3)}`);
 });
+const { BOSS_RED } = await import('../../src/render/golfclub.js');
+check('no car on the street wears the red of the boss\'s own', () => assert.ok(S.PAINT.length > 5 && !S.PAINT.includes(BOSS_RED), S.PAINT.join(' ')));
 check('every kind draws, by day and at night, without a die', () => {
   // searched at the quietest of the two hours: a slot full then is full at the busier one
   const firstOf = {}; env.time = 1200;
@@ -214,6 +216,13 @@ check('the water cooler gulps inside its bottle', () => {
 // what the animals draw: every rectangle, with where it is
 const filled = f => { const got = []; ctx.fillRect = (x, y, w, h) => got.push([x, y, w, h]); drawInto(ctx); try { noDice(f); } finally { drawInto(null); delete ctx.fillRect; } return got; };
 const drawAll = items => filled(() => items.forEach(i => i[1]()));
+check('the light in sales burns all night (fm_countdown_lights), in the game alone', () => {
+  const was = env.time; env.time = 1290;
+  try {
+    assert.deepEqual([houseLampOn('og1', 'sales'), houseLampOn('og1', 'marketing')], [true, false]);
+    L.LIVED.on = false; assert.equal(houseLampOn('og1', 'sales'), false, 'on a recorded page');
+  } finally { env.time = was; L.LIVED.on = true; }
+});
 check('the koi come to the glass while somebody sits at the boss\'s desk, and drift back', () => {
   env.time = 600;
   const x0 = PLACES.ceoAquarium.x - 20;

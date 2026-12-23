@@ -1,7 +1,7 @@
 import { tx } from '../core/text.js';
 import { env } from '../sim/state.js';
 import { GALA } from '../sim/gala.js';
-import { DAY, given } from '../week/calendar.js';
+import { DAY, GIVEN, given } from '../week/calendar.js';
 import { INK, lx } from './sprites.js';
 import { signWidth, text3 } from './rooms.js';
 import { SNACK, lrect } from './furniture.js';
@@ -30,6 +30,16 @@ export const MICROWAVE = { x: 104, top: 85, w: 24, h: 14, glass: '#26303b' };
 const pic = (p, x, y) => EFFECTS.pic({ p, y }, x, 0);
 const box = (x, y, w, h, c) => { lrect(x, y, w, h, INK); lrect(x + 1, y + 1, w - 2, h - 2, c); };
 const plate = (s, x, y, fill, ink) => { const w = signWidth(s) + 3; box(x, y, w, 9, fill); text3(lx, s, x + 2, y + 2, ink); };
+/** How many of Müller's forms 12-B still wait on Frau Elster's desk: five on
+ *  the day he filled them in (rep_elster_nemesis_1, 'Formular 12-B, dreifache
+ *  Ausfertigung'), one fewer every day. Written out again in black, one is
+ *  left, the pencil's (rep_elster_nemesis_2c, 'Budget für einen Bleistift');
+ *  eaten or wept over, none is. */
+export function formsLeft() {
+  if (given('rep_elster_nemesis_1') !== 1) return 0;
+  const again = given('rep_elster_nemesis_2c');
+  return again == null ? Math.max(1, 5 - GIVEN.get('rep_elster_nemesis_1').ago) : again === 2 ? 1 : 0;
+}
 const bottle = (x, y) => { box(x, y, 6, 14, '#c0392b'); lrect(x + 1, y + 1, 1, 12, '#e0685a'); lrect(x + 1, y - 3, 4, 3, INK); lrect(x + 4, y - 2, 2, 1, INK); lrect(x + 1, y + 4, 4, 3, '#f4f4ef'); };
 
 export const FIXTURES = {
@@ -60,12 +70,25 @@ export const FIXTURES = {
   og5: [
     // the boss's vision of the week (lives/wichtig.js, the game's only):
     // printed in colour on the anteroom's desk from Tuesday's half past ten
-    // until he comes across it on Friday. `week`: a day and a cue it stands
-    // with, for the bench; outside the game it is not there at all
+    // until he comes across it on Friday. `week`: a day (null: any) and a cue
+    // it stands with, for the bench; outside the game it is not there at all
     { id: 'visionSheet', x: 189, y: 132.6, week: [1, 'visionOut'], draw(x) {
       if (!LIFE.on || !(DAY === 1 ? LIFE.cues.visionOut != null : DAY === 4 ? LIFE.cues.visionGone == null : DAY > 1)) return;
       box(x, 105, 9, 11, '#f4f4ef'); lrect(x + 1, 106, 7, 3, '#3b82c4'); lrect(x + 2, 111, 1, 4, '#2f9e5b'); lrect(x + 4, 113, 1, 2, '#e0a91a'); lrect(x + 6, 110, 1, 5, '#d94141');
     } },
+    // the flask on the anteroom's desk until the boss takes it in passing
+    // (lives/wichtig.js the_usual): Müller's stands there every morning, with
+    // its label ('DAS ÜBLICHE - KALIBRIERT', cof_ceo_maschine_2a), Gabi's tea
+    // from the minute she has set it down (lives/gabi.js tea)
+    { id: 'theUsual', x: 183, y: 132.7, week: [null, 'flaskOut'], draw(x) {
+      if (!LIFE.on || LIFE.cues.flaskTaken != null) return;
+      const own = given('cof_ceo_maschine_2a') === 0 && (GIVEN.get('cof_ceo_maschine_2a').ago > 0 || env.time < 585);
+      if (!own && LIFE.cues.flaskOut == null) return;
+      lrect(x + 1, 105, 4, 3, INK); lrect(x + 2, 106, 2, 2, '#c9cfd6'); box(x, 108, 6, 10, '#3f7a4a'); lrect(x + 1, 109, 1, 7, '#6aa877'); if (own) lrect(x + 2, 111, 3, 3, '#f4f4ef');
+    } },
+    // the green can of the boss's son beside the bench, once he has set it
+    // down (lives/guests.js junior); he leaves it there
+    { id: 'sonCan', x: 88, week: [null, 'sonCan'], plays: ['greencan'], draw(x) { if (LIFE.on && LIFE.cues.sonCan != null) pic('greencan', x, 124); } },
     // and the consultant's synergy on the wall behind the big desk, from
     // Wednesday to Thursday, once Herr Brandt has been here: three circles,
     // and an arrow that comes back to where it began
@@ -141,6 +164,17 @@ export const FIXTURES = {
     } }
   ],
   og1: [
+    // Frau Elster's tray, with what is still to be checked; or the forms 12-B
+    // Müller filled in, fewer every day. On Friday afternoon she clears the
+    // desk, and nothing is left on it (lives/elster.js friday_desk). Under ten
+    // years of server logs there is no room for it
+    { id: 'elsterTray', x: 698, y: 132.7, gives: ['logStacks', 'photoframe'], draw(x) {
+      if (LIFE.cues.deskClear != null) return;
+      const n = formsLeft();
+      for (let i = 0; i < n; i++) { const y = 115 - i * 3, dx = i % 2; lrect(x + dx, y, 8, 3, INK); lrect(x + dx + 1, y, 6, 2, '#f4f4ef'); lrect(x + dx + 1, y + 1, 6, 1, '#e3c6c6'); }
+      if (n) { lrect(x + (n - 1) % 2 + 2, 115 - (n - 1) * 3, 2, 1, '#c0392b'); return; }
+      lrect(x, 114, 9, 4, INK); lrect(x + 1, 115, 7, 2, '#7d868f'); lrect(x + 1, 112, 7, 2, '#f4f4ef'); lrect(x + 2, 111, 6, 1, '#e4d9a8');
+    } },
     { id: 'projector', x: 587, plays: ['projector'], gives: ['idleBeamer'], draw(x) { lrect(x + 6, 44, 2, 6, '#5c6474'); box(x, 50, 14, 6, '#d9dde2'); lrect(x + 2, 52, 3, 2, '#5aa9ff'); lrect(x + 8, 52, 4, 1, '#9aa3ad'); } },
     { id: 'flipOg1', x: 524, stands: true, plays: ['flipboard'], draw(x) {
       for (const dx of [2, 8, 15]) lrect(x + dx, 80, 1, 41, '#5c6474'); box(x, 78, 18, 23, '#f4f4ef'); lrect(x + 1, 79, 16, 2, '#c9d0d6');

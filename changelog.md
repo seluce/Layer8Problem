@@ -1,3 +1,16 @@
+[Unreleased]
+
+Small things in the pixel look:
+* On a dry Wednesday afternoon the boss drives to the golf club, and his parking space stays empty.
+* Once you have met the boss's son, he waits on the bench outside his father's office on some afternoons.
+* Frau Elster's desk shows how far along she is with her forms. On Friday evening it is empty.
+* The boss's flask stands on the desk in the anteroom until he picks it up.
+* The light in Sales never goes out.
+
+Bug fixes:
+* Gabi and the boss stand beside the desk in the anteroom, no longer in the middle of whoever sits there.
+* Lena and Chantal wait for each other before they drink their smoothies.
+
 [8.0.1] - 2026-12-23
 
 Fixes for the pixel look.

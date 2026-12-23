@@ -120,7 +120,7 @@ export function pokeables(f) {
     if (!GALA.on) {
       const gone = replacedPieces();
       for (const c of STOREYS.eg.items.filter(it => it.k === 'car' && !gone.has(it.piece)))
-        list.push({ id: c.piece ? 'muellerCar' : 'bossCar', kind: c.piece ? 'car' : 'bossCar', floor: 'eg', box: [c.x, c.y - 25, c.x + 70, c.y], x: c.x, y: c.y });
+        list.push({ id: c.piece, kind: c.piece === 'muellerCar' ? 'car' : 'bossCar', floor: 'eg', box: [c.x, c.y - 25, c.x + 70, c.y], x: c.x, y: c.y });
       // his car parked on place 2 from the morning after call_diskret_3
       if (shownThings().some(m => m.thing === 'muellerCarTwo')) { const { x, y } = CAR_TWO; list.push({ id: 'muellerCar', kind: 'car', floor: 'eg', box: [x, y - 25, x + 70, y], x, y }); }
     }

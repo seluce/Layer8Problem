@@ -37,7 +37,9 @@ const KINDS = [[60, 'car'], [68, 'taxi'], [71, 'police'], [84, 'bus'], [100, 'bi
 export const LONG = { car: 66, taxi: 66, police: 66, bus: 112, bike: 26 };
 /** Pixels a second: twelve to a metre. */
 const SPEED = { car: [90, 125], taxi: [105, 125], police: [140, 160], bus: [55, 62], bike: [35, 41] };
-const PAINT = ['#c0392b', '#2f5f9e', '#e9ecef', '#3b4250', '#2f9e5b', '#7d848f', '#8a3a3a', '#1c1f2b'];
+// none in the boss's red (render/golfclub.js): one driving by as he leaves for
+// the golf club looked like his car in two places
+export const PAINT = ['#d07a2c', '#2f5f9e', '#e9ecef', '#3b4250', '#2f9e5b', '#7d848f', '#8a3a3a', '#1c1f2b'];
 
 /** How busy the street is at minute `m`, as the share of slots with somebody
  *  in them: the way in, the way home, the day, the evening, the night. */

@@ -45,7 +45,7 @@ check('every guest is a walk-on without a place of their own, and every such wal
   assert.deepEqual(G.GUEST_IDS.filter(id => !free.includes(id)), []);
   // the fire brigade's commander comes for a fire and for nothing else
   assert.deepEqual(free.filter(id => !G.ROUNDS[id]), ['firefighter']);
-  assert.equal(free.length, 28);
+  assert.equal(free.length, 29);
 });
 check('every stop is at a place of the house, never in a set', () => {
   const bad = everyStop.filter(s => { const p = placeNamed(s.place); return !p || isSet(p.floor) || !FLOORS.includes(p.floor); }).map(s => `${s.id} ${s.place}`);
@@ -149,7 +149,7 @@ const REACH = Math.max(...G.ELBOW_STEPS) + 6;
 const hit = (rec, id, stop) => { const p = placeNamed(stop[0]), x = p.x + ((stop[4] || {}).dx || 0), pose = stop[2] || 'idle'; return [...rec.reached].some(k => { const [who, rest] = k.split('@'), [floor, gx, gp] = rest.split(':'); return who === id && floor === p.floor && gp === pose && Math.abs(+gx * 6 - x) <= ((stop[4] || {}).sit ? 9 : REACH); }); };
 check('who has a day today is whom the table gives that weekday', () => {
   for (let d = 0; d < 5; d++) {
-    const want = Object.entries(G.ROUNDS).filter(([, r]) => (!r.days || r.days.includes(d)) && (r.home || r.rounds.some(v => !v.days || v.days.includes(d)))).map(([id]) => id);
+    const want = Object.entries(G.ROUNDS).filter(([, r]) => !r.told && (!r.days || r.days.includes(d)) && (r.home || r.rounds.some(v => !v.days || v.days.includes(d)))).map(([id]) => id);
     assert.deepEqual(WEEK[d].today.slice().sort(), want.sort(), `day ${d}`);
   }
 });

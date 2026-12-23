@@ -9,8 +9,10 @@ import { PLACES } from './places.js';
 import { DAYTIME, HOUSE, STAIR_PEOPLE, goUp, nextCall } from './offstage.js';
 import { EVERY, WALKERS_MOST, atLeisure, begin, heldNow, seen, spotFree, stepsFor, walkersOnFloor } from './everyday.js';
 import { GOINGS, goingWants, golfRound, greenFree, guestPutt } from './goings.js';
-import { ROUNDS, TODAY, allGuests, deedSteps, guestFigure, homeSteps, leaveSteps } from './guests.js';
-import { DAY, elevBroken, given } from '../week/calendar.js';
+import { ROUNDS, TODAY, allGuests, deedSteps, guestFigure, homeSteps, leaveSteps, vanish } from './guests.js';
+import { resetGolfCar, setOff, tickGolfCar } from './golfclub.js';
+import { momentNow } from './moments.js';
+import { DAY, GIVEN, elevBroken, given } from '../week/calendar.js';
 import { blocks, isOut } from './broken.js';
 import { kindOf, open } from './unlock.js';
 import { LIVES } from '../lives/index.js';
@@ -121,8 +123,9 @@ export const lifeTools = {
    *  which are a game minute each on the auto clock and a sixth of one while
    *  the player watches (WATCH_PACE, src/embed.js). */
   waitFor: (cond, minutes, limit = 900) => { let by = Infinity; return [['do', () => { by = env.time + minutes; }], ['until', () => cond() || env.time > by, limit]]; },
-  /** Where a guest is just now: floor, x and whether walking; null if unseen. */
-  guestWhere: id => { const o = guestFigure(id); return o?.visible ? { floor: o.floor, x: o.x, walking: !!o.path.length } : null; },
+  /** Where a guest is just now: floor, x and whether walking; null if unseen,
+   *  or not in the house (whoever is outside counts as visible). */
+  guestWhere: id => { const o = guestFigure(id); return o?.visible && (o.round || o.on) ? { floor: o.floor, x: o.x, walking: !!o.path.length } : null; },
   /** Whether somebody of the house is in the middle of their life's deed `name`. */
   doing: (id, name) => doingOf(id) === lifeKey(id, name),
   /** Whether a guest's hands are in `pose` just now (Blaschke's ear to the
@@ -146,6 +149,10 @@ export const lifeTools = {
   /** Whether somebody's regard for Müller stands at 'friendly', 'close',
    *  'cool' or 'hostile' (sim/unlock.js REGARD). */
   regard: (who, step) => open({ regard: step }, who),
+  /** The boss gets into his car and drives off (sim/golfclub.js): a step. */
+  driveOff: ['do', p => { setOff(); Object.assign(p, { visible: false, state: 'gone', plan: [], path: [], wait: 0, doing: null }); }],
+  /** What the house does by itself just now, by its id (sim/moments.js), or null. */
+  get moment() { return momentNow()?.[0].id ?? null; },
   /** Whether the parcel van is turning in just now (sim/goings.js). */
   get vanComing() { return GOINGS.post?.van.step === 'in'; },
   /** Whether a thing a decision left is drawn just now (render/marks.js). */
@@ -319,9 +326,10 @@ export function resetLives(seed, observed = []) {
   lifeDice = rng(seed);
   Object.assign(LIFE, { on: true, clock: 0, done: {}, next: {}, log: [], jumping: false, observed: new Set(observed), cues: {}, trip: null, lastTrip: -1e9, today: {} });
   dayKey = -1;
+  resetGolfCar();
   planGuests();
 }
-export function endLives() { LIFE.on = false; }
+export function endLives() { LIFE.on = false; resetGolfCar(); }
 
 // ---------- the line under the picture ----------
 export const lifeKey = (id, name) => `life.${id}.${name}`;
@@ -498,6 +506,8 @@ export function tickLives(dt) {
   if (!LIFE.on) return;
   LIFE.clock += dt;
   tickTrip();
+  tickGolfCar();
+  sonStays();
   // no lighting phase here: a ritual's window is its own, and people arrive
   // before the day's light and leave after it (Elster at 7:38, Gabi at 17:00)
   if (GALA.on || S.mode !== 'life' || env.clock !== 'game' || SCENE.id || HELD.power) return;
@@ -653,6 +663,8 @@ export function guestRound(g, task) {
 /** Rounds a guest's life adds to the day, once its answers are known (the
  *  day's start, src/embed.js): after whatever of the day has gone by. */
 export function planGuests() {
+  // whoever comes to their place only once the player has met them there
+  for (const [id, r] of Object.entries(ROUNDS)) if (r.told && (!r.days || r.days.includes(DAY)) && open(r.told, id)) TODAY[id] = { in: r.in + Math.round((lifeDice() - 0.5) * 8), out: r.out, home: r.home, tasks: [], i: 0 };
   for (const [id, life] of Object.entries(GUEST_LIVES)) {
     // on the days they come at all, unless the round names its own
     const more = (life.rounds ?? []).filter(r => (r.days ?? ROUNDS[id].days ?? [DAY]).includes(DAY) && open(r.open, id)).map(r => ({ at: r.at + Math.round((lifeDice() - 0.5) * 8), stops: r.stops, own: r.name }));
@@ -662,6 +674,19 @@ export function planGuests() {
     const ahead = [...d.tasks.slice(d.i), ...more.filter(r => r.at > env.time)].sort((a, b) => a.at - b.at);
     d.tasks = [...d.tasks.slice(0, d.i), ...ahead];
   }
+}
+/** The day the player meets the boss's son (sq_wc_fall_3): he is on the
+ *  bench when the scene has closed, whatever weekday it is, and waits until
+ *  five; asked down to the server room (answer 1) he has gone with Müller. */
+function sonStays() {
+  if (LIFE.cues.sonMet != null || SCENE.id || GALA.on || GIVEN.get('sq_wc_fall_3')?.ago !== 0) return;
+  LIFE.cues.sonMet = env.time;
+  const g = guestFigure('junior'), { home, out } = ROUNDS.junior, [place, pose, inHand, o] = home, q = PLACES[place];
+  vanish(g);
+  if (given('sq_wc_fall_3') === 1 || env.time > out - 20) { delete TODAY.junior; return; }
+  TODAY.junior = { in: env.time, out, home, tasks: [], i: 0 };
+  Object.assign(g, { round: true, floor: q.floor, x: q.x + (o.dx || 0), y: q.y + (o.dy || 0), dir: o.dir || 1, state: 'free', visible: true, sit: true, pose, prop: inHand, homeIs: home, path: [], plan: [] });
+  LIFE.cues.sonCan = env.time;
 }
 /** A ritual of somebody from another floor that is played on the IT floor:
  *  up by the lift or the stairs, and the IT floor's figure plays it

@@ -584,6 +584,11 @@ export function prop(kind, hx, hy, skin) {
     case 'skewer': for (let i = 0; i < 3; i++) { put(hx + i * 3, hy - 4 - i, 4, 4, INK); put(hx + 1 + i * 3, hy - 3 - i, 2, 2, i % 2 ? '#6b3f24' : '#e0453a'); } break;
     case 'plunger': put(hx + 1, hy - 9, 3, 14, INK); put(hx + 2, hy - 8, 1, 12, '#c08a52'); put(hx - 1, hy + 4, 7, 5, INK); put(hx, hy + 5, 5, 3, '#c0392b'); break;
     case 'ladder': put(hx - 2, hy - 22, 2, 34, INK); put(hx + 5, hy - 22, 2, 34, INK); for (let i = 0; i < 6; i++) put(hx, hy - 19 + i * 5, 5, 2, '#c9cfd6'); break;
+    // the boss's, at the strap: the clubs look out at the top, below his chin
+    case 'golfbag':
+      for (const [dx, up] of [[-5, 10], [-2, 12], [1, 9]]) { put(hx + dx, hy - up, 3, 3, INK); put(hx + dx + 1, hy - up + 1, 1, 1, '#c9cfd6'); put(hx + dx + 1, hy - up + 3, 1, up - 8, INK); }
+      put(hx - 5, hy - 6, 7, 18, INK); put(hx - 4, hy - 5, 5, 16, '#2f6b45'); put(hx - 4, hy - 5, 1, 16, '#4a9063'); put(hx - 4, hy, 5, 2, '#f4f4ef'); put(hx - 4, hy + 6, 5, 2, '#1f4a30');
+      break;
     case 'putter': for (let i = 0; i < 15; i++) put(hx + Math.round(i / 5), hy - 3 + i, 1, 1, i < 4 ? INK : '#b8c2ca'); put(hx + 2, hy + 11, 5, 2, INK); put(hx + 3, hy + 11, 3, 1, '#c9cfd6'); break;
     case 'disk': put(hx, hy - 5, 7, 7, INK); put(hx + 1, hy - 4, 5, 5, '#3f7fd0'); put(hx + 2, hy - 4, 3, 2, '#c9cfd6'); put(hx + 2, hy - 1, 3, 2, '#f4f4ef'); break;
     case 'bowl': put(hx - 3, hy - 4, 12, 3, INK); put(hx - 2, hy - 5, 10, 3, '#f4f4ef'); put(hx - 2, hy - 2, 10, 3, INK); put(hx - 1, hy - 2, 8, 2, '#3f9fb8'); break;

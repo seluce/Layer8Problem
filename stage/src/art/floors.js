@@ -218,9 +218,10 @@ export const STOREYS = {
       { k: 'table', x: P.canteenTable1.x - 18, y: P.canteenTable1.y, w: 36, top: '#e9ecef', on: [[8, '#f4f4ef'], [24, '#c0884a']] },
       { k: 'table', x: P.canteenTable2.x - 18, y: P.canteenTable2.y, w: 36, top: '#e9ecef', on: [[14, '#3f9a63']] },
       { k: 'chair', x: P.gabiSeat.x, y: P.gabiSeat.y - 0.5 }, { k: 'reception', x: P.gabiSeat.x - 35, y: P.receptionDesk.y },
-      // the boss's on his reserved place, Müller's on his (he sleeps in it at
+      // the boss's on his reserved place, until he drives to the golf club
+      // (sim/golfclub.js), Müller's on his (he sleeps in it at
       // lunch); a trace puts B-OSS 1 where Müller's stands (`piece`)
-      { k: 'car', x: P.parkingCeo.x - 35, y: P.parkingCeo.y, body: '#c0392b' }, { k: 'car', x: P.parking.x - 35, y: P.parking.y, body: '#4f81bd', piece: 'muellerCar' },
+      { k: 'car', x: P.parkingCeo.x - 35, y: P.parkingCeo.y, body: '#c0392b', piece: 'bossCar' }, { k: 'car', x: P.parking.x - 35, y: P.parking.y, body: '#4f81bd', piece: 'muellerCar' },
       { k: 'barrier', x: P.barrier.x, y: P.barrier.y }
     ],
     lamps: [[72, 'canteen'], [172, 'canteen'], [352, 'reception'], [432, 'reception']]

@@ -51,10 +51,11 @@ export default {
       steps: t => [['home'], ['hands', 'lean', null], ['wait', t.spell(2, 3)], ['emote', 'note'], ['wait', 1.4], ['hands', 'wave', null], ['wait', 1.2], ['hands', 'lean', null], ['wait', t.spell(3, 5)],
         ['emote', t.oneOf(['heart', '...', '!'])], ['wait', 1.6], ['hands', 'lean', null], ['wait', t.spell(3, 5)], ['emote', 'note'], ['hands', 'call', null]] },
     // 9:15, after Müller handed her the briefing (cof_ceo_maschine_2a, answer
-    // 2): the flask of tea up to the fifth floor, onto the desk outside his
-    // door, and down again before he comes at 9:26
+    // 2): the flask of tea up to the fifth floor, onto the end of the desk
+    // outside his door (his deputy sits at it), and down again before he
+    // comes at 9:28
     { name: 'tea', at: [552, 563], place: 'anteDesk', open: { given: ['cof_ceo_maschine_2a', 2, 'Tee'] },
-      steps: t => [['hands', 'idle', 'thermos'], ['go', 'anteDesk'], ['face', -1], ['hands', 'push', 'thermos'], ['wait', 1], ['hands', 'idle', null], ['wait', 0.8], ['emote', 'note'], ['wait', t.spell(1, 2)], ['home']] },
+      steps: t => [['hands', 'idle', 'thermos'], ['go', 'anteDesk', 52], ['face', -1], ['hands', 'push', 'thermos'], ['wait', 1], t.cue('flaskOut'), ['hands', 'idle', null], ['wait', 0.8], ['emote', 'note'], ['wait', t.spell(1, 2)], ['home']] },
     // 9:45, the daily courier at the counter: a biscuit across it. Only the
     // heavy one on Tuesdays and Thursdays is ducked (duck)
     // (he brings the post she takes up at ten: until then she stays, and the

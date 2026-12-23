@@ -8,6 +8,7 @@ import { EVERY, atLeisure, begin, chatTogether, heldNow, stepsFor } from './ever
 import { SCENE } from './scene.js';
 import { GALA } from './gala.js';
 import { momentNow } from './moments.js';
+import { TODAY } from './guests.js';
 import { WEATHER } from './weather.js';
 import { DAY } from '../week/calendar.js';
 
@@ -261,8 +262,11 @@ export const HOSTS = ['lena', 'chantal', 'markus', 'elster', 'tobias', 'clerk2',
 /** The middle of the bench in the reception the visitor waits on (art/floors.js). */
 export const VISIT_BENCH = 497;
 export const VISITOR_LOOKS = [['visitor', 'flowers'], ['oma', 'cake'], ['visitor', 'bag'], ['friend', 'flowers'], ['friend', null]];
+/** Who can be visited just now. The boss's visitor is his son, who may be
+ *  up there today as it is (sim/guests.js junior). */
+export const visitHosts = () => HOSTS.filter(id => !(id === 'wichtig' && TODAY.junior) && atDesk(id) && HOME[id] && PLACES[HOME[id]].floor !== 'og2');
 function beginVisit(gabi) {
-  const hosts = HOSTS.filter(id => atDesk(id) && HOME[id] && PLACES[HOME[id]].floor !== 'og2');
+  const hosts = visitHosts();
   if (!hosts.length) return false;
   const host = oneOf(hosts), [look, gift] = host === 'wichtig' ? ['junior', null] : oneOf(VISITOR_LOOKS), seat = PLACES[HOME[host]];
   // beside the desk, or for the boss on the carpet before his, which he sits behind

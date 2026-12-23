@@ -53,7 +53,7 @@ export const MOMENTS = [
   { id: 'curtain', floor: 'og3', dur: 7, look: { x: 800, y: 100, z: 1.8 }, ok: () => true },
   { id: 'copier', floor: 'og3', dur: 6, look: { x: 716, y: 108, z: 2 }, ok: () => phase(env.time) !== 'night' },
   { id: 'mindset', floor: 'og1', dur: 6.6, look: { x: 116, y: 90, z: 2 }, ok: () => true },
-  { id: 'cat', floor: 'eg', dur: 16, look: { x: 730, y: 124, z: 2 }, ok: () => !catAtDoor() },
+  { id: 'cat', floor: 'eg', dur: 16, look: { x: 730, y: 124, z: 2 }, ok: () => !catAtDoor() && !hooks.golfCarOut?.() },
   { id: 'sparks', floor: 'ug', dur: 4, look: { x: 400, y: 96, z: 2 }, ok: () => true }
 ];
 

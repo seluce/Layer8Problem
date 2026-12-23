@@ -59,7 +59,10 @@ export const WALKONS = {
   logistics: { talk: 1 },
   nightshift: { talk: 1 },
   student: { talk: 1 },
-  blaschke: { talk: 1 }
+  blaschke: { talk: 1 },
+  // the boss's son, on the bench outside his father's door (sq_wc_fall_3):
+  // 'Kopfhörer auf, eine grüne Dose neben sich'
+  junior: { talk: 1, wears: 'headphones' }
 };
 /** A walk-on without a place of his own stands in the scene. */
 export const inScene = id => !!WALKONS[id] && WALKONS[id].floor == null;

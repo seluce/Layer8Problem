@@ -929,7 +929,7 @@ await part('awaited', async () => {
   const his = names => names.filter(n => n.startsWith('wichtig:')).join(' ');
   await part('Dr. Wichtig: Monday', () => {
     let sheet = false;
-    const names = day(1, CAREERS.fresh, [[626, 662]], w => { if (w?.p.prop === 'paper' && w.p.pose === 'push' && at('wichtig', 'anteDesk', 40)) sheet = true; });
+    const names = day(1, CAREERS.fresh, [[626, 662]], w => { if (w?.p.prop === 'paper' && w.p.pose === 'push' && at('wichtig', 'anteDesk', 60) && w.p.x > PLACES.anteDesk.x + 40) sheet = true; });
     check('Dr. Wichtig: Monday the vision, thought of at the window, written down and handed in', () => {
       assert.ok(names.includes('wichtig:vision') && sheet, `${his(names)}, handed in ${sheet}`);
       assert.equal(LIFE.cues.visionOut, undefined, 'printed on Monday already');
@@ -979,6 +979,76 @@ await part('awaited', async () => {
       assert.ok(reel && GOINGS.golf !== reel, 'the green is never given back');
     });
     check('Dr. Wichtig: Wednesday the synergy goes up once Herr Brandt has been here', () => assert.ok(names.includes('wichtig:synergy') && LIFE.cues.synergy != null, his(names)));
+  });
+  // Wednesday at half past three he drives to the golf club (sim/golfclub.js)
+  await part('Dr. Wichtig: the golf club', async () => {
+    const { WEATHER } = await import('../../src/sim/weather.js');
+    const { gonePieces, replacedPieces } = await import('../../src/render/marks.js');
+    const { golfItems } = await import('../../src/render/golfclub.js');
+    const { golfCarOut } = await import('../../src/sim/golfclub.js');
+    const cat = (await import('../../src/sim/moments.js')).MOMENTS.find(m => m.id === 'cat');
+    const drive = (d, weather, answers = []) => {
+      const got = { bag: false, moving: 0, early: false, last: 0 };
+      day(d, CAREERS.fresh, [[926, 976]], w => {
+        WEATHER.now = weather;
+        const p = HOUSE.wichtig;
+        if (p.visible && p.floor === 'eg' && p.prop === 'golfbag' && !p.path.length && Math.abs(p.x - 640) < 4) got.bag = true;
+        if (gonePieces().has('bossCar') && p.visible) got.early = true;
+        if (golfItems('eg').length) got.moving++;
+      }, { answers });
+      return { ...got, gone: HOUSE.wichtig.state === 'gone', out: golfCarOut() && gonePieces().has('bossCar') && replacedPieces().has('bossCar') };
+    };
+    const no = { bag: false, early: false, gone: false, out: false, moving: 0, last: 0 };
+    const wet = drive(3, 'rain'), thursday = drive(4, 'clear'), son = drive(3, 'clear', [{ id: 'sq_wc_fall_3', k: 0, ago: 0 }]), dry = drive(3, 'clear');
+    check('Dr. Wichtig: on a dry Wednesday to the golf club, the bag into the boot and the car out of its place', () => {
+      assert.ok(dry.bag && dry.gone && dry.out && !dry.early, JSON.stringify(dry));
+      assert.ok(dry.moving > 20 && dry.moving < 400, `on its way for ${dry.moving} pictures`);
+      assert.equal(golfItems('eg').length, 0, 'still in the picture');
+    });
+    check('Dr. Wichtig: not in the rain, not on a Thursday, not on the day his son waits for him', () => assert.deepEqual([wet, thursday, son], [no, no, no]));
+    check('Dr. Wichtig: a scene that wants him has him back, and the car', () => {
+      gameStage.startDay({ dayIndex: 3, career: CAREERS.fresh });
+      day(3, CAREERS.fresh, [[926, 976]], () => { WEATHER.now = 'clear'; });
+      assert.ok(gonePieces().has('bossCar'), 'he never left');
+      assert.ok(!cat.ok(), 'the cat comes to sit on a car that is not there');
+      gameStage.event('open', 'cof_boss_1', { pool: 'coffee' }); run(2);
+      gameStage.event('close', 'cof_boss_1'); run(5);
+      assert.ok(HOUSE.wichtig.state !== 'gone' && !gonePieces().has('bossCar') && !golfItems('eg').length, HOUSE.wichtig.state);
+      assert.ok(cat.ok(), 'and never again');
+      // and when he goes home later, the car is there as on any other day
+      const keep = HOUSE.wichtig.state; HOUSE.wichtig.state = 'gone';
+      try { assert.ok(!gonePieces().has('bossCar'), 'home for the night, and the car vanishes'); } finally { HOUSE.wichtig.state = keep; }
+    });
+  });
+  // his son waits on the bench (sq_wc_fall_3), and at a quarter to four he asks
+  await part('Dr. Wichtig: the homework', () => {
+    const seen3 = { ...CAREERS.fresh, seen: ['sq_wc_fall_3'] };
+    const asked = (d, career) => {
+      const got = { sat: false, can: false, shrug: false, apart: Infinity };
+      got.names = day(d, career, [[884, 890], [930, 962]], w => {
+        const j = guestFigure('junior');
+        if (!j.visible || !j.round) return;
+        if (j.sit && j.floor === 'og5' && !j.path.length) got.sat = true;
+        if (at('wichtig', 'anteBench', 70)) { got.apart = Math.min(got.apart, Math.abs(w.p.x - j.x)); if (j.pose === 'shrug' && w.p.dir === -1 && w.p.pose === 'point') got.shrug = true; }
+      });
+      return { ...got, can: LIFE.cues.sonCan != null };
+    };
+    const tue = asked(2, seen3), wed = asked(3, seen3), never = asked(2, CAREERS.fresh);
+    check('Dr. Wichtig: his son on the bench with a green can, asked about the homework, and a shrug', () => {
+      assert.ok(tue.names.includes('wichtig:homework') && tue.sat && tue.can && tue.shrug, JSON.stringify({ ...tue, names: his(tue.names) }));
+      assert.ok(tue.apart > 30, `${tue.apart} pixels apart`);
+    });
+    check('Dr. Wichtig: the son is not there on a Wednesday, nor before anybody has met him', () => assert.deepEqual([wed, never].map(x => [x.sat, x.can, x.names.includes('wichtig:homework')]), [[false, false, false], [false, false, false]]));
+    check('Dr. Wichtig: met today he stays on the bench, whatever the weekday, but not once he is down in the server room', () => {
+      const met = k => {
+        gameStage.startDay({ dayIndex: 3, career: CAREERS.fresh }); gameStage.values({ l: 20, a: 20, b: 20, rep: {} }); jumpStage(860 - env.time);
+        const j = guestFigure('junior'), before = !!j.round;
+        gameStage.event('open', 'sq_wc_fall_3', { pool: 'sidequests' }); run(3); gameStage.event('answer', 'sq_wc_fall_3', { index: k }); run(3);
+        const during = !!j.round; gameStage.event('close', 'sq_wc_fall_3'); run(2);
+        return [before, during, !!j.round && j.visible && j.sit && j.floor === 'og5', LIFE.cues.sonCan != null];
+      };
+      assert.deepEqual([met(0), met(1)], [[false, false, true, true], [false, false, false, false]]);
+    });
   });
   await part('Dr. Wichtig: Thursday', () => {
     const got = { shows: false, shrug: false };

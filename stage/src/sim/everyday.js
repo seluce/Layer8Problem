@@ -101,7 +101,7 @@ export function stepsFor(id, own, floor, steps) {
   const out = [];
   let here = floor;
   for (const st of steps) {
-    const [k, a, b] = st;
+    const [k, a, b, c] = st;
     if (k === 'wc') { const v = visitWc(id); out.push(...stepsFor(id, own, here, [['go', 'wcDoor'], ['until', () => !EVERY.wc, 40], ['do', p => v.enter(p)], ['until', () => v.over, 90]])); here = 'og2'; continue; }
     if (k === 'reads') { out.push(['do', p => { p.reads = a; if (!a && p.prop === 'phone') p.prop = null; }]); continue; }
     if (own) {
@@ -114,7 +114,12 @@ export function stepsFor(id, own, floor, steps) {
       } else out.push(st);
       continue;
     }
-    if (k === 'go') { const q = PLACES[a]; out.push(...planTo({ id, floor: here }, a)); here = q.floor; }
+    if (k === 'go') {
+      // beside the place, by `b` and `c` pixels: two who meet at one stand opposite each other
+      const q = PLACES[a], way = planTo({ id, floor: here }, a), last = way.at(-1);
+      if (b || c) way[way.length - 1] = ['walk', last[1] + (b || 0), last[2] + (c || 0)];
+      out.push(...way); here = q.floor;
+    }
     else if (k === 'at') out.push(['walk', a, b]);
     else if (k === 'home') { out.push(['hands', 'idle', null], ...goHome({ id, floor: here })); }
     else if (k === 'prop') out.push(['do', p => { p.prop = a; }]);

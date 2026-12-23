@@ -22,9 +22,9 @@ export default {
     { name: 'printout', at: [532, 548], place: 'markusPrinter', open: { seen: ['call_lena'] },
       steps: t => [['go', 'markusPrinter'], ['face', 1], ['hands', 'look', null], ['wait', t.spell(2, 4)], ['hands', 'idle', 'paper'], ['go', 'files'], ['face', 1], ['hands', 'reach', 'paper'], ['wait', 1.2], ['hands', 'idle', null], ['home']] },
     // Wednesday and Friday at half past ten, the smoothie round at Chantal's
-    // desk (cof_meeting_1), while Chantal is at it herself
+    // desk (cof_meeting_1); each waits for the other, whoever is there first
     { name: 'smoothie', at: [628, 645], days: [WED, FRI], place: 'chantalSeat', keeps: true, gathers: true,
-      steps: t => [['go', 'chantalSeat'], ['at', 170, 132], ['face', -1], ['hands', 'drink', 'smoothie'], ['wait', t.spell(3, 5)], ['hands', 'idle', 'smoothie'], ['emote', 'heart'], ['wait', t.spell(3, 5)], ['hands', 'drink', 'smoothie'], ['wait', 1.4], ['home']] },
+      steps: t => [['go', 'chantalSeat'], ['at', 170, 132], ['face', -1], ['hands', 'idle', 'smoothie'], ...t.waitFor(() => t.doing('chantal', 'smoothie') && t.near('chantal', 'chantalSeat', 40), 10), ['hands', 'drink', 'smoothie'], ['wait', t.spell(3, 5)], ['hands', 'idle', 'smoothie'], ['emote', 'heart'], ['wait', t.spell(3, 5)], ['hands', 'drink', 'smoothie'], ['wait', 1.4], ['home']] },
     // Wednesday the floor pilates beside Chantal (sq_workout_1), a beat behind
     { name: 'pilates', at: [866, 880], days: [WED], place: 'beanbag', keeps: true, gathers: true, open: { seen: ['sq_workout_1'] }, when: t => t.cued('pilates'),
       steps: t => [['go', 'beanbag'], ['at', 286, 147], ['face', -1], t.low('flat'), t.cue('pilatesLena'),

@@ -315,7 +315,7 @@ check('for a fresh player no guest shows what the house has not let them show ye
 });
 check('in a fresh week every guest shows something of their own', () => {
   const shown = new Set(fresh.map(([, id]) => id));
-  assert.deepEqual(Object.keys(GUEST_LIVES).filter(id => !shown.has(id) && !G.ROUNDS[id].goneAfter), []);
+  assert.deepEqual(Object.keys(GUEST_LIVES).filter(id => !shown.has(id) && !G.ROUNDS[id].goneAfter && !G.ROUNDS[id].told), []);
 });
 check('a ritual begins inside its window and on its weekdays, once a day', () => {
   const bad = [];

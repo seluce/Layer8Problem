@@ -19,6 +19,7 @@ const { TRACE_DRAWING } = await import('../../src/render/traces.js');
 const { render, setCam, view, itGuests, cabinOpen, pip, inPicture, handsetUp, SCREENS, INSET, mid } = await import('../../src/render/live.js');
 const { WALKERS, walkersOn } = await import('../../src/sim/walkons.js');
 const { PAL, HAIR, TORSO } = await import('../../src/art/sprites.js');
+const { dressVoices } = await import('../../src/art/voices.js');
 const { VIEWS, updateView, director, twoShot } = await import('../../src/render/camera.js');
 const { stepScene, SCENE } = await import('../../src/sim/scene.js');
 const { STAGE_LUNCH } = await import('../../src/staging/lunch.js');
@@ -68,7 +69,9 @@ for (let k = 0; k < 66; k++) {
 // the coffee pool, every scene of it: the IT floor draws whoever a scene
 // brings up from the house or on from outside, and their faces
 const COFFEE = Object.entries(STAGING.coffee);
-// everybody brought on has a figure of his own, or one he borrows
+// everybody brought on has a figure of his own, or one he borrows; the boss's
+// son has his among the callers, which the game puts on at its start
+dressVoices();
 must(Object.values(WALKERS).every(w => PAL[w.id] && HAIR[w.id] && TORSO[w.id]), 'a walk-on without a figure: ' + Object.values(WALKERS).filter(w => !(PAL[w.id] && HAIR[w.id] && TORSO[w.id])).map(w => w.walkOn));
 must(COFFEE.length === 219, `${COFFEE.length} coffee scenes`);
 let coffeeFrames = 0;

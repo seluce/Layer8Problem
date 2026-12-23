@@ -99,6 +99,12 @@ export default {
     { name: 'filing', at: [880, 912], place: 'files',
       steps: t => [['go', 'files'], ['face', 1], ['hands', 'tinker', 'papers'], ['wait', t.spell(3, 5)], ['hands', 'tinker', 'stapler'], ['wait', 0.7], ['hands', 'idle', 'stapler'], ['wait', 0.4],
         ['hands', 'tinker', 'stapler'], ['wait', 0.7], ['hands', 'look', 'file'], ['wait', 2], ['hands', 'reach', 'file'], ['wait', 2.2], ['hands', 'reach', null], ['wait', 1.2], ['hands', 'idle', null], ['wait', 1], ['home']] },
+    // Friday at four the desk is cleared for the weekend, to the last sheet: a
+    // look, everything into the shelves, the top wiped down, and a look again
+    { name: 'friday_desk', at: [958, 973], days: [FRI], place: 'elsterSeat', keeps: true,
+      steps: t => [['home'], ['hands', 'look', null], ['wait', 1.2], ['hands', 'tinker', 'papers'], ['wait', t.spell(2, 3)], ['hands', 'reach', null], ['wait', 0.8], t.cue('deskClear'),
+        ['hands', 'idle', 'folder'], ['go', 'files'], ['face', 1], ['hands', 'reach', 'folder'], ['wait', 1.6], ['hands', 'idle', null], ['wait', 0.6], ['home'],
+        ['hands', 'push', null], ['wait', 1.2], ['hands', 'look', null], ['wait', 1.4], ['emote', 'note'], ['wait', 1], ['hands', 'nod', null], ['wait', 1.4], ...atDesk] },
     // 16:30 the petty cash in columns, counted three times, the box locked and
     // the lock tried twice (rep_elster_simple_good_1)
     { name: 'cash_count', at: [975, 992], place: 'elsterSeat',

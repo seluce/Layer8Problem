@@ -463,6 +463,24 @@ export const GUEST_LIVES = {
       { name: 'exit_check', at: 978, open: { answered: 'rep_elster_nemesis_2b' }, stops: [['entrance', 10, 'inspect', 'torch', { dx: -18, dir: -1, emote: '...' }]] },
     ],
   },
+  // the boss's son, twelve, on the bench (sq_wc_fall_3): the green can opened
+  // and set down beside him, where it stays; the phone, the beat, the feet;
+  // and 'Ey' to whoever of the IT comes by
+  junior: {
+    share: 0.45,
+    rituals: [
+      { name: 'can', at: [870, 1000], steps: t => [['hands', 'idle', 'can'], ['wait', 1.2], ['hands', 'drink', 'can'], ['wait', 1.4], ['hands', 'reach', 'can'], ['wait', 0.8], t.cue('sonCan'), ['hands', 'look', 'phone'], ['wait', 1]] },
+    ],
+    habits: [
+      { name: 'beat', w: 1.4, again: 20, steps: t => [['hands', 'nod', 'phone'], ['wait', t.spell(3, 5)], ['emote', 'note'], ['hands', 'nod', 'phone'], ['wait', t.spell(2, 4)]] },
+      { name: 'bored', w: 1, again: 30, steps: t => [['hands', 'lean', null], ['wait', t.spell(2, 4)], ['emote', '...'], ['wait', t.spell(2, 3)]] },
+      { name: 'door', w: 1, again: 40, steps: t => [['hands', 'idle', null], ['face', 1], ['wait', 1], ['hands', 'look', 'watch'], ['wait', t.spell(1.4, 2)], ['hands', 'shrug', null], ['wait', 1.2]] },
+    ],
+    meets: [
+      { name: 'ey', who: 'mueller', near: 70, again: 60, steps: [['hands', 'wave', null], ['say', 0.8], ['wait', 0.6]] },
+      { name: 'egon', who: 'egon', near: 60, again: 120, steps: [['hands', 'look', null], ['emote', 'sweat'], ['wait', 1.6]] },
+    ],
+  },
   // the retired admin on Fridays: the rack slapped flat on its side, 'Gute Technik' (srv_found_stuff_2b)
   oldadmin: {
     signs: [

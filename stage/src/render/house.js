@@ -46,10 +46,13 @@ export const wctx = wo.getContext('2d');
 export const floorsIn = v => FLOORS.filter(f => worldY(f, 190) > v.y0 && worldY(f, 18) < v.y0 + v.vh);
 
 // a room's lamps on another floor: on from a quarter past seven to seven,
-// and a few rooms keep theirs on into the evening (a cleaner, the board)
+// and a few rooms keep theirs on into the evening (a cleaner, the board).
+// Sales burns round the clock, because everybody thinks Markus is still there
+// (fm_countdown_lights); in the game only, as all of LIVED
 export const LATE = { ceo: 1150, server: 1150, corridor: 1150, reception: 1100, canteen: 990 };
 export function houseLampOn(f, room) {
   if (f === 'eg' && GALA.on) return galaLampOn(room);
+  if (LIVED.on && f === 'og1' && room === 'sales') return true;
   // whoever is still at something in a room has its light on (sim/guests.js)
   if (env.time >= 435 && guestsIn(f, room).length) return true;
   return env.time >= 435 && env.time < (LATE[room] || 1090) && !(f === 'ug' && room === 'archive' && env.time > 900);
@@ -146,7 +149,7 @@ export function drawFloorLive(f, t) {
   // what the player poked while looking around (render/pokes.js, the game's alone)
   items.push(...(hooks.pokeItems?.(f, t) ?? []));
   // and what goes on there between two scenes, in the game (sim/goings.js)
-  items.push(...(hooks.goingItems?.(f, t) ?? []));
+  items.push(...(hooks.goingItems?.(f, t) ?? []), ...(hooks.golfItems?.(f) ?? []));
   // what Müller came with this morning, in the game (sim/coming.js)
   items.push(...(hooks.comingItems?.(f, t) ?? []));
   // what flies off an item he uses down here (render/items.js)

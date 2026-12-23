@@ -65,7 +65,7 @@ const run = secs => { for (let i = 0; i < secs * 20; i++) { now += 50; frame(now
 // what each paints, at several moments; one of somebody's week (`week`) on the
 // day and with the cue it stands with
 const paints = x => { const px = new Set(); for (let t = 0; t < 9; t += 0.31) for (const k of pixels(record(() => x.draw(x.x, t)))) px.add(k); return px; };
-const inWeek = (x, f) => { const [day, cue] = x.week, was = LIFE.on; LIFE.on = true; setDay(day); LIFE.cues[cue] = env.time; try { return f(); } finally { LIFE.on = was; setDay(0); delete LIFE.cues[cue]; } };
+const inWeek = (x, f) => { const [day, cue] = x.week, was = LIFE.on; LIFE.on = true; setDay(day ?? 0); LIFE.cues[cue] = env.time; try { return f(); } finally { LIFE.on = was; setDay(0); delete LIFE.cues[cue]; } };
 const WEEKLY = FIXTURE_LIST.filter(x => x.week);
 const outside = WEEKLY.map(x => [x.id, paints(x).size]);
 for (const x of FIXTURE_LIST) x.px = x.week ? inWeek(x, () => paints(x)) : paints(x);
@@ -91,7 +91,7 @@ check('each paints where its `x` says, within a few pixels', () => {
 check('what somebody\'s week puts there is there on its day alone, and never outside the game', () => {
   assert.ok(WEEKLY.length >= 2, `${WEEKLY.length}`);
   assert.deepEqual(outside.filter(([, n]) => n), []);
-  assert.deepEqual(WEEKLY.filter(x => inWeek({ week: [0, x.week[1]] }, () => paints(x)).size).map(x => x.id), [], 'there on Monday already');
+  assert.deepEqual(WEEKLY.filter(x => x.week[0] !== null && inWeek({ week: [0, x.week[1]] }, () => paints(x)).size).map(x => x.id), [], 'there on Monday already');
 });
 check('they draw no die of the page, and paint the same at the same moment', () => {
   const was = Math.random; Math.random = () => { throw new Error('a die'); };
@@ -167,6 +167,28 @@ check('the removal box goes with the answer that throws it out, and waits while 
     env.deco = true; assert.ok(!ids('og2').includes('removalBox'));
   } finally { setGiven([]); env.deco = false; }
 });
+// what Müller's answers and the lives put on two desks (rep_elster_nemesis_1,
+// cof_ceo_maschine_2a), as the days go by
+{
+  const paint = id => { const x = FIXTURE_LIST.find(q => q.id === id); return record(() => x.draw(x.x, 0)); };
+  const height = r => (r.length ? Math.max(...r.map(q => q.y + q.h)) - Math.min(...r.map(q => q.y)) : 0);
+  const week = (answers, cues, f) => { const was = LIFE.on; LIFE.on = true; setGiven(answers); Object.assign(LIFE.cues, cues); try { return f(); } finally { LIFE.on = was; setGiven([]); for (const k of Object.keys(cues)) delete LIFE.cues[k]; } };
+  const forms = (ago, k2) => week([{ id: 'rep_elster_nemesis_1', k: 1, ago }, ...(k2 === undefined ? [] : [{ id: 'rep_elster_nemesis_2c', k: k2 }])], {}, () => height(paint('elsterTray')));
+  check('the forms 12-B on her desk are fewer every day, and one is left once they are written out in black', () => {
+    const days = [0, 1, 2, 3, 4].map(d => forms(d));
+    assert.ok(days.every((h, i) => !i || h < days[i - 1]), `${days}`);
+    assert.equal(forms(1, 2), days[4], 'the pencil');
+    const tray = height(paint('elsterTray'));
+    assert.deepEqual([forms(1, 0), forms(1, 1), forms(0, 1)], [tray, tray, tray], 'eaten or wept over');
+  });
+  check('on Friday her desk is bare from the minute she has cleared it', () => assert.deepEqual([week([], { deskClear: 960 }, () => paint('elsterTray').length), week([{ id: 'rep_elster_nemesis_1', k: 1, ago: 1 }], { deskClear: 960 }, () => paint('elsterTray').length)], [0, 0]));
+  check('the flask stands on the anteroom\'s desk until the boss takes it: Müller\'s from the next morning on, Gabi\'s once she has put it there', () => {
+    const at = (t, answers, cues) => { const was = env.time; env.time = t; try { return week(answers, cues, () => paint('theUsual').length > 0); } finally { env.time = was; } };
+    const mine = ago => [{ id: 'cof_ceo_maschine_2a', k: 0, ago }], hers = [{ id: 'cof_ceo_maschine_2a', k: 2, ago: 1 }];
+    assert.deepEqual([at(500, mine(1), {}), at(700, mine(0), {}), at(600, mine(1), { flaskTaken: 575 }), at(500, hers, {}), at(560, hers, { flaskOut: 555 }), at(600, hers, { flaskOut: 555, flaskTaken: 575 }), at(560, [], {})],
+      [true, false, false, false, true, false, false]);
+  });
+}
 check('what stands on the worktop goes while a scene sets something down there', () => {
   const was = hooks.actThings, put = th => { hooks.actThings = () => [th]; return ids('og2').includes('piggy'); };
   try { assert.deepEqual([put({ k: 'pic', p: 'cookies', x: 95, y: 101 }), put({ k: 'pic', p: 'cookies', x: 60, y: 101 }), put({ k: 'sign', x: 95, y: 84 }), put({ k: 'pic', p: 'piggy', x: 60, y: 101 })], [false, true, true, false]); } finally { hooks.actThings = was; }
