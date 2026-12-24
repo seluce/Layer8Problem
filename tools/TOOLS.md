@@ -119,6 +119,9 @@ What it finds — throughout, things that fail **quietly** at runtime:
   `engine_events.js` handles — the list is read out of that file — and every
   command it handles has to be used somewhere. A typo would otherwise reach the
   player word for word, at 0 errors and 0 warnings
+- **the credits of the week's film** (8.1, section 12e): an unknown event
+  under `seen`, an unknown figure, a week's ending without its closing line,
+  a line too long for the picture. The film would show nothing, or a hole
 
 **Introduced a new field? Then add it here** (`EVENT_KEYS`, `OPT_KEYS`,
 `USE_FIELDS`, `PASSIVE_FIELDS`), otherwise it is an error.
@@ -245,8 +248,14 @@ numbers is `lint-parity`.
 It plays real working days against the real pools and **mirrors the engine
 formulas exactly** (laziness unscaled, aggro increase scaled, boss radar doubly
 scaled, tickets, mail chance, valves, end conditions in engine order).
-Deliberately simplified: no encounters, no excuses, no alcohol — so the survival
-rate is a **lower bound**.
+Deliberately simplified: no encounters, no items used, no alcohol.
+
+**What both simulators copy from the engine by hand**, and played too kindly
+until 8.1: an excuse costs no time and puts its event back into the pool; no
+mail comes on the way out of an emergency, the lunch break or the meeting; the
+reply to an answered mail comes at once, without roll or cooldown; the morning
+moods have the distribution of `data_moods.js`. Change one of these in the
+engine and change it in both.
 
 Experiment switches (defaults = the current state):
 

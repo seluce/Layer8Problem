@@ -219,6 +219,8 @@ document.addEventListener('keydown', (event) => {
     // 1c. The day's film has the picture to itself. The keys that lead on
     // lead to its end, and nothing else reaches the game behind it.
     if (engine.state.film) {
+        // full screen and reload stay the browser's
+        if (/^f\d+$/.test(key)) return;
         event.preventDefault();
         if (!event.repeat && (key === 'escape' || key === 'enter' || key === engine.state.keyBinds.confirm.toLowerCase())) engine.skipFilm();
         return;

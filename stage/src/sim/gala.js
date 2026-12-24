@@ -1,4 +1,4 @@
-import { keepFresh } from '../core/fresh.js';
+import { keepFresh, onFresh } from '../core/fresh.js';
 import { CH, env } from './state.js';
 import { WAYS } from './ways.js';
 import { applyPhase } from './loop.js';
@@ -121,3 +121,5 @@ export function stepGala(dt) {
   }
 }
 keepFresh(GALA);
+// the hall's furniture goes with it: the week's film begins new days after a gala
+onFresh(() => { WAYS.gala = false; });

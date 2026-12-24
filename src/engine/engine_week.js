@@ -239,6 +239,13 @@ export const week = {
             contingents: {},   // per-pool daily draw budget, computed lazily
         };
 
+        // What a day begun from the picker gets too (setDifficulty). A picked
+        // week went without until 8.0: no "today" in the team view all Monday,
+        // nobody named in its diary, and a Monday played blind did not count.
+        this.state.repAtStart = { ...this.state.reputation };
+        this.state.blindRun = this.state.blindStats && this.state.blindTickets;
+        this.state.runId = Date.now();
+
         this.state.tickets = cfg.startTickets;
         this.state.al = cfg.startAl;
         this.state.excusesLeft = cfg.excuseStart;
@@ -529,8 +536,6 @@ export const week = {
 
     queueNightEnd: function() {
         const s = this.state;
-        this.recordDayResult('survived');   // streak and daysSurvived count week days
-
         const preview = computeNightCarry({
             tickets: s.tickets, fl: s.fl, al: s.al, cr: s.cr,
             excusesLeft: s.excusesLeft,
@@ -611,12 +616,13 @@ export const week = {
         // dismissModal, NOT closeModal: closeModal runs updateUI, whose
         // checkEndConditions re-reads the DYING day - pendingEnd is already
         // null, the clock still stands past 16:30, so queueNightEnd() fired a
-        // second time and recordDayResult('survived') double-counted every
-        // week night into the archive and the Steam stats. The exact trap the
-        // dismissModal doc-comment describes; advanceWeekNight repaints
-        // through reset() anyway.
+        // second time. The exact trap the dismissModal doc-comment describes;
+        // advanceWeekNight repaints through reset() anyway.
         this.dismissModal();
 
+        // Counted as it is left behind, not when the night was announced: until
+        // then the player can still come back to it from the save.
+        this.recordDayResult('survived');
         this.advanceWeekNight();
         this.saveWeek();                        // the night IS the checkpoint
         this.syncRun(true);                     // and the moment one switches machines
@@ -664,10 +670,12 @@ export const week = {
         end.weekMode = this.WEEK_DIFFS[w.level].key;
         end.weekDay = w.dayIndex;
 
-        this.clearDay();
+        // A single day parked beside the week stays where it is.
         this.endWeek();                                  // week.active off, slot cleared
         this.syncRun(true);                              // the empty slot travels at once
-        this.showEnd(end);
+        // Everything is booked: the week's film (8.1), then its window.
+        if (this.filmWanted?.(end)) this.playFilm(() => this.showEnd(end), end);
+        else this.showEnd(end);
     },
 
     /** The week-level counters, mirroring recordDayResult(). */
@@ -788,13 +796,14 @@ export const week = {
         // curve: a week row from 5.0 spells its three values differently.
         this.state.week = { ...p.week, weekLog: this.migrateWeekLog([...(p.week.weekLog ?? [])]) };
         this.applyRestoredDay(p.day);
-        if (p.reputation) {
-            for (const [name, val] of Object.entries(p.reputation)) this.state.reputation[name] = val;
-        }
+        this.restoreReputation(p.reputation, p.savedAt, p.runId);
 
         this.hideOverlay('resume-modal');
         this.renderHeader();
         this.updateUI();
+        // Saved on the night screen: the day is over, and that is where it
+        // goes on.
+        if (this.state.pendingEnd) { this.finishGame(); return; }
         this.playMusic('office');
         this.updatePresence('system');
         this.disableButtons(false);
@@ -827,6 +836,7 @@ export const week = {
      */
     softResetWeek: function() {
         const level = this.state.week.level;
+        this.dropFilm?.();
         this.stopMusic();
         this.clearDayTimers();
         this.closeSettings();
@@ -843,8 +853,6 @@ export const week = {
         }
 
         Object.assign(this.state, freshDay(this.state.difficultyMult));
-        this.state.repAtStart = { ...this.state.reputation };
-        this.state.blindRun = this.state.blindStats && this.state.blindTickets;
         this.state.phone = { open: false, notification: false, appName: '', messages: [], options: [], node: null };
 
         this.startWeek(level);                // Monday again, with its starting condition
@@ -860,9 +868,11 @@ export const week = {
     // one payload under KEYS.weekState. saveDay() delegates here while a
     // week is running, so the day slot can never hold a half-week.
 
-    saveWeek: function() {
+    /** `night`: the screen between two days, where the last event is over
+     *  although nobody has gone on from it to an idle terminal. */
+    saveWeek: function(night = false) {
         if (!this.state.week.active) return;
-        if (this.state.activeEvent || this.state.pendingEnd || this.state.isPartyMode) return;
+        if ((this.state.activeEvent && !night) || this.state.pendingEnd || this.state.isPartyMode) return;
 
         try {
             const day = snapshotDay(this.state);
@@ -870,6 +880,7 @@ export const week = {
                 week: { ...this.state.week, weekLog: [...this.state.week.weekLog] },
                 day,
                 reputation: { ...this.state.reputation },
+                runId: this.state.runId,
                 savedAt: Date.now(),
             };
             localStorage.setItem(KEYS.weekState, JSON.stringify(payload));

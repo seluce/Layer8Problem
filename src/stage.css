@@ -580,9 +580,19 @@ body.stage-live.film-end #modal-content { animation: px-film-in 620ms cubic-bezi
 .px-film-title b { font: 700 4rem/1 var(--px-font); text-shadow: 6px 6px 0 #0a0c14; }
 .px-film-title span { color: var(--px-gold); text-shadow: 3px 3px 0 #0a0c14; }
 .px-film-shade { position: absolute; left: 0; right: 0; bottom: 12.5vh; height: 26vh; background: linear-gradient(transparent, rgb(8 10 20 / 0.88)); }
+.px-film-halt { background: none; }
+.px-film-halt b { color: #ff6b5e; }
+.px-film-cast { position: absolute; left: 36vw; right: 0; padding: 0 5vw 0 8vw; background: linear-gradient(90deg, transparent, rgb(8 10 20 / 0.72) 22%, rgb(8 10 20 / 0.72) 55%, transparent); top: 12.5vh; bottom: 12.5vh; display: flex; flex-direction: column; justify-content: center; gap: 0.75rem; text-shadow: 3px 3px 0 #0a0c14; }
+.px-film-cast i { font-style: normal; font-size: 0.6667em; color: var(--px-gold); text-transform: uppercase; }
+.px-film-cast b { font: 700 3rem/1 var(--px-font); text-transform: uppercase; }
+.px-film-good { color: #8fe08a; }
+.px-film-gold { color: var(--px-gold); }
+.px-film-calm { color: var(--px-mute); }
+.px-film-credits { position: absolute; left: 0; width: 62vw; padding: 0 10vw 0 5vw; top: 12.5vh; bottom: 12.5vh; display: flex; flex-direction: column; justify-content: center; gap: 1.75rem; background: linear-gradient(90deg, rgb(8 10 20 / 0.82) 45%, transparent); text-shadow: 3px 3px 0 #0a0c14; }
+.px-film-credits span { display: block; margin-bottom: 0.25rem; color: var(--px-gold); font-size: 0.6667em; text-transform: uppercase; }
 .px-film-line { position: absolute; left: 4vw; right: 4vw; bottom: 16vh; text-shadow: 3px 3px 0 #0a0c14; }
 .px-film-line b { display: block; margin-bottom: 0.5rem; color: var(--px-gold); font-weight: 700; }
-.px-film-line .px-film-bad { color: #ff6b5e; }
+.px-film-line .px-film-bad, .px-film-cast .px-film-bad { color: #ff6b5e; }
 .px-film-line span { display: block; }
-@media (min-width: 1240px) { .px-film { font-size: 2rem; } .px-film-title b { font-size: 5rem; } }
-@media (min-width: 1800px) { .px-film { font-size: 3rem; } .px-film-title b { font-size: 7.5rem; } .px-film-skip { font-size: 1.5rem; } }
+@media (min-width: 1240px) { .px-film { font-size: 2rem; } .px-film-title b { font-size: 5rem; } .px-film-cast b { font-size: 4rem; } }
+@media (min-width: 1800px) { .px-film { font-size: 3rem; } .px-film-title b { font-size: 7.5rem; } .px-film-cast b { font-size: 6rem; } .px-film-skip { font-size: 1.5rem; } }

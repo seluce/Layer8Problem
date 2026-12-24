@@ -382,6 +382,11 @@ export function freshArchive() {
         achievements: [],
         achievementDiffs: {},
         reputation: {},
+        // When it last moved, and in which run (state.runId): two runs can lie
+        // in the save beside each other, and the one that comes back may not
+        // undo what the other has earned. See engine_core.restoreReputation().
+        repAt: 0,
+        repRun: 0,
         // Evidence for the compendium: which events were opened and which
         // story flags were raised, across the whole career. Stored raw rather
         // than as unlocked entries, so notes added in a later version light up
@@ -542,6 +547,10 @@ export const state = $state({
     // player picks a day and kept across restarts. Day mode identity - the
     // week never writes it; week formulas go through engine.effMult().
     difficultyMult: 1.0,
+
+    // Which run is being played, a day or a week: the moment it began. It
+    // travels in the run's save. 0 before the first one.
+    runId: 0,
 
     // The week run (v5.0). Outlives every single day by definition; the
     // per-day fields it carries across nights stay in freshDay() and are

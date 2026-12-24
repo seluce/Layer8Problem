@@ -51,9 +51,9 @@ src/
                         looking around (8.0), ambience_voices.js its
                         synthesised beds, ambience_files.js its bought
                         textures (written by tools/master-ambience.mjs),
-                        engine_film.js the day's film (8.1)
-  data/de/              25 data files, the German source
-  data/en/              the same 25, in English
+                        engine_film.js the film of a day and of a week (8.1)
+  data/de/              26 data files, the German source
+  data/en/              the same 26, in English
   i18n/                 language selection and interface strings
   assets/               processed by Vite, see below
 
@@ -535,7 +535,18 @@ the kind of code that breaks exactly once, at the next new field.
 
 The week run has its own save slot (`KEYS.weekState`). `saveDay()` redirects
 there while a week is running, so that the day slot never holds half a week; a
-working day already begun is untouched by this and waits at its own button.
+working day already begun is untouched by this and waits at its own button,
+also when the week ends before it is taken up again.
+
+What everybody thinks of Miller belongs to the career and not to a run. A run's
+save carries a snapshot of it, for the scene that was open when the page closed
+and is played again; it is taken back only while no other run has moved the
+reputation since (`restoreReputation()`, by `state.runId` and the archive's
+`repAt` / `repRun`). Between two machines the later `repAt` decides.
+
+A day counts when it is left behind: `finishGame()` books a single day,
+`continueWeekNight()` a day of the week. The night screen is saved as such, and
+a week closed there goes on there.
 
 The same separation applies to the counters: weekdays do not increment the day
 counters, the week counts through `recordWeekResult()`. Only the streak carries
@@ -553,7 +564,7 @@ Three Steam boards per mode, one per level, and an "All" tab that merges them
 in the game; the window switches between the day and the week like the
 archive does, and remembers the choice with it (`KEYS.statsTab`). One board
 for everything would fill from the top with the easy level: `npm run
-sim:week` has a sensible player finishing 85 % of the rested weeks and 35 %
+sim:week` has a sensible player finishing 83 % of the rested weeks and 27 %
 of the hardest. `engine/leaderboard.js` is pure - score, detail values, the
 merge - so the tests hold it without a game around it.
 
@@ -970,13 +981,28 @@ to the window, as do a hidden tab, a window grown narrow and a picture that
 does not come (`filmDue()`). `state.film` is what is shown while it runs, and
 `windowOverTerminal()` is true for it. The switch is "End-of-day film" in the
 Display tab (pixel look only); the button "Watch the film" in the day's window
-stays when it is off, and is there after a lost day too. A week has none yet.
+stays when it is off, and is there after a lost day too.
+
+**The week's film (8.1)** comes after every week, won, lost or ended at the
+gala: a moment of each day (`weekPicks()`), the worst of the week in slow
+motion while the band is silent and the room is heard, the seven colleagues
+with what they think of the player, sorted from the least to the most, and
+the credits beside the one lit window. A lost week halts at the answer it ended
+with and has neither cast nor Miller at his desk. The reel (`filmReelOf()`) is a
+list of days, each with what it began with, and what comes after them; the
+week itself is cleared by then, so its numbers come with the end the window
+shows. The credits are a pool of their own (`data_credits.js`, both trees):
+`filmCredits()` takes a line for what was answered this week, crew for the rest,
+the week's figures and the closing line for how it ended. How a colleague
+stands is named in `src/engine/standing.js`, for the team window as well.
 
 It is cut to the last bars of `day_3`: `FILM_MUSIC` counts back from the bar
 the piece ends with, `FILM_BAR` is a bar on the stage's side, and the week
 suite holds the two together. `stage/tools/bench/film.test.mjs` holds the cuts
 (dark for the eighth before one, for a quarter where the house has more than two
-hours to go), the camera, what is left and the evening after every way of leaving.
+hours to go; in a week the words come first and the picture with the next
+beat), the camera, what is left, each day of the week as it was, the slow
+motion, the cast and the evening after every way of leaving.
 
 **Müller drunk.** After the whisky with Bernd or the rum cake,
 `drunkEndTime` stands an hour past the drinking, and `drunkLevel()`

@@ -1,6 +1,7 @@
 [Unreleased]
 
 * The day ends with a short film: your best moment, your worst one, what is left of them, and the lights go out in the house. Skip it at any time with Space, switch it off under Display, or watch it again from the day's window. Pixel look only, after a working day you survived.
+* A week ends with a longer one, won or lost: a moment of every day, the worst of them in slow motion, what everybody thinks of you by now, and the credits.
 
 Small things in the pixel look:
 * On a dry Wednesday afternoon the boss drives to the golf club, and his parking space stays empty.
@@ -9,9 +10,21 @@ Small things in the pixel look:
 * The boss's flask stands on the desk in the anteroom until he picks it up.
 * The light in Sales never goes out.
 
+Balance:
+* What a phone chat costs in aggro and boss radar now depends on the difficulty, as it does everywhere else.
+
 Bug fixes:
+* A day you have begun stays saved when you finish a week in between.
+* Close the game on the screen between two days, and the week goes on from there. Every day counts once.
+* Take up an older run, and what your colleagues think of you stays as it is now.
+* Steam version: a finished day is no longer offered again after a restart.
+* Mails keep coming after you take up a day.
+* The team view shows on the Monday of a week, too, what changed that day, and a Monday played blind counts.
+* Narrator and radio pause in a hidden tab with the music off, too.
+* The boss goes up to the IT only when he has something to look at there.
 * Gabi and the boss stand beside the desk in the anteroom, no longer in the middle of whoever sits there.
 * Lena and Chantal wait for each other before they drink their smoothies.
+* Whoever walks past in front of a scene no longer hides the people in it.
 * A visitor who makes room for an event on the way to lunch no longer sits down beside the chair.
 * The narrator starts together with the text of a result, no longer a moment after it.
 * With the music off, the sound output no longer falls asleep between two lines. That could cost the narrator his first words.

@@ -985,7 +985,8 @@ await part('awaited', async () => {
     const { WEATHER } = await import('../../src/sim/weather.js');
     const { gonePieces, replacedPieces } = await import('../../src/render/marks.js');
     const { golfItems } = await import('../../src/render/golfclub.js');
-    const { golfCarOut } = await import('../../src/sim/golfclub.js');
+    const { golfCarAt, golfCarOut } = await import('../../src/sim/golfclub.js');
+    const { X_RIGHT } = await import('../../src/sim/places.js');
     const cat = (await import('../../src/sim/moments.js')).MOMENTS.find(m => m.id === 'cat');
     const drive = (d, weather, answers = []) => {
       const got = { bag: false, moving: 0, early: false, last: 0 };
@@ -994,7 +995,7 @@ await part('awaited', async () => {
         const p = HOUSE.wichtig;
         if (p.visible && p.floor === 'eg' && p.prop === 'golfbag' && !p.path.length && Math.abs(p.x - 640) < 4) got.bag = true;
         if (gonePieces().has('bossCar') && p.visible) got.early = true;
-        if (golfItems('eg').length) got.moving++;
+        if (golfItems('eg').length) { got.moving++; got.last = Math.round(PLACES.parkingCeo.x - 35 + golfCarAt().dx); }
       }, { answers });
       return { ...got, gone: HOUSE.wichtig.state === 'gone', out: golfCarOut() && gonePieces().has('bossCar') && replacedPieces().has('bossCar') };
     };
@@ -1004,6 +1005,7 @@ await part('awaited', async () => {
       assert.ok(dry.bag && dry.gone && dry.out && !dry.early, JSON.stringify(dry));
       assert.ok(dry.moving > 20 && dry.moving < 400, `on its way for ${dry.moving} pictures`);
       assert.equal(golfItems('eg').length, 0, 'still in the picture');
+      assert.ok(dry.last > X_RIGHT - 12, `on a wide window it vanishes at ${dry.last}, and the picture goes to ${X_RIGHT}`);
     });
     check('Dr. Wichtig: not in the rain, not on a Thursday, not on the day his son waits for him', () => assert.deepEqual([wet, thursday, son], [no, no, no]));
     check('Dr. Wichtig: a scene that wants him has him back, and the car', () => {
@@ -1018,6 +1020,50 @@ await part('awaited', async () => {
       // and when he goes home later, the car is there as on any other day
       const keep = HOUSE.wichtig.state; HOUSE.wichtig.state = 'gone';
       try { assert.ok(!gonePieces().has('bossCar'), 'home for the night, and the car vanishes'); } finally { HOUSE.wichtig.state = keep; }
+    });
+    check('Dr. Wichtig: met after he has driven off, his son waits for nobody, unless Müller fetches him', () => {
+      const met = k => {
+        day(3, CAREERS.fresh, [[926, 976]], () => { WEATHER.now = 'clear'; });
+        assert.ok(golfCarOut(), 'he never left');
+        gameStage.event('open', 'sq_wc_fall_3', { pool: 'sidequests' }); run(3); gameStage.event('answer', 'sq_wc_fall_3', { index: k }); run(3);
+        gameStage.event('close', 'sq_wc_fall_3'); run(5);
+        const j = guestFigure('junior');
+        return [!!j.round && j.visible && j.floor === 'og5', golfCarOut()];
+      };
+      assert.deepEqual([met(0), met(2)], [[false, true], [true, false]]);
+    });
+  });
+  // At 15:25 he looks in on the IT, but only at a radar over 70: at any other
+  // he set out all the same, turned round in front of the lift up there, and
+  // the homework and the golf club were over
+  await part('Dr. Wichtig: called up for nothing', () => {
+    const upstairs = (b, later = b) => {
+      const got = { away: 0, waits: 0, looks: 0 };
+      // three days on which nothing of his own takes him up there as well
+      for (let n = 0, days = 0; days < 3 && n < 12; n++) {
+        const dayIndex = [1, 2, 4][n % 3], had = { away: 0, waits: 0, looks: 0 };
+        gameStage.startDay({ dayIndex, career: CAREERS.fresh }); gameStage.values({ l: 20, a: 20, b, rep: {} });
+        jumpStage(870 - env.time);
+        let own = !CH.wichtig.off;
+        for (let m = 870; m < 990; m++) {
+          jumpStage(1); const { state, floor } = HOUSE.wichtig;
+          if (m === 923) gameStage.values({ b: later });
+          own ||= EVERY.visits.some(v => v.id === 'wichtig');
+          if (!CH.wichtig.off) had.looks++; else if (state === 'up' || floor === 'og2') had.away++;
+          if (CH.wichtig.off && state === 'up') had.waits++;
+        }
+        if (own) continue;
+        days++; for (const k in got) got[k] += had[k];
+      }
+      return got;
+    };
+    const calm = upstairs(20), seen = upstairs(90), over = upstairs(90, 20);
+    check('Dr. Wichtig: he sets out for the IT only when he will look in on it', () => {
+      assert.deepEqual(calm, { away: 0, waits: 0, looks: 0 }, `at a low radar: ${JSON.stringify(calm)}`);
+      assert.ok(seen.looks > 9, `at a high one he does not come: ${JSON.stringify(seen)}`);
+      // the radar falls with him on his way: up, round in front of the lift, and down
+      assert.ok(over.away && !over.looks, `due up there, and he does not set out: ${JSON.stringify(over)}`);
+      assert.ok(over.waits < 9, `he waits up there for nothing: ${JSON.stringify(over)}`);
     });
   });
   // his son waits on the bench (sq_wc_fall_3), and at a quarter to four he asks

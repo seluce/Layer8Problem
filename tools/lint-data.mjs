@@ -1706,6 +1706,37 @@ for (const ev of DB.emails) {
   info(`radio: ${(spots ?? []).length} spots, ${(spots ?? []).filter(s => s?.if).length} with a condition, ${(spots ?? []).filter(s => s?.when).length} with a time window`);
 }
 
+/* ---------- 12e) The credits of the week's film (8.1) ---------- */
+// engine_film.js filmCredits() picks them by slot, and what it cannot place it
+// leaves out: a scene that names no event never runs, a figure without its
+// number neither, and a week that ends in a way no closing line knows has none.
+{
+  const SLOTS = { first: [], scene: ['seen'], crew: [], figure: ['of', 'min'], last: ['ends'] };
+  const FIGURES = ['coffee', 'emergencies', 'mails', 'tickets'], ENDS = ['won', 'rage', 'chef', 'tickets'];
+  const ids = new Set();
+  for (const c of DB.credits ?? []) {
+    const ctx = `[credits/${c.id ?? '?'}]`, own = SLOTS[c.slot];
+    if (!/^cr_[a-z0-9_]+$/.test(c.id ?? '')) err(`${ctx} the id must be cr_ followed by lower case, digits and underscores`);
+    if (ids.has(c.id)) err(`${ctx} duplicate id`);
+    ids.add(c.id);
+    if (!own) { err(`${ctx} slot "${c.slot}" - allowed: ${Object.keys(SLOTS).join(', ')}`); continue; }
+    for (const k of Object.keys(c)) if (!['id', 'slot', 'part', 'who', ...own].includes(k)) err(`${ctx} a ${c.slot} has no field "${k}"`);
+    for (const k of ['part', 'who']) checkText(ctx, k, c[k]);
+    if (c.slot === 'scene' && !c.seen?.length) err(`${ctx} seen must list at least one event`);
+    for (const id of c.seen ?? []) if (!idMap.has(id)) err(`${ctx} seen "${id}" is no event`);
+    if (c.slot === 'figure' && (!FIGURES.includes(c.of) || !(c.min >= 1))) err(`${ctx} a figure needs of (${FIGURES.join(', ')}) and min from 1 on`);
+    if (/\{n\}/.test(c.who) !== (c.slot === 'figure') || /\{(?!n\})/.test(c.who)) err(`${ctx} {n} stands in a figure, and nothing else stands in braces`);
+    if (c.slot === 'last' && !ENDS.includes(c.ends)) err(`${ctx} ends "${c.ends}" - allowed: ${ENDS.join(', ')}`);
+    // half the picture is theirs, on the narrowest window with the pixel look
+    if ((c.who ?? '').length > 36 || (c.part ?? '').length > 22) err(`${ctx} is too long for its column: 22 characters of part, 36 of who`);
+  }
+  const of = slot => (DB.credits ?? []).filter(c => c.slot === slot);
+  if (of('first').length !== 1) err('[credits] one line opens the credits');
+  for (const e of ENDS) if (of('last').filter(c => c.ends === e).length !== 1) err(`[credits] a week that ends with "${e}" needs one closing line`);
+  if (of('crew').length < 5) err('[credits] a week without a scene of its own needs five of the crew');
+  info(`credits: ${ids.size} lines, ${of('scene').length} of them for a scene`);
+}
+
 /* ---------- 13) Years the calendar can overtake ---------- */
 // The game is played for years after a line is written. Three kinds of year
 // go wrong on their own, at 0 errors and 0 warnings:

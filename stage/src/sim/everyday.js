@@ -3,7 +3,7 @@ import { rng } from '../core/util.js';
 import { PLACES } from './places.js';
 import { CH, HELD, S, clock, env, vals } from './state.js';
 import { MICRO, resetMicro } from './canteen.js';
-import { busy, run } from './life.js';
+import { LOOKS_IN, busy, looksIn, run } from './life.js';
 import { elevBroken } from '../week/calendar.js';
 import { AWAY, HOUSE, STAIR_PEOPLE, STANDS, goHome, goUp, leaving, nextCall, planTo } from './offstage.js';
 import { SCENE } from './scene.js';
@@ -83,6 +83,18 @@ export function atLeisure(id) {
   if (!w || heldNow(w.p)) return null;
   if (w.own) return busy(w.p) || w.p.actWait > 0 || w.p.untilF ? null : w;
   return w.p.state === 'free' && !w.p.plan.length && !w.p.path.length && !(w.p.wait > 0) && !leaving(w.p) ? w : null;
+}
+/** The boss's line at this minute comes to nothing at this radar: he does not
+ *  set out for it (sim/offstage.js nextCall). The recorded days have him ride
+ *  up all the same, and at 15:25 that took the golf club's hour. */
+export const noCall = (id, at) => id === 'wichtig' && at in LOOKS_IN && !looksIn(at);
+/** Up to the IT floor for a line of the routine that came to nothing after
+ *  all: it has gone by, none follows soon, and nobody up there has begun
+ *  anything. Whoever it is goes home again at once (sim/offstage.js think),
+ *  and not after the 25 minutes of the recorded days. */
+export function upForNothing(p) {
+  const c = CH[p.id];
+  return !!c?.off && !c.act && nextCall(p.id) > env.time + 25 && !EVERY.visits.some(v => v.id === p.id) && !SCENE.returns.some(r => r.id === p.id);
 }
 const everybody = () => Object.keys(HOUSE).filter(id => id !== 'dog');
 export const onFloor = floor => everybody().map(id => [id, seen(id)]).filter(([, w]) => w?.floor === floor).map(([id, w]) => ({ id, ...w }));

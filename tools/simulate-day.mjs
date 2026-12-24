@@ -8,12 +8,14 @@
  *   - cr += b > 0 ? ceil(b * diff * (1 + fl/200)) : b   (radar scales twice)
  *   - tickets: +1 per started 30 minutes (capped at 16:30), -1 per call
  *   - mail chance per action: min(35%, 15% * diff + 4% * tickets), 25-min cooldown
+ *     and none on the way out of an emergency, the lunch break or the meeting;
+ *     a reply to an answered mail comes at once, without roll or cooldown
+ *   - an excuse costs no time and puts its event back into the pool
  *   - valves: anger and radar reset once each to 30/50/60, a loss after that
  *   - end conditions in engine order: anger, tickets >= 10, 16:30, radar
  *
  * Deliberate simplifications, all of them for comparability:
  *   - no reputation encounters (hardly reachable on a fresh profile anyway)
- *   - no excuses (results are therefore a lower bound on the survival rate)
  *   - no alcohol or special effects, no tutorial, no party
  *
  * Usage: node tools/simulate-day.mjs [days per cell, default 1500] [--lang=de|en]
@@ -180,7 +182,6 @@ function apply(s, o, poolType) {
     s.radarBase += Math.max(0, b);
 
     if (o.next) s.flags.add(o.next);
-    if (o.nextEmail) s.linkedMail.push(o.nextEmail);
     if (o.loot) s.inv.add(o.loot);
     if (o.rem) s.inv.delete(o.rem);
 }
@@ -221,7 +222,7 @@ function playDay(diffCfg, stratName) {
         rageUsed: false, chefUsed: false, lunchDone: false,
         excusesLeft: EXCUSES ? EXCUSES[DIFFS.indexOf(diffCfg)] : (diffCfg.mult < 1.0 ? 3 : (diffCfg.mult > 1.0 ? 1 : 2)),
         flags: new Set(), used: new Set(), usedMails: new Set(),
-        inv: new Set(), linkedMail: [], lastMail: -999,
+        inv: new Set(), lastMail: -999,
         radarPaid: 0, radarBase: 0,
         mails: 0, callsDone: 0, events: 0, currentPool: '',
         mood: 'calm', music: { scenes: 0, tense: 0, flips: 0, bands: [0, 0, 0], drivers: [0, 0, 0], pools: {} },
@@ -250,11 +251,16 @@ function playDay(diffCfg, stratName) {
         m.pools[pool] = (m.pools[pool] ?? 0) + 1;
     };
 
-    // Morning mood: 60% neutral, 10% each for anger/radar/laziness/snack
-    const mood = Math.random();
-    if (mood < 0.1) s.al += 15;
-    else if (mood < 0.2) s.cr += 15;
-    else if (mood < 0.3) { s.fl += 15; s.time += 30; s.tickets += 1; }
+    // Morning mood, with the distribution of data_moods.js (118 entries):
+    // normal 60, aggro/radar/lazy/snack 10 each, tickets/excuse+/excuse- 6
+    // each. The snack is an item, which this simulator does not play.
+    const mood = Math.random() * 118, moodVal = Math.round(15 * s.diff);
+    if (mood < 10) s.al += moodVal;
+    else if (mood < 20) s.cr += moodVal;
+    else if (mood < 30) { s.fl += moodVal; s.time += 30; s.tickets += 1; }
+    else if (mood < 36) s.tickets += DIFFS.indexOf(diffCfg) + 1;       // engine: difficultyTier()
+    else if (mood < 42) { if (s.excusesLeft > 0) s.excusesLeft--; else s.cr += moodVal; }
+    else if (mood < 48) s.excusesLeft++;
     clampStats(s);
 
     // engine_events.storyGateOpen: the flag it needs, not the flag that ends it
@@ -292,13 +298,14 @@ function playDay(diffCfg, stratName) {
         if (poolType === 'calls') s.callsDone++;
 
         // Excuse: a thinking player escapes an event whose best answer is
-        // still bad (engine: the event ends, short pause).
+        // still bad.
         const canExcuse = s.excusesLeft > 0 && poolType !== 'boss'
             && (stratName === 'sensible' || stratName === 'casual');
         if (canExcuse && ev.opts?.length) {
             const avX = unlocked(ev.opts, s.inv);
             const best = Math.min(...(avX.length ? avX : ev.opts).map(o => danger(o, s)));
-            if (best >= 25) { s.excusesLeft--; s.time += 5; s.events--; continue; }
+            // free of charge, and the event may come again (engine_ui.confirmExcuse)
+            if (best >= 25) { s.excusesLeft--; s.used.delete(ev.id); s.events--; continue; }
         }
 
         if (ev.nodes) playNodes(s, ev, pick);
@@ -310,8 +317,13 @@ function playDay(diffCfg, stratName) {
         let end = checkEnd(s);
         if (end) { s.end = end; break; }
 
+        // Whoever goes on from here into the lunch break, or comes out of an
+        // emergency, gets no mail (engine_events.checkRandomEmail)
+        let quiet = poolType === 'boss';
+
         // Lunch break when passing 12:00
         if (!s.lunchDone && s.time >= 720) {
+            quiet = true;
             s.lunchDone = true;
             const lunch = rnd(DB.lunch);
             hearScene('lunch');
@@ -321,29 +333,25 @@ function playDay(diffCfg, stratName) {
         }
 
         // Mail check as in the engine (per action, 25 in-game minutes apart)
-        if (s.time - s.lastMail >= 25) {
+        if (!quiet && s.time - s.lastMail >= 25) {
             const chance = Math.min(0.35, MAIL_BASE * s.diff + s.tickets * 0.04);
             if (Math.random() < chance) {
-                let mail = null;
-                if (s.linkedMail.length) {
-                    // shift() OUTSIDE the predicate - see the note in
-                    // simulate-week.mjs. Inside, find() drained the queue
-                    // against the wrong candidates and almost never matched.
-                    const wanted = s.linkedMail.shift();
-                    mail = DB.emails.find(e => e.id === wanted && gateOpen(e));
-                } else {
-                    const mp = DB.emails.filter(e => !e.linked && !s.usedMails.has(e.id) && gateOpen(e));
-                    if (mp.length) mail = rnd(mp);
-                }
-                if (mail) {
+                s.lastMail = s.time;
+                const mp = DB.emails.filter(e => !e.linked && !s.usedMails.has(e.id) && gateOpen(e));
+                // An answer that has a reply gets it at once, and the reply is
+                // a mail like any other (engine_events.closeEmail).
+                for (let mail = mp.length ? rnd(mp) : null; mail;) {
                     s.usedMails.add(mail.id);
                     s.mails++;
-                    s.lastMail = s.time;
                     const av = unlocked(mail.opts ?? [], s.inv);
-                    if (av.length) apply(s, pick(av, s), 'email');
+                    if (!av.length) break;
+                    const o = pick(av, s);
+                    apply(s, o, 'email');
                     end = checkEnd(s);
-                    if (end) { s.end = end; break; }
+                    if (end) break;
+                    mail = o.nextEmail ? DB.emails.find(e => e.id === o.nextEmail && gateOpen(e)) : null;
                 }
+                if (end) { s.end = end; break; }
             }
         }
     }

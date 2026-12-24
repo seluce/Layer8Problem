@@ -128,6 +128,11 @@ export function stairsRide(c, dir, done) {
   }
 }
 
+/** The boss looks in on the IT only at a radar over this, by the minute of his
+ *  line. In the game he does not set out for a line that would come to nothing
+ *  (hooks.noCall, sim/offstage.js nextCall). */
+export const LOOKS_IN = { 760: 45, 925: 70 };
+export const looksIn = at => vals.b > LOOKS_IN[at];
 // ---------- what each of them does with a Monday ----------
 export const ROUTINE = {
   mueller: [
@@ -173,8 +178,8 @@ export const ROUTINE = {
     [1075, c => run(c, [['stairsOut'], ['go', 'printer2'], ['note', 'routine.egon.round', 1], ['do', () => lightsOut()], ['go', 'stairs'], ['stairsIn']], 'round')]
   ],
   wichtig: [
-    [760, c => { if (vals.b > 45) run(c, [['elevOut'], ['prop', 'phone'], ['pose', 'phoneup'], ['note', 'routine.wichtig.comes_down', 3], ['go', 'behind'], ['face', -1], ['pose', 'look', 'folder'], ['emote', '?'], ['wait', 7], ['pose', 'phoneup', 'phone'], ['go', 'elev'], ['elevIn']], 'inspect'); }],
-    [925, c => { if (vals.b > 70) run(c, [['elevOut'], ['prop', 'folder'], ['note', 'routine.wichtig.meeting', 3], ['go', 'queue'], ['pose', 'look'], ['wait', 5], ['go', 'elev'], ['elevIn']], 'hunt'); }]
+    [760, c => { if (looksIn(760)) run(c, [['elevOut'], ['prop', 'phone'], ['pose', 'phoneup'], ['note', 'routine.wichtig.comes_down', 3], ['go', 'behind'], ['face', -1], ['pose', 'look', 'folder'], ['emote', '?'], ['wait', 7], ['pose', 'phoneup', 'phone'], ['go', 'elev'], ['elevIn']], 'inspect'); }],
+    [925, c => { if (looksIn(925)) run(c, [['elevOut'], ['prop', 'folder'], ['note', 'routine.wichtig.meeting', 3], ['go', 'queue'], ['pose', 'look'], ['wait', 5], ['go', 'elev'], ['elevIn']], 'hunt'); }]
   ]
 };
 

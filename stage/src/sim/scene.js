@@ -281,7 +281,18 @@ export function backSteps(pre) {
 // them they are not seen: Egon stood between Müller and Kevin as a ghost for as
 // long as the text was read (the operator, 22.12.2026).
 const GONE_IN = 0.3, PASSING = 0.3, seenOf = new WeakMap();
-const passesBefore = (p, e) => Math.abs(e.spot.x - p.x) < 15 && p.y > e.spot.y + 1 && p.y < e.spot.y + 28;
+/** Whether `p` is drawn right in front of `e` of the scene: where the picture
+ *  has both, for a script moves one and sim/aside.js the other. Asked by where
+ *  their day had them, whoever stepped aside to pass in front was all there.
+ *  Whoever stands does not pass anybody: they are asked by where the scene put
+ *  its people, or the cook at the dispenser blinked out of the picture as
+ *  Müller walked along behind him. */
+function passesBefore(p, e) {
+  const stands = !p.path?.length;
+  if (stands && e.walks) return false;
+  const at = (stands ? null : (e.where === 'it' ? CH : HOUSE)[e.id]) ?? e.spot, y = p.y + (p.ay || 0);
+  return Math.abs(at.x - p.x - (p.ax || 0)) < 15 && y > at.y + 1 && y < at.y + 28;
+}
 /** Whether the scene is about `p`. */
 export const ofScene = p => p.id === 'mueller' || SCENE.people.some(e => e.id === p.id) || SCENE.walkOn.includes(p.walkOn);
 /** Where the people of the scene stand on `floor`, those it brings on included. */

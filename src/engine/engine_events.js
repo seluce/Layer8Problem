@@ -585,12 +585,37 @@ export const events = {
         this.state[key] = Math.max(0, Math.min(100, this.state[key] + delta));
     },
 
+    /**
+     * What an answer's aggro and radar come to: both rise with the difficulty,
+     * the radar with laziness as well, and what goes down goes down as written.
+     * One rule for the terminal, the inbox and the phone, read before the
+     * answer's own laziness is booked. Each used to carry a copy, and each copy
+     * went its own way: the inbox until 6.1.1, the phone until 8.1, where a
+     * chat cost the same on every level.
+     *
+     * statMult() carries the Wednesday hardening for the day mode: the data
+     * values are calibrated a little too softly for normal (day simulation: 87%
+     * win rate for an attentive casual player), so 1.0 becomes 1.1 in here ONLY
+     * - state.difficultyMult stays 1.0, because everywhere else that value is
+     * an identity check. In week mode statMult() returns the honest ramped
+     * value instead (engine_week.js has the whole story).
+     */
+    impactOf: function({ a, b }) {
+        const diff = this.statMult(), lazy = 1 + this.state.fl / 200;
+        return {
+            a: a > 0 ? Math.ceil(a * diff) : a || 0,
+            b: b > 0 ? Math.ceil(b * diff * lazy) : b || 0,
+        };
+    },
+
     applyReputation: function(rep) {
         if (!rep) return false;
         for (const [charName, val] of Object.entries(rep)) {
             const current = this.state.reputation[charName] ?? 0;
             this.state.reputation[charName] = Math.max(-100, Math.min(100, current + val));
         }
+        this.state.archive.repAt = Date.now();
+        this.state.archive.repRun = this.state.runId;
         this.saveSystem();
         return true;
     },
@@ -645,20 +670,8 @@ export const events = {
             message = { k: 'log.email.ignoredRadar', v: { value: penalty } };
             color = "text-red-500 font-bold";
         } else if(opt) {
-            // The SAME formula as resolveTerminal, because a letter is not a
-            // different kind of trouble: mails used effMult (day-normal 1.0
-            // where the terminal hardens to 1.1), scaled NEGATIVE values too
-            // (an a:-5 relief shrank on easy), and skipped the laziness
-            // surcharge on the radar entirely - while the simulator modelled
-            // mails with the terminal formula, so every measurement diverged
-            // from the shipped behaviour.
-            const diffMult = this.statMult();
-            const lazyMult = 1 + (this.state.fl / 200);
-
             // Cache the final values for the animation
-            let addedL = opt.l || 0;
-            let addedA = (opt.a ?? 0) > 0 ? Math.ceil(opt.a * diffMult) : (opt.a || 0);
-            let addedB = (opt.b ?? 0) > 0 ? Math.ceil(opt.b * diffMult * lazyMult) : (opt.b || 0);
+            const addedL = opt.l || 0, { a: addedA, b: addedB } = this.impactOf(opt);
 
             // Computed BEFORE the sentence, because the sentence quotes it.
             // When the application moved onto the terminal formula in 6.1.1
@@ -1658,26 +1671,9 @@ export const events = {
         }
 
         // --- DIFFICULTY AND LAZINESS LOGIC ---
-        // statMult() carries the Wednesday hardening for the day mode: the
-        // data values are calibrated a little too softly for normal (day
-        // simulation: 87% win rate for an attentive casual player), so 1.0
-        // becomes 1.1 in the formulas ONLY - state.difficultyMult stays 1.0,
-        // because everywhere else that value is an identity check. In week
-        // mode statMult() returns the honest ramped value instead
-        // (engine_week.js has the whole story).
-        let diffMult = this.statMult();
-        let lazyMult = 1 + (this.state.fl / 200);
-
+        const { a: finalA, b: finalB } = this.impactOf({ a, b });
         this.addStat('fl', l);
-        let finalA = a > 0 ? Math.ceil(a * diffMult) : a;
         this.addStat('al', finalA);
-
-        let finalB = b;
-        if (b > 0) {
-            finalB = Math.ceil(b * diffMult * lazyMult);
-        } else {
-            finalB = b;
-        }
         this.addStat('cr', finalB);
 
         // --- Floating Text ---
@@ -2150,11 +2146,14 @@ export const events = {
             this.endWeek();
         } else {
             // The day the evening followed. It went to no board at 16:30 -
-            // the party took that turn - so it goes now, as a gala.
+            // the party took that turn - so it goes now, as a gala. And it is
+            // over: finishGame() has left its save alone for the evening.
             this.submitDayScore(true, 'gala');
+            this.clearDay();
         }
+        this.syncRun(true);          // the empty slot travels at once
 
-        this.showEnd({
+        const end = {
             title: { k: 'party.end.title' },
             lead: isWeek ? { k: 'party.end.leadWeek' } : { k: 'party.end.leadDay' },
             cause: "party",
@@ -2168,7 +2167,12 @@ export const events = {
             isWeek,
             weekMode,
             weekDay
-        });
+        };
+        // The week's film (8.1), whose cast stands in the hall. The band of the
+        // evening makes room for it. A day before a gala has none: its film
+        // ends in the office at half past four.
+        if (isWeek && this.filmWanted?.(end)) { this.stopMusic(); this.playFilm(() => this.showEnd(end), end); }
+        else this.showEnd(end);
     },
 
     // --- PHONE SYSTEM ---
@@ -2321,9 +2325,7 @@ export const events = {
             this.grantItem(res.loot, 'received');
             
         // Stats Update
-        let finalL = res.l || 0;
-        let finalA = res.a || 0;
-        let finalB = res.b || 0;
+        const finalL = res.l || 0, { a: finalA, b: finalB } = this.impactOf(res);
 
         this.addStat('fl', finalL);
         this.addStat('al', finalA);

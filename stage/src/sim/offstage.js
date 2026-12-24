@@ -167,7 +167,10 @@ export function planTo(p, place) {
 export function sitAt(p, place) { const steps = planTo(p, place); steps.push(STANDS.has(p.id) ? ['stand'] : ['sit', 1]); return steps; }
 
 // what the simulation is about to ask of a person: the next scheduled minute
-export function nextCall(id) { const s = SCHED.find(s => s.c.id === id); return s && s.i < s.list.length ? s.list[s.i][0] : Infinity; }
+export function nextCall(id) {
+  const s = SCHED.find(s => s.c.id === id);
+  return s?.list.find(([at], i) => i >= s.i && !hooks.noCall?.(id, at))?.[0] ?? Infinity;
+}
 
 // ---------- one person, one tick ----------
 // states: out (not in the building), free (somewhere in the house, following
@@ -252,8 +255,9 @@ export function think(p, dt) {
   // the IT floor as he gets in, and the camera rides up with him (inCab)
   if (c && !c.off && c.visible) { outOfQueue(p); Object.assign(p, { visible: false, state: 'og2', plan: [], path: [], wait: 0 }); return; }
   if (p.state === 'gone' || p.state === 'lift' || p.state === 'stairs' || p.state === 'scene' || p.state === 'gala' || p.state === 'galaBack') return;
-  if (p.state === 'og2' || (p.state === 'up' && t - p.upSince > 25)) {
-    // off the IT floor again, or never called after all: out of its lift or its
+  if (p.state === 'og2' || (p.state === 'up' && (t - p.upSince > 25 || hooks.upForNothing?.(p)))) {
+    // off the IT floor again, or never called after all (which the game knows
+    // as soon as the call has passed, sim/everyday.js): out of its lift or its
     // stairwell. A trip of the game's lives (sim/lives.js tripOf) takes them
     // where it goes instead of home
     const trip = p.state === 'og2' && !leaving(p) ? hooks.tripOf?.(p) ?? null : null;

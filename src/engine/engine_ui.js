@@ -943,6 +943,23 @@ export const ui = {
     },
 
     /**
+     * Shuts every window the player may have opened, for what needs the whole
+     * screen: the film at the end of a day (engine_film.playFilm). Each through
+     * its own close, and none of them leads back into the menu.
+     */
+    closeEveryWindow: function() {
+        this.closeDayWindows();
+        this.state.menuReturn = null;
+        if (this.isOverlayOpen('item-confirm-modal')) this.closeItemConfirm();
+        if (this.isOverlayOpen('inventory-modal')) this.closeInventory();
+        if (this.isOverlayOpen('team-modal')) this.closeTeam();
+        if (this.isOverlayOpen('archive-modal')) this.closeArchive();
+        if (this.isOverlayOpen('knowledge-modal')) this.closeKnowledge();
+        if (this.isOverlayOpen('settings-modal')) this.closeSettings();
+        for (const id of WINDOWS_OVER_TERMINAL) if (this.isOverlayOpen(id)) this.hideOverlay(id);
+    },
+
+    /**
      * The windows that stand between loading the page and playing: the intro,
      * the question about an interrupted workday, and the difficulty picker.
      *

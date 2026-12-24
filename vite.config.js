@@ -29,8 +29,10 @@ export default defineConfig({
 
         // The game data is roughly 1.2 MB of prose split across eight pools that
         // load on demand. Vite warns about chunk size by default; that warning
-        // is noise here because the split is deliberate.
-        chunkSizeWarningLimit: 800,
+        // is noise here because the split is deliberate. The largest one is the
+        // stage's own code (803 kB with the week's film, 262 zipped), fetched
+        // once the page stands and only in the pixel look.
+        chunkSizeWarningLimit: 900,
 
         // The stage's scripts (stage/src/staging/acts-*.js) grow with every
         // pool. Each one gets a file of its own: the stage's chunk stays the

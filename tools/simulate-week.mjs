@@ -9,6 +9,9 @@
  *   - cr += b > 0 ? ceil(b * mult * (1 + fl/200)) : b
  *   - tickets: +1 per started 30 minutes (accrual capped at 16:30), -1 per call
  *   - mail chance per action: min(35%, 15% * mult + 4% * tickets), 25-min cooldown
+ *     and none on the way out of an emergency, the lunch break or the meeting;
+ *     a reply to an answered mail comes at once, without roll or cooldown
+ *   - an excuse costs no time and puts its event back into the pool
  *   - end conditions in engine order: anger, tickets >= 10, 16:30, radar
  *
  * Week rules under test (see DESIGN-4.2-WOCHE.md):
@@ -43,6 +46,9 @@
  *      day-normal intensity compound to 0.77^5 = 27 percent before any
  *      carry-over. Bases 0.75/0.85/0.95 with ramp +0.04/day land the mean of
  *      sensible+casual inside all three target corridors.
+ *   Re-measured for 8.1 with mails and excuses as the game has them:
+ *   sensible 83 / 63 / 27, casual 29 / 4 / 0 percent. The mean is 56 / 33 / 13,
+ *   so the two harder levels sit just below their corridors.
  *
  * Usage: node tools/simulate-week.mjs [weeks per cell, default 600] [--lang=de|en]
  *   --lang=de|en    which data tree to play; both must produce the same numbers
@@ -266,7 +272,6 @@ function apply(s, o, poolType) {
     clampStats(s);
 
     if (o.next) s.flags.set(o.next, s.dayIndex);
-    if (o.nextEmail) s.linkedMail.push(o.nextEmail);
     if (o.loot) grant(s, o.loot);
     if (o.rem) consume(s, o.rem);
 }
@@ -404,7 +409,8 @@ function playWeekDay(s, cfg, strat, dayIndex) {
         if (canExcuse && ev.opts?.length) {
             const avX = unlocked(ev.opts, s);
             const best = Math.min(...(avX.length ? avX : ev.opts).map(o => danger(o, s)));
-            if (best >= 25) { s.excusesLeft--; s.excusesSpent++; s.time += 5; s.events--; continue; }
+            // free of charge, and the event may come again (engine_ui.confirmExcuse)
+            if (best >= 25) { s.excusesLeft--; s.excusesSpent++; s.used.delete(ev.id); s.events--; continue; }
         }
 
         if (ev.nodes) playNodes(s, ev, pick);
@@ -416,8 +422,13 @@ function playWeekDay(s, cfg, strat, dayIndex) {
         end = checkEnd(s);
         if (end) return end;
 
+        // Whoever goes on from here into the lunch break or the meeting, or
+        // comes out of an emergency, gets no mail (engine_events.checkRandomEmail)
+        let quiet = poolType === 'boss';
+
         // Lunch break when passing 12:00 (weekly used-filter, see design 6.3)
         if (!s.lunchDone && s.time >= 720) {
+            quiet = true;
             s.lunchDone = true;
             const lp = DB.lunch.filter(e => !s.used.has(e.id));
             const lunch = lp.length ? rnd(lp) : rnd(DB.lunch);
@@ -432,6 +443,7 @@ function playWeekDay(s, cfg, strat, dayIndex) {
 
         // Friday meeting when passing 15:00 (content placeholder: time cost only)
         if (!s.meetingDone && s.time >= 15 * 60) {
+            quiet = true;
             s.meetingDone = true;
             apply(s, { m: MEET }, 'meeting');
             end = checkEnd(s);
@@ -439,36 +451,30 @@ function playWeekDay(s, cfg, strat, dayIndex) {
         }
 
         // Mail check as in the engine (per action, 25 in-game minutes apart)
-        if (s.time - s.lastMail >= 25) {
+        if (!quiet && s.time - s.lastMail >= 25) {
             const chance = Math.min(0.35, 0.15 * s.mult + s.tickets * 0.04);
             if (Math.random() < chance) {
-                let mail = null;
+                s.lastMail = s.time;
                 // the mail draw asks the story gate too; a mail has no reqStory
                 const mailOpen = (e) => !(e.blockStory && s.flags.has(e.blockStory));
-                if (s.linkedMail.length) {
-                    // shift() OUTSIDE the predicate. Inside, find() ran it once
-                    // per candidate: the first mail in the pool was held against
-                    // the first queued id, the second against the next one -
-                    // usually undefined - and the queue drained without a match.
-                    // So the 63 linked mails, 39% of the pool, never played in
-                    // any balance number taken before 6.4.
-                    const wanted = s.linkedMail.shift();
-                    mail = DB.emails.find(e => e.id === wanted && mailOpen(e));
-                } else {
-                    let mp = DB.emails.filter(e => !e.linked && !s.usedMails.has(e.id) && mailOpen(e));
-                    if (!mp.length) {                       // engine: exhausted set clears
-                        s.usedMails.clear();
-                        mp = DB.emails.filter(e => !e.linked && mailOpen(e));
-                    }
-                    mail = rnd(mp);
+                let mp = DB.emails.filter(e => !e.linked && !s.usedMails.has(e.id) && mailOpen(e));
+                if (!mp.length) {                       // engine: exhausted set clears
+                    s.usedMails.clear();
+                    mp = DB.emails.filter(e => !e.linked && mailOpen(e));
                 }
-                if (mail) {
+                // An answer that has a reply gets it at once, and the reply is
+                // a mail like any other (engine_events.closeEmail). 63 of the
+                // mails, 39% of the pool, come this way alone.
+                for (let mail = rnd(mp); mail;) {
                     s.usedMails.add(mail.id);
-                    s.lastMail = s.time;
+                    s.mails++;
                     const av = unlocked(mail.opts ?? [], s);
-                    if (av.length) apply(s, pickReason === STRATEGIES[strat] ? pickReason(av, s) : pick(av, s), 'email');
+                    if (!av.length) break;
+                    const o = pickReason === STRATEGIES[strat] ? pickReason(av, s) : pick(av, s);
+                    apply(s, o, 'email');
                     end = checkEnd(s);
                     if (end) return end;
+                    mail = o.nextEmail ? DB.emails.find(e => e.id === o.nextEmail && mailOpen(e)) : null;
                 }
             }
         }
@@ -483,7 +489,7 @@ function playWeek(cfg, strat) {
         excusesLeft: cfg.exStart,
         rageUsed: false, chefUsed: false,
         flags: new Map(), used: new Set(), usedMails: new Set(),   // flag -> dayIndex, mirrors setStoryFlag
-        inv: new Map(), linkedMail: [],
+        inv: new Map(), mails: 0,
         events: 0, excusesSpent: 0, wastedRegen: 0, starveClicks: 0,
         carriedTickets: [], morningDeath: false, poolEmptySeen: false,
         disasterEvening: false, mult: cfg.base, dayIndex: 1,
@@ -502,7 +508,7 @@ function playWeek(cfg, strat) {
 function summarize(s) {
     return {
         morningDeath: s.morningDeath, poolEmptySeen: s.poolEmptySeen,
-        starveClicks: s.starveClicks, events: s.events,
+        starveClicks: s.starveClicks, events: s.events, mails: s.mails,
         excusesSpent: s.excusesSpent, wastedRegen: s.wastedRegen,
         carriedAvg: s.carriedTickets.length
             ? s.carriedTickets.reduce((a, b) => a + b, 0) / s.carriedTickets.length : 0,
@@ -522,7 +528,7 @@ for (const cfg of WDIFFS) {
     for (const strat of Object.keys(STRATEGIES)) {
         const R = { WIN: 0, RAGE: 0, TICKETS: 0, FIRED: 0 };
         const byDay = [0, 0, 0, 0, 0];
-        let morningDeaths = 0, poolEmpty = 0, starve = 0, events = 0,
+        let morningDeaths = 0, poolEmpty = 0, starve = 0, events = 0, mails = 0,
             exSpent = 0, wasted = 0, carried = 0, carriedN = 0,
             lazySum = 0, lazyN = 0,
             disWeeks = 0, disWins = 0, bestDaySum = 0;
@@ -533,7 +539,7 @@ for (const cfg of WDIFFS) {
             bestDaySum += w.failDay ? w.failDay - 1 : 5;
             if (w.morningDeath) morningDeaths++;
             if (w.poolEmptySeen) poolEmpty++;
-            starve += w.starveClicks; events += w.events;
+            starve += w.starveClicks; events += w.events; mails += w.mails;
             exSpent += w.excusesSpent; wasted += w.wastedRegen;
             if (w.carriedAvg) { carried += w.carriedAvg; carriedN++; }
             if (w.lazyFr) { lazySum += w.lazyFr; lazyN++; }
@@ -547,7 +553,7 @@ for (const cfg of WDIFFS) {
         console.log(
             `  ${''.padEnd(12)} avg day ${(bestDaySum / WEEKS).toFixed(2)} | avg ticket carry ${carriedN ? (carried / carriedN).toFixed(1) : '-'} | ` +
             `avg excuses ${(exSpent / WEEKS).toFixed(1)} (wasted ${(wasted / WEEKS).toFixed(1)}) | ` +
-            `lazy Fri x${lazyN ? (lazySum / lazyN).toFixed(2) : '-'} | idle ${(starve / WEEKS).toFixed(1)}/wk | ` +
+            `lazy Fri x${lazyN ? (lazySum / lazyN).toFixed(2) : '-'} | mails ${(mails / WEEKS).toFixed(1)}/wk | idle ${(starve / WEEKS).toFixed(1)}/wk | ` +
             `pool empty before Fri ${(100 * poolEmpty / WEEKS).toFixed(1)}% | win after a crisis evening ${disWeeks ? (100 * disWins / disWeeks).toFixed(0) : '-'}% (n=${disWeeks})`);
     }
     console.log('');

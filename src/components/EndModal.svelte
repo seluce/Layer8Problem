@@ -94,8 +94,8 @@
     // so the flag alone answers this, and the list of German title fragments
     // that used to stand beside it answered nothing it did not.
     const isFinal = $derived(!!modal.isEnd);
-    // the day's film once more (engine_film.js): a day of its own, not a week
-    const hasFilm = $derived(isFinal && !modal.isWeek && game.stageLive && engine.filmReady());
+    // the film of the day or the week once more (engine_film.js)
+    const hasFilm = $derived(isFinal && game.stageLive && engine.filmReady(modal));
 
     const hasChart = $derived((game.statHistory?.length ?? 0) > 2);
     const hasDiary = $derived(!!modal.diary);

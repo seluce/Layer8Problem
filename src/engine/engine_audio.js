@@ -832,21 +832,24 @@ export const audio = {
     },
 
     initMusic: function() {
-        // Registered here rather than at module scope: it runs once, before
-        // anything can be paused. Optional-call because the test bench's
-        // document has no listeners. The narrator follows the same rule from
-        // the same event - see engine_voice.syncNarrationToVisibility().
-        if (!this.bgmTracks) {
-            document.addEventListener?.('visibilitychange', () => {
-                this.syncMusicToVisibility();
-                this.syncNarrationToVisibility();
-                this.syncRadioToVisibility?.();
-                this.syncAmbience?.();
-                // the day's film is for somebody who is looking (engine_film.js)
-                if (document.hidden) this.skipFilm?.(true);
-            });
-        }
         this.bgmTracks = {};
+    },
+
+    /**
+     * Whatever is heard keeps to the browser tab: nobody hears a tab they
+     * cannot see. Once, at the start of the page (engine_core.init), and not
+     * with the first piece of music - with the music switched off that never
+     * came, and up to 8.0 the narrator and the radio talked on in a hidden tab.
+     */
+    followTab: function() {
+        document.addEventListener('visibilitychange', () => {
+            this.syncMusicToVisibility();
+            this.syncNarrationToVisibility();
+            this.syncRadioToVisibility?.();
+            this.syncAmbience?.();
+            // the day's film is for somebody who is looking (engine_film.js)
+            if (document.hidden) this.skipFilm?.(true);
+        });
     },
 
     /** Whether piece `id` should play from its four-channel file. */

@@ -10,7 +10,7 @@ import { DAYTIME, HOUSE, STAIR_PEOPLE, goUp, nextCall } from './offstage.js';
 import { EVERY, WALKERS_MOST, atLeisure, begin, heldNow, seen, spotFree, stepsFor, walkersOnFloor } from './everyday.js';
 import { GOINGS, goingWants, golfRound, greenFree, guestPutt } from './goings.js';
 import { ROUNDS, TODAY, allGuests, deedSteps, guestFigure, homeSteps, leaveSteps, vanish } from './guests.js';
-import { resetGolfCar, setOff, tickGolfCar } from './golfclub.js';
+import { GOLF_CAR, resetGolfCar, setOff, tickGolfCar } from './golfclub.js';
 import { momentNow } from './moments.js';
 import { DAY, GIVEN, elevBroken, given } from '../week/calendar.js';
 import { blocks, isOut } from './broken.js';
@@ -677,13 +677,16 @@ export function planGuests() {
 }
 /** The day the player meets the boss's son (sq_wc_fall_3): he is on the
  *  bench when the scene has closed, whatever weekday it is, and waits until
- *  five; asked down to the server room (answer 1) he has gone with Müller. */
+ *  five; asked down to the server room (answer 1) he has gone with Müller. And
+ *  he does not wait for somebody who is off to the golf club; whom Müller has
+ *  fetched (answer 2) is back by now. */
 function sonStays() {
   if (LIFE.cues.sonMet != null || SCENE.id || GALA.on || GIVEN.get('sq_wc_fall_3')?.ago !== 0) return;
   LIFE.cues.sonMet = env.time;
   const g = guestFigure('junior'), { home, out } = ROUNDS.junior, [place, pose, inHand, o] = home, q = PLACES[place];
+  const golfs = GOLF_CAR.since !== null || doingOf('wichtig') === lifeKey('wichtig', 'golf_club');
   vanish(g);
-  if (given('sq_wc_fall_3') === 1 || env.time > out - 20) { delete TODAY.junior; return; }
+  if (given('sq_wc_fall_3') === 1 || golfs || env.time > out - 20) { delete TODAY.junior; return; }
   TODAY.junior = { in: env.time, out, home, tasks: [], i: 0 };
   Object.assign(g, { round: true, floor: q.floor, x: q.x + (o.dx || 0), y: q.y + (o.dy || 0), dir: o.dir || 1, state: 'free', visible: true, sit: true, pose, prop: inHand, homeIs: home, path: [], plan: [] });
   LIFE.cues.sonCan = env.time;

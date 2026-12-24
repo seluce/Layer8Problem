@@ -167,6 +167,18 @@ check('who crosses in front of the people the text is about stays half there, wh
   const { x, y } = SCENE.people.find(e => e.id === 'kevin').spot, at = (dx, dy, path = [{ x: 0, y }]) => shownInScene({ id: 'gabi', x: x + dx, y: y + dy, path }, 'og2');
   assert.deepEqual([at(0, 8), at(0, -6), at(40, 8)], [0.3, 1, 1]);
   assert.deepEqual([at(0, 8, []), at(0, -6, []), at(40, 8, [])], [0, 1, 1], 'who stops there is no ghost');
+  // it is the picture that counts: whoever steps aside to pass in front of
+  // them is in front, and one of the scene its script has moved is where they are
+  const aside = (dx, dy, ax, ay) => shownInScene({ id: 'gabi', x: x + dx, y: y + dy, ax, ay, path: [{ x: 0, y }] }, 'og2');
+  assert.deepEqual([aside(0, 0, 0, 7), aside(0, 8, 0, -14), aside(-20, 8, 14, 0), aside(-20, 8, 0, 0)], [0.3, 1, 0.3, 1], 'whoever steps aside to pass covers them');
+  const { kevin } = CH, was = kevin.x; kevin.x += 40;
+  assert.deepEqual([at(40, 8), at(0, 8)], [0.3, 1], 'they are looked for where the scene put them');
+  // but whoever stands passes nobody: one of the scene who walks along behind
+  // the cook at the dispenser does not take the cook out of the picture
+  const e = SCENE.people.find(e => e.id === 'kevin');
+  assert.deepEqual([at(40, 8, []), at(0, 8, [])], [1, 0], 'somebody who stands vanishes as one of the scene walks past');
+  e.walks = true; assert.equal(at(0, 8, []), 1, 'the place he has left hides somebody'); e.walks = false;
+  kevin.x = was;
   closeScene();
 });
 

@@ -54,7 +54,7 @@ const { events } = await import('../src/engine/engine_events.js');
 const { week } = await import('../src/engine/engine_week.js');
 const { scores } = await import('../src/engine/engine_scores.js');
 const { stage, stageRun, STAGE_FLOORS } = await import('../src/engine/engine_stage.js');
-const { film, filmPicks, FILM_MUSIC, FILM_AWAY_MS } = await import('../src/engine/engine_film.js');
+const { film, filmCredits, filmPicks, weekPicks, FILM_MUSIC, FILM_AWAY_MS } = await import('../src/engine/engine_film.js');
 const { MUSIC_DIR, MUSIC_FILES } = await import('../src/engine/music_files.js');
 // The hooks travel with the engine in src/engine.js, so the bench composes the
 // same way: without them emit() is missing and the inventory throws.
@@ -242,8 +242,7 @@ await ok('16:30 on day 2 queues the night, not clocking off, and suppresses the 
     assert.deepEqual(state.pendingEnd.nextDay, dayNameValue(2));
     assert.equal(renderRecipe(state.pendingEnd.title), tf('week.night.title', { day: dayName(1).toUpperCase() }));
     assert.equal(state.pendingEnd.night.ticketsAfter, 2);       // ceil(8*0.25)
-    assert.equal(state.archive.stats.daysSurvived ?? 0, 0);     // the day counters stay clean
-    assert.equal(state.archive.stats.survived_week_normal, 1);  // counted in the week namespace
+    assert.equal(state.archive.stats.survived_week_normal ?? 0, 0, 'counted while the player can still come back to it');
 });
 await ok('finishGame shows the night screen (no end screen, no reload path)', () => {
     engine.finishGame();
@@ -253,9 +252,31 @@ await ok('finishGame shows the night screen (no end screen, no reload path)', ()
     assert.equal(calls.end, null);                              // showEnd NOT called
     assert.equal(state.pendingEnd, null);
 });
+await ok('Closed on the night screen, the week comes back to it, and the day counts once', () => {
+    // The last event is over, but nobody has gone on from it to the terminal.
+    store.delete(KEYS.weekState);
+    Object.assign(state, { activeEvent: true, morningMoodShown: true, pendingEnd: { isNight: true } });
+    const synced = [];
+    engine.finishGame.call({ ...engine, showNightScreen() {}, syncRun: now => synced.push([now, store.has(KEYS.weekState)]), state });
+    assert.deepEqual(synced.at(-1), [true, true], 'the cloud file does not hear of the night');
+    const slot = store.get(KEYS.weekState), { stats } = state.archive;
+    resetState();
+    state.archive.stats = stats;
+    store.set(KEYS.weekState, slot ?? '');
+    assert.equal(engine.offerResume('week'), true, 'the night screen saves nothing');
+    // the real one runs the end's checks, the bench's does nothing
+    const { updateUI } = engine;
+    engine.updateUI = engine.checkEndConditions;
+    try { engine.resumeDay(); } finally { engine.updateUI = updateUI; }
+    assert.deepEqual([state.time, state.week.dayIndex, state.modal.isNight], [16 * 60 + 30, 2, true], 'the week went on from somewhere else');
+    assert.deepEqual([state.modal.night?.ticketsAfter, state.pendingEnd], [2, null]);
+    assert.equal(stats.survived_week_normal ?? 0, 0, 'counted by coming back');
+});
 await ok('continueWeekNight: night carried out, checkpoint saved, morning booted', () => {
     engine.continueWeekNight();
     assert.equal(state.week.dayIndex, 3);                       // Wednesday
+    assert.equal(state.archive.stats.daysSurvived ?? 0, 0);     // the day counters stay clean
+    assert.equal(state.archive.stats.survived_week_normal, 1);  // counted in the week namespace
     assert.ok(state.tickets >= 2);                              // carry-over 2 + possibly the morning mood
     assert.equal(calls.boots, 1);
     assert.equal(state.morningMoodShown, true);                 // reset() ran on into the morning
@@ -4709,6 +4730,38 @@ await ok('An overlay is never hidden past its scroll lock', () => {
               'triggerMeeting sets its flag after the await again');
 });
 
+await ok('An answer costs the same at the terminal, in a mail and in a chat', () => {
+    // Three places book an answer, and each had the formula to itself: the
+    // chat's was missing until 8.1, so it cost the same on every level.
+    const doors = {
+        terminal: o => engine.resolveTerminal({ r: 'x', m: 0, ...o }, 'coffee'),
+        mail: o => { state.isEmailOpen = true; state.emailOutcome = null; state.email = { id: 'probe', opts: [] }; engine.resolveEmail({ t: 'x', ...o }, false); },
+        chat: o => {
+            state.currentPhoneEvent = { id: 'probe', nodes: {}, results: { end: { txt: 'x', m: 0, ...o } } };
+            state.phone = { open: true, notification: false, appName: '', messages: [], options: [{}], node: null };
+            engine.handlePhoneChoice('x', 'end', null);
+        },
+    };
+    const moved = (door, level, o) => {
+        resetState();
+        level();
+        Object.assign(state, { fl: 60, al: 40, cr: 40 });
+        doors[door](o);
+        clearTimeout(state.phoneTypeTimer); clearTimeout(state.phoneReadTimer); engine.clearDayTimers();
+        return [state.fl - 60, state.al - 40, state.cr - 40];
+    };
+    const friday = () => { engine.startWeek('hard'); state.week.dayIndex = 5; };
+    // 20 aggro and 20 radar at laziness 60 (the radar times 1.3), and relief
+    const up = { l: 5, a: 20, b: 20 }, down = { l: -5, a: -10, b: -15 };
+    for (const door in doors) {
+        assert.deepEqual(moved(door, () => { state.difficultyMult = 0.8; }, up), [5, 16, 21], `${door}, easy`);
+        assert.deepEqual(moved(door, () => {}, up), [5, 22, 29], `${door}, normal`);
+        assert.deepEqual(moved(door, friday, up), [5, 23, 29], `${door}, the Friday of a hard week`);
+        assert.deepEqual(moved(door, friday, down), [-5, -10, -15], `${door}: relief is scaled`);
+    }
+    resetState();
+});
+
 await ok('Mails and items are drawn on the day curve', async () => {
     // The chart and the diary's peak both come out of statHistory, and the two
     // biggest sources of boss radar in the game were writing into neither: a
@@ -6896,6 +6949,22 @@ await ok('The newer run wins, the older overwrites nothing', () => {
     engine.adoptCloudRun('layer8_week', '{"week":{"dayIndex":1},"savedAt":10}', 20);
     assert.equal(JSON.parse(store.get('layer8_week')).week.dayIndex, 4, 'the older state won');
 });
+await ok('A run finished here does not come back out of the cloud file', () => {
+    // The desktop's file is written every few minutes: the page was closed on
+    // the end screen, and the next start found the finished day in it.
+    for (const [key, clear] of [[KEYS.dayState, 'clearDay'], [KEYS.weekState, 'clearWeek']]) {
+        resetState();
+        const raw = JSON.stringify({ savedAt: Date.now() - 5 });
+        store.set(key, raw);
+        engine[clear]();
+        engine.adoptCloudRun(key, raw, Date.now() - 5);
+        assert.equal(store.get(key), undefined, `${key}: played out, and offered again`);
+        // begun since, on the other machine
+        const later = JSON.stringify({ savedAt: Date.now() + 1000 });
+        engine.adoptCloudRun(key, later, Date.now() + 1000);
+        assert.equal(store.get(key), later, `${key}: a newer run is refused`);
+    }
+});
 await ok('Finished elsewhere clears up, an old payload does not', () => {
     resetState();
     store.set('layer8_week', '{"savedAt":1000}');
@@ -6929,6 +6998,149 @@ await ok('The night writes at once, not after the throttle', () => {
     assert.ok(writeCount >= 1, 'the night has to bypass the throttle');
 
     engine.buildCloudPayload = orig;
+});
+
+// ------------------------------------------------------- two runs side by side
+console.log('Two runs beside each other:');
+/** Plays `f` and says what it wrote to the cloud, and in which order. */
+const written = (f) => {
+    const { syncRun } = engine, order = [];
+    engine.syncRun = (now) => order.push([now === true, store.has(KEYS.dayState), store.has(KEYS.weekState)]);
+    try { f(); } finally { engine.syncRun = syncRun; }
+    return order;
+};
+await ok('A day parked beside the week outlives it', async () => {
+    await ensure('party');
+    const parked = JSON.stringify({ savedAt: 1, time: 600 });
+    const lost = { title: { k: 'end.rageTitle' }, cause: 'rage', outcome: 'rage', diaryKey: 'RAGE', isWin: false };
+    const won = { title: { k: 'end.weekTitle' }, cause: 'time', outcome: 'survived', diaryKey: 'WIN', isWin: true };
+    for (const [how, end] of Object.entries({ won, lost, gala: null })) {
+        resetState();
+        store.set(KEYS.dayState, parked);
+        engine.startWeek('easy');
+        state.week.dayIndex = 5;
+        engine.saveWeek();
+        assert.ok(store.has(KEYS.weekState));
+        const sent = written(() => {
+            if (end) { state.pendingEnd = end; engine.finishGame(); }
+            else { state.isPartyMode = true; state.currentEventId = 'party_finale_gossip'; engine.finishParty('x', 'y'); }
+        });
+        assert.equal(store.get(KEYS.dayState), parked, `${how}: the week took the parked day with it`);
+        assert.equal(store.has(KEYS.weekState), false, `${how}: the week can be played again`);
+        assert.deepEqual(sent.at(-1), [true, true, false], `${how}: the finished week stays in the cloud file`);
+    }
+    localStorage.removeItem('layer8_party_played');
+});
+await ok('A day played out is out of the save, a day with a gala as well', async () => {
+    await ensure('party');
+    const week = JSON.stringify({ savedAt: 1, week: { active: true } });
+    for (const gala of [false, true]) {
+        resetState();
+        engine.setDifficulty('easy');
+        engine.saveDay();
+        store.set(KEYS.weekState, week);
+        assert.ok(store.has(KEYS.dayState));
+        const sent = written(() => {
+            if (gala) { state.isPartyMode = true; state.currentEventId = 'party_finale_gossip'; engine.finishParty('x', 'y'); }
+            else { state.pendingEnd = { title: 'x', cause: 'time', outcome: 'survived', diaryKey: 'WIN', isWin: true }; engine.finishGame(); }
+        });
+        assert.deepEqual(sent.at(-1), [true, false, true], `gala ${gala}: the finished day can be played again`);
+    }
+    localStorage.removeItem('layer8_party_played');
+});
+await ok('A day counts when its window comes, not when its last result does', () => {
+    for (const [cause, al] of [['survived', 40], ['rageQuit', 100]]) {
+        resetState();
+        engine.setDifficulty('normal');
+        // no gala, no valve left, Friday's warnings read
+        Object.assign(state, { time: 16 * 60 + 30, al, tickets: 1, cr: 0, rageWarningReceived: true, chefWarningReceived: true });
+        const { partyInvitation, generateDiaryEntry } = engine, counted = () => state.archive.stats[cause === 'survived' ? 'daysSurvived' : 'daysRageQuit'];
+        engine.partyInvitation = () => null;
+        let diary = null;
+        engine.generateDiaryEntry = (key) => { diary = [key, counted()]; return 'page'; };
+        try {
+            const was = counted();
+            engine.checkEndConditions();
+            assert.equal(state.pendingEnd?.outcome, cause === 'survived' ? 'survived' : 'rage');
+            assert.equal(counted(), was, `${cause}: counted while the player can still come back to before it`);
+            engine.finishGame();
+            assert.equal(counted(), was + 1, `${cause}: not counted`);
+            assert.deepEqual(diary, [cause === 'survived' ? 'WIN' : 'RAGE', was + 1], 'the diary was written before the day was counted');
+            assert.equal(calls.end.diary, 'page');
+        } finally { Object.assign(engine, { partyInvitation, generateDiaryEntry }); }
+    }
+});
+await ok('What everybody thinks belongs to the career: a parked run does not take it back', () => {
+    const { now } = Date; let clock = 1000;
+    Date.now = () => clock;
+    try {
+        // a day begun, with Egon at 10, and parked
+        resetState();
+        state.reputation = { Egon: 0, Gabi: 0 }; Object.assign(state.archive, { repAt: 0, repRun: 0 });
+        engine.setDifficulty('normal');
+        clock = 1100; engine.applyReputation({ Egon: 10 });
+        clock = 1200; engine.saveDay();
+        const parked = store.get(KEYS.dayState), day = state.runId;
+        const back = () => { store.set(KEYS.dayState, parked); state.repAtStart = {}; engine._resumeKind = 'day'; engine.resumeDay(); };
+        assert.equal(JSON.parse(parked).runId, 1000, 'the save does not say which run it is');
+
+        // the scene that was open as the page closed is played again
+        clock = 1300; engine.applyReputation({ Egon: 25 });
+        back();
+        assert.equal(state.reputation.Egon, 10, 'a scene played twice counts twice');
+        assert.equal(state.runId, day, 'the run is another one after coming back');
+
+        // a week is played meanwhile
+        clock = 2000; engine.startWeek('normal');
+        assert.equal(state.runId, 2000);
+        clock = 2100; engine.applyReputation({ Egon: 30, Gabi: -20 });
+        clock = 3000; back();
+        assert.deepEqual([state.reputation.Egon, state.reputation.Gabi], [40, -20], 'the parked day threw the week\'s reputation away');
+        assert.equal(state.repAtStart.Egon, 30, '"today" counts the week in');
+
+        // and the other way round: the week comes back after the day has moved it
+        engine.startWeek('normal'); const week = state.runId; engine.saveWeek();
+        const slot = store.get(KEYS.weekState);
+        clock = 4000; engine.setDifficulty('normal'); clock = 4100; engine.applyReputation({ Egon: 5 });
+        store.set(KEYS.weekState, slot); engine.resumeWeek();
+        assert.deepEqual([state.reputation.Egon, state.runId], [45, week], 'the parked week threw the day\'s reputation away');
+
+        // a save from before 8.1 names no run
+        const old = JSON.parse(parked); delete old.runId; old.savedAt = 4000;
+        store.set(KEYS.dayState, JSON.stringify(old)); engine._resumeKind = 'day'; engine.resumeDay();
+        assert.equal(state.reputation.Egon, 45);
+        old.savedAt = 5000;
+        store.set(KEYS.dayState, JSON.stringify(old)); engine._resumeKind = 'day'; engine.resumeDay();
+        assert.equal(state.reputation.Egon, 10);
+
+        // the day begun anew is a run of its own
+        state.week.active = false; clock = 6000; engine.softReset();
+        assert.equal(state.runId, 6000, 'a day begun anew is taken for the one before it');
+    } finally { Date.now = now; state.reputation = {}; Object.assign(state.archive, { repAt: 0, repRun: 0 }); }
+});
+await ok('Of two machines, the one it moved on last says what everybody thinks', () => {
+    const at = (repAt, reputation) => ({ reputation, ...(repAt ? { repAt, repRun: repAt } : {}) });
+    const merged = (a, b) => { const { reputation, repAt } = engine.mergeArchives(a, b); return [reputation, repAt]; };
+    assert.deepEqual(merged(at(5, { Egon: 1, Gabi: 2 }), at(9, { Egon: 7, Markus: 3 })), [{ Egon: 7, Gabi: 2, Markus: 3 }, 9]);
+    assert.deepEqual(merged(at(9, { Egon: 1 }), at(5, { Egon: 7, Markus: 3 })), [{ Egon: 1, Markus: 3 }, 9]);
+    // before 8.1 nobody wrote the moment down
+    assert.deepEqual(merged(at(0, { Egon: 1 }), at(0, { Egon: 7, Markus: 3 })), [{ Egon: 1, Markus: 3 }, undefined]);
+});
+await ok('A week out of the picker begins like every other day', () => {
+    resetState();
+    Object.assign(state, { reputation: { Egon: 30 }, blindStats: true, blindTickets: true, blindRun: false, repAtStart: {} });
+    engine.setWeekDifficulty('normal');
+    assert.deepEqual(state.repAtStart, { Egon: 30 }, 'the team view has no "today" on Monday');
+    assert.equal(state.blindRun, true, 'a Monday played blind does not count');
+    Object.assign(state, { blindStats: false, blindTickets: false, reputation: {} });
+});
+await ok('A mail on its way as the page closed does not block the ones after it', () => {
+    resetState();
+    engine.setDifficulty('normal');
+    state.emailPending = true;
+    engine.saveDay();
+    engine._resumeKind = 'day'; engine.resumeDay();
+    assert.equal(state.emailPending, false);
 });
 
 // ----------------------------------------------------------- The gala
@@ -9123,7 +9335,7 @@ console.log('The pixel stage:');
         const plays = {};
         Object.assign(stageRun, { day: true, mod: {
             ...recording, stagePlays: (id, k) => plays[`${id}:${k}`] ?? 1,
-            playFilm: (day, tell) => { told.push(['film', day, tell]); }, rollFilm: () => told.push(['roll']),
+            playFilm: (reel, tell) => { told.push(['film', reel, tell]); }, rollFilm: () => told.push(['roll']),
             skipFilm: () => { told.push(['skip']); steps('film').at(-1)?.[2]({ kind: 'end' }); },
         } });
         Object.assign(state, { stageLive: true, dayFilm: true, musicEnabled: false, film: null });
@@ -9137,7 +9349,7 @@ console.log('The pixel stage:');
     const onPage = async (f) => {
         const { body } = globalThis.document, { setTimeout: real, clearTimeout: drop } = globalThis;
         const marks = new Set(), due = new Map(); let n = 0;
-        globalThis.document.body = { classList: { add: c => marks.add(c), remove: c => marks.delete(c), toggle: (c, on) => (on ? marks.add(c) : marks.delete(c)), contains: c => marks.has(c) } };
+        globalThis.document.body = { classList: { add: c => marks.add(c), remove: (...cs) => cs.forEach(c => marks.delete(c)), toggle: (c, on) => (on ? marks.add(c) : marks.delete(c)), contains: c => marks.has(c) } };
         globalThis.setTimeout = (fn, ms) => { due.set(++n, { fn, ms }); return n; };
         globalThis.clearTimeout = (id) => due.delete(id);
         const run = (ms) => { for (const [id, d] of [...due]) if (d.ms === ms) { due.delete(id); d.fn(); } };
@@ -9171,7 +9383,13 @@ console.log('The pixel stage:');
         assert.equal(engine.filmScenes().at(-1).said, t('film.tooLate'));
         assert.equal(engine.filmScenes().at(-1).step, 'fail', 'the stage would play an answer nobody gave');
 
-        // What was said in single quotes is not quoted twice.
+        // What was said in single quotes is not quoted twice, an apostrophe in it or not.
+        for (const [text, said] of [["'I haven't got time.'", "I haven't got time."], ["'Yes', said 'No'", null], ["'Sponsor' the box", null]]) {
+            const o = DB.server.find(e => e.id === 'srv_awkward_1').opts[2], was = o.t;
+            try { o.t = text; say([['srv_awkward_1', 2, 600]]); assert.equal(engine.filmScenes()[0].said, tf('film.quote', { text: said ?? text })); }
+            finally { o.t = was; }
+        }
+        assert.doesNotMatch(srcOf('src/engine/engine_film.js'), /\(\?<[=!]/, 'an old Safari does not read a lookbehind, and the whole game would not start');
         const spoken = DB.coffee.find(e => e.opts?.some(o => /^'[^']*'$/.test(o.t))), k = spoken.opts.findIndex(o => /^'[^']*'$/.test(o.t));
         say([[spoken.id, k, 600]]);
         assert.equal(engine.filmScenes()[0].said, tf('film.quote', { text: spoken.opts[k].t.slice(1, -1) }));
@@ -9226,16 +9444,19 @@ console.log('The pixel stage:');
         await onPage(async ({ marks, due, run }) => {
             let shown = 0;
             const begin = () => { shown = 0; told.length = 0; engine.playFilm(() => { shown++; }); };
-            begin();
+            const { hushNarration } = engine; let hushed = 0; engine.hushNarration = () => { hushed++; };
+            begin(); engine.hushNarration = hushNarration;
+            assert.equal(hushed, 1, 'the narrator reads on over the film');
             assert.ok(marks.has('film-on') && engine.windowOverTerminal(), 'keys, radio and mail reach the game under the film');
             run(FILM_AWAY_MS);
-            const [, day, tell] = steps('film')[0];
+            const [, { days: [day], week }, tell] = steps('film')[0];
+            assert.equal(week, undefined, 'a day has a cast');
             assert.deepEqual([day.start.answers, day.start.storyFlags, day.start.seen], [[], {}, []], 'the day began with what it had yet to do');
             assert.deepEqual(day.scenes.map(s => s.id), ['srv_awkward_1', 'boss_fire', 'boss_excavator_1']);
             tell({ kind: 'ready', bars: 6.5 });
             run(0);                                      // no music: it does not wait for any
             assert.equal(steps('roll').length, 1, 'the picture was never told to begin');
-            tell({ kind: 'title' }); assert.equal(state.film.shot, 'title');
+            tell({ kind: 'title' }); assert.deepEqual([state.film.shot, state.film.title], ['title', t('film.title')]);
             tell({ kind: 'scene', id: 'srv_awkward_1' });
             assert.deepEqual([state.film.minute, state.film.head, state.film.tone], [565, t('film.good'), 'good']);
             tell({ kind: 'left', id: 'boss_fire' });
@@ -9245,6 +9466,27 @@ console.log('The pixel stage:');
             tell({ kind: 'end' });
             assert.deepEqual([shown, state.film, marks.has('film-on'), marks.has('film-end')], [1, null, false, true]);
             assert.equal([...due.values()].length, 0, 'a timer of the film outlived it');
+
+            // The picture is the film's alone: whatever stood open is shut, and
+            // a notice behind it cannot be pressed away into the day again.
+            const { closeEveryWindow } = engine; let shut = 0;
+            engine.closeEveryWindow = () => { shut++; };
+            state.modal = { open: true, title: 'x' }; begin();
+            assert.deepEqual([shut, state.modal?.open ?? false], [1, false], 'a window stands over the film');
+            engine.closeEveryWindow = closeEveryWindow; engine.endFilm();
+            state.modal = { open: true, isEnd: true }; begin(); assert.equal(state.modal.open, true, 'the window the film leads back to is gone'); engine.endFilm();
+            state.modal = { open: false };
+
+            // A new run begins while it plays, or while the interface is still
+            // away behind its window: the restart in the menu.
+            const { startWeek } = engine;
+            for (const [restart, week] of [['softReset', false], ['softResetWeek', true]]) for (const over of [false, true]) {
+                begin(); run(FILM_AWAY_MS); if (over) engine.endFilm();
+                shown = 0; state.week.active = week; state.week.level = 'easy'; engine.startWeek = () => {};
+                try { engine[restart](); } finally { engine.startWeek = startWeek; state.week.active = false; }
+                assert.deepEqual([state.film, marks.has('film-on'), marks.has('film-end'), shown], [null, false, false, 0], `${restart}: the new run stands there without its interface, or under the old one's window`);
+            }
+            state.stageLive = true; say(DAY);
 
             // The key that ended the day is still down: it does not skip.
             begin();
@@ -9272,8 +9514,51 @@ console.log('The pixel stage:');
             state.toasts = []; state.film = { shot: 'title' }; engine._toastLastDue = 0;
             engine.showToast({ title: 'x' }); assert.equal(state.toasts.length, 0, 'an achievement covered the film');
             state.film = null; run(500); assert.equal(state.toasts.length, 1, 'the achievement was lost');
+            // one that is just being shown steps back and comes again
+            engine.playFilm(() => {}); assert.equal(state.toasts.length, 0, 'an achievement stands over the film');
+            engine.endFilm(); for (const [id, d] of [...due]) { due.delete(id); d.fn(); }
+            assert.deepEqual(state.toasts.map(x => x.title), ['x'], 'the achievement never came back');
             state.toasts = [];
         });
+    });
+
+    await ok('The film shuts every window there is, through its own close, and none leads into the menu', () => {
+        const uiSrc = srcOf('src/engine/engine_ui.js');
+        const ids = [...uiSrc.match(/const WINDOWS_OVER_TERMINAL = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+        fresh();
+        const closed = [], names = ['closeItemConfirm', 'closeInventory', 'closeTeam', 'closeArchive', 'closeKnowledge', 'closeSettings', 'closeVending'];
+        const was = Object.fromEntries(names.map(n => [n, engine[n]]));
+        for (const n of names) engine[n] = () => { closed.push(n); };
+        Object.assign(state, { menuReturn: 'main', intranetOpen: true, loreOpen: true, vendingOpen: true });
+        for (const id of ids) openOverlays.add(id);
+        try { ui.closeEveryWindow.call(engine); } finally { Object.assign(engine, was); }
+        assert.deepEqual([...openOverlays].filter(id => ids.includes(id)), [], 'a window stays open under the film');
+        assert.deepEqual([...closed].sort(), [...names].sort());
+        assert.deepEqual([state.menuReturn, state.intranetOpen, state.loreOpen], [null, false, false]);
+        state.vendingOpen = false; openOverlays.clear();
+    });
+
+    await ok('The film tells who it is for how to end it, and leaves the browser its keys', () => {
+        const view = srcOf('src/components/stage/FilmView.svelte'), keys = srcOf('src/engine.js');
+        assert.match(view, /class="px-film-skip"[^\n]*\{@attach \(el\) => el\.focus\(/, 'the button that ends it does not have the keyboard');
+        assert.ok(view.indexOf('role="status"') < view.indexOf('{#if film}') && view.includes('role="status">{spoken}'), 'a screen reader is told nothing');
+        const branch = keys.slice(keys.indexOf('if (engine.state.film)'));
+        assert.ok(branch.indexOf('/^f\\d+$/.test(key)') > 0 && branch.indexOf('/^f\\d+$/.test(key)') < branch.indexOf('preventDefault'), 'F5 and F11 are dead during the film');
+    });
+
+    await ok('The tab is followed from the start of the page, with the music off as well', () => {
+        const { addEventListener } = globalThis.document, heard = {}, called = [];
+        globalThis.document.addEventListener = (k, f) => { heard[k] = f; };
+        const box = { ...audio, state: { musicEnabled: false }, syncNarrationToVisibility: () => called.push('voice'), syncRadioToVisibility: () => called.push('radio'), syncAmbience: () => called.push('room'), skipFilm: (now) => called.push(`film ${now}`) };
+        try {
+            box.followTab();
+            globalThis.document.hidden = true; heard.visibilitychange();
+            assert.deepEqual(called, ['voice', 'radio', 'room', 'film true']);
+            globalThis.document.hidden = false; called.length = 0; heard.visibilitychange();
+            assert.deepEqual(called, ['voice', 'radio', 'room']);
+        } finally { globalThis.document.addEventListener = addEventListener; globalThis.document.hidden = false; }
+        const core = srcOf('src/engine/engine_core.js');
+        assert.match(core.slice(core.indexOf('    init: '), core.indexOf('this.startRadio?.();')), /this\.followTab\?\.\(\);/, 'nobody follows the tab until the first piece of music');
     });
 
     await ok('The film is cut to its piece, which ends with it', async () => {
@@ -9302,6 +9587,26 @@ console.log('The pixel stage:');
                 assert.equal(steps('roll').length, 0, 'the picture did not wait for the first sound');
                 el.on.playing(); assert.equal(steps('roll').length, 1);
                 run(900); assert.equal(steps('roll').length, 1, 'the picture began twice');
+                // silent for the worst of a week, and there again on the cut
+                const { setInterval: real } = globalThis; let tick = null; globalThis.setInterval = f => { tick = f; return 0; };
+                try {
+                    engine.muteFilmMusic(true); assert.ok(el.volume > 0, 'the band breaks off with a click');
+                    for (let i = 0; i < 12; i++) tick();
+                    assert.equal(el.volume, 0, 'the band is only quieter');
+                    engine.muteFilmMusic(false); assert.equal(el.volume, engine.musicTarget('day_3'), 'the band does not come back');
+                    // The room is heard while the band is silent and holds it
+                    // down: it lets go before the band is told how loud to be.
+                    const { syncAmbience } = engine, full = engine.musicTarget('day_3');
+                    engine.syncAmbience = () => { engine.musicDucks = state.film?.shot === 'slow' ? ['watching'] : []; };
+                    const { musicTarget } = engine;
+                    engine.musicTarget = () => (engine.musicDucks?.length ? full * 0.45 : full);
+                    engine.filmWords = { ...engine.filmWords, slow: () => ({}), cast: () => ({}) };
+                    try {
+                        tell({ kind: 'slow' }); for (let i = 0; i < 12; i++) tick();
+                        assert.equal(el.volume, 0);
+                        tell({ kind: 'cast' }); assert.equal(el.volume, full, 'the band came back held down');
+                    } finally { Object.assign(engine, { syncAmbience, musicTarget }); delete engine.musicDucks; engine.filmWords = film.filmWords; }
+                } finally { globalThis.setInterval = real; }
                 engine.hushFilmMusic(); engine.endFilm();
 
                 // the piece does not come: the picture begins without it
@@ -9315,14 +9620,153 @@ console.log('The pixel stage:');
         } finally { globalThis.Audio = had; engine.volumeWorks = kept; state.musicEnabled = true; fresh(); }
     });
 
+    // The film of a week: the same days as in stage/tools/bench/film.test.mjs.
+    const WEEK = [['cof_sugar_1', 1, 0, 500], ['srv_awkward_1', 1, 2, 565], ['boss_printer_rage', 2, 1, 640], ['boss_excavator_1', 3, 0, 890], ['sq_cake_1', 4, 0, 530], ['boss_flood', 5, 1, 660], ['cof_descaling_1', 5, 0, 700]];
+    /** Ends a week on `day` and hands back what the window gets: `how` is
+     *  'won', 'gala' or the cause it was lost by. */
+    const weekOver = async (how, { day = 5, answers = WEEK, change = () => {} } = {}) => {
+        await ensure('party', 'sidequests', 'credits');
+        const plays = await filmDay(); let films = 0;
+        engine.startWeek('hard');
+        state.week.dayIndex = day;
+        state.week.weekLog = Array.from({ length: day - 1 }, (_, n) => ({ dayIndex: n + 1, endTickets: n + 1, endL: 5, endA: 10 * (n + 1), endB: 7, coffee: 2, mailsIgnored: 1 }));
+        state.answers = Object.fromEntries(answers.filter(([, on]) => on <= day).map(([id, on, k, at]) => [id, [on, k, at]]));
+        state.storyFlags = { path_from_monday: 1, path_from_friday: 5 };
+        Object.assign(state.reputation, { Kevin: 72, Chantal: -95, Egon: 31, 'Dr. Wichtig': -34, 'Frau Elster': 8, Markus: -12, Gabi: 95 });
+        Object.assign(state, { stageLive: true, dayFilm: true, tickets: 3, dayActive: true });
+        change(plays);
+        const { playFilm, submitWeekScore } = engine, order = [];
+        Object.assign(engine, { submitWeekScore: () => order.push('score'),
+            playFilm(then, of) { films++; order.push('film'); assert.equal(calls.end, null, 'the window came first'); assert.equal(state.week.active, false, 'the week still runs under its film'); this.filmOf = of; then(); } });
+        calls.end = null;
+        try {
+            if (how === 'gala') { state.isPartyMode = true; state.answers.party_start = [5, 0, 1021]; engine.finishParty('x', 'y'); }
+            else engine.finishWeek({ title: 'x', cause: how === 'won' ? 'time' : how, isWin: how === 'won' });
+        } finally { Object.assign(engine, { playFilm, submitWeekScore }); }
+        assert.equal(order[0], 'score', 'the week was not booked before its film');
+        assert.ok(calls.end, 'the week\'s window never came');
+        return { films, end: calls.end };
+    };
+
+    await ok('The week\'s film has a moment of every day, and the worst of them goes slow', () => {
+        const of = (id, w, { pool = 'server', plays = 1, step = 'answer' } = {}) => ({ id, step, plays, open: { pool }, info: { a: w, b: 0 } });
+        const picks = (days, lost) => Object.entries(weekPicks(days, lost)).map(([id, p]) => `${id} ${p.tone}${p.slow ? ' slow' : ''}`);
+        // the days beside the worst one show something good
+        assert.deepEqual(picks([[of('a', -3), of('b', 9)], [of('c', -8), of('d', 4)], [of('e', 30), of('f', -9)], [of('g', -2), of('h', 8)], [of('i', 1), of('j', 6)]]),
+            ['b bad', 'c good', 'e bad slow', 'g good', 'j bad']);
+        // a room seen already counts for less, but not for more than ten
+        assert.deepEqual(picks([[of('a', 30)], [of('b', -9), of('c', -4, { pool: 'coffee' })]]), ['a bad slow', 'c good']);
+        assert.deepEqual(picks([[of('a', 30)], [of('b', -20), of('c', -4, { pool: 'coffee' })]]), ['a bad slow', 'b good']);
+        // one that is acted out first; one the house has no picture for never; the gala is not a day
+        assert.deepEqual(picks([[of('a', 30)], [of('b', -9), of('c', -1, { plays: 2 })]]), ['a bad slow', 'c good']);
+        assert.deepEqual(picks([[of('a', 9)], [of('b', 50, { plays: 0 })], [of('c', 50, { pool: 'party' })], []]), ['a bad slow'], 'a day with nothing to show has a moment');
+        // a week without harm has its best one slow
+        assert.deepEqual(picks([[of('a', -3)], [of('b', -9)]]), ['a good', 'b good slow']);
+        // lost: the answer it ended with, whatever was worse before
+        assert.deepEqual(picks([[of('a', 90)], [of('b', -2), of('c', 1)]], true), ['a bad', 'c bad slow']);
+        // lost on its first day: a second moment of it
+        assert.deepEqual(picks([[of('a', -5), of('b', 20), of('c', 1)]], true), ['c bad slow', 'a good']);
+        assert.deepEqual(picks([[], []]), []);
+    });
+
+    await ok('Every week ends with its film, won or lost, once everything is booked', async () => {
+        for (const how of ['won', 'gala', 'rage', 'chef', 'tickets']) assert.equal((await weekOver(how, { day: how === 'won' || how === 'gala' ? 5 : 3 })).films, 1, `${how}: no film`);
+        assert.equal((await weekOver('won', { change: () => { state.dayFilm = false; } })).films, 0, 'the switch is off');
+        assert.equal((await weekOver('won', { change: () => { state.stageLive = false; } })).films, 0, 'a film in the classic look');
+        assert.equal((await weekOver('won', { answers: [] })).films, 0, 'a film of nothing');
+        // A single day with a gala has none, and its window offers none.
+        await filmDay(); say(DAY); assert.ok(engine.filmReady({ isWin: true, cause: 'time' }));
+        assert.equal(engine.filmReady({ isWin: true, cause: 'party' }), false, 'the evening\'s window offers a film of the day');
+        // Watched again, the office is silent under it.
+        { const { playFilm, stopMusic } = engine, order = []; Object.assign(engine, { playFilm: () => order.push('film'), stopMusic: () => order.push('stop') });
+          state.modal = { open: true, isEnd: true, isWin: true, cause: 'time' };
+          try { engine.watchFilm(); } finally { Object.assign(engine, { playFilm, stopMusic }); state.modal = { open: false }; }
+          assert.deepEqual(order, ['stop', 'film'], 'two bands at once'); }
+        // the button in its window finds the film again, and a day's window its day
+        const { end } = await weekOver('won', { change: () => { state.dayFilm = false; } });
+        assert.ok(engine.filmReady(state.modal) && end.isWeek, 'the week\'s window has no button for its film');
+        assert.equal(engine.filmReady(), false, 'a day of the day mode was found in a week');
+        fresh();
+    });
+
+    await ok('The stage gets the week as it was, day by day, and everybody by what they think of him', async () => {
+        const { end } = await weekOver('won');
+        const { days, week } = engine.filmReelOf(end);
+        assert.deepEqual(days.map(d => d.start.dayIndex), [1, 2, 3, 4, 5]);
+        assert.deepEqual(days.map(d => d.scenes.map(s => s.id)), [['cof_sugar_1', 'srv_awkward_1'], ['boss_printer_rage'], ['boss_excavator_1'], ['sq_cake_1'], ['boss_flood', 'cof_descaling_1']]);
+        assert.deepEqual(days[0].start.answers, [], 'Monday began with what it had yet to do');
+        assert.deepEqual(days[2].start.answers, [{ id: 'cof_sugar_1', k: 0, ago: 2 }, { id: 'srv_awkward_1', k: 2, ago: 2 }, { id: 'boss_printer_rage', k: 1, ago: 1 }]);
+        assert.deepEqual(days[2].start.seen, ['cof_sugar_1', 'srv_awkward_1', 'boss_printer_rage']);
+        assert.deepEqual(days.map(d => Object.keys(d.start.storyFlags)), [[], ['path_from_monday'], ['path_from_monday'], ['path_from_monday'], ['path_from_monday']], 'a day has what a later one decided');
+        assert.equal(new Set(days.map(d => d.start.run)).size, 1, 'every day is another week\'s');
+        assert.deepEqual(days[1].values, { l: 5, a: 20, b: 7, tickets: 2 }, 'the day does not show how it closed');
+        assert.equal(days.flatMap(d => d.scenes).filter(s => s.pick).length, 5);
+        assert.deepEqual(days.flatMap(d => d.scenes).filter(s => s.slow).map(s => s.id), ['boss_excavator_1']);
+        assert.deepEqual(week.cast.map(c => c.name), ['Chantal', 'Dr. Wichtig', 'Markus', 'Frau Elster', 'Egon', 'Kevin', 'Gabi', null]);
+        assert.deepEqual([week.lost, week.pages], [false, 2]);
+
+        // a gala is an evening of its own after them, the ordinary scenes stay
+        const gala = engine.filmReelOf((await weekOver('gala')).end);
+        assert.deepEqual([gala.days.length, gala.days.at(-1).gala, gala.days.at(-1).scenes.map(s => s.id)], [6, true, ['party_start']]);
+        assert.ok(gala.days.slice(0, 5).every(d => !d.gala && d.scenes.every(s => s.open.pool !== 'party')));
+        // a lost week stops where it did, has no cast and one page
+        const lost = engine.filmReelOf((await weekOver('rage', { day: 3 })).end);
+        assert.deepEqual([lost.days.length, lost.week.lost, lost.week.cast, lost.week.pages], [3, true, [], 1]);
+        assert.deepEqual(lost.days[2].values.tickets, 3, 'the day it broke off on has no numbers');
+        fresh();
+    });
+
+    await ok('The week\'s film says the day, who is who, and what the week has earned in credits', async () => {
+        const { ambience } = await import('../src/engine/engine_ambience.js');
+        const { end } = await weekOver('won');
+        await onPage(async ({ run }) => {
+            Object.assign(state, { modal: { open: true, ...end } });
+            engine.watchFilm(); run(FILM_AWAY_MS);
+            const [, reel, tell] = steps('film').at(-1), hushed = []; const { muteFilmMusic } = engine; engine.muteFilmMusic = off => hushed.push(off);
+            assert.equal(reel.days.length, 5, 'the button in the week\'s window shows a day');
+            try {
+                tell({ kind: 'title' }); assert.equal(state.film.title, t('film.week'));
+                tell({ kind: 'scene', id: 'boss_printer_rage' });
+                assert.deepEqual([state.film.head, state.film.minute, state.film.tone], [dayName(1).toUpperCase(), null, 'okay']);
+                assert.equal(state.film.text, tf('film.quote', { text: DB.bossfights.find(e => e.id === 'boss_printer_rage').opts[1].t.replace(/^'|'$/g, '') }));
+                tell({ kind: 'slow', id: 'boss_excavator_1' });
+                assert.deepEqual([state.film.shot, state.film.head, state.film.tone, hushed.at(-1)], ['slow', dayName(2).toUpperCase(), 'bad', true], 'the band plays over the worst of the week');
+                Object.assign(state, { audioEffects: true, audioVolume: 0.5, stageWatching: false });
+                assert.equal(ambience.ambienceWanted.call(engine), true, 'nothing is heard while the band is silent');
+                tell({ kind: 'cast', name: 'Gabi' });
+                assert.equal(hushed.at(-1), false); assert.equal(ambience.ambienceWanted.call(engine), false, 'the room is heard over the band');
+                assert.deepEqual([state.film.name, state.film.role, state.film.level, state.film.says], ['Gabi', DB.chars.find(c => c.name === 'Gabi').role, 'accomplice', tf('film.like', { level: t('team.level.accomplice') })]);
+                tell({ kind: 'cast', name: 'Chantal' }); assert.equal(state.film.level, 'hates'); assert.ok(state.film.says.includes(t('team.level.hates')) && !/[{}]/.test(state.film.says));
+                tell({ kind: 'cast', name: null });
+                assert.deepEqual([state.film.name, state.film.level, state.film.says], [t('film.player'), null, t('film.you')]);
+                tell({ kind: 'credits', page: 0 }); assert.equal(state.film.lines.length, 3);
+                assert.ok(state.film.lines.some(l => DB.credits.filter(c => c.slot === 'scene').some(c => c.who === l.who)), 'the credits know nothing of the week');
+                tell({ kind: 'credits', page: 1 });
+                assert.ok(state.film.lines.some(l => /\b1[0-9]\b|\b[2-9]\b/.test(l.who)), 'the week has no number');
+                assert.equal(state.film.lines.at(-1).who, DB.credits.find(c => c.ends === 'won').who);
+                tell({ kind: 'halt' }); assert.deepEqual([state.film.title, state.film.text], [t('film.halt'), tf('film.haltDay', { day: dayName(4) })]);
+                tell({ kind: 'end' }); assert.equal(engine.filmOf, null, 'the next day\'s film is taken for the week\'s');
+            } finally { engine.muteFilmMusic = muteFilmMusic; }
+        });
+        // the same film twice reads the same, another week's takes others
+        const page = (no, over = {}) => filmCredits(DB.credits, { ends: 'won', no, seen: [], figures: {}, ...over });
+        assert.deepEqual(page(3), page(3)); assert.notDeepEqual(page(3), page(4));
+        for (let no = 0; no < 40; no++) for (const over of [{}, { ends: 'chef' }, { seen: DB.credits.flatMap(c => c.seen ?? []) }, { figures: { coffee: 9, mails: 9, tickets: 9, emergencies: 9 } }]) {
+            const pages = page(no, over), lines = pages.flat();
+            assert.ok(pages.every(p => p.length === 3), `a page with ${pages.map(p => p.length)} lines`);
+            assert.equal(new Set(lines.map(l => l.part)).size, lines.length, 'one of them stands there twice');
+            assert.ok(lines.every(l => !/[{}]|undefined|null/.test(l.part + l.who)), 'a line with a hole');
+        }
+    });
+
     await ok('While the film runs no key and no other tab reaches the game behind it', () => {
         const keys = srcOf('src/engine.js'), branch = keys.indexOf('if (engine.state.film) {');
         assert.ok(branch > 0 && branch < keys.indexOf('2. Escape always closes the topmost overlay'), 'a window behind the film takes the key first');
         assert.match(keys.slice(branch, branch + 420), /event\.preventDefault\(\);[\s\S]*!event\.repeat[\s\S]*'escape'[\s\S]*keyBinds\.confirm[\s\S]*engine\.skipFilm\(\);\s*\}?\s*return;/, 'the film does not end on the keys that lead on');
         assert.match(srcOf('src/engine/engine_audio.js'), /if \(document\.hidden\) this\.skipFilm\?\.\(true\)/, 'in a tab nobody looks at the film goes on');
         const end = srcOf('src/components/EndModal.svelte');
-        assert.match(end, /hasFilm = \$derived\(isFinal && !modal\.isWeek && game\.stageLive && engine\.filmReady\(\)\)/);
-        assert.match(end, /\{#if hasFilm\}\s*<button onclick=\{\(\) => engine\.watchFilm\(\)\}/, 'the day\'s window has no button for the film');
+        assert.match(end, /hasFilm = \$derived\(isFinal && game\.stageLive && engine\.filmReady\(modal\)\)/);
+        assert.match(end, /\{#if hasFilm\}\s*<button onclick=\{\(\) => engine\.watchFilm\(\)\}/, 'the window has no button for the film');
         const page = srcOf('src/components/SettingsView.svelte');
         assert.match(page, /classic \? \[\] : \[\s*\{[^}]*set\.dayFilm\.title/, 'the classic look offers a film it does not have');
     });
@@ -10218,11 +10662,9 @@ console.log('The room sound while looking around:');
         });
 
         await ok('Watching tells the room, the tab tells it, and the band has a level for it', () => {
-            const stageSrc = srcOf('src/engine/engine_stage.js'), audioSrc = srcOf('src/engine/engine_audio.js');
+            const stageSrc = srcOf('src/engine/engine_stage.js');
             const watch = stageSrc.slice(stageSrc.indexOf('stageWatch: function('), stageSrc.indexOf('stageHolds: function('));
             assert.ok(watch.includes('this.syncAmbience?.()'), 'watching does not start the room');
-            const tab = audioSrc.slice(audioSrc.indexOf("'visibilitychange'"), audioSrc.indexOf('this.bgmTracks = {};'));
-            assert.ok(tab.includes('this.syncAmbience?.()'), 'the tab does not reach the room');
             assert.ok(audio.DUCK.watching > 0 && audio.DUCK.watching < 1, 'the band has no level for looking around');
             assert.ok(/\.\.\.ambience,/.test(srcOf('src/engine.js')), 'the room is not part of the engine');
             assert.equal(AMBIENCE_BEDS.length, 8);

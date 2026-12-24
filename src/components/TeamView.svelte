@@ -10,22 +10,21 @@
 <script>
     import { state } from '../engine/engine_state.svelte.js';
     import { t, tf, tree } from '../i18n/i18n.svelte.js';
+    import { LEVELS as RUNGS } from '../engine/standing.js';
 
-    // Ordered from best to worst; the first threshold that matches wins.
-    // The rung carries an id, not a word: the label is looked up when it is
-    // drawn, so the same list serves both languages.
-    // i18n-uses: team.level.accomplice, team.level.allied, team.level.friendly
-    // i18n-uses: team.level.neutral, team.level.sceptical, team.level.annoyed
-    // i18n-uses: team.level.hates
-    const LEVELS = [
-        { min:  90, key: 'accomplice', bar: 'bg-purple-500 shadow-[0_0_10px_rgba(168,85,247,0.6)]', tone: 'text-purple-400' },
-        { min:  60, key: 'allied',     bar: 'bg-emerald-500',                                       tone: 'text-emerald-400' },
-        { min:  20, key: 'friendly',   bar: 'bg-green-600',                                         tone: 'text-green-500' },
-        { min: -19, key: 'neutral',    bar: 'bg-slate-500',                                         tone: 'text-slate-400' },
-        { min: -59, key: 'sceptical',  bar: 'bg-yellow-600',                                        tone: 'text-yellow-600' },
-        { min: -89, key: 'annoyed',    bar: 'bg-orange-600',                                        tone: 'text-orange-500' },
-        { min:-100, key: 'hates',      bar: 'bg-red-600 shadow-[0_0_10px_rgba(220,38,38,0.6)]',     tone: 'text-red-500' }
-    ];
+    // How each rung looks. The rungs themselves, ordered from best to worst,
+    // are engine/standing.js: an id, not a word, so the label is looked up
+    // when it is drawn and the same list serves both languages.
+    const LOOKS = {
+        accomplice: { bar: 'bg-purple-500 shadow-[0_0_10px_rgba(168,85,247,0.6)]', tone: 'text-purple-400' },
+        allied:     { bar: 'bg-emerald-500',                                       tone: 'text-emerald-400' },
+        friendly:   { bar: 'bg-green-600',                                         tone: 'text-green-500' },
+        neutral:    { bar: 'bg-slate-500',                                         tone: 'text-slate-400' },
+        sceptical:  { bar: 'bg-yellow-600',                                        tone: 'text-yellow-600' },
+        annoyed:    { bar: 'bg-orange-600',                                        tone: 'text-orange-500' },
+        hates:      { bar: 'bg-red-600 shadow-[0_0_10px_rgba(220,38,38,0.6)]',     tone: 'text-red-500' }
+    };
+    const LEVELS = RUNGS.map(l => ({ ...l, ...LOOKS[l.key] }));
 
     const levelText = (level) => t(`team.level.${level.key}`);
 

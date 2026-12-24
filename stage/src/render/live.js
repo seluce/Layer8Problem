@@ -573,6 +573,8 @@ function picture(t) {
   // the floors that go dark at the end of the day's film (film.js)
   hooks.filmPicture?.(v);
   drawInset(v, t);
+  // a still of the week's film, the corner included
+  hooks.filmStill?.(v);
   if (fade.v > 0) { ox.fillStyle = `rgba(0,0,0,${fade.v})`; ox.fillRect(0, 0, Wd, Hd); }
 }
 
@@ -606,6 +608,9 @@ export function drawInset(v, t) {
   // not before the cut has brought the picture to the scene
   const want = !!l && !isSet(l.floor) && !v.set && fade.dir <= 0 && !inPicture(v, l);
   if (want) pip.line = l;
+  // what the dark covers is gone when the picture comes back: over a still,
+  // whose clock stands, the corner of the last call never faded (film.js)
+  else if (fade.v >= 1) pip.a = 0;
   pip.a = Math.max(0, Math.min(1, pip.a + (want ? dt : -dt) / INSET.ease));
   if (pip.a <= 0 || !pip.line) return;
   const pv = insetView(pip.line), b = pv.b;
