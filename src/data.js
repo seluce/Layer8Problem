@@ -49,7 +49,7 @@ export const POOL_NAMES = [
 
 /** Needed before the first click, so these come in one go at boot. */
 export const CORE_NAMES = [
-    'achievements', 'chars', 'excuses', 'items', 'moods', 'newsTicker',
+    'achievements', 'chars', 'excuses', 'favours', 'items', 'moods', 'newsTicker',
     'special', 'tutorial'
 ];
 

@@ -8,10 +8,11 @@ import { AWAY, HOUSE, onStream, stepHousePerson } from './offstage.js';
 import { WALKERS, WALKONS } from './walkons.js';
 import { GALA } from './gala.js';
 import { SCENE, STAND_AT, clampX, holdInScene, makeRoom } from './scene.js';
-import { face, gesture } from './reactions.js';
+import { face, floorOfFigure, gesture, whereIs } from './reactions.js';
 import { STAGE_ACTS } from '../staging/acts.js';
 import { DISPLAYS } from '../staging/displays.js';
 import { COMES, HOW, comers } from '../staging/comes.js';
+import { ALONG, HANDED, HELPS, PEACE, STAGE_FAVOURS } from '../staging/acts-favours.js';
 
 // A scene that is played and not only set (the play test of 15.12.2026:
 // "what the text describes should really happen").
@@ -30,7 +31,7 @@ import { COMES, HOW, comers } from '../staging/comes.js';
 // nor the house's plans ever see any of it.
 
 export const ACTS = { on: false };
-export const ACT = { id: null, t: 0, row: null, players: [], talk: null, things: [], extras: [], shots: [], shot: null, shake: 0, after: 0, shows: {}, shown: 0, holds: 0 };
+export const ACT = { id: null, t: 0, row: null, players: [], talk: null, things: [], extras: [], shots: [], shot: null, shake: 0, after: 0, shows: {}, shown: 0, holds: 0, waits: null, cross: null };
 let dice = rng(0xac75);
 const actSpell = (a, b) => a + dice() * (b - a);
 const actPick = a => a[Math.floor(dice() * a.length)];
@@ -190,7 +191,7 @@ function fidget(a) {
 export function clearActs() {
   for (const a of ACT.players) { Object.assign(a.p, { talk: 0, prop: a.home.prop, shows: null, speed: a.home.speed, ground: false, donned: null }); if (a.e) { if (a.e.hidden) a.p.visible = true; a.e.walks = a.e.hidden = false; } }
   for (const w of Object.values(WALKERS)) if (w.talk === 0 && WALKONS[w.walkOn]?.talk) w.talk = WALKONS[w.walkOn].talk;
-  Object.assign(ACT, { id: null, t: 0, row: null, players: [], talk: null, things: [], extras: [], shots: [], shot: null, shake: 0, after: 0, shows: {}, shown: 0, holds: 0 });
+  Object.assign(ACT, { id: null, t: 0, row: null, players: [], talk: null, things: [], extras: [], shots: [], shot: null, shake: 0, after: 0, shows: {}, shown: 0, holds: 0, waits: null, cross: null });
 }
 /** Somebody who is in the scene already stays where they are, unless they are
  *  only on the line and the part has them somewhere else: the janitor rings
@@ -247,7 +248,7 @@ const COME_MIDDLE = 410;
 function comeSpot(me, side, tries) {
   const own = SCENE.at === 'elevIn' ? 126 : me.p.sit ? me.p.y + 3 : me.p.y + 2;
   const free = (x, y) => x === clampX(x, me.floor) && !blocksOn(me.floor).some(b => inBlock(b, x, y)) && !ACT.players.some(a => a.floor === me.floor && a.p.visible && Math.abs((a.goes ?? a.p.x) - x) < COME_APART)
-    && !ACT.things.some(th => th.floor === me.floor && th.keep && Math.abs(th.x - x) < th.keep);
+    && !ACT.things.some(th => th.floor === me.floor && th.keep && Math.abs(th.x - x) < th.keep) && !hooks.chairTaken?.(me.floor, x);
   // where he sits, the desk is on his right
   for (const y of [own, own + 7, own + 14]) for (const s of me.p.sit ? [-1] : [side, -side]) for (const d of tries) if (free(me.p.x + s * d, y)) return [me.p.x + s * d, y];
   return [clampX(me.p.x + side * tries.at(-1), me.floor), own + 14];
@@ -255,14 +256,19 @@ function comeSpot(me, side, tries) {
 /** The line `line` of COMES happens: on foot, or, as the scene opens, they
  *  are there already. */
 function comeIn(line, there, frames = true) {
-  const me = find('mueller');
-  if (!line || !me || !me.p.visible) return;
+  if (line) enter(comers(line).map(({ id, look, how, prop }) => { const { steps, ...rest } = HOW[how]; return { id, look, steps: steps(prop), flees: how === 'flees', ...rest }; }), there, frames);
+}
+/** Whoever `list` names ({ id, steps, ... }) comes to where Müller is. A
+ *  step ['off'] sends them out again on the side they came from. `pace` is
+ *  how fast they come, `first` how long the first of them waits before it. */
+function enter(list, there, frames = true, { me = find('mueller'), pace = 46, first = 0.5 } = {}) {
+  if (!me || !me.p.visible) return [];
   const side = me.p.x > COME_MIDDLE || isSet(me.floor) ? -1 : 1, talks = [], xs = [];
-  comers(line).forEach(({ id, look, how, prop }, i) => {
-    const { steps, far, off, mute } = HOW[how], [x, y] = comeSpot(me, side, far ? COME_FAR : COME_NEAR), from = clampX(me.p.x + side * (COME_FROM + i * 16), me.floor), dir = x < me.p.x ? 1 : -1;
+  list.forEach(({ id, look, steps, far, off, mute, flees }, i) => {
+    const [x, y] = comeSpot(me, side, far ? COME_FAR : COME_NEAR), from = clampX(me.p.x + side * (COME_FROM + i * 16), me.floor), dir = x < me.p.x ? 1 : -1;
     const passing = off && there, at = { floor: me.floor, x: there && !passing ? x : from, y, dir };
-    const way = [...(there && !passing ? [] : [['wait', 0.5 + i * 0.9], ['speed', 46], ['to', x, y]]), ['face', 'mueller'], ['speed', 26]];
-    const play = { [id]: [...way, ...steps(prop), ...(off ? [['speed', how === 'flees' ? 84 : 40], ['to', from, y], ['hide']] : [])] };
+    const way = [...(there && !passing ? [] : [['wait', first + i * 0.9], ['speed', pace], ['to', x, y]]), ['face', me.id], ['speed', 26]];
+    const play = { [id]: [...way, ...steps.flatMap(st => (st[0] === 'off' ? [['to', from, y], ['hide']] : [st])), ...(off ? [['speed', flees ? 84 : 40], ['to', from, y], ['hide']] : [])] };
     bring(look ? { extras: { [id]: { look, talks: true, ...at } }, play } : { people: { [id]: at }, play });
     const a = find(id);
     if (!a) return;
@@ -280,6 +286,60 @@ function comeIn(line, there, frames = true) {
   // and the picture holds them all
   const all = [...ACT.players.filter(a => a.floor === me.floor && !a.away && a.p.visible && !xs.includes(a.goes)).map(a => a.p.x), ...xs], lo = Math.min(...all), hi = Math.max(...all);
   if (frames && xs.length && !isSet(me.floor)) hooks.sceneView?.(me.floor, (lo + hi) / 2, Math.min(2.1, 320 / (hi - lo + 104)), 110);
+  return xs;
+}
+/** A colleague who owes Müller a favour comes into the scene that is open
+ *  (the game's engine_favours.js): Egon with what a locked answer asks for,
+ *  Frau Elster to cancel what an answer did. `prop` is what Egon hands over,
+ *  `hook` that the favour has its catch, `pal` who comes along. The answer
+ *  Egon opens waits until Müller has it in his hand (handing). */
+export function helpAct(who, { prop = 'box', hook = false, pal = null } = {}) {
+  if (!ACT.id || !HELPS[who]) return false;
+  // where he is: on another floor by now, if the answer took him there
+  const me = [find('mueller'), ...ACT.players.filter(a => a.extra && a.p.id === 'mueller')].find(a => a?.p.visible);
+  if (!me) return false;
+  const hands = who === 'egon', list = [{ id: who, steps: HELPS[who]({ prop, hook }) }, ...(pal && ALONG[pal] ? [{ id: pal, steps: ALONG[pal]() }] : [])];
+  // whoever the scene shows on another floor (on the line, in the corner) has left it for this
+  for (const one of list) { const a = find(one.id); if (a && a.floor !== me.floor) { a.p.visible = false; if (a.e) a.e.hidden = true; if (SCENE.line?.floor === a.floor) SCENE.line = null; Object.assign(one, { id: `${one.id}In`, look: one.id }); } }
+  const came = enter(list, false, true, { me, pace: hands ? 78 : 60, first: 0.1 });
+  if (!came.length) return false;
+  if (hands) {
+    const walk = Math.abs(clampX(me.p.x - Math.sign(me.p.x - came[0]) * COME_FROM, me.floor) - came[0]) / 78 + 0.1, turn = me.p.sit ? [] : [['face', came[0] < me.p.x ? -1 : 1]];
+    Object.assign(me, { steps: [['wait', walk], ...turn, ['pose', 'reach'], ['wait', 1.1], ['pose', 'show', prop], ['wait', 0.8], ['pose', 'idle', null]], i: 0, wait: 0, glide: null });
+    ACT.waits = { at: ACT.t + walk + HANDED, then: null };
+  }
+  return true;
+}
+/** While Egon is handing him what it takes, what the answer does waits
+ *  (src/embed.js event); whatever ends the scene sooner does it at once. */
+export function handing(then) {
+  if (ACT.waits && ACT.t < ACT.waits.at) { ACT.waits.then = then; return true; }
+  ACT.waits = null;
+  return false;
+}
+export function finishHanding() { const w = ACT.waits; ACT.waits = null; w?.then?.(); }
+/** Whoever takes it badly that somebody else helped him: once the scene has
+ *  been seen the corner of the picture shows them for a moment, wherever in
+ *  the house they are, with the face it leaves. */
+const CROSS = { from: 2.8, lasts: 5 };
+export function crossAct(id) {
+  if (ACT.id) ACT.cross = { id, from: Math.max(ACT.t + CROSS.from, ...ACT.shots.map(s => s.at + (s.secs ?? 2.5) + 0.8)), line: null };
+}
+function stepCross() {
+  const x = ACT.cross, p = x && ACT.t >= x.from ? whereIs(x.id) : null;
+  if (!x || ACT.t < x.from) return;
+  if (!x.line) {
+    // in the lift just now, or the corner is taken: it waits a little for them
+    if (!p || SCENE.line) { if (ACT.t > x.from + 4) ACT.cross = null; return; }
+    x.from = ACT.t;
+    x.line = SCENE.line = { floor: floorOfFigure(p), x: p.x, y: p.y, span: 0, people: 0 };
+    x.look = x.from + 0.9;
+  }
+  if (x.look && ACT.t >= x.look && p) { x.look = null; face(p, 'anger', 3); gesture(p, 'cross', 3); }
+  if (p && p.x !== x.line.x) Object.assign(x.line, { floor: floorOfFigure(p), x: p.x, y: p.y });
+  if (ACT.t < x.from + CROSS.lasts) return;
+  if (SCENE.line === x.line) SCENE.line = null;
+  ACT.cross = null;
 }
 
 /** A scene has opened (src/stage.js event): everybody is in their place. */
@@ -300,16 +360,19 @@ export function openAct(id) {
 /** The answer stands on the screen: what it says happens now. */
 export function answerAct(key) {
   if (!ACT.id) return;
+  const part = ACT.row?.after?.[key];
+  // a favour with nothing to add to it goes on as it began
+  if (!part && STAGE_FAVOURS[ACT.id]) return;
   if (ACT.shot) endShot();
   ACT.shots = [];
   Object.assign(ACT.shows, DISPLAYS[ACT.id]?.after?.[key]);
   ACT.shown = ACT.t;
   // the faces an answer puts on are seen first (sim/reactions.js)
   ACT.after = 1.6;
-  const part = ACT.row?.after?.[key];
   ACT.holds = part?.holds ?? 0;
   if (part?.silent) ACT.talk = null;
   if (part) bring(part);
+  if (part?.enters) enter([{ id: part.enters, steps: PEACE[part.enters]() }], false, !part.view);
   comeIn(COMES[ACT.id]?.[key], false, !part?.view);
 }
 /** A chain has gone on to its next step: what that one tells happens, and
@@ -346,6 +409,8 @@ export function stepActs(dt) {
   if (SCENE.id !== ACT.id) { clearActs(); return; }
   ACT.t += dt;
   ACT.after = Math.max(0, ACT.after - dt);
+  if (ACT.waits && ACT.t >= ACT.waits.at) finishHanding();
+  if (ACT.cross) stepCross();
   film();
   for (const a of ACT.players) {
     if (a.talkT > 0) { a.talkT -= dt; if (a.talkT <= 0) a.p.talk = 0; else a.p.talk = a.talkT; }

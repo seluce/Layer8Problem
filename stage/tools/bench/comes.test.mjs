@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fakeContext } from './canvas.mjs';
+import { favourEvents } from './favours.mjs';
 
 let a = 11 >>> 0;
 Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -44,6 +45,7 @@ const GAME = new URL('../../../src/', import.meta.url);
 const { POOL_NAMES } = await import(new URL('data.js', GAME));
 const events = new Map(), english = new Map();
 for (const [code, tree] of [['de', events], ['en', english]]) for (const pool of POOL_NAMES) for (const e of [(await import(new URL(`data/${code}/data_${pool}.js`, GAME)))[pool]].flat()) if (e?.id) tree.set(e.id, { pool, e });
+for (const [code, tree] of [['de', events], ['en', english]]) for (const [id, row] of await favourEvents(code)) tree.set(id, row);
 
 mountStage(el());
 playStage(true);

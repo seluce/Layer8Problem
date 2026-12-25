@@ -25,9 +25,9 @@ src/
   platform.js           platform interface, web version
   platform_steam.js     Steam bridge over window.desktopBridge, only under Electron
 
-  components/           56 Svelte components, 8 of them for the intranet
-                        and 9 for the pixel look
-  engine/               35 modules; engine_state.svelte.js holds the state,
+  components/           64 Svelte components, 8 of them for the intranet
+                        and 10 for the pixel look
+  engine/               39 modules; engine_state.svelte.js holds the state,
                         engine_week.js the week mode, engine_hooks.js the
                         observer list the tutorial listens on,
                         engine_vending.js the machine on the third floor,
@@ -51,9 +51,13 @@ src/
                         looking around (8.0), ambience_voices.js its
                         synthesised beds, ambience_files.js its bought
                         textures (written by tools/master-ambience.mjs),
-                        engine_film.js the film of a day and of a week (8.1)
-  data/de/              26 data files, the German source
-  data/en/              the same 26, in English
+                        engine_film.js the film of a day and of a week (8.1),
+                        favours.js the rules of the favours and the open
+                        accounts, engine_favours.js the booking of them,
+                        favour_view.js the faces at the displays,
+                        standing.js how a colleague stands with the player
+  data/de/              27 data files, the German source
+  data/en/              the same 27, in English
   i18n/                 language selection and interface strings
   assets/               processed by Vite, see below
 
@@ -74,6 +78,7 @@ tools/
   lint-assets.mjs       every image reference against the stock, npm run lint:assets
   simulate-day.mjs      day simulation, npm run sim
   simulate-week.mjs     week simulation, npm run sim:week
+  favour-bot.mjs        how the simulators' players use favours, for both
   make-motifs.mjs       the pictures beside the scenes, as code, into
                         public/assets/img/motifs/
   master-music.mjs      the house band from music/ to public/audio/music/,
@@ -558,6 +563,45 @@ knew only "from twelve" and could therefore be pushed into the afternoon; it now
 has a window up to 14:00. For the same reason Friday only ends after the weekly
 meeting — between 15:00 and 16:30 there are only 90 minutes of buffer.
 
+## Favours and open accounts (8.1)
+
+An answer that gains a colleague ten points or more, and leaves them friendly
+at least, makes them owe him one; an answer that costs five or more with
+somebody who does not like him anyway opens an account, and they settle it the
+next morning. `src/engine/favours.js` is the rules alone, with every number, and
+the simulators import the same functions. `engine_favours.js` books them:
+`applyReputation()` tells it what an answer moved (`bookSympathy()`), and the
+result card says what came of it.
+
+Every favour is redeemed at the thing it is about. `favour_view.js` works out
+which face hangs at which display, for both looks and for the phone's row;
+`FavourFace`, `FavourFaces`, `FavourTip` and `FavourPanel` draw it. Egon turns up
+at a locked answer (`EventView`), Frau Elster at a result (`VoidButton`). One a
+day; each has a catch, which goes once the two are accomplices or when a friend
+of theirs comes along, and each annoys somebody (`RIVAL`). An account is a scene
+of its own after the morning screen (`openBill()`), and a favour can be spent to
+have somebody else settle it.
+
+`state.favours` belongs to the day and goes through the night in a week
+(`overnight()`, `drawBill()`); `mergeFavours()` makes a stored one safe. It keeps
+the recipes of what was answered, never sentences, so it follows a language
+switch. The prose is `data_favours.js`, by the colleague's id, with the scenes of
+a friend who comes along under `duo`.
+
+**The team window is a cork board** (`TeamView.svelte`): seven photographs, a
+thread to Müller each, green or red, more of them the further it goes, and
+beside it the file of whoever is picked (`team/TeamFile.svelte`). `team/board.js`
+draws wood, cork and threads on a canvas, in squares in the pixel look and in
+round strokes in the classic one; both take their places from `AT`.
+
+**The house plays them.** `stageFavour()` tells the stage, the scenes are
+`stage/src/staging/acts-favours.js`, the colleague who takes it badly gets the
+corner picture (`stepCross()`, `sim/acts.js`), and what outlasts the scene stands
+in `sim/favours.js`: the boss's red car is gone while he golfs, his chair stands
+beside Müller's while he watches, Egon's stickers are on everything while he
+counts. The week's film names both in the credits and in the cast, the end
+screen in `EndFriends.svelte`.
+
 ## The leaderboards (Steam)
 
 Three Steam boards per mode, one per level, and an "All" tab that merges them
@@ -992,8 +1036,9 @@ with and has neither cast nor Miller at his desk. The reel (`filmReelOf()`) is a
 list of days, each with what it began with, and what comes after them; the
 week itself is cleared by then, so its numbers come with the end the window
 shows. The credits are a pool of their own (`data_credits.js`, both trees):
-`filmCredits()` takes a line for what was answered this week, crew for the rest,
-the week's figures and the closing line for how it ended. How a colleague
+`filmCredits()` takes a line for what was answered this week, one for whoever did
+him a favour or settled an account (from two on they have a page of their own),
+crew for the rest, the week's figures and the closing line for how it ended. How a colleague
 stands is named in `src/engine/standing.js`, for the team window as well.
 
 It is cut to the last bars of `day_3`: `FILM_MUSIC` counts back from the bar

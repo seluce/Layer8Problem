@@ -9,6 +9,7 @@
 <script>
     import { state, TICKET_WARNING } from '../../engine/engine_state.svelte.js';
     import { t } from '../../i18n/i18n.svelte.js';
+    import FavourFaces from '../FavourFaces.svelte';
 
     let { clock, day, ticketText, flText, alText, crText } = $props();
 
@@ -17,12 +18,13 @@
     const SEGMENTS = 12;
     const lit = (value) => value >= 100 ? SEGMENTS : value <= 0 ? 0 : Math.min(SEGMENTS - 1, Math.max(1, Math.round(value / 100 * SEGMENTS)));
 
+    // `spot`: which colleagues hang there (favour_view.js).
     // i18n-uses: stat.lazy, stat.aggro, stat.radar
     const bars = $derived([
         { id: 'fl', img: 'ui_lazy',  name: 'stat.lazy',  value: state.fl, text: flText, tone: 'px-bar-fl' },
-        { id: 'al', img: 'ui_angry', name: 'stat.aggro', value: state.al, text: alText, tone: 'px-bar-al',
+        { id: 'al', img: 'ui_angry', name: 'stat.aggro', value: state.al, text: alText, tone: 'px-bar-al', spot: 'aggro',
           alarm: state.visualFX && state.al >= 80 },
-        { id: 'cr', img: 'ui_eye',   name: 'stat.radar', value: state.cr, text: crText, tone: 'px-bar-cr',
+        { id: 'cr', img: 'ui_eye',   name: 'stat.radar', value: state.cr, text: crText, tone: 'px-bar-cr', spot: 'radar',
           alarm: state.visualFX && state.cr >= 80 }
     ]);
 </script>
@@ -35,18 +37,22 @@
 <div id="ticket-container" class="px-box px-hud-box" title={t('header.openTickets')}>
     <img src="assets/img/ui/ui_ticket.webp" alt={t('header.openTickets')} class="px-hud-icon">
     <span class={['px-tickets', { 'px-alarm': state.tickets >= TICKET_WARNING }]}><span id="ticket-count">{ticketText}</span>/10</span>
+    <FavourFaces spot="tickets" />
 </div>
 
 <!-- With the numbers hidden (the blind setting) the bars are what is left to
      read: a small window, which shows one of the two, then keeps those. -->
 <div class={['px-box px-hud-box px-bars', { 'px-blind': state.blindStats }]}>
     {#each bars as bar (bar.id)}
+        <div class="px-stat-at">
         <div id="stat-row-{bar.id}" class={['px-stat', { 'px-alarm': bar.alarm }]} title={t(bar.name)}>
             <img src="assets/img/ui/{bar.img}.webp" alt={t(bar.name)} class="px-hud-icon">
             <span class="px-bar {bar.tone}" aria-hidden="true">
                 {#each { length: SEGMENTS } as _, i}<i class={{ on: i < lit(bar.value) }}></i>{/each}
             </span>
             <span id="val-{bar.id}" class="px-value">{bar.text}</span>
+        </div>
+        {#if bar.spot}<FavourFaces spot={bar.spot} />{/if}
         </div>
     {/each}
 </div>

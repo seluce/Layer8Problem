@@ -5,6 +5,7 @@ import { PLAYER_CHAR, charDisplayName } from './chars.js';
 import { findEventById, itemNameValue, renderRecipe } from './recipe.js';
 import { drawIndex } from './draw_bag.js';
 import { GALA_HUB } from './engine_stage.js';
+import { idOf, pressed } from './favours.js';
 
 /**
  * One coloured sentence for the morning screen's status line.
@@ -546,7 +547,7 @@ export const events = {
     },
 
     applyPassiveItems: function(charName) {
-        if (!charName) return;
+        if (!charName || this.itemsShut?.()) return;
         for (const entry of this.state.inventory) {
             const p = DB.items[entry.id]?.passive;
             if (!p || p.onChar !== charName) continue;
@@ -602,22 +603,32 @@ export const events = {
      */
     impactOf: function({ a, b }) {
         const diff = this.statMult(), lazy = 1 + this.state.fl / 200;
-        return {
+        // and what a colleague is doing for him or to him just now (8.1)
+        return pressed(this.state.isPartyMode ? null : this.state.favours, this.state.time, {
             a: a > 0 ? Math.ceil(a * diff) : a || 0,
             b: b > 0 ? Math.ceil(b * diff * lazy) : b || 0,
-        };
+        });
     },
 
-    applyReputation: function(rep) {
-        if (!rep) return false;
+    /**
+     * Moves what the colleagues think of him, and hands back what it moved for
+     * the card: [{ name, id, d, came }]. `src` names the answer behind it
+     * ({ i, path } to its caption); only with one can somebody owe him a
+     * favour for it or open an account (engine_favours.bookSympathy).
+     */
+    applyReputation: function(rep, src = null) {
+        if (!rep) return [];
+        const moves = [];
         for (const [charName, val] of Object.entries(rep)) {
             const current = this.state.reputation[charName] ?? 0;
-            this.state.reputation[charName] = Math.max(-100, Math.min(100, current + val));
+            const now = this.state.reputation[charName] = Math.max(-100, Math.min(100, current + val));
+            const came = this.bookSympathy?.(charName, val, src) ?? null;
+            if (now !== current || came) moves.push({ name: charName, id: idOf(charName), d: now - current, came });
         }
         this.state.archive.repAt = Date.now();
         this.state.archive.repRun = this.state.runId;
         this.saveSystem();
-        return true;
+        return moves;
     },
 
     resolveEmail: function(opt, timeout = false) {
@@ -644,7 +655,7 @@ export const events = {
         // window keeps the narrator paused and the keyboard off the terminal.
 
         // What the outcome shows: the values that moved, as applied.
-        const outcome = { index: -1, expired: !opt, next: null, m: 0, tickets: 0, l: 0, a: 0, b: 0 };
+        const outcome = { index: -1, expired: !opt, next: null, m: 0, tickets: 0, l: 0, a: 0, b: 0, moves: [] };
 
         // Game logic. `message` is a RECIPE, not a sentence - see
         // engine/recipe.js. The mail on screen and the index of the option
@@ -724,7 +735,7 @@ export const events = {
             outcome.tickets = this.state.tickets - ticketsBefore;
 
             // 3. REPUTATION LOGIC (opt.rep)
-            this.applyReputation(opt.rep);
+            outcome.moves = this.applyReputation(opt.rep, optRef('t')?.ref);
 
             // 4. TEXT LOGIC (opt.r)
             if (opt.r) {
@@ -1318,11 +1329,15 @@ export const events = {
          *            folder - a 404 every time.
          */
         if (term.mode === 'result') {
+            // A favour's card has no recording (engine_favours.showFavour).
+            if (term.result?.favour) return;
             if (term.result?.text?.ref) this.narrate(renderRecipe(term.result.text));
             return;
         }
 
         if (term.mode !== 'event') return;
+
+        if (this.repaintDeskScene?.()) return;
 
         const ev = findEventById(DB, this.state.currentEventId);
         if (!ev) return;
@@ -1409,7 +1424,13 @@ export const events = {
     // Routes a chosen option to whatever handles it.
     chooseOption: function(opt, index = -1) {
         const ev = this.state.terminal.event ?? {};
-        const located = index > -1 && !!this.state.currentEventId;
+        // The cupboard and an open account are scenes of the desk, not of the
+        // pools: nobody counts their doors (engine_favours.showDeskScene).
+        const desk = ev.type === 'bill' || ev.type === 'favour';
+        const located = index > -1 && !!this.state.currentEventId && !desk;
+        // What was said, for whoever remembers it tomorrow (resolveTerminal).
+        this._said = located ? { i: this.state.currentEventId,
+            path: [...(ev.isChain ? ['nodes', this.state.currentChainNode] : []), 'opts', index, 't'] } : null;
         // Which door was taken, for the draw's second stage. terminal.event
         // carries the options actually on screen, a chain node's as much as
         // a plain event's, so one line covers both.
@@ -1514,6 +1535,7 @@ export const events = {
             this.state.tickets += Math.max(0, Math.floor(capped / 30) - oldChunk);
         }
         this.state.time += minutes;
+        this.favourArrives?.();
         this.checkLeetMoment(before);
     },
 
@@ -1540,6 +1562,9 @@ export const events = {
         const rem  = opt.rem  || null;
         const next = opt.next || null;
         const repData = opt.rep || null;
+        // Without an option behind it an emergency's clock ran out.
+        const said = this._said ?? (this.state.currentEventId ? { i: this.state.currentEventId, path: null } : null);
+        this._said = null;
 
         // Numeric fallbacks: data files omit values that are zero.
         const m = typeof opt.m === 'number' ? opt.m : 0;
@@ -1639,6 +1664,10 @@ export const events = {
             this.state.tickets = Math.max(0, this.state.tickets - 1);
         }
 
+        // What the answer comes to is read off the clock it was given at: a
+        // colleague's hour begins and ends by it (engine/favours.js pressed).
+        const { a: finalA, b: finalB } = this.impactOf({ a, b });
+
         this.advanceClock(m, type !== 'meeting');
 
         // Lunch check, with a window rather than an open-ended threshold.
@@ -1671,10 +1700,12 @@ export const events = {
         }
 
         // --- DIFFICULTY AND LAZINESS LOGIC ---
-        const { a: finalA, b: finalB } = this.impactOf({ a, b });
+        const was = { al: this.state.al, cr: this.state.cr };
         this.addStat('fl', l);
         this.addStat('al', finalA);
         this.addStat('cr', finalB);
+        // What Frau Elster could take back: what really came on top.
+        const undo = { a: Math.max(0, this.state.al - was.al), b: Math.max(0, this.state.cr - was.cr) };
 
         // --- Floating Text ---
         if (l !== 0) this.showFloatingText('val-fl', l);
@@ -1689,7 +1720,7 @@ export const events = {
         // --- REPUTATION LOGIC  ---
         // repData arrives as the object straight from the data file. It used to
         // travel through an HTML attribute and be JSON-parsed back out here.
-        if (repData && typeof repData === 'object') this.applyReputation(repData);
+        const moves = repData && typeof repData === 'object' ? this.applyReputation(repData, said) : [];
 
         // Set the story flag (day-stamped in week mode, see setStoryFlag)
         if (next && next !== "") {
@@ -1718,7 +1749,12 @@ export const events = {
         
         this.log(recipe ?? { msg: String(res ?? '') });
         if (doorFound) this.log(doorFound, "text-sky-400");
+        const saves = `${this.state.rageWarningReceived}${this.state.chefWarningReceived}`;
         this.updateUI();
+        // The last straw cannot be cancelled: a valve has gone off for it, or
+        // the day is over.
+        const voidable = undo.a + undo.b > 0 && !this.state.pendingEnd
+            && saves === `${this.state.rageWarningReceived}${this.state.chefWarningReceived}`;
 
         // Render the UI
         // The key travels, not the word - see setTerminalResult. Which also
@@ -1763,7 +1799,8 @@ export const events = {
         this.setTerminalResult(recipe ?? { msg: String(res ?? '') },
                                m, l, finalA, finalB, btnAction, btnKey, btnColor,
                                this.state.tickets - ticketsBefore,
-                               recipe?.k ? null : res);
+                               recipe?.k ? null : res,
+                               { moves, undo: voidable ? undo : null });
     },
 
     // async: lunch is its own pool and loads on demand like the others.
@@ -2136,6 +2173,7 @@ export const events = {
         // read BEFORE endWeek(), which empties the week - finishWeek() takes the
         // same two along, and the gala must not be the poorer of the two paths.
         let balance = null, isWeek = false, weekMode = null, weekDay = null;
+        const friends = this.keepFavours?.() ?? null;
         if (this.state.week.active) {
             isWeek = true;
             weekMode = this.WEEK_DIFFS[this.state.week.level].key;
@@ -2166,7 +2204,8 @@ export const events = {
             // "Arbeitstag Nr." above a week that was survived.
             isWeek,
             weekMode,
-            weekDay
+            weekDay,
+            friends
         };
         // The week's film (8.1), whose cast stands in the hall. The band of the
         // evening makes room for it. A day before a gala has none: its film
@@ -2343,7 +2382,8 @@ export const events = {
         this.recordStatPoint();
         
         // --- REPUTATION HANDLING FOR THE PHONE ---
-        this.applyReputation(res.rep);
+        const moves = this.applyReputation(res.rep, evNow?.id && fromNode && index > -1
+            ? { i: evNow.id, path: ['nodes', fromNode, 'opts', index, 't'] } : null);
         
         // --- SET THE STORY FLAG ---
         if (res.next && res.next !== "") {
@@ -2368,7 +2408,7 @@ export const events = {
                 if (loadingId) this.removePhoneMessage(loadingId);
 
                 // System message, centred and grey
-                this.addPhoneMessage({ side: 'system',
+                this.addPhoneMessage({ side: 'system', moves,
                                        text: { ref: { i: ev.id, path: ['results', nextId, 'txt'] } } });
 
                 if (this.state.phoneReadTimer) clearTimeout(this.state.phoneReadTimer);

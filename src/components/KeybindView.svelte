@@ -37,7 +37,9 @@
             { action: 'actCoffee', label: 'keybind.actCoffee' },
             { action: 'actQuest',  label: 'keybind.actQuest' },
             { action: 'actServer', label: 'keybind.actServer' },
-            { action: 'actCall',   label: 'keybind.actCall' }
+            { action: 'actCall',   label: 'keybind.actCall' },
+            // i18n-uses: keybind.favour, keybind.favour.hint
+            { action: 'favour',    label: 'keybind.favour', hint: 'keybind.favour.hint' }
         ] },
         { id: 'answers', title: 'keybind.group.answers', rows: [
             // Where each answer sits is a hint line, not part of the label. In

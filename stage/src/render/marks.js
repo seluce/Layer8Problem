@@ -349,7 +349,26 @@ export function yogJacket(hl, ht, x, U, t, c) { jacket(hl, ht, x, U); put(x + 4,
 // diagonalen Streifen - exakt das Modell, das Dr. Wichtig trägt', so it is his
 // blue (art/sprites.js PAL.wichtig T) over Müller's grey one, column for column
 export function tie(hl, ht, x, U) { put(x + 2, U - 20, 1, 5, '#1f3566'); put(x + 2, U - 19, 1, 1, '#4a6aa8'); put(x + 2, U - 17, 1, 1, '#4a6aa8'); }
-export const WEARS = { tie, limp, swollen, headphones, plaster, stain, coffeeStain, dusty, soaked, ink, tonerRims, scarf, polar, tonerFace, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin, sweaty, stiff, keyprint, armCut, armWrap, fingerWrap, grease, torn, yogJacket, bent };
+// Chantal's unicorn blanket round his shoulders (data_favours chantal): pink,
+// a lighter hem, and the unicorn on it with its yellow horn
+export function unicorn(hl, ht, x, U, t, c) {
+  // from the shoulders, or from under the chin where the head hangs lower
+  const top = Math.max(U - 20, ht + 13), low = U - (c?.sit ? 6 : 2), h = low - top;
+  if (h < 6) return;
+  put(x - 8, top, 13, h, INK); put(x - 7, top + 1, 11, h - 2, '#f0a8cc'); put(x - 7, top + 1, 2, h - 2, '#f7c6df'); put(x - 7, low - 3, 11, 2, '#fbe3f0');
+  put(x + 5, top, 3, 5, INK); put(x + 4, top + 1, 3, 3, '#f0a8cc');
+  // the unicorn: its body, the neck and the head, two legs, and the horn
+  const u = low - 9;
+  put(x - 5, u + 1, 5, 2, '#ffffff'); put(x - 1, u - 1, 2, 3, '#ffffff'); put(x + 1, u - 1, 1, 1, '#ffffff'); put(x - 5, u + 3, 1, 2, '#ffffff'); put(x - 2, u + 3, 1, 2, '#ffffff'); put(x + 1, u - 3, 1, 2, '#f2c230');
+}
+// Markus on his way to a customer already, in his camel-hair coat
+export function overcoat(hl, ht, x, U) {
+  const C = '#b58a56', D = '#8f6a3e';
+  put(x - 6, U - 20, 12, 21, INK); put(x - 5, U - 19, 10, 19, C); put(x - 5, U - 19, 2, 19, '#c79d69');
+  put(x + 1, U - 19, 3, 5, '#f4f4ef'); put(x + 2, U - 18, 1, 4, '#c0392b'); put(x, U - 19, 1, 6, D); put(x + 4, U - 19, 1, 6, D);
+  put(x + 2, U - 14, 1, 14, D); put(x + 3, U - 11, 1, 1, INK); put(x + 3, U - 7, 1, 1, INK); put(x - 3, U - 8, 3, 1, D);
+}
+export const WEARS = { unicorn, overcoat, tie, limp, swollen, headphones, plaster, stain, coffeeStain, dusty, soaked, ink, tonerRims, scarf, polar, tonerFace, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin, sweaty, stiff, keyprint, armCut, armWrap, fingerWrap, grease, torn, yogJacket, bent };
 /** What changes how a person walks rather than how they look (art/figures.js, sim/loop.js). */
 export const GAITS = { stiff: 'stiff', limp: 'stiff', bent: 'bent' };
 

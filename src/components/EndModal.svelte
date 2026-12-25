@@ -24,6 +24,7 @@
     import { engine } from '../engine.js';
     import DayChart from './DayChart.svelte';
     import DayReport from './DayReport.svelte';
+    import EndFriends from './EndFriends.svelte';
     import DiaryEntry from './DiaryEntry.svelte';
     import DayLog from './DayLog.svelte';
     import PartyReport from './PartyReport.svelte';
@@ -185,6 +186,7 @@
         {#if isFinal}
             <DayReport cause={modal.cause}
                        week={modal.isWeek ? { mode: modal.weekMode, day: modal.weekDay } : null} />
+            <EndFriends friends={modal.friends} />
         {/if}
 
         <!-- What the run was worth on the leaderboard (desktop only:

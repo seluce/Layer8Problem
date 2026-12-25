@@ -432,7 +432,8 @@ export const ui = {
     // EventView uses inside, so the panel and its contents read as one thing.
     TERMINAL_ACCENTS: {
         calls: '#3b82f6', boss: '#ef4444', rep: '#eab308', sidequest: '#a855f7',
-        server: '#10b981', coffee: '#f59e0b', party: '#ec4899', lunch: '#14b8a6'
+        server: '#10b981', coffee: '#f59e0b', party: '#ec4899', lunch: '#14b8a6',
+        bill: '#ef4444', favour: '#eab308'
     },
 
     /**
@@ -530,6 +531,7 @@ export const ui = {
         this.showTerminal();
         // And the one place the pixel stage learns that the player went on.
         this.stageFollow?.(extra?.mode);
+        this.state.favourTip = null;
         this.narrate(extra?.speak ?? null, extra?.kind ?? (extra?.mode === 'morning' ? 'morning' : 'events'));
     },
 
@@ -588,10 +590,10 @@ export const ui = {
     // Left out where the line comes from the dictionary rather than from the
     // tree: an interface string has no recording, and asking for one would be
     // a request for a file that was never made.
-    setTerminalResult: function(text, m, l, a, b, action, buttonKey, buttonColor, tickets = 0, speak = null) {
+    setTerminalResult: function(text, m, l, a, b, action, buttonKey, buttonColor, tickets = 0, speak = null, { moves = [], undo = null } = {}) {
         this._setTerminal(this.EVENT_CLASS, {
             mode: 'result',
-            result: { text, m, l, a, b, action, buttonKey, buttonColor, tickets },
+            result: { text, m, l, a, b, action, buttonKey, buttonColor, tickets, moves, undo },
             speak
         });
     },
@@ -1065,7 +1067,10 @@ export const ui = {
             // whatever language is running - and neither depends on state the
             // ending has already cleared.
             balance: end.balance ?? null,
-            party: end.party ?? null
+            party: end.party ?? null,
+            // who helped him and who settled an account, by id: here, and in
+            // the credits of the film this window can play again
+            friends: end.friends ?? null
         };
         const overlay = document.getElementById('modal-overlay');
         this.showOverlay(overlay);

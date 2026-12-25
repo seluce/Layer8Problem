@@ -121,7 +121,12 @@ What it finds — throughout, things that fail **quietly** at runtime:
   player word for word, at 0 errors and 0 warnings
 - **the credits of the week's film** (8.1, section 12e): an unknown event
   under `seen`, an unknown figure, a week's ending without its closing line,
-  a line too long for the picture. The film would show nothing, or a hole
+  a colleague without the line for having helped or for having settled an
+  account, a line too long for the picture. The film would show nothing, or a
+  hole
+- **the favours** (8.1, section 12f): what stands in braces in
+  `data_favours.js` has to be what the engine fills in at that place, and
+  nothing that it fills in may be missing
 
 **Introduced a new field? Then add it here** (`EVENT_KEYS`, `OPT_KEYS`,
 `USE_FIELDS`, `PASSIVE_FIELDS`), otherwise it is an error.
@@ -267,7 +272,19 @@ Experiment switches (defaults = the current state):
 --valves=25,40,50 valve reset values per difficulty
 --decay=1         radar drops by N every 30 minutes
 --normmult=…      multiplier for Normal
+--nofavours       nobody owes him anything and nobody settles a score (8.1)
+--norivals        a redeemed favour annoys nobody
+--noalong         no second colleague comes along
+--only=kevin,…    only these colleagues take part
+--strat=sensible,…  only these players
+--nocarry         every day begins without what the last one left open
 ```
+
+**Favours and open accounts** follow `src/engine/favours.js` itself, imported,
+and what the engine does around it is copied in `tools/favour-bot.mjs`, which
+both simulators share: when a favour is redeemed, what each one changes, how a
+bill is paid. The line under each cell counts favours earned, used, used with a
+friend and lost, and accounts opened, settled, averted and suffered.
 
 **`--music` — what the house band hears.** At every scene the terminal shows
 it asks the music engine's own functions (`nextMood`, `housePool`, `pressure`
@@ -318,6 +335,10 @@ Switches:
 --contscale=1.0    scaling of the daily quotas
 --nocontingent     quotas off entirely
 --idlem/--idlel/--idlea   vector of the idle click
+--career=N         play N weeks first, so the colleagues have an opinion
+--level=2          one level of recovery only
+--open3            three open favours on every level
+--nofavours --norivals --noalong --only= --strat=   as in the day simulator
 ```
 
 **Two mirror contracts** that can drift apart and must not: `MAXC` has to match

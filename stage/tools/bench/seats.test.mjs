@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { fakeContext } from './canvas.mjs';
+import { favourEvents } from './favours.mjs';
 
 const SHARE = process.argv.find(x => x.startsWith('--share='))?.slice(8).split('/').map(Number);
 const SURVEY = process.argv.includes('--survey');
@@ -52,6 +53,7 @@ const GAME = new URL('../../../src/', import.meta.url);
 const { POOL_NAMES } = await import(new URL('data.js', GAME));
 const events = new Map();
 for (const pool of POOL_NAMES) for (const e of [(await import(new URL(`data/de/data_${pool}.js`, GAME)))[pool]].flat()) if (e?.id) events.set(e.id, { pool, e });
+for (const [id, row] of await favourEvents('de')) events.set(id, row);
 
 // ---------- what carries a person ----------
 // A chair is drawn at its x with the seat from 7 before it to 4 after (mirrored
@@ -77,7 +79,7 @@ export function seatsOn(f) {
   return out;
 }
 // what a scene brings that a person may sit on, by its picture or effect
-export const SIT_ON = new Set(['box', 'boxes', 'carton', 'cartons', 'couch', 'stool', 'seat', 'crate', 'bucketup', 'serverpile', 'pallet', 'sofa', 'massage']);
+export const SIT_ON = new Set(['box', 'boxes', 'carton', 'cartons', 'couch', 'stool', 'seat', 'crate', 'bucketup', 'serverpile', 'pallet', 'sofa', 'massage', 'woodchair', 'leatherchair']);
 // a sitting figure's thighs begin this far above its feet (sim/places.js BENCH)
 const THIGHS = 11;
 /** Where a pile of `boxes` (art/effects.js) has its top: 17 a box, `high` at most. */

@@ -21,6 +21,8 @@ export const GOLF_CAR = { since: null };
 export const GOLF_DRIVE = { lamps: 1.1, pull: 62, top: 105, lane: VAN.y - PLACES.parkingCeo.y, turn: 70 };
 
 export const setOff = () => { GOLF_CAR.since = clock; };
+/** He drove off in a scene (sim/favours.js): the car is out of the picture. */
+export const sentOff = () => { GOLF_CAR.since = clock - 60; };
 export const resetGolfCar = () => { GOLF_CAR.since = null; };
 /** Every step of the lives: he is in the house again, so the car is too. */
 export function tickGolfCar() {

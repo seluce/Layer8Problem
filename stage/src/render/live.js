@@ -382,6 +382,8 @@ export function drawLive(t) {
   items.push(...(hooks.pokeItems?.('og2', t) ?? []));
   // and what flies off an item of the backpack in his hands (render/items.js)
   items.push(...(hooks.itemItems?.('og2', t) ?? []));
+  // the boss's chair and Egon's stickers (render/favours.js), in the game alone
+  items.push(...(hooks.favourItems?.() ?? []));
   // the secret dog looking out from under Müller's desk (render/animals.js)
   items.push(...dogPeekItems(t));
   items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());

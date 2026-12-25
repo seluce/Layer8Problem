@@ -1,5 +1,6 @@
 import { KEYS } from './keys.js';
 import { SvelteSet } from 'svelte/reactivity';
+import { freshFavours } from './favours.js';
 
 /**
  * Everything that belongs to a single workday.
@@ -106,6 +107,9 @@ export function freshDay(mult = 1.0) {
         // hangs there again after a reload (engine_stage.js). Nothing in the
         // game reads it. An older save has none.
         answers: {},
+        // Who owes him a favour, who has an account open and what of it is
+        // going on today (8.1): engine/favours.js, engine_favours.js.
+        favours: freshFavours(),
         achievements: [],
         // Ids of the achievements earned today. Resolved to words only when
         // the end screen renders, so a saved day carries no language.
@@ -418,6 +422,12 @@ export function freshArchive() {
         // notebook under the portraits counts them (8.0). See
         // engine_stage.stageObserved() and stage/src/sim/lives.js.
         observed: [],
+        // What the last day of the day mode left open between him and the
+        // colleagues, and the last entry in everybody's file; `at` is when it
+        // was written. See engine_favours.keepFavours().
+        desk: { at: 0, owed: [], sore: [], bill: null, book: {} },
+        // Whose favour this career has redeemed (ach_favours).
+        favoursUsed: [],
         // Per compendium entry: how many notes had been read the last time it
         // was opened. An entry counts as unread again once it has more than
         // that, so a later note re-flags an entry that was already seen.
@@ -499,7 +509,7 @@ export function mergeNarrationKinds(saved) {
 export const DEFAULT_KEYBINDS = Object.freeze({
     actCoffee: 'q', actQuest: 'w', actServer: 'e', actCall: 'r',
     opt1: '1', opt2: '2', opt3: '3', confirm: 'Space',
-    readAloud: 'v', radio: 'f'
+    readAloud: 'v', radio: 'f', favour: 'g'
 });
 
 /**
@@ -733,6 +743,8 @@ export const state = $state({
     stageHome: null,
     stageWatching: null,
     stageScene: null,
+    // whose face beside the displays has its card open (favour_view.js)
+    favourTip: null,
     // the morning's mood, drawn while Müller is still on his way (comingMood)
     nextMoodId: null,
     // the four things to press still say what they are (StageSigns)

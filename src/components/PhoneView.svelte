@@ -14,6 +14,7 @@
 
     import { t, tf, tree } from '../i18n/i18n.svelte.js';
     import { renderRecipe } from '../engine/recipe.js';
+    import ResultPills from './ResultPills.svelte';
     const phone = $derived(state.phone);
 
     /*
@@ -128,10 +129,11 @@
                         </div>
                     </div>
                 {:else if msg.side === 'system'}
-                    <div class="w-full flex justify-center my-4 fade-in">
+                    <div class="w-full flex flex-col items-center gap-2 my-4 fade-in">
                         <div class="bg-slate-800/80 text-slate-400 px-3 py-1 rounded-full text-xs border border-slate-700 shadow-inner text-center max-w-[90%]">
                             {text(msg)}
                         </div>
+                        {#if msg.moves?.length}<div class="flex flex-wrap justify-center gap-1.5"><ResultPills moves={msg.moves} /></div>{/if}
                     </div>
                 {:else if msg.side === 'error'}
                     <div class="text-center text-xs text-red-500 my-2">{text(msg)}</div>

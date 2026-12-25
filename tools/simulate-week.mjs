@@ -61,6 +61,8 @@
  *   --nocontingent  disable daily pool contingents (starvation experiment)
  */
 import { DB, ensure, loadCore, currentLanguage } from '../src/data.js';
+import { OPEN_MAX, freshFavours, overnight, pressed } from '../src/engine/favours.js';
+import { favourBot } from './favour-bot.mjs';
 
 // The count is read from the arguments that are NOT flags. Straight
 // process.argv[2] would parse `--lang=en` as the week count and run NaN weeks.
@@ -78,7 +80,7 @@ if (lang !== 'de' && lang !== 'en') {
 // current when it runs, so loading first and switching after leaves German
 // pools on DB under an English label.
 await loadCore(lang);
-await ensure('coffee', 'server', 'calls', 'sidequests', 'emails', 'bossfights', 'lunch');
+await ensure('coffee', 'server', 'calls', 'sidequests', 'emails', 'bossfights', 'lunch', 'reputation');
 
 // loadCore falls back to German when a tree cannot be read. Without this an
 // English run would quietly report German numbers — and matching numbers are
@@ -100,6 +102,9 @@ const RSCALE    = ARG('rscale', 1.0);
 const MEET      = ARG('meeting', 50);
 const CONTSCALE = ARG('contscale', 1.0);
 const NO_CONT   = process.argv.includes('--nocontingent');
+const CAREER    = ARG('career', 0);
+const ONLY      = process.argv.find(a => a.startsWith('--only='))?.slice(7).split(',') ?? null;
+const LEVEL     = ARG('level', 0), STRAT = process.argv.find(a => a.startsWith('--strat='))?.slice(8).split(',') ?? null;
 // Overnight ticket relief. Finding from the first runs: the ticket economy
 // never nets to zero within a day (+17 accrual ticks vs ~12 possible calls),
 // so a raw 1:1 carry is mathematically lethal by Tuesday.
@@ -192,7 +197,9 @@ function consume(s, id) {
 }
 
 function unlocked(opts, s) {
+    const shut = favours.shut(s);                           // Egon is taking stock
     return opts.filter(o => {
+        if (shut && (o.req || o.rem)) return false;
         if (o.req && !s.inv.has(o.req)) return false;
         if (o.rem && !s.inv.has(o.rem)) return false;
         if (o.checkPool) return false;                      // party special cases
@@ -201,6 +208,14 @@ function unlocked(opts, s) {
 }
 
 const lazyMult = (s) => 1 + s.fl / 200;
+
+// ---------- favours and open accounts (rules: src/engine/favours.js) ----------
+const favours = favourBot({
+    grant, have: (s) => [...s.inv.keys()], lose: consume,
+    off: process.argv.includes('--nofavours'), rivals: !process.argv.includes('--norivals'),
+    along: !process.argv.includes('--noalong'), only: ONLY, tally: {}
+});
+if (process.argv.includes('--open3')) Object.assign(OPEN_MAX, { 1: 3, 2: 3, 3: 3 });
 
 // ---------- danger score & strategies (same weights as the day simulator) ----------
 function danger(o, s) {
@@ -263,13 +278,16 @@ function apply(s, o, poolType) {
         const capped = Math.min(s.time + m, SHIFT_END);
         s.tickets += Math.max(0, Math.floor(capped / 30) - oldChunk);
     }
+    const { a: aEff, b: bEff } = pressed(s.f, s.time, {
+        a: a > 0 ? Math.ceil(a * s.mult) : a, b: b > 0 ? Math.ceil(b * s.mult * lazyMult(s)) : b
+    });
     s.time += m;
 
-    const lazy = lazyMult(s);
     s.fl += l;
-    s.al += a > 0 ? Math.ceil(a * s.mult) : a;
-    s.cr += b > 0 ? Math.ceil(b * s.mult * lazy) : b;
+    s.al += aEff;
+    s.cr += bEff;
     clampStats(s);
+    favours.answer(s, o.rep, s.tier);
 
     if (o.next) s.flags.set(o.next, s.dayIndex);
     if (o.loot) grant(s, o.loot);
@@ -340,6 +358,18 @@ function night(s, cfg, nightIndex) {
     s.carriedTickets.push(s.tickets);
 }
 
+/** engine_events.encounterEligible: both gates, where both are written. */
+function encounterOpen(e, s) {
+    if (e.reqStory && !(s.flags.has(e.reqStory) && !(e.blockStory && s.flags.has(e.blockStory))
+        && (e.reqStoryAge == null || s.dayIndex - s.flags.get(e.reqStory) >= e.reqStoryAge)
+        && (e.reqWeekDayMin == null || s.dayIndex >= e.reqWeekDayMin))) return false;
+    for (const [who, at] of Object.entries(e.reqRep ?? {})) {
+        const v = s.rep[who] ?? 0;
+        if (at > 0 ? v < at : v > at) return false;
+    }
+    return !!(e.reqStory || e.reqRep);
+}
+
 // ---------- one workday inside the week ----------
 function playWeekDay(s, cfg, strat, dayIndex) {
     const pick = (opts, st) => STRATEGIES[strat](opts, st) ?? opts[0];
@@ -360,9 +390,12 @@ function playWeekDay(s, cfg, strat, dayIndex) {
     }
 
     let end = morning(s, cfg);
+    if (!end) { favours.morning(s); clampStats(s); end = checkEnd(s); }
     if (end) { s.morningDeath = true; return end; }
 
     while (true) {
+        favours.idle(s, s.tier, dayIndex === 5);
+        clampStats(s);
         const action = actionFor(strat, s);
 
         // Boss chance from 9:00 onwards (weekly usedIDs may thin the pool out)
@@ -370,6 +403,17 @@ function playWeekDay(s, cfg, strat, dayIndex) {
         if (s.time > 540 && Math.random() < 0.05) {
             const bp = DB.bossfights.filter(e => !s.used.has(e.id));
             if (bp.length) { ev = rnd(bp); poolType = 'boss'; }
+        }
+
+        // A colleague gets in the way (engine_events.trigger, 10%): the only
+        // events that ask how somebody feels about Müller.
+        if (!ev && Math.random() < 0.10) {
+            const ok = DB.reputation.filter(e => !s.used.has(e.id) && encounterOpen(e, s));
+            if (ok.length) {
+                const st = ok.filter(e => e.reqStory), ba = ok.filter(e => !e.reqStory);
+                ev = st.length && Math.random() < FOLLOWUP_BY_DAY[s.dayIndex - 1] ? rnd(st) : ba.length ? rnd(ba) : rnd(ok);
+                poolType = 'rep'; s.met++;
+            }
         }
 
         if (!ev) {
@@ -416,7 +460,21 @@ function playWeekDay(s, cfg, strat, dayIndex) {
         if (ev.nodes) playNodes(s, ev, pick);
         else if (ev.opts?.length) {
             const av = unlocked(ev.opts, s);
-            apply(s, pick(av.length ? av : ev.opts, s), poolType);
+            let o = pick(av.length ? av : ev.opts, s);
+            // Egon has it with him: the answer without its item
+            if (favours.usable(s, 'egon')) {
+                const q = pickReason(ev.opts.map(x => x.req || x.rem ? { ...x, req: undefined, rem: undefined } : x), s);
+                if (danger(o, s) - danger(q, s) >= (poolType === 'boss' ? 5 : 12)) { o = q; favours.use(s, 'egon', s.tier); }
+            }
+            const was = { al: s.al, cr: s.cr };
+            apply(s, o, poolType);
+            // Frau Elster cancels it - unless it was already the last straw
+            const cost = Math.max(0, s.al - was.al) + Math.max(0, s.cr - was.cr);
+            if (cost >= (s.time > 14 * 60 ? 13 : 22) && s.al < 100 && s.cr < 100 && favours.usable(s, 'elster')) {
+                s.al = Math.min(s.al, was.al); s.cr = Math.min(s.cr, was.cr);
+                favours.use(s, 'elster', s.tier);
+            }
+            clampStats(s);
         }
 
         end = checkEnd(s);
@@ -482,8 +540,9 @@ function playWeekDay(s, cfg, strat, dayIndex) {
 }
 
 // ---------- one full week ----------
-function playWeek(cfg, strat) {
+function playWeek(cfg, strat, rep = {}) {
     const s = {
+        rep: { ...rep }, f: freshFavours(), tier: cfg.tier, met: 0,
         valveReset: cfg.valveReset, exCap: cfg.exStart + 2,
         fl: 0, al: cfg.startAl, cr: 0, tickets: cfg.startTickets,
         excusesLeft: cfg.exStart,
@@ -500,7 +559,7 @@ function playWeek(cfg, strat) {
         const end = playWeekDay(s, cfg, strat, day);
         if (end !== 'WIN') return { ...summarize(s), outcome: end, failDay: day };
         if (s.al >= 85) s.disasterEvening = true;
-        if (day < 5) night(s, cfg, day);
+        if (day < 5) { night(s, cfg, day); s.f = overnight(s.f); }
     }
     return { ...summarize(s), outcome: 'WIN', failDay: 0 };
 }
@@ -513,7 +572,7 @@ function summarize(s) {
         carriedAvg: s.carriedTickets.length
             ? s.carriedTickets.reduce((a, b) => a + b, 0) / s.carriedTickets.length : 0,
         lazyFr: s.dayIndex === 5 ? 1 + s.fl / 200 : null,
-        disasterEvening: s.disasterEvening,
+        disasterEvening: s.disasterEvening, rep: s.rep, met: s.met,
     };
 }
 
@@ -524,16 +583,25 @@ console.log(`Week simulation (${lang}): ${WEEKS} weeks per cell | wear=${WEAR}pp
 
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 for (const cfg of WDIFFS) {
+    if (LEVEL && cfg.tier !== LEVEL) continue;
     console.log(`=== ${cfg.name} (Basis x${cfg.base}, Fr x${(cfg.base + RAMP * 4).toFixed(2)}) ===`);
-    for (const strat of Object.keys(STRATEGIES)) {
+    for (const strat of STRAT ?? Object.keys(STRATEGIES)) {
         const R = { WIN: 0, RAGE: 0, TICKETS: 0, FIRED: 0 };
         const byDay = [0, 0, 0, 0, 0];
+        const sum = {}; let met = 0;
         let morningDeaths = 0, poolEmpty = 0, starve = 0, events = 0, mails = 0,
             exSpent = 0, wasted = 0, carried = 0, carriedN = 0,
             lazySum = 0, lazyN = 0,
             disWeeks = 0, disWins = 0, bestDaySum = 0;
         for (let i = 0; i < WEEKS; i++) {
-            const w = playWeek(cfg, strat);
+            let rep = {};
+            for (let k = 0; k < CAREER; k++) rep = playWeek(cfg, strat, rep).rep;
+            if (i === 0) for (const k of Object.keys(favours.tally)) delete favours.tally[k];
+            const before = CAREER ? { ...favours.tally } : null;
+            const w = playWeek(cfg, strat, rep);
+            for (const k of Object.keys(favours.tally)) sum[k] = (sum[k] ?? 0) + favours.tally[k] - (before?.[k] ?? 0);
+            if (!CAREER) for (const k of Object.keys(favours.tally)) delete favours.tally[k];
+            met += w.met;
             R[w.outcome]++;
             if (w.failDay) byDay[w.failDay - 1]++;
             bestDaySum += w.failDay ? w.failDay - 1 : 5;
@@ -555,6 +623,9 @@ for (const cfg of WDIFFS) {
             `avg excuses ${(exSpent / WEEKS).toFixed(1)} (wasted ${(wasted / WEEKS).toFixed(1)}) | ` +
             `lazy Fri x${lazyN ? (lazySum / lazyN).toFixed(2) : '-'} | mails ${(mails / WEEKS).toFixed(1)}/wk | idle ${(starve / WEEKS).toFixed(1)}/wk | ` +
             `pool empty before Fri ${(100 * poolEmpty / WEEKS).toFixed(1)}% | win after a crisis evening ${disWeeks ? (100 * disWins / disWeeks).toFixed(0) : '-'}% (n=${disWeeks})`);
+        const per = (k) => ((sum[k] ?? 0) / WEEKS).toFixed(1);
+        console.log(`  ${''.padEnd(12)} favours earned ${per('owes')} used ${per('used')} (with a friend ${per('along')}) lost ${per('lost')} | accounts opened ${per('sore')} ` +
+            `settled ${per('settled')} averted ${per('averted')} suffered ${per('billed')} | encounters ${(met / WEEKS).toFixed(1)}`);
     }
     console.log('');
 }

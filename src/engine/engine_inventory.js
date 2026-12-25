@@ -59,6 +59,9 @@ export const inventory = {
         const item = DB.items[id];
         const use = item?.use;
 
+        // Egon is taking stock (8.1): nothing leaves the backpack until then.
+        if (this.itemsShut?.()) { this.log(this.itemsShutLine(), 'text-red-400'); return; }
+
         // Cooldown check BEFORE the modal. Each item carries its own clock,
         // so a cooling stress ball does not lock the voodoo doll.
         if (use?.cooldown) {

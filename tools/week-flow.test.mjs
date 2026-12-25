@@ -9186,6 +9186,8 @@ console.log('The pixel stage:');
             mail: (step, id, sender) => told.push(['mail', step, id, sender]),
             radio: (on, spot) => told.push(['radio', on, spot]),
             item: (id) => told.push(['item', id]),
+            help: (who, o) => told.push(['help', who, o]),
+            cross: (id) => told.push(['cross', id]),
         },
         playStage: (on) => told.push(['play', on]),
         stageMinute: () => minute,
@@ -9206,7 +9208,7 @@ console.log('The pixel stage:');
     const fresh = () => {
         resetState();
         told.length = 0;
-        Object.assign(stageRun, { mod: recording, loading: null, day: false, front: false, open: null, pick: null, answer: null });
+        Object.assign(stageRun, { mod: recording, loading: null, day: false, front: false, open: null, pick: null, answer: null, desk: null });
         state.stageEnabled = true; state.stageWatching = null; state.stageScene = null;
     };
 
@@ -9284,6 +9286,47 @@ console.log('The pixel stage:');
 
         engine.finishGame?.('survived');
         assert.ok(steps('endDay').length, 'the end of the day did not reach the stage');
+    });
+
+    await ok('A favour is a scene of its own, and stays one when the look changes', async () => {
+        await ensure('coffee');
+        const day = () => { fresh(); state.time = 600; state.morningMoodShown = true; engine.stageNewDay(); told.length = 0; };
+        const scenes = () => told.filter(c => ['event', 'help', 'cross'].includes(c[0]));
+        day();
+        engine.stageFavour('favour', 'kevin', { key: 'hook', cross: 'elster' });
+        assert.deepEqual(scenes(), [['event', 'open', 'favour_kevin', scenes()[0][3]], ['event', 'answer', 'favour_kevin', { result: 'hook' }], ['cross', 'elster']]);
+        assert.deepEqual([scenes()[0][3].pool, scenes()[0][3].char, state.stageScene.char], ['favour', 'Kevin', 'Kevin']);
+        assert.deepEqual(state.answers, {}, 'the day\'s film would look for a scene no pool has');
+        // the window is made narrow over the open scene, and wide again
+        state.activeEvent = true; state.currentEventId = null;
+        Object.assign(stageRun, { day: false, open: null }); told.length = 0;
+        engine.stageSync();
+        assert.deepEqual(scenes().map(c => [c[1], c[2]]), [['open', 'favour_kevin'], ['answer', 'favour_kevin']], 'back in the pixel look the scene is gone');
+        state.activeEvent = false;
+        engine.stageFollow('idle');
+        assert.deepEqual(steps('leap').at(-1), ['leap', 0, 'favour_kevin']);
+        assert.equal(stageRun.desk, null);
+        // with a friend another scene; an account opens first and is answered later, as one scene
+        told.length = 0;
+        engine.stageFavour('favour', 'kevin', { pal: 'chantal', key: 'duo' });
+        assert.equal(scenes()[0][2], 'favour_kevin_chantal');
+        engine.stageFollow('idle'); told.length = 0;
+        engine.stageFavour('bill', 'gabi'); engine.stageFavour('bill', 'gabi', { key: 'kevin' });
+        assert.deepEqual(scenes().map(c => c.slice(1, 3)), [['open', 'bill_gabi'], ['answer', 'bill_gabi']]);
+        engine.stageFollow('idle'); told.length = 0;
+        // Egon and Frau Elster come into the scene that is open, and into none that is not
+        engine.stageFavour('help', 'egon', { item: 'tape' });
+        assert.deepEqual(scenes(), [], 'he came to a scene nobody has open');
+        engine.stageOpen(DB.coffee[0], 'coffee');
+        engine.stageFavour('help', 'egon', { pal: 'elster', item: 'tape' });
+        assert.deepEqual(scenes().slice(1), [['help', 'egon', { pal: 'elster', item: 'tape', hook: false }]]);
+        assert.equal(stageRun.desk, null);
+        // and what lasts longer goes with the values, as the minutes it ends at
+        engine.stageFollow('idle');
+        Object.assign(state.favours, { calm: 660, watch: 720, shut: 840 });
+        engine.stageValues();
+        assert.deepEqual(steps('values').at(-1)[1].favours, { golf: 660, chair: 720, dots: 840 });
+        Object.assign(state.favours, { calm: 0, watch: 0, shut: 0 });
     });
 
     await ok('Which way the week\'s scenes went reaches the stage, with the days since', () => {
@@ -9720,10 +9763,12 @@ console.log('The pixel stage:');
         const { ambience } = await import('../src/engine/engine_ambience.js');
         const { end } = await weekOver('won');
         await onPage(async ({ run }) => {
-            Object.assign(state, { modal: { open: true, ...end } });
+            Object.assign(state, { modal: { open: true, ...end, friends: { helped: ['kevin', 'gabi'], hurt: ['chantal', 'gabi'] } } });
             engine.watchFilm(); run(FILM_AWAY_MS);
             const [, reel, tell] = steps('film').at(-1), hushed = []; const { muteFilmMusic } = engine; engine.muteFilmMusic = off => hushed.push(off);
             assert.equal(reel.days.length, 5, 'the button in the week\'s window shows a day');
+            assert.deepEqual(reel.week.cast.filter(c => c.helped).map(c => c.name), ['Kevin', 'Gabi'], 'who helped does not reach the picture');
+            assert.equal(reel.week.pages, 3, 'those who helped and those who settled an account have no page of their own');
             try {
                 tell({ kind: 'title' }); assert.equal(state.film.title, t('film.week'));
                 tell({ kind: 'scene', id: 'boss_printer_rage' });
@@ -9736,12 +9781,17 @@ console.log('The pixel stage:');
                 tell({ kind: 'cast', name: 'Gabi' });
                 assert.equal(hushed.at(-1), false); assert.equal(ambience.ambienceWanted.call(engine), false, 'the room is heard over the band');
                 assert.deepEqual([state.film.name, state.film.role, state.film.level, state.film.says], ['Gabi', DB.chars.find(c => c.name === 'Gabi').role, 'accomplice', tf('film.like', { level: t('team.level.accomplice') })]);
+                assert.deepEqual([state.film.deed, state.film.did], ['both', t('film.both')]);
+                for (const [name, deed, did] of [['Kevin', 'helped', 'film.helped'], ['Chantal', 'hurt', 'film.hurt'], ['Egon', null, 'film.cast'], [null, null, 'film.cast']]) { tell({ kind: 'cast', name }); assert.deepEqual([state.film.deed, state.film.did], [deed, t(did)], `over ${name}`); }
                 tell({ kind: 'cast', name: 'Chantal' }); assert.equal(state.film.level, 'hates'); assert.ok(state.film.says.includes(t('team.level.hates')) && !/[{}]/.test(state.film.says));
                 tell({ kind: 'cast', name: null });
                 assert.deepEqual([state.film.name, state.film.level, state.film.says], [t('film.player'), null, t('film.you')]);
                 tell({ kind: 'credits', page: 0 }); assert.equal(state.film.lines.length, 3);
                 assert.ok(state.film.lines.some(l => DB.credits.filter(c => c.slot === 'scene').some(c => c.who === l.who)), 'the credits know nothing of the week');
                 tell({ kind: 'credits', page: 1 });
+                const lineOf = (slot, whom) => DB.credits.find(c => c.slot === slot && c.whom === whom).who;
+                assert.deepEqual(state.film.lines.map(l => l.who), [lineOf('helped', 'kevin'), lineOf('helped', 'gabi'), lineOf('hurt', 'chantal')]);
+                tell({ kind: 'credits', page: 2 });
                 assert.ok(state.film.lines.some(l => /\b1[0-9]\b|\b[2-9]\b/.test(l.who)), 'the week has no number');
                 assert.equal(state.film.lines.at(-1).who, DB.credits.find(c => c.ends === 'won').who);
                 tell({ kind: 'halt' }); assert.deepEqual([state.film.title, state.film.text], [t('film.halt'), tf('film.haltDay', { day: dayName(4) })]);
@@ -9751,12 +9801,20 @@ console.log('The pixel stage:');
         // the same film twice reads the same, another week's takes others
         const page = (no, over = {}) => filmCredits(DB.credits, { ends: 'won', no, seen: [], figures: {}, ...over });
         assert.deepEqual(page(3), page(3)); assert.notDeepEqual(page(3), page(4));
-        for (let no = 0; no < 40; no++) for (const over of [{}, { ends: 'chef' }, { seen: DB.credits.flatMap(c => c.seen ?? []) }, { figures: { coffee: 9, mails: 9, tickets: 9, emergencies: 9 } }]) {
+        for (let no = 0; no < 40; no++) for (const over of [{}, { ends: 'chef' }, { seen: DB.credits.flatMap(c => c.seen ?? []) }, { figures: { coffee: 9, mails: 9, tickets: 9, emergencies: 9 } },
+            ...[[['egon'], []], [[], ['kevin']], [['egon', 'elster'], []], [['egon', 'kevin', 'gabi', 'markus'], ['chantal', 'wichtig']], [[], ['gabi', 'markus', 'elster', 'egon']]].flatMap(([helped, hurt]) => ['won', 'rage'].map(ends => ({ ends, friends: { helped, hurt } })))]) {
             const pages = page(no, over), lines = pages.flat();
             assert.ok(pages.every(p => p.length === 3), `a page with ${pages.map(p => p.length)} lines`);
             assert.equal(new Set(lines.map(l => l.part)).size, lines.length, 'one of them stands there twice');
             assert.ok(lines.every(l => !/[{}]|undefined|null/.test(l.part + l.who)), 'a line with a hole');
+            const { helped = [], hurt = [] } = over.friends ?? {}, theirs = DB.credits.filter(c => c.whom && lines.some(l => l.part === c.part));
+            assert.ok(theirs.every(c => (c.slot === 'helped' ? helped : hurt).includes(c.whom)), 'somebody is thanked who did nothing');
+            assert.equal(theirs.length, over.ends === 'rage' ? 1 : Math.min(3, helped.length + hurt.length), 'somebody who did something is left out');
+            if (hurt.length) assert.ok(theirs.some(c => c.slot === 'hurt'), 'whoever settled an account is not among them');
         }
+        // the window can play the film again, so it has to know them too
+        assert.match(srcOf('src/engine/engine_ui.js'), /friends: end\.friends \?\? null/);
+        assert.match(srcOf('src/components/EndModal.svelte'), /<EndFriends friends=\{modal\.friends\} \/>/);
     });
 
     await ok('While the film runs no key and no other tab reaches the game behind it', () => {
@@ -9793,7 +9851,7 @@ console.log('The pixel stage:');
     await ok('Every hook the bridge names is called where the game does that thing', () => {
         const ev = srcOf('src/engine/engine_events.js'), core = srcOf('src/engine/engine_core.js');
         const ui = srcOf('src/engine/engine_ui.js'), radio = srcOf('src/engine/engine_radio.js');
-        const inv = srcOf('src/engine/engine_inventory.js');
+        const inv = srcOf('src/engine/engine_inventory.js'), fav = srcOf('src/engine/engine_favours.js');
         const WHERE = [
             [inv, 'confirmUseItem', 'this.stageItem?.(id)'],
             [ev, 'triggerMorningMood', 'stageNewDay?.('],
@@ -9819,6 +9877,11 @@ console.log('The pixel stage:');
             [ui, '_setTerminal', 'stageFollow?.(extra?.mode)'],
             [ui, 'resetSettings', 'toggleStage(this.stageDefault(), false)'],
             [radio, 'radioSync', 'stageRadio?.('],
+            [fav, 'showFavour', 'stageFavour?.(...(scene ?? [kind, id, '],
+            [fav, 'openCupboard', "stageFavour?.('favour', 'markus', "],
+            [fav, 'chooseWithEgon', "stageFavour?.('help', 'egon', "],
+            [fav, 'voidResult', "stageFavour?.('help', 'elster', "],
+            [fav, 'openBill', "stageFavour?.('bill', bill.who)"],
         ];
         const missing = WHERE.filter(([src, fn, call]) => !bodyOf(src, fn).includes(call)).map(([, fn, call]) => `${fn}: ${call}`);
         assert.deepEqual(missing, [], 'the stage is not told here');
@@ -10070,7 +10133,7 @@ console.log('The pixel stage:');
         state.reputation = { 'Kevin': 30, 'Dr. Wichtig': -45 };
         engine.stageValues();
         assert.deepEqual(steps('values').at(-1)[1], { l: 12, a: 88, b: 40, tickets: 7, time: 480, hideTickets: false, drunk: 0, shake: true,
-            found: { board: true, intranet: false }, items: ['mixtape'], rep: { 'Kevin': 30, 'Dr. Wichtig': -45 } });
+            found: { board: true, intranet: false }, items: ['mixtape'], rep: { 'Kevin': 30, 'Dr. Wichtig': -45 }, favours: { golf: 0, chair: 0, dots: 0 } });
         state.archive.doors = ['intranet']; state.inventory = []; state.blindTickets = true;
         engine.stageValues();
         state.blindTickets = false;
@@ -10342,8 +10405,10 @@ console.log('The pixel stage:');
         const bare = [...page.matchAll(/<div id="([\w-]+)" role="dialog"[^>]*>([\s\S]*?)(?=<div id="[\w-]+" role="dialog"|$)/g)]
             .filter(([, , inside]) => !/^\s*<div class="neon-box /.test(inside)).map(m => m[1]);
         // the notice is skinned by its id, the mail draws its own (StageMail),
-        // the notebook and the noticeboard are paper and cork
-        assert.deepEqual(bare.sort(), ['board-modal', 'email-modal', 'knowledge-modal', 'modal-overlay']);
+        // the notebook and the noticeboard are paper and cork, and the
+        // colleagues hang on a board with a drawing for each look (TeamView)
+        assert.deepEqual(bare.sort(), ['board-modal', 'email-modal', 'knowledge-modal', 'modal-overlay', 'team-modal']);
+        assert.match(srcOf('src/components/TeamView.svelte'), /game\.stageLive \? 'team-px' : 'team-classic'/);
         const css = srcOf('src/stage.css');
         assert.match(css, /\[role="dialog"\] \.neon-box, #modal-overlay > div/);
     });
@@ -10733,6 +10798,436 @@ console.log('The room sound while looking around:');
         assert.equal(event.match(/<img src=\{motif\}/g)?.length, 2, 'the classic look shows it beside the text and on a phone in the head');
         for (const f of ['StageEvent', 'StageResult']) assert.match(src(`stage/${f}`), /<StagePortrait [^>]*\{motif\}/, f);
         assert.match(src('stage/StagePortrait'), /<img src=\{motif\}/);
+    });
+}
+
+// ------------------------------------------------ favours and open accounts
+console.log('Favours and open accounts:');
+{
+    const { favour } = await import('../src/engine/engine_favours.js');
+    const F = await import('../src/engine/favours.js');
+    const view = await import('../src/engine/favour_view.js');
+    const { POOL_NAMES } = await import('../src/data.js');
+    await ensure(...POOL_NAMES);
+    const srcOf = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    const { PEOPLE, NAME_OF, GIVES, TAKES, FRIENDS, RIVAL, RIVAL_COST } = F;
+
+    // The engine as src/engine.js composes it, with a terminal that remembers.
+    const fav = {
+        ...engine, ...favour, lesson: null,
+        _setTerminal(cls, extra) { state.terminal = { ...state.terminal, event: null, result: null, ...extra }; },
+        setTerminalIdle() { state.terminal = { ...state.terminal, mode: 'idle' }; },
+        recordStatPoint() {}, stageFavour(...args) { calls.favours.push(args); }, saveDay() {}, saveSystem() {}
+    };
+    const fresh = (rep = {}) => {
+        resetState();
+        calls.favours = []; calls.logs = []; calls.achs = [];
+        for (const c of DB.chars) if (!c.player) state.reputation[c.name] = 0;
+        for (const [id, v] of Object.entries(rep)) state.reputation[NAME_OF[id]] = v;
+        Object.assign(state, { time: 600, tickets: 5, al: 50, cr: 50, fl: 0, excusesLeft: 2, inventory: [], activeEvent: false, buttonsDisabled: false, tutorialStep: null, stageWatching: null });
+        state.archive.desk = null; state.archive.favoursUsed = [];
+        state.terminal = { ...state.terminal, mode: 'idle', event: null, result: null };
+        state.favours = F.freshFavours();
+    };
+    const owe = (...ids) => { state.favours.owed = ids.map(who => ({ who, src: null })); };
+    const src = { i: 'cof_gabi_sad_2b', path: ['opts', 0, 't'] };
+    const show = (r) => renderRecipe(r);
+
+    await ok('The rules fit together: seven people, a ring of rivals, friends on both sides', () => {
+        assert.deepEqual(PEOPLE.map(id => NAME_OF[id]).sort(), DB.chars.filter(c => !c.player).map(c => c.name).sort());
+        // everybody annoys one other and is annoyed by one other, and the ring is one ring
+        const ring = ['kevin'];
+        while (RIVAL[ring.at(-1)] !== 'kevin') { ring.push(RIVAL[ring.at(-1)]); assert.ok(ring.length <= 7, 'the ring closes too early'); }
+        assert.equal(ring.length, 7);
+        for (const id of PEOPLE) for (const f of FRIENDS[id]) {
+            assert.ok(FRIENDS[f].includes(id), `${id} and ${f} are friends on one side only`);
+            assert.notEqual(RIVAL[id], f, `${id} annoys a friend`);
+        }
+        for (const table of [GIVES, TAKES, FRIENDS, RIVAL, view.ICON_OF]) assert.deepEqual(Object.keys(table).sort(), [...PEOPLE].sort());
+        // Markus' cupboard holds things of the house, and no step of a story
+        for (const id of F.CUPBOARD) assert.ok(DB.items[id] && !DB.items[id].quest, `${id} does not belong in the cupboard`);
+    });
+
+    await ok('Every colleague has every line, and a scene with each of their friends', () => {
+        const filled = (o, where) => {
+            for (const [k, v] of Object.entries(o)) {
+                if (v && typeof v === 'object') filled(v, `${where}.${k}`);
+                else assert.ok(typeof v === 'string' && v.trim(), `${where}.${k} is empty`);
+            }
+        };
+        for (const id of PEOPLE) {
+            const p = DB.favours[id];
+            filled(p, id);
+            for (const key of ['can', 'catch', 'bad', 'vex', 'peace']) assert.ok(p[key], `${id}.${key} is missing`);
+            for (const key of ['title', 'text', 'hook', 'free']) assert.ok(p.use[key], `${id}.use.${key} is missing`);
+            for (const key of ['title', 'text', 'opt', 'r']) assert.ok(p.bill[key], `${id}.bill.${key} is missing`);
+            assert.deepEqual(Object.keys(p.use.duo).sort(), [...FRIENDS[id]].sort(), `${id}: a friend without a scene, or a scene without a friend`);
+        }
+        assert.ok(DB.favours.elster.bill.r0 && DB.favours.markus.bill.r0 && DB.favours.markus.use.r);
+        // the two places of the board's notes: a narrow one and a wide one
+        const longest = DB.favours.board.notes.map(n => Math.max(...n.split('\n').map(l => l.length)));
+        const short = +srcOf('src/components/TeamView.svelte').match(/SHORT = (\d+)/)[1];
+        assert.ok(DB.favours.board.me && longest.filter(n => n <= short).length >= 4 && longest.filter(n => n > short).length >= 4);
+    });
+
+    await ok('The numbers in the prose are the numbers of the rules', () => {
+        const nums = (s) => [...s.replace(/−/g, '-').matchAll(/\d+/g)].map(m => +m[0]);
+        const range = (list) => [Math.min(...list), Math.max(...list)], h = (list) => list.map(m => m / 60);
+        const want = {
+            kevin:   [[GIVES.kevin.tickets], [GIVES.kevin.hook.after / 60], range(TAKES.kevin.tickets)],
+            chantal: [[GIVES.chantal.a], [GIVES.chantal.hook.b], range(h(TAKES.chantal.heat))],
+            egon:    [[], [GIVES.egon.hook.a], [TAKES.egon.shut[0] / 60]],
+            wichtig: [[GIVES.wichtig.calm / 60], [GIVES.wichtig.hook.tickets], range(h(TAKES.wichtig.watch))],
+            elster:  [[], [GIVES.elster.hook.excuses], range(TAKES.elster.excuses)],
+            markus:  [[1, GIVES.markus.offer], [GIVES.markus.hook.a], range(TAKES.markus.items)],
+            gabi:    [[GIVES.gabi.rep], [GIVES.gabi.hook.rep], range(TAKES.gabi.rep)]
+        };
+        for (const id of PEOPLE) ['can', 'catch', 'bad'].forEach((key, i) =>
+            assert.deepEqual(nums(DB.favours[id][key]), want[id][i], `${id}.${key}: "${DB.favours[id][key]}"`));
+        assert.equal(GIVES.kevin.hook.tickets, 1, 'the line says one of them');
+    });
+
+    await ok('An answer that helps somebody who likes him makes them owe him one', () => {
+        fresh({ kevin: 15, egon: -40, gabi: 30, markus: 30, wichtig: 30 });
+        const [kevin] = fav.applyReputation({ Kevin: 10 }, src);
+        assert.deepEqual(kevin, { name: 'Kevin', id: 'kevin', d: 10, came: 'owes' });
+        assert.deepEqual(state.favours.owed, [{ who: 'kevin', src }]);
+        assert.equal(fav.applyReputation({ Egon: 15 }, src)[0].came, null, 'somebody who does not like him owes him nothing');
+        assert.equal(fav.applyReputation({ Gabi: 9 }, src)[0].came, null, 'nine points are no favour');
+        assert.equal(fav.applyReputation({ Gabi: 10 })[0].came, null, 'an item or a rival books nothing');
+        // no more open ones than the level allows
+        assert.equal(F.OPEN_MAX[fav.difficultyTier()], 2);
+        assert.equal(fav.applyReputation({ Markus: 10 }, src)[0].came, 'owes');
+        assert.equal(fav.applyReputation({ 'Dr. Wichtig': 10 }, src)[0].came, null, 'a third one at once');
+        assert.deepEqual(state.favours.book.kevin, { src, d: 10 }, 'the file does not know the last entry');
+        // and none at the gala, nor in the lesson
+        fresh({ kevin: 30 }); state.isPartyMode = true;
+        assert.equal(fav.applyReputation({ Kevin: 10 }, src)[0].came, null);
+        state.isPartyMode = false; fav.lesson = { isActive: true };
+        assert.equal(fav.applyReputation({ Kevin: 10 }, src)[0].came, null);
+        fav.lesson = null;
+    });
+
+    await ok('Only whoever does not like him anyway opens an account, and kindness closes it', () => {
+        fresh({ kevin: -16, gabi: 40, egon: -30 });
+        assert.equal(fav.applyReputation({ Kevin: -5 }, src)[0].came, 'sore');
+        assert.equal(fav.applyReputation({ Gabi: -20 }, src)[0].came, null, 'she still likes him');
+        assert.equal(fav.applyReputation({ Egon: -4 }, src)[0].came, null, 'four points are forgotten by the evening');
+        assert.deepEqual(state.favours.sore.map(e => e.who), ['kevin']);
+        assert.equal(fav.applyReputation({ Kevin: 2 }, src)[0].came, 'settled');
+        assert.deepEqual(state.favours.sore, []);
+        // a slip costs a favour that is owed, unless the two are allies
+        fresh({ kevin: 40, gabi: 70 }); owe('kevin', 'gabi');
+        assert.equal(fav.applyReputation({ Kevin: -5 }, src)[0].came, 'lost');
+        assert.equal(fav.applyReputation({ Gabi: -5 }, src)[0].came, null);
+        assert.deepEqual(state.favours.owed.map(e => e.who), ['gabi']);
+    });
+
+    await ok('Each of the five redeemed from the floor does what it says, with its catch', () => {
+        // Kevin: two tickets now, one back after two hours
+        fresh({ kevin: 30 }); owe('kevin');
+        fav.redeemFavour('kevin');
+        assert.equal(state.tickets, 3);
+        assert.deepEqual(state.favours.later, { who: 'kevin', at: 720, tickets: 1 });
+        assert.deepEqual(state.terminal.result.moves, [{ name: 'Frau Elster', id: 'elster', d: -RIVAL_COST, came: null }]);
+        assert.equal(state.terminal.result.tickets, -2);
+        assert.deepEqual(calls.favours, [['favour', 'kevin', { pal: null, key: 'hook', cross: 'elster' }]]);
+        state.time = 719; assert.equal(fav.favourArrives(), false);
+        state.time = 721; assert.equal(fav.favourArrives(), true);
+        assert.equal(state.tickets, 4);
+        assert.equal(state.favours.later, null);
+        // Chantal
+        fresh({ chantal: 30 }); owe('chantal'); fav.redeemFavour('chantal');
+        assert.deepEqual([state.al, state.cr], [30, 58]);
+        // Dr. Wichtig: an hour without the radar, and only without the radar
+        fresh({ wichtig: 30 }); owe('wichtig'); fav.redeemFavour('wichtig');
+        assert.equal(state.favours.calm, 660);
+        assert.deepEqual(fav.impactOf({ a: 10, b: 10 }).b, 0);
+        assert.ok(fav.impactOf({ a: 10, b: 10 }).a >= 10);
+        assert.equal(fav.impactOf({ a: 0, b: -10 }).b, -10, 'relief is kept back');
+        state.time = 660; assert.ok(fav.impactOf({ a: 0, b: 10 }).b >= 10, 'he never comes back from the golf course');
+        // Gabi: six up, one of them down, and every account is forgotten
+        fresh({ gabi: 30, kevin: -30 }); owe('gabi'); state.favours.sore = [{ who: 'kevin', src: null }];
+        fav.redeemFavour('gabi');
+        const moved = PEOPLE.filter(p => p !== 'gabi').map(p => state.reputation[NAME_OF[p]] - (p === 'kevin' ? -30 : 0) + (p === 'wichtig' ? RIVAL_COST : 0));
+        assert.deepEqual(moved.sort((a, b) => a - b), [-8, 6, 6, 6, 6, 6]);
+        assert.deepEqual(state.favours.sore, []);
+        // Markus: two things to choose from, neither of which he has
+        fresh({ markus: 30 }); owe('markus'); state.inventory = [{ id: 'tape' }];
+        fav.redeemFavour('markus');
+        const { opts, type } = state.terminal.event;
+        assert.equal(type, 'favour'); assert.equal(opts.length, 2);
+        for (const o of opts) assert.equal(o.note, DB.items[o.item].use?.desc ?? t('favour.cupboard.tool'), 'nobody says what it is good for');
+        assert.ok(!opts.some(o => o.item === 'tape')); assert.equal(state.favours.spent, null, 'opening it is not taking');
+        const drawn = opts.map(o => o.item);
+        fav.repaintDeskScene(); assert.deepEqual(state.terminal.event.opts.map(o => o.item), drawn, 'another language, another cupboard');
+        for (let i = 0; i < 6; i++) { state.terminal.mode = 'idle'; state.activeEvent = false; fav.redeemFavour('markus'); assert.deepEqual(state.terminal.event.opts.map(o => o.item), drawn, 'a reload opens another cupboard'); }
+        assert.deepEqual(calls.favours.at(-1), ['favour', 'markus', { pal: null }], 'the cupboard is opened before anything is taken');
+        fav.takeFromCupboard(opts[1].item);
+        assert.deepEqual(calls.favours.at(-1), ['favour', 'markus', { pal: null, key: 'hook', cross: 'egon' }]);
+        assert.deepEqual(state.inventory.map(i => i.id), ['tape', opts[1].item]);
+        assert.deepEqual([state.al, state.favours.spent, state.favours.offer], [58, 'markus', null]);
+        fav.takeFromCupboard(opts[0].item);
+        assert.equal(state.inventory.length, 2, 'the second one as well');
+    });
+
+    await ok('One a day, only on the floor, and not for nothing', () => {
+        fresh({ kevin: 30, chantal: 30 }); owe('kevin', 'chantal');
+        state.terminal.mode = 'event'; fav.redeemFavour('kevin'); assert.equal(state.tickets, 5, 'redeemed over a scene');
+        state.terminal.mode = 'idle'; state.tickets = 0;
+        assert.equal(fav.favourBlocked('kevin').k, 'favour.tip.noTickets');
+        state.al = 0; assert.equal(fav.favourBlocked('chantal').k, 'favour.tip.noAggro');
+        state.tickets = 5; state.al = 40;
+        fav.redeemFavour('kevin'); fav.closeFavour();
+        assert.equal(fav.favourBlocked('chantal').k, 'favour.tip.spent');
+        fav.redeemFavour('chantal'); assert.equal(state.al, 40, 'a second one the same day');
+        // tomorrow it is still there
+        const next = F.overnight(state.favours);
+        assert.deepEqual([next.owed.map(e => e.who), next.spent, next.later, next.calm], [['chantal'], null, null, 0]);
+    });
+
+    await ok('The catch goes with an accomplice, and when a friend comes along', () => {
+        fresh({ chantal: 92 }); owe('chantal'); fav.redeemFavour('chantal');
+        assert.deepEqual([state.al, state.cr], [30, 50]);
+        assert.equal(state.reputation.Gabi, -RIVAL_COST, 'the rival has noticed all the same');
+        assert.deepEqual(calls.favours, [['favour', 'chantal', { pal: null, key: 'free', cross: 'gabi' }]]);
+        assert.match(show(state.terminal.result.more[0]), /./);
+        fresh({ chantal: 60, kevin: 60 }); owe('chantal'); fav.redeemFavour('chantal');
+        assert.deepEqual([state.al, state.cr, state.reputation.Gabi], [30, 50, 0], 'two of them, a catch or a rival');
+        assert.deepEqual(calls.favours, [['favour', 'chantal', { pal: 'kevin', key: 'duo', cross: null }]]);
+        assert.deepEqual(calls.achs, ['ach_trio']);
+        assert.equal(show(state.terminal.result.text), DB.favours.chantal.use.duo.kevin);
+        assert.deepEqual(view.catchOf('chantal').pal, 'kevin');
+        // whom he has annoyed anyway, the rival cost can be the last straw for
+        fresh({ kevin: 30, elster: -30 }); owe('kevin'); fav.redeemFavour('kevin');
+        assert.equal(state.terminal.result.moves[0].came, 'sore');
+        assert.deepEqual(state.favours.sore, [{ who: 'elster', src: { helper: 'kevin' } }]);
+    });
+
+    await ok('The three badges: everybody once, two at a time, and a day among people who cannot stand him', () => {
+        fresh({ kevin: 30 }); owe('kevin'); calls.achs = [];
+        state.archive.favoursUsed = PEOPLE.filter(p => p !== 'kevin' && p !== 'gabi');
+        fav.redeemFavour('kevin'); assert.deepEqual(calls.achs, [], 'one of them has not helped yet');
+        fresh({ gabi: 30 }); owe('gabi'); state.archive.favoursUsed = PEOPLE.filter(p => p !== 'gabi');
+        fav.redeemFavour('gabi'); assert.deepEqual(calls.achs, ['ach_favours']);
+        // on another machine, too
+        assert.deepEqual(fav.mergeArchives({ favoursUsed: ['kevin'] }, { favoursUsed: ['egon', 'kevin'] }).favoursUsed, ['kevin', 'egon']);
+        const all = (v) => Object.fromEntries(PEOPLE.map(p => [p, v]));
+        for (const [rep, outcome, want] of [[all(-20), 'survived', ['ach_hated']], [all(-20), 'fired', []], ...PEOPLE.map(p => [{ ...all(-90), [p]: -19 }, 'survived', []])]) {
+            fresh(rep); calls.achs = []; fav.recordDayResult(outcome);
+            assert.deepEqual(calls.achs, want);
+        }
+    });
+
+    await ok('Egon opens a locked answer and nothing is used up', () => {
+        fresh({ egon: 30 }); owe('egon'); state.inventory = [];
+        const opt = { t: 'x', rem: 'tape', m: 5, r: 'y' }, ran = [];
+        const desk = { ...fav, chooseOption(o, i) { ran.push([o, i]); } };
+        state.terminal = { ...state.terminal, mode: 'event', event: { type: 'boss' } };
+        assert.equal(desk.egonOpens(opt, 'boss'), true);
+        assert.equal(desk.egonOpens({ t: 'x' }, 'boss'), false, 'an answer that needs nothing');
+        assert.equal(desk.egonOpens(opt, 'party'), false, 'he is not at the gala');
+        desk.chooseWithEgon(opt, 3);
+        assert.deepEqual(ran, [[{ ...opt, req: undefined, rem: undefined }, 3]]);
+        assert.deepEqual([state.al, state.favours.spent], [58, 'egon']);
+        assert.deepEqual(calls.favours, [['help', 'egon', { pal: null, hook: true, item: 'tape', cross: 'chantal' }]]);
+        assert.equal(desk.egonOpens(opt, 'boss'), false, 'twice on one day');
+    });
+
+    await ok('Frau Elster cancels what an answer cost, once, and not the last straw', () => {
+        fresh({ elster: 30 }); owe('elster');
+        const result = (undo) => { state.terminal = { ...state.terminal, mode: 'result', result: { undo, moves: [] } }; };
+        result(null); assert.equal(fav.canVoid(), false, 'an answer that cost nothing');
+        result({ a: 11, b: 7 }); assert.equal(fav.canVoid(), true);
+        fav.voidResult();
+        assert.deepEqual([state.al, state.cr, state.excusesLeft], [39, 43, 1]);
+        assert.equal(state.terminal.result.voided, true);
+        assert.deepEqual(calls.favours, [['help', 'elster', { pal: null, hook: true, cross: 'markus' }]]);
+        assert.deepEqual(state.terminal.result.moves.map(m => m.id), ['markus']);
+        assert.equal(fav.canVoid(), false);
+        state.favours.spent = null; owe('elster'); assert.equal(fav.canVoid(), false, 'the same answer twice');
+        fresh({ elster: 30 }); owe('elster'); result({ a: 11, b: 7 }); state.pendingEnd = { cause: 'rage' };
+        assert.equal(fav.canVoid(), false, 'the day is already lost');
+        state.pendingEnd = null;
+        // the engine hands the card an undo only while no valve has gone off
+        assert.match(srcOf('src/engine/engine_events.js'), /const voidable = undo\.a \+ undo\.b > 0 && !this\.state\.pendingEnd\s*&& saves === /);
+    });
+
+    await ok('An open account is settled the next morning, and by nobody else after a reload', () => {
+        fresh({ chantal: -30, egon: -70 }); state.favours.sore = [{ who: 'chantal', src }, { who: 'egon', src }];
+        fav.pickBill();
+        const bill = state.favours.bill;
+        assert.ok(['chantal', 'egon'].includes(bill.who)); assert.equal(bill.open, true);
+        assert.deepEqual(bill.src, src);
+        assert.equal(state.favours.sore.length, 1);
+        assert.equal(fav.billDue(), true);
+        // through a save and back
+        const saved = F.mergeFavours(JSON.parse(JSON.stringify(state.favours)));
+        assert.deepEqual(saved, state.favours);
+        fav.openBill();
+        assert.equal(state.terminal.event.type, 'bill');
+        assert.ok(state.terminal.event.cause, 'nobody says what it is about');
+        fav.payBill();
+        assert.equal(fav.billDue(), false);
+        assert.equal(state.terminal.result.kind, 'bill');
+        assert.deepEqual(state.favours.hurt, [bill.who]);
+        // broken pieces of a save fall back one by one
+        const mended = F.mergeFavours({ owed: 'x', sore: [{ who: 'nobody' }, { who: 'gabi', src: null }], calm: 'late', bill: null, book: [] });
+        assert.deepEqual([mended.owed, mended.sore, mended.calm, mended.book], [[], [{ who: 'gabi', src: null }], 0, {}]);
+    });
+
+    await ok('Each account costs what it says, harder the less they like him', () => {
+        const pay = (who, rep, set = () => {}) => {
+            fresh({ [who]: rep }); set(); state.favours.bill = { who, src: null, step: 0, open: true };
+            fav.openBill(); fav.payBill(); return state;
+        };
+        for (const [step, rep] of [[0, -20], [1, -60], [2, -90]]) {
+            assert.equal(F.billStep(rep), step);
+            assert.equal(pay('kevin', rep).tickets, 5 + TAKES.kevin.tickets[step]);
+            assert.equal(pay('chantal', rep).favours.heat, 600 + TAKES.chantal.heat[step]);
+            assert.equal(pay('wichtig', rep).favours.watch, 600 + TAKES.wichtig.watch[step]);
+            assert.equal(pay('egon', rep).favours.shut, TAKES.egon.shut[step]);
+            assert.equal(pay('elster', rep, () => { state.excusesLeft = 3; }).excusesLeft, 3 - TAKES.elster.excuses[step]);
+            assert.equal(pay('markus', rep, () => { state.inventory = ['tape', 'donut', 'hammer', 'master_key'].map(id => ({ id })); }).inventory.length, 4 - TAKES.markus.items[step]);
+            assert.equal(pay('gabi', rep).reputation.Egon, -TAKES.gabi.rep[step]);
+        }
+        // what a story still needs stays where it is, however much he takes
+        pay('markus', -90, () => { state.inventory = ['tape', 'master_key', 'contract', 'donut'].map(id => ({ id })); });
+        assert.deepEqual(state.inventory.map(i => i.id), ['master_key', 'contract'], 'Markus has walked off with a step of a story');
+        // nothing to take, and it costs something else
+        assert.equal(pay('elster', -20, () => { state.excusesLeft = 0; }).cr, 60);
+        assert.deepEqual(calls.favours, [['bill', 'elster'], ['bill', 'elster', { key: 'r0' }]]);
+        assert.equal(pay('markus', -20).al, 60);
+        pay('kevin', -20); assert.deepEqual(calls.favours.at(-1), ['bill', 'kevin', { key: 'r' }]);
+        // aggro faster, the radar faster, and no item while Egon counts
+        pay('chantal', -20); const calm = fav.impactOf({ a: 10, b: 10 });
+        state.favours.heat = 0; const usual = fav.impactOf({ a: 10, b: 10 });
+        assert.deepEqual(calm, { a: Math.ceil(usual.a * F.PRESSED), b: usual.b });
+        pay('egon', -20); assert.equal(fav.itemsShut(), true);
+        state.time = 12 * 60; assert.equal(fav.itemsShut(), false);
+    });
+
+    await ok('Somebody who owes him one settles it instead, and is still there for another day', () => {
+        fresh({ chantal: -30, gabi: 30 }); owe('gabi'); state.favours.bill = { who: 'chantal', src: null, step: 0, open: true };
+        fav.openBill();
+        assert.deepEqual(state.terminal.event.opts.map(o => [o.action.fn, o.face]), [['payBill', undefined], ['avertBill', 'gabi']]);
+        fav.avertBill('gabi');
+        assert.deepEqual([state.favours.heat, state.favours.owed, state.favours.spent, state.favours.bill.open], [0, [], null, false]);
+        assert.match(show(state.terminal.result.text), new RegExp(show({ k: 'favour.name.chantal' })));
+        assert.deepEqual(calls.favours, [['bill', 'chantal'], ['bill', 'chantal', { key: 'gabi' }]], 'whose account it is, and who settles it');
+        // whoever settles accounts today cannot do it for themselves
+        fresh({ gabi: 25 }); owe('gabi'); state.favours.bill = { who: 'gabi', src: null, step: 0, open: true };
+        fav.openBill(); assert.equal(state.terminal.event.opts.length, 1);
+    });
+
+    await ok('What is open waits for the next day, and a week begins with a clean sheet', () => {
+        fresh({ kevin: 30, egon: -40 }); owe('kevin'); state.favours.sore = [{ who: 'egon', src }];
+        const end = {}; fav.keepFavours(end);
+        assert.deepEqual(state.archive.desk.owed.map(e => e.who), ['kevin']);
+        assert.equal(state.archive.desk.bill.who, 'egon');
+        state.favours = F.freshFavours(); fav.favoursForDay();
+        assert.deepEqual([state.favours.owed.map(e => e.who), state.favours.bill?.who], [['kevin'], 'egon']);
+        // a day begun again begins the same
+        fav.redeemFavour('kevin'); fav.favoursForDay();
+        assert.deepEqual(state.favours.owed.map(e => e.who), ['kevin']);
+        fav.favoursForWeek();
+        assert.deepEqual([state.favours.owed, state.favours.bill], [[], null]);
+        // and a week over leaves the day mode's own alone
+        state.week.active = true; state.favours.owed = [{ who: 'gabi', src: null }];
+        fav.keepFavours();
+        assert.deepEqual(state.archive.desk.owed.map(e => e.who), ['kevin']);
+        state.week.active = false;
+        // every way into a run and out of it knocks
+        const at = (f, name) => { const s = srcOf(f), i = s.search(new RegExp(`\\n[ \\t]+${name}: ?(?:async )?function`)); assert.ok(i > 0, name); return s.slice(i, s.indexOf('\n    },', i)); };
+        const CORE = 'src/engine/engine_core.js', WEEK = 'src/engine/engine_week.js', EV = 'src/engine/engine_events.js';
+        for (const [f, name, call] of [[CORE, 'setDifficulty', 'favoursForDay'], [CORE, 'softReset', 'favoursForDay'], [CORE, 'finishGame', 'keepFavours'],
+            [CORE, 'reset', 'openBill'], [WEEK, 'startWeek', 'favoursForWeek'], [WEEK, 'finishWeek', 'keepFavours'], [EV, 'finishParty', 'keepFavours']])
+            assert.match(at(f, name), new RegExp(`${call}\\?*\\.?\\(`), `${name}() does not call ${call}()`);
+        assert.match(srcOf(WEEK), /this\.pickBill\?\.\(\)/);
+    });
+
+    await ok('A save from before the favours gets an empty ledger, not the one on screen', () => {
+        fresh({ kevin: 30 }); owe('kevin');
+        const day = JSON.parse(JSON.stringify(snapshotDay(state)));
+        assert.ok(day.favours, 'the day is saved without its favours');
+        delete day.favours;
+        fav.applyRestoredDay(day);
+        assert.deepEqual(state.favours, F.freshFavours());
+    });
+
+    await ok('The faces hang where the favour helps, and the key goes from one to the next', () => {
+        fresh({}); state.favours.owed = PEOPLE.map(who => ({ who, src: null }));
+        const faces = view.favourFaces();
+        assert.deepEqual(faces.map(f => [f.who, f.spot, f.tone]), [['kevin', 'tickets', 'owes'], ['chantal', 'aggro', 'owes'], ['wichtig', 'radar', 'owes'], ['gabi', 'team', 'owes'], ['markus', 'backpack', 'owes']],
+            'Egon and Frau Elster offer themselves where they are needed');
+        for (const f of faces) assert.ok(f.sign && f.img && f.name, f.who);
+        fresh({}); owe('kevin', 'gabi');
+        const seen = [];
+        for (let i = 0; i < 3; i++) { fav.favourKey(); seen.push(state.favourTip); }
+        assert.deepEqual(seen, ['kevin-owed', 'gabi-owed', null]);
+        Object.assign(state.favours, { heat: 700, shut: 720, later: { who: 'kevin', at: 700, tickets: 1 } });
+        assert.deepEqual(view.favourFaces().filter(f => f.kind).map(f => [f.who, f.kind, f.spot, f.tone]),
+            [['kevin', 'later', 'tickets', 'bad'], ['chantal', 'heat', 'aggro', 'bad'], ['egon', 'shut', 'backpack', 'bad']]);
+        assert.equal(new Set(view.favourFaces().map(f => f.key)).size, view.favourFaces().length, 'two faces under one key');
+        for (const [key, on] of [['isPartyMode', true], ['tutorialStep', 3], ['stageWatching', 'og2']]) {
+            const was = state[key]; state[key] = on; assert.deepEqual(view.favourFaces(), [], key); state[key] = was;
+        }
+        fresh({}); assert.equal(fav.favourKey(), false);
+    });
+
+    await ok('Both looks show the faces, the moves and the cancelled result', () => {
+        for (const f of ['StatsHeader', 'stage/StageHud']) for (const spot of ['tickets', 'aggro', 'radar']) {
+            const s = srcOf(`src/components/${f}.svelte`);
+            assert.ok(s.includes(`spot="${spot}"`) || s.includes(`spot: '${spot}'`), `${f}: nobody hangs at ${spot}`);
+        }
+        const panel = srcOf('src/components/FavourPanel.svelte');
+        for (const spot of ['team', 'backpack']) assert.ok(panel.includes(`facesAt('${spot}')`) && panel.includes(`spot="${spot}"`), spot);
+        for (const id of ['px-team-face', 'px-bag-face']) assert.match(panel, new RegExp(`length && free\\}<div id="${id}"`), `${id} hangs over the phone`);
+        for (const f of ['ResultView', 'stage/StageResult']) assert.match(srcOf(`src/components/${f}.svelte`), /<ResultPills [^>]*moves=\{view\.moves\} voided=\{view\.voided\}[\s\S]*<VoidButton \/>/, f);
+        for (const f of ['EmailView', 'stage/StageMail']) assert.match(srcOf(`src/components/${f}.svelte`), /<ResultPills [^>]*moves=\{outcome\.moves\}/, f);
+        assert.match(srcOf('src/components/PhoneView.svelte'), /<ResultPills moves=\{msg\.moves\}/);
+        // the freed answer is pressed through Egon in both, and an account is not an answer of the pools
+        const event = srcOf('src/components/EventView.svelte');
+        assert.match(event, /press: \(\) => \(egon \? engine\.chooseWithEgon\(opt, index\) : engine\.chooseOption\(opt, index\)\)/);
+        for (const s of [event, srcOf('src/components/stage/StageEvent.svelte')]) assert.match(s, /onclick=\{o\.press\}/);
+        for (const type of ['bill', 'favour']) assert.match(event, new RegExp(`\\n\\s+${type}: +\\{ name: 'event\\.type\\.${type}'`));
+        const page = srcOf('index.html');
+        for (const id of ['favour-row', 'panel-favours', 'favour-tip-root', 'team-grid']) {
+            assert.ok(page.includes(`id="${id}"`), id);
+            assert.ok(srcOf('src/main.js').includes(`getElementById('${id}')`), id);
+        }
+    });
+
+    await ok('The favours\' key reaches through nothing', () => {
+        const keys = srcOf('src/engine.js');
+        const at = keys.indexOf("keyBinds.favour?.toLowerCase()");
+        assert.ok(at > 0);
+        const block = keys.slice(at, keys.indexOf('favourKey()', at));
+        for (const guard of ['windowOverTerminal()', 'isEmailOpen', "classList.contains('overflow-hidden')"]) assert.ok(block.includes(guard), guard);
+        // the confirm key redeems before it goes on, and Escape shuts the card first
+        const go = keys.indexOf('[data-favour-go]');
+        assert.ok(go > 0 && go < keys.indexOf('// C: accept the phone notification'));
+        assert.ok(keys.indexOf('engine.state.favourTip = null;') < keys.indexOf("engine.state.stageWatching) {"));
+        // whatever the terminal shows next, the card beside a face is gone
+        assert.match(srcOf('src/engine/engine_ui.js'), /this\.state\.favourTip = null;/);
+    });
+
+    await ok('The board: seven threads, each at a pin of its own, on every window', async () => {
+        const { AT, TILT, spotOf, unitOf, PHOTO, NARROW, ROWS } = await import('../src/components/team/board.js');
+        const all = ['mueller', ...PEOPLE].sort();
+        assert.deepEqual(Object.keys(AT).sort(), all); assert.deepEqual(Object.keys(TILT).sort(), all);
+        for (const [w, h] of [[860, 760], [700, 520], [1040, 800], [336, 490], [360, 525], [560, 736]]) {
+            const u = unitOf(w, h), at = all.map(id => [id, ...spotOf(id, w, h)]);
+            for (const [id, x, y] of at) assert.ok(x - PHOTO / 2 * u >= 6 * u && x + PHOTO / 2 * u <= w - 6 * u && y > 15 * u && y + 26 * u < h - 2 * u, `${id} hangs over the frame at ${w}x${h}`);
+            for (const [a, ax, ay] of at) for (const [b, bx, by] of at) if (a < b)
+                assert.ok(Math.abs(ax - bx) >= (PHOTO - 1) * u || Math.abs(ay - by) >= 40 * u, `${a} hangs over ${b} at ${w}x${h}`);
+        }
+        assert.ok(NARROW < ROWS);
+        // everything the old cards said is still said
+        const view = srcOf('src/components/TeamView.svelte') + srcOf('src/components/team/TeamFile.svelte');
+        for (const key of ['team.title', 'team.subtitle', 'team.close', 'team.reprimanded', 'team.todayChange', 'team.wonOver', 'team.houseWon', 'favour.file.next'])
+            assert.ok(view.includes(`'${key}'`), key);
+        assert.ok(view.includes('member.char.role') && view.includes('member.char.desc'));
     });
 }
 

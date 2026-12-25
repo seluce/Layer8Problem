@@ -2,6 +2,7 @@ import { KEYS } from './keys.js';
 import { DB, ensure } from '../data.js';
 import { t, tf } from '../i18n/i18n.svelte.js';
 import { levelOf } from './standing.js';
+import { idOf } from './favours.js';
 import { dayName } from './engine_week.js';
 import { MUSIC_DIR, MUSIC_FILES } from './music_files.js';
 import { answerInfo, poolOf, stageRun } from './engine_stage.js';
@@ -103,19 +104,24 @@ export function weekPicks(days, lost = false) {
 
 /**
  * The credits as pages of three { part, who }. `facts` is { ends, seen, no,
- * figures }: how the week ended, the ids answered in it, which week it is -
- * the lines take turns by it, so the same film twice reads the same - and its
- * numbers. A week that was lost gets one page.
+ * figures, friends }: how the week ended, the ids answered in it, which week
+ * it is - the lines take turns by it, so the same film twice reads the same -,
+ * its numbers, and who helped him or settled an account. One of those has a
+ * line on the first page, from two on they have a page of their own. A week
+ * that was lost gets one page, and there whoever had it in for him goes first.
  */
-export function filmCredits(list, { ends, seen, no = 0, figures = {} }) {
+export function filmCredits(list, { ends, seen, no = 0, figures = {}, friends = null }) {
     const of = slot => (list ?? []).filter(c => c.slot === slot);
     const turned = (all) => all.map((_, i) => all[(i + no) % all.length]);
     const scenes = turned(of('scene').filter(c => c.seen.some(id => seen.includes(id)))), crew = turned(of('crew'));
     const counts = of('figure').filter(c => (figures[c.of] ?? 0) >= c.min);
     const last = of('last').filter(c => c.ends === ends), free = () => scenes.shift() ?? crew.shift();
-    const pages = ends === 'won'
-        ? [[...of('first'), free(), free()], [counts.shift() ?? free(), counts.shift() ?? free(), ...last]]
-        : [[...of('first'), free(), ...last]];
+    const won = ends === 'won', own = slot => (friends?.[slot] ?? []).flatMap(id => of(slot).filter(c => c.whom === id));
+    const helped = own('helped'), hurt = own('hurt'), three = [...helped.slice(0, hurt.length ? 2 : 3), ...hurt].slice(0, 3);
+    const theirs = won ? three : [...hurt, ...helped], page = won && theirs.length > 1 ? theirs.splice(0) : null;
+    const pages = won
+        ? [[...of('first'), theirs.shift() ?? free(), free()], ...(page ? [[...page, ...(page.length < 3 ? [free()] : [])]] : []), [counts.shift() ?? free(), counts.shift() ?? free(), ...last]]
+        : [[...of('first'), theirs.shift() ?? free(), ...last]];
     return pages.map(page => page.filter(Boolean).map(({ part, who, of: key }) => ({ part, who: who.replace('{n}', figures[key]) })));
 }
 
@@ -199,9 +205,9 @@ export const film = {
         const last = days.at(-1), lost = !of.isWin;
         if (last.night.length) days.push({ ...last, scenes: last.night.slice(0, 1), gala: true });
         // whoever thinks least of him first, his best friend last, and then he
-        const cast = DB.chars.filter(c => !c.player).map(c => ({ name: c.name, like: s.reputation?.[c.name] ?? 0 })).sort((a, b) => a.like - b.like);
+        const cast = DB.chars.filter(c => !c.player).map(c => ({ name: c.name, like: s.reputation?.[c.name] ?? 0, helped: !!of.friends?.helped.includes(idOf(c.name)) })).sort((a, b) => a.like - b.like);
         this.filmPages = filmCredits(DB.credits, {
-            ends: lost ? of.cause : 'won', no: s.archive?.stats?.weeksStarted ?? 0, seen: given.map(([id]) => id),
+            ends: lost ? of.cause : 'won', friends: of.friends, no: s.archive?.stats?.weeksStarted ?? 0, seen: given.map(([id]) => id),
             figures: { coffee: of.balance?.coffee, mails: of.balance?.mails, tickets: days[of.weekDay - 1].values.tickets, emergencies: given.filter(([id]) => poolOf(id) === 'bossfights').length },
         });
         return { days, week: { lost, cast: lost ? [] : [...cast, { name: null, like: 0 }], pages: this.filmPages.length } };
@@ -282,7 +288,11 @@ export const film = {
         halt() { return { title: t('film.halt'), text: tf('film.haltDay', { day: dayName(this.filmOf.weekDay - 1) }) }; },
         cast({ name }) {
             const who = DB.chars.find(c => (name ? c.name === name : c.player)), level = name ? levelOf(this.state.reputation?.[name] ?? 0).key : null;
-            return { name: name ?? t('film.player'), role: who.role, level, says: name ? tf('film.like', { level: t(`team.level.${level}`) }) : t('film.you') };
+            // over their name what they did for him or to him, instead of "Cast"
+            const { helped = [], hurt = [] } = this.filmOf?.friends ?? {}, id = name && idOf(name), did = [helped.includes(id) && 'helped', hurt.includes(id) && 'hurt'].filter(Boolean);
+            // i18n-uses: film.helped, film.hurt, film.both
+            const deed = did.length > 1 ? 'both' : did[0] ?? null;
+            return { name: name ?? t('film.player'), role: who.role, level, deed, did: t(deed ? `film.${deed}` : 'film.cast'), says: name ? tf('film.like', { level: t(`team.level.${level}`) }) : t('film.you') };
         },
         credits({ page }) { return { lines: this.filmPages[page] }; },
     },

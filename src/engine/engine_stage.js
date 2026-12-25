@@ -2,6 +2,7 @@ import { KEYS } from './keys.js';
 import { language } from '../i18n/i18n.svelte.js';
 import { DB } from '../data.js';
 import { findEventById } from './recipe.js';
+import { NAME_OF } from './favours.js';
 
 /**
  * The pixel look: the stage (stage/ in the repository) fills the window and
@@ -52,6 +53,8 @@ import { findEventById } from './recipe.js';
  *                      handlePhoneChoice)
  *   stageFollow()      what the terminal now shows      (_setTerminal, and
  *                      handlePhoneChoice once a chat is over)
+ *   stageFavour()      a favour, an open account, or a colleague who comes
+ *                      into the open scene          (engine_favours.js)
  *   stageMail()        a mail arrives, is answered, runs out, closes
  *   stageRadio()       GlobalCorp FM on air or off, and  (radioSync)
  *                      the spot's id
@@ -93,6 +96,7 @@ export const stageRun = {
     open: null,         // the id of the scene open on the stage
     pick: null,         // { index } or { result } of the option just taken
     answer: null,       // [event id, step, info] of the last answer: a look switched on over its result plays it
+    desk: null,         // the favour or the open account on the screen: it lies in no pool (stageFavour)
     measure: null,      // the ResizeObserver behind stageMeasure()
     items: [],          // items used while a window stood over the terminal (stageItem)
     itemWait: null,     // the timer that asks again
@@ -254,7 +258,8 @@ export const stage = {
             // and the scene the player is in the middle of, if it is one
             const { activeEvent, currentEventId, currentEventType } = this.state;
             const answer = run.answer;
-            if (activeEvent && currentEventId) this.stageOpen(findEventById(DB, currentEventId), currentEventType);
+            if (activeEvent && run.desk) this.stageOpen(run.desk, run.desk.type);
+            else if (activeEvent && currentEventId) this.stageOpen(findEventById(DB, currentEventId), currentEventType);
             if (run.open && answer?.[0] === run.open) {
                 run.answer = answer;
                 try { run.mod.gameStage.event(answer[1], answer[0], answer[2]); } catch (err) { console.error('The stage missed an answer:', err); }
@@ -408,6 +413,7 @@ export const stage = {
     stageOpen: function(ev, type) {
         const run = stageRun;
         run.answer = null;
+        if (run.desk !== ev) run.desk = null;
         if (!run.day || !ev?.id) return;
         try {
             this.state.stageWatching = null;
@@ -464,6 +470,30 @@ export const stage = {
         } catch (err) { console.error('The stage missed an answer:', err); }
     },
 
+    /**
+     * A favour or an open account (stage/src/staging/acts-favours.js): a scene
+     * of its own, 'favour' or 'bill' of `who`, with the friend who comes along,
+     * and `key` once something has come of it. 'help' is Egon or Frau Elster
+     * coming into the scene that is open already. `cross` takes it badly.
+     */
+    stageFavour: function(kind, who, { pal = null, key = null, item = null, hook = false, cross = null } = {}) {
+        const run = stageRun, id = kind === 'help' ? run.open : `${kind}_${who}${pal ? `_${pal}` : ''}`;
+        if (kind !== 'help') {
+            if (run.desk?.id !== id) {
+                run.desk = { id, char: NAME_OF[who], type: kind };
+                this.stageOpen(run.desk, kind);
+            }
+            if (key) run.answer = [id, 'answer', { result: key }];
+        }
+        if (!run.day || !id || run.open !== id) return;
+        const { gameStage } = run.mod;
+        try {
+            if (kind === 'help') gameStage.help(who, { pal, item, hook });
+            else if (key) gameStage.event('answer', id, { result: key });
+            if (cross) gameStage.cross(cross);
+        } catch (err) { console.error('The stage missed a favour:', err); }
+    },
+
     /** What the terminal shows now (_setTerminal). Idle is the player going
      *  on: the scene is over and the minutes it cost pass in the dark of one
      *  cut - or, with no stage day yet, one starts where the game stands: a
@@ -473,6 +503,7 @@ export const stage = {
     stageFollow: function(mode) {
         const run = stageRun;
         globalThis.document?.body?.classList?.toggle('stage-boot', mode === 'boot');
+        if (mode === 'idle' || mode === 'boot' || mode === 'morning') run.desk = null;
         if (mode === 'boot') {
             const was = run.day;
             run.day = false; run.open = null;
@@ -535,7 +566,10 @@ export const stage = {
                 shake: s.screenShake !== false,
                 found: { board: doors.includes('board'), intranet: doors.includes('intranet') },
                 items: (s.inventory ?? []).map(i => i.id),
-                rep: { ...s.reputation }
+                rep: { ...s.reputation },
+                // until when the boss is on the golf course, sits beside
+                // Müller, and Egon counts his things
+                favours: { golf: s.favours?.calm ?? 0, chair: s.favours?.watch ?? 0, dots: s.favours?.shut ?? 0 }
             });
         } catch { /* only the picture */ }
     },

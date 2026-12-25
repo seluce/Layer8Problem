@@ -1,6 +1,7 @@
 import { KEYS } from './keys.js';
 import { t } from '../i18n/i18n.svelte.js';
 import { freshDay, snapshotDay } from './engine_state.svelte.js';
+import { freshFavours, overnight } from './favours.js';
 import { platform } from '../platform.js';
 import { DB, ensure } from '../data.js';
 
@@ -145,6 +146,7 @@ export function computeNightCarry(prev, cfg, nightIndex) {
         usedEmails: prev.usedEmails,
         storyFlags: prev.storyFlags,                   // follow-ups fire on later days
         answers: prev.answers ?? {},                   // and the stage shows what came of them
+        favours: overnight(prev.favours ?? freshFavours()),   // what is owed on both sides
         rageWarningReceived: prev.rageWarningReceived, // valve and warning are WEEKLY
         chefWarningReceived: prev.chefWarningReceived,
         lastMoodId: prev.lastMoodId,                   // no repeated morning mood
@@ -249,6 +251,7 @@ export const week = {
         this.state.tickets = cfg.startTickets;
         this.state.al = cfg.startAl;
         this.state.excusesLeft = cfg.excuseStart;
+        this.favoursForWeek?.();
 
         this.incrementStat('weeksStarted');
         this.incrementStat('weeksStarted_' + level);   // gives the archive bars a base
@@ -280,7 +283,7 @@ export const week = {
             tickets: s.tickets, fl: s.fl, al: s.al, cr: s.cr,
             excusesLeft: s.excusesLeft,
             inventory: s.inventory,
-            usedIDs: s.usedIDs, usedEmails: s.usedEmails, storyFlags: s.storyFlags, answers: s.answers,
+            usedIDs: s.usedIDs, usedEmails: s.usedEmails, storyFlags: s.storyFlags, answers: s.answers, favours: s.favours,
             rageWarningReceived: s.rageWarningReceived,
             chefWarningReceived: s.chefWarningReceived,
             lastMoodId: s.lastMoodId,
@@ -312,6 +315,7 @@ export const week = {
         this.clearDayTimers();
         Object.assign(s, freshDay(s.difficultyMult));
         Object.assign(s, carry.fields);
+        this.pickBill?.();
         s.repAtStart = { ...s.reputation };
         s.blindRun = s.blindStats && s.blindTickets;
 
@@ -540,7 +544,7 @@ export const week = {
             tickets: s.tickets, fl: s.fl, al: s.al, cr: s.cr,
             excusesLeft: s.excusesLeft,
             inventory: s.inventory, usedIDs: s.usedIDs, usedEmails: s.usedEmails,
-            storyFlags: s.storyFlags, answers: s.answers,
+            storyFlags: s.storyFlags, answers: s.answers, favours: s.favours,
             rageWarningReceived: s.rageWarningReceived,
             chefWarningReceived: s.chefWarningReceived,
             lastMoodId: s.lastMoodId,
@@ -670,6 +674,7 @@ export const week = {
         end.weekMode = this.WEEK_DIFFS[w.level].key;
         end.weekDay = w.dayIndex;
 
+        this.keepFavours?.(end);                         // reads week.active -> before endWeek
         // A single day parked beside the week stays where it is.
         this.endWeek();                                  // week.active off, slot cleared
         this.syncRun(true);                              // the empty slot travels at once

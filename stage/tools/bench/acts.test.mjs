@@ -9,6 +9,7 @@ import { execFile } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { fakeContext } from './canvas.mjs';
+import { favourEvents } from './favours.mjs';
 
 /** '3/8' in a process that plays its share and says what it found. */
 const SHARE = process.argv.find(x => x.startsWith('--share='))?.slice(8).split('/').map(Number);
@@ -63,6 +64,7 @@ const events = new Map();
 for (const pool of POOL_NAMES) for (const e of [(await import(new URL(`data/de/data_${pool}.js`, GAME)))[pool]].flat()) if (e?.id) events.set(e.id, { pool, e });
 // the tutorial's, which belong to no pool: each under the button it explains
 for (const e of (await import(new URL('data/de/data_tutorial.js', GAME))).tutorial) events.set(e.id, { pool: { sidequest: 'sidequests' }[e.type] ?? e.type, e });
+for (const [id, row] of await favourEvents('de')) events.set(id, row);
 
 console.log('\nNobody plays until the game says so');
 check('without ACTS.on a scene is set and not played', () => { SCENE.id = 'sq_noise_1'; openAct('sq_noise_1'); assert.equal(ACT.id, null); SCENE.id = null; });

@@ -108,7 +108,7 @@ export function update(dt) {
   }
   // the boss walks the floor above, more often the higher the radar
   nextBoss -= dt;
-  if (nextBoss <= 0 && !upW.visible && CH.wichtig.off && !wichtigAway()) {
+  if (nextBoss <= 0 && !upW.visible && CH.wichtig.off && !wichtigAway() && !hooks.bossOut?.()) {
     nextBoss = Math.max(8, 34 - vals.b / 3.5) * (0.7 + Math.random() * 0.6);
     if (env.time > 480 && env.time < 1060) {
       const ltr = Math.random() < 0.5;

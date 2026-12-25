@@ -18,10 +18,13 @@
     import { faceOf, motifOf } from '../engine/motifs.js';
 
     import { t, tf, tree } from '../i18n/i18n.svelte.js';
+    import { renderRecipe } from '../engine/recipe.js';
+    import { personOf, catchOf } from '../engine/favour_view.js';
+    import { GIVES } from '../engine/favours.js';
     // i18n-uses: event.type.calls, event.type.boss, event.type.rep
     // i18n-uses: event.type.sidequest, event.type.server, event.type.coffee
     // i18n-uses: event.type.party, event.type.lunch, event.type.meeting
-    // i18n-uses: event.type.system
+    // i18n-uses: event.type.system, event.type.bill, event.type.favour
     const STYLES = {
         calls:     { name: 'event.type.calls',     color: 'text-blue-400',    border: 'border-blue-500',    icon: '📞', img: 'act_calls',     bg: 'bg-slate-900' },
         boss:      { name: 'event.type.boss',      color: 'text-red-500',     border: 'border-red-500',     icon: '🚨', img: 'act_boss',      bg: 'bg-slate-900' },
@@ -31,7 +34,10 @@
         coffee:    { name: 'event.type.coffee',    color: 'text-amber-400',   border: 'border-amber-500',   icon: '☕', img: 'act_coffee',    bg: 'bg-slate-900' },
         party:     { name: 'event.type.party',     color: 'text-pink-400',    border: 'border-pink-500 shadow-[0_0_15px_rgba(236,72,153,0.3)]',  icon: '🎉', img: 'act_party', bg: 'bg-linear-to-b from-slate-900 to-slate-950' },
         lunch:     { name: 'event.type.lunch',     color: 'text-teal-400',    border: 'border-teal-500 shadow-[0_0_10px_rgba(45,212,191,0.2)]',  icon: '🍽️', img: 'act_lunch', bg: 'bg-slate-900' },
-        meeting:   { name: 'event.type.meeting',   color: 'text-sky-400',     border: 'border-sky-500 shadow-[0_0_12px_rgba(56,189,248,0.25)]',  icon: '📊', img: 'act_meeting', bg: 'bg-linear-to-b from-slate-900 to-slate-950' }
+        meeting:   { name: 'event.type.meeting',   color: 'text-sky-400',     border: 'border-sky-500 shadow-[0_0_12px_rgba(56,189,248,0.25)]',  icon: '📊', img: 'act_meeting', bg: 'bg-linear-to-b from-slate-900 to-slate-950' },
+        // Scenes that lie in no pool (8.1, engine_favours.showDeskScene).
+        bill:      { name: 'event.type.bill',      color: 'text-red-400',     border: 'border-red-500 shadow-[0_0_12px_rgba(239,68,68,0.2)]',     icon: '🧾', img: 'act_bill', bg: 'bg-slate-900' },
+        favour:    { name: 'event.type.favour',    color: 'text-yellow-300',  border: 'border-yellow-500 shadow-[0_0_12px_rgba(234,179,8,0.2)]',  icon: '🤝', img: 'act_favour', bg: 'bg-slate-900' }
     };
     const FALLBACK = { name: 'event.type.system', color: 'text-amber-400', border: 'border-amber-500', icon: '⚡', img: 'act_system', bg: 'bg-slate-900' };
 
@@ -110,6 +116,8 @@
      * 'Nochmal drohen' is the stress ball without saying so.
      */
     function lockReason(opt) {
+        // Egon is taking stock: no item counts for now (engine_favours).
+        if ((opt.req || opt.rem) && ev.type !== 'party' && engine.itemsShut()) return renderRecipe(engine.itemsShutReason());
         if (opt.req) {
             if (!state.inventory.find(i => i.id === opt.req && !i.used)) return tf('event.missing', { item: itemName(opt.req) });
             const wait = cooldownLeft(opt.req);
@@ -136,16 +144,27 @@
 
     const options = $derived(
         (ev.opts ?? []).map((opt, index) => {
-            const locked = lockReason(opt);
+            const why = lockReason(opt);
+            // Egon owes him one: the answer is open, and he brings the thing.
+            const egon = !!why && engine.egonOpens(opt, ev.type), locked = egon ? null : why;
+            const item = opt.item ? tree().items[opt.item] : null;
             return {
-                opt, index, locked,
+                opt, index, locked, egon,
+                // What stands under the caption: what an answer here costs or
+                // brings, and who helps.
+                // i18n-uses: favour.egonHas, favour.egonHasCatch
+                note: egon ? tf(catchOf('egon').none ? 'favour.egonHas' : 'favour.egonHasCatch',
+                                { item: itemName(opt.req || opt.rem), n: GIVES.egon.hook.a }) : opt.note ?? null,
+                face: personOf(egon ? 'egon' : opt.face)?.img ?? null,
+                picture: item?.img ?? null,
+                press: () => (egon ? engine.chooseWithEgon(opt, index) : engine.chooseOption(opt, index)),
                 // A chain option pointing at another node continues the
                 // conversation; one pointing at a result ends it. Asked the
                 // same way the engine routes it - by looking the name up, not
                 // by its prefix. A result named `truth` used to earn the "..."
                 // badge and then hang up on the player.
                 continues: ev.isChain && !locked && !!opt.next && !!ev.nodes?.[opt.next],
-                consumes: locked ? null : consumes(opt),
+                consumes: why ? null : consumes(opt),
                 key: hotkey(index)
             };
         })
@@ -217,6 +236,7 @@
              simply gone, at 0 errors and 0 warnings. -->
         <div class="flex-1 min-w-0 bg-black/40 p-5 rounded-lg border-l-4 {style.border} shadow-inner">
             <p class="italic text-slate-300 text-lg leading-relaxed font-serif break-words hyphens-auto">{#each paragraphs as line, i}{#if i > 0}<br>{/if}{line}{/each}</p>
+            {#if ev.cause}<p class="mt-3 text-sm text-slate-300">{ev.cause}</p>{/if}
         </div>
 
         {#if portrait}
@@ -247,7 +267,7 @@
                  options the 3 opened the excuse. -->
             <button data-option class={o.locked ? LOCKED_CLASS : OPEN_CLASS}
                     disabled={!!o.locked}
-                    onclick={() => engine.chooseOption(o.opt, o.index)}>
+                    onclick={o.press}>
                 <div class="flex items-center flex-1 mr-2 min-w-0">
                     <span class="mr-3 text-xl shrink-0">
                         {#if o.locked}
@@ -267,11 +287,16 @@
                             <img src="assets/img/party/{o.opt.checkPool}.webp" alt=""
                                  width="24" height="24" class="w-6 h-6 select-none"
                                  onerror={(e) => e.currentTarget.outerHTML = `<span class="${style.color}">➤</span>`}>
+                        {:else if o.picture}
+                            <img src={o.picture} alt="" class="w-11 h-11 p-1 rounded-lg object-contain item-ground select-none">
+                        {:else if o.face}
+                            <img src={o.face} alt="" class="w-9 h-9 rounded-full object-cover bg-slate-700 border-2 border-amber-400 select-none">
                         {:else}<span class="{style.color} group-hover:text-white transition-colors">➤</span>{/if}
                     </span>
                     <span class="text-left wrap-break-word min-w-0 py-1">
                         {o.opt.t}
                         {#if o.locked}<span class="text-sm text-red-500 font-normal ml-2">({o.locked})</span>{/if}
+                        {#if o.note}<span class="block text-sm font-normal {o.face ? 'text-amber-300' : 'text-slate-300'}">{o.note}</span>{/if}
                     </span>
                 </div>
                 <div class="shrink-0 flex items-center h-full gap-2">

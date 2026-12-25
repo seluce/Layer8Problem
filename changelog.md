@@ -3,6 +3,15 @@
 * The day ends with a short film: your best moment, your worst one, what is left of them, and the lights go out in the house. Skip it at any time with Space, switch it off under Display, or watch it again from the day's window. Pixel look only, after a working day you survived.
 * A week ends with a longer one, won or lost: a moment of every day, the worst of them in slow motion, what everybody thinks of you by now, and the credits.
 
+Favours and scores to settle:
+* Help a colleague, and they owe you one. Their face hangs at the display they can help with: Kevin takes tickets off you, Chantal brings your aggro down, the boss goes golfing and leaves the radar alone, Markus opens the cupboard with the client gifts, Gabi puts in a good word, Egon has the missing item on him, Frau Elster cancels an answer. One favour a day, whenever you like, and each has a catch.
+* Everybody has somebody who takes it badly. Two colleagues who both like you well enough come along together, and then nobody notices.
+* Whoever cannot stand you gets even. Annoy them once more, and the next morning they settle the score, unless somebody who owes you one steps in.
+* The colleagues have a new window: a cork board with photographs, threads and a file for each of them, in both looks.
+* The house plays along: every favour and every settled score is acted out, and some of it stays for hours.
+* Three new achievements: Friends in Low Places, Three's a Meeting, Persona Non Grata.
+* A result shows what your colleagues think of it.
+
 Small things in the pixel look:
 * On a dry Wednesday afternoon the boss drives to the golf club, and his parking space stays empty.
 * Once you have met the boss's son, he waits on the bench outside his father's office on some afternoons.

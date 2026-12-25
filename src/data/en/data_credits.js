@@ -6,6 +6,8 @@
  *   first    opens every film
  *   scene    one of the events in `seen` was answered this week
  *   crew     fits any week, and fills what the scenes leave free
+ *   helped   this colleague (`whom`) did him a favour this week, or settled one
+ *   hurt     and this one settled their account with him
  *   figure   a number of the week (`of`), from `min` on, as {n}
  *   last     closes the film, by how the week ended (`ends`)
  *
@@ -34,6 +36,22 @@ export const credits = [
     { id: "cr_gabi", slot: "crew", part: "Press office", who: "Gabi, unasked" },
     { id: "cr_elster", slot: "crew", part: "Budget", who: "declined, Frau Elster" },
     { id: "cr_chantal", slot: "crew", part: "Costumes", who: "Chantal" },
+
+    // the colleagues of this week (engine_favours.js): who helped, who settled an account
+    { id: "cr_helped_kevin", slot: "helped", whom: "kevin", part: "Ticket removal", who: "Kevin, resolution: lol" },
+    { id: "cr_helped_chantal", slot: "helped", whom: "chantal", part: "Quiet room", who: "Chantal and the unicorn blanket" },
+    { id: "cr_helped_egon", slot: "helped", whom: "egon", part: "Tools", who: "from Egon's boiler suit" },
+    { id: "cr_helped_wichtig", slot: "helped", whom: "wichtig", part: "Break in filming", who: "Dr. Wichtig, on the seventh hole" },
+    { id: "cr_helped_elster", slot: "helped", whom: "elster", part: "Cancellations", who: "Frau Elster, stamped three times" },
+    { id: "cr_helped_markus", slot: "helped", whom: "markus", part: "Client gifts", who: "from Markus' cupboard" },
+    { id: "cr_helped_gabi", slot: "helped", whom: "gabi", part: "Good reputation", who: "Gabi, half of it true" },
+    { id: "cr_hurt_kevin", slot: "hurt", whom: "kevin", part: "Special effects", who: "Kevin's red button" },
+    { id: "cr_hurt_chantal", slot: "hurt", whom: "chantal", part: "Reviews", who: "Chantal's circle of chairs" },
+    { id: "cr_hurt_egon", slot: "hurt", whom: "egon", part: "Inventory", who: "counted by Egon, twice" },
+    { id: "cr_hurt_wichtig", slot: "hurt", whom: "wichtig", part: "Audience", who: "Dr. Wichtig, own chair" },
+    { id: "cr_hurt_elster", slot: "hurt", whom: "elster", part: "Cuts", who: "Frau Elster, with a highlighter" },
+    { id: "cr_hurt_markus", slot: "hurt", whom: "markus", part: "Rentals", who: "Markus, nothing returned so far" },
+    { id: "cr_hurt_gabi", slot: "hurt", whom: "gabi", part: "Screenplay", who: "Gabi, based on hearsay" },
 
     { id: "cr_coffee", slot: "figure", of: "coffee", min: 3, part: "Coffee", who: "{n} cups" },
     { id: "cr_boss", slot: "figure", of: "emergencies", min: 2, part: "Emergencies", who: "{n}" },

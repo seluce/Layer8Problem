@@ -33,6 +33,8 @@
  * a deviation means a number was touched while translating.
  */
 import { DB, ensure, loadCore, currentLanguage } from '../src/data.js';
+import { freshFavours, overnight, pressed } from '../src/engine/favours.js';
+import { favourBot } from './favour-bot.mjs';
 import { nextMood, housePool, pressure, TENSE_ON, TENSE_OFF, PULL_FROM } from '../src/engine/music_cues.js';
 
 // The count is read from the arguments that are NOT flags. Straight
@@ -51,7 +53,7 @@ if (lang !== 'de' && lang !== 'en') {
 // current when it runs, so loading first and switching after leaves German
 // pools on DB under an English label.
 await loadCore(lang);
-await ensure('coffee', 'server', 'calls', 'sidequests', 'emails', 'bossfights', 'lunch');
+await ensure('coffee', 'server', 'calls', 'sidequests', 'emails', 'bossfights', 'lunch', 'reputation');
 
 // loadCore falls back to German when a tree cannot be read. Without this an
 // English run would quietly report German numbers — and matching numbers are
@@ -108,6 +110,19 @@ const DIFFS = [
 
 const rnd = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
+// Favours and open accounts, with the rules of src/engine/favours.js. In the
+// day mode they pass from one day to the next (archive.desk), so a day of a
+// career begins with what the last one left: --career=N plays N days before it.
+const CAREER = ARG('career', 0);
+const ONLY = process.argv.find(a => a.startsWith('--only='))?.slice(7).split(',') ?? null;
+const STRAT = process.argv.find(a => a.startsWith('--strat='))?.slice(8).split(',') ?? null;
+const favours = favourBot({
+    grant: (s, id) => s.inv.add(id), have: (s) => [...s.inv], lose: (s, id) => s.inv.delete(id),
+    off: process.argv.includes('--nofavours'), rivals: !process.argv.includes('--norivals'),
+    along: !process.argv.includes('--noalong'), only: ONLY, tally: {}
+});
+const NO_CARRY = process.argv.includes('--nocarry');
+
 /**
  * The engine clamps every stat to 0..100 where it is written
  * (engine_events.addStat); this simulator did not, so a run could bank a
@@ -120,8 +135,9 @@ const clampStats = (s) => {
 };
 
 // ---------- how the three player types choose ----------
-function unlocked(opts, inv) {
+function unlocked(opts, inv, shut = false) {
     return opts.filter(o => {
+        if (shut && (o.req || o.rem)) return false;     // Egon is taking stock
         if (o.req && !inv.has(o.req)) return false;
         if (o.rem && !inv.has(o.rem)) return false;
         if (o.checkPool) return false;              // party special cases
@@ -170,14 +186,16 @@ function apply(s, o, poolType) {
     const chunks = Math.max(0, Math.floor(capped / 30) - oldChunk);
     s.tickets += chunks;
     if (DECAY > 0) s.cr = Math.max(0, s.cr - DECAY * chunks);
+    const { a: aEff, b: bEff } = pressed(s.f, s.time, {
+        a: a > 0 ? Math.ceil(a * statMult(s)) : a, b: b > 0 ? Math.ceil(b * statMult(s) * lazyMult(s)) : b
+    });
     s.time += m;
 
-    const lazy = lazyMult(s);
     s.fl += l;
-    s.al += a > 0 ? Math.ceil(a * statMult(s)) : a;
-    const bEff = b > 0 ? Math.ceil(b * statMult(s) * lazy) : b;
+    s.al += aEff;
     s.cr += bEff;
     clampStats(s);
+    favours.answer(s, o.rep, s.tier);
     s.radarPaid += Math.max(0, bEff);
     s.radarBase += Math.max(0, b);
 
@@ -213,10 +231,22 @@ function checkEnd(s) {
 }
 
 // ---------- one full workday ----------
-function playDay(diffCfg, stratName) {
+/** engine_events.encounterEligible: both gates, where both are written. */
+function encounterOpen(e, s) {
+    if (e.reqStory && !(s.flags.has(e.reqStory) && !(e.blockStory && s.flags.has(e.blockStory)))) return false;
+    if (e.reqStoryAge || e.reqWeekDayMin) return false;            // for the week alone
+    for (const [who, at] of Object.entries(e.reqRep ?? {})) {
+        const v = s.rep[who] ?? 0;
+        if (at > 0 ? v < at : v > at) return false;
+    }
+    return !!(e.reqStory || e.reqRep);
+}
+
+function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
     const pick = (opts, s) => STRATEGIES[stratName](opts, s) ?? opts[0];
     const s = {
         diff: diffCfg.mult, valveReset: diffCfg.valveReset,
+        rep: { ...rep }, f: overnight(ledger), tier: DIFFS.indexOf(diffCfg) + 1, met: 0,
         time: 8 * 60, fl: 0, al: 0, cr: 0,
         tickets: diffCfg.startTickets,
         rageUsed: false, chefUsed: false, lunchDone: false,
@@ -268,7 +298,13 @@ function playDay(diffCfg, stratName) {
     const poolFor = (type) => DB[type].filter(ev =>
         !s.used.has(ev.id) && gateOpen(ev) && !ev.webOnly);
 
+    favours.morning(s);
+    clampStats(s);
+    { const early = checkEnd(s); if (early) { s.end = early; return s; } }
+
     while (true) {
+        favours.idle(s, s.tier, NO_CARRY);
+        clampStats(s);
         // Action choice per player type
         let action;
         if (s.tickets >= (stratName === 'sensible' ? 5 : 6)) action = 'calls';
@@ -280,6 +316,16 @@ function playDay(diffCfg, stratName) {
         if (s.time > 540 && Math.random() < 0.05) {
             const bp = DB.bossfights.filter(e => !s.used.has(e.id));
             if (bp.length) { ev = rnd(bp); poolType = 'boss'; }
+        }
+
+        // A colleague gets in the way (engine_events.trigger, 10%)
+        if (!ev && Math.random() < 0.10) {
+            const ok = DB.reputation.filter(e => !s.used.has(e.id) && encounterOpen(e, s));
+            if (ok.length) {
+                const st = ok.filter(e => e.reqStory), ba = ok.filter(e => !e.reqStory);
+                ev = st.length && Math.random() < 0.30 ? rnd(st) : ba.length ? rnd(ba) : rnd(ok);
+                poolType = 'rep'; s.met++;
+            }
         }
 
         if (!ev) {
@@ -302,7 +348,7 @@ function playDay(diffCfg, stratName) {
         const canExcuse = s.excusesLeft > 0 && poolType !== 'boss'
             && (stratName === 'sensible' || stratName === 'casual');
         if (canExcuse && ev.opts?.length) {
-            const avX = unlocked(ev.opts, s.inv);
+            const avX = unlocked(ev.opts, s.inv, favours.shut(s));
             const best = Math.min(...(avX.length ? avX : ev.opts).map(o => danger(o, s)));
             // free of charge, and the event may come again (engine_ui.confirmExcuse)
             if (best >= 25) { s.excusesLeft--; s.used.delete(ev.id); s.events--; continue; }
@@ -310,8 +356,22 @@ function playDay(diffCfg, stratName) {
 
         if (ev.nodes) playNodes(s, ev, pick);
         else if (ev.opts?.length) {
-            const av = unlocked(ev.opts, s.inv);
-            apply(s, pick(av.length ? av : ev.opts, s), poolType);
+            const av = unlocked(ev.opts, s.inv, favours.shut(s));
+            let o = pick(av.length ? av : ev.opts, s);
+            // Egon has it with him: the answer without its item
+            if (favours.usable(s, 'egon')) {
+                const q = STRATEGIES.sensible(ev.opts.map(x => x.req || x.rem ? { ...x, req: undefined, rem: undefined } : x), s);
+                if (danger(o, s) - danger(q, s) >= (poolType === 'boss' ? 5 : 12)) { o = q; favours.use(s, 'egon', s.tier); }
+            }
+            const was = { al: s.al, cr: s.cr };
+            apply(s, o, poolType);
+            // Frau Elster cancels it - unless it was already the last straw
+            const cost = Math.max(0, s.al - was.al) + Math.max(0, s.cr - was.cr);
+            if (cost >= (s.time > 14 * 60 ? 13 : 22) && s.al < 100 && s.cr < 100 && favours.usable(s, 'elster')) {
+                s.al = Math.min(s.al, was.al); s.cr = Math.min(s.cr, was.cr);
+                favours.use(s, 'elster', s.tier);
+            }
+            clampStats(s);
         }
 
         let end = checkEnd(s);
@@ -368,13 +428,18 @@ const musicLines = [];
 for (const diff of DIFFS) {
     console.log(`=== ${diff.name} (x${diff.mult}) ===`);
     if (MUSIC) musicLines.push(`=== ${diff.name} ===`);
-    for (const strat of Object.keys(STRATEGIES)) {
+    for (const strat of STRAT ?? Object.keys(STRATEGIES)) {
+        const sum = {};
         const R = { WIN: 0, RAGE: 0, TICKETS: 0, FIRED: 0 };
         const mus = { scenes: 0, tense: 0, flips: 0, bands: [0, 0, 0], drivers: [0, 0, 0], pools: {} };
         let valveA = 0, valveC = 0, mails = 0, calls = 0, events = 0,
             endFl = 0, endAl = 0, endCr = 0, lossTime = [], lazyShare = 0;
         for (let i = 0; i < DAYS; i++) {
-            const s = playDay(diff, strat);
+            let rep = {}, ledger = freshFavours();
+            for (let k = 0; k < CAREER; k++) { const d = playDay(diff, strat, rep, ledger); rep = d.rep; ledger = NO_CARRY ? freshFavours() : d.f; }
+            for (const k of Object.keys(favours.tally)) delete favours.tally[k];
+            const s = playDay(diff, strat, rep, ledger);
+            for (const [k, n] of Object.entries(favours.tally)) sum[k] = (sum[k] ?? 0) + n;
             R[s.end]++;
             if (s.rageUsed) valveA++;
             if (s.chefUsed) valveC++;
@@ -409,6 +474,8 @@ for (const diff of DIFFS) {
             `end values on a win L/A/B ${(endFl / wins).toFixed(0)}/${(endAl / wins).toFixed(0)}/${(endCr / wins).toFixed(0)} | ` +
             `radar surcharge x${(lazyShare / DAYS).toFixed(2)} | median loss ${fmt(medLoss)}`
         );
+        const per = (k) => ((sum[k] ?? 0) / DAYS).toFixed(2);
+        console.log(`  ${''.padEnd(8)} favours earned ${per('owes')} used ${per('used')} | accounts opened ${per('sore')} averted ${per('averted')} suffered ${per('billed')}`);
     }
     console.log('');
 }

@@ -9,6 +9,7 @@ import { INKS, PICS, picSize } from './pics.js';
 import { SLIDE_THINGS } from './slides.js';
 import { RACK_THINGS } from './racks.js';
 import { ERRAND_THINGS } from './errands.js';
+import { FAVOUR_THINGS } from './favour-things.js';
 import { deskPhone, deskScreen, lrect, sitStandDesk } from './furniture.js';
 
 // Fire, water, smoke and broken glass: what a played scene (src/staging/acts.js)
@@ -28,7 +29,7 @@ const spread = (th, age) => (th.grows ? Math.min(1, age / th.grows) : 1);
 function splash(x, y, t, dir) { for (let i = 0; i < 9; i++) { const k = (t * 2.1 + i / 9) % 1, out = (i * 5 % 7 - 2) * 3.2; lrect(Math.round(x + dir * out * k), Math.round(y - Math.sin(k * 3.1) * (5 + i * 3 % 8)), i % 3 ? 1 : 2, 2, i % 2 ? '#d6ecfa' : '#8fc7ee'); } }
 
 export const EFFECTS = {
-  ...SLIDE_THINGS, ...RACK_THINGS, ...ERRAND_THINGS,
+  ...SLIDE_THINGS, ...RACK_THINGS, ...ERRAND_THINGS, ...FAVOUR_THINGS,
   // a small thing out of the table in art/pics.js, its lowest row on `y`;
   // `flip` has it face the other way, `hop` bounce, `big` doubles its pixels
   pic(th, x, t) {

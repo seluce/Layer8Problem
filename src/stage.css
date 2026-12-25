@@ -60,7 +60,7 @@ body.stage-live #stage-frame { display: block; position: fixed; inset: 0; z-inde
 body.stage-day #stage-frame, body.stage-front #stage-frame { visibility: visible; }
 /* Before the day there is nothing to read off the bars, and the start screens
    stand on the house instead of on black. */
-body.stage-live.stage-front :is(#stats-header, #panel-tools, #stage-watch) { display: none; }
+body.stage-live.stage-front :is(#stats-header, #panel-tools, #panel-favours, #stage-watch) { display: none; }
 body.stage-front [role="dialog"] { background-color: rgb(10 12 22 / 0.3); }
 /* The page has loaded and the house has not (index.html, stageShow): the start
    screen waits for it, so both come in one picture. It waits no longer than a
@@ -187,6 +187,81 @@ body.stage-live #terminal-header-right .news-label {
 }
 body.stage-live #terminal-header-right .fm-line { margin: 0 0.75rem; }
 body.stage-live #terminal-header-right .news-run { color: var(--px-cream); font: 800 1.25rem/2.5rem 'JetBrains Mono', monospace; }
+
+/* ---------- the colleagues at the displays (8.1) ----------
+   A face hangs on two strings from the box it helps with; the card beside it
+   says how (components/FavourFace.svelte, FavourTip.svelte). */
+.px-hud-box, .px-stat-at { position: relative; }
+.px-hangs { position: absolute; left: 50%; top: calc(100% + 1.125rem); transform: translateX(-50%); display: flex; width: max-content; align-items: flex-start; gap: 1rem; }
+.px-stat-at .px-hangs { top: calc(100% + 1.75rem); }
+.px-hang { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0; background: none; border: 0; cursor: pointer; animation: px-hang-in 400ms steps(6) backwards; }
+.px-hang::before, .px-hang::after { content: ''; position: absolute; left: calc(50% - 1.25rem); top: -1.125rem; width: 4px; height: 1.125rem; background: var(--px-ink); }
+.px-hang::after { left: calc(50% + 1rem); }
+.px-hang-pic { display: block; width: 3.75rem; height: 3.75rem; overflow: hidden; background: var(--px-slot); box-shadow: 0 0 0 4px var(--px-at, var(--px-gold)), 0 0 0 8px var(--px-ink); }
+.px-hang-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* max-content: Firefox works a sign inside a button out too narrow, by its padding */
+.px-hang-sign { position: relative; width: max-content; margin-top: -3px; gap: 0.4375rem; padding: 0.3125rem 0.5625rem 0.4375rem; }
+.px-hang-sign img { flex: none; width: 1.125rem; height: 1.125rem; object-fit: contain; }
+.px-hang-owes .px-hang-pic { animation: px-hang-lit 1.2s steps(2, jump-none) infinite; }
+.px-hang-waits { --px-at: #6b7492; }
+.px-hang-waits .px-hang-pic img { filter: saturate(0.4) brightness(0.85); }
+.px-hang-waits .px-sign { background: #cfd3de; color: #3d4666; box-shadow: 0 0 0 3px var(--px-ink), inset 0 -3px 0 0 #a7adc0; }
+.px-hang-calm { --px-at: #37c98b; }
+.px-hang-calm .px-sign { background: #d4efdc; color: #17603b; box-shadow: 0 0 0 3px var(--px-ink), inset 0 -3px 0 0 #a3cfb1; }
+.px-hang-bad { --px-at: #e2504a; }
+.px-hang-bad .px-hang-pic { background: #54262a; }
+.px-hang-bad .px-sign { background: #7c1f1c; color: #fff; box-shadow: 0 0 0 3px var(--px-ink), inset 0 -3px 0 0 #561210; }
+.px-hang:is(:hover, :focus-visible, [aria-expanded="true"]) { z-index: 2; outline: none; }
+.px-hang:is(:hover, :focus-visible) .px-hang-pic { box-shadow: 0 0 0 4px #fff2c4, 0 0 0 8px var(--px-ink); animation: none; }
+.px-hang:is(:hover, :focus-visible) .px-sign { filter: brightness(1.08); }
+@keyframes px-hang-lit { 0% { box-shadow: 0 0 0 4px var(--px-gold), 0 0 0 8px var(--px-ink); } 100% { box-shadow: 0 0 0 4px #fff2c4, 0 0 0 8px var(--px-ink), 0 0 34px 10px rgba(255, 209, 102, 0.55); } }
+@keyframes px-hang-in { 0% { margin-top: -4.5rem; opacity: 0; } 70% { margin-top: 0.5rem; opacity: 1; } 100% { margin-top: 0; } }
+#px-team-face, #px-bag-face { position: fixed; z-index: 19; }
+#px-team-face { top: calc(var(--px-edge) + 3rem); }
+#px-bag-face { right: calc(var(--px-edge) + 8rem); bottom: calc(var(--px-edge) + 10.25rem); }
+/* it stands on the strip, and is there while the strip is */
+#px-bag-face .px-hang::before, #px-bag-face .px-hang::after { display: none; }
+body.stage-live:not(:has(.px-thing)) #px-bag-face { display: none; }
+/* The numbers an answer moves, and the headline, make way below the faces. */
+body.stage-live #stats-header:has(.px-hang) .px-float { top: calc(100% + 7.75rem + var(--px-below, 0) * 2.25rem); }
+body.stage-live:has(#stats-header .px-hang) #terminal-header-right { top: calc(var(--px-edge) + 10.75rem); }
+
+.px-fav-tip { position: fixed; z-index: 900; width: 27.5rem; max-width: calc(100vw - 1.5rem); padding: 0.875rem 1.125rem 1rem; color: var(--px-cream); font-size: 0.9375rem; line-height: 1.45; }
+.px-fav-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; margin-bottom: 0.375rem; color: var(--px-gold); font: 700 1.125rem/1.2 var(--px-font); }
+.px-fav-level { display: inline-block; color: var(--px-mute); font: 400 1rem/1.2 var(--px-font); text-transform: lowercase; }
+.px-fav-level::first-letter { text-transform: uppercase; }
+.px-fav-tip p + p { margin-top: 0.4375rem; }
+.px-fav-catch { color: #ffb3a6; }
+.px-fav-catch strong { color: #ff8a7a; }
+.px-fav-none, .px-fav-none strong { color: #7fe08f; }
+.px-fav-rival { display: flex; align-items: center; gap: 0.625rem; color: var(--px-mute); }
+.px-fav-rival img { width: 2rem; height: 2rem; flex: none; object-fit: cover; background: var(--px-slot); box-shadow: 0 0 0 2px var(--px-ink); }
+.px-fav-rival strong { color: #ff8a7a; white-space: nowrap; }
+.px-fav-later { padding: 0.5rem 0.75rem; background: var(--px-ink); color: var(--px-mute); }
+.px-go.px-fav-go { width: calc(100% - 6px); max-width: none; min-height: 2.75rem; margin-top: 0.75rem; font-size: 1.125rem; }
+
+/* at an answer: Egon, who has it with him; at a score, who settles it */
+.px-option-note { display: block; margin-top: 0.125rem; color: var(--px-mute); font-weight: 400; font-size: 0.875rem; }
+.px-option-help { color: #f3d9a0; }
+.px-option-face { width: 2.125rem; height: 2.125rem; flex: none; object-fit: cover; background: var(--px-slot); box-shadow: 0 0 0 3px var(--px-gold); }
+.px-option-item { flex: none; width: 2.75rem; height: 2.75rem; padding: 0.25rem; box-shadow: 0 0 0 3px var(--px-ink); }
+.px-option-item img { width: 100%; height: 100%; object-fit: contain; }
+.px-cause { margin-top: 0.75rem; padding: 0.5rem 0.75rem; background: var(--px-ink); color: var(--px-mute); font-size: 0.9375rem; }
+.px-text-more { margin-top: 0.625rem; color: #ffcf9a; }
+/* at a result: whom it moved, and Frau Elster with the stamp */
+.px-pills { align-items: center; }
+.px-pills > .move-pill { padding: 0.25rem 0.75rem 0.25rem 0.25rem; box-shadow: 0 0 0 3px var(--px-lo); }
+.px-pills > .move-pill img { border-radius: 0; }
+.px-pills > .move-pill > .move-came { padding: 0.25rem 0.5rem 0.375rem; border-radius: 0; font-size: 1rem; line-height: 1; }
+.px-void {
+    display: inline-flex; align-items: center; gap: 0.625rem; padding: 0.25rem 0.6875rem 0.25rem 0.25rem; background: #4a3a22; color: var(--px-gold);
+    box-shadow: 0 0 0 3px var(--px-gold); font: 700 1rem/1 var(--px-font); animation: px-hang-lit-flat 1.2s steps(2, jump-none) infinite;
+}
+.px-void:is(:hover, :focus-visible) { background: #63502f; animation: none; }
+.px-void img { width: 2.25rem; height: 2.25rem; object-fit: cover; background: var(--px-slot); }
+@keyframes px-hang-lit-flat { 0% { box-shadow: 0 0 0 3px var(--px-gold); } 100% { box-shadow: 0 0 0 3px #fff2c4; } }
+.px-pills > .px-stamp { padding: 0.375rem 0.75rem 0.5rem; background: none; color: #ff5a50; border: 4px solid #ff5a50; font: 700 1.25rem/1 var(--px-font); rotate: -5deg; animation: px-stamp 260ms steps(4); }
+@keyframes px-stamp { 0% { scale: 2.4; opacity: 0; } 100% { scale: 1; opacity: 1; } }
 
 /* ---------- the card along the foot ---------- */
 body.stage-live #terminal {
@@ -451,8 +526,6 @@ body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div, [aria-label
 body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is(*, *::before, *::after) { border-radius: 0; }
 body.stage-live [role="dialog"] .neon-box > .bg-slate-950:first-child { margin-top: 4px; padding: 0.75rem 1.25rem; background: var(--px-lo); }
 body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is(h1, h2, h3, h4) { font-family: var(--px-font); font-weight: 700; letter-spacing: 0; line-height: 1.2; }
-/* names in the team: a size that leaves room for the day's change and the tier */
-body.stage-live #team-grid h3 { font-size: 1.125rem; }
 body.stage-live :is([role="dialog"] .neon-box h2, #vending-title) { color: var(--px-cream); background: none; font: 700 1.25rem/1.2 var(--px-font); letter-spacing: 0; }
 body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .uppercase { font-family: var(--px-font); letter-spacing: 0; line-height: 1.2; }
 body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is(.text-xs, [class*="text-[0.6"]).uppercase { font-size: 0.875rem; }
@@ -560,10 +633,10 @@ body.stage-boot #terminal-content {
 /* The interface slides off the picture and the black bars come in; the length
    is engine_film.js FILM_AWAY_MS. When it is over the window of the day slides
    up over the dark house, which stays in sight behind it. */
-body.stage-live.film-on :is(#stats-header, #panel-tools, #terminal-header-right) { transform: translateY(-9rem); transition: transform 420ms cubic-bezier(0.5, 0, 0.8, 0.4); }
-body.stage-live.film-on :is(#terminal, #action-bar, #inventory-grid, #smartphone) { transform: translateY(100vh); transition: transform 420ms cubic-bezier(0.5, 0, 0.8, 0.4); }
-body.stage-live.film-end :is(#stats-header, #panel-tools, #terminal-header-right, #terminal, #action-bar, #inventory-grid, #smartphone) { visibility: hidden; }
-body.stage-live.film-end :is(#stats-header, #panel-tools, #terminal-header-right, #terminal, #action-bar, #inventory-grid, #smartphone) * { visibility: hidden; }
+body.stage-live.film-on :is(#stats-header, #panel-tools, #px-team-face, #terminal-header-right) { transform: translateY(-9rem); transition: transform 420ms cubic-bezier(0.5, 0, 0.8, 0.4); }
+body.stage-live.film-on :is(#terminal, #action-bar, #inventory-grid, #px-bag-face, #smartphone) { transform: translateY(100vh); transition: transform 420ms cubic-bezier(0.5, 0, 0.8, 0.4); }
+body.stage-live.film-end :is(#stats-header, #panel-tools, #panel-favours, #terminal-header-right, #terminal, #action-bar, #inventory-grid, #smartphone) { visibility: hidden; }
+body.stage-live.film-end :is(#stats-header, #panel-tools, #panel-favours, #terminal-header-right, #terminal, #action-bar, #inventory-grid, #smartphone) * { visibility: hidden; }
 body.stage-live.film-end #modal-overlay { background: rgb(6 8 18 / 0.45); }
 @keyframes px-film-in { 0% { transform: translateY(105vh); } }
 body.stage-live.film-end #modal-content { animation: px-film-in 620ms cubic-bezier(0.16, 0.9, 0.24, 1); }
@@ -585,7 +658,7 @@ body.stage-live.film-end #modal-content { animation: px-film-in 620ms cubic-bezi
 .px-film-cast { position: absolute; left: 36vw; right: 0; padding: 0 5vw 0 8vw; background: linear-gradient(90deg, transparent, rgb(8 10 20 / 0.72) 22%, rgb(8 10 20 / 0.72) 55%, transparent); top: 12.5vh; bottom: 12.5vh; display: flex; flex-direction: column; justify-content: center; gap: 0.75rem; text-shadow: 3px 3px 0 #0a0c14; }
 .px-film-cast i { font-style: normal; font-size: 0.6667em; color: var(--px-gold); text-transform: uppercase; }
 .px-film-cast b { font: 700 3rem/1 var(--px-font); text-transform: uppercase; }
-.px-film-good { color: #8fe08a; }
+.px-film-good, .px-film-cast .px-film-good { color: #8fe08a; }
 .px-film-gold { color: var(--px-gold); }
 .px-film-calm { color: var(--px-mute); }
 .px-film-credits { position: absolute; left: 0; width: 62vw; padding: 0 10vw 0 5vw; top: 12.5vh; bottom: 12.5vh; display: flex; flex-direction: column; justify-content: center; gap: 1.75rem; background: linear-gradient(90deg, rgb(8 10 20 / 0.82) 45%, transparent); text-shadow: 3px 3px 0 #0a0c14; }

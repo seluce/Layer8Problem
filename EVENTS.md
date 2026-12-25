@@ -123,7 +123,7 @@ but an error.
 | `l` | Laziness (positive = lazier). Applies 1:1. |
 | `a` | Aggro. Positive values are scaled up with the difficulty, negative ones apply 1:1. |
 | `b` | Boss radar. Positive values rise with difficulty **and** laziness — the lazy stand out faster. Negative ones apply 1:1. |
-| `rep` | Reputation with colleagues: `rep: { "Chantal": -10, "Kevin": 5 }`. Names exactly as in `data_chars.js`. |
+| `rep` | Reputation with colleagues: `rep: { "Chantal": -10, "Kevin": 5 }`. Names exactly as in `data_chars.js`. From **+10** on the colleague may owe the player a favour, from **−5** down one who does not like him anyway settles it the next morning (8.1) — so the size of the number decides something. |
 | `loot` | Gives an item (id from `data_items.js`). |
 | `req` | Requires an item. The option stays **visible** but is locked and reports "Fehlt: LAN-Kabel". The item is kept. |
 | `rem` | Consumes the item. While the option is selectable, that shows as "−Panzertape" on the button. |

@@ -14,6 +14,7 @@
 
     import { t } from '../i18n/i18n.svelte.js';
     import StageHud from './stage/StageHud.svelte';
+    import FavourFaces from './FavourFaces.svelte';
     const clock = $derived(formatClock(state.time));
 
     // Blind mode hides the numbers but not the bars — that is the point of it:
@@ -103,6 +104,9 @@
         {ticketText}
     </div>
     <div class="text-[0.625rem] text-slate-400">{t('header.maxTickets')}</div>
+    <!-- Who owes him something hangs at what it is about (8.1). On a phone
+         all of them stand in one row under the boxes (main.js). -->
+    <div class="hidden lg:flex flex-col items-end gap-1 absolute right-1.5 top-1/2 -translate-y-1/2 max-w-[45%]"><FavourFaces spot="tickets" /></div>
 </div>
 
 <div id="stat-row-fl" class="neon-box panel-raised border-green p-2 flex flex-col justify-center col-span-2 lg:col-span-1">
@@ -130,6 +134,7 @@
     <div class="h-2 bg-slate-800 rounded-full">
         <div id="bar-al" class="h-full bg-orange-500 transition-all duration-800 ease-out" style="width: {bar(state.al)}%"></div>
     </div>
+    <div class="hidden lg:flex gap-1.5 mt-1.5 empty:hidden"><FavourFaces spot="aggro" /></div>
 </div>
 
 <div id="stat-row-cr" class="neon-box panel-raised border-red p-2 flex flex-col justify-center col-span-2 lg:col-span-1 {radarPulse}">
@@ -150,5 +155,6 @@
     <div class="h-2 bg-slate-800 rounded-full">
         <div id="bar-cr" class="h-full bg-red-600 transition-all duration-800 ease-out" style="width: {bar(state.cr)}%"></div>
     </div>
+    <div class="hidden lg:flex gap-1.5 mt-1.5 empty:hidden"><FavourFaces spot="radar" /></div>
 </div>
 {/if}

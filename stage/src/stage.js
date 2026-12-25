@@ -132,10 +132,12 @@ export const current = { event: null };
  *  Müller's desk (art/trophies.js), `rep` how each colleague stands with him,
  *  by the names data_chars writes (sim/reactions.js STANDING), `hideTickets`
  *  that the player has the count switched off: the board then asks, too.
+ *  `favours` says until which minute the boss is on the golf course, his
+ *  chair stands beside Müller's and Egon takes stock (sim/favours.js).
  *  `drunk` is how drunk Müller is, 0 to 1, and `shake` whether the picture
  *  may sway with it (render/drunk.js). */
 const told = {};
-export function values({ l, a, b, tickets, found, items, rep, hideTickets, drunk, shake } = {}) {
+export function values({ l, a, b, tickets, found, items, rep, hideTickets, drunk, shake, favours } = {}) {
   if (Number.isFinite(drunk)) DRUNK.v = Math.max(0, Math.min(1, drunk));
   if (shake !== undefined) DRUNK.shake = !!shake;
   for (const [k, v] of Object.entries({ l, a, b, tickets })) if (Number.isFinite(v)) told[k] = v;
@@ -144,6 +146,7 @@ export function values({ l, a, b, tickets, found, items, rep, hideTickets, drunk
   if (found) Object.assign(W.found, found);
   if (Array.isArray(items)) for (const id of Object.keys(W.items)) W.items[id] = items.includes(id);
   if (rep) for (const [name, v] of Object.entries(rep)) if (REP_NAMES[name] && Number.isFinite(v)) STANDING[REP_NAMES[name]] = v;
+  if (favours) hooks.lasting?.(favours);
 }
 
 /** The numbers are the game's. The stage's own routines count along - Chantal

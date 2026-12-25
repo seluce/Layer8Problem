@@ -65,6 +65,8 @@ export const CAST_AT = {
 /** Bars somebody of the cast has: name, role and what they think of the player
  *  are to be read in it. */
 export const CAST_BARS = 1;
+/** What somebody who did him a favour this week holds up in it, if they like him. */
+export const CAST_HOLDS = { kevin: 'laptop', chantal: 'bowl', egon: 'hammer', wichtig: 'putter', elster: 'stamp', markus: 'box', gabi: 'phone' };
 /** What they do in it, by how they stand with the player: from `min` on. */
 export const CAST_POSES = [{ min: 60, pose: 'cheer' }, { min: 20, pose: 'thumbs' }, { min: -19, pose: 'idle' }, { min: -59, pose: 'cross', away: true }, { min: -100, pose: 'yell', away: true, red: 0.5 }];
 
@@ -166,10 +168,13 @@ function castAside() {
 }
 function castBack() { for (const [c, visible] of FILM.hidden ?? []) c.visible = visible; FILM.hidden = null; FILM.who = null; }
 /** Somebody of the cast at their place, doing what they think of the player. */
-function castFigure({ id, like }) {
+function castFigure({ id, like, helped = false }) {
   const [floor, x, y] = FILM.day.gala ? ['eg', ...GALA_SPOTS[id]] : CAST_AT[id], { min, away, ...does } = CAST_POSES.find(p => like >= p.min) ?? CAST_POSES.at(-1);
-  // the back they turn is on the player, on whose side the name is
-  return { ...HOUSE[id], ...does, floor, x, y, dir: away ? -1 : 1, sit: false, visible: true, inCab: false, path: [], lift: 0, bob: 0, ax: 0, ay: 0, emote: null, talk: 0, faceTo: null, carry: null, prop: null, gestT: 0 };
+  const holds = helped && like >= 20 ? CAST_HOLDS[id] : null;
+  // the back they turn is on the player, on whose side the name is; a club
+  // hangs from the hand, the other things are held up
+  return { ...HOUSE[id], ...does, ...(holds && { pose: holds === 'putter' ? 'hold' : 'raise' }),
+    floor, x, y, dir: away ? -1 : 1, sit: false, visible: true, inCab: false, path: [], lift: 0, bob: 0, ax: 0, ay: 0, emote: null, talk: 0, faceTo: null, carry: null, prop: holds, gestT: 0 };
 }
 /** The one of the cast in colour, over the finished picture. */
 const REACH = 40;

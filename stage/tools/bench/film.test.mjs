@@ -23,7 +23,7 @@ globalThis.cancelAnimationFrame = noop;
 performance.now = () => now;
 
 const { gameStage, jumpStage, mountStage, playFilm, playStage, rollFilm, skipFilm, stageMinute, stagePlays } = await import('../../src/embed.js');
-const { CAST_AT, CAST_BARS, CAST_POSES, FILM, FILM_BAR, FILM_EDGE, SLOW, filmBars, filmPush, filmShots } = await import('../../src/film.js');
+const { CAST_AT, CAST_BARS, CAST_HOLDS, CAST_POSES, FILM, FILM_BAR, FILM_EDGE, SLOW, filmBars, filmPush, filmShots } = await import('../../src/film.js');
 const { cam, fade, frame: edges, out, pip, view } = await import('../../src/render/live.js');
 const { director } = await import('../../src/render/camera.js');
 const { SCENE } = await import('../../src/sim/scene.js');
@@ -185,14 +185,17 @@ const WEEK = [
 WEEK[2][1].slow = true;
 /** The week as the game hands it over: every day as it began, with what had
  *  been answered before it. */
-function week({ lost = false, gala = false } = {}) {
+const HELPED = ['Kevin', 'Egon', 'Chantal'];
+function week({ lost = false, gala = false, pages = 2 } = {}) {
   const days = (lost ? WEEK.slice(0, 3) : WEEK).map((scenes, n) => {
     const before = WEEK.slice(0, n).flatMap((d, on) => d.map(s => ({ id: s.id, k: s.info.index, ago: n - on })));
     return { scenes, values: { l: 0, a: 10 * n, b: 0, tickets: n }, start: { ...START, dayIndex: n + 1, run: 'week7', answers: before, seen: before.map(x => x.id), storyFlags: n ? { path_empty_note: 1 } : {} } };
   });
   if (gala) days.push({ ...days.at(-1), gala: true, scenes: [{ ...scene('party_start', 'party', 0, 1021), open: { pool: 'party', char: null, loc: null } }] });
   const cast = lost ? [] : [...Object.entries(NAMES).map(([name, like]) => ({ name, like })), { name: null, like: 0 }];
-  return { days, week: { lost, cast, pages: lost ? 1 : 2 } };
+  // those who did him a favour, one of whom cannot stand him any more
+  for (const who of cast) if (HELPED.includes(who.name)) who.helped = true;
+  return { days, week: { lost, cast, pages: lost ? 1 : pages } };
 }
 const shown = () => Object.keys(CAST_AT).filter(id => HOUSE[id]?.visible || CH[id]?.visible);
 const cutsOf = (told, roll) => told.slice(1).map(x => (x.at - roll) / 1000 / FILM_BAR);
@@ -215,6 +218,13 @@ check('A week is a moment of every day, the cast and the credits, all of it on t
   // the words stand before the house goes to work, which takes half a second
   told.filter(x => x.id).slice(1).forEach((x, n) => { const i = log.findIndex(f => f.at === x.at); assert.deepEqual([log[i].day, log[i + 1].day], [n, n + 1], `the words to "${x.id}" wait for the house`); });
   for (const x of told.filter((y, i) => y.kind === 'cast' && told[i - 1].kind === 'cast')) assert.ok(!log.find(f => f.at === x.at).dark, 'a cut in the dark within the cast');
+});
+
+check('Whoever helped has a page of the credits, and the house goes on going dark beside it', () => {
+  const { told, log } = play(week({ pages: 3 }));
+  assert.equal(told[0].bars, 27);
+  const credits = told.filter(x => x.kind === 'credits'); assert.deepEqual(credits.map(x => x.page), [0, 1, 2]);
+  const z = credits.map(x => log.find(f => f.at > x.at + 1500 && !f.dark)?.z); assert.ok(z.every(Boolean) && z[0] > z[1] && z[1] > z[2], `the picture jumps between the pages: ${z}`);
 });
 
 check('Every day of the week is the one it was, with what stood there from before', () => {
@@ -308,7 +318,8 @@ check('The cast stands apart from the house, each once, and the house gets every
       // to the left of their name, all of them at the same place in the picture
       assert.ok(Math.abs(x - c.x - 28) <= 1 && Math.abs(y - worldY(c.floor, c.y - 19)) < 1, `${id} is not beside their name`);
       const does = CAST_POSES.find(p => (NAMES[Object.keys(NAMES).find(n => ({ Chantal: 'chantal', 'Dr. Wichtig': 'wichtig', Markus: 'markus', 'Frau Elster': 'elster', Egon: 'egon', Kevin: 'kevin', Gabi: 'gabi' })[n] === id)] ?? 0) >= p.min);
-      assert.equal(c.pose, does.pose, `${id} does not do what they think`);
+      const holds = ['kevin', 'egon'].includes(id) ? CAST_HOLDS[id] : null;
+      assert.deepEqual([c.pose, c.prop], [holds ? 'raise' : does.pose, holds], `${id} does not do what they think`);
       assert.equal(c.dir, does.away ? -1 : 1, `${id} turns the wrong way`);
     }
   }

@@ -118,7 +118,7 @@ and you lose the whole week.
   and pay you back eventually. In both directions.
 - **33 items** to find and repurpose creatively. Duct tape fixes more than it
   should, and some things work without being touched at all.
-- **28 achievements**, graded by difficulty, plus an archive, a diary that
+- **31 achievements**, graded by difficulty, plus an archive, a diary that
   narrates your day every evening, and a company chronicle to keep writing.
 - **Full keyboard support** with freely assignable keys. There is a tutorial
   too, if you would rather be walked through it.

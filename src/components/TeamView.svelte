@@ -1,159 +1,198 @@
 <!--
-  The colleagues and how they feel about you.
+  The colleagues and how they feel about you: a cork board (8.1).
 
-  Reputation runs from -100 to +100; the bar shows it as a position around a
-  centre line rather than a fill from the left.
+  Up to 8.0 this was a list of cards, seven bars one under the other. The board
+  says the same at a glance - green threads from whoever likes him, red ones
+  from whoever does not, up to three of each - and shows who owes him one and
+  who has an account open. A press on somebody opens their file on the right
+  (team/TeamFile.svelte), and lays out their threads to the others: who comes
+  along when they help, and who takes it badly.
 
-  The player gets no bar — you cannot have an opinion of yourself that the game
-  tracks. They do get the reprimand stamp once the boss has issued a warning.
+  Both looks hang the same photographs in the same places; the board itself is
+  painted twice (team/board.js). On a phone the file lies below it.
 -->
 <script>
-    import { state } from '../engine/engine_state.svelte.js';
-    import { t, tf, tree } from '../i18n/i18n.svelte.js';
-    import { LEVELS as RUNGS } from '../engine/standing.js';
+    import { state as game } from '../engine/engine_state.svelte.js';
+    import { engine } from '../engine.js';
+    import { t, tree } from '../i18n/i18n.svelte.js';
+    import { LEVELS } from '../engine/standing.js';
+    import { idOf, NAME_OF, PEOPLE, FRIENDS, RIVAL } from '../engine/favours.js';
+    import { drawBoard, spotOf, unitOf, PHOTO, PIN, TILT } from './team/board.js';
+    import TeamFile from './team/TeamFile.svelte';
 
-    // How each rung looks. The rungs themselves, ordered from best to worst,
-    // are engine/standing.js: an id, not a word, so the label is looked up
-    // when it is drawn and the same list serves both languages.
-    const LOOKS = {
-        accomplice: { bar: 'bg-purple-500 shadow-[0_0_10px_rgba(168,85,247,0.6)]', tone: 'text-purple-400' },
-        allied:     { bar: 'bg-emerald-500',                                       tone: 'text-emerald-400' },
-        friendly:   { bar: 'bg-green-600',                                         tone: 'text-green-500' },
-        neutral:    { bar: 'bg-slate-500',                                         tone: 'text-slate-400' },
-        sceptical:  { bar: 'bg-yellow-600',                                        tone: 'text-yellow-600' },
-        annoyed:    { bar: 'bg-orange-600',                                        tone: 'text-orange-500' },
-        hates:      { bar: 'bg-red-600 shadow-[0_0_10px_rgba(220,38,38,0.6)]',     tone: 'text-red-500' }
-    };
-    const LEVELS = RUNGS.map(l => ({ ...l, ...LOOKS[l.key] }));
+    // The rungs, from best to worst: which way a thread pulls, and how many.
+    // i18n-uses: team.level.accomplice, team.level.allied, team.level.friendly, team.level.neutral
+    // i18n-uses: team.level.sceptical, team.level.annoyed, team.level.hates
+    const PULL = { accomplice: [1, 3], allied: [1, 2], friendly: [1, 1], neutral: [0, 1], sceptical: [-1, 1], annoyed: [-1, 2], hates: [-1, 3] };
 
-    const levelText = (level) => t(`team.level.${level.key}`);
-
-    // A flag from data_chars.js, not a name check. It used to read
-    // `char.name.includes('Müller') || char.role === 'SysAdmin'` - both halves
-    // compare against display text, and both get translated, so in English the
-    // player would have been handed a reputation bar against themselves with
-    // nothing to report it.
-    const isPlayer = (char) => char.player === true;
-
-    // Whether this colleague's own story has been seen through - the badge
-    // data_chars.js names in `ach`.
-    //
-    // Drawn as a quiet mark and NEVER as a counter. Seven identical marks
-    // appearing one after another say what they mean by themselves, and the
-    // player is meant to wonder what they add up to rather than read a
-    // checklist. The eighth thing the invitation asks for is not a person at
-    // all (engine_core.PARTY_BADGES) and deliberately has no row here.
-    const wonOver = (char) => !!char.ach && (state.archive.achievements ?? []).includes(char.ach);
-
-    const team = $derived(
-        tree().chars.map(char => {
-            const player = isPlayer(char);
-            const rep = player ? 0 : (state.reputation[char.name] ?? 0);
+    // The player by a flag from data_chars.js, never by a name: both would be
+    // display text, and both get translated.
+    const cast = $derived(tree().chars.map(char => {
+        const id = char.player === true ? 'mueller' : idOf(char.name);
+        const rep = id === 'mueller' ? 0 : (game.reputation[char.name] ?? 0);
+        const level = LEVELS.find(l => rep >= l.min) ?? LEVELS[3];
+        return {
+            id, char, rep, level: level.key, pull: PULL[level.key],
             // What did today move? The absolute value alone does not say
             // whether you are getting it right just now.
-            const today = player ? 0 : rep - (state.repAtStart?.[char.name] ?? rep);
-            const level = LEVELS.find(l => rep >= l.min) ?? LEVELS[3];
-            const nextUp = LEVELS.filter(l => l.min > rep).at(-1);
-            return {
-                char, player, rep, level, today, won: wonOver(char),
-                // How far is it to the next level up?
-                toNext: nextUp ? { text: levelText(nextUp), gap: nextUp.min - rep } : null,
-                // -100..100 mapped onto 0..100 so the centre line sits at 50%.
-                fill: (rep + 100) / 2
-            };
-        })
-    );
+            today: id === 'mueller' ? 0 : rep - (game.repAtStart?.[char.name] ?? rep),
+            // Whether this colleague's own story has been seen through: a
+            // quiet mark, never a counter. Seven of them appearing one after
+            // another say what they mean by themselves, and the player is meant
+            // to wonder what they add up to. The eighth thing the invitation
+            // asks for is not a person (engine_core.PARTY_BADGES) and has no
+            // place here on purpose.
+            won: !!char.ach && (game.archive.achievements ?? []).includes(char.ach),
+            owes: !!game.favours?.owed.some(e => e.who === id),
+            sore: !!game.favours?.sore.some(e => e.who === id) || (game.favours?.bill?.open && game.favours.bill.who === id)
+        };
+    }).filter(m => m.id));
+    const houseWon = $derived(cast.some(m => m.char.ach) && cast.filter(m => m.char.ach).every(m => m.won));
 
-    // Only once every colleague is behind you - and only then does the game
-    // say so out loud.
-    const houseWon = $derived(
-        team.some(m => m.char.ach) && team.filter(m => m.char.ach).every(m => m.won)
-    );
+    // Whose file lies open: whoever was pressed, else whoever has something
+    // going with him, else his own, which says how all of this works.
+    let picked = $state(null);
+    $effect(() => engine.on('openTeam', () => { picked = null; }));
+    const chosen = $derived(cast.find(m => m.id === picked) ?? cast.find(m => m.owes) ?? cast.find(m => m.sore) ?? cast.find(m => m.id === 'mueller'));
+
+    const threads = $derived([
+        ...cast.filter(m => m.id !== 'mueller').map(m => ({ from: 'mueller', to: m.id, kind: m.pull[0] > 0 ? 'good' : m.pull[0] < 0 ? 'bad' : 'flat', n: m.pull[1] })),
+        // across the whole board it hangs below his own photograph
+        ...(FRIENDS[chosen?.id] ?? []).map(id => ({ from: chosen.id, to: id, kind: 'friend', ...(chosen.id === 'egon' || chosen.id === 'elster' ? { sag: 44 } : {}) })),
+        ...(RIVAL[chosen?.id] ? [{ from: chosen.id, to: RIVAL[chosen.id], kind: 'rival' }] : [])
+    ]);
+
+    // Two of the notes he has pinned up himself, others every day. The place on
+    // the left is narrow, so only the short ones hang there.
+    const NOTES = [{ x: 0.044, y: 0.785, tilt: -3, short: true }, { x: 0.45, y: 0.876, tilt: 2, short: false }], SHORT = 11;
+    const notes = $derived.by(() => {
+        const all = tree().favours?.board?.notes ?? [], day = Math.abs((game.runId ?? 0) % 9973) + (game.week?.dayIndex ?? 0);
+        return NOTES.flatMap(n => {
+            const fit = all.filter(text => (Math.max(...text.split('\n').map(line => line.length)) <= SHORT) === n.short);
+            return fit.length ? { ...n, text: fit[day % fit.length] } : [];
+        });
+    });
+
+    let frame = $state(null), canvas = $state(null), size = $state({ w: 0, h: 0 }), file = $state(null);
+    $effect(() => {
+        if (!frame) return;
+        const watch = new ResizeObserver(() => { size = { w: frame.clientWidth, h: frame.clientHeight }; });
+        watch.observe(frame);
+        return () => watch.disconnect();
+    });
+    const u = $derived(size.w ? unitOf(size.w, size.h) : 0);
+    // Whole squares only: the board ends with the last one that fits.
+    const cell = $derived(Math.max(2, Math.round(u)));
+    const w = $derived(game.stageLive ? Math.floor(size.w / cell) * cell : size.w), h = $derived(game.stageLive ? Math.floor(size.h / cell) * cell : size.h);
+    const wide = $derived(u > 0 && w / u > 200);
+    $effect(() => { if (canvas && u) drawBoard(canvas, { w, h, cell, smooth: !game.stageLive, dpr: Math.min(2, devicePixelRatio || 1), threads }); });
+
+    const place = (id) => {
+        if (!u) return 'visibility: hidden';
+        const [x, y] = spotOf(id, w, h);
+        return `left: ${x - PHOTO / 2 * u}px; top: ${y - PIN * u}px; rotate: ${TILT[id]}deg`;
+    };
+    function open(id) {
+        picked = id;
+        engine.playAudio('ui');
+        // Below the board on a phone, and out of sight there.
+        if (file && file.offsetTop > size.h / 2) file.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
 </script>
 
-{#each team as member (member.char.name)}
-    <div class="bg-slate-800 p-4 rounded-lg border border-slate-700 flex flex-col gap-3 relative group hover:border-slate-500 transition-colors overflow-visible">
-
-        {#if member.player && state.chefWarningReceived}
-            <div class="absolute top-2 right-2 md:right-4 transform rotate-12 pointer-events-none z-50">
-                <span class="inline-block border-[3px] border-red-600 text-red-600 font-black text-lg md:text-xl tracking-widest uppercase px-2 py-0.5 rounded-sm opacity-90 shadow-md bg-slate-900/80 backdrop-blur-xs">
-                    {t('team.reprimanded')}
-                </span>
-            </div>
+<div class={['team', game.stageLive ? 'team-px' : 'team-classic']}>
+    <div class="board" bind:this={frame} style="--u: {u}px">
+        <canvas bind:this={canvas} aria-hidden="true" style="width: {w}px; height: {h}px"></canvas>
+        <h2 class="plate">{t('team.title')}</h2>
+        {#if wide}
+            {#each notes as note (note.x)}
+                <span class="note scrap" aria-hidden="true" style="left: {note.x * w}px; top: {note.y * h}px; rotate: {note.tilt}deg">{note.text}</span>
+            {/each}
         {/if}
-
-        <div class="flex gap-4 items-start z-10">
-            <div class="shrink-0 bg-slate-900 w-16 h-16 flex items-center justify-center rounded-full border border-slate-600 overflow-hidden text-3xl shadow-inner
-                        relative z-0 transition-transform duration-300 ease-out origin-center cursor-help
-                        md:hover:scale-[2.25] md:hover:z-50 md:hover:shadow-2xl md:hover:border-white">
-                {#if member.char.img}
-                    <img src={member.char.img} loading="eager" decoding="async" class="w-full h-full object-cover" alt={member.char.name}>
-                {:else}{member.char.icon}{/if}
-            </div>
-
-            <div class="flex-1 min-w-0">
-                <!-- Header: name above role on the left, movement and tier on
-                     the right. The role sits under the name at every width now,
-                     no longer beside it. Side by side, four pieces of
-                     information competed for the same line, and with
-                     "MARKETING & FEEL GOOD" next to "HASST DICH" the name gave
-                     way - Chantal became "Chant…". Stacked, both fit, and
-                     a long role wraps rather than being cut: on a phone it
-                     ended at "MARKETING & FE…". -->
-                <div class="flex justify-between items-start gap-2 mb-1">
-                    <div class="flex flex-col min-w-0">
-                        <h3 class="font-bold text-white text-lg truncate flex items-center gap-1.5">
-                            {member.char.name}
-                            {#if member.won}
-                                <!-- A picture like everywhere else, with the
-                                     house fallback: a missing file shows the
-                                     glyph instead of nothing at all. -->
-                                <img src="assets/img/ui/ui_medal.webp" alt={t('team.wonOver')}
-                                     title={t('team.wonOver')} width="16" height="16"
-                                     class="w-4 h-4 shrink-0 select-none"
-                                     onerror={(e) => e.currentTarget.outerHTML = '<span class=\'text-pink-400 text-sm\'>❖</span>'}>
-                            {/if}
-                        </h3>
-                        <span class="text-[0.625rem] text-slate-400 uppercase tracking-wider leading-snug">{member.char.role}</span>
-                    </div>
-
-                    {#if !member.player}
-                        <span class="flex items-center gap-1.5 shrink-0">
-                            {#if member.today !== 0}
-                                <!-- Only what moved today; with no change the line stays quiet. -->
-                                <span class="text-[0.625rem] font-mono font-bold {member.today > 0 ? 'text-emerald-400' : 'text-red-400'}"
-                                      title={t('team.todayChange')}>
-                                    {member.today > 0 ? '▲' : '▼'}{Math.abs(member.today)}
-                                </span>
-                            {/if}
-                            <span class="text-[0.625rem] font-bold uppercase tracking-widest {member.level.tone} border border-slate-700 bg-slate-900/50 px-2 py-0.5 rounded-sm">
-                                {levelText(member.level)}
-                            </span>
-                        </span>
-                    {/if}
-                </div>
-
-                {#if !member.player}
-                    <div class="w-full h-1.5 bg-slate-900 rounded-full border border-slate-700 relative overflow-hidden mb-2">
-                        <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-600/50 z-20"></div>
-                        <div class="h-full {member.level.bar} transition-all duration-1000 ease-out relative z-10" style="width: {member.fill}%"></div>
-                    </div>
-
-                    {#if member.toNext && !state.blindStats}
-                        <p class="text-[0.625rem] text-slate-400 -mt-1 mb-1.5 font-mono">
-                            {tf('team.toNext', { gap: member.toNext.gap, level: member.toNext.text })}
-                        </p>
-                    {/if}
+        {#each cast as m (m.id)}
+            {const me = $derived(m.id === 'mueller')}
+            {const right = $derived(m.id === 'elster')}
+            <button type="button" style={place(m.id)} aria-pressed={chosen?.id === m.id} onclick={() => open(m.id)}
+                    class={['photo', { me, good: !me && m.pull[0] > 0, foe: !me && m.pull[0] < 0, picked: chosen?.id === m.id }]}>
+                <span class="print">{#if m.char.img}<img src={m.char.img} alt="" loading="eager" decoding="async">{:else}{m.char.icon}{/if}</span>
+                <span class="caption">{me ? tree().favours?.board?.me ?? m.char.name : m.char.name}</span>
+                {#if m.won}<img class="medal" src="assets/img/ui/ui_medal.webp" alt={t('team.wonOver')} title={t('team.wonOver')}
+                                onerror={(e) => e.currentTarget.outerHTML = '<span>❖</span>'}>{/if}
+                {#if !me}
+                    <span class="rung">{t(`team.level.${m.level}`)}</span>
+                    {#if m.today}<span class={['today', { down: m.today < 0 }]} title={t('team.todayChange')}>{m.today > 0 ? '▲' : '▼'}{game.blindStats ? '' : Math.abs(m.today)}</span>{/if}
                 {/if}
-
-                <p class="text-xs text-slate-400 leading-snug opacity-90 italic">{member.char.desc}</p>
-            </div>
-        </div>
+                {#if m.owes}<span class={['note owed', { right }]}>{t('favour.note.owes')}</span>
+                {:else if m.sore}<span class={['note bill', { right }]}>{t('favour.note.sore')}</span>{/if}
+                {#if me && game.chefWarningReceived}<span class="stamp">{t('team.reprimanded')}</span>{/if}
+            </button>
+        {/each}
     </div>
-{/each}
+    <div class="side" bind:this={file}>{#if chosen}<TeamFile member={chosen} {houseWon} />{/if}</div>
+</div>
 
-{#if houseWon}
-    <div class="md:col-span-2 text-center border border-pink-800/60 bg-pink-950/20 rounded-lg px-4 py-3">
-        <p class="text-pink-300 text-sm font-bold tracking-wide">{t('team.houseWon')}</p>
-    </div>
-{/if}
+<style>
+    /* One layout for both looks; what differs is which edge things have. */
+    .team {
+        --ink: #14141f; --shade: rgb(40 22 10 / 0.45);
+        display: grid; grid-template-columns: minmax(0, 1fr) 26.5rem; gap: 1.5rem; width: min(88rem, 100%); height: min(50rem, 100dvh - 3rem); min-height: 0;
+    }
+    .board { position: relative; min-width: 0; min-height: 0; }
+    canvas { display: block; }
+    .team-px canvas { image-rendering: pixelated; }
+    .side { min-width: 0; min-height: 0; display: flex; }
+
+    .plate { position: absolute; left: 50%; top: calc(var(--u) * 0.75); translate: -50% 0; z-index: 1; padding: calc(var(--u) * 0.9) calc(var(--u) * 2.6) calc(var(--u) * 1.1); white-space: nowrap; font-weight: 700; line-height: 1; font-size: max(0.6875rem, calc(var(--u) * 3.5)); background: #d8b45c; color: #3a2412; }
+    .team-px .plate { font-family: var(--px-font); box-shadow: 0 0 0 3px var(--ink), inset 0 3px 0 0 #f0d78c, inset 0 -3px 0 0 #a27d35; }
+    .team-classic .plate { border-radius: 3px; letter-spacing: 0.04em; background: linear-gradient(#ecd18a, #b88f3f); box-shadow: 0 2px 5px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.5); }
+
+    .photo { position: absolute; width: calc(var(--u) * 31); padding: calc(var(--u) * 2.25) calc(var(--u) * 2.25) 0; background: #f4efe2; color: #26222c; text-align: center; cursor: pointer; }
+    .photo::before { content: ''; position: absolute; left: 50%; top: calc(var(--u) * -2.25); width: calc(var(--u) * 3.5); height: calc(var(--u) * 3.5); translate: -50% 0; z-index: 2; background: #d9d2bd; }
+    .print { display: flex; align-items: center; justify-content: center; height: calc(var(--u) * 24.5); overflow: hidden; background: #8d97ad; font-size: calc(var(--u) * 14); }
+    .foe .print { background: #b97a72; }
+    .print img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+    .caption { display: block; padding: calc(var(--u) * 1.6) 0 calc(var(--u) * 1.9); font: 400 calc(var(--u) * 5.1)/1 Kalam, cursive; white-space: nowrap; }
+    .photo:is(:hover, :focus-visible) { z-index: 3; outline: none; }
+    .photo.picked { z-index: 2; }
+    /* a note hangs over the photograph beside it, not behind */
+    .photo:has(.note) { z-index: 3; }
+
+    .team-px .photo { box-shadow: 0 0 0 4px var(--ink), 6px 8px 0 4px var(--shade); }
+    .team-px .photo:is(:hover, :focus-visible) { box-shadow: 0 0 0 4px #fff2c4, 0 0 0 8px var(--ink), 6px 10px 0 8px var(--shade); }
+    .team-px .photo.picked { box-shadow: 0 0 0 4px var(--px-gold), 0 0 0 8px var(--ink), 6px 10px 0 8px var(--shade); }
+    .team-px .photo::before { box-shadow: 0 0 0 3px var(--ink), inset -4px -4px 0 0 #9b937c; }
+    .team-px .photo.good::before { background: #2f9d55; box-shadow: 0 0 0 3px var(--ink), inset -4px -4px 0 0 #1b6535, inset 3px 3px 0 0 #8fe0a4; }
+    .team-px .photo.foe::before { background: #d8352f; box-shadow: 0 0 0 3px var(--ink), inset -4px -4px 0 0 #8e1d19, inset 3px 3px 0 0 #ff8a7a; }
+
+    .team-classic .photo { border-radius: 2px; box-shadow: 0 1px 2px rgb(30 16 6 / 0.5), 4px 8px 16px rgb(30 16 6 / 0.5); transition: scale 160ms ease-out, box-shadow 160ms ease-out; }
+    .team-classic .photo:is(:hover, :focus-visible) { scale: 1.04; box-shadow: 0 0 0 2px #fde68a, 6px 12px 22px rgb(30 16 6 / 0.55); }
+    .team-classic .photo.picked { box-shadow: 0 0 0 3px #fbbf24, 6px 12px 22px rgb(30 16 6 / 0.55); }
+    .team-classic .photo::before { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #cfc7b0 45%, #8f8770); box-shadow: 1px 3px 4px rgb(30 16 6 / 0.55); }
+    .team-classic .photo.good::before { background: radial-gradient(circle at 35% 30%, #b6f0c5, #2f9d55 45%, #14532d); }
+    .team-classic .photo.foe::before { background: radial-gradient(circle at 35% 30%, #ffc2ba, #d8352f 45%, #7f1d1d); }
+
+    /* The dictionary's capitals are for the narrow labels elsewhere. */
+    .rung { position: absolute; left: 50%; bottom: calc(var(--u) * -5.6); translate: -50% 0; display: inline-block; padding: calc(var(--u) * 1) calc(var(--u) * 2) calc(var(--u) * 1.3); background: var(--ink); color: #c3cae0; white-space: nowrap; font-weight: 700; line-height: 1; font-size: max(0.6875rem, calc(var(--u) * 3.7)); text-transform: lowercase; }
+    .rung::first-letter { text-transform: uppercase; }
+    .good .rung { color: #7fe08f; }
+    .foe .rung { color: #ff8a7a; }
+    .team-px .rung { font-family: var(--px-font); }
+    .team-classic .rung { border-radius: 3px; background: #0f172a; font-size: max(0.6875rem, calc(var(--u) * 3)); }
+    .today { position: absolute; left: calc(var(--u) * 2.25); top: calc(var(--u) * 2.25); padding: calc(var(--u) * 0.6) calc(var(--u) * 1.1); background: #14532d; color: #dcfce7; font-weight: 700; line-height: 1; font-size: max(0.625rem, calc(var(--u) * 2.9)); }
+    .today.down { background: #7f1d1d; color: #fee2e2; }
+    .medal { position: absolute; right: calc(var(--u) * 1); bottom: calc(var(--u) * 5.6); width: calc(var(--u) * 7); height: calc(var(--u) * 7); object-fit: contain; }
+
+    .note { position: absolute; z-index: 3; padding: calc(var(--u) * 1.9) calc(var(--u) * 2.4) calc(var(--u) * 1); font: 400 max(0.6875rem, calc(var(--u) * 4.6))/1.04 Kalam, cursive; text-align: left; white-space: pre-line; width: max-content; box-shadow: 3px 4px 0 rgb(40 22 10 / 0.4); }
+    .owed { right: calc(var(--u) * -11.5); top: calc(var(--u) * 9.5); rotate: 5deg; background: #f6e27a; color: #3b3320; }
+    .bill { right: calc(var(--u) * -10); top: calc(var(--u) * 10.5); rotate: 4deg; background: #b92622; color: #fff; }
+    .note.right { right: auto; left: calc(var(--u) * -9); rotate: -4deg; }
+    .scrap { z-index: 0; background: #e9e2cf; color: #4a3f36; }
+    .team-classic .note { box-shadow: 2px 5px 9px rgb(30 16 6 / 0.45); }
+    .stamp { position: absolute; left: 50%; top: 42%; translate: -50% -50%; rotate: -12deg; z-index: 3; padding: calc(var(--u) * 0.9) calc(var(--u) * 1.8); border: max(2px, calc(var(--u) * 0.8)) solid #b91c1c; background: rgb(244 239 226 / 0.86); color: #b91c1c; font-weight: 800; letter-spacing: 0.06em; line-height: 1; font-size: max(0.625rem, calc(var(--u) * 3.4)); }
+
+    @media (max-width: 1024px) {
+        .team { display: block; height: auto; max-height: calc(100dvh - 1.5rem); overflow-y: auto; overscroll-behavior: contain; }
+        .board { aspect-ratio: 118 / 172; max-height: 46rem; width: 100%; }
+        .side { margin-top: 1rem; }
+    }
+</style>

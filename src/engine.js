@@ -13,6 +13,7 @@ import { scores } from './engine/engine_scores.js';
 import { stage } from './engine/engine_stage.js';
 import { film } from './engine/engine_film.js';
 import { ambience } from './engine/engine_ambience.js';
+import { favour } from './engine/engine_favours.js';
 import { switchLanguage, language, onLanguageChange, t } from './i18n/i18n.svelte.js';
 
 const engine = {
@@ -38,6 +39,7 @@ const engine = {
     ...stage,
     ...film,
     ...ambience,
+    ...favour,
 
     // 3. Language. Not a module of its own: these two are all the rest of the
     //    game needs, and the shell reaches them through src/actions.js.
@@ -285,7 +287,10 @@ document.addEventListener('keydown', (event) => {
         // tiles first: one level up, the way it leads from the statistics or
         // the leaderboard back into the menu. It used to close the whole menu
         // from a page, and from a window opened on that page it went back.
-        if (!isVisible('settings-modal') && engine.state.stageWatching) {
+        if (!isVisible('settings-modal') && engine.state.favourTip) {
+            // The card beside a colleague's face goes first.
+            engine.state.favourTip = null;
+        } else if (!isVisible('settings-modal') && engine.state.stageWatching) {
             // Looking around the building: Escape is back to work.
             engine.stageWatch(null);
         } else if (isVisible('settings-modal')) {
@@ -388,6 +393,11 @@ document.addEventListener('keydown', (event) => {
         const itemUseBtn = document.getElementById('item-confirm-use');
         if (itemUseBtn && itemUseBtn.offsetParent !== null) { press(itemUseBtn); return; }
 
+        // B2: the card beside a colleague's face: redeem it. Its button holds
+        //     the focus, but a rebound key does not press by itself.
+        const favourGo = document.querySelector('#favour-tip [data-favour-go]');
+        if (favourGo && !engine.windowOverTerminal()) { press(favourGo); return; }
+
         // C: accept the phone notification
         const phoneNotif = document.getElementById('phone-notification');
         if (phoneNotif && phoneNotif.offsetParent !== null && !phoneNotif.classList.contains('hidden')) {
@@ -436,6 +446,16 @@ document.addEventListener('keydown', (event) => {
             || document.body.classList.contains('overflow-hidden')) return;
         event.preventDefault();
         engine.askRadio();
+        return;
+    }
+
+    // 3d. FAVOURS (G unless rebound)
+    // From one face at the displays to the next, and at a result Frau Elster's
+    // cancellation. Empty for a player who had the key for something else.
+    if (key === engine.state.keyBinds.favour?.toLowerCase()) {
+        if (engine.windowOverTerminal() || engine.state.isEmailOpen
+            || document.body.classList.contains('overflow-hidden')) return;
+        if (engine.favourKey()) event.preventDefault();
         return;
     }
 

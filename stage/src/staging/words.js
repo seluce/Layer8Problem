@@ -21,7 +21,7 @@ import { PICS } from '../art/pics.js';
 //   +soot          to wear (render/marks.js WEARS)
 //   off:560,134    run there and be gone
 //   again          from the first word on, or from `loop` where a line has it
-const POSES = new Set(['idle', 'tinker', 'type', 'lean', 'sleep', 'phone', 'call', 'chat', 'phoneup', 'selfie', 'carry', 'wash', 'write', 'inspect', 'reach', 'point', 'yell', 'kick', 'thumbs', 'cross', 'shrug', 'cheer', 'wave', 'drink', 'show', 'look', 'drill', 'sweep', 'scratch', 'shiver', 'push', 'clap', 'dance', 'nod', 'tread']);
+const POSES = new Set(['idle', 'tinker', 'type', 'lean', 'sleep', 'phone', 'call', 'chat', 'phoneup', 'selfie', 'carry', 'wash', 'write', 'inspect', 'reach', 'point', 'yell', 'kick', 'thumbs', 'cross', 'shrug', 'cheer', 'wave', 'drink', 'show', 'look', 'drill', 'sweep', 'scratch', 'shiver', 'push', 'clap', 'dance', 'nod', 'tread', 'typefast', 'raise', 'whisper']);
 const LOW_WORDS = ['huddle', 'crouch', 'kneel', 'knees', 'crawl'];
 const PLAIN = { sit: 'sit', ground: 'ground', ...Object.fromEntries(LOW_WORDS.map(w => [w, w])), stand: 'stand', home: 'home', hide: 'hide', back: 'show', loop: 'loop', again: 'again' };
 const hand = prop => (prop === undefined ? [] : [prop === '-' ? null : prop]);

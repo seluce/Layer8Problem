@@ -14,6 +14,7 @@
     const key = $derived(state.showHotkeys ? (state.keyBinds.confirm ?? '').replace(/^Arrow/, '').toUpperCase() : '');
     // what somebody of the cast thinks of the player (engine/standing.js)
     const TONE = { accomplice: 'px-film-good', allied: 'px-film-good', friendly: 'px-film-good', neutral: 'px-film-calm', sceptical: 'px-film-gold', annoyed: 'px-film-bad', hates: 'px-film-bad' };
+    const DEED = { helped: 'px-film-good', hurt: 'px-film-bad' };
     // For somebody who does not see it: that it runs and how to end it, by the
     // button that takes the focus, and what the title and the scenes say.
     const spoken = $derived(film?.title ? `${film.title}. ${film.text}` : film?.head ? `${film.head}. ${film.text}` : '');
@@ -34,7 +35,7 @@
             <div class={['px-film-title', { 'px-film-halt': film.shot === 'halt' }]}><b>{film.title}</b><span>{film.text}</span></div>
         {:else if film.shot === 'cast'}
             <div class="px-film-cast">
-                <i>{t('film.cast')}</i><b>{film.name}</b><span>{film.role}</span><span class={TONE[film.level] ?? 'px-film-gold'}>{film.says}</span>
+                <i class={DEED[film.deed]}>{film.did}</i><b>{film.name}</b><span>{film.role}</span><span class={TONE[film.level] ?? 'px-film-gold'}>{film.says}</span>
             </div>
         {:else if film.shot === 'credits'}
             <div class="px-film-credits">

@@ -72,6 +72,11 @@ export const achievements = [
 	// THE HOUSE (8.0) - earned through engine_stage.stagePoked(), while looking around in the pixel look
 	{ id: "ach_department", icon: "👆", img: "assets/img/achievements/ach_department.webp", title: "Not My Department", desc: "Touched something on every floor that is none of your business. From the basement to the roof.", hint: "Look around the house and touch something that isn't yours, on every floor.", toast: "Egon will wipe off the fingerprints tomorrow." },
 
+	// THE COLLEAGUES (8.1) - earned through engine_favours: beginFavour() and recordDayResult()
+	{ id: "ach_favours", icon: "💊", img: "assets/img/achievements/ach_favours.webp", title: "Friends in Low Places", desc: "All seven have done you a favour at some point. Three of them are not on any file.", hint: "Let every one of your colleagues help you out once.", toast: "Ms Elster has set up a form for it." },
+	{ id: "ach_trio", icon: "🫂", img: "assets/img/achievements/ach_trio.webp", title: "Three's a Meeting", desc: "Two colleagues turned up at the same time to help you. The rest of the building took it for a strike.", hint: "Call in a favour that somebody else comes along for.", toast: "The works council would like to know who approved this." },
+	{ id: "ach_hated", icon: "🎯", img: "assets/img/achievements/ach_hated.webp", title: "Persona Non Grata", desc: "Closing time, and not one of the seven can stand you. Somebody held the lift for you anyway. They didn't know you.", hint: "Get through a day on which all seven of them dislike you.", toast: "There's a photo of you in the kitchen. With darts in it." },
+
 	// GALA PARTY
 	{ id: "ach_party", once: true, icon: "🎉", img: "assets/img/achievements/ach_party.webp", title: "Synergy Veteran", desc: "You survived the legendary company party and passed into history.", hint: "Win over everyone in the house - and find out what the company is not saying." }
 

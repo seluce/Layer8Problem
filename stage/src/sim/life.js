@@ -132,7 +132,8 @@ export function stairsRide(c, dir, done) {
  *  line. In the game he does not set out for a line that would come to nothing
  *  (hooks.noCall, sim/offstage.js nextCall). */
 export const LOOKS_IN = { 760: 45, 925: 70 };
-export const looksIn = at => vals.b > LOOKS_IN[at];
+// (not while a favour of his has him on the golf course: hooks.bossOut, sim/favours.js)
+export const looksIn = at => vals.b > LOOKS_IN[at] && !hooks.bossOut?.();
 // ---------- what each of them does with a Monday ----------
 export const ROUTINE = {
   mueller: [

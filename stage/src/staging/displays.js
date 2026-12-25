@@ -45,6 +45,11 @@ export const DISPLAYS = {
   sq_perfect_script_1: { screen: 'cursor' },
   sq_security_audit_1: { screen: 'redterm', after: { 0: { screen: 'off' } } },
   sq_security_audit_2b: { screen: 'redterm', after: { 1: { screen: 'bluescreen' } } },
+  // the favours (acts-favours.js): his tickets on Kevin's screen, and solved
+  favour_kevin: { desks: { kevin: ['form', 9, 'log'] } },
+  favour_kevin_chantal: { desks: { kevin: ['form', 12, 'log'] } },
+  // one button for everybody in the house
+  bill_kevin: { screen: 'button', desks: { clerk1: 'button', clerk2: 'button', open3: 'button' }, after: { r: { screen: 'log' } } },
   // the calls: what whoever rings is looking at, and Müller's own
   call_meyer_1: { desks: { open3: 'off' }, after: { res_solved: { desks: { open3: ['off', 1.6, 'sheet'] } } } },
   call_kevin: { desks: { kevin: 'bluescreen' }, after: { 1: { desks: { kevin: ['bluescreen', 4, 'progress'] } }, 2: { desks: { kevin: ['bluescreen', 7, 'progress'] } } } },

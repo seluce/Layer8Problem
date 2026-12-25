@@ -23,7 +23,8 @@
  *
  *   { msg }        a literal. Machine text, and every entry from an older save.
  *   { k, v }       a dictionary key with its values - what t()/tf() would do.
- *   { ref }        a path into the data tree.
+ *   { ref, v }     a path into the data tree, and what goes into the holes
+ *                  of the sentence there (data_favours.js), like a key's.
  *
  * A VALUE INSIDE `v` IS EITHER A SCALAR OR ANOTHER RECIPE - the same three
  * forms, resolved recursively. That is one rule instead of a list of special
@@ -144,9 +145,9 @@ export function renderRecipe(entry) {
 
     if (!entry) return null;
 
-    if (entry.ref) return resolveRef(entry.ref);
+    if (entry.ref && !entry.v) return resolveRef(entry.ref);
 
-    if (entry.k) {
+    if (entry.ref || entry.k) {
         const source = entry.v ?? {};
         const vars = {};
         for (const [name, value] of Object.entries(source)) {
@@ -160,6 +161,7 @@ export function renderRecipe(entry) {
                 vars[name] = value;
             }
         }
+        if (entry.ref) return resolveRef(entry.ref)?.replace(/\{(\w+)\}/g, (hole, name) => vars[name] ?? hole) ?? null;
         const out = Object.keys(vars).length ? tf(entry.k, vars) : t(entry.k);
         // t() answers with the key itself when the entry is gone. On screen
         // that is a readable marker while translating; in a log line it is
@@ -193,7 +195,7 @@ export function itemNameValue(id) {
  */
 export function recipeKey(entry) {
     if (!entry) return '';
-    if (entry.ref) return `r:${JSON.stringify(entry.ref)}`;
+    if (entry.ref) return `r:${JSON.stringify(entry.ref)}${entry.v ? JSON.stringify(entry.v) : ''}`;
     if (entry.k) return `k:${entry.k}:${JSON.stringify(entry.v ?? {})}`;
     return `m:${entry.msg ?? ''}`;
 }

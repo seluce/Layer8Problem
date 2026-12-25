@@ -243,6 +243,10 @@
          here so the component can render the five boxes directly into it. -->
     <div id="stats-header" class="grid grid-cols-2 lg:grid-cols-5 gap-2 lg:gap-4 h-auto lg:h-24 mb-4 shrink-0"></div>
 
+    <!-- On a phone, the colleagues who owe him something:
+         src/components/FavourFaces.svelte -->
+    <div id="favour-row" class="contents"></div>
+
     <div id="main-row" class="flex-1 flex flex-col lg:flex-row gap-4 min-h-0 mb-4 overflow-hidden">
 
         <div id="terminal" class="flex-2 neon-box panel-sunken terminal-screen p-4 md:p-6 overflow-y-auto flex flex-col relative min-h-[300px] shrink-0">
@@ -313,6 +317,10 @@
                     </span>
                 </div>
                 
+                <!-- Who hangs at the team button and the backpack:
+                     src/components/FavourPanel.svelte -->
+                <div id="panel-favours" class="contents"></div>
+
                 <div id="inventory-grid" class="grid grid-cols-5 gap-2 mb-4 shrink-0"></div>
                 
                 <!-- Entries rendered by src/components/LogFeed.svelte
@@ -428,27 +436,9 @@
 <!-- ITEM CONFIRM MODAL END -->	
 
 <!-- KOLLEGIUM / TEAM MODAL START -->	
-	<div id="team-modal" role="dialog" aria-modal="true" data-i18n-attr="aria-label=team.title" class="fixed inset-0 hidden bg-black/90 z-1100 items-center justify-center p-4">
-        <div class="neon-box accent-slate bg-slate-900 max-w-4xl w-full shadow-2xl relative flex flex-col overflow-hidden max-h-[90vh]">
-            <div class="bg-slate-950 p-5 border-b border-slate-800 flex justify-between items-center gap-3 shrink-0">
-                <div class="flex items-center gap-3 min-w-0">
-                    <img src="assets/img/ui/ui_team.webp" alt="" width="28" height="28" class="w-7 h-7 shrink-0 select-none drop-shadow-md" onerror="this.outerHTML='👥'">
-                    <div class="flex flex-col min-w-0">
-                        <h2 class="text-lg font-black text-slate-100 tracking-widest uppercase mt-0.5 leading-tight" data-i18n="team.title">THE COLLEAGUES (The Usual Suspects)</h2>
-                        <span class="text-[0.625rem] text-sky-300 font-mono" data-i18n="team.subtitle">Who likes you, who hates you, and how far</span>
-                    </div>
-                </div>
-                <button data-action="closeTeam" aria-label="Close" title="Close" data-i18n-attr="aria-label=common.close;title=common.close" class="w-9 h-9 flex items-center justify-center shrink-0 rounded-md text-xl leading-none text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">✕</button>
-            </div>
-
-            <div class="p-5 overflow-y-auto flex-1">
-                <div id="team-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-
-                <div class="mt-6 text-center">
-                    <button data-action="closeTeam" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-500 text-slate-300 hover:text-white px-6 py-2.5 rounded-lg text-[0.6875rem] font-bold uppercase tracking-widest transition-colors" data-i18n="team.close">Back to work</button>
-                </div>
-            </div>
-        </div>
+	<!-- The cork board and the file beside it: src/components/TeamView.svelte -->
+	<div id="team-modal" role="dialog" aria-modal="true" data-i18n-attr="aria-label=team.title" class="fixed inset-0 hidden bg-black/85 z-1100 items-center justify-center p-3 lg:p-6">
+        <div id="team-grid" class="contents"></div>
     </div>
 <!-- KOLLEGIUM / TEAM MODAL END -->	
 
@@ -693,6 +683,9 @@
 
     <!-- The day's film (src/components/stage/FilmView.svelte) -->
     <div id="film-root"></div>
+
+    <!-- The card beside a colleague's face: src/components/FavourTip.svelte -->
+    <div id="favour-tip-root"></div>
     
 <!-- TUTORIAL MODAL END -->
 

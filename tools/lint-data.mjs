@@ -26,6 +26,7 @@
 
 import { readFileSync, readdirSync } from 'fs';
 import { DB, ensure, loadCore, POOL_NAMES } from '../src/data.js';
+import { PEOPLE } from '../src/engine/favours.js';
 /**
  * Language (6.0): the pools live under src/data/<lang>. Pass --lang=en to run
  * against the English tree; without it the German source is checked. The core
@@ -1711,7 +1712,7 @@ for (const ev of DB.emails) {
 // leaves out: a scene that names no event never runs, a figure without its
 // number neither, and a week that ends in a way no closing line knows has none.
 {
-  const SLOTS = { first: [], scene: ['seen'], crew: [], figure: ['of', 'min'], last: ['ends'] };
+  const SLOTS = { first: [], scene: ['seen'], crew: [], helped: ['whom'], hurt: ['whom'], figure: ['of', 'min'], last: ['ends'] };
   const FIGURES = ['coffee', 'emergencies', 'mails', 'tickets'], ENDS = ['won', 'rage', 'chef', 'tickets'];
   const ids = new Set();
   for (const c of DB.credits ?? []) {
@@ -1733,8 +1734,34 @@ for (const ev of DB.emails) {
   const of = slot => (DB.credits ?? []).filter(c => c.slot === slot);
   if (of('first').length !== 1) err('[credits] one line opens the credits');
   for (const e of ENDS) if (of('last').filter(c => c.ends === e).length !== 1) err(`[credits] a week that ends with "${e}" needs one closing line`);
+  for (const slot of ['helped', 'hurt']) for (const id of PEOPLE) if (of(slot).filter(c => c.whom === id).length !== 1) err(`[credits] whoever ${slot === 'helped' ? 'helps' : 'settles an account'} needs one line: ${slot}/${id}`);
+  for (const c of [...of('helped'), ...of('hurt')]) if (!PEOPLE.includes(c.whom)) err(`[credits/${c.id}] whom "${c.whom}" - allowed: ${PEOPLE.join(', ')}`);
   if (of('crew').length < 5) err('[credits] a week without a scene of its own needs five of the crew');
   info(`credits: ${ids.size} lines, ${of('scene').length} of them for a scene`);
+}
+
+/* ---------- 12f. What the engine fills into the favours ---------- */
+// The lines of data_favours.js are put on the screen by engine_favours.js,
+// each with the values it has at hand. One that names something else shows the
+// player its braces.
+{
+  const FILLED = {
+    'kevin.use.hook': ['back'], 'kevin.bill.r': ['n'], 'chantal.bill.r': ['until'],
+    'egon.use.text': ['item'], 'egon.use.duo.elster': ['item'], 'egon.bill.r': ['until'],
+    'wichtig.use.text': ['at'], 'wichtig.use.hook': ['back'], 'wichtig.use.duo.markus': ['at'], 'wichtig.bill.r': ['until'],
+    'markus.use.r': ['item'], 'markus.bill.r': ['items'], 'gabi.use.hook': ['name'],
+    ...Object.fromEntries(PEOPLE.map(id => [`${id}.peace`, ['name']]))
+  };
+  const seen = new Set();
+  const walk = (node, path) => {
+    if (typeof node !== 'string') { for (const [k, v] of Object.entries(node ?? {})) walk(v, path ? `${path}.${k}` : k); return; }
+    const has = [...node.matchAll(/\{(\w+)\}/g)].map(m => m[1]), may = FILLED[path] ?? [];
+    seen.add(path);
+    for (const ph of has) if (!may.includes(ph)) err(`[favours] ${path}: placeholder {${ph}} is replaced by nobody`);
+    for (const ph of may) if (!has.includes(ph)) err(`[favours] ${path}: says nothing of {${ph}}`);
+  };
+  walk(DB.favours, '');
+  for (const path of Object.keys(FILLED)) if (!seen.has(path)) err(`[favours] ${path} is missing`);
 }
 
 /* ---------- 13) Years the calendar can overtake ---------- */

@@ -5,6 +5,7 @@ import { t, tf, tree } from '../i18n/i18n.svelte.js';
 import { DB, ensure, prefetchAll } from '../data.js';
 import { buildDiary } from './engine_diary.js';
 import { platform, applyPlatformVisibility } from '../platform.js';
+import { mergeFavours } from './favours.js';
 import { freshDay, freshArchive, DAY_TIMERS, TUTORIAL_FIELDS, snapshotDay, formatClock } from './engine_state.svelte.js';
 import { PRESENCE_TYPES, PRESENCE_TOKEN } from './presence.js';
 import { MOTIFS, motifOf } from './motifs.js';
@@ -116,7 +117,7 @@ export const core = {
         const out = JSON.parse(JSON.stringify(local ?? {}));
         const c = cloud ?? {};
 
-        for (const key of ['items', 'achievements', 'seenEvents', 'seenFlags', 'doors', 'pokedFloors', 'observed']) {
+        for (const key of ['items', 'achievements', 'seenEvents', 'seenFlags', 'doors', 'pokedFloors', 'observed', 'favoursUsed']) {
             const list = Array.isArray(out[key]) ? out[key] : (out[key] = []);
             const seen = new Set(list.map(x => JSON.stringify(x)));
             for (const x of (Array.isArray(c[key]) ? c[key] : [])) {
@@ -194,6 +195,9 @@ export const core = {
             if (newer || !(k in out.reputation)) out.reputation[k] = v;
         }
         if (newer) { out.repAt = c.repAt; out.repRun = c.repRun ?? 0; }
+
+        // What is open between him and the colleagues moves both ways as well.
+        if ((c.desk?.at ?? 0) > (out.desk?.at ?? 0)) out.desk = JSON.parse(JSON.stringify(c.desk));
 
         // The gala needs a rule of its own, and the reason is the catch-all
         // below: it only fills keys that are MISSING, and `gala` is present
@@ -723,6 +727,9 @@ export const core = {
             this.state[key] = SETS.includes(key) ? new SvelteSet(value ?? []) : value;
         }
         this.state.statHistory = this.migrateStatPoints(this.state.statHistory);
+        // A save from before 8.1 has no ledger, and the one of the run on
+        // screen may not stay in its place.
+        this.state.favours = mergeFavours(day.favours);
 
         // The log counter lives on the engine object, not in the day state:
         // after a reload it would start at zero again and hand out ids the
@@ -1203,6 +1210,7 @@ export const core = {
         if (outcome === 'survived') {
             if (dayMode) bump('daysSurvived');
             bump('survived_' + diff);
+            if (this.friendless?.()) this.unlockAchievement('ach_hated');
             // The streak belongs to the day mode, like the counters above it.
             // A week has its own streak in recordWeekResult() - counted in
             // weeks, not in days, because that is the run the player finishes.
@@ -1371,6 +1379,7 @@ export const core = {
         this.state.repAtStart = { ...this.state.reputation };
         this.state.blindRun = this.state.blindStats && this.state.blindTickets;
         this.state.runId = Date.now();
+        this.favoursForDay?.();
 
         // i18n-uses: mode.easy, mode.normal, mode.hard
         if (level === 'easy')      this.log({ k: 'mode.easy' },   'text-green-400');
@@ -1478,14 +1487,18 @@ export const core = {
             return;
         }
         // -----------------------------------------
-		
+        // Somebody settles an account before the day begins (8.1).
+        if (this.billDue?.()) { this.openBill(); return; }
+
         this.playMusic('office');
         this.updatePresence('system');
 
         this.state.activeEvent = false;
         this.disableButtons(false);
         this.setTerminalIdle();
-        
+        // The first favour of a career is explained where it can be redeemed.
+        this.explainFavours?.();
+
         this.checkRandomEmail();
         this.checkForNews(); // news only fires while idle
     },
@@ -1554,6 +1567,7 @@ export const core = {
         // persists, so this records where it stood at the start of today.
         this.state.repAtStart = { ...this.state.reputation };
         this.state.runId = Date.now();
+        this.favoursForDay?.();
 
         // A new day replaces any saved progress.
         this.clearDay();
@@ -2265,6 +2279,9 @@ export const core = {
             this.clearDayTimers();
             this.state.emailPending = false;
             
+            // Who helped and who did not, for the film; the rest waits for tomorrow.
+            this.keepFavours?.(end);
+
             // To its board first: the figures are the state's at this moment,
             // and the day is over. See engine_scores.
             this.submitDayScore(!!end.isWin, end.cause);

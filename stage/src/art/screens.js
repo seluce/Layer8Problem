@@ -118,6 +118,13 @@ export const PROGRAMS = {
   matrix(x, y, t) { p(x, y, W18, H14, '#04100a'); for (let c = 0; c < 9; c++) { const h = Math.floor(t * (4 + c * 5 % 4) + c * 7) % 20; for (let i = 0; i < 5; i++) if (h - i * 2 >= 0 && h - i * 2 < H14) p(x + c * 2, y + h - i * 2, 1, 1, i ? '#1f7a43' : '#d8ffe6'); } },
   // a terminal in red
   redterm(x, y, t) { p(x, y, W18, H14, '#170505'); for (let r = 0; r < 6; r++) p(x + 1, y + 1 + r * 2, 4 + ((r * 7 + Math.floor(t * 3)) % 12), 1, '#ff5a4a'); },
+  // Kevin's new way to open a ticket: one button, large and red, that is
+  // pressed all the time (data_favours kevin bill)
+  button(x, y, t) {
+    p(x, y, W18, H14, '#e1e8ee'); p(x, y, W18, 2, '#2f6fb0');
+    const down = t % 1.3 < 0.25 ? 1 : 0;
+    p(x + 5, y + 4, 8, 8, INK); p(x + 4, y + 5, 10, 6, INK); p(x + 5, y + 5 + down, 8, 6 - down, '#a8322a'); p(x + 6, y + 4 + down, 6, 5, '#e0453a'); p(x + 7, y + 5 + down, 2, 1, '#ff9a8a');
+  },
   // nothing but a cursor, waiting
   cursor(x, y, t) { p(x, y, W18, H14, '#0b1410'); if (Math.floor(t * 1.6) % 2) p(x + 2, y + 2, 3, 4, '#5dff8a'); },
   // the picture on its head: the sheet's lines hang from below, its bar is at the foot

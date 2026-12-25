@@ -41,6 +41,11 @@ export const achievements = [
 	// THE HOUSE (8.0) - earned through engine_stage.stagePoked(), while looking around in the pixel look
 	{ id: "ach_department", icon: "👆", img: "assets/img/achievements/ach_department.webp", title: "Nicht meine Abteilung", desc: "Auf jeder Etage etwas angefasst, das dich nichts angeht. Vom Keller bis aufs Dach.", hint: "Schau dich im Haus um und fass auf jeder Etage etwas an, das nicht dir gehört.", toast: "Egon wischt die Fingerabdrücke morgen weg." },
 
+	// THE COLLEAGUES (8.1) - earned through engine_favours: beginFavour() and recordDayResult()
+	{ id: "ach_favours", icon: "💊", img: "assets/img/achievements/ach_favours.webp", title: "Vitamin B", desc: "Alle sieben haben dir schon mal einen Gefallen getan. Drei davon stehen in keiner Akte.", hint: "Lass dir von jedem im Kollegium einmal helfen.", toast: "Frau Elster hat dafür ein eigenes Formular angelegt." },
+	{ id: "ach_trio", icon: "🫂", img: "assets/img/achievements/ach_trio.webp", title: "Rudelbildung", desc: "Zwei Kollegen sind gleichzeitig aufgetaucht, um dir zu helfen. Im Haus hielt man es für eine Betriebsversammlung.", hint: "Löse einen Gefallen ein, zu dem noch jemand mitkommt.", toast: "Der Betriebsrat fragt, wer das genehmigt hat." },
+	{ id: "ach_hated", icon: "🎯", img: "assets/img/achievements/ach_hated.webp", title: "Persona non grata", desc: "Feierabend, und keiner von den sieben kann dich leiden. Am Aufzug hat trotzdem einer gewartet. Er kannte dich nicht.", hint: "Übersteh einen Tag, an dem dich alle sieben nicht leiden können.", toast: "In der Teeküche hängt ein Foto von dir. Mit Pfeilen." },
+
 	// GALA PARTY
 	{ id: "ach_party", once: true, icon: "🎉", img: "assets/img/achievements/ach_party.webp", title: "Synergy-Veteran", desc: "Du hast die legendäre Firmenfeier überlebt und bist in die Geschichte eingegangen.", hint: "Gewinne jeden im Haus für dich - und finde heraus, was die Firma verschweigt." }
 
