@@ -509,6 +509,28 @@ export const ui = {
         }, 60);
     },
 
+    /**
+     * Keeps the end of a chat on the screen of a phone.
+     *
+     * Stacked, the chat has no height of its own to scroll in: every message
+     * makes the page longer, below the bar. The outcome closes itself after a
+     * few seconds, and whoever did not scroll by hand never read it.
+     *
+     * Its end, with the replies - unless the newest message is too long for
+     * that, then the beginning of the message. The same refusals as above.
+     */
+    followPhone: function(newest) {
+        if (!this.phoneLayout()) return;
+        if (this.windowOverTerminal() || this.state.isEmailOpen) return;
+        if (this.lesson?.isActive) return;
+        const phone = document.getElementById('smartphone');
+        if (!phone) return;
+        const end = phone.getBoundingClientRect().bottom, room = this.usableBottom();
+        if (end <= room) return;
+        if (newest && end - newest.getBoundingClientRect().top > room) newest.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        else phone.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    },
+
     _setTerminal: function(className, extra) {
         this.state.terminal = { variant: 'system', className, ...extra };
 

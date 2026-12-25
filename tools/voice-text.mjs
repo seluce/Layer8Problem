@@ -79,6 +79,7 @@ export const SPOKEN_KEYS = [
 
     'hint.mail.text',
     'hint.boss.text',
+    'favour.hint.text',
 
     'tutorial.ask.text',
     'tutorial.step.call.desc',
@@ -137,6 +138,40 @@ export const SPOKEN_LISTS = [
  * stay silent - they carry numbers.
  */
 export const CHRONICLE = ['lore', 'chapters'];
+
+/**
+ * Favours and open accounts (8.1). No events: their lines lie by colleague and
+ * version (data_favours.js), and only some are read (engine_favours.js).
+ *
+ * The favour and its ending - the catch, or that there is none - are two
+ * pieces, read one after the other. With a friend along the same favour has no
+ * ending, so one piece for both would have been the favour bought twice.
+ *
+ * NOT HERE: titles, the answers' captions, what the hints and the file say
+ * (`can`, `catch`, `bad`, `vex`), and everything of Egon's own favour. He opens
+ * an answer in the middle of a scene, his lines go to the log, and the scene
+ * goes on at once - and they name the item he hands over.
+ */
+export const FAVOUR_POOL = 'favours';
+const FAVOUR_LINES = { use: ['text', 'duo', 'hook', 'free', 'r'], bill: ['text', 'r', 'r0'] };
+const LOG_ONLY = new Set(['egon/use']);
+export function favourLines(favours) {
+    const out = [];
+    for (const [who, told] of Object.entries(favours)) {
+        if (!told.use) continue;            // the cork board beside them
+        for (const [kind, keys] of Object.entries(FAVOUR_LINES)) {
+            if (LOG_ONLY.has(`${who}/${kind}`)) continue;
+            told[kind].forEach((version, i) => keys.forEach(key => {
+                const line = version[key];
+                for (const [pal, text] of typeof line === 'object' ? Object.entries(line) : line ? [[null, line]] : []) {
+                    out.push([[FAVOUR_POOL, who, kind, i, key, pal].filter(k => k !== null).join('/'), text]);
+                }
+            }));
+        }
+        told.peace.forEach((text, i) => out.push([[FAVOUR_POOL, who, 'peace', i].join('/'), text]));
+    }
+    return out;
+}
 
 const DICTS = { de, en };
 
@@ -491,6 +526,13 @@ export async function collectEntries(lang) {
         }
         entries.push({ key: [...CHRONICLE, String(i)].join('/'), src: v });
     });
+
+    const favours = favourLines(DB[FAVOUR_POOL] ?? {});
+    if (!favours.length) throw new Error(`Pool "${FAVOUR_POOL}" is not loaded.`);
+    for (const [key, v] of favours) {
+        if (!v.trim() || /[{<]/.test(v)) throw new Error(`${key} cannot be read: ${v}`);
+        entries.push({ key, src: v });
+    }
 
     // The named interface strings, under a prefix of their own so they can
     // never collide with a pool.

@@ -475,9 +475,14 @@ export const stage = {
      * of its own, 'favour' or 'bill' of `who`, with the friend who comes along,
      * and `key` once something has come of it. 'help' is Egon or Frau Elster
      * coming into the scene that is open already. `cross` takes it badly.
+     * `tell` is which of its versions the prose is in (engine_favours.tellOf),
+     * and `way` the same of the line that settles an account: the second one
+     * has a scene of its own, under the id with a _2 behind it.
      */
-    stageFavour: function(kind, who, { pal = null, key = null, item = null, hook = false, cross = null } = {}) {
-        const run = stageRun, id = kind === 'help' ? run.open : `${kind}_${who}${pal ? `_${pal}` : ''}`;
+    stageFavour: function(kind, who, { pal = null, tell = 0, key = null, way = 0, item = null, hook = false, cross = null } = {}) {
+        const told = (id, i) => (i ? `${id}_${i + 1}` : id);
+        const run = stageRun, id = kind === 'help' ? run.open : told(`${kind}_${who}${pal ? `_${pal}` : ''}`, tell);
+        key &&= told(key, way);
         if (kind !== 'help') {
             if (run.desk?.id !== id) {
                 run.desk = { id, char: NAME_OF[who], type: kind };
@@ -488,7 +493,7 @@ export const stage = {
         if (!run.day || !id || run.open !== id) return;
         const { gameStage } = run.mod;
         try {
-            if (kind === 'help') gameStage.help(who, { pal, item, hook });
+            if (kind === 'help') gameStage.help(who, { pal, item, hook, tell });
             else if (key) gameStage.event('answer', id, { result: key });
             if (cross) gameStage.cross(cross);
         } catch (err) { console.error('The stage missed a favour:', err); }

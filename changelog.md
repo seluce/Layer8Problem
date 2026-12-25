@@ -9,8 +9,13 @@ Favours and scores to settle:
 * Whoever cannot stand you gets even. Annoy them once more, and the next morning they settle the score, unless somebody who owes you one steps in.
 * The colleagues have a new window: a cork board with photographs, threads and a file for each of them, in both looks.
 * The house plays along: every favour and every settled score is acted out, and some of it stays for hours.
+* Everybody has two ways of doing you a favour and two of getting even, and the narrator reads them.
 * Three new achievements: Friends in Low Places, Three's a Meeting, Persona Non Grata.
 * A result shows what your colleagues think of it.
+
+New pictures:
+* All 31 achievements and all 33 items are drawn anew, in one style and easier to tell apart. None of them carries German words any more.
+* The message about a new achievement shows its badge.
 
 Small things in the pixel look:
 * On a dry Wednesday afternoon the boss drives to the golf club, and his parking space stays empty.
@@ -28,6 +33,7 @@ Bug fixes:
 * Take up an older run, and what your colleagues think of you stays as it is now.
 * Steam version: a finished day is no longer offered again after a restart.
 * Mails keep coming after you take up a day.
+* On a phone the page follows a chat down, so you see how it ends.
 * The team view shows on the Monday of a week, too, what changed that day, and a Monday played blind counts.
 * Narrator and radio pause in a hidden tab with the music off, too.
 * The boss goes up to the IT only when he has something to look at there.

@@ -9,13 +9,16 @@ export async function favourEvents(code) {
   const { favours } = await import(new URL(`data/${code}/data_favours.js`, GAME)), out = [], ids = Object.keys(NAME_OF);
   const add = (pool, id, who, text, results) => out.push([id, { pool, e: { id, char: NAME_OF[who], text, results: Object.fromEntries(Object.entries(results).filter(([, r]) => r).map(([k, r]) => [k, { txt: r }])) } }]);
   for (const who of ids) {
-    const { use, bill } = favours[who];
-    // Egon and Frau Elster come into a scene that is open already
-    if (who !== 'egon' && who !== 'elster') {
-      add('favour', `favour_${who}`, who, use.text, { hook: use.hook, free: use.free });
-      for (const [pal, text] of Object.entries(use.duo ?? {})) add('favour', `favour_${who}_${pal}`, who, text, { duo: use.r ?? text });
-    }
-    add('bill', `bill_${who}`, who, bill.text, { r: bill.r, r0: bill.r0, ...Object.fromEntries(ids.filter(p => p !== who).map(p => [p, favours[p].peace])) });
+    // everything is told in two ways, and the second is a scene of its own
+    const told = (id, i) => (i ? `${id}_${i + 1}` : id);
+    const peace = Object.fromEntries(ids.filter(p => p !== who).flatMap(p => favours[p].peace.map((text, i) => [told(p, i), text])));
+    favours[who].use.forEach((use, i) => {
+      // Egon and Frau Elster come into a scene that is open already
+      if (who === 'egon' || who === 'elster') return;
+      add('favour', told(`favour_${who}`, i), who, use.text, { hook: use.hook, free: use.free });
+      for (const [pal, text] of Object.entries(use.duo ?? {})) add('favour', told(`favour_${who}_${pal}`, i), who, text, { duo: use.r ?? text });
+    });
+    favours[who].bill.forEach((bill, i) => add('bill', told(`bill_${who}`, i), who, bill.text, { r: bill.r, r0: bill.r0, ...peace }));
   }
   return out;
 }

@@ -19,7 +19,7 @@ const flag = (n, d) => { const h = args.find(a => a.startsWith(`--${n}=`)); retu
 const LANG = flag('lang', 'de');
 
 const { sha1Hex, voiceHash } = await import('../src/engine/sha1.js');
-const { collectEntries, collectRadio, TERMINAL, MAIL_POOL, SPOKEN_KEYS, SPOKEN_LISTS, CHRONICLE, fileFor, spokenForm, trialSpelling, oneCallPerText } = await import('./voice-text.mjs');
+const { collectEntries, collectRadio, TERMINAL, MAIL_POOL, FAVOUR_POOL, SPOKEN_KEYS, SPOKEN_LISTS, CHRONICLE, fileFor, spokenForm, trialSpelling, oneCallPerText } = await import('./voice-text.mjs');
 
 let passed = 0;
 const ok = async (name, fn) => {
@@ -154,7 +154,7 @@ await ok('only the terminal pools, the mail outcomes and the named keys are coll
     // the terminal never shows - the excuses (7.1) - and then that list is
     // all that is taken from it.
     const listed = [...SPOKEN_LISTS, CHRONICLE].map(path => path.join('/'));
-    const allowed = [...TERMINAL, MAIL_POOL, 'i18n'];
+    const allowed = [...TERMINAL, MAIL_POOL, FAVOUR_POOL, 'i18n'];
     const stray = [...new Set(entries
         .filter(e => !listed.some(l => e.key.startsWith(`${l}/`)))
         .map(e => e.key.split('/')[0]))].filter(p => !allowed.includes(p));
@@ -166,6 +166,14 @@ await ok('only the terminal pools, the mail outcomes and the named keys are coll
     const odd = mails.filter(e => !/^emails\/[^/]+\/opts\/\d+\/r$/.test(e.key)).map(e => e.key);
     assert.deepEqual(odd, [], 'something other than an outcome was collected from a mail');
     assert.ok(mails.length > 0, 'no mail outcome is collected - the window would read nothing');
+
+    // Of a favour what its card says, and nothing of Egon's own: his lines go
+    // to the log and name the item. What is read is held against the engine
+    // in the week suite, line by line.
+    const fav = entries.filter(e => e.key.startsWith(`${FAVOUR_POOL}/`));
+    const wrong = fav.filter(e => e.key.startsWith('favours/egon/use') || !/^favours\/[a-z]+\/(use\/\d+\/(text|hook|free|r|duo\/[a-z]+)|bill\/\d+\/r?0?(text)?|peace\/\d+)$/.test(e.key)).map(e => e.key);
+    assert.deepEqual(wrong, [], 'something nobody reads out was collected from the favours');
+    assert.ok(fav.length > 90, `expected both versions of all seven, found ${fav.length} pieces`);
 });
 
 // --- 5b. One text, one call ---------------------------------------------------
@@ -215,7 +223,7 @@ await ok(`the ${SPOKEN_KEYS.length} named interface keys are recorded and reacha
     // below. Comments do not count: every voiced key also stands in an
     // `i18n-uses:` line, so the raw source answers yes for a dead call.
     const live = code('engine/engine_voice.js') + code('engine/engine_events.js')
-               + code('tutorial.js') + code('engine/engine_ui.js') + code('engine/engine_core.js');
+               + code('tutorial.js') + code('engine/engine_ui.js') + code('engine/engine_core.js') + code('engine/engine_favours.js');
     const orphans = SPOKEN_KEYS.filter(k => !live.includes(`'${k}'`));
     assert.deepEqual(orphans, [], 'recorded under a name the code no longer uses');
 
@@ -725,7 +733,7 @@ await ok('the end screen reads its closing line', () => {
 // until the next click.
 await ok('a result screen speaks again in the new language', () => {
     const ev = src('engine/engine_events.js');
-    assert.match(ev, /term\.mode === 'result'[\s\S]{0,200}?this\.narrate\(renderRecipe\(term\.result\.text\)\)/,
+    assert.match(ev, /term\.mode === 'result'[\s\S]{0,400}?this\.narrate\(more\.length \? \[text, \.\.\.more\]\.map\(renderRecipe\) : renderRecipe\(text\)/,
         'relocaliseScene does not restart a result');
     // Narrated from the recipe, never from a stored sentence: the recipe is
     // what the screen itself reads, so the hash is exact by construction.
@@ -734,7 +742,7 @@ await ok('a result screen speaks again in the new language', () => {
     // A reference and nothing else. A dictionary line is not recorded, and a
     // frozen sentence keeps its old language - asking for either would be a
     // request that can only 404.
-    assert.match(ev, /if \(term\.result\?\.text\?\.ref\)/,
+    assert.match(ev, /if \(text\?\.ref\)/,
         'a line that cannot follow the language would be looked up anyway');
 
     // And the lesson's own bubble, which is the same question one window up.

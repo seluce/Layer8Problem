@@ -1741,17 +1741,11 @@ for (const ev of DB.emails) {
 }
 
 /* ---------- 12f. What the engine fills into the favours ---------- */
-// The lines of data_favours.js are put on the screen by engine_favours.js,
-// each with the values it has at hand. One that names something else shows the
-// player its braces.
+// The lines of data_favours.js are recorded, and a hole cannot be: until when
+// and which things stand on the card beside them. Only Egon's own favour goes
+// to the log instead, and there he names what he hands over.
 {
-  const FILLED = {
-    'kevin.use.hook': ['back'], 'kevin.bill.r': ['n'], 'chantal.bill.r': ['until'],
-    'egon.use.text': ['item'], 'egon.use.duo.elster': ['item'], 'egon.bill.r': ['until'],
-    'wichtig.use.text': ['at'], 'wichtig.use.hook': ['back'], 'wichtig.use.duo.markus': ['at'], 'wichtig.bill.r': ['until'],
-    'markus.use.r': ['item'], 'markus.bill.r': ['items'], 'gabi.use.hook': ['name'],
-    ...Object.fromEntries(PEOPLE.map(id => [`${id}.peace`, ['name']]))
-  };
+  const FILLED = Object.fromEntries((DB.favours.egon?.use ?? []).flatMap((_, i) => [[`egon.use.${i}.text`, ['item']], [`egon.use.${i}.duo.elster`, ['item']]]));
   const seen = new Set();
   const walk = (node, path) => {
     if (typeof node !== 'string') { for (const [k, v] of Object.entries(node ?? {})) walk(v, path ? `${path}.${k}` : k); return; }
@@ -1762,6 +1756,9 @@ for (const ev of DB.emails) {
   };
   walk(DB.favours, '');
   for (const path of Object.keys(FILLED)) if (!seen.has(path)) err(`[favours] ${path} is missing`);
+  // told in turns (engine_favours tellOf): one version of the lot would tell
+  // the same story every time
+  for (const id of PEOPLE) for (const kind of ['use', 'bill', 'peace']) if (!Array.isArray(DB.favours[id]?.[kind]) || DB.favours[id][kind].length < 2) err(`[favours] ${id}.${kind} has one way to be told`);
 }
 
 /* ---------- 13) Years the calendar can overtake ---------- */

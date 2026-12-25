@@ -50,6 +50,10 @@ export const DISPLAYS = {
   favour_kevin_chantal: { desks: { kevin: ['form', 12, 'log'] } },
   // one button for everybody in the house
   bill_kevin: { screen: 'button', desks: { clerk1: 'button', clerk2: 'button', open3: 'button' }, after: { r: { screen: 'log' } } },
+  // and told the second way: a bot with his face, a vote, and the machines
+  favour_kevin_2: { desks: { kevin: 'chatbot', clerk1: 'chatbot', clerk2: 'chatbot' }, after: { hook: { desks: { kevin: 'chatbot', clerk1: 'chatbot', clerk2: ['chatbot', 4.7, 'off'] } }, free: { desks: { kevin: ['chatbot', 2.6, 'botshrug'], clerk1: 'chatbot', clerk2: 'chatbot' } } } },
+  favour_kevin_chantal_2: { desks: { kevin: 'vote' } },
+  bill_kevin_2: { ...says(RED, 'NEED BEANS'), screen: 'inbox', after: { r: { screen: 'refused' } } },
   // the calls: what whoever rings is looking at, and Müller's own
   call_meyer_1: { desks: { open3: 'off' }, after: { res_solved: { desks: { open3: ['off', 1.6, 'sheet'] } } } },
   call_kevin: { desks: { kevin: 'bluescreen' }, after: { 1: { desks: { kevin: ['bluescreen', 4, 'progress'] } }, 2: { desks: { kevin: ['bluescreen', 7, 'progress'] } } } },

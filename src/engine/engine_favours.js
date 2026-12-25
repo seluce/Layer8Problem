@@ -7,7 +7,7 @@ import { favourFaces } from './favour_view.js';
 import {
     PEOPLE, NAME_OF, idOf, GIVES, TAKES, RIVAL, RIVAL_COST, ACCOMPLICE, SCEPTICAL, CUPBOARD, CLOSING,
     freshFavours, mergeFavours, bookAnswer, annoy, alongWith, hasHook, billStep, spend, canUse,
-    overnight, drawBill, cupboardOffer
+    overnight, drawBill, cupboardOffer, goingOn
 } from './favours.js';
 
 /**
@@ -27,6 +27,10 @@ import {
  * result. An open account is settled in a scene of its own after the morning
  * screen (openBill).
  *
+ * HOW THEY ARE TOLD. The prose has two versions of every favour, account and
+ * peace, and they take turns through a career (tellOf). What a text cannot say
+ * without a hole in it - until when, which thing - stands under it as a fact.
+ *
  * WHERE THEY STAY. `state.favours` belongs to the day. A week carries it
  * through its nights (computeNightCarry). A day of the day mode leaves what is
  * open in `archive.desk` when it ends, and the next one begins with that - so
@@ -40,6 +44,11 @@ export const nameValue = (id) => ({ k: `favour.name.${id}` });
 // i18n-uses: favour.name.elster, favour.name.markus, favour.name.gabi
 /** A minute as the texts say it; whatever outlasts the day is closing time. */
 export const untilValue = (min) => (min >= CLOSING ? { k: 'favour.closing' } : { k: 'favour.clock', v: { at: formatClock(min) } });
+/** What is going on with somebody, with its hour, as a sentence: on the hint
+ *  beside the face, in the file, and on the card of what began it. `on` is an
+ *  entry of goingOn(), or the face made of it. */
+export const effectLine = ({ kind, until, tickets }) => ({ k: `favour.on.${kind}`, v: { until: untilValue(until), n: tickets ?? '' } });
+// i18n-uses: favour.on.calm, favour.on.watch, favour.on.heat, favour.on.shut, favour.on.later
 const prose = (id, path, v = null) => ({ ref: { p: 'favours', i: id, path }, ...(v ? { v } : {}) });
 
 export const favour = {
@@ -105,6 +114,22 @@ export const favour = {
         return PEOPLE.every(id => (this.state.reputation[NAMES(id)] ?? 0) <= SCEPTICAL);
     },
 
+    // ------------------------------------------------------ which way it is told
+    /**
+     * Which version of `kind` ('use', 'bill', 'peace') comes next with this
+     * colleague. Counted in the career and moved on only once the thing is
+     * done (toldIt), so a cupboard or an account opened again after a reload
+     * tells the same story.
+     */
+    tellOf: function(kind, id) {
+        const versions = DB.favours?.[id]?.[kind]?.length || 1;
+        return (this.state.archive.told?.[`${kind}/${id}`] ?? 0) % versions;
+    },
+    toldIt: function(kind, id) {
+        const told = this.state.archive.told ??= {}, key = `${kind}/${id}`;
+        told[key] = (told[key] ?? 0) + 1;
+    },
+
     // ----------------------------------------------------------- redeeming one
     favourUsable: function(id) {
         return this.favoursOn() && canUse(this.state.favours, id);
@@ -151,19 +176,28 @@ export const favour = {
 
     /** What redeeming somebody's favour begins with: who comes along, and the catch. */
     beginFavour: function(id) {
-        const s = this.state, pal = alongWith(id, s.reputation), hook = hasHook(id, s.reputation) ? GIVES[id].hook : null;
+        const s = this.state, pal = alongWith(id, s.reputation), hook = hasHook(id, s.reputation) ? GIVES[id].hook : null, tell = this.tellOf('use', id);
+        this.toldIt('use', id);
         spend(s.favours, id);
         const used = s.archive.favoursUsed ??= [];
         if (!used.includes(id)) used.push(id);
         this.playAudio('action');
         if (PEOPLE.every(p => used.includes(p))) this.unlockAchievement('ach_favours');
         if (pal) this.unlockAchievement('ach_trio');
-        return { pal, hook, friend: (s.reputation[NAMES(id)] ?? 0) >= ACCOMPLICE };
+        return { pal, hook, tell, friend: (s.reputation[NAMES(id)] ?? 0) >= ACCOMPLICE };
     },
 
     /** The card's second paragraph: the catch, or why there is none. */
-    favourMore: function(id, { pal, hook, friend }, v = null) {
-        return hook ? [prose(id, ['use', 'hook'], v)] : friend && !pal ? [prose(id, ['use', 'free'], v)] : [];
+    favourMore: function(id, { pal, hook, friend, tell }) {
+        return hook ? [prose(id, ['use', tell, 'hook'])] : friend && !pal ? [prose(id, ['use', tell, 'free'])] : [];
+    },
+    /** The favour itself, alone or with the friend who came along. */
+    favourText: function(id, { pal, tell }, v = null) {
+        return prose(id, pal ? ['use', tell, 'duo', pal] : ['use', tell, 'text'], v);
+    },
+    /** What this colleague has going on now, with its hour: the prose names none. */
+    factsOf: function(id) {
+        return goingOn(this.state.favours, this.state.time).filter(on => on.who === id).map(effectLine);
     },
 
     redeemFavour: function(id) {
@@ -173,26 +207,28 @@ export const favour = {
         if (id === 'markus') { this.openCupboard(); return; }
 
         const turn = this.beginFavour(id), { pal, hook } = turn;
-        const was = { tickets: s.tickets, al: s.al, cr: s.cr }, moves = [], v = {};
-        if (id === 'kevin') { s.tickets = Math.max(0, s.tickets - g.tickets); v.n = was.tickets - s.tickets; }
+        const was = { tickets: s.tickets, al: s.al, cr: s.cr }, moves = [];
+        if (id === 'kevin') s.tickets = Math.max(0, s.tickets - g.tickets);
         if (id === 'chantal') this.addStat('al', -g.a);
-        if (id === 'wichtig') { f.calm = s.time + g.calm; v.at = untilValue(f.calm); }
+        if (id === 'wichtig') f.calm = s.time + g.calm;
         if (id === 'gabi') {
             const others = PEOPLE.filter(p => p !== id), odd = hook ? others[Math.floor(Math.random() * others.length)] : null;
             for (const p of others) { const d = p === odd ? -hook.rep : g.rep; this.moveSympathy(p, d); moves.push({ id: p, name: NAMES(p), d }); }
             f.sore = [];
-            if (odd) v.name = nameValue(odd);
         }
         if (hook?.b) this.addStat('cr', hook.b);
-        if (hook?.tickets) { f.later = { who: id, at: s.time + hook.after, tickets: hook.tickets }; v.back = untilValue(f.later.at); }
+        if (hook?.tickets) f.later = { who: id, at: s.time + hook.after, tickets: hook.tickets };
         if (!pal) moves.push(this.vexRival(id));
 
-        this.showFavour(id, { turn, moves, v, was,
-                              text: prose(id, pal ? ['use', 'duo', pal] : ['use', 'text'], v) });
+        this.showFavour(id, { turn, moves, was, text: this.favourText(id, turn), facts: this.factsOf(id) });
     },
 
-    /** The result card of a favour or of a settled account. */
-    showFavour: function(id, { kind = 'favour', turn = null, moves = [], v = null, was, text, more = null, title = null, scene = null }) {
+    /**
+     * The result card of a favour or of a settled account. `facts` is what the
+     * prose leaves out because it is another one each time: until when, which
+     * things. They stand under it and are not read aloud.
+     */
+    showFavour: function(id, { kind = 'favour', turn = null, moves = [], was, text, facts = [], more = null, title = null, scene = null }) {
         const s = this.state;
         s.activeEvent = true;
         this.disableButtons(true);
@@ -202,21 +238,22 @@ export const favour = {
         this.recordStatPoint();
         this.log(text, 'text-yellow-300');
         // the scene in the house: this one's, or the account somebody settles
-        const { pal, hook, friend } = turn ?? {};
-        this.stageFavour?.(...(scene ?? [kind, id, { pal, key: pal ? 'duo' : hook ? 'hook' : friend ? 'free' : null, cross: turn && !pal ? RIVAL[id] : null }]));
+        const { pal, hook, friend, tell = 0 } = turn ?? {};
+        this.stageFavour?.(...(scene ?? [kind, id, { pal, tell, key: pal ? 'duo' : hook ? 'hook' : friend ? 'free' : null, cross: turn && !pal ? RIVAL[id] : null }]));
         this.updateUI();
         const end = s.pendingEnd;
+        more ??= turn ? this.favourMore(id, turn) : [];
         this._setTerminal(this.EVENT_CLASS, {
             mode: 'result',
             result: {
-                favour: id, kind, pal: turn?.pal ?? null, text, more: more ?? (turn ? this.favourMore(id, turn, v) : []),
-                title: title ?? prose(id, [kind === 'bill' ? 'bill' : 'use', 'title']),
+                favour: id, kind, pal: turn?.pal ?? null, text, more, facts,
+                title: title ?? prose(id, ['use', tell, 'title']),
                 m: 0, l: 0, a, b, tickets: s.tickets - was.tickets, moves,
                 action: end ? 'finishGame' : 'closeFavour',
                 buttonKey: end ? 'terminal.btn.gameOver' : 'terminal.btn.continue',
                 buttonColor: end ? 'bg-red-600 hover:bg-red-500' : 'bg-blue-600 hover:bg-blue-500'
             },
-            speak: null
+            speak: [text, ...more].map(renderRecipe), kind: 'favours'
         });
     },
     /** Back to the floor. No mail and no headline is drawn for it: nothing
@@ -238,14 +275,15 @@ export const favour = {
         this.saveDay();
         s.activeEvent = true;
         this.disableButtons(true);
-        this.stageFavour?.('favour', 'markus', { pal: alongWith('markus', s.reputation) });
+        this.stageFavour?.('favour', 'markus', { pal: alongWith('markus', s.reputation), tell: this.tellOf('use', 'markus') });
         this.playAudio('action');
         this.paintCupboard();
     },
     paintCupboard: function() {
-        const pal = alongWith('markus', this.state.reputation);
+        const { reputation } = this.state, pal = alongWith('markus', reputation), tell = this.tellOf('use', 'markus'), then = DB.favours.markus.use[tell];
         this.showDeskScene('favour', 'markus', {
-            title: prose('markus', ['use', 'title']), text: [prose('markus', pal ? ['use', 'duo', pal] : ['use', 'text'])],
+            title: prose('markus', ['use', tell, 'title']), text: this.favourText('markus', { pal, tell }),
+            leads: [then.r, hasHook('markus', reputation) ? then.hook : pal ? null : then.free],
             opts: this.state.favours.offer.map(item => ({
                 t: renderRecipe(itemNameValue(item)), item, note: DB.items[item]?.use?.desc ?? t('favour.cupboard.tool'),
                 action: { fn: 'takeFromCupboard', args: [item] }
@@ -260,7 +298,7 @@ export const favour = {
         this.grantItem(item, 'received');
         if (turn.hook) this.addStat('al', turn.hook.a);
         if (!turn.pal) moves.push(this.vexRival('markus'));
-        this.showFavour('markus', { turn, moves, was, text: prose('markus', ['use', 'r'], { item: itemNameValue(item) }) });
+        this.showFavour('markus', { turn, moves, was, text: prose('markus', ['use', turn.tell, 'r']), facts: [{ k: 'favour.fact.got', v: { item: itemNameValue(item) } }] });
     },
 
     // --------------------------------------------- Egon: he has it with him
@@ -273,14 +311,14 @@ export const favour = {
     chooseWithEgon: function(opt, index) {
         if (!this.egonOpens(opt, this.state.terminal.event?.type)) return;
         const item = itemNameValue(opt.req || opt.rem), turn = this.beginFavour('egon');
-        this.log(prose('egon', turn.pal ? ['use', 'duo', turn.pal] : ['use', 'text'], { item }), 'text-yellow-300');
+        this.log(this.favourText('egon', turn, { item }), 'text-yellow-300');
         if (turn.hook) {
             this.addStat('al', turn.hook.a);
             this.showFloatingText('val-al', turn.hook.a);
-            this.log(prose('egon', ['use', 'hook']), 'text-orange-400');
         }
+        for (const line of this.favourMore('egon', turn)) this.log(line, turn.hook ? 'text-orange-400' : 'text-yellow-300');
         if (!turn.pal) this.vexRival('egon');
-        this.stageFavour?.('help', 'egon', { pal: turn.pal, hook: !!turn.hook, item: opt.req || opt.rem, cross: turn.pal ? null : RIVAL.egon });
+        this.stageFavour?.('help', 'egon', { pal: turn.pal, tell: turn.tell, hook: !!turn.hook, item: opt.req || opt.rem, cross: turn.pal ? null : RIVAL.egon });
         this.chooseOption({ ...opt, req: undefined, rem: undefined }, index);
     },
 
@@ -295,15 +333,18 @@ export const favour = {
         const s = this.state, r = s.terminal.result, turn = this.beginFavour('elster'), moves = [];
         for (const [stat, back] of [['al', r.undo.a], ['cr', r.undo.b]]) if (back) { this.addStat(stat, -back); this.showFloatingText(`val-${stat}`, -back); }
         if (turn.hook) s.excusesLeft = Math.max(0, s.excusesLeft - turn.hook.excuses);
-        const said = [prose('elster', turn.pal ? ['use', 'duo', turn.pal] : ['use', 'text'])];
-        if (turn.hook) said.push(prose('elster', ['use', 'hook']));
-        said.forEach((line, i) => this.log(line, i ? 'text-orange-400' : 'text-yellow-300'));
+        const said = [this.favourText('elster', turn), ...this.favourMore('elster', turn)];
+        said.forEach((line, i) => this.log(line, i && turn.hook ? 'text-orange-400' : 'text-yellow-300'));
         if (!turn.pal) moves.push(this.vexRival('elster'));
         this.recordStatPoint();
-        this.stageFavour?.('help', 'elster', { pal: turn.pal, hook: !!turn.hook, cross: turn.pal ? null : RIVAL.elster });
+        this.stageFavour?.('help', 'elster', { pal: turn.pal, tell: turn.tell, hook: !!turn.hook, cross: turn.pal ? null : RIVAL.elster });
         s.terminal.result = { ...r, voided: true, more: said, moves: [...(r.moves ?? []), ...moves] };
         this.playAudio('impact');
         this.updateUI();
+        // What she says, over whatever of the result was still being read; the
+        // button reads the card from the top, the way it now stands there.
+        this.narrate?.(said.map(renderRecipe), 'favours');
+        s.narratable = [r.text, ...said].map(renderRecipe).filter(Boolean);
     },
 
     // ----------------------------------------------------------- the morning
@@ -316,7 +357,7 @@ export const favour = {
         bill.step = billStep(s.reputation[NAMES(bill.who)] ?? 0);
         s.activeEvent = true;
         this.disableButtons(true);
-        this.stageFavour?.('bill', bill.who);
+        this.stageFavour?.('bill', bill.who, { tell: this.tellOf('bill', bill.who) });
         this.paintBill();
     },
     /** What an account costs, as the option says it before it is paid. */
@@ -348,14 +389,16 @@ export const favour = {
         return renderRecipe(answer ? { k: 'favour.cause', v: { title, answer } } : { k: 'favour.causeTitle', v: { title } });
     },
     paintBill: function() {
-        const f = this.state.favours, bill = f.bill, who = bill.who;
+        const f = this.state.favours, bill = f.bill, who = bill.who, tell = this.tellOf('bill', who), told = DB.favours[who].bill[tell];
+        const helpers = f.owed.filter(e => e.who !== who).map(e => e.who);
         this.showDeskScene('bill', who, {
-            title: prose(who, ['bill', 'title']), text: [prose(who, ['bill', 'text'])], cause: this.billCause(bill),
+            title: prose(who, ['bill', tell, 'title']), text: prose(who, ['bill', tell, 'text']), cause: this.billCause(bill),
+            leads: [told.r, told.r0, ...helpers.map(id => DB.favours[id].peace[this.tellOf('peace', id)])],
             opts: [
-                { t: renderRecipe(prose(who, ['bill', 'opt'])), note: renderRecipe(this.billTakes(bill)), action: { fn: 'payBill', args: [] } },
-                ...f.owed.filter(e => e.who !== who).map(e => ({
-                    t: renderRecipe({ k: 'favour.peaceBy', v: { name: nameValue(e.who) } }), note: t('favour.peaceNote'), face: e.who,
-                    action: { fn: 'avertBill', args: [e.who] }
+                { t: renderRecipe(prose(who, ['bill', tell, 'opt'])), note: renderRecipe(this.billTakes(bill)), action: { fn: 'payBill', args: [] } },
+                ...helpers.map(id => ({
+                    t: renderRecipe({ k: 'favour.peaceBy', v: { name: nameValue(id) } }), note: t('favour.peaceNote'), face: id,
+                    action: { fn: 'avertBill', args: [id] }
                 }))
             ]
         });
@@ -365,17 +408,18 @@ export const favour = {
         if (!bill?.open) return;
         this.markDayStarted();
         bill.open = false;
-        const { who, step } = bill, take = TAKES[who], v = {}, moves = [];
+        const { who, step } = bill, take = TAKES[who], tell = this.tellOf('bill', who), moves = [], facts = [];
         const was = { tickets: s.tickets, al: s.al, cr: s.cr };
-        let path = ['bill', 'r'];
+        let key = 'r';
+        this.toldIt('bill', who);
         f.hurt = [...f.hurt, who];
-        if (take.tickets) { s.tickets += take.tickets[step]; v.n = take.tickets[step]; }
-        if (take.heat) { f.heat = s.time + take.heat[step]; v.until = untilValue(f.heat); }
-        if (take.watch) { f.watch = s.time + take.watch[step]; v.until = untilValue(f.watch); }
-        if (take.shut) { f.shut = take.shut[step]; v.until = untilValue(f.shut); }
+        if (take.tickets) s.tickets += take.tickets[step];
+        if (take.heat) f.heat = s.time + take.heat[step];
+        if (take.watch) f.watch = s.time + take.watch[step];
+        if (take.shut) f.shut = take.shut[step];
         if (take.excuses) {
-            v.n = Math.min(s.excusesLeft, take.excuses[step]);
-            if (v.n) s.excusesLeft -= v.n; else { this.addStat('cr', 10); path = ['bill', 'r0']; }
+            const n = Math.min(s.excusesLeft, take.excuses[step]);
+            if (n) { s.excusesLeft -= n; facts.push({ k: 'favour.take.elster', v: { n } }); } else { this.addStat('cr', 10); key = 'r0'; }
         }
         if (take.items) {
             const mine = this.borrowable(), gone = [];
@@ -385,11 +429,12 @@ export const favour = {
                 gone.push(id);
                 this.log({ k: 'log.itemLost', v: { item: itemNameValue(id) } }, 'text-orange-400');
             }
-            if (gone.length) v.items = gone.map(itemNameValue).reduce((a, b) => ({ k: 'favour.list', v: { a, b } }));
-            else { this.addStat('al', 10); path = ['bill', 'r0']; }
+            if (gone.length) facts.push({ k: 'favour.fact.gone', v: { items: gone.map(itemNameValue).reduce((a, b) => ({ k: 'favour.list', v: { a, b } })) } });
+            else { this.addStat('al', 10); key = 'r0'; }
         }
         if (take.rep) for (const p of PEOPLE) if (p !== who) { this.moveSympathy(p, -take.rep[step]); moves.push({ id: p, name: NAMES(p), d: -take.rep[step] }); }
-        this.showFavour(who, { kind: 'bill', was, moves, text: prose(who, path, v), more: [], scene: ['bill', who, { key: path[1] }] });
+        this.showFavour(who, { kind: 'bill', was, moves, facts: [...facts, ...this.factsOf(who)], title: prose(who, ['bill', tell, 'title']),
+                               text: prose(who, ['bill', tell, key]), scene: ['bill', who, { tell, key }] });
     },
     /** Somebody who owes him one settles it for him. */
     avertBill: function(helper) {
@@ -398,8 +443,10 @@ export const favour = {
         this.markDayStarted();
         bill.open = false;
         spend(f, helper, 'peace');
-        this.showFavour(helper, { scene: ['bill', bill.who, { key: helper }], was: { tickets: s.tickets, al: s.al, cr: s.cr }, more: [],
-                                  title: { k: 'favour.peaceTitle' }, text: prose(helper, ['peace'], { name: nameValue(bill.who) }) });
+        const tell = this.tellOf('bill', bill.who), way = this.tellOf('peace', helper);
+        this.toldIt('bill', bill.who); this.toldIt('peace', helper);
+        this.showFavour(helper, { scene: ['bill', bill.who, { tell, key: helper, way }], was: { tickets: s.tickets, al: s.al, cr: s.cr },
+                                  title: { k: 'favour.peaceTitle', v: { name: nameValue(bill.who) } }, text: prose(helper, ['peace', way]) });
     },
 
     // ---------------------------------------------------------------- the day
@@ -426,20 +473,21 @@ export const favour = {
     // -------------------------------------------------------------- the screen
     /**
      * A scene that is not in the pools: the cupboard, an open account. Drawn
-     * by the card every event uses, without the read-aloud button - there is
-     * no recording - and without a place among the scenes ever seen.
+     * by the card every event uses, and without a place among the scenes ever
+     * seen. `leads` is what it can lead to, fetched while it is being read.
      */
-    showDeskScene: function(type, who, { title, text, cause = null, opts }) {
+    showDeskScene: function(type, who, { title, text, cause = null, opts, leads = [] }) {
         this.state.currentEventId = `${type}_${who}`;
         this.state.currentEventType = type;
         this._setTerminal(this.EVENT_CLASS, {
             mode: 'event',
             event: {
-                type, title: renderRecipe(title), text: text.map(renderRecipe).filter(Boolean).join('\n'), cause, opts,
+                type, title: renderRecipe(title), text: renderRecipe(text), cause, opts,
                 isChain: false, charName: NAMES(who), nodes: null, followUp: false
             },
-            speak: null
+            speak: renderRecipe(text), kind: 'favours'
         });
+        this.loadAhead?.(leads, 'favours');
     },
     /** The language switched while one of them is open. */
     repaintDeskScene: function() {
@@ -449,18 +497,10 @@ export const favour = {
         return false;
     },
 
-    /**
-     * The first favour of a career is explained once the floor is back and the
-     * face hangs there. Not through firstTimeHint(): that one reads its text
-     * out, and this text has no recording.
-     */
+    /** The first favour of a career is explained once the floor is back and the
+     *  face hangs there. */
+    // i18n-uses: favour.hint.title, favour.hint.text
     explainFavours: function() {
-        const s = this.state;
-        if (!this.favoursOn() || !s.favours.owed.length || s.modal?.open) return;
-        try {
-            if (localStorage.getItem(KEYS.seenFirstFavour) === 'true') return;
-            localStorage.setItem(KEYS.seenFirstFavour, 'true');
-        } catch { return; }
-        this.showModal(t('favour.hint.title'), t('favour.hint.text'), false, 'halgerd');
+        if (this.favoursOn() && this.state.favours.owed.length) this.firstTimeHint(KEYS.seenFirstFavour, 'favour.hint.title', 'favour.hint.text');
     },
 };

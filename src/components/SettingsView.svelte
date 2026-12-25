@@ -131,7 +131,8 @@
     // i18n-uses: set.narration.kind.morning.title, set.narration.kind.morning.desc
     // i18n-uses: set.narration.kind.valves.title, set.narration.kind.valves.desc
     // i18n-uses: set.narration.kind.halgerd.title, set.narration.kind.halgerd.desc
-    const KINDS = ['events', 'emergencies', 'mails', 'excuses', 'endings', 'morning', 'valves', 'halgerd'];
+    // i18n-uses: set.narration.kind.favours.title, set.narration.kind.favours.desc
+    const KINDS = ['events', 'emergencies', 'favours', 'mails', 'excuses', 'endings', 'morning', 'valves', 'halgerd'];
 
     // Icon, wording and wiring of every row, by tab and section, in the order
     // they appear.

@@ -251,7 +251,7 @@ export const film = {
         marks.remove('film-end'); marks.add('film-on');
         // an achievement just announced waits for the window behind the film,
         // like those that are still to come (showToast)
-        for (const { title, desc, upgrade } of this.state.toasts.splice(0)) this.showToast({ title, desc, upgrade });
+        for (const { title, desc, upgrade, img } of this.state.toasts.splice(0)) this.showToast({ title, desc, upgrade, img });
         this.loadFilmMusic();
         this.filmDue(0);
         this.filmStart = setTimeout(() => {

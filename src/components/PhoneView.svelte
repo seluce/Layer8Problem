@@ -79,7 +79,10 @@
     // still the previous value.
     const autoScroll = (node) => {
         phone.messages.length;
-        const id = setTimeout(() => node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' }), 100);
+        const id = setTimeout(() => {
+            node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
+            engine.followPhone(node.lastElementChild);
+        }, 100);
         return () => clearTimeout(id);
     };
 </script>

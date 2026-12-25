@@ -52,6 +52,7 @@
         {#if said}<h2 class="px-title">{said}</h2>{/if}
         <p class="px-text">{#each parts as part}{#if part.href}<a href={part.href} target="_blank" rel="noopener noreferrer" class="px-link">{part.text}</a>{:else}{part.text}{/if}{/each}</p>
         {#each view.more ?? [] as line}<p class="px-text px-text-more">{renderRecipe(line)}</p>{/each}
+        {#each view.facts ?? [] as fact}<p class="px-cause">{renderRecipe(fact)}</p>{/each}
         <div class="px-pills">
             <ResultPills m={view.m} tickets={view.tickets} l={view.l} a={view.a} b={view.b} moves={view.moves} voided={view.voided} />
             <VoidButton />

@@ -38,6 +38,7 @@
     // i18n-uses: favour.came.owes, favour.came.sore, favour.came.lost, favour.came.settled
     const CAME = { owes: 'bg-amber-400 text-slate-950', sore: 'bg-red-900 text-red-50', lost: 'bg-red-900 text-red-50', settled: 'bg-emerald-900 text-emerald-50' };
     const faces = $derived((moves ?? []).map(move => ({ ...move, img: tree().chars?.find(c => c.name === move.name)?.img ?? null })));
+    const crowd = $derived(faces.length > 2);
 </script>
 
 {#each pills as pill (pill.label)}
@@ -53,7 +54,8 @@
     <!-- Without the numbers (the blind setting) the direction stays. -->
     <span class="move-pill inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-sm text-sm font-bold bg-slate-950/70 border {face.d < 0 ? 'border-red-700' : 'border-emerald-700'}">
         {#if face.img}<img src={face.img} alt="" class="w-7 h-7 shrink-0 rounded-sm object-cover bg-slate-700">{/if}
-        <span class="text-slate-100">{face.name}</span>
+        <!-- six of them on a phone would push the continue button out of sight -->
+        <span class="text-slate-100 {crowd ? 'max-sm:sr-only' : ''}">{face.name}</span>
         {#if face.d}<span class="font-mono {face.d < 0 ? 'text-red-400' : 'text-emerald-400'}">{state.blindStats ? (face.d < 0 ? '▼' : '▲') : sign(face.d)}</span>{/if}
         {#if face.came}<span class="move-came px-1.5 py-0.5 rounded-sm text-xs {CAME[face.came]}">{t(`favour.came.${face.came}`)}</span>{/if}
     </span>

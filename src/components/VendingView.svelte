@@ -241,7 +241,7 @@
                              a green card arriving with it pulls the eye off the punchline. -->
                         {#if delivered === true && cardShown}
                             <div {@attach follow} class="line mt-3 inline-flex items-center gap-2 rounded border border-green-900 bg-green-950/50 px-3 py-1.5 text-green-300">
-                                <img src="assets/img/items/sandwich.webp" alt="" width="20" height="20" class="w-5 h-5 select-none">
+                                <img src="assets/img/items/sandwich.svg" alt="" width="20" height="20" class="w-5 h-5 select-none">
                                 {tree().items?.sandwich?.name}
                             </div>
                         {:else if delivered === false && cardShown}

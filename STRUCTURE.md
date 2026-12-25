@@ -81,6 +81,9 @@ tools/
   favour-bot.mjs        how the simulators' players use favours, for both
   make-motifs.mjs       the pictures beside the scenes, as code, into
                         public/assets/img/motifs/
+  make-pictures.mjs     the achievements, the items, the two copies in the
+                        vending machine and the three days, as code, into
+                        public/assets/img/{achievements,items,vending,difficulty}/
   master-music.mjs      the house band from music/ to public/audio/music/,
                         npm run music:master
   make-ambience.mjs     the room textures from the provider into ambience/,
@@ -160,7 +163,7 @@ sits — from `docs/build/` it would point at a file that is not there. In
 `index.html`, and the reference holds.
 
 **`public/assets/`** — when the path only comes into being at runtime. No
-bundler can resolve `assets/img/items/${id}.webp`, because `id` is not known
+bundler can resolve `assets/img/items/${id}.svg`, because `id` is not known
 until the game is running. These files are copied verbatim and keep their path.
 
 Living there: all item, character and achievement images, the interface icons
@@ -586,7 +589,9 @@ have somebody else settle it.
 (`overnight()`, `drawBill()`); `mergeFavours()` makes a stored one safe. It keeps
 the recipes of what was answered, never sentences, so it follows a language
 switch. The prose is `data_favours.js`, by the colleague's id, with the scenes of
-a friend who comes along under `duo`.
+a friend who comes along under `duo`. Everything is there in two versions that
+take turns (`tellOf()`, `archive.told`). The narrator reads them, so they have no
+holes: hours, numbers and items stand under the text as `facts`.
 
 **The team window is a cork board** (`TeamView.svelte`): seven photographs, a
 thread to Müller each, green or red, more of them the further it goes, and
@@ -595,7 +600,8 @@ draws wood, cork and threads on a canvas, in squares in the pixel look and in
 round strokes in the classic one; both take their places from `AT`.
 
 **The house plays them.** `stageFavour()` tells the stage, the scenes are
-`stage/src/staging/acts-favours.js`, the colleague who takes it badly gets the
+`stage/src/staging/acts-favours.js` (the second version's under the id with `_2`
+behind it), the colleague who takes it badly gets the
 corner picture (`stepCross()`, `sim/acts.js`), and what outlasts the scene stands
 in `sim/favours.js`: the boss's red car is gone while he golfs, his chair stands
 beside Müller's while he watches, Egon's stickers are on everything while he

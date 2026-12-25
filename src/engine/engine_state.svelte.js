@@ -428,6 +428,9 @@ export function freshArchive() {
         desk: { at: 0, owed: [], sore: [], bill: null, book: {} },
         // Whose favour this career has redeemed (ach_favours).
         favoursUsed: [],
+        // How often each colleague's favour, account and peace has been told:
+        // the prose has two versions of each, and they take turns.
+        told: {},
         // Per compendium entry: how many notes had been read the last time it
         // was opened. An entry counts as unread again once it has more than
         // that, so a later note re-flags an entry that was already seen.
@@ -494,7 +497,7 @@ export function clampNarrationRate(v) {
  */
 export const DEFAULT_NARRATION_KINDS = Object.freeze({
     events: true, emergencies: true, mails: true, excuses: true, endings: true, morning: true,
-    valves: true, halgerd: true
+    valves: true, halgerd: true, favours: true
 });
 
 /** A stored kinds object made safe: unknown keys dropped, missing ones filled. */

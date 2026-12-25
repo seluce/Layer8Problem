@@ -4165,6 +4165,45 @@ await ok('The boss clock runs, holds behind a window, and runs out', async () =>
     }
 });
 
+await ok('A card that says two things is read as one, and a mail in between costs none of it', async () => {
+    const real = { Audio: globalThis.Audio, narrator: engine.narrator, duck: engine.duckMusic };
+    const played = [], ducked = []; let refuse = null;
+    globalThis.Audio = class { constructor() { Object.assign(this, { paused: true, currentTime: 0, _h: {} }); } addEventListener(e, f) { this._h[e] = f; }
+        pause() { this.paused = true; } play() { this.paused = false; played.push(this.src); return refuse === this.src ? Promise.reject(new Error('404')) : Promise.resolve(); } };
+    engine.narrator = null; engine.duckMusic = (on) => ducked.push(on);
+    const file = (s) => engine._fileOf(s), over = () => engine.narrator._h.ended();
+    try {
+        resetState(); Object.assign(state, { narrationEnabled: true, narrationVolume: 0.8, narrationKinds: { events: true, favours: true, mails: true } });
+        engine.hushNarration(); ducked.length = 0;
+        engine.narrate(['Eins.', 'Zwei.'], 'favours');
+        assert.deepEqual([played.length, played[0]], [1, file('Eins.')]);
+        over();
+        assert.deepEqual([played.at(-1), state.narrating], [file('Zwei.'), true], 'the second half is not read');
+        assert.ok(!ducked.includes(false), 'the music comes up between the two');
+        over();
+        assert.deepEqual([played.length, state.narrating, ducked.at(-1)], [2, false, false], 'after the last line the reading does not end');
+        // the button reads both, and pressed again it stops both
+        engine.replayNarration(); over(); assert.equal(played.at(-1), file('Zwei.'), 'the button reads half of the card');
+        engine.replayNarration(); assert.equal(state.narrating, false); over(); assert.equal(played.length, 4, 'a stopped card went on with its second half');
+        // a file that is missing does not take the other one with it
+        played.length = 0; refuse = file('Eins.');
+        engine.narrate(['Eins.', 'Zwei.'], 'favours'); await new Promise(r => setTimeout(r, 0));
+        assert.deepEqual(played, [file('Eins.'), file('Zwei.')]); refuse = null;
+        // one line after a card of two is one line
+        engine.narrate('Drei.', 'events'); over(); assert.deepEqual([played.length, state.narrating], [3, false], 'the old card\'s second half came after the next one');
+        // a mail pauses the first half and reads its own outcome: then the rest of both halves
+        engine.narrate(['Eins.', 'Zwei.'], 'favours'); engine.narrator.currentTime = 4;
+        engine.pauseNarration(); engine.narrateOverPause('Post.', 'mails'); assert.equal(played.at(-1), file('Post.'));
+        over(); assert.equal(state.narrating, false, 'the mail read the scene\'s second half');
+        engine.giveBackLine(); engine.resumeNarration();
+        assert.deepEqual([played.at(-1), engine.narrator.currentTime], [file('Eins.'), 4]);
+        over(); assert.equal(played.at(-1), file('Zwei.'), 'after a mail the second half is gone');
+        // and the switch of its own
+        engine.hushNarration(); played.length = 0; state.narrationKinds = { events: true, favours: false };
+        engine.narrate(['Eins.', 'Zwei.'], 'favours'); assert.deepEqual([played.length, state.narratable.length], [0, 2]);
+    } finally { engine.hushNarration(); globalThis.Audio = real.Audio; engine.narrator = real.narrator; engine.duckMusic = real.duck; resetState(); }
+});
+
 await ok('An emergency\'s clock waits for the narrator, once, and only for him', async () => {
     // In 21 of 38 emergencies the recording at 1x outlasts the clock (7.0.1
     // feedback: the time was up before the scene was read). The clock now
@@ -4417,6 +4456,48 @@ await ok('On the stacked layout the terminal comes to the player', async () => {
         globalThis.document.getElementById = realGet;
         globalThis.window.matchMedia = realMM;
     }
+
+    // A chat on the stacked layout grows with the page, and its outcome shuts
+    // itself after a few seconds: the page has to follow it.
+    try {
+        const seen = [];
+        const el = (id, top, bottom) => ({ id, getBoundingClientRect: () => ({ top, bottom }),
+                                           scrollIntoView: (how) => seen.push([id, how.block]) });
+        let phone = el('smartphone', 100, 900);
+        const bar = el('action-bar', 700, 812);
+        globalThis.document.getElementById = (id) => (id === 'smartphone' ? phone : id === 'action-bar' ? bar : realGet(id));
+        globalThis.window.matchMedia = (query) => ({ matches: query === ui.PHONE_LAYOUT });
+        globalThis.window.innerHeight = 812;
+        const bench = { ...ui, state, windowOverTerminal: () => false, lesson: null };
+
+        bench.followPhone(el('newest', 600, 780));
+        assert.deepEqual(seen, [['smartphone', 'end']], 'the end of the chat stays behind the bar');
+        seen.length = 0;
+        bench.followPhone(el('newest', 150, 880));
+        assert.deepEqual(seen, [['newest', 'start']], 'a long message loses its beginning');
+        seen.length = 0;
+        phone = el('smartphone', 100, 690);
+        bench.followPhone(el('newest', 600, 680));
+        phone = el('smartphone', 100, 900);
+        bench.windowOverTerminal = () => true;
+        bench.followPhone(el('newest', 600, 780));
+        bench.windowOverTerminal = () => false;
+        bench.lesson = { isActive: true };
+        bench.followPhone(el('newest', 600, 780));
+        bench.lesson = null;
+        state.isEmailOpen = true;
+        bench.followPhone(el('newest', 600, 780));
+        state.isEmailOpen = false;
+        globalThis.window.matchMedia = () => ({ matches: false });
+        bench.followPhone(el('newest', 600, 780));
+        assert.deepEqual(seen, [], 'the page moves for a chat that is in sight, covered, or not stacked');
+    } finally {
+        state.isEmailOpen = false;
+        globalThis.document.getElementById = realGet;
+        globalThis.window.matchMedia = realMM;
+    }
+    assert.match(readFileSync(new URL('../src/components/PhoneView.svelte', import.meta.url), 'utf-8'),
+                 /engine\.followPhone\(node\.lastElementChild\)/, 'the chat no longer asks the page to follow');
 
     // The pinned bar covers the bottom of the screen, so "on screen" ends
     // where the bar begins. The tutorial asked the viewport instead, called a
@@ -5331,7 +5412,7 @@ await ok('A thing poked on every floor of the house earns Not My Department', ()
     // and the id is one both trees carry, with its picture (lint-assets holds the file)
     for (const lang of ['de', 'en']) {
         const tree = readFileSync(new URL(`../src/data/${lang}/data_achievements.js`, import.meta.url), 'utf-8');
-        assert.match(tree, /id: "ach_department"[^}]*img: "assets\/img\/achievements\/ach_department\.webp"/, `the ${lang} tree has no ach_department`);
+        assert.match(tree, /id: "ach_department"[^}]*img: "assets\/img\/achievements\/ach_department\.svg"/, `the ${lang} tree has no ach_department`);
     }
 
     // the floors are the career's: both machines keep theirs, a reset none
@@ -9319,7 +9400,16 @@ console.log('The pixel stage:');
         assert.deepEqual(scenes(), [], 'he came to a scene nobody has open');
         engine.stageOpen(DB.coffee[0], 'coffee');
         engine.stageFavour('help', 'egon', { pal: 'elster', item: 'tape' });
-        assert.deepEqual(scenes().slice(1), [['help', 'egon', { pal: 'elster', item: 'tape', hook: false }]]);
+        assert.deepEqual(scenes().slice(1), [['help', 'egon', { pal: 'elster', item: 'tape', hook: false, tell: 0 }]]);
+        // the second way to tell it is another scene, and so is the second peace
+        engine.stageFollow('idle'); told.length = 0;
+        engine.stageFavour('bill', 'gabi', { tell: 1 }); engine.stageFavour('bill', 'gabi', { tell: 1, key: 'kevin', way: 1 });
+        assert.deepEqual(scenes().map(c => c.slice(1, 3)), [['open', 'bill_gabi_2'], ['answer', 'bill_gabi_2']]);
+        assert.equal(scenes()[1][3].result, 'kevin_2');
+        engine.stageFollow('idle'); told.length = 0;
+        engine.stageFavour('favour', 'kevin', { pal: 'chantal', tell: 1, key: 'duo' });
+        assert.equal(scenes()[0][2], 'favour_kevin_chantal_2');
+        engine.stageFollow('idle');
         assert.equal(stageRun.desk, null);
         // and what lasts longer goes with the values, as the minutes it ends at
         engine.stageFollow('idle');
@@ -9881,7 +9971,7 @@ console.log('The pixel stage:');
             [fav, 'openCupboard', "stageFavour?.('favour', 'markus', "],
             [fav, 'chooseWithEgon', "stageFavour?.('help', 'egon', "],
             [fav, 'voidResult', "stageFavour?.('help', 'elster', "],
-            [fav, 'openBill', "stageFavour?.('bill', bill.who)"],
+            [fav, 'openBill', "stageFavour?.('bill', bill.who, "],
         ];
         const missing = WHERE.filter(([src, fn, call]) => !bodyOf(src, fn).includes(call)).map(([, fn, call]) => `${fn}: ${call}`);
         assert.deepEqual(missing, [], 'the stage is not told here');
@@ -10741,6 +10831,38 @@ console.log('The room sound while looking around:');
     }
 }
 
+// --- The pictures of the achievements and the items (tools/make-pictures.mjs) -
+{
+    const { PICTURES } = await import('./make-pictures.mjs');
+    const { achievements } = await import(`../src/data/${LANG}/data_achievements.js`);
+    const { items } = await import(`../src/data/${LANG}/data_items.js`);
+
+    await ok('Every achievement, item, copy and day has its drawing, and its file is what the code draws', () => {
+        assert.deepEqual(achievements.map(a => a.id).sort(), Object.keys(PICTURES.achievements).sort());
+        assert.deepEqual(Object.keys(items).sort(), Object.keys(PICTURES.items).sort());
+        for (const a of achievements) assert.equal(a.img, `assets/img/achievements/${a.id}.svg`);
+        for (const [id, it] of Object.entries(items)) assert.equal(it.img, `assets/img/items/${id}.svg`);
+        for (const [folder, files] of Object.entries(PICTURES)) {
+            const dir = new URL(`../public/assets/img/${folder}/`, import.meta.url);
+            assert.deepEqual(readdirSync(dir).filter(n => n.endsWith('.svg')).sort(), Object.keys(files).map(n => `${n}.svg`).sort(), 'run tools/make-pictures.mjs');
+            for (const [id, svg] of Object.entries(files)) assert.equal(readFileSync(new URL(`${id}.svg`, dir), 'utf8'), svg, `${folder}/${id}: run tools/make-pictures.mjs`);
+        }
+    });
+
+    await ok('No picture carries a word, and none is broken', () => {
+        for (const [folder, files] of Object.entries(PICTURES)) for (const [id, svg] of Object.entries(files)) {
+            assert.ok(!svg.includes('<text'), `${folder}/${id} is the same in both languages, so it says nothing`);
+            assert.ok(!/undefined|NaN|\[object/.test(svg), `${folder}/${id}: a number is missing`);
+            assert.match(svg, /^<svg [^>]*width="256" height="256"/, `${folder}/${id}: without a size a canvas squeezes it`);
+            // the same attribute twice and a browser shows nothing at all
+            for (const tag of svg.match(/<[a-z][^>]*>/gi)) {
+                const names = [...tag.matchAll(/ ([a-z-]+)="/gi)].map(m => m[1]);
+                assert.equal(new Set(names).size, names.length, `${folder}/${id}: ${tag}`);
+            }
+        }
+    });
+}
+
 // --- The picture beside a scene's text (engine/motifs.js) --------------------
 {
     const { MOTIFS, faceOf, motifOf } = await import('../src/engine/motifs.js');
@@ -10812,20 +10934,24 @@ console.log('Favours and open accounts:');
     const srcOf = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
     const { PEOPLE, NAME_OF, GIVES, TAKES, FRIENDS, RIVAL, RIVAL_COST } = F;
 
-    // The engine as src/engine.js composes it, with a terminal that remembers.
+    // The engine as src/engine.js composes it, with a terminal that remembers,
+    // and what the narrator is given instead of a narrator.
+    const spoken = [], ahead = [];
     const fav = {
         ...engine, ...favour, lesson: null,
-        _setTerminal(cls, extra) { state.terminal = { ...state.terminal, event: null, result: null, ...extra }; },
+        narrate(text, kind) { spoken.push({ lines: [text].flat().filter(Boolean), kind }); },
+        loadAhead(texts) { ahead.push(...texts.filter(Boolean)); },
+        _setTerminal(cls, extra) { if (extra.speak) this.narrate(extra.speak, extra.kind); state.terminal = { ...state.terminal, event: null, result: null, ...extra }; },
         setTerminalIdle() { state.terminal = { ...state.terminal, mode: 'idle' }; },
         recordStatPoint() {}, stageFavour(...args) { calls.favours.push(args); }, saveDay() {}, saveSystem() {}
     };
     const fresh = (rep = {}) => {
         resetState();
-        calls.favours = []; calls.logs = []; calls.achs = [];
+        calls.favours = []; calls.logs = []; calls.achs = []; spoken.length = ahead.length = 0;
         for (const c of DB.chars) if (!c.player) state.reputation[c.name] = 0;
         for (const [id, v] of Object.entries(rep)) state.reputation[NAME_OF[id]] = v;
         Object.assign(state, { time: 600, tickets: 5, al: 50, cr: 50, fl: 0, excusesLeft: 2, inventory: [], activeEvent: false, buttonsDisabled: false, tutorialStep: null, stageWatching: null });
-        state.archive.desk = null; state.archive.favoursUsed = [];
+        state.archive.desk = null; state.archive.favoursUsed = []; state.archive.told = {};
         state.terminal = { ...state.terminal, mode: 'idle', event: null, result: null };
         state.favours = F.freshFavours();
     };
@@ -10858,12 +10984,17 @@ console.log('Favours and open accounts:');
         for (const id of PEOPLE) {
             const p = DB.favours[id];
             filled(p, id);
-            for (const key of ['can', 'catch', 'bad', 'vex', 'peace']) assert.ok(p[key], `${id}.${key} is missing`);
-            for (const key of ['title', 'text', 'hook', 'free']) assert.ok(p.use[key], `${id}.use.${key} is missing`);
-            for (const key of ['title', 'text', 'opt', 'r']) assert.ok(p.bill[key], `${id}.bill.${key} is missing`);
-            assert.deepEqual(Object.keys(p.use.duo).sort(), [...FRIENDS[id]].sort(), `${id}: a friend without a scene, or a scene without a friend`);
+            for (const key of ['can', 'catch', 'bad', 'vex']) assert.ok(p[key], `${id}.${key} is missing`);
+            assert.deepEqual([p.use, p.bill, p.peace].map(list => list.length), [2, 2, 2], `${id} is not told in two ways`);
+            for (const use of p.use) {
+                for (const key of ['title', 'text', 'hook', 'free', ...(id === 'markus' ? ['r'] : [])]) assert.ok(use[key], `${id}.use.${key} is missing`);
+                assert.deepEqual(Object.keys(use.duo).sort(), [...FRIENDS[id]].sort(), `${id}: a friend without a scene, or a scene without a friend`);
+            }
+            for (const bill of p.bill) for (const key of ['title', 'text', 'opt', 'r', ...(['elster', 'markus'].includes(id) ? ['r0'] : [])]) assert.ok(bill[key], `${id}.bill.${key} is missing`);
+            // and the second is not the first again
+            const said = [...p.use, ...p.bill].flatMap(v => [v.title, v.text, v.r, v.hook, v.free, v.r0, ...Object.values(v.duo ?? {})]).concat(p.peace).filter(Boolean);
+            assert.equal(new Set(said).size, said.length, `${id} says something twice`);
         }
-        assert.ok(DB.favours.elster.bill.r0 && DB.favours.markus.bill.r0 && DB.favours.markus.use.r);
         // the two places of the board's notes: a narrow one and a wide one
         const longest = DB.favours.board.notes.map(n => Math.max(...n.split('\n').map(l => l.length)));
         const short = +srcOf('src/components/TeamView.svelte').match(/SHORT = (\d+)/)[1];
@@ -10931,7 +11062,7 @@ console.log('Favours and open accounts:');
         assert.deepEqual(state.favours.later, { who: 'kevin', at: 720, tickets: 1 });
         assert.deepEqual(state.terminal.result.moves, [{ name: 'Frau Elster', id: 'elster', d: -RIVAL_COST, came: null }]);
         assert.equal(state.terminal.result.tickets, -2);
-        assert.deepEqual(calls.favours, [['favour', 'kevin', { pal: null, key: 'hook', cross: 'elster' }]]);
+        assert.deepEqual(calls.favours, [['favour', 'kevin', { pal: null, tell: 0, key: 'hook', cross: 'elster' }]]);
         state.time = 719; assert.equal(fav.favourArrives(), false);
         state.time = 721; assert.equal(fav.favourArrives(), true);
         assert.equal(state.tickets, 4);
@@ -10962,9 +11093,9 @@ console.log('Favours and open accounts:');
         const drawn = opts.map(o => o.item);
         fav.repaintDeskScene(); assert.deepEqual(state.terminal.event.opts.map(o => o.item), drawn, 'another language, another cupboard');
         for (let i = 0; i < 6; i++) { state.terminal.mode = 'idle'; state.activeEvent = false; fav.redeemFavour('markus'); assert.deepEqual(state.terminal.event.opts.map(o => o.item), drawn, 'a reload opens another cupboard'); }
-        assert.deepEqual(calls.favours.at(-1), ['favour', 'markus', { pal: null }], 'the cupboard is opened before anything is taken');
+        assert.deepEqual(calls.favours.at(-1), ['favour', 'markus', { pal: null, tell: 0 }], 'the cupboard is opened before anything is taken');
         fav.takeFromCupboard(opts[1].item);
-        assert.deepEqual(calls.favours.at(-1), ['favour', 'markus', { pal: null, key: 'hook', cross: 'egon' }]);
+        assert.deepEqual(calls.favours.at(-1), ['favour', 'markus', { pal: null, tell: 0, key: 'hook', cross: 'egon' }]);
         assert.deepEqual(state.inventory.map(i => i.id), ['tape', opts[1].item]);
         assert.deepEqual([state.al, state.favours.spent, state.favours.offer], [58, 'markus', null]);
         fav.takeFromCupboard(opts[0].item);
@@ -10990,13 +11121,13 @@ console.log('Favours and open accounts:');
         fresh({ chantal: 92 }); owe('chantal'); fav.redeemFavour('chantal');
         assert.deepEqual([state.al, state.cr], [30, 50]);
         assert.equal(state.reputation.Gabi, -RIVAL_COST, 'the rival has noticed all the same');
-        assert.deepEqual(calls.favours, [['favour', 'chantal', { pal: null, key: 'free', cross: 'gabi' }]]);
+        assert.deepEqual(calls.favours, [['favour', 'chantal', { pal: null, tell: 0, key: 'free', cross: 'gabi' }]]);
         assert.match(show(state.terminal.result.more[0]), /./);
         fresh({ chantal: 60, kevin: 60 }); owe('chantal'); fav.redeemFavour('chantal');
         assert.deepEqual([state.al, state.cr, state.reputation.Gabi], [30, 50, 0], 'two of them, a catch or a rival');
-        assert.deepEqual(calls.favours, [['favour', 'chantal', { pal: 'kevin', key: 'duo', cross: null }]]);
+        assert.deepEqual(calls.favours, [['favour', 'chantal', { pal: 'kevin', tell: 0, key: 'duo', cross: null }]]);
         assert.deepEqual(calls.achs, ['ach_trio']);
-        assert.equal(show(state.terminal.result.text), DB.favours.chantal.use.duo.kevin);
+        assert.equal(show(state.terminal.result.text), DB.favours.chantal.use[0].duo.kevin);
         assert.deepEqual(view.catchOf('chantal').pal, 'kevin');
         // whom he has annoyed anyway, the rival cost can be the last straw for
         fresh({ kevin: 30, elster: -30 }); owe('kevin'); fav.redeemFavour('kevin');
@@ -11030,7 +11161,7 @@ console.log('Favours and open accounts:');
         desk.chooseWithEgon(opt, 3);
         assert.deepEqual(ran, [[{ ...opt, req: undefined, rem: undefined }, 3]]);
         assert.deepEqual([state.al, state.favours.spent], [58, 'egon']);
-        assert.deepEqual(calls.favours, [['help', 'egon', { pal: null, hook: true, item: 'tape', cross: 'chantal' }]]);
+        assert.deepEqual(calls.favours, [['help', 'egon', { pal: null, tell: 0, hook: true, item: 'tape', cross: 'chantal' }]]);
         assert.equal(desk.egonOpens(opt, 'boss'), false, 'twice on one day');
     });
 
@@ -11042,7 +11173,7 @@ console.log('Favours and open accounts:');
         fav.voidResult();
         assert.deepEqual([state.al, state.cr, state.excusesLeft], [39, 43, 1]);
         assert.equal(state.terminal.result.voided, true);
-        assert.deepEqual(calls.favours, [['help', 'elster', { pal: null, hook: true, cross: 'markus' }]]);
+        assert.deepEqual(calls.favours, [['help', 'elster', { pal: null, tell: 0, hook: true, cross: 'markus' }]]);
         assert.deepEqual(state.terminal.result.moves.map(m => m.id), ['markus']);
         assert.equal(fav.canVoid(), false);
         state.favours.spent = null; owe('elster'); assert.equal(fav.canVoid(), false, 'the same answer twice');
@@ -11096,9 +11227,9 @@ console.log('Favours and open accounts:');
         assert.deepEqual(state.inventory.map(i => i.id), ['master_key', 'contract'], 'Markus has walked off with a step of a story');
         // nothing to take, and it costs something else
         assert.equal(pay('elster', -20, () => { state.excusesLeft = 0; }).cr, 60);
-        assert.deepEqual(calls.favours, [['bill', 'elster'], ['bill', 'elster', { key: 'r0' }]]);
+        assert.deepEqual(calls.favours, [['bill', 'elster', { tell: 0 }], ['bill', 'elster', { tell: 0, key: 'r0' }]]);
         assert.equal(pay('markus', -20).al, 60);
-        pay('kevin', -20); assert.deepEqual(calls.favours.at(-1), ['bill', 'kevin', { key: 'r' }]);
+        pay('kevin', -20); assert.deepEqual(calls.favours.at(-1), ['bill', 'kevin', { tell: 0, key: 'r' }]);
         // aggro faster, the radar faster, and no item while Egon counts
         pay('chantal', -20); const calm = fav.impactOf({ a: 10, b: 10 });
         state.favours.heat = 0; const usual = fav.impactOf({ a: 10, b: 10 });
@@ -11113,11 +11244,89 @@ console.log('Favours and open accounts:');
         assert.deepEqual(state.terminal.event.opts.map(o => [o.action.fn, o.face]), [['payBill', undefined], ['avertBill', 'gabi']]);
         fav.avertBill('gabi');
         assert.deepEqual([state.favours.heat, state.favours.owed, state.favours.spent, state.favours.bill.open], [0, [], null, false]);
-        assert.match(show(state.terminal.result.text), new RegExp(show({ k: 'favour.name.chantal' })));
-        assert.deepEqual(calls.favours, [['bill', 'chantal'], ['bill', 'chantal', { key: 'gabi' }]], 'whose account it is, and who settles it');
+        assert.match(show(state.terminal.result.title), new RegExp(show({ k: 'favour.name.chantal' })), 'the card does not say with whom');
+        assert.deepEqual(calls.favours, [['bill', 'chantal', { tell: 0 }], ['bill', 'chantal', { tell: 0, key: 'gabi', way: 0 }]], 'whose account it is, and who settles it');
         // whoever settles accounts today cannot do it for themselves
         fresh({ gabi: 25 }); owe('gabi'); state.favours.bill = { who: 'gabi', src: null, step: 0, open: true };
         fav.openBill(); assert.equal(state.terminal.event.opts.length, 1);
+    });
+
+    await ok('Each of them is told in two ways that take turns, and opened again it is the same one', () => {
+        const again = (id, rep = 30) => { const { told } = state.archive; fresh({ [id]: rep }); state.archive.told = told; owe(id); };
+        const which = (path) => state.terminal.result.text.ref.path[path];
+        for (const id of ['kevin', 'chantal', 'wichtig', 'gabi']) {
+            fresh(); const seen = [];
+            for (let i = 0; i < 3; i++) { again(id); fav.redeemFavour(id); seen.push([which(1), state.terminal.result.title.ref.path[1], state.terminal.result.more[0].ref.path[1], calls.favours[0][2].tell]); }
+            assert.deepEqual(seen, [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0]], id);
+        }
+        // the cupboard shows one way until something has been taken, after a reload too
+        fresh(); again('markus'); state.archive.told['use/markus'] = 1;
+        const title = () => state.terminal.event.title, second = DB.favours.markus.use[1];
+        fav.redeemFavour('markus'); assert.equal(title(), second.title);
+        state.terminal.mode = 'idle'; state.activeEvent = false; fav.redeemFavour('markus'); assert.equal(title(), second.title, 'a reload tells another story');
+        assert.equal(calls.favours[0][2].tell, 1);
+        fav.takeFromCupboard(state.terminal.event.opts[0].item);
+        assert.equal(show(state.terminal.result.text), second.r); assert.equal(fav.tellOf('use', 'markus'), 0);
+        // an account: open, open again, paid; and the peace of whoever settles the next one
+        fresh({ egon: -30 }); const bill = { who: 'egon', src: null, step: 0, open: true };
+        state.favours.bill = { ...bill }; fav.openBill(); fav.openBill(); assert.equal(title(), DB.favours.egon.bill[0].title); fav.payBill();
+        state.favours.bill = { ...bill }; fav.openBill(); assert.equal(title(), DB.favours.egon.bill[1].title);
+        owe('gabi'); state.archive.told['peace/gabi'] = 1; fav.avertBill('gabi');
+        assert.equal(show(state.terminal.result.text), DB.favours.gabi.peace[1]);
+        assert.deepEqual(calls.favours.at(-1), ['bill', 'egon', { tell: 1, key: 'gabi', way: 1 }]);
+        assert.equal(fav.tellOf('bill', 'egon'), 0); assert.equal(fav.tellOf('peace', 'gabi'), 0);
+        // and across two machines the one that has told more
+        assert.deepEqual(fav.mergeArchives({ told: { 'use/kevin': 3 } }, { told: { 'use/kevin': 1, 'bill/egon': 2 } }).told, { 'use/kevin': 3, 'bill/egon': 2 });
+    });
+
+    await ok('Whatever a card says is recorded, whatever is recorded is said, and the hours stand beside it', async () => {
+        const { favourLines } = await import('./voice-text.mjs');
+        const said = new Set(), facts = [], early = [];
+        const listen = (kind) => {
+            for (const { lines, kind: as } of spoken) { assert.equal(as, 'favours', `${kind} is read under another switch`); lines.forEach(l => said.add(l)); }
+            facts.push(...(state.terminal.result?.facts ?? []).map(show));
+        };
+        /** What came out was asked for while the scene before it still stood. */
+        const wasAhead = (id) => { const { text, more } = state.terminal.result; for (const line of [text, ...more].map(show)) if (!ahead.includes(line)) early.push(`${id}: ${line}`); };
+        for (const id of PEOPLE) for (const tell of [0, 1]) {
+            const set = (rep) => { fresh(rep); state.archive.told = Object.fromEntries(PEOPLE.flatMap(p => ['use', 'bill', 'peace'].map(k => [`${k}/${p}`, tell]))); };
+            for (const pal of [undefined, null, ...FRIENDS[id]]) {
+                if (id === 'egon') continue;
+                set({ [id]: pal === undefined ? 30 : 92, ...(pal ? { [pal]: 60 } : {}) }); owe(id);
+                if (id === 'elster') {
+                    state.terminal = { ...state.terminal, mode: 'result', result: { text: { ref: { i: 'cof_gabi_sad_2b', path: ['opts', 0, 'r'] } }, undo: { a: 11, b: 7 }, moves: [] } };
+                    fav.voidResult();
+                    assert.deepEqual(state.narratable, [state.terminal.result.text, ...state.terminal.result.more].map(show), 'the button leaves out half of the card');
+                } else {
+                    fav.redeemFavour(id);
+                    if (id === 'markus') { fav.takeFromCupboard(state.terminal.event.opts[0].item); wasAhead(id); }
+                }
+                listen(id);
+            }
+            for (const how of ['r', 'r0', ...PEOPLE.filter(p => p !== id)]) {
+                set({ [id]: -30 }); state.excusesLeft = how === 'r0' ? 0 : 2; state.inventory = how === 'r0' ? [] : [{ id: 'tape' }, { id: 'donut' }];
+                state.favours.bill = { who: id, src: null, step: 0, open: true };
+                const peace = PEOPLE.includes(how);
+                if (peace) owe(how);
+                fav.openBill(); if (peace) fav.avertBill(how); else fav.payBill();
+                wasAhead(id); listen(id);
+            }
+        }
+        const recorded = favourLines(DB.favours).map(([, text]) => text);
+        assert.deepEqual([...said].filter(t => !recorded.includes(t)), [], 'read out, and nobody records it');
+        assert.deepEqual(recorded.filter(t => !said.has(t)), [], 'recorded, and nobody reads it out');
+        assert.deepEqual(early, [], 'not fetched while the scene before it is read');
+        for (const text of [...said, ...facts]) assert.ok(text && !/[{}]/.test(text), text);
+        // until when, and which things
+        const until = (h) => show({ k: 'favour.clock', v: { at: h } });
+        fresh({ kevin: 30 }); owe('kevin'); fav.redeemFavour('kevin');
+        assert.match(show(state.terminal.result.facts[0]), new RegExp(until('12:00')));
+        fresh({ egon: -90 }); state.favours.bill = { who: 'egon', src: null, step: 0, open: true }; fav.openBill(); fav.payBill();
+        assert.match(show(state.terminal.result.facts[0]), new RegExp(t('favour.closing')));
+        fresh({ markus: -60 }); state.inventory = [{ id: 'tape' }, { id: 'donut' }]; state.favours.bill = { who: 'markus', src: null, step: 0, open: true }; fav.openBill(); fav.payBill();
+        for (const id of ['tape', 'donut']) assert.ok(show(state.terminal.result.facts[0]).includes(DB.items[id].name));
+        // both looks show them
+        for (const f of ['ResultView', 'stage/StageResult']) assert.match(srcOf(`src/components/${f}.svelte`), /\{#each view\.facts \?\? \[\] as fact\}/, f);
     });
 
     await ok('What is open waits for the next day, and a week begins with a clean sheet', () => {

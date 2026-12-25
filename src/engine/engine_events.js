@@ -1329,9 +1329,10 @@ export const events = {
          *            folder - a 404 every time.
          */
         if (term.mode === 'result') {
-            // A favour's card has no recording (engine_favours.showFavour).
-            if (term.result?.favour) return;
-            if (term.result?.text?.ref) this.narrate(renderRecipe(term.result.text));
+            // A favour's card says two things, and so does a result Frau
+            // Elster has cancelled (engine_favours): both are read again.
+            const { text, more = [], favour } = term.result ?? {};
+            if (text?.ref) this.narrate(more.length ? [text, ...more].map(renderRecipe) : renderRecipe(text), favour ? 'favours' : 'events');
             return;
         }
 

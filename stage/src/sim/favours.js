@@ -28,7 +28,7 @@ const between = (a, b) => a + dice() * (b - a);
 
 export function lasting({ golf = 0, chair = 0, dots = 0 } = {}) { Object.assign(LASTING, { golf, chair, dots }); }
 export function resetLasting() { Object.assign(LASTING, { golf: 0, chair: 0, dots: 0, away: false, sat: false, rolls: false }); dice = rng(0xfa40); }
-const stands = (what, scene) => LASTING[what] > env.time && SCENE.id !== scene;
+const stands = (what, scene) => LASTING[what] > env.time && SCENE.id !== scene && SCENE.id !== `${scene}_2`;
 /** The boss is out: he looks in nowhere (hooks.bossOut). */
 export const bossOut = () => LASTING.golf > env.time;
 export const stickersOn = () => stands('dots', 'bill_egon');

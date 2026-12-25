@@ -16,7 +16,8 @@
   top toast leaves, the ones below slide into place instead of jumping.
 
   The layout follows the house panel (see .achievement-toast in app.css): dark
-  background, amber edge on top, the medal on its own plinth. The three lines
+  background, amber edge on top, the badge itself - a shield brings its own
+  ground, so it needs no plinth. The three lines
   are deliberately different sizes - label, title, description - because the
   old version set title and text in the same style, so the eye had nothing to
   land on first.
@@ -43,8 +44,8 @@
          out:fly={{ x: 300, duration: 500 }}
          animate:flip={{ duration: 300 }}>
         <div class="ach-icon">
-            <img src="assets/img/ui/ui_medal.webp" alt="" width="30" height="30"
-                 class="w-[30px] h-[30px] select-none"
+            <img src={toast.img ?? 'assets/img/ui/ui_medal.webp'} alt="" width="52" height="52"
+                 class="w-[52px] h-[52px] select-none"
                  onerror={(e) => e.currentTarget.outerHTML = '🏅'}>
         </div>
         <div class="ach-text">

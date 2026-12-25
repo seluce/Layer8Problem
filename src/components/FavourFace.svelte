@@ -25,10 +25,13 @@
     const PX = { owes: 'px-hang-owes', waits: 'px-hang-waits', calm: 'px-hang-calm', bad: 'px-hang-bad' };
     const label = $derived(face.kind ? `${face.name}: ${face.sign}` : tf('favour.face.owes', { name: face.name }));
     const open = $derived(state.favourTip === face.key);
+    // It calls for him only while it can be redeemed: beside a scene, a mail
+    // or a chat it hangs there quietly.
+    const rests = $derived(face.tone === 'owes' && !engine.favourReady(face.who));
 </script>
 
 {#if state.stageLive}
-    <button type="button" class={['px-hang', PX[face.tone]]} data-favour={face.key} aria-label={label} aria-expanded={open}
+    <button type="button" class={['px-hang', PX[face.tone], { 'px-hang-rests': rests }]} data-favour={face.key} aria-label={label} aria-expanded={open}
             onclick={() => engine.toggleFavourTip(face.key)}>
         <span class="px-hang-pic"><img src={face.img} alt=""></span>
         <span class="px-sign px-hang-sign">
@@ -37,7 +40,7 @@
     </button>
 {:else}
     <button type="button" data-favour={face.key} aria-label={label} aria-expanded={open} title={label}
-            class="flex items-center gap-1.5 min-w-0 rounded-full border p-0.5 pr-2.5 font-bold leading-tight transition-colors {CHIP[face.tone]}
+            class="flex items-center gap-1.5 min-w-0 rounded-full border p-0.5 pr-2.5 font-bold leading-tight transition {CHIP[face.tone]} {rests ? 'brightness-75' : ''}
                    {named ? 'text-xs' : 'text-[0.6875rem]'}"
             onclick={() => engine.toggleFavourTip(face.key)}>
         <img src={face.img} alt="" class="{named ? 'w-9 h-9' : 'w-7 h-7'} shrink-0 rounded-full object-cover bg-slate-700 {face.tone === 'waits' ? 'grayscale-50' : ''}">

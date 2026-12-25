@@ -10,11 +10,11 @@
 <script>
     import { state as game } from '../engine/engine_state.svelte.js';
     import { engine } from '../engine.js';
-    import { t, tf } from '../i18n/i18n.svelte.js';
+    import { t } from '../i18n/i18n.svelte.js';
     import { renderRecipe } from '../engine/recipe.js';
     import { levelOf } from '../engine/standing.js';
     import { NAME_OF, RIVAL, RIVAL_COST } from '../engine/favours.js';
-    import { untilValue } from '../engine/engine_favours.js';
+    import { effectLine } from '../engine/engine_favours.js';
     import { favourFaces, catchOf, lineOf, personOf } from '../engine/favour_view.js';
 
     // i18n-uses: team.level.accomplice, team.level.allied, team.level.friendly, team.level.neutral
@@ -25,7 +25,7 @@
     const catches = $derived(face && !face.kind ? catchOf(face.who) : null);
     const rival = $derived(catches && !catches.pal ? RIVAL[face.who] : null);
     const blocked = $derived(face && !face.kind ? renderRecipe(engine.favourBlocked(face.who)) : null);
-    const doing = $derived(face?.kind ? tf(`favour.on.${face.kind}`, { until: renderRecipe(untilValue(face.until)), n: face.tickets ?? '' }) : '');
+    const doing = $derived(face?.kind ? renderRecipe(effectLine(face)) : '');
     const key = $derived(game.showHotkeys ? (game.keyBinds.confirm ?? '').replace(/^Arrow/, '').toUpperCase() : '');
 
     // Beside the face in the pixel look, below it in the classic one, and

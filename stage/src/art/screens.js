@@ -17,6 +17,9 @@ export const PROGRAMS_LIVE = { on: false };
 const p = (x, y, w, h, c) => { lx.fillStyle = c; lx.fillRect(x, y, w, h); };
 const W18 = 18, H14 = 14;
 
+/** Müller, as the staff directory has him: five by six. */
+const face18 = (x, y) => { p(x, y, 5, 2, '#6b4a30'); p(x, y + 2, 5, 3, '#efc4a0'); p(x + 1, y + 3, 1, 1, INK); p(x + 3, y + 3, 1, 1, INK); p(x, y + 5, 5, 2, '#5c6b66'); };
+
 export const PROGRAMS = {
   // the log of a server, green on black, a line at a time
   log(x, y, t) {
@@ -125,6 +128,27 @@ export const PROGRAMS = {
     const down = t % 1.3 < 0.25 ? 1 : 0;
     p(x + 5, y + 4, 8, 8, INK); p(x + 4, y + 5, 10, 6, INK); p(x + 5, y + 5 + down, 8, 6 - down, '#a8322a'); p(x + 6, y + 4 + down, 6, 5, '#e0453a'); p(x + 7, y + 5 + down, 2, 1, '#ff9a8a');
   },
+  // Müller, version 2 (data_favours kevin): his photo, somebody's question on
+  // the right, and always the same answer on the left
+  chatbot(x, y, t) {
+    p(x, y, W18, H14, '#e1e8ee'); p(x, y, W18, 2, '#2f6fb0'); face18(x + 1, y + 3);
+    const k = t * 0.7 % 3, n = Math.floor(t * 0.7 / 3) % 3;
+    if (k > 0.2) { p(x + 11 - n, y + 3, 6 + n, 3, '#9aa3ad'); p(x + 12 - n, y + 4, 4 + n, 1, '#ffffff'); }
+    if (k > 1 && k < 1.6) for (let i = 0; i < 3; i++) p(x + 8 + i * 2, y + 9, 1, 1, Math.floor(t * 6) % 3 === i ? '#2f6fb0' : '#9aa3ad');
+    if (k >= 1.6) { p(x + 7, y + 7, 10, 5, '#2f9e5b'); p(x + 8, y + 8, 8, 1, '#ffffff'); p(x + 8, y + 10, 5, 1, '#ffffff'); }
+  },
+  // and what it sends when somebody asks again: his own shrug, filmed
+  botshrug(x, y, t) {
+    p(x, y, W18, H14, '#1c1f2b'); p(x + 3, y + 1, 12, 12, '#c9b48f'); const u = Math.floor(t * 1.6) % 2;
+    p(x + 7, y + 3, 4, 2, '#6b4a30'); p(x + 7, y + 4, 4, 3, '#efc4a0'); p(x + 6, y + 8, 6, 5, '#5c6b66'); p(x + 4, y + 8 - u * 2, 2, 3, '#5c6b66'); p(x + 12, y + 8 - u * 2, 2, 3, '#5c6b66'); p(x + 4, y + 7 - u * 2, 1, 1, '#efc4a0'); p(x + 13, y + 7 - u * 2, 1, 1, '#efc4a0');
+    p(x + 1, y + 1, 1, 1, '#ff4a4a');
+  },
+  // the viewers vote: the red one or the grey one, and it is close
+  vote(x, y, t) {
+    p(x, y, W18, H14, '#2a1f33'); const a = 5 + Math.round(3 * Math.sin(t * 1.1)), b = 5 + Math.round(3 * Math.sin(t * 1.1 + 1.4));
+    p(x + 3, y + 12 - a, 4, a, '#e0453a'); p(x + 9, y + 12 - b, 4, b, '#9aa3ad'); p(x + 2, y + 12, 12, 1, '#ffffff');
+    for (let i = 0; i < 2; i++) { const k = (t * 0.6 + i / 2) % 1; p(x + 15, y + 12 - Math.round(k * 11), 2, 1, '#ff5a7a'); }
+  },
   // nothing but a cursor, waiting
   cursor(x, y, t) { p(x, y, W18, H14, '#0b1410'); if (Math.floor(t * 1.6) % 2) p(x + 2, y + 2, 3, 4, '#5dff8a'); },
   // the picture on its head: the sheet's lines hang from below, its bar is at the foot
@@ -145,7 +169,7 @@ export const PROGRAMS = {
 /** The light a program throws on the face before it, where it is not the
  *  green of a terminal; nothing at all from a screen that is off. */
 const PAPER = '225,232,238';
-export const PROGRAM_GLOW = { sheet: PAPER, news: PAPER, inbox: PAPER, chart: PAPER, car: PAPER, form: PAPER, design: PAPER, cards: '90,200,130', mines: '190,200,210', video: '150,170,210', social: '246,160,200', shooter: '230,140,90', chatroom: '140,150,180', blocks: '140,200,230', code: '130,170,220', saver: '110,90,200', redterm: '255,96,80', bluescreen: '110,150,255', upside: PAPER, shop: PAPER, popups: PAPER, refused: '150,180,210', progress: '110,150,255', desktop: '120,170,220', cursor: null, off: null };
+export const PROGRAM_GLOW = { chatbot: PAPER, botshrug: '201,180,143', vote: '240,150,170', sheet: PAPER, news: PAPER, inbox: PAPER, chart: PAPER, car: PAPER, form: PAPER, design: PAPER, cards: '90,200,130', mines: '190,200,210', video: '150,170,210', social: '246,160,200', shooter: '230,140,90', chatroom: '140,150,180', blocks: '140,200,230', code: '130,170,220', saver: '110,90,200', redterm: '255,96,80', bluescreen: '110,150,255', upside: PAPER, shop: PAPER, popups: PAPER, refused: '150,180,210', progress: '110,150,255', desktop: '120,170,220', cursor: null, off: null };
 
 /** Whose desk has what: the more often a name stands there, the more often
  *  it runs. `fun` is what nobody wants the boss to see. */

@@ -111,7 +111,7 @@
         {/if}
         {#each cast as m (m.id)}
             {const me = $derived(m.id === 'mueller')}
-            {const right = $derived(m.id === 'elster')}
+            {const right = $derived(m.id === 'elster' || m.id === 'kevin')}
             <button type="button" style={place(m.id)} aria-pressed={chosen?.id === m.id} onclick={() => open(m.id)}
                     class={['photo', { me, good: !me && m.pull[0] > 0, foe: !me && m.pull[0] < 0, picked: chosen?.id === m.id }]}>
                 <span class="print">{#if m.char.img}<img src={m.char.img} alt="" loading="eager" decoding="async">{:else}{m.char.icon}{/if}</span>

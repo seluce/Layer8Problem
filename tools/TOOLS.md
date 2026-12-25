@@ -124,9 +124,9 @@ What it finds — throughout, things that fail **quietly** at runtime:
   a colleague without the line for having helped or for having settled an
   account, a line too long for the picture. The film would show nothing, or a
   hole
-- **the favours** (8.1, section 12f): what stands in braces in
-  `data_favours.js` has to be what the engine fills in at that place, and
-  nothing that it fills in may be missing
+- **the favours** (8.1, section 12f): nothing in `data_favours.js` stands in
+  braces, because the narrator reads it, except the item in Egon's own favour,
+  which goes to the log; and every favour, account and peace has two versions
 
 **Introduced a new field? Then add it here** (`EVENT_KEYS`, `OPT_KEYS`,
 `USE_FIELDS`, `PASSIVE_FIELDS`), otherwise it is an error.
@@ -404,11 +404,14 @@ separate things which CAN drift apart: edit a line and the file still says
 the old one, at 0 errors and 0 warnings. Every entry therefore carries the
 checksum of its source string, and `--check` is the gate that notices.
 
-**What gets a voice: the terminal, and what came of an answered mail.** Twelve
+**What gets a voice: the terminal, what came of an answered mail, and the
+favours.** Twelve
 pools, listed in `TERMINAL` at the top of the tool - a new one is added there
 and nowhere else. Of the mail pool (`MAIL_POOL`) one field is collected, an
 option's `r`: since 7.1 the window shows it once the mail is answered, and it
-is the narrator's prose. The sender, the subject and the body are a character
+is the narrator's prose. Of the favours (`FAVOUR_POOL`, 8.1) `favourLines()`
+takes what the cards show, version by version; Egon's own favour goes to the log
+and is not recorded. The sender, the subject and the body are a character
 writing and stay for reading, like the phone, the intranet, the board, the
 vending machine, the log and the books: they run at the player's own pace, or
 they differ from run to run. Scenes marked `kind: 'phone'` are skipped inside
@@ -1345,6 +1348,26 @@ test in `i18n.test.mjs` holds the same two lists against each other.
 > written alongside, so that a client which does not yet have the update carries
 > on unchanged.
 
+
+---
+
+## `make-pictures.mjs` — the achievements and the items
+
+```bash
+node tools/make-pictures.mjs
+```
+
+Draws every achievement, every item, the two copies in the vending machine and
+the three days to choose from as SVG, in the manner of the scene pictures
+(`make-motifs.mjs`): one dark line round everything, a few flat colours, one
+idea a picture. **No words and nobody's trademark** - the same file stands in
+the German and the English game. An achievement sits on a shield, and its
+ground says what it is about: blue the working day, violet the week, green the
+colleagues and the story, red and gold the gala.
+
+A new achievement or item is drawn there. The week suite holds the drawings
+against both trees and against the files, so a missing one fails, and so does a
+file somebody changed by hand. `STEAM_ORDER` and the `.vdf` are the next tool's.
 
 ---
 

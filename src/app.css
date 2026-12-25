@@ -332,14 +332,10 @@
         display: flex; align-items: center; gap: 12px;
     }
 
-    /* The medal sits on its own plinth so it keeps its contrast no matter
-       what the panel behind it does. */
+    /* The badge of the achievement: a shield with a ground of its own. */
     .achievement-toast .ach-icon {
-        width: 44px; height: 44px; flex-shrink: 0;
+        width: 52px; height: 52px; flex-shrink: 0;
         display: flex; align-items: center; justify-content: center;
-        background: #0f172a;
-        border: 1px solid rgba(245, 158, 11, 0.35);
-        border-radius: 6px;
     }
 
     .achievement-toast .ach-text { min-width: 0; }

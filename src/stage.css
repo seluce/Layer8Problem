@@ -203,6 +203,8 @@ body.stage-live #terminal-header-right .news-run { color: var(--px-cream); font:
 .px-hang-sign { position: relative; width: max-content; margin-top: -3px; gap: 0.4375rem; padding: 0.3125rem 0.5625rem 0.4375rem; }
 .px-hang-sign img { flex: none; width: 1.125rem; height: 1.125rem; object-fit: contain; }
 .px-hang-owes .px-hang-pic { animation: px-hang-lit 1.2s steps(2, jump-none) infinite; }
+.px-hang-rests { --px-at: #a08a4e; }
+.px-hang-rests .px-hang-pic { animation: none; }
 .px-hang-waits { --px-at: #6b7492; }
 .px-hang-waits .px-hang-pic img { filter: saturate(0.4) brightness(0.85); }
 .px-hang-waits .px-sign { background: #cfd3de; color: #3d4666; box-shadow: 0 0 0 3px var(--px-ink), inset 0 -3px 0 0 #a7adc0; }
@@ -566,7 +568,6 @@ body.stage-live .achievement-toast {
     border: 0; border-radius: 0; background: var(--px-box);
     box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink), inset 0 4px 0 0 var(--px-gold);
 }
-body.stage-live .achievement-toast .ach-icon { border: 0; border-radius: 0; background: var(--px-ink); }
 body.stage-live .achievement-toast :is(.ach-label, .ach-title) { font-family: var(--px-font); letter-spacing: 0; }
 body.stage-live .achievement-toast .ach-label { font-size: 0.8125rem; }
 body.stage-live .achievement-toast .ach-title { font-size: 1rem; color: var(--px-cream); }

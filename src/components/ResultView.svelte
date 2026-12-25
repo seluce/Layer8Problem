@@ -72,6 +72,7 @@
     <div class="bg-black/40 p-5 rounded-lg border-l-4 {look.edge} shadow-inner">
         <p class="italic text-slate-300 text-lg leading-relaxed font-serif break-words hyphens-auto">{#each parts as part}{#if part.href}<a href={part.href} target="_blank" rel="noopener noreferrer" class="text-blue-400 underline hover:text-blue-300 not-italic">{part.text}</a>{:else}{part.text}{/if}{/each}</p>
         {#each view.more ?? [] as line}<p class="mt-3 italic text-orange-200 text-lg leading-relaxed font-serif break-words hyphens-auto">{renderRecipe(line)}</p>{/each}
+        {#each view.facts ?? [] as fact}<p class="mt-3 text-sm text-slate-300">{renderRecipe(fact)}</p>{/each}
     </div>
 
     <!-- items-center: the button is a little taller than a pill, and the

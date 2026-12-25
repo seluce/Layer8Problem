@@ -41,6 +41,8 @@ const { hooks } = await import('../../src/core/hooks.js');
 const { GESTURES, REACT_KINDS } = await import('../../src/sim/reactions.js');
 const { ACT, ACTS, actExtras, actThings, deskShows, openAct, thingX } = await import('../../src/sim/acts.js');
 const { STAGE_ACTS } = await import('../../src/staging/acts.js');
+const { ALONG, HELPS, PEACE } = await import('../../src/staging/acts-favours.js');
+const { IN_HAND } = await import('../../src/art/inhand.js');
 const { COMES, comers } = await import('../../src/staging/comes.js');
 const { STAGING, stagingFor } = await import('../../src/staging/index.js');
 const { SITE_THINGS } = await import('../../src/art/site.js');
@@ -91,16 +93,18 @@ check('every step is a word with its numbers', () => {
 });
 const figures = readFileSync(new URL('../../src/art/figures.js', import.meta.url), 'utf8');
 const poses = new Set(['idle', ...[...figures.slice(figures.indexOf('export function armsFor'), figures.indexOf('export const HANDSET')).matchAll(/case '(\w+)'/g)].map(m => m[1])]);
-const props = new Set([...figures.slice(figures.indexOf('export function prop(')).matchAll(/case '(\w+)'/g)].map(m => m[1]));
+const props = new Set([...figures.slice(figures.indexOf('export function prop(')).matchAll(/case '(\w+)'/g)].map(m => m[1]).concat(Object.keys(IN_HAND)));
+// who comes into a scene for a favour has steps of their own (src/staging/acts-favours.js)
+const helping = [...['egon', 'elster'].flatMap(id => [0, 1].flatMap(i => [...[true, false].map(hook => [`help ${id}/${i}`, HELPS[id][i]({ prop: 'tape', hook })]), [`along ${id}/${i}`, ALONG[id][i]()]])), ...Object.entries(PEACE).map(([k, f]) => [`peace ${k}`, f()])].flatMap(([at, list]) => list.map((st, i) => ({ at: `${at}[${i}]`, st })));
 check('every pose, gesture, face and thing in a hand is drawn', () => {
-  const bad = steps.flatMap(({ at, st: [k, u, v, w] }) => [
+  const bad = [...steps, ...helping].flatMap(({ at, st: [k, u, v, w] }) => [
     k === 'pose' && !poses.has(u) && `${at} pose ${u}`, k === 'pose' && typeof v === 'string' && !props.has(v) && `${at} holds ${v}`,
     k === 'gest' && !GESTURES.includes(u) && `${at} gesture ${u}`, k === 'gest' && w && !props.has(w) && `${at} shows ${w}`, k === 'emote' && !REACT_KINDS.includes(u) && `${at} face ${u}`, k === 'wear' && u && !WEARS[u] && `${at} wears ${u}`].filter(Boolean));
   for (const [id, k, p] of parts) for (const [who, x] of Object.entries({ ...p.extras, ...p.people })) if ((x.pose && !poses.has(x.pose)) || (x.prop && !props.has(x.prop))) bad.push(`${id}${k} ${who}`);
   assert.deepEqual(bad, []);
 });
 check('what a script puts into a hand is seen there, whatever the pose', () => {
-  const bad = steps.filter(({ st: [k, u, v] }) => k === 'pose' && typeof v === 'string').filter(({ st: [, u, v] }) => { const c = { pose: u, prop: v, shows: v }; return (armsFor(c, 0.3, false).prop || scriptedProp(c)) !== v; });
+  const bad = [...steps, ...helping].filter(({ st: [k, u, v] }) => k === 'pose' && typeof v === 'string').filter(({ st: [, u, v] }) => { const c = { pose: u, prop: v, shows: v }; return (armsFor(c, 0.3, false).prop || scriptedProp(c)) !== v; });
   assert.deepEqual(bad.map(s => `${s.at} ${s.st}`), []);
 });
 check('who plays is in the scene: Müller, its cast, or somebody the script brings', () => {

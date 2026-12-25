@@ -368,7 +368,21 @@ export function overcoat(hl, ht, x, U) {
   put(x + 1, U - 19, 3, 5, '#f4f4ef'); put(x + 2, U - 18, 1, 4, '#c0392b'); put(x, U - 19, 1, 6, D); put(x + 4, U - 19, 1, 6, D);
   put(x + 2, U - 14, 1, 14, D); put(x + 3, U - 11, 1, 1, INK); put(x + 3, U - 7, 1, 1, INK); put(x - 3, U - 8, 3, 1, D);
 }
-export const WEARS = { unicorn, overcoat, tie, limp, swollen, headphones, plaster, stain, coffeeStain, dusty, soaked, ink, tonerRims, scarf, polar, tonerFace, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin, sweaty, stiff, keyprint, armCut, armWrap, fingerWrap, grease, torn, yogJacket, bent };
+// the boss on his way to the course: the dark coat, and under it trousers in
+// checks nobody wears to a board meeting (data_favours wichtig, the second)
+export function golfer(hl, ht, x, U) {
+  const C = '#2b3246', D = '#1d2231';
+  put(x - 6, U - 20, 12, 14, INK); put(x - 5, U - 19, 10, 12, C); put(x - 5, U - 19, 2, 12, '#3a4460'); put(x + 1, U - 19, 3, 5, '#f4f4ef'); put(x + 2, U - 18, 1, 4, '#c9a14a'); put(x + 2, U - 14, 1, 7, D);
+  for (let r = 0; r < 4; r++) for (let q = 0; q < 4; q++) put(x - 4 + q * 2, U - 6 + r, 2, 1, (q + r) % 2 ? '#c9b26a' : (q % 2 ? '#b8432f' : '#3f7a4a'));
+}
+// Kevin's headset over the eyes: nothing is seen of whoever wears it but the
+// mouth (data_favours chantal, with Kevin along)
+export function goggles(hl, ht) {
+  put(hl - 1, ht + 5, 12, 2, '#23262d'); put(hl + 5, ht + 3, 7, 6, INK); put(hl + 6, ht + 4, 5, 4, '#3a4150'); put(hl + 10, ht + 4, 1, 4, '#8fd0ee'); put(hl + 6, ht + 4, 4, 1, '#5a6478');
+}
+// 'An seinem Sakko klemmt ein Schild: Praktikant'
+export function badge(hl, ht, x, U) { put(x - 3, U - 18, 5, 4, INK); put(x - 2, U - 17, 4, 2, '#ffffff'); put(x - 2, U - 17, 4, 1, '#e0453a'); }
+export const WEARS = { golfer, goggles, badge, unicorn, overcoat, tie, limp, swollen, headphones, plaster, stain, coffeeStain, dusty, soaked, ink, tonerRims, scarf, polar, tonerFace, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin, sweaty, stiff, keyprint, armCut, armWrap, fingerWrap, grease, torn, yogJacket, bent };
 /** What changes how a person walks rather than how they look (art/figures.js, sim/loop.js). */
 export const GAITS = { stiff: 'stiff', limp: 'stiff', bent: 'bent' };
 

@@ -32,6 +32,7 @@ export const voice = {
     lineOwner: null,
     lineOnDemand: false,    // started by the button: the switch does not apply
     lineKind: null,         // a kind (DEFAULT_NARRATION_KINDS), sample, or chronicle
+    lineNext: null,         // what is read after it, on the same card - see _speak()
 
     // A terminal line that arrived while an uninvited window stood over the
     // terminal - see narrate(). Spoken when the last of them closes.
@@ -59,8 +60,8 @@ export const voice = {
         // Ended and failed are the same thing here: the line is over, let the
         // music back up. A missing file is a normal answer, not a fault - see
         // the note at the top - so it is not logged.
-        el.addEventListener('ended', () => this._done());
-        el.addEventListener('error', () => this._done());
+        el.addEventListener('ended', () => this._lineOver());
+        el.addEventListener('error', () => this._lineOver());
         this.narrator = el;
         return el;
     },
@@ -177,9 +178,24 @@ export const voice = {
         // Before the early return: a line loaded in a hidden tab never started
         // speaking, and hushing it still has to release an emergency's clock.
         this.lineHoldsClock = false;
+        this.lineNext = null;
         if (!this.speaking) return;
         this._setSpeaking(false);
         this.duckMusic(false, 'narration');
+    },
+
+    /**
+     * A line has run out, or there is no file for it: the next one on the same
+     * card, and with none left the reading is over. In between nothing is let
+     * go - the music stays down, the radio stays quiet, the button still says
+     * stop. A line only paused is not over, whatever its play() answers.
+     */
+    _lineOver: function() {
+        if (!this.speaking) { this.lineHoldsClock = false; return; }
+        const next = this.lineNext?.shift();
+        if (!next) { this._done(); return; }
+        this._load(this.narrator, next);
+        this._play(this.narrator);
     },
 
     /**
@@ -198,6 +214,10 @@ export const voice = {
      * safe on their own - their result is an interface line and interface
      * lines have no recording - but the rule has to hold for the window the
      * PLAYER opened too: the backpack, the archive, the settings.
+     *
+     * A list is read one after the other: a favour and its catch are two
+     * recordings, because the same favour has another ending with a friend
+     * along (engine_favours.showFavour).
      */
     narrate: function(text, kind = 'events') {
         // What the TERMINAL last showed, which is what the read-aloud button
@@ -286,7 +306,7 @@ export const voice = {
         // outcome, and the book's button reads it to know what is playing.
         this.stashedLine = (this.interrupted && el?.src)
             ? { src: el.src, time: el.currentTime, owner: this.lineOwner,
-                kind: this.lineKind, onDemand: this.lineOnDemand,
+                kind: this.lineKind, onDemand: this.lineOnDemand, next: this.lineNext,
                 chapter: this.state.narratingChapter }
             : null;
         this.interrupted = false;
@@ -322,6 +342,7 @@ export const voice = {
         this.lineOwner = s.owner;
         this.lineKind = s.kind;
         this.lineOnDemand = s.onDemand;
+        this.lineNext = s.next ?? null;
         this.state.narratingChapter = s.chapter ?? null;
         this.interrupted = true;
     },
@@ -347,7 +368,8 @@ export const voice = {
      * nothing and the game carries on.
      */
     _speak: function(text, onDemand = false, owner = 'terminal', kind = 'events') {
-        if (!text) return;
+        const [first, ...rest] = [text].flat().filter(Boolean);
+        if (!first) return;
         // `onDemand` is the button, and it is the one caller allowed past the
         // switch - see replayNarration() for why - and past the kinds, for the
         // same reason: switching off the morning screen means "do not read it
@@ -356,12 +378,9 @@ export const voice = {
         if (!this._mayRead(kind, onDemand)) return;
 
         const el = this._element();
-        el.src = this._fileOf(text);
-        // From its first word. A position set on a line that never loaded -
-        // the scene the mail gave back, paused again by a warning before its
-        // file arrived - is kept by the browser as the start of whatever loads
-        // NEXT: the warning's voice began 1.94 s in. Found in the preview (7.1).
-        el.currentTime = 0;
+        this._load(el, first);
+        this.lineNext = rest;
+        if (rest.length) this.loadAhead(rest, kind);
         this.lineOwner = owner;
         this.lineOnDemand = onDemand;
         this.lineKind = kind;
@@ -372,7 +391,6 @@ export const voice = {
         // _done() - ended, failed, hushed - whichever comes first.
         this.lineHoldsClock = owner === 'terminal' && !onDemand && kind === 'emergencies';
         this._setNarratorVolume(this.state.narrationVolume);
-        this._applyNarrationRate(el);
         // Where the gain node carries the volume the element is audible only
         // through the graph, and a suspended context plays to nobody.
         if (this.audioCtx?.state === 'suspended') this.audioCtx.resume();
@@ -385,6 +403,16 @@ export const voice = {
         this._setSpeaking(true);
         this.duckMusic(true, 'narration');
         this._play(el);
+    },
+
+    _load: function(el, text) {
+        el.src = this._fileOf(text);
+        // From its first word. A position set on a line that never loaded -
+        // the scene the mail gave back, paused again by a warning before its
+        // file arrived - is kept by the browser as the start of whatever loads
+        // NEXT: the warning's voice began 1.94 s in. Found in the preview (7.1).
+        el.currentTime = 0;
+        this._applyNarrationRate(el);
     },
 
     // What loadAhead() has already asked for, by address.
@@ -430,7 +458,7 @@ export const voice = {
      */
     _play: function(el) {
         const src = el.src;
-        el.play().catch(() => { if (el.src === src) this._done(); });
+        el.play().catch(() => { if (el.src === src) this._lineOver(); });
     },
 
     /** Plays the element from where it stands. The one place a held-back line starts. */

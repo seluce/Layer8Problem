@@ -1,11 +1,18 @@
 // Who comes into a scene with an answer, or stands there from its start
 // without being of its cast (src/staging/comes.js), and what the machines'
 // displays say meanwhile: through the game's own entry, without a browser.
-// node tools/bench/comes.test.mjs   (exit code 1 on a failure)
+// node tools/bench/comes.test.mjs   (exit code 1 on a failure; the lines are
+// played in as many processes as PARTS says, 5 if nothing does)
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fakeContext } from './canvas.mjs';
+import { fileURLToPath } from 'node:url';
 import { favourEvents } from './favours.mjs';
+
+/** '3/5' in a process that plays its share and says what it found. */
+const SHARE = process.argv.find(x => x.startsWith('--share='))?.slice(8).split('/').map(Number);
+if (SHARE) console.log = () => {};
 
 let a = 11 >>> 0;
 Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -78,9 +85,12 @@ check('and none of them comes without it where it needs one', () => assert.deepE
 
 console.log('\nPlayed');
 const open = id => { const { pool, e } = events.get(id); gameStage.event('open', id, { pool, char: e.char, loc: e.loc }); };
-const errors = [], absent = [], unseen = [], inWood = [], close = [], lost = [], left = [], dumb = [], away = [];
-for (const l of lines) {
+const errors = [], absent = [], unseen = [], inWood = [], close = [], lost = [], left = [], dumb = [], away = [], kept = [], played = [];
+const found = { errors, absent, unseen, inWood, close, lost, left, dumb, away, kept, played };
+function playShare([nr, of]) {
+for (const l of lines.filter((l, i) => i % of === nr)) {
   try {
+    played.push(l.at);
     open(l.id);
     run(l.key === 'open' ? 0.2 : 1.2);
     if (l.key !== 'open') gameStage.event('answer', l.id, { index: +l.key });
@@ -109,6 +119,19 @@ for (const l of lines) {
     run(0.3);
   } catch (e) { errors.push(`${l.at}: ${e.message}`); }
 }
+run(2);
+kept.push(...Object.values(HOUSE).filter(p => p.state === 'scene').map(p => p.id));
+}
+if (SHARE) {
+  playShare(SHARE);
+  process.stdout.write(JSON.stringify(found), () => process.exit(0));
+  await new Promise(() => {});
+}
+const PARTS = +(process.env.PARTS ?? 5);
+for (const s of await Promise.all(Array.from({ length: PARTS }, (_, nr) => new Promise(done => execFile(process.execPath, [fileURLToPath(import.meta.url), `--share=${nr}/${PARTS}`], { maxBuffer: 1 << 26 }, (err, out) => {
+  try { done(JSON.parse(out)); } catch { done({ errors: [`share ${nr}: ${err?.message ?? 'says nothing'}`] }); }
+}))))) for (const k of Object.keys(found)) found[k].push(...(s[k] ?? []));
+check('every line was played once', () => assert.deepEqual(played.sort(), lines.map(l => l.at).sort()));
 check(`all ${lines.length} lines run and draw`, () => assert.deepEqual(errors.slice(0, 8), []));
 check('everybody named is there, from the start under `open`', () => assert.deepEqual(absent.filter(s => !away.includes(s)), []));
 check('and is seen in the picture', () => assert.deepEqual(unseen.filter(s => !away.includes(s)), []));
@@ -116,7 +139,7 @@ check('whoever has something to say says it', () => assert.deepEqual(dumb.filter
 check('nobody stands in the furniture', () => assert.deepEqual(inWood, []));
 check('nobody stands in somebody else', () => assert.deepEqual(close, []));
 check('nobody leaves the house, and whoever goes is gone', () => assert.deepEqual([...new Set([...lost, ...left])], []));
-check('they are in the house again after it', () => { run(2); assert.deepEqual(Object.values(HOUSE).filter(p => p.state === 'scene').map(p => p.id), []); });
+check('they are in the house again after it', () => assert.deepEqual(kept, []));
 
 console.log('\nThe displays');
 check('what a display says stands in the text of its event, in both languages, in letters the display has', () => {

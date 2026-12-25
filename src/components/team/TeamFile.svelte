@@ -11,7 +11,7 @@
     import { LEVELS } from '../../engine/standing.js';
     import { FRIENDS, RIVAL, RIVAL_COST, OWE_FROM, goingOn } from '../../engine/favours.js';
     import { ICON_OF, catchOf, lineOf } from '../../engine/favour_view.js';
-    import { nameValue, untilValue } from '../../engine/engine_favours.js';
+    import { nameValue, effectLine } from '../../engine/engine_favours.js';
 
     let { member, houseWon = false } = $props();
     const id = $derived(member.id), me = $derived(id === 'mueller');
@@ -41,7 +41,7 @@
     // i18n-uses: favour.state.owes, favour.state.sore, favour.state.good, favour.state.flat, favour.state.bad
     const doing = $derived(me || !state.favours ? null : goingOn(state.favours, state.time).find(g => g.who === id) ?? null);
     const now = $derived(member.owes ? { tone: 'owed', text: `${t('favour.state.owes')} ${t(`favour.where.${id}`)}` }
-        : doing ? { tone: doing.kind === 'calm' ? 'calm' : 'sore', text: tf(`favour.on.${doing.kind}`, { until: renderRecipe(untilValue(doing.until)), n: doing.tickets ?? '' }) }
+        : doing ? { tone: doing.kind === 'calm' ? 'calm' : 'sore', text: renderRecipe(effectLine(doing)) }
         : member.sore ? { tone: 'sore', text: t('favour.state.sore') }
         : { tone: 'none', text: t(`favour.state.${member.pull[0] > 0 ? 'good' : member.pull[0] < 0 ? 'bad' : 'flat'}`) });
     const ready = $derived(!me && member.owes && ICON_OF[id] && !['egon', 'elster'].includes(id) && engine.favourReady(id));

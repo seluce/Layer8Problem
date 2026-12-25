@@ -62,7 +62,7 @@ check('every favour and every account of the prose has its place and its script,
 check('an account can be paid, and settled by everybody else', () => {
   const bad = [...events].filter(([id]) => id.startsWith('bill_')).flatMap(([id, { e }]) => Object.keys(e.results).filter(k => !STAGE_ACTS[id].after?.[k]).map(k => `${id}/${k}`));
   assert.deepEqual(bad, []);
-  assert.deepEqual(Object.keys(PEACE).sort(), Object.keys(NAME_OF).sort());
+  assert.deepEqual(Object.keys(PEACE).sort(), Object.keys(NAME_OF).flatMap(id => [id, `${id}_2`]).sort());
 });
 check('Egon and Frau Elster come into a scene, and each has the friend along the rules name', () => {
   assert.deepEqual(Object.keys(HELPS).sort(), ['egon', 'elster']);
@@ -95,6 +95,24 @@ check('Frau Elster comes to a result and stamps it', () => {
   gameStage.help('elster', { hook: true });
   const seen = new Set(); run(9, () => { const e = ACT.players.find(p => p.id === 'elster'); if (e) seen.add(e.p.prop); });
   assert.ok(seen.has('paper') && seen.has('stamp') && seen.has('redpen'), [...seen].join());
+});
+leapStage(5, 'boss_vga_fail'); run(2.5);
+// each of them is told two ways, and the second is played another way
+gameStage.event('open', EV, { pool: 'bossfights' }); run(2);
+check('the second way Egon turns his pockets out first, and the answer waits for that as well', () => {
+  const props = []; let before = null, held = false, early = false;
+  gameStage.help('egon', { item: 'tape', tell: 1 }); GIVEN.delete(EV); gameStage.event('answer', EV, { index: 1 });
+  run(8, () => { const e = ACT.players.find(p => p.id === 'egon'), me = ACT.players.find(p => p.id === 'mueller'); if (e && props.at(-1) !== e.p.prop) props.push(e.p.prop); if (me?.p.prop === ITEM_PROP.tape) { held = true; early ||= !props.includes(ITEM_PROP.tape); } if (GIVEN.get(EV)) before ??= [...props]; return !!before; });
+  assert.deepEqual(before?.filter(Boolean), ['ruler', 'bread1', ITEM_PROP.tape]); assert.ok(held, 'he never held it'); assert.ok(!early, 'he had it before Egon found it');
+});
+leapStage(5, EV); run(2.5);
+gameStage.event('open', 'boss_vga_fail', { pool: 'bossfights' }); run(2); gameStage.event('answer', 'boss_vga_fail', { index: 0 }); run(2);
+check('and Frau Elster takes off her glasses beside a shredder, while Egon chews the original', () => {
+  gameStage.help('elster', { pal: 'egon', tell: 1 });
+  const seen = new Set(); run(9, () => { for (const id of ['elster', 'egon']) { const p = ACT.players.find(q => q.id === id)?.p; if (p) seen.add(`${id} ${p.pose} ${p.prop}`); } });
+  const at = ACT.things.find(q => q.p === 'shredder'), her = ACT.players.find(p => p.id === 'elster').p;
+  assert.ok(seen.has('elster show spectacles') && seen.has('elster push paper') && seen.has('egon bite paper'), [...seen].join());
+  assert.ok(at && Math.abs(at.x - her.x) < 30, `${at?.x} beside ${her.x}`);
 });
 leapStage(5, 'boss_vga_fail'); run(2.5);
 check('nobody comes where no scene is open', () => assert.equal(gameStage.help('egon', { item: 'tape' }), false));
@@ -140,6 +158,11 @@ check('a scene in between takes nothing away', () => assert.ok(sits() && hisChai
   check('and the house has him back', () => assert.ok(['free', 'lift', 'stairs', 'up'].includes(boss().state), boss().state));
 }
 
+for (const [what, id, stands] of [['chair', 'bill_wichtig_2', hisChair], ['dots', 'bill_egon_2', stickersOn]]) {
+  at10(); gameStage.event('open', id, { pool: 'bill' }); lasting({ [what]: 100 }); run(2);
+  const open = stands(); leapStage(0, id); run(2.5);
+  check(`told the second way it is the scene's as well until that closes: ${what}`, () => { assert.ok(!open); assert.ok(stands()); });
+}
 at10();
 gameStage.event('open', 'bill_egon', { pool: 'bill' }); lasting({ dots: 100 }); run(2);
 const early = stickersOn();

@@ -135,7 +135,7 @@ export const core = {
         // machine played last, which is what the pre-union overwrite got
         // right for exactly this pair.
         const FOLLOWS_LATEST = new Set(['streak', 'weekStreak']);
-        for (const key of ['stats', 'knowledgeRead']) {
+        for (const key of ['stats', 'knowledgeRead', 'told']) {
             const map = out[key] ?? (out[key] = {});
             for (const [k, v] of Object.entries(c[key] ?? {})) {
                 if (key === 'stats' && FOLLOWS_LATEST.has(k)) map[k] = v;
@@ -1854,7 +1854,7 @@ export const core = {
 
             // B. Show the toast
             // Rendered by components/AchievementToasts.svelte.
-            this.showToast({ title: titleRef, desc: toastDesc, upgrade: isUpgrade });
+            this.showToast({ title: titleRef, desc: toastDesc, upgrade: isUpgrade, img: entry.img });
         }
 
         // 3. Always persist in the background, in case this was an upgrade
@@ -1884,7 +1884,7 @@ export const core = {
     TOAST_LIFE_MAX_MS: 7000,
     TOAST_STAGGER_MS: 300,
 
-    showToast: function({ title, desc, upgrade = false }) {
+    showToast: function({ title, desc, upgrade = false, img = null }) {
         const id = this._toastId = (this._toastId || 0) + 1;
 
         // A burst is everything that arrives within one stagger step of the
@@ -1900,7 +1900,7 @@ export const core = {
             // not over the day's film: it waits for the window behind it
             if (this.state.film) { setTimeout(show, 500); return; }
             const neighbours = this.state.toasts.length;
-            this.state.toasts.push({ id, title, desc, upgrade });
+            this.state.toasts.push({ id, title, desc, upgrade, img });
             const life = Math.min(this.TOAST_LIFE_MAX_MS,
                                   this.TOAST_LIFE_MS + neighbours * this.TOAST_LIFE_PER_NEIGHBOUR_MS);
             setTimeout(() => {

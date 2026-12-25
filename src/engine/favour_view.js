@@ -58,7 +58,6 @@ export function favourFaces() {
     return [...on, ...owed].sort((a, b) => ORDER.indexOf(a.spot) - ORDER.indexOf(b.spot));
 }
 export const facesAt = (spot) => favourFaces().filter(f => f.spot === spot);
-// i18n-uses: favour.on.calm, favour.on.watch, favour.on.heat, favour.on.shut, favour.on.later
 
 /** One line of data_favours.js, with what it costs kept beside its name. */
 export const lineOf = (id, key) => (tree().favours?.[id]?.[key] ?? '').replace(/ (?=\(?[+−]\d)/g, '\u00a0');
