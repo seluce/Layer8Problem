@@ -292,7 +292,7 @@ body.stage-live #terminal-content:empty { padding: 0; }
     width: 8.75rem; height: 8.75rem; overflow: hidden; display: flex; align-items: center; justify-content: center;
     background: var(--px-slot); box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink);
 }
-.px-portrait-face { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); }
+.px-portrait-face { width: 100%; height: 100%; object-fit: cover; }
 .px-portrait-icon { width: 5rem; height: 5rem; }
 .px-portrait-motif { width: 78%; height: 78%; }
 .px-portrait-initials { font: 700 3rem/1 var(--px-font); color: var(--px-cream); }

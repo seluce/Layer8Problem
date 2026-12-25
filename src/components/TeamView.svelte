@@ -149,7 +149,10 @@
     .photo { position: absolute; width: calc(var(--u) * 31); padding: calc(var(--u) * 2.25) calc(var(--u) * 2.25) 0; background: #f4efe2; color: #26222c; text-align: center; cursor: pointer; }
     .photo::before { content: ''; position: absolute; left: 50%; top: calc(var(--u) * -2.25); width: calc(var(--u) * 3.5); height: calc(var(--u) * 3.5); translate: -50% 0; z-index: 2; background: #d9d2bd; }
     .print { display: flex; align-items: center; justify-content: center; height: calc(var(--u) * 24.5); overflow: hidden; background: #8d97ad; font-size: calc(var(--u) * 14); }
-    .foe .print { background: #b97a72; }
+    /* the photographs bring their backdrop along: whoever does not like him
+       goes red over it, or only the pin would say so */
+    .foe .print { position: relative; }
+    .foe .print::after { content: ''; position: absolute; inset: 0; background: #d8705f; mix-blend-mode: multiply; opacity: 0.4; }
     .print img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
     .caption { display: block; padding: calc(var(--u) * 1.6) 0 calc(var(--u) * 1.9); font: 400 calc(var(--u) * 5.1)/1 Kalam, cursive; white-space: nowrap; }
     .photo:is(:hover, :focus-visible) { z-index: 3; outline: none; }

@@ -15,6 +15,7 @@ Favours and scores to settle:
 
 New pictures:
 * All 31 achievements and all 33 items are drawn anew, in one style and easier to tell apart. None of them carries German words any more.
+* GlobalCorp has had its staff photographed: eight new portraits by the same bored company photographer.
 * The message about a new achievement shows its badge.
 
 Small things in the pixel look:

@@ -242,7 +242,7 @@
         {#if portrait}
             <div class="hidden sm:flex shrink-0 w-28 h-28 md:w-32 md:h-32 bg-slate-900 border border-slate-600 rounded-xl shadow-lg overflow-hidden items-center justify-center">
                 {#if portrait.img}
-                    <img src={portrait.img} class="w-full h-full object-cover scale-110" alt={portrait.name}>
+                    <img src={portrait.img} class="w-full h-full object-cover" alt={portrait.name}>
                 {:else}
                     <div class="w-full h-full flex items-center justify-center text-5xl bg-slate-800/50">{portrait.icon}</div>
                 {/if}
