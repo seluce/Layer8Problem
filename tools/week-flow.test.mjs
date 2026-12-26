@@ -10739,8 +10739,8 @@ console.log('The pixel stage:');
         // markup and are dressed by class: a name changed on one side leaves
         // that part standing in the classic look, at 0 errors
         for (const [file, names] of [['KnowledgeView', ['notebook-cover', 'notebook-flag', 'notebook-card', 'notebook-left', 'notebook-right', 'notebook-squared', 'notebook-margin', 'notebook-lines']],
-            ['LoreView', ['book', 'book-head', 'book-year', 'book-pages', 'book-foot']],
-            ['VendingView', ['slot', 'glass', 'tape', 'printout', 'leaf', 'choice']],
+            ['LoreView', ['book', 'book-head', 'book-year', 'book-pages', 'book-quote', 'book-foot']],
+            ['VendingView', ['slot', 'no', 'label', 'glass', 'tape', 'printout', 'leaf', 'choice']],
             ['intranet/IntranetView', ['browser']]]) {
             const part = srcOf(`src/components/${file}.svelte`) + page;   // the notebook's cover stands in the page
             for (const name of names) {
@@ -11737,6 +11737,23 @@ console.log('Favours and open accounts:');
             for (const col of wall) assert.ok(parseInt(col.slice(5), 16) - parseInt(col.slice(1, 3), 16) >= 60, `a golden trophy sinks into ${col}`);
         }
         assert.match(srcOf('src/components/ItemFacts.svelte'), /\{ trophy: item\.quest \}/);
+        // The chronicle and the machine on the third floor were the last two in
+        // dark wood and bordeaux. Their colours stand once in the component,
+        // both looks draw with them, and the house paints the machine alike.
+        const own = (file, cls) => { const m = srcOf(`src/components/${file}.svelte`).match(new RegExp(`\\n    \\.${cls} \\{([^}]*)\\}`)); assert.ok(m, `${file} has no .${cls} with its colours`); return Object.fromEntries([...m[1].matchAll(/--([\w-]+): (#[0-9a-f]{6});/g)].map(x => [x[1], x[2]])); };
+        const book = own('LoreView', 'book'), box = own('VendingView', 'glass'), stage = srcOf('src/stage.css');
+        for (const [col, name] of [[book.cloth, 'chronicle'], [box.case, 'machine']]) assert.ok(light(col) >= 45, `the ${name} is dark again`);
+        for (const [ink, ground, least] of [['#ffffff', book.cloth, 4.5], [book.gold, book.cloth, 3], [book.ink, book.page, 4.5], [book.head, book.page, 4.5], [book.head, book['page-dim'], 4.5], [book.aside, book.page, 4.5],
+            ['#ffffff', box.cell, 4.5], ['#ffffff', box.empty, 4.5], ['#ffffff', box.back, 4.5], ['#14141f', box.tag, 4.5], ['#14141f', box['coil-dim'], 4.5]])
+            assert.ok(against(ink, ground) >= least, `${ink} cannot be read on ${ground}`);
+        const [ours, theirs] = [stage.split('\n').filter(l => /\.book/.test(l)).join(), stage.split('\n').filter((l, i, all) => all.slice(Math.max(0, i - 4), i + 1).some(x => x.includes('vending-title'))).join()];
+        for (const [part, has, look] of [[ours, book, /var\(--(?!px-)([\w-]+)/g], [theirs, box, /var\(--(?!px-)([\w-]+)/g]]) {
+            const used = [...part.matchAll(look)].map(m => m[1]);
+            assert.ok(used.length >= 4, 'the pixel look has colours of its own again');
+            for (const name of used) assert.ok(has[name], `the pixel look asks for --${name}, which nobody sets`);
+        }
+        const house = srcOf('stage/src/art/furniture.js');
+        assert.ok(house.includes(`box(x, t, SNACK.w, SNACK.h, '${box.case}')`) && house.includes(`glass: '${box.back}'`), 'the machine in the house is another one than in its window');
         // the one that is picked is dark, and its missing stars are lighter there
         const picked = hexes(css, /\.felt \.picked \{[^}]*\}/)[0], there = css.match(/\.felt \.picked \.grade \{ --off: (#\w{6})/)[1];
         assert.ok(against(star, picked) >= 3 && against(there, picked) >= 1.9);

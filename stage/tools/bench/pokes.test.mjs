@@ -258,9 +258,9 @@ check('each thing of the roof stands where art/floors.js paints it', () => {
 check('the old snack machine stands where art/floors.js paints it, and C4 where its coils are', () => {
   painted.length = 0; paintInto(ctx); STOREYS.og3.paint('day'); paintInto(null);
   const th = pokeables('og3').find(t => t.kind === 'snack'), [x0, y0, x1, y1] = th.box;
-  assert.ok(painted.some(r => r.c === '#7d3a35' && r.x === x0 + 1 && r.y === y0 + 1 && r.x + r.w === x1 - 1 && r.y + r.h === y1 - 1), `the cabinet is not painted at ${th.box}`);
+  assert.ok(painted.some(r => r.c === '#c9433b' && r.x === x0 + 1 && r.y === y0 + 1 && r.x + r.w === x1 - 1 && r.y + r.h === y1 - 1), `the cabinet is not painted at ${th.box}`);
   const [cx, cy] = SNACK.coil(2, 3);
-  assert.ok(painted.some(r => r.c === '#4a4f58' && r.x === x0 + cx && r.y === y0 + cy - 2), 'nothing lies at the back of C4 where the poke slides it');
+  assert.ok(painted.some(r => r.c === '#1f2430' && r.x === x0 + cx && r.y === y0 + cy - 2), 'nothing lies at the back of C4 where the poke slides it');
 });
 
 // the rooms that had nothing to poke (the operator, 18.12.2026): each thing by

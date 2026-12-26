@@ -1,62 +1,32 @@
 [Unreleased]
 
-* The day ends with a short film: your best moment, your worst one, what is left of them, and the lights go out in the house. Skip it at any time with Space, switch it off under Display, or watch it again from the day's window. Pixel look only, after a working day you survived.
-* A week ends with a longer one, won or lost: a moment of every day, the worst of them in slow motion, what everybody thinks of you by now, and the credits.
+The finishing touch for 8.0: one look for the whole game. And one thing that is new: favours.
 
-Favours and scores to settle:
-* Help a colleague, and they owe you one. Their face hangs at the display they can help with: Kevin takes tickets off you, Chantal brings your aggro down, the boss goes golfing and leaves the radar alone, Markus opens the cupboard with the client gifts, Gabi puts in a good word, Egon has the missing item on him, Frau Elster cancels an answer. One favour a day, whenever you like, and each has a catch.
-* Everybody has somebody who takes it badly. Two colleagues who both like you well enough come along together, and then nobody notices.
-* Whoever cannot stand you gets even. Annoy them once more, and the next morning they settle the score, unless somebody who owes you one steps in.
-* The colleagues have a new window: a cork board with photographs, threads and a file for each of them, in both looks.
-* The house plays along: every favour and every settled score is acted out, and some of it stays for hours.
-* Everybody has two ways of doing you a favour and two of getting even, and the narrator reads them.
-* Three new achievements: Friends in Low Places, Three's a Meeting, Persona Non Grata.
-* A result shows what your colleagues think of it.
+New: favours
+* Help a colleague, and they owe you one. Kevin takes tickets off you, Chantal brings your aggro down, the boss goes golfing and leaves the radar alone. You can call in one favour a day, and each has a catch.
+* Somebody usually takes it badly. And whoever cannot stand you gets even the next morning, unless somebody who owes you one steps in.
+* A result shows what your colleagues think of it, the house acts out every favour, and there are three new achievements.
 
-New pictures:
-* All 31 achievements and all 33 items are drawn anew, in one style and easier to tell apart. None of them carries German words any more.
-* GlobalCorp has had its staff photographed: eight new portraits by the same bored company photographer.
-* The message about a new achievement shows its badge.
-* The archive is an evidence room now: finds on a rack, achievements in a case, your record on time cards. Every piece has its name, stars show how hard an achievement was, and what is new since your last visit is marked.
-* Your inventory is an open backpack, with the trophies in the net at the front. Beside it lies a sheet on the item you picked: what it does, what it costs you, and whether it is ready.
-* The day ends with your time card, stamped with how it went, and your diary beside it. Day curve and log are one tab away, and a week shows all five days at a glance.
-* The day curve gives every figure a lane of its own. Point at an hour, with the mouse, a finger or the arrow keys, and you see all four figures of that moment, what changed, and what happened.
-* The log now also records the morning, the written warning and the moment you lose your temper.
-* The noticeboard hangs on the same cork as the colleagues, and handwritten notes are written by hand.
-* Notebook, chronicle and vending machine have their own drawing in the pixel look.
-* The employee of the month has a photograph on the intranet, if there is one.
+One look:
+* All achievements and items are drawn anew, and the eight colleagues have new portraits.
+* The windows of the office look like what they are, in both looks: your colleagues hang on a cork board, the archive is an evidence room, your inventory an open backpack. Noticeboard, chronicle and vending machine match.
+* The day ends with your time card and your diary beside it. The day curve is easier to read and tells you what happened at every hour.
 
-Small things in the pixel look:
-* On a dry Wednesday afternoon the boss drives to the golf club, and his parking space stays empty.
-* Once you have met the boss's son, he waits on the bench outside his father's office on some afternoons.
-* Frau Elster's desk shows how far along she is with her forms. On Friday evening it is empty.
-* The boss's flask stands on the desk in the anteroom until he picks it up.
-* The light in Sales never goes out.
+The film at the end:
+* In the pixel look, a working day you survive ends with a short film of its best and its worst moment, and every week with a longer one. Space skips it, Settings, Display switches it off.
 
 Balance:
 * What a phone chat costs in aggro and boss radar now depends on the difficulty, as it does everywhere else.
 
 Bug fixes:
-* A day you have begun stays saved when you finish a week in between.
-* Close the game on the screen between two days, and the week goes on from there. Every day counts once.
+* A day you have begun stays saved when you finish a week in between, and a week goes on from the screen between two days.
 * Take up an older run, and what your colleagues think of you stays as it is now.
-* The backpack and the colleagues' window close when the day ends.
-* The picture you share after a gala shows the figures of your working day.
-* Steam version: a finished day is no longer offered again after a restart.
 * Mails keep coming after you take up a day.
+* Steam version: a finished day is no longer offered again after a restart.
+* The narrator starts together with the text of a result, and no longer loses his first words when the music is off.
 * On a phone the page follows a chat down, so you see how it ends.
-* The screen after a day you got through no longer looks like a defeat.
-* The team view shows on the Monday of a week, too, what changed that day, and a Monday played blind counts.
-* Narrator and radio pause in a hidden tab with the music off, too.
-* Escape closes the archive and the menu on the start screen, too.
-* The boss goes up to the IT only when he has something to look at there.
-* Gabi and the boss stand beside the desk in the anteroom, no longer in the middle of whoever sits there.
-* Lena and Chantal wait for each other before they drink their smoothies.
-* Whoever walks past in front of a scene no longer hides the people in it.
-* A visitor who makes room for an event on the way to lunch no longer sits down beside the chair.
-* The narrator starts together with the text of a result, no longer a moment after it.
-* With the music off, the sound output no longer falls asleep between two lines. That could cost the narrator his first words.
-* The note under Screen shake says what the switch does in the pixel look.
+* The picture you share after a gala shows the figures of your working day.
+* Many small things in the house: people stand and sit where they should, and whoever walks past no longer hides a scene.
 
 [8.0.1] - 2026-12-23
 

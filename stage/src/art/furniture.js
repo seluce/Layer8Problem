@@ -297,32 +297,33 @@ export function buckets(x) { for (const [dx, col] of [[0, '#f4f4ef'], [11, '#e0a
 /** The old snack machine at the back of the third floor, as the window of
  *  src/components/VendingView.svelte lists it: twelve coils in three rows,
  *  next to nothing on them. Where the coils stand, for render/pokes.js. */
-export const SNACK = { top: 76, w: 24, h: 45, glass: '#26303b', coil: (r, c) => [4 + c * 3, 15 + r * 8] };
+export const SNACK = { top: 76, w: 24, h: 45, glass: '#3e4960', coil: (r, c) => [4 + c * 3, 15 + r * 8] };
 // Unplugged since the renovation, its plug on the floor beside it, and the
-// club's rules taped to the inside of the pane (sq_kevin_geheim_2).
+// club's rules taped to the inside of the pane (sq_kevin_geheim_2). Its red and
+// its back are the window's (VendingView.svelte), held by the week suite.
 export function snackMachine(x) {
   const t = SNACK.top, at = (r, c) => { const [dx, dy] = SNACK.coil(r, c); return [x + dx, t + dy]; };
-  box(x, t, SNACK.w, SNACK.h, '#7d3a35');
+  box(x, t, SNACK.w, SNACK.h, '#c9433b');
   // the head, where its name lit up once
-  R(x + 1, t + 1, 22, 5, '#94463f'); R(x + 4, t + 3, 12, 1, '#b56a5f'); R(x + 18, t + 3, 3, 1, '#b56a5f');
+  R(x + 1, t + 1, 22, 5, '#d9584e'); R(x + 4, t + 3, 12, 1, '#f3a498'); R(x + 18, t + 3, 3, 1, '#f3a498');
   box(x + 2, t + 7, 15, 27, SNACK.glass);
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const [cx, cy] = at(r, c); R(cx - 1, cy + 1, 3, 1, '#465160'); R(cx, cy, 2, 1, '#8a939c'); }
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const [cx, cy] = at(r, c); R(cx - 1, cy + 1, 3, 1, '#647390'); R(cx, cy, 2, 1, '#aab4c6'); }
   // what is left on them: three of the same pack (A1, A2, B1), a chewing gum
   // lying across (A4), the printout (B3), and something at the back of C4
   for (const [r, c] of [[0, 0], [0, 1], [1, 0]]) { const [cx, cy] = at(r, c); R(cx, cy - 4, 2, 4, '#2f5f9e'); R(cx, cy - 4, 2, 1, '#6aa6e0'); }
   { const [cx, cy] = at(0, 3); R(cx - 1, cy - 1, 3, 1, '#f49ac8'); }
   { const [cx, cy] = at(1, 2); R(cx, cy - 4, 2, 4, '#e9ecef'); R(cx, cy - 2, 2, 1, '#9aa1ab'); }
-  { const [cx, cy] = at(2, 3); R(cx, cy - 2, 2, 2, '#4a4f58'); }
+  { const [cx, cy] = at(2, 3); R(cx, cy - 2, 2, 2, '#1f2430'); }
   // the rules, inside the glass with tape, over the empty C1
   { const [cx, cy] = at(2, 0); R(cx - 1, cy - 6, 5, 6, '#efe7cc'); R(cx, cy - 7, 3, 1, '#d6dde2'); R(cx, cy - 4, 3, 1, '#9a8f76'); R(cx, cy - 2, 2, 1, '#9a8f76'); }
   // the pane's sheen
-  for (let i = 0; i < 6; i++) R(x + 13 - i, t + 9 + i * 2, 1, 2, '#3a4655');
+  for (let i = 0; i < 6; i++) R(x + 13 - i, t + 9 + i * 2, 1, 2, '#55617c');
   // the panel: the display dark, the keys, the coin slot, the return
   R(x + 18, t + 8, 4, 3, '#141a20');
   for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) R(x + 18 + c * 2, t + 13 + r * 2, 1, 1, '#c9cfd6');
-  R(x + 19, t + 21, 2, 3, '#141a20'); R(x + 18, t + 27, 4, 1, '#5a2a26');
+  R(x + 19, t + 21, 2, 3, '#141a20'); R(x + 18, t + 27, 4, 1, '#8f2a26');
   // the flap
-  box(x + 2, t + 36, 15, 6, '#3a2522'); R(x + 3, t + 37, 13, 1, '#5a3a35');
+  box(x + 2, t + 36, 15, 6, '#6e2320'); R(x + 3, t + 37, 13, 1, '#8f2a26');
   // the cable out of its side, and the plug lying beside it
   R(x + 24, t + 39, 1, 1, INK); R(x + 25, t + 40, 1, 3, INK); R(x + 26, t + 43, 3, 1, INK); R(x + 29, t + 42, 3, 2, '#c9cfd6'); R(x + 32, t + 42, 1, 1, '#9aa3ad');
 }

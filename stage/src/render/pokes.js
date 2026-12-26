@@ -525,12 +525,12 @@ export const KINDS = {
         // the pane shivers: its sheen jumps to and fro
         if (a > 0.45) return;
         const s = Math.floor(a * 14) % 2;
-        for (let i = 0; i < 6; i++) lrect(x + 13 - i + s, t + 9 + i * 2, 1, 2, '#6b7a8c');
+        for (let i = 0; i < 6; i++) lrect(x + 13 - i + s, t + 9 + i * 2, 1, 2, '#8b98b3');
         return;
       }
       const [cx, cy] = SNACK.coil(2, 3), dx = a < 0.5 ? -Math.round(a / 0.5 * 2) : a < 0.7 ? -2 : -1;
       lrect(x + cx, t + cy - 2, 2, 2, SNACK.glass);
-      lrect(x + cx + dx, t + cy - 2, 2, 2, '#4a4f58');
+      lrect(x + cx + dx, t + cy - 2, 2, 2, '#1f2430');
     },
   },
   // ---- the rooms that had nothing to poke (the operator, 18.12.2026) ----

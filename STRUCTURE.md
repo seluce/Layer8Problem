@@ -151,9 +151,8 @@ the reference to the file?**
 `url()` in CSS or from an `import`. Vite then rewrites the URL and appends a
 checksum, so that a browser cache does not serve the old file after an update.
 
-Living there: the font files (JetBrains Mono in two weights, Kalam) and the
-three textures — all referenced from `app.css`. The fonts' licence texts are
-in `public/licenses/`, since the OFL wants them beside every copy.
+Living there: the font files, all referenced from `app.css`. The fonts' licence
+texts are in `public/licenses/`, since the OFL wants them beside every copy.
 
 **`public/manifest.json`** — a special case for the same reason, but the other
 way round: Vite *could* see the reference from `index.html` and would then write
@@ -612,7 +611,10 @@ The trophies' shelf in the rack is petrol too.
 window.** The noticeboard (`BoardView.svelte`) hangs on the same drawing without
 threads. Notebook, chronicle, vending machine and the intranet's browser keep one
 markup and are dressed for the pixel look by class in `src/stage.css`; the week
-suite holds the class names on both sides together.
+suite holds the class names on both sides together. The chronicle's red cloth and
+the machine's red case stand as variables on `.book` (`LoreView.svelte`) and
+`.glass` (`VendingView.svelte`), both looks draw with them, and `snackMachine()`
+paints the same red into the house.
 
 **The house plays them.** `stageFavour()` tells the stage, the scenes are
 `stage/src/staging/acts-favours.js` (the second version's under the id with `_2`

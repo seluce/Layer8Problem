@@ -508,14 +508,6 @@
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
 
-    /* TEXTURES
-       Declared here rather than as bg-[url(...)] utilities: Tailwind writes
-       arbitrary URLs into the stylesheet verbatim, and the stylesheet ends up
-       one directory deeper than index.html, so the relative path would break.
-       Going through app.css lets Vite resolve and fingerprint them. */
-    .bg-cream-paper { background-image: url('./assets/img/textures/cream-paper.png'); }
-    .bg-wood        { background-image: url('./assets/img/textures/wood-pattern.png'); }
-
     /* COMPACT MODE
        Written flat on purpose. Nesting these under & produced invalid
        selectors such as `:is(.compact-mode)body #action-bar`, which browsers

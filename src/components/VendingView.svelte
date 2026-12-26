@@ -162,7 +162,7 @@
 {#if game.vendingOpen && V}
     <div class="fixed inset-0 bg-black/90 z-1300 flex items-center justify-center p-0 md:p-6 fade-in"
          role="dialog" aria-modal="true" aria-labelledby="vending-title">
-        <div class="w-full h-full md:h-auto md:max-h-[92vh] md:max-w-4xl flex flex-col bg-slate-900 border border-slate-800 border-t-2 border-t-amber-500 md:rounded-md shadow-2xl">
+        <div class="w-full min-w-0 h-full md:h-auto md:max-h-full md:max-w-4xl flex flex-col bg-slate-900 border border-slate-800 border-t-2 border-t-amber-500 md:rounded-md shadow-2xl">
 
             <div class="flex items-center gap-3 px-4 md:px-5 py-3 border-b border-slate-800 bg-slate-950 shrink-0">
                 <span class="lamp text-lg select-none {lampStill ? 'still' : ''}" aria-hidden="true">🔦</span>
@@ -175,35 +175,33 @@
 
                 <!-- THE MACHINE -->
                 <h3 class="text-[0.65rem] tracking-[0.2em] uppercase text-cyan-400 pb-1.5 mb-2.5 border-b border-slate-800">{t('vending.machine')}</h3>
-                <div class="glass relative rounded border border-slate-700/70 p-3 md:p-4 overflow-hidden">
+                <div class="glass relative p-3 overflow-hidden">
                     {#if !folded}
-                        <div out:slide={{ duration: FOLD_MS }} class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                        <div out:slide={{ duration: FOLD_MS }} class="grid grid-cols-[repeat(auto-fill,minmax(max(8.25rem,22%),1fr))] gap-2">
                             {#each V.slots as slot, i (slot.id)}
                                 {#if slot.take}
                                     <button type="button"
                                             onclick={() => take(slot.take)}
                                             disabled={taken !== null}
-                                            class="slot text-left rounded-sm border p-2 min-h-16 flex flex-col gap-1 transition-colors
-                                                   {taken === null ? 'bg-slate-900 border-slate-600/80 hover:border-slate-400 hover:bg-slate-800/70' : ''}
-                                                   {taken !== null && !(taken === slot.take && firstOf(slot.take) === i) ? 'bg-slate-950 border-slate-800 opacity-40' : ''}
-                                                   {taken === slot.take && firstOf(slot.take) === i ? 'bg-slate-900 border-slate-600 outline outline-1 outline-amber-500 outline-offset-2' : ''}">
-                                        <span class="text-[0.625rem] tracking-[0.16em] text-slate-400">{slot.id}{#if !slot.img && slot.sub}<span class="ml-1.5">· {slot.sub}</span>{/if}</span>
+                                            class="slot text-left p-2 min-h-16 flex flex-col gap-1 transition-colors
+                                                   {taken === null ? 'offered' : taken === slot.take && firstOf(slot.take) === i ? 'used' : 'left'}">
+                                        <span class="flex items-center gap-2 text-[0.6875rem] leading-none"><b class="no">{slot.id}</b>{#if !slot.img && slot.sub}{slot.sub}{/if}</span>
                                         {#if slot.img}
-                                            <span class="flex items-center gap-2">
-                                                <img src={slot.img} alt="" width="44" height="44" class="w-11 h-11 shrink-0 object-contain select-none">
-                                                <span class="text-[0.7rem] leading-snug text-slate-300">
+                                            <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                                <img src={slot.img} alt="" width="44" height="44" class="w-9 sm:w-11 h-auto shrink-0 object-contain select-none">
+                                                <span class="min-w-0 wrap-break-word text-[0.7rem] leading-snug">
                                                     {slot.name}<br>{slot.sub}<br>
-                                                    {#if slot.was}<s class="text-slate-400 mr-1.5">{slot.was}</s>{/if}{slot.price}
+                                                    {#if slot.was}<s class="mr-1.5">{slot.was}</s>{/if}{slot.price}
                                                 </span>
                                             </span>
                                     {:else}
-                                            <span class="text-[0.7rem] leading-snug text-slate-300">{slot.text}</span>
+                                            <span class="wrap-break-word text-[0.7rem] leading-snug">{slot.text}</span>
                                         {/if}
                                     </button>
                             {:else}
-                                    <div class="slot empty rounded-sm border border-slate-800 bg-slate-950/70 p-2 min-h-16 flex flex-col gap-1">
-                                        <span class="text-[0.625rem] tracking-[0.16em] text-slate-400">{slot.id}</span>
-                                        <span class="text-[0.7rem] leading-snug text-slate-400">{slot.text}</span>
+                                    <div class="slot empty p-2 min-h-16 flex flex-col gap-1">
+                                        <span class="flex items-center text-[0.6875rem] leading-none"><b class="no">{slot.id}</b></span>
+                                        <span class="wrap-break-word text-[0.7rem] leading-snug">{slot.text}</span>
                                     </div>
                                 {/if}
                             {/each}
@@ -213,16 +211,15 @@
                              one lit. What it was is the heading of the section below. -->
                         <div in:fade={{ delay: FOLD_MS / 2, duration: 300 }} class="grid grid-cols-6 md:grid-cols-12 gap-1">
                             {#each V.slots as slot, i (slot.id)}
-                                <span class="rounded-sm border py-1 text-center text-[0.625rem] tracking-[0.16em]
-                                             {i === firstOf(taken) ? 'border-amber-500 bg-slate-900 text-amber-400' : 'border-slate-800 bg-slate-950/70 text-slate-600'}">{slot.id}</span>
+                                <span class="label py-1 text-center text-[0.6875rem] {i === firstOf(taken) ? 'used' : ''}">{slot.id}</span>
                             {/each}
                         </div>
                     {/if}
-                    <div class="mt-3 pt-2 border-t border-dashed border-slate-700/70 flex flex-wrap gap-x-4 gap-y-1 text-[0.625rem] text-slate-400">
+                    <div class="plate mt-3 pt-2 border-t border-dashed flex flex-wrap gap-x-4 gap-y-1 text-[0.625rem]">
                         {#each V.plate as row}
-                            <span><span class="text-slate-400">{row.label}</span> {row.value}</span>
+                            <span>{row.label} {row.value}</span>
                         {/each}
-                        <span class="text-red-400">{V.plug}</span>
+                        <span class="plug">{V.plug}</span>
                     </div>
                 </div>
 
@@ -256,32 +253,32 @@
                     <h3 {@attach reveal} class="text-[0.65rem] tracking-[0.2em] uppercase text-[#c9a24a] pb-1.5 mb-2.5 mt-6 border-b border-slate-800 scroll-mt-4">{M.heading}</h3>
                     <p class="text-xs mb-3 text-slate-400">{M.drop}</p>
                     <div class="grid md:grid-cols-[16rem_1fr] gap-4 items-start">
-                        <div class="leaf relative aspect-[3/4] w-full max-w-64 mx-auto rounded-sm border border-[#2c3b57] bg-linear-to-b from-[#1f2a40] to-[#101725] p-4 flex flex-col shadow-xl">
-                            <span class="absolute top-4 right-4 text-[0.625rem] text-slate-400 text-right leading-normal">{M.cover.issue}<br>{M.cover.price}</span>
-                            <span class="block h-0.5 w-11 bg-[#c9a24a] mb-2.5"></span>
-                            <span class="text-2xl font-black tracking-wider text-slate-100">{M.cover.title}</span>
-                            <span class="text-[0.625rem] tracking-[0.18em] uppercase text-slate-400 mt-1">{M.cover.tagline}</span>
+                        <div class="leaf cover relative aspect-[3/4] w-full max-w-64 mx-auto rounded-sm p-4 flex flex-col shadow-xl">
+                            <span class="absolute top-4 right-4 text-[0.625rem] text-right leading-normal">{M.cover.issue}<br>{M.cover.price}</span>
+                            <span class="block h-1 w-11 bg-[#facc15] mb-2.5"></span>
+                            <span class="text-2xl font-black tracking-wider">{M.cover.title}</span>
+                            <span class="text-[0.625rem] tracking-[0.18em] uppercase mt-1">{M.cover.tagline}</span>
                             <span class="mt-auto flex flex-col gap-2">
-                                <span class="text-sm font-black text-slate-100 leading-tight">{M.cover.lead}</span>
+                                <span class="text-sm font-black leading-tight">{M.cover.lead}</span>
                                 {#each M.cover.lines as line}
-                                    <span class="text-[0.625rem] leading-snug text-slate-300 border-l-2 border-[#3b4a66] pl-2">{line}</span>
+                                    <span class="text-[0.625rem] leading-snug border-l-2 border-[#facc15] pl-2">{line}</span>
                                 {/each}
                             </span>
                         </div>
                         <div class="flex flex-col gap-2.5">
                             {#each M.pages as page}
-                                <div class="leaf rounded-sm border border-[#243149] bg-[#141d2d] px-3.5 py-3 text-xs leading-relaxed text-slate-300">
-                                    <span class="block text-[0.625rem] tracking-[0.2em] uppercase text-[#c9a24a] mb-1.5">{page.head}</span>
+                                <div class="leaf page rounded-sm px-3.5 py-3 text-xs leading-relaxed">
+                                    <span class="head block text-[0.6875rem] font-bold tracking-[0.12em] uppercase mb-1.5">{page.head}</span>
                                     {#if page.blank}<em>{page.text}</em>{:else}{page.text}{/if}
-                                    {#if page.sign}<span class="block text-right text-[0.7rem] text-slate-400 mt-1">— {page.sign}</span>{/if}
+                                    {#if page.sign}<span class="block text-right text-[0.7rem] text-slate-600 mt-1">— {page.sign}</span>{/if}
                                 </div>
                             {/each}
-                            <div class="leaf rounded-sm border border-[#243149] bg-[#141d2d] px-3.5 py-3 text-xs">
-                                <span class="block text-[0.625rem] tracking-[0.2em] uppercase text-[#c9a24a] mb-1.5">{M.imprint.head}</span>
+                            <div class="leaf page rounded-sm px-3.5 py-3 text-xs">
+                                <span class="head block text-[0.6875rem] font-bold tracking-[0.12em] uppercase mb-1.5">{M.imprint.head}</span>
                                 <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-[0.7rem]">
                                     {#each M.imprint.rows as row}
-                                        <dt class="text-slate-400">{row.label}</dt>
-                                        <dd class={row.zero ? 'text-red-300 font-black' : 'text-slate-200'}>{row.value}</dd>
+                                        <dt class="text-slate-600">{row.label}</dt>
+                                        <dd class={row.zero ? 'text-red-700 font-black' : ''}>{row.value}</dd>
                                     {/each}
                                 </dl>
                             </div>
@@ -320,7 +317,7 @@
                 <h3 class="text-[0.65rem] tracking-[0.2em] uppercase text-teal-400 pb-1.5 mb-3 mt-6 border-b border-slate-800">{t('vending.tape')}</h3>
                 <div class="tape relative px-5 py-5 text-slate-800">
                     <span class="block text-xs font-black tracking-widest uppercase text-red-900 mb-3">{V.rules.title}</span>
-                    <ol class="list-decimal pl-5 text-xs leading-loose">
+                    <ol class="list-decimal pl-5 text-xs leading-[1.7]">
                         {#each V.rules.list as rule, i}
                             <li class={taken !== null && i === V.rules.limitRule ? 'underline decoration-red-700 decoration-2 underline-offset-4' : ''}>{rule}</li>
                         {/each}
@@ -356,16 +353,36 @@
 {/if}
 
 <style>
-    /* A faint reflection across the glass. */
+    /* The machine: a red case, the compartments behind the pane. The colours
+       stand here once, src/stage.css draws the pixel look's edges out of them,
+       and the house paints the same red (stage/src/art/furniture.js). */
     .glass {
-        background: linear-gradient(160deg, #0d1522, #0a111b);
+        --case: #c9433b; --case-lit: #ea7a6d; --case-dim: #8f2a26;
+        --back: #3e4960; --empty: #4d5970; --cell: #647390; --cell-lit: #7383a1; --coil: #dfe6f0; --coil-dim: #8f9cb5; --tag: #ffd166;
+        border: 8px solid var(--case); border-radius: 10px; background: var(--back); color: #fff;
+        box-shadow: inset 0 2px 10px rgb(0 0 0 / 0.35), 0 10px 26px rgb(0 0 0 / 0.4);
     }
+    .slot { border-radius: 5px; background-color: var(--cell); }
+    .slot.empty { background-color: var(--empty); }
+    .slot.offered:is(:hover, :focus-visible) { background-color: var(--cell-lit); outline: 2px solid var(--tag); }
+    .slot.used { outline: 2px solid var(--tag); outline-offset: 2px; }
+    .slot.left { opacity: 0.4; }
+    /* the little number plate at every coil, yellow where something is left */
+    .no { flex: none; padding: 0.125rem 0.3125rem; border-radius: 2px; background: var(--tag); color: #14141f; line-height: 1; }
+    .empty .no { background: var(--coil-dim); }
+    .label { border-radius: 3px; background: var(--empty); }
+    .label.used { background: var(--tag); color: #14141f; font-weight: 700; }
+    .plate { border-color: rgb(255 255 255 / 0.3); }
+    .plug { color: #ffc2b8; }
+    .cover { background: #1e3a8a; color: #fff; }
+    .page { background: #fbf8ee; color: #262b38; }
+    .page .head { color: #1e3a8a; }
     .glass::after {
         content: '';
         position: absolute;
         inset: 0;
         pointer-events: none;
-        background: linear-gradient(115deg, transparent 35%, rgba(148, 163, 184, 0.06) 45%, transparent 55%);
+        background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.05) 45%, transparent 55%);
     }
 
     /* The stairwell light. A dip now and then, never a strobe. */

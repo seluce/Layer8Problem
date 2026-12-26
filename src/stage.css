@@ -596,23 +596,22 @@ body.stage-live .notebook-card { box-shadow: 0 0 0 3px var(--px-ink), 5px 7px 0 
 body.stage-live .notebook-card p:first-of-type { font: 700 0.9375rem/1.2 var(--px-font); letter-spacing: 0; }
 body.stage-live .notebook-card svg { shape-rendering: crispEdges; }
 
-body.stage-live .book { border: 0; border-radius: 0; background: #efe6cf; font-family: inherit; box-shadow: 0 0 0 4px var(--px-ink), 0 0 0 12px #6b4428, 0 0 0 16px var(--px-ink); }
-body.stage-live .book-head { padding-block: 1.25rem; border-bottom: 4px solid var(--px-ink); background: repeating-linear-gradient(to bottom, #4d3022 0 16px, #40271b 16px 20px); }
-body.stage-live .book-head > .bg-wood { display: none; }
+/* its cloth and its paper are the ones in LoreView.svelte */
+body.stage-live .book { border: 0; border-radius: 0; font-family: inherit; box-shadow: 0 0 0 4px var(--px-ink), 0 0 0 14px var(--cloth), 0 -4px 0 14px var(--cloth-lit), 0 4px 0 14px var(--cloth-dim), 0 0 0 22px var(--px-ink); }
+body.stage-live .book-head { padding-block: 1.25rem; border-bottom: 4px solid var(--px-ink); box-shadow: inset 0 -4px 0 0 var(--cloth-dim); }
 body.stage-live .book :is(h2, h3, .book-year) { font-family: var(--px-font); letter-spacing: 0; line-height: 1.15; }
-body.stage-live .book-head h2 { font-size: 2rem; color: var(--px-cream); }
-body.stage-live .book-head span { font: 400 1rem/1.2 var(--px-font); color: #d8c3a0; }
-body.stage-live .book-pages { background: #efe6cf; font-size: 1rem; line-height: 1.6; }
+body.stage-live .book-head h2 { font-size: 2rem; }
+body.stage-live .book-head span { font: 400 1rem/1.2 var(--px-font); }
+body.stage-live .book-pages { font-size: 1rem; line-height: 1.6; }
 body.stage-live .book-pages p.text-xl { font-size: 1rem; }
 body.stage-live .book-pages .pl-8 { padding-left: 2.75rem; }
 body.stage-live .book-pages h3 { font-size: 1.5rem; }
-body.stage-live .book-year { font-size: 1rem; border-radius: 0; box-shadow: 0 0 0 4px var(--px-ink), inset 0 4px 0 0 rgb(255 255 255 / 0.25), inset 0 -4px 0 0 rgb(0 0 0 / 0.2); }
-body.stage-live .book-pages :is(button, .shadow-inner) { border-radius: 0; background-color: #f8f2e0; font-family: inherit; }
-body.stage-live .book-pages .shadow-inner { border: 3px solid #cdbf9c; box-shadow: none; }
-body.stage-live .book-pages button.bg-\[\#5d4037\] { background-color: #5d4037; }
-body.stage-live .book-pages button.shrink-0 { border: 0; box-shadow: 0 0 0 3px var(--px-ink), inset 0 3px 0 0 rgb(255 255 255 / 0.4), inset 0 -3px 0 0 rgb(0 0 0 / 0.16); }
-body.stage-live .book-foot { padding-block: 1rem; background: #d8cbaa; border-top: 4px solid var(--px-ink); }
-body.stage-live .book-foot button { border: 0; border-radius: 0; font: 700 1rem/1.2 var(--px-font); letter-spacing: 0; box-shadow: 0 0 0 3px var(--px-ink), inset 0 4px 0 0 #83614f, inset 0 -4px 0 0 #3e2723; }
+body.stage-live .book-year { font-size: 1rem; border: 0; border-radius: 0; box-shadow: 0 0 0 4px var(--px-ink), inset 0 4px 0 0 rgb(255 255 255 / 0.4), inset 0 -4px 0 0 rgb(0 0 0 / 0.16); }
+body.stage-live .book-pages :is(button, .book-quote) { border-radius: 0; font-family: inherit; }
+body.stage-live .book-quote { border-width: 3px; }
+body.stage-live .book-read { border: 0; box-shadow: 0 0 0 3px var(--px-ink), inset 0 3px 0 0 rgb(255 255 255 / 0.4), inset 0 -3px 0 0 rgb(0 0 0 / 0.16); }
+body.stage-live .book-foot { padding-block: 1rem; border-top: 4px solid var(--px-ink); }
+body.stage-live .book-foot button { border: 0; border-radius: 0; font: 700 1rem/1.2 var(--px-font); letter-spacing: 0; box-shadow: 0 0 0 3px var(--px-ink), inset 0 4px 0 0 var(--cloth-lit), inset 0 -4px 0 0 var(--cloth-dim); }
 
 /* the intranet is a web page and stays one; its window has our edge */
 body.stage-live .browser { border-radius: 0; box-shadow: 0 0 0 4px var(--px-ink); }
@@ -621,22 +620,22 @@ body.stage-live .browser { border-radius: 0; box-shadow: 0 0 0 4px var(--px-ink)
 body.stage-live [aria-labelledby="vending-title"] h3 { font: 700 1rem/1.2 var(--px-font); letter-spacing: 0; border-bottom: 3px solid var(--px-ink); }
 body.stage-live [aria-labelledby="vending-title"] h3:has(+ .glass) { border: 0; margin: 0; padding: 0; }
 body.stage-live [aria-labelledby="vending-title"] .glass {
-    margin: 1.75rem 1.25rem 2.25rem; padding: 0.75rem; border: 0; border-radius: 0; background: #26303b;
-    box-shadow: 0 0 0 4px var(--px-ink), 0 0 0 12px #7d3a35, 0 -4px 0 12px #a35049, 0 4px 0 12px #562522, 0 0 0 20px var(--px-ink);
+    margin: 1.75rem 1.25rem 2.25rem; padding: 0.75rem; border: 0; border-radius: 0;
+    box-shadow: 0 0 0 4px var(--px-ink), 0 0 0 14px var(--case), 0 -4px 0 14px var(--case-lit), 0 4px 0 14px var(--case-dim), 0 0 0 22px var(--px-ink);
 }
-body.stage-live [aria-labelledby="vending-title"] .glass::after { background: repeating-linear-gradient(115deg, transparent 0 34%, rgb(190 210 235 / 0.05) 34% 40%, transparent 40% 44%, rgb(190 210 235 / 0.05) 44% 46%, transparent 46% 100%); }
+body.stage-live [aria-labelledby="vending-title"] .glass::after { background: repeating-linear-gradient(115deg, transparent 0 34%, rgb(255 255 255 / 0.05) 34% 40%, transparent 40% 44%, rgb(255 255 255 / 0.05) 44% 46%, transparent 46% 100%); }
 /* a compartment, with its coil along the front edge */
 body.stage-live [aria-labelledby="vending-title"] .slot {
-    border: 0; border-radius: 0; min-height: 0; padding-bottom: 0.875rem; background-color: #1a212b;
-    background-image: repeating-linear-gradient(90deg, #8d97ad 0 4px, #4c566b 4px 6px, transparent 6px 12px); background-repeat: no-repeat; background-position: 8px calc(100% - 4px); background-size: calc(100% - 16px) 5px;
+    border-radius: 0; min-height: 0; padding: 0.5rem 0.5rem 0.875rem;
+    background-image: repeating-linear-gradient(90deg, var(--coil) 0 4px, var(--coil-dim) 4px 6px, transparent 6px 12px); background-repeat: no-repeat; background-position: 8px calc(100% - 5px); background-size: calc(100% - 16px) 5px;
     box-shadow: inset 0 0 0 3px var(--px-ink);
 }
-body.stage-live [aria-labelledby="vending-title"] button.slot { background-color: #313d4d; }
-body.stage-live [aria-labelledby="vending-title"] button.slot:not(:disabled):is(:hover, :focus-visible) { background-color: #3d4c61; outline: 3px solid var(--px-gold); outline-offset: 0; }
-body.stage-live [aria-labelledby="vending-title"] .slot > span:first-child { font: 700 0.875rem/1 var(--px-font); letter-spacing: 0; }
+body.stage-live [aria-labelledby="vending-title"] button.slot { box-shadow: inset 0 0 0 3px var(--px-ink), inset 0 6px 0 0 var(--cell-lit); }
+body.stage-live [aria-labelledby="vending-title"] .slot.offered:is(:hover, :focus-visible) { outline-width: 3px; }
+body.stage-live [aria-labelledby="vending-title"] .slot > span:first-child { gap: 0.375rem; margin-left: 2px; font: 700 0.875rem/1 var(--px-font); }
+body.stage-live [aria-labelledby="vending-title"] :is(.no, .label) { padding-block: 1px; border-radius: 0; box-shadow: 0 0 0 2px var(--px-ink); font: 700 0.875rem/1 var(--px-font); }
 body.stage-live [aria-labelledby="vending-title"] :is(.tape, .printout) { border-radius: 0; box-shadow: 0 0 0 4px var(--px-ink), 6px 8px 0 4px rgb(0 0 0 / 0.3); }
 body.stage-live [aria-labelledby="vending-title"] .tape { padding-block: 1rem; }
-body.stage-live [aria-labelledby="vending-title"] .tape ol { line-height: 1.7; }
 body.stage-live [aria-labelledby="vending-title"] .leaf { border: 0; border-radius: 0; box-shadow: 0 0 0 3px var(--px-ink); }
 body.stage-live [aria-labelledby="vending-title"] .leaf > span.uppercase { font: 700 0.875rem/1.2 var(--px-font); letter-spacing: 0; }
 body.stage-live [aria-labelledby="vending-title"] .tape::before, body.stage-live [aria-labelledby="vending-title"] .tape::after { border: 0; background: rgb(233 226 207 / 0.8); }
