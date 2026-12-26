@@ -2,7 +2,7 @@
   The noticeboard: the cork, and the notes on it.
 
   The board is the drawing the colleagues hang on (team/board.js) since 8.1:
-  the same wood and the same cork, painted once in squares and once smooth,
+  the same frame and the same cork, painted once in squares and once smooth,
   without the threads. Until then the frame stood in index.html as a flat beige
   box, and next to the new cork board of the team it looked like a mistake.
 
@@ -164,11 +164,11 @@
 </div>
 
 <style>
-    .wall { --ink: #14141f; --shade: rgb(40 22 10 / 0.45); position: relative; width: min(88rem, 100%); height: min(50rem, 100dvh - 3rem); min-height: 0; }
+    .wall { --ink: #14141f; --shade: rgb(146 88 40 / 0.5); position: relative; width: min(88rem, 100%); height: min(50rem, 100dvh - 3rem); min-height: 0; }
     canvas { display: block; }
     .wall-px canvas { image-rendering: pixelated; }
-    .cork { position: absolute; overflow: hidden auto; overscroll-behavior: contain; padding: calc(var(--u) * 7) clamp(0.75rem, calc(var(--u) * 5), 2.25rem) calc(var(--u) * 6); scrollbar-width: thin; scrollbar-color: #6b4428 transparent; }
-    .cork:focus-visible { outline: 3px solid #fde68a; outline-offset: -3px; }
+    .cork { position: absolute; overflow: hidden auto; overscroll-behavior: contain; padding: calc(var(--u) * 7) clamp(0.75rem, calc(var(--u) * 5), 2.25rem) calc(var(--u) * 6); scrollbar-width: thin; scrollbar-color: #2a788a transparent; }
+    .cork:focus-visible { outline: 3px solid #2f3b63; outline-offset: -3px; }
     .slip { break-inside: avoid; padding: 0.875rem 0.375rem 1.375rem; }
 
     /* the brass on the frame, as on the colleagues' board */
@@ -185,13 +185,13 @@
     .wall-classic .shut { border-radius: 4px; box-shadow: 0 2px 6px rgb(0 0 0 / 0.5); }
 
     .wall-px .paper { box-shadow: 0 0 0 4px var(--ink), 6px 8px 0 4px var(--shade); }
-    .wall-classic .paper { border-radius: 2px; box-shadow: 0 1px 2px rgb(30 16 6 / 0.5), 4px 8px 16px rgb(30 16 6 / 0.45); }
+    .wall-classic .paper { border-radius: 2px; box-shadow: 0 1px 2px rgb(110 52 16 / 0.5), 4px 8px 16px rgb(124 60 20 / 0.45); }
     .pin { position: absolute; left: 50%; top: -0.5rem; width: 1rem; height: 1rem; translate: -50% 0; z-index: 1; background: var(--pin); }
     .pin.left { left: 1.75rem; }
     .wall-px .pin { box-shadow: 0 0 0 3px var(--ink), inset -4px -4px 0 0 color-mix(in srgb, var(--pin) 60%, #000), inset 3px 3px 0 0 color-mix(in srgb, var(--pin) 50%, #fff); }
     .wall-classic .pin { border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--pin) 30%, #fff), var(--pin) 45%, color-mix(in srgb, var(--pin) 55%, #000)); box-shadow: 1px 3px 4px rgb(30 16 6 / 0.55); }
-    .strip { position: absolute; top: -0.5rem; left: 2.5rem; width: 3.5rem; height: 1rem; rotate: 1deg; background: rgb(233 226 207 / 0.85); }
-    .wall-classic .strip { background: rgb(235 230 215 / 0.6); box-shadow: 0 1px 2px rgb(30 16 6 / 0.25); }
+    .strip { position: absolute; top: -0.5rem; left: 2.5rem; width: 3.5rem; height: 1rem; rotate: 1deg; background: rgb(176 200 226 / 0.9); }
+    .wall-classic .strip { box-shadow: 0 1px 2px rgb(30 16 6 / 0.25); }
     .wall-px :is(h3, h4, .head) { font-family: var(--px-font); letter-spacing: 0; line-height: 1.15; }
 
     @media (max-width: 767px) {

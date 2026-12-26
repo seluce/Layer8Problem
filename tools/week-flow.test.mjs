@@ -11690,6 +11690,48 @@ console.log('Favours and open accounts:');
             assert.ok(view.includes(`'${key}'`), key);
         assert.ok(view.includes('member.char.role') && view.includes('member.char.desc'));
     });
+
+    await ok('The board and the case of the achievements are light, and what lies on them stands out', async () => {
+        // Brown cork in dark wood and bordeaux felt made new windows look like
+        // an old game. What a light ground costs is contrast, so both are held:
+        // the grounds from below, and everything drawn on them against them.
+        const { CORK, FRAME, YARN } = await import('../src/components/team/board.js');
+        const lum = (hex) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const light = (hex) => 116 * Math.cbrt(lum(hex)) - 16;
+        const against = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+        assert.ok(light(CORK.ground) >= 70, 'the cork is dark again');
+        for (const col of [FRAME.face, FRAME.lit, FRAME.dim]) assert.ok(light(col) >= 40, `the frame ${col} is dark again`);
+        for (const [kind, { col }] of Object.entries(YARN)) assert.ok(against(col, CORK.ground) >= 3, `the thread "${kind}" sinks into the cork`);
+        const css = srcOf('src/components/ArchiveView.svelte'), sheet = srcOf('src/components/archive/ArchiveSheet.svelte');
+        const hexes = (src, rule) => { const m = src.match(rule); assert.ok(m, `${rule} finds nothing`); return m[0].slice(m[0].indexOf('background:')).split(';')[0].match(/#[0-9a-f]{6}/g); };
+        const grounds = [...hexes(css, /\.archive-px \.felt \{[^}]*\}/), ...hexes(css, /\.archive-classic \.felt \{[^}]*\}/)];
+        assert.equal(grounds.length, 3);
+        const [star, off] = css.match(/\n    \.grade \{[^}]*color: (#\w{6});[^}]*--off: (#\w{6});/).slice(1);
+        const [plate, words] = css.match(/\.archive \.miss \.plate \{ background: (#\w{6}); color: (#\w{6}); \}/).slice(1);
+        for (const ground of grounds) {
+            assert.ok(light(ground) >= 45, `the lining ${ground} is dark again`);
+            assert.ok(against(star, ground) >= 3, `the stars sink into ${ground}`);
+            assert.ok(against(off, ground) >= 1.9, `nobody sees on ${ground} that a star is missing`);
+            assert.ok(sheet.includes(ground), `the sheet lays the achievement on something else than ${ground}`);
+        }
+        assert.ok(against(words, plate) >= 4.5, 'the name of what is still missing cannot be read');
+        // The trophies' shelf wears the same petrol: most of them are gold, and
+        // on dark gold they went under. So does the sheet beside it. It is the
+        // hue that tells them apart, dark gold is no darker than petrol.
+        const shelf = [...css.matchAll(/\.unit\.trophies \{ --wall: ([^;]+);/g)].map(m => m[1].match(/#[0-9a-f]{6}/g));
+        const lying = ['px', 'classic'].map(look => hexes(srcOf('src/components/Sheet.svelte'), new RegExp(`\\.sheet-${look} :global\\(:where\\(\\.show\\.trophy\\)\\) \\{[^}]*\\}`)));
+        assert.equal(shelf.length, 2);
+        for (const wall of [...shelf, ...lying]) {
+            assert.ok(light(wall[0]) >= 45, `the trophies stand before ${wall[0]}, which is dark again`);
+            for (const col of wall) assert.ok(parseInt(col.slice(5), 16) - parseInt(col.slice(1, 3), 16) >= 60, `a golden trophy sinks into ${col}`);
+        }
+        assert.match(srcOf('src/components/ItemFacts.svelte'), /\{ trophy: item\.quest \}/);
+        // the one that is picked is dark, and its missing stars are lighter there
+        const picked = hexes(css, /\.felt \.picked \{[^}]*\}/)[0], there = css.match(/\.felt \.picked \.grade \{ --off: (#\w{6})/)[1];
+        assert.ok(against(star, picked) >= 3 && against(there, picked) >= 1.9);
+        // and a star takes that colour
+        assert.match(srcOf('src/components/archive/Stars.svelte'), /\.off \{ background: var\(--off,/);
+    });
 }
 
 console.log(`\n${passed} checks passed.`);

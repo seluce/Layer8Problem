@@ -48,12 +48,12 @@
         <header><p class="kick">{tf('archive.exhibit', { no: String(find.no).padStart(2, '0') })}</p><h3>{find.have ? label(find.item.name) : t('item.notFound')}</h3></header>
         {#if find.have}<ItemFacts item={find.item} />
         {:else}
-            <div class={['show item-ground', { gold: find.item.quest }]}><span class="icon none">?</span></div>
+            <div class={['show item-ground', { trophy: find.item.quest }]}><span class="icon none">?</span></div>
             <p class="flavor">{t(find.item.quest ? 'archive.reserved.trophy' : 'archive.reserved.gear')}</p>
         {/if}
     {:else if badge}
         <header><p class="kick">{tf('archive.nth', { no: badge.no, all: badges.length })}</p><h3>{label(badge.ach.title)}</h3></header>
-        <div class={['show velvet', { off: !badge.have }]}>{@render print(badge.ach, badge.ach.icon)}</div>
+        <div class={['show lined', { off: !badge.have }]}>{@render print(badge.ach, badge.ach.icon)}</div>
         {#if badge.have}
             <p>{badge.ach.desc}</p>
             <section><h4 class="graded"><Stars n={badge.grade} all={badge.of} />{t(`archive.badge.${grade}`)}</h4><p>{nextStar}</p></section>
@@ -81,7 +81,9 @@
     .graded { display: flex; align-items: center; gap: 0.75rem; }
     .graded :global(.stars) { color: #c08a10; font-size: 1.5rem; }
 
-    .show.velvet { background: radial-gradient(#74293b, #4d1724); }
+    /* what the achievement lies on in its case (ArchiveView.svelte) */
+    .show.lined { background: radial-gradient(#318a9e, #2b7c8f); }
+    :global(.sheet-px) .show.lined { background: var(--weave) #2f8699; }
     .show.off img { filter: grayscale(1); opacity: 0.7; }
     .show.face { background: #38506f; overflow: hidden; }
     .show.face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }

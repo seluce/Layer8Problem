@@ -134,7 +134,7 @@
 <style>
     /* One layout for both looks; what differs is which edge things have. */
     .team {
-        --ink: #14141f; --shade: rgb(40 22 10 / 0.45);
+        --ink: #14141f; --shade: rgb(146 88 40 / 0.5);
         display: grid; grid-template-columns: minmax(0, 1fr) 26.5rem; gap: 1.5rem; width: min(88rem, 100%); height: min(50rem, 100dvh - 3rem); min-height: 0;
     }
     .board { position: relative; min-width: 0; min-height: 0; }
@@ -167,9 +167,9 @@
     .team-px .photo.good::before { background: #2f9d55; box-shadow: 0 0 0 3px var(--ink), inset -4px -4px 0 0 #1b6535, inset 3px 3px 0 0 #8fe0a4; }
     .team-px .photo.foe::before { background: #d8352f; box-shadow: 0 0 0 3px var(--ink), inset -4px -4px 0 0 #8e1d19, inset 3px 3px 0 0 #ff8a7a; }
 
-    .team-classic .photo { border-radius: 2px; box-shadow: 0 1px 2px rgb(30 16 6 / 0.5), 4px 8px 16px rgb(30 16 6 / 0.5); transition: scale 160ms ease-out, box-shadow 160ms ease-out; }
-    .team-classic .photo:is(:hover, :focus-visible) { scale: 1.04; box-shadow: 0 0 0 2px #fde68a, 6px 12px 22px rgb(30 16 6 / 0.55); }
-    .team-classic .photo.picked { box-shadow: 0 0 0 3px #fbbf24, 6px 12px 22px rgb(30 16 6 / 0.55); }
+    .team-classic .photo { border-radius: 2px; box-shadow: 0 1px 2px rgb(110 52 16 / 0.5), 4px 8px 16px rgb(124 60 20 / 0.48); transition: scale 160ms ease-out, box-shadow 160ms ease-out; }
+    .team-classic .photo:is(:hover, :focus-visible) { scale: 1.04; box-shadow: 0 0 0 2px #fff2c4, 6px 12px 22px rgb(124 60 20 / 0.52); }
+    .team-classic .photo.picked { box-shadow: 0 0 0 3px #ffd166, 0 0 0 5px #2f3b63, 6px 12px 22px rgb(124 60 20 / 0.52); }
     .team-classic .photo::before { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #cfc7b0 45%, #8f8770); box-shadow: 1px 3px 4px rgb(30 16 6 / 0.55); }
     .team-classic .photo.good::before { background: radial-gradient(circle at 35% 30%, #b6f0c5, #2f9d55 45%, #14532d); }
     .team-classic .photo.foe::before { background: radial-gradient(circle at 35% 30%, #ffc2ba, #d8352f 45%, #7f1d1d); }
@@ -185,12 +185,12 @@
     .today.down { background: #7f1d1d; color: #fee2e2; }
     .medal { position: absolute; right: calc(var(--u) * 1); bottom: calc(var(--u) * 5.6); width: calc(var(--u) * 7); height: calc(var(--u) * 7); object-fit: contain; }
 
-    .note { position: absolute; z-index: 3; padding: calc(var(--u) * 1.9) calc(var(--u) * 2.4) calc(var(--u) * 1); font: 400 max(0.6875rem, calc(var(--u) * 4.6))/1.04 Kalam, cursive; text-align: left; white-space: pre-line; width: max-content; box-shadow: 3px 4px 0 rgb(40 22 10 / 0.4); }
+    .note { position: absolute; z-index: 3; padding: calc(var(--u) * 1.9) calc(var(--u) * 2.4) calc(var(--u) * 1); font: 400 max(0.6875rem, calc(var(--u) * 4.6))/1.04 Kalam, cursive; text-align: left; white-space: pre-line; width: max-content; box-shadow: 0 0 0 3px var(--ink), 5px 6px 0 3px var(--shade); }
     .owed { right: calc(var(--u) * -11.5); top: calc(var(--u) * 9.5); rotate: 5deg; background: #f6e27a; color: #3b3320; }
     .bill { right: calc(var(--u) * -10); top: calc(var(--u) * 10.5); rotate: 4deg; background: #b92622; color: #fff; }
     .note.right { right: auto; left: calc(var(--u) * -9); rotate: -4deg; }
-    .scrap { z-index: 0; background: #e9e2cf; color: #4a3f36; }
-    .team-classic .note { box-shadow: 2px 5px 9px rgb(30 16 6 / 0.45); }
+    .scrap { z-index: 0; background: #f4eddb; color: #4a3f36; }
+    .team-classic .note { box-shadow: 2px 5px 9px rgb(124 60 20 / 0.45); }
     .stamp { position: absolute; left: 50%; top: 42%; translate: -50% -50%; rotate: -12deg; z-index: 3; padding: calc(var(--u) * 0.9) calc(var(--u) * 1.8); border: max(2px, calc(var(--u) * 0.8)) solid #b91c1c; background: rgb(244 239 226 / 0.86); color: #b91c1c; font-weight: 800; letter-spacing: 0.06em; line-height: 1; font-size: max(0.625rem, calc(var(--u) * 3.4)); }
 
     @media (max-width: 1024px) {

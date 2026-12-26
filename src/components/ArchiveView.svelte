@@ -26,6 +26,7 @@
     import { label } from './archive/names.js';
     import { leafTo } from './leafing.js';
     import Stars from './archive/Stars.svelte';
+    import { WEAVE, GRAIN } from './archive/lining.js';
     import TimeCard from './archive/TimeCard.svelte';
     import ArchiveSheet from './archive/ArchiveSheet.svelte';
 
@@ -120,14 +121,14 @@
 {/snippet}
 
 {#snippet shelf(list, columns, name)}
-    <section class={['unit', { gold: list[0]?.item.quest }]} style="--rows: {Math.ceil(list.length / columns)}; --columns: {columns}">
+    <section class={['unit', { trophies: list[0]?.item.quest }]} style="--rows: {Math.ceil(list.length / columns)}; --columns: {columns}">
         <h3 class="dymo">{tf(name, { n: have(list), all: list.length })}</h3>
         <div class="shelf">{#each list as e (e.id)}{@render slot(e)}{/each}</div>
     </section>
 {/snippet}
 
 {#if game.archiveOpen}
-    <div class={['archive', game.stageLive ? 'archive-px' : 'archive-classic']}>
+    <div class={['archive', game.stageLive ? 'archive-px' : 'archive-classic']} style:--weave={WEAVE} style:--grain={GRAIN}>
         <div class="left">
             <div class="tabs">
                 {#each TABS as x (x.key)}
@@ -204,9 +205,9 @@
         background: linear-gradient(to top, #2c3347 var(--under), #8b96ae 0 calc(var(--under) + var(--board)), var(--wall)) 0 0 / 100% calc(100% / var(--rows));
     }
     .unit { --wall: #5f6c86 0, #4a556e; }
-    .unit.gold { --wall: #a27f3a 0, #6d5426; }
+    .unit.trophies { --wall: #3189a0 0, #246b7d; }
     .archive-px .unit { --wall: #5f6c86 0 45%, #525e77 0 calc(100% - 16px), #48536c 0; }
-    .archive-px .unit.gold { --wall: #957537 0 45%, #7b6130 0 calc(100% - 16px), #5f4a22 0; }
+    .archive-px .unit.trophies { --wall: #2f8699 0 45%, #2a788a 0 calc(100% - 16px), #226676 0; }
     .archive-px .shelf {
         box-shadow: 0 0 0 4px var(--ink);
         background-image: linear-gradient(to top, var(--ink) 4px, #2c3347 0 calc(var(--under) - 4px), var(--ink) 0 var(--under), #6d7791 0 calc(var(--under) + 4px), #9aa5bd 0 calc(var(--under) + var(--board) - 4px), #cdd5e4 0 calc(var(--under) + var(--board)), var(--ink) 0 calc(var(--under) + var(--board) + 4px), var(--wall));
@@ -239,24 +240,31 @@
     .archive-px .shelf .slot:is(.picked, :focus-visible) .label { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px #ffd166; }
     .archive-classic .shelf .slot:is(.picked, :focus-visible) .label { box-shadow: 0 0 0 3px #ffd166; }
 
-    /* The case of badges: wood, felt and brass. */
-    .archive-px .case.wood { background: #6b4428; box-shadow: 0 0 0 4px var(--ink), inset 0 4px 0 0 #a5744a, inset 4px 0 0 0 #875a34, inset -4px -4px 0 0 #432a18; }
-    .archive-classic .case.wood { background: linear-gradient(135deg, #8a5a35, #5c3820); }
+    /* The case of badges: honey, petrol and brass, the colleagues' board the
+       other way round (team/board.js). Dark wood and bordeaux felt were the
+       trophy cabinet of an old game. Petrol, because the badges have hardly
+       any: on a clear red the red ones went under. */
+    .archive-px .case.wood { background: var(--grain) 0 4px repeat-x, var(--grain) 180px calc(100% - 4px) repeat-x, #dfa559; box-shadow: 0 0 0 4px var(--ink), inset 0 4px 0 0 #f8d593, inset 4px 0 0 0 #ebb96c, inset -4px -4px 0 0 #b07636; }
+    .archive-classic .case.wood { background: linear-gradient(135deg, #edbb72, #d59a53); box-shadow: 0 22px 50px rgb(0 0 0 / 0.65), inset 0 1px 0 rgb(255 240 208 / 0.7); }
     .case.wood::before, .case.wood::after { display: none; }
     .felt { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 4px; padding: calc(var(--c) * 8); }
-    .archive-px .felt { background: #5b1f2e; box-shadow: 0 0 0 4px var(--ink), inset 0 8px 0 0 #401421; }
-    .archive-classic .felt { background: radial-gradient(#74293b, #481522); border-radius: 4px; box-shadow: inset 0 6px 22px rgb(0 0 0 / 0.6); }
+    .archive-px .felt { background: var(--weave) #2f8699; box-shadow: 0 0 0 4px var(--ink), inset 0 8px 0 0 #226676; }
+    .archive-classic .felt { background: radial-gradient(#318a9e, #2b7c8f); border-radius: 4px; box-shadow: inset 0 4px 14px rgb(8 40 58 / 0.5); }
     .felt .slot { justify-content: center; gap: calc(var(--c) * 5); }
     .felt .thing { width: calc(var(--c) * 96); height: calc(var(--c) * 96); }
     .felt .miss .thing { filter: grayscale(1); opacity: 0.6; }
     .plate { flex: none; display: flex; align-items: center; justify-content: center; width: 100%; max-width: calc(max(0.6875rem, var(--c) * 12) * 9); min-height: 2.6em; padding: 0 0.1875rem; background: #d8b45c; color: #3a2412; font-weight: 800; font-size: max(0.6875rem, calc(var(--c) * 12)); line-height: 1.12; letter-spacing: -0.02em; overflow-wrap: anywhere; }
     .archive-px .plate { box-shadow: 0 0 0 2px var(--ink), inset 0 2px 0 0 #f0d78c, inset 0 -2px 0 0 #a27d35; }
     .archive-classic .plate { border-radius: 3px; background: linear-gradient(#ecd18a, #b88f3f); box-shadow: 0 1px 4px rgb(0 0 0 / 0.5); }
-    .archive .miss .plate { background: #7d4351; color: #f6dfe3; }
+    .archive .miss .plate { background: #1b5567; color: #deeef2; }
     .archive-px .miss .plate { box-shadow: 0 0 0 2px var(--ink); }
-    .grade { flex: none; display: flex; height: 1em; color: #ffd166; font-size: max(0.75rem, calc(var(--c) * 16)); line-height: 1; }
+    .archive-classic .miss .plate { box-shadow: 0 0 0 1px #123f4d, 0 1px 3px rgb(8 40 58 / 0.5); }
+    .grade { flex: none; display: flex; height: 1em; color: #ffe08a; font-size: max(0.75rem, calc(var(--c) * 16)); line-height: 1; --off: #14485a; }
+    .archive-px .grade { filter: drop-shadow(0 2px 0 #1b5a69); }
+    .archive-classic .grade { filter: drop-shadow(0 1px 1px rgb(8 40 58 / 0.6)); }
     .felt .slot:is(:hover, :focus-visible) .thing { scale: 1.07; }
-    .felt .picked { background: rgb(255 233 168 / 0.18); }
+    .felt .picked { background: #2f3b63; }
+    .felt .picked .grade { --off: #6d7cab; }
     .archive-px .felt .slot:is(.picked, :focus-visible) { box-shadow: 0 0 0 4px #ffd166; }
     .archive-classic .felt .slot:is(.picked, :focus-visible) { border-radius: 5px; box-shadow: 0 0 0 2px #ffd166; }
 
@@ -279,7 +287,7 @@
         .shelf { --row: calc(var(--c) * 160); grid-template-columns: repeat(auto-fill, minmax(4.625rem, 1fr)); grid-auto-rows: var(--row); height: auto; background-size: 100% var(--row); }
         .dymo { position: static; translate: none; width: max-content; margin-bottom: 0.375rem; }
         .unit + .unit { margin-top: 0.5rem; }
-        .gold .shelf { grid-template-columns: repeat(auto-fill, minmax(max(4.625rem, 26%), 1fr)); }
+        .trophies .shelf { grid-template-columns: repeat(auto-fill, minmax(max(4.625rem, 26%), 1fr)); }
         .felt { grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); grid-auto-rows: auto; gap: 0.625rem 0.25rem; }
         .cards { --c: 0.05rem; grid-template-columns: 1fr; gap: 0.75rem; padding: 0; }
         .side { display: none; }
@@ -290,7 +298,7 @@
         .side.flat { margin-top: 0.75rem; }
     }
     /* nine trophies: three boards of three, or one */
-    @media (min-width: 640px) and (max-width: 1024px) { .gold .shelf { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); } }
+    @media (min-width: 640px) and (max-width: 1024px) { .trophies .shelf { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); } }
     @keyframes lift { from { translate: 0 100%; } }
     @media (prefers-reduced-motion: reduce) { .side.lifted { animation: none; } }
 </style>

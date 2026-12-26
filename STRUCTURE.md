@@ -602,8 +602,11 @@ holes: hours, numbers and items stand under the text as `facts`.
 **The team window is a cork board** (`TeamView.svelte`): seven photographs, a
 thread to Müller each, green or red, more of them the further it goes, and
 beside it the file of whoever is picked (`team/TeamFile.svelte`). `team/board.js`
-draws wood, cork and threads on a canvas, in squares in the pixel look and in
-round strokes in the classic one; both take their places from `AT`.
+draws frame, cork and threads on a canvas, in squares in the pixel look and in
+round strokes in the classic one; both take their places from `AT`. Its colours
+(`CORK`, `FRAME`, `YARN`) are honey and petrol, and the case of the achievements
+(`ArchiveView.svelte`, `archive/lining.js`) has the same two the other way round.
+The trophies' shelf in the rack is petrol too.
 
 **What exists in the office looks like it, what belongs to the game is a plain
 window.** The noticeboard (`BoardView.svelte`) hangs on the same drawing without

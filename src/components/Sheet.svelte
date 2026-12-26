@@ -39,7 +39,9 @@
     .sheet-px :global(:where(.show)) { box-shadow: 0 0 0 4px #14141f; }
     .sheet-classic :global(:where(.show)) { margin: 0; border-radius: 6px; }
     .sheet :global(:where(.show img)) { height: 88%; width: 88%; object-fit: contain; }
-    .sheet :global(:where(.show.gold)) { background: linear-gradient(#a27f3a, #6d5426); }
+    /* a trophy lies on the petrol of its shelf (ArchiveView.svelte): on gold the golden ones went under */
+    .sheet-px :global(:where(.show.trophy)) { background: linear-gradient(#2f8699 0 50%, #2a788a 0); }
+    .sheet-classic :global(:where(.show.trophy)) { background: radial-gradient(#318a9e, #2b7c8f); }
     .sheet :global(:where(.icon)) { font-size: 5rem; line-height: 1; }
 
     .shut { position: absolute; right: 0.75rem; top: 0.75rem; z-index: 1; width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; color: #5f5560; font-size: 1.125rem; line-height: 1; }

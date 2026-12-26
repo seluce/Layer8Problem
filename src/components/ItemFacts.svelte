@@ -19,7 +19,7 @@
     const kind = $derived(item.passive ? null : t(`item.kind.${item.quest ? 'trophy' : item.keep ? 'reusable' : 'consumed'}`));
 </script>
 
-<div class={['show item-ground', { gold: item.quest }]}>
+<div class={['show item-ground', { trophy: item.quest }]}>
     {#if item.img && broken !== item.img}<img src={item.img} alt="" loading="eager" decoding="async" onerror={() => (broken = item.img)}>{:else}<span class="icon">{item.icon}</span>{/if}
 </div>
 <p class="flavor">{item.flavor ?? t('item.noInfo')}</p>

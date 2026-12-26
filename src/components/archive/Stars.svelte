@@ -10,5 +10,7 @@
 <style>
     .stars { display: inline-flex; gap: 0.125em; }
     i { width: 1em; height: 1em; background: currentColor; clip-path: polygon(50% 0, 63% 34%, 100% 37%, 71% 60%, 81% 97%, 50% 76%, 19% 97%, 29% 60%, 0 37%, 37% 34%); }
-    .off { opacity: 0.28; }
+    /* The star still missing is the text's own colour, faint - or, on a ground
+       where that vanishes, the colour the surroundings give it. */
+    .off { background: var(--off, color-mix(in srgb, currentColor 28%, transparent)); }
 </style>
