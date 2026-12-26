@@ -750,18 +750,80 @@ await ok('A curve point carries the ticket pile', () => {
     assert.match(chart, /points\.some\(p => p\.tk !== undefined\)/,
                  'the chart no longer asks whether the tickets were recorded');
 
-    // Four lines, four patterns: three curves told apart by colour alone are
-    // three curves for anyone who cannot tell those colours apart.
-    const dashes = [...chart.matchAll(/dash: '([^']+)'/g)].map(m => m[1]);
-    assert.equal(dashes.length, 4, `expected four dash patterns, found ${dashes.length}`);
-    assert.equal(new Set(dashes).size, 4, `two lines share a pattern: ${dashes.join(' | ')}`);
-    assert.match(chart, /stroke-dasharray=\{s\.dash\}/, 'the lines no longer carry their pattern');
-    assert.match(chart, /stroke-dasharray=\{TICKETS\.dash\}/, 'the ticket line lost its pattern');
-    // The legend has to show the same patterns, or it is the one place that
-    // still says colour only.
-    const legend = chart.slice(chart.indexOf('<div class="legend"'), chart.indexOf('<style>'));
-    assert.match(legend, /stroke-dasharray=\{s\.dash\}/, 'the legend shows colour swatches again');
+    // A lane for each, with its name beside it (8.1): four lines in one frame
+    // were told apart by colour and dashes, and on a busy day by neither.
+    const stats = chart.slice(chart.indexOf('const STATS = ['), chart.indexOf('];', chart.indexOf('const STATS = [')));
+    assert.deepEqual([...stats.matchAll(/key: '(\w+)'/g)].map(m => m[1]), ['l', 'a', 'b', 'tk']);
+    assert.match(stats, /key: 'tk'[^\n]*max: TICKET_MAX[^\n]*steps: true/, 'the pile is drawn on the scale of a hundred, or as a slope');
+    assert.match(chart, /lanes = \$derived\(hasTickets \? STATS : STATS\.filter\(s => s\.key !== 'tk'\)\)/, 'a day without recorded tickets shows an empty lane');
+    assert.match(chart, /class="who"[^\n]*\{t\(s\.label\)\}/, 'a lane no longer says what it is');
 });
+
+await ok('Point at an hour of the day curve: the figures of that moment, and what happened', async () => {
+    const { dayPoints, pointNear, logLineOf } = await import('../src/components/day-curve.js');
+    // Several points stand in one minute - a result and the warning it brought.
+    // From the left it is the first of them, past the line the last.
+    const day = [{ m: 480 }, { m: 510 }, { m: 640, a: 100 }, { m: 640, a: 50 }, { m: 700 }];
+    assert.deepEqual([0, 494, 496, 600, 639, 640, 660, 999].map(m => pointNear(day, m)), [0, 0, 1, 2, 2, 3, 3, 4], 'it stops between two decisions, or one end of a jump is out of reach');
+
+    // The day ends where the card says it does, also after a last call.
+    const at1620 = [{ m: 980, l: 1, a: 2, b: 3, tk: 4 }], closing = { fl: 1, al: 2.4, cr: 3 };
+    assert.equal(dayPoints(at1620, { time: 980, tickets: 4, ...closing }), at1620, 'a day that ended on its last decision gets a second end');
+    assert.deepEqual(dayPoints(at1620, { time: 995, tickets: 5, ...closing }).at(-1), { m: 995, l: 1, a: 2, b: 3, tk: 5 });
+    assert.equal('tk' in dayPoints([{ m: 980, l: 1 }], { time: 995, tickets: 5, ...closing }).at(-1), false, 'an old day gets one ticket figure at its end');
+    assert.equal(dayPoints(at1620, { time: 700, tickets: 5, ...closing }), at1620, 'the curve runs backwards');
+    assert.deepEqual(dayPoints(undefined, state), []);
+
+    // Which line belongs to a point is written down, not guessed from the
+    // minute: a mail's line comes after its minutes have passed, and an item,
+    // a favour and a warning stand in the minute of the answer before them.
+    resetState();
+    await ensure('items');
+    const real = { log: engine.log, timeout: globalThis.setTimeout }, later = [];
+    const told = () => state.statHistory.map((_, i) => logLineOf(state.logEntries, i));
+    const act = (what, does) => {
+        const before = state.statHistory.length;
+        does();
+        assert.equal(state.statHistory.length, before + 1, `${what} left no point`);
+        while (later.length) later.shift()();
+        return told().at(-1);
+    };
+    try {
+        engine.log = ui.log; state.narrationEnabled = false;
+        globalThis.setTimeout = (fn, ms) => { if (ms === 500) later.push(fn); return 0; };
+        state.logEntries = []; state.lastLogMsg = null;
+        assert.equal(act('the morning', () => engine.triggerMorningMood('aggro')), DB.moods.find(m => m.id === state.lastMoodId).text);
+        assert.equal(act('an answer', () => engine.resolveTerminal({ r: 'x', m: 10, a: 5, rep: { kevin: -5 } }, 'coffee')), 'x', 'a badge or a remark speaks over the result');
+        state.isEmailOpen = true; state.emailOutcome = null; state.email = { id: 'probe', opts: [] };
+        assert.match(act('a mail', () => engine.resolveEmail({ t: 'y', r: 'the reply', m: 7, a: 4 }, false)), /the reply/, 'a mail that took its time is not found any more');
+        state.isEmailOpen = true; state.emailOutcome = null; state.email = { id: 'probe2', opts: [] };
+        assert.match(act('a letter that ran out', () => engine.resolveEmail(null, true)), /10|Radar|radar/);
+        const item = Object.keys(DB.items).find(id => DB.items[id].use?.a && !DB.items[id].use.cooldown);
+        engine.grantItem(item); state.pendingItem = item;
+        assert.equal(act('an item', () => engine.confirmUseItem()), DB.items[item].use.log);
+        for (const [kind, does] of [['rage', () => engine.openRageValve()], ['chef', () => engine.issueChefWarning()]])
+            assert.ok(DB.special.valveTexts[kind].includes(act(kind, does)), `the ${kind} valve moves a bar by half and the log is silent`);
+        // and none of them took another one's place
+        const all = told();
+        assert.equal(all[0], null, 'the start of the day has somebody else\'s line');
+        assert.equal(new Set(all.slice(1)).size, all.length - 1, 'two points tell the same');
+    } finally { engine.log = real.log; globalThis.setTimeout = real.timeout; engine.clearDayTimers(); }
+    // The chat and the favours write theirs the same way.
+    const src = (file) => readFileSync(new URL(`../src/engine/${file}`, import.meta.url), 'utf-8');
+    assert.match(src('engine_events.js'), /path: \['results', nextId, 'txt'\] \} \} \} \}, '', true\);/, 'the outcome of a chat is not tied to its point');
+    assert.match(src('engine_favours.js'), /this\.recordStatPoint\(\);\n\s*this\.log\(text, 'text-yellow-300', true\);/);
+    assert.match(src('engine_favours.js'), /this\.recordStatPoint\(\);\n\s*said\.forEach\([^\n]*, !i\)\);/);
+
+    // The four figures come from one point, whatever the day looks like, and
+    // the line is reached without a mouse.
+    const chart = readFileSync(new URL('../src/components/DayChart.svelte', import.meta.url), 'utf-8');
+    assert.match(chart, /here = \$derived\(points\[cursor \?\? last\]\)/);
+    assert.match(chart, /<b>\{figure\(here, s\)\}<\/b>/, 'the column no longer shows the moment pointed at');
+    assert.match(chart, /role="slider" tabindex="0"[\s\S]{0,260}aria-valuetext=\{spoken\}/);
+    assert.match(chart, /ArrowLeft: from - 1, ArrowRight: from \+ 1, Home: 0, End: last/);
+    assert.match(chart, /touch-action: pan-y/, 'a finger on the curve no longer scrolls the page');
+});
+
 await ok('The boot line of an old save names the running version', () => {
     resetState();
     // A save written under 5.0. init() writes the version line as the session's

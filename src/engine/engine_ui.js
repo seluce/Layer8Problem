@@ -650,8 +650,14 @@ export const ui = {
      * beside it. The line is resolved by whoever draws it, every time, which is
      * what lets it follow a switch. A string is still accepted and stored as
      * `msg`, which now means one thing only: this line has no identity to hold.
+     *
+     * `tells` marks the line that says what a point on the day's curve was: the
+     * outcome of a decision, never the badge or the lost item beside it. It
+     * takes the index of the point recorded last, so recordStatPoint() comes
+     * first. The minute cannot stand in for it - a mail, an item and a favour
+     * cost none, and a mail's line is written after its minutes have passed.
      */
-    log: function(spec, colorClass) {
+    log: function(spec, colorClass, tells = false) {
         const entry = (spec && typeof spec === 'object') ? { ...spec } : { msg: String(spec ?? '') };
 
         // Skip a line identical to the previous one - stops the log exploding
@@ -668,7 +674,8 @@ export const ui = {
             ...entry,
             id: this._logId = (this._logId || 0) + 1,
             time: formatClock(this.state.time),
-            color: colorClass || ''
+            color: colorClass || '',
+            ...(tells ? { point: (this.state.statHistory?.length ?? 0) - 1 } : {})
         });
 
         // Cap the backlog at LOG_MAX_ENTRIES - nobody scrolls back that far.

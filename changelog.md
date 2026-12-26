@@ -20,6 +20,8 @@ New pictures:
 * The archive is an evidence room now: finds on a rack, achievements in a case, your record on time cards. Every piece has its name, stars show how hard an achievement was, and what is new since your last visit is marked.
 * Your inventory is an open backpack, with the trophies in the net at the front. Beside it lies a sheet on the item you picked: what it does, what it costs you, and whether it is ready.
 * The day ends with your time card, stamped with how it went, and your diary beside it. Day curve and log are one tab away, and a week shows all five days at a glance.
+* The day curve gives every figure a lane of its own. Point at an hour, with the mouse, a finger or the arrow keys, and you see all four figures of that moment, what changed, and what happened.
+* The log now also records the morning, the written warning and the moment you lose your temper.
 * The noticeboard hangs on the same cork as the colleagues, and handwritten notes are written by hand.
 * Notebook, chronicle and vending machine have their own drawing in the pixel look.
 * The employee of the month has a photograph on the intranet, if there is one.

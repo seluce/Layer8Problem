@@ -236,7 +236,7 @@ export const favour = {
         if (a) this.showFloatingText('val-al', a);
         if (b) this.showFloatingText('val-cr', b);
         this.recordStatPoint();
-        this.log(text, 'text-yellow-300');
+        this.log(text, 'text-yellow-300', true);
         // the scene in the house: this one's, or the account somebody settles
         const { pal, hook, friend, tell = 0 } = turn ?? {};
         this.stageFavour?.(...(scene ?? [kind, id, { pal, tell, key: pal ? 'duo' : hook ? 'hook' : friend ? 'free' : null, cross: turn && !pal ? RIVAL[id] : null }]));
@@ -334,9 +334,9 @@ export const favour = {
         for (const [stat, back] of [['al', r.undo.a], ['cr', r.undo.b]]) if (back) { this.addStat(stat, -back); this.showFloatingText(`val-${stat}`, -back); }
         if (turn.hook) s.excusesLeft = Math.max(0, s.excusesLeft - turn.hook.excuses);
         const said = [this.favourText('elster', turn), ...this.favourMore('elster', turn)];
-        said.forEach((line, i) => this.log(line, i && turn.hook ? 'text-orange-400' : 'text-yellow-300'));
-        if (!turn.pal) moves.push(this.vexRival('elster'));
         this.recordStatPoint();
+        said.forEach((line, i) => this.log(line, i && turn.hook ? 'text-orange-400' : 'text-yellow-300', !i));
+        if (!turn.pal) moves.push(this.vexRival('elster'));
         this.stageFavour?.('help', 'elster', { pal: turn.pal, tell: turn.tell, hook: !!turn.hook, cross: turn.pal ? null : RIVAL.elster });
         s.terminal.result = { ...r, voided: true, more: said, moves: [...(r.moves ?? []), ...moves] };
         this.playAudio('impact');

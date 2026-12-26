@@ -788,6 +788,10 @@ export const en = {
     // A day recorded before 6.4 carries no ticket counts, so the picture has
     // three lines and the label must not announce a fourth.
     'chart.aria.noTickets':        'Laziness, Aggro and Boss Radar over the workday',
+    'chart.begin':                 'The day begins.',
+    'chart.end':                   'The end of the day.',
+    'chart.silent':                'The log has nothing on this.',
+    'chart.hint':                  'Point at an hour: the column on the right shows every figure at that moment, and this line what went on.',
     'chart.tooFew':                'Too few decisions to draw a curve.',
 
     'diary.header':                'Diary — {day}',

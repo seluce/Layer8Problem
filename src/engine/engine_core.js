@@ -2008,7 +2008,9 @@ export const core = {
         this.recordStatPoint();
 
         const texts = DB.special.valveTexts.rage;
-        const line = texts[Math.floor(Math.random() * texts.length)];
+        const drawn = Math.floor(Math.random() * texts.length);
+        const line = texts[drawn];
+        this.log({ ref: { p: 'special', path: ['valveTexts', 'rage', drawn] } }, 'text-orange-400 font-bold', true);
         let warningText = tf('valve.rage', { text: line, value: resetTo });
         if (this.difficultyTier() === 3) warningText += ' ' + t('valve.rage.hard');
 
@@ -2034,7 +2036,9 @@ export const core = {
         this.recordStatPoint();
 
         const texts = DB.special.valveTexts.chef;
-        const line = texts[Math.floor(Math.random() * texts.length)];
+        const drawn = Math.floor(Math.random() * texts.length);
+        const line = texts[drawn];
+        this.log({ ref: { p: 'special', path: ['valveTexts', 'chef', drawn] } }, 'text-red-500 font-bold', true);
         let warningText = tf('valve.chef', { text: line, value: resetTo });
         if (this.difficultyTier() === 3) warningText += ' ' + t('valve.chef.hard');
 

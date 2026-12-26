@@ -742,10 +742,10 @@ export const events = {
                 const rRef = optRef('r');
                 if (opt.ignoreEmail) {
                     setTimeout(() => this.log(rRef ?? { msg: String(opt.r) },
-                                              "text-slate-400 italic"), 500);
+                                              "text-slate-400 italic", true), 500);
                 } else {
                     setTimeout(() => this.log({ k: 'log.email.reply', v: { text: rRef ?? opt.r } },
-                                              "text-slate-400 italic"), 500);
+                                              "text-slate-400 italic", true), 500);
                 }
             }
 
@@ -768,7 +768,8 @@ export const events = {
             this.state.emailTimer = setTimeout(() => this.closeEmail(true), this.EMAIL_EXPIRED_MS);
         }
 
-        if (message) this.log(message, color);
+        // What the answer led to speaks for the mail, where it led to anything.
+        if (message) this.log(message, color, !opt?.r);
         // updateUI runs checkEndConditions. An ending the answer caused waits
         // for closeEmail(): finished here, it closed the window over the
         // outcome before anybody had read it.
@@ -1748,7 +1749,7 @@ export const events = {
         // --- ITEM LOGIC: LOOT ---
         this.grantItem(loot);
         
-        this.log(recipe ?? { msg: String(res ?? '') });
+        this.log(recipe ?? { msg: String(res ?? '') }, '', true);
         if (doorFound) this.log(doorFound, "text-sky-400");
         const saves = `${this.state.rageWarningReceived}${this.state.chefWarningReceived}`;
         this.updateUI();
@@ -2074,6 +2075,7 @@ export const events = {
         // The morning sets starting values (anger, radar, oversleeping);
         // without its own point the curve would wrongly begin at zero.
         this.recordStatPoint();
+        this.log({ ref: { i: mood.id, path: ['text'] } }, 'text-slate-400 italic', true);
 
         // Week mode: carried baggage plus a bad morning can end the run
         // before the first click. Failing here, immediately and legibly,
@@ -2416,7 +2418,7 @@ export const events = {
                 this.state.phoneReadTimer = setTimeout(() => {
                     this.closePhone();
                     this.log({ k: 'log.phone',
-                               v: { text: { ref: { i: ev.id, path: ['results', nextId, 'txt'] } } } });
+                               v: { text: { ref: { i: ev.id, path: ['results', nextId, 'txt'] } } } }, '', true);
                     // The authored cost, through the shared clock (boundary
                     // tickets included). Every phone result used to charge a
                     // flat 15 minutes whatever the data said - m:2 and m:20

@@ -138,12 +138,12 @@ export const inventory = {
                     this.showFloatingText('val-cr', use.b);
                 }
                 if (use.rep) this.applyReputation(use.rep);
-                this.log({ ref: { p: 'items', i: id, path: ['use', 'log'] } }, use.color);
                 // The day curve has to see this. An item can move three stats
                 // at once, and without a point the chart drew a straight line
                 // through the change - and the diary, which derives its peak
                 // from the same history, could call such a day calm.
                 this.recordStatPoint();
+                this.log({ ref: { p: 'items', i: id, path: ['use', 'log'] } }, use.color, true);
                 // and Müller uses it in the pixel look (stage/src/sim/items.js)
                 this.stageItem?.(id);
             }
