@@ -435,6 +435,9 @@ export function freshArchive() {
         // was opened. An entry counts as unread again once it has more than
         // that, so a later note re-flags an entry that was already seen.
         knowledgeRead: {},
+        // What of the finds and the achievements has been looked at, by id and
+        // grade: whatever is not in here wears a mark (engine/archive_news.js).
+        viewed: {},
         // The lore book's handwritten page and the career counters.
         chronicle: [],
         // The one evening, if it happened: { finale, day }. Its own field and

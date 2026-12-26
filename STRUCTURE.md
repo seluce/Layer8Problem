@@ -25,9 +25,9 @@ src/
   platform.js           platform interface, web version
   platform_steam.js     Steam bridge over window.desktopBridge, only under Electron
 
-  components/           64 Svelte components, 8 of them for the intranet
+  components/           67 Svelte components, 8 of them for the intranet
                         and 10 for the pixel look
-  engine/               39 modules; engine_state.svelte.js holds the state,
+  engine/               40 modules; engine_state.svelte.js holds the state,
                         engine_week.js the week mode, engine_hooks.js the
                         observer list the tutorial listens on,
                         engine_vending.js the machine on the third floor,
@@ -55,7 +55,8 @@ src/
                         favours.js the rules of the favours and the open
                         accounts, engine_favours.js the booking of them,
                         favour_view.js the faces at the displays,
-                        standing.js how a colleague stands with the player
+                        standing.js how a colleague stands with the player,
+                        archive_news.js what in the archive is new
   data/de/              27 data files, the German source
   data/en/              the same 27, in English
   i18n/                 language selection and interface strings
@@ -608,11 +609,26 @@ beside Müller's while he watches, Egon's stickers are on everything while he
 counts. The week's film names both in the credits and in the cast, the end
 screen in `EndFriends.svelte`.
 
+## The archive
+
+`ArchiveView.svelte` is an evidence room since 8.1: a rack with the finds, a
+case with the achievements, two time cards with the record, and beside them the
+sheet for whatever was picked (`components/archive/`). It is laid out in pixels
+of the drawing (`--c`), so the rack fits its window without scrolling; on a
+phone it scrolls and the sheet comes up from below.
+
+`archive.viewed` maps an id to the grade the player has looked at, and what
+`newsIn()` (`engine/archive_news.js`) finds above it wears a mark. A second star
+is news again. An archive from before 8.1 counts all it holds as looked at.
+
+A label is narrow, so a word of twelve letters or more needs its break in
+`components/archive/names.js`; the week suite names the one that has none.
+
 ## The leaderboards (Steam)
 
 Three Steam boards per mode, one per level, and an "All" tab that merges them
 in the game; the window switches between the day and the week like the
-archive does, and remembers the choice with it (`KEYS.statsTab`). One board
+worldwide statistics do, and remembers the choice with them (`KEYS.statsTab`). One board
 for everything would fill from the top with the easy level: `npm run
 sim:week` has a sensible player finishing 83 % of the rested weeks and 27 %
 of the hardest. `engine/leaderboard.js` is pure - score, detail values, the

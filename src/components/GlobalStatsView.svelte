@@ -5,9 +5,9 @@
   completed runs count on both sides — a run in progress says nothing about how
   it will end.
 
-  Two ledgers share this panel, exactly like the archive: single days and whole
-  weeks. The choice is remembered across both views (KEYS.statsTab), because a
-  player who lives in the week mode wants to see the week everywhere.
+  Two ledgers share this panel: single days and whole weeks. The choice is
+  remembered together with the leaderboard's (KEYS.statsTab), because a player
+  who lives in the week mode wants to see the week everywhere.
 
   The three bars show shares, not totals, because a player with twenty days
   cannot be compared to a global count in the millions. The white marker is

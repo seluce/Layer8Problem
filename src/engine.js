@@ -236,14 +236,15 @@ document.addEventListener('keydown', (event) => {
         const isVisible = (id) => engine.isOverlayOpen(id);
 
         // A. Nothing here can be dismissed with a key.
-        //    The three startup windows because the game has not begun yet, the
+        //    The startup windows because the game has not begun yet - but the
+        //    archive or the menu opened from one of them closes (8.1) -, the
         //    tutorial question because it is a question, and the mail because
         //    it is an open decision: it has no close button, and every option
         //    including deleting it counts. Escape must not become the way out.
         //    Once ANSWERED it is a window showing an outcome (7.1), and closes
         //    like one.
         if (isVisible('email-modal') && engine.state.emailOutcome) { engine.closeEmail(); return; }
-        if (engine.isStartupOverlayOpen() || isVisible('tut-ask-modal') || isVisible('email-modal')) return;
+        if (engine.STARTUP_OVERLAYS.includes(engine.topmostDialog()?.id) || isVisible('tut-ask-modal') || isVisible('email-modal')) return;
 
         // B. The lore book
         if (engine.state.loreOpen) {

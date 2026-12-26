@@ -72,7 +72,7 @@ and you lose the whole week.
       <br><sub><b>The company intranet.</b> Four days without an incident in the server room, and an upward trend detected. The open-ticket deviation has been reported to the division head; a reply is not provided for.</sub>
     </td>
     <td width="50%">
-      <img src="screenshots/team.webp" alt="The team view with seven colleagues and their reputation bars">
+      <img src="screenshots/team.webp" alt="The colleagues on a cork board, with threads for who likes whom and a file on each of them">
       <br><sub><b>Seven colleagues who remember.</b> Reputation runs from "hates you" to "accomplice", and it pays you back in both directions.</sub>
     </td>
   </tr>
@@ -82,7 +82,7 @@ and you lose the whole week.
       <br><sub><b>The notice board.</b> Eight notes out of thirty, redrawn every morning — among them a shredder going free to a good home, tear-off tabs included.</sub>
     </td>
     <td width="50%">
-      <img src="screenshots/archive.webp" alt="Career progress with found items, trophies and statistics">
+      <img src="screenshots/archive.webp" alt="The archive: a rack of exhibits with labels, and the sheet of the one that was picked">
       <br><sub><b>Career progress.</b> What you found, what you earned, and how often you walked out — kept across every working day.</sub>
     </td>
   </tr>

@@ -5,6 +5,7 @@ import { t, tf, tree } from '../i18n/i18n.svelte.js';
 import { DB, ensure, prefetchAll } from '../data.js';
 import { buildDiary } from './engine_diary.js';
 import { platform, applyPlatformVisibility } from '../platform.js';
+import { holdings, viewedOf } from './archive_news.js';
 import { mergeFavours } from './favours.js';
 import { freshDay, freshArchive, DAY_TIMERS, TUTORIAL_FIELDS, snapshotDay, formatClock } from './engine_state.svelte.js';
 import { PRESENCE_TYPES, PRESENCE_TOKEN } from './presence.js';
@@ -117,6 +118,11 @@ export const core = {
         const out = JSON.parse(JSON.stringify(local ?? {}));
         const c = cloud ?? {};
 
+        // Before the lists unite: a side from before 8.1 has looked at all of
+        // its own, and at nothing the other side brings.
+        out.viewed = { ...viewedOf(out) };
+        const viewed = viewedOf(c);
+
         for (const key of ['items', 'achievements', 'seenEvents', 'seenFlags', 'doors', 'pokedFloors', 'observed', 'favoursUsed']) {
             const list = Array.isArray(out[key]) ? out[key] : (out[key] = []);
             const seen = new Set(list.map(x => JSON.stringify(x)));
@@ -135,9 +141,9 @@ export const core = {
         // machine played last, which is what the pre-union overwrite got
         // right for exactly this pair.
         const FOLLOWS_LATEST = new Set(['streak', 'weekStreak']);
-        for (const key of ['stats', 'knowledgeRead', 'told']) {
+        for (const key of ['stats', 'knowledgeRead', 'told', 'viewed']) {
             const map = out[key] ?? (out[key] = {});
-            for (const [k, v] of Object.entries(c[key] ?? {})) {
+            for (const [k, v] of Object.entries((key === 'viewed' ? viewed : c[key]) ?? {})) {
                 if (key === 'stats' && FOLLOWS_LATEST.has(k)) map[k] = v;
                 else if (typeof v === 'number') map[k] = Math.max(map[k] ?? 0, v);
                 else if (!(k in map)) map[k] = v;
@@ -592,6 +598,7 @@ export const core = {
                     this.state.reputation[name] = val;
                 }
 
+                this.state.archive.viewed = { ...viewedOf({ ...this.state.archive, viewed: loadedArchive.viewed }) };
                 this.backfillDoors();
 
             } catch(e) { console.error("Savegame Error", e); }
@@ -918,6 +925,14 @@ export const core = {
         if (!this.state.archive.knowledgeRead) this.state.archive.knowledgeRead = {};
         if (this.state.archive.knowledgeRead[id] === count) return;
         this.state.archive.knowledgeRead[id] = count;
+        this.saveSystem();
+    },
+
+    /** The archive has shown these: they lose their mark, at the grade they have. */
+    markArchiveViewed: function(ids) {
+        if (!ids.length) return;
+        const grades = holdings(this.state.archive), viewed = this.state.archive.viewed ??= {};
+        for (const id of ids) if (grades[id]) viewed[id] = grades[id];
         this.saveSystem();
     },
 

@@ -859,6 +859,15 @@ await ok('Every overlay answers to Escape, or is a named exception', () => {
     const silent = overlays.filter(id =>
         !allowedOverlays.has(id) && !escChain.includes(`'${id}'`) && !start.includes(`'${id}'`));
     assert.deepEqual(silent, [], `Escape does not reach: ${silent.join(', ')}`);
+
+    // The start screen itself stays, what was opened from it closes: up to 8.0
+    // the archive and the menu ignored Escape there. Asked of the window on
+    // top, so every door of the start screen has to stand above it.
+    assert.match(escChain, /STARTUP_OVERLAYS\.includes\(engine\.topmostDialog\(\)\?\.id\)/);
+    const z = (id) => Number(html.match(new RegExp(`id="${id}"[^>]*?z-\\[?(\\d+)`))[1]);
+    const floor = Math.max(...[...start.matchAll(/[a-z-]+-modal/g)].map(m => z(m[0])));
+    for (const id of ['archive-modal', 'settings-modal', 'global-stats-modal', 'leaderboard-modal', 'save-export-modal', 'save-import-modal', 'report-modal'])
+        assert.ok(z(id) > floor, `${id} lies under the start screen, Escape stops at it`);
 });
 await ok('A window shown at page load does not take the keyboard', () => {
     // showOverlay() hands the keyboard to the window it opens - right for a
@@ -3505,7 +3514,7 @@ await ok('An answered mail shows its outcome, and moves on only when closed', as
     const confirm = keys.indexOf("document.querySelector('#email-modal button[data-continue]')");
     assert.ok(confirm > -1, 'the confirm key does not close an answered mail');
     assert.ok(confirm < keys.indexOf('// B: modals'), 'the confirm key presses a warning through the mail');
-    assert.match(keys, /if \(isVisible\('email-modal'\) && engine\.state\.emailOutcome\) \{ engine\.closeEmail\(\); return; \}\s*if \(engine\.isStartupOverlayOpen\(\)/,
+    assert.match(keys, /if \(isVisible\('email-modal'\) && engine\.state\.emailOutcome\) \{ engine\.closeEmail\(\); return; \}\s*if \(engine\.STARTUP_OVERLAYS\.includes\(engine\.topmostDialog\(\)\?\.id\)/,
         'Escape does not close an answered mail, or the unanswered one closes too');
 });
 
@@ -3848,8 +3857,65 @@ await ok('The gala badge shows once, not a grade', async () => {
     assert.equal(others.length, 1, 'more than one achievement claims to be once-only');
 
     const src = readFileSync(new URL('../src/components/ArchiveView.svelte', import.meta.url), 'utf-8');
-    assert.ok(/ach\.once\s*\n?\s*\?\s*ONCE/.test(src) || /ach\.once\s*\?\s*ONCE/.test(src),
-              'the archive no longer gives a one-off its own badge');
+    assert.match(src, /grade: ach\.once \? 1 : gradeOf\([^)]*\), of: ach\.once \? 1 : 3/,
+                 'the archive promises a one-off a second star');
+});
+
+await ok('The archive marks what came in since the last look, and nothing older', async () => {
+    const { newsIn, holdings } = await import('../src/engine/archive_news.js');
+    resetState();
+    state.archive.items = []; state.archive.viewed = {};
+    engine.addToArchive('items', 'donut');
+    assert.deepEqual(newsIn(state.archive), ['donut'], 'a find comes in without a mark');
+    engine.markArchiveViewed(['donut']);
+    assert.deepEqual(newsIn(state.archive), [], 'the mark stays after the look');
+
+    // A badge earned again on a harder day is news once more: it has a new star.
+    state.archive.achievements = ['ach_ninja']; state.archive.achievementDiffs = { ach_ninja: 'easy' };
+    engine.markArchiveViewed(newsIn(state.archive));
+    state.archive.achievementDiffs.ach_ninja = 'hard';
+    assert.deepEqual(newsIn(state.archive), ['ach_ninja'], 'the new star goes unnoticed');
+
+    // A career from before 8.1 has looked at all of it: nobody comes back to
+    // fifty marks.
+    const { KEYS } = await import('../src/engine/keys.js');
+    const { freshArchive } = await import('../src/engine/engine_state.svelte.js');
+    const old = { ...freshArchive(), items: ['donut', 'hammer'], achievements: ['ach_ninja'], achievementDiffs: { ach_ninja: 'normal' } };
+    delete old.viewed;
+    state.archive = freshArchive();
+    store.set(KEYS.archive, JSON.stringify(old));
+    engine.loadSystem();
+    assert.deepEqual(state.archive.viewed, { donut: 1, hammer: 1, ach_ninja: 2 });
+    assert.deepEqual(newsIn(state.archive), []);
+    // ...and one that knows the mark keeps it across a reload.
+    state.archive = freshArchive();
+    store.set(KEYS.archive, JSON.stringify({ ...old, viewed: { donut: 1 } }));
+    engine.loadSystem();
+    assert.deepEqual(newsIn(state.archive).sort(), ['ach_ninja', 'hammer'], 'a reload took the marks away');
+
+    // Two machines: what either has looked at is looked at, at the better
+    // grade, and a side without the field has looked at its own.
+    const merged = engine.mergeArchives({ items: ['donut', 'tape'], achievements: [], viewed: { donut: 1 } }, old);
+    assert.deepEqual(newsIn(merged), ['tape']);
+    assert.deepEqual(newsIn(engine.mergeArchives(old, { items: ['tape'], achievements: [], viewed: {} })), ['tape'],
+        'the find of the other machine came over without its mark');
+    assert.deepEqual(newsIn(engine.mergeArchives(null, old)), [], 'a new machine marks the whole career');
+    assert.deepEqual(holdings(null), {});
+
+    // The view marks through the engine, and only the tab that is open.
+    const src = readFileSync(new URL('../src/components/ArchiveView.svelte', import.meta.url), 'utf-8');
+    assert.match(src, /engine\.markArchiveViewed\(fresh\(key\)/);
+    resetState();
+});
+
+await ok('Every long name has a place to break on the narrow labels', async () => {
+    // Without one the word is broken wherever the label ends. The desktop
+    // build ships no dictionary for `hyphens: auto`.
+    const { LONG, wordsOf, breakable, label } = await import('../src/components/archive/names.js');
+    await ensure('achievements');
+    const names = [...Object.values(DB.items).map(i => i.name), ...DB.achievements.map(a => a.title)];
+    assert.deepEqual(names.flatMap(wordsOf).filter(w => w.length >= LONG && !breakable(w)), []);
+    for (const name of names) assert.equal(label(name).replaceAll('\u00ad', '').replaceAll('\u00a0', ' '), name, 'a label changes the name');
 });
 
 await ok('The gala asks for the whole house, on any difficulty', async () => {
@@ -6405,11 +6471,15 @@ await ok('An item stands on the same lighter ground wherever it is shown', () =>
     const css = readFileSync(new URL('../src/app.css', import.meta.url), 'utf-8');
     assert.match(css, /\.item-ground,\s*\.inv-slot:has\(> img\) \{[^}]*background-image: linear-gradient/,
         'filled slots are back on the dark ground');
+    const sheet = readFileSync(new URL('../src/components/archive/ArchiveSheet.svelte', import.meta.url), 'utf-8');
+    assert.match(sheet, /<div class=\{\['show item-ground'/, 'the find on the sheet is not on the item ground');
+    // The rack has a wall of its own in each look. Judged by eye; what is held
+    // is that none of them slips back to the dark of the panels.
     const archive = readFileSync(new URL('../src/components/ArchiveView.svelte', import.meta.url), 'utf-8');
-    const border = archive.slice(archive.indexOf('const itemBorder'), archive.indexOf('};', archive.indexOf('const itemBorder')));
-    // Counted inside the class strings only: the comment above them names the
-    // class too, and counting that let a deleted one go unnoticed.
-    assert.equal((border.match(/ item-ground'/g) ?? []).length, 2, 'a found item in the archive is not on the item ground');
+    const walls = [...archive.matchAll(/--wall: ([^;]+);/g)].map(m => m[1].match(/#[0-9a-f]{6}/g));
+    assert.equal(walls.length, 4, 'the rack has other walls than the four that were looked at');
+    const light = (hex) => [1, 3, 5].reduce((sum, i) => sum + parseInt(hex.slice(i, i + 2), 16), 0) / 3;
+    for (const wall of walls) assert.ok(light(wall[0]) >= 85, `the wall ${wall[0]} is too dark for the drawings`);
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf-8');
     assert.match(html, /id="item-confirm-icon"\s+class="[^"]*\bitem-ground\b/, 'the item in the confirm window is not on the item ground');
 });
@@ -10496,9 +10566,12 @@ console.log('The pixel stage:');
             .filter(([, , inside]) => !/^\s*<div class="neon-box /.test(inside)).map(m => m[1]);
         // the notice is skinned by its id, the mail draws its own (StageMail),
         // the notebook and the noticeboard are paper and cork, and the
-        // colleagues hang on a board with a drawing for each look (TeamView)
-        assert.deepEqual(bare.sort(), ['board-modal', 'email-modal', 'knowledge-modal', 'modal-overlay', 'team-modal']);
+        // colleagues hang on a board with a drawing for each look (TeamView),
+        // as the archive's rack and sheets have (ArchiveView)
+        assert.deepEqual(bare.sort(), ['archive-modal', 'board-modal', 'email-modal', 'knowledge-modal', 'modal-overlay', 'team-modal']);
         assert.match(srcOf('src/components/TeamView.svelte'), /game\.stageLive \? 'team-px' : 'team-classic'/);
+        assert.match(srcOf('src/components/ArchiveView.svelte'), /game\.stageLive \? 'archive-px' : 'archive-classic'/);
+        for (const [file, name] of [['ArchiveSheet', 'sheet'], ['TimeCard', 'card']]) assert.match(srcOf(`src/components/archive/${file}.svelte`), new RegExp(`stageLive \\? '${name}-px' : '${name}-classic'`));
         const css = srcOf('src/stage.css');
         assert.match(css, /\[role="dialog"\] \.neon-box, #modal-overlay > div/);
     });

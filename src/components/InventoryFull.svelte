@@ -6,7 +6,7 @@
   is the chronicle, which opens the lore book.
 
   Tooltips shift sideways in the outermost columns so they stay on screen.
-  The box itself lives in ItemTooltip.svelte, shared with the archive.
+  The box itself lives in ItemTooltip.svelte.
 
   Touch has no hover, so on a phone or the Steam Deck the tooltip was simply
   unreachable: the flavour text and the line about whether an item survives

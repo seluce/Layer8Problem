@@ -17,6 +17,7 @@ New pictures:
 * All 31 achievements and all 33 items are drawn anew, in one style and easier to tell apart. None of them carries German words any more.
 * GlobalCorp has had its staff photographed: eight new portraits by the same bored company photographer.
 * The message about a new achievement shows its badge.
+* The archive is an evidence room now: finds on a rack, achievements in a case, your record on time cards. Every piece has its name, stars show how hard an achievement was, and what is new since your last visit is marked.
 
 Small things in the pixel look:
 * On a dry Wednesday afternoon the boss drives to the golf club, and his parking space stays empty.
@@ -37,6 +38,7 @@ Bug fixes:
 * On a phone the page follows a chat down, so you see how it ends.
 * The team view shows on the Monday of a week, too, what changed that day, and a Monday played blind counts.
 * Narrator and radio pause in a hidden tab with the music off, too.
+* Escape closes the archive and the menu on the start screen, too.
 * The boss goes up to the IT only when he has something to look at there.
 * Gabi and the boss stand beside the desk in the anteroom, no longer in the middle of whoever sits there.
 * Lena and Chantal wait for each other before they drink their smoothies.
