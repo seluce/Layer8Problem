@@ -1,6 +1,6 @@
 /**
  * The cork board of the colleagues (TeamView.svelte), as a drawing: the wood,
- * the cork and the threads. The photographs, the notes and the plate are
+ * the cork and the threads. The noticeboard is the same one without them. The photographs, the notes and the plate are
  * elements on top of it.
  *
  * One board, two hands. In the pixel look it is painted in squares of `cell`
@@ -50,9 +50,11 @@ const YARN = {
 };
 const SAG = { good: 5, bad: 0, flat: 7, friend: 13, rival: 9 };
 
-export function drawBoard(canvas, { w, h, cell, smooth, dpr = 1, threads }) {
+/** `ring`: whether somebody has put a cup down on it. The noticeboard is the
+ *  same board without threads and without the cup (BoardView.svelte). */
+export function drawBoard(canvas, { w, h, cell, smooth, dpr = 1, threads, ring = true }) {
     const u = unitOf(w, h);
-    if (smooth) return drawSmooth(canvas, w, h, u, dpr, threads);
+    if (smooth) return drawSmooth(canvas, w, h, u, dpr, threads, ring);
     const W = Math.floor(w / cell), H = Math.floor(h / cell), k = u / cell;
     canvas.width = W; canvas.height = H;
     const c = canvas.getContext('2d'), r = seeded(11);
@@ -69,7 +71,7 @@ export function drawBoard(canvas, { w, h, cell, smooth, dpr = 1, threads }) {
     box(7, 7, W - 14, 2, '#8a5f38'); box(7, 9, 2, H - 18, '#9b6d42');
     // somebody put their coffee down here, back when it lay on a table
     const [rx, ry] = [0.635 * W, 0.375 * H];
-    for (let i = 0; i < 200; i++) {
+    for (let i = 0; ring && i < 200; i++) {
         const t = i / 100 * Math.PI, q = (9 + (i % 7 === 0 ? 1 : 0)) * k;
         if (i <= 120 || i >= 138) box(rx + Math.cos(t) * q, ry + Math.sin(t) * q * 0.95, 1, 1, '#7a4f2c');
     }
@@ -95,7 +97,7 @@ export function drawBoard(canvas, { w, h, cell, smooth, dpr = 1, threads }) {
     }
 }
 
-function drawSmooth(canvas, w, h, u, dpr, threads) {
+function drawSmooth(canvas, w, h, u, dpr, threads, ring) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     const c = canvas.getContext('2d'), r = seeded(11);
     c.scale(dpr, dpr);
@@ -128,7 +130,7 @@ function drawSmooth(canvas, w, h, u, dpr, threads) {
     c.strokeStyle = '#4c3019'; c.lineWidth = 4; round(rim - 2, rim - 2, w - 2 * rim + 4, h - 2 * rim + 4, 4); c.stroke();
     c.shadowColor = 'transparent';
     c.strokeStyle = 'rgba(96,58,26,.42)'; c.lineWidth = 0.9 * u;
-    c.beginPath(); c.arc(0.635 * w, 0.375 * h, 9 * u, 2.5, 8.3); c.stroke();
+    if (ring) { c.beginPath(); c.arc(0.635 * w, 0.375 * h, 9 * u, 2.5, 8.3); c.stroke(); }
     c.restore();
 
     const line = (a, b, sag, { col, lit, dash }) => {

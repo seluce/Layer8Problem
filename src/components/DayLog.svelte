@@ -20,9 +20,15 @@
     import { renderRecipe } from '../engine/recipe.js';
     import { t } from '../i18n/i18n.svelte.js';
 
+    let { of = '' } = $props();
+
+    // The panel's colours are made for a dark ground; here the entry is ink.
+    const INKS = [['red', /red|rose/], ['amber', /orange|amber|yellow/], ['green', /green|emerald|lime|teal/], ['blue', /blue|cyan|sky|indigo/], ['violet', /purple|violet|pink|fuchsia/]];
+    const inkOf = (color) => INKS.find(([, is]) => is.test(color ?? ''))?.[0] ?? 'plain';
+
     const lines = $derived(
         game.logEntries
-            .map(e => ({ id: e.id, time: e.time, color: e.color, text: renderRecipe(e) }))
+            .map(e => ({ id: e.id, time: e.time, ink: inkOf(e.color), text: renderRecipe(e) }))
             .filter(line => line.text !== null)
     );
 
@@ -57,21 +63,30 @@
     }
 </script>
 
-<div class="text-left">
-    <div class="flex items-center justify-end gap-3 mb-2">
-        <button type="button" onclick={copy}
-                class="text-[0.6875rem] font-mono uppercase tracking-widest border rounded-sm px-3 py-1 transition-colors
-                       {copied === 'ok' ? 'text-emerald-400 border-emerald-600/60' : 'text-slate-300 hover:text-amber-400 border-slate-700 hover:border-amber-600/60'}">
-            {copied === 'ok' ? t('end.log.copied') : t('end.log.copy')}
-        </button>
-    </div>
-    {#if copied === 'failed'}
-        <p class="text-xs text-red-400 mb-2" role="status">{t('end.log.copyFailed')}</p>
-    {/if}
-    <ol id="day-log-lines" aria-label={t('end.log.aria')}
-        class="max-h-64 overflow-y-auto font-mono text-xs leading-relaxed space-y-0.5 pr-1">
-        {#each lines as line (line.id)}
-            <li class="break-words"><span class="text-slate-400">[{line.time}]</span> <span class={line.color}>{line.text}</span></li>
-        {/each}
-    </ol>
+<div class={['head', { px: game.stageLive }]}>
+    <h3>{t('end.toggle.log')}{of}</h3>
+    <button type="button" class={{ ok: copied === 'ok' }} onclick={copy}>{copied === 'ok' ? t('end.log.copied') : t('end.log.copy')}</button>
 </div>
+{#if copied === 'failed'}<p role="status">{t('end.log.copyFailed')}</p>{/if}
+<ol id="day-log-lines" aria-label={t('end.log.aria')}>
+    {#each lines as line (line.id)}<li><time>{line.time}</time> <span class={line.ink}>{line.text}</span></li>{/each}
+</ol>
+
+<style>
+    .head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+    button { padding: 0.375rem 0.875rem 0.4375rem; background: #2f3b63; color: #f3ead2; border-radius: 4px; font-weight: 700; font-size: 0.8125rem; line-height: 1.2; }
+    button:is(:hover, :focus-visible) { background: #3d4d80; }
+    .ok, .ok:is(:hover, :focus-visible) { background: #2c7a45; }
+    .px button { border-radius: 0; font: 700 1rem/1.2 var(--px-font); box-shadow: 0 0 0 3px #14141f; }
+    button:focus-visible { outline: 3px solid #b45309; outline-offset: 3px; }
+    p { margin-bottom: 0.5rem; color: #a5211a; font-size: 0.875rem; }
+    ol { display: grid; gap: 0.3125rem; font-size: 0.875rem; line-height: 1.45; }
+    li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); overflow-wrap: anywhere; }
+    time { color: #6b5f4a; font-variant-numeric: tabular-nums; }
+    .plain { color: #2b2430; }
+    .red { color: #a5211a; }
+    .amber { color: #84500a; }
+    .green { color: #23693a; }
+    .blue { color: #1f4e8c; }
+    .violet { color: #6b2fa0; }
+</style>

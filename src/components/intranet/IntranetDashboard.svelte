@@ -45,8 +45,11 @@
                 <h2 class="text-xl font-bold mb-6 flex items-center gap-2 text-white">{page?.employeeTitle}</h2>
 
                 <div class="flex flex-col sm:flex-row gap-6 items-start">
-                    <div class="w-20 h-20 rounded-full bg-slate-700 border-4 border-slate-600 flex items-center justify-center text-4xl shrink-0">
-                        {data.employee.none ? '❓' : '👤'}
+                    <div class="w-20 h-20 rounded-full bg-slate-700 border-4 border-slate-600 flex items-center justify-center text-4xl shrink-0 overflow-hidden">
+                        {#if data.employee.img}
+                            <img src={data.employee.img} alt="" width="80" height="80" class="w-full h-full object-cover object-[50%_15%]"
+                                 onerror={(e) => e.currentTarget.outerHTML = '👤'}>
+                        {:else}{data.employee.none ? '❓' : '👤'}{/if}
                     </div>
                     <div>
                         <p class="font-black text-2xl text-white">{data.employee.name}</p>

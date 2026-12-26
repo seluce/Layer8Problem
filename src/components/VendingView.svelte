@@ -183,7 +183,7 @@
                                     <button type="button"
                                             onclick={() => take(slot.take)}
                                             disabled={taken !== null}
-                                            class="text-left rounded-sm border p-2 min-h-16 flex flex-col gap-1 transition-colors
+                                            class="slot text-left rounded-sm border p-2 min-h-16 flex flex-col gap-1 transition-colors
                                                    {taken === null ? 'bg-slate-900 border-slate-600/80 hover:border-slate-400 hover:bg-slate-800/70' : ''}
                                                    {taken !== null && !(taken === slot.take && firstOf(slot.take) === i) ? 'bg-slate-950 border-slate-800 opacity-40' : ''}
                                                    {taken === slot.take && firstOf(slot.take) === i ? 'bg-slate-900 border-slate-600 outline outline-1 outline-amber-500 outline-offset-2' : ''}">
@@ -201,7 +201,7 @@
                                         {/if}
                                     </button>
                             {:else}
-                                    <div class="rounded-sm border border-slate-800 bg-slate-950/70 p-2 min-h-16 flex flex-col gap-1">
+                                    <div class="slot empty rounded-sm border border-slate-800 bg-slate-950/70 p-2 min-h-16 flex flex-col gap-1">
                                         <span class="text-[0.625rem] tracking-[0.16em] text-slate-400">{slot.id}</span>
                                         <span class="text-[0.7rem] leading-snug text-slate-400">{slot.text}</span>
                                     </div>
@@ -256,7 +256,7 @@
                     <h3 {@attach reveal} class="text-[0.65rem] tracking-[0.2em] uppercase text-[#c9a24a] pb-1.5 mb-2.5 mt-6 border-b border-slate-800 scroll-mt-4">{M.heading}</h3>
                     <p class="text-xs mb-3 text-slate-400">{M.drop}</p>
                     <div class="grid md:grid-cols-[16rem_1fr] gap-4 items-start">
-                        <div class="relative aspect-[3/4] w-full max-w-64 mx-auto rounded-sm border border-[#2c3b57] bg-linear-to-b from-[#1f2a40] to-[#101725] p-4 flex flex-col shadow-xl">
+                        <div class="leaf relative aspect-[3/4] w-full max-w-64 mx-auto rounded-sm border border-[#2c3b57] bg-linear-to-b from-[#1f2a40] to-[#101725] p-4 flex flex-col shadow-xl">
                             <span class="absolute top-4 right-4 text-[0.625rem] text-slate-400 text-right leading-normal">{M.cover.issue}<br>{M.cover.price}</span>
                             <span class="block h-0.5 w-11 bg-[#c9a24a] mb-2.5"></span>
                             <span class="text-2xl font-black tracking-wider text-slate-100">{M.cover.title}</span>
@@ -270,13 +270,13 @@
                         </div>
                         <div class="flex flex-col gap-2.5">
                             {#each M.pages as page}
-                                <div class="rounded-sm border border-[#243149] bg-[#141d2d] px-3.5 py-3 text-xs leading-relaxed text-slate-300">
+                                <div class="leaf rounded-sm border border-[#243149] bg-[#141d2d] px-3.5 py-3 text-xs leading-relaxed text-slate-300">
                                     <span class="block text-[0.625rem] tracking-[0.2em] uppercase text-[#c9a24a] mb-1.5">{page.head}</span>
                                     {#if page.blank}<em>{page.text}</em>{:else}{page.text}{/if}
                                     {#if page.sign}<span class="block text-right text-[0.7rem] text-slate-400 mt-1">— {page.sign}</span>{/if}
                                 </div>
                             {/each}
-                            <div class="rounded-sm border border-[#243149] bg-[#141d2d] px-3.5 py-3 text-xs">
+                            <div class="leaf rounded-sm border border-[#243149] bg-[#141d2d] px-3.5 py-3 text-xs">
                                 <span class="block text-[0.625rem] tracking-[0.2em] uppercase text-[#c9a24a] mb-1.5">{M.imprint.head}</span>
                                 <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-[0.7rem]">
                                     {#each M.imprint.rows as row}
@@ -342,12 +342,12 @@
 
                 <div class="flex flex-col md:flex-row md:flex-wrap gap-2.5 mt-5">
                     {#if taken === null}
-                        <button type="button" onclick={() => take('magazine')} class="px-3.5 py-2 text-xs rounded border border-slate-700 bg-slate-950 hover:border-slate-500 text-slate-200 transition-colors">{t('vending.take.magazine')}</button>
-                        <button type="button" onclick={() => take('printout')} class="px-3.5 py-2 text-xs rounded border border-slate-700 bg-slate-950 hover:border-slate-500 text-slate-200 transition-colors">{t('vending.take.printout')}</button>
-                        <button type="button" onclick={() => take('c4')} class="px-3.5 py-2 text-xs rounded border border-slate-700 bg-slate-950 hover:border-slate-500 text-slate-200 transition-colors">{t('vending.take.c4')}</button>
-                        <button type="button" onclick={() => engine.closeVending()} class="px-3.5 py-2 text-xs rounded border border-slate-700 bg-slate-950 hover:border-slate-500 text-slate-200 transition-colors">{t('vending.leave')}</button>
+                        <button type="button" onclick={() => take('magazine')} class="choice px-3.5 py-2 text-xs rounded border border-slate-700 bg-slate-950 hover:border-slate-500 text-slate-200 transition-colors">{t('vending.take.magazine')}</button>
+                        <button type="button" onclick={() => take('printout')} class="choice px-3.5 py-2 text-xs rounded border border-slate-700 bg-slate-950 hover:border-slate-500 text-slate-200 transition-colors">{t('vending.take.printout')}</button>
+                        <button type="button" onclick={() => take('c4')} class="choice px-3.5 py-2 text-xs rounded border border-slate-700 bg-slate-950 hover:border-slate-500 text-slate-200 transition-colors">{t('vending.take.c4')}</button>
+                        <button type="button" onclick={() => engine.closeVending()} class="choice px-3.5 py-2 text-xs rounded border border-slate-700 bg-slate-950 hover:border-slate-500 text-slate-200 transition-colors">{t('vending.leave')}</button>
                     {:else}
-                        <button type="button" onclick={() => engine.closeVending()} class="px-3.5 py-2 text-xs rounded border border-amber-500 bg-slate-950 hover:bg-amber-500/10 text-amber-400 transition-colors">{t('vending.leaveAfter')}</button>
+                        <button type="button" onclick={() => engine.closeVending()} class="choice px-3.5 py-2 text-xs rounded border border-amber-500 bg-slate-950 hover:bg-amber-500/10 text-amber-400 transition-colors">{t('vending.leaveAfter')}</button>
                     {/if}
                 </div>
             </div>

@@ -1,10 +1,11 @@
 <!--
   Who did him a favour in the run that is over, and who settled an account:
-  side by side under the figures, with their faces. Ids in, names out, so it
+  side by side on the time card, with their faces. Ids in, names out, so it
   follows a language switch. The week's film says the same in its credits;
   the classic look has no film, and a day no credits.
 -->
 <script>
+    import { state as game } from '../engine/engine_state.svelte.js';
     import { personOf } from '../engine/favour_view.js';
     import { tf } from '../i18n/i18n.svelte.js';
 
@@ -13,20 +14,29 @@
 
     // i18n-uses: end.helped, end.helpedMany, end.hurt, end.hurtMany
     const rows = $derived(['helped', 'hurt'].map(kind => ({ kind, ids: friends?.[kind] ?? [] })).filter(r => r.ids.length));
-    // two of a kind have room beside the others, more need the whole line
-    const beside = $derived(rows.length > 1 && rows.every(r => r.ids.length < 3));
     const says = ({ kind, ids }) => tf(`end.${kind}${ids.length > 1 ? 'Many' : ''}`, { names: ids.map(id => personOf(id)?.name).join(', ') });
 </script>
 
 {#if rows.length}
-    <div class={['my-3 grid gap-x-4 gap-y-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-left text-xs', { 'sm:grid-cols-2': beside }]}>
+    <div class={['folk', { px: game.stageLive }]}>
         {#each rows as row (row.kind)}
-            <div class="flex min-w-0 items-center gap-2">
-                <span class="flex shrink-0 gap-1">
-                    {#each row.ids as id (id)}<img src={personOf(id)?.img} alt="" class="h-7 w-7 rounded-full bg-slate-700 object-cover">{/each}
-                </span>
-                <span class="min-w-0 leading-snug {row.kind === 'helped' ? 'text-emerald-300' : 'text-red-300'}">{says(row)}</span>
-            </div>
+            <p><span class="faces">{#each row.ids as id (id)}<img src={personOf(id)?.img} alt="">{/each}</span><span class={row.kind}>{says(row)}</span></p>
         {/each}
     </div>
 {/if}
+
+<style>
+    .folk { flex: none; display: flex; flex-wrap: wrap; gap: 0.625rem 1.5rem; padding-top: 0.875rem; border-top: 1px solid #c9bb95; font-size: 0.875rem; line-height: 1.25; }
+    .folk.px { border-top: 4px solid #d5c8a5; }
+    p { min-width: 0; display: flex; align-items: center; gap: 0.5625rem; }
+    .faces { flex: none; display: flex; gap: 0.375rem; padding: 3px; }
+    img { width: 2.25rem; height: 2.25rem; object-fit: cover; border-radius: 999px; background: #38506f; }
+    .px img { border-radius: 0; box-shadow: 0 0 0 3px #14141f; }
+    .helped, .hurt { min-width: 0; font-weight: 700; }
+    .helped { color: #23693a; }
+    .hurt { color: #a5211a; }
+    @media (min-width: 1025px) and (max-height: 820px) {
+        .folk { padding-top: 0.5rem; }
+        img { width: 1.875rem; height: 1.875rem; }
+    }
+</style>

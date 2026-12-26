@@ -18,6 +18,11 @@ New pictures:
 * GlobalCorp has had its staff photographed: eight new portraits by the same bored company photographer.
 * The message about a new achievement shows its badge.
 * The archive is an evidence room now: finds on a rack, achievements in a case, your record on time cards. Every piece has its name, stars show how hard an achievement was, and what is new since your last visit is marked.
+* Your inventory is an open backpack, with the trophies in the net at the front. Beside it lies a sheet on the item you picked: what it does, what it costs you, and whether it is ready.
+* The day ends with your time card, stamped with how it went, and your diary beside it. Day curve and log are one tab away, and a week shows all five days at a glance.
+* The noticeboard hangs on the same cork as the colleagues, and handwritten notes are written by hand.
+* Notebook, chronicle and vending machine have their own drawing in the pixel look.
+* The employee of the month has a photograph on the intranet, if there is one.
 
 Small things in the pixel look:
 * On a dry Wednesday afternoon the boss drives to the golf club, and his parking space stays empty.
@@ -33,9 +38,12 @@ Bug fixes:
 * A day you have begun stays saved when you finish a week in between.
 * Close the game on the screen between two days, and the week goes on from there. Every day counts once.
 * Take up an older run, and what your colleagues think of you stays as it is now.
+* The backpack and the colleagues' window close when the day ends.
+* The picture you share after a gala shows the figures of your working day.
 * Steam version: a finished day is no longer offered again after a restart.
 * Mails keep coming after you take up a day.
 * On a phone the page follows a chat down, so you see how it ends.
+* The screen after a day you got through no longer looks like a defeat.
 * The team view shows on the Monday of a week, too, what changed that day, and a Monday played blind counts.
 * Narrator and radio pause in a hidden tab with the music off, too.
 * Escape closes the archive and the menu on the start screen, too.

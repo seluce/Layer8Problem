@@ -49,19 +49,19 @@
          IntranetView.svelte for why a state-flag window was missed. -->
     <div class="fixed inset-0 bg-black/90 z-9999 flex items-center justify-center p-4 fade-in"
          role="dialog" aria-modal="true" aria-label={t('a11y.dialog.lore')}>
-        <div class="bg-[#fdf6e3] rounded-lg max-w-3xl w-full max-h-[85vh] flex flex-col shadow-[0_0_50px_rgba(0,0,0,0.8)] border-8 border-[#5d4037] relative text-[#3e2723] font-serif">
+        <div class="book bg-[#fdf6e3] rounded-lg max-w-3xl w-full max-h-[85vh] flex flex-col shadow-[0_0_50px_rgba(0,0,0,0.8)] border-8 border-[#5d4037] relative text-[#3e2723] font-serif">
 
             <!-- shrink-0: overflow-hidden, there for the wood grain, takes away
                  the header's automatic minimum height, and a long book
                  squeezed it to 59 of its 108px - the title cut, the motto
                  gone. -->
-            <div class="bg-[#3e2723] p-6 text-center border-b-4 border-[#8d6e63] relative overflow-hidden shrink-0">
+            <div class="book-head bg-[#3e2723] p-6 text-center border-b-4 border-[#8d6e63] relative overflow-hidden shrink-0">
                 <div class="absolute top-0 left-0 w-full h-full opacity-10 bg-wood"></div>
                 <h2 class="text-3xl font-bold text-[#d7ccc8] uppercase tracking-[0.2em] mb-1 relative z-10">{t('lore.title')}</h2>
                 <span class="text-sm text-[#a1887f] italic font-serif relative z-10">{t('lore.motto')}</span>
             </div>
 
-            <div class="overflow-y-auto p-10 space-y-12 text-lg leading-relaxed bg-cream-paper">
+            <div class="book-pages overflow-y-auto p-10 space-y-12 text-lg leading-relaxed bg-cream-paper">
 
                 <div class="text-center border-b-2 border-[#d7ccc8] pb-6">
                     <p class="italic text-xl">
@@ -71,7 +71,7 @@
 
                 {#each CHRONICLE as entry, ci (entry.year)}
                     <div class="relative pl-8 border-l-4 border-[#8d6e63]">
-                        <div class="absolute left-[-2.3rem] top-0 bg-[#8d6e63] text-[#fdf6e3] w-14 h-14 flex items-center justify-center rounded-full font-bold text-xl shadow-lg">{entry.year}</div>
+                        <div class="book-year absolute left-[-2.3rem] top-0 bg-[#8d6e63] text-[#fdf6e3] w-14 h-14 flex items-center justify-center rounded-full font-bold text-xl shadow-lg">{entry.year}</div>
                         <div class="flex items-start justify-between gap-3 mb-2">
                             <h3 class="min-w-0 font-bold text-2xl text-[#5d4037]">{entry.title}</h3>
                             <!-- Read the chapter, or stop it (7.1). Asked for, so it
@@ -109,7 +109,7 @@
                 <!-- The last page: nothing official has been recorded here for
                      years, and the volume is currently in Müller's hands. -->
                 <div class="relative pl-8 border-l-4 border-dashed border-[#c8b99b] mt-12">
-                    <div class="absolute left-[-2.3rem] top-0 bg-[#d7ccc8] text-[#5d4037] w-14 h-14 flex items-center justify-center rounded-full font-bold text-sm shadow-lg border-2 border-dashed border-[#a1887f]">?</div>
+                    <div class="book-year absolute left-[-2.3rem] top-0 bg-[#d7ccc8] text-[#5d4037] w-14 h-14 flex items-center justify-center rounded-full font-bold text-sm shadow-lg border-2 border-dashed border-[#a1887f]">?</div>
 
                     <h3 class="font-bold text-2xl mb-2 text-[#8d6e63]">{t('lore.lastPages.title')}</h3>
                     <p class="text-[#6d4c41] italic mb-6">
@@ -174,7 +174,7 @@
 
             </div>
 
-            <div class="p-6 bg-[#d7ccc8] border-t-4 border-[#8d6e63] flex justify-center">
+            <div class="book-foot p-6 bg-[#d7ccc8] border-t-4 border-[#8d6e63] flex justify-center">
                 <button onclick={() => engine.closeLoreModal()}
                         class="bg-[#5d4037] hover:bg-[#3e2723] text-[#fdf6e3] px-10 py-3 rounded-sm shadow-lg font-bold uppercase tracking-wider transition-transform hover:scale-105 border-2 border-[#8d6e63]">
                     {t('lore.close')}

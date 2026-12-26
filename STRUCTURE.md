@@ -490,9 +490,14 @@ glanced at.
 | `diary` | the DRAW the page was made from — see below |
 | `text` | a warning's own line, and nothing else any more |
 
-`components/EndModal.svelte` resolves all of it on the way to the screen;
-`WeekBalance.svelte` and `PartyReport.svelte` draw the two blocks that used to
-arrive as HTML strings. That removed a trap as well as a translation gap: the
+`components/EndModal.svelte` decides which of two things stands on the overlay:
+a notice, drawn there, or the end of something, drawn in `EndScreen.svelte`
+(8.1). That one is a time card with the verdict stamped on it, and a page beside
+it for the gala, the diary, the curve and the log. It resolves all of the above
+on the way to the screen; `DayReport.svelte` draws the bars of a day,
+`WeekBalance.svelte` the five rows of a week, `NightCarry.svelte` what goes along
+into the next day, `PartyReport.svelte` the evening. Two of them used to arrive
+as HTML strings. That removed a trap as well as a translation gap: the
 balance sheet had to be built before `endWeek()` cleared the week, and a snapshot
 cannot forget what a builder can — which the gala had already got wrong once.
 
@@ -600,6 +605,12 @@ beside it the file of whoever is picked (`team/TeamFile.svelte`). `team/board.js
 draws wood, cork and threads on a canvas, in squares in the pixel look and in
 round strokes in the classic one; both take their places from `AT`.
 
+**What exists in the office looks like it, what belongs to the game is a plain
+window.** The noticeboard (`BoardView.svelte`) hangs on the same drawing without
+threads. Notebook, chronicle, vending machine and the intranet's browser keep one
+markup and are dressed for the pixel look by class in `src/stage.css`; the week
+suite holds the class names on both sides together.
+
 **The house plays them.** `stageFavour()` tells the stage, the scenes are
 `stage/src/staging/acts-favours.js` (the second version's under the id with `_2`
 behind it), the colleague who takes it badly gets the
@@ -623,6 +634,15 @@ is news again. An archive from before 8.1 counts all it holds as looked at.
 
 A label is narrow, so a word of twelve letters or more needs its break in
 `components/archive/names.js`; the week suite names the one that has none.
+
+## The backpack
+
+`InventoryView.svelte` is an open backpack since 8.1 (`components/inventory/`),
+and beside it lies `ItemSheet.svelte`: what the picked item does, whether it is
+ready, use it or throw it away. The sheet has said it all, so it uses the item
+without asking again (`askUseItem(id, true)`); the quick slots open the same
+facts alone, as `ItemConfirm.svelte`. `Sheet.svelte` is the paper it shares with
+the archive.
 
 ## The leaderboards (Steam)
 

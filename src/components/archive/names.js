@@ -11,7 +11,7 @@ const BREAKS = [
     'Luftpolster|folie', 'Schrauben|dreher', 'Feuer|löscher', 'General|schlüssel', 'Arbeits|vertrag', 'Firmen|chronik',
     'Wochen|endlich', 'Drahtseil|akt', 'Katzen|flüsterer', 'Rudel|bildung',
     // en
-    'exting|uisher', 'Palpi|tations',
+    'exting|uisher', 'Palpi|tations', 'employ|ment',
 ];
 const WORDS = new Map(BREAKS.map(word => [word.replace('|', ''), word.replace('|', '\u00ad')]));
 

@@ -964,6 +964,12 @@ export const ui = {
         // It stands ABOVE the end screen (10000 over 1500), and its button
         // then spent an excuse and saved the finished day (audit after 7.1).
         if (this.isOverlayOpen('excuse-modal')) this.closeExcuseModal();
+        // The backpack and the colleagues stand under the end screen: an item
+        // that ends the day, or the phone's timer, left them open behind it and
+        // over the next morning (8.1).
+        if (this.isOverlayOpen('item-confirm-modal')) this.closeItemConfirm();
+        if (this.isOverlayOpen('inventory-modal')) this.closeInventory();
+        if (this.isOverlayOpen('team-modal')) this.closeTeam();
     },
 
     /**
@@ -974,9 +980,6 @@ export const ui = {
     closeEveryWindow: function() {
         this.closeDayWindows();
         this.state.menuReturn = null;
-        if (this.isOverlayOpen('item-confirm-modal')) this.closeItemConfirm();
-        if (this.isOverlayOpen('inventory-modal')) this.closeInventory();
-        if (this.isOverlayOpen('team-modal')) this.closeTeam();
         if (this.isOverlayOpen('archive-modal')) this.closeArchive();
         if (this.isOverlayOpen('knowledge-modal')) this.closeKnowledge();
         if (this.isOverlayOpen('settings-modal')) this.closeSettings();
@@ -1243,8 +1246,7 @@ export const ui = {
     },
 
     closeTeam: function() {
-        const modal = document.getElementById('team-modal');
-        this.hideOverlay(modal);
+        this.hideOverlay('team-modal');
         this.emit('closeTeam');
     },
 
@@ -2482,6 +2484,8 @@ export const ui = {
                 ? tf('week.badge', { mode: t(`week.diff.${m.weekMode ?? 'normal'}`) })
                 : t(`diff.${this.difficultyKey()}.name`);
 
+            // After a gala the state holds the evening, and the card the day.
+            const figures = this.closingDay();
             drawDayCard(ctx, {
                 title: say2(m.title),
                 lead: say2(m.lead),
@@ -2500,10 +2504,10 @@ export const ui = {
                     : t('end.toggle.chart'),
                 points: this.state.statHistory ?? [],
                 stats: [
-                    { label: t('stat.lazy'),        value: `${Math.round(this.state.fl)}%`, colour: '#34d399' },
-                    { label: t('stat.aggro'),       value: `${Math.round(this.state.al)}%`, colour: '#fb923c' },
-                    { label: t('stat.radar.short'), value: `${Math.round(this.state.cr)}%`, colour: '#ef4444' },
-                    { label: t('stat.tickets'),     value: String(this.state.tickets),      colour: '#c084fc' },
+                    { label: t('stat.lazy'),        value: `${Math.round(figures.fl)}%`, colour: '#34d399' },
+                    { label: t('stat.aggro'),       value: `${Math.round(figures.al)}%`, colour: '#fb923c' },
+                    { label: t('stat.radar.short'), value: `${Math.round(figures.cr)}%`, colour: '#ef4444' },
+                    { label: t('stat.tickets'),     value: String(figures.tickets),      colour: '#c084fc' },
                 ],
             });
 

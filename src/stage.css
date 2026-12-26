@@ -516,39 +516,39 @@ body.stage-live #achievement-container { bottom: auto; top: calc(var(--px-edge) 
 
 /* ---------- the windows ---------- */
 /* One skin for all of them, hung on what they have in common: the panel, its
-   dark header bar, the bordered cards and the buttons. The notebook, the
-   noticeboard, the chronicle, the vending machine and the intranet are drawn
-   things of their own and keep their paper, their cork and their browser. */
+   dark header bar, the bordered cards and the buttons. What stands in the
+   office itself - the notebook, the noticeboard, the chronicle, the vending
+   machine - is a drawn thing of its own: see further down. */
 body.stage-live [role="dialog"].fixed { background-color: rgba(9, 11, 20, 0.66); }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div, [aria-labelledby="vending-title"] > div) {
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice, [aria-labelledby="vending-title"] > div) {
     border-width: 0; border-radius: 0; background: var(--px-box);
     box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink),
                 inset 0 4px 0 0 var(--px-hi), inset 0 -4px 0 0 var(--px-lo);
 }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is(*, *::before, *::after) { border-radius: 0; }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) :is(*, *::before, *::after) { border-radius: 0; }
 body.stage-live [role="dialog"] .neon-box > .bg-slate-950:first-child { margin-top: 4px; padding: 0.75rem 1.25rem; background: var(--px-lo); }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is(h1, h2, h3, h4) { font-family: var(--px-font); font-weight: 700; letter-spacing: 0; line-height: 1.2; }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) :is(h1, h2, h3, h4) { font-family: var(--px-font); font-weight: 700; letter-spacing: 0; line-height: 1.2; }
 body.stage-live :is([role="dialog"] .neon-box h2, #vending-title) { color: var(--px-cream); background: none; font: 700 1.25rem/1.2 var(--px-font); letter-spacing: 0; }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .uppercase { font-family: var(--px-font); letter-spacing: 0; line-height: 1.2; }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is(.text-xs, [class*="text-[0.6"]).uppercase { font-size: 0.875rem; }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) .uppercase { font-family: var(--px-font); letter-spacing: 0; line-height: 1.2; }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) :is(.text-xs, [class*="text-[0.6"]).uppercase { font-size: 0.875rem; }
 body.stage-live [role="dialog"] .neon-box > .bg-slate-950:first-child span { font-size: 0.75rem; }
 /* the classic look's smallest print is too fine beside these letters */
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) [class*="text-[0.6"]:not(.uppercase) { font-size: 0.75rem; }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) [class*="text-[0.6"]:not(.uppercase) { font-size: 0.75rem; }
 /* cards, wells and rules */
 /* (a level is six pixels high: three of frame above and below leave none of it) */
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .border:not([class*="h-1.5"], [class*="h-3.5"]) { border-width: 3px; border-color: var(--px-ink); }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is([class*="h-1.5"], [class*="h-3.5"]).border { border: 0; background: var(--px-ink); }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) [class*="h-1.5"].border { height: 0.625rem; }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .border-b { border-bottom-width: 3px; border-color: var(--px-ink); }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .border-t { border-top-width: 3px; border-color: var(--px-ink); }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) .border:not([class*="h-1.5"], [class*="h-3.5"]) { border-width: 3px; border-color: var(--px-ink); }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) :is([class*="h-1.5"], [class*="h-3.5"]).border { border: 0; background: var(--px-ink); }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) [class*="h-1.5"].border { height: 0.625rem; }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) .border-b { border-bottom-width: 3px; border-color: var(--px-ink); }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) .border-t { border-top-width: 3px; border-color: var(--px-ink); }
 /* what can be pressed stands out of the panel, and says so under the mouse */
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) button:is(.border, [data-modal-continue]) {
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) button:is(.border, [data-modal-continue]) {
     border: 0; transform: none;
     box-shadow: 0 -3px 0 0 var(--px-ink), 0 3px 0 0 var(--px-ink), -3px 0 0 0 var(--px-ink), 3px 0 0 0 var(--px-ink),
                 inset 0 3px 0 0 rgba(255, 255, 255, 0.14), inset 0 -3px 0 0 rgba(0, 0, 0, 0.28);
 }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) button:is(.border, [data-modal-continue]):not(:disabled):is(:hover, :focus-visible) { outline: 3px solid var(--px-gold); outline-offset: 0; }
-body.stage-live #modal-overlay [data-modal-continue] { margin-top: 1rem; background: #4a3a22; color: var(--px-gold); font-family: var(--px-font); font-size: 1.125rem; }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) button:is(.border, [data-modal-continue]):not(:disabled):is(:hover, :focus-visible) { outline: 3px solid var(--px-gold); outline-offset: 0; }
+body.stage-live #modal-overlay > .notice [data-modal-continue] { margin-top: 1rem; background: #4a3a22; color: var(--px-gold); font-family: var(--px-font); font-size: 1.125rem; }
 body.stage-live [role="dialog"] .neon-box :is(select, input:not([type="checkbox"]):not([type="range"]), textarea) {
     border: 0; background-color: var(--px-ink); color: var(--px-cream); font-family: var(--px-font); font-size: 1rem; box-shadow: 0 0 0 3px var(--px-slot);
 }
@@ -563,7 +563,7 @@ body.stage-live select option:is(:hover, :focus-visible) { background: #4a3a22; 
 body.stage-live select option:checked { color: var(--px-gold); }
 body.stage-live select option::checkmark { content: ''; width: 0.5rem; height: 0.5rem; background: var(--px-gold); }
 /* a notice keeps the colour of what it says along its upper edge */
-body.stage-live #modal-overlay > div { border-top-width: 6px; }
+body.stage-live #modal-overlay > .notice { border-top-width: 6px; }
 body.stage-live .achievement-toast {
     border: 0; border-radius: 0; background: var(--px-box);
     box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink), inset 0 4px 0 0 var(--px-gold);
@@ -571,6 +571,81 @@ body.stage-live .achievement-toast {
 body.stage-live .achievement-toast :is(.ach-label, .ach-title) { font-family: var(--px-font); letter-spacing: 0; }
 body.stage-live .achievement-toast .ach-label { font-size: 0.8125rem; }
 body.stage-live .achievement-toast .ach-title { font-size: 1rem; color: var(--px-cream); }
+
+/* ---------- the things out of the office ---------- */
+/* Müller's notebook, the chronicle and the machine on the third floor. Their
+   paper stays paper; what changes is the edge things have, and the print. The
+   handwriting is a hand in both looks. */
+body.stage-live .notebook-cover {
+    border-radius: 0; background: #2b3a55;
+    box-shadow: 0 0 0 4px var(--px-ink), inset 0 4px 0 0 #43567a, inset 0 -4px 0 0 #1b2538;
+}
+/* the strip they stand in clips, so the edge is drawn inwards */
+body.stage-live .notebook-flag { border-radius: 0; box-shadow: inset 0 0 0 3px var(--px-ink); font: 700 0.875rem/1 var(--px-font); letter-spacing: 0; }
+body.stage-live .notebook-flag:not([aria-current]) { opacity: 1; filter: brightness(0.8); }
+body.stage-live .notebook-flag:is(:hover, :focus-visible) { filter: none; }
+body.stage-live .notebook-left { box-shadow: inset -4px 0 0 0 #cbbf9f, inset -8px 0 0 0 #ddd3b8, inset -16px 0 0 0 #ece4cf; }
+body.stage-live .notebook-right { box-shadow: inset 4px 0 0 0 #cbbf9f, inset 8px 0 0 0 #ddd3b8, inset 16px 0 0 0 #ece4cf; }
+body.stage-live .notebook-squared {
+    background-image: linear-gradient(to right, rgb(100 116 139 / 0.13) 2px, transparent 2px), linear-gradient(to bottom, rgb(100 116 139 / 0.13) 2px, transparent 2px);
+}
+body.stage-live .notebook-margin { background-image: linear-gradient(to right, transparent 2.125rem, #eda6a0 2.125rem, #eda6a0 calc(2.125rem + 3px), transparent calc(2.125rem + 3px)); }
+/* the pitch is the one in app.css (THE KNOWLEDGE BOOK), or the writing drifts off its lines */
+body.stage-live .notebook-lines { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--pitch, 2rem) - 2px), rgb(59 130 246 / 0.24) calc(var(--pitch, 2rem) - 2px), rgb(59 130 246 / 0.24) var(--pitch, 2rem)); }
+body.stage-live .notebook-card { box-shadow: 0 0 0 3px var(--px-ink), 5px 7px 0 3px rgb(60 40 20 / 0.22); }
+body.stage-live .notebook-card p:first-of-type { font: 700 0.9375rem/1.2 var(--px-font); letter-spacing: 0; }
+body.stage-live .notebook-card svg { shape-rendering: crispEdges; }
+
+body.stage-live .book { border: 0; border-radius: 0; background: #efe6cf; font-family: inherit; box-shadow: 0 0 0 4px var(--px-ink), 0 0 0 12px #6b4428, 0 0 0 16px var(--px-ink); }
+body.stage-live .book-head { padding-block: 1.25rem; border-bottom: 4px solid var(--px-ink); background: repeating-linear-gradient(to bottom, #4d3022 0 16px, #40271b 16px 20px); }
+body.stage-live .book-head > .bg-wood { display: none; }
+body.stage-live .book :is(h2, h3, .book-year) { font-family: var(--px-font); letter-spacing: 0; line-height: 1.15; }
+body.stage-live .book-head h2 { font-size: 2rem; color: var(--px-cream); }
+body.stage-live .book-head span { font: 400 1rem/1.2 var(--px-font); color: #d8c3a0; }
+body.stage-live .book-pages { background: #efe6cf; font-size: 1rem; line-height: 1.6; }
+body.stage-live .book-pages p.text-xl { font-size: 1rem; }
+body.stage-live .book-pages .pl-8 { padding-left: 2.75rem; }
+body.stage-live .book-pages h3 { font-size: 1.5rem; }
+body.stage-live .book-year { font-size: 1rem; border-radius: 0; box-shadow: 0 0 0 4px var(--px-ink), inset 0 4px 0 0 rgb(255 255 255 / 0.25), inset 0 -4px 0 0 rgb(0 0 0 / 0.2); }
+body.stage-live .book-pages :is(button, .shadow-inner) { border-radius: 0; background-color: #f8f2e0; font-family: inherit; }
+body.stage-live .book-pages .shadow-inner { border: 3px solid #cdbf9c; box-shadow: none; }
+body.stage-live .book-pages button.bg-\[\#5d4037\] { background-color: #5d4037; }
+body.stage-live .book-pages button.shrink-0 { border: 0; box-shadow: 0 0 0 3px var(--px-ink), inset 0 3px 0 0 rgb(255 255 255 / 0.4), inset 0 -3px 0 0 rgb(0 0 0 / 0.16); }
+body.stage-live .book-foot { padding-block: 1rem; background: #d8cbaa; border-top: 4px solid var(--px-ink); }
+body.stage-live .book-foot button { border: 0; border-radius: 0; font: 700 1rem/1.2 var(--px-font); letter-spacing: 0; box-shadow: 0 0 0 3px var(--px-ink), inset 0 4px 0 0 #83614f, inset 0 -4px 0 0 #3e2723; }
+
+/* the intranet is a web page and stays one; its window has our edge */
+body.stage-live .browser { border-radius: 0; box-shadow: 0 0 0 4px var(--px-ink); }
+
+/* the machine as it stands on the third floor (stage/src/art/furniture.js) */
+body.stage-live [aria-labelledby="vending-title"] h3 { font: 700 1rem/1.2 var(--px-font); letter-spacing: 0; border-bottom: 3px solid var(--px-ink); }
+body.stage-live [aria-labelledby="vending-title"] h3:has(+ .glass) { border: 0; margin: 0; padding: 0; }
+body.stage-live [aria-labelledby="vending-title"] .glass {
+    margin: 1.75rem 1.25rem 2.25rem; padding: 0.75rem; border: 0; border-radius: 0; background: #26303b;
+    box-shadow: 0 0 0 4px var(--px-ink), 0 0 0 12px #7d3a35, 0 -4px 0 12px #a35049, 0 4px 0 12px #562522, 0 0 0 20px var(--px-ink);
+}
+body.stage-live [aria-labelledby="vending-title"] .glass::after { background: repeating-linear-gradient(115deg, transparent 0 34%, rgb(190 210 235 / 0.05) 34% 40%, transparent 40% 44%, rgb(190 210 235 / 0.05) 44% 46%, transparent 46% 100%); }
+/* a compartment, with its coil along the front edge */
+body.stage-live [aria-labelledby="vending-title"] .slot {
+    border: 0; border-radius: 0; min-height: 0; padding-bottom: 0.875rem; background-color: #1a212b;
+    background-image: repeating-linear-gradient(90deg, #8d97ad 0 4px, #4c566b 4px 6px, transparent 6px 12px); background-repeat: no-repeat; background-position: 8px calc(100% - 4px); background-size: calc(100% - 16px) 5px;
+    box-shadow: inset 0 0 0 3px var(--px-ink);
+}
+body.stage-live [aria-labelledby="vending-title"] button.slot { background-color: #313d4d; }
+body.stage-live [aria-labelledby="vending-title"] button.slot:not(:disabled):is(:hover, :focus-visible) { background-color: #3d4c61; outline: 3px solid var(--px-gold); outline-offset: 0; }
+body.stage-live [aria-labelledby="vending-title"] .slot > span:first-child { font: 700 0.875rem/1 var(--px-font); letter-spacing: 0; }
+body.stage-live [aria-labelledby="vending-title"] :is(.tape, .printout) { border-radius: 0; box-shadow: 0 0 0 4px var(--px-ink), 6px 8px 0 4px rgb(0 0 0 / 0.3); }
+body.stage-live [aria-labelledby="vending-title"] .tape { padding-block: 1rem; }
+body.stage-live [aria-labelledby="vending-title"] .tape ol { line-height: 1.7; }
+body.stage-live [aria-labelledby="vending-title"] .leaf { border: 0; border-radius: 0; box-shadow: 0 0 0 3px var(--px-ink); }
+body.stage-live [aria-labelledby="vending-title"] .leaf > span.uppercase { font: 700 0.875rem/1.2 var(--px-font); letter-spacing: 0; }
+body.stage-live [aria-labelledby="vending-title"] .tape::before, body.stage-live [aria-labelledby="vending-title"] .tape::after { border: 0; background: rgb(233 226 207 / 0.8); }
+body.stage-live [aria-labelledby="vending-title"] :is(.rounded, .rounded-sm):not(.slot, .glass) { border-radius: 0; }
+body.stage-live [aria-labelledby="vending-title"] button.choice {
+    border: 0; border-radius: 0; font-weight: 700; background: var(--px-slot); color: var(--px-cream);
+    box-shadow: 0 0 0 3px var(--px-ink), inset 0 3px 0 0 rgb(255 255 255 / 0.14), inset 0 -3px 0 0 rgb(0 0 0 / 0.28);
+}
+body.stage-live [aria-labelledby="vending-title"] button.choice:is(:hover, :focus-visible) { outline: 3px solid var(--px-gold); outline-offset: 0; }
 
 /* ---------- the boot lines ---------- */
 /* A little screen at the foot, while Müller comes in behind it (stageArrive).

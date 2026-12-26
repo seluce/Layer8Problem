@@ -35,7 +35,9 @@ export function intranetPages() {
     // Employee of the month. The decision is in `kind`; the words are here.
     const employee =
         data.employee?.kind === 'self' ? { ...src.employeeSelf, self: true }
-      : data.employee?.kind === 'best' ? { name: data.employee.name, ...src.employee[data.employee.name] }
+      : data.employee?.kind === 'best' ? { name: data.employee.name, ...src.employee[data.employee.name],
+            // the company photograph; there is none of Müller, and the text says so
+            img: tree().chars?.find(c => c.name === data.employee.name)?.img ?? null }
       : { name: src.employeeNone.title, role: '', reason: src.employeeNone.reason, none: true };
 
     // Human Capital: the condition was checked when the file was opened, the

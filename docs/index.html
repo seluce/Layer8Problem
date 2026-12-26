@@ -22,8 +22,8 @@
 
 
     <style>.platform-desktop{display:none!important}.lang-opt{color:#94a3b8}.lang-opt:hover{color:#e2e8f0}html[lang=de] .lang-opt[data-lang=de],html[lang=en] .lang-opt[data-lang=en]{color:#60a5fa;cursor:default}</style>
-  <script type="module" crossorigin src="./build/index-B0cmvnct.js"></script>
-  <link rel="stylesheet" crossorigin href="./build/index-CC3u70lA.css">
+  <script type="module" crossorigin src="./build/index-ChD9Z-3P.js"></script>
+  <link rel="stylesheet" crossorigin href="./build/index-nCwr0tCE.css">
 </head>
 <body class="text-xs md:text-sm">
     <script>
@@ -328,92 +328,19 @@
          Deliberately BELOW the mail (10500), the tutorial layers (2100+) and
          the fullscreen views (9999+); the achievement toasts sit at 1600 to
          keep floating above endings, as they always have. -->
-    <div id="modal-overlay" role="dialog" aria-modal="true" data-i18n-attr="aria-label=a11y.dialog.system" class="fixed inset-0 hidden bg-black/90 z-1500 flex items-center justify-center p-3 md:p-8">
+    <div id="modal-overlay" role="dialog" aria-modal="true" data-i18n-attr="aria-label=a11y.dialog.system" class="fixed inset-0 hidden bg-black/85 z-1500 flex items-center justify-center p-3 lg:p-6">
         <!-- Rendered by src/components/EndModal.svelte -->
     </div>
 
-<!-- INVENTAR MODAL START -->		
-	<div id="inventory-modal" role="dialog" aria-modal="true" data-i18n-attr="aria-label=inv.title" class="fixed inset-0 hidden bg-black/90 z-1100 items-center justify-center p-4">
-        <!-- The header bar of the archive and the statistics. Unlike them
-             this box does not scroll: the item tooltips reach past its edge,
-             and a scroll container would cut them off. -->
-        <div class="neon-box accent-amber bg-slate-900 max-w-lg w-full shadow-2xl relative">
-            <div class="bg-slate-950 p-5 border-b border-slate-800 flex justify-between items-center gap-3 shrink-0 rounded-t-xs">
-                <div class="flex items-center gap-3 min-w-0">
-                    <img src="assets/img/ui/ui_inventory.webp" alt="" width="28" height="28" class="w-7 h-7 shrink-0 select-none drop-shadow-md" onerror="this.outerHTML='🎒'">
-                    <div class="flex flex-col min-w-0">
-                        <h2 class="text-lg font-black text-slate-100 tracking-widest uppercase mt-0.5 leading-tight" data-i18n="inv.title">YOUR INVENTORY</h2>
-                        <span class="text-[0.625rem] text-amber-400 font-mono" data-i18n="inv.subtitle">What you're carrying around today</span>
-                    </div>
-                </div>
-                <button data-action="closeInventory" aria-label="Close" title="Close" data-i18n-attr="aria-label=common.close;title=common.close" class="w-9 h-9 flex items-center justify-center shrink-0 rounded-md text-xl leading-none text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">✕</button>
-            </div>
-
-            <div class="p-5">
-                <!-- Rendered by src/components/InventoryFull.svelte -->
-                <div id="full-inventory-grid"></div>
-
-                <div class="mt-6 text-center">
-                    <button data-action="closeInventory" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-500 text-slate-300 hover:text-white px-6 py-2.5 rounded-lg text-[0.6875rem] font-bold uppercase tracking-widest transition-colors" data-i18n="common.close">Close</button>
-                </div>
-            </div>
-        </div>
+<!-- The backpack and the sheet beside it: src/components/InventoryView.svelte -->
+    <div id="inventory-modal" role="dialog" aria-modal="true" data-i18n-attr="aria-label=inv.title" class="fixed inset-0 hidden bg-black/85 z-1100 items-center justify-center p-3 lg:p-6">
+        <div id="inventory-root" class="contents"></div>
     </div>
-<!-- INVENTAR MODAL END -->	
 
-<!-- ITEM CONFIRM MODAL START -->	
-    <div id="item-confirm-modal" role="dialog" aria-modal="true" data-i18n-attr="aria-label=item.confirm.title" class="fixed inset-0 bg-black/90 z-1200 hidden items-center justify-center p-6">
-        <!-- House shape: dark panel, accent edge on top, the item on its own
-             plinth like in the quick inventory. This used to be a centred
-             column of text with no visible ties to the rest of the game. -->
-        <div class="neon-box accent-amber bg-slate-900 max-w-sm w-full shadow-2xl relative overflow-hidden">
-
-            <div class="flex items-center gap-4 p-5 border-b border-slate-800">
-                <div id="item-confirm-icon"
-                     class="text-5xl w-20 h-20 shrink-0 flex items-center justify-center rounded-lg item-ground border border-amber-500/25 p-1.5">
-                    📦
-                </div>
-                <div class="flex flex-col min-w-0">
-                    <span id="item-confirm-kind" class="text-[0.625rem] font-bold uppercase tracking-widest text-amber-500" data-i18n="item.confirm.title">Use item</span>
-                    <h3 id="item-confirm-title" class="text-lg font-black text-white leading-tight mt-0.5">ITEM NAME</h3>
-                </div>
-            </div>
-
-            <div class="p-5 space-y-3">
-                <div>
-                    <span class="text-[0.625rem] font-bold uppercase tracking-widest text-slate-400" data-i18n="item.confirm.effect">Effect</span>
-                    <p id="item-confirm-desc" class="text-emerald-400 font-bold text-sm leading-snug mt-0.5">Effect: ???</p>
-                </div>
-
-                <div class="bg-slate-950/60 border border-red-900/40 rounded-lg p-3 flex gap-2.5 items-start">
-                    <img src="assets/img/ui/ui_warning.webp" alt="" width="18" height="18"
-                         class="w-[18px] h-[18px] shrink-0 mt-0.5 select-none"
-                         onerror="this.outerHTML='&lt;span class=&quot;text-red-400&quot;&gt;⚠&lt;/span&gt;'">
-                    <span id="item-confirm-warn" class="text-xs text-slate-300 leading-snug">Warning text here.</span>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3 p-5 pt-0">
-                <button data-action="closeItemConfirm"
-                        class="bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-500 text-slate-300 hover:text-white py-3 rounded-lg font-bold uppercase tracking-widest text-[0.6875rem] transition-colors" data-i18n="common.cancel">
-                    Cancel
-                </button>
-                <!-- Two buttons rather than one that gets relabelled: the
-                     engine hides whichever the current question does not
-                     need. Rewriting className at runtime is the trap that
-                     cost an afternoon elsewhere. -->
-                <button id="item-confirm-use" data-action="confirmUseItem"
-                        class="bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/40 text-white py-3 rounded-lg font-bold uppercase tracking-widest text-[0.6875rem] shadow-lg transition-all hover:scale-[1.03]" data-i18n="item.confirm.use">
-                    Use
-                </button>
-                <button id="item-confirm-discard" data-action="confirmDiscardItem"
-                        class="hidden bg-red-950/40 hover:bg-red-900/50 border border-red-900/60 hover:border-red-600 text-red-300 hover:text-red-200 py-3 rounded-lg font-bold uppercase tracking-widest text-[0.6875rem] transition-colors" data-i18n="item.confirm.discard">
-                    Throw away
-                </button>
-            </div>
-        </div>
+<!-- "Use item", from the quick slots: src/components/ItemConfirm.svelte -->
+    <div id="item-confirm-modal" role="dialog" aria-modal="true" data-i18n-attr="aria-label=item.confirm.title" class="fixed inset-0 hidden bg-black/85 z-1200 items-center justify-center p-3 lg:p-6">
+        <div id="item-confirm-root" class="contents"></div>
     </div>
-<!-- ITEM CONFIRM MODAL END -->	
 
 <!-- KOLLEGIUM / TEAM MODAL START -->	
 	<!-- The cork board and the file beside it: src/components/TeamView.svelte -->
@@ -661,36 +588,9 @@
 <div id="vending-root"></div>
 
 <!-- SCHWARZES BRETT MODAL START -->
-<div id="board-modal" role="dialog" aria-modal="true" data-i18n-attr="aria-label=board.title" class="fixed inset-0 hidden bg-black/90 z-1300 items-center justify-center p-0 md:p-8 fade-in overflow-hidden">
-    
-    <div class="relative w-full h-full md:max-w-6xl md:h-[90vh] bg-[#dcbfa3] md:rounded-lg shadow-2xl border-x-0 md:border-8 border-[#5d4037] flex flex-col">
-        
-        <div class="absolute inset-0 opacity-30 pointer-events-none z-0 bg-cork"></div>
-
-        <div class="relative z-20 bg-[#5d4037] text-[#fdf6e3] text-center py-3 shadow-md border-b-4 border-[#3e2723] shrink-0">
-            <!-- The title keeps clear of the button on both sides, so it stays
-                 centred. On a phone the button is a cross in the corner: the
-                 word stood over the end of the title's first line there, and
-                 it did around 768 px as well, where the title still fits on
-                 one line but not beside the word. -->
-            <h2 class="px-12 md:px-36 text-xl md:text-2xl font-black uppercase tracking-[0.2em] drop-shadow-md" data-i18n="board.title">GlobalCorp • Community Board</h2>
-            <span class="px-12 md:px-36 text-[0.625rem] md:text-xs text-[#d7ccc8] block font-serif" data-i18n="board.subtitle">"Communication is the key (which unfortunately sticks)."</span>
-
-            <button data-action="closeBoard" aria-label="Close" title="Close" data-i18n-attr="aria-label=common.close;title=common.close"
-                    class="absolute right-2 top-2 w-9 h-9 flex items-center justify-center text-lg leading-none md:w-auto md:h-auto md:right-4 md:top-1/2 md:-translate-y-1/2 md:px-3 md:py-1.5 md:text-xs bg-[#3e2723] hover:bg-[#2d1b18] text-[#dcbfa3] border border-[#dcbfa3]/30 rounded-sm shadow-inner transition-colors font-bold tracking-wider">
-                <span class="md:hidden" aria-hidden="true">✕</span>
-                <span class="hidden md:inline" data-i18n="board.close">CLOSE</span>
-            </button>
-        </div>
-
-        <div class="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-10 relative z-10 scrollbar-thin scrollbar-thumb-[#5d4037] scrollbar-track-[#dcbfa3]">
-            
-            <!-- Filled by src/components/BoardView.svelte from data/data_board.js.
-                 The frame stays here, the paper is data. -->
-            <div id="board-notes"></div>
-
-        </div>
-    </div>
+<!-- Board and notes: src/components/BoardView.svelte -->
+<div id="board-modal" role="dialog" aria-modal="true" data-i18n-attr="aria-label=board.title" class="fixed inset-0 hidden bg-black/85 z-1300 items-center justify-center p-0 md:p-6 fade-in overflow-hidden">
+    <div id="board-notes" class="contents"></div>
 </div>
 <!-- SCHWARZES BRETT MODAL END-->
 

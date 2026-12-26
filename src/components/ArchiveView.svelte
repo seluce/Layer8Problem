@@ -24,6 +24,7 @@
     import { t, tf, tree } from '../i18n/i18n.svelte.js';
     import { gradeOf, newsIn } from '../engine/archive_news.js';
     import { label } from './archive/names.js';
+    import { leafTo } from './leafing.js';
     import Stars from './archive/Stars.svelte';
     import TimeCard from './archive/TimeCard.svelte';
     import ArchiveSheet from './archive/ArchiveSheet.svelte';
@@ -85,20 +86,12 @@
         const list = listOf(tab), at = list.findIndex(e => e.id === chosen.id);
         pick(list[(at + by + list.length) % list.length].id);
     }
-    // Left and right leaf, up and down go to whatever stands nearest there:
-    // the shelves hold nine and eight, and on a phone as many as fit.
     function onkeydown(event) {
-        const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
-        if (!dir || !chosen) return;
+        const next = chosen && leafTo(event.key, frame, listOf(tab).map(e => e.id), chosen.id);
+        if (!event.key.startsWith('Arrow') || !chosen) return;
         event.preventDefault();
         event.stopPropagation();
-        const list = listOf(tab), at = list.findIndex(e => e.id === chosen.id);
-        if (dir[0]) return pick(list[(at + dir[0] + list.length) % list.length].id, true);
-        const mid = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-        const slots = [...frame.querySelectorAll('[data-slot]')], from = mid(slots.find(el => el.dataset.slot === chosen.id));
-        const far = (el) => { const [x, y] = mid(el); return Math.abs(y - from[1]) * 10 + Math.abs(x - from[0]); };
-        const next = slots.filter(el => (mid(el)[1] - from[1]) * dir[1] > 8).sort((a, b) => far(a) - far(b))[0];
-        if (next) pick(next.dataset.slot, true);
+        if (next) pick(next, true);
     }
     // On a phone the sheet lies over the rack and closes on its own.
     function shut() {

@@ -37,9 +37,6 @@ export function freshDay(mult = 1.0) {
         // Note IDS, not the notes themselves. A note is prose and belongs in
         // the tree; what the day decided is only WHICH ones are pinned up.
         boardNotes: [],
-        // 'use' or 'discard' - which question the item dialog is asking
-        pendingItemMode: null,
-
         blindRun: false,
 
         // Has the 13:37 moment already been shown today? (see checkLeetMoment)
@@ -582,6 +579,8 @@ export const state = $state({
     // Whether the archive modal is on screen. components/ArchiveView.svelte
     // only renders while this is true, so its images load on first open.
     archiveOpen: false,
+    // The backpack, for the same reason (components/InventoryView.svelte).
+    inventoryOpen: false,
 
     // The lore book. Same reason as archiveOpen: no point building it until
     // someone opens it.

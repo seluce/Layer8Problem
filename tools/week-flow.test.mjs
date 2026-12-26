@@ -151,7 +151,7 @@ const engine = {
     // ones run here: a stub would make the day-end test pass whatever they do.
     closeDayWindows: ui.closeDayWindows, closeIntranet: ui.closeIntranet,
     closeLoreModal: ui.closeLoreModal, closeBoard: ui.closeBoard,
-    closeExcuseModal: ui.closeExcuseModal,
+    closeExcuseModal: ui.closeExcuseModal, closeTeam: ui.closeTeam,
     // The boss clock asks this before every tick (6.4), so the bench carries
     // the real one rather than a stub that would answer whatever suits. It
     // only answers honestly because isOverlayOpen above does.
@@ -458,9 +458,13 @@ await ok('The display renders what the screen wrote down', () => {
     // Svelte components do not run here, so the source is read - as it is for
     // the tutorial's speech bubble and closing screen. What is checked is
     // precisely what the state no longer does.
-    const modalSrc = readFileSync(new URL('../src/components/EndModal.svelte', import.meta.url), 'utf-8');
-    assert.ok(/renderRecipe/.test(modalSrc), 'EndModal does not resolve recipes');
-    assert.ok(/showDiary && hasDiary/.test(modalSrc), 'the unfolded block hangs on the toggle alone');
+    const modalSrc = readFileSync(new URL('../src/components/EndScreen.svelte', import.meta.url), 'utf-8');
+    assert.ok(/renderRecipe/.test(modalSrc), 'EndScreen does not resolve recipes');
+    // a page that is not there has no marker, and a marker pressed on another
+    // evening falls back to the first one there is
+    assert.match(modalSrc, /\{ key: 'diary', there: !!modal\.diary \}/);
+    assert.match(modalSrc, /\.filter\(x => x\.there\)/);
+    assert.match(modalSrc, /tabs\.find\(x => x\.key === picked\) \?\? tabs\[0\]/);
 
     const entrySrc = readFileSync(new URL('../src/components/DiaryEntry.svelte', import.meta.url), 'utf-8');
     assert.ok(/renderDiary\(diary\)/.test(entrySrc), 'the diary page is taken over rather than rendered');
@@ -475,18 +479,45 @@ await ok('The display renders what the screen wrote down', () => {
     assert.ok(!/\bDB\./.test(renderer), 'renderDiary reaches straight for DB again');
 
     const balanceSrc = readFileSync(new URL('../src/components/WeekBalance.svelte', import.meta.url), 'utf-8');
-    // Up to 6.1 the legend and the two singular/plural forms were rendered in the
-    // builder and checked here against the finished text. The component decides
-    // them now - so what stands here is that it knows the keys at all.
-    for (const key of ['week.summary.legend', 'week.summary.title',
-                       'week.summary.valuesOne', 'week.summary.values',
+    // The columns have headings since 8.1 (F, A and C with a legend before that);
+    // what is left of the sentences is one line of totals, in two numbers.
+    for (const key of ['stat.tickets', 'stat.lazy', 'stat.aggro', 'stat.boss.short',
                        'week.summary.totalsOne', 'week.summary.totals']) {
-        assert.ok(balanceSrc.includes(key), `WeekBalance does not know ${key}`);
+        assert.ok(balanceSrc.includes(`'${key}'`), `WeekBalance does not know ${key}`);
     }
     assert.ok(/dayName\(/.test(balanceSrc), 'the balance sheet does not name the day through dayName()');
 
     const partySrc = readFileSync(new URL('../src/components/PartyReport.svelte', import.meta.url), 'utf-8');
     assert.ok(/tree\(\)/.test(partySrc), 'the party report does not read the achievements through tree()');
+});
+await ok('The time card: the day that broke, the week so far, and the day before a gala', () => {
+    const src = (f) => readFileSync(new URL(`../src/components/${f}.svelte`, import.meta.url), 'utf-8');
+    // One button leads on, and it is the one Space and the ring go to: the
+    // markers, the share button and the film are buttons as well.
+    const end = src('EndScreen');
+    assert.equal([...end.matchAll(/<button[^>]*data-modal-continue/g)].length, 1);
+    assert.equal([...src('EndModal').matchAll(/<button data-modal-continue/g)].length, 1);
+    // An end reloads, a night goes on - and a notice does neither.
+    assert.match(end, /isNight \? engine\.continueWeekNight\(\) : location\.reload\(\)/);
+    assert.match(src('EndModal'), /\{#if modal\.open && \(modal\.isEnd \|\| modal\.isNight\)\}\s*<EndScreen \/>/);
+    // Three causes point at a figure, on the day's card and in the week's row.
+    const culprit = (f) => src(f).match(/CULPRIT = \{ ([^}]*) \}/)[1];
+    assert.equal(culprit('DayReport'), "rage: 'al', chef: 'cr', tickets: 'tickets'");
+    assert.equal(culprit('WeekBalance'), "rage: 'a', chef: 'b', tickets: 'tickets'");
+    // startParty() wipes the day the gala follows; the card shows the day.
+    assert.match(src('DayReport'), /game\.closingFigures \?\? game/);
+
+    // The night puts today under the ledger, which only gets it in the morning.
+    resetState();
+    engine.startWeek('normal');
+    state.week.dayIndex = 2;
+    state.week.weekLog = [{ dayIndex: 1, endTickets: 4, endL: 20, endA: 31, endB: 24 }];
+    Object.assign(state, { tickets: 6, fl: 52, al: 44, cr: 39 });
+    engine.queueNightEnd();
+    const night = state.pendingEnd.night;
+    assert.deepEqual([night.ticketsBefore, night.fl, night.alBefore, night.crBefore], [6, 52, 44, 39], 'the night no longer says how the day ended');
+    assert.equal(state.week.weekLog.length, 1, 'the day is in the ledger already and would stand there twice');
+    for (const read of ['d.dayIndex - 1', 'd.endTickets ?? 0', 'd.endL ?? 0', 'd.endA ?? 0', 'd.endB ?? 0', 'modal.night.ticketsBefore', 'modal.night.fl', 'modal.night.alBefore', 'modal.night.crBefore']) assert.ok(end.includes(read), `the card does not read ${read}`);
 });
 await ok('recordDayResult does NOT count the valve flags daily in week mode', () => {
     resetState();
@@ -728,7 +759,7 @@ await ok('A curve point carries the ticket pile', () => {
     assert.match(chart, /stroke-dasharray=\{TICKETS\.dash\}/, 'the ticket line lost its pattern');
     // The legend has to show the same patterns, or it is the one place that
     // still says colour only.
-    const legend = chart.slice(chart.indexOf('<div class="flex justify-center'));
+    const legend = chart.slice(chart.indexOf('<div class="legend"'), chart.indexOf('<style>'));
     assert.match(legend, /stroke-dasharray=\{s\.dash\}/, 'the legend shows colour swatches again');
 });
 await ok('The boot line of an old save names the running version', () => {
@@ -2150,9 +2181,14 @@ await ok("The knowledge book's notes sit on its ruled lines", () => {
     const start = css.indexOf('.notebook-lines {');
     assert.ok(start >= 0, 'the ruling is gone from app.css');
     const block = css.slice(start, css.indexOf('}', start));
-    const pitch = block.match(/calc\(([\d.]+)rem - 1px\)/)?.[1];
+    const pitch = block.match(/calc\(var\(--pitch, ([\d.]+)rem\) - 1px\)/)?.[1];
     assert.ok(pitch, 'the ruling has no pitch in rem');
-    assert.ok(block.includes(`) ${pitch}rem)`), `the ruled line does not end on the ${pitch}rem pitch`);
+    assert.ok(block.includes(`) var(--pitch, ${pitch}rem))`), `the ruled line does not end on the ${pitch}rem pitch`);
+    // The diary sets a pitch of its own, narrower in a low window. Its lines
+    // follow it only while the writing takes its height from the same number.
+    const diary = readFileSync(new URL('../src/components/DiaryEntry.svelte', import.meta.url), 'utf-8');
+    assert.match(diary, /\.hand \{ --pitch: [\d.]+rem;[^}]*line-height: var\(--pitch\); \}/);
+    assert.equal([...diary.matchAll(/line-height:/g)].length, 1, 'a second line height in the diary leaves the ruling');
 
     const view = readFileSync(new URL('../src/components/KnowledgeView.svelte', import.meta.url), 'utf-8');
     const ul = view.match(/<ul class="([^"]*\bnotebook-lines\b[^"]*)">/);
@@ -3065,6 +3101,11 @@ await ok('On a night, the result button does not say GAME OVER', () => {
     const iNight = src.indexOf('this.state.pendingEnd.isNight');
     const iOver  = src.indexOf("btnKey = 'terminal.btn.gameOver'");
     assert.ok(iNight > 0 && iOver > 0 && iNight < iOver, 'the isNight branch is missing or comes too late');
+
+    // The window as well: the night carries no isWin, and "Monday done" stood
+    // there in red, as a lost day does.
+    const shown = readFileSync(new URL('../src/components/EndScreen.svelte', import.meta.url), 'utf-8');
+    assert.match(shown, /: modal\.isWin \|\| modal\.isNight \? 'win'/);
 });
 await ok('The night delivers whole numbers (no 25.08 % in the header)', () => {
     // The case from play testing: rested, night 2 (wear 10 pp), rAl = 0.62
@@ -3343,6 +3384,16 @@ await ok('The intranet keeps no prose in the state', async () => {
     };
     walk(state.intranetData, '');
 
+    // the employee of the month has their company photograph; of Müller there
+    // is none, and his text says so
+    const month = (employee) => { state.intranetData.employee = employee; return intranetPages().employee; };
+    const kept = state.intranetData.employee;
+    for (const name of Object.keys(DB.intranet.employee ?? {}).filter(n => DB.chars.some(c => c.name === n)))
+        assert.equal(month({ kind: 'best', name })?.img, DB.chars.find(c => c.name === name).img, `no photograph of ${name}`);
+    assert.ok(month({ kind: 'best', name: DB.chars[0].name }).img, 'nobody was photographed at all');
+    assert.ok(!month({ kind: 'self' })?.img, 'there is a photograph of Müller after all');
+    state.intranetData.employee = kept;
+
     // ...and the pages still come out whole on the other side.
     const drawn = intranetPages();
     assert.ok(drawn?.hr?.page && drawn?.dashboard?.page, 'the pages no longer compose');
@@ -3535,25 +3586,23 @@ await ok('Toast and item dialog carry identities, not words', () => {
     assert.ok(/renderRecipe\(title\)/.test(toastSrc),
               'the toast title is not rendered as a recipe');
 
-    // The item dialog: a repaint path exists and the switch uses it.
+    // The item dialog was painted into the page by hand until 8.0, which froze
+    // it in the language it opened in. It is a component now and reads the
+    // tree where it stands: nothing in the engine writes its words.
     const invSrc = readFileSync(new URL('../src/engine/engine_inventory.js', import.meta.url), 'utf-8');
     const shell = readFileSync(new URL('../src/engine.js', import.meta.url), 'utf-8');
-    assert.ok(/dressItemConfirm\s*:/.test(invSrc), 'the item dialog has no repaint method');
+    assert.ok(!/innerText|innerHTML|getElementById\('item-/.test(invSrc), 'the engine paints the item dialog again');
+    assert.match(readFileSync(new URL('../src/components/ItemConfirm.svelte', import.meta.url), 'utf-8'), /tree\(\)\.items\[state\.pendingItem\]/);
     // Scoped to the handler's own body rather than to a character count: the
     // old bound was 400 characters from the call, and a comment added inside
     // the handler pushed the match out of reach while the code was right.
     const onSwitch = shell.match(/onLanguageChange\(\(\) => \{([\s\S]*?)\n\}\);/)?.[1];
     assert.ok(onSwitch, 'the language-switch handler could not be read');
-    assert.ok(/dressItemConfirm\(\)/.test(onSwitch),
-              'a language switch does not repaint the item dialog');
     // And it stops the voice. A scene repaints itself in the new language, but
     // a RESULT resolves its recipe on the spot and is never repainted - so
     // without this the narrator reads the old language over the new text.
     assert.ok(/hushNarration\(\)/.test(onSwitch),
               'a language switch leaves the narrator reading the old language');
-    // ...and askUseItem/askDiscardItem go through it rather than writing again.
-    assert.equal((invSrc.match(/getElementById\('item-confirm-title'\)/g) ?? []).length, 1,
-                 'the dialog is written from more than one place again');
 });
 
 await ok('Switching the music on picks the track of the moment', async () => {
@@ -4152,6 +4201,13 @@ await ok('The shared card names the week it came from, not the day mode', async 
         // weekday legitimately appears again inside the curve label.
         assert.ok(!drawn.some(c => c.startsWith('fillText(' + t('diff.normal.name') + ',')),
                   'the day mode is still drawn as the card\'s mode');
+
+        // After a gala the state holds the evening: the picture showed its
+        // figures while the time card beside it showed the day's.
+        drawn.length = 0; engine._sharing = false;
+        Object.assign(state, { fl: 12, al: 0, cr: 0, tickets: 0, closingFigures: { time: 990, tickets: 6, fl: 52, al: 44, cr: 39 } });
+        await ui.shareDayCard.call(engine, null);
+        for (const figure of ['52%', '44%', '39%', '6']) assert.ok(drawn.some(c => c.startsWith(`fillText(${figure},`)), `the picture does not show the day's ${figure}`);
     } finally {
         globalThis.document.createElement = realCreate;
         engine._sharing = false;
@@ -5551,17 +5607,46 @@ await ok('Discarding makes room and hits only that one item', async () => {
     if (trophy) engine.grantItem(trophy);
     const before = state.inventory.length;
 
-    engine.state.pendingItem = toolId;
-    engine.confirmDiscardItem();
+    engine.discardItem(toolId);
     assert.equal(state.inventory.length, before - 1);
     assert.ok(!state.inventory.some(i => i.id === toolId), 'the tool is still in the backpack');
     assert.ok(state.inventory.some(i => i.id === consumables[0]), 'some other item was removed');
 
-    // Trophies are never offered for discarding in the first place
-    if (trophy) {
-        engine.askDiscardItem(trophy);
-        assert.notEqual(state.pendingItemMode, 'discard', 'trophies must not be discardable');
-    }
+    // A trophy stays, whoever asks
+    engine.discardItem(trophy);
+    assert.ok(state.inventory.some(i => i.id === trophy), 'trophies must not be discardable');
+});
+await ok('The backpack\'s sheet has said it all: used at once, and the quick slots still ask', async () => {
+    resetState();
+    await ensure('items');
+    const shown = [], real = engine.showOverlay;
+    engine.showOverlay = (el) => { shown.push(typeof el === 'string' ? el : el?.id); return real.call(engine, el); };
+    try {
+        state.inventory = [{ id: 'energy', used: false }, { id: 'stressball', used: false }];
+        state.fl = 50; state.al = 50; state.time = 600;
+        engine.askUseItem('energy');
+        assert.deepEqual(shown, ['item-confirm-modal'], 'the quick slots do not ask any more');
+        assert.equal(state.pendingItem, 'energy');
+        assert.equal(state.fl, 50, 'asked, and used in the same breath');
+        engine.closeItemConfirm();
+        engine.askUseItem('energy', true);
+        assert.deepEqual(shown, ['item-confirm-modal'], 'a second window over the backpack');
+        assert.equal(state.fl, 35);
+        assert.equal(state.pendingItem, null);
+        // the clock of an item is told in one place, and holds from the sheet too
+        assert.equal(engine.itemWait('stressball'), 0);
+        engine.askUseItem('stressball', true);
+        assert.equal(engine.itemWait('stressball'), DB.items.stressball.use.cooldown);
+        engine.askUseItem('stressball', true);
+        assert.equal(state.al, 45, 'the ball was kneaded flat');
+        assert.equal(engine.itemWait('cable'), 0, 'a thing without a clock waits');
+    } finally { engine.showOverlay = real; }
+    // and the button it asks with is the one the confirm key and the ring are on
+    const sheet = readFileSync(new URL('../src/components/ItemSheet.svelte', import.meta.url), 'utf-8');
+    assert.match(sheet, /id=\{alone \? 'item-confirm-use' : null\} data-modal-continue=\{alone \? '' : null\}/);
+    // the window builds nothing until it is open, or sixty pictures load at once
+    const view = readFileSync(new URL('../src/components/InventoryView.svelte', import.meta.url), 'utf-8');
+    assert.match(view, /\{#if game\.inventoryOpen\}\s*<div class=\{\['backpack'/);
 });
 await ok('After discarding, one consumable fits again', async () => {
     resetState();
@@ -5576,8 +5661,7 @@ await ok('After discarding, one consumable fits again', async () => {
     engine.grantItem(consumables[0]);
     assert.ok(!state.inventory.some(i => i.id === consumables[0]), 'precondition: the backpack is full');
 
-    engine.state.pendingItem = toolIds[0];
-    engine.confirmDiscardItem();
+    engine.discardItem(toolIds[0]);
     engine.grantItem(consumables[0]);
     assert.ok(state.inventory.some(i => i.id === consumables[0]),
         'after discarding there has to be room again');
@@ -5702,6 +5786,10 @@ await ok('A day that ends with its windows open closes them', async () => {
     // The excuse too (audit after 7.1): it stands above the end screen, and
     // its button spent an excuse and saved the finished day.
     engine.showOverlay('excuse-modal');
+    // And the three that stand under it (8.1): the backpack was still open the
+    // next morning when the phone's timer had ended the day.
+    const under = ['inventory-modal', 'item-confirm-modal', 'team-modal'];
+    for (const id of under) engine.showOverlay(id);
     let boardClosed = false;
     const closeBoard = engine.closeBoard;
     engine.closeBoard = function() { boardClosed = true; return closeBoard.call(this); };
@@ -5717,6 +5805,7 @@ await ok('A day that ends with its windows open closes them', async () => {
     assert.equal(state.loreOpen, false, 'the chronicle outlived the day');
     assert.ok(boardClosed, 'the noticeboard is not closed at the end of the day');
     assert.equal(engine.isOverlayOpen('excuse-modal'), false, 'the excuse stood over the end of the day');
+    assert.deepEqual(under.filter(id => engine.isOverlayOpen(id)), [], 'a window stands behind the end of the day');
 });
 
 await ok('A mail waits for a window the player opened, and drops onto a notice', async () => {
@@ -6471,8 +6560,8 @@ await ok('An item stands on the same lighter ground wherever it is shown', () =>
     const css = readFileSync(new URL('../src/app.css', import.meta.url), 'utf-8');
     assert.match(css, /\.item-ground,\s*\.inv-slot:has\(> img\) \{[^}]*background-image: linear-gradient/,
         'filled slots are back on the dark ground');
-    const sheet = readFileSync(new URL('../src/components/archive/ArchiveSheet.svelte', import.meta.url), 'utf-8');
-    assert.match(sheet, /<div class=\{\['show item-ground'/, 'the find on the sheet is not on the item ground');
+    const sheet = readFileSync(new URL('../src/components/ItemFacts.svelte', import.meta.url), 'utf-8');
+    assert.match(sheet, /<div class=\{\['show item-ground'/, 'the item on the sheet is not on the item ground');
     // The rack has a wall of its own in each look. Judged by eye; what is held
     // is that none of them slips back to the dark of the panels.
     const archive = readFileSync(new URL('../src/components/ArchiveView.svelte', import.meta.url), 'utf-8');
@@ -6480,8 +6569,11 @@ await ok('An item stands on the same lighter ground wherever it is shown', () =>
     assert.equal(walls.length, 4, 'the rack has other walls than the four that were looked at');
     const light = (hex) => [1, 3, 5].reduce((sum, i) => sum + parseInt(hex.slice(i, i + 2), 16), 0) / 3;
     for (const wall of walls) assert.ok(light(wall[0]) >= 85, `the wall ${wall[0]} is too dark for the drawings`);
-    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf-8');
-    assert.match(html, /id="item-confirm-icon"\s+class="[^"]*\bitem-ground\b/, 'the item in the confirm window is not on the item ground');
+    // Nor the lining of the backpack, painted in the bag and laid out as a box
+    // on a phone.
+    const lining = readFileSync(new URL('../src/components/inventory/Backpack.svelte', import.meta.url), 'utf-8').match(/'(#\w{6})', 'url\(#bag-lining\)'/)[1];
+    const long = readFileSync(new URL('../src/components/InventoryView.svelte', import.meta.url), 'utf-8').match(/\.opening \{ [^}]*background: (#\w{6})/)[1];
+    for (const ground of [lining, long]) assert.ok(light(ground) >= 85, `the backpack is ${ground} inside, too dark for the drawings`);
 });
 
 await ok('A slot says what it can do in a frame the item ground does not swallow', () => {
@@ -6491,21 +6583,15 @@ await ok('A slot says what it can do in a frame the item ground does not swallow
     // Held both ways: the classes must stay strong, and no slot may fall back
     // to a 1px utility border for a state.
     const css = readFileSync(new URL('../src/app.css', import.meta.url), 'utf-8');
-    for (const name of ['usable', 'ready', 'lore', 'discard']) {
+    for (const name of ['usable', 'ready']) {
         assert.match(css, new RegExp(`\\.inv-slot\\.slot-${name}\\s*\\{\\s*border:\\s*2px solid #`),
             `slot-${name} is missing or no longer two pixels`);
     }
-    const full = readFileSync(new URL('../src/components/InventoryFull.svelte', import.meta.url), 'utf-8');
     const side = readFileSync(new URL('../src/components/InventorySlots.svelte', import.meta.url), 'utf-8');
     const classes = (src) => src.slice(src.indexOf('function slotClass'), src.indexOf('\n    }', src.indexOf('function slotClass')));
-    for (const [name, src, want] of [['the backpack', full, ['usable', 'ready', 'lore', 'discard']], ['the side panel', side, ['usable', 'ready']]]) {
-        const body = classes(src);
-        for (const w of want) assert.ok(body.includes(` slot-${w} `), `${name} lost the ${w} frame`);
-        // Blue, green and red are the states a player acts on. The trophies'
-        // faint amber stays a utility on purpose: a trophy does nothing, and
-        // its frame should not compete with the chronicle's, which does.
-        assert.ok(!/'[^']*\bborder-(?:blue|green|red)-\d/.test(body), `${name} draws a state in a utility border again`);
-    }
+    const body = classes(side);
+    for (const w of ['usable', 'ready']) assert.ok(body.includes(` slot-${w} `), `the quick slots lost the ${w} frame`);
+    assert.ok(!/'[^']*\bborder-(?:blue|green|red)-\d/.test(body), 'the quick slots draw a state in a utility border again');
 });
 
 await ok('Every piece is levelled to one loudness, and the table says so', async () => {
@@ -9974,7 +10060,7 @@ console.log('The pixel stage:');
         }
         // the window can play the film again, so it has to know them too
         assert.match(srcOf('src/engine/engine_ui.js'), /friends: end\.friends \?\? null/);
-        assert.match(srcOf('src/components/EndModal.svelte'), /<EndFriends friends=\{modal\.friends\} \/>/);
+        assert.match(srcOf('src/components/EndScreen.svelte'), /<EndFriends friends=\{modal\.friends\} \/>/);
     });
 
     await ok('While the film runs no key and no other tab reaches the game behind it', () => {
@@ -9982,9 +10068,9 @@ console.log('The pixel stage:');
         assert.ok(branch > 0 && branch < keys.indexOf('2. Escape always closes the topmost overlay'), 'a window behind the film takes the key first');
         assert.match(keys.slice(branch, branch + 420), /event\.preventDefault\(\);[\s\S]*!event\.repeat[\s\S]*'escape'[\s\S]*keyBinds\.confirm[\s\S]*engine\.skipFilm\(\);\s*\}?\s*return;/, 'the film does not end on the keys that lead on');
         assert.match(srcOf('src/engine/engine_audio.js'), /if \(document\.hidden\) this\.skipFilm\?\.\(true\)/, 'in a tab nobody looks at the film goes on');
-        const end = srcOf('src/components/EndModal.svelte');
+        const end = srcOf('src/components/EndScreen.svelte');
         assert.match(end, /hasFilm = \$derived\(isFinal && game\.stageLive && engine\.filmReady\(modal\)\)/);
-        assert.match(end, /\{#if hasFilm\}\s*<button onclick=\{\(\) => engine\.watchFilm\(\)\}/, 'the window has no button for the film');
+        assert.match(end, /\{#if hasFilm\}\s*<button type="button" class="go" onclick=\{\(\) => engine\.watchFilm\(\)\}/, 'the window has no button for the film');
         const page = srcOf('src/components/SettingsView.svelte');
         assert.match(page, /classic \? \[\] : \[\s*\{[^}]*set\.dayFilm\.title/, 'the classic look offers a film it does not have');
     });
@@ -10567,13 +10653,44 @@ console.log('The pixel stage:');
         // the notice is skinned by its id, the mail draws its own (StageMail),
         // the notebook and the noticeboard are paper and cork, and the
         // colleagues hang on a board with a drawing for each look (TeamView),
-        // as the archive's rack and sheets have (ArchiveView)
-        assert.deepEqual(bare.sort(), ['archive-modal', 'board-modal', 'email-modal', 'knowledge-modal', 'modal-overlay', 'team-modal']);
+        // as the archive's rack and sheets have (ArchiveView) and the backpack
+        // with the sheet beside it (InventoryView)
+        assert.deepEqual(bare.sort(), ['archive-modal', 'board-modal', 'email-modal', 'inventory-modal', 'item-confirm-modal', 'knowledge-modal', 'modal-overlay', 'team-modal']);
         assert.match(srcOf('src/components/TeamView.svelte'), /game\.stageLive \? 'team-px' : 'team-classic'/);
         assert.match(srcOf('src/components/ArchiveView.svelte'), /game\.stageLive \? 'archive-px' : 'archive-classic'/);
-        for (const [file, name] of [['ArchiveSheet', 'sheet'], ['TimeCard', 'card']]) assert.match(srcOf(`src/components/archive/${file}.svelte`), new RegExp(`stageLive \\? '${name}-px' : '${name}-classic'`));
+        assert.match(srcOf('src/components/InventoryView.svelte'), /game\.stageLive \? 'bag-px' : 'bag-classic'/);
+        for (const [file, name] of [['Sheet', 'sheet'], ['archive/TimeCard', 'card']]) assert.match(srcOf(`src/components/${file}.svelte`), new RegExp(`stageLive \\? '${name}-px' : '${name}-classic'`));
+        assert.match(srcOf('src/components/BoardView.svelte'), /game\.stageLive \? 'wall-px' : 'wall-classic'/);
         const css = srcOf('src/stage.css');
-        assert.match(css, /\[role="dialog"\] \.neon-box, #modal-overlay > div/);
+        // the notebook, the chronicle, the machine and the browser keep their
+        // markup and are dressed by class: a name changed on one side leaves
+        // that part standing in the classic look, at 0 errors
+        for (const [file, names] of [['KnowledgeView', ['notebook-cover', 'notebook-flag', 'notebook-card', 'notebook-left', 'notebook-right', 'notebook-squared', 'notebook-margin', 'notebook-lines']],
+            ['LoreView', ['book', 'book-head', 'book-year', 'book-pages', 'book-foot']],
+            ['VendingView', ['slot', 'glass', 'tape', 'printout', 'leaf', 'choice']],
+            ['intranet/IntranetView', ['browser']]]) {
+            const part = srcOf(`src/components/${file}.svelte`) + page;   // the notebook's cover stands in the page
+            for (const name of names) {
+                assert.match(part, new RegExp(`class="(?:[^"]*\\s)?${name}(?=[\\s"])`), `${file} has no .${name}`);
+                assert.match(css, new RegExp(`body\\.stage-live [^{]*\\.${name}(?![\\w-])[^{]*\\{`), `the pixel look says nothing about .${name}`);
+            }
+        }
+        // the writing sits on the ruling in both looks: one pitch, twice
+        const pitch = (sheet) => sheet.match(/\.notebook-lines \{[\s\S]*?([\d.]+rem)\)*;?\s*\}/)?.[1];
+        assert.equal(pitch(css), pitch(srcOf('src/app.css')), 'the ruling has another pitch in the pixel look');
+        assert.match(css, /\[role="dialog"\] \.neon-box, #modal-overlay > \.notice/);
+        // the two that stand on that overlay: a notice is a plain window and
+        // dressed there, the end of a day is a card and brings both looks along
+        assert.match(srcOf('src/components/EndModal.svelte'), /id="modal-content"\s+class="notice /);
+        const end = srcOf('src/components/EndScreen.svelte');
+        assert.match(end, /id="modal-content" class=\{\['end', game\.stageLive \? 'end-px' : 'end-classic'/);
+        for (const file of ['DayReport', 'WeekBalance', 'NightCarry', 'EndFriends', 'EndMarks', 'PartyReport', 'DayLog']) assert.match(srcOf(`src/components/${file}.svelte`), /px: game\.stageLive/, `${file} looks the same in both`);
+        // a class of its own: the chronicle's .book is dressed by the sheet and
+        // framed the page in leather
+        const dressed = new Set([...css.matchAll(/body\.stage-live \.([a-z][\w-]*)/g)].map(m => m[1]));
+        const own = [...end.matchAll(/class="([a-z][\w -]*)"|class=\{\['([a-z][\w-]*)'/g)].flatMap(m => (m[1] ?? m[2]).split(' '));
+        assert.ok(own.length > 10, 'the end screen has hardly a class left, so this looks past it');
+        assert.deepEqual(own.filter(c => dressed.has(c)), [], 'a class of the end screen is dressed as something else');
     });
 
     await ok('The mail in the pixel look: the same marks, and the right faces', () => {
