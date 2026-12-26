@@ -144,15 +144,23 @@
     /* --c is a unit of the drawing (Backpack.svelte, 960 by 800): everything
        in the bag is placed in it and shrinks along. */
     .left { min-width: 0; min-height: 0; container-type: size; display: grid; place-items: center; }
+    /* Light grey cloth, and everything in it is brighter than the bag. Brown
+       leather with seams and brass was the satchel of an old game. Trophies
+       lie on petrol, as they do in the archive. */
+    .bag {
+        --cloth: #c5cddb; --cloth-lit: #eef2f8; --cloth-dim: #8d98ae; --edge: #39435a;
+        --lid: #2a788a; --lid-lit: #62b4be; --strap: #3b4459; --strap-lit: #66718c; --teeth: #aab4c8; --pull: #ffb938; --pull-lit: #ffe08a;
+        --lining: #56637d; --cell: #6c7b97; --cell-lit: #7d8ba7; --net: #2f8699; --mesh: #1f6272;
+    }
     .bag { --c: min(100cqw / 960, 100cqh / 800); position: relative; width: calc(var(--c) * 960); height: calc(var(--c) * 800); }
     .out, .free { display: none; }
 
-    .plate { position: absolute; z-index: 1; left: 50%; top: calc(var(--c) * 58); translate: -50% 0; padding: calc(var(--c) * 5) calc(var(--c) * 16) calc(var(--c) * 7); background: #d8b45c; color: #3a2412; white-space: nowrap; font-weight: 700; font-size: max(0.75rem, calc(var(--c) * 24)); line-height: 1.1; }
-    .bag-px .plate { box-shadow: 0 0 0 4px var(--ink), inset 0 4px 0 0 #f0d78c, inset 0 -4px 0 0 #a27d35; }
-    .bag-classic .plate { border-radius: 3px; font-size: max(0.75rem, calc(var(--c) * 19)); background: linear-gradient(#ecd18a, #b88f3f); box-shadow: 0 2px 5px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.5); }
-    .count { position: absolute; right: 12%; top: calc(var(--c) * 70); color: #ffe3b8; white-space: nowrap; font-size: max(0.6875rem, calc(var(--c) * 17)); line-height: 1.2; }
+    .plate { position: absolute; z-index: 1; left: 50%; top: calc(var(--c) * 58); translate: -50% 0; padding: calc(var(--c) * 5) calc(var(--c) * 16) calc(var(--c) * 7); background: #ffd166; color: #3a2412; white-space: nowrap; font-weight: 700; font-size: max(0.75rem, calc(var(--c) * 24)); line-height: 1.1; }
+    .bag-px .plate { box-shadow: 0 0 0 4px var(--ink), inset 0 4px 0 0 #ffe9a8, inset 0 -4px 0 0 #c9922e; }
+    .bag-classic .plate { border-radius: 3px; font-size: max(0.75rem, calc(var(--c) * 19)); box-shadow: 0 1px 3px rgb(0 0 0 / 0.35); }
+    .count { position: absolute; right: 11.5%; top: calc(var(--c) * 70); color: #f4fafb; white-space: nowrap; font-size: max(0.6875rem, calc(var(--c) * 17)); line-height: 1.2; }
     .bag-classic .count { font-size: max(0.6875rem, calc(var(--c) * 14)); }
-    .count.full { color: #ffd166; }
+    .count.full { padding: 0 0.375rem; margin-right: -0.375rem; background: #174b59; color: #ffd166; }
 
     .opening, .net { position: absolute; display: grid; }
     .opening { left: calc(var(--c) * 72); top: calc(var(--c) * 178); width: calc(var(--c) * 816); height: calc(var(--c) * 352); grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--columns), minmax(0, 1fr)); }
@@ -194,17 +202,20 @@
     @media (max-width: 1024px) {
         .backpack { display: flex; flex-direction: column; justify-content: center; height: calc(100dvh - 1.5rem); gap: 0; }
         .left { display: block; place-items: normal; container-type: normal; flex: 0 1 auto; overflow-y: auto; overscroll-behavior: contain; }
-        .bag { --c: 0.045rem; width: auto; height: auto; display: flex; flex-direction: column; gap: 0.875rem; padding: 0.75rem; background: linear-gradient(#c9772c, #9a5018); border-radius: 1.25rem; }
+        .bag { --c: 0.045rem; width: auto; height: auto; display: flex; flex-direction: column; gap: 0.875rem; padding: 0.75rem; background: var(--cloth); border-radius: 1.5rem; }
         .bag :global(svg) { display: none; }
-        .lid { display: flex; align-items: center; gap: 0.75rem; margin: -0.25rem 0; }
+        .lid { display: flex; align-items: center; gap: 0.5rem; margin: -0.75rem -0.75rem 0; padding: 0.5rem 0.75rem; background: var(--lid); border-radius: 1.5rem 1.5rem 0 0; }
         .plate, .count { position: static; translate: none; font-size: 0.875rem; }
         .plate { padding: 0.3125rem 0.75rem 0.4375rem; }
-        .count { margin-left: auto; font-size: 0.75rem; }
-        .out { display: flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; color: #ffe3b8; font-size: 1.125rem; }
+        .count { margin-left: auto; min-width: 0; white-space: normal; text-align: right; font-size: 0.75rem; }
+        .out { flex: none; display: flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; color: #f4fafb; font-size: 1.125rem; }
         .opening, .net { position: static; width: auto; height: auto; grid-template: none; grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); grid-auto-rows: 6.75rem; border-radius: 0.75rem; }
-        .opening { padding: 0.5rem; background: #5f6d86; border: 0.75rem solid #2a2f3e; outline: 4px dashed #c9d0de; outline-offset: -0.5rem; }
-        .net { padding: 0.375rem; background: repeating-conic-gradient(rgb(29 36 52 / 0.3) 0 25%, transparent 0 50%) 0 0 / 8px 8px #7a4a1c; border: 3px solid #4d2a0d; }
-        .free { display: block; margin: 0.375rem; border: 2px dashed #8f9cb5; }
+        .opening { padding: 0.25rem; background: var(--lining); border: 0.75rem solid var(--strap); outline: 3px dotted var(--teeth); outline-offset: -0.4375rem; }
+        .opening > * { margin: 0.1875rem; background: var(--cell); border-radius: 0.5rem; }
+        .net { padding: 0.375rem; background: radial-gradient(var(--mesh) 1.5px, transparent 2px) 0 0 / 10px 10px var(--net); border-top: 0.75rem solid var(--pull); }
+        .free { display: block; }
+        .thing { padding-inline: 0.125rem; }
+        .tag { width: 100%; padding-inline: 0; }
         .print { max-height: 4rem; }
         :is(.many, .crowded) .tag { display: flex; }
         .crowded .picked .print { outline: none; }

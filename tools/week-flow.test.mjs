@@ -6631,11 +6631,22 @@ await ok('An item stands on the same lighter ground wherever it is shown', () =>
     assert.equal(walls.length, 4, 'the rack has other walls than the four that were looked at');
     const light = (hex) => [1, 3, 5].reduce((sum, i) => sum + parseInt(hex.slice(i, i + 2), 16), 0) / 3;
     for (const wall of walls) assert.ok(light(wall[0]) >= 85, `the wall ${wall[0]} is too dark for the drawings`);
-    // Nor the lining of the backpack, painted in the bag and laid out as a box
-    // on a phone.
-    const lining = readFileSync(new URL('../src/components/inventory/Backpack.svelte', import.meta.url), 'utf-8').match(/'(#\w{6})', 'url\(#bag-lining\)'/)[1];
-    const long = readFileSync(new URL('../src/components/InventoryView.svelte', import.meta.url), 'utf-8').match(/\.opening \{ [^}]*background: (#\w{6})/)[1];
-    for (const ground of [lining, long]) assert.ok(light(ground) >= 85, `the backpack is ${ground} inside, too dark for the drawings`);
+    // Nor the compartments of the backpack, painted in the bag and laid out as
+    // boxes on a phone, in one cloth. It is light grey: brown leather was the
+    // satchel of an old game, and nearly as bright as what lies in it.
+    const bag = readFileSync(new URL('../src/components/InventoryView.svelte', import.meta.url), 'utf-8');
+    const drawn = readFileSync(new URL('../src/components/inventory/Backpack.svelte', import.meta.url), 'utf-8');
+    const cloth = Object.fromEntries([...bag.matchAll(/(--[a-z-]+): (#[0-9a-f]{6});/g)].map(m => [m[1], m[2]]));
+    assert.ok(light(cloth['--cell']) >= 85, `the backpack is ${cloth['--cell']} inside, too dark for the drawings`);
+    assert.ok(light(cloth['--cloth']) >= 170, `the cloth of the backpack is ${cloth['--cloth']}, dark again`);
+    for (const [, name] of `${bag}${drawn}`.matchAll(/(--(?:cloth|lid|strap|teeth|pull|lining|cell|net|mesh|edge)[a-z-]*)/g)) assert.ok(cloth[name], `the backpack paints with ${name}, which has no colour`);
+    // a phone's compartments and net take the cloth's own colours
+    assert.match(bag, /\.opening > \* \{[^}]*background: var\(--cell\)/);
+    assert.match(bag, /\.net \{[^}]*var\(--net\); border-top/);
+    // and the classic look's soft grounds stay as light as the flat ones
+    for (const [, id, inner] of drawn.matchAll(/<linearGradient id="(bag-(?:cell|cloth))"[^>]*>(.*?)<\/linearGradient>/g)) {
+        for (const [col] of inner.matchAll(/#[0-9a-f]{6}/g)) assert.ok(light(col) >= (id === 'bag-cell' ? 85 : 170), `${id} is ${col} in the classic look`);
+    }
 });
 
 await ok('A slot says what it can do in a frame the item ground does not swallow', () => {
