@@ -20,17 +20,20 @@ import { GOLF_CAR, sentOff } from './golfclub.js';
 // The game's alone (hooks set in src/embed.js), so the recorded days never
 // see any of it, and the dice are its own.
 
-export const LASTING = { golf: 0, chair: 0, dots: 0, away: false, sat: false, rolls: false };
+export const LASTING = { golf: 0, chair: 0, dots: 0, along: null, gone: null, away: false, sat: false, rolls: false };
 /** Where the chair stands, left of Müller's own. */
 export const HIS_CHAIR = { x: 658, y: 131 };
 let dice = rng(0xfa40);
 const between = (a, b) => a + dice() * (b - a);
 
-export function lasting({ golf = 0, chair = 0, dots = 0 } = {}) { Object.assign(LASTING, { golf, chair, dots }); }
-export function resetLasting() { Object.assign(LASTING, { golf: 0, chair: 0, dots: 0, away: false, sat: false, rolls: false }); dice = rng(0xfa40); }
+export function lasting({ golf = 0, chair = 0, dots = 0, along = null } = {}) { Object.assign(LASTING, { golf, chair, dots, along }); }
+export function resetLasting() { Object.assign(LASTING, { golf: 0, chair: 0, dots: 0, along: null, gone: null, away: false, sat: false, rolls: false }); dice = rng(0xfa40); }
 const stands = (what, scene) => LASTING[what] > env.time && SCENE.id !== scene && SCENE.id !== `${scene}_2`;
 /** The boss is out: he looks in nowhere (hooks.bossOut). */
 export const bossOut = () => LASTING.golf > env.time;
+/** Whoever went along to the golf course ('eine Stunde lang siehst du keinen
+ *  von beiden'): the routine's lines wait for them (hooks.routineHeld). */
+export const golfsAlong = c => bossOut() && LASTING.along === c.id;
 export const stickersOn = () => stands('dots', 'bill_egon');
 /** Where his chair is now, or null: beside Müller's, or rolling out. */
 export function hisChair() {
@@ -50,21 +53,35 @@ function watches() {
 }
 const goesOn = c => { if (LASTING.chair > env.time) c.act.steps.unshift(...watches(), ['do', goesOn]); };
 
+/** Out of the house, from wherever they are; false while a lift or a stair
+ *  has them, or they are gone already. */
+function outOfHouse(id) {
+  const w = HOUSE[id], c = CH[id];
+  if (w.state === 'gone' || w.state === 'lift' || w.state === 'stairs' || c.inElev || c.act?.hold) return false;
+  takenHold(c);
+  Object.assign(c, { visible: false, off: true, atElev: false, act: null, path: [], arrive: null, sit: false });
+  outOfQueue(w);
+  Object.assign(w, { visible: false, state: 'gone', plan: [], path: [], wait: 0, sit: false });
+  return true;
+}
+/** And in at the door again, unless their day is over by then. */
+function backAtTheDoor(id, behind = 0) {
+  const w = HOUSE[id];
+  if (w.state === 'gone' && !leaving(w)) { Object.assign(w, { floor: 'eg', x: OUTSIDE.from + behind, y: 132, visible: true, state: 'free', dir: -1, pose: 'idle', prop: null }); w.plan = goHome(w); }
+}
+
 /** Every step, the leaps in the dark included. */
 export function stepFavours() {
   const w = HOUSE.wichtig, c = CH.wichtig;
   if (GALA.on || SCENE.id || c.act?.hold) return;
   if (bossOut()) {
-    if (w.state === 'gone' || w.state === 'lift' || w.state === 'stairs' || c.inElev) return;
-    takenHold(c);
-    Object.assign(c, { visible: false, off: true, atElev: false, act: null, path: [], arrive: null, sit: false });
-    outOfQueue(w);
-    Object.assign(w, { visible: false, state: 'gone', plan: [], path: [], wait: 0, sit: false });
+    if (HOUSE[LASTING.along] && outOfHouse(LASTING.along)) LASTING.gone = LASTING.along;
+    if (!outOfHouse('wichtig')) return;
     if (GOLF_CAR.since === null) sentOff();
     LASTING.away = true;
-  } else if (LASTING.away) {
-    LASTING.away = false;
-    if (w.state === 'gone' && !leaving(w)) { Object.assign(w, { floor: 'eg', x: OUTSIDE.from, y: 132, visible: true, state: 'free', dir: -1, pose: 'idle', prop: null }); w.plan = goHome(w); }
+  } else {
+    if (LASTING.away) { LASTING.away = false; backAtTheDoor('wichtig'); }
+    if (LASTING.gone) { const id = LASTING.gone; LASTING.gone = null; backAtTheDoor(id, 14); }
   }
   if (LASTING.chair > env.time) {
     if (c.act?.label === 'favour' && !c.off || w.state === 'lift' || w.state === 'stairs' || c.inElev) return;

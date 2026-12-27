@@ -5,7 +5,7 @@ import { PLAYER_CHAR, charDisplayName } from './chars.js';
 import { findEventById, itemNameValue, renderRecipe } from './recipe.js';
 import { drawIndex } from './draw_bag.js';
 import { GALA_HUB } from './engine_stage.js';
-import { idOf, pressed } from './favours.js';
+import { idOf, inTheHouse, pressed } from './favours.js';
 
 /**
  * One coloured sentence for the morning screen's status line.
@@ -325,6 +325,11 @@ export const events = {
         return followUps.length ? draw(followUps) : null;   // only follow-ups left
     },
 
+    /** While the boss plays golf nobody meets him (favours.inTheHouse). */
+    inTheHouse: function(pool) {
+        return this.state.isPartyMode ? pool : inTheHouse(this.state.favours, this.state.time, pool);
+    },
+
     /**
      * A day only counts as started once the player has decided something, not
      * when the page opens. Used to sit in two places, word for word.
@@ -351,21 +356,21 @@ export const events = {
      * worked.
      */
     /** @returns {boolean} whether the item actually landed in the backpack */
+    /** Ten things fit. Trophies do not count, and a tool that stays always finds room. */
+    hasRoomFor: function(itemId) {
+        const item = DB.items[itemId];
+        return !!(item?.keep || item?.quest) || this.state.inventory.filter(i => DB.items[i.id] && !DB.items[i.id].quest).length < 10;
+    },
+
     grantItem: function(itemId, kind = 'found') {
         if (!itemId) return false;
         const dbItem = DB.items[itemId];
         const isPermanent = dbItem && (dbItem.keep || dbItem.quest);
         const alreadyHas = this.state.inventory.some(i => i.id === itemId);
 
-        // Trophies and permanent tools do not count towards capacity
-        const normalCount = this.state.inventory.filter(i => {
-            const db = DB.items[i.id];
-            return db && !db.quest;
-        }).length;
-
         if (isPermanent && alreadyHas) return false;   // still discarded
 
-        if (!isPermanent && normalCount >= 10) {
+        if (!this.hasRoomFor(itemId)) {
             this.log({ k: 'log.backpackFull', v: { item: itemNameValue(itemId) } }, "text-slate-400 italic");
             return false;
         }
@@ -411,8 +416,13 @@ export const events = {
      * about the music. Only the pools whose draws ask this function for
      * EVERY event may carry it (lint-data section 9); the mail draw asks
      * since it does.
+     *
+     * hours: [from, until] in minutes of the day, for the few scenes that are
+     * about an hour the text names: Gabi warns of the meeting at two before
+     * it, and it is not taken down at half past nine.
      */
     storyGateOpen: function(ev) {
+        if (ev.hours && !(this.state.time >= ev.hours[0] && this.state.time < ev.hours[1])) return false;
         if (ev.blockStory && this.state.storyFlags[ev.blockStory]) return false;
         if (ev.reqStory && !this.state.storyFlags[ev.reqStory]) return false;
         if (ev.reqStoryAge != null) {
@@ -670,15 +680,17 @@ export const events = {
         let color = "";
 
         if(timeout) {
-            let penalty = Math.ceil(10 * this.effMult());
-            this.addStat('cr', penalty);
+            // Through the same door as an answer: nothing during the boss's
+            // golf hour, more while he sits beside the desk (favours.pressed).
+            const penalty = pressed(this.state.favours, this.state.time, { a: 0, b: Math.ceil(10 * this.effMult()) }).b;
+            if (penalty) this.addStat('cr', penalty);
             // The expired letter is on the curve like the answered one - this
             // branch was missed when mails joined the chart, and the laziest
             // radar source stayed invisible on it.
             this.recordStatPoint();
             this.state.emailsIgnored++;
             outcome.b = penalty;
-            message = { k: 'log.email.ignoredRadar', v: { value: penalty } };
+            message = penalty ? { k: 'log.email.ignoredRadar', v: { value: penalty } } : { k: 'log.email.ignored' };
             color = "text-red-500 font-bold";
         } else if(opt) {
             // Cache the final values for the animation
@@ -852,6 +864,15 @@ export const events = {
             return; // Cancel the normal trigger!
         }
         
+        // The morning screen still stands and the four actions work already.
+        // What its button does first happens first: an account that is due, and
+        // the idle floor - a chat rings beside whatever stands in the terminal,
+        // and "Start work" under it ran two scenes at once.
+        if (this.state.terminal?.mode === 'morning') {
+            if (this.billDue?.()) { this.openBill(); return; }
+            this.setTerminalIdle();
+        }
+
         this.markDayStarted();
         
         // Make sure everything this function touches is in memory. Resolves
@@ -911,8 +932,8 @@ export const events = {
         if (DB.reputation) {
             
             // A. Collect every event the player is eligible for.
-            let possibleInterventions = DB.reputation.filter(ev =>
-                !this.state.usedIDs.has(ev.id) && this.encounterEligible(ev));
+            let possibleInterventions = this.inTheHouse(DB.reputation.filter(ev =>
+                !this.state.usedIDs.has(ev.id) && this.encounterEligible(ev)));
 
             // B. Roll: 10% chance an encounter happens at all
             if (possibleInterventions.length > 0 && Math.random() < 0.10) {
@@ -981,7 +1002,7 @@ export const events = {
         }
         
         // --- FOLGE-EVENT PRIORISIERUNG (30% Chance) ---
-        const ev = this.pickFromPool(pool);
+        const ev = this.pickFromPool(type === 'calls' ? pool : this.inTheHouse(pool));
         this.spendContingent(type);   // books today's week budget (no-op in day mode)
         
         // Start the event
@@ -1133,7 +1154,7 @@ export const events = {
             return;
         }
 
-        const ev = this.pickFromPool(pool);
+        const ev = this.pickFromPool(this.inTheHouse(pool));
         this.spendContingent('sidequest');   // books today's week budget (no-op in day mode)
 
         if (ev.kind === 'phone') {
@@ -1809,6 +1830,9 @@ export const events = {
     // prefetchAll() fetches it in the background long before noon; the await
     // here covers the case of someone being faster than the connection.
     triggerLunch: async function() {
+        // Like reset(): a notice that stood in front of the ending has queued
+        // it after this button was armed.
+        if (this.state.pendingEnd) { this.finishGame(); return; }
         // The same claim trigger() makes, and for the same reason: the result
         // button is never disabled, so on a cold pool two clicks ran two
         // continuations - two renderTerminal calls, the passive item bonus
@@ -1822,6 +1846,9 @@ export const events = {
             if (this.state.pendingEnd || this.state.isPartyMode) return;
         }
         let pool = DB.lunch ?? [];
+        // A dish with a day of its own (`weekDay`, 1 to 5) is served on that
+        // day alone. The day mode names no weekday, so it may have it always.
+        if (this.state.week.active) pool = pool.filter(ev => !ev.weekDay || ev.weekDay === this.state.week.dayIndex);
 
         // Story gate and follow-up priority, exactly as in the action pools
         // (see the intervention check above): a continuation must not turn up
@@ -1853,6 +1880,7 @@ export const events = {
             this.reset();
             return;
         }
+        pool = this.inTheHouse(pool);
         const randomLunch = pool[Math.floor(Math.random() * pool.length)];
         if (this.state.week.active) this.state.usedIDs.add(randomLunch.id);
         this.renderTerminal(randomLunch, 'lunch');
@@ -1968,6 +1996,12 @@ export const events = {
             b: Math.round(this.state.cr),
             tk: this.state.tickets
         });
+    },
+
+    /** The curve's first point: what the day begins with, before its mood. */
+    startCurve: function() {
+        this.state.statHistory = [];
+        this.recordStatPoint();
     },
 
     triggerMorningMood: function(forceEffect = null) {
@@ -2128,7 +2162,7 @@ export const events = {
         if (this.state.currentPartyKey) {
             localStorage.setItem(this.state.currentPartyKey, 'true');
         }
-        localStorage.setItem(this.KEYS.partyPlayed, 'true');
+        try { localStorage.setItem(this.KEYS.partyPlayed, 'true'); } catch { /* full or private: the evening ends all the same */ }
         this.state.isPartyMode = false;
         
         // --- UNLOCK THE GALA ACHIEVEMENT ---
@@ -2300,6 +2334,7 @@ export const events = {
         // Re-entrance guard: no options on screen means a reply is already in
         // flight. Used to be a check on the buttons' innerHTML.
         if (this.state.phone.options.length === 0) return;
+        if (remId && this.itemsShut?.()) return;      // Egon is taking stock
         const fromNode = this.state.phone.node;
         this.state.phone.options = [];
 

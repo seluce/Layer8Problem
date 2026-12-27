@@ -58,14 +58,17 @@ export const WASHROOM = { door: 11, sinks: [34, 58], mirror: [32, 50], towels: 8
 //   busy     cabins somebody off the stage has taken: shut, the lock red
 //   feet     { cabin: kind } what shows under such a door (FEET)
 //   open     the cabin whose door stands open, the bowl in it
-//   clogged  that bowl full to the brim, the paper floating on top
+//   clogged  that bowl full to the brim, the paper floating on top; 'over':
+//            the water runs over it
 //   ajar     the cabin whose bolt is gone: its door does not shut
 //   rattle   the cabin whose door shakes in a rhythm
 //   knock    the partition somebody knocks on from the next cabin
 //   haze     a cloud of body spray before the mirror
+//   window   'open': the window pulled open by its cord
+//   plunger  'taken': somebody has it in their hand
 // Whoever the scene puts in a cabin stands behind its door, which shows
 // them as taken without a word in the dress.
-export const SET_DRESS = { washroom: ['busy', 'feet', 'open', 'clogged', 'ajar', 'rattle', 'knock', 'haze'] };
+export const SET_DRESS = { washroom: ['busy', 'feet', 'open', 'clogged', 'ajar', 'rattle', 'knock', 'haze', 'window', 'plunger'] };
 export const FEET = ['pumps', 'shoes'];
 // the middle of cabin i, where whoever is in it stands behind its door
 export const cabinX = i => WASHROOM.cabin0 + i * WASHROOM.cabinW + 3 + Math.floor((WASHROOM.cabinW - 3) / 2);
@@ -128,7 +131,7 @@ Object.assign(PLACES, {
   ceoShelf: placeAt('og5', 566, 124), ceoWindow: placeAt('og5', 650, 124), ceoAquarium: placeAt('og5', 682, 128), ceoSeat: placeAt('og5', 748, 126), ceoCarpet: placeAt('og5', 744, 150), ceoGolf: placeAt('og5', 850, 142),
   // 4th floor: HR, works council, training, the agile coach
   hrSeat: placeAt('og4', 90, 132), hrCabinet: placeAt('og4', 32, 124), councilTable: placeAt('og4', 250, 140), og4Plant: placeAt('og4', 430, 124),
-  trainingScreen: placeAt('og4', 600, 124), trainingSeats: placeAt('og4', 650, 142), torbenBoard: placeAt('og4', 776, 124), torbenDesk: placeAt('og4', 848, 134), torbenBeanbag: placeAt('og4', 740, 140),
+  trainingScreen: placeAt('og4', 600, 124), trainingSeats: placeAt('og4', 650, 142), torbenBoard: placeAt('og4', 776, 124), torbenDesk: placeAt('og4', 839, 134), torbenBeanbag: placeAt('og4', 740, 140),
   // 3rd floor: open-plan office and the renovation
   openSeat1: placeAt('og3', 30, 132), openSeat2: placeAt('og3', 112, 132), openSeat3: placeAt('og3', 194, 132), besideFreeDesk: placeAt('og3', 172, 134), eastSeat1: placeAt('og3', 556, 132), eastSeat2: placeAt('og3', 638, 132),
   oldCopier: placeAt('og3', 716, 124), renovation: placeAt('og3', 832, 132),

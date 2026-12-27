@@ -115,13 +115,15 @@ check('busy on the way in and home, quieter by day, few at night, and all five k
 const { BOSS_RED } = await import('../../src/render/golfclub.js');
 check('no car on the street wears the red of the boss\'s own', () => assert.ok(S.PAINT.length > 5 && !S.PAINT.includes(BOSS_RED), S.PAINT.join(' ')));
 check('every kind draws, by day and at night, without a die', () => {
-  // searched at the quietest of the two hours: a slot full then is full at the busier one
-  const firstOf = {}; env.time = 1200;
+  const firstOf = {}; env.time = 700;
   for (let t = 0; t < 20000 && Object.keys(firstOf).length < 5; t += 0.5) for (const p of S.passers(t)) if (!(p.kind in firstOf) && p.x > 560 && p.x < 760) firstOf[p.kind] = t;
   assert.equal(Object.keys(firstOf).length, 5, `only ${Object.keys(firstOf)}`);
+  // of a bike behind the wall the dark leaves nothing to see, so none comes then
+  env.time = 1200; assert.ok(!Array.from({ length: 4000 }, (_, i) => S.passers(i * 5)).flat().some(p => p.kind === 'bike'), 'a bike at night');
   for (const time of [600, 1200]) {
     env.time = time;
     for (const [kind, t] of Object.entries(firstOf)) {
+      if (kind === 'bike' && time === 1200) continue;
       drawInto(ctx); drawn.fills = 0;
       noDice(() => S.streetItems('eg', t).forEach(([, f]) => f()));
       drawInto(null);

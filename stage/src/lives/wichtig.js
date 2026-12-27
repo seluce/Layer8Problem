@@ -23,7 +23,7 @@ export default {
     // desk when he comes, he takes it in passing and nods as if he had decided
     // something. Put there by Müller (answer 0) or, unknown to him, by Gabi (2).
     { name: 'the_usual', at: [568, 585], place: 'anteDesk', open: [{ given: ['cof_ceo_maschine_2a', 0, 'Thermoskanne'] }, { given: ['cof_ceo_maschine_2a', 2, 'Tee'] }],
-      steps: t => [['go', 'anteDesk', 52], ['face', -1], ['hands', 'reach', null], ['wait', 0.8], t.cue('flaskTaken'), ['hands', 'idle', 'thermos'], ['go', 'ceoSeat'], ['sit', 1], ['hands', 'drink', 'mug'], ['wait', 1.4],
+      steps: t => [['go', 'anteDesk', 52], ['face', -1], ['hands', 'reach', null], ['wait', 0.8], t.cue('flaskTaken'), ['hands', 'idle', 'thermos'], ['go', 'ceoSeat'], ['sit', -1], ['hands', 'drink', 'mug'], ['wait', 1.4],
         ['hands', 'nod', null], ['wait', 1.2], ['emote', 'idea'], ['wait', t.spell(2, 3)], ['hands', 'type', null]] },
     // 9:46 at the window with the clipboard, now and then a look down
     // (mood_radar_5, mood_noexcuse_2)
@@ -69,7 +69,7 @@ export default {
     // into the boot, and he is gone for the day (sim/golfclub.js). If the cat
     // sits on the roof of it, he waits until she has made up her mind. Not
     // on the day his son waits for him upstairs
-    { name: 'golf_club', at: [935, 970], days: [WED], place: 'parkingCeo', keeps: true, gathers: true, open: { not: { weather: ['rain'] } }, when: t => !t.cued('sonMet'),
+    { name: 'golf_club', at: [935, 970], days: [WED], place: 'parkingCeo', keeps: true, gathers: true, open: { not: { weather: ['rain'] } }, when: t => !t.cued('sonMet') && !t.shows('suvBlocked') && !t.shows('suvTaped'),
       steps: t => [['stand'], ['hands', 'look', 'watch'], ['wait', 1.4], ['emote', '!'], ['wait', 0.8], ['hands', 'idle', 'golfbag'], ['go', 'entrance'], ['at', 640, 152],
         ...t.onlyIf(() => t.moment === 'cat', [['face', 1], ['hands', 'cross', 'golfbag'], ['wait', 1], ['emote', '...'], ...t.waitFor(() => t.moment !== 'cat', 8)]),
         ['face', 1], ['hands', 'carry', 'golfbag'], ['wait', 1.2], ['hands', 'reach', null], ['wait', 0.5], ['hands', 'idle', null], ['wait', 0.4], ['at', 684, 153], ['face', -1], ['hands', 'reach', null], ['wait', 0.7], t.driveOff] },

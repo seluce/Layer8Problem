@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { fakeContext } from './canvas.mjs';
 import { partsOf } from './parts.mjs';
 
-let a = 5 >>> 0;
+let a = +(process.env.DICE ?? 5) >>> 0;   // DICE=<n> plays it with other dice
 Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const noop = () => {};
 const ctx = fakeContext();
@@ -218,6 +218,7 @@ check('a ritual of one or two weekdays with a window of half an hour or less kee
 
 // a guest has no `keeps`: whoever a kept ritual counts on is named in its
 // `awaits`, and no errand of their round falls into it
+const GUEST_LIVES = (await import('../../src/lives/guests.js')).GUEST_LIVES;
 check('a ritual that keeps its person and asks a guest for an answer awaits them, and none of their rounds is due then', () => {
   const bad = [];
   let named = 0;
@@ -226,7 +227,9 @@ check('a ritual that keeps its person and asks a guest for an answer awaits them
     if (r.keeps) for (const id of asked) if (!r.awaits?.includes(id)) bad.push(`${l.id}.${r.name} asks ${id} and does not await them`);
     for (const id of r.awaits ?? []) {
       named++;
-      if (!r.keeps || !asked.has(id)) bad.push(`${l.id}.${r.name} awaits ${id} for nothing`);
+      // asked by the ritual itself, or come for a deed of the same name
+      const comes = GUEST_LIVES[id]?.rituals?.some(q => q.name === r.name && q.when && q.at[0] >= r.at[0] && q.at[0] < r.at[1]);
+      if (!r.keeps || !(asked.has(id) || comes)) bad.push(`${l.id}.${r.name} awaits ${id} for nothing`);
       for (const q of ROUNDS[id]?.rounds ?? []) if ((!q.days || !r.days || q.days.some(d => r.days.includes(d))) && q.at > r.at[0] - 20 && q.at < r.at[1] + 10) bad.push(`${id} is on an errand at ${q.at}, ${l.id}.${r.name} is at ${r.at}`);
     }
   }
@@ -461,25 +464,25 @@ await part("Egon's encounters", async () => {
   const beside = (guest, place, pose) => { const e = seen('egon'), o = guestFigure(guest), q = PLACES[place];
     return !!e && !!o && o.visible && o.floor === q.floor && !o.path.length && Math.abs(o.x - q.x) < 60 && e.floor === q.floor && Math.abs(e.p.x - q.x) < 60 && e.p.pose === pose; };
   const days = {};
-  for (const [day, stretch] of [[2, [480, 620]], [5, [530, 660]]]) {
+  for (const [day, ...stretches] of [[2, [480, 560], [800, 850]], [5, [530, 660]]]) {
     gameStage.startDay({ dayIndex: day, career: CAREERS.all, answers: day === 5 ? [{ id: 'srv_fremder_stick_2c', k: 1, ago: 2 }] : [] });
     gameStage.values({ l: 20, a: 20, b: 20, rep: {} });
-    jumpStage(Math.max(0, stretch[0] - 10 - env.time));
+    jumpStage(Math.max(0, stretches[0][0] - 10 - env.time));
     const from = env.time, clock = EVERY.clock, met = new Set();
-    while (env.time < stretch[1]) { watchStage(null); watchStage({ who: 'egon' }); run(60, () => {
+    for (const stretch of stretches) { jumpStage(Math.max(0, stretch[0] - 10 - env.time)); while (env.time < stretch[1]) { watchStage(null); watchStage({ who: 'egon' }); run(60, () => {
       for (const id of ['gabi', 'egon']) if (answered(id, clock)) met.add(id);
       if (beside('blaschke', 'fuseBox', 'push')) met.add('blaschke');
       if (beside('oldadmin', 'workbench', 'nod')) met.add('oldadmin');
-    }); }
+      if (beside('carpenter', 'workbench', 'nod')) met.add('carpenter');
+    }); } }
     watchStage(null);
     days[day] = { names: startedSince(from).map(([, id, name]) => `${id}:${name}`), met };
   }
-  // whether Egon nods back to the carpenter is his own dice: busy at his
-  // desk, he does not (guestlives holds that whoever is free answers)
   check('Tuesdays Blaschke at the fuse box and the carpenter at the workbench', () => {
     const { names, met } = days[2];
     for (const n of ['egon:blaschke', 'carpenter:real_wood']) assert.ok(names.includes(n), `${n} never came: ${names.join(' ')}`);
     assert.ok(met.has('blaschke'), 'Egon did not knock while Blaschke stood at the fuse box');
+    assert.ok(met.has('carpenter'), 'and did not nod to the carpenter');
   });
   // Gabi does answer: the box waits until she is back and free (t.there)
   check('Fridays the box goes up to Gabi, who answers, and the old admin talks shop at the workbench', () => {
@@ -766,7 +769,9 @@ await part("Chantal's week", async () => {
   const TALK = [{ id: 'sq_kevin_voice_2a', k: 1, ago: 0 }];
   const onChair = id => { const w = seen(id), [x] = CIRCLE_AT[id]; return !!w && w.floor === 'og1' && w.p.sit && !w.p.path.length && Math.abs(w.p.x - x) < 4; };
   const days = {};
-  for (const [tag, day, career, stretches, answers = []] of [['mon', 1, CAREERS.fresh, [[684, 735]]], ['tue', 2, CAREERS.fresh, [[622, 650], [684, 730]]], ['wed', 3, CAREERS.all, [[622, 668], [856, 905]]], ['wedFresh', 3, CAREERS.fresh, [[856, 890]]],
+  // (from well before a ritual that keeps its person: while the stage jumps
+  // nothing is kept, and Lena began her errand upstairs on the way there)
+  for (const [tag, day, career, stretches, answers = []] of [['mon', 1, CAREERS.fresh, [[684, 735]]], ['tue', 2, CAREERS.fresh, [[604, 650], [684, 730]]], ['wed', 3, CAREERS.all, [[604, 668], [856, 905]]], ['wedFresh', 3, CAREERS.fresh, [[856, 890]]],
     ['thu', 4, CAREERS.fresh, [[710, 800]]], ['thuAll', 4, CAREERS.all, [[710, 780]]], ['fri', 5, CAREERS.all, [[822, 866], [896, 930]], TALK], ['friFresh', 5, CAREERS.fresh, [[822, 850]]]]) {
     gameStage.startDay({ dayIndex: day, career, answers });
     gameStage.values({ l: 20, a: 20, b: 20, rep: {} });
@@ -883,7 +888,6 @@ await part('an appointment', async () => {
 // nobody else (`awaits`): the new man was asking Frau Elster something while
 // Chantal held up the one apple he reaches for
 await part('awaited', async () => {
-  const { GUEST_LIVES } = await import('../../src/lives/guests.js');
   const { guestFigure } = await import('../../src/sim/guests.js');
   const { awaitedBy, react } = await import('../../src/sim/lives.js');
   const round = LIVES.chantal.rituals.find(r => r.name === 'feelgood'), life = GUEST_LIVES.newbie, was = [round.awaits, life.share];
@@ -1039,20 +1043,21 @@ await part('awaited', async () => {
   await part('Dr. Wichtig: called up for nothing', () => {
     const upstairs = (b, later = b) => {
       const got = { away: 0, waits: 0, looks: 0 };
-      // three days on which nothing of his own takes him up there as well
-      for (let n = 0, days = 0; days < 3 && n < 12; n++) {
+      // three days on which nothing of his own takes him up there as well; and
+      // a radar that falls does so once he is on his way, well before he is due
+      for (let n = 0, days = 0; days < 3 && n < 18; n++) {
         const dayIndex = [1, 2, 4][n % 3], had = { away: 0, waits: 0, looks: 0 };
         gameStage.startDay({ dayIndex, career: CAREERS.fresh }); gameStage.values({ l: 20, a: 20, b, rep: {} });
         jumpStage(870 - env.time);
-        let own = !CH.wichtig.off;
+        let own = !CH.wichtig.off || HOUSE.wichtig.floor === 'og2' || HOUSE.wichtig.state === 'up', fell = later === b;
         for (let m = 870; m < 990; m++) {
           jumpStage(1); const { state, floor } = HOUSE.wichtig;
-          if (m === 923) gameStage.values({ b: later });
           own ||= EVERY.visits.some(v => v.id === 'wichtig');
+          if (!fell && !own && m < 918 && HOUSE.wichtig.plan.some(st => st[0] === 'hide' && st[1] === 'up')) { gameStage.values({ b: later }); fell = true; }
           if (!CH.wichtig.off) had.looks++; else if (state === 'up' || floor === 'og2') had.away++;
           if (CH.wichtig.off && state === 'up') had.waits++;
         }
-        if (own) continue;
+        if (own || !fell) continue;
         days++; for (const k in got) got[k] += had[k];
       }
       return got;

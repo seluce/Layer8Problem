@@ -516,7 +516,7 @@ stage.event('close', 'srv_door_stuck_2a');
   close('call_canteen_fix');
 
   open('call_chef_kaffeetrick', { char: 'Chantal' });
-  check('a queue in the kitchen is one picture: its middle, and how wide it stands', () => assert.deepEqual(lines.at(-1), { floor: 'og2', x: (PLACES.coffee.x + PLACES.micro.x) / 2, y: PLACES.micro.y, span: PLACES.micro.x - PLACES.coffee.x, people: 3 }));
+  check('a queue in the kitchen is one picture: its middle, and how wide it stands', () => assert.deepEqual(lines.at(-1), { floor: 'og2', x: (PLACES.coffee.x + PLACES.micro.x) / 2, y: PLACES.micro.y, span: PLACES.micro.x - PLACES.coffee.x, people: 2 }));
   close('call_chef_kaffeetrick');
 
   open('call_fridge_1');
@@ -538,7 +538,7 @@ stage.event('close', 'srv_door_stuck_2a');
   close('call_sekretary_2a'); run(1);
 
   open('call_kevin_microsoft', { char: 'Kevin' });
-  check('at Kevin\'s desk Müller takes the handset Kevin holds out', () => assert.deepEqual([m.pose, m.sit, Math.abs(m.x - PLACES.kevinSeat.x) <= 40, k.pose === 'call'], ['call', false, true, false], JSON.stringify([m.pose, m.sit, m.x, k.pose])));
+  check('at Kevin\'s desk Müller has no handset at his ear before Kevin hands him his (staging/acts-calls.js)', () => assert.deepEqual([m.pose, m.sit, Math.abs(m.x - PLACES.kevinSeat.x) <= 40, k.pose === 'call'], ['idle', false, true, false], JSON.stringify([m.pose, m.sit, m.x, k.pose])));
   close('call_kevin_microsoft');
 
   for (const [id, medium] of [['call_sec', 'alert'], ['call_elster_excel_2a', 'tickets'], ['call_markus_demo_2a', 'mail'], ['call_phish_2b', 'calendar'], ['call_falle_vorstand', 'missed']]) {

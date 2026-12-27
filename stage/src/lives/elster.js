@@ -126,7 +126,7 @@ export default {
     // question marks in pencil, the folder on her lap at the meeting table
     // (meet_audit_1), in the quiet of the afternoon
     { name: 'margins', w: 1.2, at: [840, 960], place: 'meetingTable',
-      steps: t => [['go', 'meetingTable'], ['at', 550, 139], ['sit', 1], ['hands', 'look', 'folder'], ['wait', t.spell(4, 6)], ['hands', 'write', 'folder'], ['wait', 1.6], ['emote', '?'],
+      steps: t => [['go', 'meetingTable'], ['at', 610, 139], ['sit', -1], ['hands', 'look', 'folder'], ['wait', t.spell(4, 6)], ['hands', 'write', 'folder'], ['wait', 1.6], ['emote', '?'],
         ['wait', 1.2], ['hands', 'write', 'folder'], ['wait', t.spell(3, 5)], ['stand'], ['hands', 'idle', null], ['home']] },
     // inventory numbers: the printer, the shelves, ticked off on the clipboard;
     // once a day at most (rep_elster_filler_bad_1)

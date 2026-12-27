@@ -145,12 +145,12 @@ console.log('\nThe displays');
 check('what a display says stands in the text of its event, in both languages, in letters the display has', () => {
   const plain = s => s.toUpperCase().replace(/[^A-Z0-9ÄÖÜ]+/g, ' '), bad = [];
   for (const [id, row] of Object.entries(DISPLAYS)) for (const [k, part] of [['', row], ...Object.entries(row.after || {})]) for (const [code, tree] of [['de', events.get(id)?.e], ['en', english.get(id)?.e]]) {
-    if (!tree || (k !== '' && !(tree.opts?.[+k] ?? tree.results?.[k]))) { bad.push(`${id}/${k} ${code}: no such answer`); continue; }
-    const s = part.coffee?.[code];
-    if (!s) continue;
-    const told = plain(`${tree.text} ${k === '' ? '' : tree.opts[+k].r}`);
-    for (const words of s.split(' - ')) if (!told.includes(plain(words).trim())) bad.push(`${id}/${k} ${code}: ${words}`);
-    for (const ch of s) if (!FONT[ch] && !'MW: '.includes(ch)) bad.push(`${id}/${k} ${code}: no letter ${ch}`);
+    if (!tree || (k !== '' && !(tree.opts?.[+k] ?? tree.results?.[k] ?? (k === 'fail' && tree.fail)))) { bad.push(`${id}/${k} ${code}: no such answer`); continue; }
+    for (const s of [part.coffee].flat().map(c => c?.[code]).filter(Boolean)) {
+      const told = plain(`${tree.text} ${k === '' ? '' : (tree.opts?.[+k] ?? tree.results?.[k] ?? tree.fail).r}`);
+      for (const words of s.split(' - ')) if (!told.includes(plain(words).trim())) bad.push(`${id}/${k} ${code}: ${words}`);
+      for (const ch of s) if (!FONT[ch] && !'MW♥: '.includes(ch)) bad.push(`${id}/${k} ${code}: no letter ${ch}`);
+    }
   }
   assert.deepEqual(bad, []);
 });
@@ -166,7 +166,7 @@ console.log('\nThe monitors');
 const { DESK_PROGRAMS, FUN, PROGRAMS, PROGRAM_GLOW, programOn } = await import('../../src/art/screens.js');
 const { lx } = await import('../../src/art/sprites.js');
 check('every program named is one there is, and none is there for nothing', () => {
-  const named = new Set([...Object.values(DESK_PROGRAMS).flat(), ...Object.values(DISPLAYS).flatMap(r => [r, ...Object.values(r.after ?? {})]).flatMap(a => [a.screen, ...Object.values(a.desks ?? {}).flatMap(v => Array.isArray(v) ? [v[0], v[2]] : [v])]).filter(Boolean), 'saver']);
+  const named = new Set([...Object.values(DESK_PROGRAMS).flat(), ...Object.values(DISPLAYS).flatMap(r => [r, ...Object.values(r.after ?? {})]).flatMap(a => [...[a.screen].flat().filter(v => typeof v !== 'number'), ...Object.values(a.desks ?? {})].flatMap(v => Array.isArray(v) ? [v[0], v[2]] : [v])).filter(Boolean), 'saver']);
   assert.deepEqual([...named, ...FUN, ...Object.keys(PROGRAM_GLOW)].filter(n => !PROGRAMS[n]), []);
   assert.deepEqual(Object.keys(PROGRAMS).filter(n => !named.has(n)), []);
 });
@@ -182,7 +182,7 @@ check('a desk changes over the day, and shows the same at the same minute of it'
   for (const who of Object.keys(DESK_PROGRAMS)) for (let day = 0; day < 5; day++) {
     const hours = () => Array.from({ length: 60 }, (_, i) => programOn(who, 480 + i * 9, day)).join();
     if (hours() !== hours()) still.push(`${who} wavers`);
-    if (who !== 'east2' && new Set(hours().split(',')).size < 3) still.push(`${who} day ${day}`);
+    if (new Set(hours().split(',')).size < 3) still.push(`${who} day ${day}`);
   }
   assert.deepEqual(still, []);
 });

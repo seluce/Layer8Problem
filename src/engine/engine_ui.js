@@ -1,4 +1,5 @@
 import { KEYS, LEGACY_PARTY_KEYS } from './keys.js';
+import { viewedOf } from './archive_news.js';
 import { formatClock, freshArchive, DEFAULT_KEYBINDS, DEFAULT_SFX_VOLUME, DEFAULT_MUSIC_VOLUME,
          DEFAULT_NARRATION_VOLUME, DEFAULT_NARRATION_RATE, DEFAULT_NARRATION_KINDS } from './engine_state.svelte.js';
 import { t, tf, language } from '../i18n/i18n.svelte.js';
@@ -665,7 +666,9 @@ export const ui = {
         // finished sentence: two unlike events that happen to read alike used
         // to be folded into one, and the same event in two languages was not.
         const key = recipeKey(entry);
-        if (this.state.lastLogMsg === key) return;
+        // Not the line that tells a point of the curve: two doughnuts are two
+        // points, and the second had nothing to say.
+        if (!tells && this.state.lastLogMsg === key) return;
         this.state.lastLogMsg = key;
 
         // Rendered by components/LogFeed.svelte. The id only has to be unique
@@ -778,8 +781,10 @@ export const ui = {
              + 'textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
 
     focusablesIn: function(el) {
+        // tabIndex as well: a row of slots has one in the tab order at a time
+        // (the backpack, the archive's rack), and 'button' matches the others.
         return [...(el?.querySelectorAll(this.FOCUSABLE) ?? [])]
-            .filter(node => node.offsetParent !== null || node.tagName === 'INPUT');
+            .filter(node => (node.offsetParent !== null || node.tagName === 'INPUT') && !(node.tabIndex < 0));
     },
 
     /**
@@ -977,6 +982,11 @@ export const ui = {
         if (this.isOverlayOpen('item-confirm-modal')) this.closeItemConfirm();
         if (this.isOverlayOpen('inventory-modal')) this.closeInventory();
         if (this.isOverlayOpen('team-modal')) this.closeTeam();
+        // These stand above the end screen: the phone's timer could end the
+        // day under an open archive.
+        if (this.isOverlayOpen('archive-modal')) this.closeArchive();
+        if (this.isOverlayOpen('knowledge-modal')) this.closeKnowledge();
+        if (this.isOverlayOpen('settings-modal')) this.closeSettings();
     },
 
     /**
@@ -987,9 +997,6 @@ export const ui = {
     closeEveryWindow: function() {
         this.closeDayWindows();
         this.state.menuReturn = null;
-        if (this.isOverlayOpen('archive-modal')) this.closeArchive();
-        if (this.isOverlayOpen('knowledge-modal')) this.closeKnowledge();
-        if (this.isOverlayOpen('settings-modal')) this.closeSettings();
         for (const id of WINDOWS_OVER_TERMINAL) if (this.isOverlayOpen(id)) this.hideOverlay(id);
     },
 
@@ -1878,11 +1885,14 @@ export const ui = {
                 // messages speak English like their neighbours.
                 const archive = engine.cleanArchive(data.arc);
 
-                // --- SAFE MERGE ---
-                // Start from the current archive template
-                const currentTemplate = JSON.parse(JSON.stringify(engine.state.archive));
-                // Merge the imported save into it without losing new fields
-                const mergedArchive = engine.deepMerge(currentTemplate, archive);
+                // --- A REPLACE, OVER A CLEAN SHEET ---
+                // Every field a code from an older version lacks comes from a
+                // fresh archive. Up to 8.0 it came from the running one: streaks,
+                // weeks and seen answers of the career that was to go. What the
+                // code's own career has already looked at is asked of the code
+                // (archive_news.js), before the empty field hides the question.
+                const mergedArchive = engine.deepMerge(freshArchive(), archive);
+                mergedArchive.viewed = { ...viewedOf(archive) };
 
                 // Save the repaired and merged archive
                 localStorage.setItem(engine.KEYS.archive, JSON.stringify(mergedArchive));
@@ -2145,18 +2155,14 @@ export const ui = {
     openSettings: function() {
         const modal = document.getElementById('settings-modal');
 
-        // --- Soft reset button, greyed out while the game is still starting ---
-        const softResetBtn = document.getElementById('btn-soft-reset');
-
-        if (softResetBtn) {
-            const isTutorialActive = !!this.lesson?.isActive;
-            const locked = this.isStartupOverlayOpen() || isTutorialActive;
-
-            softResetBtn.classList.toggle('opacity-40', locked);
-            softResetBtn.classList.toggle('pointer-events-none', locked);
-            softResetBtn.classList.toggle('grayscale', locked);
-            softResetBtn.disabled = locked;
-
+        // --- Greyed out while there is no day: "Restart the day", and "Main
+        // menu" on the start screen, which is where it leads ---
+        const starting = this.isStartupOverlayOpen();
+        for (const [id, locked] of [['btn-soft-reset', starting || !!this.lesson?.isActive], ['btn-main-menu', starting]]) {
+            const btn = document.getElementById(id);
+            if (!btn) continue;
+            for (const cls of ['opacity-40', 'pointer-events-none', 'grayscale']) btn.classList.toggle(cls, locked);
+            btn.disabled = locked;
         }
         // -------------------------------------------------------------
 
@@ -2225,6 +2231,8 @@ export const ui = {
     
     closeSettings: function() {
         this.cancelBindingKey();
+        // Its own voice ends with it, like the excuse's.
+        if (this.lineOwner === 'window' && this.lineKind === 'sample') this.hushNarration();
         const modal = document.getElementById('settings-modal');
         this.hideOverlay(modal);
     },

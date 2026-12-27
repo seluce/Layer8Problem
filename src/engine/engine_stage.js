@@ -572,9 +572,10 @@ export const stage = {
                 found: { board: doors.includes('board'), intranet: doors.includes('intranet') },
                 items: (s.inventory ?? []).map(i => i.id),
                 rep: { ...s.reputation },
-                // until when the boss is on the golf course, sits beside
+                // until when the boss is on the golf course and who went
+                // along, until when he sits beside
                 // Müller, and Egon counts his things
-                favours: { golf: s.favours?.calm ?? 0, chair: s.favours?.watch ?? 0, dots: s.favours?.shut ?? 0 }
+                favours: { golf: s.favours?.calm ?? 0, along: s.favours?.along ?? null, chair: s.favours?.watch ?? 0, dots: s.favours?.shut ?? 0 }
             });
         } catch { /* only the picture */ }
     },

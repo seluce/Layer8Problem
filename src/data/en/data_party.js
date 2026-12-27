@@ -558,7 +558,7 @@ export const party = [
 	{
 		id: "party_finale_hero",
 		title: "FINALE: THE SAVIOUR",
-		text: "23:00. You helped Kevin, settled the argument at the buffet and, despite all the madness, kept a cool head. Your values are absolutely in the green.\n\nSparks fly! The lights go out. Silence. Then pure panic breaks out. Chantal shrieks. Somebody knocks a glass over. You are the only person in the room who knows exactly where the main fuse box is.",
+		text: "23:00. The evening came off the rails long ago and, despite all the madness, you have kept a cool head. Your values are absolutely in the green.\n\nSparks fly! The lights go out. Silence. Then pure panic breaks out. Chantal shrieks. Somebody knocks a glass over. You are the only person in the room who knows exactly where the main fuse box is.",
 		opts: [
 			{
 				t: "Bridge the fuse blind",
@@ -569,7 +569,7 @@ export const party = [
 	{
 		id: "party_finale_gossip",
 		title: "FINALE: THE GOSSIP KING",
-		text: "23:00. You spent the whole evening in the lounge and at the bar. You gossiped with Gabi, scrounged drinks and watched the goings-on. You are extremely loose and full of dirty secrets.\n\nThe lights fail. The DJ swears loudly. In the dark you hear two people whispering quietly right beside you. It is the boss and Ms Elster! They are plainly discussing the redundancies planned for next year.",
+		text: "23:00. You have drifted through the evening, watched the others and listened in a little everywhere. You are extremely loose and full of dirty secrets.\n\nThe lights fail. The DJ swears loudly. In the dark you hear two people whispering quietly right beside you. It is the boss and Ms Elster! They are plainly discussing the redundancies planned for next year.",
 		opts: [
 			{
 				t: "Capture the VIP corner",

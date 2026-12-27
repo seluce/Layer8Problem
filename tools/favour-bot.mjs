@@ -11,7 +11,7 @@
  */
 import { DB } from '../src/data.js';
 import { NAME_OF, PEOPLE, GIVES, TAKES, RIVAL, RIVAL_COST, freshFavours, bookAnswer, annoy, alongWith,
-         hasHook, spend, canUse, drawBill, CUPBOARD, cupboardOffer } from '../src/engine/favours.js';
+         hasHook, spend, canUse, drawBill, CUPBOARD, cupboardOffer, CLOSING } from '../src/engine/favours.js';
 
 const rnd = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const clamp = (v) => Math.max(-100, Math.min(100, v));
@@ -49,13 +49,13 @@ export function favourBot({ grant, have, lose, off = false, rivals = true, along
         spend(s.f, id); count('used'); count('used_' + id); if (pal) count('along');
         if (id === 'kevin') s.tickets = Math.max(0, s.tickets - g.tickets);
         if (id === 'chantal') s.al = Math.max(0, s.al - g.a);
-        if (id === 'wichtig') s.f.calm = s.time + g.calm;
+        if (id === 'wichtig') Object.assign(s.f, { calm: s.time + g.calm, along: pal });
         if (id === 'markus') item(s);
         if (id === 'gabi') { everyone(s, 'gabi', g.rep, hook.rep ? rnd(PEOPLE.filter(p => p !== 'gabi')) : null, hook.rep); s.f.sore = []; }
         if (hook.a) s.al += hook.a;
         if (hook.b) s.cr += hook.b;
         if (hook.excuses) s.excusesLeft = Math.max(0, s.excusesLeft - hook.excuses);
-        if (hook.tickets) s.f.later = { who: id, at: s.time + hook.after, tickets: hook.tickets };
+        if (hook.tickets && s.time + hook.after <= CLOSING) s.f.later = { who: id, at: s.time + hook.after, tickets: hook.tickets };
         if (rivals && !pal) { const now = move(s, RIVAL[id], -RIVAL_COST); if (annoy(s.f, RIVAL[id], -RIVAL_COST, now)) count('sore'); }
     };
 

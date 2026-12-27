@@ -68,6 +68,10 @@ export function freshDay(mult = 1.0) {
         // it; nothing else reads it. Kept flat and tiny (four numbers a step,
         // ~40 steps a day) so it can travel into the archive later if wanted.
         //
+        // The first point is written again once the day's own figures stand
+        // (engine_events.startCurve): a hard day begins with two tickets, a
+        // Tuesday with Monday's aggro.
+        //
         // The letters are the ones an option uses: m the minute of the day,
         // l/a/b the three bars. Up to 5.0 the point read { t, f, a, c }, with
         // t for the clock - the same letter an option spends on its button
@@ -89,6 +93,14 @@ export function freshDay(mult = 1.0) {
         // drawn is the day's decision; the wording belongs to the tree.
         currentExcuse: null,
         excuseFor: null,
+
+        // What of the week was there already when this day began, for the
+        // diary, which tells the day (engine_diary.factsOf): how many scenes,
+        // which things in the backpack, and which of the badges that hang on
+        // them had been told on an evening before.
+        dawnScenes: 0,
+        dawnItems: [],
+        dawnTold: [],
 
         // Progress
         inventory: [],

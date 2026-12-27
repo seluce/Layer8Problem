@@ -105,6 +105,6 @@ export function stagingFor(pool, id, { char = null, loc = null } = {}) {
   const place = own?.at || (loc && GALA_PLACE[loc]) || (person && CHAR_HOME[person]) || POOL_PLACE[pool] || 'muellerSeat';
   const cast = own?.cast || (person ? [person] : []);
   const medium = own && 'medium' in own ? own.medium : POOL_MEDIUM[pool] || null;
-  return { at: place, cast, sits: own?.sits || [], react: own?.react || null, dark: !!own?.dark, dim: !!own?.dim, blackout: !!own?.blackout, marks: own?.marks || null, walkOn: own?.walkOn || [], dress: own?.dress || null, away: own?.away || [], showOut: own?.showOut || null, empty: own?.empty || null,
+  return { at: place, cast, sits: own?.sits || [], react: own?.react || null, dark: !!own?.dark, dim: !!own?.dim, blackout: !!own?.blackout, marks: own?.marks || null, walkOn: own?.walkOn || [], dress: own?.dress || null, away: own?.away || [], showOut: own?.showOut || null, inHand: own?.inHand || [], empty: own?.empty || null,
     medium, caller: elsewhere(own?.caller)[0] || null, far: elsewhere(own?.far), inset: own?.inset || null, weather: own?.weather || null, mood: own?.mood || null, own: !!own };
 }

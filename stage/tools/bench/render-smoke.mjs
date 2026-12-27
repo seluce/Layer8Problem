@@ -292,7 +292,7 @@ let callFrames = 0, insets = 0, twoShots = 0, clockT = 5000;
       must(images === (both ? 1 : 2), `${id}: ${images} pictures laid into the frame`);
     } else must(pip.a === 0 && images === 1, `${id}: a corner with nobody on the line (${pip.a}, ${images})`);
     // on the other floors the caller's own desk has its handset off, and no other
-    const c = elsewhere(l.caller)[0], theirs = c && !c.at && !OWN_PHONE.has(c.id) && HOUSE[c.id]?.state === 'scene' ? deskOf(c.id) : null;
+    const c = elsewhere(l.caller)[0], theirs = c && (!c.at || c.at === SEAT_OF[c.id]) && !OWN_PHONE.has(c.id) && HOUSE[c.id]?.state === 'scene' ? deskOf(c.id) : null;
     must(JSON.stringify(liftedDesks()) === JSON.stringify(theirs ? [theirs] : []), `${id}: handsets off their sets at ${liftedDesks()}, the caller's desk is ${theirs}`);
     if (theirs) lifted++;
     const medium = SCENE.medium, atDesk = !l.at || l.at === 'muellerSeat';

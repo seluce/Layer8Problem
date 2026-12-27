@@ -118,9 +118,8 @@ check('over the telephone the event\'s person is never in the room by default', 
 });
 check('a line that leaves Müller\'s desk for a talk face to face says that nobody telephones', () => {
   // a place of its own keeps the pool's handset unless the line takes it
-  // away: Kevin hands his over at his own desk, everybody else just talks
-  const HANDED = ['call_kevin_microsoft'];
-  const bad = lines.filter(({ pool, l }) => pool in POOL_MEDIUM && l.at && l.at !== POOL_PLACE[pool]).filter(({ id, l }) => ('medium' in l) === HANDED.includes(id)).map(({ id }) => id);
+  // away, Kevin's too: the one he hands over is his (staging/acts-calls.js)
+  const bad = lines.filter(({ pool, l }) => pool in POOL_MEDIUM && l.at && l.at !== POOL_PLACE[pool] && !('medium' in l)).map(({ id }) => id);
   assert.deepEqual(bad, []);
 });
 
@@ -133,9 +132,9 @@ check('a scene the game plays on the smartphone has Müller hold it', () => {
 check('what is on his screen or at his desk\'s telephone is read at his desk', () => {
   // the handset reaches as far as its cord, the screen does not move at all;
   // his own telephone goes with him anywhere
-  const AT_DESK = ['call', 'missed', 'mail', 'tickets', 'alert', 'calendar'], HANDED = ['call_kevin_microsoft'];
+  const AT_DESK = ['call', 'missed', 'mail', 'tickets', 'alert', 'calendar'];
   assert.deepEqual(Object.keys(MEDIA).filter(m => !AT_DESK.includes(m)).sort(), ['chat', 'mobile']);
-  const bad = lines.filter(({ pool, id, l }) => AT_DESK.includes(stagingFor(pool, id).medium) && (l.at || POOL_PLACE[pool]) !== 'muellerSeat' && !HANDED.includes(id)).map(({ id, l }) => `${id} at ${l.at}`);
+  const bad = lines.filter(({ pool, id, l }) => AT_DESK.includes(stagingFor(pool, id).medium) && (l.at || POOL_PLACE[pool]) !== 'muellerSeat').map(({ id, l }) => `${id} at ${l.at}`);
   assert.deepEqual(bad, []);
 });
 

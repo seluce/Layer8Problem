@@ -41,11 +41,13 @@
 
     const itemName = (id) => tree().items[id]?.name ?? id;
 
-    /** Name of the item an option needs but the player does not have. */
+    /** Why an option cannot be taken: the item it needs is not there, or Egon
+     *  is taking stock and none counts (as in EventView.lockReason). */
     function missingItem(opt) {
+        if ((opt.req || opt.rem) && engine.itemsShut()) return renderRecipe(engine.itemsShutReason());
         for (const field of ['req', 'rem']) {
             const id = opt[field];
-            if (id && !state.inventory.find(i => i.id === id)) return itemName(id);
+            if (id && !state.inventory.find(i => i.id === id)) return tf('phone.missing', { item: itemName(id) });
         }
         return null;
     }
@@ -174,7 +176,7 @@
                     </div>
                     <div class="shrink-0 flex items-center h-full gap-2">
                         {#if o.missing}
-                            <span class="text-[0.625rem]">{tf('phone.missing', { item: o.missing })}</span>
+                            <span class="text-[0.625rem]">{o.missing}</span>
                         {:else}
                             {#if o.consumes}
                                 <span class="text-[0.625rem] font-normal text-amber-500/90 bg-amber-950/30 border border-amber-800/50 px-1.5 py-0.5 rounded-sm whitespace-nowrap">−{o.consumes}</span>

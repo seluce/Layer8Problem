@@ -10,7 +10,7 @@ export const MARKS_COFFEE = {
   path_machine_tape: { thing: 'tapedTank', at: 'coffee', keeps: true },
   // the plug pulled in time: the power strip on the floor under it, scorched
   // and still smoking when the boss comes in
-  path_machine_plug: { thing: 'scorchedStrip', at: 'coffee', fate: { cof_machine_broke_2b: { 0: 'evening', 1: 'evening' } } },
+  path_machine_plug: { thing: 'scorchedStrip', at: 'coffee', dx: 64, fate: { cof_machine_broke_2b: { 0: 'evening', 1: 'evening' } } },
   // Chantal's answer to the pulled plug, found in the follow-up: Müller's face
   // printed out and crossed through, over the machine; one answer tears it down
   path_chantal_tiktok_ruin: { thing: 'crossedFace', at: 'coffee', after: true, fate: { cof_chantal_tiktok_2b: { 0: 'gone' } } },
@@ -77,7 +77,7 @@ export const MARKS_COFFEE = {
   // the decaf notice on the [0] path: up through the group staring at it in
   // cof_deka_2 until the pilot's end, whose scene finds only a corner of its
   // foil (staging cof_deka_3 replaces it)
-  cof_deka_brav: { thing: 'clearHead', at: 'coffee', dx: -26, until: ['cof_deka_3'] },
+  cof_deka_brav: { thing: 'clearHead', at: 'coffee', dx: -18, until: ['cof_deka_3'] },
   // real coffee stashed in the server room for the week without caffeine: the
   // French press behind the spare parts crates and the tin that says screws,
   // until the interim report praises IT for working without it

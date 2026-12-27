@@ -13,26 +13,31 @@ import { PICS } from '../art/pics.js';
 //   @206,136       to that spot of their floor
 //   ^-30,-1        be there at once, before the cut has shown them
 //   =30            there without lifting a foot
+//   up:15          up on a desk, a chair or a sill, so many pixels; up:0 is down
+//                  again, up:-6 lower than the floor, under a table
+//   %30            the same sitting, on the castors of their chair
 //   l r &kevin     turn left, right, to somebody
 //   sit ground stand home hide back    `back`: to be seen again
-//   huddle crouch kneel knees crawl     down on the floor another way than
+//   huddle crouch kneel knees crawl bent lie feetup   down on the floor another way than
 //                  `ground`, which sits flat (art/figures.js LOWS)
 //   *46            how fast from now on
 //   +soot          to wear (render/marks.js WEARS)
 //   off:560,134    run there and be gone
 //   again          from the first word on, or from `loop` where a line has it
-const POSES = new Set(['idle', 'tinker', 'type', 'lean', 'sleep', 'phone', 'call', 'chat', 'phoneup', 'selfie', 'carry', 'wash', 'write', 'inspect', 'reach', 'point', 'yell', 'kick', 'thumbs', 'cross', 'shrug', 'cheer', 'wave', 'drink', 'show', 'look', 'drill', 'sweep', 'scratch', 'shiver', 'push', 'clap', 'dance', 'nod', 'tread', 'typefast', 'raise', 'whisper']);
-const LOW_WORDS = ['huddle', 'crouch', 'kneel', 'knees', 'crawl'];
+const POSES = new Set(['idle', 'tinker', 'type', 'lean', 'sleep', 'phone', 'call', 'chat', 'phoneup', 'selfie', 'carry', 'wash', 'write', 'inspect', 'reach', 'point', 'yell', 'kick', 'thumbs', 'cross', 'shrug', 'cheer', 'wave', 'drink', 'show', 'hold', 'look', 'drill', 'sweep', 'mop', 'scratch', 'shiver', 'push', 'clap', 'dance', 'nod', 'tread', 'typefast', 'raise', 'whisper']);
+const LOW_WORDS = ['huddle', 'crouch', 'kneel', 'knees', 'crawl', 'bent', 'lie', 'feetup'];
 const PLAIN = { sit: 'sit', ground: 'ground', ...Object.fromEntries(LOW_WORDS.map(w => [w, w])), stand: 'stand', home: 'home', hide: 'hide', back: 'show', loop: 'loop', again: 'again' };
 const hand = prop => (prop === undefined ? [] : [prop === '-' ? null : prop]);
-function word(w) {
-  const [, head, secs] = /^(.+?)(?::([\d.]+))?$/.exec(w), n = secs === undefined ? undefined : +secs;
+function word(w, before) {
+  const [, head, secs] = /^(.+?)(?::(-?[\d.]+))?$/.exec(w), n = secs === undefined ? undefined : +secs;
   if (PLAIN[w]) return [[PLAIN[w]]];
   if (REACT_KINDS.includes(head)) return [['emote', head, n ?? 2.2]];
   if (/^\.[\d.]+$/.test(w)) return [['wait', +w.slice(1)]];
+  if (head === 'up') return [['lift', n]];
   if (head === 'say') return [['say', n ?? 2]];
   if (w === 'l' || w === 'r') return [['face', w === 'l' ? -1 : 1]];
-  if (w.startsWith('off:')) { const [x, y] = w.slice(4).split(',').map(Number); return [['stand'], ['speed', 62], ['to', x, y], ['hide']]; }
+  // at the pace set right before it (`*20 off:...`), or else in a hurry
+  if (w.startsWith('off:')) { const [x, y] = w.slice(4).split(',').map(Number); return [['stand'], ...(before?.[0] === '*' ? [] : [['speed', 62]]), ['to', x, y], ['hide']]; }
   const rest = w.slice(1), nums = rest.split(',').map(Number);
   switch (w[0]) {
     case '<': return [['go', -nums[0], nums[1] ?? 0]];
@@ -40,6 +45,7 @@ function word(w) {
     case '@': return [['to', ...nums]];
     case '^': return [['put', nums[0], nums[1] ?? 0]];
     case '=': return [['glide', nums[0]]];
+    case '%': return [['roll', nums[0]]];
     case '&': return [['face', rest]];
     case '*': return [['speed', nums[0]]];
     case '+': return [['wear', rest]];
@@ -49,7 +55,7 @@ function word(w) {
   if (!POSES.has(pose)) throw new Error(`no such word in a script: ${w}`);
   return [w[0] === '~' ? ['gest', pose, n ?? 1.6, ...hand(prop)] : ['pose', pose, ...hand(prop)]];
 }
-export const words = line => line.trim().split(/\s+/).flatMap(word);
+export const words = line => line.trim().split(/\s+/).flatMap((w, i, all) => word(w, all[i - 1]));
 
 // What stands there, who is brought in and where the picture goes may be a
 // word as well:
@@ -85,7 +91,7 @@ const shotOf = w => { if (typeof w !== 'string') return w; const [floor, x, y, z
 
 // Whatever a part has under another name than these is somebody's steps, `m`
 // Müller's; a part that is a line itself is his alone.
-const PARTS = new Set(['play', 'people', 'extras', 'things', 'shots', 'view', 'line', 'blackout', 'shake', 'silent', 'dress', 'dark', 'holds', 'after', 'nodes']);
+const PARTS = new Set(['play', 'people', 'extras', 'things', 'shots', 'view', 'line', 'blackout', 'shake', 'silent', 'dress', 'dressed', 'dark', 'holds', 'after', 'nodes']);
 function part(p) {
   if (typeof p === 'string') return { play: { mueller: words(p) } };
   const out = {}, play = { ...p.play };

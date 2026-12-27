@@ -296,6 +296,8 @@ export const de = {
   'life.egon.smoke_late': "raucht die zweite an der Hoftür",
   'life.egon.check_round': "macht die Montagsrunde",
   'life.egon.shop_talk': "fachsimpelt mit dem alten Admin",
+  'life.egon.real_wood': "bestätigt dem Schreiner: echtes Holz",
+  'life.egon.heat_pump': "lässt sich eine Wärmepumpe erklären",
   'life.egon.radiator': "entlüftet den Heizkörper der IT",
   'life.egon.blaschke': "klopft mit Herrn Blaschke die Wand ab",
   'life.egon.box_to_gabi': "bringt Gabi die Fundkiste",

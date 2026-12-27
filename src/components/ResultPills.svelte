@@ -50,7 +50,7 @@
     </span>
 {/each}
 {#if voided}<span class={state.stageLive ? 'px-stamp' : 'inline-block -rotate-6 border-[3px] border-red-500 text-red-400 font-black tracking-widest uppercase px-2 py-0.5 rounded-sm text-sm'}>{t('favour.voided')}</span>{/if}
-{#each faces as face (face.name)}
+{#each faces as face, i (i)}
     <!-- Without the numbers (the blind setting) the direction stays. -->
     <span class="move-pill inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-sm text-sm font-bold bg-slate-950/70 border {face.d < 0 ? 'border-red-700' : 'border-emerald-700'}">
         {#if face.img}<img src={face.img} alt="" class="w-7 h-7 shrink-0 rounded-sm object-cover bg-slate-700">{/if}

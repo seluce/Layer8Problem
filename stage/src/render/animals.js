@@ -1,3 +1,4 @@
+import { hooks } from '../core/hooks.js';
 import { PLACES, slotOf } from '../sim/places.js';
 import { CH, DESKS, env } from '../sim/state.js';
 import { phase } from '../sim/world.js';
@@ -38,6 +39,7 @@ export const koi = { k: 0, seen: null };
 /** Whether somebody sits at the boss's desk among `people`. */
 export const atBossDesk = people => people.some(p => p.sit && Math.abs(p.x - PLACES.ceoSeat.x) < 6 && Math.abs(p.y - PLACES.ceoSeat.y) < 8);
 export const tankEmpty = () => shownThings().some(m => m.thing === 'emptyTank');
+hooks.tankEmpty = tankEmpty;
 /** What the koi add to the boss's floor (render/house.js), `people` on it. */
 export function koiItems(people, t) {
   if (!LIVED.on || GALA.on) return [];

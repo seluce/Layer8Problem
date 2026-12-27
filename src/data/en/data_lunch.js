@@ -169,7 +169,7 @@ export const lunch = [
 			},
 			{
 				t: "Pretend you are getting a call",
-				rep: { "Dr. Wichtig": 2 },
+				rep: { "Dr. Wichtig": -2 },
 				m: 5, l: 10, a: -5, b: 5,
 				r: "You hold the phone to your ear: 'Oh, server emergency! Have to run!' You leave with the tray still in your hands. A narrow escape, and he looks offended."
 			},
@@ -317,6 +317,7 @@ export const lunch = [
 	},
 	{
 		id: "lunch_schnitzel_gate",
+		weekDay: 4,
 		title: "LUNCH: THE LAST SCHNITZEL",
 		text: "It is 'Schnitzel Thursday'. The sacred tradition. You are at the serving hatch. There is exactly ONE schnitzel left. You reach for it... at the same moment as sales manager 'Muscle Markus'. He glares at you.",
 		opts: [
@@ -522,7 +523,6 @@ export const lunch = [
 			},
 			{
 				t: "Listen politely",
-				rep: { "Gabi": 5 },
 				m: 40, l: 15, a: 15, b: 0,
 				r: "You nod for 40 minutes. You now know the names of every stray dog on Bali and their spirit animals. Your brain is mush."
 			}
@@ -610,7 +610,7 @@ export const lunch = [
 			{
 				t: "Leave the room at speed",
 				m: 30, l: 5, a: 10, b: 0,
-				r: "This is simply too much for a Tuesday lunchtime. You turn on your heel, buy a dry cheese roll at the kiosk and eat it shivering in the car park. At least you have absolute quiet out there."
+				r: "This is simply too much for a lunch break. You turn on your heel, buy a dry cheese roll at the kiosk and eat it shivering in the car park. At least you have absolute quiet out there."
 			},
 			{
 				t: "Put on the noise-cancelling headphones",

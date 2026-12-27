@@ -56,8 +56,19 @@ function rawStoredLanguage() {
     }
 }
 
-/** Has this browser played before? Then it played in German. */
+/**
+ * Did this browser play up to 5.x? Then it played in German.
+ *
+ * Not simply "has it played": up to 8.0 the language found at the first start
+ * was never written down, so every English career looked like an old German one
+ * from the second start on. An archive with the list of the answers taken
+ * (7.0) belongs to somebody the game has asked before; they get what their
+ * browser or Steam says, once more, and then it is stored.
+ */
 function hasHistory() {
+    try {
+        if (JSON.parse(localStorage.getItem(KEYS.archive) ?? 'null')?.seenOptions) return false;
+    } catch { /* a broken archive says nothing about the language */ }
     try {
         for (let i = 0; i < localStorage.length; i++) {
             if (OWN_KEY.test(localStorage.key(i) ?? '')) return true;
@@ -158,6 +169,11 @@ export const tree = () => (active, DB);
 export async function initLanguage() {
     active = await detectLanguage();
     document.documentElement.lang = active;
+    // Written down at once: the ladder is for whoever has no choice stored, and
+    // from the first saved day on it would take this player for a 5.x one.
+    try {
+        if (clean(rawStoredLanguage()) !== active) localStorage.setItem(KEYS.language, active);
+    } catch { /* private mode: asked again next time */ }
     return active;
 }
 

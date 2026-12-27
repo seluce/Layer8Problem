@@ -2,12 +2,12 @@ import { hooks } from '../core/hooks.js';
 import { onFresh } from '../core/fresh.js';
 import { rng } from '../core/util.js';
 import { WW } from './world.js';
-import { BENCH, LIFT_A, OUTSIDE, placeNamed, roomAt } from './places.js';
-import { PEOPLE, env } from './state.js';
+import { BENCH, CANTEEN_SEATS, LIFT_A, OUTSIDE, PLACES, placeNamed, roomAt } from './places.js';
+import { CH, PEOPLE, env } from './state.js';
 import { inFront } from './ways.js';
 import { DAY, has } from '../week/calendar.js';
 import { marksOn } from '../traces/marks.js';
-import { housePeople, offTheLift, onStream, planTo, stepHousePerson } from './offstage.js';
+import { HOUSE, freeChair, housePeople, offTheLift, onStream, planTo, stepHousePerson, takeChair } from './offstage.js';
 import { WALKERS, inScene } from './walkons.js';
 import { GALA } from './gala.js';
 import { blocks, outOfOrderStop } from './broken.js';
@@ -76,14 +76,16 @@ export const ROUNDS = {
   // ----- of the house: a place, and errands from it -----
   // the third floor is being renovated, Monday to Thursday
   carpenter: { days: [MON, TUE, WED, THU], in: 486, out: 925, home: ['renovation', 'tinker', null, { dx: 16, dir: 1 }], rounds: [
-    onDays([TUE], roundAt(600, ['workbench', 9, 'show', 'hammer', { dx: 36, dy: 6, talk: true }])),
-    roundAt(738, ['canteenTable2', 16, 'idle', 'mug', { dx: 24, dy: -1, sit: true, dir: -1 }])] },
+    roundAt(738, ['canteenTable2', 16, 'idle', 'mug', { dx: 24, dy: -1, sit: true, dir: -1 }]),
+    // Egon is at his bench for it then (lives/egon.js real_wood): at ten he
+    // is up at the IT floor's lamp
+    onDays([TUE], roundAt(828, ['workbench', 9, 'show', 'hammer', { dx: 36, dy: 6, talk: true }]))] },
   // the night shift comes when the others go
   nightshift: { in: 1088, out: null, home: ['rackFront', 'type', null, { dx: 10, dir: -1 }], rounds: [] },
   sarah: { in: 468, out: 1002, home: ['hrCabinet', 'inspect', 'folder', { dx: 18, dy: 4, dir: -1 }], rounds: [
     roundAt(584, ['coffee', 7, 'drink', 'mug', { dx: -24, dy: 3, dir: 1 }]),
     roundAt(812, ['councilTable', 8, 'show', 'folder', { dx: 28, dy: -2, dir: -1, talk: true }])] },
-  dpo: { carries: 'clipboard', in: 500, out: 985, home: ['councilTable', 'write', 'clipboard', { dx: -24, dy: -2, sit: true, dir: 1 }], rounds: [
+  dpo: { carries: 'clipboard', in: 500, out: 985, home: ['councilTable', 'write', 'clipboard', { dx: -20, dy: 0, sit: true, dir: 1 }], rounds: [
     onDays([MON, WED, FRI], roundAt(842, ['serverDoor', 6, 'write', 'clipboard', { dx: -8, emote: 'sweat' }])),
     onDays([TUE], roundAt(655, ['board', 5, 'inspect', 'clipboard', { dx: 2, dy: 27, emote: '!' }]))] },
   // HR's 'Cleaner' sits outside its door on Thursdays and walks the IT floor once
@@ -100,7 +102,7 @@ export const ROUNDS = {
     onDays([MON, WED, FRI], roundAt(904, ['racks', 6, 'inspect', null, { dx: 30, dy: 6 }]))] },
   student: { in: 548, out: 880, home: ['oldCopier', 'inspect', 'paper', { dy: 5 }], rounds: [
     roundAt(742, ['canteenTable1', 14, 'idle', 'mug', { dx: -22, dy: -1, sit: true, dir: 1 }])] },
-  hipster: { carries: 'can', in: 562, out: 1012, home: ['beanbag', 'idle', 'can', { dy: -2, sit: true, dir: -1 }], rounds: [
+  hipster: { carries: 'can', in: 562, out: 1012, home: ['beanbag', 'idle', 'can', { dy: 0, sit: true, dir: -1 }], rounds: [
     roundAt(676, ['fridge', 4, 'reach', null, { dx: 10 }]),
     roundAt(900, ['chantalSeat', 6, 'show', 'can', { dx: 58, dy: 2, dir: -1, talk: true }])] },
   // the new intern fetches the coffee: she draws two by mistake
@@ -108,7 +110,7 @@ export const ROUNDS = {
     roundAt(545, ['coffee', 5, 'inspect', null, { dx: 34, dy: 7, dir: -1 }]),
     roundAt(805, ['coffee', 5, 'inspect', null, { dx: 34, dy: 7, dir: -1, emote: 'idea' }])] },
   // the new man in controlling has no desk yet
-  newbie: { in: 494, out: 1008, home: ['meetingTable', 'type', null, { dx: -32, dy: -4, sit: true, dir: 1 }], rounds: [
+  newbie: { in: 494, out: 1008, home: ['meetingTable', 'write', 'paper', { dx: -30, dy: -1, sit: true, dir: 1 }], rounds: [
     roundAt(530, ['coffee', 6, 'look', null, { dx: -30, dy: 8, dir: 1, emote: '?' }]),
     roundAt(770, ['files', 6, 'look', null, { dx: -18, dy: 8, emote: '?' }])] },
   // Frau Elster's two in accounts. Up to the operator's look (18.12.2026)
@@ -123,22 +125,23 @@ export const ROUNDS = {
     roundAt(560, ['markusPrinter', 4, 'inspect', null, { dx: -24, dy: 4, dir: 1 }]),
     roundAt(645, ['coffee', 6, 'drink', 'mug', { dx: -28, dy: 6, dir: 1 }]),
     // first in the canteen, on the stroke
-    roundAt(688, ['canteenTable1', 22, 'wave', null, { dx: 24, dy: -1, sit: true, dir: -1, talk: true }]),
+    roundAt(688, ['canteenTable1', 22, 'idle', null, { dx: 24, dy: -1, sit: true, dir: -1, eats: 'hotdog', hails: true }]),
     roundAt(800, ['markusSeat', 7, 'show', 'paper', { dx: -26, dy: 6, dir: 1, talk: true }]),
-    roundAt(880, ['elsterSeat', 6, 'show', 'paper', { dx: 24, dy: 6, dir: -1, talk: true }])] },
+    // before her filing (lives/elster.js)
+    roundAt(864, ['elsterSeat', 6, 'show', 'paper', { dx: 24, dy: 6, dir: -1, talk: true }])] },
   // reported to HR (srv_bernd_1), he is walked out and does not come back
   bernd: { goneAfter: 'path_bernd_snitch', in: 498, out: 1000, home: ['markusPrinter', 'look', 'paper', { dx: -8, dy: 8, dir: 1 }], rounds: [
     // smokes on the roof with Jürgen, mid-morning and mid-afternoon
-    roundAt(612, ['smokers', 9, 'idle', 'cigarette', { dx: -8, dir: 1, smokes: true }]),
+    roundAt(612, ['smokers', 9, 'idle', 'cigarette', { dx: -8, dir: 1, smokes: true, with: 'juergen' }]),
     // the one who warms fish in the microwave
     roundAt(716, ['micro', 9, 'inspect', null, { dx: 8, emote: 'heart' }]),
-    roundAt(905, ['smokers', 9, 'idle', 'cigarette', { dx: -8, dir: 1, smokes: true }])] },
+    roundAt(905, ['smokers', 9, 'idle', 'cigarette', { dx: -8, dir: 1, smokes: true, with: 'juergen' }])] },
   juergen: { carries: 'mug', in: 520, out: 1015, home: ['og1.corridor', 'idle', 'mug', { dx: -12, dir: 1 }], rounds: [
     roundAt(552, ['coffee', 10, 'drink', 'mug', { dx: -4, dy: 2, dir: 1, talk: true }]),
-    roundAt(616, ['smokers', 8, 'idle', 'cigarette', { dx: 10, dir: -1, talk: true, smokes: true }]),
-    roundAt(840, ['counter', 7, 'drink', 'mug', { dx: 30, dy: 6, dir: -1, talk: true }]),
-    roundAt(909, ['smokers', 9, 'idle', 'cigarette', { dx: 10, dir: -1, talk: true, smokes: true }])] },
-  logistics: { carries: 'clipboard', in: 440, out: 1000, home: ['parking', 'write', 'clipboard', { dx: 30, dy: -8, dir: 1 }], rounds: [
+    roundAt(616, ['smokers', 9, 'idle', 'cigarette', { dx: 10, dir: -1, smokes: true, with: 'bernd', talk: true }]),
+    roundAt(828, ['counter', 7, 'drink', 'mug', { dx: 30, dy: 6, dir: -1, talk: true }]),
+    roundAt(909, ['smokers', 9, 'idle', 'cigarette', { dx: 10, dir: -1, smokes: true, with: 'bernd', talk: true }])] },
+  logistics: { carries: 'clipboard', in: 440, out: 1000, home: ['parking', 'write', 'clipboard', { dx: 43, dy: -2, dir: 1 }], rounds: [
     // never to the barrier itself: it stands at the picture's edge, and
     // whoever turns round there seems to have forgotten why they came
     roundAt(475, ['parkingCeo', 7, 'point', null, { dx: 52, dy: -2, dir: -1 }]),
@@ -191,28 +194,91 @@ export function resetGuests() {
 export function stopSteps(g, floor, [place, minutes, pose = 'idle', inHand = null, o = {}], stay = false) {
   const carries = ROUNDS[g.walkOn].carries || null;
   const steps = wayTo(g, floor, place);
+  if (o.sit && !stay && CANTEEN.has(place)) { steps.pop(); return [...steps, ['do', q => q.plan.unshift(...tableSteps(q, place, minutes, inHand, o))]]; }
   const last = steps[steps.length - 1];
   steps[steps.length - 1] = ['walk', last[1] + (o.dx || 0), last[2] + (o.dy || 0)];
   // in the hand on the way already: the courier's parcel
   steps.unshift(['pose', 'idle', inHand || carries]);
+  const held = inHand || carries, dir = o.dir || 0, drinks = pose === 'drink';
   // the sixth: at a stop on their feet they may still take a step aside (stepBeside)
-  steps.push(['pose', pose, inHand || carries, o.dir || 0, !!o.sit, !stay && !o.sit]);
-  if (o.emote) steps.push(['emote', o.emote]);
-  if (o.talk) steps.push(['say', minutes]);
-  if (!stay) steps.push(...(o.smokes ? puffs(minutes, pose, inHand || carries, o.dir || 0) : [['wait', minutes]]), ['pose', 'idle', carries]);
+  const arrive = ['pose', drinks ? 'idle' : pose, held, dir, !!o.sit, !stay && !o.sit];
+  if (stay) { steps.push(arrive); if (o.emote) steps.push(['emote', o.emote]); return steps; }
+  // a mug is drunk from in sips, as a cigarette is smoked
+  const spent = o.smokes || drinks ? puffs(minutes, drinks ? 'idle' : pose, held, dir) : [['wait', minutes]];
+  // at the machine or the cooler they talk to whoever stands there, if anybody does
+  const says = !o.talk ? [] : ANYBODY.has(place) ? onlyIf(q => company(q), [['say', minutes]]) : [['say', minutes]];
+  const there = [...(o.emote ? [['emote', o.emote]] : []), ...says, ...spent];
+  if (o.with) steps.push(['pose', 'idle', held, dir, false, true], ...together(o.with, held, dir), 
+    // one talks, then the other, and nobody to himself
+    ...onlyIf(() => besides(o.with, place), [o.talk ? ['say', minutes * 0.55] : ['do', q => { q.later = minutes * 0.55; }]]), ...puffs(minutes * 0.6, pose, held, dir),
+    ...onlyIf(q => q.later > 0 && besides(o.with, place), [['do', q => { q.later = 0; }], ['say', minutes * 0.35]]), ...puffs(minutes * 0.4, pose, held, dir));
+  // something shown and told to somebody: to them, and not to their chair
+  else if (o.talk && STOP_FOR[place]) steps.push(['pose', 'idle', held, dir, false, true], ['do', q => { q.missed = !besides(STOP_FOR[place], place); }],
+    ...onlyIf(q => !q.missed, [['pose', drinks ? 'idle' : pose, held, dir, false], ...there]),
+    ...onlyIf(q => q.missed, [['hands', 'look'], ['wait', 1.6], ['emote', '?'], ['wait', 0.8], ['hands', 'shrug'], ['wait', 1.2]]));
+  else steps.push(arrive, ...there);
+  steps.push(['pose', 'idle', carries]);
   return steps;
 }
-/** A drag on the cigarette, and how long between two, in seconds: the
+/** Whose desk or counter a stop is, for the stops with something to tell. */
+export const STOP_FOR = { markusSeat: 'markus', elsterSeat: 'elster', chantalSeat: 'chantal', councilTable: 'dpo', workbench: 'egon', receptionDesk: 'gabi', ceoCarpet: 'wichtig', counter: 'koch' };
+const ANYBODY = new Set(['coffee', 'cooler', 'hrCabinet']);
+/** Whether anybody stands or sits near this guest just now. */
+export const company = g => [...(g.floor === 'og2' ? PEOPLE.filter(c => c.visible && !c.inElev && c.kind !== 'pet') : housePeople().filter(p => p.visible && p.floor === g.floor)),
+  ...Object.values(WALKERS).filter(o => o !== g && o.visible && (o.round || o.on) && o.floor === g.floor)].some(o => !o.path.length && Math.abs(o.x - g.x) < NEAR_THEM);
+/** Whether somebody - of the house, or another guest - is at a place just now
+ *  and not walking. */
+export const NEAR_THEM = 62;
+export function besides(id, place) {
+  const at = PLACES[place], up = CH[id]?.visible && !CH[id].off && !CH[id].inElev ? CH[id] : null, o = WALKERS[id];
+  if (at.floor === 'og2' && up) return !up.path.length && Math.abs(up.x - at.x) < NEAR_THEM;
+  const p = HOUSE[id] ?? (o && (o.round || o.on) ? o : null);
+  return !!p && p.visible !== false && p.floor === at.floor && !p.path.length && Math.abs(p.x - at.x) < NEAR_THEM;
+}
+/** Steps played only if `cond` holds when they come up, or stepped over. */
+const onlyIf = (cond, steps) => {
+  const end = ['do', () => {}];
+  return [['do', q => { if (!cond(q)) { const i = q.plan.indexOf(end); if (i >= 0) q.plan.splice(0, i + 1); } }], ...steps, end];
+};
+/** Two who mean to stand together: the first smokes until the other has come
+ *  or WAITS_FOR minutes of the game's clock have passed. A stay is counted in
+ *  stage seconds, a game minute is six of them while the player watches, and
+ *  the four minutes between Bernd and Jürgen were longer than either's. */
+export const WAITS_FOR = 18;
+function together(other, held, dir) {
+  let by = null;
+  const on = q => {
+    by ??= env.time + WAITS_FOR;
+    const comes = TODAY[other] && (WALKERS[other].round || env.time < (TODAY[other].in ?? 0));
+    if (comes && env.time < by && !besides(other, 'smokers')) q.plan.unshift(...puffs(2.4, 'idle', held, dir), ['do', on]);
+  };
+  return [['do', on]];
+}
+/** The canteen's tables a round sits down at: there the nearest free chair,
+ *  chosen as they come in (sim/offstage.js takeChair), and with none free the
+ *  mug on their feet at the menu board. */
+const CANTEEN = new Set(['canteenTable1', 'canteenTable2']);
+function tableSteps(g, place, minutes, inHand, o) {
+  const i = takeChair(g, PLACES[place].x + (o.dx || 0), minutes), eats = o.eats || inHand || 'mug';
+  if (i === null) { const b = PLACES.menuBoard; return [['walk', b.x, b.y], ['pose', 'idle', eats, 1, false, true], ...puffs(minutes / 2, 'idle', eats, 1), ['pose', 'idle', ROUNDS[g.walkOn].carries || null]]; }
+  const [x, y, dir] = CANTEEN_SEATS[i];
+  const hail = o.hails ? [['hands', 'wave'], ['say', 1.2], ['wait', 1.6], ['hands', 'idle']] : [];
+  // exactly onto the chair, unless a scene has put them aside on the way (guestsAside)
+  const onto = q => { if (Math.abs(q.x - x) < 4 && Math.abs(q.y - y) < 4) Object.assign(q, { x, y }); };
+  return [['walk', x, y], ['do', onto], ['pose', 'idle', eats, dir, true], ...hail, ...puffs(minutes, 'idle', eats, dir, true),
+    ['do', q => freeChair(q, i)], ['pose', 'idle', ROUNDS[g.walkOn].carries || null]];
+}
+/** A drag on the cigarette or a sip, and how long between two, in seconds: the
  *  stop's minutes are spent between them, not added. */
 export const PUFF = { drag: 0.7, between: [1.6, 2.1, 2.6] };
-export function puffs(minutes, pose, inHand, dir) {
+export function puffs(minutes, pose, inHand, dir, sit = false) {
   const out = [];
   for (let left = minutes, i = 0; left > 0; i++) {
     const a = Math.min(left, PUFF.between[i % PUFF.between.length]);
     out.push(['wait', a]); left -= a;
     if (left <= 0) break;
     const d = Math.min(left, PUFF.drag);
-    out.push(['pose', 'drink', inHand, dir, false], ['wait', d], ['pose', pose, inHand, dir, false]); left -= d;
+    out.push(['pose', 'drink', inHand, dir, sit], ['wait', d], ['pose', pose, inHand, dir, sit]); left -= d;
   }
   return out;
 }
@@ -232,12 +298,13 @@ export function roundSteps(g, task, home) {
   // a sign that goes where something is out of order is left out (sim/broken.js)
   const own = sign && !sign.steps.some(st => st[0] === 'go' && blocks(st[1])) ? sign : null;
   let floor = g.floor;
+  g.missed = false;
   const add = () => { const [more, to] = deedSteps(g, floor, own.steps); steps.push(...more, ['pose', 'idle', ROUNDS[g.walkOn].carries || null]); floor = to; };
   if (own?.after < 0) add();
   task.stops.forEach((stop, k) => {
     const at = outOfOrderStop(stop);
     steps.push(...stopSteps(g, floor, at)); floor = placeNamed(at[0]).floor;
-    if (own && own.after === k) add();
+    if (own && own.after === k) { const from = steps.length; add(); if (at[4]?.talk && STOP_FOR[at[0]]) { const more = steps.splice(from); steps.push(...onlyIf(q => !q.missed, more)); } }
   });
   steps.push(...(home ? homeSteps(g, floor, home) : leaveSteps(g, floor)));
   return steps;
@@ -368,7 +435,7 @@ export function stepGuests(dt) {
       if (g.path.length) { g.pose = 'idle'; g.plan.unshift(upNext); }
     }
     // a stop begins: worth a look, if nothing else is (render/camera.js)
-    if (!waited && g.wait > 0) { if (g.floor === 'og2') hooks.offer?.(g.x, 1, '', null); else hooks.glance?.(g); }
+    if (!waited && g.wait > 0 && !g.missed) { if (g.floor === 'og2') hooks.offer?.(g.x, 1, '', null); else hooks.glance?.(g); }
     if (was !== g.state && (was === 'stairs' ? g.floor : g.state === 'stairs' ? from : null) === 'og2') GUEST_DOORS.stairs = 1.2;
   }
 }

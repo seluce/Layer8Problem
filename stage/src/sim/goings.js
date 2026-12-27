@@ -3,7 +3,7 @@ import { hooks } from '../core/hooks.js';
 import { phase } from './world.js';
 import { BENCH, OUTSIDE, PLACES } from './places.js';
 import { S, env } from './state.js';
-import { AWAY, CAB, HOME, HOUSE, STANDS, goHome, nextCall, onStream, planTo, stepHousePerson } from './offstage.js';
+import { AWAY, CAB, HOME, HOUSE, STANDS, goHome, homeDir, nextCall, onStream, planTo, stepHousePerson } from './offstage.js';
 import { EVERY, atLeisure, begin, chatTogether, heldNow, stepsFor } from './everyday.js';
 import { SCENE } from './scene.js';
 import { GALA } from './gala.js';
@@ -104,8 +104,9 @@ export const vanAt = v => {
   if (v.step === 'out') { const k = Math.min(1, v.t / VAN.out); return VAN.stop + (VAN.from - VAN.stop) * k * k; }
   return VAN.stop;
 };
-/** Where he puts the parcels down, and Gabi's corner beside the toilet door. */
-export const PILE = { x: 440, y: 141 }, CORNER = { x: 316, y: 121 };
+/** Where he puts the parcels down, in front of the counter, and Gabi's corner
+ *  beside the toilet door. */
+export const PILE = { x: 440, y: 147 }, CORNER = { x: 316, y: 121 };
 function beginPost(gabi) {
   const post = GOINGS.post = { since: GOINGS.clock, n: 2 + Math.floor(goDice() * 3), van: { step: 'in', t: 0, x: VAN.from }, atDesk: false, signed: false, left: false };
   // Gabi expects him: she stays at her desk until he holds out the clipboard
@@ -260,7 +261,7 @@ function afterPutt(golf, p) {
 // son; everybody else by somebody nobody else knows.
 export const HOSTS = ['lena', 'chantal', 'markus', 'elster', 'tobias', 'clerk2', 'hrclerk', 'torben', 'wichtig'];
 /** The middle of the bench in the reception the visitor waits on (art/floors.js). */
-export const VISIT_BENCH = 497;
+export const VISIT_BENCH = 493;
 export const VISITOR_LOOKS = [['visitor', 'flowers'], ['oma', 'cake'], ['visitor', 'bag'], ['friend', 'flowers'], ['friend', null]];
 /** Who can be visited just now. The boss's visitor is his son, who may be
  *  up there today as it is (sim/guests.js junior). */
@@ -283,7 +284,7 @@ function beginVisit(gabi) {
     ['until', () => v.talk?.over || v.end, 12], ['home'], ['until', () => v.step === 'there' || v.end, 90], whileOk(() => !v.end), ['face', -1],
     ['do', p => { v.talk = chatTogether(p, VISITOR, spell(12, 22)); }], ['until', () => v.talk?.over || v.end, 30],
     ...(gift ? [['hands', 'show', gift], ['emote', 'heart'], ['wait', 1.8]] : []), ['hands', 'wave', null], ['do', p => say(p, 1)], ['wait', 1.2], ['do', () => { v.step = 'bye'; }],
-    ['hands', STANDS.has(host) ? 'idle' : 'type', null], ['face', 1]], atDesk(host));
+    ['hands', STANDS.has(host) ? 'idle' : 'type', null], ['face', homeDir(host)]], atDesk(host));
   logGoing(`visit:${host}`);
   return true;
 }
@@ -441,7 +442,7 @@ export function endGoingsOn(floor) {
   if (floor === 'og5' && GOINGS.golf) {
     GOINGS.golf = null;
     const p = HOUSE.wichtig, seat = PLACES.ceoSeat;
-    if (!heldNow(p) && p.visible && p.floor === 'og5') Object.assign(p, { x: seat.x, y: seat.y, sit: true, dir: 1, pose: 'type', prop: null, plan: [], path: [], wait: 0 });
+    if (!heldNow(p) && p.visible && p.floor === 'og5') Object.assign(p, { x: seat.x, y: seat.y, sit: true, dir: homeDir(p.id), pose: 'type', prop: null, plan: [], path: [], wait: 0 });
   }
 }
 /** The day is over, or the gala begins: nobody of its own stays. */

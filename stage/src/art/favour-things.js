@@ -75,9 +75,9 @@ export const FAVOUR_THINGS = {
   // (art/site.js car, 66 long, its nose to the right)
   beltedclubs(th, x) {
     const { y } = th;
-    for (const [dx, up] of [[37, 33], [40, 35], [43, 32]]) { lrect(x + dx, y - up, 3, 3, INK); lrect(x + dx + 1, y - up + 1, 1, 1, '#c9cfd6'); }
-    lrect(x + 37, y - 29, 8, 12, INK); lrect(x + 38, y - 28, 6, 11, '#2f6b45'); lrect(x + 38, y - 28, 1, 11, '#4a9063');
-    for (let i = 0; i < 9; i++) lrect(x + 36 + i, y - 27 + i, 2, 1, '#e9ecef');
+    for (const [dx, up] of [[40, 33], [43, 35], [46, 32]]) { lrect(x + dx, y - up, 3, 3, INK); lrect(x + dx + 1, y - up + 1, 1, 1, '#c9cfd6'); }
+    lrect(x + 40, y - 29, 8, 12, INK); lrect(x + 41, y - 28, 6, 11, '#2f6b45'); lrect(x + 41, y - 28, 1, 11, '#4a9063');
+    for (let i = 0; i < 9; i++) lrect(x + 39 + i, y - 27 + i, 2, 1, '#e9ecef');
   },
   // Chantal's board on wheels, his picture at the top, and what people have
   // always wanted to say to him on cards: three hang there, and with `every`
@@ -135,7 +135,7 @@ export const FAVOUR_THINGS = {
     lrect(x + 7, y - 3, 2, 1, on ? (t * 2 % 1 < 0.7 ? '#ff4a4a' : '#a8322a') : '#5a2226');
   },
   // a glass of water, set down beside him
-  waterglass(th, x) { const { y } = th; lrect(x, y - 7, 5, 7, INK); lrect(x + 1, y - 6, 3, 5, '#cfe9f7'); lrect(x + 1, y - 4, 3, 3, '#8fc7ee'); },
+  waterglass(th, x, t) { const { y } = th, k = th.shakes ? Math.floor(t * 12) % 2 : 0; lrect(x, y - 7, 5, 7, INK); lrect(x + 1, y - 6, 3, 5, '#cfe9f7'); lrect(x + 1, y - 4, 3, 3, '#8fc7ee'); if (th.shakes) { lrect(x + 1 + k * 2, y - 5, 1, 1, '#8fc7ee'); lrect(x - 3, y - 6 + k, 1, 3, '#8a939e'); lrect(x + 7, y - 7 + k, 1, 3, '#8a939e'); } },
   // what is told about Müller and a pot plant, over whoever tells it: each
   // time it is told it is bigger, and in the end it is a palm
   palmtalk(th, x) {

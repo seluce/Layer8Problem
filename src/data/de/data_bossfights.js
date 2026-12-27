@@ -123,13 +123,13 @@ export const bossfights = [
 	{
 		id: "boss_ups_battery",
 		title: "Die Batterie bläht sich auf",
-		text: "Die Notstrom-Batterie hat sich aufgebläht wie ein Ballon und zischt leise. Was gleich austritt, läuft durch den Doppelboden in die Etage darunter. Darunter liegt das Chefbüro.",
+		text: "Die Notstrom-Batterie hat sich aufgebläht wie ein Ballon und zischt leise. Was gleich austritt, zieht durch den Lüftungsschacht in den fünften Stock. Im fünften Stock liegt das Chefbüro.",
 		timer: 10,
 		opts: [
 			{ t: "Aus dem Fenster werfen", m: 5, l: 10, a: 20, b: 20, r: "Du hast das 20kg Teil durchs geschlossene Fenster geworfen. Es explodiert auf dem Parkplatz. Besser dort als hier." },
 			{ t: "MacGyver-mäßig mit Panzertape abdichten", req: "tape", m: 10, l: 0, a: 0, b: -10, r: "Du wickelst eine ganze Rolle Panzertape drum. Es hält den Druck... gerade so. Zeitbombe entschärft (für heute)." }
 		],
-		fail: { rep: { "Dr. Wichtig": -20 }, m: 240, l: -30, a: 40, b: 80, r: "Die Batterie gibt nach. Was austritt, frisst sich durch den Doppelboden und tropft eine Etage tiefer auf den Schreibtisch, an dem gerade niemand sitzt. Der Geruch hält sich drei Wochen." }
+		fail: { rep: { "Dr. Wichtig": -20 }, m: 240, l: -30, a: 40, b: 80, r: "Die Batterie gibt nach. Die Säure bleibt unten, der Dampf nicht. Er zieht durch den Schacht und schlägt sich sechs Etagen höher auf dem Schreibtisch nieder, an dem gerade niemand sitzt. Der Geruch hält sich drei Wochen." }
 	},
 	{
 		id: "boss_skynet_lock",
@@ -600,10 +600,10 @@ export const bossfights = [
                 r: "Niemand kann das Gegenteil beweisen. Du kommst davon. Die Firma verliert Geld, und zwar messbar." 
             },
             { 
-                t: "Energy Drink exen und die Nacht durcharbeiten", 
+                t: "Energy Drink exen und durcharbeiten", 
                 rem: "energy", 
                 m: 120, l: -10, a: 5, b: -20, 
-                r: "Vier Stunden, zwei Dosen und ein Wiederherstellungslauf, der dreimal abbricht, bevor er durchläuft. Um kurz vor sieben stimmt die Prüfsumme. Frau Elster bekommt den Jahresabschluss pünktlich und erfährt nie, wie knapp es war." 
+                r: "Eine Dose und ein Wiederherstellungslauf, der dreimal abbricht, bevor er durchläuft. Dann stimmt die Prüfsumme. Frau Elster bekommt den Jahresabschluss pünktlich und erfährt nie, wie knapp es war." 
             },
             { 
                 t: "Altes Backup blind drüberbügeln", 
@@ -681,7 +681,7 @@ export const bossfights = [
                 t: "Einen Donut zur Beruhigung essen", 
                 rem: "donut", 
                 m: 5, l: -5, a: -5, b: 0, 
-                r: "Du holst dir etwas Süßes aus dem Automaten und siehst dem Haus beim Entkoffeinieren zu. Bis vierzehn Uhr hält die Stimmung, danach wird im ganzen Stockwerk nur noch geflüstert oder gebrüllt." 
+                r: "Du holst dir etwas Süßes aus dem Automaten und siehst dem Haus beim Entkoffeinieren zu. Eine Weile hält die Stimmung, danach wird im ganzen Stockwerk nur noch geflüstert oder gebrüllt." 
             },
             { 
                 t: "Notfall-Ration (Löslich) im Flur aufbrühen", 
@@ -841,7 +841,7 @@ export const bossfights = [
 			  next: "path_boss_update_gestoppt",
 			  r: "Du ziehst das Kabel, und die Verteilung endet mitten in einer Übertragung. Drei Rechner bleiben in einem Zustand stehen, den es im Handbuch nicht gibt. Aber der Rest ist sicher, und das war die Frage." },
 			{ t: "Es durchlaufen lassen und danach erneut zurückrollen", m: 40, l: -10, a: 20, b: 10,
-			  r: "Du lässt es laufen und rollst hinterher alles zurück, zweihundertvierzig Rechner, im Stapelbetrieb. Es dauert bis in den Abend. Der Zustand ist danach derselbe wie heute Morgen, nur bist du sechs Stunden älter." }
+			  r: "Du lässt es laufen und rollst hinterher alles zurück, zweihundertvierzig Rechner, im Stapelbetrieb. Der Zustand ist danach derselbe wie heute Morgen, nur bist du um Jahre älter." }
 		],
 		fail: {
 			m: 30, l: 0, a: 45, b: 45,

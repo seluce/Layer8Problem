@@ -61,7 +61,7 @@
  *   --nocontingent  disable daily pool contingents (starvation experiment)
  */
 import { DB, ensure, loadCore, currentLanguage } from '../src/data.js';
-import { OPEN_MAX, freshFavours, overnight, pressed } from '../src/engine/favours.js';
+import { OPEN_MAX, freshFavours, inTheHouse, overnight, pressed } from '../src/engine/favours.js';
 import { favourBot } from './favour-bot.mjs';
 
 // The count is read from the arguments that are NOT flags. Straight
@@ -408,7 +408,7 @@ function playWeekDay(s, cfg, strat, dayIndex) {
         // A colleague gets in the way (engine_events.trigger, 10%): the only
         // events that ask how somebody feels about Müller.
         if (!ev && Math.random() < 0.10) {
-            const ok = DB.reputation.filter(e => !s.used.has(e.id) && encounterOpen(e, s));
+            const ok = inTheHouse(s.f, s.time, DB.reputation.filter(e => !s.used.has(e.id) && encounterOpen(e, s)));
             if (ok.length) {
                 const st = ok.filter(e => e.reqStory), ba = ok.filter(e => !e.reqStory);
                 ev = st.length && Math.random() < FOLLOWUP_BY_DAY[s.dayIndex - 1] ? rnd(st) : ba.length ? rnd(ba) : rnd(ok);
@@ -420,11 +420,13 @@ function playWeekDay(s, cfg, strat, dayIndex) {
             // Mirrors engine_events.storyGateOpen: flag set, old enough,
             // late enough in the week (Dreiteiler predicates), not ended.
             const gateOpen = (e) =>
+                (!e.hours || (s.time >= e.hours[0] && s.time < e.hours[1])) &&
                 !(e.blockStory && s.flags.has(e.blockStory)) &&
                 (!e.reqStory || s.flags.has(e.reqStory)) &&
                 (e.reqStoryAge == null || s.dayIndex - (s.flags.get(e.reqStory) ?? 99) >= e.reqStoryAge) &&
                 (e.reqWeekDayMin == null || s.dayIndex >= e.reqWeekDayMin);
-            const pool = DB[action].filter(e => !s.used.has(e.id) && gateOpen(e) && !e.webOnly);
+            const open = DB[action].filter(e => !s.used.has(e.id) && gateOpen(e) && !e.webOnly);
+            const pool = action === 'calls' ? open : inTheHouse(s.f, s.time, open);
             if (cont[action] <= 0 || !pool.length) {
                 // Contingent used up or pool dry: the week_idle fallback (time passes)
                 s.starveClicks++;
@@ -488,8 +490,9 @@ function playWeekDay(s, cfg, strat, dayIndex) {
         if (!s.lunchDone && s.time >= 720) {
             quiet = true;
             s.lunchDone = true;
-            const lp = DB.lunch.filter(e => !s.used.has(e.id));
-            const lunch = lp.length ? rnd(lp) : rnd(DB.lunch);
+            const served = DB.lunch.filter(e => !e.weekDay || e.weekDay === s.dayIndex);
+            const lp = served.filter(e => !s.used.has(e.id));
+            const lunch = lp.length ? rnd(lp) : rnd(served);
             s.used.add(lunch.id);
             if (lunch.opts?.length) {
                 const av = unlocked(lunch.opts, s);

@@ -51,7 +51,7 @@ const { SLIDE_NAMES } = await import('../../src/art/slides.js');
 const { INKS, PICS } = await import('../../src/art/pics.js');
 const { PAL } = await import('../../src/art/sprites.js');
 const { WEARS } = await import('../../src/render/marks.js');
-const { LOWS, armsFor, depthOf, inFront, scriptedProp } = await import('../../src/art/figures.js');
+const { LOWS, armsFor, depthOf, inFront, inOtherHand, scriptedProp } = await import('../../src/art/figures.js');
 const { STOREYS } = await import('../../src/art/floors.js');
 const { cam, cut, insetView } = await import('../../src/render/live.js');
 const { gameStage, mountStage, playStage, jumpStage, leapStage } = await import('../../src/embed.js');
@@ -86,7 +86,7 @@ check('every answer it has a part for is one the event gives', () => {
   bad.push(...lines.flatMap(([id, row]) => Object.keys(row.nodes || {}).filter(k => !events.get(id)?.e.nodes?.[k]).map(k => `${id}/${k}`)));
   assert.deepEqual(bad, []);
 });
-const WORDS = { glide: ['number'], go: ['number', 'number?'], to: ['number', 'number'], put: ['number', 'number?'], home: [], face: ['any'], sit: [], ground: [], huddle: [], crouch: [], kneel: [], knees: [], crawl: [], stand: [], hide: [], show: [], pose: ['string', 'any?'], gest: ['string', 'number?', 'string?'], speed: ['number'], say: ['number'], emote: ['string', 'number?'], wait: ['number'], wear: ['any?'], loop: [], again: [] };
+const WORDS = { glide: ['number'], lift: ['number'], roll: ['number'], go: ['number', 'number?'], to: ['number', 'number'], put: ['number', 'number?'], home: [], face: ['any'], sit: [], ground: [], huddle: [], crouch: [], kneel: [], knees: [], crawl: [], bent: [], lie: [], feetup: [], stand: [], hide: [], show: [], pose: ['string', 'any?'], gest: ['string', 'number?', 'string?'], speed: ['number'], say: ['number'], emote: ['string', 'number?'], wait: ['number'], wear: ['any?'], loop: [], again: [] };
 check('every step is a word with its numbers', () => {
   const ok = (v, want) => (want.endsWith('?') && v === undefined) || want.startsWith('any') || typeof v === want.replace('?', '');
   assert.deepEqual(steps.filter(({ st: [k, ...v] }) => !WORDS[k] || v.length > WORDS[k].length || WORDS[k].some((w, i) => !ok(v[i], w))).map(s => `${s.at} ${JSON.stringify(s.st)}`), []);
@@ -104,14 +104,14 @@ check('every pose, gesture, face and thing in a hand is drawn', () => {
   assert.deepEqual(bad, []);
 });
 check('what a script puts into a hand is seen there, whatever the pose', () => {
-  const bad = [...steps, ...helping].filter(({ st: [k, u, v] }) => k === 'pose' && typeof v === 'string').filter(({ st: [, u, v] }) => { const c = { pose: u, prop: v, shows: v }; return (armsFor(c, 0.3, false).prop || scriptedProp(c)) !== v; });
+  const bad = [...steps, ...helping].filter(({ st: [k, u, v] }) => k === 'pose' && typeof v === 'string').filter(({ st: [, u, v] }) => { const c = { pose: u, prop: v, shows: v }; return (armsFor(c, 0.3, false).prop || scriptedProp(c)) !== v && inOtherHand(c) !== v; });
   assert.deepEqual(bad.map(s => `${s.at} ${s.st}`), []);
 });
 check('who plays is in the scene: Müller, its cast, or somebody the script brings', () => {
   const bad = new Set();
   for (const { id, who, p, at } of steps) {
     const { pool, e } = events.get(id), st = stagingFor(pool, id, { char: e.char, loc: e.loc }), row = STAGE_ACTS[id];
-    const there = new Set(['mueller', ...st.cast, ...st.walkOn, ...(st.caller ? [st.caller.id] : []), ...st.far.map(f => f.id), ...Object.keys({ ...row.extras, ...row.people, ...p.extras, ...p.people, ...Object.assign({}, ...Object.values(row.nodes || {}).flatMap(n => [n.extras, n.people])) }), ...(COMES[id]?.open ? comers(COMES[id].open).map(c => c.id) : [])]);
+    const there = new Set(['mueller', ...st.cast, ...st.walkOn, ...(st.caller ? [st.caller.id] : []), ...st.far.map(f => f.id), ...Object.keys({ ...row.extras, ...row.people, ...p.extras, ...p.people, ...Object.assign({}, ...Object.values(row.nodes || {}).flatMap(n => [n.extras, n.people])) }), ...(COMES[id]?.open ? comers(COMES[id].open).map(c => c.id) : []), ...Object.values(st.showOut || {}).flat()]);
     if (!there.has(who)) bad.add(at.replace(/\[.*/, ''));
   }
   assert.deepEqual([...bad], []);
@@ -126,7 +126,7 @@ check('every painter is used, and no name stands twice', () => {
   assert.deepEqual([...Object.keys(SITE_THINGS), ...Object.keys(EFFECTS)].filter((k, i, all) => !used.has(k) || all.indexOf(k) !== i), []);
 });
 check('every slide and every small picture a script names is drawn, and none is left over', () => {
-  const all = parts.flatMap(([, , p]) => p.things || []), slides = new Set(all.filter(th => th.k === 'slide').flatMap(th => [th.s, ...(th.then || []).map(([, s]) => s)])), pics = new Set(all.filter(th => th.k === 'pic').map(th => th.p));
+  const all = parts.flatMap(([, , p]) => p.things || []), slides = new Set(all.filter(th => th.k === 'slide' || (th.k === 'projection' && SLIDE_NAMES.includes(th.s))).flatMap(th => [th.s, ...(th.then || []).map(([, s]) => s)])), pics = new Set(all.filter(th => th.k === 'pic').map(th => th.p));
   assert.deepEqual([[...slides].filter(s => !SLIDE_NAMES.includes(s)), SLIDE_NAMES.filter(s => !slides.has(s)), [...pics].filter(p => !PICS[p])], [[], [], []]);
   assert.deepEqual(Object.entries(PICS).filter(([, rows]) => rows.some(r => [...r].some(c => c !== '.' && !INKS[c]))).map(([p]) => p), []);
 });
@@ -144,6 +144,11 @@ check('a list that starts over takes time on the way', () => {
 
 check('whoever walks in by a corner and sits down does so once, and not over and over', () => {
   const bad = parts.flatMap(([id, k, p]) => Object.entries(p.play || {}).filter(([, l]) => l.some(s => s[0] === 'again') && !l.some(s => s[0] === 'loop') && l.some(s => s[0] === 'sit') && new Set(l.filter(s => ['go', 'to'].includes(s[0])).map(String)).size > 1).map(([who]) => `${id}${k} ${who}`));
+  assert.deepEqual(bad, []);
+});
+check('whoever goes out and comes back does so once: only the evening\'s guests come and go, put to where they come from', () => {
+  const again = l => l.slice(l.findIndex(s => s[0] === 'loop') + 1);
+  const bad = parts.flatMap(([id, k, p]) => Object.entries(p.play || {}).filter(([, l]) => l.at(-1)?.[0] === 'again' && again(l).some(s => s[0] === 'hide') && !again(l).some(s => s[0] === 'put')).map(([who]) => `${id}${k} ${who}`));
   assert.deepEqual(bad, []);
 });
 check('an answer does not wait for somebody the opening has not let in yet: the player may be quicker', () => {
@@ -175,7 +180,7 @@ const open = id => { const { pool, e } = events.get(id); gameStage.event('open',
 const lost = [], jumps = [], errors = [], stuck = [], unseen = [], absent = [], same = [], flicker = [], lit = [];
 /** Looked for from one shot of a scene to the next: what stands on a floor
  *  the camera visits has to be in one of its pictures. */
-const TALL = { boxes: 40, pizzas: 24, rat: 4, puddle: 3, drip: 10, snippets: 20, wallhole: -18 };
+const TALL = { boxes: 40, pizzas: 24, rat: 4, puddle: 3, drip: 10, snippets: 20, wallhole: -18, beamed: -42 };
 const inCorner = (line, q, x) => {
   const v = insetView(line), y = worldY(q.floor, q.y()) - v.y0;
   return y - Math.min(0, q.tall) > 4 && y - Math.max(0, q.tall) * 0.6 < v.vh && [x, x + q.w / 2, x + q.w, x + q.wide, x - q.r].some(u => u > v.x0 - 2 && u < v.x0 + v.vw + 2);
@@ -194,12 +199,14 @@ function picture(what, secs, part) {
   });
   for (const q of want) if (!seen.has(q.n)) unseen.push(`${what} ${q.n}`);
 }
+// whoever stands on a ladder may be as high up as it reaches, and nobody else
+const onRungs = (p, floor) => actThings(floor).some(th => th.k === 'rungs' && Math.abs(p.x - thingX(th) - 6) < 4 && p.y >= th.y - (th.high ?? 56));
 const all = () => [...ACT.players.filter(p => p.p.visible).map(p => [p.id, p.p, p.floor])];
 function watch(what) {
   const last = new Map(), begun = new Map(); let had = new Map();
   return () => {
     for (const [id, p, floor] of all()) {
-      if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || p.x < 10 || p.x > (floor === 'eg' ? OUTSIDE.to + 2 : (SETS[floor]?.w ?? WW) - 10) || p.y < 100 || p.y > 186) lost.push(`${what} ${id} ${Math.round(p.x)}/${Math.round(p.y)}`);
+      if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || p.x < 10 || p.x > (floor === 'eg' ? OUTSIDE.to + 2 : (SETS[floor]?.w ?? WW) - 10) || (p.y < (ACT.things.some(th => th.k === 'risingdesk') ? 60 : 100) && !onRungs(p, floor)) || p.y > 186) lost.push(`${what} ${id} ${Math.round(p.x)}/${Math.round(p.y)}`);
       const q = last.get(id);
       if (q && Math.abs(p.x - q) > p.speed * 0.05 + 1.5) jumps.push(`${what} ${id} ${Math.round(q)} -> ${Math.round(p.x)}`);
       last.set(id, p.x);
@@ -311,7 +318,7 @@ leapStage(5, 'call_internet_deleted'); run(1.5); told.push(deskShows('clerk1'));
 check('their monitor shows what they ring about, is mended on the way, and is theirs no longer after it', () => assert.deepEqual(told, ['desktop', 'desktop', 'news', undefined]));
 open('call_markus_demo'); run(1); leapStage(5, 'call_markus_demo'); run(1.5);
 open('call_markus_demo_2a'); run(1); gameStage.event('answer', 'call_markus_demo_2a', { index: 1 }); run(1);
-check('nobody is shown at a desk they are away from today', () => assert.deepEqual([AWAY.has('markus'), SCENE.line], [true, null]));
+check('who was sent home and is in a later answer is back for it', () => assert.deepEqual([AWAY.has('markus'), HOUSE.markus.visible, SCENE.line?.floor], [false, true, 'og1']));
 leapStage(5, 'call_markus_demo_2a'); run(1.5);
 open('call_grandma_1'); run(1); gameStage.event('answer', 'call_grandma_1', { result: 'pull_plug' }); run(1);
 const out = HELD.power; leapStage(5, 'call_grandma_1'); run(1.5);
@@ -361,6 +368,9 @@ gameStage.event('answer', 'sq_noise_1', { index: 1 }); run(9);
 check('with the headphones on he sits at his desk again', () => { assert.ok(CH.mueller.sit); assert.equal(Math.round(CH.mueller.x), 690); assert.ok(['type', 'lean', 'idle'].includes(CH.mueller.pose), CH.mueller.pose); });
 
 leapStage(5, 'sq_noise_1'); run(1.5);
+open('sq_usb_1'); run(3); gameStage.event('answer', 'sq_usb_1', { index: 2 }); run(16);
+check('and stays where it is while nobody is where the scene stands: he has gone down with the stick', () => assert.deepEqual([ACT.shot?.floor, Math.abs(cam.x - 440) < 30], ['eg', true], `${ACT.shot?.floor} ${cam.x}`));
+leapStage(5, 'sq_usb_1'); run(1.5);
 
 open('sq_boss_fight_hallway_1'); run(1.5);
 hooks.offer(870, 3, '', 'egon'); run(2);

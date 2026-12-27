@@ -85,6 +85,32 @@ await ok('Anyone who has played before stays on German', async () => {
     assert.equal(await i18n.detectLanguage(), 'de');
 });
 
+await ok('Nobody becomes German by playing: the language found is kept from the first start', async () => {
+    // Up to 8.0 only the DE/EN button stored it, and whoever had never pressed
+    // it had a history without a language by the second start.
+    for (const [tags, steam, want] of [[['en-US'], null, 'en'], [['fr-FR'], null, 'en'], [['de-DE'], 'english', 'en'], [['en-US'], 'german', 'de']]) {
+        reset(tags);
+        platform.isDesktop = !!steam;
+        platform.language = async () => steam;
+        assert.equal(await i18n.initLanguage(), want);
+        assert.equal(localStorage.getItem(KEYS.language), want, 'found, and forgotten again');
+        localStorage.setItem('layer8_archive', '{"seenEvents":["cof_note"]}');
+        assert.equal(await i18n.initLanguage(), want, 'the second start speaks another language');
+    }
+    // Whoever it has happened to already is asked again: their archive is one
+    // of a version that knew two languages.
+    reset(['en-US']);
+    localStorage.setItem('layer8_archive', '{"items":[],"seenOptions":{}}');
+    assert.equal(await i18n.initLanguage(), 'en');
+    // A broken choice is replaced, a chosen one is not touched.
+    reset(['de-DE']); localStorage.setItem(KEYS.language, 'kl');
+    await i18n.initLanguage();
+    assert.equal(localStorage.getItem(KEYS.language), 'de');
+    reset(['de-DE']); localStorage.setItem(KEYS.language, 'en');
+    assert.equal(await i18n.initLanguage(), 'en');
+    assert.equal(localStorage.getItem(KEYS.language), 'en');
+});
+
 await ok('The tutorial key counts as history too', async () => {
     // Not prefixed layer8_ - the one key that would slip through a naive check.
     reset(['en-US']);

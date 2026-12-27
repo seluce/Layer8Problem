@@ -19,14 +19,7 @@ Balance:
 * What a phone chat costs in aggro and boss radar now depends on the difficulty, as it does everywhere else.
 
 Bug fixes:
-* A day you have begun stays saved when you finish a week in between, and a week goes on from the screen between two days.
-* Take up an older run, and what your colleagues think of you stays as it is now.
-* Mails keep coming after you take up a day.
-* Steam version: a finished day is no longer offered again after a restart.
-* The narrator starts together with the text of a result, and no longer loses his first words when the music is off.
-* On a phone the page follows a chat down, so you see how it ends.
-* The picture you share after a gala shows the figures of your working day.
-* Many small things in the house: people stand and sit where they should, and whoever walks past no longer hides a scene.
+* The whole game was gone through once more, and several hundred things were put right: in the house people sit, look and hold what the text says, days and weeks go on where you left them, the narrator no longer swallows his first words, and the game stays in the language you play it in.
 
 [8.0.1] - 2026-12-23
 

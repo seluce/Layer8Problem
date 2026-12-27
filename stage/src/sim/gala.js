@@ -2,6 +2,7 @@ import { keepFresh, onFresh } from '../core/fresh.js';
 import { CH, env } from './state.js';
 import { WAYS } from './ways.js';
 import { applyPhase } from './loop.js';
+import { setSun } from './world.js';
 import { AWAY, CAB, HOUSE } from './offstage.js';
 
 // The Synergy Gala (the game's party pool): from 17:00 to 23:00 the ground
@@ -82,6 +83,8 @@ export function startGala() {
  *  17:00 if it is not there yet (the game sets it there for the party). */
 export function enterGala() {
   const fresh = startGala();
+  // dark in every month: the town's lights are half the evening's picture
+  setSun();
   if (fresh && env.time < GALA_START) { env.time = env.target = GALA_START; applyPhase(); }
   return fresh;
 }

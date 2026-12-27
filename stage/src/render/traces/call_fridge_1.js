@@ -2,10 +2,13 @@ import { TR, age, given } from '../../week/calendar.js';
 import { INK, lx } from '../../art/sprites.js';
 import { text3 } from '../../art/rooms.js';
 import { rect } from '../live.js';
+import { ACT } from '../../sim/acts.js';
 
 // The display hammered in (call_fridge_2c, answer 1): 'Das Ding piept
 // traurig und taut langsam ab.' Dark and cracked in the frame where it
-// counted down, for the rest of the week; the ice gives way to the thaw.
+// counted down, for the rest of the week; the ice gives way to the thaw. In
+// its own scene not before the hammer lands (staging/acts-calls.js).
+const HAMMERED = 5.6;
 function smashedDisplay() {
   rect(19, 84, 15, 7, INK); rect(20, 85, 13, 5, '#1a1f26');
   for (const [x, y] of [[23, 85], [24, 86], [25, 87], [26, 87], [27, 88], [28, 89], [25, 88], [24, 89], [29, 86], [30, 85]]) rect(x, y, 1, 1, '#c9d0d6');
@@ -14,7 +17,7 @@ function smashedDisplay() {
 // what the fridge leaves to see (event call_fridge_1)
 export const call_fridge_1_draw = {
   back(t) {
-    const fa = age('path_fridge_angry'), smashed = given('call_fridge_2c') === 1;
+    const fa = age('path_fridge_angry'), smashed = given('call_fridge_2c') === 1 && !(ACT.id === 'call_fridge_2c' && ACT.t - ACT.shown < HAMMERED);
     if (smashed) {
       if (fa === 1 || fa === 2) { rect(17, 80, 19, 40, 'rgba(120,185,235,0.12)'); for (const x of [20, 27, 33]) { const f = (t * 1.2 + x * 0.37) % 1; rect(x, 119 + Math.round(f * 3), 1, 1, '#9fd3ef'); } }
       smashedDisplay();

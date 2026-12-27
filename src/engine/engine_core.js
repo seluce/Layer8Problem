@@ -251,6 +251,7 @@ export const core = {
         this.warmImages();
         // Music, narrator, radio and film keep to the browser tab.
         this.followTab?.();
+        this.followOtherTabs();
         // GlobalCorp FM's tick (7.2). It asks the state every two seconds and
         // stays silent until a working day is on screen.
         this.startRadio?.();
@@ -621,6 +622,10 @@ export const core = {
         // A running week saves as one unit - the day slot never holds a half-week.
         if (this.state.week.active) { this.saveWeek(); return; }
         if (this.state.activeEvent || this.state.pendingEnd || this.state.isPartyMode) return;
+        // Nor is the page before a run begins: what stands in the state there
+        // is an untouched day, and "Main menu" out of the start screen's own
+        // options wrote it over the one that was parked.
+        if (this.isStartupOverlayOpen?.()) return;
         // The lesson is not a workday. setTerminalIdle saves after every
         // completed step, so without this guard a tab closed mid-tutorial
         // came back as "SESSION INTERRUPTED" and resumed a mangled pseudo-day
@@ -636,6 +641,7 @@ export const core = {
             day.savedAt = Date.now();
 
             localStorage.setItem(this.KEYS.dayState, JSON.stringify(day));
+            this.storeArchive();
             this.syncRun();
         } catch (e) {
             // Storage full or private mode: the day carries on, it simply is
@@ -934,6 +940,35 @@ export const core = {
         const grades = holdings(this.state.archive), viewed = this.state.archive.viewed ??= {};
         for (const id of ids) if (grades[id]) viewed[id] = grades[id];
         this.saveSystem();
+    },
+
+    /**
+     * The archive onto this machine, and nothing else: no cloud, no keys.
+     *
+     * Together with every saved day, because most of what a scene leaves in the
+     * career - that it was seen, which answer was taken, which favour was
+     * called in - was only written down at the next find or badge. Whoever
+     * closed the tab before that kept the day and lost the traces of it.
+     */
+    storeArchive: function() {
+        this.state.archive.reputation = { ...this.state.reputation };
+        localStorage.setItem(this.KEYS.archive, JSON.stringify(this.state.archive));
+    },
+
+    /**
+     * Another tab has written the career: this one takes it in. It would
+     * otherwise put its own, older one back over it at the next save.
+     */
+    followOtherTabs: function() {
+        window.addEventListener('storage', (e) => {
+            if (e.key !== this.KEYS.archive || !e.newValue) return;
+            try {
+                const theirs = this.cleanArchive(JSON.parse(e.newValue));
+                const newer = (theirs.repAt ?? 0) > (this.state.archive.repAt ?? 0);
+                this.state.archive = this.mergeArchives(this.state.archive, theirs);
+                if (newer) Object.assign(this.state.reputation, theirs.reputation);
+            } catch (err) { console.warn('The other tab\'s archive could not be read:', err); }
+        });
     },
 
     saveSystem: function() {
@@ -1395,6 +1430,7 @@ export const core = {
         this.state.blindRun = this.state.blindStats && this.state.blindTickets;
         this.state.runId = Date.now();
         this.favoursForDay?.();
+        this.startCurve?.();
 
         // i18n-uses: mode.easy, mode.normal, mode.hard
         if (level === 'easy')      this.log({ k: 'mode.easy' },   'text-green-400');
@@ -1426,6 +1462,9 @@ export const core = {
     },
     
     reset: function() {
+        // A chat is open and nobody has gone on from it: the button pressed
+        // belongs to a screen the chat came over.
+        if (this.state.currentPhoneEvent && this.state.activeEvent) return;
 		this.playAudio('ui');
 		
         // --- 1. PARTY LOOP (only once the gala is running) ---
@@ -1583,6 +1622,7 @@ export const core = {
         this.state.repAtStart = { ...this.state.reputation };
         this.state.runId = Date.now();
         this.favoursForDay?.();
+        this.startCurve?.();
 
         // A new day replaces any saved progress.
         this.clearDay();
@@ -1758,6 +1798,16 @@ export const core = {
     },
 
     hasAch: function(id) { return this.state.achievements.includes(id); },
+
+    /**
+     * The result on screen has set off the valve or the written warning: Frau
+     * Elster cannot cancel it any more. Usually both go off before the result
+     * stands (resolveTerminal asks); behind the ticket notice they come later.
+     */
+    sealResult: function() {
+        const r = this.state.terminal?.result;
+        if (r?.undo) this.state.terminal.result = { ...r, undo: null };
+    },
 
     /**
      * Awards an achievement.
@@ -2001,6 +2051,7 @@ export const core = {
         if (this.state.rageWarningReceived) return false;
 
         this.state.rageWarningReceived = true;
+        this.sealResult();
         const resetTo = this.valveResetValue();
         this.state.al = resetTo;
         // Two points: the peak and the reset right after it, so the curve on
@@ -2031,6 +2082,7 @@ export const core = {
         if (this.state.chefWarningReceived) return false;
 
         this.state.chefWarningReceived = true;
+        this.sealResult();
         const resetTo = this.valveResetValue();
         this.state.cr = resetTo;
         this.recordStatPoint();
@@ -2235,8 +2287,10 @@ export const core = {
             this.state.emailOutcome = null;
         }
 
-        // The pixel stage plays its evening on its own clock.
-        this.stageEndDay?.();
+        // The pixel stage plays its evening on its own clock. Not before the
+        // gala: the game's goes on there, and off it the stage could never
+        // catch up with 17:00 (jumpStage worked at it for up to 14 s).
+        if (!this.state.pendingEnd?.isParty) this.stageEndDay?.();
 
         // The day's windows the same way (6.3): intranet, noticeboard,
         // chronicle, vending machine and the excuse. A mail answered over one

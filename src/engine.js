@@ -332,7 +332,10 @@ document.addEventListener('keydown', (event) => {
         // the result's continue button past it. It stands in no window, so it
         // needs its own line. The button lets go of the focus after a press
         // (TerminalHeader.svelte), so the next Space is the terminal's again.
-        if (here?.closest?.('[data-fm-station]')
+        // So do the colleagues' faces and Frau Elster's "Have it cancelled"
+        // (8.1): Space went on past the one chance to cancel that answer. The
+        // read-aloud button does not, on purpose (ReadButton.svelte).
+        if (here?.closest?.('[data-fm-station], [data-favour], [data-favour-void]')
             && !engine.topmostDialog() && !engine.windowOverTerminal()) {
             if (key !== 'space' && key !== 'enter') press(here);
             return;
@@ -382,7 +385,10 @@ document.addEventListener('keydown', (event) => {
         // fallback stays for modal content that predates the marker.
         const okBtn = document.querySelector('#modal-content button[data-modal-continue]')
                    ?? document.querySelector('#modal-content button');
-        if (okBtn && okBtn.offsetParent !== null) { press(okBtn); return; }
+        // Not through a window above it: with the leaderboard open over the end
+        // of the day, Space restarted the game underneath.
+        const top = engine.topmostDialog();
+        if (okBtn && okBtn.offsetParent !== null && (!top || top.contains(okBtn))) { press(okBtn); return; }
         // The item confirmation modal. By id: the class-based selector
         // (bg-green-600) went stale the day the button was restyled to
         // emerald, and the miss fell through to branch D below - which then
@@ -475,7 +481,9 @@ document.addEventListener('keydown', (event) => {
 
     // 5. OPTION SHORTCUTS (1, 2, 3 - plus 4, 5, 6 during the party)
     // Mails set overflow-hidden, so that case needs an explicit exception
-    if ((engine.state.activeEvent && !document.body.classList.contains('overflow-hidden')) || engine.state.isEmailOpen) {
+    // The noticeboard opens without the scroll lock, so it is asked for by name.
+    if ((engine.state.activeEvent && !document.body.classList.contains('overflow-hidden') && !engine.windowOverTerminal())
+        || engine.state.isEmailOpen) {
         let visibleOptions = [];
         
         // A: is a mail open?

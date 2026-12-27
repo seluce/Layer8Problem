@@ -1,6 +1,6 @@
 import { drawnRooms } from '../sim/places.js';
 import { lx } from '../art/sprites.js';
-import { drawChar } from '../art/figures.js';
+import { depthOf, drawChar } from '../art/figures.js';
 
 // Light on the picture: a floor that shines gives back the wall and whoever
 // stands on it, and what is bright spills a little over its edges. Both at
@@ -53,7 +53,7 @@ export function glossFloor(f, people, t, dx = 0, dy = 0) {
     lx.globalAlpha = GLOSS.floor * 1.1;
     for (const p of people) {
       if (p.x < a - 12 || p.x > b + 12) continue;
-      const y = Math.round(p.y) + 1;
+      const y = Math.round(depthOf(p)) + 1;
       lx.save(); lx.translate(0, 2 * y); lx.scale(1, -1); drawChar(p, t); lx.restore();
     }
     lx.restore();

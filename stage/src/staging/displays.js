@@ -5,46 +5,90 @@
 // not mention keeps what the day has made of it.
 //
 //   coffee  { de, en, col, blink }  a text, running if it is longer than the
-//           display; { like } one of the machine's own pictures (W.coffee)
-//   screen  what stands on Müller's monitor (PROGRAMS, art/screens.js)
+//           display; { like } one of the machine's own pictures (W.coffee);
+//           [first, seconds, then, ...] changes while it is told, counted
+//           from the answer; null is what the day has on it
+//   screen  what stands on Müller's monitor (PROGRAMS, art/screens.js), or
+//           [first, seconds, then]
 //   desks   { clerk1: 'refused', ... } on the monitors elsewhere, by whose they
 //           are (DESK_PROGRAMS); [first, seconds, then] is mended on the way
-//   racks   'red' | 'green' | 'dead' | 'wild' for every lamp in the room
+//   racks   'red' | 'green' | 'dead' | 'wild' for every lamp in the room, or
+//           [first, seconds, then] as with the desks
 const RED = '#ff6b5a', GREEN = '#5dff8a', AMBER = '#f2c230';
 const says = (col, de, en = de, o = {}) => ({ coffee: { de, en, col, ...o } });
 const FINE = { coffee: { like: 'ok' } }, DARK = { coffee: { like: 'dead' } };
+/** The machine's display from the answer on: a part of `says`, FINE or DARK, or null, with the seconds between. */
+const then = (...row) => ({ coffee: row.map(v => v?.coffee ?? v) });
 
 export const DISPLAYS = {
-  cof_empty_1: { ...says(RED, 'ERROR: BEANS EMPTY', undefined, { blink: true }), after: { 1: FINE } },
-  cof_revolte_1: { ...says(RED, 'FEED ME - ERROR: TASTE NOT FOUND'), after: { 0: FINE, 1: says(RED, 'FEED ME'), 2: FINE } },
-  cof_revolte_2a: says(GREEN, 'MEISTER ERKANNT', 'MASTER RECOGNISED'),
+  cof_empty_1: { ...says(RED, 'ERROR: BEANS EMPTY', undefined, { blink: true }), after: { 1: then(says(RED, 'ERROR: BEANS EMPTY', undefined, { blink: true }), 8.3, FINE) } },
+  cof_empty_2b: { after: { 2: then(null, 1.9, DARK, 4.6, FINE) } },
+  cof_revolte_1: { ...says(RED, 'FEED ME - ERROR: TASTE NOT FOUND'), after: { 0: then(says(RED, 'FEED ME - ERROR: TASTE NOT FOUND'), 7.2, FINE), 1: then(says(RED, 'FEED ME'), 0.8, DARK, 2.8, says(RED, 'FEED ME')), 2: then(says(RED, 'FEED ME'), 0.4, { coffee: { like: 'cracked' } }) } },
+  cof_revolte_2a: says(GREEN, '♥ MEISTER ERKANNT ♥', '♥ MASTER RECOGNISED ♥'),
   cof_revolte_2c: says(AMBER, 'DEBUG MODE ACTIVE'),
   cof_hack_1: { ...says(AMBER, 'INSERT SERVICE KEY'), after: { 0: says(GREEN, 'HACK SUCCESS') } },
   cof_hack_2a: says(GREEN, 'HELLO ADMIN'),
   cof_premium_hack_1: { ...says(AMBER, 'PREMIUM RÖSTUNG - NUR FÜR VORSTAND', 'PREMIUM ROAST - BOARD ONLY'), after: { 0: says(RED, 'ERROR 404'), 2: says(GREEN, 'WELCOME MASTER') } },
-  cof_descaling_1: says(RED, 'SYSTEM VERKALKT', 'SYSTEM SCALED UP', { blink: true }),
+  cof_descaling_1: { ...says(RED, 'SYSTEM VERKALKT', 'SYSTEM SCALED UP', { blink: true }), after: { 1: then(says(RED, 'SYSTEM VERKALKT', 'SYSTEM SCALED UP', { blink: true }), 0.5, says(AMBER, 'REINIGUNG LÄUFT - RESTZEIT: 45 MINUTEN', 'CLEANING IN PROGRESS - TIME REMAINING: 45 MINUTES')) } },
   cof_disaster_1: { ...says(RED, 'ERROR 418'), after: { 0: FINE } },
   cof_disaster_2a: { ...says(RED, 'ERROR 418 666 KICK DETECTED USER BLACKLISTED'), after: { 0: DARK } },
-  cof_disaster_2b: { ...says(AMBER, 'ERROR 200 OK BUT HEARTBEAT OVERFLOW', undefined, { blink: true }), after: { 0: FINE, 1: FINE } },
+  cof_disaster_2b: { ...says(AMBER, 'ERROR 200 OK BUT HEARTBEAT OVERFLOW', undefined, { blink: true }), after: { 0: { coffee: [says(AMBER, 'HEARTBEAT').coffee, 2.6, FINE.coffee] }, 1: { coffee: [says(AMBER, 'HEARTBEAT', undefined, { blink: true }).coffee, 0.5, FINE.coffee] } } },
   cof_disaster_2c: says(AMBER, 'ERROR 503 PLOPP UNDEFINED'),
+  cof_bulletin_board: { ...says(AMBER, '99%'), after: { 0: { coffee: [says(AMBER, '99%').coffee, 5.4, FINE.coffee] } } },
+  cof_kevin_hack_1: { after: { 1: { coffee: [null, 3.4, { like: 'ok' }] }, 2: { coffee: [null, 3.4, { like: 'btc' }] } } },
   cof_kevin_hack_2a: { coffee: { like: 'safe' } },
   cof_kevin_hack_2b: { coffee: { like: 'doom' }, after: { 0: DARK } },
   cof_kevin_hack_2c: { coffee: { like: 'bsod' } },
+  cof_ceo_trap_2c: { after: { 1: { screen: 'form' } } },
   cof_elster_audit_2a: says(RED, 'LIMIT ERREICHT', 'LIMIT REACHED'),
+  cof_gabi_break_2b: { after: { 1: { screen: 'sheet' } } },
   cof_descale_absurd_1: { ...says(RED, 'ENTKALKUNG NOTWENDIG', 'DESCALING REQUIRED'), after: { 0: FINE, 2: FINE } },
+  cof_grinder_2c: DARK,
   cof_entkalken: { ...says(RED, 'ENTKALKEN', 'DESCALE'), after: { 0: FINE, 1: FINE, 2: FINE } },
   cof_entkalken_2b: { ...DARK, after: { 1: FINE } },
-  cof_sonntag_1: { ...says(RED, 'E-52'), after: { 1: FINE, 2: FINE } },
+  cof_sonntag_1: { ...says(RED, 'E-52'), after: { 1: { coffee: [says(RED, 'E-52').coffee, 2.6, FINE.coffee] }, 2: { coffee: [says(RED, 'E-52').coffee, 3, FINE.coffee] } } },
   cof_machine_broke_1: { after: { 1: DARK } },
+  cof_grinder_1: { after: { 1: { coffee: [null, 1.6, DARK.coffee] } } },
   // Müller's monitor, where the text says what is on it
-  boss_demo_fail: { screen: 'cards' },
+  boss_stream: { screen: 'progress', after: { 0: { screen: ['progress', 4.6, 'video'] }, 1: { screen: ['progress', 2, 'video'] }, fail: { screen: 'notfound' } } },
+  boss_demo_fail: { screen: 'cards', after: { 1: { screen: ['cards', 1.2, 'sheet'] } } },
+  boss_ceo_stream_1: { screen: 'video', after: { 0: { screen: ['video', 1.4, 'refused'] }, 1: { screen: ['video', 4.6, 'off'] }, fail: { screen: 'social' } } },
+  boss_cert_expired: { after: { 0: { screen: [null, 3.6, 'shop'] }, 1: { screen: [null, 2.4, 'shop'] }, 2: { screen: [null, 1.4, 'refused'] }, 3: { screen: 'inbox' } } },
+  boss_selbstlernend: { after: { 0: { screen: ['progress', 4, 'log'] }, 1: { screen: 'progress' }, 2: { screen: ['progress', 4, 'log'] }, fail: { screen: 'progress' } } },
+  // whoever has been let in moves about on it by themselves
+  boss_falsche_nummer: { screen: 'desktop', after: { 2: { screen: ['desktop', 2.6, 'remote'] }, fail: { screen: ['desktop', 4, 'remote'] } } },
+  // (an alert stands on it only until something has been done about it)
+  boss_ddos: { screen: 'climb', after: { 0: { screen: ['climb', 3.6, 'refused'] }, 1: { screen: ['climb', 2.2, 'graph'] }, fail: { screen: 'notfound' } } },
+  boss_db_purge: { desks: { kevin: 'purge' }, after: { 0: { desks: { kevin: ['purge', 4.4, 'log'] } }, 1: { desks: { kevin: ['purge', 4.2, 'restored'] } }, fail: { desks: { kevin: 'notfound' }, racks: 'dead' } } },
+  boss_rogue_ai_1: { screen: 'sending', after: { 1: { screen: ['sending', 3.8, 'refused'] }, 2: { screen: ['sending', 1.4, 'progress'] } } },
+  boss_ddos_1: { screen: 'flood', after: { 0: { screen: ['flood', 4.6, 'log'] }, 1: { screen: ['flood', 2.6, 'off'] }, fail: { screen: ['flood', 1.6, 'progress'] } } },
+  boss_db_corruption_1: { after: { 0: { screen: 'progress' }, 1: { screen: ['progress', 3.8, 'restored'] }, 2: { screen: ['progress', 2.8, 'sheet'] }, fail: { screen: 'notfound' } } },
+  boss_ac_failure_1: { after: { fail: { racks: 'dead' } } },
+  boss_crypto_police_1: { after: { 2: { desks: { kevin: ['progress', 5, 'desktop'] } } } },
+  // four times the same sentence of it
+  boss_coffee_shortage_1: { after: { fail: { screen: 'inbox' } } },
+  boss_phishing_ceo_1: { screen: 'folders', after: { 0: { screen: ['folders', 4.6, 'desktop'] }, 1: { screen: ['folders', 4.4, 'emptydrive'] }, 2: { screen: ['folders', 3.6, 'off'] }, fail: { screen: 'emptydrive' } } },
+  boss_ransomware_2: { screen: 'skull', desks: { kevin: 'skull', clerk1: 'skull', clerk2: 'skull' }, after: { 0: { screen: 'chatroom' }, 1: { screen: ['skull', 2.6, 'log'], desks: { kevin: ['skull', 3.4, 'off'] } }, 2: { screen: ['skull', 3.6, 'off'], desks: { kevin: ['skull', 3.6, 'off'] } } } },
   lunch_desk: { after: { 0: { screen: 'video' } } },
   sq_cake_2a: { screen: 'matrix' },
-  sq_boss_snoop: { screen: 'news', after: { 1: { screen: 'code' }, 2: { screen: 'off' } } },
+  sq_boss_snoop: { screen: 'news', after: { 0: { screen: 'desktop' }, 1: { screen: 'log' }, 2: { screen: 'off' } } },
+  sq_meta_donation: { screen: 'shop', after: { 1: { screen: 'desktop' }, 2: { screen: 'desktop' } } },
+  sq_empty_desk: { desks: { open3: 'off' }, after: { 0: { desks: { open3: ['off', 4.2, 'desktop'] } } } },
   sq_manual_read_1: { after: { 1: { screen: 'cards' }, 2: { screen: 'log' } } },
   sq_perfect_script_1: { screen: 'cursor' },
   sq_security_audit_1: { screen: 'redterm', after: { 0: { screen: 'off' } } },
   sq_security_audit_2b: { screen: 'redterm', after: { 1: { screen: 'bluescreen' } } },
+  // his colleagues' stories (acts-reputation.js): the attack that ends, the
+  // round of Minesweeper, the ticket he takes over, Fortnite on three screens
+  rep_kevin_story_2a: { after: { 0: { screen: ['redterm', 3.4, 'log'] }, 1: { screen: ['redterm', 5.4, 'log'] } } },
+  rep_kevin_simple_good_1: { after: { 1: { screen: 'mines' } } },
+  rep_kevin_simple_good_2b: { after: { 0: { screen: ['form', 2.6, 'log'] } } },
+  rep_kevin_simple_bad_2a: { screen: 'off', desks: { kevin: 'shooter' }, after: { 0: { desks: { kevin: ['shooter', 1.4, 'off'] } }, 2: { desks: { kevin: ['shooter', 1.4, 'refused'] } } } },
+  rep_kevin_nemesis_1: { after: { 1: { screen: ['form', 3.2, 'refused'] } } },
+  // Egon's hours deleted, the fuse he takes out, and what the boss is shown
+  rep_egon_nemesis_1: { after: { 0: { screen: ['form', 3, 'refused'] } } },
+  rep_egon_filler_bad_1: { after: { 0: { screen: ['sheet', 5.2, 'off'], desks: { kevin: ['video', 5.2, 'off'] } } } },
+  rep_ceo_story_2b: { after: { 1: { screen: ['sheet', 0.6, 'chart'] }, 2: { screen: ['desktop', 1, 'log'] } } },
   // the favours (acts-favours.js): his tickets on Kevin's screen, and solved
   favour_kevin: { desks: { kevin: ['form', 9, 'log'] } },
   favour_kevin_chantal: { desks: { kevin: ['form', 12, 'log'] } },
@@ -54,12 +98,24 @@ export const DISPLAYS = {
   favour_kevin_2: { desks: { kevin: 'chatbot', clerk1: 'chatbot', clerk2: 'chatbot' }, after: { hook: { desks: { kevin: 'chatbot', clerk1: 'chatbot', clerk2: ['chatbot', 4.7, 'off'] } }, free: { desks: { kevin: ['chatbot', 2.6, 'botshrug'], clerk1: 'chatbot', clerk2: 'chatbot' } } } },
   favour_kevin_chantal_2: { desks: { kevin: 'vote' } },
   bill_kevin_2: { ...says(RED, 'NEED BEANS'), screen: 'inbox', after: { r: { screen: 'refused' } } },
+  // what the house thinks of him: the board's green point, and the one that blinks
+  rep_ceo_simple_good_2a: { screen: 'dot', after: { 2: { screen: 'dotblink' } } },
+  rep_ceo_simple_good_2b: { screen: 'lights', after: { 0: { screen: 'lightsgreen' } } },
+  rep_ceo_filler_bad_1: { after: { 1: { screen: 'video' } } },
+  rep_elster_simple_bad_1: { after: { 1: { screen: 'design' } } },
+  rep_markus_story_2c: { after: { 0: { desks: { kevin: 'sheet' } } } },
+  rep_markus_simple_bad_1: { after: { 0: { screen: 'code' }, 1: { screen: 'code' } } },
+  rep_markus_simple_bad_2c: { after: { 0: { screen: 'bluescreen' }, 1: { screen: 'code' } } },
+  rep_markus_nemesis_2b: { after: { 0: { screen: 'sheet' }, 1: { screen: 'sheet' } } },
   // the calls: what whoever rings is looking at, and Müller's own
   call_meyer_1: { desks: { open3: 'off' }, after: { res_solved: { desks: { open3: ['off', 1.6, 'sheet'] } } } },
   call_kevin: { desks: { kevin: 'bluescreen' }, after: { 1: { desks: { kevin: ['bluescreen', 4, 'progress'] } }, 2: { desks: { kevin: ['bluescreen', 7, 'progress'] } } } },
   call_chantal: { desks: { chantal: 'refused' }, after: { 0: { desks: { chantal: ['refused', 2, 'shop'] } } } },
   call_sec: { screen: 'redterm', desks: { clerk1: 'progress' }, after: { 0: { screen: 'log', desks: { clerk1: 'refused' } }, 1: { screen: 'log', desks: { clerk1: 'blocks' } } } },
   call_kevin2: { desks: { kevin: 'refused' }, after: { 0: { desks: { kevin: ['refused', 4, 'blocks'] } }, 1: { desks: { kevin: ['refused', 6, 'progress'] } } } },
+  sq_bernd_schreibtisch: { desks: { markus: 'desktop' }, after: { 0: { desks: { markus: ['desktop', 2.6, 'bluescreen'] } }, 1: { desks: { markus: ['desktop', 2.2, 'progress'] } }, 2: { desks: { markus: ['desktop', 2.6, 'form'] } } } },
+  // the brightness at its lowest, until somebody presses two keys
+  sq_phone_kevin_voice: { desks: { kevin: 'off' }, after: { end_listen: { desks: { kevin: ['off', 3.6] } }, end_kapit: { desks: { kevin: ['off', 2.6] } }, end_anruf: { desks: { kevin: ['off', 3.4] } }, end_speed: { desks: { kevin: ['off', 4.2] } } } },
   call_drno: { desks: { east2: 'refused' }, after: { 1: { desks: { east2: ['refused', 1.4, 'progress'] } } } },
   call_auditor: { after: { 3: { screen: 'progress' } } },
   call_lena: { desks: { lena: 'refused' }, after: { 1: { screen: 'log', desks: { lena: ['refused', 6.4, 'design'] } }, 2: { desks: { lena: 'redterm' } } } },
@@ -110,7 +166,7 @@ export const DISPLAYS = {
   call_kalender_geist: { desks: { east1: 'form' }, after: { 1: { screen: 'form' } } },
   call_bernd_rechner: { after: { 1: { desks: { open3: ['form', 3, 'refused'] } } } },
   call_geistertermin: { desks: { east1: 'inbox' }, after: { 0: { screen: 'inbox' } } },
-  call_bildschirm_gedreht: { desks: { clerk1: 'upside' }, after: { 1: { desks: { clerk1: ['upside', 1, 'sheet'] } }, 2: { desks: { clerk1: ['upside', 6, 'sheet'] } }, 3: { desks: { clerk1: ['upside', 2, 'sheet'] } } } },
+  call_bildschirm_gedreht: { desks: { clerk1: 'upside' }, after: { 1: { desks: { clerk1: ['upside', 1, 'meadow'] } }, 2: { desks: { clerk1: ['upside', 4.4, 'meadow'] } }, 3: { desks: { clerk1: ['upside', 2, 'meadow'] } } } },
   call_teams_immer_gelb: { desks: { east2: 'chatroom' } },
   call_falle_rueckruf: { after: { 1: { screen: 'code' } } },
   call_lena_bewerbung: { desks: { lena: 'refused' }, after: { 2: { screen: 'form', desks: { lena: ['refused', 5, 'form'] } }, 3: { desks: { lena: ['refused', 8, 'form'] } } } },
@@ -118,7 +174,7 @@ export const DISPLAYS = {
   call_kevin_formatiert: { desks: { kevin: 'shooter' }, after: { 1: { desks: { kevin: ['shooter', 6, 'progress'] } }, 3: { desks: { kevin: ['code', 8, 'shooter'] } } } },
   call_chantal_offen: { desks: { east1: 'refused', east2: 'refused' }, after: { 0: { desks: { east1: ['refused', 2, 'shop'], east2: ['refused', 2, 'shop'] } } } },
   call_audit_testserver: { after: { 1: { screen: 'form' } } },
-  call_diskret_1: { after: { 1: { desks: { ante: ['upside', 5, 'inbox'] } } } },
+  call_diskret_1: { after: { 1: { desks: { ante: ['sideways', 4.6, 'meadow'] } } } },
   call_diskret_2: { after: { 0: { desks: { ante: ['desktop', 5, 'sheet'] } } } },
   call_grabowski_1: { after: { 0: { screen: 'inbox' } } },
   call_grabowski_2: { screen: 'form' },
@@ -129,12 +185,13 @@ export const DISPLAYS = {
   srv_rat_2c: { screen: 'inbox', after: { 1: { screen: 'redterm' } } },
   srv_raccoon_2c: { racks: 'red' },
   srv_leak_2c: { racks: 'wild' },
-  srv_mining_2b: { racks: 'dead', after: { 1: { racks: 'green' }, 2: { racks: 'green' } } },
+  srv_mining_2b: { racks: 'dead', after: { 1: { racks: ['dead', 5.2, 'green'] }, 2: { racks: ['dead', 4.2, 'green'] } } },
   srv_pw_list_2a: { screen: 'refused', racks: 'red', after: { 0: { screen: 'progress' }, 2: { screen: 'news', racks: 'green' } } },
   srv_update_fail_1: { screen: 'redterm', after: { 0: { screen: 'progress' }, 1: { screen: 'desktop' } } },
   srv_update_fail_2a: { screen: 'news', after: { 0: { screen: 'inbox' }, 1: { screen: 'code' } } },
   srv_night_shift_2c: { screen: 'inbox', after: { 1: { screen: 'log' } } },
   srv_crypto_miner_2b: { screen: 'inbox', after: { 1: { screen: 'progress' }, 2: { screen: 'log' } } },
+  srv_intern_access: { desks: { clerk2: 'login' }, after: { 0: { desks: { clerk2: ['login', 1.1, 'granted'] } }, 1: { desks: { clerk2: ['login', 1.6, 'progress'] } }, 2: { desks: { clerk2: ['login', 1.1, 'refused'] } }, 3: { desks: { clerk2: ['login', 1.1, 'refused'] } } } },
   srv_disco_led_2b: { screen: 'video', after: { 0: { screen: 'graph' }, 2: { screen: 'refused' } } },
   srv_disco_led_2c: { screen: 'shop', after: { 0: { screen: 'code' }, 1: { screen: 'refused' }, 2: { screen: 'progress' } } },
   srv_hdd_destroy_2c: { screen: 'inbox' },
@@ -142,12 +199,12 @@ export const DISPLAYS = {
   srv_coffee_cup_2b: { screen: 'inbox', after: { 1: { screen: 'form' } } },
   srv_cloud_2c: { after: { 2: { screen: 'design' } } },
   srv_ceo_visit_2a: { after: { 0: { screen: 'form' } } },
-  srv_ceo_visit_2b: { screen: 'inbox', after: { 1: { screen: 'design' }, 2: { screen: 'graph' } } },
+  srv_ceo_visit_2b: { screen: 'inbox', after: { 1: { screen: 'allgreen' }, 2: { screen: 'graph' } } },
   srv_doku_todo_2b: { after: { 0: { screen: 'form' }, 1: { screen: 'form' } } },
   srv_ntp_1: { screen: 'log', after: { 0: { screen: 'code' } } },
   srv_ntp_2: { screen: 'log', after: { 0: { screen: 'code' }, 1: { screen: 'log' }, 2: { screen: 'sheet' } } },
   srv_illegal_2c: { screen: 'graph', after: { 1: { screen: 'code' }, 2: { screen: 'chatroom' } } },
-  srv_floppy_2b: { screen: 'code', after: { 0: { screen: 'progress' }, 1: { screen: 'redterm' } } },
+  srv_floppy_2b: { screen: 'code', after: { 0: { screen: 'progress' }, 1: { screen: 'redterm', desks: { elster: ['sheet', 1.6, 'redterm'] } } } },
   srv_update_fail_2b: { screen: 'sheet', after: { 1: { screen: 'graph' }, 2: { screen: 'progress' } } },
   srv_cloud_2b: { screen: 'form', after: { 0: { screen: 'progress' }, 2: { screen: 'inbox' } } },
   srv_reel_2b: { after: { 1: { screen: 'video' } } },

@@ -74,6 +74,9 @@ export const inventory = {
         // Egon is taking stock (8.1): nothing leaves the backpack until then.
         if (this.itemsShut?.()) { this.log(this.itemsShutLine(), 'text-red-400'); return; }
 
+        // The run is lost, and the screen that says so shows these figures.
+        if (this.state.pendingEnd?.isWin === false) { this.log({ k: 'log.item.tooLate' }, 'text-red-400'); return; }
+
         // The cooldown before the window. The item says how it phrases its own
         // pause; the fallback keeps a new item from sounding like the stress
         // ball.
@@ -98,6 +101,9 @@ export const inventory = {
 
         const item = DB.items[id];
         const use = item?.use;
+        // An end that was queued before the item has its own button, on the
+        // result that stands there.
+        const queued = this.state.pendingEnd;
 
         if (use) {
             // Items marked keep survive being used and go on cooldown instead
@@ -157,7 +163,12 @@ export const inventory = {
         // result button, resolveEmail with exactly this call - but here the
         // fired state sat stranded: buttons enabled, saveDay refusing, and the
         // ending only surfaced after the next unrelated event.
-        if (this.state.pendingEnd) {
+        if (queued?.isNight) this.refreshNightEnd();        // it carries what the item changed
+        // Closing time waits for the scene that is open, as it does without
+        // the item: Friday's meeting may well begin after half past four.
+        else if (!queued && this.state.terminal?.mode === 'event' && this.state.activeEvent
+                 && this.state.pendingEnd && this.state.pendingEnd.isWin !== false) this.state.pendingEnd = null;
+        if (this.state.pendingEnd && !queued) {
             this.state.pendingItem = null;
             this.emit('confirmUseItem');
             this.finishGame();

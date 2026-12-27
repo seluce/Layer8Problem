@@ -32,6 +32,7 @@ const { looksIn } = await import('../../src/sim/life.js');
 const { ITEM_PROP, whereIs } = await import('../../src/sim/reactions.js');
 const { LASTING, HIS_CHAIR, hisChair, stickersOn, bossOut } = await import('../../src/sim/favours.js');
 const { golfCarOut } = await import('../../src/sim/golfclub.js');
+const { hooks } = await import('../../src/core/hooks.js');
 const { gonePieces } = await import('../../src/render/marks.js');
 const { ALONG, HELPS, PEACE, STAGE_FAVOURS } = await import('../../src/staging/acts-favours.js');
 const { STAGE_ACTS } = await import('../../src/staging/acts.js');
@@ -170,8 +171,18 @@ leapStage(0, 'bill_egon'); run(2.5);
 check('Egon\'s stickers stick from the end of his scene until he has counted', () => { assert.equal(early, false); assert.ok(stickersOn()); later(101); assert.ok(!stickersOn()); });
 at10({ golf: 60, chair: 0, dots: 60 }); run(20);
 check('a day taken up in the middle has it all at once', () => { assert.equal(boss().state, 'gone'); assert.ok(golfCarOut() && stickersOn()); });
+{
+  // 'eine Stunde lang siehst du keinen von beiden': Markus was at his desk again before the car had left
+  at10(); gameStage.event('open', 'favour_wichtig_markus', { pool: 'favour' }); run(1); lasting({ golf: 60 }); gameStage.values({ favours: { golf: env.time + 60, along: 'markus' } }); run(9);
+  leapStage(0, 'favour_wichtig_markus'); run(3);
+  const seen = [], m = () => HOUSE.markus, look = () => { if ((m().visible && m().state !== 'gone') || (CH.markus.visible && !CH.markus.off)) seen.push(Math.round(env.time)); };
+  run(20, look); later(30); run(10, look);
+  check('whoever went along is gone for the same hour, and his line of the routine waits', () => { assert.deepEqual(seen.slice(0, 5), []); assert.ok(hooks.routineHeld(CH.markus) && !hooks.routineHeld(CH.elster)); });
+  later(35); run(4);
+  check('and is back with the boss', () => { assert.notEqual(m().state, 'gone'); assert.notEqual(boss().state, 'gone'); assert.ok(!hooks.routineHeld(CH.markus)); });
+}
 gameStage.startDay({ dayIndex: 4 });
-check('and a new day has none of it', () => assert.deepEqual([LASTING.golf, LASTING.chair, LASTING.dots, golfCarOut()], [0, 0, 0, false]));
+check('and a new day has none of it', () => assert.deepEqual([LASTING.golf, LASTING.chair, LASTING.dots, LASTING.along, LASTING.gone, golfCarOut()], [0, 0, 0, null, null, false]));
 
 console.log(failures ? `\n${failures} failed` : '\nall passed');
 process.exit(failures ? 1 : 0);

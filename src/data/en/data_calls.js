@@ -115,7 +115,7 @@ export const calls = [
 		text: "Gabi on Reception bellows into the phone: 'The printer is making a noise like a dying coffee grinder! I have not had a coffee since this morning and now this! Do something, or the thing is going out of the window!'",
 		opts: [
 			{ t: "Give her a lecture", next: "call_sekretary_rage", rep: { "Gabi": -10 }, r: "You explain the difference between the laser drum and the fuser unit. Her eyebrow twitches dangerously.", m: 10, l: -5, a: 10, b: 0 },
-			{ t: "Offer her a doughnut", req: "donut", rep: { "Gabi": 10 }, r: "You sacrifice your emergency doughnut. Gabi bites in, her blood sugar rises, her rage drops. The printer is still broken. She is ignoring it now.", m: 10, l: 10, a: -20, b: 5 },
+			{ t: "Offer her a doughnut", rem: "donut", rep: { "Gabi": 10 }, r: "You sacrifice your emergency doughnut. Gabi bites in, her blood sugar rises, her rage drops. The printer is still broken. She is ignoring it now.", m: 10, l: 10, a: -20, b: 5 },
 			{ t: "Unscrew it", req: "screw", next: "call_sekretary_cable", rep: { "Gabi": 5 }, r: "You open the service hatch. A paperclip and three gummy bears are blocking the roller. You fish them out. 'There you go, working again!' ... Or so you think.", m: 15, l: -5, a: 0, b: 0 }
 		]
 	},
@@ -860,7 +860,7 @@ export const calls = [
 			},
 			{ 
 				t: "I have half a doughnut here", 
-				req: "donut", 
+				rem: "donut", 
 				rep: { "Gabi": 5 },
 				m: 5, l: 0, a: -5, b: 0, 
 				r: "You take her your doughnut. Kind of you. Also, your food is gone." 
@@ -972,7 +972,7 @@ export const calls = [
 	{
 		id: "call_intern_mom",
 		title: "Intern (On the Phone)",
-		text: "The intern has forgotten to hang up. You can hear him talking to his mother: 'Yes Mum... No, I will not forget the password again... Yes, I changed it to the name of my golden hamster... **'Puschel123'**... Yes, love you.'",
+		text: "The intern has forgotten to hang up. You can hear him talking to his mother: 'Yes Mum... No, I will not forget the password again... Yes, I changed it to the name of my golden hamster... 'Puschel123'... Yes, love you.'",
 		opts: [
 			{ 
 				t: "Listen quietly & hang up", 
@@ -2335,9 +2335,9 @@ export const calls = [
 },
 {
     id: "call_hotline_queue_2c",
-    title: "14:00",
+    title: "Full Outage",
     reqStory: "path_queue_aussitzen",
-    text: "At 14:00 on the dot the flickering stops. Not because it is getting better - the line is now completely dead. Half the company is offline, Markus is bellowing in the stairwell that he was 'THIS CLOSE to closing', and the flood of tickets has developed a rhythm of its own.",
+    text: "All at once the flickering stops. Not because it is getting better - the line is now completely dead. Half the company is offline, Markus is bellowing in the stairwell that he was 'THIS CLOSE to closing', and the flood of tickets has developed a rhythm of its own.",
     opts: [
         {
             t: "Set up an emergency LTE hotspot",
@@ -2842,7 +2842,7 @@ export const calls = [
 			{
 				t: "Let Kevin write the concept",
 				m: 5, l: 15, a: -5, b: 10,
-				rep: { "Kevin": -5 },
+				rep: { "Kevin": 5 },
 				r: "Kevin is thrilled and delivers eleven pages, seven of them on solar storms in general and one on a film he watched about them. The CEO prints it out and puts it on display in reception."
 			}
 		]
@@ -3192,7 +3192,7 @@ export const calls = [
 			{
 				t: "'The scanner is still working, please wait.'",
 				m: 5, l: 15, a: -5, b: 5,
-				r: "You hang up. The scanner really is still working, and it goes on until 15:00. In the meantime nobody in the building can print anything else."
+				r: "You hang up. The scanner really is still working, and it goes on for a good while. In the meantime nobody in the building can print anything else."
 			}
 		]
 	},
@@ -3243,7 +3243,7 @@ export const calls = [
 			},
 			{
 				t: "Bring the spare cable over",
-				req: "cable",
+				rem: "cable",
 				m: 10, l: -5, a: 0, b: -10,
 				rep: { "Chantal": 5 },
 				r: "You fetch the cable from your drawer, plug it in and leave again. Four minutes, not one word too many. The cable stays there and will never be seen again."
@@ -3461,7 +3461,7 @@ export const calls = [
 				t: "Set him up an account of his own straight away",
 				m: 25, l: -10, a: 5, b: -15,
 				rep: { "Frau Elster": 10 },
-				r: "In half an hour you do what you should have done on Monday, and you disable the old account. Ms Elster records the disabling in the log and writes beside it: 'Resolved promptly.' That is her highest praise."
+				r: "In half an hour you do what you should have done from the start, and you disable the old account. Ms Elster records the disabling in the log and writes beside it: 'Resolved promptly.' That is her highest praise."
 			},
 			{
 				t: "Strip the approval rights from the old account",
@@ -3523,7 +3523,7 @@ export const calls = [
 			{
 				t: "'Then your version is the valid one.'",
 				m: 5, l: 15, a: -5, b: 5,
-				r: "You declare the paper binder the leading version. That is convenient, honest, and from the point of view of the next certification a catastrophe. But that is in the autumn, and today is Tuesday."
+				r: "You declare the paper binder the leading version. That is convenient, honest, and from the point of view of the next certification a catastrophe. But that is a long way off."
 			},
 			{
 				t: "Offer to enter the amendments yourself",
@@ -3568,7 +3568,7 @@ export const calls = [
 			{
 				t: "Reorder, it is simpler",
 				m: 5, l: 15, a: -5, b: 15,
-				r: "You order five new mice. Ms Elster asks in writing why a department of eight people has got through twenty-three mice in the current year. Nobody has a good answer to that."
+				r: "You order five new mice. Ms Elster asks in writing why a department of two people has got through twenty-three mice in the current year. Nobody has a good answer to that."
 			},
 			{
 				t: "Go through the whole cupboard with him",
@@ -3897,7 +3897,7 @@ export const calls = [
 			{
 				t: "Cobble a log together",
 				m: 45, l: -20, a: 15, b: 15,
-				r: "For four hours you build a document that describes, after the fact, something that was never planned. It is formally complete, hollow in substance, and will probably pass. Half the working day is gone."
+				r: "For three quarters of an hour you build a document that describes, after the fact, something that was never planned. It is formally complete, hollow in substance, and will probably pass."
 			},
 			{
 				t: "Withdraw the statement",
@@ -3935,7 +3935,6 @@ export const calls = [
 			},
 			{
 				t: "Take the stick back with you",
-				rem: "usb_stick",
 				m: 10, l: 10, a: 5, b: 15,
 				r: "You fetch your stick back. Twelve minutes later the milling machine stops again, this time in the middle of a workpiece. You have your tool back and, in exchange, a case that travels all the way up to management."
 			}

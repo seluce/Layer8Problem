@@ -44,7 +44,7 @@
 export const items = {
 
     // CONSUMABLES (single use)
-    "wifi_note": { icon: "🏷️", name: "Wi-Fi note", flavor: "'The password is: 1234abcd. Please do not pass it on.' - Egon. There is probably a copy of it stuck to the router in the break room.", img: "assets/img/items/wifi_note.svg" },
+    "wifi_note": { icon: "🏷️", name: "Wi-Fi note", flavor: "'The password is: 1234abcd. Please do not pass it on.' - Schmidt. There is probably a copy of it stuck to the router in the break room.", img: "assets/img/items/wifi_note.svg" },
     "donut": { icon: "🍩", name: "Stale doughnut", flavor: "'Hard as a rock, but sugar is sugar. A tough survivor from the last management meeting three weeks ago.'", img: "assets/img/items/donut.svg",
         use: { a: -15,
                desc: "Lowers AGGRO by -15. Comfort made of dough.",
@@ -102,7 +102,7 @@ export const items = {
                desc: "Lowers AGGRO by -20, raises BOSS RADAR by +10. He picks up on these things.",
                wait: "The doll has been through enough for today. Even fabric needs a rest.",
                warn: "Three hours of quiet afterwards. And Dr Wichtig likes you a little less each time, without being able to say why.",
-               log:  "You jab the needle into the fabric belly. Two floors up Dr Wichtig winces, reaches for his side and thinks of you for reasons he cannot fathom. (Aggro -20, Boss Radar +10)",
+               log:  "You jab the needle into the fabric belly. Somewhere in the building Dr Wichtig winces, reaches for his side and thinks of you for reasons he cannot fathom. (Aggro -20, Boss Radar +10)",
                color: "text-fuchsia-400" } },
     "orgone_accumulator": { icon: "🔶", name: "Orgone accumulator", flavor: "'Amber resin, a copper coil, a small crystal. According to the leaflet it frees food from barcode radiation. It has been proven to hold apples.'", keep: true, img: "assets/img/items/orgone_accumulator.svg",
         use: { a: -5, l: 10, cooldown: 120,

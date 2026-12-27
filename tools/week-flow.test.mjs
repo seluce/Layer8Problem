@@ -9372,7 +9372,7 @@ console.log('GlobalCorp FM:');
         // Space pressed the result's continue button past a focused station
         // button. It answers for itself now, ahead of every continue button...
         const confirm = keys.slice(keys.indexOf('// 3. CONFIRM'), keys.indexOf('// A: Tutorial'));
-        assert.match(confirm, /if \(here\?\.closest\?\.\('\[data-fm-station\]'\)\s*&& !engine\.topmostDialog\(\) && !engine\.windowOverTerminal\(\)\) \{\s*if \(key !== 'space' && key !== 'enter'\) press\(here\);\s*return;/,
+        assert.match(confirm, /if \(here\?\.closest\?\.\('\[data-fm-station\][^']*'\)\s*&& !engine\.topmostDialog\(\) && !engine\.windowOverTerminal\(\)\) \{\s*if \(key !== 'space' && key !== 'enter'\) press\(here\);\s*return;/,
             'Space presses the continue button past the focused station button');
         const header = srcOf('components/TerminalHeader.svelte');
         assert.match(header, /<button type="button" data-fm-station/, 'the station button lost its mark');
@@ -9644,7 +9644,7 @@ console.log('The pixel stage:');
         engine.stageFollow('idle');
         Object.assign(state.favours, { calm: 660, watch: 720, shut: 840 });
         engine.stageValues();
-        assert.deepEqual(steps('values').at(-1)[1].favours, { golf: 660, chair: 720, dots: 840 });
+        assert.deepEqual(steps('values').at(-1)[1].favours, { golf: 660, along: null, chair: 720, dots: 840 });
         Object.assign(state.favours, { calm: 0, watch: 0, shut: 0 });
     });
 
@@ -10452,7 +10452,7 @@ console.log('The pixel stage:');
         state.reputation = { 'Kevin': 30, 'Dr. Wichtig': -45 };
         engine.stageValues();
         assert.deepEqual(steps('values').at(-1)[1], { l: 12, a: 88, b: 40, tickets: 7, time: 480, hideTickets: false, drunk: 0, shake: true,
-            found: { board: true, intranet: false }, items: ['mixtape'], rep: { 'Kevin': 30, 'Dr. Wichtig': -45 }, favours: { golf: 0, chair: 0, dots: 0 } });
+            found: { board: true, intranet: false }, items: ['mixtape'], rep: { 'Kevin': 30, 'Dr. Wichtig': -45 }, favours: { golf: 0, along: null, chair: 0, dots: 0 } });
         state.archive.doors = ['intranet']; state.inventory = []; state.blindTickets = true;
         engine.stageValues();
         state.blindTickets = false;
@@ -11762,4 +11762,395 @@ console.log('Favours and open accounts:');
     });
 }
 
+// ------------------------------------------------ the review before 8.1
+console.log('The review before 8.1:');
+{
+    const { favour } = await import('../src/engine/engine_favours.js');
+    const F = await import('../src/engine/favours.js');
+    const srcOf = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    /** The engine as it is composed, with a terminal and a log that remember. */
+    const run = {
+        ...engine, ...favour, lesson: null, log: ui.log, floating: [],
+        _setTerminal(cls, extra) { state.terminal = { ...state.terminal, event: null, result: null, ...extra }; },
+        setTerminalIdle() { this._setTerminal('', { mode: 'idle' }); this.saveDay(); },
+        updateUI() { this.checkEndConditions(); }, narrate() {}, narrateWindow() {}, loadAhead() {}, stageFavour() {}
+    };
+    const day = (more = {}) => {
+        resetState(); openOverlays.clear();
+        for (const c of DB.chars) if (!c.player) state.reputation[c.name] = 0;
+        Object.assign(state, { time: 600, tickets: 2, al: 40, cr: 40, fl: 0, logEntries: [], lastLogMsg: null, terminal: { ...state.terminal, mode: 'idle', event: null, result: null } }, more);
+        state.archive.desk = null; state.archive.favoursUsed = []; state.archive.told = {};
+    };
+    const owed = (...ids) => { state.favours.owed = ids.map(who => ({ who, src: null })); };
+
+    await ok('The start screen parks no day: what was parked there stays', () => {
+        day();
+        const parked = JSON.stringify({ time: 900, tickets: 4, savedAt: 1 });
+        store.set(KEYS.dayState, parked);
+        for (const id of ui.STARTUP_OVERLAYS) {
+            openOverlays.add(id);
+            engine.saveDay();
+            assert.equal(store.get(KEYS.dayState), parked, `${id}: an untouched day was written over the parked one`);
+            openOverlays.delete(id);
+        }
+        engine.saveDay();
+        assert.notEqual(store.get(KEYS.dayState), parked, 'a day that runs is not saved');
+        // and the button that did it is locked where it leads to where one is
+        const html = srcOf('index.html'), open = srcOf('src/engine/engine_ui.js');
+        assert.match(html, /<button id="btn-main-menu" data-action="returnToMenu"/);
+        assert.match(open, /\['btn-main-menu', starting\]/);
+    });
+
+    await ok('What a scene leaves in the career is on disk with the day', () => {
+        for (const week of [false, true]) {
+            day();
+            store.delete(KEYS.archive);
+            if (week) engine.startWeek('normal');
+            store.delete(KEYS.archive);
+            state.archive.seenEvents = ['cof_note'];
+            engine.saveDay();
+            assert.deepEqual(JSON.parse(store.get(KEYS.archive) ?? '{}').seenEvents, ['cof_note'], week ? 'week' : 'day');
+        }
+    });
+
+    await ok('What another tab has written into the career is taken in', () => {
+        day();
+        let heard = null;
+        const was = globalThis.addEventListener;
+        globalThis.addEventListener = (kind, fn) => { if (kind === 'storage') heard = fn; };
+        try { engine.followOtherTabs(); } finally { globalThis.addEventListener = was; }
+        state.archive = freshArchive();
+        Object.assign(state.archive, { items: ['donut'], repAt: 1 });
+        state.archive.stats.daysSurvived = 2;
+        const theirs = { ...freshArchive(), items: ['donut', 'tape'], achievements: ['ach_ninja'], repAt: 9, reputation: { Kevin: 55 } };
+        theirs.stats = { ...theirs.stats, daysSurvived: 3 };
+        heard({ key: KEYS.dayState, newValue: '{}' });
+        assert.deepEqual(state.archive.items, ['donut'], 'another key moved the career');
+        heard({ key: KEYS.archive, newValue: JSON.stringify(theirs) });
+        engine.saveSystem();
+        const disk = JSON.parse(store.get(KEYS.archive));
+        assert.deepEqual([disk.items, disk.achievements, disk.stats.daysSurvived, disk.reputation.Kevin], [['donut', 'tape'], ['ach_ninja'], 3, 55]);
+        assert.match(srcOf('src/engine/engine_core.js'), /this\.followTab\?\.\(\);\n\s*this\.followOtherTabs\(\);/);
+    });
+
+    await ok('An imported save replaces the career and marks nothing as new', () => {
+        const src = srcOf('src/engine/engine_ui.js'), at = src.slice(src.indexOf('performImport: function'));
+        assert.match(at, /deepMerge\(freshArchive\(\), archive\)/, 'the import mixes with the career it replaces');
+        assert.match(at, /mergedArchive\.viewed = \{ \.\.\.viewedOf\(archive\) \}/, 'an import from before 8.1 comes up with every mark');
+    });
+
+    await ok('The day\'s curve begins with what the day begins with', () => {
+        const first = () => [state.statHistory.length, state.statHistory[0]];
+        day();
+        engine.setDifficulty('hard'); clearTimeout(state.bootTimer);
+        assert.deepEqual(first(), [1, { m: 480, l: 0, a: 0, b: 0, tk: 2 }], 'a hard day');
+        engine.softReset();
+        assert.deepEqual(first()[1], { m: 480, l: 0, a: 0, b: 0, tk: 2 }, 'the same day begun again');
+        day({ time: 480, al: 0, cr: 0, tickets: 0 }); engine.startWeek('hard');
+        assert.deepEqual(first(), [1, { m: 480, l: 0, a: Math.round(state.al), b: 0, tk: state.tickets }], 'a week');
+        Object.assign(state, { time: 990, tickets: 7, al: 60, cr: 50, fl: 55 });
+        engine.advanceWeekNight();
+        assert.ok(state.al > 0 && state.tickets > 0, 'the night carried nothing');
+        assert.deepEqual(first(), [1, { m: 480, l: 55, a: Math.round(state.al), b: Math.round(state.cr), tk: state.tickets }], 'the morning after');
+    });
+
+    await ok('An evening\'s page tells that evening, not the week', async () => {
+        await ensure('diary');
+        const { factsOf } = await import('../src/engine/engine_diary.js');
+        day(); engine.startWeek('normal');
+        for (const id of ['boss_flood', 'boss_fire', 'srv_a', 'srv_b']) state.usedIDs.add(id);
+        state.inventory = [{ id: 'kevin_ram' }, { id: 'corp_chronicles' }];
+        state.achievements = ['ach_mentor', 'ach_ninja'];
+        let facts = factsOf(state, 'WIN');
+        assert.deepEqual([facts.boss, facts.server, facts.events, facts.ach('ach_mentor'), facts.item('corp_chronicles')], [2, 2, 4, true, true], 'the first evening');
+        engine.advanceWeekNight();
+        state.usedIDs.add('cof_note'); state.achievements = ['ach_mentor', 'ach_ninja'];
+        facts = factsOf(state, 'WIN');
+        assert.deepEqual([facts.boss, facts.server, facts.events], [0, 0, 1], 'Monday\'s scenes on Tuesday\'s page');
+        assert.deepEqual([facts.ach('ach_mentor'), facts.item('corp_chronicles'), facts.items], [false, false, 2], 'Monday\'s find on Tuesday\'s page');
+        assert.equal(facts.ach('ach_ninja'), true, 'what he did today as well is gone');
+        state.achievements = [];             // on Tuesday nothing of the kind
+        engine.advanceWeekNight();
+        state.achievements = ['ach_mentor'];
+        assert.equal(factsOf(state, 'WIN').ach('ach_mentor'), false, 'on Wednesday it is news again');
+        // and it comes back out of a save the same
+        const saved = JSON.parse(JSON.stringify(snapshotDay(state)));
+        assert.deepEqual([saved.dawnScenes, saved.dawnTold], [5, ['ach_mentor']]);
+    });
+
+    await ok('Two outcomes alike are two lines when each tells a point of the curve', () => {
+        day();
+        const line = { k: 'log.nothingUp' };
+        for (let i = 0; i < 2; i++) { engine.recordStatPoint(); run.log(line, '', true); }
+        assert.deepEqual(state.logEntries.map(e => e.point), [state.statHistory.length - 2, state.statHistory.length - 1]);
+        run.log(line); run.log(line);
+        assert.equal(state.logEntries.length, 2, 'the same line hammered in fills the log again');
+    });
+
+    await ok('An item on the day\'s last result leaves it standing, and the night carries what it changed', async () => {
+        await ensure('items', 'special');
+        day(); engine.startWeek('normal');
+        Object.assign(state, { time: 991, al: 80, cr: 20, tickets: 1, lunchDone: true, inventory: [{ id: 'donut' }], activeEvent: true, terminal: { ...state.terminal, mode: 'result', result: {} } });
+        let over = 0;
+        const it = { ...run, finishGame() { over++; } };
+        it.checkEndConditions();
+        const before = state.pendingEnd;
+        assert.equal(before?.isNight, true);
+        const sleep = before.night.sleep;
+        it.askUseItem('donut', true);
+        assert.equal(over, 0, 'the last result was cut off');
+        assert.ok(state.al < 80, 'the doughnut did nothing');
+        assert.equal(state.pendingEnd.night.alBefore, state.al, 'the night still carries the aggro from before it');
+        assert.equal(state.pendingEnd.night.sleep, sleep, 'another line about the night was drawn');
+        // a run that is lost keeps the figures it was lost with
+        Object.assign(state, { pendingEnd: { cause: 'rage', isWin: false }, inventory: [{ id: 'donut' }], al: 100 });
+        it.askUseItem('donut', true);
+        assert.deepEqual([state.al, state.inventory.length, over], [100, 1, 0]);
+        // and one that the item itself brings about still ends the day
+        const voodoo = Object.entries(DB.items).find(([, i]) => i.use?.b > 0)[0];
+        Object.assign(state, { pendingEnd: null, time: 700, cr: 98, al: 20, tickets: 1, chefWarningReceived: true, inventory: [{ id: voodoo }], itemCooldowns: {} });
+        it.askUseItem(voodoo, true);
+        assert.equal(over, 1, 'the end the item caused is stranded');
+        // Friday's meeting, begun late, is not over because somebody ate
+        Object.assign(state, { pendingEnd: null, time: 1000, cr: 10, al: 60, meetingDone: true, activeEvent: true, inventory: [{ id: 'donut' }], terminal: { ...state.terminal, mode: 'event' } });
+        state.week.dayIndex = 5;
+        it.askUseItem('donut', true);
+        assert.deepEqual([over, state.pendingEnd], [1, null], 'the week ended in the middle of its meeting');
+        engine.endWeek();
+    });
+
+    await ok('A lost run is over before lunch and before the meeting', async () => {
+        for (const [what, fn] of [['lunch', 'triggerLunch'], ['the meeting', 'triggerMeeting']]) {
+            day({ pendingEnd: { cause: 'chef', isWin: false } });
+            let over = 0;
+            calls.terminal = null;
+            await ({ ...engine, finishGame() { over++; } })[fn]();
+            assert.deepEqual([over, calls.terminal, state.meetingDone], [1, null, false], `${what} is still played`);
+        }
+    });
+
+    await ok('An action pressed on the morning screen begins the day properly first', async () => {
+        await ensure('coffee', 'bossfights', 'reputation', 'sidequests', 'favours');
+        const real = Math.random;
+        day({ terminal: { ...state.terminal, mode: 'morning' } });
+        state.favours.bill = { who: 'gabi', src: null, step: 0, open: true };
+        const seen = [];
+        const it = { ...run, renderTerminal(ev, type) { seen.push(type); }, handleSideQuest() { seen.push(state.terminal.mode); } };
+        await it.trigger('coffee');
+        assert.deepEqual([seen, state.currentEventType], [[], 'bill'], 'the account was put off');
+        day({ terminal: { ...state.terminal, mode: 'morning' } });
+        Math.random = () => 0.99;
+        try { await it.trigger('sidequest'); } finally { Math.random = real; }
+        assert.deepEqual(seen, ['idle'], 'the chat rings beside a morning screen with its button');
+        // and the button of a screen a chat came over does nothing
+        day({ activeEvent: true, currentPhoneEvent: { id: 'sq_x' }, terminal: { ...state.terminal, mode: 'result' } });
+        it.reset();
+        assert.equal(state.activeEvent, true);
+    });
+
+    await ok('A colleague moved twice has one pill, with what came of it', () => {
+        for (const [id, rep] of [['gabi', 30], ['kevin', 30]]) {
+            day(); state.reputation[F.NAME_OF[id]] = rep; owed(id);
+            run.redeemFavour(id);
+            const { moves } = state.terminal.result, names = moves.map(m => m.name);
+            assert.equal(new Set(names).size, names.length, `${id}: ${names}`);
+            assert.ok(moves.every(m => m.d || m.came), 'a pill without anything on it');
+        }
+        // Gabi: +6 for everybody, -6 for Dr. Wichtig on top
+        day(); state.reputation.Gabi = 95; owed('gabi'); run.redeemFavour('gabi');
+        assert.equal(state.terminal.result.moves.find(m => m.id === 'wichtig'), undefined, 'plus six and minus six is nothing to show');
+        // Frau Elster cancels an answer that had moved Markus already
+        day(); owed('elster');
+        state.terminal = { ...state.terminal, mode: 'result', result: { text: null, undo: { a: 8, b: 0 }, moves: [{ name: 'Markus', id: 'markus', d: 5, came: null }] } };
+        run.voidResult();
+        assert.deepEqual(state.terminal.result.moves.map(m => [m.name, m.d]), [['Markus', -1]]);
+        assert.match(srcOf('src/components/ResultPills.svelte'), /\{#each faces as face, i \(i\)\}/);
+    });
+
+    await ok('The favour of the day is spent after a resume as well, and who plays golf is remembered', () => {
+        day(); owed('kevin', 'gabi'); state.tickets = 5;
+        run.redeemFavour('kevin'); run.closeFavour();
+        assert.equal(run.favourUsable('gabi'), false);
+        // every field of a full ledger comes through the save
+        Object.assign(state.favours, { along: 'markus', book: { egon: { src: null, d: -5 } }, bill: { who: 'egon', src: null, step: 1, open: false }, offer: ['tape'], calm: 1, heat: 2, watch: 3, shut: 4, sore: [{ who: 'egon', src: null }], hurt: ['egon'], later: { who: 'kevin', at: 5, tickets: 1 } });
+        const full = JSON.parse(JSON.stringify(state.favours));
+        for (const [key, value] of Object.entries(full)) assert.notDeepEqual(value, F.freshFavours()[key], `${key} is not tried here`);
+        assert.deepEqual(JSON.parse(JSON.stringify(F.mergeFavours(full))), full, 'a field of the ledger is lost in the save');
+        engine.applyRestoredDay(JSON.parse(JSON.stringify(snapshotDay(state))));
+        assert.equal(run.favourUsable('gabi'), false, 'a second favour after the resume');
+        assert.deepEqual([F.mergeFavours({ spent: 'nobody' }).spent, F.mergeFavours({ spent: {} }).spent], [null, null]);
+    });
+
+    await ok('A day begun again begins with the account it began with', () => {
+        day();
+        state.archive.desk = { at: 1, owed: [], sore: [], book: {}, bill: { who: 'kevin', src: null, step: 0, open: true } };
+        run.favoursForDay();
+        run.openBill(); run.payBill();
+        assert.equal(state.favours.bill.open, false);
+        assert.equal(state.archive.desk.bill.open, true, 'settled in the archive as well');
+    });
+
+    await ok('A letter that runs out obeys the golf hour and the second chair', async () => {
+        await ensure('emails');
+        for (const [more, want] of [[{ calm: 660 }, 0], [{ watch: 660 }, 15], [{}, 10]]) {
+            day({ cr: 20, isEmailOpen: true, email: DB.emails[0] });
+            Object.assign(state.favours, more);
+            const it = { ...run, updateUI() {} };
+            it.resolveEmail(null, true);
+            assert.equal(state.cr, 20 + want, JSON.stringify(more));
+            assert.equal(state.emailOutcome?.b, want);
+            clearTimeout(state.emailTimer); state.isEmailOpen = false; state.emailOutcome = null;
+        }
+    });
+
+    await ok('A ticket on hold comes back the same day or not at all', () => {
+        for (const [time, back] of [[14 * 60 + 30, true], [14 * 60 + 31, false]]) {
+            day({ time, tickets: 5 }); owed('kevin'); run.redeemFavour('kevin');
+            assert.equal(!!state.favours.later, back, `redeemed at ${time}`);
+            assert.equal(state.terminal.result.facts.some(f => f.k === 'favour.fact.notToday'), !back);
+        }
+        assert.match(srcOf('tools/favour-bot.mjs'), /hook\.tickets && s\.time \+ hook\.after <= CLOSING/);
+    });
+
+    await ok('With a full backpack Markus offers what stays outside the ten, or nothing', () => {
+        const plain = Object.keys(DB.items).filter(id => !DB.items[id].keep && !DB.items[id].quest), stay = F.CUPBOARD.filter(id => DB.items[id].keep);
+        assert.ok(stay.length && stay.length < F.CUPBOARD.length);
+        day(); state.inventory = Array.from({ length: 10 }, () => ({ id: plain[0] })); owed('markus');
+        for (let i = 0; i < 30; i++) for (const id of run.cupboard()) assert.ok(stay.includes(id), `${id} does not fit`);
+        assert.equal(run.favourBlocked('markus'), null);
+        state.inventory = [...Array.from({ length: 10 }, () => ({ id: plain[0] })), ...stay.map(id => ({ id }))];
+        assert.deepEqual(run.favourBlocked('markus'), { k: 'favour.tip.full' });
+        state.inventory = [];
+        assert.equal(run.favourBlocked('markus'), null);
+    });
+
+    await ok('A favour that finds no room is said, and the file names the number', () => {
+        day(); owed('kevin', 'egon');
+        state.reputation.Gabi = 30;
+        assert.equal(run.applyReputation({ Gabi: 10 }, { i: 'x', path: [] })[0].came, null);
+        assert.deepEqual(state.logEntries.at(-1).k, 'log.favour.full');
+        assert.equal(F.bookAnswer({ ...F.freshFavours(), sore: [{ who: 'gabi' }], owed: [{ who: 'kevin' }] }, 'gabi', 10, 40, 3), 'settled');
+        assert.match(srcOf('src/components/team/TeamFile.svelte'), /tf\('favour\.how\.owes', \{ n: OWE_FROM, max: atOnce \}\)/);
+        assert.ok(t('favour.how.owes').includes('{max}'));
+    });
+
+    await ok('What set off the valve can not be cancelled afterwards', () => {
+        for (const fn of ['issueChefWarning', 'openRageValve']) {
+            day(); owed('elster');
+            state.terminal = { ...state.terminal, mode: 'result', result: { text: null, undo: { a: 0, b: 15 }, moves: [] } };
+            assert.equal(run.canVoid(), true);
+            run[fn]();
+            assert.equal(run.canVoid(), false, fn);
+        }
+    });
+
+    await ok('While the boss plays golf nobody meets him, except on the phone', async () => {
+        await ensure('reputation', 'coffee', 'server', 'sidequests', 'lunch', 'calls');
+        const boss = F.NAME_OF.wichtig, golf = (more) => ({ ...F.freshFavours(), calm: 660, ...more });
+        for (const name of ['reputation', 'coffee', 'server', 'sidequests', 'lunch']) {
+            const here = F.inTheHouse(golf(), 600, DB[name]);
+            assert.ok(here.length && here.every(e => e.char !== boss || e.kind === 'phone'), name);
+            assert.equal(F.inTheHouse(golf(), 660, DB[name]).length, DB[name].length, `${name}: he is back`);
+        }
+        const his = DB.reputation.filter(e => e.char === boss), markus = DB.reputation.filter(e => e.char === 'Markus');
+        const rings = { id: 'x', char: boss, kind: 'phone' };
+        assert.deepEqual(F.inTheHouse(golf(), 600, [rings, ...his]), [rings], 'he can not ring from the course');
+        assert.deepEqual(F.inTheHouse(golf(), 600, his), his, 'an empty pool is worse than a boss in two places');
+        assert.equal(F.inTheHouse(golf({ along: 'markus' }), 600, [...markus, ...his, DB.coffee[0]]).length, 1, 'Markus went along');
+        assert.equal(F.inTheHouse(golf(), 600, markus).length, markus.length);
+        // Asked in each of the four draws, and in both simulators
+        const ev = srcOf('src/engine/engine_events.js');
+        assert.equal(ev.match(/this\.inTheHouse\(/g).length, 4);
+        for (const sim of ['day', 'week']) assert.equal(srcOf(`tools/simulate-${sim}.mjs`).match(/inTheHouse\(s\.f, s\.time, /g).length, 2, sim);
+        day(); state.reputation[boss] = 70; state.reputation.Markus = 70; owed('wichtig'); run.redeemFavour('wichtig');
+        assert.deepEqual([state.favours.calm, state.favours.along], [660, 'markus']);
+    });
+
+    await ok('No item counts while Egon counts them, on the phone either', () => {
+        const phone = srcOf('src/components/PhoneView.svelte');
+        assert.match(phone, /if \(\(opt\.req \|\| opt\.rem\) && engine\.itemsShut\(\)\) return renderRecipe\(engine\.itemsShutReason\(\)\);/);
+        day({ phone: { ...state.phone, options: [{}], node: 'root', messages: [] }, inventory: [{ id: 'tape' }] });
+        state.favours.shut = 720;
+        run.handlePhoneChoice('x', 'y', 'tape', 0);
+        assert.deepEqual([state.inventory.length, state.phone.options.length], [1, 1]);
+    });
+
+    await ok('A key presses what the player sees', () => {
+        const keys = srcOf('src/engine.js');
+        // Space on Frau Elster's button and on a face
+        assert.match(keys, /closest\?\.\('\[data-fm-station\], \[data-favour\], \[data-favour-void\]'\)/);
+        assert.equal(srcOf('src/components/FavourFace.svelte').match(/onclick=\{press\}/g).length, 2);
+        // Space with a window above the end screen, 1 to 3 behind the noticeboard
+        assert.match(keys, /okBtn\.offsetParent !== null && \(!top \|\| top\.contains\(okBtn\)\)/);
+        assert.match(keys, /engine\.state\.activeEvent && !document\.body\.classList\.contains\('overflow-hidden'\) && !engine\.windowOverTerminal\(\)\)\s*\|\| engine\.state\.isEmailOpen/);
+        const close = ui.closeDayWindows.toString();
+        for (const id of ['archive-modal', 'knowledge-modal', 'settings-modal']) assert.ok(close.includes(id), `${id} stays open over the end of the day`);
+        // a row of slots has one tab stop
+        const node = (tabIndex) => ({ offsetParent: {}, tabIndex });
+        const slots = [node(-1), node(0), node(-1)];
+        assert.deepEqual(ui.focusablesIn.call(ui, { querySelectorAll: () => slots }), [slots[1]]);
+    });
+
+    await ok('The end of a day before the gala leaves the stage on the game\'s clock', () => {
+        for (const [end, ended] of [[{ isParty: true }, 0], [{ cause: 'time', isWin: true, title: 'x' }, 1]]) {
+            day({ pendingEnd: end });
+            let n = 0;
+            ({ ...engine, stageEndDay() { n++; }, startParty() {}, playFilm: null, filmWanted: () => false }).finishGame();
+            assert.equal(n, ended, JSON.stringify(end));
+        }
+        assert.match(srcOf('stage/src/embed.js'), /export function jumpStage\(minutes\) \{\n[^\n]*\n  if \(env\.clock !== 'game'\) return;/);
+    });
+
+    await ok('The settings\' own voice ends with them', () => {
+        for (const [owner, kind, hushed] of [['window', 'sample', 1], ['window', 'valves', 0], ['terminal', 'events', 0]]) {
+            let n = 0;
+            ui.closeSettings.call({ lineOwner: owner, lineKind: kind, hushNarration() { n++; }, cancelBindingKey() {}, hideOverlay() {} });
+            assert.equal(n, hushed, `${owner} ${kind}`);
+        }
+    });
+
+    await ok('A piece of music that does not load makes room for the next', () => {
+        const heard = {}, RealAudio = globalThis.Audio;
+        globalThis.Audio = class { constructor() { Object.assign(this, { paused: false, currentTime: 0, volume: 1 }); } addEventListener(e, f) { heard[e] = f; } pause() { this.paused = true; } };
+        try {
+            const it = { ...audio, state: { currentMusicTrack: 'morning_1' }, bgmTracks: {}, gainNodes: {}, fadeTimers: {}, musicGraphs: { morning_1: {} }, musicRun: null };
+            const track = it.bgmTracks.morning_1 = it.newTrack('morning_1', 'x');
+            it.musicRuntime().hall = 'morning_1';
+            assert.equal(it.isAudible('morning_1'), true);
+            heard.error();
+            assert.deepEqual([it.isAudible('morning_1'), it.bgmTracks.morning_1, it.musicGraphs.morning_1, it.state.currentMusicTrack, it.musicRuntime().hall, track.paused], [false, undefined, undefined, null, null, true]);
+            // an element that was replaced meanwhile takes nothing with it
+            it.bgmTracks.morning_1 = {}; heard.error();
+            assert.ok(it.bgmTracks.morning_1);
+        } finally { globalThis.Audio = RealAudio; }
+    });
+
+    await ok('The card of a day counts the same days on both sides', () => {
+        assert.match(srcOf('src/components/EndScreen.svelte'), /tf\('end\.tally\.day', \{ no: stats\.daysStarted \|\| 1, survived: engine\.careerStats\(\)\.survived \}\)/);
+    });
+    await ok('A scene about an hour comes in its hours alone', async () => {
+        resetState();
+        const ev = { id: 'tst', hours: [840, 990] };
+        for (const [time, open] of [[480, false], [839, false], [840, true], [989, true], [990, false]]) { state.time = time; assert.equal(engine.storyGateOpen(ev), open, String(time)); }
+        // Gabi warns of the meeting at two before it, and the minutes are taken at it
+        await ensure('sidequests');
+        const of = (id) => DB.sidequests.find(e => e.id === id);
+        assert.ok(of('sq_phone_gabi_intel').hours[1] <= 13 * 60 && of('sq_intel_2a').hours[0] === 14 * 60);
+    });
+
+    await ok('Schnitzel Thursday is on Thursday in a week, and any day in the day mode', async () => {
+        await ensure('lunch');
+        const drawn = async (dayIndex) => {
+            resetState();
+            if (dayIndex) { engine.startWeek('easy'); state.week.dayIndex = dayIndex; }
+            DB.lunch.forEach(ev => { if (ev.id !== 'lunch_schnitzel_gate' && ev.id !== 'lunch_sleep') state.usedIDs.add(ev.id); });
+            const ids = new Set(), real = Math.random;
+            try { for (let i = 0; i < 200; i++) { Math.random = () => i / 200; await engine.triggerLunch(); ids.add(calls.terminal[0].id); if (dayIndex) { state.usedIDs.delete('lunch_schnitzel_gate'); state.usedIDs.delete('lunch_sleep'); } } }
+            finally { Math.random = real; }
+            return ids.has('lunch_schnitzel_gate');
+        };
+        assert.deepEqual([await drawn(1), await drawn(3), await drawn(4), await drawn(5), await drawn(0)], [false, false, true, false, true]);
+    });
+    resetState();
+}
 console.log(`\n${passed} checks passed.`);

@@ -53,7 +53,7 @@ export const GUEST_LIVES = {
     ],
     habits: [
       { name: 'pen', w: 1.2, steps: t => [['hands', 'write', 'pen'], ['wait', t.spell(3, 5)], ['hands', 'inspect', 'folder'], ['wait', 1]] },
-      { name: 'sabine', w: 0.8, steps: t => [['go', 'hrSeat', 30, 4], ['face', -1], ['hands', 'show', 'folder'], ['say', t.spell(3, 5)], ['react', 'hrclerk', [['hands', 'nod', null], ['wait', 1.2]]], ['wait', 1]] },
+      { name: 'sabine', w: 0.8, when: t => t.near('hrclerk', 'hrSeat'), steps: t => [['go', 'hrSeat', 30, 4], ['face', -1], ['hands', 'show', 'folder'], ['say', t.spell(3, 5)], ['react', 'hrclerk', [['hands', 'nod', null], ['wait', 1.2]]], ['wait', 1]] },
     ],
     rituals: [
       { name: 'friday', at: [978, 992], days: [FRI], leaves: true, open: { given: ['cof_flirt_2a', 0, 'Pub'] },
@@ -328,7 +328,7 @@ export const GUEST_LIVES = {
     habits: [
       { name: 'coin', w: 1.2, at: [498, 716], steps: t => [['hands', 'show', 'coin'], ['wait', 0.5], ['hands', 'point', 'coin'], ['wait', 0.4], ['hands', 'look', 'coin'], ['wait', t.spell(1, 2)], ['hands', 'look', 'paper']] },
       // heads or tails with Markus: Markus wins, as ever
-      { name: 'coin_markus', w: 1, steps: [['go', 'markusSeat', 26, 6], ['face', -1], ['hands', 'show', 'coin'], ['say', 1.5], ['react', 'markus', [['hands', 'thumbs', null], ['wait', 1.4]]], ['wait', 1.6], ['hands', 'shrug', 'coin'], ['wait', 1.2]] },
+      { name: 'coin_markus', w: 1, when: t => t.near('markus', 'markusSeat'), steps: [['go', 'markusSeat', 26, 6], ['face', -1], ['hands', 'show', 'coin'], ['say', 1.5], ['react', 'markus', [['hands', 'thumbs', null], ['wait', 1.4]]], ['wait', 1.6], ['hands', 'shrug', 'coin'], ['wait', 1.2]] },
       { name: 'donations', w: 2, again: 180, open: { answered: 'cof_falle_spende' }, steps: t => [['hands', 'idle', 'clipboard'], ['go', t.oneOf(['elsterSeat', 'lenaSeat']), 24, 6], ['face', -1], ['hands', 'show', 'clipboard'], ['say', 2], ['wait', 1.5]] },
       { name: 'alpacas', w: 2, at: [700, 860], again: 240, open: { given: ['srv_bernd_1', 1, 'mittrinken'] }, steps: t => [['hands', 'look', 'phone'], ['wait', t.spell(3, 5)], ['emote', 'heart'], ['wait', 1.4], ['hands', 'look', 'paper']] },
       { name: 'sugar', w: 2, again: 120, open: [{ answered: 'cof_sugar_2a' }, { answered: 'cof_sugar_2b' }, { answered: 'cof_sugar_2c' }], steps: t => [['hands', 'show', 'sugar'], ['wait', t.spell(2, 3)], ['emote', 'money'], ['wait', 1], ['hands', 'look', 'paper']] },
@@ -347,11 +347,12 @@ export const GUEST_LIVES = {
       { name: 'maenners', w: 1, at: [520, 620], steps: [['hands', 'wave', 'mug'], ['say', 1.4], ['wait', 1], ['hands', 'idle', 'mug']] },
       { name: 'robot', w: 1.6, open: { weather: ['rain'] }, place: 'og1Door', steps: t => [['go', 'og1Door', -16], ['face', -1], ['hands', 'phoneup', 'phone'], ['wait', t.spell(3, 5)], ['hands', 'shrug', 'phone'], ['wait', 1.2]] },
       { name: 'datasheets', w: 1, steps: t => [['hands', 'show', 'tablet'], ['say', t.spell(3, 5)], ['wait', 1], ['hands', 'idle', 'mug']] },
-      { name: 'pool', w: 2, again: 180, open: { answered: 'cof_juergen_2c' }, steps: [['hands', 'idle', 'clipboard'], ['go', 'markusSeat', 26, 6], ['face', -1], ['hands', 'show', 'clipboard'], ['say', 2], ['react', 'markus', [['hands', 'show', 'coin'], ['wait', 1.2]]], ['wait', 1.2]] },
+      { name: 'pool', w: 2, again: 180, open: { answered: 'cof_juergen_2c' }, when: t => t.near('markus', 'markusSeat'), steps: [['hands', 'idle', 'clipboard'], ['go', 'markusSeat', 26, 6], ['face', -1], ['hands', 'show', 'clipboard'], ['say', 2], ['react', 'markus', [['hands', 'show', 'coin'], ['wait', 1.2]]], ['wait', 1.2]] },
     ],
     rituals: [
       // Thursday: the heat pump explained at Egon's workbench; Egon nods once
-      { name: 'heat_pump', at: [780, 800], days: [THU], steps: t => [['go', 'workbench', 40, 6], ['face', -1], ['hands', 'show', 'tablet'], ['say', t.spell(4, 6)], ['react', 'egon', [['hands', 'nod', null], ['wait', 1.2]]], ['wait', 2]] },
+      // (lives/egon.js heat_pump), not in his midday rest
+      { name: 'heat_pump', at: [852, 880], days: [THU], when: t => t.near('egon', 'workbench', 60), steps: t => [['go', 'workbench', 40, 6], ['face', -1], ['hands', 'show', 'tablet'], ['say', t.spell(5, 7)], ['wait', 3]] },
     ],
   },
 
@@ -377,12 +378,6 @@ export const GUEST_LIVES = {
   // 'Echtholzfurnier, kein Karton!' (srv_cold_2a).
   carpenter: {
     share: 0.35,
-    // Tuesdays at Egon's workbench (sim/guests.js): two knocks on its top, a
-    // nod - real wood - and Egon, if he is there, nods back
-    signs: [
-      { name: 'real_wood', round: 0, after: 0, steps: [['hands', 'push', null], ['wait', 0.5], ['hands', 'idle', null], ['wait', 0.4], ['hands', 'push', null], ['wait', 0.8], ['hands', 'nod', null], ['wait', 0.6],
-        ['react', 'egon', [['hands', 'nod', null], ['wait', 1.2]]], ['hands', 'idle', null], ['wait', 1.6]] },
-    ],
     habits: [
       { name: 'splinter', w: 1, steps: t => [['hands', 'tinker', 'hammer'], ['wait', t.spell(2, 3)], ['hands', 'wave', null], ['emote', 'anger'], ['wait', 1.4], ['hands', 'tinker', null]] },
       { name: 'measure', w: 1.2, at: [486, 720], steps: t => [['hands', 'reach', 'ruler'], ['wait', t.spell(2, 3)], ['hands', 'write', 'pen'], ['wait', 1.4], ['hands', 'tinker', null]] },
@@ -390,8 +385,8 @@ export const GUEST_LIVES = {
     ],
     signs: [
       // at Egon's bench: knocked on, real wood, a nod; Egon nods back
-      { name: 'real_wood', round: 0, steps: [['hands', 'push', 'hammer'], ['wait', 0.5], ['hands', 'idle', 'hammer'], ['wait', 0.4], ['hands', 'push', 'hammer'], ['wait', 0.8], ['hands', 'nod', 'hammer'],
-        ['react', 'egon', [['hands', 'nod', null], ['wait', 1.2]]], ['wait', 1.4]] },
+      // (lives/egon.js real_wood)
+      { name: 'real_wood', round: 1, steps: [['hands', 'push', 'hammer'], ['wait', 0.5], ['hands', 'idle', 'hammer'], ['wait', 0.4], ['hands', 'push', 'hammer'], ['wait', 0.8], ['hands', 'nod', 'hammer'], ['wait', 2.4]] },
     ],
   },
 
@@ -426,12 +421,12 @@ export const GUEST_LIVES = {
       { name: 'weep', w: 3, open: { seen: ['srv_rack_slip_2a', 'srv_cable_2a'] }, steps: [['go', 'racks', -22, 6], ['face', 1], ['hands', 'idle', 'clipboard'], ['emote', '...'], ['wait', 3]] },
     ],
   },
-  // the consultant: a socket wanted for his phone; and, Kai-Uwe of Cloud-Force
-  // since rep_markus_nemesis_1, once through the first floor behind Markus
+  // the consultant: a socket wanted for his phone; and, once Markus has had one
+  // of his own (rep_markus_nemesis_1), his laptop put under Markus' nose
   consultant: {
     signs: [
       { name: 'socket', round: 0, after: 0, steps: [['hands', 'look', 'cable'], ['go', 'waiting', 30], ['hands', 'reach', 'cable'], ['emote', '?'], ['wait', 1.6]] },
-      { name: 'kai_uwe', round: 1, open: { seen: ['rep_markus_nemesis_1'] }, steps: [['go', 'markusSeat', -40, 6], ['face', 1], ['hands', 'look', 'laptop'], ['react', 'markus', [['hands', 'thumbs', null], ['wait', 1.2]]], ['wait', 2]] },
+      { name: 'cloud_offer', round: 1, open: { seen: ['rep_markus_nemesis_1'] }, steps: [['go', 'markusSeat', -40, 6], ['face', 1], ['hands', 'look', 'laptop'], ['react', 'markus', [['hands', 'thumbs', null], ['wait', 1.2]]], ['wait', 2]] },
     ],
   },
   // the vendor's slide held out to Gabi, who has seen it; and sent on to

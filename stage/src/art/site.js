@@ -1,11 +1,12 @@
 import { fx } from '../core/util.js';
+import { hooks } from '../core/hooks.js';
 import { worldY } from '../sim/places.js';
 import { spawn } from '../sim/particles.js';
 import { ACT, actExtras, actThings, thingMoves, thingX } from '../sim/acts.js';
 import { HAIR, INK, PAL, TORSO, lx } from './sprites.js';
 import { depthOf, drawChar, drawEmote } from './figures.js';
-import { PATIO, lrect, patioPane, patioView } from './furniture.js';
-import { signWidth, text3 } from './rooms.js';
+import { ITEM_DRAW, PATIO, lrect, patioPane, patioView } from './furniture.js';
+import { WC, signWidth, text3 } from './rooms.js';
 import { tx } from '../core/text.js';
 import { env } from '../sim/state.js';
 import { GALA } from '../sim/gala.js';
@@ -94,7 +95,8 @@ export const SITE_THINGS = {
   smokers(th, x, t) {
     const { top, bottom, w } = PATIO;
     patioView(lrect, phase(env.time));
-    th.ids.forEach((id, i) => drawInCab({ ...RIDER, sit: false, id, x: x + 5 + i * 9, y: bottom - 3 + i % 2, dir: i === 2 ? -1 : 1, pose: AT_THE_GLASS[(Math.floor(t * 0.9) + i * 2) % AT_THE_GLASS.length] }, t, x, top, w, bottom - top));
+    // one to a pane, and the third crouching before the right one
+    th.ids.forEach((id, i) => drawInCab({ ...RIDER, sit: i === 2, ground: i === 2 ? 'crouch' : null, id, x: x + [7, 21, 20][i], y: bottom + [-4, -5, 7][i], dir: i ? -1 : 1, pose: AT_THE_GLASS[(Math.floor(t * 0.9) + i * 2) % AT_THE_GLASS.length] }, t, x, top, w, bottom - top));
     patioPane(lrect, x); patioPane(lrect, x + 14);
     lrect(x + 8, top - 8, 12, 6, '#a9b0b8'); lrect(x + 8, top - 8, 12, 1, '#d6dadd');
   },
@@ -125,21 +127,39 @@ export const SITE_THINGS = {
     F(82, y - 42, 14, 4, INK); F(83, y - 41, 6, 2, lit ? '#5aa9ff' : '#1f3f7a'); F(89, y - 41, 6, 2, lit ? '#1f3f7a' : '#5aa9ff');
     for (const d of [12, 50, 84]) wheel(F, d, y, turn);
   },
-  // a car, 66 long: `col`, and on its roof a taxi's sign or the blue lights
+  // a car, 66 long: `col`, on its roof a taxi's sign or the blue lights, and
+  // in its windows whoever has got in: `heads` lists [who, dx, since when, until]
   car(th, x, t) {
     const { y, dir = 1, col = '#8a3a3a', roof } = th, F = facing(x, 66, dir), turn = thingMoves(th) ? thingX(th) / 4 * dir : 0, lit = Math.floor(t * 2) % 2;
     F(12, y - 30, 39, 13, INK); F(13, y - 29, 37, 12, col); F(16, y - 27, 14, 9, '#8fb3c8'); F(33, y - 27, 14, 9, '#8fb3c8'); F(17, y - 27, 4, 2, '#cfe3f0');
+    for (const [who, dx, from = 0, to = Infinity] of th.heads ?? []) if (effectAge(th) >= from && effectAge(th) < to) { const p = PAL[who]; F(dx, y - 27, 6, 3, p.H); F(dx, y - 25, 2, 5, p.H); F(dx + 2, y - 25, 4, 5, p.S); F(dx + 5, y - 24, 1, 2, INK); F(dx, y - 20, 7, 2, p.J); }
     F(0, y - 19, 66, 14, INK); F(1, y - 18, 64, 12, col); F(1, y - 12, 64, 1, 'rgba(0,0,0,0.25)'); F(62, y - 16, 3, 4, '#f6e27a'); F(1, y - 16, 2, 4, '#d94141');
     if (roof === 'taxi') { F(25, y - 35, 13, 6, INK); F(26, y - 34, 11, 4, '#f6e27a'); }
     if (roof === 'police') { F(1, y - 15, 64, 3, '#2f5fa8'); F(25, y - 34, 14, 5, INK); F(26, y - 33, 6, 3, lit ? '#5aa9ff' : '#1f3f7a'); F(32, y - 33, 6, 3, lit ? '#1f3f7a' : '#5aa9ff'); }
     for (const d of [9, 46]) wheel(F, d, y, turn);
   },
-  // a delivery van, 76 long, with whose it is on its side
+  // Müller's own, as it stands on its place (`replaces: 'muellerCar'` beside it)
+  mycar(th, x) { ITEM_DRAW.car({ x, y: th.y, body: '#4f81bd' }); },
+  // Kevin's lime two-seater, 38 long, freshly washed (call_diskret_3)
+  smallcar(th, x) {
+    const { y } = th, BODY = '#8cc63f', DARK = '#6a9a2c';
+    lrect(x, y - 13, 38, 8, INK); lrect(x + 1, y - 12, 36, 6, BODY); lrect(x + 1, y - 7, 36, 1, DARK);
+    lrect(x + 6, y - 24, 25, 12, INK); lrect(x + 7, y - 23, 23, 11, BODY); lrect(x + 9, y - 22, 8, 7, '#9fc6e0'); lrect(x + 19, y - 22, 9, 7, '#9fc6e0'); lrect(x + 18, y - 22, 1, 9, DARK);
+    for (const wx of [3, 27]) { lrect(x + wx, y - 6, 8, 6, INK); lrect(x + wx + 3, y - 4, 2, 2, '#c9cfd6'); }
+    lrect(x + 36, y - 11, 2, 2, '#f6e27a'); lrect(x, y - 11, 2, 2, '#d94141');
+    lrect(x + 10, y - 23, 5, 1, '#ffffff'); lrect(x + 29, y - 12, 6, 1, '#d8f0b0'); lrect(x + 24, y - 23, 1, 1, '#ffffff');
+  },
+  // a delivery van, 76 long, with whose it is on its side: the caretaker's, or
+  // the parcel service's (`parcels`)
   van(th, x, t) {
-    const { y, dir = 1, col = '#e9ecef', ink = '#4a3a28', stripe = '#c0884a' } = th, label = th.label ?? tx('sign.van'), F = facing(x, 76, dir), turn = th.turn !== undefined ? th.turn * dir : thingMoves(th) ? thingX(th) / 4 * dir : 0;
+    const { y, dir = 1, col = '#e9ecef', ink = '#4a3a28', stripe = '#c0884a' } = th, label = th.label ?? tx(th.parcels ? 'sign.parcels' : 'sign.van'), F = facing(x, 76, dir), turn = th.turn !== undefined ? th.turn * dir : thingMoves(th) ? thingX(th) / 4 * dir : 0;
     F(0, y - 37, 58, 31, INK); F(1, y - 36, 56, 29, col); F(57, y - 27, 19, 21, INK); F(58, y - 26, 17, 19, col); F(62, y - 24, 11, 8, '#9fc6e0');
     F(1, y - 13, 74, 2, stripe); F(73, y - 14, 3, 4, '#f6e27a'); F(0, y - 16, 2, 4, '#d94141');
     text3(lx, label, x + (dir < 0 ? 47 : 29) - Math.floor(signWidth(label) / 2), y - 28, ink);
+    // the long scratch down its side, bare metal under it (sq_starthilfe_2c)
+    // (`polish`: rubbed out from the left, from a second on and until another)
+    const [from, to] = th.polish ?? [Infinity, 0], rubbed = Math.round(52 * Math.min(1, Math.max(0, (ACT.t - th.born - from) / (to - from))));
+    if (th.scratched) for (let i = th.polish ? rubbed : 0; i < 52; i++) { const s = y - 15 - Math.round(i * 0.09) - (i % 17 > 12 ? 1 : 0); F(3 + i, s, 1, 1, '#4a3a38'); if (i % 11 < 8) F(3 + i, s - 1, 1, 1, '#a98f86'); }
     for (const d of [8, 56]) wheel(F, d, y, turn);
   },
   // five centimetres of it, with a cone on either side
@@ -167,22 +187,45 @@ export const SITE_THINGS = {
   plate(th, x, t) { const { y, dir = 1 } = th, F = facing(x, 26, dir), j = Math.round(Math.sin(t * 46)); F(8, y - 4 + j, 18, 4, INK); F(9, y - 12 + j, 14, 9, INK); F(10, y - 11 + j, 12, 7, '#e0a91a'); F(12, y - 15 + j, 7, 4, INK); beam(F, 2, y - 17 + j, 10, y - 9 + j, '#5c6474', 1); if (fx() < 0.25) spawn({ kind: 'smoke', x: x + 13, y: worldY(th.floor, y - 1), vx: (fx() - 0.5) * 24, vy: -5, life: 0.9 }); },
   // a cloud that bursts out and thins: `col`, seconds `lasts`
   cloud(th, x, t) {
+    if (th.col && !th.cols) th = { ...th, cols: [th.col] };
     const age = effectAge(th), lasts = th.lasts ?? 4;
     if (age > lasts) return;
     const f = Math.min(1, age * 3), thin = 1 - Math.max(0, age - lasts * 0.4) / (lasts * 0.6), r = (th.r ?? 26) * f;
-    for (let i = 0; i < 26; i++) { const a = i * 2.4, d = r * Math.sqrt((i + 1) / 26), s = Math.round((5 + i % 4) * (0.5 + f / 2)); if ((i * 37 % 26) / 26 < thin) lrect(Math.round(x + Math.cos(a + t * 0.3) * d - s / 2), Math.round(th.y - 16 + Math.sin(a + t * 0.3) * d * 0.7 - s / 2 - age * 2), s, s, (th.cols || ['#f4f4ef', '#d6dadd'])[i % (th.cols?.length || 2)]); }
+    for (let i = 0; i < 26; i++) { const a = i * 2.4, d = r * Math.sqrt((i + 1) / 26), s = Math.round(((th.grain ?? 5) + i % 4) * (0.5 + f / 2)); if ((i * 37 % 26) / 26 < thin) lrect(Math.round(x + Math.cos(a + t * 0.3) * d - s / 2), Math.round(th.y - 16 + Math.sin(a + t * 0.3) * d * 0.7 - s / 2 - age * 2), s, s, (th.cols || ['#f4f4ef', '#d6dadd'])[i % (th.cols?.length || 2)]); }
   },
   // thin smoke out of something, for as long as it stands there
   smoulder(th, x) { if (fx() < (th.much ?? 0.15)) spawn({ kind: 'smoke', x: x + (fx() - 0.5) * 6, y: worldY(th.floor, th.y), vx: (fx() - 0.5) * 8, vy: -16 - fx() * 8, life: 1.4 + fx() * 0.6 }); },
+  // what the answer's own line will leave there (`p`, art/things.js): played
+  // from the moment it is done, with `replaces` holding the line back till then
+  trace(th, x, t) { hooks.drawTrace?.(th, x, t); },
   // the lamp of the alarm on the wall: red, round and round
   alarm(th, x, t) { const on = Math.floor(t * 4) % 2; lrect(x, th.y - 6, 8, 6, INK); lrect(x + 1, th.y - 5, 6, 4, on ? '#ff4a3d' : '#7a1c16'); if (on) { lrect(x - 5, th.y - 4, 4, 1, '#ff8a7a'); lrect(x + 9, th.y - 4, 4, 1, '#ff8a7a'); lrect(x + 3, th.y, 2, 3, '#ff8a7a'); } },
   // dust of men at work; nothing of its own to see
   dust(th, x) { if (fx() < (th.much ?? 0.3)) spawn({ kind: 'puff', x: x + (fx() - 0.5) * (th.w ?? 10), y: worldY(th.floor, th.y - 2), vx: (fx() - 0.5) * 26, vy: -4 - fx() * 10, life: 0.7 + fx() * 0.6 }); },
-  // a cable across the floor (`col`), and the strips of tape over it
+  // a cable across the floor (`col`), and the strips of tape over it; `flat`
+  // it lies straight, as on a wall
   cable(th, x) {
-    const { y, col = '#8a8f98', lit = '#c9cfd6', len = 46 } = th;
-    for (let i = 0; i < len; i++) { const dy = y + Math.round(Math.sin(i / 5) * 2); lrect(x + i, dy + 2, 1, 1, 'rgba(0,0,0,0.25)'); lrect(x + i, dy, 1, 2, i % 9 === 0 ? lit : col); }
-    if (th.taped) for (let d = 4; d < len - 12; d += 14 * Math.max(1, Math.round(len / 92))) for (let i = 0; i < 9; i++) { const dy = y - 4 + i; lrect(x + d + (i >> 1), dy, 8, 1, i === 0 || i === 8 ? '#6d7480' : i % 3 ? '#b4bac2' : '#9aa1ab'); }
+    const { y, col = '#8a8f98', lit = '#c9cfd6', len = 46, cut } = th, hangs = i => y + (th.flat ? 0 : Math.round(Math.sin(i / 5) * 2));
+    for (let i = 0; i < len; i++) { const dy = hangs(i); if (cut && Math.abs(i - (len >> 1)) < 4) continue; lrect(x + i, dy + 2, 1, 1, 'rgba(0,0,0,0.25)'); lrect(x + i, dy, 1, 2, i % 9 === 0 ? lit : col); }
+    // `cut`: in two, both ends frayed
+    if (cut) for (const s of [-1, 1]) for (const [a, b] of [[4, -2], [3, 0], [4, 2]]) lrect(x + (len >> 1) + s * a - (s < 0 ? 2 : 0), hangs(len >> 1) + b, 2, 1, lit);
+    // `tied`: held together by cable ties, their ends sticking up
+    if (th.tied) for (const [d, up] of [[-9, 3], [-3, 4], [3, 3], [9, 4]]) { const c = (len >> 1) + d; lrect(x + c - 1, hangs(c) - 1, 4, 4, INK); lrect(x + c, hangs(c) - 1, 2, 4, '#f4f6f8'); lrect(x + c + 1, hangs(c) - 1 - up, 1, up, '#f4f6f8'); }
+    // `taped`: wound round and round until it is a silver lump, more than one on a long cable
+    if (th.taped) for (let k = 0, n = Math.max(1, Math.round(len / 60)); k < n; k++) {
+      const c = Math.round(len * (k + 0.5) / n), lx = x + c - 11, ly = hangs(c) - 4, rows = [[7, 7], [4, 14], [2, 18], [1, 20], [1, 20], [2, 18], [3, 15], [6, 8]];
+      rows.forEach(([a, w], i) => lrect(lx + a - 1, ly + i - 1, w + 2, 3, INK));
+      rows.forEach(([a, w], i) => lrect(lx + a, ly + i, w, 1, ['#f4f6f8', '#f4f6f8', '#dfe4e9', '#cfd5db', '#cfd5db', '#bcc4cc', '#a5adb7', '#8f99a4'][i]));
+      for (const d of [4, 9, 14]) for (let i = 1; i < 7; i++) lrect(lx + d + (i >> 1), ly + i, 1, 1, '#7d8590');
+    }
+  },
+  // somebody goes in at the IT floor's toilet (art/rooms.js WC): its door
+  // open for a moment, then shut, the bolt red (srv_drink_2a)
+  wcvisit(th) {
+    const { x } = WC, age = effectAge(th), open = age < 1.2 ? Math.min(1, age / 0.35) : Math.max(0, 1 - (age - 1.2) / 0.35), leaf = Math.round(14 * (1 - open * 0.72));
+    if (!open) { lrect(x + 12, 89, 2, 2, '#d94141'); return; }
+    lrect(x + 2, 68, 14, 44, '#dfe9ee'); lrect(x + 2, 68, 14, 3, '#f7fbff'); for (let y = 76; y < 110; y += 6) lrect(x + 2, y, 14, 1, '#c3d2da'); lrect(x + 2, 108, 14, 4, '#93a4ad');
+    lrect(x + 2, 68, leaf, 44, '#c9cfd6'); lrect(x + 2 + leaf, 68, 1, 44, '#8f99a4');
   },
   // a food truck, 96 long: somebody (`cook`) behind the hatch, its awning out
   foodtruck(th, x, t) {

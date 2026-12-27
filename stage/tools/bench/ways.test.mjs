@@ -311,10 +311,8 @@ const WEEK = await import('../../src/week/week.js');
 // stacks before Frau Elster's filing cabinet
 // Kevin's car fills the gap between the boss's and Müller's (call_diskret_3):
 // the logistics man's stop there at 7:55 is moved out in front of it, and
-// parkingTwo is the line's own place, which nobody walks to; the delivery's
-// four towers stand against the cooling unit (boss_delivery_block), and
-// whoever goes to its dials stops in front of them
-const IN_THINGS = ['deliveryTowers at cooling', 'kevinCar at parkingCeo', 'kevinCar at parkingTwo', 'logStacks at files', 'mergerJunk at itDoorIn'];
+// parkingTwo is the line's own place, which nobody walks to
+const IN_THINGS = ['kevinCar at parkingCeo', 'kevinCar at parkingTwo', 'logStacks at files', 'mergerJunk at itDoorIn'];
 const spotsOn = floor => [
   ...Object.entries(PLACES).filter(([k, p]) => p.floor === floor).map(([k, p]) => [k, p.x, p.y, IN_FURNITURE.includes(k)]),
   ...Object.entries(STAND_AT).filter(([k]) => PLACES[k].floor === floor).flatMap(([k, list]) => list.map(([x, y]) => [k, x, y, true])),

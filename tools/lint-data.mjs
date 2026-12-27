@@ -172,6 +172,12 @@ for (const p of POOLS) {
       err(`${ctx}: reqStoryAge ${ev.reqStoryAge} - 1 to 4 is allowed (nights since the trigger)`);
     if (ev.reqWeekDayMin != null && (!Number.isInteger(ev.reqWeekDayMin) || ev.reqWeekDayMin < 2 || ev.reqWeekDayMin > 5))
       err(`${ctx}: reqWeekDayMin ${ev.reqWeekDayMin} - 2 to 5 is allowed (Monday would have no effect)`);
+    // hours: [from, until] in minutes, at least an hour of the working day.
+    if (ev.hours != null && !(Array.isArray(ev.hours) && ev.hours.length === 2 && ev.hours.every(Number.isInteger)
+        && ev.hours[0] >= 480 && ev.hours[1] <= 990 && ev.hours[1] - ev.hours[0] >= 60))
+      err(`${ctx}: hours ${JSON.stringify(ev.hours)} - [from, until] in minutes of the day, 480 to 990 and at least an hour`);
+    if (ev.weekDay != null && (!Number.isInteger(ev.weekDay) || ev.weekDay < 1 || ev.weekDay > 5))
+      err(`${ctx}: weekDay ${ev.weekDay} - 1 (Monday) to 5 (Friday) is allowed`);
     if (ev.reqWeekDayMin === 5)
       warn(`${ctx}: reqWeekDayMin 5 - Friday alone is a dangling trap, the event competes on one single day against the whole pool. Better 4.`);
     // Events in the random pools fire at ANY time of the workday - a text
@@ -189,11 +195,20 @@ for (const p of POOLS) {
         'call_geistertermin',         // same: the recurring appointment's slot
         'sq_raum_phoenix_2c',         // 17:58 auto-reply - mail timestamp after closing time
         'sq_falle_meeting',           // 16:41 - after closing time, always future or datum
-        'sq_phone_gabi_intel'         // the whole quest is built around a 14:00 meeting; drawn
-                                      // after 14:00 the premise limps - legacy, left as is
+        'call_egon_switch',           // "an einem Freitagnachmittag" - weeks away
+        'call_printer_noise',         // the engineer's window, 8 to 17, three days from now
+        'call_tennis_1',              // somebody else is at lunch, whenever that is for them
+        'cof_ceo_trap_2a',            // "bitte bis 17 Uhr" - always ahead
+        'srv_doku_todo_2a',           // "jeden Abend ab 18 Uhr" - habitual
+        'srv_falle_gruen',            // hung since 6:42 - always past
+        'srv_nachtjob_2',             // 14:52 - the date of a file's previous version
+        'sq_phone_alpha',             // five in the morning - habitual
+        'sq_phone_landlord',          // 22:00 - the house rules
+        'sq_zettel_monitor'           // a client "heute Nachmittag" - true at any hour of the day
       ]);
-      if (!clockReviewed.has(ev.id)) {
-        const clockRe = /\b(?:um|gegen)\s+(?:kurz\s+(?:nach|vor)\s+)?(?:halb\s+)?(?:\d{1,2}(?::\d{2})?\s*Uhr\b|\d{1,2}:\d{2}\b|(?:acht|neun|zehn|elf|zwölf)\b(?!\s*(?:Prozent|Euro|Grad|Minuten|Sekunden|Stunden|Tage|Jahre|Mal)))/i;
+      // An event with `hours` comes only when its hour fits.
+      if (!clockReviewed.has(ev.id) && !ev.hours) {
+        const clockRe = /(?:\b\d{1,2}(?::\d{2})?|\b(?:acht|neun|zehn|elf|zwölf|eins?|zwei|drei|vier|fünf|vierzehn|fünfzehn|sechzehn))\s*Uhr\b|\b(?:um|gegen)\s+(?:kurz\s+(?:nach|vor)\s+)?(?:halb\s+)?(?:\d{1,2}:\d{2}\b|(?:acht|neun|zehn|elf|zwölf)\b(?!\s*(?:Prozent|Euro|Grad|Minuten|Sekunden|Stunden|Tage|Jahre|Mal)))|\b(?:Mittagspause|Frühstückspause|heute (?:Mittag|Vormittag|Nachmittag))\b|\b(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag)(?:morgen|vormittag|mittag|nachmittag|abend)\b|\bheute ist (?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag)\b/i;
         const clockTexts = [
           ['text', ev.text],
           ...(ev.opts ?? []).map((o, i) => [`opts[${i}].r`, o.r]),
@@ -745,6 +760,25 @@ for (const [flag, wheres] of flagsSetWhere) {
     warn(`story flag "${flag}" is set but required by no event -> dead end (${list})`);
 }
 
+/* ---------- 4b2) One flag, one story ---------- */
+// Two stories that raise the same flag open each other's sequels: whoever
+// looked for the owner of a sandwich was told off for rummaging in HR, and
+// whoever cut the cake at reception met the man from the Amsterdam one. Four
+// flags did that up to 8.0. Two answers of one event may share a flag, and so
+// may several scenes with ONE sequel.
+{
+    const shared = new Set([
+        'srv_marder_meldung',   // two ways to report the same marten
+        'prince_active'         // the prince's mails, his calls and his card are one story
+    ]);
+    const event = (where) => where.replace(/[!].*$/, '');
+    for (const [flag, wheres] of flagsSetWhere) {
+        const by = new Set(wheres.map(event)), then = new Set(flagsReq.get(flag) ?? []);
+        if (by.size > 1 && then.size > 1 && !shared.has(flag))
+            warn(`story flag "${flag}" is raised by ${[...by].join(' and ')} and opens ${[...then].join(' and ')} - one flag per story, or name it in the list of shared ones`);
+    }
+}
+
 /* ---------- 4c) Text quality ---------- */
 const PLACEHOLDER = /\b(TODO|TBD|FIXME|XXX|Lorem ipsum|Platzhalter)\b/i;
 
@@ -1111,6 +1145,9 @@ for (const ev of DB.emails) {
     if (typeof obj === 'string') {
       const at = obj.search(/\\["']/);
       if (at >= 0) err(`[${where}] a backslash in front of a quotation mark is shown as it stands ("…${obj.slice(Math.max(0, at - 20), at + 20)}…")`);
+      // Markdown is no markup here: **A38** stood on the screen with its stars.
+      const stars = obj.match(/\*\*[^*]+\*\*/);
+      if (stars) err(`[${where}] ${stars[0]} is shown with its stars - the texts know <strong>, no Markdown`);
       return;
     }
     if (Array.isArray(obj)) return obj.forEach((v, i) => walk(v, `${where}/${i}`));
@@ -1134,10 +1171,10 @@ const EVENT_KEYS = {
   // the reputation and lunch draws ask it for continuations alone, so a
   // block there would be quietly ignored on the events that need it
   bossfights: ['timer', 'fail', 'reqStory', 'reqStoryAge', 'blockStory'],   // gated in engine_events since 6.2.1; reqWeekDayMin deliberately not blessed yet
-  calls:      ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory'],
-  coffee:     ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory'],
-  server:     ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory'],
-  sidequests: ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'kind', 'appName', 'blockStory'],
+  calls:      ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory', 'hours'],
+  coffee:     ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory', 'hours'],
+  server:     ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory', 'hours'],
+  sidequests: ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'kind', 'appName', 'blockStory', 'hours'],
   // Deliberately WITHOUT reqStoryAge/reqWeekDayMin: the encounter pool is
   // reserved for the quest items, and those have to stay reachable. Every
   // filler chain added here lowers the chance of the item events being drawn
@@ -1146,7 +1183,7 @@ const EVENT_KEYS = {
   // the quest-item design, not with a passing content wave.
   reputation: ['reqStory', 'reqRep'],
   party:      ['loc', 'textByProgress'],   // hub variants by progress (engine_core.reset)
-  lunch:      ['reqStory', 'reqStoryAge'],   // gated in engine_events.triggerLunch
+  lunch:      ['reqStory', 'reqStoryAge', 'weekDay'],   // gated in engine_events.triggerLunch
   meetings:   ['startNodeGala'],   // alternative opening when tonight's gala fires (engine_week.triggerMeeting)
   tutorial:   ['type', 'step']
 };

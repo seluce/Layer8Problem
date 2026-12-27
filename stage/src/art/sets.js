@@ -48,8 +48,8 @@ export function paintWashroom(ph) {
   const glass = ph === 'night' ? '#4a5a74' : ph === 'evening' ? '#d9b8a0' : '#d3e6f0';
   box(WASHROOM.window, 50, 22, 13, glass); R(WASHROOM.window + 10, 51, 1, 11, INK); R(WASHROOM.window + 2, 52, 4, 1, '#ffffff66'); R(WASHROOM.window + 12, 52, 3, 1, '#ffffff66');
   R(WASHROOM.window, 63, 22, 1, '#aab3bb');
-  // the plunger in the corner
-  R(WASHROOM.plunger + 2, 96, 1, 12, '#a8743f'); box(WASHROOM.plunger - 1, 107, 7, 5, '#c8352b'); R(WASHROOM.plunger, 108, 5, 1, '#e05a4a');
+  // the cord it is pulled open with
+  R(WASHROOM.window + 18, 64, 1, 25, '#8a929c'); R(WASHROOM.window + 17, 89, 3, 3, '#5c6474');
   // the rail over the cabins
   R(WASHROOM.cabin0, 59, WASHROOM.cabins * WASHROOM.cabinW + 3, 2, '#5c6474');
 }
@@ -61,7 +61,7 @@ export const shoes = (x, kind) => {
   lrect(x - 6, 109, 5, 3, INK); lrect(x - 5, 109, 3, 1, '#4a4038'); lrect(x + 1, 109, 5, 3, INK); lrect(x + 2, 109, 3, 1, '#4a4038');
 };
 // the bowl at the back of a cabin, seen from the side, and its cistern
-export function bowl(x0, clogged) {
+export function bowl(x0, clogged, t = 0) {
   const bx0 = x0 + DOOR_W - 13;
   lbox(bx0 + 2, 79, 8, 11, '#f4f6f8'); lrect(bx0 + 5, 90, 2, 7, '#cfd6dc');
   lbox(bx0, 98, 11, 6, '#f4f6f8'); lrect(bx0 - 1, 97, 13, 1, '#dfe5ea'); lbox(bx0 + 2, 103, 7, 9, '#e6ebef');
@@ -70,6 +70,10 @@ export function bowl(x0, clogged) {
   lrect(bx0 + 1, 97, 9, 1, '#9fd0e8');
   lbox(bx0 + 1, 93, 9, 5, '#f4f4ef'); lrect(bx0 + 3, 91, 5, 2, '#f4f4ef'); lrect(bx0 + 3, 91, 5, 1, INK); lrect(bx0 + 2, 92, 1, 1, INK); lrect(bx0 + 8, 92, 1, 1, INK);
   lrect(bx0 + 3, 95, 4, 1, '#d6dadd');
+  if (clogged !== 'over') return;
+  // and over the rim, down the front of the bowl and across the cabin's floor
+  lrect(bx0 - 2, 97, 3, 15, '#8fc7ee'); lrect(bx0 + 1, 98, 9, 13, 'rgba(143,199,238,0.75)'); lrect(x0, 109, DOOR_W, 3, 'rgba(110,170,215,0.7)');
+  for (let k = 0; k < 6; k++) lrect(bx0 - 2 + k * 2, 98 + (Math.floor(t * 26) + k * 5) % 13, 1, 3, '#d6ecfa');
 }
 export function washroomItems(t, dress, figures) {
   const items = [], busyCabins = dress.busy || [], feet = dress.feet || {};
@@ -83,13 +87,20 @@ export function washroomItems(t, dress, figures) {
     for (let k = 0; k < 8; k++) lrect(mirX + 4 + k, 60 + k * 2, 1, 2, '#ffffff55');
     for (let k = 0; k < 5; k++) lrect(mirX + mirW - 12 + k, 62 + k * 2, 1, 2, '#ffffff55');
   }]);
+  // the plunger in the corner, unless somebody has it
+  if (dress.plunger !== 'taken') items.push([100, () => { lrect(WASHROOM.plunger + 2, 96, 1, 12, '#a8743f'); lbox(WASHROOM.plunger - 1, 107, 7, 5, '#c8352b'); lrect(WASHROOM.plunger, 108, 5, 1, '#e05a4a'); }]);
+  if (dress.window === 'open') items.push([100, () => {
+    // tipped in at the top, the night outside over it
+    const x = WASHROOM.window; lbox(x, 50, 22, 13, '#141c2c'); lrect(x + 4, 53, 1, 1, '#f6d98a'); lrect(x + 13, 55, 1, 1, '#f6d98a');
+    lrect(x - 2, 57, 26, 9, INK); lrect(x - 1, 58, 24, 7, '#8fa6bd'); lrect(x + 11, 58, 1, 7, INK); lrect(x + 1, 59, 6, 1, '#ffffff88'); lrect(x + 14, 59, 5, 1, '#ffffff88');
+  }]);
   for (let i = 0; i < WASHROOM.cabins; i++) {
     const x0 = doorX(i), cx = cabinX(i), open = dress.open === i, ajar = dress.ajar === i;
     const inside = figures.some(f => f.y < 113 && Math.abs(f.x - cx) < 10);
     const taken = busyCabins.includes(i) || inside;
     items.push([110, () => {
       lrect(x0, 108, DOOR_W, 4, '#8d99a3');
-      if (open || ajar) { lrect(x0, 61, DOOR_W, 47, '#cdd6dc'); lrect(x0, 61, DOOR_W, 1, '#aab3bb'); lrect(x0 + 2, 86, 3, 3, '#f4f4ef'); bowl(x0, open && dress.clogged); }
+      if (open || ajar) { lrect(x0, 61, DOOR_W, 47, '#cdd6dc'); lrect(x0, 61, DOOR_W, 1, '#aab3bb'); lrect(x0 + 2, 86, 3, 3, '#f4f4ef'); bowl(x0, open && dress.clogged, t); }
     }]);
     if (feet[i]) items.push([110.5, () => shoes(cx, feet[i])]);
     items.push([112.5, () => {

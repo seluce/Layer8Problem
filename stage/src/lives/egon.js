@@ -75,6 +75,17 @@ export default {
       steps: t => [['go', 'workbench'], ['face', -1], ['hands', 'tinker', 'driver'], ['until', () => t.guestNear('oldadmin', 'workbench', 60) || t.time > 676, 900], ['wait', 0.8],
         ['face', 1], ['hands', 'idle', null], ['wait', 1.2], ['hands', 'nod', null], ['wait', t.spell(2, 3)], ['emote', '...'], ['wait', 1.2], ['hands', 'nod', null], ['wait', 1.6],
         ['hands', 'point', null], ['wait', 1], ['hands', 'nod', null], ['wait', 1.4], ['hands', 'idle', null], ['home']] },
+    // Tuesdays the carpenter of the third floor comes down with a board
+    // (sim/guests.js, 13:48): knocks on the bench, real wood, and nods
+    // (lives/guests.js real_wood); Egon nods back
+    { name: 'real_wood', at: [820, 834], days: [1], place: 'workbench', keeps: true,
+      steps: t => [['go', 'workbench'], ['face', -1], ['hands', 'tinker', 'driver'], ['until', () => t.guestNear('carpenter', 'workbench', 60) || t.time > 862, 900], ['wait', 0.8],
+        ['face', 1], ['hands', 'idle', null], ...t.waitFor(() => t.guestPose('carpenter', 'nod'), 4), ['wait', 0.5], ['hands', 'nod', null], ['wait', 1.4], ['hands', 'idle', null], ['wait', 1], ['home']] },
+    // Thursdays Jürgen from sales explains his heat pump at the bench
+    // (lives/guests.js heat_pump): arms folded, and one nod at the end of it
+    { name: 'heat_pump', at: [852, 864], days: [3], place: 'workbench', keeps: true, awaits: ['juergen'],
+      steps: t => [['go', 'workbench'], ['face', -1], ['hands', 'tinker', 'driver'], ['until', () => t.guestNear('juergen', 'workbench', 60) || t.time > 884, 900], ['wait', 0.8],
+        ['face', 1], ['hands', 'cross', null], ['wait', t.spell(4, 6)], ['emote', '...'], ['wait', 1.6], ['hands', 'nod', null], ['wait', 1.4], ['hands', 'idle', null], ['home']] },
     // Wednesdays the IT floor's radiator, under the window: bled with the key,
     // a mug under the valve - 'Egon sagt, das ist Luft im System'
     // (fm_talk_radiator) - and turned down from Müller's five to two

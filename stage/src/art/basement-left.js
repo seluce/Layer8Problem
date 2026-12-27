@@ -6,9 +6,9 @@
 // the old extinguisher holding the server room's door open (srv_extinguisher_2a)
 export const STOPPER = { x: 515, y: 134 };
 // the raccoons at the server room's door, and what Egon fed them (srv_raccoon_2b)
-export const COONS = [464, 442, 422];
+export const COONS = [459, 433, 406];
 export const COON_Y = 141;
-export const COON_CRUMBS = { x: 434, y: 142, w: 40 };
+export const COON_CRUMBS = { x: 396, y: 143, w: 84 };
 // the server room sealed off with what it holds (srv_raccoon_2c)
 export const SEAL = { x: 528, y: 137, w: 24 };
 export const SEAL_MESS = { x: 618, y: 140, w: 76, col: '120,84,40' };
@@ -19,7 +19,7 @@ export const ARCHIVE_LOCK = { x: 756, y: 92, side: 1 };
 // the planks Egon nailed across the door, on the floor beside it
 export const BEAM_DOWN = { x: 474, y: 121, w: 40 };
 // the pane of the server room's door, out on the floor (boss_skynet_lock)
-export const DOOR_PANE = { x: 540, y: 92 };
+export const DOOR_PANE = { x: 526, y: 104 };
 // the firemen's way into the archive (call_locked_in)
 export const ARCHIVE_PANE = { x: 772, y: 100, floorY: 136, spread: 2, rows: 3 };
 // the door kicked in from the corridor: its splinters inside, as dx, dy, w

@@ -1,5 +1,7 @@
 import { hooks } from '../core/hooks.js';
 import { given } from '../week/calendar.js';
+import { env } from '../sim/state.js';
+import { LIVED } from './lived.js';
 import { INK, lx } from './sprites.js';
 import { INKS } from './pics.js';
 import { text3 } from './rooms.js';
@@ -14,7 +16,7 @@ import { FLIP, MEET_ARM, RATTLE, WASP } from './first-left.js';
 import { SCORCH, EGON_CABLE, FLOOR_CABLE, HEATERS, HEATER_Y, LAVA, PASSWORD_NOTE, PRINT_RUN, ROOT_NOTE, ROUTERS, ROUTER_WALL, WALL_HOLE } from './third-left.js';
 import { CAKE, CAR_TWO, FAKE_NOTE, FOOD_TRUCK, GATE_AT, GATE_NOTE, PARCELS, SURVEY_BOX, TONER, TONER_PRINTS } from './ground-left.js';
 import { BILLY, LOANER, ARCHIVE_LOCK, ARCHIVE_PANE, BEAM_DOWN, CELLAR_WINDOW, COONS, COON_CRUMBS, COON_Y, DOOR_PANE, KICKED, NAMED_BOX, PRINTS, SEAL, SEAL_MESS, SERVER_LOCK, STOPPER, TROPHY, WET_SIGN } from './basement-left.js';
-import { GAS_SIGN, POPPED, TABLE_DOWN, TOWERS, ART_SIGN, BOWL, BUBBLE, BUMP, BURST, CALL_MAP, CAR_BATTERY, CISCO, CLOUD_BEAT, CLOUD_SIGN, COOLANT, COON_IN, CUPS, CUPS_EACH, DRIP_AT, DRIP_BUCKET, DRIP_NOTE, FANS, FORT_DOWN, FROST_BUCKET, FROST_GUTTER, FROST_TRAIL, GUIDE, KEVIN_PC, LEAK_BUCKET, LEAK_DEAD, MAINT_SIGN, MELT, NEON, PANEL_AT, RICE, RIG_AT, SHRINE, SLIP, SPRINKLED, STAIN, TILE, TITAN_IN, TORN, TRAPS, UPS_BATTERY, VALVE } from './rack-left.js';
+import { GAS_SIGN, POPPED, TABLE_DOWN, TOWERS, ART_SIGN, BOWL, BUBBLE, KNOCK, BURST, CALL_MAP, CAR_BATTERY, CISCO, CLOUD_BEAT, CLOUD_SIGN, COOLANT, COON_IN, CUPS, CUPS_EACH, DRIP_AT, DRIP_BUCKET, DRIP_NOTE, FANS, FORT_DOWN, FROST_BUCKET, FROST_GUTTER, FROST_TRAIL, GUIDE, KEVIN_PC, LEAK_BUCKET, LEAK_DEAD, MAINT_SIGN, MELT, NEON, PANEL_AT, RICE, RIG_AT, SHRINE, SLIP, SPRINKLED, STAIN, TILE, TITAN_IN, TORN, TRAPS, UPS_BATTERY, VALVE } from './rack-left.js';
 
 // ---------- what a scene brought into the house, or took out of it ----------
 // The things of lines/days.js that nobody takes away before the evening, or
@@ -52,9 +54,9 @@ function namedBox(x, y, text) {
 }
 
 // the birthday cake of art/pics.js `pinkcake` with a massive piece out of its
-// bottom tier (sq_bday_1, path_cake_eat): no script draws it, the line takes
+// bottom tier (sq_bday_1, path_cake_reception): no script draws it, the line takes
 // over at the answer
-const CUT_CAKE = ['......Y..Y..Y....', '......W..W..W....', '....OOOOOOOOO....', '....OPpPPpPPO....', '....OSPSSPSSO....', '..OOOOOOOOOOOOO..', '..OPPpPPPpPPPpO..', '..OSSPSSSSPSSSO..', 'OOOOOOOOOOOO.....', 'OPPpPPPpPPPpO....', 'OSSPSSSSPSSPO....', 'OSSSSSSSSSSSO....', 'wwwwwwwwwwwwwwwww'];
+const CUT_CAKE = ['........Y...Y...Y........', '........W...W...W........', '......OOOOOOOOOOOOO......', '......OPPpPPPpPPPpO......', '......OSPSSPSSPSSPO......', '......OSSSSSSSSSSSO......', '...OOOOOOOOOOOOOOOOOOO...', '...OPPPpPPPpPPPpPPPpPO...', '...OSPSSSPSSSPSSSPSSSO...', '...OSSSSSSSSSSSSSSSSSO...', 'OOOOOOOOOOOOOOOOOO.......', 'OPPPpPPPpPPPpPPPpO.......', 'OPPPpPPPpPPPpPPPpO.......', 'OSPSSSPSSSPSSSPSSO.......', 'OSSSSSSSSSSSSSSSSO.......', 'OOOOOOOOOOOOOOOOOO.......', 'wwwwwwwwwwwwwwwwwwwwwwwww'];
 
 // a strip of lights down both edges of each of the six racks, `cols` running
 // through them, or all blue and breathing (`x3`: the third rack's edge, the
@@ -94,13 +96,7 @@ export const LEFTOVERS = {
     layer: 'wall',
     swaps: true,
     gone: ['printer', 'paper'],
-    draw() {
-      const { x } = PRINTER;
-      lrect(x + 3, 98, 10, 5, '#0c0e12'); for (const [dx, dy] of [[5, 98], [6, 99], [7, 100], [6, 101], [9, 99], [10, 98]]) lrect(x + dx, dy, 1, 1, '#c9cfd6');
-      for (const [dx, dy, w, h] of [[14, 91, 6, 4], [13, 95, 3, 2], [19, 94, 4, 3]]) lrect(x + dx, dy, w, h, INK);
-      for (const [dx, dy] of [[15, 97], [16, 98], [16, 99], [17, 100], [18, 101], [18, 102], [19, 103], [21, 98], [22, 99], [23, 101]]) lrect(x + dx, dy, 1, 1, INK);
-      for (const [dx, dy, c] of [[1, 122, '#b9c0c7'], [8, 123, '#2a3039'], [13, 122, '#d9dde2'], [20, 123, '#b9c0c7'], [26, 122, '#d9dde2'], [31, 123, '#b9c0c7']]) { lrect(x + dx, dy, 3, 2, INK); lrect(x + dx, dy, 2, 1, c); }
-    },
+    draw(x, y, t) { asScript('smashedprinter', {}, PRINTER.x, t); },
   },
   // 'Der Drucker im Flur qualmt! Das Papier ist alle und der Toner ist
   // explodiert!': soot up the wall and over its lid, the toner on the floor in
@@ -163,11 +159,7 @@ export const LEFTOVERS = {
     spots: ['radiator'],
     layer: 'wall',
     swaps: true,
-    draw(x) {
-      lrect(x, 98, 40, 12, '#d9e2da'); lrect(x, 98, 40, 1, '#b9c4ba'); for (const dx of [3, 35]) { lrect(x + dx, 100, 2, 2, '#5c6474'); lrect(x + dx, 106, 2, 2, '#5c6474'); }
-      for (const dx of [2, 37]) { lrect(x + dx, 108, 2, 5, '#9aa3ad'); lrect(x + dx - 1, 107, 4, 2, INK); }
-      lrect(x + 14, 118, 9, 5, INK); lrect(x + 15, 118, 7, 4, '#f4f4ef'); lrect(x + 16, 119, 5, 1, '#8a8f99'); lrect(x + 16, 121, 3, 1, '#8a8f99');
-    },
+    draw(x, y, t) { asScript('radiatorgone', {}, x, t); },
   },
   // three years of waste paper, shovelled aside as far as the wall
   wasteBags: { spots: ['bags'], layer: 'wall', cover: true, draw(x, y, t) { asScript('rubbish', { y: 121, w: 74, high: 34 }, x, t); for (const [dx, dy] of [[-8, 126], [12, 125], [33, 127], [58, 126]]) { lrect(x + dx, dy, 7, 3, '#c9cfd6'); lrect(x + dx, dy, 6, 2, '#f4f4ef'); } } },
@@ -207,33 +199,16 @@ export const LEFTOVERS = {
   // ---------- the kitchen ----------
   // the carton with the Christmas things, half unpacked, in July: before
   // the last of the counter's cupboards, where nobody has to get past it
-  xmasBox: {
-    spots: ['carton'],
-    layer: 'wall',
-    draw(x, y, t) {
-      const Y = 122;
-      lrect(x + 2, Y - 16, 5, 5, '#2f6b3a'); lrect(x + 3, Y - 16, 3, 1, '#3f8a4a'); lrect(x + 9, Y - 16, 5, 4, '#d94141'); lrect(x + 10, Y - 16, 2, 1, '#f2c230');
-      box(x, Y - 13, 16, 13, '#c08a52'); lrect(x + 1, Y - 12, 14, 1, '#8a5f36'); lrect(x + 7, Y - 11, 2, 10, '#d8b483');
-      for (let i = 0; i < 9; i++) lrect(x + 5 + i, Y - 13 + Math.round(Math.min(i, 9) * 1.1), 1, 1, '#2f6b3a');
-      for (const [dx, dy, c] of [[6, -10, 0], [9, -6, 1], [12, -3, 2]]) lrect(x + dx, Y + dy, 2, 2, Math.floor(t * 2 + c) % 3 ? ['#ff5a4a', '#f2c230', '#5aa9ff'][c] : '#5c6474');
-    },
-  },
+  xmasBox: { spots: ['carton'], layer: 'wall', draw(x, y, t) { asScript('xmasbox', { y: 122 }, x, t); } },
   // twenty minutes on an office chair: 'Die Kette hängt schief'
-  xmasLights: {
-    spots: ['lights'],
-    layer: 'wall',
-    draw(x, y, t) {
-      for (let i = 0; i <= 62; i++) { const yy = 53 + Math.round(i * 0.2 + Math.sin(i / 62 * Math.PI) * 3 + Math.sin(i / 7) * 0.8); lrect(x + i, yy, 1, 1, '#2f6b3a'); if (i % 7 === 3) lrect(x + i, yy + 1, 2, 2, Math.floor(t * 1.6 + i) % 4 ? ['#ff5a4a', '#f2c230', '#5dff8a', '#5aa9ff'][(i / 7 | 0) % 4] : '#5c6474'); }
-      for (const [dx, dy] of [[-1, 52], [61, 65]]) lrect(x + dx, dy, 3, 2, '#23262d');
-    },
-  },
+  xmasLights: { spots: ['lights'], layer: 'wall', draw(x, y, t) { asScript('xmaslights', { y: 53 }, x, t); } },
   // 'Pilotprojekt KLARER KOPF', laminated, with three comments under it
   clearHead: {
     spots: ['pilot'],
     layer: 'wall',
     draw(x, y, t) {
-      asScript('pic', { p: 'certificate', y: 70 }, x, t);
-      lrect(x, 61, 11, 1, 'rgba(255,255,255,0.8)'); lrect(x + 1, 71, 6, 1, '#3b5bdb'); lrect(x + 4, 72, 6, 1, '#c0392b');
+      asScript('pic', { p: 'certificate', y: 77 }, x, t);
+      lrect(x, 68, 11, 1, 'rgba(255,255,255,0.8)'); lrect(x + 1, 78, 6, 1, '#3b5bdb'); lrect(x + 4, 79, 6, 1, '#c0392b');
     },
   },
   // the pot with its last centimetre, right of the machine where the scene
@@ -597,6 +572,8 @@ export const LEFTOVERS = {
   // red and no name under them (sq_moving_box)
   newBox: {
     spots: ['removal'],
+    // in December the tree has its place, as it has the old box's (art/fixtures.js)
+    off: () => LIVED.on && env.deco,
     layer: 'item',
     stands: true,
     depth: 5,
@@ -717,7 +694,7 @@ export const LEFTOVERS = {
   doorForced: { spots: ['forced'], layer: 'wall', yields: ['wedgeChair'], draw(x, y, t) { asScript('pried', SERVER_LOCK, SERVER_LOCK.x, t); asScript('beamdown', BEAM_DOWN, BEAM_DOWN.x, t); } },
   // the door's pane all over the floor: 'Du kletterst durch die Scherben'
   // (boss_skynet_lock)
-  doorPane: { spots: ['pane'], layer: 'floor', yields: ['screws'], draw(x, y, t) { asScript('shards', DOOR_PANE, DOOR_PANE.x, t); } },
+  doorPane: { spots: ['pane'], layer: 'floor', yields: ['screws', 'splinters'], draw(x, y, t) { asScript('shards', DOOR_PANE, DOOR_PANE.x, t); } },
   // 'Du trittst die Tür ein und reißt das Fenster auf' (lunch_server_fire):
   // the splinters inside the door, and the cellar window standing open
   doorKicked: { spots: ['kicked'], layer: 'floor', draw(x, y, t) { asScript('kickedin', KICKED, KICKED.x, t); } },
@@ -733,7 +710,7 @@ export const LEFTOVERS = {
   namedBox: { spots: ['namedBox'], layer: 'item', stands: true, draw() { namedBox(NAMED_BOX.x, NAMED_BOX.y, NAMED_BOX.text); } },
   // the prints across Egon's mopped corridor, and his sign that said so
   // (rep_egon_simple_bad_1)
-  mudPrints: { spots: ['prints'], layer: 'floor', draw(x, y, t) { asScript('tracks', PRINTS, PRINTS.x, t); } },
+  mudPrints: { spots: ['prints'], layer: 'floor', yields: ['raccoonColony'], draw(x, y, t) { asScript('tracks', PRINTS, PRINTS.x, t); } },
   wetSign: { spots: ['wetSign'], layer: 'item', stands: true, draw(x, y, t) { asScript('pic', { p: 'wetsign', y: WET_SIGN.y }, WET_SIGN.x, t); } },
   // ---------- the IT floor's rack and the boss's office ----------
   // 'Du hast den Zentralserver der KI zertrümmert. Sachschaden: 10.000€':
@@ -765,7 +742,7 @@ export const LEFTOVERS = {
   },
   // 'Du bindest die Kartons zu vier stabilen Türmen an der Wand, außerhalb
   // des Laufwegs, beschriftet': waiting to be fetched (boss_delivery_block)
-  deliveryTowers: { spots: ['towers'], layer: 'item', stands: true, depth: -6, yields: ['pressStash', 'slush', 'fort', 'returns', 'acidLump', 'acidCardboard', 'nestPile', 'thermoTape', 'treadmills', 'ventTrap', 'doorKicked', 'cellarOpen', 'titanIn', 'fortDown', 'shrineTape', 'ratCisco', 'artSign', 'archiveForced', 'bubbleBowl', 'cocoon', 'cloudShow', 'cloudShut', 'portGrave', 'dripBucket', 'kevinRackPc', 'burntRig', 'leakSign', 'riceSwitch', 'fanLane', 'tapedBattery', 'greenDrip', 'tileOut', 'burstPipe', 'tapedValve', 'valveScorch'], draw(x, y, t) { asScript('boxes', TOWERS, TOWERS.x, t); } },
+  deliveryTowers: { spots: ['towers'], layer: 'item', stands: true, depth: -6, yields: ['splinters', 'wedgeChair', 'doorDent', 'doorForced', 'doorKicked', 'raccoonColony'], draw(x, y, t) { for (const bx of TOWERS.at) asScript('boxes', { y: TOWERS.y, n: TOWERS.high, high: TOWERS.high }, bx, t); } },
   // 'Sie verbringt den halben Nachmittag im Serverraum und ploppt': the
   // sheets lie flat where she sat (call_chantal_breakdown_2a)
   poppedWrap: {
@@ -813,11 +790,11 @@ export const LEFTOVERS = {
   tornTape: { spots: ['torn'], layer: 'floor', yields: ['cartonRow', 'doorKicked'], draw(x, y, t) { asScript('tapeshreds', TORN, TORN.x, t); } },
   // the polisher's dent in rack 5: 'starrt schockiert auf die Beule'
   // (srv_loose_rack_2a)
-  polisherDent: { spots: ['rackFace'], layer: 'wall', draw(x, y, t) { asScript('dent', BUMP, BUMP.x, t); } },
+  polisherDent: { spots: ['rackFace'], layer: 'wall', yields: ['tableDown', 'burntRig'], draw(x, y, t) { asScript('dent', KNOCK, KNOCK.x, t); } },
   // the bubble under the pipe wrapped into a cocoon, or a bowl set under it,
   // or let off into twenty cups that stand about till the evening (srv_leak_2a)
-  cocoon: { spots: ['bubble'], layer: 'wall', draw(x, y, t) { asScript('udder', { y: BUBBLE.y, taped: true }, BUBBLE.x, t); } },
-  bubbleBowl: { spots: ['bubbleBowl'], layer: 'item', draw(x, y, t) { asScript('udder', { y: BUBBLE.y }, BUBBLE.x, t); asScript('pic', { p: 'bowl', y: BOWL.y }, BOWL.x, t); } },
+  cocoon: { spots: ['bubble'], layer: 'wall', yields: ['pressStash', 'fort', 'returns', 'cellarOpen'], draw(x, y, t) { asScript('udder', { y: BUBBLE.y, taped: true }, BUBBLE.x, t); } },
+  bubbleBowl: { spots: ['bubbleBowl'], layer: 'item', yields: ['fort', 'returns', 'treadmills', 'cartonRow', 'cartonsBehind', 'ratTraps', 'pressStash', 'frostTrail', 'frostGutter'], draw(x, y, t) { asScript('udder', { y: BUBBLE.y }, BUBBLE.x, t); asScript('pic', { p: 'bowl', y: BOWL.y }, BOWL.x, t); } },
   cupsAbout: { spots: ['rackFloor'], layer: 'item', yields: ['treadmills', 'cartonRow', 'cartonsBehind'], draw(x, y, t) { for (const [cx, cy] of CUPS) asScript('glasses', { y: cy, n: CUPS_EACH }, cx, t); } },
   // the Titan-Master 9000 built into rack 5, glowing in five colours
   // (srv_consultant_fail_2b)
@@ -825,7 +802,7 @@ export const LEFTOVERS = {
   // the cable art behind tape as a shrine, or signed as modern art
   // (srv_cable_spaghetti_2ab)
   shrineTape: { spots: ['rackFloor'], layer: 'item', yields: ['shards', 'slush', 'ties', 'acidLump', 'acidCardboard', 'treadmills', 'cartonRow', 'cartonsBehind', 'sealedRoom', 'sealedMess'], stands: true, draw(x, y, t) { asScript('tape', SHRINE, SHRINE.x, t); } },
-  artSign: { spots: ['rackFace'], layer: 'wall', yields: ['ties', 'iceBowls'], draw(x, y, t) { asScript('sign', { y: ART_SIGN.y, text: ['MODERN ART', 'MODERN ART'], col: '#22262e' }, ART_SIGN.x, t); } },
+  artSign: { spots: ['rackFace'], layer: 'wall', yields: ['ties', 'iceBowls'], draw(x, y, t) { asScript('sign', { y: ART_SIGN.y, text: 'MODERN\nART', col: '#22262e' }, ART_SIGN.x, t); } },
   // Cisco at her place, her name on the rack, or Egon's traps where she sat
   // (srv_rat_cable_2a)
   ratCisco: { spots: ['rackFace', 'rackFloor'], layer: 'item', yields: ['ties'], draw(x, y, t) { asScript('rat', { y: CISCO.y, dir: -1 }, CISCO.x, t); asScript('sign', { y: CISCO.signY, text: ['CISCO', 'CISCO'], col: '#2f7a45' }, CISCO.x, t); } },
@@ -845,7 +822,7 @@ export const LEFTOVERS = {
   cloudShut: { spots: ['rackFace'], layer: 'wall', yields: ['tidyCables', 'iceBowls'], draw(x, y, t) { asScript('sign', { y: MAINT_SIGN.y, text: ['WARTUNG', 'MAINTENANCE'], col: '#b5763a' }, MAINT_SIGN.x, t); } },
   // 'Am nächsten Tag steht eine gebrauchte Autobatterie mit Starthilfekabeln
   // neben der USV' (srv_usv_beep_2a)
-  carBattery: { spots: ['rackFloor'], layer: 'item', yields: ['whisky'], stands: true, draw(x, y, t) { asScript('pic', { p: 'carbattery', y: CAR_BATTERY.y }, CAR_BATTERY.x, t); } },
+  carBattery: { spots: ['rackFloor'], layer: 'item', yields: ['whisky', 'treadmills', 'cartonRow', 'cartonsBehind', 'bubbleBowl'], stands: true, draw(x, y, t) { asScript('pic', { p: 'carbattery', y: CAR_BATTERY.y }, CAR_BATTERY.x, t); } },
   // port 23 with its cross of tape: 'Das Panel hat jetzt ein Mahnmal'
   // (srv_patch23_2c)
   portGrave: { spots: ['rackFace'], layer: 'wall', yields: ['ties'], draw(x, y, t) { asScript('patchpanel', { y: PANEL_AT.y, grave: true, live: true }, PANEL_AT.x, t); } },
@@ -856,7 +833,7 @@ export const LEFTOVERS = {
     layer: 'item', yields: ['acidLump', 'acidCardboard', 'whisky', 'ventTrap'],
     stands: true,
     draw(x, y, t) {
-      EFFECTS.drip({ y: DRIP_BUCKET.y - 13, top: DRIP_AT.top, every: 1.4 }, DRIP_AT.x, t, t);
+      EFFECTS.drip({ y: DRIP_BUCKET.y - 13, top: DRIP_AT.ceiling, every: 1.4 }, DRIP_AT.x, t, t);
       asScript('bucket', DRIP_BUCKET, DRIP_BUCKET.x, t);
       asScript('note', { y: DRIP_NOTE.y, col: '#f2e27a' }, DRIP_NOTE.x, t);
     },
@@ -897,7 +874,7 @@ export const LEFTOVERS = {
   // abgesichert' (srv_leak_2b)
   leakSign: {
     spots: ['rackFloor'],
-    layer: 'item', yields: ['treadmills', 'cartonRow', 'archiveForced', 'namedBox', 'archivePane'],
+    layer: 'item', yields: ['treadmills', 'cartonRow', 'archiveForced', 'namedBox', 'archivePane', 'whisky', 'tableDown', 'fortDown', 'cartonsBehind', 'shrineTape', 'ratTraps', 'carBattery', 'dripBucket', 'leakBucket', 'frostTrail', 'frostGutter', 'burntRig', 'tapedBattery'],
     stands: true,
     draw(x, y, t) {
       asScript('bucket', { y: SLIP.bucket.y, full: true }, SLIP.bucket.x, t);
@@ -1159,7 +1136,7 @@ export const LEFTOVERS = {
   },
   gateTaped: { spots: ['gate'], layer: 'item', stands: true, depth: 15, draw(x, y, t) { asScript('smilegate', { ...GATE_AT, open: true, taped: true }, GATE_AT.x, t); } },
   // the birthday cake on the counter, whole (path_cake_panic) or with
-  // Müller's massive piece out of it (path_cake_eat)
+  // Müller's massive piece out of it (path_cake_reception)
   cakeWhole: { spots: ['cake'], layer: 'item', draw(x, y, t) { asScript('pic', { p: 'pinkcake', y: CAKE.y }, CAKE.x, t); } },
   cakeCut: { spots: ['cake'], layer: 'item', draw() { CUT_CAKE.forEach((row, r) => { for (let c = 0; c < row.length; c++) if (row[c] !== '.') lrect(CAKE.x + c, CAKE.y - CUT_CAKE.length + r, 1, 1, INKS[row[c]]); }); } },
   // ---------- the first floor ----------
@@ -1239,7 +1216,7 @@ export const LEFTOVERS = {
   },
   // the yellow cable taped flat along the renovation corner's wall
   // (sq_phone_egon_cable)
-  cableTaped: { spots: ['cable'], layer: 'wall', draw(x, y, t) { asScript('cable', { y: EGON_CABLE.y, len: EGON_CABLE.len, col: '#f2c230', taped: true }, EGON_CABLE.x, t); } },
+  cableTaped: { spots: ['cable'], layer: 'wall', draw(x, y, t) { asScript('cable', { y: EGON_CABLE.y, len: EGON_CABLE.len, col: '#f2c230', taped: true, flat: true }, EGON_CABLE.x, t); } },
   // the lava lamp alone on the corridor floor beside the locked cabinet
   // (sq_lichterkette_2b): the corner is gone, so it takes the corner's spot
   lavaAlone: { spots: ['corner'], layer: 'item', draw(x, y, t) { asScript('lavalamp', { y: LAVA.y }, LAVA.x, t); } },

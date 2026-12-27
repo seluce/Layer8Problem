@@ -24,6 +24,10 @@ export function dressVoices() {
   look('oma', { hair: 'elster', torso: 'gabi', pal: dress('#f4f4ef', '#d6d3ca', '#4f6a9a', '#3b527c') });
   look('medic', { hair: 'mueller', torso: 'egon', pal: suit('egon', '#3a2a1e', '#2a1e14', '#e0522a', '#b83f1e', { W: '#f4f4ef', P: '#e0522a', p: '#b83f1e' }) });
   look('lady', { hair: 'chantal', back: 'chantal', torso: 'gabi', pal: dress('#e9e2d0', '#cfc6ae', '#23262d', '#17181c', { Q: '#e9e2d0', q: '#cfc6ae', T: '#f2c230', Y: '#f2c230' }) });
+  // the gala: the head of HR in the white dress that was expensive, and the new
+  // trainee in the thin one (acts-party.js)
+  look('gown', { hair: 'chantal', back: 'chantal', torso: 'chantal', pal: { ...PAL.chantal, H: '#a5522f', h: '#7d3a20', Q: '#a5522f', q: '#7d3a20', D: '#ffffff', d: '#d9dde6', T: '#e8ebf2', Y: '#e6c66a', K: '#c0262d', k: '#8f1a20' } });
+  look('partydress', { hair: 'elster', torso: 'chantal', pal: { ...PAL.chantal, H: '#2a1f1a', h: '#1a1210', D: '#7fb4e0', d: '#5b8fbf', T: '#e6f2fb', Y: '#e6f2fb', K: '#23262d', k: '#16181d' } });
   // Kevin's mother, down at the reception with her laptop
   look('mama', { hair: 'gabi', torso: 'elster', pal: suit('elster', '#b5722f', '#8f5822', '#c05a3a', '#9a4529', { W: '#f4f4ef', P: '#3c4a66', p: '#2d3850' }) });
   // Herr Aluhut, before the foil and after it
@@ -46,8 +50,12 @@ export function dressVoices() {
   look('investor', { hair: 'markus', torso: 'wichtig', pal: suit('wichtig', '#2a1f1a', '#1a1210', '#1d2a44', '#15203a', { I: '#2a3a5a', W: '#f4f4ef', T: '#c0392b', P: '#1d2a44', p: '#15203a' }) });
   look('visitor', { hair: 'mueller', torso: 'markus', pal: suit('markus', '#8a6a4a', '#6b4f35', '#a89a7a', '#86795e', { W: '#f4f4ef', P: '#4a4f5c', p: '#383c47' }) });
   look('photographer', { hair: 'egon', torso: 'egon', pal: suit('egon', '#3a2a1e', '#2a1e14', '#8a8a5a', '#6b6b42', { C: '#8a8a5a', c: '#6b6b42', B: '#4a4a2a', W: '#2a2d33', P: '#41557a', p: '#33435f' }) });
-  look('rowdy', { hair: 'kevin', torso: 'kevin', pal: suit('kevin', '#1a1512', '#0e0b09', '#2a2d33', '#1d2028', { P: '#4a5160', p: '#373d4a' }) });
-  look('junior', { hair: 'kevin', torso: 'kevin', pal: suit('kevin', '#6b4a2f', '#4a311d', '#3f8a5a', '#2f6b45', { P: '#41557a', p: '#33435f' }) });
+  look('rowdy', { hair: 'markus', torso: 'kevin', pal: suit('kevin', '#d9b45a', '#b08c3a', '#4f7a4a', '#3b5d38', { R: '#4f7a4a', r: '#3b5d38', W: '#23262d', P: '#2a2d33', p: '#1d2028' }) });
+  look('junior', { hair: 'markus', torso: 'kevin', pal: suit('kevin', '#c99a4a', '#a67a34', '#3f8a5a', '#2f6b45', { R: '#3f8a5a', r: '#2f6b45', P: '#41557a', p: '#33435f' }) });
+  // the four throat singers from Mongolia, each deel in a colour of its own
+  // (lunch_throat_singing; the cut and the hat are WEARS.deel, render/marks.js)
+  for (const [i, [J, j, T]] of [['#2f5f9e', '#23497c', '#f2c230'], ['#a63a3a', '#822a2a', '#f2c230'], ['#3f8a5a', '#2f6b45', '#e0702a'], ['#7a4a9a', '#5e3778', '#f2c230']].entries())
+    look(`singer${i + 1}`, { hair: 'mueller', torso: 'mueller', pal: suit('mueller', '#1f1814', '#120e0b', J, j, { S: '#dfae82', s: '#bd8c62', W: J, T, P: j, p: j, K: '#4a2f1e', k: '#33200f' }) });
   // the house's everyday (sim/goings.js): the parcel man in blue with his
   // cap, and a visitor in teal
   look('postman', { hair: 'kevin', torso: 'elster', pal: suit('kevin', '#3a2a1e', '#2a1e14', '#3b6fb0', '#2c5590', { C: '#2c4a7a', c: '#223a60', B: '#16263f', W: '#f2c230', P: '#2c3e5c', p: '#1f2d45', K: '#1a1512', k: '#0e0b09' }) });

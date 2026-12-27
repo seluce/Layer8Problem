@@ -71,7 +71,7 @@ export const coffee = [
                 r: "Der Chef nickt anerkennend mit vollem Mund. 'Müller, Sie denken mit. Das merke ich mir.' Ein billiger Sieg, aber er zählt." 
             },
             { 
-                t: "Ihn vor dem Spinat-Kern warnen", 
+                t: "Ihn vor dem Alter warnen", 
 				rep: { "Dr. Wichtig": -5 },
                 m: 2, l: 0, a: 5, b: 5,
                 r: "'Chef, der ist vom letzten Monat!' Er spuckt ihn sofort in den Mülleimer. 'Wollen Sie mich vergiften?!' Ups. Zu ehrlich." 
@@ -836,7 +836,7 @@ export const coffee = [
         opts: [
             { 
                 t: "'Ich hab meinen eigenen Treibstoff.'", 
-                req: "energy",
+                rem: "energy",
                 m: 5, l: -20, a: 0, b: 0,
                 r: "Du ziehst die Dose aus der Tasche. *ZISCH*. 'Das ist mein Treibstoff.' Du ext das Ding in drei Zügen. Jürgen weicht erschrocken zurück: 'Okay, okay, ganz ruhig...' Er verschwindet, bevor dein Herzrasen einsetzt." 
             },
@@ -867,7 +867,7 @@ export const coffee = [
             { 
                 t: "Kabelbinder nehmen", 
                 loot: "zip_ties", 
-                next: "path_loot_zip", 
+                next: "path_loot_zip_egon", 
                 m: 5, l: 5, a: 0, b: 0, 
                 r: "Ein Bündel Kabelbinder. Praktisch. Die schwarze Sorte, UV-beständig. Ein guter Fang." 
             }
@@ -905,7 +905,7 @@ export const coffee = [
         id: "cof_loot_2b",
 		char: "Egon",
         title: "Haltlos",
-        reqStory: "path_loot_zip",
+        reqStory: "path_loot_zip_egon",
         text: "Der Spülmaschinenschlauch hat sich gelöst. Egon kniet davor. 'Mir fehlen meine Kabelbinder! Ich hatte doch ein ganzes Bündel! Jetzt muss ich das festhalten, bis der Kleber trocknet (30 Minuten).'",
         opts: [
             { 
@@ -1207,7 +1207,7 @@ export const coffee = [
         id: "cof_chewing_2b",
         title: "Materialermüdung",
         reqStory: "path_chewing_ball",
-        text: "Du findest rote Krümel in deiner Tasche. Dein Stressball hat den Kampf gegen Sabines Kaugeräusche nicht überlebt. Er ist geplatzt und hat seinen schaumstoffartigen Inhalt über deinem Laptop verteilt.",
+        text: "Du findest rote Krümel in deiner Tasche. Dein Stressball hat Sabines Kaugeräusche nur knapp überlebt: Er ist aufgeplatzt und hat seinen schaumstoffartigen Inhalt zur Hälfte über deinem Laptop verteilt.",
         opts: [
             { 
                 t: "Versuchen zu kleben", 
@@ -1602,7 +1602,7 @@ export const coffee = [
                 next: "path_elster_allergy", 
                 rep: { "Frau Elster": -5 },
                 m: 10, l: 0, a: 20, b: 10, 
-                r: "Sie schreit zurück: 'Ich bin hochsensibel! Wenn ich nur **Erdnüsse** rieche, schwillt mein Hals zu! Nimm gefälligst Rücksicht!' Sie atmet schwer. Oha, wunde Stelle entdeckt." 
+                r: "Sie schreit zurück: 'Ich bin hochsensibel! Wenn ich nur Erdnüsse rieche, schwillt mein Hals zu! Nimm gefälligst Rücksicht!' Sie atmet schwer. Oha, wunde Stelle entdeckt." 
             }
         ]
     },
@@ -2189,7 +2189,7 @@ export const coffee = [
 		char: "Markus",
         title: "Gefangen mit dem Bestie",
         reqStory: "path_elevator_markus",
-        text: "Markus springt in letzter Sekunde zu dir in den Aufzug. 'Na, Großer! Gut, dass ich dich treffe!' Er drückt grinsend den **Nothalt-Knopf**. Der Aufzug stoppt hart. 'Ich muss dir dringend von meiner neuen Business-Idee erzählen. Dauert nur 20 Minuten.'",
+        text: "Markus springt in letzter Sekunde zu dir in den Aufzug. 'Na, Großer! Gut, dass ich dich treffe!' Er drückt grinsend den Nothalt-Knopf. Der Aufzug stoppt hart. 'Ich muss dir dringend von meiner neuen Business-Idee erzählen. Dauert nur 20 Minuten.'",
         opts: [
             { 
                 t: "Panisch schreien: 'HILFE!'",
@@ -2213,7 +2213,7 @@ export const coffee = [
         opts: [
             { 
                 t: "Ihm den 'Notfall-Donut' geben", 
-                req: "donut", 
+                rem: "donut", 
                 m: 20, l: 5, a: -10, b: 0, 
                 r: "Der Techniker zittert wegen Unterzuckerung. Du gibst ihm den Donut. Er beruhigt sich, tritt gegen die Tür und – ZACK – sie geht auf. 'Danke, Kumpel!' Manchmal hilft Zucker mehr als Technik." 
             },
@@ -2641,7 +2641,7 @@ export const coffee = [
             { 
                 t: "Husten & Weinen", 
                 m: 10, l: -5, a: 20, b: 0, 
-                r: "Du hustest dir die Seele aus dem Leib. Deine Augen brennen. Der Joghurt scheint höhnisch zu lachen. Du hast den Kampf gegen eine Molkerei-Produk verloren." 
+                r: "Du hustest dir die Seele aus dem Leib. Deine Augen brennen. Der Joghurt scheint höhnisch zu lachen. Du hast den Kampf gegen ein Molkerei-Produkt verloren." 
             },
             { 
                 t: "Deo und Feuerzeug zum Flammenwerfer kombinieren", 
@@ -4074,7 +4074,7 @@ export const coffee = [
 {
     id: "cof_entkalken",
     title: "ENTKALKEN",
-    text: "Die Kaffeemaschine zeigt in roten Großbuchstaben: 'ENTKALKEN'. Sie verweigert jede weitere Ausgabe. In zwanzig Minuten beginnt die Frühstückspause, und dann steht hier eine Menschenmenge mit leeren Tassen und schwindender Geduld. Du kennst diese Menge. Du fürchtest diese Menge.",
+    text: "Die Kaffeemaschine zeigt in roten Großbuchstaben: 'ENTKALKEN'. Sie verweigert jede weitere Ausgabe. In zwanzig Minuten beginnt die nächste Pause, und dann steht hier eine Menschenmenge mit leeren Tassen und schwindender Geduld. Du kennst diese Menge. Du fürchtest diese Menge.",
     opts: [
         {
             t: "Ordnungsgemäß entkalken",
@@ -4100,7 +4100,7 @@ export const coffee = [
     id: "cof_entkalken_2a",
     title: "Zu gut gewartet",
     reqStory: "path_kalk_pflege",
-    text: "Die entkalkte Maschine läuft mit dem Druck ihrer Jugend - und dosiert deutlich stärker als in den letzten drei Jahren. Die halbe Firma ist überkoffeiniert. Chantal hat seit elf Uhr vier Meetings angesetzt, Kevin spricht ausschließlich in Ausrufezeichen.",
+    text: "Die entkalkte Maschine läuft mit dem Druck ihrer Jugend - und dosiert deutlich stärker als in den letzten drei Jahren. Die halbe Firma ist überkoffeiniert. Chantal hat seit der letzten Tasse vier Meetings angesetzt, Kevin spricht ausschließlich in Ausrufezeichen.",
     opts: [
         {
             t: "Laufen lassen - Produktivität!",
@@ -4171,8 +4171,8 @@ export const coffee = [
 {
     id: "cof_markus_termin",
     char: "Markus",
-    title: "Elf Uhr",
-    text: "Markus steht untypisch still an der Kaffeemaschine und rührt seit Minuten in einer leeren Tasse. 'Müller. Heute, elf Uhr. TechniPlast, Vorstandspräsentation. Wenn das klappt, ist das Quartal gerettet.' Kein 'Zeit ist Geld', kein Alpha-Gehabe. Er sieht zum ersten Mal aus wie jemand, der nicht an sich glaubt.",
+    title: "Vor dem Termin",
+    text: "Markus steht untypisch still an der Kaffeemaschine und rührt seit Minuten in einer leeren Tasse. 'Müller. Gleich ist es so weit. TechniPlast, Vorstandspräsentation. Wenn das klappt, ist das Quartal gerettet.' Kein 'Zeit ist Geld', kein Alpha-Gehabe. Er sieht zum ersten Mal aus wie jemand, der nicht an sich glaubt.",
     opts: [
         {
             t: "Den Pitch anhören und mitschärfen",
@@ -4386,7 +4386,7 @@ export const coffee = [
     id: "cof_kaffeekasse_2d",
     title: "Der Prinz von der IT",
     reqStory: "path_kasse_amex",
-    text: "Das Gerücht hat über Nacht Fahrt aufgenommen: Müller besitzt eine Schwarze Amex. Müller ist heimlich vermögend. Müller macht den Admin-Job 'nur aus Leidenschaft'. Markus fängt dich an der Maschine ab, die Augen glänzend: 'Wir müssen über dein Portfolio reden.'",
+    text: "Das Gerücht hat Fahrt aufgenommen: Müller besitzt eine Schwarze Amex. Müller ist heimlich vermögend. Müller macht den Admin-Job 'nur aus Leidenschaft'. Markus fängt dich an der Maschine ab, die Augen glänzend: 'Wir müssen über dein Portfolio reden.'",
     opts: [
         {
             t: "Nüchtern dementieren",

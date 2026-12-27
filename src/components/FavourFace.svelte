@@ -27,12 +27,15 @@
     const open = $derived(state.favourTip === face.key);
     // It calls for him only while it can be redeemed: beside a scene, a mail
     // or a chat it hangs there quietly.
+    // Lets go of the ring like the station's button, or the next Space opened
+    // the card again instead of going on. The card takes it to its own button.
+    const press = (e) => { e.currentTarget.blur(); engine.toggleFavourTip(face.key); };
     const rests = $derived(face.tone === 'owes' && !engine.favourReady(face.who));
 </script>
 
 {#if state.stageLive}
     <button type="button" class={['px-hang', PX[face.tone], { 'px-hang-rests': rests }]} data-favour={face.key} aria-label={label} aria-expanded={open}
-            onclick={() => engine.toggleFavourTip(face.key)}>
+            onclick={press}>
         <span class="px-hang-pic"><img src={face.img} alt=""></span>
         <span class="px-sign px-hang-sign">
             {#if !face.kind && face.tone === 'owes'}<img src={ICON_OF[face.who]} alt="">{/if}{face.sign}
@@ -42,7 +45,7 @@
     <button type="button" data-favour={face.key} aria-label={label} aria-expanded={open} title={label}
             class="flex items-center gap-1.5 min-w-0 rounded-full border p-0.5 pr-2.5 font-bold leading-tight transition {CHIP[face.tone]} {rests ? 'brightness-75' : ''}
                    {named ? 'text-xs' : 'text-[0.6875rem]'}"
-            onclick={() => engine.toggleFavourTip(face.key)}>
+            onclick={press}>
         <img src={face.img} alt="" class="{named ? 'w-9 h-9' : 'w-7 h-7'} shrink-0 rounded-full object-cover bg-slate-700 {face.tone === 'waits' ? 'grayscale-50' : ''}">
         {#if named}<span class="text-left"><span class="block text-slate-100">{face.name}</span>{face.sign}</span>
         {:else}<span class="truncate">{face.sign}</span>{/if}

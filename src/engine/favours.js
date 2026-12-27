@@ -90,12 +90,13 @@ export const PRESSED = 1.5;
  *   later           a ticket on its way: { who, at, tickets }
  *   calm, heat,     until which minute the radar rests, aggro rises faster,
  *   watch, shut     the radar rises faster, and no item counts
+ *   along           who went to the golf course with the boss, or nobody
  *   helped, hurt    everybody of this run, for the credits
  *
  * `book` is the last entry per colleague, for the file. */
 export const freshFavours = () => ({
     owed: [], sore: [], spent: null, bill: null, offer: null,
-    later: null, calm: 0, heat: 0, watch: 0, shut: 0,
+    later: null, calm: 0, along: null, heat: 0, watch: 0, shut: 0,
     book: {}, helped: [], hurt: []
 });
 
@@ -110,6 +111,8 @@ export function mergeFavours(saved) {
     }
     for (const key of ['owed', 'sore']) out[key] = out[key].filter(e => PEOPLE.includes(e?.who));
     for (const key of ['helped', 'hurt']) out[key] = out[key].filter(id => PEOPLE.includes(id));
+    // Two that are nobody or somebody's id, so the shape above says nothing.
+    for (const key of ['spent', 'along']) out[key] = PEOPLE.includes(saved[key]) ? saved[key] : null;
     return out;
 }
 
@@ -119,17 +122,19 @@ const isSore = (f, id) => f.sore.some(e => e.who === id);
 /**
  * Books what an answer moved with one colleague. `now` is the sympathy after
  * it, `src` whatever the caller wants to remember of the answer. Returns what
- * came of it for the result card: 'owes', 'sore', 'lost' or 'settled'.
+ * came of it for the result card: 'owes', 'sore', 'lost' or 'settled' - or
+ * 'full': it would have been worth a favour, but as many are open as may be.
  */
 export function bookAnswer(f, id, delta, now, tier, src = null) {
     if (delta > 0) {
         const settled = isSore(f, id);
         f.sore = f.sore.filter(e => e.who !== id);
-        if (delta >= OWE_FROM && now >= FRIENDLY && !owes(f, id) && f.owed.length < OPEN_MAX[tier]) {
+        const earned = delta >= OWE_FROM && now >= FRIENDLY && !owes(f, id);
+        if (earned && f.owed.length < OPEN_MAX[tier]) {
             f.owed = [...f.owed, { who: id, src }];
             return 'owes';
         }
-        return settled ? 'settled' : null;
+        return settled ? 'settled' : earned ? 'full' : null;
     }
     if (delta < 0) {
         const lost = owes(f, id) && now < ALLIED;       // an ally forgives a slip
@@ -168,11 +173,27 @@ export const canUse = (f, id) => !f.spent && owes(f, id);
 export const overnight = (f) => ({ ...freshFavours(), owed: [...f.owed], sore: [...f.sore],
                                    book: { ...f.book }, helped: [...f.helped], hurt: [...f.hurt] });
 
-/** Two things out of the cupboard he does not have yet - or one, or none. */
-export function cupboardOffer(have, rnd = Math.random) {
-    const free = CUPBOARD.filter(id => !have.includes(id)), out = [];
+/** Two things out of the cupboard he does not have yet - or one, or none.
+ *  `fits`: whether there is room for this one, with a full backpack. */
+export function cupboardOffer(have, rnd = Math.random, fits = () => true) {
+    const free = CUPBOARD.filter(id => !have.includes(id) && fits(id)), out = [];
     while (free.length && out.length < GIVES.markus.offer) out.push(...free.splice(Math.floor(rnd() * free.length), 1));
     return out;
+}
+
+/**
+ * Whether this scene's person is on the golf course: the boss, and whoever went
+ * along. He is out of reach for an hour, so he meets nobody in the corridor.
+ * On the phone he can be had: calls, chats and mails stay.
+ */
+const onTheCourse = (f, time, ev) => time < f.calm && ev.kind !== 'phone' && !!ev.char
+    && (ev.char === NAME_OF.wichtig || ev.char === NAME_OF[f.along]);
+/** The scenes of a pool whose people are in the house - all of them, before
+ *  there would be none. */
+export function inTheHouse(f, time, pool) {
+    if (!f || time >= f.calm) return pool;
+    const here = pool.filter(ev => !onTheCourse(f, time, ev));
+    return here.length ? here : pool;
 }
 
 /** What is going on right now, for the faces beside the bars. */

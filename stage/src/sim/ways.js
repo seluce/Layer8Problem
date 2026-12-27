@@ -23,7 +23,7 @@ export const WALL = 112.5, FRONT = 172;
 // the gala dresses the ground floor anew (sim/gala.js says when); what a
 // decision leaves standing comes and goes with it (render/marks.js puts in
 // `things`, a floor's blocks of the trace things shown right now)
-export const WAYS = { gala: false, things: null, wc: false };
+export const WAYS = { gala: false, things: null, wc: false, front: false };
 // the ladder in front of the printer while it stands (render/live.js draws it)
 export const LADDER = [403, 413, 125.5, 130];
 
@@ -63,6 +63,21 @@ export const E = 0.05;
 // of its distance: behind a desk the legs vanish, and it reads as walking
 // through it, so the way goes along the front where it can
 export const BEHIND = 60;
+// And not only the corners: a way just behind a thing that runs from the front
+// corner of another one past it cost nothing. Everybody who crossed the
+// reception went through the three pixels between Gabi and her counter, and
+// everybody who came or left along the roofs of the parked cars. Not for
+// whoever comes from behind that thing or goes there (WAYS.front, the game's
+// house alone; a scene's people walk as their script has it)
+// Only behind a long one: past a table of the canteen it is two steps, and
+// going round its front instead was the longer way for nothing
+const HIDES = 12, LONG = 50;
+const isBehind = (b, x, y) => x > b[0] && x < b[1] && y <= b[2] + E && y > b[2] - HIDES;
+function runsBehind(b, x0, y0, x1, y1) {
+  const lo = Math.max(Math.min(x0, x1), b[0] + RX), hi = Math.min(Math.max(x0, x1), b[1] - RX);
+  if (hi - lo < 4) return false;
+  return isBehind(b, (lo + hi) / 2, y0 + (y1 - y0) * ((lo + hi) / 2 - x0) / (x1 - x0));
+}
 
 // where a figure at (x, y) stands clear of these: the nearest free point
 // straight forward or back (never in the wall), past everything that
@@ -84,14 +99,15 @@ export function stepOut(list, x, y) {
 // steps first (the desk it sat at), into what it walks to it steps last (the
 // counter it queues at), each by the nearer side; what holds both ends is
 // no obstacle at all.
-export function wayAround(floor, fromX, fromY, toX, toY) {
+export function wayAround(floor, fromX, fromY, toX, toY, front = false) {
   // the floor above seen through the ceiling, a lift's cab: not walked on
   if (fromY < 104 || toY < 104) return [];
   const xMin = Math.min(fromX, toX) - 40, xMax = Math.max(fromX, toX) + 40;
   const near = blocksOn(floor).filter(b => b[1] > xMin && b[0] < xMax && !(inBlock(b, fromX, fromY) && inBlock(b, toX, toY)));
   const outY = stepOut(near, fromX, fromY), inY = stepOut(near, toX, toY);
   const head = outY !== fromY ? [[fromX, outY]] : [], tail = inY !== toY ? [[toX, inY]] : [];
-  const passing = between(near, fromX, outY, toX, inY);
+  const hiding = front ? near.filter(b => b[2] > 115 && b[1] - b[0] >= LONG && !isBehind(b, fromX, outY) && !isBehind(b, toX, inY)) : [];
+  const passing = between(near, fromX, outY, toX, inY, hiding);
   // a step out and straight back in again is no way at all
   if (!passing.length && head.length && tail.length && fromX === toX) return [];
   const way = [...head, ...passing, ...tail];
@@ -99,14 +115,16 @@ export function wayAround(floor, fromX, fromY, toX, toY) {
   return !head.length && !tail.length && !passing.length ? [] : way;
 }
 
-// the shortest way from corner to corner between two free points
-export function between(near, fromX, fromY, toX, toY) {
+// the shortest way from corner to corner between two free points; past the
+// back of one of `hiding` it costs what its back corners do
+export function between(near, fromX, fromY, toX, toY, hiding = []) {
   const clear = (x0, y0, x1, y1) => !near.some(b => crosses(b, x0, y0, x1, y1));
-  if (clear(fromX, fromY, toX, toY)) return [];
+  const hidden = (x0, y0, x1, y1, p, q) => hiding.reduce((s, b) => s + (b !== p && b !== q && runsBehind(b, x0, y0, x1, y1) ? BEHIND : 0), 0);
+  if (clear(fromX, fromY, toX, toY) && !hidden(fromX, fromY, toX, toY)) return [];
   // the corners of what is near, a hair outside it, where they are free
   const nodes = [[fromX, fromY, 0], [toX, toY, 0]];
   for (const b of near) for (const x of [b[0] - E, b[1] + E]) for (const y of [b[2] - E, b[3] + E]) {
-    if (y > WALL && y < FRONT && !near.some(o => inBlock(o, x, y))) nodes.push([x, y, y < b[2] ? BEHIND : 0]);
+    if (y > WALL && y < FRONT && !near.some(o => inBlock(o, x, y))) nodes.push([x, y, y < b[2] ? BEHIND : 0, y < b[2] ? b : null]);
   }
   // Dijkstra over a few dozen corners
   const n = nodes.length, dist = new Array(n).fill(Infinity), from = new Array(n).fill(-1), done = new Array(n).fill(false);
@@ -121,7 +139,7 @@ export function between(near, fromX, fromY, toX, toY) {
     const [ux, uy] = nodes[u];
     for (let v = 0; v < n; v++) {
       if (done[v]) continue;
-      const d = dist[u] + Math.hypot(nodes[v][0] - ux, nodes[v][1] - uy) + nodes[v][2];
+      const d = dist[u] + Math.hypot(nodes[v][0] - ux, nodes[v][1] - uy) + nodes[v][2] + (hiding.length ? hidden(ux, uy, nodes[v][0], nodes[v][1], nodes[u][3], nodes[v][3]) : 0);
       if (d < dist[v] && clear(ux, uy, nodes[v][0], nodes[v][1])) { dist[v] = d; from[v] = u; }
     }
   }
@@ -150,7 +168,7 @@ export function onWay(c, floor) {
   const q = c.path[0];
   q.way = true;
   if (q === c.path.at(-1) && !sitsAtEnd(c)) q.y = clearOf(floor, q.x, q.y);
-  const way = wayAround(floor, c.x, c.y, q.x, q.y);
+  const way = wayAround(floor, c.x, c.y, q.x, q.y, WAYS.front && floor !== 'og2' && c.state !== 'scene');
   if (way.length) c.path.unshift(...way.map(([x, y]) => ({ x, y, way: true })));
 }
 

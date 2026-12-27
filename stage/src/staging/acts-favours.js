@@ -25,31 +25,34 @@ import { worded } from './words.js';
 const DESK = { x: 688, z: 1.95 }, WIDE = { x: 676, z: 1.75 };
 /** The light turned down in the IT room. */
 const DIMMED = { k: 'glow', floor: 'og2', x: 520, y: 18, w: 380, h: 172, col: '14,12,44', a: 0.34, steady: true, depth: 900 };
-/** The boss's red car leaves the yard: from when, and the clubs in it. */
-const drivesOff = (from, clubs = true) => {
+/** The boss's red car leaves the yard: from when, the clubs in it, and who
+ *  sits in it ([who, where, since when]). */
+const BOSS_AT = [['wichtig', 33]], BOTH_AT = [['wichtig', 33], ['markus', 18]];
+const drivesOff = (from, clubs = true, heads = BOSS_AT) => {
   const way = [[from, 655], [from + 1.2, 672], [from + 4, 965]], car = { floor: 'eg', x: 655, y: 150, way };
-  return [{ k: 'car', ...car, col: '#c0392b', depth: 150, replaces: 'bossCar' }, ...(clubs ? [{ k: 'beltedclubs', ...car, depth: 150.2 }] : [])];
+  return [{ k: 'car', ...car, col: '#c0392b', depth: 150, heads, replaces: 'bossCar' }, ...(clubs ? [{ k: 'beltedclubs', ...car, depth: 150.2 }] : [])];
 };
 /** Whoever had an account to settle with him has no more to say, and goes. */
-const beaten = 'look ... .1.8 ~shrug:1.4 .1.6';
-const goesOut = `${beaten} *44 @560,136 hide`;
+const beaten = '&them idle .2.4 ...:2 look .1.8 ~shrug:1.4 .1.6';
+const goesOut = `${beaten} *44 @510,136 hide`;
 
 const PLACES_2 = {
   favour_kevin_2: { at: 'kevinSeat', cast: ['kevin'] }, favour_kevin_chantal_2: { at: 'kevinSeat', cast: ['kevin'] },
   favour_chantal_2: { at: 'muellerSeat', cast: [] }, favour_chantal_kevin_2: { at: 'muellerSeat', cast: [] },
   favour_wichtig_2: { at: 'muellerSeat', cast: [] }, favour_wichtig_markus_2: { at: 'muellerSeat', cast: [] },
-  favour_markus_2: { at: 'og1Door', cast: [] }, favour_markus_gabi_2: { at: 'og1Door', cast: [] }, favour_markus_wichtig_2: { at: 'og1Door', cast: [] },
+  favour_markus_2: { at: 'og1Door', cast: [], empty: true }, favour_markus_gabi_2: { at: 'og1Door', cast: [], empty: true }, favour_markus_wichtig_2: { at: 'og1Door', cast: [], empty: true },
   favour_gabi_2: { at: 'receptionDesk', cast: ['gabi'] }, favour_gabi_markus_2: { at: 'receptionDesk', cast: ['gabi'] },
   bill_kevin_2: { at: 'muellerSeat', cast: [] }, bill_chantal_2: { at: 'muellerSeat', cast: [] }, bill_egon_2: { at: 'muellerSeat', cast: [] },
   bill_wichtig_2: { at: 'muellerSeat', cast: [] }, bill_elster_2: { at: 'muellerSeat', cast: [] }, bill_markus_2: { at: 'og1Door', cast: [] },
   bill_gabi_2: { at: 'receptionDesk', cast: ['gabi'] }
 };
+// nobody walks through the corridor while the cupboard is open
 export const STAGE_FAVOURS = {
   ...PLACES_2,
   favour_kevin: { at: 'kevinSeat', cast: ['kevin'] }, favour_kevin_chantal: { at: 'kevinSeat', cast: ['kevin'] },
   favour_chantal: { at: 'muellerSeat', cast: [] }, favour_chantal_kevin: { at: 'muellerSeat', cast: [] },
   favour_wichtig: { at: 'muellerSeat', cast: [] }, favour_wichtig_markus: { at: 'parkingCeo', cast: [] },
-  favour_markus: { at: 'og1Door', cast: [] }, favour_markus_gabi: { at: 'og1Door', cast: [] }, favour_markus_wichtig: { at: 'og1Door', cast: [] },
+  favour_markus: { at: 'og1Door', cast: [], empty: true }, favour_markus_gabi: { at: 'og1Door', cast: [], empty: true }, favour_markus_wichtig: { at: 'og1Door', cast: [], empty: true },
   favour_gabi: { at: 'receptionDesk', cast: ['gabi'] }, favour_gabi_markus: { at: 'receptionDesk', cast: ['gabi'] },
   bill_kevin: { at: 'muellerSeat', cast: [] }, bill_chantal: { at: 'trainingSeats', cast: [] }, bill_egon: { at: 'muellerSeat', cast: [] },
   bill_wichtig: { at: 'muellerSeat', cast: [] }, bill_elster: { at: 'muellerSeat', cast: [] }, bill_markus: { at: 'muellerSeat', cast: [] },
@@ -70,12 +73,16 @@ const GATES = { ...CUPBOARD, gates: true, opens: 5.4 }, HUM = { k: 'tune', floor
 const SHOW = { view: { x: 436, z: 2 }, things: [GATES, HUM], people: { markus: 'og1:472,130<' }, m: '@398,134 r cross ?:2 .2 ~point:1.2 .0.6 ~point:1.2 .1.4 !:1.6 loop look .3 scratch .1.6 again' };
 /** Taken: the hand shaken, and both of them look into the camera. */
 const SHAKEN = {
-  things: [{ ...GATES, opens: 0 }, { k: 'wallcam', floor: 'og1', x: 512, y: 60, depth: 3 }],
+  things: [{ ...GATES, opens: 0 }, { k: 'wallcam', floor: 'og1', x: 512, y: 74, depth: 3 }],
   m: '@414,136 r reach .0.8 show/box .0.8 idle/- push .0.3 idle .0.25 push .0.3 idle .0.25 push .0.3 idle .0.4 r cross ...:2 .3 look/box ?:1.6 .30',
   markus: '*46 @436,138 l ~cheer:1 say:1.2 push .0.3 idle .0.25 push .0.3 idle .0.25 push .0.3 idle .0.2 r ~cheer:1.6 heart:2.2 .2.6 loop idle .2 say:1.6 ~thumbs again'
 };
 const BOARD = { k: 'pinboard', floor: 'og2', x: 632, y: 130, depth: 128 };
 const CLOTH = [{ k: 'clothtable', floor: 'og1', x: 392, y: 143, depth: 142 }, { k: 'backpack', floor: 'og1', x: 411, y: 126, depth: 142.2 }];
+/** The bell at the end of the counter Gabi turns to when she turns away. */
+const BELL = pic('bell', 'eg', 406, 120, { depth: 143 });
+/** Müller's backpack on his desk, over the edge at his right hand. */
+const ON_DESK = { k: 'backpack', floor: 'og2', x: 714, y: 117, depth: 134 };
 const COUNTER_MIC = { k: 'hallmic', floor: 'eg', x: 440, y: 120, depth: 143 };
 /** What a machine writes, over the machine. */
 const writes = (floor, x, y, text, o = {}) => ({ k: 'sign', floor, x, y, text: [text, text], depth: 900, col: '#1c1f2b', ...o });
@@ -84,7 +91,7 @@ const ON_THE_PHONE = '+golfer phone/phone *36 say:1.4 @640,140 say:0.8 .0.1 !:1.
 /** Six people with a cake and a song (the second announcement). */
 const PARTY = {
   extras: { p1: 'clerk1@eg:352,146> hidden *40 carry/cake', p2: 'gossip2@eg:330,140> hidden *40', p3: 'tobias@eg:322,150> hidden *40', p4: 'clerk2@eg:520,144< hidden *40', p5: 'hrclerk@eg:534,150< hidden *40' },
-  p1: '.3.4 back carry/cake @366,146 say:2 loop ~cheer:1.4 .1.6 note:2 .2 again', p2: '.4 back @346,140 clap .2 note:2.4 clap .3 loop idle .1.4 say:2 clap .3 again', p3: '.4.6 back @328,150 clap .3 loop ~cheer:1.4 .2 clap .2.4 again',
+  p1: '.3.4 back carry/cake @372,146 say:2 loop nod/cake .1.4 carry/cake .1.6 note:2 .2 again', p2: '.4 back @354,140 clap .2 note:2.4 clap .3 loop idle .1.4 say:2 clap .3 again', p3: '.4.6 back @328,150 clap .3 loop ~cheer:1.4 .2 clap .2.4 again',
   p4: '.4 back @474,144 l clap .2.4 heart:2 loop clap .3 idle .1.4 say:1.6 again', p5: '.4.8 back @492,150 l show/card .2.4 say:1.6 loop note:2.4 clap .3 idle .1.4 again'
 };
 const PARTY_THINGS = [COUNTER_MIC, { k: 'tune', floor: 'eg', x: 370, y: 100, w: 90, depth: 900, late: 5.4 }];
@@ -108,7 +115,7 @@ export const ACTS_FAVOURS = worded({
     m: '+unicorn idle sweat:2.4 .3 look .2.4 sleep .4 note:2.4 .60', chantal: 'show/bowl .1.6 say:2.4 .1.6 say:1.6 .2 loop show/bowl .4 say:1.6 again',
     after: {
       hook: { people: { wichtig: 'og2:548,138>' }, wichtig: '.2.4 *34 @620,142 r !:2 .1.4 phoneup/phone .1.8 idle/- .0.6 ~thumbs .1 *40 @548,138 hide', m: '+unicorn sleep .6.6 !:2 idle .0.4 sad .3 sleep .60' },
-      free: { view: { x: 630, z: 1.7 }, m: '+unicorn .0.6 sleep .3 note:2.6 .60', extras: { c: 'clerk1@og2:532,136> hidden *40 talks' }, chantal: 'show/bowl .1.4 *40 @566,134 l idle/- cross .30', c: '.2.4 back @546,136 r .0.8 say:1 ?:1.6 .1.4 ~shrug .1 l @532,136 hide' }
+      free: { view: { x: 598, z: 1.6 }, m: '+unicorn .0.6 sleep .3 note:2.6 .60', extras: { c: 'clerk1@og2:462,136> hidden *40 talks' }, chantal: 'show/bowl .0.8 *48 @522,136 l idle/- cross .30', c: '.2.6 back @498,136 r .0.8 say:1 ?:1.6 .1.4 ~shrug .1 l @456,136 hide' }
     }
   },
   // with Kevin's loudspeakers it has a bass, and Egon knocks from below
@@ -121,13 +128,13 @@ export const ACTS_FAVOURS = worded({
   },
   // a strategic exchange: the bag is over his shoulder already
   favour_wichtig: {
-    view: DESK, people: { wichtig: 'og2:656,136> idle/golfbag' }, things: drivesOff(5.6), shots: ['eg:704,112,1.75+4.8-4.8'],
-    m: 'idle .0.6 !:1.6 .3 ~thumbs .6 lean note:3 .8 type', wichtig: 'say:2 look/watch .0.8 idle/golfbag say:1 *50 @560,136 hide'
+    view: DESK, people: { wichtig: 'og2:656,136> idle/clubs' }, things: drivesOff(5.6), shots: ['eg:704,112,1.75+4.8-4.8'],
+    m: 'idle .0.6 !:1.6 .3 ~thumbs .6 lean note:3 .8 type', wichtig: 'say:2 look/watch .0.8 idle/clubs say:1 *50 @560,136 hide'
   },
   // Markus gets in behind and holds up a golf ball: an appointment with a customer
   favour_wichtig_markus: {
-    view: { x: 676, z: 1.75 }, things: drivesOff(5.4), people: { wichtig: 'eg:690,153< idle/golfbag', markus: 'eg:640,153>' },
-    m: '^-84,4 r cross .3 ?:2 .3.4 ~shrug .1.6 look .2 note:3 lean/- .30', wichtig: 'reach/golfbag .1 idle/- .1.4 reach .0.8 hide', markus: 'show/ball say:1.8 ~thumbs/ball .1.4 @662,152 reach/- .0.8 hide'
+    view: { x: 676, z: 1.75, y: 110 }, things: drivesOff(5.4, true, [['wichtig', 33, 3.3], ['markus', 18, 4.9]]), people: { wichtig: 'eg:690,153< idle/clubs', markus: 'eg:640,153>' },
+    m: '^-84,4 r cross .3 ?:2 .3.4 ~shrug .1.6 look .2 note:3 lean/- .30', wichtig: 'reach/golfbag .1 idle/- .1.4 reach .0.8 hide', markus: 'show/golfball say:1.8 .1.4 @662,152 reach/- .0.8 hide'
   },
   // 'Normalerweise nur für A-Kunden, Müller. Such dir eins aus.'
   favour_markus: { ...AT_CUPBOARD, after: { hook: { ...TAKEN, m: `${TAKEN.m} zzz:3 .2 sweat:2`, markus: 'l show/laptop say:3 ~point/laptop:1.4 say:3 loop show/laptop say:3 .0.6 ~point/laptop:1.4 .1 again' }, free: TAKEN } },
@@ -179,7 +186,7 @@ export const ACTS_FAVOURS = worded({
       // the boss waits politely until he has finished about him
       hook: { people: { wichtig: 'og2:548,138>' }, wichtig: '.3 *34 @630,142 r !:1.6 cross .2.4 ...:2 .3 look/watch .1.2 cross .30', m: 'idle ?:2 .2 say:2.4 .0.4 ~point:1.6 say:3 .0.4 ~cross:1.6 say:2.4 .0.6 l !:2.2 sweat:2.6 .30' },
       // a sign on the door, and even he turns round before it
-      free: { view: { x: 602, z: 1.42 }, things: [pic('cactus', 'og2', 708, 117, { depth: 134, late: 1.7 }), { k: 'sign', floor: 'og2', x: 504, y: 92, text: ['MÜLLER\nÖFFNET SICH', 'MILLER IS\nOPENING UP'], depth: 3, paper: '#f7c6df', col: '#1c1f2b' }], people: { wichtig: 'og2:446,136>' }, wichtig: '.3.6 *34 @492,136 look .1.6 !:1.6 .0.6 ...:1.8 .1 l *50 @440,136 hide' }
+      free: { view: { x: 602, z: 1.42 }, things: [pic('cactus', 'og2', 708, 117, { depth: 134 }), { k: 'sign', floor: 'og2', x: 504, y: 92, text: ['MÜLLER\nÖFFNET SICH', 'MILLER IS\nOPENING UP'], depth: 3, paper: '#f7c6df', col: '#1c1f2b' }], people: { wichtig: 'og2:446,136>' }, wichtig: '.3.6 *34 @492,136 look .1.6 !:1.6 .0.6 ...:1.8 .1 l *50 @440,136 hide' }
     }
   },
   // the sea, a little jerky, and in the sand a printer
@@ -198,7 +205,7 @@ export const ACTS_FAVOURS = worded({
   },
   // a cooperation with a green area, and one golf shoe still in his hand
   favour_wichtig_markus_2: {
-    view: DESK, people: { wichtig: 'og2:652,138> cross', markus: 'og2:624,136>' }, things: drivesOff(8.2), shots: ['eg:704,112,1.75+7.4-5'],
+    view: DESK, people: { wichtig: 'og2:652,138> cross', markus: 'og2:624,136>' }, things: drivesOff(8.2, true, BOTH_AT), shots: ['eg:704,112,1.75+7.4-5'],
     m: 'idle ?:2 .3 look .2 ~shrug .2.4 lean note:3 .30', wichtig: '+golfer show/shoe .0.8 nod/shoe .2.2 !:1.4 show/shoe .1 *46 l @560,136 hide', markus: '~show say:2.4 .0.2 ~thumbs say:1 .0.2 *46 l @556,136 hide'
   },
   // door one or door two: he hums the music himself, and opens both
@@ -255,11 +262,11 @@ export const ACTS_FAVOURS = worded({
   },
   // kneeling before the desk: a dot on the backpack, a dot on the cup
   bill_egon: {
-    view: { x: 700, z: 2.1 }, things: [{ k: 'backpack', floor: 'og2', x: 664, y: 143, depth: 143, dot: 2.4 }, { k: 'stickers', floor: 'og2', x: 690, y: 132, depth: 133, at: [[36, -20, 6.4]] }],
-    people: { egon: 'og2:652,147> kneel' }, m: 'idle ?:2 .2.6 !:2 .3 look .2 loop idle .3 cross .2.4 again',
-    egon: 'write/clipboard .1.4 reach .0.8 idle .0.6 say:1.2 stand *40 @724,147 l kneel reach .0.8 idle .0.6 write/clipboard .2 loop say:2 write/clipboard .2.4 again',
+    view: { x: 700, z: 1.95, y: 113 }, things: [{ k: 'backpack', floor: 'og2', x: 664, y: 143, depth: 143, dot: 2.4 }, { k: 'stickers', floor: 'og2', x: 690, y: 132, depth: 133, at: [[36, -20, 6.4]] }],
+    people: { egon: 'og2:652,147>' }, m: 'idle ?:2 .2.6 !:2 .3 look .2 loop idle .3 cross .2.4 again',
+    egon: 'kneel write/clipboard .1.4 push .0.8 idle .0.6 say:1.2 stand *40 @724,147 l kneel reach .0.8 idle .0.6 write/clipboard .2 loop say:2 write/clipboard .2.4 again',
     after: {
-      r: { things: [{ k: 'backpack', floor: 'og2', x: 664, y: 143, depth: 143, dot: 0 }, { k: 'stickers', floor: 'og2', x: 690, y: 132, depth: 133, at: [[36, -20], [14, -33, 1.6], [22, -14, 2.4], [38, -9, 3.2]] }], m: 'cross .4 zzz:2.4 .3 lean .30', egon: 'show/ties .1 say:1.6 .0.6 say:1.6 .0.4 ?:2 scratch/- .1.4 loop show/ties say:2 .1.4 scratch/- .1.2 again' }
+      r: { things: [{ k: 'backpack', floor: 'og2', x: 664, y: 143, depth: 143, dot: 0 }, { k: 'stickers', floor: 'og2', x: 690, y: 132, depth: 133, at: [[36, -20], [14, -33, 1.6], [22, -14, 2.4], [38, -9, 3.2]] }], m: 'cross .4 zzz:2.4 .3 lean .30', egon: '*48 @724,147 l kneel show/ties .1 say:1.6 .0.6 say:1.6 .0.4 ?:2 scratch/- .1.4 loop show/ties say:2 .1.4 scratch/- .1.2 again' }
     }
   },
   // his chair stands beside Müller's, and he sits in it already, with coffee
@@ -281,21 +288,22 @@ export const ACTS_FAVOURS = worded({
       }
     }
   },
-  // the backpack open on the table, and Markus beside it in his coat
+  // the backpack open on the table, Markus beside it in his coat, and in his
+  // hand the pen from the last time
   bill_markus: {
-    view: DESK, things: [{ k: 'backpack', floor: 'og2', x: 668, y: 143, open: true, depth: 143 }], people: { markus: 'og2:650,138>' },
-    m: 'idle !:1.8 .2 ?:2 .3 cross .2 loop look .3 cross .2.4 again', markus: '+overcoat say:2 reach .1 look/box .1.4 ~thumbs:1.2 idle/- .1 loop reach .1 idle say:2 .1 again',
+    view: DESK, things: [{ ...ON_DESK, open: true }], people: { markus: 'og2:740,138<' },
+    m: 'idle !:1.8 .2 ?:2 .3 cross .2 loop look .3 cross .2.4 again', markus: '+overcoat say:2 reach .1 look/box .1.4 idle/- ~show/pen:2 .2.4 loop reach .1 idle say:2 .1 again',
     after: {
-      r: { shots: ['og2:470,110,1.95+3.6-7'], m: '~shrug say:1.4 .1 sad:2.4 .8 look .30', markus: '~thumbs say:1.2 reach .0.6 carry/box *64 @478,128 l phone/phone say:2.4 note:2 say:2.4 loop say:2.4 .1 again' },
+      r: { shots: ['og2:470,110,1.95+5.4-6'], m: '~shrug say:1.4 .1 sad:2.4 .8 look .30', markus: '~thumbs say:1.2 reach .0.6 carry/box *64 @478,128 l phone/phone say:2.4 note:2 say:2.4 loop say:2.4 .1 again' },
       r0: { m: 'look .3 zzz:3 .3 sleep .4 !:1.4 idle .2 zzz:3 sleep .30', markus: 'reach .1 ?:1.8 idle/- .0.8 ~shrug loop say:3 ~show:1.4 say:2.6 ~point:1.4 again' }
     }
   },
   // the hall falls silent as he comes, and Gabi polishes the bell
   bill_gabi: {
-    silent: true, view: { x: 424, z: 1.9 }, things: [{ k: 'pic', p: 'bell', floor: 'eg', x: 434, y: 120, depth: 143 }], extras: { a: 'clerk1@eg:344,146>', b: 'gossip2@eg:362,144<' },
-    m: '^72,4 l *22 >26,2 l ?:2 .2.6 >4,2 l .1 sweat:2.4 .3 loop look .3 idle .2.4 again', gabi: 'r wash .2.6 l wash .3 idle .0.6 say:2 .1 say:1.4 l wash .3 loop wash .4 say:1.4 .1 again',
+    silent: true, view: { x: 424, z: 1.9 }, things: [BELL], extras: { a: 'clerk1@eg:344,146>', b: 'gossip2@eg:362,144<' },
+    m: '^92,4 l *22 >62,2 l ?:2 .2.8 sweat:2.4 .3 loop look .3 idle .2.4 again', gabi: 'l wash .5.6 idle .0.6 say:2 .1 say:1.4 wash .3 loop wash .4 say:1.4 .1 again',
     a: 'say:1.6 .0.2 !:1.6 r cross .30', b: '.1.4 say:0.8 r ...:2.4 look .30',
-    after: { r: { things: [{ k: 'pic', p: 'bell', floor: 'eg', x: 434, y: 120, depth: 143 }, { k: 'palmtalk', floor: 'eg', x: 420, y: 90, depth: 900, late: 1.6, every: 1.6 }], view: { x: 390, z: 1.75 }, m: '~show say:1.6 .0.8 *30 @336,132 r .1.4 !:2 .1 sad:2.4 .30', gabi: 'l ~shrug .1 call say:2.6 .0.4 say:2.4 loop say:2.6 .0.6 again', a: '.5 say:1.6 .30', b: '.6.6 heart:2 .30' } }
+    after: { r: { things: [BELL, { k: 'palmtalk', floor: 'eg', x: 420, y: 90, depth: 900, late: 1.6, every: 1.6 }], view: { x: 390, z: 1.75 }, m: '~show say:1.6 .0.8 *40 @324,134 r .1.4 !:2 .1 sad:2.4 .30', gabi: 'l ~shrug .1 call say:2.6 .0.4 say:2.4 loop say:2.6 .0.6 again', a: '.5 say:1.6 .30', b: '.6.6 heart:2 .30' } }
   }
 });
 
@@ -322,7 +330,7 @@ Object.assign(ACTS_FAVOURS, worded({
   },
   // the scanner has to be tried out: the backpack, the cup, and then him
   bill_egon_2: {
-    view: { x: 700, z: 2.1 }, things: [{ k: 'backpack', floor: 'og2', x: 672, y: 143, depth: 143, dot: 2 }, { k: 'stickers', floor: 'og2', x: 690, y: 132, depth: 133, at: [[36, -20, 5.4]] }, writes('og2', 676, 112, 'UNKNOWN ITEM.', { late: 0.9, lasts: 2.2 }), writes('og2', 730, 90, 'UNKNOWN ITEM.', { late: 4, lasts: 2 }), writes('og2', 700, 74, 'FURNITURE, USED.', { late: 6.8, lasts: 5 })],
+    view: { x: 700, z: 1.95, y: 113 }, things: [{ k: 'backpack', floor: 'og2', x: 672, y: 143, depth: 143, dot: 2 }, { k: 'stickers', floor: 'og2', x: 690, y: 132, depth: 133, at: [[36, -20, 5.4]] }, writes('og2', 646, 116, 'UNKNOWN ITEM.', { late: 0.9, lasts: 2.2 }), writes('og2', 730, 90, 'UNKNOWN ITEM.', { late: 4, lasts: 2 }), writes('og2', 700, 90, 'FURNITURE, USED.', { late: 6.8, lasts: 5 })],
     people: { egon: 'og2:658,147>' }, m: 'idle ?:2 .3 look .2 !:1.6 .2.4 ...:2 .1 loop idle .3 cross .2.4 again',
     egon: 'crouch show/scanner .1.5 reach/- .0.6 idle .0.2 stand *46 @724,147 l show/scanner .1.4 reach/- .0.5 idle .0.2 *46 @706,147 l show/scanner .1.6 ?:1.8 look/scanner .1.4 loop show/scanner .1.6 look/scanner say:1.6 again',
     after: {
@@ -405,40 +413,46 @@ export const PEACE = {
   gabi_2: () => [['pose', 'show', 'mugs'], ['say', 1.4], ['pose', 'idle', 'mug'], ['say', 3], ['gest', 'show', 1.4, 'mug'], ['say', 3], ['pose', 'drink', 'mug'], ['wait', 1.2], ['pose', 'idle', 'mug'], ['loop'], ['say', 3.2], ['wait', 0.6], ['gest', 'show', 1.4, 'mug'], ['say', 2.6], ['again']]
 };
 /** What else belongs to a peace, whoever had the account: `owner` is what
- *  they do before they have no more to say, `look` whose figure they have. */
+ *  they do before they have no more to say, `look` whose figure they have,
+ *  `later` by how many seconds they, and what follows them out, go later. */
 const BESIDE = {
-  kevin_2: () => ({ silent: true, owner: '.2.4 idle/can .2 drink/can .1.4 idle/can .2.4 idle/-' }),
+  kevin_2: () => ({ silent: true, later: 7.9, owner: '.2.4 &them idle/can .2 drink/can .1.4 idle/can .2.4 idle/-' }),
   // and then the whole house stands in the yard
-  chantal_2: () => ({ owner: 'look .4 !:1.6 .1', shots: ['eg:640,112,1.6+7.6-7'], extras: { y1: 'clerk1@eg:586,140>', y2: 'gossip1@eg:612,150>', y3: 'hrclerk@eg:660,144<', y4: 'clerk2@eg:690,152<', y5: 'lady@eg:636,146<' }, y1: '.8 say:2 look .30', y2: '.8.6 ?:2 .1 ~shrug .30', y3: 'cross .9 say:1.6 .30', y4: '.10 look/phone .30', y5: '.8.4 zzz:1.6 cross .30' }),
+  chantal_2: () => ({ owner: '.2.4 &them .1.8 !:1.6 .1', shots: ['eg:640,112,1.6+7.6-7'], extras: { y1: 'clerk1@eg:586,140>', y2: 'gossip1@eg:612,150>', y3: 'hrclerk@eg:660,144<', y4: 'clerk2@eg:690,152<', y5: 'lady@eg:636,146<' }, y1: '.8 say:2 look .30', y2: '.8.6 ?:2 .1 ~shrug .30', y3: 'cross .9 say:1.6 .30', y4: '.10 look/phone .30', y5: '.8.4 zzz:1.6 cross .30' }),
   // the three of them with a cupboard, down, and up again
   egon_2: (look, out) => ({
-    alone: true, owner: `look .2.4 stand *44 @${out} hide`, shots: ['ug:410,110,1.8+5-8.4'], things: [{ k: 'cupboard', floor: 'ug', x: 440, y: 132, depth: 131, way: [[5, 470], [8.6, 372], [10.6, 372], [13.4, 440]] }],
+    alone: true, owner: `look .2.2 stand &them .1.6 *44 @${out} hide`, shots: ['ug:410,110,1.8+5-8.4'], things: [{ k: 'cupboard', floor: 'ug', x: 440, y: 132, depth: 131, way: [[5, 470], [8.6, 372], [10.6, 372], [13.4, 440]] }],
     extras: { t1: 'egon@ug:492,136< carry *27', t2: `${look}@ug:448,140< carry *27`, t3: 'mueller@ug:424,138< carry *27' }, t1: '.5 @394,136 l .1 ?:1.6 .0.4 r *25 @462,136 .30', t2: '.5 @350,140 r .1 scratch .1 carry *25 @418,140 .30', t3: '.5 @326,138 r .1.4 ~shrug .0.6 carry *25 @394,138 .30'
   }),
-  elster_2: () => ({ owner: '.2.6 write/pen .1.2 idle/pen .0.6 write/pen .1.4 ...:2 idle/pen .1.6 idle/-' }),
-  markus_2: () => ({ owner: '.4.6 write/pen .1.6 idle/-' }),
-  gabi_2: () => ({ owner: '.2 idle/mug .3 drink/mug .1.4 idle/mug zzz:2.4 .2.6 idle/-' })
+  elster_2: () => ({ later: 9.6, owner: '.2.4 &them .2.4 write/clipboard .1.2 idle/clipboard .0.6 write/clipboard .1.4 ...:2 idle/clipboard .1.6 idle/-' }),
+  markus_2: () => ({ later: 7.6, owner: '.2.4 &them .3.4 write/clipboard .1.6 idle/-' }),
+  gabi_2: () => ({ later: 9.9, owner: '.2.4 &them .0.8 idle/mug .3 drink/mug .1.4 idle/mug zzz:2.4 .2.6 idle/-' })
 };
-/** What is left of a bill once it has been settled: who had it goes, with
- *  whatever they had brought. */
+/** What is left of a bill once it has been settled: who had it turns to
+ *  whoever does it (`&them`, who `stands` there), and goes, with whatever they
+ *  had brought. `first` is the way over to them, for whoever is not there. */
 const SETTLED = {
-  bill_kevin: { kevin: `.2.4 ${goesOut}` }, bill_wichtig: { wichtig: '.2.4 stand idle/- look ... .1.6 *44 @560,136 hide' },
-  bill_egon: { things: [{ k: 'backpack', floor: 'og2', x: 664, y: 143, depth: 143 }], egon: `.2.4 stand idle/- ${goesOut}` }, bill_elster: { things: [], elster: `reach .0.6 carry/folder .1.8 ${goesOut}` }, bill_markus: { things: [{ k: 'backpack', floor: 'og2', x: 668, y: 143, depth: 143 }], markus: `.2.4 idle/- ${goesOut}` },
-  bill_chantal: { m: 'heart:2 .30', chantal: '.2.6 heart:2 ~cheer .1.6 say:2 .30', a: '.3 clap .3 idle .30', b: '.3.4 clap .3 idle .30', c: '.3.2 clap .3 idle .30' },
-  bill_gabi: { gabi: '.2.4 ... look .2 ~shrug .1.4 wash .30', a: '.2 @300,146 hide', b: '.2.2 @300,148 hide' },
-  bill_kevin_2: { things: [], kevin: `.2.4 ${goesOut}` }, bill_chantal_2: { things: [{ ...BOARD, way: [[0, 632], [4.6, 632], [8.4, 498]] }], chantal: `.2.4 ${goesOut}` },
-  bill_egon_2: { things: [{ k: 'backpack', floor: 'og2', x: 672, y: 143, depth: 143 }], egon: `.2.4 stand idle/- ${goesOut}` }, bill_wichtig_2: { wichtig: '.2.4 stand idle/- look ... .1.6 *44 @560,136 hide' },
-  bill_elster_2: { elster: `reach .0.6 idle/photo .1.8 ${goesOut}` },
-  bill_markus_2: { things: [CLOTH[0]], m: 'look .3 heart:2 .30', markus: '.2.4 look ... .1.8 ~shrug:1.4 .30', lady: '.3 ~shrug .1.4 l *40 @312,150 hide', a: '.3.4 l *40 @308,142 hide', b: '.3.2 l *40 @306,144 hide', c: '.3 l *40 @304,142 hide' },
-  bill_gabi_2: { things: [COUNTER_MIC], gabi: '.2.4 ... look .2 ~shrug .30', a: '.2 @300,146 hide' }
+  bill_kevin: { stands: [632, 138], kevin: `.2.2 ${goesOut}` }, bill_wichtig: { stands: [616, 141], first: '.1.2 stand idle/- *48 @640,141', wichtig: `.0.4 ${goesOut}` },
+  bill_egon: { stands: [622, 140], things: [{ k: 'backpack', floor: 'og2', x: 664, y: 143, depth: 143 }], first: '.0.4 stand idle/- *48 @650,141', egon: goesOut }, bill_elster: { stands: [634, 138], things: [], elster: `reach .0.6 carry/folder .1.4 &them .3.4 ...:2 .1.4 *44 @510,136 hide` },
+  bill_markus: { stands: [632, 140], things: [ON_DESK], first: '.0.4 idle/- *48 @660,140', markus: goesOut },
+  bill_chantal: { stands: [558, 132], view: { x: 618, z: 1.6 }, m: '*34 @532,148 r .0.6 heart:2 .30', chantal: '.2.4 &them .2 heart:2 ~cheer .1.6 say:2 .30', a: '.3 clap .3 idle .30', b: '.3.4 clap .3 idle .30', c: '.3.2 clap .3 idle .30' },
+  bill_gabi: { stands: [390, 146], m: 'l look .3 heart:2 .30', gabi: '.2.2 &them idle .2.4 ...:2 look .1.8 ~shrug .1.4 l wash .30', a: '.0.6 *34 @300,146 hide', b: '.0.8 *34 @300,148 hide' },
+  bill_kevin_2: { stands: [632, 138], things: [], kevin: `.2.2 ${goesOut}` }, bill_chantal_2: { stands: [554, 146], things: [{ ...BOARD, way: [[0, 632], [7.6, 632], [8.9, 590], [13.2, 400]] }], first: '.0.4 idle/- *40 @580,146', chantal: `.1.4 ${beaten} *44 @430,138 hide` },
+  bill_egon_2: { stands: [622, 140], things: [{ k: 'backpack', floor: 'og2', x: 672, y: 143, depth: 143 }], first: '.0.4 stand idle/- *48 @650,141', egon: goesOut }, bill_wichtig_2: { stands: [616, 141], first: '.1.2 stand idle/- *48 @640,141', wichtig: `.0.4 ${goesOut}` },
+  bill_elster_2: { stands: [634, 138], elster: `reach .0.6 idle/photo .1.4 &them .3.4 ...:2 .1.4 *44 @510,136 hide` },
+  // and Müller has his backpack again
+  bill_markus_2: { stands: [456, 134], things: [CLOTH[0], { ...CLOTH[1], lasts: 7.4 }], m: 'l look .5.4 heart:2 *34 @426,150 l reach .0.7 idle/rucksack .1 *30 @488,144 l .30', markus: '.2.2 &them idle .2.4 ...:2 look .1.8 ~shrug:1.4 .30', lady: '.3 ~shrug .1 l *40 @312,150 hide', a: '.3.2 l *40 @308,142 hide', b: '.3 l *40 @306,144 hide', c: '.2.8 l *40 @304,142 hide' },
+  bill_gabi_2: { stands: [394, 146], things: [COUNTER_MIC], m: '*34 @446,148 l look .3 heart:2 .30', gabi: '.2.2 &them idle .2.4 ...:2 look .1.8 ~shrug .30', a: '.0.6 *34 @300,146 hide' }
 };
 /** Where whoever goes along with Egon leaves the picture. */
-const OUT = { bill_chantal: '530,140', bill_markus_2: '478,128', bill_gabi: '500,138', bill_gabi_2: '500,138' };
+const OUT = { bill_chantal: '530,140', bill_chantal_2: '430,138', bill_markus_2: '478,128', bill_gabi: '500,138', bill_gabi_2: '500,138' };
 for (const [id, part] of Object.entries(SETTLED)) for (const peace of Object.keys(PEACE)) {
   const helper = peace.split('_')[0], who = id.split('_')[1];
   if (helper === who) continue;
-  const { owner, alone, things, ...beside } = BESIDE[peace]?.(who, OUT[id] ?? '560,136') ?? {};
-  (ACTS_FAVOURS[id].after ??= {})[peace] = { ...worded({ x: { ...part, ...beside, ...(owner ? { [who]: alone ? owner : `${owner} ${part[who]}` } : {}), ...(things ? { things: [...(part.things ?? ACTS_FAVOURS[id].things ?? []), ...things] } : {}) } }).x, enters: helper, peace };
+  const { owner, alone, things, later = 0, ...beside } = BESIDE[peace]?.(who, OUT[id] ?? '510,136') ?? {}, { stands, first = '', ...left } = part;
+  const own = `${first} ${owner ? (alone ? owner : `${owner} ${left[who]}`) : left[who]}`.replaceAll('&them', `&${helper}`);
+  if (later && left.things) left.things = left.things.map(th => (th.way ? { ...th, way: th.way.map(([t, x]) => [t && t + later, x]) } : th));
+  (ACTS_FAVOURS[id].after ??= {})[peace] = { ...worded({ x: { ...left, ...beside, [who]: own, ...(things ? { things: [...(left.things ?? ACTS_FAVOURS[id].things ?? []), ...things] } : {}) } }).x, enters: helper, peace, stands };
 }
 
 // ---------- into a scene that is open ----------

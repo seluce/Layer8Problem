@@ -6,7 +6,7 @@ import { t } from '../i18n/i18n.svelte.js';
 import { favourFaces } from './favour_view.js';
 import {
     PEOPLE, NAME_OF, idOf, GIVES, TAKES, RIVAL, RIVAL_COST, ACCOMPLICE, SCEPTICAL, CUPBOARD, CLOSING,
-    freshFavours, mergeFavours, bookAnswer, annoy, alongWith, hasHook, billStep, spend, canUse,
+    freshFavours, mergeFavours, OPEN_MAX, bookAnswer, annoy, alongWith, hasHook, billStep, spend, canUse,
     overnight, drawBill, cupboardOffer, goingOn
 } from './favours.js';
 
@@ -49,6 +49,12 @@ export const untilValue = (min) => (min >= CLOSING ? { k: 'favour.closing' } : {
  *  entry of goingOn(), or the face made of it. */
 export const effectLine = ({ kind, until, tickets }) => ({ k: `favour.on.${kind}`, v: { until: untilValue(until), n: tickets ?? '' } });
 // i18n-uses: favour.on.calm, favour.on.watch, favour.on.heat, favour.on.shut, favour.on.later
+/** One entry per colleague. Gabi's round moves everybody and annoys Dr. Wichtig
+ *  on top, and the answer Frau Elster cancels may have moved Markus already. */
+const perPerson = (moves) => [...moves.reduce((by, m) => {
+    const was = by.get(m.name);
+    return by.set(m.name, was ? { ...was, ...m, d: was.d + m.d, came: m.came ?? was.came } : m);
+}, new Map()).values()].filter(m => m.d || m.came);
 const prose = (id, path, v = null) => ({ ref: { p: 'favours', i: id, path }, ...(v ? { v } : {}) });
 
 export const favour = {
@@ -70,10 +76,13 @@ export const favour = {
         const now = this.state.reputation[name] ?? 0;
         const came = bookAnswer(f, id, delta, now, this.difficultyTier(), src);
         f.book = { ...f.book, [id]: { src, d: delta } };
+        // No mark on the card, nothing has come of it - but said, or somebody
+        // waits for a favour that the answer has earned and does not see why.
+        if (came === 'full') { this.log({ k: 'log.favour.full', v: { name: nameValue(id), n: OPEN_MAX[this.difficultyTier()] } }, 'text-slate-300'); return null; }
         if (came) this.log({ k: `log.favour.${came}`, v: { name: nameValue(id) } }, came === 'owes' ? 'text-yellow-400' : came === 'settled' ? 'text-emerald-400' : 'text-red-400');
         return came;
     },
-    // i18n-uses: log.favour.owes, log.favour.sore, log.favour.lost, log.favour.settled
+    // i18n-uses: log.favour.owes, log.favour.sore, log.favour.lost, log.favour.settled, log.favour.full
 
     /** Sympathy that no answer moved: Gabi's calls, a rival. */
     moveSympathy: function(id, v) {
@@ -84,7 +93,9 @@ export const favour = {
     /** A day of the day mode begins with what the last one left open. */
     favoursForDay: function() {
         const desk = mergeFavours(this.state.archive.desk);
-        this.state.favours = { ...overnight(desk), bill: desk.bill };
+        // A copy: settled, it would be settled in the archive too, and the day
+        // begun again began without it.
+        this.state.favours = { ...overnight(desk), bill: desk.bill ? { ...desk.bill } : null };
     },
     /** A week begins with a clean sheet; what was said last stays in the file. */
     favoursForWeek: function() {
@@ -141,6 +152,7 @@ export const favour = {
         if (s.terminal.mode !== 'idle' || s.activeEvent || s.isEmailOpen || s.pendingEnd || s.buttonsDisabled) return { k: 'favour.tip.busy' };
         if (id === 'kevin' && !s.tickets) return { k: 'favour.tip.noTickets' };
         if (id === 'chantal' && !s.al) return { k: 'favour.tip.noAggro' };
+        if (id === 'markus' && !s.favours.offer && !this.cupboard(() => 0).length) return { k: 'favour.tip.full' };
         return null;
     },
     /** Now, with nothing open: the five that hang at what they help with. */
@@ -210,17 +222,20 @@ export const favour = {
         const was = { tickets: s.tickets, al: s.al, cr: s.cr }, moves = [];
         if (id === 'kevin') s.tickets = Math.max(0, s.tickets - g.tickets);
         if (id === 'chantal') this.addStat('al', -g.a);
-        if (id === 'wichtig') f.calm = s.time + g.calm;
+        if (id === 'wichtig') Object.assign(f, { calm: s.time + g.calm, along: pal });
         if (id === 'gabi') {
             const others = PEOPLE.filter(p => p !== id), odd = hook ? others[Math.floor(Math.random() * others.length)] : null;
             for (const p of others) { const d = p === odd ? -hook.rep : g.rep; this.moveSympathy(p, d); moves.push({ id: p, name: NAMES(p), d }); }
             f.sore = [];
         }
         if (hook?.b) this.addStat('cr', hook.b);
-        if (hook?.tickets) f.later = { who: id, at: s.time + hook.after, tickets: hook.tickets };
+        // After closing time no ticket comes, this one no more than the others.
+        const back = hook?.tickets ? s.time + hook.after : 0;
+        if (back && back <= CLOSING) f.later = { who: id, at: back, tickets: hook.tickets };
         if (!pal) moves.push(this.vexRival(id));
 
-        this.showFavour(id, { turn, moves, was, text: this.favourText(id, turn), facts: this.factsOf(id) });
+        this.showFavour(id, { turn, moves, was, text: this.favourText(id, turn),
+                              facts: [...this.factsOf(id), ...(back > CLOSING ? [{ k: 'favour.fact.notToday' }] : [])] });
     },
 
     /**
@@ -248,7 +263,7 @@ export const favour = {
             result: {
                 favour: id, kind, pal: turn?.pal ?? null, text, more, facts,
                 title: title ?? prose(id, ['use', tell, 'title']),
-                m: 0, l: 0, a, b, tickets: s.tickets - was.tickets, moves,
+                m: 0, l: 0, a, b, tickets: s.tickets - was.tickets, moves: perPerson(moves),
                 action: end ? 'finishGame' : 'closeFavour',
                 buttonKey: end ? 'terminal.btn.gameOver' : 'terminal.btn.continue',
                 buttonColor: end ? 'bg-red-600 hover:bg-red-500' : 'bg-blue-600 hover:bg-blue-500'
@@ -268,10 +283,14 @@ export const favour = {
     },
 
     // --------------------------------------------------- Markus: one out of two
+    /** Two things he has not got and has room for. */
+    cupboard: function(rnd = Math.random) {
+        return cupboardOffer(this.state.inventory.map(i => i.id), rnd, id => this.hasRoomFor(id));
+    },
     openCupboard: function() {
         const s = this.state, f = s.favours;
         // Drawn once and saved, or a reload opens another cupboard.
-        f.offer ??= cupboardOffer(s.inventory.map(i => i.id));
+        f.offer ??= this.cupboard();
         this.saveDay();
         s.activeEvent = true;
         this.disableButtons(true);
@@ -295,10 +314,11 @@ export const favour = {
         if (!f.offer?.includes(item)) return;
         f.offer = null;
         const was = { tickets: s.tickets, al: s.al, cr: s.cr }, turn = this.beginFavour('markus'), moves = [];
-        this.grantItem(item, 'received');
+        // Full since the cupboard was opened: it stays with Markus.
+        const got = this.grantItem(item, 'received') !== false;
         if (turn.hook) this.addStat('al', turn.hook.a);
         if (!turn.pal) moves.push(this.vexRival('markus'));
-        this.showFavour('markus', { turn, moves, was, text: prose('markus', ['use', turn.tell, 'r']), facts: [{ k: 'favour.fact.got', v: { item: itemNameValue(item) } }] });
+        this.showFavour('markus', { turn, moves, was, text: prose('markus', ['use', turn.tell, 'r']), facts: [got ? { k: 'favour.fact.got', v: { item: itemNameValue(item) } } : { k: 'favour.tip.full' }] });
     },
 
     // --------------------------------------------- Egon: he has it with him
@@ -338,7 +358,7 @@ export const favour = {
         said.forEach((line, i) => this.log(line, i && turn.hook ? 'text-orange-400' : 'text-yellow-300', !i));
         if (!turn.pal) moves.push(this.vexRival('elster'));
         this.stageFavour?.('help', 'elster', { pal: turn.pal, tell: turn.tell, hook: !!turn.hook, cross: turn.pal ? null : RIVAL.elster });
-        s.terminal.result = { ...r, voided: true, more: said, moves: [...(r.moves ?? []), ...moves] };
+        s.terminal.result = { ...r, voided: true, more: said, moves: perPerson([...(r.moves ?? []), ...moves]) };
         this.playAudio('impact');
         this.updateUI();
         // What she says, over whatever of the result was still being read; the

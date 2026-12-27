@@ -33,7 +33,7 @@
  * a deviation means a number was touched while translating.
  */
 import { DB, ensure, loadCore, currentLanguage } from '../src/data.js';
-import { freshFavours, overnight, pressed } from '../src/engine/favours.js';
+import { freshFavours, inTheHouse, overnight, pressed } from '../src/engine/favours.js';
 import { favourBot } from './favour-bot.mjs';
 import { nextMood, housePool, pressure, TENSE_ON, TENSE_OFF, PULL_FROM } from '../src/engine/music_cues.js';
 
@@ -294,7 +294,7 @@ function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
     clampStats(s);
 
     // engine_events.storyGateOpen: the flag it needs, not the flag that ends it
-    const gateOpen = (ev) => (!ev.reqStory || s.flags.has(ev.reqStory)) && !(ev.blockStory && s.flags.has(ev.blockStory));
+    const gateOpen = (ev) => (!ev.hours || (s.time >= ev.hours[0] && s.time < ev.hours[1])) && (!ev.reqStory || s.flags.has(ev.reqStory)) && !(ev.blockStory && s.flags.has(ev.blockStory));
     const poolFor = (type) => DB[type].filter(ev =>
         !s.used.has(ev.id) && gateOpen(ev) && !ev.webOnly);
 
@@ -320,7 +320,7 @@ function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
 
         // A colleague gets in the way (engine_events.trigger, 10%)
         if (!ev && Math.random() < 0.10) {
-            const ok = DB.reputation.filter(e => !s.used.has(e.id) && encounterOpen(e, s));
+            const ok = inTheHouse(s.f, s.time, DB.reputation.filter(e => !s.used.has(e.id) && encounterOpen(e, s)));
             if (ok.length) {
                 const st = ok.filter(e => e.reqStory), ba = ok.filter(e => !e.reqStory);
                 ev = st.length && Math.random() < 0.30 ? rnd(st) : ba.length ? rnd(ba) : rnd(ok);
@@ -329,7 +329,7 @@ function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
         }
 
         if (!ev) {
-            const pool = poolFor(action);
+            const pool = action === 'calls' ? poolFor(action) : inTheHouse(s.f, s.time, poolFor(action));
             if (!pool.length) { s.time += 5; if (checkEnd(s)) break; continue; }
             const fu = pool.filter(e => e.reqStory);
             const base = pool.filter(e => !e.reqStory);

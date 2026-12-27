@@ -219,7 +219,7 @@ export const emails = [
 		sender: "Dr. Wichtig", 
 		senderId: "boss",
 		subj: "Vision 20XX - Ihre Ideen!",
-		body: "Liebes Team, ich hatte heute Nacht im Wellness-Retreat eine Vision. Wir müssen 'Agiler' werden. Ich möchte, dass jeder von Ihnen mir bis 12 Uhr ein 10-seitiges Konzept schickt, wie wir KI nutzen können, um Kaffee zu sparen. Denken Sie 'Out of the Box'! Go, Go, Go!",
+		body: "Liebes Team, ich hatte heute Nacht im Wellness-Retreat eine Vision. Wir müssen 'Agiler' werden. Ich möchte, dass jeder von Ihnen mir bis heute Abend ein 10-seitiges Konzept schickt, wie wir KI nutzen können, um Kaffee zu sparen. Denken Sie 'Out of the Box'! Go, Go, Go!",
 		opts: [
 			{ t: "Ehrlich antworten", r: "Du schreibst: 'Das ist Unsinn.' Der Chef merkt sich deinen Namen und war nicht begeistert.", m: 5, l: 0, a: 10, b: 20 },
 			{ t: "ChatGPT nutzen", r: "Du lässt eine KI das Bullshit-Konzept schreiben. Der Chef ist begeistert: 'Visionär!'", m: 5, l: 10, a: -5, b: -10 },
@@ -459,7 +459,7 @@ export const emails = [
 		sender: "Reinigungs-Team", 
 		senderId: "cleaning_team",
 		subj: "Kühlschrank Ebene 3 (DRINGEND)",
-		body: "Wir weigern uns, den Kühlschrank im 3. Stock zu öffnen. Da drin ist eine Tupperdose, die... atmet. Es wachsen bereits Pilze aus der Dichtung. Wer das bis 12 Uhr nicht entfernt, rufen wir den Kammerjäger (auf Kosten der Abteilung)!",
+		body: "Wir weigern uns, den Kühlschrank im 3. Stock zu öffnen. Da drin ist eine Tupperdose, die... atmet. Es wachsen bereits Pilze aus der Dichtung. Wenn das heute niemand entfernt, rufen wir den Kammerjäger (auf Kosten der Abteilung)!",
 		opts: [
 			{ t: "Mutig entsorgen", r: "Du öffnest die Dose. Der Gestank ist so bestialisch, dass du dich fast übergeben musst. Du bist für den Rest des Tages grün im Gesicht. Aber die Gefahr ist gebannt.", m: 5, l: -5, a: 20, b: 0 },
 			{ t: "Kühlschranktür versiegeln", r: "Du klebst die Tür einfach zu und schreibst 'DEFEKT' drauf. Problem für die Ewigkeit konserviert.", m: 5, l: 5, a: -5, b: 0 },
@@ -1130,8 +1130,8 @@ export const emails = [
         subj: "Gehaltsabrechnung KORREKTUR",
         body: "Durch einen Fehler haben wir Ihnen diesen Monat 5.000€ zu viel überwiesen. Bitte nicht ausgeben!",
         opts: [
-            { t: "Sofort zurücküberweisen", r: "Du überweist zurück, bevor die Versuchung ein eigenes Konto eröffnet. Die Buchhaltung bestätigt den Eingang ohne ein Wort des Dankes. Anstand gilt hier als Bringschuld.", m: 2, l: 0, a: -5, b: 5, nextEmail: "mail_salary_honest" },
-            { t: "Geld behalten & schweigen", r: "Du öffnest ein Reiseportal, konfigurierst zwei Wochen Strand und schließt den Tab wieder. Das Geld bleibt auf dem Konto liegen und starrt dich an. Ihr wisst beide, dass das nicht gutgeht.", m: 2, l: 0, a: 0, b: -20, nextEmail: "mail_salary_fraud" },
+            { t: "Sofort zurücküberweisen", r: "Du überweist zurück, bevor die Versuchung ein eigenes Konto eröffnet. Die Buchhaltung bestätigt den Eingang ohne ein Wort des Dankes. Anstand gilt hier als Bringschuld.", m: 2, l: 0, a: -5, b: -5, nextEmail: "mail_salary_honest" },
+            { t: "Geld behalten & schweigen", r: "Du öffnest ein Reiseportal, konfigurierst zwei Wochen Strand und schließt den Tab wieder. Das Geld bleibt auf dem Konto liegen und starrt dich an. Ihr wisst beide, dass das nicht gutgeht.", m: 2, l: 0, a: 0, b: 20, nextEmail: "mail_salary_fraud" },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1255,7 +1255,7 @@ export const emails = [
         subj: "DATABASE EMPTY",
         body: "Tabelle 'Customers' enthält 0 Einträge. Letztes Backup: 1999.",
         opts: [
-            { t: "Ich kündige.", r: "Du schreibst die kürzeste Mail deiner Laufbahn: zwei Wörter, kein Betreff. Das letzte Backup ist von 1999, die Kundendatenbank ist leer, und irgendwo im Haus erklärt gerade ein Azubi, dass da ja auch eine Sicherheitsabfrage stand.", m: 10, l: 0, a: 50, b: -20 },
+            { t: "Ich kündige.", r: "Du schreibst die kürzeste Mail deiner Laufbahn: zwei Wörter, kein Betreff. Das letzte Backup ist von 1999, die Kundendatenbank ist leer, und irgendwo im Haus erklärt gerade ein Azubi, dass da ja auch eine Sicherheitsabfrage stand.", m: 10, l: 0, a: 50, b: 0 },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1340,7 +1340,7 @@ export const emails = [
         body: "Lieber Mitarbeiter, alles Gute zum 50. Geburtstag! Holen Sie sich Ihren Gratis-Apfel in der Kantine ab!",
         opts: [
             { t: "Apfel holen", r: "Du holst dir den Apfel ab. Die Kantinenkraft gratuliert dir herzlich zum Fünfzigsten, und du bedankst dich brav, weil Widerspruch mehr kosten würde, als der Apfel wert ist.", m: 5, l: 5, a: -5, b: 0 },
-            { t: "Ich bin erst 28?!", r: "Du korrigierst höflich per Mail. Die Antwort kommt automatisch: Für Stammdatenänderungen sei ein Formular nötig. Du ahnst bereits, welches.", m: 2, l: 0, a: 10, b: 0, nextEmail: "mail_birthday_fix" },
+            { t: "Ich bin noch keine 50?!", r: "Du korrigierst höflich per Mail. Die Antwort kommt automatisch: Für Stammdatenänderungen sei ein Formular nötig. Du ahnst bereits, welches.", m: 2, l: 0, a: 10, b: 0, nextEmail: "mail_birthday_fix" },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1528,10 +1528,10 @@ export const emails = [
         sender: "Kantinen-Ausschuss",
         senderId: "canteen_committee",
         subj: "Schnitzel-Verbot?",
-        body: "Diskussion: Sollen wir den 'Schnitzel-Dienstag' durch den 'Tofu-Tornado-Tag' ersetzen?",
+        body: "Diskussion: Sollen wir den 'Schnitzel-Donnerstag' durch den 'Tofu-Tornado-Tag' ersetzen?",
         opts: [
-            { t: "Ja, Tofu ist super.", r: "Deine Zustimmung wird im Protokoll vermerkt. Am nächsten Schnitzel-Dienstag setzt sich demonstrativ niemand zu dir, und auf deiner Kaffeetasse steht plötzlich 'Verräter'. In Edding. Wasserfest.", m: 2, l: 0, a: 15, b: 0 },
-            { t: "'NIEMALS!' - für das Schnitzel kämpfen", r: "Du verfasst ein flammendes Plädoyer für den Schnitzel-Dienstag. Die IT schließt sich geschlossen an, der Betriebsrat ebenfalls. Selten hat dieses Haus so schnell eine Mehrheit gefunden.", m: 2, l: 0, a: -5, b: 0, nextEmail: "mail_vegan_schnitzel" },
+            { t: "Ja, Tofu ist super.", r: "Deine Zustimmung wird im Protokoll vermerkt. Am nächsten Schnitzel-Donnerstag setzt sich demonstrativ niemand zu dir, und auf deiner Kaffeetasse steht plötzlich 'Verräter'. In Edding. Wasserfest.", m: 2, l: 0, a: 15, b: 0 },
+            { t: "'NIEMALS!' - für das Schnitzel kämpfen", r: "Du verfasst ein flammendes Plädoyer für den Schnitzel-Donnerstag. Die IT schließt sich geschlossen an, der Betriebsrat ebenfalls. Selten hat dieses Haus so schnell eine Mehrheit gefunden.", m: 2, l: 0, a: -5, b: 0, nextEmail: "mail_vegan_schnitzel" },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1638,7 +1638,7 @@ export const emails = [
         subj: "Erbschaft aus Nigeria",
         body: "Ihr ferner Onkel ist gestorben. Er hinterlässt Ihnen eine Diamantenmine. Bitte überweisen Sie 500€ Gebühr.",
         opts: [
-            { t: "Seems legit - zahlen", r: "Fünfhundert Euro, überwiesen an einen Prinzen mit Diamantenmine. Die Bestätigungsmail kommt binnen Sekunden, die Diamanten nie. Immerhin hast du jetzt eine Anekdote, die du niemandem erzählen wirst.", m: 2, l: 0, a: 20, b: -20 },
+            { t: "Seems legit - zahlen", r: "Fünfhundert Euro, überwiesen an einen Prinzen mit Diamantenmine. Die Bestätigungsmail kommt binnen Sekunden, die Diamanten nie. Immerhin hast du jetzt eine Anekdote, die du niemandem erzählen wirst.", m: 2, l: 0, a: 20, b: 0 },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht. Du bist ja nicht blöd.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -2136,13 +2136,13 @@ export const emails = [
         {
             t: "'Selbstverständlich, jederzeit!'",
             m: 25, l: 5, a: 25, b: 0,
-            r: "Die fünf Minuten beginnen um 14 Uhr und enden als Projektskizze: Dr. Wichtig möchte 'die Digitalisierung nochmal ganz neu denken', und weil du so bereitwillig Zeit hattest, denkst du sie jetzt mit. Erste Arbeitsfassung: bis Freitag. Fünf Minuten sind in Chefzeit eine Währung mit sehr eigenem Wechselkurs."
+            r: "Die fünf Minuten beginnen pünktlich und enden als Projektskizze: Dr. Wichtig möchte 'die Digitalisierung nochmal ganz neu denken', und weil du so bereitwillig Zeit hattest, denkst du sie jetzt mit. Erste Arbeitsfassung: bis Freitag. Fünf Minuten sind in Chefzeit eine Währung mit sehr eigenem Wechselkurs."
         },
         {
             t: "Löschen & Ignorieren",
             ignoreEmail: true,
             m: 2, l: 5, a: 0, b: 15,
-            r: "Man ignoriert keine Zweizeiler vom CEO - Zweizeiler vom CEO sind keine Mails, sie sind Vorladungen in Zivilkleidung. Um 15:30 Uhr steht er persönlich an deinem Schreibtisch: 'Sie haben meine Mail sicher übersehen.' Das Wort 'sicher' trägt die gesamte Beweislast des Satzes."
+            r: "Man ignoriert keine Zweizeiler vom CEO - Zweizeiler vom CEO sind keine Mails, sie sind Vorladungen in Zivilkleidung. Irgendwann steht er persönlich an deinem Schreibtisch: 'Sie haben meine Mail sicher übersehen.' Das Wort 'sicher' trägt die gesamte Beweislast des Satzes."
         }
     ]
 },

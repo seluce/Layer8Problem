@@ -125,6 +125,8 @@ export const lifeTools = {
   waitFor: (cond, minutes, limit = 900) => { let by = Infinity; return [['do', () => { by = env.time + minutes; }], ['until', () => cond() || env.time > by, limit]]; },
   /** Where a guest is just now: floor, x and whether walking; null if unseen,
    *  or not in the house (whoever is outside counts as visible). */
+  // in the house, the lift and the stairs included, where nobody sees them
+  guestIn: id => { const o = guestFigure(id); return !!o && !!(o.round || o.on); },
   guestWhere: id => { const o = guestFigure(id); return o?.visible && (o.round || o.on) ? { floor: o.floor, x: o.x, walking: !!o.path.length } : null; },
   /** Whether somebody of the house is in the middle of their life's deed `name`. */
   doing: (id, name) => doingOf(id) === lifeKey(id, name),
@@ -373,13 +375,17 @@ const kept = id => (LIVES[id]?.rituals ?? []).some(r => r.keeps && LIFE.done[`${
  *  close (hooks.lifeKeeps, sim/everyday.js decide): Egon's errand to the far
  *  end of the basement took 8:04 to 8:13 and Blaschke's window with it. */
 export const lifeKeeps = id => LIFE.on && !LIFE.jumping && kept(id);
+/** Whether such a ritual is due or close at that minute of today (hooks.keptAt):
+ *  nobody calls them away for it, and they do not set out for the call. */
+export const keptAt = (id, minute) => LIFE.on && (LIVES[id]?.rituals ?? []).some(r => r.keeps && r.at && LIFE.done[`${id}:${r.name}`] === undefined
+  && inWindow([r.at[0] - KEEP_LEAD, r.at[1]], minute) && openNow(id, { ...r, at: null }) && keepsNow(r));
 /** The ritual that keeps them, begun the moment they are free and what it
  *  waits for is there - not on the next of tickLives' tries, two to five
  *  seconds on: the vendor sits on the bench for twenty, and a desk deed of
  *  the everyday took the moment once a parcel round had let Gabi go. */
 function keptNow(id, w) {
   const r = (LIVES[id]?.rituals ?? []).find(r => r.keeps && r.where !== 'og2' && LIFE.done[`${id}:${r.name}`] === undefined && openNow(id, r)
-    && (!r.when || r.when(lifeTools)) && !upstairs(r, w) && (!r.place || r.gathers || spotFree(r.place, id)));
+    && (!r.when || r.when(lifeTools)) && !upstairs(r, w) && (!r.place || r.gathers || spotFree(r.place, id, false)));
   return !!r && start(id, { ...r, ritual: true }, w);
 }
 const upstairs = (d, w) => w.own && !!d.place && PLACES[d.place]?.floor !== w.floor;
@@ -529,7 +535,7 @@ function ritualNow(id, r) {
   const d = { ...r, ritual: true };
   if (r.where === 'og2') return upToIt(id, d);
   const w = atLeisure(id);
-  return !!w && !upstairs(r, w) && (!r.place || r.gathers || spotFree(r.place, id)) && start(id, d, w);
+  return !!w && !upstairs(r, w) && (!r.place || r.gathers || spotFree(r.place, id, false)) && start(id, d, w);
 }
 
 // ---------- the guests' own ----------
@@ -698,7 +704,7 @@ function upToIt(id, d) {
   const c = CH[id], p = HOUSE[id];
   if (!c || !p || !atLeisure(id) || p.floor === 'og2' || !(c.off && !c.act && nextCall(id) - env.time > 12)) return false;
   if (walkersOnFloor() + EVERY.visits.length >= WALKERS_MOST || (elevBroken() && !STAIR_PEOPLE.has(id))) return false;
-  if (d.place && !spotFree(d.place, id)) return false;
+  if (d.place && !spotFree(d.place, id, !d.ritual)) return false;
   p.plan = [['hands', 'idle', null], ...goUp(p)];
   EVERY.visits.push({ id, a: [d.name, () => 1, d.place, () => stepsOf(id, d)], since: EVERY.clock });
   LIFE.done[`${id}:${d.name}`] = env.time;

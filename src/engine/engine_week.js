@@ -117,6 +117,11 @@ export const WEEK_CONTINGENTS = {
  *          fields: everything to write onto the fresh day
  *          report: before/after numbers for the night screen
  */
+/** The badges that hang on what lies in the backpack. It comes along through
+ *  the week, so each of them is earned again every morning. */
+const CARRIED_BADGES = ['ach_mentor', 'ach_ally', 'ach_keymaster', 'ach_rockstar', 'ach_closer', 'ach_cat_whisperer',
+                        'ach_lore', 'ach_wolf', 'ach_hacker', 'ach_rich', 'ach_hoarder', 'ach_macgyver'];
+
 export function computeNightCarry(prev, cfg, nightIndex) {
     const wear = WEEK_TUNING.wearPP * (nightIndex - 1);
     const rAl = Math.max(WEEK_TUNING.recoveryFloor, cfg.rAl - wear);
@@ -252,6 +257,7 @@ export const week = {
         this.state.al = cfg.startAl;
         this.state.excusesLeft = cfg.excuseStart;
         this.favoursForWeek?.();
+        this.startCurve?.();
 
         this.incrementStat('weeksStarted');
         this.incrementStat('weeksStarted_' + level);   // gives the archive bars a base
@@ -306,6 +312,7 @@ export const week = {
             mailsIgnored: s.emailsIgnored,
         });
 
+        const told = [...new Set([...(s.dawnTold ?? []), ...s.achievements])].filter(id => CARRIED_BADGES.includes(id));
         const nightIndex = w.dayIndex;              // night 1 follows Monday
         const carry = computeNightCarry(prev, WEEK_DIFFS[w.level], nightIndex);
         w.dayIndex++;
@@ -318,6 +325,10 @@ export const week = {
         this.pickBill?.();
         s.repAtStart = { ...s.reputation };
         s.blindRun = s.blindStats && s.blindTickets;
+        s.dawnScenes = s.usedIDs.size;
+        s.dawnItems = s.inventory.map(i => i.id);
+        s.dawnTold = told;
+        this.startCurve?.();
 
         return carry.report;
     },
@@ -437,6 +448,7 @@ export const week = {
         // Set before anything can fail: the walk to the meeting room happens
         // once, whatever the room turns out to contain.
         if (this.state.meetingDone) return;
+        if (this.state.pendingEnd) { this.finishGame(); return; }      // lost meanwhile, as at lunch
         this.state.meetingDone = true;
 
         try { await ensure('meetings'); }
@@ -538,9 +550,10 @@ export const week = {
         return { k: 'week.night.plain', v: { rest } };
     },
 
-    queueNightEnd: function() {
+    /** What tonight would leave of the figures as they stand. */
+    nightPreview: function() {
         const s = this.state;
-        const preview = computeNightCarry({
+        return computeNightCarry({
             tickets: s.tickets, fl: s.fl, al: s.al, cr: s.cr,
             excusesLeft: s.excusesLeft,
             inventory: s.inventory, usedIDs: s.usedIDs, usedEmails: s.usedEmails,
@@ -549,6 +562,19 @@ export const week = {
             chefWarningReceived: s.chefWarningReceived,
             lastMoodId: s.lastMoodId,
         }, WEEK_DIFFS[s.week.level], s.week.dayIndex);
+    },
+    /** An item was used on the day's last result: the night that is queued
+     *  behind it is worked out anew, with the line about it already drawn. */
+    refreshNightEnd: function() {
+        const end = this.state.pendingEnd;
+        if (!end?.isNight) return;
+        end.night = { ...this.nightPreview().report, sleep: end.night.sleep };
+        end.lead = this.nightLead(5 - this.state.week.dayIndex, end.night);
+    },
+
+    queueNightEnd: function() {
+        const s = this.state;
+        const preview = this.nightPreview();
 
         const remaining = 5 - s.week.dayIndex;
 
@@ -889,6 +915,7 @@ export const week = {
                 savedAt: Date.now(),
             };
             localStorage.setItem(KEYS.weekState, JSON.stringify(payload));
+            this.storeArchive?.();
             this.syncRun();
         } catch (e) {
             // Storage full or private mode: the week carries on unsaved.

@@ -1,11 +1,11 @@
 import { rng } from '../core/util.js';
 import { tx } from '../core/text.js';
 import { WW } from '../sim/world.js';
-import { PLACES, CANTEEN_SEATS, MEETING_SEATS } from '../sim/places.js';
+import { PLACES, CANTEEN_SEATS, MEETING_SEATS, STREET_Y, Y_TOP, worldY } from '../sim/places.js';
 import { knows, told } from '../sim/known.js';
 import { GALA } from '../sim/gala.js';
 import { TIME_CLOCK } from '../sim/arrival.js';
-import { INK, hexRgb } from './sprites.js';
+import { INK, hexRgb, mix } from './sprites.js';
 import { BAYER, G, PANES, R, box, bx, cityOf, clouds, skyOf, text3 } from './rooms.js';
 import { PATIO, netCabinet, patioFrame, patioPane, patioView, addingMachine, alarmPad, antenna, aquarium, ashtray, bench, bin, bookshelf, buckets, cabinet, ceiling, coolingDials, coolingUnit, counterBack, cutWall, kitchenBehind, fireExtinguisher, flipchart, floorStrip, folderShelf, fuseBox, goldFrame, hazard, hoistDoor, hvac, kanban, ladderStatic, snackMachine, layerPlate, liftFrame, logoWall, neon, outerWall, pegboard, pillar, pinboard, plantAt, portrait, poster, rackStatic, railing, roomDoor, screenTV, sheeting, slab, stairDoor, stickyNote, streetLamp, wainscot, wall, wallClock, wcDoor, windowAt, timeClock } from './furniture.js';
 import { paintGala } from './gala.js';
@@ -30,9 +30,15 @@ export const ROOF = { hvac: [110, 186], mast: 760 };
 export const RENO = { snack: 839, ladder: 866 };
 
 // a wall that is open air: the sky of the hour and the city behind it
-export function skyWall(x0, x1, ph, top = 18, bottom = G.base) {
+export function skyWall(x0, x1, ph, top = 18, bottom = G.base, part = null) {
   const sky = skyOf(ph), h = bottom - top;
-  for (let y = 0; y < h; y++) {
+  // on the roof it is a strip of the sky beside the house (art/building.js),
+  // blended as that one is, or its edges show
+  if (part) for (let y = 0; y < h; y++) {
+    const f = part(top + y) * (sky.length - 1), i = Math.min(Math.floor(f), sky.length - 2);
+    R(x0, top + y, x1 - x0, 1, mix(sky[i], sky[i + 1], Math.round((f - i) * 64) / 64));
+  }
+  else for (let y = 0; y < h; y++) {
     const f = y / h * (sky.length - 1), i = Math.floor(f), fr = f - i;
     for (let x = x0; x < x1; x++) R(x, top + y, 1, 1, sky[(fr * 4 > BAYER[y & 1][x & 1] + 0.5) ? Math.min(i + 1, sky.length - 1) : i]);
   }
@@ -60,7 +66,7 @@ export function shell(rooms, kinds = {}) {
 export const STOREYS = {
   roof: {
     paint(ph) {
-      skyWall(0, WW, ph);
+      skyWall(0, WW, ph, 18, G.base, y => (worldY('roof', y) - Y_TOP) / (STREET_Y - Y_TOP));
       floorStrip([fspan(0, 300, 'gravel', '#8a8478', '#7d776b'), fspan(300, 600, 'wood', '#8a6a46', '#7a5a3a'), fspan(600, WW, 'gravel', '#8a8478', '#7d776b')], 11);
       R(0, 108, WW, 4, '#9aa0a8'); R(0, 108, WW, 1, '#b5bcc4');
       // the lift's machine room and the stair housing stand on the roof
@@ -89,7 +95,7 @@ export const STOREYS = {
       bench(40, 44); plantAt(14);
       liftFrame(); stairDoor(); layerPlate(447, 7); portrait(P.og5Portrait.x - 8, 64);
       poster(400, 56, 40, 12, '#28365a', [tx('sign.vision')], '#f6d98a'); plantAt(494);
-      bookshelf(540, 50, 70, 8); aquarium(P.ceoAquarium.x - 20); goldFrame(650, 60, 24, 18, '#f4f4ef'); R(655, 66, 14, 1, INK); R(655, 70, 10, 1, INK);
+      bookshelf(540, 50, 70, 8); aquarium(P.ceoAquarium.x - 20); goldFrame(676, 60, 24, 18, '#f4f4ef'); R(681, 66, 14, 1, INK); R(681, 70, 10, 1, INK);
       box(612, 104, 14, 17, '#4a2a16'); R(613, 105, 12, 3, '#c9a227'); R(616, 96, 6, 8, '#3b82c4'); R(617, 97, 2, 2, '#2f9e5b');
       R(822, 136, 50, 1, '#3f9a63'); R(P.ceoGolf.x + 8, 118, 1, 18, INK); R(P.ceoGolf.x + 9, 118, 6, 4, '#d94141'); R(P.ceoGolf.x + 7, 136, 3, 1, INK); hoistDoor();
     },
@@ -109,7 +115,7 @@ export const STOREYS = {
       poster(48, 62, 72, 12, '#f4f4ef', [tx('sign.family')], '#c0392b');
       flipchart(208); pinboard(254, 64, 9);
       liftFrame(); stairDoor(); layerPlate(447, 6); goldFrame(374, 62, 22, 26, '#f4f4ef'); R(380, 66, 10, 10, '#efc4a0'); R(379, 76, 12, 9, '#3b82c4');
-      text3(bx, tx('sign.employee'), 360, 90, '#5c6474'); plantAt(P.og4Plant.x - 6); bench(404, 26);
+      text3(bx, tx('sign.employee'), 360, 90, '#5c6474'); plantAt(P.og4Plant.x - 6); bench(394, 26);
       box(560, 54, 82, 44, '#f4f4ef'); R(561, 55, 80, 2, '#c9d2da'); R(598, 50, 6, 4, '#5c6474'); flipchart(664);
       kanban(P.torbenBoard.x - 26, 60); poster(812, 58, 44, 12, '#2f9e5b', [tx('sign.fail_fast')], '#eafff1'); plantAt(872); R(730, 118, 34, 3, '#6b9a8a');
     },
@@ -119,7 +125,7 @@ export const STOREYS = {
       { k: 'table', x: P.councilTable.x - 16, y: P.councilTable.y, w: 32, on: [[6, '#f4f4ef'], [20, '#7a3b2a']] },
       { k: 'chair', x: 636, y: P.trainingSeats.y, dir: -1 }, { k: 'chair', x: 660, y: P.trainingSeats.y, dir: -1 }, { k: 'chair', x: 684, y: P.trainingSeats.y, dir: -1 },
       { k: 'chair', x: 648, y: P.trainingSeats.y + 10, dir: -1 }, { k: 'chair', x: 672, y: P.trainingSeats.y + 10, dir: -1 },
-      { k: 'standdesk', x: P.torbenDesk.x - 6, y: P.torbenDesk.y }, { k: 'beanbag', x: P.torbenBeanbag.x - 10, y: P.torbenBeanbag.y, col: '#f2a23a' }
+      { k: 'standdesk', x: P.torbenDesk.x + 3, y: P.torbenDesk.y, seat: P.torbenDesk.x }, { k: 'beanbag', x: P.torbenBeanbag.x - 10, y: P.torbenBeanbag.y, col: '#f2a23a' }
     ],
     lamps: [[72, 'hr'], [252, 'works_council'], [412, 'corridor'], [592, 'training'], [772, 'torben'], [832, 'torben']]
   },
@@ -203,7 +209,7 @@ export const STOREYS = {
       // the alarm code, the one the events keep (GLOSSAR: 4711), on a note beside the panel
       alarmPad(495, 76); if (knows('alarm')) stickyNote(492, 63, ['4711']);
       timeClock(TIME_CLOCK.x, TIME_CLOCK.y);
-      wcDoor(P.galaToilet.x - 8); logoWall(380, 58); if (!gala) { plantAt(500); bench(486, 22); }
+      wcDoor(P.galaToilet.x - 8); logoWall(380, 58); if (!gala) { plantAt(506); bench(484, 18); }
       text3(bx, tx('sign.welcome'), 384, 76, '#7d848f');
       // the car park: pillars under the building, the street behind
       R(520, 104, 380, 8, '#7d838b'); R(520, 104, 380, 1, '#9aa0a8');
@@ -232,9 +238,9 @@ export const STOREYS = {
       shell(rooms, { workshop: 'basement', corridor: 'basement', server: 'office', archive: 'basement' });
       floorStrip([fspan(0, 300, 'concrete', '#8a8578'), fspan(300, 520, 'concrete', '#8d939b'), fspan(520, 760, 'raised', '#b9c0c7', '#a9b0b7'), fspan(760, WW, 'concrete', '#8a8270')], 10);
       outerWall(0, -1); R(WW - 7, G.ceil, 7, G.base - G.ceil, '#9a9f96');
-      pegboard(24, 92); box(22, 96, 100, 25, '#8a6a46'); R(23, 97, 98, 3, '#a8825a'); R(40, 92, 14, 4, '#c0392b'); R(70, 90, 10, 6, '#5c6474');
-      box(140, 92, 8, 6, '#3b4250'); R(141, 93, 3, 3, '#9aa3ad'); R(146, 88, 1, 4, '#5c6474');
-      folderShelf(196, 46, 70, 9); hazard(8, 296, 106); R(250, 104, 18, 17, '#5c6474'); R(252, 100, 14, 4, '#9aa3ad');
+      hazard(8, 296, 106); pegboard(24, 92); box(22, 96, 100, 25, '#8a6a46'); R(23, 97, 98, 3, '#a8825a'); R(40, 92, 14, 4, '#c0392b'); R(70, 90, 10, 6, '#5c6474');
+      box(112, 90, 8, 6, '#3b4250'); R(113, 91, 3, 3, '#9aa3ad'); R(118, 86, 1, 4, '#5c6474');
+      folderShelf(196, 46, 70, 9); R(250, 104, 18, 17, '#5c6474'); R(252, 100, 14, 4, '#9aa3ad');
       liftFrame(); stairDoor(); layerPlate(447, 1); fuseBox(P.fuseBox.x - 11); fireExtinguisher(435); bin(366);
       // the card reader outside the server room's door, where one badges in
       box(502, 92, 6, 8, '#3b4250'); R(504, 94, 2, 1, '#2f9e5b');
@@ -248,7 +254,7 @@ export const STOREYS = {
       folderShelf(770, 40, 52, 12); folderShelf(812, 36, 52, 14); ladderStatic(856); R(862, 106, 20, 15, '#a08a62'); R(864, 102, 16, 4, '#8a7350');
     },
     items: [
-      { k: 'chair', x: P.egonSeat.x, y: P.egonSeat.y - 0.5, dir: -1 }
+      { k: 'chair', x: P.egonSeat.x, y: P.egonSeat.y - 0.5 }
     ],
     lamps: [[92, 'workshop'], [242, 'workshop'], [412, 'corridor'], [592, 'server'], [712, 'server'], [822, 'archive']]
   }

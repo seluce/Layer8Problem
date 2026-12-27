@@ -103,10 +103,11 @@ export const MARKS_SERVER = {
   // the lock struck with the hammer, 'Der Griff hängt schief', till the
   // security firm's man has photographed it and the cylinder is replaced
   path_door_hammer: { thing: 'doorDent', at: 'serverDoor', dx: -18, fate: { srv_door_stuck_2a: { 0: 'evening', 1: 'evening', 2: 'evening' } } },
-  // a cool pack on the shoulder that hit the door, for the day
-  path_door_force: { who: 'mueller', carries: 'coolpack', fate: { srv_door_stuck_2c: { 0: 'evening', 1: 'evening', 2: 'evening' } } },
+  // a cool pack on the shoulder that hit the door, for the day (once that
+  // scene has closed: he runs at the door without one)
+  path_door_force: { closed: true, who: 'mueller', carries: 'coolpack', fate: { srv_door_stuck_2c: { 0: 'evening', 1: 'evening', 2: 'evening' } } },
   // and on the arm that cranked fifty drives
-  path_hdd_kurbel: { who: 'mueller', carries: 'coolpack', fate: { srv_hdd_destroy_2a: { 0: 'evening', 1: 'evening' } } },
+  path_hdd_kurbel: { closed: true, who: 'mueller', carries: 'coolpack', fate: { srv_hdd_destroy_2a: { 0: 'evening', 1: 'evening' } } },
   // Chantal's ring light set up in the open-plan office, where she films
   // instead (srv_reel_2b): in her hand it would vanish whenever she sits
   path_reel_dsgvo: { thing: 'ringLight', at: 'openSeat2', dx: 50 },

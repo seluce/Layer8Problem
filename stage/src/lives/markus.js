@@ -63,7 +63,7 @@ export default {
     // Tuesday, the printer-leasing man Gabi sent up (rep_gabi_filler_good_1,
     // answer 1, his sign `to_sales` in lives/guests.js): up out of his chair
     // at him, pitching back while the other pitches, until the man gives up
-    { name: 'vendor', at: [812, 876], days: [TUE], place: 'markusSeat', keeps: t => !!t.guestWhere('vendor'), open: { given: ['rep_gabi_filler_good_1', 1, 'Markus'] }, when: t => t.guestNear('vendor', 'markusSeat', 50),
+    { name: 'vendor', at: [812, 876], days: [TUE], place: 'markusSeat', keeps: t => t.guestIn('vendor'), open: { given: ['rep_gabi_filler_good_1', 1, 'Markus'] }, when: t => t.guestNear('vendor', 'markusSeat', 50),
       steps: t => [['home'], ['stand'], ['face', 1], ['hands', 'point', null], ['wait', 1.2], t.cue('pitchBack'), ['emote', 'money'], ['wait', 1.4], ['hands', 'show', 'watch'], ['wait', 1.4],
         ['hands', 'point', null], ['wait', 1.2], ...t.waitFor(() => t.cued('vendorGives') || !t.guestNear('vendor', 'markusSeat', 60), 3), ['emote', '!'], ['hands', 'phoneup', 'phone'], ['wait', t.spell(1.6, 2.4)],
         t.uncue('pitchBack'), t.uncue('vendorGives'), ['home']] },

@@ -79,6 +79,7 @@ check('a new week has none of them up', () => { gameStage.startDay({ dayIndex: 1
 for (const [k, l] of TELLERS) check(`${k} hangs there once ${l.id} has told it, and not before`, () => {
   // one answer may put up two notes: the one on the blue dial and the one on the red
   const up = TELLERS.filter(([, o]) => o.id === l.id && o.answer === l.answer).map(([n]) => n).sort();
+  const late = Math.max(0, ...TELLERS.filter(([, o]) => o.id === l.id).map(([, o]) => o.late ?? 0));
   gameStage.startDay({ dayIndex: 2 }); run(0.5); const key = env.bgKey;
   const e = events.get(l.id);
   gameStage.event('open', l.id, { pool: e.pool, char: e.e.char });
@@ -89,6 +90,8 @@ for (const [k, l] of TELLERS) check(`${k} hangs there once ${l.id} has told it, 
     gameStage.startDay({ dayIndex: 2 }); gameStage.event('open', l.id, { pool: e.pool, char: e.e.char });
     gameStage.event('answer', l.id, { index: l.answer, m: 5 });
   }
+  // what somebody puts up in the scene hangs once their hand has been there
+  if (late) { assert.deepEqual(hanging(), [], 'before anybody has put it up'); run(late + 0.2); }
   assert.deepEqual(hanging(), up);
   // the walls are kept as one picture: it has to be painted anew
   run(0.2); assert.notEqual(env.bgKey, key); assert.ok(env.bgKey.endsWith(knownKey()));

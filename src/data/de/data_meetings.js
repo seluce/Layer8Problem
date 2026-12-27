@@ -706,7 +706,7 @@ export const meetings = [
 		startNodeGala: "root_gala",
 		nodes: {
 			root: {
-				text: "Sabine aus der Personalabteilung hat einen Beamer, eine Tortengrafik und ein Anliegen. 'Die Befragung ist ausgewertet!' Auf der Folie steht die Zufriedenheit je Abteilung. Die IT ist der kleinste Tortenstück, und es ist grau, während alle anderen bunt sind.",
+				text: "Sabine aus der Personalabteilung hat einen Beamer, eine Tortengrafik und ein Anliegen. 'Die Befragung ist ausgewertet!' Auf der Folie steht die Zufriedenheit je Abteilung. Die IT ist das kleinste Tortenstück, und es ist grau, während alle anderen bunt sind.",
 				opts: [
 					{ t: "Fragen, wie viele aus der IT teilgenommen haben", next: "beteiligung" },
 					{ t: "Das graue Stück erst mal wirken lassen", next: "grau" }

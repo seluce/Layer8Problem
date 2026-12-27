@@ -275,6 +275,7 @@ function linesOn() {
   for (const flag of Object.keys(MARK_LINES)) {
     if (!markOn(flag)) continue;
     const spec = MARK_LINES[flag], live = !!MARKS.live[flag];
+    if (spec.closed && CHAIN[flag]?.by.some(([id]) => id === MARKS.scene)) continue;
     const form = !live && spec.who && spec.later ? laterForm(spec) : spec;
     const m = { flag, live, age: live ? 0 : age(flag), keeps: !!spec.keeps, followed: followed(flag), how: howOf(flag), ...form };
     all.push(m);

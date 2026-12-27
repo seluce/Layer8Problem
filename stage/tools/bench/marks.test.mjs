@@ -20,6 +20,7 @@ const { CH } = await import('../../src/sim/state.js');
 const { GIVEN, setDay, setFlags, setGiven } = await import('../../src/week/calendar.js');
 const { freshen, freshState } = await import('../../src/core/fresh.js');
 const { PLACES } = await import('../../src/sim/places.js');
+const { GALA } = await import('../../src/sim/gala.js');
 const { HOUSE, EXTRA_IDS } = await import('../../src/sim/offstage.js');
 const { WALKONS } = await import('../../src/sim/walkons.js');
 const { MARK_LINES, MARK_POOLS, MARK_SCENES, MARK_DAYS } = await import('../../src/traces/lines/index.js');
@@ -27,7 +28,7 @@ const { CHAIN } = await import('../../src/traces/chain.js');
 const MK = await import('../../src/traces/marks.js');
 const { stepMarks } = await import('../../src/sim/marked.js');
 const { THINGS } = await import('../../src/art/things.js');
-const { WEARS, TONES, PIECES: GONE_PIECES, gonePieces, markItems, marks_draw, shownThings, spotsOf, morningLook, MORNING_LOOK } = await import('../../src/render/marks.js');
+const { NOT_AT_GALA, WEARS, TONES, PIECES: GONE_PIECES, gonePieces, markItems, marks_draw, shownThings, spotsOf, morningLook, MORNING_LOOK } = await import('../../src/render/marks.js');
 const { anchorOf } = MK;
 const { director } = await import('../../src/render/camera.js');
 const { env, S } = await import('../../src/sim/state.js');
@@ -85,7 +86,7 @@ check('no line for a flag a hand-made trace already plays or draws', () => {
   assert.ok(own.has('path_overheat_co2'));
   assert.deepEqual(FLAGS.filter(f => own.has(f)), []);
 });
-const KEYS = new Set(['thing', 'at', 'rack', 'dx', 'who', 'wears', 'carries', 'waits', 'lurks', 'keeps', 'days', 'later', 'after', 'from', 'until', 'also', 'fate']);
+const KEYS = new Set(['thing', 'at', 'rack', 'dx', 'who', 'wears', 'carries', 'waits', 'lurks', 'keeps', 'days', 'later', 'after', 'from', 'until', 'also', 'closed', 'fate']);
 const { LURK } = await import('../../src/week/week.js');
 const { ROUNDS } = await import('../../src/sim/guests.js');
 const { placeNamed } = await import('../../src/sim/places.js');
@@ -742,7 +743,9 @@ check('what a script\'s thing replaces is a line its scene follows from or its a
   for (const [id, a] of Object.entries(SCRIPTS)) for (const r of new Set(played(a))) {
     if (pieces.has(r)) continue;
     flags.add(r);
-    if (!MARK_LINES[r]?.thing) bad.push(`${id}: ${r} is no line and no piece`);
+    // what the scene's own opening stands there with (lines/scenes.js) is its own to take over
+    if (MARK_SCENES[r]?.thing) { if (r !== id) bad.push(`${id}: ${r} is another scene's`); continue; }
+    if (!MARK_LINES[r]?.thing && !MARK_LINES[r]?.who) bad.push(`${id}: ${r} is no line and no piece`);
     else if (!CHAIN[r].then.includes(id) && !setsIt(id, a, r)) bad.push(`${id}: ${r} does not lead there`);
   }
   assert.ok(flags.size >= 5, `${[...flags]}`);
@@ -1017,6 +1020,16 @@ check('every mess the evening leaves in the hall stands, however many, and the o
     assert.ok(!r.includes('_h1'), 'the older line where the room is full');
   } finally { delete MARK_LINES._h1; reset(); }
 }));
+check('what stands in the way of the evening\'s set is cleared for it, and back the next morning', () => withSpare(() => {
+  assert.deepEqual([...NOT_AT_GALA].filter(t => !THINGS[t]), [], 'no thing of that name');
+  for (const f of ['digger', 'milk', 'parcelTower', 'muellerCarTwo']) {
+    const l = MARK_DAYS[f]; assert.ok(NOT_AT_GALA.has(l.thing), `${f}: ${l.thing}`);
+    reset(); setDay(4); MK.MARKS.today[f] = 600; const by = shownThings().some(m => m.thing === l.thing);
+    GALA.on = true; const at = shownThings().some(m => m.thing === l.thing); GALA.on = false;
+    assert.deepEqual([by, at], [true, false], f);
+  }
+  reset();
+}));
 // and clear of the evening's own furniture (art/gala.js): the tap and its
 // glasses on the counter, the buffet, the bowl for management, the reception.
 // The chocolate runs down the buffet's cloth, and that is all that may touch
@@ -1066,7 +1079,13 @@ check('what its own scene plays stands there once that has closed, the rest from
     const from = !!MARK_DAYS[f].from;
     if (String([open, closed, next]) !== String([!MARK_DAYS[f].closed && !from, !from, !from])) bad.push(`${f}: ${[open, closed, next]}`);
   }
-  reset(); assert.ok(Object.values(MARK_DAYS).filter(l => l.closed).length > 5); assert.deepEqual(bad, []);
+  // a flag's line says so the same way: the cool pack after the shoulder has hit the door
+  const own = FLAGS.filter(f => MARK_LINES[f].closed);
+  for (const f of own) {
+    const [id, k] = CHAIN[f].by[0], on = () => MK.marksOn().some(m => m.flag === f);
+    reset(); MK.markOpen(id); MK.markAnswer(id, asInfo(k)); const open = on(); MK.markClose(id); if (open || !on()) bad.push(`${f}: ${[open, on()]}`);
+  }
+  reset(); assert.ok(own.length && Object.values(MARK_DAYS).filter(l => l.closed).length > 5); assert.deepEqual(bad, []);
 });
 check('another answer of the same event leaves it neither today nor tomorrow', () => {
   const f = LONG.find(q => MARK_DAYS[q].by.length === 1 && MARK_DAYS[q].by[0][1] !== '*'), [id, k] = keyOf(MARK_DAYS[f]), other = answers(EVENTS[id]).find(q => q !== k);

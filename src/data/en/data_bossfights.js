@@ -26,7 +26,7 @@
 // Office (§3c) - "aus der Zentrale" is head office here and in srv_nach_anruf,
 // which continues the same thread through path_boss_anruf_geprueft.
 //
-// Taken from the contract: Doppelboden -> raised floor, Chefbüro -> the
+// Taken from the contract: Lüftungsschacht -> ventilation shaft, Chefbüro -> the
 // boss's office, Teeküche -> kitchenette, Ostflügel -> the East Wing,
 // Brandschutztür -> fire door, Berufsgenossenschaft -> workplace safety board,
 // TÜV kept, Panzertape -> duct tape, Kabelbinder -> cable ties, Beamer ->
@@ -163,13 +163,13 @@ export const bossfights = [
 	{
 		id: "boss_ups_battery",
 		title: "The Battery Is Swelling Up",
-		text: "The standby power battery has swollen up like a balloon and is hissing quietly. What is about to come out of it will run through the raised floor into the storey below. Below is the boss's office.",
+		text: "The standby power battery has swollen up like a balloon and is hissing quietly. What is about to come out of it will rise up the ventilation shaft to the fifth floor. On the fifth floor is the boss's office.",
 		timer: 10,
 		opts: [
 			{ t: "Throw it out of the window", m: 5, l: 10, a: 20, b: 20, r: "You threw the 20kg thing through the closed window. It explodes in the car park. Better there than here." },
 			{ t: "Seal it MacGyver-style with duct tape", req: "tape", m: 10, l: 0, a: 0, b: -10, r: "You wind a whole roll of duct tape round it. It holds the pressure... only just. Time bomb defused (for today)." }
 		],
-		fail: { rep: { "Dr. Wichtig": -20 }, m: 240, l: -30, a: 40, b: 80, r: "The battery gives way. What comes out eats through the raised floor and drips a storey lower onto a desk that nobody happens to be sitting at. The smell lasts three weeks." }
+		fail: { rep: { "Dr. Wichtig": -20 }, m: 240, l: -30, a: 40, b: 80, r: "The battery gives way. The acid stays down here, the fumes do not. They rise up the shaft and settle, six storeys higher, on a desk that nobody happens to be sitting at. The smell lasts three weeks." }
 	},
 	{
 		id: "boss_skynet_lock",
@@ -640,10 +640,10 @@ export const bossfights = [
                 r: "Nobody can prove otherwise. You get away with it. The company loses money, and measurably so."
             },
             {
-                t: "Down an energy drink and work through the night",
+                t: "Down an energy drink and work straight through",
                 rem: "energy",
                 m: 120, l: -10, a: 5, b: -20,
-                r: "Four hours, two cans and a recovery run that aborts three times before it goes through. Shortly before seven the checksum is right. Ms Elster gets the year-end accounts on time and never learns how close it was."
+                r: "One can and a recovery run that aborts three times before it goes through. Then the checksum is right. Ms Elster gets the year-end accounts on time and never learns how close it was."
             },
             {
                 t: "Blindly overwrite with an old backup",
@@ -721,7 +721,7 @@ export const bossfights = [
                 t: "Eat a doughnut to steady yourself",
                 rem: "donut",
                 m: 5, l: -5, a: -5, b: 0,
-                r: "You fetch something sweet from the machine and watch the building decaffeinating. The mood holds until two, after which the whole floor either whispers or bellows."
+                r: "You fetch something sweet from the machine and watch the building decaffeinating. The mood holds for a while, after which the whole floor either whispers or bellows."
             },
             {
                 t: "Brew up the emergency ration (instant) in the corridor",
@@ -881,7 +881,7 @@ export const bossfights = [
 			  next: "path_boss_update_gestoppt",
 			  r: "You pull the cable, and the distribution ends in the middle of a transfer. Three machines are left in a state that does not appear in the manual. But the rest are safe, and that was the question." },
 			{ t: "Let it run through and roll it back again afterwards", m: 40, l: -10, a: 20, b: 10,
-			  r: "You let it run and roll everything back afterwards, two hundred and forty machines, in batches. It takes until the evening. The state afterwards is the same as it was this morning, only you are six hours older." }
+			  r: "You let it run and roll everything back afterwards, two hundred and forty machines, in batches. The state afterwards is the same as it was this morning, only you are years older." }
 		],
 		fail: {
 			m: 30, l: 0, a: 45, b: 45,

@@ -57,7 +57,7 @@
     const stats = $derived(game.archive?.stats ?? {});
     const tally = $derived(isNight ? tf('week.badge', { mode })
         : modal.isWeek ? tf('end.tally.week', { no: stats.weeksStarted || 1, survived: stats.weeksSurvived ?? 0 })
-        : tf('end.tally.day', { no: stats.daysStarted || 1, survived: stats.daysSurvived ?? 0 }));
+        : tf('end.tally.day', { no: stats.daysStarted || 1, survived: engine.careerStats().survived }));
 
     // The five rows of a week: from the balance sheet at its end, from the
     // running ledger on the nights before, which lacks the day just over.

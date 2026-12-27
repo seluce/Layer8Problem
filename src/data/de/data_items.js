@@ -38,7 +38,7 @@
 export const items = {
 	
     // CONSUMABLES (single use)
-    "wifi_note": { icon: "🏷️", name: "WLAN-Zettel", flavor: "'Das Passwort lautet: 1234abcd. Bitte nicht weitergeben.' - Egon. Wahrscheinlich klebt eine Kopie davon direkt am Router im Pausenraum.", img: "assets/img/items/wifi_note.svg" },
+    "wifi_note": { icon: "🏷️", name: "WLAN-Zettel", flavor: "'Das Passwort lautet: 1234abcd. Bitte nicht weitergeben.' - Schmidt. Wahrscheinlich klebt eine Kopie davon direkt am Router im Pausenraum.", img: "assets/img/items/wifi_note.svg" },
     "donut": { icon: "🍩", name: "Alter Donut", flavor: "'Er ist hart wie Stein, aber Zucker bleibt Zucker. Ein zäher Überlebenskünstler vom letzten Management-Meeting vor drei Wochen.'", img: "assets/img/items/donut.svg",
         use: { a: -15,
                desc: "Senkt AGGRO um -15. Seelentröster aus Teig.",
@@ -96,7 +96,7 @@ export const items = {
                desc: "Senkt AGGRO um -20, hebt CHEF um +10. Er merkt sowas.",
                wait: "Die Puppe hat für heute genug mitgemacht. Auch Stoff braucht Pausen.",
                warn: "Drei Stunden Ruhe danach. Und Dr. Wichtig mag dich jedes Mal ein kleines Stück weniger, ohne sagen zu können, warum.",
-               log:  "Du piekst die Nadel in den Stoffbauch. Zwei Etagen höher verzieht Dr. Wichtig das Gesicht, greift sich in die Seite und denkt aus unerfindlichen Gründen an dich. (Aggro -20, Chef +10)",
+               log:  "Du piekst die Nadel in den Stoffbauch. Irgendwo im Haus verzieht Dr. Wichtig das Gesicht, greift sich in die Seite und denkt aus unerfindlichen Gründen an dich. (Aggro -20, Chef +10)",
                color: "text-fuchsia-400" } },
     "orgone_accumulator": { icon: "🔶", name: "Orgon-Akkumulator", flavor: "'Bernsteinfarbenes Harz, eine Kupferspirale, ein kleiner Kristall. Befreit laut Beipackzettel Lebensmittel von Strichcode-Strahlung. Nachweislich hält es Äpfel fest.'", keep: true, img: "assets/img/items/orgone_accumulator.svg",
         use: { a: -5, l: 10, cooldown: 120,

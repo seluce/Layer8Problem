@@ -9,7 +9,7 @@
     import { t, tf } from '../../i18n/i18n.svelte.js';
     import { renderRecipe } from '../../engine/recipe.js';
     import { LEVELS } from '../../engine/standing.js';
-    import { FRIENDS, RIVAL, RIVAL_COST, OWE_FROM, goingOn } from '../../engine/favours.js';
+    import { FRIENDS, RIVAL, RIVAL_COST, OWE_FROM, OPEN_MAX, goingOn } from '../../engine/favours.js';
     import { ICON_OF, catchOf, lineOf } from '../../engine/favour_view.js';
     import { nameValue, effectLine } from '../../engine/engine_favours.js';
 
@@ -35,15 +35,20 @@
         return title ? { title, d: entry.d } : null;
     });
 
+    /** How many favours may be open at a time, on this difficulty. */
+    const atOnce = $derived(OPEN_MAX[engine.difficultyTier()]);
+    const full = $derived((state.favours?.owed.length ?? 0) >= atOnce);
+
     // What is between the two of them right now, in one box at the foot.
     // i18n-uses: favour.where.kevin, favour.where.chantal, favour.where.wichtig, favour.where.egon
     // i18n-uses: favour.where.elster, favour.where.markus, favour.where.gabi
     // i18n-uses: favour.state.owes, favour.state.sore, favour.state.good, favour.state.flat, favour.state.bad
+    // i18n-uses: favour.state.full
     const doing = $derived(me || !state.favours ? null : goingOn(state.favours, state.time).find(g => g.who === id) ?? null);
     const now = $derived(member.owes ? { tone: 'owed', text: `${t('favour.state.owes')} ${t(`favour.where.${id}`)}` }
         : doing ? { tone: doing.kind === 'calm' ? 'calm' : 'sore', text: renderRecipe(effectLine(doing)) }
         : member.sore ? { tone: 'sore', text: t('favour.state.sore') }
-        : { tone: 'none', text: t(`favour.state.${member.pull[0] > 0 ? 'good' : member.pull[0] < 0 ? 'bad' : 'flat'}`) });
+        : { tone: 'none', text: t(`favour.state.${member.pull[0] > 0 ? (full ? 'full' : 'good') : member.pull[0] < 0 ? 'bad' : 'flat'}`) });
     const ready = $derived(!me && member.owes && ICON_OF[id] && !['egon', 'elster'].includes(id) && engine.favourReady(id));
     function redeem() { engine.closeTeam(); engine.redeemFavour(id); }
 </script>
@@ -59,7 +64,7 @@
 
         {#if me}
             <section><h4><img src="assets/img/ui/ui_team.webp" alt="">{t('team.subtitle')}</h4><p>{t('favour.how.threads')}</p></section>
-            <section><h4><img src="assets/img/actions/act_favour.webp" alt="">{t('favour.file.favour')}</h4><p>{tf('favour.how.owes', { n: OWE_FROM })}</p><p class="aside">{tf('favour.how.rival', { n: RIVAL_COST })}</p></section>
+            <section><h4><img src="assets/img/actions/act_favour.webp" alt="">{t('favour.file.favour')}</h4><p>{tf('favour.how.owes', { n: OWE_FROM, max: atOnce })}</p><p class="aside">{tf('favour.how.rival', { n: RIVAL_COST })}</p></section>
             <section><h4><img src="assets/img/actions/act_bill.webp" alt="">{t('favour.file.bill')}</h4><p>{t('favour.how.sore')}</p></section>
             {#if houseWon}<p class="now calm">{t('team.houseWon')}</p>{/if}
         {:else}

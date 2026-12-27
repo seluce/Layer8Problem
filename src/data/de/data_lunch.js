@@ -153,7 +153,7 @@ export const lunch = [
 				},
 				{ 
 					t: "So tun als hättest du einen Anruf", 
-					rep: { "Dr. Wichtig": 2 },
+					rep: { "Dr. Wichtig": -2 },
 					m: 5, l: 10, a: -5, b: 5, 
 					r: "Du hältst das Handy ans Ohr: 'Oh, Server-Notfall! Muss los!' Du rennst mit dem Tablett raus. Knapp entkommen, aber er wirkt beleidigt." 
 				},
@@ -301,6 +301,7 @@ export const lunch = [
 		},
 		{
 			id: "lunch_schnitzel_gate",
+			weekDay: 4,
 			title: "MITTAG: DAS LETZTE SCHNITZEL",
 			text: "Es ist 'Schnitzel-Donnerstag'. Die heilige Tradition. Du stehst an der Ausgabe. Es ist nur noch EIN Schnitzel da. Du greifst danach... gleichzeitig mit dem Vertriebsleiter 'Muskel-Markus'. Er funkelt dich an.",
 			opts: [
@@ -506,7 +507,6 @@ export const lunch = [
 				},
 				{ 
 					t: "Höflich zuhören", 
-					rep: { "Gabi": 5 },
 					m: 40, l: 15, a: 15, b: 0, 
 					r: "Du nickst 40 Minuten lang. Du kennst jetzt die Namen aller Straßenhunde auf Bali und ihr Seelentier. Dein Gehirn ist Matsch." 
 				}
@@ -594,7 +594,7 @@ export const lunch = [
 				{  
 					t: "Fluchtartig den Raum verlassen",  
 					m: 30, l: 5, a: 10, b: 0,  
-					r: "Das ist dir einfach zu wild für einen Dienstagmittag. Du drehst auf dem Absatz um, kaufst dir am Kiosk ein trockenes Käsebrötchen und isst es frierend auf dem Parkplatz. Wenigstens hast du dort deine absolute Ruhe."  
+					r: "Das ist dir einfach zu wild für eine Mittagspause. Du drehst auf dem Absatz um, kaufst dir am Kiosk ein trockenes Käsebrötchen und isst es frierend auf dem Parkplatz. Wenigstens hast du dort deine absolute Ruhe."  
 				}, 
 				{  
 					t: "Noise-Cancelling Kopfhörer aufsetzen", 

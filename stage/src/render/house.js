@@ -11,7 +11,7 @@ import { GALA } from '../sim/gala.js';
 import { guestsIn } from '../sim/guests.js';
 import { ARRIVAL, CLOCK_IN, TIME_CLOCK } from '../sim/arrival.js';
 import { shownInScene } from '../sim/scene.js';
-import { ACT } from '../sim/acts.js';
+import { racksShow } from '../sim/acts.js';
 import { INK, drawInto, faintly, lo, lx } from '../art/sprites.js';
 import { depthOf, drawChar, drawEmote, inFront } from '../art/figures.js';
 import { dressExtras, dressGalaStaff, dressWalkOns } from '../art/cast.js';
@@ -68,10 +68,16 @@ const RACK_LAMPS = { red: [['#ff5a4a', '#6a1d17'], ['#ff5a4a', '#6a1d17']], gree
 const RACK_GLOW = { red: '255,90,74', dead: null };
 // whoever stands behind the canteen's counter, or behind the DJ's desk, is
 // not seen in the floor in front of it
-const behindSomething = (p, f) => f === 'eg' && p.y < 123 && (p.x < 138 || (GALA.on && p.x > 190 && p.x < 236));
+const behindSomething = (p, f) => (f === 'eg' && ((p.y < 123 && (p.x < 138 || (GALA.on && p.x > 190 && p.x < 236))) || (p.y < 132 && p.x > 380 && p.x < 460))) || (f === 'og5' && p.y < 130 && p.x > 710 && p.x < 786);
 const racksThere = () => { const gone = gonePieces(); return RACK_X.filter((x, i) => !gone.has(`rack${i + 1}`)); };
+/** The sign over the lift: the floor the cabin is at, and which way it goes. */
+export function liftSign() {
+  const s = tx(`floor.${FLOORS[Math.round(CAB.pos)]}`), moving = CAB.to !== null, x = 333 - s.length * 2 - (moving ? 2 : 0);
+  text3(lx, s, x, 54, '#f2a23a');
+  if (moving) { const up = CAB.to < CAB.pos, at = x + s.length * 4; lrect(at, up ? 57 : 56, 3, 1, '#f2a23a'); lrect(at + 1, up ? 56 : 57, 1, 1, '#f2a23a'); }
+}
 export function drawFloorLive(f, t) {
-  const storey = STOREYS[f], [left, right] = RACK_LAMPS[ACT.shows.racks] ?? [['#5dff8a', '#1f5a32'], ['#f2a23a', '#5a3a10']];
+  const storey = STOREYS[f], [left, right] = RACK_LAMPS[racksShow()] ?? [['#5dff8a', '#1f5a32'], ['#f2a23a', '#5a3a10']];
   for (const [x, room] of storey.lamps) lrect(x - 26, 47, 52, 2, houseLampOn(f, room) && !tubeDark(f, x, t) ? '#fffbe6' : '#7d848f');
   // what is left of the row when somebody has taken racks away (render/marks.js)
   const racks = f === 'ug' ? racksThere() : [];
@@ -100,9 +106,7 @@ export function drawFloorLive(f, t) {
     }
   }
   // lift A: where the cabin is, and its doors on this floor
-  const here = FLOORS[Math.round(CAB.pos)], s = tx(`floor.${here}`), moving = CAB.to !== null;
-  text3(lx, s, 333 - s.length * 2, 54, '#f2a23a');
-  if (moving) { const up = CAB.to < CAB.pos; lrect(343, up ? 56 : 55, 3, 1, '#f2a23a'); lrect(344, up ? 55 : 56, 1, 1, '#f2a23a'); }
+  liftSign();
   const open = cabFloor() === f ? CAB.open : 0;
   if (open > 0) {
     lrect(318, 64, 30, 48, '#ddd5b9'); lrect(318, 64, 30, 3, '#f4efd8'); lrect(320, 92, 26, 1, '#9aa3ad'); lrect(318, 108, 30, 4, '#8a8f99');
@@ -119,8 +123,8 @@ export function drawFloorLive(f, t) {
   // the house has it to themselves meanwhile: who sat there is not seen, and
   // comes into view only a few steps away from it
   const extras = hooks.actExtras?.(f) ?? [];
-  const given = p => extras.reduce((v, x) => {
-    if (!x.claims) return v;
+  const given = p => [...extras, ...(hooks.actSeats?.(f) ?? [])].reduce((v, x) => {
+    if (!x.claims || x.who === p) return v;
     const far = Math.abs(x.claims.x - p.x);
     if (!p.path?.length && far < 16 && Math.abs(x.claims.y - p.y) < 14) (x.gave ??= new Set()).add(p);
     return x.gave?.has(p) ? Math.min(v, Math.max(0, Math.min(1, (far - 16) / 12))) : v;
@@ -128,14 +132,16 @@ export function drawFloorLive(f, t) {
   // a scene whose text has the room empty has it empty (sim/scene.js)
   const shown = p => given(p) * shownInScene(p, f);
   // (Müller behind the car park's wall is on the street: render/coming.js)
-  const people = housePeople().filter(p => p.visible && p.floor === f && !p.behindWall && shown(p) > 0);
+  const people = housePeople().filter(p => p.visible && p.floor === f && !p.behindWall && shown(p) > 0), walkers = walkersOn(f).filter(w => shown(w) > 0);
+  // a guest at a desk works at it as anybody does: three of them typed all day
+  // at a screensaver, because the desks were only told about the house's own
+  const atDesks = [...people, ...walkers, ...extras];
   // a piece a trace draws in its own state is left out (render/marks.js)
   const gone = replacedPieces();
-  const items = (gala ? galaItems() : storey.items.filter(it => !gone.has(it.piece))).map(it => [it.y, () => drawItem(it, extras.length ? [...people, ...extras] : people)]);
+  const items = (gala ? galaItems() : storey.items.filter(it => !gone.has(it.piece))).map(it => [it.y, () => drawItem(it, atDesks)]);
   // (a script that has one of the two act has them in its own hands)
   if (gala) for (const s of STAFF) if (!hooks.actPlays?.(s.id)) items.push([s.y, () => drawChar(s, t)]);
-  const walkers = walkersOn(f).filter(w => shown(w) > 0);
-  glossFloor(f, [...people, ...walkers, ...extras].filter(p => onFeet(p) && shown(p) >= 1 && !behindSomething(p, f)), t, X_LEFT, FLOOR_Y[f] - Y_TOP);
+  glossFloor(f, atDesks.filter(p => onFeet(p) && shown(p) >= 1 && !behindSomething(p, f)), t, X_LEFT, FLOOR_Y[f] - Y_TOP);
   // what always stands there, as long as nothing takes its place (art/fixtures.js)
   items.push(...fixtureItems(f, t));
   for (const w of walkers) items.push([depthOf(w), () => faintly(shown(w), () => drawChar(w, t))]);
@@ -307,12 +313,13 @@ export function drawWorld(t, v) {
 export function houseLights(v, t = 0) {
   const lamps = [];
   for (const f of floorsIn(v)) {
+    for (const l of hooks.actLights?.(f, t) ?? []) lamps.push({ ...l, y: worldY(f, l.y) });
+    for (const l of hooks.pokeLights?.(f, t) ?? []) lamps.push({ ...l, y: worldY(f, l.y) });
+    // the IT floor's own lamps are render/live.js lightsNow()
     if (f === 'og2') continue;
     for (const [x, room] of STOREYS[f].lamps) if (houseLampOn(f, room) && !tubeDark(f, x, t)) lamps.push({ x, y: worldY(f, 54), r: 150, cut: 0.9, glow: 0.07, c: '255,244,214' });
     if (f === 'eg' && GALA.on) for (const l of galaLights(t)) lamps.push({ ...l, y: worldY(f, l.y) });
-    for (const l of hooks.actLights?.(f, t) ?? []) lamps.push({ ...l, y: worldY(f, l.y) });
-    for (const l of hooks.pokeLights?.(f, t) ?? []) lamps.push({ ...l, y: worldY(f, l.y) });
-    if (f === 'ug' && RACK_GLOW[ACT.shows.racks] !== null) for (const x of racksThere()) lamps.push({ x: x + 13, y: worldY(f, 92), r: 24, cut: 0.45, glow: 0.12, c: RACK_GLOW[ACT.shows.racks] ?? '93,255,138' });
+    if (f === 'ug' && RACK_GLOW[racksShow()] !== null) for (const x of racksThere()) lamps.push({ x: x + 13, y: worldY(f, 92), r: 24, cut: 0.45, glow: 0.12, c: RACK_GLOW[racksShow()] ?? '93,255,138' });
     if (f === 'og1' && t >= ROOM_114.dark) lamps.push({ x: ROOM_114.x + 13, y: worldY(f, 110), r: 26, cut: 0.6, glow: 0.2, c: '255,226,150' });
     if (f === 'roof') for (const l of roofLights(t)) lamps.push({ ...l, y: worldY(f, l.y) });
     if (f === 'eg') for (const l of streetLights(t)) lamps.push({ ...l, y: worldY(f, l.y), box: [l.box[0], worldY(f, l.box[1]), l.box[2], worldY(f, l.box[3])] });

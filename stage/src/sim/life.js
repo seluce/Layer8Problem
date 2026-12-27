@@ -187,9 +187,9 @@ export const ROUTINE = {
 export function summonGabi() {
   const g = CH.gabi;
   // not out of a meeting downstairs (the vendor kept at the door: a ritual
-  // that keeps her, sim/lives.js lifeHolds, the game's only); Chantal then
-  // gossips on her own
-  if (busy(g) || !g.off || hooks.lifeHolds?.('gabi')) return;
+  // that keeps her, sim/lives.js lifeHolds and keptAt, the game's only);
+  // Chantal then gossips on her own
+  if (busy(g) || !g.off || hooks.lifeHolds?.('gabi') || hooks.keptAt?.('gabi', env.time)) return;
   run(g, [['elevOut'], ['go', [SP.gossip[0] + 17, SP.gossip[1] + 2]], ['face', -1], ['pose', 'idle']], 'gossip');
 }
 export function gabiAtCooler() { const g = CH.gabi; return g.visible && !g.off && !g.path.length && Math.abs(g.x - SP.gossip[0] - 17) < 8; }
@@ -239,6 +239,10 @@ export function lightsOut() {
 }
 
 // ---------- rare moments ----------
+/** Somebody downstairs has an errand up here nobody planned: in the game they
+ *  come up for it the way anybody does (hooks.callUp, sim/everyday.js), and
+ *  are not gone from the roof's bench and in the stairwell in one picture. */
+const callUp = (id, steps, label) => (hooks.callUp ? hooks.callUp(id, steps, label) : run(CH[id], steps, label));
 export const GAGS = [
   { id: 'pigeon', w: 3, ok: () => phase(env.time) === 'day', f() { W.pigeon = 22; note('random.pigeon', 242, 2); } },
   { id: 'plane', w: 2, ok: () => CH.kevin.visible && CH.kevin.sit, f() { W.plane = { x: 600, y: 98, vx: 34, vy: -5, t: 0 }; note('random.plane', 640, 2); } },
@@ -246,8 +250,8 @@ export const GAGS = [
   { id: 'power', w: 1, ok: () => true, f() { W.power = 1.3; for (const p of PEOPLE) if (p.visible) later(0.4 + Math.random() * 0.6, () => emote(p, '!', 1.4)); note('random.power', 450, 3); } },
   { id: 'fish', w: 1, ok: () => env.time > 700 && env.time < 820, f() { W.smell = 18; W.fish = 1; note('random.fish', 172, 2); } },
   { id: 'sneeze', w: 2, ok: () => PEOPLE.some(p => p.visible && !busy(p)), f() { const p = PEOPLE.filter(p => p.visible && !busy(p))[0]; p.jump = 0.3; emote(p, '!', 1); say(p, 0.4); note('random.sneeze', p.x, 1, null, { name: `name.${p.id}` }); } },
-  { id: 'water', w: 2, ok: () => CH.egon.off && env.time < 1000, f() { run(CH.egon, [['stairsOut'], ['go', 'plasticPlant'], ['face', 1], ['pose', 'inspect', null], ['note', 'random.water', 3], ['wait', 4], ['go', 'stairs'], ['stairsIn']], 'water'); } },
-  { id: 'cake', w: 1, ok: () => env.time > 840 && env.time < 940 && CH.gabi.off && !W.cake && hooks.tableTop?.() !== null, f() { run(CH.gabi, [['elevOut'], ['prop', 'cake'], ['note', 'random.cake', 3], ['go', 'ktable'], ['face', -1], ['pose', 'idle'], ['do', () => { W.cake = env.time; for (const p of PEOPLE) if (p.visible && p.sit) later(1 + Math.random() * 3, () => emote(p, 'heart', 2)); }], ['prop', null], ['wait', 5], ['go', 'elev'], ['elevIn']], 'cake'); } }
+  { id: 'water', w: 2, ok: () => CH.egon.off && env.time < 1000 && (hooks.mayComeUp?.('egon') ?? true), f() { callUp('egon', [['stairsOut'], ['go', 'plasticPlant'], ['face', 1], ['pose', 'inspect', null], ['note', 'random.water', 3], ['wait', 4], ['go', 'stairs'], ['stairsIn']], 'water'); } },
+  { id: 'cake', w: 1, ok: () => env.time > 840 && env.time < 940 && CH.gabi.off && !W.cake && hooks.tableTop?.() !== null && (hooks.mayComeUp?.('gabi') ?? true), f() { callUp('gabi', [['elevOut'], ['prop', 'cake'], ['note', 'random.cake', 3], ['go', 'ktable'], ['face', -1], ['pose', 'idle'], ['do', () => { W.cake = env.time; for (const p of PEOPLE) if (p.visible && p.sit) later(1 + Math.random() * 3, () => emote(p, 'heart', 2)); }], ['prop', null], ['wait', 5], ['go', 'elev'], ['elevIn']], 'cake'); } }
 ];
 export const gagLast = {};
 export let nextGag = 40;

@@ -10,7 +10,7 @@ import { tx } from '../core/text.js';
 import { knows, told } from '../sim/known.js';
 import { INK, lx } from '../art/sprites.js';
 import { HANDSET } from '../art/figures.js';
-import { ADDER, PEG_TOOLS, PHONE_AT, SNACK, lrect, pinboardNotes } from '../art/furniture.js';
+import { ADDER, PEG_TOOLS, PHONE_AT, SNACK, lrect, openFridge, pinboardNotes } from '../art/furniture.js';
 import { MICROWAVE } from '../art/fixtures.js';
 import { signWidth, text3 } from '../art/rooms.js';
 import { RACK_X, RENO, ROOF, STOREYS } from '../art/floors.js';
@@ -72,7 +72,7 @@ const GALA_HALL = [
 // carries them (pokes.test.mjs holds every box against its paint)
 const QUIET_ROOMS = [
   { id: 'pegboard', floor: 'ug', kind: 'pegboard', box: [24, 64, 116, 90], x: 24 },
-  { id: 'radio', floor: 'ug', kind: 'radio', box: [139, 86, 149, 99], x: 140 },
+  { id: 'radio', floor: 'ug', kind: 'radio', box: [111, 90, 121, 98], x: 112 },
   { id: 'dartboard', floor: 'ug', kind: 'dartboard', box: [166, 60, 179, 73], x: 166, y: 60 },
   { id: 'fuseBox', floor: 'ug', kind: 'fusebox', box: [381, 70, 403, 96], x: 381 },
   { id: 'archiveLadder', floor: 'ug', kind: 'ladder', box: [855, 76, 869, 121], x: 856 },
@@ -88,11 +88,16 @@ const QUIET_ROOMS = [
 /** Every thing a click finds on floor `f` (all floors when left out), as it
  *  stands now: `{ id, kind, floor, box: [x0, y0, x1, y1] }` in the floor's own
  *  numbers, with what its picture needs. */
+/** Whether an answer has shut down the rack at this x for the day (traces/lines/days.js). */
+const DARK = { rackDark: 1, racksDarkTwo: 2, racksDarkFour: 4, racksDarkSix: 6 };
+const rackDead = x => shownThings().some(m => { const n = DARK[m.thing], from = n === 6 ? 0 : (m.rack ?? 1) - 1; return n && RACK_X.slice(from, from + n).some(r => Math.abs(r - x) < 15); });
 export function pokeables(f) {
   const list = [], on = floor => !f || f === floor;
   const away = hooks.gonePieces?.() ?? new Set();
   if (on('og2')) for (const t of IT_FLOOR) if (!away.has(t.id)) list.push({ ...t, floor: 'og2' });
-  for (const t of QUIET_ROOMS) if (on(t.floor)) list.push(t);
+  // the projection of a meeting without people hangs over the television (meet_leer_1)
+  const covered = shownThings().some(m => m.thing === 'idleBeamer');
+  for (const t of QUIET_ROOMS) if (on(t.floor) && !(covered && t.id === 'meetingTV')) list.push(t);
   list.push(...roomThings(on));
   if (on('og3')) {
     for (const c of STOREYS.og3.items.filter(it => it.k === 'copier')) list.push({ id: 'copier', kind: 'copier', floor: 'og3', box: [c.x, c.y - 30, c.x + 32, c.y], x: c.x, y: c.y });
@@ -328,21 +333,7 @@ export const KINDS = {
     sounds: ['fridge'],
     draw(th, p, a) {
       if (a < 0.08 || a > 1.55) return;
-      const lit = !W.fridgeOff && !powerOut(), shelf = lit ? '#d8cfa8' : '#2c3036';
-      // the door swung out to the left, its inside to the room
-      lrect(9, 92, 8, 29, INK); lrect(10, 93, 6, 27, '#d6dce0');
-      for (const y of [100, 109]) lrect(10, y, 6, 1, '#b9c2c8');
-      lrect(11, 104, 2, 5, '#5aa36a'); lrect(11, 103, 2, 1, '#2f6b3e'); lrect(13, 113, 2, 3, '#e9c46a');
-      // and what lives in there
-      lrect(17, 93, 19, 27, lit ? '#f8f0cf' : '#3a3f46');
-      for (const y of [101, 110]) lrect(17, y, 19, 1, shelf);
-      lrect(19, 94, 3, 7, '#f4f4ef'); lrect(19, 94, 3, 2, '#3b82c4');
-      lrect(25, 97, 4, 4, '#c94a3a'); lrect(25, 96, 4, 1, '#e9c46a');
-      lrect(19, 105, 8, 5, '#3b82c4'); lrect(19, 105, 8, 1, '#6aa6e0');
-      lrect(29, 107, 3, 3, '#f4f4ef');
-      // at the back of the bottom shelf, a box nobody has opened for a while
-      lrect(22, 114, 9, 6, '#e9ecef'); lrect(23, 115, 7, 3, '#7f9a6a'); lrect(25, 116, 2, 1, '#5f7a4a');
-      if (lit) { lrect(10, 121, 28, 2, 'rgba(255,240,180,0.22)'); lrect(6, 123, 36, 2, 'rgba(255,240,180,0.1)'); }
+      openFridge(!W.fridgeOff && !powerOut());
     },
   },
   printer: {
@@ -404,14 +395,17 @@ export const KINDS = {
   },
   rack: {
     lasts: 1.8,
-    sounds: ['servers'],
+    sounds: ['servers', 'dead'],
+    // shut down for the day by an answer, or no power: a click, nothing more
+    poke: th => powerOut() || rackDead(th.x) ? 'dead' : 'servers',
     draw(th, p, a) {
+      if (p.sound === 'dead') return;
       for (let y = 73; y < 116; y += 6) {
         lrect(th.x + 18, y, 1, 1, Math.floor(a * 12 + y) % 2 ? '#ff3b30' : '#5a1a16');
         lrect(th.x + 21, y, 1, 1, Math.floor(a * 9 + y / 6) % 2 ? '#f2a23a' : '#5a3a10');
       }
     },
-    light: th => [{ x: th.x + 13, y: 92, r: 26, cut: 0.45, glow: 0.18, c: '255,70,50' }],
+    light: (th, p) => (p.sound === 'dead' ? [] : [{ x: th.x + 13, y: 92, r: 26, cut: 0.45, glow: 0.18, c: '255,70,50' }]),
   },
   // the last rack is H.A.L.G.E.R.D.'s: the lens opens wide and looks back
   halgerd: {

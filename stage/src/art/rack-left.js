@@ -7,31 +7,37 @@
 export const FORT_DOWN = [[662, 144], [692, 138], [712, 130]];
 // the tape torn off the fibre, on the floor below rack 1 (srv_cable_2a)
 export const TORN = { x: 540, y: 142 };
-// the cleaners' polisher against rack 5 (srv_loose_rack_2a)
-export const BUMP = { x: 662, y: 84 };
+// the hammer's dent from the night with the raccoon (srv_raccoon_2a), and the cleaners'
+// polisher against rack 5, as high as its housing (srv_loose_rack_2a)
+export const BUMP = { x: 662, y: 84 }, KNOCK = { x: 662, y: 107 };
 // the water bubble under the cooling pipe, taped or bowled (srv_leak_2a)
-export const BUBBLE = { x: 762, y: 70 };
-export const BOWL = { x: 762, y: 142 };
+// (over rack 6, whose switch it drips into: srv_leak_1; it hung in the archive)
+export const BUBBLE = { x: 701, y: 69 };
+export const BOWL = { x: 701, y: 142 };
+// the cooling unit's pipe it hangs from, its near end and the unit's riser
+export const AC_PIPE = { x: 697, y: 64, to: 729 };
 export const CUPS = [[704, 142], [716, 144]], CUPS_EACH = 10;
 // the Titan-Master 9000 in rack 5, in all its colours (srv_consultant_fail_2b)
 export const TITAN_IN = { x: 653, y: 112 };
 // the cable art declared a no-go zone, or a work of art (srv_cable_spaghetti_2ab)
 export const SHRINE = { x: 650, y: 138, w: 40 };
-export const ART_SIGN = { x: 658, y: 108 };
+export const ART_SIGN = { x: 669, y: 114 };
 // the rat at its place, named, or the traps set for it (srv_rat_cable_2a)
 export const CISCO = { x: 672, y: 140, signY: 112 };
-export const TRAPS = [[690, 141], [624, 142]];
+export const TRAPS = [[706, 141], [624, 142]];
 // rack 5 as the cloud for the visitors, or closed for maintenance (srv_cloud_2a)
-export const CLOUD_SIGN = { x: 658, y: 74 };
-export const CLOUD_GLOW = { x: 640, y: 60, w: 36, h: 64 };
-export const CLOUD_BEAT = { x: 660, y: 84, w: 16, h: 28 };
+export const CLOUD_SIGN = { x: 669, y: 84 };
+export const CLOUD_GLOW = { x: 651, y: 60, w: 36, h: 64 };
+export const CLOUD_BEAT = { x: 660, y: 96, w: 16, h: 18 };
 export const MAINT_SIGN = { x: 668, y: 92 };
 // the second-hand car battery beside the UPS (srv_usv_beep_2a)
-export const CAR_BATTERY = { x: 664, y: 141 };
+export const CAR_BATTERY = { x: 686, y: 141 };
 // port 23 with its grave (srv_patch23_2c)
-export const PANEL_AT = { x: 657, y: 72 };
+export const PANEL_AT = { x: 657, y: 86 };
 // the honest makeshift under the drip: bucket and note (srv_falle_tape)
-export const DRIP_AT = { x: 662, top: 40 };
+// (in its scene the drop hangs under the cooling pipe, which reaches as far as
+// `pipe`; what is left of it falls from the ceiling: other things stand up there)
+export const DRIP_AT = { x: 662, top: 71, pipe: 652, ceiling: 40 };
 export const DRIP_BUCKET = { x: 662, y: 139 };
 export const DRIP_NOTE = { x: 672, y: 102 };
 // Kevin's computer in the rack under the switch (srv_kevin_eigenbau)
@@ -55,7 +61,7 @@ export const FROST_GUTTER = { x: 714, y: 141, w: 40 };
 export const RIG_AT = { x: 656, y: 140 };
 export const SPRINKLED = { x: 640, y: 140, w: 170 };
 // the overflowing bucket, its pool and the sign in it (srv_leak_2b)
-export const SLIP = { bucket: { x: 762, y: 137 }, pool: { x: 752, y: 139, w: 120 }, sign: { x: 742, y: 143 } };
+export const SLIP = { bucket: { x: 691, y: 137 }, pool: { x: 698, y: 139, w: 104 }, sign: { x: 660, y: 143 } };
 // the canteen's rice in the core switch, dead anyway (srv_leak_2c)
 export const RICE = { dead: 686, bowl: { x: 704, y: 140 }, inRack: { x: 690, y: 118, w: 18 }, spilt: { x: 690, y: 141, w: 26 }, cols: ['#f4f4ef', '#e2dccb', '#ffffff'] };
 // every fan of the house in a lane through the room (srv_gabi_tipp_2b)
@@ -85,9 +91,9 @@ export const COON_IN = { x: 576, y: 116 };
 // the old table with the handbook pulled from under its leg: it leans, and the
 // monitor lies on the floor before it in its shards (srv_manual_2b [0])
 export const TABLE_DOWN = { x: 654, y: 141, lean: 8, monitor: { x: 664, y: 141 }, shards: { x: 668, y: 130, floorY: 141 } };
-// the delivery in four towers of five against the wall, labelled and waiting
-// to be fetched (boss_delivery_block [0])
-export const TOWERS = { x: 676, y: 126, n: 20, high: 5 };
+// the delivery in four towers of five against the corridor's wall, the door
+// to the stairs free, labelled and waiting (boss_delivery_block [0])
+export const TOWERS = { at: [357, 407, 430, 493], y: 126, high: 5 };
 // the bubble wrap Chantal popped half the afternoon, flat on the floor where
 // she sat (call_chantal_breakdown_2a [0])
 export const POPPED = { x: 606, y: 141 };

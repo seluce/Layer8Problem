@@ -77,6 +77,25 @@ export function lurkSchedule() {
     }
   }
 }
+/** The minute somebody is next called up by one of the lines above, or by
+ *  Chantal for her gossip (sim/life.js summonGabi), none of which stands in
+ *  the routine: Gabi vanished from her chair at the reception and stood in the
+ *  lift upstairs in the same picture. With it the house sends them up in time
+ *  (sim/offstage.js nextCall). The game's alone (hooks.nextSummons). */
+export function nextSummons(id) {
+  const t = env.time, at = [];
+  for (const x of XSCHED) if (x.who === id && !x.done && x.t > t - 20 && !x.unless?.() && !(id === 'wichtig' && wichtigAway()) && (typeof x.flag === 'function' ? x.flag() : ageOk(age(x.flag), x.a))) at.push(x.t);
+  for (const { flag, who } of LURKS) if (who === id && LURK[who] && markOn(flag)) for (const h of LURK[who].at) if (h > t - 20 && !LURKED.done[`${flag}:${h}`] && h >= (LURKED.since[flag] ?? t) + LURK_GAP) at.push(h);
+  if (id === 'gabi' && !hooks.lifeHolds?.('gabi') && !hooks.keptAt?.('gabi', GOSSIP_AT)) {
+    const c = CH.chantal, on = c.act?.label === 'gossip';
+    if (on ? CH.gabi.off && !W.gossip : t < GOSSIP_AT) at.push(on ? t : GOSSIP_AT);
+  }
+  // still to come up, though the minute has struck: any moment now
+  return at.length ? Math.max(t + 0.5, Math.min(...at)) : Infinity;
+}
+/** Chantal's line at the cooler (sim/life.js ROUTINE). */
+export const GOSSIP_AT = 830;
+
 // ---------- behaviour over the day ----------
 export function traceUpdate(dt) { for (const t of TRACES) t.tick?.(dt); }
 

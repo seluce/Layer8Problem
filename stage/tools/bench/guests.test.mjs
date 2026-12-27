@@ -13,7 +13,7 @@ const { update } = await import('../../src/sim/loop.js');
 const { log } = await import('../../src/sim/life.js');
 const { rng } = await import('../../src/core/util.js');
 const { hooks } = await import('../../src/core/hooks.js');
-const { PLACES, FLOORS, STAIRWELL, placeNamed, roomAt, isSet } = await import('../../src/sim/places.js');
+const { CANTEEN_SEATS, PLACES, FLOORS, STAIRWELL, placeNamed, roomAt, isSet } = await import('../../src/sim/places.js');
 const { WW } = await import('../../src/sim/world.js');
 const O = await import('../../src/sim/offstage.js');
 const G = await import('../../src/sim/guests.js');
@@ -43,9 +43,10 @@ check('the art was read: poses, props and faces', () => assert.ok(POSES.size > 2
 check('every guest is a walk-on without a place of their own, and every such walk-on has a day or is named here', () => {
   const free = Object.keys(WK.WALKONS).filter(WK.inScene);
   assert.deepEqual(G.GUEST_IDS.filter(id => !free.includes(id)), []);
-  // the fire brigade's commander comes for a fire and for nothing else
-  assert.deepEqual(free.filter(id => !G.ROUNDS[id]), ['firefighter']);
-  assert.equal(free.length, 29);
+  // the fire brigade's commander comes for a fire and for nothing else, and
+  // Kai-Uwe in his beige suit for Markus's scene (the consultant has the round)
+  assert.deepEqual(free.filter(id => !G.ROUNDS[id]), ['kaiuwe', 'firefighter']);
+  assert.equal(free.length, 30);
 });
 check('every stop is at a place of the house, never in a set', () => {
   const bad = everyStop.filter(s => { const p = placeNamed(s.place); return !p || isSet(p.floor) || !FLOORS.includes(p.floor); }).map(s => `${s.id} ${s.place}`);
@@ -116,7 +117,7 @@ check('the seeded pages of the identity check run without them, the game with th
 // ---------- every weekday, played through ----------
 function playDay(d, flags = {}) {
   stage.startDay({ dayIndex: d + 1, storyFlags: flags }); stage.endDay();
-  const rec = { crowded: [], arrivals: 0, stepped: 0, waitedBefore: new Map(), rodeLift: new Set(),  today: Object.keys(G.TODAY), reached: new Set(), worst: 0, where: [], inHouse: [], liftSince: new Map(), longestLift: 0, doorsOpened: { lift: 0, stairs: 0 }, onIt: new Set(), moved: new Set() };
+  const rec = { crowded: [], arrivals: 0, stepped: 0, waitedBefore: new Map(), walked: new Set(), rodeLift: new Set(),  today: Object.keys(G.TODAY), reached: new Set(), worst: 0, where: [], inHouse: [], liftSince: new Map(), longestLift: 0, doorsOpened: { lift: 0, stairs: 0 }, onIt: new Set(), moved: new Set() };
   const plan = Object.fromEntries(rec.today.map(id => [id, structuredClone(G.TODAY[id])]));
   let n = 0;
   while (env.time < 1150 && n++ < 60000) {
@@ -128,7 +129,9 @@ function playDay(d, flags = {}) {
       if (isSet(g.floor) || !FLOORS.includes(g.floor) || g.x < -2 || g.x > WW + 30) rec.where.push(`${g.walkOn} at ${g.floor} ${Math.round(g.x)}`);
       if (g.floor === 'og2' && g.visible) rec.onIt.add(g.walkOn);
       // the moment a stop begins: nobody may stand in them
-      if (g.wait > 0 && !rec.waitedBefore.get(g) && !g.sit && !g.aside) { rec.arrivals++; if (G.standingNear(g, g.x)) rec.crowded.push(`${g.walkOn} on ${g.floor} at ${Math.round(g.x)}, ${env.time.toFixed(0)}`); }
+      // (a mug is drunk from in sips: one stop, many waits)
+      if (g.path.length) rec.walked.add(g);
+      if (g.wait > 0 && !rec.waitedBefore.get(g) && rec.walked.delete(g) && !g.sit && !g.aside) { rec.arrivals++; if (G.standingNear(g, g.x)) rec.crowded.push(`${g.walkOn} on ${g.floor} at ${Math.round(g.x)}, ${env.time.toFixed(0)}`); }
       rec.waitedBefore.set(g, g.wait > 0);
       if (g.state === 'lift') rec.rodeLift.add(g.walkOn);
       if (g.state === 'lift') { if (!rec.liftSince.has(g)) rec.liftSince.set(g, env.time); rec.longestLift = Math.max(rec.longestLift, env.time - rec.liftSince.get(g)); } else rec.liftSince.delete(g);
@@ -147,6 +150,10 @@ const WEEK = [0, 1, 2, 3, 4].map(d => playDay(d));
 // on their feet a stop is reached within a step aside or three (stepBeside); a seat is where it is
 const REACH = Math.max(...G.ELBOW_STEPS) + 6;
 const hit = (rec, id, stop) => { const p = placeNamed(stop[0]), x = p.x + ((stop[4] || {}).dx || 0), pose = stop[2] || 'idle'; return [...rec.reached].some(k => { const [who, rest] = k.split('@'), [floor, gx, gp] = rest.split(':'); return who === id && floor === p.floor && gp === pose && Math.abs(+gx * 6 - x) <= ((stop[4] || {}).sit ? 9 : REACH); }); };
+// a seat in the canteen is any chair that was free, and whoever a stop is told to may not be there
+const stopped = (rec, id, s) => { const o = s[4] || {}, at = (dx, pose) => hit(rec, id, [s[0], 0, pose, null, { ...o, dx, sit: false }]);
+  return s[0].startsWith('canteenTable') && o.sit ? CANTEEN_SEATS.some(c => hit(rec, id, [s[0], 0, 'drink', null, { ...o, dx: c[0] - PLACES[s[0]].x }])) || hit(rec, id, ['menuBoard', 0, 'drink'])
+    : hit(rec, id, s) || (!!o.talk && !!G.STOP_FOR[s[0]] && at(o.dx, 'shrug')); };
 check('who has a day today is whom the table gives that weekday', () => {
   for (let d = 0; d < 5; d++) {
     const want = Object.entries(G.ROUNDS).filter(([, r]) => !r.told && (!r.days || r.days.includes(d)) && (r.home || r.rounds.some(v => !v.days || v.days.includes(d)))).map(([id]) => id);
@@ -157,7 +164,7 @@ check('every round of every day reaches every one of its stops, with the hands t
   const missed = [];
   for (let d = 0; d < 5; d++) for (const [id, p] of Object.entries(WEEK[d].plan)) {
     if (p.home && !hit(WEEK[d], id, [p.home[0], 0, p.home[1], p.home[2], p.home[3]])) missed.push(`day ${d}: ${id} never at home`);
-    for (const t of p.tasks) for (const s of t.stops) if (!hit(WEEK[d], id, s)) missed.push(`day ${d}: ${id} never at ${s[0]}`);
+    for (const t of p.tasks) for (const s of t.stops) if (!stopped(WEEK[d], id, s)) missed.push(`day ${d}: ${id} never at ${s[0]}`);
   }
   assert.deepEqual(missed, []);
 });
@@ -185,6 +192,27 @@ check('who has full hands rides, and so does who has four floors to go', () => {
   for (let d = 0; d < 5; d++) assert.ok(WEEK[d].rodeLift.has('courier') === (d === 1 || d === 3) && WEEK[d].rodeLift.has('cleaner') && WEEK[d].rodeLift.size >= 4, `day ${d}: ${[...WEEK[d].rodeLift]}`);
 });
 
+// ---------- a chair, somebody to tell it to, a mug in sips ----------
+check('two do not sit in one chair of the canteen, whoever comes second', () => {
+  const g = WK.WALKERS.student, h = WK.WALKERS.carpenter, taken = [];
+  O.BOOKED.clear();
+  for (let i = 0; i < CANTEEN_SEATS.length; i++) taken.push(O.takeChair(i % 2 ? { id: `x${i}` } : { id: `y${i}` }, 160, 10));
+  assert.deepEqual(taken.slice().sort(), CANTEEN_SEATS.map((_, i) => i), 'each chair once');
+  assert.equal(O.takeChair(g, 160, 10), null, 'and none is left');
+  O.freeChair({ id: 'y0' }, taken[0]); assert.equal(O.takeChair(h, 278, 10), taken[0]);
+  O.BOOKED.clear();
+});
+check('a stop with something to tell is told to somebody, or to nobody at all', () => {
+  const stops = Object.entries(G.ROUNDS).flatMap(([id, r]) => r.rounds.flatMap(v => v.stops.filter(s => s[4]?.talk && !s[4].with).map(s => `${id}@${s[0]}`)));
+  const known = new Set([...Object.keys(G.STOP_FOR), 'coffee', 'cooler', 'hrCabinet', 'reception', 'waiting']);
+  assert.deepEqual(stops.filter(s => !known.has(s.split('@')[1])), [], 'whose is it?');
+  for (const [place, who] of Object.entries(G.STOP_FOR)) assert.ok(PLACES[place] && (O.HOUSE[who] || WK.WALKERS[who]), `${place} ${who}`);
+});
+check('nobody holds a mug to their lips for the whole of a stop', () => {
+  const still = Object.entries(G.ROUNDS).flatMap(([id, r]) => r.rounds.flatMap(v => v.stops.filter(s => s[2] === 'drink').map(s => [id, G.stopSteps(WK.WALKERS[id], placeNamed(s[0]).floor, s)])));
+  assert.ok(still.length >= 6);
+  for (const [id, steps] of still) { let drinks = false; for (const st of steps) { if (st[0] === 'pose') drinks = st[1] === 'drink'; if (st[0] === 'wait' && drinks) assert.ok(st[1] <= G.PUFF.drag, `${id} for ${st[1]} s`); } }
+});
 // ---------- a smoke break ----------
 check('a smoke break is drags between waits, and lasts as long as the stop says', () => {
   for (const minutes of [3, 8, 9, 12]) {
@@ -215,7 +243,7 @@ check('a smoke break is drags between waits, and lasts as long as the stop says'
     assert.ok(rec.doorsOpened.stairs > 0 && rec.onIt.size >= 6);
   });
   check('and makes every stop all the same', () => {
-    const missed = Object.entries(rec.plan).flatMap(([id, p]) => p.tasks.flatMap(t => t.stops.filter(st => !hit(rec, id, st)).map(st => `${id} never at ${st[0]}`)));
+    const missed = Object.entries(rec.plan).flatMap(([id, p]) => p.tasks.flatMap(t => t.stops.filter(st => !stopped(rec, id, st)).map(st => `${id} never at ${st[0]}`)));
     assert.deepEqual([missed, rec.left, rec.stuck], [[], ['nightshift'], []]);
   });
 }
@@ -304,7 +332,8 @@ const runUntil = (f, max = 240) => { let n = 0; while (!f() && n++ < max * 20) u
   check('Jürgen finds somebody at the coffee machine and stands beside them, mug up, facing it as planned', () => {
     assert.ok(runUntil(() => juergen.round && juergen.floor === 'og2' && juergen.wait > 0 && !juergen.path.length, 400), `${juergen.floor} ${Math.round(juergen.x)} ${env.time.toFixed(0)}`);
     assert.ok(Math.abs(juergen.x - blocker.x) >= G.ELBOW_X && Math.abs(juergen.x - blocker.x) <= 50, `Jürgen at ${juergen.x}, the other at ${blocker.x}`);
-    assert.deepEqual([juergen.pose, juergen.prop, juergen.dir, roomAt('og2', juergen.x), juergen.talk > 0], [stop[2], stop[3], stop[4].dir, 'kitchen', true]);
+    assert.ok(runUntil(() => juergen.pose === stop[2], 8), 'he never drinks');
+    assert.deepEqual([juergen.prop, juergen.dir, roomAt('og2', juergen.x), juergen.talk > 0], [stop[3], stop[4].dir, 'kitchen', true]);
   });
   Object.assign(blocker, { on: false, visible: false });
 }
@@ -367,7 +396,10 @@ check('somebody taken out of the lift is off its books', () => {
 });
 check('Jürgen blocks the coffee machine', () => {
   assert.ok(runUntil(() => juergen.round && juergen.floor === 'og2' && juergen.wait > 0 && Math.abs(juergen.x - PLACES.coffee.x) < 10, 400), `${juergen.floor} ${Math.round(juergen.x)} ${env.time.toFixed(0)}`);
-  assert.ok(juergen.talk > 0 && juergen.prop === 'mug');
+  assert.ok(juergen.prop === 'mug');
+  // nobody is there: he talks to nobody
+  let said = 0; runUntil(() => { said += juergen.talk > 0; return !G.company(juergen) && juergen.pose === 'drink'; }, 4);
+  assert.equal(said, 0, 'he talks to himself');
 });
 open('coffee', 'cof_newbie_1');
 const spots = SC.SCENE.people.map(e => e.spot);
@@ -406,7 +438,7 @@ check('and his round goes on after it', () => assert.ok(runUntil(() => juergen.f
   // on the way to the canteen's chair, and a scene wants the floor there: he
   // waved in the air beside it (the full run, 23.12.2026)
   day(2);
-  const holger = WK.WALKERS.holger, bound = () => holger.round && holger.floor === 'eg' && holger.path.length > 0 && holger.plan[0]?.[0] === 'pose' && holger.plan[0][4] === true;
+  const holger = WK.WALKERS.holger, bound = () => holger.round && holger.floor === 'eg' && holger.path.length > 0 && holger.plan[1]?.[0] === 'pose' && holger.plan[1][4] === true;
   check('whoever steps aside on the way to a chair does not sit down beside it', () => {
     assert.ok(runUntil(bound, 600), `${holger.floor} ${Math.round(holger.x)} ${env.time.toFixed(0)}`);
     G.guestsAside([{ x: holger.x + 2, y: holger.y }], 'eg');

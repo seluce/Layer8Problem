@@ -501,5 +501,19 @@ check('the game plays the sound and does nothing else with the click', () => {
   assert.ok(src.indexOf('hit.thing') < src.indexOf('this.stageWatch(hit.who'), 'the camera moves before the thing answers');
 });
 
+// last, because it begins days of its own
+check('a rack an answer has shut down says nothing but a click, and a screen behind the projection is not there to poke', () => {
+  const day = answers => { gameStage.startDay({ dayIndex: 2, storyFlags: {}, mood: 'mood_normal_2', answers }); run(1); resetPokes(); quiet(); };
+  const racks = () => pokeables().filter(t => t.kind === 'rack').sort((a, b) => a.x - b.x).map(t => { quiet(); return pokeThing(t.id); });
+  day([{ id: 'srv_gabi_tipp_2b', k: 1 }]);
+  const one = racks();
+  assert.equal(one.filter(s => s === 'dead').length, 1, one.join());
+  day([{ id: 'call_climate_emergency', k: 0 }]);
+  assert.equal(racks().filter(s => s === 'dead').length + 1, 2, 'the last of the two is H.A.L.G.E.R.D.\'s own');
+  assert.ok(pokeables().some(t => t.id === 'meetingTV'));
+  day([]);
+  assert.ok(racks().every(s => s === 'servers'));
+});
+
 console.log(failures ? `\n${failures} failed` : '\nall passed');
 process.exit(failures ? 1 : 0);

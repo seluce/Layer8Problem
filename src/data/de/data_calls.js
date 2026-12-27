@@ -111,7 +111,7 @@ export const calls = [
 		text: "Gabi vom Empfang brüllt ins Telefon: 'Der Drucker macht Geräusche wie eine sterbende Kaffeemühle! Ich habe seit heute Morgen keinen Kaffee und jetzt das! Tu was, sonst fliegt das Ding aus dem Fenster!'",
 		opts: [
 			{ t: "Vortrag halten", next: "call_sekretary_rage", rep: { "Gabi": -10 }, r: "Du erklärst ihr den Unterschied zwischen Lasertrommel und Fixiereinheit. Ihre Augenbraue zuckt gefährlich.", m: 10, l: -5, a: 10, b: 0 },
-			{ t: "Donut anbieten", req: "donut", rep: { "Gabi": 10 }, r: "Du opferst deinen Notfall-Donut. Gabi beißt rein, ihr Blutzucker steigt, die Wut sinkt. Der Drucker ist immer noch kaputt, aber sie ignoriert es jetzt.", m: 10, l: 10, a: -20, b: 5 },
+			{ t: "Donut anbieten", rem: "donut", rep: { "Gabi": 10 }, r: "Du opferst deinen Notfall-Donut. Gabi beißt rein, ihr Blutzucker steigt, die Wut sinkt. Der Drucker ist immer noch kaputt, aber sie ignoriert es jetzt.", m: 10, l: 10, a: -20, b: 5 },
 			{ t: "Aufschrauben", req: "screw", next: "call_sekretary_cable", rep: { "Gabi": 5 }, r: "Du öffnest die Wartungsklappe. Eine Büroklammer und drei Gummibärchen blockieren die Walze. Du holst sie raus. 'So, geht wieder!' ... Denkste.", m: 15, l: -5, a: 0, b: 0 }
 		]
 	},
@@ -856,7 +856,7 @@ export const calls = [
 			},
 			{ 
 				t: "Ich hab hier einen halben Donut", 
-				req: "donut", 
+				rem: "donut", 
 				rep: { "Gabi": 5 },
 				m: 5, l: 0, a: -5, b: 0, 
 				r: "Du bringst ihr deinen Donut. Nett, aber du bist dein Essen los." 
@@ -968,7 +968,7 @@ export const calls = [
 	{
 		id: "call_intern_mom",
 		title: "Praktikant (Telefoniert)",
-		text: "Der Praktikant hat vergessen aufzulegen. Du hörst ihn mit seiner Mutter reden: 'Ja Mama... Nein, ich vergesse das Passwort nicht mehr... Ja, ich habe es geändert auf den Namen von meinem Goldhamster... **'Puschel123'**... Ja, hab dich lieb.'",
+		text: "Der Praktikant hat vergessen aufzulegen. Du hörst ihn mit seiner Mutter reden: 'Ja Mama... Nein, ich vergesse das Passwort nicht mehr... Ja, ich habe es geändert auf den Namen von meinem Goldhamster... 'Puschel123'... Ja, hab dich lieb.'",
 		opts: [
 			{ 
 				t: "Still zuhören & auflegen", 
@@ -2331,9 +2331,9 @@ export const calls = [
 },
 {
     id: "call_hotline_queue_2c",
-    title: "14 Uhr",
+    title: "Totalausfall",
     reqStory: "path_queue_aussitzen",
-    text: "Um Punkt 14 Uhr hört das Flackern auf. Nicht, weil es besser wird - die Leitung ist jetzt komplett tot. Die halbe Firma ist offline, im Treppenhaus brüllt Markus, dass er 'MITTEN im Abschluss' war, und die Ticketflut hat einen eigenen Rhythmus entwickelt.",
+    text: "Mit einem Mal hört das Flackern auf. Nicht, weil es besser wird - die Leitung ist jetzt komplett tot. Die halbe Firma ist offline, im Treppenhaus brüllt Markus, dass er 'MITTEN im Abschluss' war, und die Ticketflut hat einen eigenen Rhythmus entwickelt.",
     opts: [
         {
             t: "Einen LTE-Notfall-Hotspot aufbauen",
@@ -2838,7 +2838,7 @@ export const calls = [
 			{
 				t: "Kevin das Konzept schreiben lassen",
 				m: 5, l: 15, a: -5, b: 10,
-				rep: { "Kevin": -5 },
+				rep: { "Kevin": 5 },
 				r: "Kevin ist begeistert und liefert elf Seiten, davon sieben über Sonnenstürme im Allgemeinen und eine über einen Film, den er dazu gesehen hat. Der CEO druckt es und legt es in den Empfangsbereich."
 			}
 		]
@@ -3188,7 +3188,7 @@ export const calls = [
 			{
 				t: "'Der Scanner arbeitet noch, bitte warten.'",
 				m: 5, l: 15, a: -5, b: 5,
-				r: "Du legst auf. Der Scanner arbeitet tatsächlich noch, und zwar bis 15 Uhr. In der Zwischenzeit kann niemand im Haus etwas anderes drucken."
+				r: "Du legst auf. Der Scanner arbeitet tatsächlich noch, und zwar eine ganze Weile. In der Zwischenzeit kann niemand im Haus etwas anderes drucken."
 			}
 		]
 	},
@@ -3239,7 +3239,7 @@ export const calls = [
 			},
 			{
 				t: "Das Ersatzkabel bringen",
-				req: "cable",
+				rem: "cable",
 				m: 10, l: -5, a: 0, b: -10,
 				rep: { "Chantal": 5 },
 				r: "Du bringst das Kabel aus deiner Schublade, steckst es an und gehst wieder. Vier Minuten, kein Wort zu viel. Das Kabel bleibt dort und wird nie wieder auftauchen."
@@ -3457,7 +3457,7 @@ export const calls = [
 				t: "Sofort ein eigenes Konto einrichten",
 				m: 25, l: -10, a: 5, b: -15,
 				rep: { "Frau Elster": 10 },
-				r: "Du legst in einer halben Stunde nach, was du am Montag hättest anlegen sollen, und sperrst das alte Konto. Frau Elster vermerkt die Sperrung im Protokoll und schreibt daneben: 'Zeitnah behoben.' Das ist ihr höchstes Lob."
+				r: "Du legst in einer halben Stunde nach, was du von Anfang an hättest anlegen sollen, und sperrst das alte Konto. Frau Elster vermerkt die Sperrung im Protokoll und schreibt daneben: 'Zeitnah behoben.' Das ist ihr höchstes Lob."
 			},
 			{
 				t: "Die Freigaben aus dem alten Konto entfernen",
@@ -3519,7 +3519,7 @@ export const calls = [
 			{
 				t: "'Dann ist Ihre Fassung eben die gültige.'",
 				m: 5, l: 15, a: -5, b: 5,
-				r: "Du erklärst den Papierordner zur führenden Fassung. Das ist bequem, ehrlich und aus Sicht der nächsten Zertifizierung eine Katastrophe. Aber die ist im Herbst, und heute ist Dienstag."
+				r: "Du erklärst den Papierordner zur führenden Fassung. Das ist bequem, ehrlich und aus Sicht der nächsten Zertifizierung eine Katastrophe. Aber bis dahin ist es noch lang."
 			},
 			{
 				t: "Anbieten, die Änderungen einzupflegen",
@@ -3564,7 +3564,7 @@ export const calls = [
 			{
 				t: "Nachbestellen, ist einfacher",
 				m: 5, l: 15, a: -5, b: 15,
-				r: "Du bestellst fünf neue Mäuse. Frau Elster fragt schriftlich nach, warum eine Abteilung mit acht Personen im laufenden Jahr dreiundzwanzig Mäuse verbraucht hat. Eine gute Antwort darauf gibt es nicht."
+				r: "Du bestellst fünf neue Mäuse. Frau Elster fragt schriftlich nach, warum eine Abteilung mit zwei Personen im laufenden Jahr dreiundzwanzig Mäuse verbraucht hat. Eine gute Antwort darauf gibt es nicht."
 			},
 			{
 				t: "Mit ihm den ganzen Schrank durchgehen",
@@ -3893,7 +3893,7 @@ export const calls = [
 			{
 				t: "Ein Protokoll zusammenschreiben",
 				m: 45, l: -20, a: 15, b: 15,
-				r: "Du baust vier Stunden lang ein Dokument, das nachträglich beschreibt, was nie geplant war. Es ist formal vollständig, inhaltlich hohl und wird vermutlich durchgehen. Der halbe Arbeitstag ist weg."
+				r: "Du baust eine Dreiviertelstunde lang ein Dokument, das nachträglich beschreibt, was nie geplant war. Es ist formal vollständig, inhaltlich hohl und wird vermutlich durchgehen."
 			},
 			{
 				t: "Die Aussage zurückziehen",
@@ -3931,7 +3931,6 @@ export const calls = [
 			},
 			{
 				t: "Den Stick wieder mitnehmen",
-				rem: "usb_stick",
 				m: 10, l: 10, a: 5, b: 15,
 				r: "Du holst deinen Stick zurück. Die Fräse steht zwölf Minuten später wieder still, diesmal mitten in einem Werkstück. Du hast dein Werkzeug zurück und dafür einen Vorgang, der bis zur Geschäftsleitung wandert."
 			}

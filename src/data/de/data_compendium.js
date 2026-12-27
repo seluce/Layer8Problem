@@ -467,7 +467,7 @@ export const compendium = [
             { seen: "srv_legacy_1",     text: "Hinter einem Rack sitzt eine versiegelte Lüftungsklappe. Der Zettel darauf ist vom Gründer und nennt zwei Anlässe zum Öffnen: Weltuntergang und Börsencrash." },
             { seen: "srv_marder_1",     text: "Die Lüftung führt ins ganze Gebäude. Was dort kratzt, ist selten Technik, und was dort riecht, riecht bald überall." },
             { seen: "srv_wlp_1",        text: "Wer hier improvisiert, hört es zuerst an den Lüftern. Sie fahren hoch, lange bevor irgendeine Warnung kommt." },
-            { seen: "boss_ups_battery", text: "Unter dem Doppelboden liegt das Chefbüro. Alles, was hier ausläuft, hat ein Ziel." },
+            { seen: "boss_ups_battery", text: "Der Lüftungsschacht endet im Chefbüro. Alles, was hier verdampft, hat ein Ziel." },
             { seen: "srv_red_1",        text: "Es ist der wärmste Raum des Hauses. Deshalb kommen Leute her, die frieren, und Tiere, die es auch tun." },
             { seen: "srv_bernd_1",      text: "Wer sich hier verkriecht, wird nicht gesucht. Das macht den Raum zur Zuflucht und gelegentlich zum Fundort." },
             { seen: "lunch_server_zen", text: "Das Surren ist gleichmäßig genug, um darin Mittagspause zu machen. Es ist die einzige Stille, die dieses Haus anbietet." }
@@ -507,11 +507,11 @@ export const compendium = [
         id: "chefbuero",
         cat: "place",
         name: "Das Chefbüro",
-        role: "Etage unter dem Serverraum",
-        summary: "Eckbüro mit Aquarium, Perserteppich und Auszeichnungen an der Wand. Liegt ausgerechnet direkt unter dem Serverraum.",
+        role: "Fünfter Stock",
+        summary: "Eckbüro mit Aquarium, Perserteppich und Auszeichnungen an der Wand. Der Lüftungsschacht aus dem Serverraum endet ausgerechnet hier.",
         seen: ["boss_ups_battery", "boss_flood", "call_diskret_1"],
         notes: [
-            { seen: "boss_ups_battery", text: "Was im Serverraum ausläuft, tropft durch den Doppelboden genau hierher. Das ist kein Zufall der Architektur, sondern ihr Wesen." },
+            { seen: "boss_ups_battery", text: "Was im Serverraum verdampft, zieht durch den Schacht genau hierher. Das ist kein Zufall der Architektur, sondern ihr Wesen." },
             { seen: "boss_flood",       text: "Fünfhundert Liter Zierfisch stehen über Bodensteckdosen. Bei Wassereinbruch lautet die erste Anweisung, die Kois zu retten." },
             { seen: "call_diskret_1",   text: "Von hier kommen die Anrufe, die es offiziell nicht gibt. Keine Mail, kein Ticket, kein Flurgespräch." }
         ]

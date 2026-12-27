@@ -58,6 +58,8 @@ export function passerIn(i, t, m = env.time) {
   const [lo, hi] = SPEED[kind], v = lo + slotOf(key + 'v', hi - lo + 1), lasts = (STREET.x1 - STREET.x0 + long) / v;
   const room = Math.max(1, Math.floor((S - lasts) * 10)), u = shift - n * S - slotOf(key + 'o', room) / 10;
   if (u < 0 || u > lasts) return null;
+  // of somebody on a bike behind the wall the dark leaves a head that glides by
+  if (kind === 'bike' && phase(m) !== 'day') return null;
   const x = lane.dir > 0 ? STREET.x0 - long + u * v : STREET.x1 - u * v;
   return { kind, x, long, dir: lane.dir, y: lane.y, key, moved: u * v };
 }

@@ -34,7 +34,7 @@ export default {
   habits: [
     // feedback at somebody's desk on his floor: a thumb up and a heart
     { name: 'heart_feedback', w: 1.2, at: [780, 1000], place: 'hrSeat',
-      steps: t => [['go', 'hrSeat'], ['at', 116, 132], ['face', -1], ['hands', 'thumbs', null], ['wait', 1.4], ['emote', 'heart'], ['wait', t.spell(1, 2)], ['home']] },
+      steps: t => [['go', 'hrSeat'], ['at', 116, 138], ['face', -1], ['hands', 'thumbs', null], ['wait', 1.4], ['emote', 'heart'], ['wait', t.spell(1, 2)], ['home']] },
     // the council table: a workshop being planned
     { name: 'workshop', w: 1, place: 'councilTable',
       steps: t => [['go', 'councilTable'], ['face', 1], ['hands', 'write', 'paper'], ['wait', t.spell(4, 6)], ['emote', 'idea'], ['wait', 1.2], ['home']] },
