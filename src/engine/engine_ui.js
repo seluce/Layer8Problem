@@ -1,4 +1,5 @@
 import { KEYS, LEGACY_PARTY_KEYS } from './keys.js';
+import { viewedOf } from './archive_news.js';
 import { formatClock, freshArchive, DEFAULT_KEYBINDS, DEFAULT_SFX_VOLUME, DEFAULT_MUSIC_VOLUME,
          DEFAULT_NARRATION_VOLUME, DEFAULT_NARRATION_RATE, DEFAULT_NARRATION_KINDS } from './engine_state.svelte.js';
 import { t, tf, language } from '../i18n/i18n.svelte.js';
@@ -432,7 +433,8 @@ export const ui = {
     // EventView uses inside, so the panel and its contents read as one thing.
     TERMINAL_ACCENTS: {
         calls: '#3b82f6', boss: '#ef4444', rep: '#eab308', sidequest: '#a855f7',
-        server: '#10b981', coffee: '#f59e0b', party: '#ec4899', lunch: '#14b8a6'
+        server: '#10b981', coffee: '#f59e0b', party: '#ec4899', lunch: '#14b8a6',
+        bill: '#ef4444', favour: '#eab308'
     },
 
     /**
@@ -508,6 +510,28 @@ export const ui = {
         }, 60);
     },
 
+    /**
+     * Keeps the end of a chat on the screen of a phone.
+     *
+     * Stacked, the chat has no height of its own to scroll in: every message
+     * makes the page longer, below the bar. The outcome closes itself after a
+     * few seconds, and whoever did not scroll by hand never read it.
+     *
+     * Its end, with the replies - unless the newest message is too long for
+     * that, then the beginning of the message. The same refusals as above.
+     */
+    followPhone: function(newest) {
+        if (!this.phoneLayout()) return;
+        if (this.windowOverTerminal() || this.state.isEmailOpen) return;
+        if (this.lesson?.isActive) return;
+        const phone = document.getElementById('smartphone');
+        if (!phone) return;
+        const end = phone.getBoundingClientRect().bottom, room = this.usableBottom();
+        if (end <= room) return;
+        if (newest && end - newest.getBoundingClientRect().top > room) newest.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        else phone.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    },
+
     _setTerminal: function(className, extra) {
         this.state.terminal = { variant: 'system', className, ...extra };
 
@@ -530,6 +554,7 @@ export const ui = {
         this.showTerminal();
         // And the one place the pixel stage learns that the player went on.
         this.stageFollow?.(extra?.mode);
+        this.state.favourTip = null;
         this.narrate(extra?.speak ?? null, extra?.kind ?? (extra?.mode === 'morning' ? 'morning' : 'events'));
     },
 
@@ -588,10 +613,10 @@ export const ui = {
     // Left out where the line comes from the dictionary rather than from the
     // tree: an interface string has no recording, and asking for one would be
     // a request for a file that was never made.
-    setTerminalResult: function(text, m, l, a, b, action, buttonKey, buttonColor, tickets = 0, speak = null) {
+    setTerminalResult: function(text, m, l, a, b, action, buttonKey, buttonColor, tickets = 0, speak = null, { moves = [], undo = null } = {}) {
         this._setTerminal(this.EVENT_CLASS, {
             mode: 'result',
-            result: { text, m, l, a, b, action, buttonKey, buttonColor, tickets },
+            result: { text, m, l, a, b, action, buttonKey, buttonColor, tickets, moves, undo },
             speak
         });
     },
@@ -626,8 +651,14 @@ export const ui = {
      * beside it. The line is resolved by whoever draws it, every time, which is
      * what lets it follow a switch. A string is still accepted and stored as
      * `msg`, which now means one thing only: this line has no identity to hold.
+     *
+     * `tells` marks the line that says what a point on the day's curve was: the
+     * outcome of a decision, never the badge or the lost item beside it. It
+     * takes the index of the point recorded last, so recordStatPoint() comes
+     * first. The minute cannot stand in for it - a mail, an item and a favour
+     * cost none, and a mail's line is written after its minutes have passed.
      */
-    log: function(spec, colorClass) {
+    log: function(spec, colorClass, tells = false) {
         const entry = (spec && typeof spec === 'object') ? { ...spec } : { msg: String(spec ?? '') };
 
         // Skip a line identical to the previous one - stops the log exploding
@@ -635,7 +666,9 @@ export const ui = {
         // finished sentence: two unlike events that happen to read alike used
         // to be folded into one, and the same event in two languages was not.
         const key = recipeKey(entry);
-        if (this.state.lastLogMsg === key) return;
+        // Not the line that tells a point of the curve: two doughnuts are two
+        // points, and the second had nothing to say.
+        if (!tells && this.state.lastLogMsg === key) return;
         this.state.lastLogMsg = key;
 
         // Rendered by components/LogFeed.svelte. The id only has to be unique
@@ -644,7 +677,8 @@ export const ui = {
             ...entry,
             id: this._logId = (this._logId || 0) + 1,
             time: formatClock(this.state.time),
-            color: colorClass || ''
+            color: colorClass || '',
+            ...(tells ? { point: (this.state.statHistory?.length ?? 0) - 1 } : {})
         });
 
         // Cap the backlog at LOG_MAX_ENTRIES - nobody scrolls back that far.
@@ -747,8 +781,10 @@ export const ui = {
              + 'textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
 
     focusablesIn: function(el) {
+        // tabIndex as well: a row of slots has one in the tab order at a time
+        // (the backpack, the archive's rack), and 'button' matches the others.
         return [...(el?.querySelectorAll(this.FOCUSABLE) ?? [])]
-            .filter(node => node.offsetParent !== null || node.tagName === 'INPUT');
+            .filter(node => (node.offsetParent !== null || node.tagName === 'INPUT') && !(node.tabIndex < 0));
     },
 
     /**
@@ -913,6 +949,7 @@ export const ui = {
     windowOverTerminal: function() {
         const s = this.state;
         if (s.intranetOpen || s.loreOpen || s.vendingOpen) return true;
+        if (s.film) return true;      // the day's film, over everything (engine_film.js)
         return WINDOWS_OVER_TERMINAL.some(id => this.isOverlayOpen(id));
     },
 
@@ -939,6 +976,28 @@ export const ui = {
         // It stands ABOVE the end screen (10000 over 1500), and its button
         // then spent an excuse and saved the finished day (audit after 7.1).
         if (this.isOverlayOpen('excuse-modal')) this.closeExcuseModal();
+        // The backpack and the colleagues stand under the end screen: an item
+        // that ends the day, or the phone's timer, left them open behind it and
+        // over the next morning (8.1).
+        if (this.isOverlayOpen('item-confirm-modal')) this.closeItemConfirm();
+        if (this.isOverlayOpen('inventory-modal')) this.closeInventory();
+        if (this.isOverlayOpen('team-modal')) this.closeTeam();
+        // These stand above the end screen: the phone's timer could end the
+        // day under an open archive.
+        if (this.isOverlayOpen('archive-modal')) this.closeArchive();
+        if (this.isOverlayOpen('knowledge-modal')) this.closeKnowledge();
+        if (this.isOverlayOpen('settings-modal')) this.closeSettings();
+    },
+
+    /**
+     * Shuts every window the player may have opened, for what needs the whole
+     * screen: the film at the end of a day (engine_film.playFilm). Each through
+     * its own close, and none of them leads back into the menu.
+     */
+    closeEveryWindow: function() {
+        this.closeDayWindows();
+        this.state.menuReturn = null;
+        for (const id of WINDOWS_OVER_TERMINAL) if (this.isOverlayOpen(id)) this.hideOverlay(id);
     },
 
     /**
@@ -1047,7 +1106,10 @@ export const ui = {
             // whatever language is running - and neither depends on state the
             // ending has already cleared.
             balance: end.balance ?? null,
-            party: end.party ?? null
+            party: end.party ?? null,
+            // who helped him and who settled an account, by id: here, and in
+            // the credits of the film this window can play again
+            friends: end.friends ?? null
         };
         const overlay = document.getElementById('modal-overlay');
         this.showOverlay(overlay);
@@ -1198,8 +1260,7 @@ export const ui = {
     },
 
     closeTeam: function() {
-        const modal = document.getElementById('team-modal');
-        this.hideOverlay(modal);
+        this.hideOverlay('team-modal');
         this.emit('closeTeam');
     },
 
@@ -1824,11 +1885,14 @@ export const ui = {
                 // messages speak English like their neighbours.
                 const archive = engine.cleanArchive(data.arc);
 
-                // --- SAFE MERGE ---
-                // Start from the current archive template
-                const currentTemplate = JSON.parse(JSON.stringify(engine.state.archive));
-                // Merge the imported save into it without losing new fields
-                const mergedArchive = engine.deepMerge(currentTemplate, archive);
+                // --- A REPLACE, OVER A CLEAN SHEET ---
+                // Every field a code from an older version lacks comes from a
+                // fresh archive. Up to 8.0 it came from the running one: streaks,
+                // weeks and seen answers of the career that was to go. What the
+                // code's own career has already looked at is asked of the code
+                // (archive_news.js), before the empty field hides the question.
+                const mergedArchive = engine.deepMerge(freshArchive(), archive);
+                mergedArchive.viewed = { ...viewedOf(archive) };
 
                 // Save the repaired and merged archive
                 localStorage.setItem(engine.KEYS.archive, JSON.stringify(mergedArchive));
@@ -2091,18 +2155,14 @@ export const ui = {
     openSettings: function() {
         const modal = document.getElementById('settings-modal');
 
-        // --- Soft reset button, greyed out while the game is still starting ---
-        const softResetBtn = document.getElementById('btn-soft-reset');
-
-        if (softResetBtn) {
-            const isTutorialActive = !!this.lesson?.isActive;
-            const locked = this.isStartupOverlayOpen() || isTutorialActive;
-
-            softResetBtn.classList.toggle('opacity-40', locked);
-            softResetBtn.classList.toggle('pointer-events-none', locked);
-            softResetBtn.classList.toggle('grayscale', locked);
-            softResetBtn.disabled = locked;
-
+        // --- Greyed out while there is no day: "Restart the day", and "Main
+        // menu" on the start screen, which is where it leads ---
+        const starting = this.isStartupOverlayOpen();
+        for (const [id, locked] of [['btn-soft-reset', starting || !!this.lesson?.isActive], ['btn-main-menu', starting]]) {
+            const btn = document.getElementById(id);
+            if (!btn) continue;
+            for (const cls of ['opacity-40', 'pointer-events-none', 'grayscale']) btn.classList.toggle(cls, locked);
+            btn.disabled = locked;
         }
         // -------------------------------------------------------------
 
@@ -2171,6 +2231,8 @@ export const ui = {
     
     closeSettings: function() {
         this.cancelBindingKey();
+        // Its own voice ends with it, like the excuse's.
+        if (this.lineOwner === 'window' && this.lineKind === 'sample') this.hushNarration();
         const modal = document.getElementById('settings-modal');
         this.hideOverlay(modal);
     },
@@ -2261,6 +2323,7 @@ export const ui = {
         this.toggleAutoHidePhone(false);
         this.toggleFX(true);
         this.toggleShake(true);
+        this.toggleDayFilm(true);
         this.toggleFastChat(false);
         this.toggleScanlines(true);
         // Not remembered: the default decides again, released or not.
@@ -2436,6 +2499,8 @@ export const ui = {
                 ? tf('week.badge', { mode: t(`week.diff.${m.weekMode ?? 'normal'}`) })
                 : t(`diff.${this.difficultyKey()}.name`);
 
+            // After a gala the state holds the evening, and the card the day.
+            const figures = this.closingDay();
             drawDayCard(ctx, {
                 title: say2(m.title),
                 lead: say2(m.lead),
@@ -2454,10 +2519,10 @@ export const ui = {
                     : t('end.toggle.chart'),
                 points: this.state.statHistory ?? [],
                 stats: [
-                    { label: t('stat.lazy'),        value: `${Math.round(this.state.fl)}%`, colour: '#34d399' },
-                    { label: t('stat.aggro'),       value: `${Math.round(this.state.al)}%`, colour: '#fb923c' },
-                    { label: t('stat.radar.short'), value: `${Math.round(this.state.cr)}%`, colour: '#ef4444' },
-                    { label: t('stat.tickets'),     value: String(this.state.tickets),      colour: '#c084fc' },
+                    { label: t('stat.lazy'),        value: `${Math.round(figures.fl)}%`, colour: '#34d399' },
+                    { label: t('stat.aggro'),       value: `${Math.round(figures.al)}%`, colour: '#fb923c' },
+                    { label: t('stat.radar.short'), value: `${Math.round(figures.cr)}%`, colour: '#ef4444' },
+                    { label: t('stat.tickets'),     value: String(figures.tickets),      colour: '#c084fc' },
                 ],
             });
 

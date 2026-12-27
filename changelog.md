@@ -1,3 +1,28 @@
+[8.1.0] - 2026-12-27
+
+The finishing touch for 8.0: one look for the whole game. And one thing that is new: favours.
+
+New: favours
+* Help a colleague, and they owe you one. Kevin takes tickets off you, Chantal brings your aggro down, the boss goes golfing and leaves the radar alone. You can call in one favour a day, and each has a catch.
+* Somebody usually takes it badly. And whoever cannot stand you gets even the next morning, unless somebody who owes you one steps in.
+* After every answer you see what your colleagues think of it, and there are three new achievements.
+
+One look:
+* All achievements and items are drawn anew, and the eight colleagues have new portraits.
+* The windows of the office look like what they are, in both looks: your colleagues hang on a cork board, the archive is an evidence room, your inventory an open backpack.
+* The day ends with your time card and your diary beside it. The day curve is easier to read and tells you what happened at every hour.
+
+The film at the end:
+* In the pixel look, a working day you survive ends with a short film of its best and its worst moment, and every week with a longer one. Space skips it, Settings, Display switches it off.
+
+Bug fixes:
+* The narrator no longer swallows his first words.
+* Phone chats count aggro and boss radar correctly. How much depends on the difficulty, as it does everywhere else.
+* The game keeps the language you play it in, after a restart too.
+* Many events now show in the house what their text describes: who is there, what they do and what they hold.
+* Days and weeks go on where you left them.
+* Beyond that, the whole game was gone through once more, and many small things were put right.
+
 [8.0.1] - 2026-12-23
 
 Fixes for the pixel look.

@@ -9,8 +9,10 @@ import { PLACES } from './places.js';
 import { DAYTIME, HOUSE, STAIR_PEOPLE, goUp, nextCall } from './offstage.js';
 import { EVERY, WALKERS_MOST, atLeisure, begin, heldNow, seen, spotFree, stepsFor, walkersOnFloor } from './everyday.js';
 import { GOINGS, goingWants, golfRound, greenFree, guestPutt } from './goings.js';
-import { ROUNDS, TODAY, allGuests, deedSteps, guestFigure, homeSteps, leaveSteps } from './guests.js';
-import { DAY, elevBroken, given } from '../week/calendar.js';
+import { ROUNDS, TODAY, allGuests, deedSteps, guestFigure, homeSteps, leaveSteps, vanish } from './guests.js';
+import { GOLF_CAR, resetGolfCar, setOff, tickGolfCar } from './golfclub.js';
+import { momentNow } from './moments.js';
+import { DAY, GIVEN, elevBroken, given } from '../week/calendar.js';
 import { blocks, isOut } from './broken.js';
 import { kindOf, open } from './unlock.js';
 import { LIVES } from '../lives/index.js';
@@ -121,8 +123,11 @@ export const lifeTools = {
    *  which are a game minute each on the auto clock and a sixth of one while
    *  the player watches (WATCH_PACE, src/embed.js). */
   waitFor: (cond, minutes, limit = 900) => { let by = Infinity; return [['do', () => { by = env.time + minutes; }], ['until', () => cond() || env.time > by, limit]]; },
-  /** Where a guest is just now: floor, x and whether walking; null if unseen. */
-  guestWhere: id => { const o = guestFigure(id); return o?.visible ? { floor: o.floor, x: o.x, walking: !!o.path.length } : null; },
+  /** Where a guest is just now: floor, x and whether walking; null if unseen,
+   *  or not in the house (whoever is outside counts as visible). */
+  // in the house, the lift and the stairs included, where nobody sees them
+  guestIn: id => { const o = guestFigure(id); return !!o && !!(o.round || o.on); },
+  guestWhere: id => { const o = guestFigure(id); return o?.visible && (o.round || o.on) ? { floor: o.floor, x: o.x, walking: !!o.path.length } : null; },
   /** Whether somebody of the house is in the middle of their life's deed `name`. */
   doing: (id, name) => doingOf(id) === lifeKey(id, name),
   /** Whether a guest's hands are in `pose` just now (Blaschke's ear to the
@@ -146,6 +151,10 @@ export const lifeTools = {
   /** Whether somebody's regard for Müller stands at 'friendly', 'close',
    *  'cool' or 'hostile' (sim/unlock.js REGARD). */
   regard: (who, step) => open({ regard: step }, who),
+  /** The boss gets into his car and drives off (sim/golfclub.js): a step. */
+  driveOff: ['do', p => { setOff(); Object.assign(p, { visible: false, state: 'gone', plan: [], path: [], wait: 0, doing: null }); }],
+  /** What the house does by itself just now, by its id (sim/moments.js), or null. */
+  get moment() { return momentNow()?.[0].id ?? null; },
   /** Whether the parcel van is turning in just now (sim/goings.js). */
   get vanComing() { return GOINGS.post?.van.step === 'in'; },
   /** Whether a thing a decision left is drawn just now (render/marks.js). */
@@ -319,9 +328,10 @@ export function resetLives(seed, observed = []) {
   lifeDice = rng(seed);
   Object.assign(LIFE, { on: true, clock: 0, done: {}, next: {}, log: [], jumping: false, observed: new Set(observed), cues: {}, trip: null, lastTrip: -1e9, today: {} });
   dayKey = -1;
+  resetGolfCar();
   planGuests();
 }
-export function endLives() { LIFE.on = false; }
+export function endLives() { LIFE.on = false; resetGolfCar(); }
 
 // ---------- the line under the picture ----------
 export const lifeKey = (id, name) => `life.${id}.${name}`;
@@ -365,13 +375,17 @@ const kept = id => (LIVES[id]?.rituals ?? []).some(r => r.keeps && LIFE.done[`${
  *  close (hooks.lifeKeeps, sim/everyday.js decide): Egon's errand to the far
  *  end of the basement took 8:04 to 8:13 and Blaschke's window with it. */
 export const lifeKeeps = id => LIFE.on && !LIFE.jumping && kept(id);
+/** Whether such a ritual is due or close at that minute of today (hooks.keptAt):
+ *  nobody calls them away for it, and they do not set out for the call. */
+export const keptAt = (id, minute) => LIFE.on && (LIVES[id]?.rituals ?? []).some(r => r.keeps && r.at && LIFE.done[`${id}:${r.name}`] === undefined
+  && inWindow([r.at[0] - KEEP_LEAD, r.at[1]], minute) && openNow(id, { ...r, at: null }) && keepsNow(r));
 /** The ritual that keeps them, begun the moment they are free and what it
  *  waits for is there - not on the next of tickLives' tries, two to five
  *  seconds on: the vendor sits on the bench for twenty, and a desk deed of
  *  the everyday took the moment once a parcel round had let Gabi go. */
 function keptNow(id, w) {
   const r = (LIVES[id]?.rituals ?? []).find(r => r.keeps && r.where !== 'og2' && LIFE.done[`${id}:${r.name}`] === undefined && openNow(id, r)
-    && (!r.when || r.when(lifeTools)) && !upstairs(r, w) && (!r.place || r.gathers || spotFree(r.place, id)));
+    && (!r.when || r.when(lifeTools)) && !upstairs(r, w) && (!r.place || r.gathers || spotFree(r.place, id, false)));
   return !!r && start(id, { ...r, ritual: true }, w);
 }
 const upstairs = (d, w) => w.own && !!d.place && PLACES[d.place]?.floor !== w.floor;
@@ -498,6 +512,8 @@ export function tickLives(dt) {
   if (!LIFE.on) return;
   LIFE.clock += dt;
   tickTrip();
+  tickGolfCar();
+  sonStays();
   // no lighting phase here: a ritual's window is its own, and people arrive
   // before the day's light and leave after it (Elster at 7:38, Gabi at 17:00)
   if (GALA.on || S.mode !== 'life' || env.clock !== 'game' || SCENE.id || HELD.power) return;
@@ -519,7 +535,7 @@ function ritualNow(id, r) {
   const d = { ...r, ritual: true };
   if (r.where === 'og2') return upToIt(id, d);
   const w = atLeisure(id);
-  return !!w && !upstairs(r, w) && (!r.place || r.gathers || spotFree(r.place, id)) && start(id, d, w);
+  return !!w && !upstairs(r, w) && (!r.place || r.gathers || spotFree(r.place, id, false)) && start(id, d, w);
 }
 
 // ---------- the guests' own ----------
@@ -653,6 +669,8 @@ export function guestRound(g, task) {
 /** Rounds a guest's life adds to the day, once its answers are known (the
  *  day's start, src/embed.js): after whatever of the day has gone by. */
 export function planGuests() {
+  // whoever comes to their place only once the player has met them there
+  for (const [id, r] of Object.entries(ROUNDS)) if (r.told && (!r.days || r.days.includes(DAY)) && open(r.told, id)) TODAY[id] = { in: r.in + Math.round((lifeDice() - 0.5) * 8), out: r.out, home: r.home, tasks: [], i: 0 };
   for (const [id, life] of Object.entries(GUEST_LIVES)) {
     // on the days they come at all, unless the round names its own
     const more = (life.rounds ?? []).filter(r => (r.days ?? ROUNDS[id].days ?? [DAY]).includes(DAY) && open(r.open, id)).map(r => ({ at: r.at + Math.round((lifeDice() - 0.5) * 8), stops: r.stops, own: r.name }));
@@ -663,6 +681,22 @@ export function planGuests() {
     d.tasks = [...d.tasks.slice(0, d.i), ...ahead];
   }
 }
+/** The day the player meets the boss's son (sq_wc_fall_3): he is on the
+ *  bench when the scene has closed, whatever weekday it is, and waits until
+ *  five; asked down to the server room (answer 1) he has gone with Müller. And
+ *  he does not wait for somebody who is off to the golf club; whom Müller has
+ *  fetched (answer 2) is back by now. */
+function sonStays() {
+  if (LIFE.cues.sonMet != null || SCENE.id || GALA.on || GIVEN.get('sq_wc_fall_3')?.ago !== 0) return;
+  LIFE.cues.sonMet = env.time;
+  const g = guestFigure('junior'), { home, out } = ROUNDS.junior, [place, pose, inHand, o] = home, q = PLACES[place];
+  const golfs = GOLF_CAR.since !== null || doingOf('wichtig') === lifeKey('wichtig', 'golf_club');
+  vanish(g);
+  if (given('sq_wc_fall_3') === 1 || golfs || env.time > out - 20) { delete TODAY.junior; return; }
+  TODAY.junior = { in: env.time, out, home, tasks: [], i: 0 };
+  Object.assign(g, { round: true, floor: q.floor, x: q.x + (o.dx || 0), y: q.y + (o.dy || 0), dir: o.dir || 1, state: 'free', visible: true, sit: true, pose, prop: inHand, homeIs: home, path: [], plan: [] });
+  LIFE.cues.sonCan = env.time;
+}
 /** A ritual of somebody from another floor that is played on the IT floor:
  *  up by the lift or the stairs, and the IT floor's figure plays it
  *  (sim/everyday.js stepVisits). */
@@ -670,7 +704,7 @@ function upToIt(id, d) {
   const c = CH[id], p = HOUSE[id];
   if (!c || !p || !atLeisure(id) || p.floor === 'og2' || !(c.off && !c.act && nextCall(id) - env.time > 12)) return false;
   if (walkersOnFloor() + EVERY.visits.length >= WALKERS_MOST || (elevBroken() && !STAIR_PEOPLE.has(id))) return false;
-  if (d.place && !spotFree(d.place, id)) return false;
+  if (d.place && !spotFree(d.place, id, !d.ritual)) return false;
   p.plan = [['hands', 'idle', null], ...goUp(p)];
   EVERY.visits.push({ id, a: [d.name, () => 1, d.place, () => stepsOf(id, d)], since: EVERY.clock });
   LIFE.done[`${id}:${d.name}`] = env.time;

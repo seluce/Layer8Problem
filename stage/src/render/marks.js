@@ -1,9 +1,10 @@
 import { hooks } from '../core/hooks.js';
 import { PLACES, roomAt } from '../sim/places.js';
 import { SCENE } from '../sim/scene.js';
+import { GALA } from '../sim/gala.js';
 import { KTABLE } from '../sim/state.js';
 import { MARKS, ROOM_MARKS, anchorOf, marksOn } from '../traces/marks.js';
-import { INK, put } from '../art/sprites.js';
+import { INK, PAL, put } from '../art/sprites.js';
 import { TABLE_LEGS } from '../art/furniture.js';
 import { THINGS } from '../art/things.js';
 import { WAYS } from '../sim/ways.js';
@@ -38,15 +39,20 @@ export function spotsOf(m) {
   return (THINGS[m.thing].spots || [THINGS[m.thing].layer]).map(k => `${base}:${k}`);
 }
 
+/** What stands in the way of the evening's set (sim/gala.js): the digger's pit
+ *  where the guests stand, cars where other cars are parked, the heater in the
+ *  wing chair. Cleared for the gala, back the next morning. */
+export const NOT_AT_GALA = new Set(['siteHeater', 'patioTied', 'patioBent', 'diggerSite', 'diggerTaped', 'foodTruck', 'suvBlocked', 'suvTaped', 'muellerCarTwo', 'kevinCar', 'parcelTower', 'milkPallets']);
+
 /** The things drawn right now, each with its anchor. */
 export function shownThings() {
   const taken = new Set(), rooms = {}, shown = [], gone = new Set(), on = marksOn(), there = new Set(on.map(m => m.thing));
   for (const m of on) {
-    if (!m.thing) continue;
+    if (!m.thing || (GALA.on && NOT_AT_GALA.has(m.thing))) continue;
     const th = THINGS[m.thing], a = anchorOf(m), room = `${a.floor}:${roomAt(a.floor, a.x)}`, spots = spotsOf(m), counts = !m.keeps && !th.swaps;
     // a thing that `yields` stands where another one takes its room
     // in the text (Kevin's car where B-OSS 1 stands across place 2)
-    if (th.yields?.some(k => there.has(k))) continue;
+    if (th.yields?.some(k => there.has(k)) || th.off?.()) continue;
     if (spots.some(k => taken.has(k)) || (counts && !m.gala && (rooms[room] || 0) >= ROOM_MARKS) || th.gone?.some(playedOn)) continue;
     for (const k of spots) taken.add(k);
     for (const k of th.gone ?? []) gone.add(k);
@@ -65,7 +71,7 @@ const onRack = m => !m.dx && THINGS[m.thing].spots?.some(k => ON_RACK.includes(k
  *  it says that nothing is printed there (sim/everyday.js). Müller's monitor
  *  is back for a scene at his desk, where the text has him at it; his chair,
  *  swapped for another, stays swapped (`at` none). */
-export const PIECES = { printer: { at: ['printer'], floor: 'og2', x: [398, 429] }, monitor: { at: ['muellerSeat'], floor: 'og2', x: [703, 723] }, muellerChair: { at: [], floor: 'og2', x: [0, 0] }, muellerCar: { at: ['parking'], floor: 'eg', x: [765, 835] }, ...Object.fromEntries([1, 2, 3].map(n => [`rack${n}`, { at: ['racks'], floor: 'ug', x: [506 + n * 30, 532 + n * 30] }])) };
+export const PIECES = { printer: { at: ['printer'], floor: 'og2', x: [398, 429] }, monitor: { at: ['muellerSeat'], floor: 'og2', x: [703, 723] }, muellerChair: { at: [], floor: 'og2', x: [0, 0] }, bossCar: { at: ['parkingCeo'], floor: 'eg', x: [655, 725] }, muellerCar: { at: ['parking'], floor: 'eg', x: [765, 835] }, ...Object.fromEntries([1, 2, 3].map(n => [`rack${n}`, { at: ['racks'], floor: 'ug', x: [506 + n * 30, 532 + n * 30] }])) };
 const needed = { scene: null, pieces: new Set() };
 function playedOn(piece) {
   if (needed.scene !== SCENE.id) { needed.scene = SCENE.id; needed.pieces.clear(); }
@@ -76,12 +82,14 @@ function playedOn(piece) {
 }
 /** The pieces of the house that are not there right now, by name: taken by
  *  what an answer left, or by the scene that is taking them. */
-export const gonePieces = () => new Set([...(carGone() ? ['muellerCar'] : []), ...shownThings().flatMap(m => THINGS[m.thing].gone ?? []), ...['og2', 'ug'].flatMap(f => hooks.actThings?.(f) ?? []).flatMap(th => th.gone ?? [])]);
+export const gonePieces = () => new Set([...(carGone() ? ['muellerCar'] : []), ...(bossCarGone() ? ['bossCar'] : []), ...shownThings().flatMap(m => THINGS[m.thing].gone ?? []), ...['og2', 'ug'].flatMap(f => hooks.actThings?.(f) ?? []).flatMap(th => th.gone ?? [])]);
 hooks.gonePieces = gonePieces;
 /** Müller's car, which he left at home this morning or is just backing into
  *  its place (render/coming.js, the game's only): not there, unless a scene
  *  plays at it or an answer left something on it. */
 const carGone = () => !!hooks.carNotThere?.() && !playedOn('muellerCar') && !shownThings().some(m => THINGS[m.thing].spots?.includes('car'));
+/** The boss's, once he has driven to the golf club (sim/golfclub.js). */
+const bossCarGone = () => !!hooks.golfCarOut?.() && !playedOn('bossCar');
 /** Another car stands in his place, or his own on the one beside it. */
 hooks.carTaken = () => shownThings().some(m => THINGS[m.thing].replaces === 'muellerCar');
 /** Which of THING_BLOCKS a shown thing stands as (tools/make-blocks.mjs):
@@ -100,7 +108,10 @@ WAYS.things = thingBlocks;
  *  kicked in, the third floor's sit-stand desk, Müller's car in the car park
  *  (art/things.js). The floor tags such an item with `piece`: the IT floor
  *  in render/live.js, the others in art/floors.js (render/house.js). */
-export const replacedPieces = () => new Set([...(carGone() ? ['muellerCar'] : []), ...shownThings().map(m => THINGS[m.thing].replaces).filter(Boolean), ...(hooks.actReplaces?.() ?? [])]);
+export function replacedPieces() {
+  const played = hooks.actReplaces?.() ?? []; // a line that waits for its script leaves the furniture as it was
+  return new Set([...(carGone() ? ['muellerCar'] : []), ...(bossCarGone() ? ['bossCar'] : []), ...shownThings().filter(m => !played.includes(m.flag)).map(m => THINGS[m.thing].replaces).filter(Boolean), ...played]);
+}
 /** The y of the kitchen table's top today: the table's own, the top of what
  *  a trace draws in its place (`top`), or null where that is no table to
  *  put anything on (kicked in). */
@@ -117,6 +128,8 @@ export function tableTop() {
   return shown.some(q => THINGS[q.thing].fillsTable) ? null : tableSurface(shown);
 }
 hooks.tableTop = tableTop; hooks.tableSurface = tableSurface;
+/** What a line leaves, drawn by the script it comes from (art/site.js `trace`). */
+hooks.drawTrace = (th, x, t) => THINGS[th.p].draw(x, th.y, t, th);
 /** The coffee machine's plug is out while a thing that `unplugs` is shown. */
 hooks.coffeeUnplugged = () => shownThings().some(m => THINGS[m.thing].unplugs);
 /** Whether a thing is drawn just now (a guest's deed at it, sim/lives.js
@@ -189,6 +202,13 @@ export function stain(hl, ht, x, U) {
   put(x - 3, U - 18, 3, 2, '#e3d79a'); put(x - 2, U - 16, 2, 2, '#e3d79a'); put(x - 2, U - 14, 1, 1, '#e3d79a');
   put(x - 3, U - 18, 1, 1, '#c8b86e'); put(x - 1, U - 16, 1, 1, '#c8b86e');
 }
+// ketchup all over a white dress, the skirt of it too while she stands
+// ('spritzt großflächig auf ihr weißes Kleid', party_buffet_6)
+export function ketchup(hl, ht, x, U, t, c) {
+  const R = '#d8261c', D = '#a81810', spots = [[-4, 17, 4, 3], [1, 19, 3, 2], [0, 14, 4, 3], [-3, 12, 3, 2], [-1, 10, 5, 2]];
+  if (!c.sit) spots.push([-5, 8, 4, 3], [1, 6, 5, 2]);
+  for (const [dx, up, w, h] of spots) { put(x + dx, U - up, w, h, R); put(x + dx + w - 1, U - up + h - 1, 1, 1, D); }
+}
 // hot coffee down the front of the shirt, darker where it soaked in
 // (Holger's 'MAHLZEIT!!!' straight into the ear)
 export function coffeeStain(hl, ht, x, U) {
@@ -227,7 +247,14 @@ export function polar(hl, ht, x, U) {
 // mixes it into every skin pixel, the hands included (art/figures.js)
 export const TONES = { tonerFace: ['#36c2c9', 0.5], soot: ['#3a3a40', 0.55] };
 export const tonerFace = () => {};
-hooks.skinTone = c => TONES[c.wear] || null;
+// toner on the hands alone, and a smudge on the cuffs
+export function tonerhands(hl, ht, x, U) { put(x - 3, U - 12, 2, 2, '#2e2e33'); put(x + 2, U - 13, 2, 1, '#2e2e33'); }
+hooks.handTone = c => (c.donned === 'tonerhands' ? '#262a33' : null);
+hooks.skinTone = c => TONES[c.donned || c.wear] || null;
+// what changes the clothes themselves: Müller in shirt-sleeves, his jacket lent
+const DRESSED = { shirtsleeves: { ...PAL.mueller, J: '#e8e8e0', j: '#c4c8c8', W: '#f8f8f2', arm: '#e8e8e0', armF: '#c4c8c8' } };
+export const shirtsleeves = () => {};
+hooks.dressedIn = c => (c.id === 'mueller' && DRESSED[c.donned || c.wear]) || null;
 // cake grabbed with the bare hand and eaten in the server room: cream at
 // the corner of the mouth, on the chin and the shirt, and on the fingers
 export function cream(hl, ht, x, U) {
@@ -281,6 +308,8 @@ export function stiff() {}
 // the bent back (sq_chair_2b, sq_fragile_drive_1): the stoop is the
 // figure's (art/figures.js BOW), the short steps too
 export function bent() {}
+// none of the day's traces yet: a scene that has him dirtied only on its way (call_sekretary_2b)
+export function clean() {}
 // a sprained ankle wrapped white over the near shoe (cof_spill_2b), read off
 // the legs as art/figures.js drew them this frame, so it walks with them
 export function limp(hl, ht, x, U, t, c) {
@@ -318,6 +347,12 @@ export function armWrap(hl, ht, x, U, t, c) {
   for (const [i, [px, py]] of e.entries()) put(px, py, 2, 2, i % 2 ? '#dcd8cc' : '#f4f1ea');
   put(e[1][0] + 1, e[1][1], 1, 1, '#c0392b');
 }
+// the arm out of the chocolate fountain, brown to the elbow (party_buffet_4)
+export function chocSleeve(hl, ht, x, U, t, c) {
+  const pts = c?.nearArm; if (!pts) return;
+  for (const [px, py] of pts.slice(Math.floor(pts.length / 2))) put(px, py, 2, 2, '#5a3418');
+  const [ex, ey] = pts[pts.length - 1]; put(ex, ey, 1, 1, '#7a4a28');
+}
 // Kevin's finger, caught by the fan without its guard and taped up by
 // Müller: the tip of the hand in white, a spot come through
 export function fingerWrap(hl, ht, x, U, t, c) {
@@ -339,6 +374,9 @@ export function torn(hl, ht, x, U, t, c) {
   if (c?.sit) { put(x - 4, U - 13, 2, 2, B); put(x - 3, U - 13, 1, 1, R); }
   else { put(x - 4, U - 10, 2, 3, B); put(x - 4, U - 9, 1, 1, R); put(x - 3, U - 10, 1, 1, R); put(x - 2, U - 9, 1, 1, '#2c3530'); }
 }
+// the boss after his worm on the dance floor (party_dance_2): the tie still
+// round his head, and the suit trousers open
+export function tornRambo(hl, ht, x, U, t, c) { rambo(hl, ht, x, U, t, c); torn(hl, ht, x, U, t, c); }
 // Müller's jacket handed on to Kevin over his hoodie, the yoghurt from the
 // inside pocket come through in pink ('Er trägt sie trotzdem weiter, aus Stolz')
 export function yogJacket(hl, ht, x, U, t, c) { jacket(hl, ht, x, U); put(x + 4, U - 15, 2, 2, '#f2b8c6'); put(x + 5, U - 13, 1, 1, '#f2b8c6'); }
@@ -347,7 +385,55 @@ export function yogJacket(hl, ht, x, U, t, c) { jacket(hl, ht, x, U); put(x + 4,
 // diagonalen Streifen - exakt das Modell, das Dr. Wichtig trägt', so it is his
 // blue (art/sprites.js PAL.wichtig T) over Müller's grey one, column for column
 export function tie(hl, ht, x, U) { put(x + 2, U - 20, 1, 5, '#1f3566'); put(x + 2, U - 19, 1, 1, '#4a6aa8'); put(x + 2, U - 17, 1, 1, '#4a6aa8'); }
-export const WEARS = { tie, limp, swollen, headphones, plaster, stain, coffeeStain, dusty, soaked, ink, tonerRims, scarf, polar, tonerFace, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin, sweaty, stiff, keyprint, armCut, armWrap, fingerWrap, grease, torn, yogJacket, bent };
+// Chantal's unicorn blanket round his shoulders (data_favours chantal): pink,
+// a lighter hem, and the unicorn on it with its yellow horn
+export function unicorn(hl, ht, x, U, t, c) {
+  // from the shoulders, or from under the chin where the head hangs lower
+  const top = Math.max(U - 20, ht + 13), low = U - (c?.sit ? 6 : 2), h = low - top;
+  if (h < 6) return;
+  put(x - 8, top, 13, h, INK); put(x - 7, top + 1, 11, h - 2, '#f0a8cc'); put(x - 7, top + 1, 2, h - 2, '#f7c6df'); put(x - 7, low - 3, 11, 2, '#fbe3f0');
+  put(x + 5, top, 3, 5, INK); put(x + 4, top + 1, 3, 3, '#f0a8cc');
+  // the unicorn: its body, the neck and the head, two legs, and the horn
+  const u = low - 9;
+  put(x - 5, u + 1, 5, 2, '#ffffff'); put(x - 1, u - 1, 2, 3, '#ffffff'); put(x + 1, u - 1, 1, 1, '#ffffff'); put(x - 5, u + 3, 1, 2, '#ffffff'); put(x - 2, u + 3, 1, 2, '#ffffff'); put(x + 1, u - 3, 1, 2, '#f2c230');
+}
+// Markus on his way to a customer already, in his camel-hair coat
+export function overcoat(hl, ht, x, U) {
+  const C = '#b58a56', D = '#8f6a3e';
+  put(x - 6, U - 20, 12, 21, INK); put(x - 5, U - 19, 10, 19, C); put(x - 5, U - 19, 2, 19, '#c79d69');
+  put(x + 1, U - 19, 3, 5, '#f4f4ef'); put(x + 2, U - 18, 1, 4, '#c0392b'); put(x, U - 19, 1, 6, D); put(x + 4, U - 19, 1, 6, D);
+  put(x + 2, U - 14, 1, 14, D); put(x + 3, U - 11, 1, 1, INK); put(x + 3, U - 7, 1, 1, INK); put(x - 3, U - 8, 3, 1, D);
+}
+// the trimming of a Mongolian deel, buttoned over to the side, a sash round
+// it, and the pointed hat with its brim of fur (lunch_throat_singing; the
+// robe itself is the singers' own colour, art/voices.js)
+export function deel(hl, ht, x, U, t, c) {
+  const { T } = PAL[c.id] ?? PAL.mueller;
+  put(x, U - 20, 2, 2, T); put(x + 2, U - 18, 2, 2, T); put(x + 3, U - 16, 1, 3, T); put(x - 5, U - 12, 10, 2, T); put(x + 2, U - 12, 1, 4, T);
+  put(hl + 5, ht - 7, 4, 4, INK); put(hl + 6, ht - 6, 2, 2, '#f2c230'); put(hl + 3, ht - 4, 8, 4, INK); put(hl + 4, ht - 3, 6, 3, T);
+  put(hl + 1, ht - 1, 12, 5, INK); put(hl + 2, ht, 10, 2, T); put(hl, ht + 2, 14, 4, INK); put(hl + 1, ht + 3, 12, 2, '#7a5636'); put(hl + 2, ht + 3, 2, 1, '#a17a50'); put(hl + 7, ht + 3, 3, 1, '#a17a50');
+}
+// the boss on his way to the course: the dark coat, and under it trousers in
+// checks nobody wears to a board meeting (data_favours wichtig, the second)
+export function golfer(hl, ht, x, U) {
+  const C = '#2b3246', D = '#1d2231';
+  put(x - 6, U - 20, 12, 14, INK); put(x - 5, U - 19, 10, 12, C); put(x - 5, U - 19, 2, 12, '#3a4460'); put(x + 1, U - 19, 3, 5, '#f4f4ef'); put(x + 2, U - 18, 1, 4, '#c9a14a'); put(x + 2, U - 14, 1, 7, D);
+  for (let r = 0; r < 4; r++) for (let q = 0; q < 4; q++) put(x - 4 + q * 2, U - 6 + r, 2, 1, (q + r) % 2 ? '#c9b26a' : (q % 2 ? '#b8432f' : '#3f7a4a'));
+}
+// Kevin's headset over the eyes: nothing is seen of whoever wears it but the
+// mouth (data_favours chantal, with Kevin along)
+export function goggles(hl, ht) {
+  put(hl - 1, ht + 5, 12, 2, '#23262d'); put(hl + 5, ht + 3, 7, 6, INK); put(hl + 6, ht + 4, 5, 4, '#3a4150'); put(hl + 10, ht + 4, 1, 4, '#8fd0ee'); put(hl + 6, ht + 4, 4, 1, '#5a6478');
+}
+// the mask he wakes up under, its strap and its hose (boss_skynet_lock)
+export function oxygen(hl, ht) { put(hl - 1, ht + 9, 6, 1, '#5c6474'); put(hl + 5, ht + 8, 7, 5, INK); put(hl + 6, ht + 9, 5, 3, '#bfe6e0'); put(hl + 7, ht + 9, 2, 1, '#f4f4ef'); put(hl + 7, ht + 13, 1, 4, '#8fc7c0'); }
+// they run down from both eyes (boss_db_purge, boss_cable_mess, boss_crypto_police_1)
+export function tears(hl, ht, x, U, t) { for (const [dx, ph] of [[8, 0], [11, 0.5]]) { put(hl + dx, ht + 8, 1, 2, '#bfe4fb'); put(hl + dx, ht + 8 + Math.round((t * 1.2 + ph) % 1 * 5), 1, 2, '#4fa8e0'); } }
+// nothing yet, where a script puts on for itself what the answer leaves on him
+export const bare = () => {};
+// 'An seinem Sakko klemmt ein Schild: Praktikant'
+export function badge(hl, ht, x, U) { put(x - 3, U - 18, 5, 4, INK); put(x - 2, U - 17, 4, 2, '#ffffff'); put(x - 2, U - 17, 4, 1, '#e0453a'); }
+export const WEARS = { golfer, deel, goggles, oxygen, tears, bare, clean, badge, unicorn, overcoat, tie, limp, swollen, headphones, plaster, stain, ketchup, coffeeStain, dusty, soaked, ink, tonerRims, scarf, polar, tonerFace, tonerhands, shirtsleeves, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin, sweaty, stiff, keyprint, armCut, armWrap, chocSleeve, fingerWrap, grease, torn, tornRambo, yogJacket, bent };
 /** What changes how a person walks rather than how they look (art/figures.js, sim/loop.js). */
 export const GAITS = { stiff: 'stiff', limp: 'stiff', bent: 'bent' };
 

@@ -103,7 +103,7 @@ export const coffee = [
                 r: "The boss nods his approval with his mouth full. 'Miller, you think ahead. I shall remember that.' A cheap win, and it counts." 
             },
             { 
-                t: "Warn him about the spinach centre", 
+                t: "Warn him how old it is", 
 				rep: { "Dr. Wichtig": -5 },
                 m: 2, l: 0, a: 5, b: 5,
                 r: "'Sir, that one is from last month!' He spits it straight into the bin. 'Are you trying to poison me?!' Oops. Too honest." 
@@ -868,7 +868,7 @@ export const coffee = [
         opts: [
             { 
                 t: "'I have my own fuel.'", 
-                req: "energy",
+                rem: "energy",
                 m: 5, l: -20, a: 0, b: 0,
                 r: "You pull the can out of your bag. *HISS*. 'That is my fuel.' You put the thing away in three swallows. Jürgen backs off, alarmed: 'All right, all right, steady on...' He is gone before your heart starts racing." 
             },
@@ -899,7 +899,7 @@ export const coffee = [
             { 
                 t: "Take the cable ties", 
                 loot: "zip_ties", 
-                next: "path_loot_zip", 
+                next: "path_loot_zip_egon", 
                 m: 5, l: 5, a: 0, b: 0, 
                 r: "A bundle of cable ties. Handy. The black sort, UV-resistant. A good catch." 
             }
@@ -937,7 +937,7 @@ export const coffee = [
         id: "cof_loot_2b",
 		char: "Egon",
         title: "Nothing Holding It",
-        reqStory: "path_loot_zip",
+        reqStory: "path_loot_zip_egon",
         text: "The dishwasher hose has come loose. Egon is kneeling in front of it. 'My cable ties have gone! I had a whole bundle! Now I have to hold this in place until the glue dries (30 minutes).'",
         opts: [
             { 
@@ -1239,7 +1239,7 @@ export const coffee = [
         id: "cof_chewing_2b",
         title: "Material Fatigue",
         reqStory: "path_chewing_ball",
-        text: "You find red crumbs in your bag. Your stress ball did not survive the battle against Sabine's chewing. It has burst and spread its foam innards over your laptop.",
+        text: "You find red crumbs in your bag. Your stress ball has only just survived Sabine's chewing: it has split open and spread half of its foam innards over your laptop.",
         opts: [
             { 
                 t: "Try to tape it together", 
@@ -1634,7 +1634,7 @@ export const coffee = [
                 next: "path_elster_allergy", 
                 rep: { "Frau Elster": -5 },
                 m: 10, l: 0, a: 20, b: 10, 
-                r: "She shouts back: 'I am highly sensitive! If I so much as smell **peanuts** my throat closes up! Kindly show some consideration!' She is breathing heavily. Well, well: a sore spot found." 
+                r: "She shouts back: 'I am highly sensitive! If I so much as smell peanuts my throat closes up! Kindly show some consideration!' She is breathing heavily. Well, well: a sore spot found." 
             }
         ]
     },
@@ -2221,7 +2221,7 @@ export const coffee = [
 		char: "Markus",
         title: "Trapped with the Beast",
         reqStory: "path_elevator_markus",
-        text: "Markus jumps into the lift with you at the last second. 'All right, big man! Good, just the person!' Grinning, he presses the **emergency stop button**. The lift stops hard. 'I urgently need to tell you about my new business idea. It only takes 20 minutes.'",
+        text: "Markus jumps into the lift with you at the last second. 'All right, big man! Good, just the person!' Grinning, he presses the emergency stop button. The lift stops hard. 'I urgently need to tell you about my new business idea. It only takes 20 minutes.'",
         opts: [
             { 
                 t: "Scream in a panic: 'HELP!'",
@@ -2245,7 +2245,7 @@ export const coffee = [
         opts: [
             { 
                 t: "Give him the 'emergency doughnut'", 
-                req: "donut", 
+                rem: "donut", 
                 m: 20, l: 5, a: -10, b: 0, 
                 r: "The engineer is shaking from low blood sugar. You give him the doughnut. He calms down, kicks the door and – SNAP – it opens. 'Cheers, mate!' Sugar beats engineering more often than engineering likes to admit." 
             },
@@ -4106,7 +4106,7 @@ export const coffee = [
 {
     id: "cof_entkalken",
     title: "DESCALE",
-    text: "The coffee machine shows in red capitals: 'DESCALE'. It refuses to dispense anything further. In twenty minutes the breakfast break starts, and then there will be a crowd standing here with empty cups and dwindling patience. You know this crowd. You fear this crowd.",
+    text: "The coffee machine shows in red capitals: 'DESCALE'. It refuses to dispense anything further. In twenty minutes the next break starts, and then there will be a crowd standing here with empty cups and dwindling patience. You know this crowd. You fear this crowd.",
     opts: [
         {
             t: "Descale it properly",
@@ -4132,7 +4132,7 @@ export const coffee = [
     id: "cof_entkalken_2a",
     title: "Maintained Too Well",
     reqStory: "path_kalk_pflege",
-    text: "The descaled machine runs with the pressure of its youth - and doses noticeably stronger than it has in the last three years. Half the company is over-caffeinated. Chantal has scheduled four meetings since 11:00, Kevin speaks exclusively in exclamation marks.",
+    text: "The descaled machine runs with the pressure of its youth - and doses noticeably stronger than it has in the last three years. Half the company is over-caffeinated. Chantal has scheduled four meetings since her last cup, Kevin speaks exclusively in exclamation marks.",
     opts: [
         {
             t: "Let it run - productivity!",
@@ -4203,8 +4203,8 @@ export const coffee = [
 {
     id: "cof_markus_termin",
     char: "Markus",
-    title: "11:00",
-    text: "Markus is standing at the coffee machine, uncharacteristically still, stirring an empty cup and has been for minutes. 'Miller. Today, 11:00. TechniPlast, board presentation. If that comes off, the quarter is saved.' No 'time is money', no alpha posturing. For the first time he looks like somebody who does not believe in himself.",
+    title: "Before the Meeting",
+    text: "Markus is standing at the coffee machine, uncharacteristically still, stirring an empty cup and has been for minutes. 'Miller. Any minute now. TechniPlast, board presentation. If that comes off, the quarter is saved.' No 'time is money', no alpha posturing. For the first time he looks like somebody who does not believe in himself.",
     opts: [
         {
             t: "Hear the pitch and help sharpen it",
@@ -4418,7 +4418,7 @@ export const coffee = [
     id: "cof_kaffeekasse_2d",
     title: "The Prince from IT",
     reqStory: "path_kasse_amex",
-    text: "The rumour gathered pace overnight: Miller owns a 'Black Card'. Miller is secretly wealthy. Miller does the admin job 'purely out of passion'. Markus heads you off at the machine, eyes shining: 'We need to talk about your portfolio.'",
+    text: "The rumour has gathered pace: Miller owns a 'Black Card'. Miller is secretly wealthy. Miller does the admin job 'purely out of passion'. Markus heads you off at the machine, eyes shining: 'We need to talk about your portfolio.'",
     opts: [
         {
             t: "Deny it soberly",

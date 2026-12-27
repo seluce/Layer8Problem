@@ -5,6 +5,8 @@ import { t, tf, tree } from '../i18n/i18n.svelte.js';
 import { DB, ensure, prefetchAll } from '../data.js';
 import { buildDiary } from './engine_diary.js';
 import { platform, applyPlatformVisibility } from '../platform.js';
+import { holdings, viewedOf } from './archive_news.js';
+import { mergeFavours } from './favours.js';
 import { freshDay, freshArchive, DAY_TIMERS, TUTORIAL_FIELDS, snapshotDay, formatClock } from './engine_state.svelte.js';
 import { PRESENCE_TYPES, PRESENCE_TOKEN } from './presence.js';
 import { MOTIFS, motifOf } from './motifs.js';
@@ -108,14 +110,20 @@ export const core = {
      * Union of two archives - cumulative career data, so nothing regresses:
      * id lists unite, counters take the maximum, achievement grades keep the
      * better rank. Reputation is the one part that legitimately moves both
-     * ways and has no timestamp to arbitrate with, so the machine you are on
-     * keeps its values and the cloud only fills names it does not know.
+     * ways, so the machine it moved on last decides (repAt, 8.1). A payload
+     * from before that has no moment to argue with and only fills names this
+     * machine does not know.
      */
     mergeArchives: function(local, cloud) {
         const out = JSON.parse(JSON.stringify(local ?? {}));
         const c = cloud ?? {};
 
-        for (const key of ['items', 'achievements', 'seenEvents', 'seenFlags', 'doors', 'pokedFloors', 'observed']) {
+        // Before the lists unite: a side from before 8.1 has looked at all of
+        // its own, and at nothing the other side brings.
+        out.viewed = { ...viewedOf(out) };
+        const viewed = viewedOf(c);
+
+        for (const key of ['items', 'achievements', 'seenEvents', 'seenFlags', 'doors', 'pokedFloors', 'observed', 'favoursUsed']) {
             const list = Array.isArray(out[key]) ? out[key] : (out[key] = []);
             const seen = new Set(list.map(x => JSON.stringify(x)));
             for (const x of (Array.isArray(c[key]) ? c[key] : [])) {
@@ -133,9 +141,9 @@ export const core = {
         // machine played last, which is what the pre-union overwrite got
         // right for exactly this pair.
         const FOLLOWS_LATEST = new Set(['streak', 'weekStreak']);
-        for (const key of ['stats', 'knowledgeRead']) {
+        for (const key of ['stats', 'knowledgeRead', 'told', 'viewed']) {
             const map = out[key] ?? (out[key] = {});
-            for (const [k, v] of Object.entries(c[key] ?? {})) {
+            for (const [k, v] of Object.entries((key === 'viewed' ? viewed : c[key]) ?? {})) {
                 if (key === 'stats' && FOLLOWS_LATEST.has(k)) map[k] = v;
                 else if (typeof v === 'number') map[k] = Math.max(map[k] ?? 0, v);
                 else if (!(k in map)) map[k] = v;
@@ -188,9 +196,14 @@ export const core = {
         }
 
         out.reputation = out.reputation ?? {};
+        const newer = (c.repAt ?? 0) > (out.repAt ?? 0);
         for (const [k, v] of Object.entries(c.reputation ?? {})) {
-            if (!(k in out.reputation)) out.reputation[k] = v;
+            if (newer || !(k in out.reputation)) out.reputation[k] = v;
         }
+        if (newer) { out.repAt = c.repAt; out.repRun = c.repRun ?? 0; }
+
+        // What is open between him and the colleagues moves both ways as well.
+        if ((c.desk?.at ?? 0) > (out.desk?.at ?? 0)) out.desk = JSON.parse(JSON.stringify(c.desk));
 
         // The gala needs a rule of its own, and the reason is the catch-all
         // below: it only fills keys that are MISSING, and `gala` is present
@@ -236,6 +249,9 @@ export const core = {
         // more than enough to warm the remaining pools before the first click.
         prefetchAll();
         this.warmImages();
+        // Music, narrator, radio and film keep to the browser tab.
+        this.followTab?.();
+        this.followOtherTabs();
         // GlobalCorp FM's tick (7.2). It asks the state every two seconds and
         // stays silent until a working day is on screen.
         this.startRadio?.();
@@ -423,8 +439,12 @@ export const core = {
             try { return JSON.parse(text)?.savedAt ?? 0; } catch { return 0; }
         };
 
-        let local = null;
-        try { local = localStorage.getItem(key); } catch { return; }
+        let local = null, cleared = 0;
+        try {
+            local = localStorage.getItem(key);
+            cleared = Number(localStorage.getItem(key === this.KEYS.weekState
+                ? this.KEYS.weekClearedAt : this.KEYS.dayClearedAt)) || 0;
+        } catch { return; }
 
         if (!raw) {
             if (local && runSyncedAt && runSyncedAt > savedAt(local)) {
@@ -432,6 +452,11 @@ export const core = {
             }
             return;
         }
+
+        // A run this machine has played out since is over, whatever the file
+        // still says: up to 8.0 a finished day was offered again after the
+        // restart and could be booked a second time.
+        if (cleared && savedAt(raw) <= cleared) return;
 
         if (!local || savedAt(raw) > savedAt(local)) {
             try { localStorage.setItem(key, raw); } catch { /* storage full */ }
@@ -574,6 +599,7 @@ export const core = {
                     this.state.reputation[name] = val;
                 }
 
+                this.state.archive.viewed = { ...viewedOf({ ...this.state.archive, viewed: loadedArchive.viewed }) };
                 this.backfillDoors();
 
             } catch(e) { console.error("Savegame Error", e); }
@@ -596,6 +622,10 @@ export const core = {
         // A running week saves as one unit - the day slot never holds a half-week.
         if (this.state.week.active) { this.saveWeek(); return; }
         if (this.state.activeEvent || this.state.pendingEnd || this.state.isPartyMode) return;
+        // Nor is the page before a run begins: what stands in the state there
+        // is an untouched day, and "Main menu" out of the start screen's own
+        // options wrote it over the one that was parked.
+        if (this.isStartupOverlayOpen?.()) return;
         // The lesson is not a workday. setTerminalIdle saves after every
         // completed step, so without this guard a tab closed mid-tutorial
         // came back as "SESSION INTERRUPTED" and resumed a mangled pseudo-day
@@ -607,9 +637,11 @@ export const core = {
             // Not part of freshDay, but still part of the day:
             day.difficultyMult = this.state.difficultyMult;
             day.reputation = { ...this.state.reputation };
+            day.runId = this.state.runId;
             day.savedAt = Date.now();
 
             localStorage.setItem(this.KEYS.dayState, JSON.stringify(day));
+            this.storeArchive();
             this.syncRun();
         } catch (e) {
             // Storage full or private mode: the day carries on, it simply is
@@ -702,11 +734,15 @@ export const core = {
         for (const [key, value] of Object.entries(day)) {
             // savedAt is bookkeeping, the tutorial fields describe a lesson
             // that is not running any more - a save from a dev build may still
-            // carry them.
-            if (key === 'savedAt' || TUTORIAL_FIELDS.includes(key)) continue;
+            // carry them. The reputation has a rule of its own, and so has the
+            // run it belongs to: restoreReputation().
+            if (['savedAt', 'reputation', 'runId'].includes(key) || TUTORIAL_FIELDS.includes(key)) continue;
             this.state[key] = SETS.includes(key) ? new SvelteSet(value ?? []) : value;
         }
         this.state.statHistory = this.migrateStatPoints(this.state.statHistory);
+        // A save from before 8.1 has no ledger, and the one of the run on
+        // screen may not stay in its place.
+        this.state.favours = mergeFavours(day.favours);
 
         // The log counter lives on the engine object, not in the day state:
         // after a reload it would start at zero again and hand out ids the
@@ -728,10 +764,38 @@ export const core = {
         if (this.state.isEmailOpen) this.stageMail?.('close');
         this.state.isEmailOpen = false;
         this.state.emailOutcome = null;
+        // A mail that was on its way waits on a timer, and no timer comes back
+        // either: with the flag still up no other one was ever sent.
+        this.state.emailPending = false;
         // GlobalCorp FM keeps nothing in the save, so a restored day is a new
         // day for the station: its first spot at a moment nobody can count
         // on, not eight seconds after the resume.
         this.radioNewDay?.();
+    },
+
+    /**
+     * What everybody thinks of Müller, when a run comes back.
+     *
+     * A run's save carries the reputation as it stood at the last idle moment.
+     * Restoring it takes back what the scene that was open when the page
+     * closed had already booked: that scene is played again. But a run can lie
+     * parked for weeks while others are played, and reputation belongs to the
+     * career. Up to 8.0 the snapshot came back all the same and threw away
+     * everything earned or lost since, for good. So it stands aside as soon as
+     * ANOTHER run has moved the reputation after it was taken, and "today" in
+     * the team view goes on counting from where that run left it.
+     */
+    restoreReputation: function(saved, savedAt, run) {
+        const { archive, reputation, repAtStart } = this.state;
+        this.state.runId = run || Date.now();        // a save from before 8.1 names none
+        if (!saved) return;
+        if (!((archive.repAt ?? 0) > (savedAt ?? 0) && archive.repRun !== run)) {
+            Object.assign(reputation, saved);
+            return;
+        }
+        for (const [name, was] of Object.entries(saved)) {
+            if (name in (repAtStart ?? {})) repAtStart[name] += (reputation[name] ?? 0) - was;
+        }
     },
 
     /**
@@ -787,6 +851,7 @@ export const core = {
         if (!day) { this.reset(); return; }
 
         this.applyRestoredDay(day);
+        this.restoreReputation(day.reputation, day.savedAt, day.runId);
 
         this.hideOverlay('resume-modal');
 
@@ -867,6 +932,43 @@ export const core = {
         if (this.state.archive.knowledgeRead[id] === count) return;
         this.state.archive.knowledgeRead[id] = count;
         this.saveSystem();
+    },
+
+    /** The archive has shown these: they lose their mark, at the grade they have. */
+    markArchiveViewed: function(ids) {
+        if (!ids.length) return;
+        const grades = holdings(this.state.archive), viewed = this.state.archive.viewed ??= {};
+        for (const id of ids) if (grades[id]) viewed[id] = grades[id];
+        this.saveSystem();
+    },
+
+    /**
+     * The archive onto this machine, and nothing else: no cloud, no keys.
+     *
+     * Together with every saved day, because most of what a scene leaves in the
+     * career - that it was seen, which answer was taken, which favour was
+     * called in - was only written down at the next find or badge. Whoever
+     * closed the tab before that kept the day and lost the traces of it.
+     */
+    storeArchive: function() {
+        this.state.archive.reputation = { ...this.state.reputation };
+        localStorage.setItem(this.KEYS.archive, JSON.stringify(this.state.archive));
+    },
+
+    /**
+     * Another tab has written the career: this one takes it in. It would
+     * otherwise put its own, older one back over it at the next save.
+     */
+    followOtherTabs: function() {
+        window.addEventListener('storage', (e) => {
+            if (e.key !== this.KEYS.archive || !e.newValue) return;
+            try {
+                const theirs = this.cleanArchive(JSON.parse(e.newValue));
+                const newer = (theirs.repAt ?? 0) > (this.state.archive.repAt ?? 0);
+                this.state.archive = this.mergeArchives(this.state.archive, theirs);
+                if (newer) Object.assign(this.state.reputation, theirs.reputation);
+            } catch (err) { console.warn('The other tab\'s archive could not be read:', err); }
+        });
     },
 
     saveSystem: function() {
@@ -1158,6 +1260,7 @@ export const core = {
         if (outcome === 'survived') {
             if (dayMode) bump('daysSurvived');
             bump('survived_' + diff);
+            if (this.friendless?.()) this.unlockAchievement('ach_hated');
             // The streak belongs to the day mode, like the counters above it.
             // A week has its own streak in recordWeekResult() - counted in
             // weeks, not in days, because that is the run the player finishes.
@@ -1325,6 +1428,9 @@ export const core = {
         // moved, and a fully blind day was not recorded as blind.
         this.state.repAtStart = { ...this.state.reputation };
         this.state.blindRun = this.state.blindStats && this.state.blindTickets;
+        this.state.runId = Date.now();
+        this.favoursForDay?.();
+        this.startCurve?.();
 
         // i18n-uses: mode.easy, mode.normal, mode.hard
         if (level === 'easy')      this.log({ k: 'mode.easy' },   'text-green-400');
@@ -1356,6 +1462,9 @@ export const core = {
     },
     
     reset: function() {
+        // A chat is open and nobody has gone on from it: the button pressed
+        // belongs to a screen the chat came over.
+        if (this.state.currentPhoneEvent && this.state.activeEvent) return;
 		this.playAudio('ui');
 		
         // --- 1. PARTY LOOP (only once the gala is running) ---
@@ -1432,14 +1541,18 @@ export const core = {
             return;
         }
         // -----------------------------------------
-		
+        // Somebody settles an account before the day begins (8.1).
+        if (this.billDue?.()) { this.openBill(); return; }
+
         this.playMusic('office');
         this.updatePresence('system');
 
         this.state.activeEvent = false;
         this.disableButtons(false);
         this.setTerminalIdle();
-        
+        // The first favour of a career is explained where it can be redeemed.
+        this.explainFavours?.();
+
         this.checkRandomEmail();
         this.checkForNews(); // news only fires while idle
     },
@@ -1487,6 +1600,7 @@ export const core = {
         // restarts from its last checkpoint instead.
         if (this.state.week.active) { this.softResetWeek(); return; }
 
+        this.dropFilm?.();
         this.stopMusic();
         this.clearDayTimers();
 
@@ -1506,6 +1620,9 @@ export const core = {
         // After the day is replaced: reputation comes from the archive and
         // persists, so this records where it stood at the start of today.
         this.state.repAtStart = { ...this.state.reputation };
+        this.state.runId = Date.now();
+        this.favoursForDay?.();
+        this.startCurve?.();
 
         // A new day replaces any saved progress.
         this.clearDay();
@@ -1683,6 +1800,16 @@ export const core = {
     hasAch: function(id) { return this.state.achievements.includes(id); },
 
     /**
+     * The result on screen has set off the valve or the written warning: Frau
+     * Elster cannot cancel it any more. Usually both go off before the result
+     * stands (resolveTerminal asks); behind the ticket notice they come later.
+     */
+    sealResult: function() {
+        const r = this.state.terminal?.result;
+        if (r?.undo) this.state.terminal.result = { ...r, undo: null };
+    },
+
+    /**
      * Awards an achievement.
      *
      * Takes the id ALONE (6.0). Until then every call site passed the title and
@@ -1792,7 +1919,7 @@ export const core = {
 
             // B. Show the toast
             // Rendered by components/AchievementToasts.svelte.
-            this.showToast({ title: titleRef, desc: toastDesc, upgrade: isUpgrade });
+            this.showToast({ title: titleRef, desc: toastDesc, upgrade: isUpgrade, img: entry.img });
         }
 
         // 3. Always persist in the background, in case this was an upgrade
@@ -1822,7 +1949,7 @@ export const core = {
     TOAST_LIFE_MAX_MS: 7000,
     TOAST_STAGGER_MS: 300,
 
-    showToast: function({ title, desc, upgrade = false }) {
+    showToast: function({ title, desc, upgrade = false, img = null }) {
         const id = this._toastId = (this._toastId || 0) + 1;
 
         // A burst is everything that arrives within one stagger step of the
@@ -1835,8 +1962,10 @@ export const core = {
         this._toastLastDue = now + delay;
 
         const show = () => {
+            // not over the day's film: it waits for the window behind it
+            if (this.state.film) { setTimeout(show, 500); return; }
             const neighbours = this.state.toasts.length;
-            this.state.toasts.push({ id, title, desc, upgrade });
+            this.state.toasts.push({ id, title, desc, upgrade, img });
             const life = Math.min(this.TOAST_LIFE_MAX_MS,
                                   this.TOAST_LIFE_MS + neighbours * this.TOAST_LIFE_PER_NEIGHBOUR_MS);
             setTimeout(() => {
@@ -1901,8 +2030,9 @@ export const core = {
      * Queues up an end of day.
      *
      * The four endings only differed in title, line and cause - the sequence
-     * (record the outcome, build the diary, set pendingEnd) was the same all
-     * four times. finishGame() picks it up later.
+     * was the same all four times. finishGame() picks it up later, and books
+     * it: whoever closes the game on this last result comes back to the moment
+     * before it, and booked here the day counted twice (up to 8.0).
      *
      * Title and lead arrive as RECIPES, not as sentences (6.1). The end screen
      * is the one screen a player holds still and reads, so it is the last place
@@ -1910,11 +2040,7 @@ export const core = {
      * components/EndModal.svelte, which resolves both on the way to the screen.
      */
     queueEnd: function({ title, lead, cause, outcome, diaryKey, isWin }) {
-        this.recordDayResult(outcome);
-        this.state.pendingEnd = {
-            title, lead, cause, isWin,
-            diary: this.generateDiaryEntry(diaryKey)
-        };
+        this.state.pendingEnd = { title, lead, cause, isWin, outcome, diaryKey };
     },
 
     /**
@@ -1925,6 +2051,7 @@ export const core = {
         if (this.state.rageWarningReceived) return false;
 
         this.state.rageWarningReceived = true;
+        this.sealResult();
         const resetTo = this.valveResetValue();
         this.state.al = resetTo;
         // Two points: the peak and the reset right after it, so the curve on
@@ -1932,7 +2059,9 @@ export const core = {
         this.recordStatPoint();
 
         const texts = DB.special.valveTexts.rage;
-        const line = texts[Math.floor(Math.random() * texts.length)];
+        const drawn = Math.floor(Math.random() * texts.length);
+        const line = texts[drawn];
+        this.log({ ref: { p: 'special', path: ['valveTexts', 'rage', drawn] } }, 'text-orange-400 font-bold', true);
         let warningText = tf('valve.rage', { text: line, value: resetTo });
         if (this.difficultyTier() === 3) warningText += ' ' + t('valve.rage.hard');
 
@@ -1953,12 +2082,15 @@ export const core = {
         if (this.state.chefWarningReceived) return false;
 
         this.state.chefWarningReceived = true;
+        this.sealResult();
         const resetTo = this.valveResetValue();
         this.state.cr = resetTo;
         this.recordStatPoint();
 
         const texts = DB.special.valveTexts.chef;
-        const line = texts[Math.floor(Math.random() * texts.length)];
+        const drawn = Math.floor(Math.random() * texts.length);
+        const line = texts[drawn];
+        this.log({ ref: { p: 'special', path: ['valveTexts', 'chef', drawn] } }, 'text-red-500 font-bold', true);
         let warningText = tf('valve.chef', { text: line, value: resetTo });
         if (this.difficultyTier() === 3) warningText += ' ' + t('valve.chef.hard');
 
@@ -2155,8 +2287,10 @@ export const core = {
             this.state.emailOutcome = null;
         }
 
-        // The pixel stage plays its evening on its own clock.
-        this.stageEndDay?.();
+        // The pixel stage plays its evening on its own clock. Not before the
+        // gala: the game's goes on there, and off it the stage could never
+        // catch up with 17:00 (jumpStage worked at it for up to 14 s).
+        if (!this.state.pendingEnd?.isParty) this.stageEndDay?.();
 
         // The day's windows the same way (6.3): intranet, noticeboard,
         // chronicle, vending machine and the excuse. A mail answered over one
@@ -2186,7 +2320,19 @@ export const core = {
                 this.state.emailPending = false;
                 this.showNightScreen(end);
                 this.state.pendingEnd = null;
+                // The natural place to stop for today, so the day is saved as
+                // it ended: up to 8.0 whoever closed the game here was back
+                // before its last event. resumeWeek() leads here again.
+                this.saveWeek(true);
+                this.syncRun(true);
                 return;
+            }
+
+            // Booked now that the player has read the last result, and the
+            // diary after it: the page counts today into the streak.
+            if (end.outcome) {
+                this.recordDayResult(end.outcome);
+                end.diary = this.generateDiaryEntry(end.diaryKey);
             }
 
             // Any real ending while a week runs ends the WEEK - win on
@@ -2206,14 +2352,21 @@ export const core = {
             this.clearDayTimers();
             this.state.emailPending = false;
             
+            // Who helped and who did not, for the film; the rest waits for tomorrow.
+            this.keepFavours?.(end);
+
             // To its board first: the figures are the state's at this moment,
             // and the day is over. See engine_scores.
             this.submitDayScore(!!end.isWin, end.cause);
 
-            // The day is over, the saved progress can go.
+            // The day is over, the saved progress can go - out of the cloud
+            // file as well, or the next start finds it there.
             this.clearDay();
-            this.showEnd(end);
+            this.syncRun(true);
             this.state.pendingEnd = null; // Reset
+            // Everything is booked: the day's film (8.1), then its window.
+            if (end.isWin && this.filmWanted?.()) this.playFilm(() => this.showEnd(end));
+            else this.showEnd(end);
         }
     },
     

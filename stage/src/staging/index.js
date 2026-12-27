@@ -9,6 +9,7 @@ import { STAGE_SERVER } from './server.js';
 import { STAGE_CALLS } from './calls.js';
 import { STAGE_REPUTATION } from './reputation.js';
 import { STAGE_LESSON } from './acts-lesson.js';
+import { STAGE_FAVOURS } from './acts-favours.js';
 
 // Where an event plays and who is in it (PLAN.md, step 3).
 //
@@ -83,7 +84,7 @@ export const STAGING = { lunch: STAGE_LUNCH, bossfights: STAGE_BOSSFIGHTS, meeti
  *  its place (tools/bench/marks.test.mjs). */
 export function ownPlace(id) {
   for (const table of Object.values(STAGING)) if (table[id]?.at) return table[id].at;
-  return STAGE_LESSON[id]?.at ?? null;
+  return (STAGE_LESSON[id] ?? STAGE_FAVOURS[id])?.at ?? null;
 }
 
 /** A line's `caller` or `far` as a list of { id, at, pose, dir }: `at` null
@@ -97,13 +98,13 @@ export function elsewhere(v) {
 /** The staging of one event: its own line, else where its person works,
  *  else its gala station, else the pool's default. */
 export function stagingFor(pool, id, { char = null, loc = null } = {}) {
-  const own = STAGING[pool]?.[id] ?? STAGE_LESSON[id];
+  const own = STAGING[pool]?.[id] ?? STAGE_LESSON[id] ?? STAGE_FAVOURS[id];
   // over the telephone the event's person is not in the room
   const person = pool in POOL_MEDIUM ? null : REP_NAMES[char] || CHAR_EXTRA[char] || null;
   // at the gala the station comes first: Markus at the bar is not in his office
   const place = own?.at || (loc && GALA_PLACE[loc]) || (person && CHAR_HOME[person]) || POOL_PLACE[pool] || 'muellerSeat';
   const cast = own?.cast || (person ? [person] : []);
   const medium = own && 'medium' in own ? own.medium : POOL_MEDIUM[pool] || null;
-  return { at: place, cast, sits: own?.sits || [], react: own?.react || null, dark: !!own?.dark, dim: !!own?.dim, blackout: !!own?.blackout, marks: own?.marks || null, walkOn: own?.walkOn || [], dress: own?.dress || null, away: own?.away || [], showOut: own?.showOut || null, empty: own?.empty || null,
+  return { at: place, cast, sits: own?.sits || [], react: own?.react || null, dark: !!own?.dark, dim: !!own?.dim, blackout: !!own?.blackout, marks: own?.marks || null, walkOn: own?.walkOn || [], dress: own?.dress || null, away: own?.away || [], showOut: own?.showOut || null, inHand: own?.inHand || [], empty: own?.empty || null,
     medium, caller: elsewhere(own?.caller)[0] || null, far: elsewhere(own?.far), inset: own?.inset || null, weather: own?.weather || null, mood: own?.mood || null, own: !!own };
 }

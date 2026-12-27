@@ -27,10 +27,10 @@ import { keepFresh } from '../core/fresh.js';
 // figure.
 export const WALKONS = {
   neighbour: { floor: 'eg', x: 872, y: 108, dir: -1, talk: 1, emote: 'anger' },
-  salesman: { floor: 'washroom', x: 45, y: 124, dir: 1 },
-  gossip1: { floor: 'washroom', x: 42, y: 125, dir: 1, talk: 1 },
-  gossip2: { floor: 'washroom', x: 64, y: 126, dir: -1 },
-  azubi: { floor: 'washroom', x: 34, y: 125, dir: 1 },
+  salesman: { floor: 'washroom', x: 45, y: 118, dir: 1 },
+  gossip1: { floor: 'washroom', x: 42, y: 118, dir: 1, talk: 1 },
+  gossip2: { floor: 'washroom', x: 64, y: 118, dir: -1 },
+  azubi: { floor: 'washroom', x: 34, y: 119, dir: 1 },
   cfo: { floor: 'washroom', x: 193, y: 124, dir: 1, talk: 1 },
   sarah: { talk: 1 },
   bernd: { talk: 1 },
@@ -38,6 +38,8 @@ export const WALKONS = {
   newbie: { talk: 1 },
   intern: { talk: 1 },
   consultant: {},
+  // Kai-Uwe of Cloud-Force, 'auf dem beigen Anzug' (rep_markus_nemesis_1)
+  kaiuwe: { talk: 1 },
   technician: { talk: 1, belt: true },
   holger: { talk: 1 },
   sonntag: { talk: 1 },
@@ -59,7 +61,10 @@ export const WALKONS = {
   logistics: { talk: 1 },
   nightshift: { talk: 1 },
   student: { talk: 1 },
-  blaschke: { talk: 1 }
+  blaschke: { talk: 1 },
+  // the boss's son, on the bench outside his father's door (sq_wc_fall_3):
+  // 'Kopfhörer auf, eine grüne Dose neben sich'
+  junior: { talk: 1, wears: 'headphones' }
 };
 /** A walk-on without a place of his own stands in the scene. */
 export const inScene = id => !!WALKONS[id] && WALKONS[id].floor == null;

@@ -69,20 +69,20 @@ and you lose the whole week.
   <tr>
     <td width="50%">
       <img src="screenshots/intranet.webp" alt="The GlobalCorp intranet with corporate announcements">
-      <br><sub><b>The company intranet.</b> Four days without an incident in the server room, and an upward trend detected. The open-ticket deviation has been reported to the division head; a reply is not provided for.</sub>
+      <br><sub><b>The company intranet.</b> No day without an incident in the server room, as on most days. The employee of the month has signed a contract for a product that is still being thought up.</sub>
     </td>
     <td width="50%">
-      <img src="screenshots/team.webp" alt="The team view with seven colleagues and their reputation bars">
+      <img src="screenshots/team.webp" alt="The colleagues on a cork board, with threads for who likes whom and a file on each of them">
       <br><sub><b>Seven colleagues who remember.</b> Reputation runs from "hates you" to "accomplice", and it pays you back in both directions.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%">
       <img src="screenshots/noticeboard.webp" alt="The notice board with handwritten and printed notes">
-      <br><sub><b>The notice board.</b> Eight notes out of thirty, redrawn every morning — among them a shredder going free to a good home, tear-off tabs included.</sub>
+      <br><sub><b>The notice board.</b> Eight notes out of thirty, redrawn every morning — among them an office chair going free to a good home, tear-off tabs included.</sub>
     </td>
     <td width="50%">
-      <img src="screenshots/archive.webp" alt="Career progress with found items, trophies and statistics">
+      <img src="screenshots/archive.webp" alt="The archive: a rack of exhibits with labels, and the sheet of the one that was picked">
       <br><sub><b>Career progress.</b> What you found, what you earned, and how often you walked out — kept across every working day.</sub>
     </td>
   </tr>
@@ -118,7 +118,7 @@ and you lose the whole week.
   and pay you back eventually. In both directions.
 - **33 items** to find and repurpose creatively. Duct tape fixes more than it
   should, and some things work without being touched at all.
-- **28 achievements**, graded by difficulty, plus an archive, a diary that
+- **31 achievements**, graded by difficulty, plus an archive, a diary that
   narrates your day every evening, and a company chronicle to keep writing.
 - **Full keyboard support** with freely assignable keys. There is a tutorial
   too, if you would rather be walked through it.

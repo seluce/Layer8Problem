@@ -14,11 +14,11 @@ export const FONT = {
   R: '110101110101101', S: '011100010001110', T: '111010010010010', U: '101101101101111', X: '101101010101101', Y: '101101010010010', V: '101101101101010', W: '101101111111101', Z: '111001010100111',
   0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111', 4: '101101111001001',
   '-': '000000111000000', '?': '111001010000010', 'Ü': '101000101101111', 'Ö': '101000111101111', 'Ä': '101010101111101', Q: '111101101111001',
-  5: '111100111001111', 6: '111100111101111', 7: '111001001001001', 8: '111101111101111', 9: '111101111001111'
+  5: '111100111001111', 6: '111100111101111', 7: '111001001001001', 8: '111101111101111', 9: '111101111001111', '%': '101001010100101'
 };
 // M and W have five columns: in three they were one pixel away from an H, and
 // "=WARM" on the heating read "=HARM".
-export const WIDE = { M: '1000111011101011000110001', W: '1000110001101011010101010' };
+export const WIDE = { M: '1000111011101011000110001', W: '1000110001101011010101010', '♥': '0101011111111110111000100' };
 /** What a sign's letters take, with the gap after the last one. */
 export const signWidth = s => [...s].reduce((w, ch) => w + (ch === ' ' ? 3 : ch === ':' ? 2 : WIDE[ch] ? 6 : 4), 0);
 export function text3(ctx, s, x, y, col) {
@@ -26,7 +26,7 @@ export function text3(ctx, s, x, y, col) {
   let cx = x;
   for (const ch of s) {
     if (ch === ' ') { cx += 3; continue; }
-    if (WIDE[ch]) { for (let i = 0; i < 25; i++) if (WIDE[ch][i] === '1') ctx.fillRect(cx + (i % 5), y + Math.floor(i / 5), 1, 1); cx += 6; continue; }
+    if (WIDE[ch]) { if (ch === '♥') ctx.fillStyle = '#ff5a7a'; for (let i = 0; i < 25; i++) if (WIDE[ch][i] === '1') ctx.fillRect(cx + (i % 5), y + Math.floor(i / 5), 1, 1); ctx.fillStyle = col; cx += 6; continue; }
     if (ch === ':') { ctx.fillRect(cx, y + 1, 1, 1); ctx.fillRect(cx, y + 3, 1, 1); cx += 2; continue; }
     const g = FONT[ch];
     if (!g) { cx += 4; continue; }
@@ -192,9 +192,9 @@ export function corridorAndIT(ph) {
   text3(bx, tx('sign.hands_off'), 538, 80, '#d94141'); R(538, 86, 40, 1, '#d94141');
   box(592, 58, 36, 15, '#1a1e26');
   box(652, 61, 52, 19, '#f6f1e4'); R(653, 62, 50, 1, '#ffffff'); text3(bx, tx('sign.no_coffee'), 656, 64, '#7a3b2a'); text3(bx, tx('sign.no_support'), 654, 71, '#d94141');
-  box(712, 62, 15, 17, '#f4f4ef'); R(713, 63, 13, 4, '#d94141'); { const m = tx(`sign.month.${env.month}`); text3(bx, m, 713 + Math.floor((14 - signWidth(m)) / 2), 63, '#ffffff'); }
-  for (let i = 0; i < 12; i++) R(714 + (i % 4) * 3, 69 + Math.floor(i / 4) * 3, 1, 1, '#8a8f99');
-  R(716, 72, 3, 1, '#d94141'); R(715, 71, 1, 3, '#d94141'); R(719, 71, 1, 3, '#d94141'); R(716, 74, 3, 1, '#d94141');
+  box(711, 60, 17, 20, '#f4f4ef'); R(712, 61, 15, 7, '#d94141'); { const m = tx(`sign.month.${env.month}`); text3(bx, m, 712 + Math.floor((16 - signWidth(m)) / 2), 62, '#ffffff'); }
+  for (let i = 0; i < 12; i++) R(715 + (i % 4) * 3, 70 + Math.floor(i / 4) * 3, 1, 1, '#8a8f99');
+  R(717, 73, 3, 1, '#d94141'); R(716, 72, 1, 3, '#d94141'); R(720, 72, 1, 3, '#d94141'); R(717, 75, 3, 1, '#d94141');
   R(600, G.base - 3, 246, 1, '#3a4250');
   box(742, 92, 15, 29, '#a7b0b8'); R(743, 100, 13, 1, '#8a939c'); R(743, 109, 13, 1, '#8a939c'); R(748, 95, 3, 1, '#6d7680'); R(748, 104, 3, 1, '#6d7680'); R(748, 113, 3, 1, '#6d7680');
   box(743, 85, 4, 8, '#d94141'); box(747, 85, 4, 8, '#3b82c4'); box(751, 86, 4, 7, '#f2c230');

@@ -11,11 +11,13 @@ import { radio } from './engine/engine_radio.js';
 import { week } from './engine/engine_week.js';
 import { scores } from './engine/engine_scores.js';
 import { stage } from './engine/engine_stage.js';
+import { film } from './engine/engine_film.js';
 import { ambience } from './engine/engine_ambience.js';
+import { favour } from './engine/engine_favours.js';
 import { switchLanguage, language, onLanguageChange, t } from './i18n/i18n.svelte.js';
 
 const engine = {
-    VERSION: "v8.0.1",
+    VERSION: "v8.1.0",
 
     // 1. Attach the mutable game state
     state: state,
@@ -35,7 +37,9 @@ const engine = {
     ...week,
     ...scores,
     ...stage,
+    ...film,
     ...ambience,
+    ...favour,
 
     // 3. Language. Not a module of its own: these two are all the rest of the
     //    game needs, and the shell reaches them through src/actions.js.
@@ -79,10 +83,6 @@ onLanguageChange(() => {
     engine.stageLanguage();
     engine.relocaliseScene();
     engine.dressResetButtons();
-    // Painted straight into the DOM with no repaint path of its own, and its
-    // heading carries a mark that applyStaticStrings() would put the WRONG
-    // question back over a discard dialog.
-    engine.dressItemConfirm();
 });
 
 /**
@@ -214,6 +214,16 @@ document.addEventListener('keydown', (event) => {
     let key = event.key.toLowerCase();
     if (key === ' ') key = 'space'; // normalise the space bar
 
+    // 1c. The day's film has the picture to itself. The keys that lead on
+    // lead to its end, and nothing else reaches the game behind it.
+    if (engine.state.film) {
+        // full screen and reload stay the browser's
+        if (/^f\d+$/.test(key)) return;
+        event.preventDefault();
+        if (!event.repeat && (key === 'escape' || key === 'enter' || key === engine.state.keyBinds.confirm.toLowerCase())) engine.skipFilm();
+        return;
+    }
+
     // 2. Escape always closes the topmost overlay
     if (key === 'escape') {
         
@@ -222,14 +232,15 @@ document.addEventListener('keydown', (event) => {
         const isVisible = (id) => engine.isOverlayOpen(id);
 
         // A. Nothing here can be dismissed with a key.
-        //    The three startup windows because the game has not begun yet, the
+        //    The startup windows because the game has not begun yet - but the
+        //    archive or the menu opened from one of them closes (8.1) -, the
         //    tutorial question because it is a question, and the mail because
         //    it is an open decision: it has no close button, and every option
         //    including deleting it counts. Escape must not become the way out.
         //    Once ANSWERED it is a window showing an outcome (7.1), and closes
         //    like one.
         if (isVisible('email-modal') && engine.state.emailOutcome) { engine.closeEmail(); return; }
-        if (engine.isStartupOverlayOpen() || isVisible('tut-ask-modal') || isVisible('email-modal')) return;
+        if (engine.STARTUP_OVERLAYS.includes(engine.topmostDialog()?.id) || isVisible('tut-ask-modal') || isVisible('email-modal')) return;
 
         // B. The lore book
         if (engine.state.loreOpen) {
@@ -273,7 +284,10 @@ document.addEventListener('keydown', (event) => {
         // tiles first: one level up, the way it leads from the statistics or
         // the leaderboard back into the menu. It used to close the whole menu
         // from a page, and from a window opened on that page it went back.
-        if (!isVisible('settings-modal') && engine.state.stageWatching) {
+        if (!isVisible('settings-modal') && engine.state.favourTip) {
+            // The card beside a colleague's face goes first.
+            engine.state.favourTip = null;
+        } else if (!isVisible('settings-modal') && engine.state.stageWatching) {
             // Looking around the building: Escape is back to work.
             engine.stageWatch(null);
         } else if (isVisible('settings-modal')) {
@@ -318,7 +332,10 @@ document.addEventListener('keydown', (event) => {
         // the result's continue button past it. It stands in no window, so it
         // needs its own line. The button lets go of the focus after a press
         // (TerminalHeader.svelte), so the next Space is the terminal's again.
-        if (here?.closest?.('[data-fm-station]')
+        // So do the colleagues' faces and Frau Elster's "Have it cancelled"
+        // (8.1): Space went on past the one chance to cancel that answer. The
+        // read-aloud button does not, on purpose (ReadButton.svelte).
+        if (here?.closest?.('[data-fm-station], [data-favour], [data-favour-void]')
             && !engine.topmostDialog() && !engine.windowOverTerminal()) {
             if (key !== 'space' && key !== 'enter') press(here);
             return;
@@ -368,13 +385,21 @@ document.addEventListener('keydown', (event) => {
         // fallback stays for modal content that predates the marker.
         const okBtn = document.querySelector('#modal-content button[data-modal-continue]')
                    ?? document.querySelector('#modal-content button');
-        if (okBtn && okBtn.offsetParent !== null) { press(okBtn); return; }
+        // Not through a window above it: with the leaderboard open over the end
+        // of the day, Space restarted the game underneath.
+        const top = engine.topmostDialog();
+        if (okBtn && okBtn.offsetParent !== null && (!top || top.contains(okBtn))) { press(okBtn); return; }
         // The item confirmation modal. By id: the class-based selector
         // (bg-green-600) went stale the day the button was restyled to
         // emerald, and the miss fell through to branch D below - which then
         // clicked the screen BEHIND the open dialog.
         const itemUseBtn = document.getElementById('item-confirm-use');
         if (itemUseBtn && itemUseBtn.offsetParent !== null) { press(itemUseBtn); return; }
+
+        // B2: the card beside a colleague's face: redeem it. Its button holds
+        //     the focus, but a rebound key does not press by itself.
+        const favourGo = document.querySelector('#favour-tip [data-favour-go]');
+        if (favourGo && !engine.windowOverTerminal()) { press(favourGo); return; }
 
         // C: accept the phone notification
         const phoneNotif = document.getElementById('phone-notification');
@@ -427,6 +452,16 @@ document.addEventListener('keydown', (event) => {
         return;
     }
 
+    // 3d. FAVOURS (G unless rebound)
+    // From one face at the displays to the next, and at a result Frau Elster's
+    // cancellation. Empty for a player who had the key for something else.
+    if (key === engine.state.keyBinds.favour?.toLowerCase()) {
+        if (engine.windowOverTerminal() || engine.state.isEmailOpen
+            || document.body.classList.contains('overflow-hidden')) return;
+        if (engine.favourKey()) event.preventDefault();
+        return;
+    }
+
     // 4. ACTION SHORTCUTS (Q, W, E, R)
     // Only while no event, no open mail and no window is up. The scroll lock
     // alone did not say so: the noticeboard opens without it, and Q started a
@@ -446,7 +481,9 @@ document.addEventListener('keydown', (event) => {
 
     // 5. OPTION SHORTCUTS (1, 2, 3 - plus 4, 5, 6 during the party)
     // Mails set overflow-hidden, so that case needs an explicit exception
-    if ((engine.state.activeEvent && !document.body.classList.contains('overflow-hidden')) || engine.state.isEmailOpen) {
+    // The noticeboard opens without the scroll lock, so it is asked for by name.
+    if ((engine.state.activeEvent && !document.body.classList.contains('overflow-hidden') && !engine.windowOverTerminal())
+        || engine.state.isEmailOpen) {
         let visibleOptions = [];
         
         // A: is a mail open?

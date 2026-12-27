@@ -258,9 +258,9 @@ check('each thing of the roof stands where art/floors.js paints it', () => {
 check('the old snack machine stands where art/floors.js paints it, and C4 where its coils are', () => {
   painted.length = 0; paintInto(ctx); STOREYS.og3.paint('day'); paintInto(null);
   const th = pokeables('og3').find(t => t.kind === 'snack'), [x0, y0, x1, y1] = th.box;
-  assert.ok(painted.some(r => r.c === '#7d3a35' && r.x === x0 + 1 && r.y === y0 + 1 && r.x + r.w === x1 - 1 && r.y + r.h === y1 - 1), `the cabinet is not painted at ${th.box}`);
+  assert.ok(painted.some(r => r.c === '#c9433b' && r.x === x0 + 1 && r.y === y0 + 1 && r.x + r.w === x1 - 1 && r.y + r.h === y1 - 1), `the cabinet is not painted at ${th.box}`);
   const [cx, cy] = SNACK.coil(2, 3);
-  assert.ok(painted.some(r => r.c === '#4a4f58' && r.x === x0 + cx && r.y === y0 + cy - 2), 'nothing lies at the back of C4 where the poke slides it');
+  assert.ok(painted.some(r => r.c === '#1f2430' && r.x === x0 + cx && r.y === y0 + cy - 2), 'nothing lies at the back of C4 where the poke slides it');
 });
 
 // the rooms that had nothing to poke (the operator, 18.12.2026): each thing by
@@ -499,6 +499,20 @@ check('the game plays the sound and does nothing else with the click', () => {
   assert.match(line, /this\.playAudio\(sound\)/);
   assert.match(line, /return;\s*\}\s*$/, 'the click goes on after the poke, to the camera');
   assert.ok(src.indexOf('hit.thing') < src.indexOf('this.stageWatch(hit.who'), 'the camera moves before the thing answers');
+});
+
+// last, because it begins days of its own
+check('a rack an answer has shut down says nothing but a click, and a screen behind the projection is not there to poke', () => {
+  const day = answers => { gameStage.startDay({ dayIndex: 2, storyFlags: {}, mood: 'mood_normal_2', answers }); run(1); resetPokes(); quiet(); };
+  const racks = () => pokeables().filter(t => t.kind === 'rack').sort((a, b) => a.x - b.x).map(t => { quiet(); return pokeThing(t.id); });
+  day([{ id: 'srv_gabi_tipp_2b', k: 1 }]);
+  const one = racks();
+  assert.equal(one.filter(s => s === 'dead').length, 1, one.join());
+  day([{ id: 'call_climate_emergency', k: 0 }]);
+  assert.equal(racks().filter(s => s === 'dead').length + 1, 2, 'the last of the two is H.A.L.G.E.R.D.\'s own');
+  assert.ok(pokeables().some(t => t.id === 'meetingTV'));
+  day([]);
+  assert.ok(racks().every(s => s === 'servers'));
 });
 
 console.log(failures ? `\n${failures} failed` : '\nall passed');

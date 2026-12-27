@@ -10,7 +10,13 @@ import { FLIP } from '../art/first-left.js';
 const T = 'og1';
 const tv = (s, o = {}) => thing('slide', T, 558, 88, { s, depth: 2, ...o });
 const chart = (de, en, o = {}) => thing('flipboard', T, FLIP.x, FLIP.y, { lines: [de, en], depth: 119.5, ...o });
+// the empty sheet, until somebody has walked over to write on it
+const BLANK = lasts => chart([''], [''], { lasts });
+// Vogl's third word for it, which stays on the sheet (meet_kultur_1)
+const WRITTEN = chart(['INVES-', 'TITION', '1900 €'], ['INVEST-', 'MENT', '1900 €'], { done: true, last: '#d94141' });
 const LAPTOP = 'laptop@og1:586,126,141';
+// and Chantal's, who takes the minutes
+const MINUTES = 'laptop@og1:602,126,141';
 // (the two chairs behind the table stand there for good now: sim/places.js MEETING_SEATS)
 const on = (s, ...more) => [...(s ? [typeof s === 'string' ? tv(s) : s] : []), ...more];
 const VIEW = { x: 580, z: 1.9, y: 99 };
@@ -41,25 +47,25 @@ export const ACTS_MEETINGS = worded({
     }
   },
   meet_synergie_1: {
-    view: VIEW, things: on('mckandy', LAPTOP), extras: { chef: CHEF, petersen: 'consultant@og1:592,135< sit' },
+    view: VIEW, things: on('mckandy', LAPTOP, MINUTES), extras: { chef: CHEF, petersen: 'consultant@og1:592,135< sit' },
     m: `${SITS} .2.4 ? .2 ...`, chef: 'l ! say:1.6 .0.6 r say:1.4 ~show .2 again', petersen: 'idle .3 ~thumbs .2 look/clipboard .2 idle again', chantal: '^49 sit l type .3 look/phone note .3 again',
     nodes: {
       bericht: { m: 'say:2.4 ~show .1.4 ! .1 ...', chantal: 'type .1.6 ~point say:3 .0.4 type', petersen: '.2 write/clipboard .4 idle', chef: 'l ~thumbs' },
-      petersen: { things: on('delta', LAPTOP), m: '.2 ? lean .2', petersen: 'push .0.8 say:2 ~point say:1 .0.4 say:1 ~show .1 again', chef: '.2 r look/phone ! .2 selfie/phone', chantal: 'look/phone .2 note' },
+      petersen: { things: on('delta', LAPTOP, MINUTES), m: '.2 ? lean .2', petersen: 'push .0.8 say:2 ~point say:1 .0.4 say:1 ~show .1 again', chef: '.2 r look/phone ! .2 selfie/phone', chantal: 'look/phone .2 note' },
       diktat: { m: 'say:1 .0.6 say:1 .0.6 say:1 .2 ?', chantal: 'type .2.6 ~point say:2 ? type', petersen: 'zzz .3 ! l lean', chef: '.2 write/clipboard' },
       asynchron: { m: 'say:1 .2 ... .1 ! .1 sweat', petersen: 'write/clipboard .1 say:2 idle ~thumbs .0.6 say:2 ~point', chef: '.4 ~thumbs:2', chantal: 'look/phone .2 note' },
-      workshop: { things: on(tv('delta', { then: [[3, 'workshop']] }), LAPTOP), m: 'say:1.4 ? .1.6 ! .1 sweat', petersen: 'say:2 ~shrug .0.6 ~point say:1.6', chef: '.4 lean say:1 ...', chantal: 'look/phone' },
-      kugelschreiber: { things: on('delta', LAPTOP, 'pen@og1:574,126,141'), m: 'say:1 .1.6 reach/pen .0.8 show/pen .1 l', petersen: 'heart ~cheer .1 ~show/pen:2 .0.6 idle', chef: '.2.4 l ! .1 lean .1 ... again', chantal: 'look/phone' }
+      workshop: { things: on(tv('delta', { then: [[3, 'workshop']] }), LAPTOP, MINUTES), m: 'say:1.4 ? .1.6 ! .1 sweat', petersen: 'say:2 ~shrug .0.6 ~point say:1.6', chef: '.4 lean say:1 ...', chantal: 'look/phone' },
+      kugelschreiber: { things: on('delta', LAPTOP, MINUTES, 'pen@og1:574,126,141'), m: 'say:1 .1.6 reach/pen .0.8 show/pen .1 l', petersen: 'heart ~cheer .1 ~show/pen:2 .0.6 idle', chef: '.2.4 l ! .1 lean .1 ... again', chantal: 'look/phone' }
     },
     after: {
       res_protokoll: { m: 'say:1 .0.6 say:1 .0.6 say:1 .1 again', chantal: 'type .3 ~thumbs .0.6 type', petersen: 'sleep zzz .3 zzz', chef: '.2 heart write/clipboard .1 ~thumbs' },
-      res_mail: { m: '~thumbs .2 ~shrug', chantal: 'say:1 idle .0.8 ~thumbs note', petersen: '.1.4 ! say:1.6 ~cross', chef: '.3 idea write/clipboard' },
-      res_delta: { things: on('workshop', LAPTOP), m: '~point say:1 ? .2 ! look/paper .1 shiver sweat', petersen: '.1 say:2 ~shrug .1 say:1.4 ~thumbs', chef: '.3 ...' },
-      res_lob: { things: on('delta', LAPTOP, 'pen@og1:574,126,141-1.6'), m: 'push .1.4 idle ~thumbs .1 sweat', chef: '.1.6 heart show/pen .1 ~cheer', petersen: 'note ~thumbs' },
+      res_mail: { things: on('mckandy', LAPTOP), m: '~thumbs .2 ~shrug', chantal: 'say:1 idle .0.8 ~thumbs note', petersen: '.1.4 ! say:1.6 ~cross', chef: '.3 idea write/clipboard' },
+      res_delta: { things: on('workshop', LAPTOP, MINUTES), m: '~point say:1 ? .2 ! look/paper .1 shiver sweat', petersen: '.1 say:2 ~shrug .1 say:1.4 ~thumbs', chef: '.3 ...' },
+      res_lob: { things: on('delta', LAPTOP, MINUTES, 'pen@og1:574,126,141-1.6'), m: 'push .1.4 idle ~thumbs .1 sweat', chef: '.1.6 heart show/pen .1 ~cheer', petersen: 'note ~thumbs' },
       res_vorfall: { m: 'say:1 ~shrug .2 sweat .1 ...', chantal: 'type .0.4 ! type .3 ~show/paper', petersen: '.2 ! write/clipboard .1.4 ~point say:1.6 ?', chef: '.3 sweat' },
       res_intern: { m: '~cross say:1.4 .2 type', petersen: '.1.2 ... ~thumbs', chantal: '.1 l .0.6 r .0.6 l ?', chef: '.1.8 cross say:1.4 ~shrug' },
-      res_mhm: { things: on('workshop', LAPTOP), m: '... .1.4 look/paper .1.6 ! sad', chef: 'say:0.8 ~thumbs .2 idle', petersen: '.1 write/clipboard ~thumbs' },
-      res_stift: { things: on('delta', LAPTOP, 'pen@og1:574,126,141-3.4'), m: 'reach/pen .0.6 idle/- .1 ...', petersen: '.3 reach .0.6 show/pen .0.6 idle/-', chef: 'l ! .2 r .1.4 l anger cross' },
+      res_mhm: { things: on('workshop', LAPTOP, MINUTES), m: '... .1.4 look/paper .1.6 ! sad', chef: 'say:0.8 ~thumbs .2 idle', petersen: '.1 write/clipboard ~thumbs' },
+      res_stift: { things: on('delta', LAPTOP, MINUTES, 'pen@og1:574,126,141-3.4'), m: 'reach/pen .0.6 idle/- .1 ...', petersen: '.3 reach .0.6 show/pen .0.6 idle/-', chef: 'l ! .2 r .1.4 l anger cross' },
       res_chantal_allein: { m: 'lean .2 ! ~thumbs', chantal: 'type .2 look/paper say:2 ~cheer', petersen: 'say:1.6 ~show .2 ~shrug', chef: '.3 ~thumbs' }
     }
   },
@@ -87,26 +93,26 @@ export const ACTS_MEETINGS = worded({
     }
   },
   meet_beamer_1: {
-    view: VIEW, things: [tv('nosignal'), thing('projector', T, 587, 56, { depth: 700 })], extras: { chef: 'chef@og1:612,126< point/phone', kienzle: 'kienzle@og1:632,128< show/usb' },
+    view: { x: 580, z: 1.5, y: 96 }, things: [tv('nosignal'), thing('projector', T, 587, 56, { depth: 700 })], extras: { chef: 'chef@og1:612,126< point/phone', kienzle: 'kienzle@og1:632,128< show/usb' },
     m: '^-30,15 sit r .2 ! .1 ...', chef: 'r point/phone .0.6 l point/phone .0.6 sweat r .0.8 say:1.6 l ~show:1 .1 again', kienzle: '.2 ~cross .2 look/usb .1 show/usb .1 again',
     nodes: {
       beamer: { things: [tv('nosignal'), thing('projector', T, 587, 56, { depth: 700 })], extras: { egon: 'egon@og1:500,140> carry/ladder' }, m: 'stand @586,144 @580,124 r reach/phone .1 point/phone .1.4 l ?', egon: '.2.4 @548,140 r say:2 .0.4 show/ladder .1 say:1.4 idle/ladder', chef: 'l idle/- .2 ~point say:1', kienzle: '... .3 again' },
       warten: { things: [tv('nosignal'), thing('projector', T, 587, 56, { depth: 700 })], m: 'lean .2 drink/mug .2 ... .2 again', kienzle: '*30 @606,128 l reach/usb .1.4 idle/- scratch .1 reach/usb .1.4 anger .1 again', chef: '@632,128 l idle/- ~thumbs say:1 .1.6 ~thumbs say:1 .1 again' },
       zwei_klicks: { things: [tv('nosignal', { then: [[2, 'works']] }), thing('projector', T, 587, 56, { on: true, depth: 700 })], m: 'r point/phone .0.8 point/phone .1 ~thumbs .1 ...', kienzle: '.2.6 heart l say:1.4 ~thumbs .0.8 say:1.6 ~show', chef: '.3 r ~cheer note .1 ~thumbs', egon: '.2.4 ~shrug .1 scratch' },
-      leiter: { things: [tv('nosignal', { then: [[5.4, 'works']] }), thing('projector', T, 587, 56, { on: true, depth: 700 }), thing('pic', T, 590, 128, { p: 'ladder', big: true, depth: 125, late: 1.8 })], m: 'l idle/- .2 r .3.4 ... .1 ?', egon: '*44 idle/- @598,124 r .1 push/pen .0.6 show/pen .1.6 tinker/pen .1.4 l show/pen say:1.4 .1 ...', chef: '@626,129 l ... .4 heart ~thumbs', kienzle: '@640,131 l .5 ~thumbs' },
+      leiter: { things: [tv('nosignal', { then: [[7, 'works']] }), thing('projector', T, 587, 56, { on: true, depth: 700 }), thing('pic', T, 602, 128, { p: 'ladder', big: true, depth: 125, late: 3.4 })], m: 'l idle/- .2 r .3.4 ... .1 ?', egon: '*44 @596,131 @610,124 l .0.4 idle/- *15 @610,100 l push/pen .0.6 show/pen .0.6 tinker/pen .1.4 show/pen say:1.4 .1 ... .20', chef: '@630,129 l ... .5.6 heart ~thumbs', kienzle: '@646,133 l .7 ~thumbs' },
       sechs_minuten: { things: [tv('nosignal', { then: [[3.4, 'works']] }), thing('projector', T, 587, 56, { on: true, depth: 700 })], m: 'stand *44 @586,144 @580,124 r point/phone .0.5 point/phone .1 idle/- ...', kienzle: '.3.8 cross say:1.6 ~shrug', chef: '.4 write/clipboard .2 look/clipboard' },
       kienzle_probiert: { things: [tv('nosignal', { then: [[2.6, 'works'], [6, 'blame']] }), thing('projector', T, 587, 56, { on: true, depth: 700 })], m: 'lean ~thumbs .2.4 ... .3 !', kienzle: 'l .0.6 r .0.6 l point/phone .0.6 point/phone .1 idle/- cross', chef: '.5.6 heart ~thumbs say:1.4' }
     },
     after: {
       res_eingang: { m: 'idle/- ... .2 ~shrug:1 sad', kienzle: 'l say:1.4 ~thumbs heart', chef: '.1.4 ~cheer note .1 ~thumbs', egon: '.1 ~shrug *30 @500,140 hide' },
-      res_leiter: { m: '~thumbs .1.4 ... note', egon: 'r tinker/pen .1 l ~thumbs say:1.4 .1 show/pen', chef: '.2 heart ~thumbs:2', kienzle: '.1.6 ~thumbs' },
+      res_leiter: { m: '~thumbs .1.4 ... note', egon: 'l show/pen .0.8 *18 @610,124 l ~thumbs say:1.4 .20', chef: '.2 heart ~thumbs:2', kienzle: '.1.6 ~thumbs' },
       res_spaet: { things: [tv('works'), thing('projector', T, 587, 56, { on: true, depth: 700 })], m: '... .2 sad ~shrug', kienzle: 'say:1.6 ~shrug', chef: 'write/clipboard .1.6 look/clipboard .1 ~thumbs' },
       res_lob: { things: [tv('blame'), thing('projector', T, 587, 56, { on: true, depth: 700 })], m: 'lean .2 zzz .2 ...', kienzle: 'say:3 ~point .1 again', chef: 'heart .1 ~thumbs' },
       res_richtigstellen: { m: 'r ~point say:1.8 .1 cross', kienzle: '.1.4 ! .1 ...', chef: '.1.8 ? write/clipboard .2 look/clipboard', egon: '.1.4 ~thumbs *30 @500,140 hide' },
-      res_aufloesen: { things: [tv('works'), thing('projector', T, 587, 56, { on: true, depth: 700 }), thing('pic', T, 590, 128, { p: 'ladder', big: true, depth: 125, lasts: 2.6 })], m: '~point say:1.4 .1.6 ! sad', egon: 'l ... .1.4 idle/ladder .0.8 *40 @560,145 @500,140 hide', chef: '.1.4 ? .1 scratch ? ', kienzle: '.1.4 !' },
+      res_aufloesen: { things: [tv('works'), thing('projector', T, 587, 56, { on: true, depth: 700 }), thing('pic', T, 602, 128, { p: 'ladder', big: true, depth: 125, lasts: 2.6 })], m: '~point say:1.4 .1.6 ! sad', egon: 'l ... *16 @610,124 .0.6 idle/ladder .0.6 *40 @530,127 @500,140 hide', chef: '.1.4 ? .1 scratch ? ', kienzle: '.1.4 !' },
       res_gerufen: { things: [tv('works'), thing('projector', T, 587, 56, { on: true, depth: 700 })], m: '~shrug say:1.6 .2 l r ?', chef: '.1.6 look/clipboard ... .0.8 write/clipboard .1.4 l .0.6 write/clipboard', kienzle: '.1.4 ~cross' },
       res_folie9: { things: [tv('blame', { then: [[4, 'words'], [5.4, 'works']] }), thing('projector', T, 587, 56, { on: true, depth: 700 })], m: '~point say:1.2 ? .2 note ~thumbs', kienzle: '.1.2 ! heart say:1.8 .0.6 *40 point .0.8 ~show', chef: '.3 ~thumbs ...' },
-      res_weggesehen: { things: [tv('works'), thing('projector', T, 587, 56, { on: true, depth: 700 }), thing('pic', T, 590, 128, { p: 'ladder', big: true, depth: 125, lasts: 3 })], m: 'l .1 ... note', egon: 'l .1.4 ~thumbs idle/ladder .0.8 *40 @560,145 @500,140 hide', chef: '.1 ~thumbs heart', kienzle: 'l ~thumbs' }
+      res_weggesehen: { things: [tv('works'), thing('projector', T, 587, 56, { on: true, depth: 700 }), thing('pic', T, 602, 128, { p: 'ladder', big: true, depth: 125, lasts: 3 })], m: 'l .1 ... note', egon: 'l ~thumbs *16 @610,124 .0.6 idle/ladder .0.8 *40 @530,127 @500,140 hide', chef: '.1 ~thumbs heart', kienzle: 'l ~thumbs' }
     }
   },
   meet_tool_1: {
@@ -123,7 +129,7 @@ export const ACTS_MEETINGS = worded({
     after: {
       res_logo: { things: on('ours'), m: 'lean ... .2 sad', sobotka: 'say:1.8 ~thumbs heart', chef: 'r ~thumbs .1.6 l say:1.6 ~shrug ?', elster: 'write/folder' },
       res_preis: { things: on(tv('price', { then: [[3, 'later']] })), m: '~thumbs .1 ! .1 ...', elster: '.1 ! shiver sad', sobotka: '.2.4 push sweat .0.6 say:1.6', chef: '.2 ~thumbs' },
-      res_zahl: { things: on('price', 'folders@og1:596,126,141'), m: 'look/paper say:3 ~point .1 cross', elster: '.1 write/folder .1.4 ~show/folder write/folder', sobotka: '.2 ! sweat scratch', chef: '.2 r ? .1 ...' },
+      res_zahl: { things: on('ticketing', 'folders@og1:596,126,141'), m: 'look/paper say:3 ~point .1 cross', elster: '.1 write/folder .1.4 ~show/folder write/folder', sobotka: '.2 ! sweat scratch', chef: '.2 r ? .1 ...' },
       res_nichts: { m: 'look/paper say:1 .1.4 ... scratch', elster: 'idle/- cross say:1.4 ~show', sobotka: '.2 ~thumbs heart write/clipboard', chef: 'l ~thumbs' },
       res_stelle: { things: on('price'), m: 'say:1.8 ~point .1 cross ...', chef: '.1.8 look/paper .1.4 ! shiver .1 sad', sobotka: '.1.6 sweat say:1 ~shrug', elster: '.2 ~thumbs' },
       res_jetzt: { things: on(tv('later', { then: [[2, 'price']] })), m: '~point say:1.4 .1 cross', sobotka: '.1 ... push .1 sweat .1.6 scratch', elster: '.2 write/folder .2 note', chef: '.3 ? say:1.6 ~shrug' },
@@ -136,22 +142,22 @@ export const ACTS_MEETINGS = worded({
     view: VIEW, things: on(null, LAPTOP), extras: { lohmann: 'lohmann@og1:592,135< sit look/paper', loud: 'consultant@og1:508,138< call' },
     m: `${SITS} .1 ... .2 l .1 r .2 again`, lohmann: 'look/paper .1.6 sweat .1 write/paper .1.4 again', loud: 'call say:3 ~cheer .1 say:3 ~point .1 again',
     nodes: {
-      vorstellen: { m: 'stand say:1.2 @558,144 r ~show:4 .3 ? .1', lohmann: '! stand @604,142 l say:1.2 ~show:3 .1.6 sweat look/paper r .0.6 say:2 again' },
-      warten: { people: { markus: 'og1:500,141> *50' }, m: '.1 l ? .2 ...', markus: '@534,146 @618,146 l say:1.4 cross .0.8 say:1.6 ~point ? .1 look/phone', lohmann: 'idle/- ! r .2.4 sweat look/paper .1 ?' },
-      notiert_woertlich: { m: 'say:1.6 ~shrug .2 ?', lohmann: 'write/paper .2.4 ! idle/paper l say:2 .0.8 look/paper' },
-      verliert_faden: { m: 'say:3 ~show .0.4 say:3 ~point .1 ...', lohmann: 'type .3 sweat type .2 ! ~shrug say:1.4', loud: 'call say:4 ~cheer .0.6 say:4 ~yell .0.6 again' },
-      abschlussquoten: { m: 'lean zzz .3 drink/mug .2 ?', markus: 'say:4 ~cheer .0.4 say:3 ~point *50 @534,146 @500,141 hide', lohmann: 'write/paper .4 note write/paper .4 l say:1.4 ? ' },
-      beauftragt_von: { m: 'say:1 ~show .2 ...', markus: 'anger say:1.6 ~point .3 ? .1 phone *44 @534,146 @500,141 hide', lohmann: '.1.6 look/paper sweat .1 ~show/paper look/paper .1 say:1 ~shrug' }
+      vorstellen: { m: 'stand say:1 *44 @536,128 @572,128 r hold/- .3 idle .0.8 ? .1 @536,128 @550,139 r sit', lohmann: '! idle/- stand @590,128 l .0.8 hold/- say:1.2 .2.4 idle/paper .0.6 r look/paper .0.8 say:3 .1 sweat .1 home l look/paper .20' },
+      warten: { people: { markus: 'og1:500,141> *50' }, m: '.1 l ? .2 ...', markus: '*50 @530,127 @628,127 @628,139 @611,139 l sit say:1.4 cross .0.8 say:1.6 ~point ? .1 look/phone .20', lohmann: 'idle/- ! r .2.4 sweat look/paper .1 ?' },
+      notiert_woertlich: { m: '@550,139 r sit say:1.6 ~shrug .2 ?', lohmann: 'home l write/paper .2.4 ! idle/paper l say:2 .0.8 look/paper' },
+      verliert_faden: { m: '@550,139 r sit say:3 ~show .0.4 say:3 ~point .1 ...', lohmann: 'home l type .3 sweat type .2 ! ~shrug say:1.4', loud: 'call say:4 ~cheer .0.6 say:4 ~yell .0.6 again' },
+      abschlussquoten: { m: 'lean zzz .3 drink/mug .2 ?', markus: 'say:4 ~cheer .0.4 say:3 ~point stand *50 @628,139 @628,127 @530,127 @500,141 hide', lohmann: 'write/paper .4 note write/paper .4 l say:1.4 ? ' },
+      beauftragt_von: { m: 'say:1 ~show .2 ...', markus: 'anger say:1.6 ~point .3 ? .1 phone stand *44 @628,139 @628,127 @530,127 @500,141 hide', lohmann: '.1.6 look/paper sweat .1 ~show/paper look/paper .1 say:1 ~shrug' }
     },
     after: {
       res_drucker: { m: '... ~shrug .1 say:1 ~show', lohmann: 'write/paper .2.4 ~thumbs note' },
       res_ernst: { m: 'say:3 ~show .0.4 say:3 again', lohmann: 'type .2 sweat .0.6 type .1.4 ~shrug say:1 again', loud: 'call say:5 ~yell .0.5 again' },
       res_markus: { m: '~cross say:0.6 .2 ~shrug ...', lohmann: 'write/paper .1.6 ? l say:1 scratch' },
-      res_erklaeren: { line: { floor: T, x: 490, y: 136, w: 100 }, m: 'write/paper .1.8 idle/- ...', mk: 'r say:2 ~point .1 say:2 ~cross .1 again', extras: { mk: 'markus@og1:476,138> hidden' }, lohmann: 'look/paper sweat .2 again' },
+      res_erklaeren: { view: { x: 536, z: 1.7, y: 99 }, m: 'write/paper .1.8 idle/- ...', mk: 'say:2 ~point .1.6 say:2 .1 ~cheer .1 again', loud: 'l idle/- .2 say:1.6 .2 ~shrug say:1.6 .0.6 again', extras: { mk: 'markus@og1:480,139>' }, lohmann: 'look/paper sweat .2 again' },
       res_haekchen: { m: '~point:2 say:0.8 .2 note', lohmann: '! shiver sweat .1 push/paper .0.8 idle/- .0.6 say:1.4 ~show ? .1 say:1.4' },
       res_schicken: { m: 'say:1.2 ~thumbs .1.6 ?', lohmann: 'heart ~cheer .1 write/paper .1.4 ~thumbs' },
       res_erklaerung: { m: 'say:2 ~show .0.5 say:2 ~shrug .1 again', lohmann: 'write/paper .2.6 ~thumbs write/paper .1 ?' },
-      res_kaffee: { m: 'stand *54 l @534,146 @505,140 hide .1.4 back r idle/mug @534,146 @600,145 ~show/mug .0.6 idle/-', lohmann: '... .4.6 ! reach .0.4 drink/mug .1 heart idle/- say:3', loud: 'call say:3 .1 again' },
+      res_kaffee: { m: 'stand *54 l @534,146 @505,140 hide .1.4 back r idle/mug @534,145 @612,144 l show/mug .1 idle/- .20', lohmann: '... .4.8 r ! reach .0.8 drink/mug .1.6 heart idle/- say:3 .20', loud: 'call say:3 .1 again' },
       res_ablauf: { m: '... .2 ~thumbs .1.4 ~shrug', lohmann: 'look/paper say:1 .0.4 say:1 .0.4 say:0.7 .0.3 say:0.5 .0.4 ! idle/- ~thumbs .1 ~thumbs' }
     }
   },
@@ -199,7 +205,7 @@ export const ACTS_MEETINGS = worded({
       res_vortrag: { things: on('southsign'), m: 'lean ~thumbs .2 ...', chef: 'r say:2 ~cheer .0.6 ! .0.8 l ? say:1.4 ~show' },
       res_antwort: { things: on('southnod'), m: '~shrug say:1.4 .1.6 ... sad', chef: '.1.4 l say:1 ~point:2 .0.6 cross' },
       res_reparieren: { things: on(tv('south', { then: [[3, 'southheard']] })), m: 'type/laptop .1 phone/phone .1 idle/- ~thumbs .2 lean zzz', chef: 'l ? .2.4 r ! ~cheer heart' },
-      res_ton_aus: { things: on(tv('southheard', { then: [[0.8, 'southstill']] })), m: 'push .0.8 idle ~shrug say:0.8 note', chef: '.0.8 ? l say:1 ?' }
+      res_ton_aus: { things: on(tv('southheard', { then: [[0.8, 'south']] })), m: 'push .0.8 idle ~shrug say:0.8 note', chef: '.0.8 ? l say:1 ?' }
     }
   },
   meet_leer_1: {
@@ -249,15 +255,16 @@ export const ACTS_MEETINGS = worded({
     }
   },
   meet_ki_1: {
-    view: VIEW, things: on('aiden', LAPTOP), extras: { chef: CHEF, berater: 'consultant@og1:628,130< point' },
+    view: { ...VIEW, y: 91 }, things: on('aiden', LAPTOP), extras: { chef: CHEF, berater: 'consultant@og1:628,130< point' },
     m: '^-30,15 sit r .2 ? .1.6 ! .2 ...', berater: 'l say:2 ~point .1 say:1.4 ~show .2 again', chef: 'r heart ~cheer .2 ~thumbs .2 again',
     nodes: {
-      freigabe: { things: on('aiden', LAPTOP), m: '~point say:1.2 ? .2 cross', berater: '.1 l ? .1 r .0.6 l say:1.6 ~shrug', chef: '.1.6 ! look/clipboard sweat' },
+      freigabe: { things: on('aiden', LAPTOP), m: '~point say:1.2 ? .2 cross', berater: '.1 l ? .1.6 say:1.6 ~shrug', chef: '.1.6 ! look/clipboard sweat' },
       test: { things: on(tv('aiden', { then: [[3.4, 'comma']] }), LAPTOP), m: 'lean .3.6 ! .1 ...', berater: '@604,130 l type .1.6 idle @628,130 l ~show say:1.4', chef: 'r .3 heart ~thumbs' },
       nachhaken: { m: 'say:1.4 ? cross .2', berater: 'say:1.6 ~shrug .1 sweat', chef: '.2.4 say:1.6 ~point .1 ~shrug' },
       zusehen: { things: on('aiden', LAPTOP), m: 'cross .2.4 ~thumbs .1 ! shiver', berater: '~point .1 ~thumbs .1 ~cheer', chef: 'heart .2 ~cheer again' },
-      komma: { things: on('comma', LAPTOP), m: '~point say:1.2 .2 ...', berater: 'heart say:1 ~shrug .1 ! r ? .1', chef: '.2.4 ? l .0.6 r ? scratch' },
-      schwierig: { things: on('essay', LAPTOP), m: 'stand @566,145 type .1.4 @550,139 r sit .0.6 ... cross', berater: '.2 ~thumbs heart', chef: '.2.6 heart ~cheer say:1.4' }
+      komma: { things: on('comma', LAPTOP), m: '~point say:1.2 .2 ...', berater: 'l heart say:1 ~shrug .1 ! ? .1', chef: '.2.4 ? l .0.6 r ? scratch' },
+      // it is pushed over to him
+      schwierig: { things: on('essay', 'laptop@og1:562,126,141'), m: 'type .2.4 idle .0.6 ... cross', berater: '.2 ~thumbs heart', chef: '.2.6 heart ~cheer say:1.4' }
     },
     after: {
       res_protokoll_ki: { m: '~point say:1 .1.6 ...', chef: 'write/clipboard .1.4 ~thumbs', berater: '~thumbs' },
@@ -272,26 +279,26 @@ export const ACTS_MEETINGS = worded({
     }
   },
   meet_kultur_1: {
-    view: VIEW, things: on('hours', chart([''], [''])), extras: { chef: CHEF, expert: 'vogl@og1:592,135< sit' },
+    view: { ...VIEW, y: 95 }, things: on('hours', chart([''], [''])), extras: { chef: CHEF, expert: 'vogl@og1:592,135< sit' },
     m: `${SITS} .2 ? .2 ...`, chef: 'l say:1 cross .0.6 say:1 ~point .2 again', expert: 'look/clipboard .2.6 ~point say:2 .1 again',
     nodes: {
-      kategorie: { things: on('hours', chart(['INVES-', 'TITION', '1900 €'], ['INVEST-', 'MENT', '1900 €'], { late: 4.4, last: '#d94141' })), m: 'say:1.2 ? .2 l .1.6 !', expert: '.1 note ~cheer .1 ... say:1.4 *44 stand @572,146 @552,147 l write .2.4 idle r', chef: '.1.4 ! .2 l sweat' },
+      kategorie: { things: on('hours', BLANK(4.4), chart(['INVES-', 'TITION', '1900 €'], ['INVEST-', 'MENT', '1900 €'], { late: 4.4, last: '#d94141' })), m: 'say:1.2 ? .2 l .1.6 !', expert: '.1 note ~cheer .1 ... say:1.4 *44 stand @590,126 @556,128 l write .2.4 idle .0.8 @590,126 home', chef: '.1.4 ! .2 l sweat' },
       restliche: { things: on('depts', chart([''], [''])), m: 'lean .1.6 ? ', expert: 'say:2 ~show push .1 ~point say:1.6', chef: 'r .2 sweat' },
-      zahl_kommentieren: { things: on('hours', chart(['INVES-', 'TITION', '1900 €'], ['INVEST-', 'MENT', '1900 €'], { last: '#d94141' })), m: 'l ~point say:2.4 ~show .1 cross', expert: 'stand ... .2.4 say:1.6 ~shrug', chef: '.4 ~thumbs look/phone' },
-      regeln: { things: on('rules', chart(['INVES-', 'TITION', '1900 €'], ['INVEST-', 'MENT', '1900 €'], { last: '#d94141' })), m: '~thumbs .1.4 ~thumbs .1 ! ...', expert: 'r say:1 ~point .0.4 say:1 ~point .0.4 say:1 ~cross', chef: 'r ~thumbs .1 write/clipboard' },
+      zahl_kommentieren: { things: on('hours', WRITTEN), m: 'l ~point say:2.4 ~show .1 cross', expert: '... .2.4 say:1.6 ~shrug', chef: '.4 ~thumbs look/phone' },
+      regeln: { things: on('rules', WRITTEN), m: '~thumbs .1.4 ~thumbs .1 ! ...', expert: 'say:1 ~point .0.4 say:1 ~point .0.4 say:1 ~cross', chef: 'r ~thumbs .1 write/clipboard' },
       sonstige: { things: on('depts', chart([''], [''])), m: 'say:1 ? .2 lean ! .1 anger', expert: '.1 say:1.8 ~shrug push .1 ~point ...', chef: '.3 l ?' },
       serientermine: { things: on('series', chart([''], [''])), m: '~point say:1.6 .1 ! ', expert: '.1.4 heart ~thumbs push .0.6 say:1.6 ~point', chef: '.3 ! sweat' }
     },
     after: {
-      res_folgetermin: { m: 'look/phone ~point say:1.2 .1 ... heart', expert: '.1.2 look/clipboard ~thumbs say:1.4', chef: '.2 ~thumbs' },
-      res_belassen: { m: 'lean ... .2 zzz', chef: 'look/phone', expert: '.1.4 l reach .1 idle/paper .0.8 *34 r @500,144 hide', things: on('hours', chart(['INVES-', 'TITION', '1900 €'], ['INVEST-', 'MENT', '1900 €'], { last: '#d94141', lasts: 3 }), thing('flipboard', T, 521, 119, { lines: [[''], ['']], depth: 119.5, late: 3 })) },
-      res_verstoss: { things: on('rules', chart([''], [''])), m: '~point say:1.4 .1 ... .1 heart', expert: '.1.6 ... .0.8 note ~cheer say:0.6 .1 ~thumbs', chef: '.1.4 ! sweat .1 look/phone' },
-      res_anwenden: { things: on('rules', chart([''], [''])), m: 'write/paper .2 ~thumbs .0.6 write/paper', expert: 'heart ~thumbs', chef: '.2.4 l ? say:1' },
-      res_schreibweise: { things: on('depts', chart([''], [''])), m: '~point say:1.2 .1.4 ! sweat', expert: 'push .1.4 ~thumbs', chef: '.2 r ! .1 l cross ...' },
-      res_auswertung: { things: on(tv('depts', { then: [[2.4, 'series']] }), chart([''], [''])), m: 'say:1 ? .2 note', expert: '.1 push ! .1 sweat say:1.4 ~shrug', chef: '.2.4 ?' },
+      res_folgetermin: { things: on('hours', WRITTEN), m: 'look/phone ~point say:1.2 .1 ... heart', expert: '.1.2 look/clipboard ~thumbs say:1.4', chef: '.2 ~thumbs' },
+      res_belassen: { m: 'lean ... .2 zzz', chef: 'look/phone', expert: '.0.4 *46 stand @590,126 @556,128 l reach .0.8 idle/paper .0.8 *34 @536,128 @500,140 hide', things: on('hours', chart(['INVES-', 'TITION', '1900 €'], ['INVEST-', 'MENT', '1900 €'], { done: true, last: '#d94141', lasts: 3 }), thing('flipboard', T, 521, 119, { lines: [[''], ['']], depth: 119.5, late: 3 })) },
+      res_verstoss: { things: on('rules', WRITTEN), m: '~point say:1.4 .1 ... .1 heart', expert: '.1.6 ... .0.8 note ~cheer say:0.6 .1 ~thumbs', chef: '.1.4 ! sweat .1 look/phone' },
+      res_anwenden: { things: on('rules', WRITTEN), m: 'write/paper .2 ~thumbs .0.6 write/paper', expert: 'heart ~thumbs', chef: '.2.4 l ? say:1' },
+      res_schreibweise: { things: on(tv('depts', { then: [[2.6, 'deptsours']] }), chart([''], [''])), m: '~point say:1.2 .1.4 ! sweat', expert: 'push .1.4 ~thumbs', chef: '.2 r ! .1 l cross ...' },
+      res_auswertung: { things: on(tv('depts', { then: [[2.4, 'deptsnew']] }), chart([''], [''])), m: 'say:1 ? .2 note', expert: '.1 push ! .1 sweat say:1.4 ~shrug', chef: '.2.4 ?' },
       res_bereinigen_serien: { things: on('series', chart([''], [''])), m: '~thumbs say:1.2 .1.6 type/laptop sweat', chef: '.1 ~cheer heart', expert: '.1.4 write/clipboard ~thumbs' },
-      res_warum: { things: on('series', chart(FLIP.duty.de, FLIP.duty.en, { under: 2, late: 4.6 })), m: 'say:1.2 ? .2 l .2 ~thumbs', chef: '.1 ! look/clipboard sweat', expert: 'l ... .1 say:1 stand *44 @572,146 @552,147 l write .2.6 idle' },
-      res_auch_gf: { things: on('rules', chart(['3 REGELN', 'CHEF'], ['3 RULES', 'BOSS'], { late: 4 })), m: 'say:1.4 ? .1 cross', chef: '.1.4 ! say:0.8 ~thumbs .1 anger', expert: 'l .1.6 ... stand *44 @572,146 @552,147 l write .2 idle r ~thumbs' }
+      res_warum: { things: on('series', BLANK(4.6), chart(FLIP.duty.de, FLIP.duty.en, { under: 2, late: 4.6 })), m: 'say:1.2 ? .2 l .2 ~thumbs', chef: '.1 ! look/clipboard sweat', expert: 'l ... .1 say:1 stand *44 @590,126 @556,128 l write .2.6 idle .0.8 @590,126 home' },
+      res_auch_gf: { things: on('rules', { ...WRITTEN, lasts: 4 }, chart(['3 REGELN', 'CHEF'], ['3 RULES', 'BOSS'], { late: 4 })), m: 'say:1.4 ? .1 cross', chef: '.1.4 ! say:0.8 ~thumbs .1 anger', expert: 'l .1.6 ... stand *44 @590,126 @556,128 l write .2 idle .0.4 ~thumbs .1.6 @590,126 home' }
     }
   }
 });

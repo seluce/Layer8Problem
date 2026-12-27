@@ -18,7 +18,7 @@ export default {
   habits: [
     // the photo of Puschel shown to a neighbour (call_intern_mom)
     { name: 'hamster', w: 1.4, again: 600, place: 'openSeat1', open: { seen: ['call_intern_mom'] },
-      steps: t => [['go', 'openSeat1'], ['at', 52, 132], ['face', -1], ['hands', 'show', 'phone'], ['wait', t.spell(3, 4)], ['emote', 'heart'], ['wait', 1.2], ['home']] },
+      steps: t => [['go', 'openSeat1'], ['at', 52, 138], ['face', -1], ['hands', 'show', 'phone'], ['wait', t.spell(3, 4)], ['emote', 'heart'], ['wait', 1.2], ['home']] },
     // flash cards for his course
     { name: 'flashcards', w: 1, place: 'openSeat2',
       steps: t => [['home'], ['hands', 'write', 'paper'], ['wait', t.spell(4, 6)], ['hands', 'look', 'paper'], ['wait', t.spell(2, 3)], ['hands', 'type', null]] },

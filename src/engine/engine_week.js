@@ -1,6 +1,7 @@
 import { KEYS } from './keys.js';
 import { t } from '../i18n/i18n.svelte.js';
 import { freshDay, snapshotDay } from './engine_state.svelte.js';
+import { freshFavours, overnight } from './favours.js';
 import { platform } from '../platform.js';
 import { DB, ensure } from '../data.js';
 
@@ -116,6 +117,11 @@ export const WEEK_CONTINGENTS = {
  *          fields: everything to write onto the fresh day
  *          report: before/after numbers for the night screen
  */
+/** The badges that hang on what lies in the backpack. It comes along through
+ *  the week, so each of them is earned again every morning. */
+const CARRIED_BADGES = ['ach_mentor', 'ach_ally', 'ach_keymaster', 'ach_rockstar', 'ach_closer', 'ach_cat_whisperer',
+                        'ach_lore', 'ach_wolf', 'ach_hacker', 'ach_rich', 'ach_hoarder', 'ach_macgyver'];
+
 export function computeNightCarry(prev, cfg, nightIndex) {
     const wear = WEEK_TUNING.wearPP * (nightIndex - 1);
     const rAl = Math.max(WEEK_TUNING.recoveryFloor, cfg.rAl - wear);
@@ -145,6 +151,7 @@ export function computeNightCarry(prev, cfg, nightIndex) {
         usedEmails: prev.usedEmails,
         storyFlags: prev.storyFlags,                   // follow-ups fire on later days
         answers: prev.answers ?? {},                   // and the stage shows what came of them
+        favours: overnight(prev.favours ?? freshFavours()),   // what is owed on both sides
         rageWarningReceived: prev.rageWarningReceived, // valve and warning are WEEKLY
         chefWarningReceived: prev.chefWarningReceived,
         lastMoodId: prev.lastMoodId,                   // no repeated morning mood
@@ -239,9 +246,18 @@ export const week = {
             contingents: {},   // per-pool daily draw budget, computed lazily
         };
 
+        // What a day begun from the picker gets too (setDifficulty). A picked
+        // week went without until 8.0: no "today" in the team view all Monday,
+        // nobody named in its diary, and a Monday played blind did not count.
+        this.state.repAtStart = { ...this.state.reputation };
+        this.state.blindRun = this.state.blindStats && this.state.blindTickets;
+        this.state.runId = Date.now();
+
         this.state.tickets = cfg.startTickets;
         this.state.al = cfg.startAl;
         this.state.excusesLeft = cfg.excuseStart;
+        this.favoursForWeek?.();
+        this.startCurve?.();
 
         this.incrementStat('weeksStarted');
         this.incrementStat('weeksStarted_' + level);   // gives the archive bars a base
@@ -273,7 +289,7 @@ export const week = {
             tickets: s.tickets, fl: s.fl, al: s.al, cr: s.cr,
             excusesLeft: s.excusesLeft,
             inventory: s.inventory,
-            usedIDs: s.usedIDs, usedEmails: s.usedEmails, storyFlags: s.storyFlags, answers: s.answers,
+            usedIDs: s.usedIDs, usedEmails: s.usedEmails, storyFlags: s.storyFlags, answers: s.answers, favours: s.favours,
             rageWarningReceived: s.rageWarningReceived,
             chefWarningReceived: s.chefWarningReceived,
             lastMoodId: s.lastMoodId,
@@ -296,6 +312,7 @@ export const week = {
             mailsIgnored: s.emailsIgnored,
         });
 
+        const told = [...new Set([...(s.dawnTold ?? []), ...s.achievements])].filter(id => CARRIED_BADGES.includes(id));
         const nightIndex = w.dayIndex;              // night 1 follows Monday
         const carry = computeNightCarry(prev, WEEK_DIFFS[w.level], nightIndex);
         w.dayIndex++;
@@ -305,8 +322,13 @@ export const week = {
         this.clearDayTimers();
         Object.assign(s, freshDay(s.difficultyMult));
         Object.assign(s, carry.fields);
+        this.pickBill?.();
         s.repAtStart = { ...s.reputation };
         s.blindRun = s.blindStats && s.blindTickets;
+        s.dawnScenes = s.usedIDs.size;
+        s.dawnItems = s.inventory.map(i => i.id);
+        s.dawnTold = told;
+        this.startCurve?.();
 
         return carry.report;
     },
@@ -426,6 +448,7 @@ export const week = {
         // Set before anything can fail: the walk to the meeting room happens
         // once, whatever the room turns out to contain.
         if (this.state.meetingDone) return;
+        if (this.state.pendingEnd) { this.finishGame(); return; }      // lost meanwhile, as at lunch
         this.state.meetingDone = true;
 
         try { await ensure('meetings'); }
@@ -527,19 +550,31 @@ export const week = {
         return { k: 'week.night.plain', v: { rest } };
     },
 
-    queueNightEnd: function() {
+    /** What tonight would leave of the figures as they stand. */
+    nightPreview: function() {
         const s = this.state;
-        this.recordDayResult('survived');   // streak and daysSurvived count week days
-
-        const preview = computeNightCarry({
+        return computeNightCarry({
             tickets: s.tickets, fl: s.fl, al: s.al, cr: s.cr,
             excusesLeft: s.excusesLeft,
             inventory: s.inventory, usedIDs: s.usedIDs, usedEmails: s.usedEmails,
-            storyFlags: s.storyFlags, answers: s.answers,
+            storyFlags: s.storyFlags, answers: s.answers, favours: s.favours,
             rageWarningReceived: s.rageWarningReceived,
             chefWarningReceived: s.chefWarningReceived,
             lastMoodId: s.lastMoodId,
         }, WEEK_DIFFS[s.week.level], s.week.dayIndex);
+    },
+    /** An item was used on the day's last result: the night that is queued
+     *  behind it is worked out anew, with the line about it already drawn. */
+    refreshNightEnd: function() {
+        const end = this.state.pendingEnd;
+        if (!end?.isNight) return;
+        end.night = { ...this.nightPreview().report, sleep: end.night.sleep };
+        end.lead = this.nightLead(5 - this.state.week.dayIndex, end.night);
+    },
+
+    queueNightEnd: function() {
+        const s = this.state;
+        const preview = this.nightPreview();
 
         const remaining = 5 - s.week.dayIndex;
 
@@ -611,12 +646,13 @@ export const week = {
         // dismissModal, NOT closeModal: closeModal runs updateUI, whose
         // checkEndConditions re-reads the DYING day - pendingEnd is already
         // null, the clock still stands past 16:30, so queueNightEnd() fired a
-        // second time and recordDayResult('survived') double-counted every
-        // week night into the archive and the Steam stats. The exact trap the
-        // dismissModal doc-comment describes; advanceWeekNight repaints
-        // through reset() anyway.
+        // second time. The exact trap the dismissModal doc-comment describes;
+        // advanceWeekNight repaints through reset() anyway.
         this.dismissModal();
 
+        // Counted as it is left behind, not when the night was announced: until
+        // then the player can still come back to it from the save.
+        this.recordDayResult('survived');
         this.advanceWeekNight();
         this.saveWeek();                        // the night IS the checkpoint
         this.syncRun(true);                     // and the moment one switches machines
@@ -664,10 +700,13 @@ export const week = {
         end.weekMode = this.WEEK_DIFFS[w.level].key;
         end.weekDay = w.dayIndex;
 
-        this.clearDay();
+        this.keepFavours?.(end);                         // reads week.active -> before endWeek
+        // A single day parked beside the week stays where it is.
         this.endWeek();                                  // week.active off, slot cleared
         this.syncRun(true);                              // the empty slot travels at once
-        this.showEnd(end);
+        // Everything is booked: the week's film (8.1), then its window.
+        if (this.filmWanted?.(end)) this.playFilm(() => this.showEnd(end), end);
+        else this.showEnd(end);
     },
 
     /** The week-level counters, mirroring recordDayResult(). */
@@ -788,13 +827,14 @@ export const week = {
         // curve: a week row from 5.0 spells its three values differently.
         this.state.week = { ...p.week, weekLog: this.migrateWeekLog([...(p.week.weekLog ?? [])]) };
         this.applyRestoredDay(p.day);
-        if (p.reputation) {
-            for (const [name, val] of Object.entries(p.reputation)) this.state.reputation[name] = val;
-        }
+        this.restoreReputation(p.reputation, p.savedAt, p.runId);
 
         this.hideOverlay('resume-modal');
         this.renderHeader();
         this.updateUI();
+        // Saved on the night screen: the day is over, and that is where it
+        // goes on.
+        if (this.state.pendingEnd) { this.finishGame(); return; }
         this.playMusic('office');
         this.updatePresence('system');
         this.disableButtons(false);
@@ -827,6 +867,7 @@ export const week = {
      */
     softResetWeek: function() {
         const level = this.state.week.level;
+        this.dropFilm?.();
         this.stopMusic();
         this.clearDayTimers();
         this.closeSettings();
@@ -843,8 +884,6 @@ export const week = {
         }
 
         Object.assign(this.state, freshDay(this.state.difficultyMult));
-        this.state.repAtStart = { ...this.state.reputation };
-        this.state.blindRun = this.state.blindStats && this.state.blindTickets;
         this.state.phone = { open: false, notification: false, appName: '', messages: [], options: [], node: null };
 
         this.startWeek(level);                // Monday again, with its starting condition
@@ -860,9 +899,11 @@ export const week = {
     // one payload under KEYS.weekState. saveDay() delegates here while a
     // week is running, so the day slot can never hold a half-week.
 
-    saveWeek: function() {
+    /** `night`: the screen between two days, where the last event is over
+     *  although nobody has gone on from it to an idle terminal. */
+    saveWeek: function(night = false) {
         if (!this.state.week.active) return;
-        if (this.state.activeEvent || this.state.pendingEnd || this.state.isPartyMode) return;
+        if ((this.state.activeEvent && !night) || this.state.pendingEnd || this.state.isPartyMode) return;
 
         try {
             const day = snapshotDay(this.state);
@@ -870,9 +911,11 @@ export const week = {
                 week: { ...this.state.week, weekLog: [...this.state.week.weekLog] },
                 day,
                 reputation: { ...this.state.reputation },
+                runId: this.state.runId,
                 savedAt: Date.now(),
             };
             localStorage.setItem(KEYS.weekState, JSON.stringify(payload));
+            this.storeArchive?.();
             this.syncRun();
         } catch (e) {
             // Storage full or private mode: the week carries on unsaved.

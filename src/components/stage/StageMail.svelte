@@ -67,7 +67,7 @@
             <p class="px-text">{t('email.expired')}</p>
         {/if}
         <div class="px-mail-end">
-            <div class="px-pills"><ResultPills m={outcome.m} tickets={outcome.tickets} l={outcome.l} a={outcome.a} b={outcome.b} /></div>
+            <div class="px-pills"><ResultPills m={outcome.m} tickets={outcome.tickets} l={outcome.l} a={outcome.a} b={outcome.b} moves={outcome.moves} /></div>
             <button type="button" data-continue class="px-go" {@attach focusOnShow} onclick={() => engine.closeEmail()}>{t('terminal.btn.continue')}</button>
         </div>
     </div>

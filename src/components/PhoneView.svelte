@@ -14,6 +14,7 @@
 
     import { t, tf, tree } from '../i18n/i18n.svelte.js';
     import { renderRecipe } from '../engine/recipe.js';
+    import ResultPills from './ResultPills.svelte';
     const phone = $derived(state.phone);
 
     /*
@@ -40,11 +41,13 @@
 
     const itemName = (id) => tree().items[id]?.name ?? id;
 
-    /** Name of the item an option needs but the player does not have. */
+    /** Why an option cannot be taken: the item it needs is not there, or Egon
+     *  is taking stock and none counts (as in EventView.lockReason). */
     function missingItem(opt) {
+        if ((opt.req || opt.rem) && engine.itemsShut()) return renderRecipe(engine.itemsShutReason());
         for (const field of ['req', 'rem']) {
             const id = opt[field];
-            if (id && !state.inventory.find(i => i.id === id)) return itemName(id);
+            if (id && !state.inventory.find(i => i.id === id)) return tf('phone.missing', { item: itemName(id) });
         }
         return null;
     }
@@ -78,7 +81,10 @@
     // still the previous value.
     const autoScroll = (node) => {
         phone.messages.length;
-        const id = setTimeout(() => node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' }), 100);
+        const id = setTimeout(() => {
+            node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
+            engine.followPhone(node.lastElementChild);
+        }, 100);
         return () => clearTimeout(id);
     };
 </script>
@@ -128,10 +134,11 @@
                         </div>
                     </div>
                 {:else if msg.side === 'system'}
-                    <div class="w-full flex justify-center my-4 fade-in">
+                    <div class="w-full flex flex-col items-center gap-2 my-4 fade-in">
                         <div class="bg-slate-800/80 text-slate-400 px-3 py-1 rounded-full text-xs border border-slate-700 shadow-inner text-center max-w-[90%]">
                             {text(msg)}
                         </div>
+                        {#if msg.moves?.length}<div class="flex flex-wrap justify-center gap-1.5"><ResultPills moves={msg.moves} /></div>{/if}
                     </div>
                 {:else if msg.side === 'error'}
                     <div class="text-center text-xs text-red-500 my-2">{text(msg)}</div>
@@ -169,7 +176,7 @@
                     </div>
                     <div class="shrink-0 flex items-center h-full gap-2">
                         {#if o.missing}
-                            <span class="text-[0.625rem]">{tf('phone.missing', { item: o.missing })}</span>
+                            <span class="text-[0.625rem]">{o.missing}</span>
                         {:else}
                             {#if o.consumes}
                                 <span class="text-[0.625rem] font-normal text-amber-500/90 bg-amber-950/30 border border-amber-800/50 px-1.5 py-0.5 rounded-sm whitespace-nowrap">−{o.consumes}</span>

@@ -13,7 +13,7 @@ export const STAGE_BOSSFIGHTS = {
   boss_db_purge: { at: 'kevinSeat', cast: ['kevin'], react: { 0: { kevin: 'heart' }, 2: { kevin: '!' } } },
   boss_tiktok: { at: 'rackFront' },
   boss_ups_battery: { at: 'rackFront' },
-  boss_skynet_lock: { at: 'rackFront' },
+  boss_skynet_lock: { at: 'rackFront', empty: true },
   boss_coffee_crisis: { at: 'coffee', react: { 1: { kevin: 'anger' } } },
   boss_printer_rage: { at: 'printer' },
   boss_cable_mess: { at: 'rackFront' },
@@ -40,7 +40,7 @@ export const STAGE_BOSSFIGHTS = {
   boss_recall: { at: 'rackFront' },
   boss_generator_test: { at: 'fuseBox', cast: ['egon'], react: { 0: { egon: 'note' }, 1: { egon: '!' } } },
   boss_frost: { at: 'cooling' },
-  boss_delivery_block: { at: 'rackFront', react: { 3: { chantal: 'note' } } },
+  boss_delivery_block: { at: 'fuseBox', react: { 3: { chantal: 'note' } } },
   boss_selbstlernend: { at: 'muellerSeat', medium: 'tickets' },
   boss_falsche_nummer: { at: 'muellerSeat', medium: 'call' }
 };

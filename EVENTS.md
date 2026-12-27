@@ -89,6 +89,7 @@ missing or deliberately absent.
 | `reqStory` | coffee, server room, calls, errands, encounters, lunch break, boss fights | Precondition: the event only appears once this story flag is set, and a continuation jumps the queue with the same `FOLLOWUP_CHANCE` as everywhere else. **The party does not evaluate the field** — there it is a silent dud, and `lint-data` rejects it as an unknown field at that position. The lunch break and the boss fights both used to ignore it and no longer do; see section 8 for what a gated emergency means. |
 | `reqStoryAge` | coffee, server room, calls, errands, lunch break, boss fights — only together with `reqStory` | Week mode: the flag has to be at least this many **nights** old (1 = tomorrow at the earliest). Never satisfiable in day mode, see section 3. |
 | `reqWeekDayMin` | coffee, server room, calls, errands | Week mode: appears **from** this weekday onwards (2 = Tuesday … 5 = Friday), not only on it. Never satisfiable in day mode. |
+| `hours` | coffee, server room, calls, errands | `[from, until]` in minutes of the day: the event only comes while the clock stands between the two. For a text that names an hour ("nine o'clock, and nobody is at their desk"); otherwise the text names none, and `lint-data` warns. 480 to 990, at least an hour apart. |
 | `blockStory` | coffee, server room, calls, errands, boss fights, mails | The other way round from `reqStory`: once this story flag is set, the event never comes again, in either mode. For a colleague who has left the building - Bernd's scenes, mails and chat carry `path_bernd_snitch`, the flag of his dismissal. A mail with it is held back in the draw **and** as a `nextEmail` reply to an answer given earlier. Not in the encounters or the lunch break: their draws ask only continuations about flags, so the block would be ignored there, and `lint-data` rejects it as an unknown field. |
 | `reqRep` | encounters, effectively compulsory there | Reputation threshold, see section 6. 139 of the 140 encounters carry one; the exception is a follow-up for which the `reqStory` suffices as a precondition. |
 | `kind` | errands, compulsory there | `"text"` (terminal) or `"phone"` (phone chat). All 309 carry it. |
@@ -123,7 +124,7 @@ but an error.
 | `l` | Laziness (positive = lazier). Applies 1:1. |
 | `a` | Aggro. Positive values are scaled up with the difficulty, negative ones apply 1:1. |
 | `b` | Boss radar. Positive values rise with difficulty **and** laziness — the lazy stand out faster. Negative ones apply 1:1. |
-| `rep` | Reputation with colleagues: `rep: { "Chantal": -10, "Kevin": 5 }`. Names exactly as in `data_chars.js`. |
+| `rep` | Reputation with colleagues: `rep: { "Chantal": -10, "Kevin": 5 }`. Names exactly as in `data_chars.js`. From **+10** on the colleague may owe the player a favour, from **−5** down one who does not like him anyway settles it the next morning (8.1) — so the size of the number decides something. |
 | `loot` | Gives an item (id from `data_items.js`). |
 | `req` | Requires an item. The option stays **visible** but is locked and reports "Fehlt: LAN-Kabel". The item is kept. |
 | `rem` | Consumes the item. While the option is selectable, that shows as "−Panzertape" on the button. |
@@ -654,6 +655,10 @@ Ordinary text events with `title`, `text` and `opts`, gladly with a `char`. The
 break is triggered once a day between twelve and two. The times are
 correspondingly large — a break typically costs 30 to 60 minutes. It may give
 items and change reputation.
+
+**A dish may have its day.** `weekDay` (1 = Monday … 5 = Friday) serves it on
+that day of the week mode only - "Schnitzel Thursday" on a Thursday. The day mode
+has no weekday and serves it whenever.
 
 **Multi-day chains.** `triggerLunch` evaluates `reqStory` and `reqStoryAge`,
 with the same `FOLLOWUP_CHANCE` of 30 % as the action pools: an open

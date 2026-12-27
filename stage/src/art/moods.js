@@ -247,7 +247,8 @@ export function moveOf(c, t, { pose, mood, held, sits }) {
   // a new bubble of the same kind is a new move; `emoteAge` starts over with it
   const again = under && d && c.emote === mood && (c.emoteAge ?? 0) + 0.2 < d.age;
   if (!d) doing.set(who, d = {});
-  if (d.kind !== kind || t - d.seen > GONE || t < d.since || again) {
+  // on another floor other people stand beside them (a cut in the middle of it)
+  if (d.kind !== kind || t - d.seen > GONE || t < d.since || again || d.floor !== floorOf(c)) {
     const fits = n => !(sits && kinds[n].up) && !(held && kinds[n].free);
     const list = orderOf(c.id, kind, kinds).filter(fits), key = `${c.id}:${kind}`, n = DONE.get(key) ?? 0;
     DONE.set(key, n + 1);

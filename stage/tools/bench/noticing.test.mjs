@@ -69,7 +69,7 @@ playStage(true);
 
 console.log('\nOnly the game');
 check('the game ticks it on the frames the player sees, never inside a leap, and ends it with the day', () => {
-  assert.match(src('embed.js'), /if \(!stageLeap\) \{[^}]*tickNoticing\(dt\)/);
+  assert.match(src('embed.js'), /if \(own && !stageLeap\) \{[^}]*tickNoticing\(own\)/);
   assert.match(src('embed.js'), /resetNoticing\(noticeSeed\(seed\)\)/);
   assert.match(src('embed.js'), /endDay: landed\([^\n]*endNoticing\(\)/);
   assert.doesNotMatch(src('embed.js').match(/hooks\.everyday = dt => \{([^}]*)\}/)[1], /Noticing/);
@@ -271,7 +271,7 @@ const told = () => ({ l: vals.l, a: vals.a });
 /** Müller in his chair, and a colleague of the IT floor free to be moved. */
 const seated = () => { Object.assign(CH.mueller, { x: SP.muellerSeat[0], y: SP.muellerSeat[1], sit: true, visible: true, off: false, inElev: false }); };
 check('the bars are wired in the game alone, and life.js asks for the arc', () => {
-  assert.match(src('embed.js'), /if \(!stageLeap\) \{[^}]*pileCups\(\)/);
+  assert.match(src('embed.js'), /if \(own && !stageLeap\) \{[^}]*pileCups\(\)/);
   assert.match(src('embed.js'), /resetBars\(\); hooks\.berth = berth;/);
   assert.match(src('embed.js'), /endDay: landed\([^\n]*endBars\(\)/);
   assert.match(src('sim/life.js'), /c\.path = routeTo\([^\n]*\n[^\n]*\n\s*hooks\.berth\?\.\(c\);/);

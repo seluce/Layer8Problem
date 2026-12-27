@@ -33,8 +33,10 @@ export const MARK_DAYS = {
   diggerVisits: { by: [['boss_excavator_1', '*']], who: 'egon', does: 'standByDigger' },
   // plug pulled: 'KEIN KAFFEE MEHR HEUTE', and whoever comes for one goes again
   noCoffee: { by: [['boss_coffee_crisis', 1]], thing: 'noCoffee', at: 'coffee', untilScene: true },
+  // 'Die Maschine stirbt mit einem traurigen Fiepen. Kein Kaffee heute.'
+  hackUnplugged: { by: [['cof_kevin_hack_2b', 0]], closed: true, thing: 'noCoffee', at: 'coffee', untilScene: true },
   // window smashed: the cold air came in, and a few pigeons with it
-  pigeons: { by: [['boss_heat', 0]], thing: 'pigeonsIn', at: 'racks', rack: 3 },
+  pigeons: { by: [['boss_heat', 0]], closed: true, thing: 'pigeonsIn', at: 'racks', rack: 3 },
   // the swollen battery through the window: it went off outside
   burnt: { by: [['boss_ups_battery', 0]], thing: 'burnMark', at: 'entrance', dx: 66 },
   // a hot dog, the mould tin, the Mettigel: the afternoon on the toilet
@@ -73,7 +75,7 @@ export const MARK_DAYS = {
   // twenty-two cartons pushed into the server room
   cartons: { by: [['boss_delivery_block', 1]], closed: true, thing: 'cartonRow', at: 'rackFront', days: 4, also: { thing: 'cartonsBehind', at: 'cooling' } },
   // 'Der Karton steht drei Wochen später immer noch da, halb ausgepackt'
-  xmasBox: { by: [['cof_advent_july', 0], ['cof_advent_july', 2]], closed: true, thing: 'xmasBox', at: 'micro', dx: 5, days: 4 },
+  xmasBox: { by: [['cof_advent_july', 0], ['cof_advent_july', 2]], closed: true, thing: 'xmasBox', at: 'micro', dx: -6, days: 4 },
   // hung from an office chair: 'Die Kette hängt schief'
   xmasLights: { by: [['cof_advent_july', 1]], closed: true, thing: 'xmasLights', at: 'kwin', dx: -30, days: 4 },
   // Müller and his döner, pink, all over the house, or what he tore down of it
@@ -82,7 +84,7 @@ export const MARK_DAYS = {
   // five pallets of long-life milk the fridge ordered, until somebody knows where to
   milk: { by: [['call_fridge_2a', 1]], closed: true, thing: 'milkPallets', at: 'waiting', dx: -38 },
   // 'diese Woche testweise entkoffeiniert', whatever he does about it
-  clearHead: { by: [['cof_deka_1', 1], ['cof_deka_1', 2]], closed: true, thing: 'clearHead', at: 'coffee', dx: -26, days: 4 },
+  clearHead: { by: [['cof_deka_1', 1], ['cof_deka_1', 2]], closed: true, thing: 'clearHead', at: 'coffee', dx: -18, days: 4 },
   // Kevin's racks: every colour for an evening, or all blue
   racksParty: { by: [['sq_kevin_origin_2', 'res_party']], thing: 'rackParty', at: 'racks', rack: 3 },
   racksBlue: { by: [['sq_kevin_origin_2', 'res_blue']], thing: 'rackBlue', at: 'racks', rack: 3, days: 4 },
@@ -112,7 +114,7 @@ export const MARK_DAYS = {
   // ignored: '*ZZZAPP*. Dunkelheit im ganzen Stockwerk' - the dark is the
   // scene's and its follow-up's (staging, `blackout`); the strip it burnt
   // stays for the day, as after the plug pulled (lines/coffee.js)
-  blownFuse: { by: [['cof_machine_broke_1', 2]], closed: true, thing: 'scorchedStrip', at: 'coffee' },
+  blownFuse: { by: [['cof_machine_broke_1', 2]], closed: true, thing: 'scorchedStrip', at: 'coffee', dx: 64 },
   // left alone: 'Zur Probe. Bis Ende der Woche.' - nobody comes for it
   chromeStays: { by: [['cof_automat_1', 2]], closed: true, thing: 'chromeMachine', at: 'micro', dx: 30, days: 4 },
   // 'ACHTUNG: STARK' - photographed, shared, ignored, 'Aber es hängt da'
@@ -122,7 +124,7 @@ export const MARK_DAYS = {
   // the cup sensor taped over: the trick is over, nobody knows why
   sensorTape: { by: [['cof_kaffeetrick_schlange', 0]], closed: true, thing: 'sensorTape', at: 'coffee', days: 4 },
   // the second tin, 'IT-Notfallkasse': it has its ups and downs
-  emergencyTin: { by: [['cof_kaffeekasse_2a', 1]], thing: 'emergencyTin', at: 'coffee', days: 4 },
+  emergencyTin: { by: [['cof_kaffeekasse_2a', 1]], closed: true, thing: 'emergencyTin', at: 'coffee', days: 4 },
   // the machine dead of its scale: 'DEFEKT - Techniker informiert', and no
   // technician is; till the next scene there
   kalkDead: { by: [['cof_entkalken_2b', 0]], closed: true, thing: 'kalkSign', at: 'coffee', untilScene: true },
@@ -222,7 +224,7 @@ export const MARK_DAYS = {
   // fällt ihm auf den Fuß'
   tableDown: { by: [['srv_manual_2b', 0]], closed: true, thing: 'tableDown', at: 'rackFront' },
   // the delivery in four labelled towers against the wall, waiting to be fetched
-  deliveryTowers: { by: [['boss_delivery_block', 0]], closed: true, thing: 'deliveryTowers', at: 'rackFront' },
+  deliveryTowers: { by: [['boss_delivery_block', 0]], closed: true, thing: 'deliveryTowers', at: 'fuseBox' },
   // Chantal popping bubble wrap in the server room half the afternoon
   poppedWrap: { by: [['call_chantal_breakdown_2a', 0]], thing: 'poppedWrap', at: 'rackFront' },
   // 'Das Löschgas flutet den Serverraum': the sign over the racks
@@ -244,8 +246,8 @@ export const MARK_DAYS = {
   polisherDent: { by: [['srv_loose_rack_2a', '*']], closed: true, thing: 'polisherDent', at: 'racks', rack: 5, days: 4 },
   // 'Hoffentlich platzt der nie.' / 'Du stellst eine Schüssel ... auf den
   // Boden und fliehst.' / 'Du brauchst 20 Becher, aber die Blase ist weg.'
-  cocoon: { by: [['srv_leak_2a', 0]], closed: true, thing: 'cocoon', at: 'racks', dx: 150, days: 4 },
-  bubbleBowl: { by: [['srv_leak_2a', 1]], closed: true, thing: 'bubbleBowl', at: 'racks', dx: 150, days: 2 },
+  cocoon: { by: [['srv_leak_2a', 0]], closed: true, thing: 'cocoon', at: 'racks', dx: 100, days: 4 },
+  bubbleBowl: { by: [['srv_leak_2a', 1]], closed: true, thing: 'bubbleBowl', at: 'racks', dx: 100, days: 2 },
   cupsAbout: { by: [['srv_leak_2a', 2]], closed: true, thing: 'cupsAbout', at: 'racks', rack: 5 },
   // 'Handgelötet, RGB-Beleuchtung' - 'Bauen Sie es ein.' / 'Es leuchtet in
   // Regenbogenfarben.'
@@ -297,7 +299,7 @@ export const MARK_DAYS = {
   burntRig: { by: [['srv_mining_2a', 0], ['srv_mining_2a', 2]], closed: true, thing: 'burntRig', at: 'racks', rack: 5 },
   // 'Technisch gesehen steht der Stromverteiler immer noch im Wasser. Aber du
   // hast Feierabend.'
-  leakSign: { by: [['srv_leak_2b', 0]], closed: true, thing: 'leakSign', at: 'racks', rack: 5, also: { thing: 'leakPool', at: 'racks', dx: 150 } },
+  leakSign: { by: [['srv_leak_2b', 0]], closed: true, thing: 'leakSign', at: 'racks', rack: 6, also: { thing: 'leakPool', at: 'racks', dx: 98 } },
   // 'Du kippst den Kantinen-Reis in den Server. ... Der Switch stirbt trotzdem.'
   riceSwitch: { by: [['srv_leak_2c', 1]], closed: true, thing: 'riceSwitch', at: 'racks', rack: 5, also: { thing: 'rackDark', at: 'racks', rack: 6 } },
   // 'Server 3 kontrolliert herunterfahren' / 'Du organisierst jeden
@@ -393,7 +395,7 @@ export const MARK_DAYS = {
   tornSeat: { by: [['rep_kevin_nemesis_2a', 0]], closed: true, who: 'mueller', wears: 'torn' },
   // the jacket with the yoghurt in it, handed on: 'Kevin strahlt und zieht sie
   // sofort an' - he comes for it in the scene with it on
-  kevinJacket: { by: [['cof_elster_razzia_2c', 1]], who: 'kevin', wears: 'yogJacket' },
+  kevinJacket: { by: [['cof_elster_razzia_2c', 1]], closed: true, who: 'kevin', wears: 'yogJacket' },
 
   // ---------- the ground floor ----------
   // 'Du reißt dich los und rennst zurück zum Kaffee': nobody takes Gabi's
@@ -476,22 +478,23 @@ export const MARK_DAYS = {
   printRun: { by: [['call_plomp_tape', 1]], closed: true, thing: 'printRun', at: 'oldCopier' },
 };
 // The gala's messes: what an answer leaves until the lights go. All of them
-// stand, however many, where a room else has its share (traces/marks.js)
+// stand, however many, where a room else has its share (traces/marks.js),
+// from the moment their own scene, which plays them, has closed
 export const MARK_GALA = {
   // Kevin at the tap, laughed at: 'Er lässt das Glas fallen und eine
   // klebrige, schaumige Sauerei ergießt sich über seine neuen Sneaker'
-  galaBeer: { by: [['party_bar_3', 1]], thing: 'beerFoam', at: 'counter' },
+  galaBeer: { by: [['party_bar_3', 1]], closed: true, thing: 'beerFoam', at: 'counter' },
   // the accountant's blue cocktail knocked out of his hand: 'die klebrige Pfütze'
-  galaBlue: { by: [['party_bar_4', 2]], thing: 'bluePuddle', at: 'counter' },
+  galaBlue: { by: [['party_bar_4', 2]], closed: true, thing: 'bluePuddle', at: 'counter' },
   // 'Geht alles auf den Chef!': the five bottles of champagne, drunk
-  galaBubbly: { by: [['party_bar_5', 0]], thing: 'bubbly', at: 'counter' },
+  galaBubbly: { by: [['party_bar_5', 0]], closed: true, thing: 'bubbly', at: 'counter' },
   // Chantal's drink with the sparkler, left standing on the counter
-  galaPink: { by: [['party_bar_7', 0]], thing: 'pinkGlass', at: 'counter' },
+  galaPink: { by: [['party_bar_7', 0]], closed: true, thing: 'pinkGlass', at: 'counter' },
   // the chocolate fountain left to run until the carpet was ruined
-  galaChoco: { by: [['party_buffet_4', 2]], thing: 'chocoFlood', at: 'galaBuffet' },
+  galaChoco: { by: [['party_buffet_4', 2]], closed: true, thing: 'chocoFlood', at: 'galaBuffet' },
   // the ketchup by the buffet: slipped in, smeared or stepped round, it stays
-  galaKetchup: { by: [['party_buffet_6', '*']], thing: 'ketchupSplat', at: 'galaBuffet' },
+  galaKetchup: { by: [['party_buffet_6', '*']], closed: true, thing: 'ketchupSplat', at: 'galaBuffet' },
   // the blocked toilet flushed, and its flood under the washroom door
-  galaFlood: { by: [['party_toilet_7', 0]], thing: 'wcFlood', at: 'galaToilet' },
+  galaFlood: { by: [['party_toilet_7', 0]], closed: true, thing: 'wcFlood', at: 'galaToilet' },
 };
 Object.assign(MARK_DAYS, MARK_GALA);

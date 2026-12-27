@@ -1,5 +1,6 @@
 import { KEYS } from './keys.js';
 import { SvelteSet } from 'svelte/reactivity';
+import { freshFavours } from './favours.js';
 
 /**
  * Everything that belongs to a single workday.
@@ -36,9 +37,6 @@ export function freshDay(mult = 1.0) {
         // Note IDS, not the notes themselves. A note is prose and belongs in
         // the tree; what the day decided is only WHICH ones are pinned up.
         boardNotes: [],
-        // 'use' or 'discard' - which question the item dialog is asking
-        pendingItemMode: null,
-
         blindRun: false,
 
         // Has the 13:37 moment already been shown today? (see checkLeetMoment)
@@ -70,6 +68,10 @@ export function freshDay(mult = 1.0) {
         // it; nothing else reads it. Kept flat and tiny (four numbers a step,
         // ~40 steps a day) so it can travel into the archive later if wanted.
         //
+        // The first point is written again once the day's own figures stand
+        // (engine_events.startCurve): a hard day begins with two tickets, a
+        // Tuesday with Monday's aggro.
+        //
         // The letters are the ones an option uses: m the minute of the day,
         // l/a/b the three bars. Up to 5.0 the point read { t, f, a, c }, with
         // t for the clock - the same letter an option spends on its button
@@ -92,6 +94,14 @@ export function freshDay(mult = 1.0) {
         currentExcuse: null,
         excuseFor: null,
 
+        // What of the week was there already when this day began, for the
+        // diary, which tells the day (engine_diary.factsOf): how many scenes,
+        // which things in the backpack, and which of the badges that hang on
+        // them had been told on an evening before.
+        dawnScenes: 0,
+        dawnItems: [],
+        dawnTold: [],
+
         // Progress
         inventory: [],
         // SvelteSet, not Set - see the note on Sets below.
@@ -99,12 +109,16 @@ export function freshDay(mult = 1.0) {
         usedEmails: new SvelteSet(),
         storyFlags: {},
         // Which way each scene went, in the order they were answered: event id
-        // -> [day, answer], the answer an option's index, a chain's or chat's
-        // result or 'fail'. A story flag says that a decision was made; the
+        // -> [day, answer, minute], the answer an option's index, a chain's or
+        // chat's result or 'fail', the minute when it was taken (since 8.1, for
+        // the day's film: engine_film.js). A story flag says that a decision was made; the
         // pixel stage has to know what came of it, or a notice torn off at ten
         // hangs there again after a reload (engine_stage.js). Nothing in the
         // game reads it. An older save has none.
         answers: {},
+        // Who owes him a favour, who has an account open and what of it is
+        // going on today (8.1): engine/favours.js, engine_favours.js.
+        favours: freshFavours(),
         achievements: [],
         // Ids of the achievements earned today. Resolved to words only when
         // the end screen renders, so a saved day carries no language.
@@ -381,6 +395,11 @@ export function freshArchive() {
         achievements: [],
         achievementDiffs: {},
         reputation: {},
+        // When it last moved, and in which run (state.runId): two runs can lie
+        // in the save beside each other, and the one that comes back may not
+        // undo what the other has earned. See engine_core.restoreReputation().
+        repAt: 0,
+        repRun: 0,
         // Evidence for the compendium: which events were opened and which
         // story flags were raised, across the whole career. Stored raw rather
         // than as unlocked entries, so notes added in a later version light up
@@ -412,10 +431,22 @@ export function freshArchive() {
         // notebook under the portraits counts them (8.0). See
         // engine_stage.stageObserved() and stage/src/sim/lives.js.
         observed: [],
+        // What the last day of the day mode left open between him and the
+        // colleagues, and the last entry in everybody's file; `at` is when it
+        // was written. See engine_favours.keepFavours().
+        desk: { at: 0, owed: [], sore: [], bill: null, book: {} },
+        // Whose favour this career has redeemed (ach_favours).
+        favoursUsed: [],
+        // How often each colleague's favour, account and peace has been told:
+        // the prose has two versions of each, and they take turns.
+        told: {},
         // Per compendium entry: how many notes had been read the last time it
         // was opened. An entry counts as unread again once it has more than
         // that, so a later note re-flags an entry that was already seen.
         knowledgeRead: {},
+        // What of the finds and the achievements has been looked at, by id and
+        // grade: whatever is not in here wears a mark (engine/archive_news.js).
+        viewed: {},
         // The lore book's handwritten page and the career counters.
         chronicle: [],
         // The one evening, if it happened: { finale, day }. Its own field and
@@ -478,7 +509,7 @@ export function clampNarrationRate(v) {
  */
 export const DEFAULT_NARRATION_KINDS = Object.freeze({
     events: true, emergencies: true, mails: true, excuses: true, endings: true, morning: true,
-    valves: true, halgerd: true
+    valves: true, halgerd: true, favours: true
 });
 
 /** A stored kinds object made safe: unknown keys dropped, missing ones filled. */
@@ -493,7 +524,7 @@ export function mergeNarrationKinds(saved) {
 export const DEFAULT_KEYBINDS = Object.freeze({
     actCoffee: 'q', actQuest: 'w', actServer: 'e', actCall: 'r',
     opt1: '1', opt2: '2', opt3: '3', confirm: 'Space',
-    readAloud: 'v', radio: 'f'
+    readAloud: 'v', radio: 'f', favour: 'g'
 });
 
 /**
@@ -542,6 +573,10 @@ export const state = $state({
     // week never writes it; week formulas go through engine.effMult().
     difficultyMult: 1.0,
 
+    // Which run is being played, a day or a week: the moment it began. It
+    // travels in the run's save. 0 before the first one.
+    runId: 0,
+
     // The week run (v5.0). Outlives every single day by definition; the
     // per-day fields it carries across nights stay in freshDay() and are
     // written back by engine_week.advanceWeekNight() after each reset.
@@ -556,6 +591,8 @@ export const state = $state({
     // Whether the archive modal is on screen. components/ArchiveView.svelte
     // only renders while this is true, so its images load on first open.
     archiveOpen: false,
+    // The backpack, for the same reason (components/InventoryView.svelte).
+    inventoryOpen: false,
 
     // The lore book. Same reason as archiveOpen: no point building it until
     // someone opens it.
@@ -703,6 +740,8 @@ export const state = $state({
     scanlines: localStorage.getItem(KEYS.scanlines) !== 'false',
     autoChart: localStorage.getItem(KEYS.autoChart) === 'true',
     screenShake: localStorage.getItem(KEYS.screenShake) !== 'false',
+    dayFilm: localStorage.getItem(KEYS.dayFilm) !== 'false',
+    film: null,       // while the day's film runs: what it shows (engine_film.js)
     // The desktop window: 'full' or a size, and the sizes this screen has room
     // for. Read from the shell when the display settings are looked at, and
     // kept there (electron/window.cjs); in a browser the list stays empty.
@@ -721,6 +760,8 @@ export const state = $state({
     stageHome: null,
     stageWatching: null,
     stageScene: null,
+    // whose face beside the displays has its card open (favour_view.js)
+    favourTip: null,
     // the morning's mood, drawn while Müller is still on his way (comingMood)
     nextMoodId: null,
     // the four things to press still say what they are (StageSigns)

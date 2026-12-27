@@ -271,7 +271,7 @@ export const emails = [
 		sender: "Dr. Wichtig",
 		senderId: "boss",
 		subj: "Vision 20XX - your ideas!",
-		body: "Dear team, last night at the wellness retreat I had a vision. We must become more 'agile'. I would like each of you to send me a 10-page concept by 12:00 on how we can use AI to save coffee. Think outside the box! Go, go, go!",
+		body: "Dear team, last night at the wellness retreat I had a vision. We must become more 'agile'. I would like each of you to send me a 10-page concept by this evening on how we can use AI to save coffee. Think outside the box! Go, go, go!",
 		opts: [
 			{ t: "Answer honestly", r: "You write: 'This is nonsense.' The boss makes a note of your name and was not delighted.", m: 5, l: 0, a: 10, b: 20 },
 			{ t: "Use ChatGPT", r: "You have an AI write the bullshit concept. The boss is thrilled: 'Visionary!'", m: 5, l: 10, a: -5, b: -10 },
@@ -511,7 +511,7 @@ export const emails = [
 		sender: "Cleaning Team",
 		senderId: "cleaning_team",
 		subj: "Fridge, level 3 (URGENT)",
-		body: "We refuse to open the fridge on the third floor. There is a plastic tub in there that... breathes. Fungi are already growing out of the door seal. If that is not removed by 12:00 we are calling pest control (at the department's expense)!",
+		body: "We refuse to open the fridge on the third floor. There is a plastic tub in there that... breathes. Fungi are already growing out of the door seal. If nobody removes that today we are calling pest control (at the department's expense)!",
 		opts: [
 			{ t: "Dispose of it bravely", r: "You open the tub. The stench is so bestial you almost bring your lunch back up. Your face stays green for the rest of the day. But the danger is dealt with.", m: 5, l: -5, a: 20, b: 0 },
 			{ t: "Seal the fridge door", r: "You simply tape the door shut and write 'OUT OF ORDER' on it. Problem preserved for eternity.", m: 5, l: 5, a: -5, b: 0 },
@@ -1181,8 +1181,8 @@ export const emails = [
         subj: "Payslip CORRECTION",
         body: "Owing to an error we have paid you €5,000 too much this month. Please do not spend it!",
         opts: [
-            { t: "Transfer it back at once", r: "You send it back before the temptation can open an account of its own. Accounts confirm receipt without a word of thanks. Decency counts as an obligation here, not an achievement.", m: 2, l: 0, a: -5, b: 5, nextEmail: "mail_salary_honest" },
-            { t: "Keep the money & say nothing", r: "You open a travel site, configure two weeks on a beach and close the tab again. The money sits in your account and stares at you. You both know this will not end well.", m: 2, l: 0, a: 0, b: -20, nextEmail: "mail_salary_fraud" },
+            { t: "Transfer it back at once", r: "You send it back before the temptation can open an account of its own. Accounts confirm receipt without a word of thanks. Decency counts as an obligation here, not an achievement.", m: 2, l: 0, a: -5, b: -5, nextEmail: "mail_salary_honest" },
+            { t: "Keep the money & say nothing", r: "You open a travel site, configure two weeks on a beach and close the tab again. The money sits in your account and stares at you. You both know this will not end well.", m: 2, l: 0, a: 0, b: 20, nextEmail: "mail_salary_fraud" },
             { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1305,7 +1305,7 @@ export const emails = [
         subj: "DATABASE EMPTY",
         body: "Table 'Customers' contains 0 records. Last backup: 1999.",
         opts: [
-            { t: "I resign.", r: "You write the shortest mail of your career: two words, no subject. The last backup is from 1999, the customer database is empty, and somewhere in the building an apprentice is explaining that there was a confirmation prompt, after all.", m: 10, l: 0, a: 50, b: -20 },
+            { t: "I resign.", r: "You write the shortest mail of your career: two words, no subject. The last backup is from 1999, the customer database is empty, and somewhere in the building an apprentice is explaining that there was a confirmation prompt, after all.", m: 10, l: 0, a: 50, b: 0 },
             { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1390,7 +1390,7 @@ export const emails = [
         body: "Dear employee, all the best on your 50th birthday! Collect your free apple from the canteen!",
         opts: [
             { t: "Collect the apple", r: "You collect the apple. The canteen assistant congratulates you warmly on your fiftieth, and you thank her nicely, because contradicting would cost more than the apple is worth.", m: 5, l: 5, a: -5, b: 0 },
-            { t: "I'm only 28?!", r: "You correct them politely by mail. The reply is automatic: changes to master data require a form. You already suspect which one.", m: 2, l: 0, a: 10, b: 0, nextEmail: "mail_birthday_fix" },
+            { t: "I'm not 50 yet?!", r: "You correct them politely by mail. The reply is automatic: changes to master data require a form. You already suspect which one.", m: 2, l: 0, a: 10, b: 0, nextEmail: "mail_birthday_fix" },
             { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1578,10 +1578,10 @@ export const emails = [
         sender: "Canteen Committee",
         senderId: "canteen_committee",
         subj: "Ban the schnitzel?",
-        body: "Up for discussion: should we replace 'schnitzel Tuesday' with 'Tofu Tornado Tuesday'?",
+        body: "Up for discussion: should we replace 'schnitzel Thursday' with 'Tofu Tornado Thursday'?",
         opts: [
-            { t: "Yes, tofu is great.", r: "Your agreement is recorded in the minutes. On the next schnitzel Tuesday nobody demonstratively sits with you, and your coffee mug suddenly reads 'traitor'. In permanent marker. Waterproof.", m: 2, l: 0, a: 15, b: 0 },
-            { t: "'NEVER!' - fight for the schnitzel", r: "You compose a blazing defence of schnitzel Tuesday. IT falls in behind you as one, the works council likewise. Rarely has this building found a majority so fast.", m: 2, l: 0, a: -5, b: 0, nextEmail: "mail_vegan_schnitzel" },
+            { t: "Yes, tofu is great.", r: "Your agreement is recorded in the minutes. On the next schnitzel Thursday nobody demonstratively sits with you, and your coffee mug suddenly reads 'traitor'. In permanent marker. Waterproof.", m: 2, l: 0, a: 15, b: 0 },
+            { t: "'NEVER!' - fight for the schnitzel", r: "You compose a blazing defence of schnitzel Thursday. IT falls in behind you as one, the works council likewise. Rarely has this building found a majority so fast.", m: 2, l: 0, a: -5, b: 0, nextEmail: "mail_vegan_schnitzel" },
             { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1688,7 +1688,7 @@ export const emails = [
         subj: "Inheritance from Nigeria",
         body: "Your distant uncle has died. He leaves you a diamond mine. Please transfer the €500 fee.",
         opts: [
-            { t: "Seems legit - pay up", r: "Five hundred euros, transferred to a prince with a diamond mine. The confirmation mail arrives within seconds, the diamonds never. You do now have an anecdote you will tell nobody.", m: 2, l: 0, a: 20, b: -20 },
+            { t: "Seems legit - pay up", r: "Five hundred euros, transferred to a prince with a diamond mine. The confirmation mail arrives within seconds, the diamonds never. You do now have an anecdote you will tell nobody.", m: 2, l: 0, a: 20, b: 0 },
             { t: "Delete & ignore", r: "Email deleted without comment. You were not born yesterday.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -2186,13 +2186,13 @@ export const emails = [
         {
             t: "'Of course, any time!'",
             m: 25, l: 5, a: 25, b: 0,
-            r: "The five minutes begin at 14:00 and end as a project outline: Dr Wichtig would like to 'think digitalisation through afresh', and because you had time so readily, the thinking is yours to do with him. First working draft: by Friday. Five minutes is a currency in boss time, with an exchange rate all of its own."
+            r: "The five minutes begin on time and end as a project outline: Dr Wichtig would like to 'think digitalisation through afresh', and because you had time so readily, the thinking is yours to do with him. First working draft: by Friday. Five minutes is a currency in boss time, with an exchange rate all of its own."
         },
         {
             t: "Delete & ignore",
             ignoreEmail: true,
             m: 2, l: 5, a: 0, b: 15,
-            r: "You do not ignore two-liners from the CEO - two-liners from the CEO are not mails, they are summonses in plain clothes. At 15:30 he is standing at your desk in person: 'You will have overlooked my mail.' The word 'will' carries the entire evidential weight of that sentence."
+            r: "You do not ignore two-liners from the CEO - two-liners from the CEO are not mails, they are summonses in plain clothes. Sooner or later he is standing at your desk in person: 'You will have overlooked my mail.' The word 'will' carries the entire evidential weight of that sentence."
         }
     ]
 },

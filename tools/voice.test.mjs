@@ -19,7 +19,7 @@ const flag = (n, d) => { const h = args.find(a => a.startsWith(`--${n}=`)); retu
 const LANG = flag('lang', 'de');
 
 const { sha1Hex, voiceHash } = await import('../src/engine/sha1.js');
-const { collectEntries, collectRadio, TERMINAL, MAIL_POOL, SPOKEN_KEYS, SPOKEN_LISTS, CHRONICLE, fileFor, spokenForm, trialSpelling, oneCallPerText } = await import('./voice-text.mjs');
+const { collectEntries, collectRadio, TERMINAL, MAIL_POOL, FAVOUR_POOL, SPOKEN_KEYS, SPOKEN_LISTS, CHRONICLE, fileFor, spokenForm, trialSpelling, oneCallPerText } = await import('./voice-text.mjs');
 
 let passed = 0;
 const ok = async (name, fn) => {
@@ -154,7 +154,7 @@ await ok('only the terminal pools, the mail outcomes and the named keys are coll
     // the terminal never shows - the excuses (7.1) - and then that list is
     // all that is taken from it.
     const listed = [...SPOKEN_LISTS, CHRONICLE].map(path => path.join('/'));
-    const allowed = [...TERMINAL, MAIL_POOL, 'i18n'];
+    const allowed = [...TERMINAL, MAIL_POOL, FAVOUR_POOL, 'i18n'];
     const stray = [...new Set(entries
         .filter(e => !listed.some(l => e.key.startsWith(`${l}/`)))
         .map(e => e.key.split('/')[0]))].filter(p => !allowed.includes(p));
@@ -166,6 +166,14 @@ await ok('only the terminal pools, the mail outcomes and the named keys are coll
     const odd = mails.filter(e => !/^emails\/[^/]+\/opts\/\d+\/r$/.test(e.key)).map(e => e.key);
     assert.deepEqual(odd, [], 'something other than an outcome was collected from a mail');
     assert.ok(mails.length > 0, 'no mail outcome is collected - the window would read nothing');
+
+    // Of a favour what its card says, and nothing of Egon's own: his lines go
+    // to the log and name the item. What is read is held against the engine
+    // in the week suite, line by line.
+    const fav = entries.filter(e => e.key.startsWith(`${FAVOUR_POOL}/`));
+    const wrong = fav.filter(e => e.key.startsWith('favours/egon/use') || !/^favours\/[a-z]+\/(use\/\d+\/(text|hook|free|r|duo\/[a-z]+)|bill\/\d+\/r?0?(text)?|peace\/\d+)$/.test(e.key)).map(e => e.key);
+    assert.deepEqual(wrong, [], 'something nobody reads out was collected from the favours');
+    assert.ok(fav.length > 90, `expected both versions of all seven, found ${fav.length} pieces`);
 });
 
 // --- 5b. One text, one call ---------------------------------------------------
@@ -215,7 +223,7 @@ await ok(`the ${SPOKEN_KEYS.length} named interface keys are recorded and reacha
     // below. Comments do not count: every voiced key also stands in an
     // `i18n-uses:` line, so the raw source answers yes for a dead call.
     const live = code('engine/engine_voice.js') + code('engine/engine_events.js')
-               + code('tutorial.js') + code('engine/engine_ui.js') + code('engine/engine_core.js');
+               + code('tutorial.js') + code('engine/engine_ui.js') + code('engine/engine_core.js') + code('engine/engine_favours.js');
     const orphans = SPOKEN_KEYS.filter(k => !live.includes(`'${k}'`));
     assert.deepEqual(orphans, [], 'recorded under a name the code no longer uses');
 
@@ -530,6 +538,88 @@ await ok('an answered mail reads its outcome and gives the scene back', () => {
         'a hushed narrator would still give back a line it put aside');
 });
 
+// --- 8a2. The outcomes are fetched while the scene is still being read ------
+//
+// Over the net a line asked for only when its text appears comes 0.3 to 0.7 s
+// behind it. A gate that lets too much through is a download nobody wanted, one
+// that lets nothing through is the old delay - and neither shows anywhere else.
+await ok('every outcome on screen is fetched ahead, once, and only where it would be read', async () => {
+    globalThis.localStorage ??= { getItem: () => null, setItem: () => {} };
+    globalThis.window ??= { matchMedia: () => ({ matches: false }) };
+    const { voice } = await import('../src/engine/engine_voice.js');
+    const { language } = await import('../src/i18n/i18n.svelte.js');
+    const { DB } = await import('../src/data.js');
+    const asked = [], had = { fetch: globalThis.fetch, location: globalThis.location };
+    const on = (over = {}) => ({ ...voice, _ahead: new Set(), state: { narrationEnabled: true, narrationVolume: 0.5, narrationKinds: {} }, kindAllowed: () => true, ...over });
+    const at = protocol => Object.defineProperty(globalThis, 'location', { value: { protocol }, configurable: true, writable: true });
+    globalThis.fetch = async (url) => { asked.push(url); return { arrayBuffer: async () => {} }; };
+    const run = (e, texts, kind) => { asked.length = 0; e.loadAhead(texts, kind); return [...asked]; };
+    try {
+        at('https:');
+        const lines = DB.coffee.find(e => e.opts?.filter(o => o.r).length > 2).opts.map(o => o.r), e = on();
+        assert.deepEqual(run(e, [...lines, 'CMD:OPEN_BOARD', undefined, '']), lines.map(r => `audio/${language()}/${voiceHash(r)}.opus`));
+        assert.deepEqual(run(e, lines), [], 'asked for twice');
+        assert.deepEqual(run(on({ state: { narrationEnabled: false, narrationVolume: 0.5 } }), lines), [], 'with the narrator off');
+        assert.deepEqual(run(on({ state: { narrationEnabled: true, narrationVolume: 0 } }), lines), [], 'at volume zero');
+        assert.deepEqual(run(on({ kindAllowed: k => k !== 'mails' }), lines, 'mails'), [], 'of a kind that is switched off');
+        at('file:');
+        assert.deepEqual(run(on(), lines), [], 'in the desktop build');
+    } finally {
+        globalThis.fetch = had.fetch;
+        Object.defineProperty(globalThis, 'location', { value: had.location, configurable: true, writable: true });
+    }
+    // the very address the line is played from, or it is fetched for nothing
+    assert.match(code('engine/engine_voice.js'), /el\.src = this\._fileOf\(text\);/, 'played from another address');
+    // and every place that puts answers on the screen asks
+    const ev = code('engine/engine_events.js'), body = fn => { const i = ev.indexOf(`${fn}: `); assert.ok(i >= 0, `${fn} is gone`); return ev.slice(i, ev.indexOf('\n    },', i)); };
+    assert.match(body('renderEventHTML'), /this\.loadAhead\?\.\(\[\.\.\.\(ev\.opts \?\? \[\]\)\.map\(o => o\.r\), ev\.fail\?\.r\]\)/, 'a scene');
+    assert.match(body('renderChainNode'), /this\.loadAhead\?\.\(.*results\?\.\[o\.next\]\?\.txt \?\? ev\.nodes\?\.\[o\.next\]\?\.text/, 'a conversation');
+    for (const fn of ['triggerEmail', 'relocaliseMail']) assert.match(body(fn), /this\.loadAhead\?\.\([^;]*, 'mails'\)/, fn);
+});
+
+// --- 8a3. The output stays awake while somebody is being read to -----------
+//
+// With the music off Chromium lets its output go after half a minute of
+// silence, and the next line starts into a device that is waking up. Nothing in
+// a test can hear that, so what is held is the tone: on with a line, still
+// there after it, gone with the switch, the volume, the tab and the time.
+await ok('a tone holds the sound output awake between lines, and lets go again', async () => {
+    const { voice } = await import('../src/engine/engine_voice.js');
+    const had = { document: globalThis.document, setTimeout: globalThis.setTimeout, AudioContext: window.AudioContext };
+    let live = 0, timer = null, level = null;
+    window.AudioContext = class {
+        createOscillator() { return { frequency: {}, connect() {}, start() { live++; }, stop() { live--; } }; }
+        createGain() { const g = { gain: { set value(v) { level = v; } }, connect() {}, disconnect() {} }; return g; }
+    };
+    globalThis.setTimeout = (fn, ms) => { timer = { fn, ms }; return 0; };
+    globalThis.document = { hidden: false };
+    const on = (over = {}) => ({ ...voice, audioCtx: null, duckMusic() {}, windowOverTerminal: () => false, _interruptions: new Set(),
+        state: { narrationEnabled: true, narrationVolume: 0.5, narrationKinds: {}, ...over } });
+    try {
+        let e = on();
+        e._setSpeaking(true);
+        assert.equal(live, 1, 'no tone with a line');
+        assert.ok(level > 0 && level < 0.0001, `at ${level} it is silence, or somebody hears it`);
+        e._setSpeaking(false); e._setSpeaking(true); e._setSpeaking(false);
+        assert.equal(live, 1, 'the tone ended with the line, or every line adds one');
+        assert.equal(timer.ms, voice.KEEP_AWAKE_MS);
+        globalThis.document.hidden = true; e.syncNarrationToVisibility();
+        assert.equal(live, 0, 'it runs on in a tab nobody looks at');
+        globalThis.document.hidden = false; e.syncNarrationToVisibility();
+        assert.equal(live, 1, 'the tab came back to a sleeping output');
+        timer.fn();
+        assert.equal(live, 0, 'it never lets go');
+        for (const stop of [x => x.toggleNarration(false), x => x.setNarrationVolume(0)]) {
+            e = on(); e._setSpeaking(true); assert.equal(live, 1); stop(e); assert.equal(live, 0, 'switched off, and still running');
+        }
+        on({ narrationEnabled: false })._setSpeaking(true);
+        assert.equal(live, 0, 'the read-aloud button alone starts it with the narrator off');
+    } finally {
+        globalThis.setTimeout = had.setTimeout; window.AudioContext = had.AudioContext;
+        if (had.document) globalThis.document = had.document; else delete globalThis.document;
+    }
+});
+
 // --- 8b. The two valves have a voice ----------------------------------------
 //
 // Ten lines each, drawn at random, framed on screen by a sentence with a
@@ -643,7 +733,7 @@ await ok('the end screen reads its closing line', () => {
 // until the next click.
 await ok('a result screen speaks again in the new language', () => {
     const ev = src('engine/engine_events.js');
-    assert.match(ev, /term\.mode === 'result'[\s\S]{0,200}?this\.narrate\(renderRecipe\(term\.result\.text\)\)/,
+    assert.match(ev, /term\.mode === 'result'[\s\S]{0,400}?this\.narrate\(more\.length \? \[text, \.\.\.more\]\.map\(renderRecipe\) : renderRecipe\(text\)/,
         'relocaliseScene does not restart a result');
     // Narrated from the recipe, never from a stored sentence: the recipe is
     // what the screen itself reads, so the hash is exact by construction.
@@ -652,7 +742,7 @@ await ok('a result screen speaks again in the new language', () => {
     // A reference and nothing else. A dictionary line is not recorded, and a
     // frozen sentence keeps its old language - asking for either would be a
     // request that can only 404.
-    assert.match(ev, /if \(term\.result\?\.text\?\.ref\)/,
+    assert.match(ev, /if \(text\?\.ref\)/,
         'a line that cannot follow the language would be looked up anyway');
 
     // And the lesson's own bubble, which is the same question one window up.

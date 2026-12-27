@@ -60,7 +60,7 @@ body.stage-live #stage-frame { display: block; position: fixed; inset: 0; z-inde
 body.stage-day #stage-frame, body.stage-front #stage-frame { visibility: visible; }
 /* Before the day there is nothing to read off the bars, and the start screens
    stand on the house instead of on black. */
-body.stage-live.stage-front :is(#stats-header, #panel-tools, #stage-watch) { display: none; }
+body.stage-live.stage-front :is(#stats-header, #panel-tools, #panel-favours, #stage-watch) { display: none; }
 body.stage-front [role="dialog"] { background-color: rgb(10 12 22 / 0.3); }
 /* The page has loaded and the house has not (index.html, stageShow): the start
    screen waits for it, so both come in one picture. It waits no longer than a
@@ -188,6 +188,83 @@ body.stage-live #terminal-header-right .news-label {
 body.stage-live #terminal-header-right .fm-line { margin: 0 0.75rem; }
 body.stage-live #terminal-header-right .news-run { color: var(--px-cream); font: 800 1.25rem/2.5rem 'JetBrains Mono', monospace; }
 
+/* ---------- the colleagues at the displays (8.1) ----------
+   A face hangs on two strings from the box it helps with; the card beside it
+   says how (components/FavourFace.svelte, FavourTip.svelte). */
+.px-hud-box, .px-stat-at { position: relative; }
+.px-hangs { position: absolute; left: 50%; top: calc(100% + 1.125rem); transform: translateX(-50%); display: flex; width: max-content; align-items: flex-start; gap: 1rem; }
+.px-stat-at .px-hangs { top: calc(100% + 1.75rem); }
+.px-hang { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0; background: none; border: 0; cursor: pointer; animation: px-hang-in 400ms steps(6) backwards; }
+.px-hang::before, .px-hang::after { content: ''; position: absolute; left: calc(50% - 1.25rem); top: -1.125rem; width: 4px; height: 1.125rem; background: var(--px-ink); }
+.px-hang::after { left: calc(50% + 1rem); }
+.px-hang-pic { display: block; width: 3.75rem; height: 3.75rem; overflow: hidden; background: var(--px-slot); box-shadow: 0 0 0 4px var(--px-at, var(--px-gold)), 0 0 0 8px var(--px-ink); }
+.px-hang-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* max-content: Firefox works a sign inside a button out too narrow, by its padding */
+.px-hang-sign { position: relative; width: max-content; margin-top: -3px; gap: 0.4375rem; padding: 0.3125rem 0.5625rem 0.4375rem; }
+.px-hang-sign img { flex: none; width: 1.125rem; height: 1.125rem; object-fit: contain; }
+.px-hang-owes .px-hang-pic { animation: px-hang-lit 1.2s steps(2, jump-none) infinite; }
+.px-hang-rests { --px-at: #a08a4e; }
+.px-hang-rests .px-hang-pic { animation: none; }
+.px-hang-waits { --px-at: #6b7492; }
+.px-hang-waits .px-hang-pic img { filter: saturate(0.4) brightness(0.85); }
+.px-hang-waits .px-sign { background: #cfd3de; color: #3d4666; box-shadow: 0 0 0 3px var(--px-ink), inset 0 -3px 0 0 #a7adc0; }
+.px-hang-calm { --px-at: #37c98b; }
+.px-hang-calm .px-sign { background: #d4efdc; color: #17603b; box-shadow: 0 0 0 3px var(--px-ink), inset 0 -3px 0 0 #a3cfb1; }
+.px-hang-bad { --px-at: #e2504a; }
+.px-hang-bad .px-hang-pic { background: #54262a; }
+.px-hang-bad .px-sign { background: #7c1f1c; color: #fff; box-shadow: 0 0 0 3px var(--px-ink), inset 0 -3px 0 0 #561210; }
+.px-hang:is(:hover, :focus-visible, [aria-expanded="true"]) { z-index: 2; outline: none; }
+.px-hang:is(:hover, :focus-visible) .px-hang-pic { box-shadow: 0 0 0 4px #fff2c4, 0 0 0 8px var(--px-ink); animation: none; }
+.px-hang:is(:hover, :focus-visible) .px-sign { filter: brightness(1.08); }
+@keyframes px-hang-lit { 0% { box-shadow: 0 0 0 4px var(--px-gold), 0 0 0 8px var(--px-ink); } 100% { box-shadow: 0 0 0 4px #fff2c4, 0 0 0 8px var(--px-ink), 0 0 34px 10px rgba(255, 209, 102, 0.55); } }
+@keyframes px-hang-in { 0% { margin-top: -4.5rem; opacity: 0; } 70% { margin-top: 0.5rem; opacity: 1; } 100% { margin-top: 0; } }
+#px-team-face, #px-bag-face { position: fixed; z-index: 19; }
+#px-team-face { top: calc(var(--px-edge) + 3rem); }
+#px-bag-face { right: calc(var(--px-edge) + 8rem); bottom: calc(var(--px-edge) + 10.25rem); }
+/* it stands on the strip, and is there while the strip is */
+#px-bag-face .px-hang::before, #px-bag-face .px-hang::after { display: none; }
+body.stage-live:not(:has(.px-thing)) #px-bag-face { display: none; }
+/* The numbers an answer moves, and the headline, make way below the faces. */
+body.stage-live #stats-header:has(.px-hang) .px-float { top: calc(100% + 7.75rem + var(--px-below, 0) * 2.25rem); }
+body.stage-live:has(#stats-header .px-hang) #terminal-header-right { top: calc(var(--px-edge) + 10.75rem); }
+
+.px-fav-tip { position: fixed; z-index: 900; width: 27.5rem; max-width: calc(100vw - 1.5rem); padding: 0.875rem 1.125rem 1rem; color: var(--px-cream); font-size: 0.9375rem; line-height: 1.45; }
+.px-fav-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; margin-bottom: 0.375rem; color: var(--px-gold); font: 700 1.125rem/1.2 var(--px-font); }
+.px-fav-level { display: inline-block; color: var(--px-mute); font: 400 1rem/1.2 var(--px-font); text-transform: lowercase; }
+.px-fav-level::first-letter { text-transform: uppercase; }
+.px-fav-tip p + p { margin-top: 0.4375rem; }
+.px-fav-catch { color: #ffb3a6; }
+.px-fav-catch strong { color: #ff8a7a; }
+.px-fav-none, .px-fav-none strong { color: #7fe08f; }
+.px-fav-rival { display: flex; align-items: center; gap: 0.625rem; color: var(--px-mute); }
+.px-fav-rival img { width: 2rem; height: 2rem; flex: none; object-fit: cover; background: var(--px-slot); box-shadow: 0 0 0 2px var(--px-ink); }
+.px-fav-rival strong { color: #ff8a7a; white-space: nowrap; }
+.px-fav-later { padding: 0.5rem 0.75rem; background: var(--px-ink); color: var(--px-mute); }
+.px-go.px-fav-go { width: calc(100% - 6px); max-width: none; min-height: 2.75rem; margin-top: 0.75rem; font-size: 1.125rem; }
+
+/* at an answer: Egon, who has it with him; at a score, who settles it */
+.px-option-note { display: block; margin-top: 0.125rem; color: var(--px-mute); font-weight: 400; font-size: 0.875rem; }
+.px-option-help { color: #f3d9a0; }
+.px-option-face { width: 2.125rem; height: 2.125rem; flex: none; object-fit: cover; background: var(--px-slot); box-shadow: 0 0 0 3px var(--px-gold); }
+.px-option-item { flex: none; width: 2.75rem; height: 2.75rem; padding: 0.25rem; box-shadow: 0 0 0 3px var(--px-ink); }
+.px-option-item img { width: 100%; height: 100%; object-fit: contain; }
+.px-cause { margin-top: 0.75rem; padding: 0.5rem 0.75rem; background: var(--px-ink); color: var(--px-mute); font-size: 0.9375rem; }
+.px-text-more { margin-top: 0.625rem; color: #ffcf9a; }
+/* at a result: whom it moved, and Frau Elster with the stamp */
+.px-pills { align-items: center; }
+.px-pills > .move-pill { padding: 0.25rem 0.75rem 0.25rem 0.25rem; box-shadow: 0 0 0 3px var(--px-lo); }
+.px-pills > .move-pill img { border-radius: 0; }
+.px-pills > .move-pill > .move-came { padding: 0.25rem 0.5rem 0.375rem; border-radius: 0; font-size: 1rem; line-height: 1; }
+.px-void {
+    display: inline-flex; align-items: center; gap: 0.625rem; padding: 0.25rem 0.6875rem 0.25rem 0.25rem; background: #4a3a22; color: var(--px-gold);
+    box-shadow: 0 0 0 3px var(--px-gold); font: 700 1rem/1 var(--px-font); animation: px-hang-lit-flat 1.2s steps(2, jump-none) infinite;
+}
+.px-void:is(:hover, :focus-visible) { background: #63502f; animation: none; }
+.px-void img { width: 2.25rem; height: 2.25rem; object-fit: cover; background: var(--px-slot); }
+@keyframes px-hang-lit-flat { 0% { box-shadow: 0 0 0 3px var(--px-gold); } 100% { box-shadow: 0 0 0 3px #fff2c4; } }
+.px-pills > .px-stamp { padding: 0.375rem 0.75rem 0.5rem; background: none; color: #ff5a50; border: 4px solid #ff5a50; font: 700 1.25rem/1 var(--px-font); rotate: -5deg; animation: px-stamp 260ms steps(4); }
+@keyframes px-stamp { 0% { scale: 2.4; opacity: 0; } 100% { scale: 1; opacity: 1; } }
+
 /* ---------- the card along the foot ---------- */
 body.stage-live #terminal {
     position: fixed; inset: auto 0 0 0; z-index: 10; display: block; min-height: 0; padding: 0 !important;
@@ -215,7 +292,7 @@ body.stage-live #terminal-content:empty { padding: 0; }
     width: 8.75rem; height: 8.75rem; overflow: hidden; display: flex; align-items: center; justify-content: center;
     background: var(--px-slot); box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink);
 }
-.px-portrait-face { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); }
+.px-portrait-face { width: 100%; height: 100%; object-fit: cover; }
 .px-portrait-icon { width: 5rem; height: 5rem; }
 .px-portrait-motif { width: 78%; height: 78%; }
 .px-portrait-initials { font: 700 3rem/1 var(--px-font); color: var(--px-cream); }
@@ -439,41 +516,39 @@ body.stage-live #achievement-container { bottom: auto; top: calc(var(--px-edge) 
 
 /* ---------- the windows ---------- */
 /* One skin for all of them, hung on what they have in common: the panel, its
-   dark header bar, the bordered cards and the buttons. The notebook, the
-   noticeboard, the chronicle, the vending machine and the intranet are drawn
-   things of their own and keep their paper, their cork and their browser. */
+   dark header bar, the bordered cards and the buttons. What stands in the
+   office itself - the notebook, the noticeboard, the chronicle, the vending
+   machine - is a drawn thing of its own: see further down. */
 body.stage-live [role="dialog"].fixed { background-color: rgba(9, 11, 20, 0.66); }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div, [aria-labelledby="vending-title"] > div) {
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice, [aria-labelledby="vending-title"] > div) {
     border-width: 0; border-radius: 0; background: var(--px-box);
     box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink),
                 inset 0 4px 0 0 var(--px-hi), inset 0 -4px 0 0 var(--px-lo);
 }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is(*, *::before, *::after) { border-radius: 0; }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) :is(*, *::before, *::after) { border-radius: 0; }
 body.stage-live [role="dialog"] .neon-box > .bg-slate-950:first-child { margin-top: 4px; padding: 0.75rem 1.25rem; background: var(--px-lo); }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is(h1, h2, h3, h4) { font-family: var(--px-font); font-weight: 700; letter-spacing: 0; line-height: 1.2; }
-/* names in the team: a size that leaves room for the day's change and the tier */
-body.stage-live #team-grid h3 { font-size: 1.125rem; }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) :is(h1, h2, h3, h4) { font-family: var(--px-font); font-weight: 700; letter-spacing: 0; line-height: 1.2; }
 body.stage-live :is([role="dialog"] .neon-box h2, #vending-title) { color: var(--px-cream); background: none; font: 700 1.25rem/1.2 var(--px-font); letter-spacing: 0; }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .uppercase { font-family: var(--px-font); letter-spacing: 0; line-height: 1.2; }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is(.text-xs, [class*="text-[0.6"]).uppercase { font-size: 0.875rem; }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) .uppercase { font-family: var(--px-font); letter-spacing: 0; line-height: 1.2; }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) :is(.text-xs, [class*="text-[0.6"]).uppercase { font-size: 0.875rem; }
 body.stage-live [role="dialog"] .neon-box > .bg-slate-950:first-child span { font-size: 0.75rem; }
 /* the classic look's smallest print is too fine beside these letters */
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) [class*="text-[0.6"]:not(.uppercase) { font-size: 0.75rem; }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) [class*="text-[0.6"]:not(.uppercase) { font-size: 0.75rem; }
 /* cards, wells and rules */
 /* (a level is six pixels high: three of frame above and below leave none of it) */
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .border:not([class*="h-1.5"], [class*="h-3.5"]) { border-width: 3px; border-color: var(--px-ink); }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) :is([class*="h-1.5"], [class*="h-3.5"]).border { border: 0; background: var(--px-ink); }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) [class*="h-1.5"].border { height: 0.625rem; }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .border-b { border-bottom-width: 3px; border-color: var(--px-ink); }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) .border-t { border-top-width: 3px; border-color: var(--px-ink); }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) .border:not([class*="h-1.5"], [class*="h-3.5"]) { border-width: 3px; border-color: var(--px-ink); }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) :is([class*="h-1.5"], [class*="h-3.5"]).border { border: 0; background: var(--px-ink); }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) [class*="h-1.5"].border { height: 0.625rem; }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) .border-b { border-bottom-width: 3px; border-color: var(--px-ink); }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) .border-t { border-top-width: 3px; border-color: var(--px-ink); }
 /* what can be pressed stands out of the panel, and says so under the mouse */
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) button:is(.border, [data-modal-continue]) {
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) button:is(.border, [data-modal-continue]) {
     border: 0; transform: none;
     box-shadow: 0 -3px 0 0 var(--px-ink), 0 3px 0 0 var(--px-ink), -3px 0 0 0 var(--px-ink), 3px 0 0 0 var(--px-ink),
                 inset 0 3px 0 0 rgba(255, 255, 255, 0.14), inset 0 -3px 0 0 rgba(0, 0, 0, 0.28);
 }
-body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > div) button:is(.border, [data-modal-continue]):not(:disabled):is(:hover, :focus-visible) { outline: 3px solid var(--px-gold); outline-offset: 0; }
-body.stage-live #modal-overlay [data-modal-continue] { margin-top: 1rem; background: #4a3a22; color: var(--px-gold); font-family: var(--px-font); font-size: 1.125rem; }
+body.stage-live :is([role="dialog"] .neon-box, #modal-overlay > .notice) button:is(.border, [data-modal-continue]):not(:disabled):is(:hover, :focus-visible) { outline: 3px solid var(--px-gold); outline-offset: 0; }
+body.stage-live #modal-overlay > .notice [data-modal-continue] { margin-top: 1rem; background: #4a3a22; color: var(--px-gold); font-family: var(--px-font); font-size: 1.125rem; }
 body.stage-live [role="dialog"] .neon-box :is(select, input:not([type="checkbox"]):not([type="range"]), textarea) {
     border: 0; background-color: var(--px-ink); color: var(--px-cream); font-family: var(--px-font); font-size: 1rem; box-shadow: 0 0 0 3px var(--px-slot);
 }
@@ -488,15 +563,88 @@ body.stage-live select option:is(:hover, :focus-visible) { background: #4a3a22; 
 body.stage-live select option:checked { color: var(--px-gold); }
 body.stage-live select option::checkmark { content: ''; width: 0.5rem; height: 0.5rem; background: var(--px-gold); }
 /* a notice keeps the colour of what it says along its upper edge */
-body.stage-live #modal-overlay > div { border-top-width: 6px; }
+body.stage-live #modal-overlay > .notice { border-top-width: 6px; }
 body.stage-live .achievement-toast {
     border: 0; border-radius: 0; background: var(--px-box);
     box-shadow: 0 -4px 0 0 var(--px-ink), 0 4px 0 0 var(--px-ink), -4px 0 0 0 var(--px-ink), 4px 0 0 0 var(--px-ink), inset 0 4px 0 0 var(--px-gold);
 }
-body.stage-live .achievement-toast .ach-icon { border: 0; border-radius: 0; background: var(--px-ink); }
 body.stage-live .achievement-toast :is(.ach-label, .ach-title) { font-family: var(--px-font); letter-spacing: 0; }
 body.stage-live .achievement-toast .ach-label { font-size: 0.8125rem; }
 body.stage-live .achievement-toast .ach-title { font-size: 1rem; color: var(--px-cream); }
+
+/* ---------- the things out of the office ---------- */
+/* Müller's notebook, the chronicle and the machine on the third floor. Their
+   paper stays paper; what changes is the edge things have, and the print. The
+   handwriting is a hand in both looks. */
+body.stage-live .notebook-cover {
+    border-radius: 0; background: #2b3a55;
+    box-shadow: 0 0 0 4px var(--px-ink), inset 0 4px 0 0 #43567a, inset 0 -4px 0 0 #1b2538;
+}
+/* the strip they stand in clips, so the edge is drawn inwards */
+body.stage-live .notebook-flag { border-radius: 0; box-shadow: inset 0 0 0 3px var(--px-ink); font: 700 0.875rem/1 var(--px-font); letter-spacing: 0; }
+body.stage-live .notebook-flag:not([aria-current]) { opacity: 1; filter: brightness(0.8); }
+body.stage-live .notebook-flag:is(:hover, :focus-visible) { filter: none; }
+body.stage-live .notebook-left { box-shadow: inset -4px 0 0 0 #cbbf9f, inset -8px 0 0 0 #ddd3b8, inset -16px 0 0 0 #ece4cf; }
+body.stage-live .notebook-right { box-shadow: inset 4px 0 0 0 #cbbf9f, inset 8px 0 0 0 #ddd3b8, inset 16px 0 0 0 #ece4cf; }
+body.stage-live .notebook-squared {
+    background-image: linear-gradient(to right, rgb(100 116 139 / 0.13) 2px, transparent 2px), linear-gradient(to bottom, rgb(100 116 139 / 0.13) 2px, transparent 2px);
+}
+body.stage-live .notebook-margin { background-image: linear-gradient(to right, transparent 2.125rem, #eda6a0 2.125rem, #eda6a0 calc(2.125rem + 3px), transparent calc(2.125rem + 3px)); }
+/* the pitch is the one in app.css (THE KNOWLEDGE BOOK), or the writing drifts off its lines */
+body.stage-live .notebook-lines { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--pitch, 2rem) - 2px), rgb(59 130 246 / 0.24) calc(var(--pitch, 2rem) - 2px), rgb(59 130 246 / 0.24) var(--pitch, 2rem)); }
+body.stage-live .notebook-card { box-shadow: 0 0 0 3px var(--px-ink), 5px 7px 0 3px rgb(60 40 20 / 0.22); }
+body.stage-live .notebook-card p:first-of-type { font: 700 0.9375rem/1.2 var(--px-font); letter-spacing: 0; }
+body.stage-live .notebook-card svg { shape-rendering: crispEdges; }
+
+/* its cloth and its paper are the ones in LoreView.svelte */
+body.stage-live .book { border: 0; border-radius: 0; font-family: inherit; box-shadow: 0 0 0 4px var(--px-ink), 0 0 0 14px var(--cloth), 0 -4px 0 14px var(--cloth-lit), 0 4px 0 14px var(--cloth-dim), 0 0 0 22px var(--px-ink); }
+body.stage-live .book-head { padding-block: 1.25rem; border-bottom: 4px solid var(--px-ink); box-shadow: inset 0 -4px 0 0 var(--cloth-dim); }
+body.stage-live .book :is(h2, h3, .book-year) { font-family: var(--px-font); letter-spacing: 0; line-height: 1.15; }
+body.stage-live .book-head h2 { font-size: 2rem; }
+body.stage-live .book-head span { font: 400 1rem/1.2 var(--px-font); }
+body.stage-live .book-pages { font-size: 1rem; line-height: 1.6; }
+body.stage-live .book-pages p.text-xl { font-size: 1rem; }
+body.stage-live .book-pages .pl-8 { padding-left: 2.75rem; }
+body.stage-live .book-pages h3 { font-size: 1.5rem; }
+body.stage-live .book-year { font-size: 1rem; border: 0; border-radius: 0; box-shadow: 0 0 0 4px var(--px-ink), inset 0 4px 0 0 rgb(255 255 255 / 0.4), inset 0 -4px 0 0 rgb(0 0 0 / 0.16); }
+body.stage-live .book-pages :is(button, .book-quote) { border-radius: 0; font-family: inherit; }
+body.stage-live .book-quote { border-width: 3px; }
+body.stage-live .book-read { border: 0; box-shadow: 0 0 0 3px var(--px-ink), inset 0 3px 0 0 rgb(255 255 255 / 0.4), inset 0 -3px 0 0 rgb(0 0 0 / 0.16); }
+body.stage-live .book-foot { padding-block: 1rem; border-top: 4px solid var(--px-ink); }
+body.stage-live .book-foot button { border: 0; border-radius: 0; font: 700 1rem/1.2 var(--px-font); letter-spacing: 0; box-shadow: 0 0 0 3px var(--px-ink), inset 0 4px 0 0 var(--cloth-lit), inset 0 -4px 0 0 var(--cloth-dim); }
+
+/* the intranet is a web page and stays one; its window has our edge */
+body.stage-live .browser { border-radius: 0; box-shadow: 0 0 0 4px var(--px-ink); }
+
+/* the machine as it stands on the third floor (stage/src/art/furniture.js) */
+body.stage-live [aria-labelledby="vending-title"] h3 { font: 700 1rem/1.2 var(--px-font); letter-spacing: 0; border-bottom: 3px solid var(--px-ink); }
+body.stage-live [aria-labelledby="vending-title"] h3:has(+ .glass) { border: 0; margin: 0; padding: 0; }
+body.stage-live [aria-labelledby="vending-title"] .glass {
+    margin: 1.75rem 1.25rem 2.25rem; padding: 0.75rem; border: 0; border-radius: 0;
+    box-shadow: 0 0 0 4px var(--px-ink), 0 0 0 14px var(--case), 0 -4px 0 14px var(--case-lit), 0 4px 0 14px var(--case-dim), 0 0 0 22px var(--px-ink);
+}
+body.stage-live [aria-labelledby="vending-title"] .glass::after { background: repeating-linear-gradient(115deg, transparent 0 34%, rgb(255 255 255 / 0.05) 34% 40%, transparent 40% 44%, rgb(255 255 255 / 0.05) 44% 46%, transparent 46% 100%); }
+/* a compartment, with its coil along the front edge */
+body.stage-live [aria-labelledby="vending-title"] .slot {
+    border-radius: 0; min-height: 0; padding: 0.5rem 0.5rem 0.875rem;
+    background-image: repeating-linear-gradient(90deg, var(--coil) 0 4px, var(--coil-dim) 4px 6px, transparent 6px 12px); background-repeat: no-repeat; background-position: 8px calc(100% - 5px); background-size: calc(100% - 16px) 5px;
+    box-shadow: inset 0 0 0 3px var(--px-ink);
+}
+body.stage-live [aria-labelledby="vending-title"] button.slot { box-shadow: inset 0 0 0 3px var(--px-ink), inset 0 6px 0 0 var(--cell-lit); }
+body.stage-live [aria-labelledby="vending-title"] .slot.offered:is(:hover, :focus-visible) { outline-width: 3px; }
+body.stage-live [aria-labelledby="vending-title"] .slot > span:first-child { gap: 0.375rem; margin-left: 2px; font: 700 0.875rem/1 var(--px-font); }
+body.stage-live [aria-labelledby="vending-title"] :is(.no, .label) { padding-block: 1px; border-radius: 0; box-shadow: 0 0 0 2px var(--px-ink); font: 700 0.875rem/1 var(--px-font); }
+body.stage-live [aria-labelledby="vending-title"] :is(.tape, .printout) { border-radius: 0; box-shadow: 0 0 0 4px var(--px-ink), 6px 8px 0 4px rgb(0 0 0 / 0.3); }
+body.stage-live [aria-labelledby="vending-title"] .tape { padding-block: 1rem; }
+body.stage-live [aria-labelledby="vending-title"] .leaf { border: 0; border-radius: 0; box-shadow: 0 0 0 3px var(--px-ink); }
+body.stage-live [aria-labelledby="vending-title"] .leaf > span.uppercase { font: 700 0.875rem/1.2 var(--px-font); letter-spacing: 0; }
+body.stage-live [aria-labelledby="vending-title"] .tape::before, body.stage-live [aria-labelledby="vending-title"] .tape::after { border: 0; background: rgb(233 226 207 / 0.8); }
+body.stage-live [aria-labelledby="vending-title"] :is(.rounded, .rounded-sm):not(.slot, .glass) { border-radius: 0; }
+body.stage-live [aria-labelledby="vending-title"] button.choice {
+    border: 0; border-radius: 0; font-weight: 700; background: var(--px-slot); color: var(--px-cream);
+    box-shadow: 0 0 0 3px var(--px-ink), inset 0 3px 0 0 rgb(255 255 255 / 0.14), inset 0 -3px 0 0 rgb(0 0 0 / 0.28);
+}
+body.stage-live [aria-labelledby="vending-title"] button.choice:is(:hover, :focus-visible) { outline: 3px solid var(--px-gold); outline-offset: 0; }
 
 /* ---------- the boot lines ---------- */
 /* A little screen at the foot, while Müller comes in behind it (stageArrive).
@@ -555,3 +703,44 @@ body.stage-boot #terminal-content {
 @media (max-width: 1100px) {
     html.text-size-xlarge body.stage-live #panel-tools :is([role="button"], button) { width: 1.8125rem; }
 }
+
+/* ---------- the day's film (8.1) ---------- */
+/* The interface slides off the picture and the black bars come in; the length
+   is engine_film.js FILM_AWAY_MS. When it is over the window of the day slides
+   up over the dark house, which stays in sight behind it. */
+body.stage-live.film-on :is(#stats-header, #panel-tools, #px-team-face, #terminal-header-right) { transform: translateY(-9rem); transition: transform 420ms cubic-bezier(0.5, 0, 0.8, 0.4); }
+body.stage-live.film-on :is(#terminal, #action-bar, #inventory-grid, #px-bag-face, #smartphone) { transform: translateY(100vh); transition: transform 420ms cubic-bezier(0.5, 0, 0.8, 0.4); }
+body.stage-live.film-end :is(#stats-header, #panel-tools, #panel-favours, #terminal-header-right, #terminal, #action-bar, #inventory-grid, #smartphone) { visibility: hidden; }
+body.stage-live.film-end :is(#stats-header, #panel-tools, #panel-favours, #terminal-header-right, #terminal, #action-bar, #inventory-grid, #smartphone) * { visibility: hidden; }
+body.stage-live.film-end #modal-overlay { background: rgb(6 8 18 / 0.45); }
+@keyframes px-film-in { 0% { transform: translateY(105vh); } }
+body.stage-live.film-end #modal-content { animation: px-film-in 620ms cubic-bezier(0.16, 0.9, 0.24, 1); }
+
+.px-film { position: fixed; inset: 0; overflow: hidden; color: var(--px-cream); font: 400 1.5rem/1.2 var(--px-font); }
+.px-film-bar { position: absolute; left: 0; right: 0; height: 12.5vh; background: #0a0c14; }
+.px-film-top { top: 0; border-bottom: 4px solid var(--px-ink); animation: px-film-top 460ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.px-film-foot { bottom: 0; border-top: 4px solid var(--px-ink); display: flex; align-items: center; justify-content: flex-end; padding-right: 1.75rem; animation: px-film-foot 460ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes px-film-top { 0% { transform: translateY(-100%); } }
+@keyframes px-film-foot { 0% { transform: translateY(100%); } }
+.px-film-skip { display: flex; align-items: center; gap: 0.75rem; padding: 0.375rem 0.5rem; color: var(--px-mute); font: 400 1rem/1 var(--px-font); }
+.px-film-skip:hover { color: var(--px-cream); }
+.px-film-title { position: absolute; inset: 12.5vh 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.375rem; padding: 0 5vw; text-align: center; background: rgb(8 10 20 / 0.5); }
+.px-film-title b { font: 700 4rem/1 var(--px-font); text-shadow: 6px 6px 0 #0a0c14; }
+.px-film-title span { color: var(--px-gold); text-shadow: 3px 3px 0 #0a0c14; }
+.px-film-shade { position: absolute; left: 0; right: 0; bottom: 12.5vh; height: 26vh; background: linear-gradient(transparent, rgb(8 10 20 / 0.88)); }
+.px-film-halt { background: none; }
+.px-film-halt b { color: #ff6b5e; }
+.px-film-cast { position: absolute; left: 36vw; right: 0; padding: 0 5vw 0 8vw; background: linear-gradient(90deg, transparent, rgb(8 10 20 / 0.72) 22%, rgb(8 10 20 / 0.72) 55%, transparent); top: 12.5vh; bottom: 12.5vh; display: flex; flex-direction: column; justify-content: center; gap: 0.75rem; text-shadow: 3px 3px 0 #0a0c14; }
+.px-film-cast i { font-style: normal; font-size: 0.6667em; color: var(--px-gold); text-transform: uppercase; }
+.px-film-cast b { font: 700 3rem/1 var(--px-font); text-transform: uppercase; }
+.px-film-good, .px-film-cast .px-film-good { color: #8fe08a; }
+.px-film-gold { color: var(--px-gold); }
+.px-film-calm { color: var(--px-mute); }
+.px-film-credits { position: absolute; left: 0; width: 62vw; padding: 0 10vw 0 5vw; top: 12.5vh; bottom: 12.5vh; display: flex; flex-direction: column; justify-content: center; gap: 1.75rem; background: linear-gradient(90deg, rgb(8 10 20 / 0.82) 45%, transparent); text-shadow: 3px 3px 0 #0a0c14; }
+.px-film-credits span { display: block; margin-bottom: 0.25rem; color: var(--px-gold); font-size: 0.6667em; text-transform: uppercase; }
+.px-film-line { position: absolute; left: 4vw; right: 4vw; bottom: 16vh; text-shadow: 3px 3px 0 #0a0c14; }
+.px-film-line b { display: block; margin-bottom: 0.5rem; color: var(--px-gold); font-weight: 700; }
+.px-film-line .px-film-bad, .px-film-cast .px-film-bad { color: #ff6b5e; }
+.px-film-line span { display: block; }
+@media (min-width: 1240px) { .px-film { font-size: 2rem; } .px-film-title b { font-size: 5rem; } .px-film-cast b { font-size: 4rem; } }
+@media (min-width: 1800px) { .px-film { font-size: 3rem; } .px-film-title b { font-size: 7.5rem; } .px-film-cast b { font-size: 6rem; } .px-film-skip { font-size: 1.5rem; } }

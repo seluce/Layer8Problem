@@ -943,7 +943,7 @@ export const reputation = [
         title: "Das Tribunal",
         reqRep: { "Chantal": -70 },
         reqStory: "path_chantal_war",
-        text: "Mittagspause in der Kantine. Chantal steht auf einem Tisch und hält eine Brandrede gegen dich. Genau in diesem Moment betritt Dr. Wichtig den Raum. Er sieht Chantal auf dem Tisch und läuft rot an. 'FRAU CHANTAL! RUNTER DA! SIND WIR HIER IM ZOO?!'",
+        text: "Die Kantine ist voll. Chantal steht auf einem Tisch und hält eine Brandrede gegen dich. Genau in diesem Moment betritt Dr. Wichtig den Raum. Er sieht Chantal auf dem Tisch und läuft rot an. 'FRAU CHANTAL! RUNTER DA! SIND WIR HIER IM ZOO?!'",
         opts: [
             { 
                 t: "'Jawohl, Chef! Sag es ihr!'", 
@@ -1229,7 +1229,8 @@ export const reputation = [
                 r: "Du kriechst unter den Heizkörper und entlüftest ihn selbst. Du machst dich dreckig, aber es wird warm. Egon guckt enttäuscht, dass du dir helfen konntest." 
             },
             { 
-                t: "'Nimm diesen Donut.'", 
+                t: "'Nimm diesen Donut.'",
+                rem: "donut", 
                 rep: { "Egon": 10 },
                 m: 5, l: 0, a: 10, b: 0, 
                 r: "Du opferst dein Essen. Egon nimmt es. 'Oh, guck mal! Ich hab das Ventil doch noch in der Tasche gefunden!' Die Heizung geht wieder. Korruption siegt." 
@@ -3044,11 +3045,11 @@ export const reputation = [
                 r: "Du programmierst ein Skript, das bei 'Hallo' einfach eine MP3 abspielt. 'Hier. Besser geht's nicht.' Markus greift es sich. 'Reicht! Hauptsache es blinkt!'" 
             },
             { 
-                t: "Eine Nachtschicht einlegen", 
+                t: "Sich sofort dransetzen", 
                 next: "path_markus_more",
                 rep: { "Markus": 5 },
                 m: 30, l: -20, a: 20, b: -10,
-                r: "Du sitzt die ganze Nacht da und codest einen Wrapper. Du hast Ringe unter den Augen. Markus nickt am nächsten Morgen nur. 'Na also. Warum nicht gleich so?'" 
+                r: "Du lässt alles liegen und codest einen Wrapper, für den man eigentlich eine Nacht bräuchte. Dir flimmern die Augen. Markus nickt nur. 'Na also. Warum nicht gleich so?'" 
             },
             { 
                 t: "'Bist du bescheuert?!'", 
@@ -3117,7 +3118,7 @@ export const reputation = [
         title: "Scope Creep",
         reqRep: { "Markus": -30 },
         reqStory: "path_markus_more",
-        text: "Markus kommt mit einem Kaffee (für sich selbst). 'Müller. Die Sprachsteuerung läuft. Aber der Kunde will jetzt auch VR-Brillen-Support. Bis heute Mittag. Du machst das schon, du bist ja im Flow.'",
+        text: "Markus kommt mit einem Kaffee (für sich selbst). 'Müller. Die Sprachsteuerung läuft. Aber der Kunde will jetzt auch VR-Brillen-Support. Heute noch. Du machst das schon, du bist ja im Flow.'",
         opts: [
             { 
                 t: "Seinen Rechner abstürzen lassen", 
@@ -3395,7 +3396,7 @@ export const reputation = [
         title: "Finale: Lärmschutz",
         reqRep: { "Gabi": 75 },
         reqStory: "path_gabi_rocker",
-        text: "Mittagspause. Gabi hat Kopfhörer auf und trommelt aggressiv mit zwei Stiften auf dem Tresen. Sie bemerkt dich, grinst und macht die 'Pommesgabel'. Dr. Wichtig schießt aus seinem Büro auf den Flur: 'Wer macht hier diesen Höllenlärm?!'",
+        text: "Gabi hat Kopfhörer auf und trommelt aggressiv mit zwei Stiften auf dem Tresen. Sie bemerkt dich, grinst und macht die 'Pommesgabel'. Dr. Wichtig schießt aus seinem Büro auf den Flur: 'Wer macht hier diesen Höllenlärm?!'",
         opts: [
             { 
                 t: "'Gabi ist schuld.'", 
@@ -3869,7 +3870,7 @@ export const reputation = [
         opts: [
             { 
                 t: "Einfach nicht mehr rangehen", 
-                rep: { "Dr. Wichtig": 5 },
+                rep: { "Dr. Wichtig": -5 },
                 m: 10, l: 5, a: 5, b: 10, 
                 r: "Du ignorierst das Telefon. Später beschwert sich der Chef, dass die IT telefonisch nicht erreichbar ist. Punktsieg für den Empfang." 
             },

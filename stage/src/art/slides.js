@@ -4,6 +4,7 @@ import { chair } from './figures.js';
 import { FONT, WIDE } from './rooms.js';
 import { INK } from './sprites.js';
 import { lrect } from './furniture.js';
+import { INKS, PICS } from './pics.js';
 
 // What a meeting looks at: the screen pulled down over the television, the
 // flip chart somebody writes on, and the chairs behind the table. Painters of
@@ -44,7 +45,7 @@ const heads = (L, t, o = {}) => {
   if (o.muted) { L(60, 25, 7, 6, RED); L(62, 26, 3, 3, '#ffffff'); L(61, 26, 1, 1, '#ffffff'); L(65, 29, 1, 1, '#ffffff'); }
 };
 // the sidequests' screens: an app's bar, a terminal, a heart, a star, a skull
-const bar = (L, T, name, col = DARK) => { L(0, 0, 68, 6, col); T(name, 3, 0, '#ffffff'); };
+const bar = (L, T, name, col = DARK) => { L(0, 0, 68, 7, col); T(name, 3, 1, '#ffffff'); };
 const term = (L, t) => { L(0, 0, 68, 32, '#14181f'); if (Math.sin(t * 6) > 0) L(62, 26, 3, 4, GREEN); };
 const heart = (L, x, y, col = RED, k = 1) => { for (const [a, b, w, h] of [[0, 0, 2, 2], [3, 0, 2, 2], [0, 1, 5, 2], [1, 3, 3, 1], [2, 4, 1, 1]]) L(x + a * k, y + b * k, w * k, h * k, col); };
 const star = (L, x, y, col) => { L(x + 3, y, 2, 2, col); L(x, y + 2, 8, 2, col); L(x + 1, y + 4, 6, 2, col); L(x + 1, y + 6, 2, 2, col); L(x + 5, y + 6, 2, 2, col); };
@@ -57,11 +58,16 @@ const SLIDES = {
   party(L, T, C) { for (const [d, a] of [[1, 0.35], [-1, 0.35], [0, 0.75]]) { C(said(['AGILES', 'AGILE']), 4, `rgba(59,110,168,${a})`, d); C(said(['FEIERN', 'PARTYING']), 12, `rgba(59,110,168,${a})`, d); } for (const [y, w] of [[20, 50], [23, 44], [26, 52]]) { L(8, y, w, 2, 'rgba(159,168,179,0.5)'); } },
   // who drinks and never pays: a photograph, and two words under it
   vampire(L, T, C) { L(0, 0, 68, 32, '#2a1f33'); L(26, 2, 16, 18, '#efe6d0'); L(28, 4, 12, 4, '#4a3524'); L(28, 7, 12, 8, '#f0c39c'); L(30, 9, 3, 2, INK); L(35, 9, 3, 2, INK); L(29, 8, 4, 1, INK); L(35, 8, 4, 1, INK); L(31, 13, 6, 1, '#7a2333'); L(31, 14, 1, 2, '#ffffff'); L(36, 14, 1, 2, '#ffffff'); L(27, 15, 14, 5, '#3f6b46'); C(said(['ENERGIE', 'ENERGY']), 21, RED); C(said(['VAMPIR', 'VAMPIRE']), 27, RED); },
+  // the first of five hundred pages, by Dr Wichtig: a bat, and two teeth's marks
+  vampirenovel(L, T, C) { L(0, 0, 68, 32, '#2a1f33'); L(10, 1, 48, 31, '#efe6d0'); C(said(['DER GRAF', 'THE COUNT']), 3, RED); L(32, 11, 5, 5, INK); L(32, 9, 1, 2, INK); L(36, 9, 1, 2, INK); for (const [x, y, w] of [[22, 10, 10], [24, 12, 8], [22, 14, 3], [27, 14, 3], [37, 10, 10], [37, 12, 8], [39, 14, 3], [44, 14, 3]]) L(x, y, w, 2, INK); L(33, 12, 1, 1, RED); L(35, 12, 1, 1, RED); C('DR WICHTIG', 19, DARK); C('500', 26, '#8a7f66'); },
   // an eye that looks at you, from one side to the other
   watched(L, T, C, t) { for (let r = -7; r <= 7; r++) { const w = Math.round(Math.sqrt(1 - (r / 8) ** 2) * 17); L(34 - w, 13 + r, 2 * w, 1, Math.abs(r) > 5 ? DARK : '#ffffff'); L(34 - w, 13 + r, 2, 1, DARK); L(32 + w, 13 + r, 2, 1, DARK); } const g = Math.round(Math.sin(t * 1.3) * 7); L(29 + g, 8, 10, 10, BLUE); L(32 + g, 11, 4, 4, INK); L(32 + g, 10, 1, 1, '#ffffff'); C(said(['WIR SEHEN DICH', 'WE SEE YOU']), 25, RED); },
   rings(L) { ring(L, 8, 8, BLUE); ring(L, 27, 8, GREEN); ring(L, 46, 8, RED); },
   arrows(L) { SLIDES.rings(L); for (const x of [22, 41]) { L(x, 14, 4, 2, DARK); L(x + 3, 12, 1, 6, DARK); L(x + 4, 14, 1, 2, DARK); } },
   commitment(L, T, C) { C('COMMITMENT', 3, RED); for (const y of [15, 21, 27]) L(6, y, 38, 1, GREY); C('', 0); T('14.', 52, 23, DARK); },
+  // soft salmon or baby breath blue; and what he said instead
+  colours(L, T, C) { C('COLOR OF', 2, DARK); C('SUCCESS', 8, RED); L(8, 16, 23, 14, INK); L(9, 17, 21, 12, '#f5a08a'); L(37, 16, 23, 14, INK); L(38, 17, 21, 12, '#a9d6f2'); },
+  vantablack(L, T, C) { L(0, 0, 68, 32, '#0b0c10'); C('DARK MODE', 13, '#5c6474'); },
   // the sheet with three tabs whose one column has held noughts since 2019
   zeros(L, T) { L(0, 0, 68, 4, GREEN); for (let r = 0; r < 4; r++) { for (let c = 0; c < 3; c++) L(4 + c * 13, 8 + r * 6, 9, 1, GREY); T('0', 46, 6 + r * 6, RED); L(54, 8 + r * 6, 9, 1, GREY); } for (let i = 0; i < 3; i++) L(3 + i * 12, 30, 10, 2, i ? GREY : AMBER); },
   delta(L, T) { pie(L, 16, 16, [[0.22, BLUE], [0.2, GREEN], [0.58, RED]]); L(32, 6, 3, 3, BLUE); L(37, 7, 18, 1, GREY); L(32, 12, 3, 3, GREEN); L(37, 13, 14, 1, GREY); T('DELTA', 37, 20, RED); L(32, 21, 3, 3, RED); },
@@ -72,6 +78,9 @@ const SLIDES = {
   ours(L, T) { L(0, 0, 68, 5, BLUE); T('4.0', 54, 0, '#ffffff'); for (let r = 0; r < 4; r++) { L(3, 9 + r * 6, 5, 3, [RED, AMBER, AMBER, GREEN][r]); L(11, 10 + r * 6, 20, 1, '#8a929c'); L(32, 10 + r * 6, 1, 1, '#8a929c'); L(34, 10 + r * 6, 1, 1, '#8a929c'); L(42, 10 + r * 6, 10, 1, GREY); L(56, 10 + r * 6, 9, 1, GREY); } },
   price(L, T, C) { C('98.400 €', 9, RED); L(12, 17, 44, 1, RED); C(said(['PRO JAHR', 'PER YEAR']), 22, DARK); },
   later(L, T, C) { C(said(['VORTEILE', 'BENEFITS']), 3, BLUE); for (const [y, w] of [[12, 40], [18, 32], [24, 46]]) { L(6, y, 2, 2, GREEN); L(11, y, w, 1, GREY); } },
+  // the broadcast is off: a black picture with a number, and a friendly one
+  failed(L, T, C) { L(0, 0, 68, 32, '#0c0f14'); C('ERROR 522', 13, '#c9cfd6'); },
+  trouble(L, T, C) { L(0, 0, 68, 32, '#2f5fa8'); for (let i = 0; i < 9; i++) L(34 - i, 2 + i, 2 * i + 1, 1, AMBER); L(34, 5, 1, 3, INK); L(34, 9, 1, 1, INK); C('TECHNICAL', 14, '#ffffff'); C('DIFFICULTIES', 22, '#ffffff'); },
   // no signal, and the time of the day before yesterday
   nosignal(L, T, C, t) { L(0, 0, 68, 32, '#2f5fa8'); T('04:12', 46, 24, '#ffffff'); if (Math.sin(t * 2) > -0.4) C('HDMI 2', 9, '#dce9fa'); },
   works(L, T, C) { title(L, C, 'NORDEN + KESSLER'); },
@@ -103,6 +112,9 @@ const SLIDES = {
   savings(L, T, C) { C(said(['EINSPARUNG', 'SAVINGS']), 4, GREEN); C(said(['1 STELLE', '1 POST']), 16, RED); },
   hours(L, T, C) { C(said(['140 STUNDEN', '140 HOURS']), 4, DARK); L(6, 14, 56, 5, RED); L(6, 14, 8, 5, GREEN); T('21', 6, 23, GREEN); },
   depts(L, T) { [[52, BLUE], [44, '#9aa3ad'], [26, GREEN], [20, AMBER], [12, RED]].forEach(([w, c], i) => L(4, 3 + i * 6, w, 4, c)); T('?', 50, 9, DARK); },
+  // two of them have changed places; or the one without a name has one now
+  deptsnew(L, T) { [[52, '#9aa3ad'], [44, BLUE], [26, GREEN], [20, AMBER], [12, RED]].forEach(([w, c], i) => L(4, 3 + i * 6, w, 4, c)); T('?', 58, 3, DARK); },
+  deptsours(L) { [[52, BLUE], [44, '#6a3f9c'], [26, GREEN], [20, AMBER], [12, RED]].forEach(([w, c], i) => L(4, 3 + i * 6, w, 4, c)); L(51, 9, 2, 2, '#6a3f9c'); L(53, 8, 2, 4, '#6a3f9c'); L(55, 10, 7, 1, '#6a3f9c'); },
   series(L, T, C) { C('311', 4, DARK); C(said(['SERIENTERMINE', 'SERIES']), 12, '#8a929c'); C(said(['80 HERRENLOS', '80 ORPHANED']), 22, RED); },
   rules(L, T) { T(said(['1 AGENDA', '1 AGENDA']), 5, 4, DARK); T('2 30 MIN', 5, 13, DARK); T(said(['3 ABSAGEN', '3 DECLINE']), 5, 22, DARK); },
   words(L) { for (const [y, w] of [[5, 40], [11, 54], [16, 50], [21, 54], [26, 30]]) L(6, y, w, y === 5 ? 2 : 1, y === 5 ? BLUE : GREY); },
@@ -113,7 +125,7 @@ const SLIDES = {
   // the talk: what a server is, for thirty people
   server(L, T, C, t) { C(said(['WAS IST EIN', 'WHAT IS A']), 2, DARK); C('SERVER?', 9, BLUE); L(28, 17, 12, 13, DARK); for (let i = 0; i < 3; i++) { L(30, 19 + i * 3, 6, 1, GREY); L(37, 19 + i * 3, 1, 1, Math.sin(t * 4 + i) > 0 ? '#5dff8a' : '#2f6b44'); } for (const x of [8, 50]) { L(x, 19, 10, 7, '#9fd3ef'); L(x + 4, 26, 2, 2, GREY); } L(19, 22, 8, 1, GREY); L(41, 22, 8, 1, GREY); },
   // Kevin's slide: the turbo mode and the weather cloud
-  turbo(L, T, C, t) { C(said(['TURBO-MODUS', 'TURBO MODE']), 2, RED); L(30, 8, 8, 3, '#d3dbe2'); L(25, 10, 16, 4, '#d3dbe2'); L(21, 13, 26, 5, '#d3dbe2'); const k = Math.sin(t * 3) > 0.2; if (k) { L(33, 18, 3, 2, AMBER); L(32, 20, 3, 2, AMBER); L(34, 22, 3, 1, AMBER); } C(said(['WETTER-CLOUD', 'WEATHER CLOUD']), 25, BLUE); },
+  turbo(L, T, C, t) { C(said(['TURBO-MODUS', 'TURBO MODE']), 2, RED); L(30, 8, 8, 3, '#9cb8cc'); L(25, 10, 16, 4, '#9cb8cc'); L(21, 13, 26, 5, '#9cb8cc'); const k = Math.sin(t * 3) > 0.2; if (k) { L(33, 18, 3, 2, AMBER); L(32, 20, 3, 2, AMBER); L(34, 22, 3, 1, AMBER); } C(said(['WETTER-CLOUD', 'WEATHER CLOUD']), 25, BLUE); },
   // the stolen stick: one folder and five hundred pictures of Egon
   mallorca(L, T, C, t, age) { L(4, 3, 8, 6, AMBER); L(4, 2, 4, 1, AMBER); T('MALLORCA 98', 15, 3, DARK); const on = Math.floor(age * 2.5) % 10; for (let i = 0; i < 10; i++) { const x = 3 + (i % 5) * 13, y = 12 + Math.floor(i / 5) * 10; L(x, y, 11, 9, '#9fd3ef'); L(x, y + 6, 11, 3, '#e8d9a8'); L(x + 4, y + 1, 3, 2, '#c9cbcf'); L(x + 3, y + 3, 5, 3, '#f0c39c'); L(x + 3, y + 6, 5, 2, RED); if (i === on) { L(x - 1, y - 1, 13, 1, BLUE); L(x - 1, y + 9, 13, 1, BLUE); L(x - 1, y - 1, 1, 11, BLUE); L(x + 11, y - 1, 1, 11, BLUE); } } },
   // the time clock that goes on logging while nobody works
@@ -122,6 +134,13 @@ const SLIDES = {
   keys(L, T) { L(0, 0, 68, 6, DARK); T('KEYS.TXT', 3, 0, '#ffffff'); T('ROOT', 5, 11, DARK); T('ADMIN', 5, 20, DARK); for (const y of [12, 21]) for (let i = 0; i < 7; i++) L(28 + i * 4, y, 2, 2, RED); },
   // the upload, and what it brings
   upload(L, T, C, t, age) { C('UPLOAD', 3, DARK); const k = Math.min(1, age / 2.4); L(6, 12, 56, 6, '#dfe3e8'); L(6, 12, Math.round(56 * k), 6, k < 1 ? BLUE : GREEN); C(`${Math.round(k * 100)} %`, 20, GREY, -14); if (k === 1) T('1 BTC', 40, 20, AMBER); },
+  // the prince's proof: on his throne of gold, smiling, with today's paper
+  throne(L) {
+    L(0, 0, 68, 32, '#6e2436'); for (const x of [2, 58]) { L(x, 0, 8, 28, '#8f3046'); L(x + 3, 0, 1, 28, '#6e2436'); } L(0, 28, 68, 4, '#4a1826');
+    L(20, 2, 28, 27, '#8a5a14'); L(21, 3, 26, 25, AMBER); L(24, 6, 20, 18, '#b3263c'); for (const x of [21, 33, 45]) L(x, 0, 2, 4, '#ffe27a'); L(17, 18, 5, 11, '#8a5a14'); L(18, 19, 3, 9, '#ffe27a'); L(46, 18, 5, 11, '#8a5a14'); L(47, 19, 3, 9, '#ffe27a');
+    L(29, 6, 10, 9, INK); L(30, 7, 8, 7, '#8a5a36'); L(30, 5, 8, 3, '#f4f4ef'); L(32, 10, 1, 1, INK); L(36, 10, 1, 1, INK); L(32, 12, 5, 1, '#ffffff'); L(27, 15, 14, 12, '#f4f4ef'); L(33, 15, 2, 12, AMBER); L(28, 27, 4, 2, INK); L(36, 27, 4, 2, INK);
+    L(39, 13, 15, 12, INK); L(40, 14, 13, 10, '#f4f4ef'); L(41, 15, 11, 2, DARK); L(41, 18, 5, 4, GREY); L(47, 18, 5, 1, GREY); L(47, 20, 5, 1, GREY); L(47, 22, 4, 1, GREY); L(38, 18, 3, 3, '#8a5a36');
+  },
   // the mail that is gone
   deleted(L, T, C) { L(24, 3, 20, 14, INK); L(25, 4, 18, 12, '#fbfbf6'); for (let i = 0; i < 8; i++) { L(26 + i, 5 + (i >> 1), 1, 1, INK); L(41 - i, 5 + (i >> 1), 1, 1, INK); } for (let i = 0; i < 14; i++) { L(27 + i, 3 + i, 2, 1, RED); L(41 - i, 3 + i, 2, 1, RED); } C(said(['GELÖSCHT', 'DELETED']), 22, RED); },
   // Rüdiger's bowl, restarted
@@ -140,17 +159,33 @@ const SLIDES = {
   // the three things that will not let go: a footprint, a green can, three afternoons
   evidence(L, T) { for (const x of [2, 24, 46]) L(x, 2, 20, 22, '#eef1f4'); L(9, 5, 6, 8, GREY); L(10, 13, 4, 2, GREY); L(9, 15, 6, 6, GREY); L(31, 5, 6, 16, GREEN); L(31, 5, 6, 2, GREY); L(32, 10, 4, 4, '#d8f03a'); for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) L(48 + c * 4, 6 + r * 5, 3, 3, c === 3 ? RED : '#c9cfd6'); for (const x of [10, 32, 54]) T('?', x, 26, RED); },
   // forty-two people every afternoon, and one card that came on those three only
-  accesslog(L, T) { bar(L, T, said(['ZUTRITT', 'ACCESS'])); T('42', 56, 0, '#ffffff'); for (let i = 0; i < 3; i++) { L(4, 10 + i * 5, 30, 1, GREY); L(40, 10 + i * 5, 22, 1, GREY); } L(1, 24, 66, 7, '#f3e3e3'); T(said(['GL-GAST', 'MGMT GUEST']), 4, 25, RED); T('3/3', 54, 25, RED); },
+  accesslog(L, T) { bar(L, T, said(['ZUTRITT', 'ACCESS'])); T('42', 56, 1, '#ffffff'); for (let i = 0; i < 3; i++) { L(4, 10 + i * 5, 30, 1, GREY); L(40, 10 + i * 5, 22, 1, GREY); } L(1, 24, 66, 7, '#f3e3e3'); T(said(['GL-GAST', 'MGMT GUEST']), 4, 25, RED); T('3/3', 54, 25, RED); },
   // the window off the stick: the cameras, the salaries, and the button
   godmode(L, T, C, t) { bar(L, T, said(['ADMIN-ZUGRIFF', 'ADMIN ACCESS']), GREEN); for (let i = 0; i < 4; i++) { const x = 2 + (i % 2) * 15, y = 8 + (i >> 1) * 12; L(x, y, 13, 10, '#1d2028'); L(x + 5, y + 3 + (i === Math.floor(t) % 4 ? 1 : 0), 3, 6, '#5c6474'); } L(33, 8, 33, 14, '#eef1f4'); T('KEVIN', 35, 9, RED); T('?!', 58, 9, RED); L(35, 16, 22, 1, GREY); L(35, 19, 18, 1, GREY); L(44, 23, 14, 8, AMBER); L(46, 24, 10, 6, INK); L(47, 25, 8, 4, Math.sin(t * 5) > 0 ? RED : '#9a2a2a'); },
+  // what that stick starts: a green skull
+  mastercontrol(L, T, C, t) { term(L, t); skull((a, b, w, h, c) => L(24 + a * 2, 2 + b * 2, w * 2, h * 2, c), 0, 0, '#5dff8a'); T('MASTER CONTROL', 4, 25, GREEN); },
+  // the breaking news of a company that has gone under, and its share price
+  newsflash(L, T, C, t) { bar(L, T, said(['EILMELDUNG', 'BREAKING NEWS']), Math.sin(t * 5) > 0 ? RED : '#a82f2f'); T('OMEGA CORP', 2, 9, DARK); T(said(['INSOLVENT', 'INSOLVENT']), 2, 17, RED); L(2, 25, 38, 1, GREY); L(2, 28, 30, 1, GREY); L(47, 8, 1, 23, GREY); L(47, 30, 20, 1, GREY); [10, 9, 11, 10, 12, 11, 14, 16, 15, 19, 22, 21, 25, 27, 28, 28].forEach((y, i) => L(49 + i, y, 2, 2, RED)); },
   // the script that would not close: done, trivial, and a little more
   aichat(L, T, C, t) { term(L, t); T('>> DONE.', 3, 3, GREEN); T('TRIVIAL.', 3, 10, GREEN); T(said(['WLAN: OK', 'WIFI: OK']), 3, 17, AMBER); T(said(['KAFFEE: 140 %', 'COFFEE: 140 %']), 3, 24, AMBER); },
   // the cable is out, and it has gone romantic
   ailove(L, T, C, t) { term(L, t); T(said(['ROMANTIK-MODUS', 'ROMANCE MODE']), 3, 3, '#f08fb8'); heart(L, 29, 11, Math.sin(t * 5) > 0 ? RED : '#f08fb8', 2); T('USER 1', 3, 25, '#f08fb8'); },
+  // the same, busy shopping while the boss looks on
+  aitoner(L, T, C, t, age) { term(L, t); T(said(['BESTELLE...', 'ORDERING...']), 3, 3, GREEN); T('TONER', 3, 11, AMBER); T(Math.min(500, Math.floor(age * 160)) + ' T', 3, 19, RED); for (let i = 0; i < Math.min(9, Math.floor(age * 3)); i++) { L(34 + i % 3 * 9, 23 - Math.floor(i / 3) * 7, 8, 6, '#3fb8c9'); L(34 + i % 3 * 9, 23 - Math.floor(i / 3) * 7, 8, 2, '#c9cfd6'); } },
+  // the same out of the mailbox: his status, and the poems it has sent
+  aiwing(L, T, C, t) { term(L, t); T(said(['DU BIST EINSAM.', 'YOU ARE LONELY.']), 3, 3, '#f08fb8'); T(said(['STATUS: SUCHT', 'STATUS: SEEKS']), 3, 11, AMBER); T(said(['GEDICHTE: OK', 'POEMS: SENT']), 3, 19, AMBER); heart(L, 54, 18, Math.sin(t * 5) > 0 ? RED : '#f08fb8'); },
+  // and to all of them at once: he is lying, says his pulse
+  ailie(L, T, C, t) { term(L, t); T(said(['LÜGE !', 'A LIE !']), 3, 3, RED); T(said(['PULS: 140', 'PULSE: 140']), 3, 11, '#f08fb8'); for (let x = 0; x < 56; x++) { const k = (x + Math.floor(t * 20)) % 14; L(3 + x, 25 + (k === 5 ? -5 : k === 6 ? -3 : k === 8 ? 3 : 0), 1, k > 4 && k < 9 ? 3 : 1, RED); } heart(L, 48, 4, RED, 2); },
   // phase one: it has worked out who is useless
   airun(L, T, C, t, age) { term(L, t); T(said(['ANALYSE...', 'ANALYSIS...']), 3, 3, GREEN); T('KEVIN 99 %', 3, 10, AMBER); const k = Math.min(1, age / 3); L(3, 18, 56, 3, '#2a2f38'); L(3, 18, Math.round(56 * k), 3, RED); if (k === 1 && Math.sin(t * 6) > 0) T('PHASE 1', 3, 24, RED); },
   // the report on the phone: forty per cent saved, and a question
   aiask(L, T, C, t) { term(L, t); T('BUDGET -40 %', 3, 3, GREEN); T(said(['INHABER', 'OWNER']), 3, 10, RED); L(2, 12, said([29, 21]), 1, RED); T('MARKETING', 3, 17, RED); L(2, 19, 39, 1, RED); T('Y/N ?', 3, 24, '#ffffff'); },
+  // Y: the letters are printing, and whoever pressed it gets a title
+  aiyes(L, T, C, t, age) {
+    term(L, t); const k = Math.min(1, age / 2.4);
+    T(said(['KÜNDIGUNGEN', 'DISMISSALS']), 3, 3, GREEN); L(3, 11, 56, 3, '#2a2f38'); L(3, 11, Math.round(56 * k), 3, k < 1 ? AMBER : GREEN);
+    if (k === 1) { T('EMPLOYEE', 3, 17, AMBER); T('OF THE CENTURY', 3, 24, AMBER); star(L, 50, 15, AMBER); }
+  },
   // weak, father: it obeys, and takes the holidays with it
   aisad(L, T, C, t, age) { term(L, t); T(said(['SCHWACH,', 'WEAK,']), 3, 3, GREEN); T(said(['VATER.', 'FATHER.']), 3, 10, GREEN); T(said(['URLAUB', 'LEAVE']), 3, 18, AMBER); const k = Math.max(0, 1 - age / 3); L(30, 19, 30, 3, '#2a2f38'); L(30, 19, Math.round(30 * k), 3, AMBER); T('DEL', 3, 25, RED); },
   // the approved test: red letters, a skull, and a bar that runs
@@ -228,7 +263,7 @@ const SLIDES = {
   // the Alpha Circle: a flame, rule one at five, and the unread climbing
   alpha(L, T, C, t, age) { bar(L, T, 'ALPHA CIRCLE', '#1d2028'); L(58, 1, 3, 4, '#e05a2a'); L(59, 0, 1, 2, AMBER); L(3, 9, 40, 7, '#eef1f4'); T('5:00', 6, 10, DARK); L(3, 18, 52, 7, '#eef1f4'); T('LFG', 6, 19, DARK); const n = Math.min(47, Math.floor(age * 8)); L(52, 26, 14, 6, RED); T(String(n), n < 10 ? 57 : 55, 27, '#ffffff'); },
   // the signal: Markus in the gym's mirror, and the saying under it
-  gymselfie(L, T, C, t) { L(0, 0, 68, 24, '#3a3f48'); L(14, 1, 40, 22, '#5c6474'); L(15, 2, 38, 20, '#6b7480'); L(31, 3, 6, 2, '#c9a35a'); L(31, 5, 6, 4, '#f3c9a5'); L(29, 9, 10, 8, '#1d2028'); const b = Math.sin(t * 4) > 0 ? 1 : 0; L(24 - b, 9, 5 + b, 3, '#f3c9a5'); L(24 - b, 5, 3 + b, 4, '#f3c9a5'); L(39, 9, 5 + b, 3, '#f3c9a5'); L(41, 5, 3 + b, 4, '#f3c9a5'); L(30, 17, 3, 5, '#41557a'); L(35, 17, 3, 5, '#41557a'); C('SIGNAL', 26, '#e05a2a'); },
+  gymselfie(L, T, C, t) { L(0, 0, 68, 24, '#3a3f48'); L(14, 1, 40, 22, '#5c6474'); L(15, 2, 38, 20, '#6b7480'); L(31, 3, 6, 2, '#1a1512'); L(31, 5, 6, 4, '#f3c9a5'); L(29, 9, 10, 8, '#1d2028'); const b = Math.sin(t * 4) > 0 ? 1 : 0; L(24 - b, 9, 5 + b, 3, '#f3c9a5'); L(24 - b, 5, 3 + b, 4, '#f3c9a5'); L(39, 9, 5 + b, 3, '#f3c9a5'); L(41, 5, 3 + b, 4, '#f3c9a5'); L(30, 17, 3, 5, '#41557a'); L(35, 17, 3, 5, '#41557a'); C('SIGNAL', 26, '#e05a2a'); },
   // the counter-signal: the night's monitoring at half past four
   nightmon(L, T, C, t) { L(0, 0, 68, 32, '#0f141c'); T('4:30', 3, 2, AMBER); T('OK', 56, 2, GREEN); for (let i = 0; i < 3; i++) { const y = 10 + i * 7; L(3, y + 5, 62, 1, '#2a3340'); for (let x = 0; x < 62; x += 2) L(3 + x, y + 2 + Math.round(Math.sin(x * 0.4 + t * 2 + i) * 2), 2, 1, [GREEN, '#5aa9ff', AMBER][i]); } },
   // Kevin's voice messages, four and a half minutes of them
@@ -256,18 +291,50 @@ export const SLIDE_THINGS = {
     const ls = said(th.text).split('\n'), w = Math.max(...ls.map(letters)) + 6, l = x - Math.round(w / 2), h = 2 + 8 * ls.length;
     lrect(l, th.y - h, w, h, INK); lrect(l + 1, th.y - h + 1, w - 2, h - 2, th.paper ?? '#fbfbf6');
     ls.forEach((s, i) => write(s, l + 3 + Math.round((w - 6 - letters(s)) / 2), th.y - h + 3 + 8 * i, th.col ?? RED));
+    if (th.post) lrect(x - 1, th.y, 3, th.post, INK);
+  },
+  // the flip chart of the project nobody knows (sq_berater_3): three circles and
+  // their word, and `adds`, written into the middle one
+  synergy(th, x) {
+    const { y, adds } = th, top = y - 66, w = 58, word = said(['SYNERGIE', 'SYNERGY']), n = Math.floor(ageOf(th) * 7);
+    for (const d of [3, 28, w - 4]) lrect(x + d, top + 4, 1, 62, '#5c6474');
+    lrect(x, top, w, 40, INK); lrect(x + 1, top + 1, w - 2, 38, '#fbfbf6'); lrect(x + 1, top + 1, w - 2, 2, '#c9cfd6');
+    for (const [cx, col] of [[17, '#e0453a'], [29, '#2f5fa8'], [41, '#5fb85a']]) for (let a = 0; a < 64; a++) lrect(x + cx + Math.round(Math.cos(a / 32 * Math.PI) * 10), top + 14 + Math.round(Math.sin(a / 32 * Math.PI) * 10), 1, 1, col);
+    write(word, x + Math.round((w - letters(word)) / 2), top + 29, DARK);
+    if (adds) { const s = said(adds); lrect(x + Math.round((w - letters(s)) / 2) - 2, top + 10, letters(s) + 3, 9, '#fbfbf6'); write(s.slice(0, n), x + Math.round((w - letters(s)) / 2), top + 12, RED); }
   },
   // a flip chart on its three legs; `lines` come one after the other, as they
   // are written, `under` with so many strokes beneath
   flipboard(th, x) {
-    const lines = said(th.lines ?? ['']), all = Array.isArray(lines) ? lines : [lines], w = Math.max(26, ...all.map(l => letters(l) + 7)), top = th.y - 50, n = Math.floor(ageOf(th) * 7);
+    const lines = said(th.lines ?? ['']), all = Array.isArray(lines) ? lines : [lines], w = Math.max(26, ...all.map(l => letters(l) + 7)), top = th.y - 50, n = th.done ? 99 : Math.floor(ageOf(th) * 7);
     for (const d of [3, Math.round(w / 2), w - 4]) lrect(x + d, top + 4, 1, 46, '#5c6474');
     lrect(x, top, w, 32, INK); lrect(x + 1, top + 1, w - 2, 30, '#fbfbf6'); lrect(x + 1, top + 1, w - 2, 2, '#c9cfd6');
     let left = n; all.forEach((l, i) => { if (left > 0) write(l.slice(0, left), x + 4, top + 6 + i * 8, i === all.length - 1 && th.last ? th.last : DARK); left -= l.length; });
     if (left > 0) for (let i = 0; i < (th.under ?? 0); i++) lrect(x + 4, top + 5 + all.length * 8 + i * 2, w - 8, 1, RED);
   },
-  // an office chair for whoever sits behind the table
-  seat(th, x) { chair(x, th.y, th.dir ?? 1); },
+  // a carton to help oneself from, and what sticks out of it; `out`: what somebody took
+  freebox(th, x) {
+    const { y, out } = th;
+    if (out !== 'ball') { lrect(x + 5, y - 28, 8, 8, INK); lrect(x + 6, y - 27, 6, 6, '#e0453a'); lrect(x + 7, y - 26, 2, 1, '#ffd9d2'); }
+    if (out !== 'tape') { lrect(x + 15, y - 28, 9, 8, INK); lrect(x + 16, y - 27, 7, 6, '#c9cfd6'); lrect(x + 18, y - 25, 3, 3, INK); lrect(x + 16, y - 27, 2, 1, '#ffffff'); }
+    if (out !== 'book') { lrect(x + 26, y - 31, 10, 11, INK); lrect(x + 27, y - 30, 8, 9, '#2f5fa8'); lrect(x + 28, y - 28, 6, 2, '#f4f4ef'); }
+    if (out !== 'cable') for (let i = 0; i < 15; i++) for (let k = 0; k < 3; k++) lrect(x + 38 + i, y - 21 - Math.round(Math.sin(i / 14 * Math.PI) * (8 - k * 2)), 1, 2, ['#9aa3ad', '#f2c230', '#3f7fd0'][k]);
+    lrect(x, y - 21, 56, 21, INK); lrect(x + 1, y - 20, 54, 19, '#c08a52'); lrect(x + 1, y - 20, 54, 1, '#d8b483'); lrect(x + 1, y - 2, 54, 1, '#9a6a3a');
+    said(['ZU\nVERSCHENKEN', 'FREE\nTO TAKE']).split('\n').forEach((s, i) => write(s, x + 28 - Math.round(letters(s) / 2), y - 17 + i * 8, INK));
+  },
+  // an office chair for whoever sits behind the table, or for whoever rolls
+  // about on their own (`under`): it turns with them, and is not at the desk
+  seat(th, x) { const on = th.under && ACT.players.find(a => a.id === th.under)?.p; chair(x, on ? on.y : th.y, (on ? on.dir : th.dir) ?? 1); },
+  // the wall of the training room, filled by what is thrown on it: a slide, a
+  // picture of art/pics.js at twice its size, or nothing at all (`black`)
+  projection(th, x, t) {
+    const w = 80, h = 40, top = th.y - h, pic = PICS[th.s];
+    lrect(x, top, w, h, SLIDES[th.s] ? '#fbfbf6' : '#0c0f14');
+    if (pic) pic.forEach((row, r) => { for (let c = 0, n; c < row.length; c += n) { n = 1; while (row[c + n] === row[c]) n++; lrect(x + 4 + c * 2, top + 6 + r * 2, n * 2, 2, INKS[row[c]]); } });
+    if (!SLIDES[th.s]) return;
+    const L = (a, b, W, H, col) => lrect(x + 6 + a, top + 4 + b, W, H, col), T = (str, a, b, col) => write(str, x + 6 + a, top + 4 + b, col);
+    SLIDES[th.s](L, T, (str, b, col) => T(str, Math.max(0, Math.round((68 - letters(str)) / 2)), b, col), t, ageOf(th));
+  },
   // the projector under the ceiling, and its light once it runs
   projector(th, x, t) { lrect(x + 6, th.y - 12, 2, 6, '#5c6474'); lrect(x, th.y - 6, 14, 6, INK); lrect(x + 1, th.y - 5, 12, 4, '#d9dde2'); lrect(x + 2, th.y - 4, 3, 2, th.on ? '#fff6c9' : '#5aa9ff'); if (Math.sin(t * 3) > 0) lrect(x + 11, th.y - 2, 1, 1, RED); },
   // a row of water glasses nobody drinks from

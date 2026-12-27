@@ -50,12 +50,13 @@ export const ambience = {
     ambienceWorks: null,
 
     /** Whether the house is to be heard now: the player looks around in the
-     *  pixel look, the effects are on and have a volume, the tab is in sight,
-     *  and no window or mail stands over the picture. */
+     *  pixel look and no window or mail stands over the picture, or the week's
+     *  film is at its worst moment and the band is silent (engine_film.js);
+     *  the effects are on and have a volume, and the tab is in sight. */
     ambienceWanted: function() {
         const s = this.state;
-        return !!(s.stageLive && s.stageWatching && s.audioEffects && s.audioVolume > 0
-            && !globalThis.document?.hidden && !s.isEmailOpen && !this.windowOverTerminal?.());
+        const heard = s.film ? s.film.shot === 'slow' : s.stageWatching && !s.isEmailOpen && !this.windowOverTerminal?.();
+        return !!(s.stageLive && heard && s.audioEffects && s.audioVolume > 0 && !globalThis.document?.hidden);
     },
 
     /** How loud the whole room sound is meant to be, 0 when not wanted. */
@@ -75,7 +76,7 @@ export const ambience = {
      * (the end of the day, the look switched off) is found by that timer.
      */
     syncAmbience: function() {
-        const s = this.state, watching = !!(s.stageLive && s.stageWatching);
+        const s = this.state, watching = !!(s.stageLive && (s.stageWatching || s.film?.shot === 'slow'));
         const duck = this.ambienceWanted() && !s.isPartyMode;
         if (duck !== this.ambienceDucked) { this.ambienceDucked = duck; this.duckMusic?.(duck, 'watching'); }
         if (watching && !this.ambienceTimer) this.ambienceTimer = setInterval(() => this.syncAmbience(), AMBIENCE_TICK_MS);

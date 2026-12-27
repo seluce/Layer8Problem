@@ -505,7 +505,7 @@ export const party = [
 	{
 		id: "party_finale_hero",
 		title: "FINALE: DER RETTER",
-		text: "23:00 Uhr. Du hast Kevin geholfen, den Streit am Buffet geschlichtet und trotz allem Wahnsinn einen kühlen Kopf bewahrt. Deine Werte sind absolut im grünen Bereich.\n\nFunken sprühen! Das Licht geht aus. Stille. Dann bricht pure Panik aus. Chantal kreischt. Jemand wirft ein Glas um. Als Einziger im Raum weißt du genau, wo der Haupt-Sicherungskasten ist.",
+		text: "23:00 Uhr. Der Abend ist längst entgleist, und du hast trotz allem Wahnsinn einen kühlen Kopf bewahrt. Deine Werte sind absolut im grünen Bereich.\n\nFunken sprühen! Das Licht geht aus. Stille. Dann bricht pure Panik aus. Chantal kreischt. Jemand wirft ein Glas um. Als Einziger im Raum weißt du genau, wo der Haupt-Sicherungskasten ist.",
 		opts: [
 			{ 
 				t: "Die Sicherung blind überbrücken", 
@@ -516,7 +516,7 @@ export const party = [
 	{
 		id: "party_finale_gossip",
 		title: "FINALE: DER GOSSIP-KÖNIG",
-		text: "23:00 Uhr. Du warst den ganzen Abend in der Lounge und an der Bar. Du hast mit Gabi gelästert, Drinks abgestaubt und das Treiben beobachtet. Du fühlst dich extrem locker und bist voller schmutziger Geheimnisse.\n\nDas Licht fällt aus. Der DJ flucht laut. Im Dunkeln hörst du, wie zwei Leute direkt neben dir leise tuscheln. Es sind der Chef und Frau Elster! Sie besprechen offensichtlich die geplanten Kündigungen für nächstes Jahr.",
+		text: "23:00 Uhr. Du hast dich durch den Abend treiben lassen, den anderen zugesehen und überall ein bisschen mitgehört. Du fühlst dich extrem locker und bist voller schmutziger Geheimnisse.\n\nDas Licht fällt aus. Der DJ flucht laut. Im Dunkeln hörst du, wie zwei Leute direkt neben dir leise tuscheln. Es sind der Chef und Frau Elster! Sie besprechen offensichtlich die geplanten Kündigungen für nächstes Jahr.",
 		opts: [
 			{ 
 				t: "Die VIP-Ecke kapern", 

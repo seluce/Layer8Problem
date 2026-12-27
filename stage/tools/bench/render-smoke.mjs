@@ -19,6 +19,7 @@ const { TRACE_DRAWING } = await import('../../src/render/traces.js');
 const { render, setCam, view, itGuests, cabinOpen, pip, inPicture, handsetUp, SCREENS, INSET, mid } = await import('../../src/render/live.js');
 const { WALKERS, walkersOn } = await import('../../src/sim/walkons.js');
 const { PAL, HAIR, TORSO } = await import('../../src/art/sprites.js');
+const { dressVoices } = await import('../../src/art/voices.js');
 const { VIEWS, updateView, director, twoShot } = await import('../../src/render/camera.js');
 const { stepScene, SCENE } = await import('../../src/sim/scene.js');
 const { STAGE_LUNCH } = await import('../../src/staging/lunch.js');
@@ -68,7 +69,9 @@ for (let k = 0; k < 66; k++) {
 // the coffee pool, every scene of it: the IT floor draws whoever a scene
 // brings up from the house or on from outside, and their faces
 const COFFEE = Object.entries(STAGING.coffee);
-// everybody brought on has a figure of his own, or one he borrows
+// everybody brought on has a figure of his own, or one he borrows; the boss's
+// son has his among the callers, which the game puts on at its start
+dressVoices();
 must(Object.values(WALKERS).every(w => PAL[w.id] && HAIR[w.id] && TORSO[w.id]), 'a walk-on without a figure: ' + Object.values(WALKERS).filter(w => !(PAL[w.id] && HAIR[w.id] && TORSO[w.id])).map(w => w.walkOn));
 must(COFFEE.length === 219, `${COFFEE.length} coffee scenes`);
 let coffeeFrames = 0;
@@ -289,7 +292,7 @@ let callFrames = 0, insets = 0, twoShots = 0, clockT = 5000;
       must(images === (both ? 1 : 2), `${id}: ${images} pictures laid into the frame`);
     } else must(pip.a === 0 && images === 1, `${id}: a corner with nobody on the line (${pip.a}, ${images})`);
     // on the other floors the caller's own desk has its handset off, and no other
-    const c = elsewhere(l.caller)[0], theirs = c && !c.at && !OWN_PHONE.has(c.id) && HOUSE[c.id]?.state === 'scene' ? deskOf(c.id) : null;
+    const c = elsewhere(l.caller)[0], theirs = c && (!c.at || c.at === SEAT_OF[c.id]) && !OWN_PHONE.has(c.id) && HOUSE[c.id]?.state === 'scene' ? deskOf(c.id) : null;
     must(JSON.stringify(liftedDesks()) === JSON.stringify(theirs ? [theirs] : []), `${id}: handsets off their sets at ${liftedDesks()}, the caller's desk is ${theirs}`);
     if (theirs) lifted++;
     const medium = SCENE.medium, atDesk = !l.at || l.at === 'muellerSeat';

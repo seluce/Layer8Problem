@@ -76,7 +76,7 @@
         }
 
         if (slot.isConsumable) engine.askUseItem(slot.id);
-        else engine.openInventory();
+        else engine.openInventory(slot.id);
     }
     // Keyboard support for the slots. They stay containers rather than
     // buttons because they hold tooltip boxes and overlays - flow content,

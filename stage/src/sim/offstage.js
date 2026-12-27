@@ -41,6 +41,11 @@ export const HOME = {
 };
 // who stands at their place rather than sits
 export const STANDS = new Set(['koch', 'torben']);
+// Which way somebody looks at their own place: whoever sits, to the right, where
+// the desk is; the boss's stands left of his chair. The cook has the counter's
+// shelves to the left, Torben his desk to the right.
+const SEAT_DIR = { ceoSeat: -1 }, STAND_DIR = { koch: -1, torben: 1 };
+export const homeDir = id => SEAT_DIR[HOME[id]] ?? STAND_DIR[id] ?? 1;
 // little walks from the place and back, on the home floor or one they visit
 export const ERRANDS = {
   gabi: ['waiting', 'entrance', 'menuBoard'], egon: ['workbench', 'fuseBox', 'archiveShelves', 'racks'], elster: ['files', 'files', 'meetingScreen'],
@@ -74,7 +79,7 @@ export const housePeople = () => Object.values(HOUSE);
 // `guest`: the stop it stands at is for a guest (a walk-on on a round). The
 // IT floor draws its own lift from the simulation's state, which a guest
 // never touches, so its doors open for a guest by this (render/live.js).
-export const CAB = { pos: FLOORS.indexOf('eg'), to: null, open: 0, want: 0, queue: [], riders: [], dwell: 0, guest: false };
+export const CAB = { pos: FLOORS.indexOf('eg'), to: null, open: 0, want: 0, queue: [], riders: [], dwell: 0, guest: false, own: false };
 export const STAIR_DOORS = Object.fromEntries(FLOORS.map(f => [f, 0]));
 export const HOIST_CAGE = { pos: FLOORS.indexOf('eg'), to: null, riders: [], stuck: false };
 export const FI = f => FLOORS.indexOf(f);
@@ -99,7 +104,10 @@ export function stepCab(dt) {
     const d = CAB.to - CAB.pos, s = dt / 0.9;
     if (Math.abs(d) <= s) {
       CAB.pos = CAB.to; CAB.to = null; CAB.want = 1; CAB.dwell = 1.4;
-      CAB.guest = [...CAB.queue.map(q => [q.from, q.p]), ...CAB.riders.map(r => [r.to, r.p])].some(([f, p]) => FI(f) === CAB.pos && !!p.walkOn);
+      const met = [...CAB.queue.map(q => [q.from, q.p]), ...CAB.riders.map(r => [r.to, r.p])].filter(([f]) => FI(f) === CAB.pos).map(([, p]) => p);
+      CAB.guest = met.some(p => !!p.walkOn);
+      // and one of the house on an errand; whoever goes up to be the simulation's comes in its own lift
+      CAB.own = met.some(p => !p.walkOn && !p.plan.some(st => st[0] === 'hide' && st[1] === 'up'));
     }
     else CAB.pos += Math.sign(d) * s;
   }
@@ -114,7 +122,9 @@ export function cabAtDoors() {
   // errand of their own: an extra on the way to the coffee lost the rest of
   // its plan here and stood invisible by the lift until lunch
   for (const r of CAB.riders.filter(r => r.to === here && here === 'og2' && !r.p.walkOn && r.p.plan.some(st => st[0] === 'hide' && st[1] === 'up'))) { CAB.riders.splice(CAB.riders.indexOf(r), 1); r.p.inCab = false; r.p.floor = 'og2'; r.p.state = 'free'; r.p.plan = r.p.plan.filter(st => st[0] === 'hide'); }
-  for (const r of CAB.riders.filter(r => r.to === here)) { const p = r.p; CAB.riders.splice(CAB.riders.indexOf(r), 1); Object.assign(p, { floor: here, x: LIFT_A, y: 106, visible: true, inCab: false, state: 'free', wait: 0, sit: false }); p.path = [{ x: LIFT_A + 4, y: 120 }]; }
+  // (side by side, or two of them were one figure with four arms)
+  let out = 0;
+  for (const r of CAB.riders.filter(r => r.to === here)) { const p = r.p, side = [0, -13, 11][out++ % 3]; CAB.riders.splice(CAB.riders.indexOf(r), 1); Object.assign(p, { floor: here, x: LIFT_A + side * 0.7, y: 106, visible: true, inCab: false, state: 'free', wait: 0, sit: false }); p.path = [{ x: LIFT_A + 4 + side, y: 120 }]; }
   // nobody gets in who is about on a floor again: the boss, let go by a
   // scene while he stood in the queue, walked to his desk, sat down, and was
   // taken into the cabin from his chair when the doors opened on his floor
@@ -164,10 +174,15 @@ export function planTo(p, place) {
   steps.push(['walk', t.x, t.y]);
   return steps;
 }
-export function sitAt(p, place) { const steps = planTo(p, place); steps.push(STANDS.has(p.id) ? ['stand'] : ['sit', 1]); return steps; }
+export function sitAt(p, place) { const steps = planTo(p, place); steps.push(STANDS.has(p.id) ? ['stand'] : ['sit', SEAT_DIR[place] ?? 1]); return steps; }
 
 // what the simulation is about to ask of a person: the next scheduled minute
-export function nextCall(id) { const s = SCHED.find(s => s.c.id === id); return s && s.i < s.list.length ? s.list[s.i][0] : Infinity; }
+export function nextCall(id) {
+  const s = SCHED.find(s => s.c.id === id);
+  // (and in the game what the week's lines are about to ask, week/week.js
+  // nextSummons: the recorded days have those people vanish from their chairs)
+  return Math.min(s?.list.find(([at], i) => i >= s.i && !hooks.noCall?.(id, at))?.[0] ?? Infinity, hooks.nextSummons?.(id) ?? Infinity);
+}
 
 // ---------- one person, one tick ----------
 // states: out (not in the building), free (somewhere in the house, following
@@ -204,6 +219,16 @@ export function seatTaken(s, but = null) {
   }
   return false;
 }
+/** A free chair for a guest, the nearest to the x their round names, booked
+ *  for so many minutes; null with every chair taken (sim/guests.js). */
+export function takeChair(g, x, minutes) {
+  const i = CANTEEN_SEATS.map((s, k) => k).filter(k => { const b = BOOKED.get(k); return (!b || b.id === g.id || env.time >= b.till) && !seatTaken(CANTEEN_SEATS[k], g); })
+    .sort((a, b) => Math.abs(CANTEEN_SEATS[a][0] - x) - Math.abs(CANTEEN_SEATS[b][0] - x))[0];
+  if (i === undefined) return null;
+  BOOKED.set(i, { id: g.id, till: env.time + minutes + 10 });
+  return i;
+}
+export const freeChair = (g, i) => { if (BOOKED.get(i)?.id === g.id) BOOKED.delete(i); };
 const seatFree = (i, id) => { const b = BOOKED.get(i); return (!b || b.id === id || env.time >= b.till) && !seatTaken(CANTEEN_SEATS[i], HOUSE[id]); };
 /** A meal (or, `eats` false, a coffee) of so many minutes on a free chair of
  *  the canteen, the dish from the counter first. With every chair taken the
@@ -224,7 +249,7 @@ export function mealAt(p, minutes, eats = true) {
   if (i === null) {
     if (!HOME[p.id]) return [...planTo(from, 'menuBoard'), ['hands', 'drink', food], ['wait', 1], ['hands', 'idle', food], ['wait', minutes / 2], ['hands', 'drink', food], ['wait', 1], ['hands', 'idle', null]];
     const stands = STANDS.has(p.id);
-    return [...steps, ...planTo(from, HOME[p.id]), ['pose', 'idle', food, stands ? -1 : 1, !stands], ...bites(food, minutes), ...(stands ? [['stand']] : [['sit', 1]])];
+    return [...steps, ...planTo(from, HOME[p.id]), ['pose', 'idle', food, homeDir(p.id), !stands], ...bites(food, minutes), ...(stands ? [['stand']] : [['sit', homeDir(p.id)]])];
   }
   const [x, y, dir] = CANTEEN_SEATS[i];
   BOOKED.set(i, { id: p.id, till: env.time + minutes + 30 });
@@ -250,10 +275,13 @@ export function think(p, dt) {
   // let out upstairs and sat down at his desk's x, on the wrong floor.
   // Whoever already rides stays in the cabin: Müller's arrival hands him to
   // the IT floor as he gets in, and the camera rides up with him (inCab)
-  if (c && !c.off && c.visible) { outOfQueue(p); Object.assign(p, { visible: false, state: 'og2', plan: [], path: [], wait: 0 }); return; }
+  // (and so it has whoever a scene there hides: Müller, whom an answer plays
+  // on another floor, came out of the lift downstairs a second time)
+  if (c && ((!c.off && c.visible) || hooks.sceneHides?.(p.id))) { outOfQueue(p); Object.assign(p, { visible: false, state: 'og2', plan: [], path: [], wait: 0 }); return; }
   if (p.state === 'gone' || p.state === 'lift' || p.state === 'stairs' || p.state === 'scene' || p.state === 'gala' || p.state === 'galaBack') return;
-  if (p.state === 'og2' || (p.state === 'up' && t - p.upSince > 25)) {
-    // off the IT floor again, or never called after all: out of its lift or its
+  if (p.state === 'og2' || (p.state === 'up' && (t - p.upSince > 25 || hooks.upForNothing?.(p)))) {
+    // off the IT floor again, or never called after all (which the game knows
+    // as soon as the call has passed, sim/everyday.js): out of its lift or its
     // stairwell. A trip of the game's lives (sim/lives.js tripOf) takes them
     // where it goes instead of home
     const trip = p.state === 'og2' && !leaving(p) ? hooks.tripOf?.(p) ?? null : null;
@@ -301,7 +329,7 @@ export function nextHouseStep(p) {
   if (k === 'walk') walkTo(p, a + (houseRng() - 0.5) * 4, b);
   else if (k === 'ride') ride(p, a);
   else if (k === 'sit') { p.sit = true; p.dir = a || 1; p.pose = 'type'; }
-  else if (k === 'stand') { p.sit = false; p.pose = 'idle'; p.dir = -1; }
+  else if (k === 'stand') { p.sit = false; p.pose = 'idle'; p.dir = homeDir(p.id); }
   else if (k === 'wait') p.wait = a;
   else if (k === 'emote') { p.emote = a; p.emoteT = 2; p.emoteAge = 0; if (p.emoteReal) p.emoteReal = false; }
   else if (k === 'hide') { p.visible = false; p.state = a; p.upSince = env.time; }
@@ -314,13 +342,15 @@ export function nextHouseStep(p) {
   else if (k === 'pose') { const [, , inHand, dir, sit] = st; p.pose = a; p.prop = inHand ?? null; if (dir) p.dir = dir; p.sit = !!sit; }
 }
 
+function bubbleRuns(p, dt) { if (p.emoteT > 0 && !p.emoteReal) { p.emoteT -= dt; p.emoteAge += dt; if (p.emoteT <= 0) p.emote = null; } }
 export function stepHousePerson(p, dt) {
   if (p.state === 'stairs') {
     p.stairT -= dt;
     if (p.stairT <= 0) { STAIR_DOORS[p.stairTo] = 1.2; Object.assign(p, { floor: p.stairTo, x: STAIRWELL, y: 116, visible: true, state: 'free' }); p.path = [{ x: STAIRWELL - 6, y: 122 }]; if (p.stairTo === 'og2' && p.plan[0]?.[0] === 'hide') p.plan = [['hide', p.plan[0][1]]]; }
     return;
   }
-  if (p.state === 'lift') return;
+  // waiting for the cabin nothing new begins, but a blink and a bubble end
+  if (p.state === 'lift') { if (p.blink > 0) p.blink -= dt; bubbleRuns(p, dt); return; }
   if (p.path.length) {
     if (!p.path[0].way) onWay(p, p.floor);
     const q = p.path[0], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy), s = p.speed * dt * (p.pace && !p.act ? p.pace : 1);
@@ -332,7 +362,7 @@ export function stepHousePerson(p, dt) {
   } else { p.walkT = 0; endStride(p); }
   if (p.wait > 0) p.wait -= dt;
   p.blinkAt -= dt; if (p.blinkAt <= 0) { p.blink = 0.12; p.blinkAt = 2.5 + houseRng() * 3.5; } if (p.blink > 0) p.blink -= dt;
-  if (p.emoteT > 0 && !p.emoteReal) { p.emoteT -= dt; p.emoteAge += dt; if (p.emoteT <= 0) p.emote = null; }
+  bubbleRuns(p, dt);
   if (p.state === 'free' && !p.path.length && p.wait <= 0 && p.plan.length) nextHouseStep(p);
 }
 
@@ -353,6 +383,6 @@ export function resetHouse() {
   AWAY.clear(); BOOKED.clear();
   Object.assign(HOIST_CAGE, { pos: FI('eg'), to: null, riders: [], stuck: false });
   for (const id of Object.keys(HOUSE)) HOUSE[id] = housePerson(id);
-  Object.assign(CAB, { pos: FI('eg'), to: null, open: 0, want: 0, queue: [], riders: [], dwell: 0, guest: false });
+  Object.assign(CAB, { pos: FI('eg'), to: null, open: 0, want: 0, queue: [], riders: [], dwell: 0, guest: false, own: false });
   for (const f of FLOORS) STAIR_DOORS[f] = 0;
 }

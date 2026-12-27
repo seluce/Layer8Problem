@@ -194,7 +194,7 @@
         {/if}
 
         <div class="flex flex-wrap items-center gap-2">
-            <ResultPills m={outcome.m} tickets={outcome.tickets} l={outcome.l} a={outcome.a} b={outcome.b} />
+            <ResultPills m={outcome.m} tickets={outcome.tickets} l={outcome.l} a={outcome.a} b={outcome.b} moves={outcome.moves} />
         </div>
 
         <button type="button" data-continue {@attach focusOnShow}

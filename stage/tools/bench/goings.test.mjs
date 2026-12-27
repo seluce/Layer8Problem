@@ -27,6 +27,7 @@ const { PLACES } = await import('../../src/sim/places.js');
 const { SCENE } = await import('../../src/sim/scene.js');
 const { hooks } = await import('../../src/core/hooks.js');
 const G = await import('../../src/sim/goings.js');
+const { TODAY } = await import('../../src/sim/guests.js');
 const { armsFor, scriptedProp } = await import('../../src/art/figures.js');
 const { gameStage, mountStage, playStage, jumpStage, leapStage } = await import('../../src/embed.js');
 const { drawFloorLive } = await import('../../src/render/house.js');
@@ -131,6 +132,10 @@ check('he takes the putter, the ball rolls along the mat, and he sits down again
 });
 
 console.log('\nA visitor');
+check('the boss is not visited by his son while his son sits on the bench upstairs', () => {
+  assert.ok(until(120, () => G.visitHosts().includes('wichtig') && G.visitHosts().length > 1), 'the boss is never at his desk');
+  try { TODAY.junior = { tasks: [] }; assert.ok(!G.visitHosts().includes('wichtig') && G.visitHosts().length > 0, `${G.visitHosts()}`); } finally { delete TODAY.junior; }
+});
 morning();
 ask('visit');
 let atGabi = false, onBench = false, met = false, upstairs = false, host = null;

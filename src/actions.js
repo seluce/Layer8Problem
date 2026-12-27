@@ -58,9 +58,6 @@ const ACTIONS = {
     toggleLog:          () => engine.toggleLog(),
 
     // --- items ---------------------------------------------------------
-    confirmUseItem:     () => engine.confirmUseItem(),
-    confirmDiscardItem: () => engine.confirmDiscardItem(),
-    closeItemConfirm:   () => engine.closeItemConfirm(),
 
     // --- the day and the week ------------------------------------------
     chooseLook:         (arg) => engine.chooseLook(arg),

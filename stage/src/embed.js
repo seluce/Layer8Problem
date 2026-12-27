@@ -1,33 +1,33 @@
 import { hooks } from './core/hooks.js';
 import { lang, setLang, tx } from './core/text.js';
-import { WW } from './sim/world.js';
+import { WW, setSun } from './sim/world.js';
 import { FLOORS, LIFT_A, STAIRWELL, drawnRooms, floorOfY, isSet, roomAt, setAt, throughTheGate, worldY } from './sim/places.js';
 import { CH, DESKS, DIAL, W, chars, clock, env, parts } from './sim/state.js';
 import { POKE, emote } from './sim/life.js';
-import { CAB, FI, HOUSE, nextCall } from './sim/offstage.js';
-import { floorOfFigure } from './sim/reactions.js';
+import { CAB, FI, HOUSE } from './sim/offstage.js';
+import { ITEM_PROP, floorOfFigure } from './sim/reactions.js';
 import { WAYS } from './sim/ways.js';
 import { stepAside } from './sim/aside.js';
-import { EVERY, resetEveryday, stepEveryday } from './sim/everyday.js';
+import { callUp, mayComeUp, noCall, resetEveryday, stepEveryday, upForNothing } from './sim/everyday.js';
 import { endGoings, endGoingsOn, goingPeople, goingSeed, resetGoings, stepGoings, tickGoings } from './sim/goings.js';
 import { endNoticing, heardOnAir, noticeSeed, resetNoticing, tickNoticing } from './sim/noticing.js';
 import { berth, endBars, pileCups, resetBars } from './sim/bars.js';
-import { LIFE, bookOfLife, cupOf, doingOf, endLives, guestRound, lifeAppointment, lifeAtCounter, lifeDaytime, lifeDeed, lifeRefuses, lifeHolds, lifeKeeps, lifeSeed, lifeSkipsLunch, lifeVisits, lifeMorning, lifeRoutine, observe, petWants, resetLives, routineHeld, tickLives, tripOf } from './sim/lives.js';
+import { LIFE, bookOfLife, cupOf, doingOf, endLives, guestRound, lifeAppointment, lifeAtCounter, lifeDaytime, lifeDeed, lifeRefuses, keptAt, lifeHolds, lifeKeeps, lifeSeed, lifeSkipsLunch, lifeVisits, lifeMorning, lifeRoutine, observe, petWants, resetLives, routineHeld, tickLives, tripOf } from './sim/lives.js';
 import { MET, asks, hear, setCareer } from './sim/unlock.js';
 import { LIVES } from './lives/index.js';
 import { GUEST_LIVES } from './lives/guests.js';
 import { ARRIVAL, CLOCK_IN, COMES_AT, arrivalFloor, beginArrival, clockIn, resetArrival, settleArrival, stepArrival } from './sim/arrival.js';
-import { ACT, ACTS, actExtras, actPlays, actReplaces, actThings, answerAct, thingX, nodeAct, clearActs, openAct, stepActs } from './sim/acts.js';
+import { ACT, ACTS, actCast, actDark, actExtras, actPlays, actReplaces, actScripted, actSeats, actThings, answerAct, crossAct, finishHanding, handing, helpAct, thingX, nodeAct, clearActs, openAct, stepActs } from './sim/acts.js';
 import { actItems, actLights, dressActs } from './art/site.js';
 import { PROGRAMS_LIVE } from './art/screens.js';
 import { WC } from './art/rooms.js';
 import { WEATHER, beginWeather } from './sim/weather.js';
 import { DAY } from './week/calendar.js';
-import { KNOWN, knownFrom, learn } from './sim/known.js';
+import { KNOWN, hangNotes, knownFrom, learn } from './sim/known.js';
 import { SCENE } from './sim/scene.js';
 import { GALA } from './sim/gala.js';
 import { DETAIL, DETAILS, PACE, framed } from './core/frame.js';
-import { stepFrame } from './sim/loop.js';
+import { applyPhase, stepFrame } from './sim/loop.js';
 import { advance, endDay, event, idle, keepValues, mail, radio, startDay, values } from './stage.js';
 import { attach, cam, camT, cut, fade, frame, out, render, resize, setCam, toOut, view } from './render/live.js';
 import { DRUNK, hiccup, staggerX, swayPicture } from './render/drunk.js';
@@ -36,6 +36,11 @@ import { floorsIn } from './render/house.js';
 import { TRACE_DRAWING } from './render/traces.js';
 import { director, updateView } from './render/camera.js';
 import { goingItems } from './render/goings.js';
+import { golfItems } from './render/golfclub.js';
+import { golfCarOut } from './sim/golfclub.js';
+import { bossOut, chairTaken, golfsAlong, lasting, resetLasting, stepFavours } from './sim/favours.js';
+import { nextSummons } from './week/week.js';
+import { favourItems } from './render/favours.js';
 import { carNotThere, comingItems } from './render/coming.js';
 import { COMING, planComing } from './sim/coming.js';
 import { pokeItems, pokeLights, pokeThing, resetPokes, thingAt } from './render/pokes.js';
@@ -45,6 +50,8 @@ import { SHEETS } from './art/sprites.js';
 import { earsOf, peopleOn } from './render/ears.js';
 import { ITEMS, endItems, itemSeed, resetItems, tickItems, tieFor, useItem } from './sim/items.js';
 import { itemItems } from './render/items.js';
+import { FILM, beginFilm, filmEdges, filmHides, filmPace, filmPicture, filmPush, filmRuns, filmStep, filmStill, resetFilm } from './film.js';
+export { rollFilm, skipFilm, stagePlays } from './film.js';
 
 // The stage inside the game. The game loads this module and nothing else of
 // the stage (src/engine/engine_stage.js in the repository): what main.js does
@@ -79,6 +86,7 @@ let stageCanvas = null, stageRunning = false, stageLast = 0, stageFrameId = 0, s
 let stageLeap = null;                 // { minutes, close } waiting for the dark
 let stageRatio = 1;                   // canvas pixels per CSS pixel
 const stageCover = { top: 0, right: 0, bottom: 0, left: 0 };
+let stageTold = {};                   // the game's last values(), for the days its film begins anew
 let stageViewer = null, stageSeen = '';
 
 // An event or the end of the day arriving while the picture is still going
@@ -87,12 +95,16 @@ const landed = f => (...args) => { stageLand(); return f(...args); };
 // The tree by the lift and the garland are December's, and the IT office's
 // calendar shows the month. After startDay, which puts the world back as a
 // fresh page has it; without a month it stays what the recorded days have.
-function setMonth(month) { if (month) { env.month = month; env.deco = month === 12; } }
+function setMonth(month) { if (month) { env.month = month; env.deco = month === 12; } setSun(month); applyPhase(); }
 export const gameStage = {
-  startDay: landed((...a) => { DRUNK.v = 0; endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); }; resetArrival(); resetPokes(); resetMoves(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); setMonth(a[0]?.month); planComing(DAY, a[0]?.mood ?? null); const seed = resetEveryday(); resetItems(itemSeed(seed)); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: lifeDaytime, lifeRefuses, cupOf, guestRound, petWants, routineFor: lifeRoutine, routineHeld, skipsLunch: lifeSkipsLunch, atCounter: lifeAtCounter, lifeHolds, lifeKeeps, appointment: lifeAppointment, tripOf, outOfOrder: true }); lifeMorning(); stageWatching = null; stageGoHome(); }),
+  startDay: landed((...a) => { DRUNK.v = 0; stageItemShot = false; if (!FILM.on) resetFilm(); endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); hangNotes(dt); stepFavours(); }; resetArrival(); resetPokes(); resetMoves(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); setMonth(a[0]?.month); planComing(DAY, a[0]?.mood ?? null); const seed = resetEveryday(); resetItems(itemSeed(seed)); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetLasting(); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: lifeDaytime, lifeRefuses, cupOf, guestRound, petWants, routineFor: lifeRoutine, routineHeld: c => routineHeld(c) || golfsAlong(c), nextSummons, callUp, mayComeUp, skipsLunch: lifeSkipsLunch, atCounter: lifeAtCounter, noCall, upForNothing, keptAt, lifeHolds, lifeKeeps, appointment: lifeAppointment, tripOf, outOfOrder: true }); lifeMorning(); stageWatching = null; stageGoHome(); }),
   event: landed((step, id, info = {}) => {
-    if (step === 'open') { stageWatching = null; settleArrival(stepFrame); stageComing = null; director.home = null; endItems(); stageItemShot = false; tieFor(id, info.char); }
+    // Egon hands over what the answer asks for first; whoever goes on sooner still gave it
+    if (step === 'open' || step === 'close') finishHanding(); else if (handing(() => gameStage.event(step, id, info))) return;
+    // the leap's minutes are played (landed): its dark no longer refuses the scene's cut
+    if (step === 'open') { fade.keep = false; stageWatching = null; settleArrival(stepFrame); stageComing = null; director.home = null; endItems(); stageItemShot = false; tieFor(id, info.char); }
     if (step === 'open' || step === 'close') clearActs();
+    if (step !== 'node') hangNotes();
     if (step === 'open') { learn(id); MET.add(id); } else if (step === 'answer') learn(id, info.result ?? info.index);
     event(step, id, info);
     // and from here on it is played (sim/acts.js)
@@ -102,8 +114,13 @@ export const gameStage = {
     // what goes on in the house gives way wherever the scene and its script look
     if (step !== 'close') for (const f of stageSceneFloors()) endGoingsOn(f);
   }),
-  endDay: landed(() => { stageWatching = null; director.home = null; director.hold = 0; resetItems(); stageItemShot = false; resetPokes(); endGoings(); endNoticing(); endLives(); endBars(); endDay(); }),
-  values: v => { if (Number.isFinite(v?.time)) DIAL.minute = v.time; if (Array.isArray(v?.items)) ITEMS.carry = new Set(v.items); values(v); },
+  // a colleague who comes into the scene that is open: Egon with what a locked
+  // answer asks for, Frau Elster to cancel what one did (sim/acts.js)
+  help: landed((who, { item, ...how } = {}) => helpAct(who, { ...how, prop: ITEM_PROP[item] })),
+  // and one who does not like it
+  cross: landed(id => crossAct(id)),
+  endDay: landed(() => { finishHanding(); hangNotes(); stageWatching = null; director.home = null; director.hold = 0; resetItems(); stageItemShot = false; resetPokes(); endGoings(); endNoticing(); endLives(); endBars(); endDay(); }),
+  values: v => { if (!FILM.on) stageTold = v ?? {}; if (Number.isFinite(v?.time)) DIAL.minute = v.time; if (Array.isArray(v?.items)) ITEMS.carry = new Set(v.items); values(v); },
   // an item of the backpack used: Müller uses it in the picture (sim/items.js)
   item: id => useItem(id),
   mail, radio, idle
@@ -122,12 +139,12 @@ function stageSceneFloors() {
 export function mountStage(canvas) {
   if (stageCanvas === canvas) return;
   Object.assign(hooks, TRACE_DRAWING);
-  WC.on = WAYS.wc = ACTS.on = PROGRAMS_LIVE.on = LIVED.on = MOODS.on = SHEETS.kept = true;
+  WC.on = WAYS.wc = WAYS.front = ACTS.on = PROGRAMS_LIVE.on = LIVED.on = MOODS.on = SHEETS.kept = true;
   GLOSS.on = DETAIL.gloss;
   throughTheGate();
   KNOWN.all = false;
   dressActs();
-  Object.assign(hooks, { actItems, actLights, actExtras, actPlays, actReplaces, actThings, goingItems, comingItems, carNotThere, pokeItems, pokeLights, itemItems, itemCam: stageItemCam, itemSound: name => stageSounder?.(name), drunkX: staggerX, drunkChar: hiccup, drunkPicture: (ox, o, t) => stageCalm?.matches || swayPicture(ox, o, t), sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain() });
+  Object.assign(hooks, { actItems, actLights, actCast, actDark, actExtras, actPlays, actReplaces, actScripted, actSeats, actThings, goingItems, golfItems, golfCarOut, filmPicture, filmStill, comingItems, carNotThere, favourItems, lasting, bossOut, chairTaken, pokeItems, pokeLights, itemItems, itemCam: stageItemCam, itemSound: name => stageSounder?.(name), drunkX: staggerX, drunkChar: hiccup, drunkPicture: (ox, o, t) => stageCalm?.matches || swayPicture(ox, o, t), sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain(), sceneHome: () => director.on && director.at && { floor: SCENE.floor ?? 'og2', x: director.at[0], z: director.at[2] } });
   frame.on = true;
   attach(canvas);
   stageCanvas = canvas;
@@ -179,19 +196,24 @@ function stageFrameOf(now) {
   if (stageWatching) stageWatchStep(dt);
   else if (stageComing !== null) stageRideIn(dt);
   else if (stageFront !== null) stageFrontStep(dt);
-  stepFrame(dt);
-  if (!stageLeap) { tickGoings(dt); tickNoticing(dt); tickLives(dt); pileCups(); }
+  filmStep();
+  // the film's slow motion, and its stills
+  const own = dt * filmPace();
+  if (own) stepFrame(own);
+  if (own && !stageLeap) { tickGoings(own); tickNoticing(own); tickLives(own); pileCups(); }
+  filmHides();
   tickItems(dt, stageItemFree());
   if (stageWatching) stageObserve();
   keepValues();
-  stepAside(dt, stageCrowd(), fade.v > 0.6);
+  stepAside(own, stageCrowd(), fade.v > 0.6);
   updateView(dt);
   if (fade.v > 0.6) stageTakeEdges();
   else { const k = 1 - Math.exp(-7 * dt); for (const e of Object.keys(stageCover)) { const to = stageCover[e] * stageRatio; frame[e] += (to - frame[e]) * k; if (Math.abs(to - frame[e]) < 0.5) frame[e] = to; } }
-  const jolt = stageJolt();
-  cam.y += jolt;
+  filmEdges();
+  const jolt = stageJolt(), push = filmPush();
+  cam.y += jolt; cam.z *= push;
   render(clock);
-  cam.y -= jolt;
+  cam.y -= jolt; cam.z /= push;
   stageRests = !stageTravels();
   stageTell();
 }
@@ -201,7 +223,7 @@ function stageFrameOf(now) {
  *  Out of doors something always does (the street, the birds, the rain). */
 function stageTravels() {
   const v = view(), floors = v.set ? [v.set] : floorsIn(v), before = stageStood;
-  if (fade.v > 0 || fade.dir || stageLeap || ACT.shake || DRUNK.v > 0 || ITEMS.now || W.plane || parts.some(p => p.kind === 'spark') || floors.includes('roof')) return true;
+  if (filmRuns() || fade.v > 0 || fade.dir || stageLeap || ACT.shake || DRUNK.v > 0 || ITEMS.now || W.plane || parts.some(p => p.kind === 'spark') || floors.includes('roof')) return true;
   if (floors.includes('eg') && roomAt('eg', Math.min(WW - 1, v.x0 + v.vw)) === 'parking') return true;
   if (WEATHER.now === 'rain' && !v.set && (v.x0 < 0 || v.x0 + v.vw > WW)) return true;
   let n = 0, i = 1;
@@ -237,6 +259,8 @@ export function stageMinute() { return Math.max(env.time, env.target, ARRIVAL.on
  *  middle of a day, or a day restored from the save, stands where the game
  *  does before its first frame. A whole day is some 9,000 steps. */
 export function jumpStage(minutes) {
+  // off the game's clock nothing here would ever stand still again
+  if (env.clock !== 'game') return;
   advance(minutes);
   // nobody sees these minutes: the lives start nothing in them (sim/lives.js)
   LIFE.jumping = true;
@@ -260,6 +284,7 @@ function stageLand() {
   if (!l) return;
   stageLeap = null;
   settleArrival(stepFrame);
+  finishHanding();
   if (l.close) event('close', l.close);
   if (l.minutes > 0) jumpStage(l.minutes);
 }
@@ -291,6 +316,19 @@ function stageItemCam(how, who) {
   else if (how === 'home') { stageItemShot = false; if (here) setCam(STAGE_HOME.x, STAGE_HOME.y, STAGE_HOME.z, ITEM_SHOT.go); else cut(() => { if (!stageWatching) stageGoHome(); }); }
   else cut(() => setCam(...near(who), 2.5, true));
   return true;
+}
+
+// ---------- after the day ----------
+/** The film of a day or a week over the picture (film.js): `reel` is its days
+ *  and what comes after them. The game hears how far it is through `tell`, and
+ *  starts it with rollFilm(). */
+export function playFilm(reel, tell) {
+  stageLand();
+  stageWatching = stageComing = stageFront = null; stageItemShot = false;
+  DIAL.minute = null;                // the clocks show the film's minute, not the game's
+  const { items, hideTickets, found, rep } = stageTold;
+  FILM.kit = { told: { items, hideTickets, found, rep }, seat: stageSeat, startDay: gameStage.startDay, values: gameStage.values, event: gameStage.event, jump: jumpStage, step: stepFrame, minute: stageMinute };
+  beginFilm(reel, tell);
 }
 
 // ---------- before the day ----------
@@ -327,10 +365,10 @@ export function arriveStage() {
 }
 /** The same day without the way in: he is at his desk, and the light he
  *  switches on is on. For a day that starts where the game already is. */
-export function seatStage() {
+export function seatStage() { stageSeat(); stageGoHome(); }
+function stageSeat() {
   jumpStage(Math.max(0, COMES_AT - env.time));
-  beginArrival(); settleArrival(stepFrame);
-  stageGoHome();
+  beginArrival(); settleArrival(stepFrame, 0.2);
 }
 /** The morning screen has come, at the game's `minute`, with the `mood` that
  *  may name the weather: his card can go in. */
@@ -434,7 +472,8 @@ const roomOn = (floor, id) => drawnRooms(floor).find(r => r[0] === id) ?? drawnR
  *  room }` by their ids (`room` left out: the one the camera is over),
  *  `{ auto: true }` the director's choice. `null` ends it. */
 export function watchStage(how) {
-  const ahead = stageWatching?.ahead ?? 0;
+  // what earlier looks have lent counts, or the house ran hours ahead of the game
+  const ahead = stageWatching?.ahead ?? (DIAL.minute === null ? 0 : Math.max(0, stageMinute() - DIAL.minute));
   // a scene that stands meanwhile - the gala's hub, the one the game lets the
   // player look around from - lends the camera, and the picture goes back to it
   if (!how) {
@@ -472,8 +511,6 @@ function stageWatchStep(dt, fresh = false) {
   if (!at) {
     director.follow = null;
     // whoever is watched does not queue for the cabin
-    // and is not kept waiting for a call the routine has already passed over
-    if (skips && nextCall(w.who) > env.time + 25 && !EVERY.visits.some(v => v.id === w.who) && !SCENE.returns.some(r => r.id === w.who)) HOUSE[w.who].upSince = -99;
     const q = CAB.queue.findIndex(o => o.p === HOUSE[w.who]);
     if (q > 0) CAB.queue.unshift(...CAB.queue.splice(q, 1));
     if (fade.dir > 0 || off.n === undefined) return;

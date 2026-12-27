@@ -287,9 +287,8 @@ export const sidequests = [
             },
             { 
                 t: "Formatieren & Behalten", 
-                rem: "usb_stick", 
                 m: 5, l: 0, a: 0, b: 0, 
-                r: "Sicher ist sicher. Du löschst alles unwiederbringlich. Jetzt hast du einen leeren 64GB Stick für deine Urlaubsfotos. Langweilig, aber nützlich. (Item entfernt, Stick 'genutzt')" 
+                r: "Sicher ist sicher. Du löschst alles unwiederbringlich. Jetzt hast du einen leeren 64GB Stick für deine Urlaubsfotos. Langweilig, aber nützlich." 
             }
         ]
     },
@@ -511,7 +510,7 @@ export const sidequests = [
                 loot: "cable", 
                 next: "path_cable_missing",			
                 m: 5, l: 5, a: 0, b: 10, 
-                r: "Zack, eingesteckt. 'Wer das hier liegen lässt, braucht es wohl nicht.' Du hast jetzt ein langes Kabel. Inventar +1." 
+                r: "Zack, eingesteckt. 'Wer das hier liegen lässt, braucht es wohl nicht.' Du hast jetzt ein langes Kabel." 
             },
             { 
                 t: "Liegen lassen & zusehen", 
@@ -663,7 +662,7 @@ export const sidequests = [
             { 
                 t: "Mit Panzertape kleben", 
 				req: "tape", 
-                rep: { "Dr. Wichtig": -5 },	
+                rep: { "Dr. Wichtig": 5 },	
 				m: 20, l: -10, a: 0, b: -20, 
                 r: "Du wickelst den Schrott in Tape ein. Es sieht aus wie eine Kartoffel. 'Hier, Chef. Ein Prototyp aus dem Silicon Valley.' Er drückt drauf rum. 'Ergonomisch!', sagt er begeistert. Voller Erfolg." 
             },
@@ -744,7 +743,7 @@ export const sidequests = [
         kind: "text",
         title: "Das Haus, das Verrückte macht",
         reqStory: "path_shelf_a38",
-        text: "Das Regal wurde vom TÜV gesperrt ('Rotes Band'). Um ein neues zu bestellen, brauchst du den **Passierschein A38**. Die Beschaffungsstelle sagt: 'A38 gibt es beim Facility Management.' Facility sagt: 'Nein, A38 macht die Buchhaltung.' Die Buchhaltung sagt: 'A38? Das wurde durch das blaue Formular B-65 ersetzt, aber das gibt es nur beim Pförtner.'",
+        text: "Das Regal wurde vom TÜV gesperrt ('Rotes Band'). Um ein neues zu bestellen, brauchst du den Passierschein A38. Die Beschaffungsstelle sagt: 'A38 gibt es beim Facility Management.' Facility sagt: 'Nein, A38 macht die Buchhaltung.' Die Buchhaltung sagt: 'A38? Das wurde durch das blaue Formular B-65 ersetzt, aber das gibt es nur beim Pförtner.'",
         opts: [
             { 
                 t: "Den Chef fragen: 'Haben Sie A38?'",
@@ -755,7 +754,7 @@ export const sidequests = [
             { 
                 t: "Zum Pförtner gehen und die Quest annehmen", 
                 m: 60, l: -20, a: 50, b: -10, 
-                r: "Du rennst 60 Minuten durchs Haus. Pförtner -> Poststelle -> Betriebsrat -> Kantine. Am Ende hast du Formular **A39** ('Antrag auf Erteilung eines Antrags'). Du brichst weinend zusammen. Das Regal bleibt kaputt." 
+                r: "Du rennst 60 Minuten durchs Haus. Pförtner -> Poststelle -> Betriebsrat -> Kantine. Am Ende hast du Formular A39 ('Antrag auf Erteilung eines Antrags'). Du brichst weinend zusammen. Das Regal bleibt kaputt." 
             },
             { 
                 t: "Ein Regal bei IKEA kaufen und heimlich hinstellen", 
@@ -928,7 +927,6 @@ export const sidequests = [
                 t: "Nur die Luxus-Rollen klauen", 
                 req: "screw", 
                 rep: { "Dr. Wichtig": -5 },
-                next: "path_chair_new", 
                 m: 10, l: 5, a: -10, b: 0, 
                 r: "Du schraubst die High-End-Skater-Rollen ab und montierst sie unter deinen Stuhl. Endlich nicht mehr über Teppichkanten stolpern!" 
             },
@@ -1233,7 +1231,7 @@ export const sidequests = [
                 t: "Entschuldigen & Wegrennen", 
                 next: "path_alarm_escalation", 
                 m: 5, l: 0, a: 10, b: 20, 
-                r: "Du rennst weg. Der Hausmeister brüllt dir nach: 'IDIOT! Jedes Mal muss ich **4-7-1-1** eingeben wegen solchen Deppen!' Du hast Ärger, aber den Code gehört." 
+                r: "Du rennst weg. Der Hausmeister brüllt dir nach: 'IDIOT! Jedes Mal muss ich 4-7-1-1 eingeben wegen solchen Deppen!' Du hast Ärger, aber den Code gehört." 
             }
         ]
     },
@@ -1283,7 +1281,7 @@ export const sidequests = [
             },
             { 
                 t: "Den 'Erdnuss-Power-Riegel' anbieten",
-                next: "path_elster_allergy",
+                next: "path_elster_nutbar",
                 rep: { "Frau Elster": -10 },
                 m: 5, l: -10, a: 50, b: 100, 
                 r: "Du hältst ihr den Riegel hin. Ihre Augen leuchten gierig auf. Sie reißt die Packung auf und beißt herzhaft hinein. Sie kaut, schluckt... und ihre Augen weiten sich in Panik. Das war ein Fehler." 
@@ -1300,7 +1298,7 @@ export const sidequests = [
         id: "sq_elster_blockade_2",
         kind: "text",
         title: "Die Nuss-Inquisition",
-        reqStory: "path_elster_allergy",
+        reqStory: "path_elster_nutbar",
         text: "Neue Hausordnung! Aufgrund des 'Elster-Attentats' (alle starren dich an) gilt ab sofort Alarmstufe Rot für Schalenfrüchte. Der Sicherheitsdienst 'SafeSnack' kontrolliert Taschen am Eingang. Kevin weint, weil sein Studentenfutter konfisziert und im Hof kontrolliert gesprengt wurde.",
         opts: [
             { 
@@ -1430,7 +1428,7 @@ export const sidequests = [
         kind: "text",
         title: "Log-Datei-Analyse",
         reqStory: "path_sys_fake",
-        text: "Das Internet geht längst wieder (irgendwer hat wohl den Stecker gefunden). Du dachtest, dein Nichtstun während der Krise wäre unbemerkt geblieben. Falsch. IT-Leiter 'Sandalen-Jörg' taucht an deinem Tisch auf. Er hält einen Ausdruck hoch. 'Müller, wir haben die Logs vom heutigen Crash geprüft. Während die Firma brannte, hatten Sie 0kb Datendurchsatz, aber extrem hohe Highscore-Aktivität. Erklären Sie das.'",
+        text: "Das Internet geht längst wieder (irgendwer hat wohl den Stecker gefunden). Du dachtest, dein Nichtstun während der Krise wäre unbemerkt geblieben. Falsch. IT-Leiter 'Sandalen-Jörg' taucht an deinem Tisch auf. Er hält einen Ausdruck hoch. 'Müller, wir haben die Logs vom heutigen Crash geprüft. Während die Firma brannte, hatten Sie 0kb Datendurchsatz, und zwar durchgehend. Erklären Sie das.'",
         opts: [
             { 
                 t: "'Wollen Sie einen Keks?'", 
@@ -2331,12 +2329,12 @@ export const sidequests = [
         opts: [
             { 
                 t: "Sofort formatieren", 
-                rem: "usb_stick", 
                 m: 5, l: 0, a: 0, b: 0, 
-                r: "Zu heiß. Du löschst alles. Der 64GB-Stick gehört jetzt dir, jungfräulich leer. Kein Ruhm, keine Beweise. (Item verbraucht/genutzt)" 
+                r: "Zu heiß. Du löschst alles. Der 64GB-Stick gehört jetzt dir, jungfräulich leer. Kein Ruhm, keine Beweise." 
             },
             { 
                 t: "Gabi geben: 'Deiner?'", 
+                loot: "chocolate",
                 rem: "usb_stick",
                 rep: { "Gabi": 10 },
                 m: 5, l: 0, a: -5, b: 0, 
@@ -2838,7 +2836,7 @@ export const sidequests = [
             { 
                 t: "Aus Rache beide aus dem VPN werfen", 
                 rep: { "Markus": -10 },
-                m: 10, l: -5, a: 15, b: 10, 
+                m: 10, l: -5, a: -10, b: 10, 
                 r: "Du killst ihre VPN-Zertifikate. Sollen sie doch offline weiter lästern. Deine Aggression sinkt kurz, aber das gibt bald böse Mails." 
             },
             { 
@@ -3048,7 +3046,6 @@ export const sidequests = [
         opts: [
             { 
                 t: "Im dritten Stock nach dem Besitzer suchen", 
-                loot: "sandwich", 
                 next: "path_delivery_search", 
                 m: 15, l: -5, a: 10, b: 0, 
                 r: "Du läufst gutmütig durch alle Büros, aber niemand will ein Sandwich bestellt haben. Vom Admin zum Postboten, und keiner sagt Danke." 
@@ -3457,7 +3454,7 @@ export const sidequests = [
             },
             { 
                 t: "'Egon hat ihn schon mitgenommen.'", 
-                rep: { "Kevin": 5 },
+                rep: { "Kevin": -5 },
                 m: 5, l: 5, a: 0, b: 10, 
                 r: "Kevin wird kreidebleich. 'Oh mein Gott. Ich bin tot. Egon wird mich im Heizungskeller einmauern!' Er rennt weinend weg. Du hast deine Ruhe und dein neues Werkzeug ist sicher." 
             }
@@ -5254,7 +5251,7 @@ export const sidequests = [
         startNode: "root",
         nodes: {
             root: {
-                text: "Wichtige Info an alle Mieter: Von 10 bis 16 Uhr wird heute das Wasser im gesamten Haus abgestellt. Rohrreinigung.",
+                text: "Wichtige Info an alle Mieter: Ab sofort wird für sechs Stunden das Wasser im gesamten Haus abgestellt. Rohrreinigung.",
                 opts: [
                     { t: "Gott sei Dank bin ich im Büro.", next: "prop_office" },
                     { t: "Das dürfen Sie nicht so kurzfristig!", next: "prop_rage" }
@@ -5398,7 +5395,7 @@ export const sidequests = [
         opts: [
             { 
                 t: "Pflanze mit dem restlichen Donut düngen", 
-                req: "donut", 
+                rem: "donut", 
                 next: "path_plant_donut", 
                 m: 5, l: -5, a: 5, b: 5, 
                 r: "Du stopfst das gezuckerte Gebäck tief in die Erde. Innovativ, aber vermutlich biologisch verheerend." 
@@ -5523,7 +5520,7 @@ export const sidequests = [
             },
             { 
                 t: "Bestechung mit Schokolade", 
-                req: "chocolate", 
+                rem: "chocolate", 
                 m: 15, l: -5, a: -10, b: 0, 
                 r: "Du bestichst das Marketing mit Zucker. Sie nehmen die Schokolade und lassen dir den Stuhl. Win-Win." 
             }
@@ -5723,7 +5720,7 @@ export const sidequests = [
             { 
                 t: "Beruhigend eine Tupper-Schokolade anbieten", 
                 rep: { "Frau Elster": 10 },
-                req: "chocolate", 
+                rem: "chocolate", 
                 m: 15, l: -10, a: -10, b: 0, 
                 r: "Die Schokolade glättet die Wogen perfekt. Sie lacht und sagt: 'Ausnahmsweise, Müller!'" 
             },
@@ -5749,7 +5746,7 @@ export const sidequests = [
             },
             { 
                 t: "Kevin mitleidig einen Donut geben", 
-                req: "donut", 
+                rem: "donut", 
                 rep: { "Kevin": 10 },
                 m: 15, l: -5, a: -10, b: 0, 
                 r: "Du erkaufst dir Vergebung. Kevin strahlt. 'Sie sind der beste Kollege!' Die Ironie ist greifbar." 
@@ -5865,7 +5862,7 @@ export const sidequests = [
             },
             { 
                 t: "Sich todesmutig ein Stück abschneiden", 
-                next: "path_cake_eat", 
+                next: "path_cake_reception", 
                 m: 10, l: 5, a: -10, b: 0, 
                 r: "Du nimmst ein massives Stück. Schmeckt nach Erdbeer und Pappe. Aber Zucker ist Zucker." 
             }
@@ -5875,7 +5872,7 @@ export const sidequests = [
         id: "sq_bday_2a",
         kind: "text",
         title: "Überraschung",
-        reqStory: "path_cake_eat",
+        reqStory: "path_cake_reception",
         text: "Eine Stunde später tanzt der gesamte Vertrieb im Kreis. Der Kuchen war anscheinend 'Spezial-Gebäck' von Jürgens Amsterdam-Urlaub.",
         opts: [
             { 
@@ -6044,7 +6041,7 @@ export const sidequests = [
             { 
                 t: "Die Flure nach Kartons absuchen", 
                 loot: "cable",
-                next: "path_delivery_search", 
+                next: "path_parcel_search", 
                 m: 5, l: 5, a: 0, b: 0, 
                 r: "Kein Paket in Sicht. Aber hey, du findest ein vergessenes hochwertiges Videokabel unter einem Tisch im HR!" 
             },
@@ -6073,7 +6070,7 @@ export const sidequests = [
             },
             { 
                 t: "Reumütig eine Schokolade bringen", 
-                req: "chocolate", 
+                rem: "chocolate", 
                 rep: { "Egon": 10 },
                 m: 15, l: -5, a: -10, b: 0, 
                 r: "Du entschuldigst dich. Egon nimmt die Nervennahrung knurrend an." 
@@ -6089,12 +6086,14 @@ export const sidequests = [
         opts: [
             { 
                 t: "Einfach ruhig nachfragen", 
+                loot: "headphones",
                 rep: { "Kevin": 5 },
                 m: 15, l: 0, a: -5, b: 0, 
-                r: "Er wollte es dir nach seiner Mittagspause bringen. Erledigt, ohne Groll." 
+                r: "Er wollte es dir nach seiner Pause bringen. Erledigt, ohne Groll." 
             },
             { 
                 t: "Kevin anbrüllen", 
+                loot: "headphones",
                 rep: { "Kevin": -10 },
                 m: 10, l: 0, a: 5, b: 0, 
                 r: "Kevin schiebt zitternd das Paket unter seinem Tisch hervor. Du entreißt es ihm wütend." 
@@ -6105,7 +6104,7 @@ export const sidequests = [
         id: "sq_delivery_2c",
         kind: "text",
         title: "Der Karton-Berg",
-        reqStory: "path_delivery_search",
+        reqStory: "path_parcel_search",
         text: "Deine Suche im HR-Bereich war verdächtig. Frau Elster ermahnt dich: 'Die Flure sind kein Privat-Detektivbüro, Müller!'",
         opts: [
             { 
@@ -6148,7 +6147,7 @@ export const sidequests = [
                 req: "screw", 
                 next: "path_cable_order", 
                 m: 15, l: -10, a: -10, b: -5, 
-                r: "Du investierst eine halbe Stunde Schweiß. Danach sieht es perfekt geordnet aus. Die reine IT-Ästhetik. (Item verschraubt)" 
+                r: "Du investierst eine halbe Stunde Schweiß. Danach sieht es perfekt geordnet aus. Die reine IT-Ästhetik." 
             }
         ]
     },
@@ -6260,7 +6259,7 @@ export const sidequests = [
             },
             { 
                 t: "Einen Donut zur Versöhnung anbieten", 
-                req: "donut", 
+                rem: "donut", 
                 rep: { "Frau Elster": 10 },
                 m: 15, l: -5, a: -10, b: 0, 
                 r: "Der Zucker bricht ihren Zorn. Du stehst wieder auf der Kaffeeliste." 
@@ -6371,7 +6370,7 @@ export const sidequests = [
             t: "Das Tape nehmen. Der sitzt hier eh nicht mehr.",
             loot: "tape",
             m: 5, l: 5, a: 0, b: 5,
-            r: "Eingesteckt. In dem Moment kommt jemand mit einem Kaffeebecher um die Ecke, setzt sich an genau diesen Schreibtisch und fährt den Rechner hoch. Er war in der Mittagspause. Ihr schaut euch an. Niemand sagt etwas."
+            r: "Eingesteckt. In dem Moment kommt jemand mit einem Kaffeebecher um die Ecke, setzt sich an genau diesen Schreibtisch und fährt den Rechner hoch. Er war nur kurz weg. Ihr schaut euch an. Niemand sagt etwas."
         },
         {
             t: "Den unbeschrifteten Stick einstecken.",
@@ -6438,7 +6437,7 @@ export const sidequests = [
         {
             t: "Im Raum auf der Lauer liegen",
             m: 25, l: 5, a: 10, b: 0,
-            r: "Du verbringst deine Mittagspause versteckt hinter dem Flipchart in Kreativ 2. Niemand kommt. Natürlich kommt niemand. Als du entnervt aufgibst und gehst, liegt auf dem Tisch ein zweites Post-it: 'Nett versucht.' Es war vorhin noch nicht da."
+            r: "Du verbringst deine Pause versteckt hinter dem Flipchart in Kreativ 2. Niemand kommt. Natürlich kommt niemand. Als du entnervt aufgibst und gehst, liegt auf dem Tisch ein zweites Post-it: 'Nett versucht.' Es war vorhin noch nicht da."
         },
         {
             t: "Die Buchung gehorsam wiederherstellen",
@@ -7138,6 +7137,7 @@ export const sidequests = [
 
 {
     id: "sq_phone_gabi_intel",
+    hours: [480, 750],
     char: "Gabi",
     kind: "phone",
     appName: "Messages",
@@ -7195,6 +7195,7 @@ export const sidequests = [
 },
 {
     id: "sq_intel_2a",
+    hours: [840, 990],
     kind: "text",
     title: "Der Protokollführer",
     reqStory: "path_intel_protokoll",
@@ -7346,6 +7347,7 @@ export const sidequests = [
         },
         {
             t: "Fragen gehen - die sind ja oben",
+            loot: "tape",
             next: "path_tapeklau_fragen",
             m: 15, l: -5, a: 5, b: 0,
             r: "Zwei Stockwerke hoch, warten, bis die Estrich-Frage geklärt ist, dann fragen. Der Vorarbeiter schaut dich an wie ein seltenes Tier - jemand, der fragt - und drückt dir zwei Rollen in die Hand. 'Nimm gleich zwei. Sonst kommste ja wieder.'"
@@ -7410,7 +7412,7 @@ export const sidequests = [
     kind: "text",
     title: "Die Beraterin kommt zurück",
     reqStory: "path_kopfhoerer_behalten",
-    text: "Am Nachmittag steht eine Frau im Businesskostüm vor deinem Schreibtisch. 'Entschuldigung - der Empfang meinte, Sie hätten heute Vormittag in Raum 2 zu tun gehabt?' Ihr Blick wandert zu den Kopfhörern neben deiner Tastatur. Es sind eindeutig ihre. Sie sagt es nicht. Sie schaut nur.",
+    text: "Eine Frau im Businesskostüm steht vor deinem Schreibtisch. 'Entschuldigung - der Empfang meinte, Sie hätten vorhin in Raum 2 zu tun gehabt?' Ihr Blick wandert zu den Kopfhörern neben deiner Tastatur. Es sind eindeutig ihre. Sie sagt es nicht. Sie schaut nur.",
     opts: [
         {
             t: "Ehrlich sein und um Aufschub bitten",

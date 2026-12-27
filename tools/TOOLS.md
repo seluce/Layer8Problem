@@ -119,6 +119,14 @@ What it finds — throughout, things that fail **quietly** at runtime:
   `engine_events.js` handles — the list is read out of that file — and every
   command it handles has to be used somewhere. A typo would otherwise reach the
   player word for word, at 0 errors and 0 warnings
+- **the credits of the week's film** (8.1, section 12e): an unknown event
+  under `seen`, an unknown figure, a week's ending without its closing line,
+  a colleague without the line for having helped or for having settled an
+  account, a line too long for the picture. The film would show nothing, or a
+  hole
+- **the favours** (8.1, section 12f): nothing in `data_favours.js` stands in
+  braces, because the narrator reads it, except the item in Egon's own favour,
+  which goes to the log; and every favour, account and peace has two versions
 
 **Introduced a new field? Then add it here** (`EVENT_KEYS`, `OPT_KEYS`,
 `USE_FIELDS`, `PASSIVE_FIELDS`), otherwise it is an error.
@@ -245,8 +253,14 @@ numbers is `lint-parity`.
 It plays real working days against the real pools and **mirrors the engine
 formulas exactly** (laziness unscaled, aggro increase scaled, boss radar doubly
 scaled, tickets, mail chance, valves, end conditions in engine order).
-Deliberately simplified: no encounters, no excuses, no alcohol — so the survival
-rate is a **lower bound**.
+Deliberately simplified: no encounters, no items used, no alcohol.
+
+**What both simulators copy from the engine by hand**, and played too kindly
+until 8.1: an excuse costs no time and puts its event back into the pool; no
+mail comes on the way out of an emergency, the lunch break or the meeting; the
+reply to an answered mail comes at once, without roll or cooldown; the morning
+moods have the distribution of `data_moods.js`. Change one of these in the
+engine and change it in both.
 
 Experiment switches (defaults = the current state):
 
@@ -258,7 +272,19 @@ Experiment switches (defaults = the current state):
 --valves=25,40,50 valve reset values per difficulty
 --decay=1         radar drops by N every 30 minutes
 --normmult=…      multiplier for Normal
+--nofavours       nobody owes him anything and nobody settles a score (8.1)
+--norivals        a redeemed favour annoys nobody
+--noalong         no second colleague comes along
+--only=kevin,…    only these colleagues take part
+--strat=sensible,…  only these players
+--nocarry         every day begins without what the last one left open
 ```
+
+**Favours and open accounts** follow `src/engine/favours.js` itself, imported,
+and what the engine does around it is copied in `tools/favour-bot.mjs`, which
+both simulators share: when a favour is redeemed, what each one changes, how a
+bill is paid. The line under each cell counts favours earned, used, used with a
+friend and lost, and accounts opened, settled, averted and suffered.
 
 **`--music` — what the house band hears.** At every scene the terminal shows
 it asks the music engine's own functions (`nextMood`, `housePool`, `pressure`
@@ -309,6 +335,10 @@ Switches:
 --contscale=1.0    scaling of the daily quotas
 --nocontingent     quotas off entirely
 --idlem/--idlel/--idlea   vector of the idle click
+--career=N         play N weeks first, so the colleagues have an opinion
+--level=2          one level of recovery only
+--open3            three open favours on every level
+--nofavours --norivals --noalong --only= --strat=   as in the day simulator
 ```
 
 **Two mirror contracts** that can drift apart and must not: `MAXC` has to match
@@ -374,11 +404,14 @@ separate things which CAN drift apart: edit a line and the file still says
 the old one, at 0 errors and 0 warnings. Every entry therefore carries the
 checksum of its source string, and `--check` is the gate that notices.
 
-**What gets a voice: the terminal, and what came of an answered mail.** Twelve
+**What gets a voice: the terminal, what came of an answered mail, and the
+favours.** Twelve
 pools, listed in `TERMINAL` at the top of the tool - a new one is added there
 and nowhere else. Of the mail pool (`MAIL_POOL`) one field is collected, an
 option's `r`: since 7.1 the window shows it once the mail is answered, and it
-is the narrator's prose. The sender, the subject and the body are a character
+is the narrator's prose. Of the favours (`FAVOUR_POOL`, 8.1) `favourLines()`
+takes what the cards show, version by version; Egon's own favour goes to the log
+and is not recorded. The sender, the subject and the body are a character
 writing and stay for reading, like the phone, the intranet, the board, the
 vending machine, the log and the books: they run at the player's own pace, or
 they differ from run to run. Scenes marked `kind: 'phone'` are skipped inside
@@ -1315,6 +1348,26 @@ test in `i18n.test.mjs` holds the same two lists against each other.
 > written alongside, so that a client which does not yet have the update carries
 > on unchanged.
 
+
+---
+
+## `make-pictures.mjs` — the achievements and the items
+
+```bash
+node tools/make-pictures.mjs
+```
+
+Draws every achievement, every item, the two copies in the vending machine and
+the three days to choose from as SVG, in the manner of the scene pictures
+(`make-motifs.mjs`): one dark line round everything, a few flat colours, one
+idea a picture. **No words and nobody's trademark** - the same file stands in
+the German and the English game. An achievement sits on a shield, and its
+ground says what it is about: blue the working day, violet the week, green the
+colleagues and the story, red and gold the gala.
+
+A new achievement or item is drawn there. The week suite holds the drawings
+against both trees and against the files, so a missing one fails, and so does a
+file somebody changed by hand. `STEAM_ORDER` and the `.vdf` are the next tool's.
 
 ---
 

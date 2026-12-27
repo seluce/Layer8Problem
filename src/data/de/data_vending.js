@@ -35,13 +35,13 @@ export const vending = {
     // and `price` are the label in the compartment, `was` a price somebody
     // crossed out. `img` only where there is something to see.
     slots: [
-        { id: "A1", take: "magazine", img: "assets/img/vending/magazine.webp", name: "MEHRWERT", sub: "Ausgabe 1", price: "4,90 €" },
-        { id: "A2", take: "magazine", img: "assets/img/vending/magazine.webp", name: "MEHRWERT", sub: "Ausgabe 1", price: "4,90 €" },
+        { id: "A1", take: "magazine", img: "assets/img/vending/magazine.svg", name: "MEHRWERT", sub: "Ausgabe 1", price: "4,90 €" },
+        { id: "A2", take: "magazine", img: "assets/img/vending/magazine.svg", name: "MEHRWERT", sub: "Ausgabe 1", price: "4,90 €" },
         { id: "A3", text: "leer, seit dem Umbau" },
         { id: "A4", text: "Ein Kaugummi. Quer. Unerreichbar." },
-        { id: "B1", take: "magazine", img: "assets/img/vending/magazine.webp", name: "MEHRWERT", sub: "Ausgabe 1", price: "2,45 €", was: "4,90 €" },
+        { id: "B1", take: "magazine", img: "assets/img/vending/magazine.svg", name: "MEHRWERT", sub: "Ausgabe 1", price: "2,45 €", was: "4,90 €" },
         { id: "B2", text: "Preisschild: 1,20 DM" },
-        { id: "B3", take: "printout", img: "assets/img/vending/printout.webp", name: "Mindful Workspace", sub: "Druckausgabe", price: "kostenlos" },
+        { id: "B3", take: "printout", img: "assets/img/vending/printout.svg", name: "Mindful Workspace", sub: "Druckausgabe", price: "kostenlos" },
         { id: "B4", text: "Eine Spirale ohne Ware. Dreht sich trotzdem." },
         { id: "C1", text: "leer" },
         { id: "C2", text: "Zettel: 'DEFEKT'. Dahinter: nichts." },

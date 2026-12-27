@@ -25,11 +25,11 @@ export const CAR_TWO = { x: 727, y: 150 };
 // door's foot (its frame ends on y 112, furniture.js PATIO), and the ties
 // cut open beside it (sq_drafty_door_2a)
 export const RAIL = { x: 257, y: 114 };
-export const CUT_TIES = { x: 276, y: 116 };
+export const CUT_TIES = { x: 264, y: 122 };
 // the smile gate before the canteen, and the note on its speaker
 // (sq_smile_gate_1, sq_smile_gate_2b)
 export const GATE_AT = { x: 126, y: 138 };
-export const GATE_NOTE = { x: 138, y: 88 };
-// the birthday cake on the counter's top (y 120), between the pastrami bag
-// and Gabi's monitor (sq_bday_1, sq_bday_2b)
-export const CAKE = { x: 412, y: 120 };
+export const GATE_NOTE = { x: 127, y: 121 };
+// the birthday cake on the counter's top (y 120), a giant of three tiers
+// beside Gabi, in front of her monitor (sq_bday_1, sq_bday_2b)
+export const CAKE = { x: 423, y: 120 };

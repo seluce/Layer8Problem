@@ -5,6 +5,7 @@ import { PLAYER_CHAR, charDisplayName } from './chars.js';
 import { findEventById, itemNameValue, renderRecipe } from './recipe.js';
 import { drawIndex } from './draw_bag.js';
 import { GALA_HUB } from './engine_stage.js';
+import { idOf, inTheHouse, pressed } from './favours.js';
 
 /**
  * One coloured sentence for the morning screen's status line.
@@ -229,6 +230,7 @@ export const events = {
         // EmailView.svelte does the rendering, including the countdown bar.
         this.state.email = email;
         this.stageMail?.('arrive');
+        this.loadAhead?.((email.opts ?? []).map(o => o.r), 'mails');
         // A fresh letter, unanswered. A window closed from outside (an
         // emergency, the end of the day) can leave the last outcome behind.
         this.state.emailOutcome = null;
@@ -323,6 +325,11 @@ export const events = {
         return followUps.length ? draw(followUps) : null;   // only follow-ups left
     },
 
+    /** While the boss plays golf nobody meets him (favours.inTheHouse). */
+    inTheHouse: function(pool) {
+        return this.state.isPartyMode ? pool : inTheHouse(this.state.favours, this.state.time, pool);
+    },
+
     /**
      * A day only counts as started once the player has decided something, not
      * when the page opens. Used to sit in two places, word for word.
@@ -349,21 +356,21 @@ export const events = {
      * worked.
      */
     /** @returns {boolean} whether the item actually landed in the backpack */
+    /** Ten things fit. Trophies do not count, and a tool that stays always finds room. */
+    hasRoomFor: function(itemId) {
+        const item = DB.items[itemId];
+        return !!(item?.keep || item?.quest) || this.state.inventory.filter(i => DB.items[i.id] && !DB.items[i.id].quest).length < 10;
+    },
+
     grantItem: function(itemId, kind = 'found') {
         if (!itemId) return false;
         const dbItem = DB.items[itemId];
         const isPermanent = dbItem && (dbItem.keep || dbItem.quest);
         const alreadyHas = this.state.inventory.some(i => i.id === itemId);
 
-        // Trophies and permanent tools do not count towards capacity
-        const normalCount = this.state.inventory.filter(i => {
-            const db = DB.items[i.id];
-            return db && !db.quest;
-        }).length;
-
         if (isPermanent && alreadyHas) return false;   // still discarded
 
-        if (!isPermanent && normalCount >= 10) {
+        if (!this.hasRoomFor(itemId)) {
             this.log({ k: 'log.backpackFull', v: { item: itemNameValue(itemId) } }, "text-slate-400 italic");
             return false;
         }
@@ -409,8 +416,13 @@ export const events = {
      * about the music. Only the pools whose draws ask this function for
      * EVERY event may carry it (lint-data section 9); the mail draw asks
      * since it does.
+     *
+     * hours: [from, until] in minutes of the day, for the few scenes that are
+     * about an hour the text names: Gabi warns of the meeting at two before
+     * it, and it is not taken down at half past nine.
      */
     storyGateOpen: function(ev) {
+        if (ev.hours && !(this.state.time >= ev.hours[0] && this.state.time < ev.hours[1])) return false;
         if (ev.blockStory && this.state.storyFlags[ev.blockStory]) return false;
         if (ev.reqStory && !this.state.storyFlags[ev.reqStory]) return false;
         if (ev.reqStoryAge != null) {
@@ -545,7 +557,7 @@ export const events = {
     },
 
     applyPassiveItems: function(charName) {
-        if (!charName) return;
+        if (!charName || this.itemsShut?.()) return;
         for (const entry of this.state.inventory) {
             const p = DB.items[entry.id]?.passive;
             if (!p || p.onChar !== charName) continue;
@@ -584,14 +596,49 @@ export const events = {
         this.state[key] = Math.max(0, Math.min(100, this.state[key] + delta));
     },
 
-    applyReputation: function(rep) {
-        if (!rep) return false;
+    /**
+     * What an answer's aggro and radar come to: both rise with the difficulty,
+     * the radar with laziness as well, and what goes down goes down as written.
+     * One rule for the terminal, the inbox and the phone, read before the
+     * answer's own laziness is booked. Each used to carry a copy, and each copy
+     * went its own way: the inbox until 6.1.1, the phone until 8.1, where a
+     * chat cost the same on every level.
+     *
+     * statMult() carries the Wednesday hardening for the day mode: the data
+     * values are calibrated a little too softly for normal (day simulation: 87%
+     * win rate for an attentive casual player), so 1.0 becomes 1.1 in here ONLY
+     * - state.difficultyMult stays 1.0, because everywhere else that value is
+     * an identity check. In week mode statMult() returns the honest ramped
+     * value instead (engine_week.js has the whole story).
+     */
+    impactOf: function({ a, b }) {
+        const diff = this.statMult(), lazy = 1 + this.state.fl / 200;
+        // and what a colleague is doing for him or to him just now (8.1)
+        return pressed(this.state.isPartyMode ? null : this.state.favours, this.state.time, {
+            a: a > 0 ? Math.ceil(a * diff) : a || 0,
+            b: b > 0 ? Math.ceil(b * diff * lazy) : b || 0,
+        });
+    },
+
+    /**
+     * Moves what the colleagues think of him, and hands back what it moved for
+     * the card: [{ name, id, d, came }]. `src` names the answer behind it
+     * ({ i, path } to its caption); only with one can somebody owe him a
+     * favour for it or open an account (engine_favours.bookSympathy).
+     */
+    applyReputation: function(rep, src = null) {
+        if (!rep) return [];
+        const moves = [];
         for (const [charName, val] of Object.entries(rep)) {
             const current = this.state.reputation[charName] ?? 0;
-            this.state.reputation[charName] = Math.max(-100, Math.min(100, current + val));
+            const now = this.state.reputation[charName] = Math.max(-100, Math.min(100, current + val));
+            const came = this.bookSympathy?.(charName, val, src) ?? null;
+            if (now !== current || came) moves.push({ name: charName, id: idOf(charName), d: now - current, came });
         }
+        this.state.archive.repAt = Date.now();
+        this.state.archive.repRun = this.state.runId;
         this.saveSystem();
-        return true;
+        return moves;
     },
 
     resolveEmail: function(opt, timeout = false) {
@@ -618,7 +665,7 @@ export const events = {
         // window keeps the narrator paused and the keyboard off the terminal.
 
         // What the outcome shows: the values that moved, as applied.
-        const outcome = { index: -1, expired: !opt, next: null, m: 0, tickets: 0, l: 0, a: 0, b: 0 };
+        const outcome = { index: -1, expired: !opt, next: null, m: 0, tickets: 0, l: 0, a: 0, b: 0, moves: [] };
 
         // Game logic. `message` is a RECIPE, not a sentence - see
         // engine/recipe.js. The mail on screen and the index of the option
@@ -633,31 +680,21 @@ export const events = {
         let color = "";
 
         if(timeout) {
-            let penalty = Math.ceil(10 * this.effMult());
-            this.addStat('cr', penalty);
+            // Through the same door as an answer: nothing during the boss's
+            // golf hour, more while he sits beside the desk (favours.pressed).
+            const penalty = pressed(this.state.favours, this.state.time, { a: 0, b: Math.ceil(10 * this.effMult()) }).b;
+            if (penalty) this.addStat('cr', penalty);
             // The expired letter is on the curve like the answered one - this
             // branch was missed when mails joined the chart, and the laziest
             // radar source stayed invisible on it.
             this.recordStatPoint();
             this.state.emailsIgnored++;
             outcome.b = penalty;
-            message = { k: 'log.email.ignoredRadar', v: { value: penalty } };
+            message = penalty ? { k: 'log.email.ignoredRadar', v: { value: penalty } } : { k: 'log.email.ignored' };
             color = "text-red-500 font-bold";
         } else if(opt) {
-            // The SAME formula as resolveTerminal, because a letter is not a
-            // different kind of trouble: mails used effMult (day-normal 1.0
-            // where the terminal hardens to 1.1), scaled NEGATIVE values too
-            // (an a:-5 relief shrank on easy), and skipped the laziness
-            // surcharge on the radar entirely - while the simulator modelled
-            // mails with the terminal formula, so every measurement diverged
-            // from the shipped behaviour.
-            const diffMult = this.statMult();
-            const lazyMult = 1 + (this.state.fl / 200);
-
             // Cache the final values for the animation
-            let addedL = opt.l || 0;
-            let addedA = (opt.a ?? 0) > 0 ? Math.ceil(opt.a * diffMult) : (opt.a || 0);
-            let addedB = (opt.b ?? 0) > 0 ? Math.ceil(opt.b * diffMult * lazyMult) : (opt.b || 0);
+            const addedL = opt.l || 0, { a: addedA, b: addedB } = this.impactOf(opt);
 
             // Computed BEFORE the sentence, because the sentence quotes it.
             // When the application moved onto the terminal formula in 6.1.1
@@ -710,17 +747,17 @@ export const events = {
             outcome.tickets = this.state.tickets - ticketsBefore;
 
             // 3. REPUTATION LOGIC (opt.rep)
-            this.applyReputation(opt.rep);
+            outcome.moves = this.applyReputation(opt.rep, optRef('t')?.ref);
 
             // 4. TEXT LOGIC (opt.r)
             if (opt.r) {
                 const rRef = optRef('r');
                 if (opt.ignoreEmail) {
                     setTimeout(() => this.log(rRef ?? { msg: String(opt.r) },
-                                              "text-slate-400 italic"), 500);
+                                              "text-slate-400 italic", true), 500);
                 } else {
                     setTimeout(() => this.log({ k: 'log.email.reply', v: { text: rRef ?? opt.r } },
-                                              "text-slate-400 italic"), 500);
+                                              "text-slate-400 italic", true), 500);
                 }
             }
 
@@ -743,7 +780,8 @@ export const events = {
             this.state.emailTimer = setTimeout(() => this.closeEmail(true), this.EMAIL_EXPIRED_MS);
         }
 
-        if (message) this.log(message, color);
+        // What the answer led to speaks for the mail, where it led to anything.
+        if (message) this.log(message, color, !opt?.r);
         // updateUI runs checkEndConditions. An ending the answer caused waits
         // for closeEmail(): finished here, it closed the window over the
         // outcome before anybody had read it.
@@ -826,6 +864,15 @@ export const events = {
             return; // Cancel the normal trigger!
         }
         
+        // The morning screen still stands and the four actions work already.
+        // What its button does first happens first: an account that is due, and
+        // the idle floor - a chat rings beside whatever stands in the terminal,
+        // and "Start work" under it ran two scenes at once.
+        if (this.state.terminal?.mode === 'morning') {
+            if (this.billDue?.()) { this.openBill(); return; }
+            this.setTerminalIdle();
+        }
+
         this.markDayStarted();
         
         // Make sure everything this function touches is in memory. Resolves
@@ -885,8 +932,8 @@ export const events = {
         if (DB.reputation) {
             
             // A. Collect every event the player is eligible for.
-            let possibleInterventions = DB.reputation.filter(ev =>
-                !this.state.usedIDs.has(ev.id) && this.encounterEligible(ev));
+            let possibleInterventions = this.inTheHouse(DB.reputation.filter(ev =>
+                !this.state.usedIDs.has(ev.id) && this.encounterEligible(ev)));
 
             // B. Roll: 10% chance an encounter happens at all
             if (possibleInterventions.length > 0 && Math.random() < 0.10) {
@@ -955,7 +1002,7 @@ export const events = {
         }
         
         // --- FOLGE-EVENT PRIORISIERUNG (30% Chance) ---
-        const ev = this.pickFromPool(pool);
+        const ev = this.pickFromPool(type === 'calls' ? pool : this.inTheHouse(pool));
         this.spendContingent(type);   // books today's week budget (no-op in day mode)
         
         // Start the event
@@ -1107,7 +1154,7 @@ export const events = {
             return;
         }
 
-        const ev = this.pickFromPool(pool);
+        const ev = this.pickFromPool(this.inTheHouse(pool));
         this.spendContingent('sidequest');   // books today's week budget (no-op in day mode)
 
         if (ev.kind === 'phone') {
@@ -1206,12 +1253,15 @@ export const events = {
 
         // Build the shared HTML
         this.setTerminalEvent(type, ev.title || t('event.title.call'), node.text, node.opts, true, charName, ev.nodes, !!ev.reqStory);
+        this.loadAhead?.((node.opts ?? []).map(o => ev.results?.[o.next]?.txt ?? ev.nodes?.[o.next]?.text));
     },
 
     // 2. OLD SYSTEM (simple events)
     // Hands the event to the terminal component, which renders it.
     renderEventHTML: function(ev, type) {
         this.setTerminalEvent(type, ev.title, ev.text, ev.opts, false, charDisplayName(ev.char), null, !!ev.reqStory);
+        // the emergency's own outcome too: its clock may choose it
+        this.loadAhead?.([...(ev.opts ?? []).map(o => o.r), ev.fail?.r]);
     },
 
     /**
@@ -1301,11 +1351,16 @@ export const events = {
          *            folder - a 404 every time.
          */
         if (term.mode === 'result') {
-            if (term.result?.text?.ref) this.narrate(renderRecipe(term.result.text));
+            // A favour's card says two things, and so does a result Frau
+            // Elster has cancelled (engine_favours): both are read again.
+            const { text, more = [], favour } = term.result ?? {};
+            if (text?.ref) this.narrate(more.length ? [text, ...more].map(renderRecipe) : renderRecipe(text), favour ? 'favours' : 'events');
             return;
         }
 
         if (term.mode !== 'event') return;
+
+        if (this.repaintDeskScene?.()) return;
 
         const ev = findEventById(DB, this.state.currentEventId);
         if (!ev) return;
@@ -1345,6 +1400,7 @@ export const events = {
         const fresh = (DB.emails ?? []).find(m => m.id === id);
         if (!fresh) return;
         this.state.email = fresh;
+        this.loadAhead?.((fresh.opts ?? []).map(o => o.r), 'mails');
         // An answered one is read again in the new language, like a result
         // screen: the outcome is an index into the letter, so the sentence
         // on screen IS the new tree's, and its checksum is the new recording.
@@ -1391,7 +1447,13 @@ export const events = {
     // Routes a chosen option to whatever handles it.
     chooseOption: function(opt, index = -1) {
         const ev = this.state.terminal.event ?? {};
-        const located = index > -1 && !!this.state.currentEventId;
+        // The cupboard and an open account are scenes of the desk, not of the
+        // pools: nobody counts their doors (engine_favours.showDeskScene).
+        const desk = ev.type === 'bill' || ev.type === 'favour';
+        const located = index > -1 && !!this.state.currentEventId && !desk;
+        // What was said, for whoever remembers it tomorrow (resolveTerminal).
+        this._said = located ? { i: this.state.currentEventId,
+            path: [...(ev.isChain ? ['nodes', this.state.currentChainNode] : []), 'opts', index, 't'] } : null;
         // Which door was taken, for the draw's second stage. terminal.event
         // carries the options actually on screen, a chain node's as much as
         // a plain event's, so one line covers both.
@@ -1496,6 +1558,7 @@ export const events = {
             this.state.tickets += Math.max(0, Math.floor(capped / 30) - oldChunk);
         }
         this.state.time += minutes;
+        this.favourArrives?.();
         this.checkLeetMoment(before);
     },
 
@@ -1522,6 +1585,9 @@ export const events = {
         const rem  = opt.rem  || null;
         const next = opt.next || null;
         const repData = opt.rep || null;
+        // Without an option behind it an emergency's clock ran out.
+        const said = this._said ?? (this.state.currentEventId ? { i: this.state.currentEventId, path: null } : null);
+        this._said = null;
 
         // Numeric fallbacks: data files omit values that are zero.
         const m = typeof opt.m === 'number' ? opt.m : 0;
@@ -1621,6 +1687,10 @@ export const events = {
             this.state.tickets = Math.max(0, this.state.tickets - 1);
         }
 
+        // What the answer comes to is read off the clock it was given at: a
+        // colleague's hour begins and ends by it (engine/favours.js pressed).
+        const { a: finalA, b: finalB } = this.impactOf({ a, b });
+
         this.advanceClock(m, type !== 'meeting');
 
         // Lunch check, with a window rather than an open-ended threshold.
@@ -1653,27 +1723,12 @@ export const events = {
         }
 
         // --- DIFFICULTY AND LAZINESS LOGIC ---
-        // statMult() carries the Wednesday hardening for the day mode: the
-        // data values are calibrated a little too softly for normal (day
-        // simulation: 87% win rate for an attentive casual player), so 1.0
-        // becomes 1.1 in the formulas ONLY - state.difficultyMult stays 1.0,
-        // because everywhere else that value is an identity check. In week
-        // mode statMult() returns the honest ramped value instead
-        // (engine_week.js has the whole story).
-        let diffMult = this.statMult();
-        let lazyMult = 1 + (this.state.fl / 200);
-
+        const was = { al: this.state.al, cr: this.state.cr };
         this.addStat('fl', l);
-        let finalA = a > 0 ? Math.ceil(a * diffMult) : a;
         this.addStat('al', finalA);
-
-        let finalB = b;
-        if (b > 0) {
-            finalB = Math.ceil(b * diffMult * lazyMult);
-        } else {
-            finalB = b;
-        }
         this.addStat('cr', finalB);
+        // What Frau Elster could take back: what really came on top.
+        const undo = { a: Math.max(0, this.state.al - was.al), b: Math.max(0, this.state.cr - was.cr) };
 
         // --- Floating Text ---
         if (l !== 0) this.showFloatingText('val-fl', l);
@@ -1688,7 +1743,7 @@ export const events = {
         // --- REPUTATION LOGIC  ---
         // repData arrives as the object straight from the data file. It used to
         // travel through an HTML attribute and be JSON-parsed back out here.
-        if (repData && typeof repData === 'object') this.applyReputation(repData);
+        const moves = repData && typeof repData === 'object' ? this.applyReputation(repData, said) : [];
 
         // Set the story flag (day-stamped in week mode, see setStoryFlag)
         if (next && next !== "") {
@@ -1715,9 +1770,14 @@ export const events = {
         // --- ITEM LOGIC: LOOT ---
         this.grantItem(loot);
         
-        this.log(recipe ?? { msg: String(res ?? '') });
+        this.log(recipe ?? { msg: String(res ?? '') }, '', true);
         if (doorFound) this.log(doorFound, "text-sky-400");
+        const saves = `${this.state.rageWarningReceived}${this.state.chefWarningReceived}`;
         this.updateUI();
+        // The last straw cannot be cancelled: a valve has gone off for it, or
+        // the day is over.
+        const voidable = undo.a + undo.b > 0 && !this.state.pendingEnd
+            && saves === `${this.state.rageWarningReceived}${this.state.chefWarningReceived}`;
 
         // Render the UI
         // The key travels, not the word - see setTerminalResult. Which also
@@ -1762,13 +1822,17 @@ export const events = {
         this.setTerminalResult(recipe ?? { msg: String(res ?? '') },
                                m, l, finalA, finalB, btnAction, btnKey, btnColor,
                                this.state.tickets - ticketsBefore,
-                               recipe?.k ? null : res);
+                               recipe?.k ? null : res,
+                               { moves, undo: voidable ? undo : null });
     },
 
     // async: lunch is its own pool and loads on demand like the others.
     // prefetchAll() fetches it in the background long before noon; the await
     // here covers the case of someone being faster than the connection.
     triggerLunch: async function() {
+        // Like reset(): a notice that stood in front of the ending has queued
+        // it after this button was armed.
+        if (this.state.pendingEnd) { this.finishGame(); return; }
         // The same claim trigger() makes, and for the same reason: the result
         // button is never disabled, so on a cold pool two clicks ran two
         // continuations - two renderTerminal calls, the passive item bonus
@@ -1782,6 +1846,9 @@ export const events = {
             if (this.state.pendingEnd || this.state.isPartyMode) return;
         }
         let pool = DB.lunch ?? [];
+        // A dish with a day of its own (`weekDay`, 1 to 5) is served on that
+        // day alone. The day mode names no weekday, so it may have it always.
+        if (this.state.week.active) pool = pool.filter(ev => !ev.weekDay || ev.weekDay === this.state.week.dayIndex);
 
         // Story gate and follow-up priority, exactly as in the action pools
         // (see the intervention check above): a continuation must not turn up
@@ -1813,6 +1880,7 @@ export const events = {
             this.reset();
             return;
         }
+        pool = this.inTheHouse(pool);
         const randomLunch = pool[Math.floor(Math.random() * pool.length)];
         if (this.state.week.active) this.state.usedIDs.add(randomLunch.id);
         this.renderTerminal(randomLunch, 'lunch');
@@ -1930,6 +1998,12 @@ export const events = {
         });
     },
 
+    /** The curve's first point: what the day begins with, before its mood. */
+    startCurve: function() {
+        this.state.statHistory = [];
+        this.recordStatPoint();
+    },
+
     triggerMorningMood: function(forceEffect = null) {
         // Fallback for a category missing from the data files
         if (!DB.moods || DB.moods.length === 0) {
@@ -2035,6 +2109,7 @@ export const events = {
         // The morning sets starting values (anger, radar, oversleeping);
         // without its own point the curve would wrongly begin at zero.
         this.recordStatPoint();
+        this.log({ ref: { i: mood.id, path: ['text'] } }, 'text-slate-400 italic', true);
 
         // Week mode: carried baggage plus a bad morning can end the run
         // before the first click. Failing here, immediately and legibly,
@@ -2087,7 +2162,7 @@ export const events = {
         if (this.state.currentPartyKey) {
             localStorage.setItem(this.state.currentPartyKey, 'true');
         }
-        localStorage.setItem(this.KEYS.partyPlayed, 'true');
+        try { localStorage.setItem(this.KEYS.partyPlayed, 'true'); } catch { /* full or private: the evening ends all the same */ }
         this.state.isPartyMode = false;
         
         // --- UNLOCK THE GALA ACHIEVEMENT ---
@@ -2135,6 +2210,7 @@ export const events = {
         // read BEFORE endWeek(), which empties the week - finishWeek() takes the
         // same two along, and the gala must not be the poorer of the two paths.
         let balance = null, isWeek = false, weekMode = null, weekDay = null;
+        const friends = this.keepFavours?.() ?? null;
         if (this.state.week.active) {
             isWeek = true;
             weekMode = this.WEEK_DIFFS[this.state.week.level].key;
@@ -2145,11 +2221,14 @@ export const events = {
             this.endWeek();
         } else {
             // The day the evening followed. It went to no board at 16:30 -
-            // the party took that turn - so it goes now, as a gala.
+            // the party took that turn - so it goes now, as a gala. And it is
+            // over: finishGame() has left its save alone for the evening.
             this.submitDayScore(true, 'gala');
+            this.clearDay();
         }
+        this.syncRun(true);          // the empty slot travels at once
 
-        this.showEnd({
+        const end = {
             title: { k: 'party.end.title' },
             lead: isWeek ? { k: 'party.end.leadWeek' } : { k: 'party.end.leadDay' },
             cause: "party",
@@ -2162,8 +2241,14 @@ export const events = {
             // "Arbeitstag Nr." above a week that was survived.
             isWeek,
             weekMode,
-            weekDay
-        });
+            weekDay,
+            friends
+        };
+        // The week's film (8.1), whose cast stands in the hall. The band of the
+        // evening makes room for it. A day before a gala has none: its film
+        // ends in the office at half past four.
+        if (isWeek && this.filmWanted?.(end)) { this.stopMusic(); this.playFilm(() => this.showEnd(end), end); }
+        else this.showEnd(end);
     },
 
     // --- PHONE SYSTEM ---
@@ -2249,6 +2334,7 @@ export const events = {
         // Re-entrance guard: no options on screen means a reply is already in
         // flight. Used to be a check on the buttons' innerHTML.
         if (this.state.phone.options.length === 0) return;
+        if (remId && this.itemsShut?.()) return;      // Egon is taking stock
         const fromNode = this.state.phone.node;
         this.state.phone.options = [];
 
@@ -2316,9 +2402,7 @@ export const events = {
             this.grantItem(res.loot, 'received');
             
         // Stats Update
-        let finalL = res.l || 0;
-        let finalA = res.a || 0;
-        let finalB = res.b || 0;
+        const finalL = res.l || 0, { a: finalA, b: finalB } = this.impactOf(res);
 
         this.addStat('fl', finalL);
         this.addStat('al', finalA);
@@ -2336,7 +2420,8 @@ export const events = {
         this.recordStatPoint();
         
         // --- REPUTATION HANDLING FOR THE PHONE ---
-        this.applyReputation(res.rep);
+        const moves = this.applyReputation(res.rep, evNow?.id && fromNode && index > -1
+            ? { i: evNow.id, path: ['nodes', fromNode, 'opts', index, 't'] } : null);
         
         // --- SET THE STORY FLAG ---
         if (res.next && res.next !== "") {
@@ -2361,14 +2446,14 @@ export const events = {
                 if (loadingId) this.removePhoneMessage(loadingId);
 
                 // System message, centred and grey
-                this.addPhoneMessage({ side: 'system',
+                this.addPhoneMessage({ side: 'system', moves,
                                        text: { ref: { i: ev.id, path: ['results', nextId, 'txt'] } } });
 
                 if (this.state.phoneReadTimer) clearTimeout(this.state.phoneReadTimer);
                 this.state.phoneReadTimer = setTimeout(() => {
                     this.closePhone();
                     this.log({ k: 'log.phone',
-                               v: { text: { ref: { i: ev.id, path: ['results', nextId, 'txt'] } } } });
+                               v: { text: { ref: { i: ev.id, path: ['results', nextId, 'txt'] } } } }, '', true);
                     // The authored cost, through the shared clock (boundary
                     // tickets included). Every phone result used to charge a
                     // flat 15 minutes whatever the data said - m:2 and m:20

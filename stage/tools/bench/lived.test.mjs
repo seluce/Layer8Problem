@@ -25,7 +25,7 @@ const { PLACES, X_RIGHT } = await import('../../src/sim/places.js');
 const { drawInto } = await import('../../src/art/sprites.js');
 const L = await import('../../src/art/lived.js');
 const S = await import('../../src/render/street.js');
-const { houseLights } = await import('../../src/render/house.js');
+const { houseLampOn, houseLights } = await import('../../src/render/house.js');
 const { ITEM_DRAW } = await import('../../src/art/furniture.js');
 const { drawDesk, lightRect, toOut } = await import('../../src/render/live.js');
 const { worldY } = await import('../../src/sim/places.js');
@@ -112,14 +112,18 @@ check('busy on the way in and home, quieter by day, few at night, and all five k
   const share = k => goneBy(0, 36000, 700).filter(p => p.kind === k).length / goneBy(0, 36000, 700).length;
   assert.ok(share('police') < 0.06 && share('car') > 0.45, `police ${share('police').toFixed(3)}, car ${share('car').toFixed(3)}`);
 });
+const { BOSS_RED } = await import('../../src/render/golfclub.js');
+check('no car on the street wears the red of the boss\'s own', () => assert.ok(S.PAINT.length > 5 && !S.PAINT.includes(BOSS_RED), S.PAINT.join(' ')));
 check('every kind draws, by day and at night, without a die', () => {
-  // searched at the quietest of the two hours: a slot full then is full at the busier one
-  const firstOf = {}; env.time = 1200;
+  const firstOf = {}; env.time = 700;
   for (let t = 0; t < 20000 && Object.keys(firstOf).length < 5; t += 0.5) for (const p of S.passers(t)) if (!(p.kind in firstOf) && p.x > 560 && p.x < 760) firstOf[p.kind] = t;
   assert.equal(Object.keys(firstOf).length, 5, `only ${Object.keys(firstOf)}`);
+  // of a bike behind the wall the dark leaves nothing to see, so none comes then
+  env.time = 1200; assert.ok(!Array.from({ length: 4000 }, (_, i) => S.passers(i * 5)).flat().some(p => p.kind === 'bike'), 'a bike at night');
   for (const time of [600, 1200]) {
     env.time = time;
     for (const [kind, t] of Object.entries(firstOf)) {
+      if (kind === 'bike' && time === 1200) continue;
       drawInto(ctx); drawn.fills = 0;
       noDice(() => S.streetItems('eg', t).forEach(([, f]) => f()));
       drawInto(null);
@@ -214,6 +218,13 @@ check('the water cooler gulps inside its bottle', () => {
 // what the animals draw: every rectangle, with where it is
 const filled = f => { const got = []; ctx.fillRect = (x, y, w, h) => got.push([x, y, w, h]); drawInto(ctx); try { noDice(f); } finally { drawInto(null); delete ctx.fillRect; } return got; };
 const drawAll = items => filled(() => items.forEach(i => i[1]()));
+check('the light in sales burns all night (fm_countdown_lights), in the game alone', () => {
+  const was = env.time; env.time = 1290;
+  try {
+    assert.deepEqual([houseLampOn('og1', 'sales'), houseLampOn('og1', 'marketing')], [true, false]);
+    L.LIVED.on = false; assert.equal(houseLampOn('og1', 'sales'), false, 'on a recorded page');
+  } finally { env.time = was; L.LIVED.on = true; }
+});
 check('the koi come to the glass while somebody sits at the boss\'s desk, and drift back', () => {
   env.time = 600;
   const x0 = PLACES.ceoAquarium.x - 20;

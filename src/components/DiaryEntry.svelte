@@ -2,9 +2,8 @@
   The personal journal.
 
   The most literary part of the game used to sit as the fourth paragraph in a
-  grey box. Here it gets what it deserves: a sheet of paper, laid slightly
-  askew on the desk, with date and weekday like in a real diary. The texture
-  already lives in the project (public/assets).
+  grey box. It is the first page beside the time card now (EndScreen.svelte),
+  in his hand and on ruled paper, like the notes he takes (KnowledgeView).
 
   The paragraphs arrive as data from engine/engine_diary.js: a list in
   reading order, each with a tone that decides how it is set.
@@ -17,7 +16,7 @@
 <script>
     import { dayName } from '../engine/engine_week.js';
     import { renderDiary } from '../engine/engine_diary.js';
-    import { t, tf } from '../i18n/i18n.svelte.js';
+    import { tf } from '../i18n/i18n.svelte.js';
     let { diary } = $props();
 
     // The page as it reads right now. renderDiary() goes through tree(), so
@@ -50,36 +49,23 @@
     );
 </script>
 
-{#if paragraphs.length}
-    <div class="relative mx-auto max-w-lg -rotate-1 shadow-2xl">
-        <div class="bg-[#f4ecd8] text-slate-800 rounded-sm px-6 py-5 text-left
-                    border border-[#d8cdb4] shadow-inner"
-             style="background-image:
-                        repeating-linear-gradient(0deg, transparent 0 1.6875rem, rgba(120,130,150,0.18) 1.6875rem 1.75rem),
-                        linear-gradient(180deg, #f7f1e0 0%, #efe5cd 100%);">
+<h3>{tf('diary.header', { day: weekday })}</h3>
+<div class="hand font-hand notebook-lines">
+    {#each paragraphs as p, i (i)}
+        <p class={{ note: p.note, warn: p.warn, final: p.final }}>{p.text}</p>
+    {/each}
+    <!-- the initial is the player character's -->
+    <p class="sign">— M.</p>
+</div>
 
-            <!-- Header like a notebook: weekday, with the rule underneath -->
-            <div class="flex items-baseline justify-between border-b-2 border-[#c8b99b] pb-1 mb-3">
-                <span class="font-serif font-bold text-[0.9375rem] tracking-wide">{tf('diary.header', { day: weekday })}</span>
-                <span class="font-serif text-[0.6875rem] text-slate-600 italic">{t('diary.personal')}</span>
-            </div>
-
-            <div class="space-y-3 font-serif text-[0.8125rem] leading-[1.75rem]">
-                {#each paragraphs as p, i (i)}
-                    {#if p.note}
-                        <p class="text-[0.75rem] leading-[1.625rem] text-slate-700 border-l-2 border-[#c8b99b] pl-3 ml-1">
-                            {p.text}
-                        </p>
-                    {:else}
-                        <p class={{ 'font-semibold border-t border-[#d8cdb4] pt-2': p.final, 'text-amber-900': p.warn }}>
-                            {p.text}
-                        </p>
-                    {/if}
-                {/each}
-            </div>
-
-            <!-- Signature line; the initials are the player character's -->
-            <div class="mt-4 text-right font-serif italic text-slate-600 text-[0.75rem]">— M.</div>
-        </div>
-    </div>
-{/if}
+<style>
+    /* One line of writing is one line of the ruling (.notebook-lines). */
+    .hand { --pitch: 2rem; flex: 1 0 auto; color: #1e3a8a; font-size: 1.125rem; line-height: var(--pitch); }
+    @media (min-width: 1025px) and (max-height: 820px) { .hand { --pitch: 1.625rem; font-size: 1.0625rem; } }
+    p { overflow-wrap: break-word; text-indent: 1.5rem; }
+    p:first-child, .final { text-indent: 0; }
+    .warn { color: #9f1d14; }
+    .note { margin-left: 1.5rem; color: #44505f; text-indent: 0; }
+    .final { text-decoration: underline; text-decoration-color: rgb(30 58 138 / 0.35); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+    .sign { text-align: right; text-indent: 0; }
+</style>

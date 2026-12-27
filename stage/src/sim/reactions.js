@@ -94,9 +94,14 @@ export const repFace = d => (d >= 10 ? 'heart' : d > 0 ? 'note' : d <= -10 ? 'an
  *  a routine that changes the pose meanwhile finds it as it left it. Like the
  *  faces it comes out of the answer's numbers, never out of its text. */
 export const GESTURES = ['kick', 'yell', 'cross', 'cheer', 'lean', 'shrug', 'thumbs', 'point', 'show'];
+/** The gesture an answer's numbers give, unless a script has them do something
+ *  by now: crossed arms hid the mop, the hammer and the cake for the first
+ *  seconds (what they give at once an answer's script ends, sim/acts.js). */
+const feels = (c, pose, s) => { if (!hooks.actScripted?.(c)) gesture(c, pose, s); };
 export function gesture(c, pose, s = 2.2, holding = null) {
   if (!c || !GESTURES.includes(pose)) return;
   c.gest = pose; c.gestT = s; c.gestProp = holding;
+  if (c.gestScripted) c.gestScripted = false;
 }
 export const MUELLER_BODY = {
   aggroUp: s => (s >= REACT_LOUD ? 'kick' : s >= REACT_STRONG ? 'yell' : 'cross'),
@@ -113,7 +118,7 @@ export const repBody = d => (d >= 10 ? 'thumbs' : d <= -10 ? 'point' : d < 0 ? '
  *  item of the game, by its id (bench: none is missing, each is drawn). */
 export const ITEM_PROP = {
   wifi_note: 'paper', donut: 'donut', energy: 'can', secret_list: 'paper', arg_list_1: 'paper', arg_list_2: 'paper', bubble_wrap: 'wrap',
-  sandwich: 'bag', chocolate: 'chocolate', admin_pw: 'paper', cable: 'cable', tape: 'tape', screw: 'driver', stressball: 'ball',
+  sandwich: 'bag', chocolate: 'chocolate', admin_pw: 'paper', cable: 'cable', tape: 'tape', screw: 'screwdriver', stressball: 'ball',
   manual: 'manual', usb_stick: 'usb', fire_ext: 'extinguisher', hammer: 'hammer', zip_ties: 'ties', headphones: 'headphones',
   voodoo_doll: 'doll', orgone_accumulator: 'orgone', tie: 'tie', black_card: 'card', kevin_ram: 'ram', golden_stapler: 'stapler',
   mixtape: 'cassette', cat_pic: 'frame', master_key: 'key', scotch_bottle: 'bottle', contract: 'paper', corp_chronicles: 'folder',
@@ -149,7 +154,7 @@ export function reactToAnswer({ l = 0, a = 0, b = 0, rep = null, loot = false, i
   const crowded = here && someoneNear(me, KICK_ROOM);
   const felt = own.mueller ? FACE_BODY[own.mueller] : size >= REACT_MILD ? MUELLER_BODY[what](size) : null;
   const body = felt === 'kick' && crowded ? 'yell' : felt;
-  if (here && body) { if (held) reactLater(SHOW_ITEM, () => gesture(me, body, 2.4)); else gesture(me, body, 2.4); }
+  if (here && body) { if (held) reactLater(SHOW_ITEM, () => feels(me, body, 2.4)); else feels(me, body, 2.4); }
   if (here && mine) {
     face(me, mine, 2.6);
     if (!own.mueller && what === 'aggroUp' && size >= REACT_STRONG) { if (me === CH.mueller) puff(me); me.red = Math.min(1, (me.red || 0) + 0.5); }
@@ -186,7 +191,7 @@ export function reactToAnswer({ l = 0, a = 0, b = 0, rep = null, loot = false, i
       face(p, repFace(d), 2.6);
       // nobody points at a man who is not in the room
       const does = repBody(d);
-      if (does && (does !== 'point' || sameFloor(p, me))) gesture(p, does, 2.4);
+      if (does && (does !== 'point' || sameFloor(p, me))) feels(p, does, 2.4);
       if (d >= 10) p.jump = 0.3;
     });
   }
@@ -194,7 +199,7 @@ export function reactToAnswer({ l = 0, a = 0, b = 0, rep = null, loot = false, i
   let j = 0;
   for (const [id, kind] of Object.entries(own)) {
     if (id === 'mueller') continue;
-    reactLater(0.4 + 0.2 * j++, () => { const p = whereIs(id); if (p) { if (sameFloor(p, me)) turnTo(p, me.x); face(p, kind, 2.6); gesture(p, FACE_BODY[kind], 2.4); } });
+    reactLater(0.4 + 0.2 * j++, () => { const p = whereIs(id); if (p) { if (sameFloor(p, me)) turnTo(p, me.x); face(p, kind, 2.6); feels(p, FACE_BODY[kind], 2.4); } });
   }
 }
 
@@ -202,7 +207,7 @@ export function reactToAnswer({ l = 0, a = 0, b = 0, rep = null, loot = false, i
 export function stepReactions(dt) {
   reactState.clock += dt;
   for (let i = reactQueue.length - 1; i >= 0; i--) if (reactQueue[i].at <= reactState.clock) reactQueue.splice(i, 1)[0].f();
-  for (const c of [...PEOPLE, CH.dog, ...housePeople(), ...Object.values(WALKERS)]) {
+  for (const c of [...PEOPLE, CH.dog, ...housePeople(), ...Object.values(WALKERS), ...(hooks.actCast?.() ?? [])]) {
     if (!c) continue;
     // on the IT floor anger leaves the skin by itself (sim/loop.js)
     if (c.red > 0 && !c.holdRed && !PEOPLE.includes(c)) c.red = Math.max(0, c.red - dt * 0.3);

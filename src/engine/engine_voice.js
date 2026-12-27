@@ -32,6 +32,7 @@ export const voice = {
     lineOwner: null,
     lineOnDemand: false,    // started by the button: the switch does not apply
     lineKind: null,         // a kind (DEFAULT_NARRATION_KINDS), sample, or chronicle
+    lineNext: null,         // what is read after it, on the same card - see _speak()
 
     // A terminal line that arrived while an uninvited window stood over the
     // terminal - see narrate(). Spoken when the last of them closes.
@@ -59,8 +60,8 @@ export const voice = {
         // Ended and failed are the same thing here: the line is over, let the
         // music back up. A missing file is a normal answer, not a fault - see
         // the note at the top - so it is not logged.
-        el.addEventListener('ended', () => this._done());
-        el.addEventListener('error', () => this._done());
+        el.addEventListener('ended', () => this._lineOver());
+        el.addEventListener('error', () => this._lineOver());
         this.narrator = el;
         return el;
     },
@@ -127,15 +128,74 @@ export const voice = {
         // benches compose the voice without the radio.
         if (on) this.cutRadio?.();
         else this.radioActivity?.();
+        this._keepAwake();
+    },
+
+    awakeTone: null,        // { osc, gain } while the output is held awake
+    awakeTimer: null,
+    dozing: false,          // let go with the tab, taken up again with it
+    KEEP_AWAKE_MS: 5 * 60 * 1000,
+
+    /**
+     * Holds the sound output awake between two lines.
+     *
+     * With the music off, Chromium - the desktop build with it - lets its
+     * output go after about 28 s of silence, and five seconds later the system
+     * puts the device to sleep (measured 23.12.2026; Firefox keeps it). The
+     * next line then starts into a device that is still waking up, and
+     * headsets eat the first word or two. So a 20 Hz tone at -88 dB runs on
+     * underneath: far below what anybody hears, and not silence.
+     *
+     * For as long as somebody is being read to: until five minutes after the
+     * last line, and not in a tab nobody is looking at.
+     */
+    _keepAwake: function() {
+        if (!this.state.narrationEnabled || this.state.narrationVolume <= 0 || globalThis.document?.hidden) return;
+        if (!this.awakeTone) {
+            try {
+                const ctx = this.audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator(), gain = ctx.createGain();
+                osc.frequency.value = 20;
+                gain.gain.value = 0.00004;
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                this.awakeTone = { osc, gain };
+            } catch { return; }     // no audio context: the voice plays without it
+        }
+        clearTimeout(this.awakeTimer);
+        this.awakeTimer = setTimeout(() => this._letSleep(), this.KEEP_AWAKE_MS);
+    },
+    _letSleep: function() {
+        clearTimeout(this.awakeTimer);
+        if (!this.awakeTone) return;
+        this.awakeTone.osc.stop();
+        this.awakeTone.gain.disconnect();
+        this.awakeTone = null;
     },
 
     _done: function() {
         // Before the early return: a line loaded in a hidden tab never started
         // speaking, and hushing it still has to release an emergency's clock.
         this.lineHoldsClock = false;
+        this.lineNext = null;
         if (!this.speaking) return;
         this._setSpeaking(false);
         this.duckMusic(false, 'narration');
+    },
+
+    /**
+     * A line has run out, or there is no file for it: the next one on the same
+     * card, and with none left the reading is over. In between nothing is let
+     * go - the music stays down, the radio stays quiet, the button still says
+     * stop. A line only paused is not over, whatever its play() answers.
+     */
+    _lineOver: function() {
+        if (!this.speaking) { this.lineHoldsClock = false; return; }
+        const next = this.lineNext?.shift();
+        if (!next) { this._done(); return; }
+        this._load(this.narrator, next);
+        this._play(this.narrator);
     },
 
     /**
@@ -154,6 +214,10 @@ export const voice = {
      * safe on their own - their result is an interface line and interface
      * lines have no recording - but the rule has to hold for the window the
      * PLAYER opened too: the backpack, the archive, the settings.
+     *
+     * A list is read one after the other: a favour and its catch are two
+     * recordings, because the same favour has another ending with a friend
+     * along (engine_favours.showFavour).
      */
     narrate: function(text, kind = 'events') {
         // What the TERMINAL last showed, which is what the read-aloud button
@@ -242,7 +306,7 @@ export const voice = {
         // outcome, and the book's button reads it to know what is playing.
         this.stashedLine = (this.interrupted && el?.src)
             ? { src: el.src, time: el.currentTime, owner: this.lineOwner,
-                kind: this.lineKind, onDemand: this.lineOnDemand,
+                kind: this.lineKind, onDemand: this.lineOnDemand, next: this.lineNext,
                 chapter: this.state.narratingChapter }
             : null;
         this.interrupted = false;
@@ -278,6 +342,7 @@ export const voice = {
         this.lineOwner = s.owner;
         this.lineKind = s.kind;
         this.lineOnDemand = s.onDemand;
+        this.lineNext = s.next ?? null;
         this.state.narratingChapter = s.chapter ?? null;
         this.interrupted = true;
     },
@@ -303,7 +368,8 @@ export const voice = {
      * nothing and the game carries on.
      */
     _speak: function(text, onDemand = false, owner = 'terminal', kind = 'events') {
-        if (!text) return;
+        const [first, ...rest] = [text].flat().filter(Boolean);
+        if (!first) return;
         // `onDemand` is the button, and it is the one caller allowed past the
         // switch - see replayNarration() for why - and past the kinds, for the
         // same reason: switching off the morning screen means "do not read it
@@ -312,12 +378,9 @@ export const voice = {
         if (!this._mayRead(kind, onDemand)) return;
 
         const el = this._element();
-        el.src = `audio/${language()}/${voiceHash(text)}.opus`;
-        // From its first word. A position set on a line that never loaded -
-        // the scene the mail gave back, paused again by a warning before its
-        // file arrived - is kept by the browser as the start of whatever loads
-        // NEXT: the warning's voice began 1.94 s in. Found in the preview (7.1).
-        el.currentTime = 0;
+        this._load(el, first);
+        this.lineNext = rest;
+        if (rest.length) this.loadAhead(rest, kind);
         this.lineOwner = owner;
         this.lineOnDemand = onDemand;
         this.lineKind = kind;
@@ -328,7 +391,6 @@ export const voice = {
         // _done() - ended, failed, hushed - whichever comes first.
         this.lineHoldsClock = owner === 'terminal' && !onDemand && kind === 'emergencies';
         this._setNarratorVolume(this.state.narrationVolume);
-        this._applyNarrationRate(el);
         // Where the gain node carries the volume the element is audible only
         // through the graph, and a suspended context plays to nobody.
         if (this.audioCtx?.state === 'suspended') this.audioCtx.resume();
@@ -343,6 +405,47 @@ export const voice = {
         this._play(el);
     },
 
+    _load: function(el, text) {
+        el.src = this._fileOf(text);
+        // From its first word. A position set on a line that never loaded -
+        // the scene the mail gave back, paused again by a warning before its
+        // file arrived - is kept by the browser as the start of whatever loads
+        // NEXT: the warning's voice began 1.94 s in. Found in the preview (7.1).
+        el.currentTime = 0;
+        this._applyNarrationRate(el);
+    },
+
+    // What loadAhead() has already asked for, by address.
+    _ahead: new Set(),
+
+    /**
+     * Fetches recordings the player may hear next, while they are still
+     * reading: every outcome the scene on screen can lead to.
+     *
+     * A line used to be asked for in the moment its text appeared. Over the
+     * net that is a round trip in front of the first word - on the live page
+     * the voice came 0.3 to 0.7 s behind the text (23.12.2026). Fetched
+     * ahead, the file comes out of the browser's cache and starts within
+     * 5 ms, in Firefox and Chromium alike, without a second request.
+     *
+     * Only over http: the desktop build reads its own disk. Only what would
+     * be read at all, and not for somebody who has asked their browser to
+     * save data. A file nobody recorded is a normal answer here too.
+     */
+    loadAhead: function(texts, kind = 'events') {
+        if (!/^https?:$/.test(globalThis.location?.protocol ?? '')) return;
+        if (!this._mayRead(kind, false) || globalThis.navigator?.connection?.saveData) return;
+        for (const text of texts) {
+            if (typeof text !== 'string' || !text || /^CMD:/.test(text)) continue;
+            const url = this._fileOf(text);
+            if (this._ahead.has(url)) continue;
+            this._ahead.add(url);
+            // Read to the end: a body nobody takes is not kept in the cache.
+            fetch(url, { priority: 'low' }).then(r => r.arrayBuffer()).catch(() => this._ahead.delete(url));
+        }
+    },
+    _fileOf: (text) => `audio/${language()}/${voiceHash(text)}.opus`,
+
     /**
      * Starts the element. A refusal ends the line - no gesture yet, or no
      * file - but only while the element still holds THAT line.
@@ -355,7 +458,7 @@ export const voice = {
      */
     _play: function(el) {
         const src = el.src;
-        el.play().catch(() => { if (el.src === src) this._done(); });
+        el.play().catch(() => { if (el.src === src) this._lineOver(); });
     },
 
     /** Plays the element from where it stands. The one place a held-back line starts. */
@@ -565,6 +668,8 @@ export const voice = {
     syncNarrationToVisibility: function() {
         const el = this.narrator;
         if (globalThis.document?.hidden) {
+            this.dozing = !!this.awakeTone;
+            this._letSleep();
             if (!this.speaking || !el || el.paused) return;
             el.pause();
             this.pausedByTab = true;
@@ -572,6 +677,8 @@ export const voice = {
             this.duckMusic(false, 'narration');
             return;
         }
+        if (this.dozing) this._keepAwake();
+        this.dozing = false;
         if (!this.pausedByTab) return;
         this.pausedByTab = false;
         // Not over a window the player opened in the meantime - unless the
@@ -592,7 +699,7 @@ export const voice = {
     toggleNarration: function(isOn) {
         this.state.narrationEnabled = isOn;
         localStorage.setItem(KEYS.narrationEnabled, isOn);
-        if (!isOn) { this.hushNarration(); return; }
+        if (!isOn) { this.hushNarration(); this._letSleep(); return; }
         this.previewNarration();
     },
 
@@ -640,7 +747,7 @@ export const voice = {
         // stopped it had already disappeared, because zero is when it is not
         // offered. Found by the narration audit (01.11.2026).
         // The radio speaks at the narrator's level, so zero ends a spot too.
-        if (this.state.narrationVolume <= 0) { this.hushNarration(); this.cutRadio?.(); return; }
+        if (this.state.narrationVolume <= 0) { this.hushNarration(); this.cutRadio?.(); this._letSleep(); return; }
         if (this.speaking) this._setNarratorVolume(this.state.narrationVolume);
         this.followRadioLevel?.();
     },

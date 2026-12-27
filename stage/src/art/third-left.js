@@ -33,7 +33,7 @@ export const HEATERS = [44, 126, 205];
 export const HEATER_Y = 134;
 // the yellow cable along the renovation corner's ceiling, short of the bulb
 // that hangs there (sq_phone_egon_cable)
-export const EGON_CABLE = { x: 788, y: 50, len: 44 };
+export const EGON_CABLE = { x: 788, y: 54, len: 44 };
 // the lava lamp left standing on the corridor floor beside the locked
 // cabinet (sq_lichterkette_2b)
 export const LAVA = { x: 381, y: 122 };

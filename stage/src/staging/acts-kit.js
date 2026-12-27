@@ -29,8 +29,8 @@ export const EVACUATED = {
 export const roomLight = (col, a, o = {}) => thing('glow', 'ug', 527, 18, { w: 230, h: 172, col, a, depth: 900, ...o });
 /** An alarm goes there: its lamp on the wall, and the red of it over the room. */
 export const alarmAt = x => [thing('alarm', 'ug', x, 62, { depth: 1 }), roomLight('255,60,40', 0.16)];
-/** The same on the IT floor, with its lamp at `x`. */
-export const officeAlarm = (x, o = {}) => [thing('alarm', 'og2', x, 62, { depth: 1, ...o }), thing('glow', 'og2', 0, 18, { w: 900, h: 172, col: '255,60,40', a: 0.13, depth: 900, ...o })];
+/** The same on the IT floor, with its lamp at `x`, and as low as the picture is close. */
+export const officeAlarm = (x, { y = 62, ...o } = {}) => [thing('alarm', 'og2', x, y, { depth: 1, ...o }), thing('glow', 'og2', 0, 18, { w: 900, h: 172, col: '255,60,40', a: 0.13, depth: 900, ...o })];
 /** He runs to the router in the rack on the IT floor (x 852 to 872) and does
  *  `then` to it; the picture goes after him. */
 export const toRouter = (...then) => ({
@@ -43,10 +43,10 @@ export const toRouter = (...then) => ({
  *  plan floor, by whose monitor they are (DESK_PROGRAMS, art/screens.js). */
 export const DESK = { clerk1: { floor: 'og3', x: 30, y: 132 }, clerk2: { floor: 'og3', x: 112, y: 132 }, open3: { floor: 'og3', x: 194, y: 132 }, east1: { floor: 'og3', x: 556, y: 132 }, east2: { floor: 'og3', x: 638, y: 132 }, ante: { floor: 'og5', x: 150, y: 132 } };
 /** Somebody of the house rings from `desk`: the corner of the picture has
- *  them, with the handset, doing what they say. */
+ *  them, with the handset, doing what they say, and nobody walking by. */
 export const rings = (look, desk, steps = [], o = {}) => {
   const { floor, x, y } = DESK[desk], { extras, play, ...rest } = o;
-  return { extras: { caller: { look, floor, x, y, sit: true, pose: 'call', rings: true }, ...extras }, play: { caller: steps, ...play }, line: { floor, x, y, people: 1 }, ...rest };
+  return { extras: { caller: { look, floor, x, y, sit: true, pose: 'call', rings: true }, ...extras }, play: { caller: steps, ...play }, line: { floor, x, y, people: 1, empty: true }, ...rest };
 };
 /** The same from somewhere that is no desk: on their feet, `pose` in hand. */
 export const ringsAt = (look, floor, x, y, pose, steps = [], o = {}) => {
@@ -70,6 +70,7 @@ export const goes = (floor, x, y, steps = [], o = {}) => {
   return {
     line: null, silent: true, extras: { me: { look: 'mueller', floor, x: x + from, y, dir: -Math.sign(from), speed: 46, ...(hand ? { prop: hand } : {}) }, ...extras },
     play: { mueller: [['pose', 'idle'], ['wait', 0.4], ...runTo(560, 134)], me: [['wait', 1.3], ['to', x, y], ['speed', 26], ...steps], ...play },
-    shots: [{ floor, x: cx, y: 112, z, at: 1.5 }], ...rest
+    // whoever stands further to the front than a corridor's middle keeps their feet
+    shots: [{ floor, x: cx, y: Math.max(112, y - 29), z, at: 1.5 }], ...rest
   };
 };

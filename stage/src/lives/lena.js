@@ -22,9 +22,9 @@ export default {
     { name: 'printout', at: [532, 548], place: 'markusPrinter', open: { seen: ['call_lena'] },
       steps: t => [['go', 'markusPrinter'], ['face', 1], ['hands', 'look', null], ['wait', t.spell(2, 4)], ['hands', 'idle', 'paper'], ['go', 'files'], ['face', 1], ['hands', 'reach', 'paper'], ['wait', 1.2], ['hands', 'idle', null], ['home']] },
     // Wednesday and Friday at half past ten, the smoothie round at Chantal's
-    // desk (cof_meeting_1), while Chantal is at it herself
+    // desk (cof_meeting_1); each waits for the other, whoever is there first
     { name: 'smoothie', at: [628, 645], days: [WED, FRI], place: 'chantalSeat', keeps: true, gathers: true,
-      steps: t => [['go', 'chantalSeat'], ['at', 170, 132], ['face', -1], ['hands', 'drink', 'smoothie'], ['wait', t.spell(3, 5)], ['hands', 'idle', 'smoothie'], ['emote', 'heart'], ['wait', t.spell(3, 5)], ['hands', 'drink', 'smoothie'], ['wait', 1.4], ['home']] },
+      steps: t => [['go', 'chantalSeat'], ['at', 170, 138], ['face', -1], ['hands', 'idle', 'smoothie'], ...t.waitFor(() => t.doing('chantal', 'smoothie') && t.near('chantal', 'chantalSeat', 40), 10), ['hands', 'drink', 'smoothie'], ['wait', t.spell(3, 5)], ['hands', 'idle', 'smoothie'], ['emote', 'heart'], ['wait', t.spell(3, 5)], ['hands', 'drink', 'smoothie'], ['wait', 1.4], ['home']] },
     // Wednesday the floor pilates beside Chantal (sq_workout_1), a beat behind
     { name: 'pilates', at: [866, 880], days: [WED], place: 'beanbag', keeps: true, gathers: true, open: { seen: ['sq_workout_1'] }, when: t => t.cued('pilates'),
       steps: t => [['go', 'beanbag'], ['at', 286, 147], ['face', -1], t.low('flat'), t.cue('pilatesLena'),
@@ -50,7 +50,7 @@ export default {
       steps: t => [['home'], ['hands', 'look', null], ['wait', t.spell(2, 3)], ['hands', 'shiver', null], ['wait', 1], ['emote', 'sweat'], ['hands', 'type', null]] },
     // the application handed in on the fourth floor (call_lena_bewerbung)
     { name: 'application', w: 1.2, again: 600, place: 'hrSeat', open: { seen: ['call_lena_bewerbung'] },
-      steps: t => [['hands', 'idle', 'folder'], ['go', 'hrSeat'], ['at', 116, 132], ['face', -1], ['hands', 'show', 'folder'], ['wait', t.spell(2, 4)], ['hands', 'idle', null], ['emote', 'heart'], ['home']] },
+      steps: t => [['hands', 'idle', 'folder'], ['go', 'hrSeat'], ['at', 116, 138], ['face', -1], ['hands', 'show', 'folder'], ['wait', t.spell(2, 4)], ['hands', 'idle', null], ['emote', 'heart'], ['home']] },
   ],
 
   visits: [

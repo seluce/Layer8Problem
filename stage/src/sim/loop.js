@@ -108,7 +108,7 @@ export function update(dt) {
   }
   // the boss walks the floor above, more often the higher the radar
   nextBoss -= dt;
-  if (nextBoss <= 0 && !upW.visible && CH.wichtig.off && !wichtigAway()) {
+  if (nextBoss <= 0 && !upW.visible && CH.wichtig.off && !wichtigAway() && !hooks.bossOut?.()) {
     nextBoss = Math.max(8, 34 - vals.b / 3.5) * (0.7 + Math.random() * 0.6);
     if (env.time > 480 && env.time < 1060) {
       const ltr = Math.random() < 0.5;
@@ -147,7 +147,7 @@ export function update(dt) {
   if (CH.kevin.pose === 'tinker' && W.cables && ROOM(CH.kevin.x) === 'kitchen') { nextSpark -= dt; if (nextSpark <= 0) { nextSpark = 1.4 + fx() * 2.8; sparks(5 + Math.floor(fx() * 7), 0.45); } }
   nextSteam -= dt;
   if (nextSteam <= 0) { nextSteam = 0.45; for (const c of PEOPLE) if (c.visible && c.prop === 'mug' && !c.sit && c.mug) spawn({ kind: 'steam', x: c.mug[0], y: c.mug[1], vx: 0, vy: -7, life: 1.6 }); }
-  if (W.smoke > 0) { nextSmoke -= dt; if (nextSmoke <= 0) { nextSmoke = 0.16; spawn({ kind: 'smoke', x: 108 + fx() * 16, y: 85, vx: (fx() - 0.5) * 4, vy: -9 - fx() * 5, life: 2.4 }); } }
+  if (W.smoke > 0 && !hooks.coffeeUnplugged?.()) { nextSmoke -= dt; if (nextSmoke <= 0) { nextSmoke = 0.16; spawn({ kind: 'smoke', x: 108 + fx() * 16, y: 85, vx: (fx() - 0.5) * 4, vy: -9 - fx() * 5, life: 2.4 }); } }
   if (W.smell > 0) { nextSmell -= dt; if (nextSmell <= 0) { nextSmell = 0.7; spawn({ kind: 'smell', x: 166 + fx() * 16, y: 94, vx: (fx() - 0.5) * 6, vy: -6, life: 2.2 }); } }
 }
 

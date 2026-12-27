@@ -502,7 +502,7 @@ export const compendium = [
             { seen: "srv_legacy_1",     text: "Behind one rack sits a sealed ventilation hatch. The note on it is from the founder and names two occasions for opening it: the end of the world and a stock market crash." },
             { seen: "srv_marder_1",     text: "The ventilation runs into the whole building. Whatever scratches in there is rarely technology, and whatever smells in there soon smells everywhere." },
             { seen: "srv_wlp_1",        text: "Improvise in here and the fans tell you first. They spin up long before any warning arrives." },
-            { seen: "boss_ups_battery", text: "The boss's office lies beneath the raised floor. Everything that leaks in here has a destination." },
+            { seen: "boss_ups_battery", text: "The ventilation shaft ends in the boss's office. Everything that evaporates in here has a destination." },
             { seen: "srv_red_1",        text: "It is the warmest room in the building. That is why people come in here who are cold, and animals who are cold as well." },
             { seen: "srv_bernd_1",      text: "Anyone who crawls away in here is not looked for. That makes the room a refuge and, now and then, the place where somebody is found." },
             { seen: "lunch_server_zen", text: "The hum is even enough to take a lunch break in. It is the only quiet this building has on offer." }
@@ -542,11 +542,11 @@ export const compendium = [
         id: "chefbuero",
         cat: "place",
         name: "The Boss's Office",
-        role: "The floor below the server room",
-        summary: "Corner office with an aquarium, a Persian rug and awards on the wall. Sits, of all places, directly below the server room.",
+        role: "Fifth floor",
+        summary: "Corner office with an aquarium, a Persian rug and awards on the wall. The ventilation shaft from the server room ends here, of all places.",
         seen: ["boss_ups_battery", "boss_flood", "call_diskret_1"],
         notes: [
-            { seen: "boss_ups_battery", text: "Whatever leaks in the server room drips through the raised floor to precisely here. That is not an accident of the architecture, it is its nature." },
+            { seen: "boss_ups_battery", text: "Whatever evaporates in the server room rises up the shaft to precisely here. That is not an accident of the architecture, it is its nature." },
             { seen: "boss_flood",       text: "Five hundred litres of ornamental fish stand above floor sockets. If water gets in, the first instruction is to save the koi." },
             { seen: "call_diskret_1",   text: "This is where the calls come from that officially do not exist. No email, no ticket, no word in the corridor." }
         ]

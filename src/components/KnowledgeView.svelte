@@ -170,7 +170,7 @@
             <button
                 onclick={() => switchCat(c.id)}
                 aria-current={cat === c.id ? 'page' : undefined}
-                class="shrink-0 px-1.5 sm:px-3 rounded-t-sm text-[0.625rem] font-bold tracking-normal sm:tracking-[0.12em] text-slate-800 shadow-sm transition-all whitespace-nowrap {c.flag}
+                class="notebook-flag shrink-0 px-1.5 sm:px-3 rounded-t-sm text-[0.625rem] font-bold tracking-normal sm:tracking-[0.12em] text-slate-800 shadow-sm transition-all whitespace-nowrap {c.flag}
                        {cat === c.id ? 'h-10 pb-2' : 'h-8 pb-1 opacity-80 hover:opacity-100'}">
                 <span class={unreadIn(c.id) ? 'underline decoration-2 underline-offset-2 sm:no-underline' : ''}>{t(c.label)}</span>
                 <span class="hidden sm:inline ml-1 tabular-nums {unreadIn(c.id) ? 'font-black underline decoration-2 underline-offset-2' : 'font-normal'}">
@@ -240,7 +240,7 @@
 
                     <!-- Who this is, typed on an index card and clipped to the
                          page: the facts are printed, the notes are his. -->
-                    <div class="relative mt-3 mb-6 max-w-md bg-white shadow-md" style="rotate:-0.6deg">
+                    <div class="notebook-card relative mt-3 mb-6 max-w-md bg-white shadow-md" style="rotate:-0.6deg">
                         <div class="h-1.5 {theme.band}"></div>
                         <p class="px-3 pt-2 pb-1.5 font-mono text-[0.6875rem] font-bold uppercase tracking-wider text-slate-700 border-b border-red-400/60 wrap-break-word">
                             {current.role}

@@ -120,6 +120,16 @@ check('two beside each other never do the same, one far off or upstairs may', ()
   shown(p, 1); M.DONE.clear(); shown(far, 1); M.DONE.clear(); shown(up, 1);
   assert.deepEqual([moveNow(far).name, moveNow(up).name], [moveNow(p).name, moveNow(p).name], 'people who cannot see each other mind each other');
 });
+check('whoever a cut puts on another floor in the middle of a move minds who stands there', () => {
+  // (Gabi still pointing at the reception, and the answer had her upstairs beside
+  // Elster, who was pointing the same way: rep_gabi_simple_good_2b)
+  afresh(); const p = somebody('gabi', { pose: 'point', floor: 'eg' }), q = somebody('gabi', { pose: 'point', floor: 'og1', x: 124 });
+  shown(p, 1); M.DONE.clear(); shown(q, 1);
+  assert.equal(moveNow(p).name, moveNow(q).name, 'they never were the same');
+  p.floor = 'og1'; shown(q, 1.05); shown(p, 1.05);
+  assert.notEqual(moveNow(p).name, moveNow(q).name);
+  const now = moveNow(p).name; shown(q, 1.1); shown(p, 1.1); assert.equal(moveNow(p).name, now, 'begun anew in every picture');
+});
 check('a mirror shows the move and does not end it', () => {
   afresh(); const c = somebody('mueller', { emote: 'sweat', x: 100 }), copy = () => ({ ...c, self: c, mirrored: true, y: 120, emote: null });
   shown(c, 5); const first = moveNow(c).since;

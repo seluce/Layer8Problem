@@ -10,6 +10,7 @@
     import { state } from '../../engine/engine_state.svelte.js';
     import { engine } from '../../engine.js';
     import { t, tf } from '../../i18n/i18n.svelte.js';
+    import ItemValues from '../ItemValues.svelte';
     import ReadButton from '../ReadButton.svelte';
     import StagePortrait from './StagePortrait.svelte';
     import { GALA_HUB } from '../../engine/engine_stage.js';
@@ -58,12 +59,13 @@
         </div>
         <h2 class="px-title">{ev.title}</h2>
         <p class={['px-text', { 'px-text-long': long }]}>{#each paragraphs as line, i}{#if i > 0}<br>{/if}{line}{/each}</p>
+        {#if ev.cause}<p class="px-cause">{ev.cause}</p>{/if}
     </div>
 
     <div class={['px-options', { 'px-options-many': options.length > 4 }]}>
         {#each options as o (o.index)}
             <button data-option class="px-option" disabled={!!o.locked}
-                    onclick={() => engine.chooseOption(o.opt, o.index)}>
+                    onclick={o.press}>
                 {#if o.locked}
                     <img src="assets/img/ui/ui_locked.webp" alt={t('common.locked')} class="px-option-icon"
                          onerror={(e) => e.currentTarget.outerHTML = '🔒'}>
@@ -74,9 +76,12 @@
                     <img src="assets/img/party/{o.opt.checkPool}.webp" alt="" class="px-option-icon"
                          onerror={(e) => e.currentTarget.remove()}>
                 {/if}
+                {#if o.picture}<span class="px-option-item item-ground"><img src={o.picture} alt=""></span>{/if}
                 <span class="px-option-text">{o.opt.t}
                     {#if o.locked}<span class="px-option-why">{o.locked}</span>{/if}
+                    {#if o.note}<span class={['px-option-note', { 'px-option-help': o.face }]}><ItemValues item={o.gives} small />{o.note}</span>{/if}
                 </span>
+                {#if o.face}<img src={o.face} alt="" class="px-option-face">{/if}
                 {#if o.consumes}<span class="px-option-cost">−{o.consumes}</span>{/if}
                 {#if o.continues}<span class="px-option-more" aria-hidden="true">...</span>{/if}
             </button>

@@ -83,7 +83,7 @@
     <div class="fixed inset-0 bg-black/90 z-1200 flex items-center justify-center p-2 md:p-8"
          role="dialog" aria-modal="true" aria-label={t('a11y.dialog.intranet')}>
 
-        <div class="bg-slate-900 w-[95vw] max-w-[1400px] h-[95vh] flex flex-col rounded-lg shadow-2xl overflow-hidden ring-1 ring-slate-700">
+        <div class="browser bg-slate-900 w-[95vw] max-w-[1400px] h-[95vh] flex flex-col rounded-lg shadow-2xl overflow-hidden ring-1 ring-slate-700">
 
             <!-- Browser chrome: tab, address bar, close button -->
             <div class="bg-slate-950 pr-2 pl-4 py-2 flex items-center border-b border-slate-800 shrink-0 select-none">

@@ -1,5 +1,6 @@
 import { rng } from '../core/util.js';
-import { WW } from '../sim/world.js';
+import { WW, phase } from '../sim/world.js';
+import { WEATHER } from '../sim/weather.js';
 import { W, clock, env } from '../sim/state.js';
 import { INK, PLANT, PLANT_PAL, lx } from './sprites.js';
 import { HANDSET, chair, poseOf } from './figures.js';
@@ -253,7 +254,15 @@ export function timeClock(x, y) {
   R(x + 3, y + 13, 7, 2, INK); R(x + 4, y + 13, 5, 1, '#c9cfd6');
   box(x, y + 20, 13, 11, '#5c6474'); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) R(x + 2 + j * 3, y + 22 + i * 3, 2, 2, (i + j) % 4 === 2 ? '#3b4250' : '#e9e4d6');
 }
-export function bench(x, w = 30) { R(x, 108, w, 3, INK); R(x + 1, 109, w - 2, 1, '#8a6a46'); R(x + 2, 111, 2, 10, INK); R(x + w - 4, 111, 2, 10, INK); R(x, 100, w, 2, '#6b5038'); }
+/** What the cellar's window shows, at the height of the car park's tyres: the
+ *  sky of all the other windows, and a strip of the verge under it. */
+export function cellarSky(x, y) {
+  const ph = phase(env.time), grey = WEATHER.now !== 'clear';
+  lrect(x + 2, y + 2, 20, 6, ph === 'night' ? '#1d2740' : ph === 'evening' ? (grey ? '#a88a80' : '#e0a878') : grey ? '#aab6c0' : '#b9dcf2');
+  lrect(x + 2, y + 8, 20, 2, ph === 'day' ? (grey ? '#6c7a62' : '#7f9a6a') : '#2a3a34');
+  if (ph === 'day' && !grey) lrect(x + 4, y + 3, 5, 1, '#e6f4fc');
+}
+export function bench(x, w = 30) { R(x, 108, w, 3, INK); R(x + 1, 109, w - 2, 1, '#8a6a46'); R(x + 2, 111, 2, 10, INK); R(x + w - 4, 111, 2, 10, INK); R(x, 100, w, 2, '#6b5038'); R(x + 2, 102, 2, 6, INK); R(x + w - 4, 102, 2, 6, INK); }
 export function bin(x) { box(x, 108, 9, 13, '#5c6474'); R(x + 1, 109, 7, 1, '#7d848f'); }
 export function fireExtinguisher(x) { box(x, 98, 6, 14, '#c0392b'); R(x + 1, 95, 4, 3, INK); R(x + 1, 101, 4, 3, '#f4f4ef'); }
 export function hazard(x0, x1, y) { for (let x = x0; x < x1; x += 6) { R(x, y, 3, 3, '#e0a91a'); R(x + 3, y, 3, 3, INK); } }
@@ -297,32 +306,33 @@ export function buckets(x) { for (const [dx, col] of [[0, '#f4f4ef'], [11, '#e0a
 /** The old snack machine at the back of the third floor, as the window of
  *  src/components/VendingView.svelte lists it: twelve coils in three rows,
  *  next to nothing on them. Where the coils stand, for render/pokes.js. */
-export const SNACK = { top: 76, w: 24, h: 45, glass: '#26303b', coil: (r, c) => [4 + c * 3, 15 + r * 8] };
+export const SNACK = { top: 76, w: 24, h: 45, glass: '#3e4960', coil: (r, c) => [4 + c * 3, 15 + r * 8] };
 // Unplugged since the renovation, its plug on the floor beside it, and the
-// club's rules taped to the inside of the pane (sq_kevin_geheim_2).
+// club's rules taped to the inside of the pane (sq_kevin_geheim_2). Its red and
+// its back are the window's (VendingView.svelte), held by the week suite.
 export function snackMachine(x) {
   const t = SNACK.top, at = (r, c) => { const [dx, dy] = SNACK.coil(r, c); return [x + dx, t + dy]; };
-  box(x, t, SNACK.w, SNACK.h, '#7d3a35');
+  box(x, t, SNACK.w, SNACK.h, '#c9433b');
   // the head, where its name lit up once
-  R(x + 1, t + 1, 22, 5, '#94463f'); R(x + 4, t + 3, 12, 1, '#b56a5f'); R(x + 18, t + 3, 3, 1, '#b56a5f');
+  R(x + 1, t + 1, 22, 5, '#d9584e'); R(x + 4, t + 3, 12, 1, '#f3a498'); R(x + 18, t + 3, 3, 1, '#f3a498');
   box(x + 2, t + 7, 15, 27, SNACK.glass);
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const [cx, cy] = at(r, c); R(cx - 1, cy + 1, 3, 1, '#465160'); R(cx, cy, 2, 1, '#8a939c'); }
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const [cx, cy] = at(r, c); R(cx - 1, cy + 1, 3, 1, '#647390'); R(cx, cy, 2, 1, '#aab4c6'); }
   // what is left on them: three of the same pack (A1, A2, B1), a chewing gum
   // lying across (A4), the printout (B3), and something at the back of C4
   for (const [r, c] of [[0, 0], [0, 1], [1, 0]]) { const [cx, cy] = at(r, c); R(cx, cy - 4, 2, 4, '#2f5f9e'); R(cx, cy - 4, 2, 1, '#6aa6e0'); }
   { const [cx, cy] = at(0, 3); R(cx - 1, cy - 1, 3, 1, '#f49ac8'); }
   { const [cx, cy] = at(1, 2); R(cx, cy - 4, 2, 4, '#e9ecef'); R(cx, cy - 2, 2, 1, '#9aa1ab'); }
-  { const [cx, cy] = at(2, 3); R(cx, cy - 2, 2, 2, '#4a4f58'); }
+  { const [cx, cy] = at(2, 3); R(cx, cy - 2, 2, 2, '#1f2430'); }
   // the rules, inside the glass with tape, over the empty C1
   { const [cx, cy] = at(2, 0); R(cx - 1, cy - 6, 5, 6, '#efe7cc'); R(cx, cy - 7, 3, 1, '#d6dde2'); R(cx, cy - 4, 3, 1, '#9a8f76'); R(cx, cy - 2, 2, 1, '#9a8f76'); }
   // the pane's sheen
-  for (let i = 0; i < 6; i++) R(x + 13 - i, t + 9 + i * 2, 1, 2, '#3a4655');
+  for (let i = 0; i < 6; i++) R(x + 13 - i, t + 9 + i * 2, 1, 2, '#55617c');
   // the panel: the display dark, the keys, the coin slot, the return
   R(x + 18, t + 8, 4, 3, '#141a20');
   for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) R(x + 18 + c * 2, t + 13 + r * 2, 1, 1, '#c9cfd6');
-  R(x + 19, t + 21, 2, 3, '#141a20'); R(x + 18, t + 27, 4, 1, '#5a2a26');
+  R(x + 19, t + 21, 2, 3, '#141a20'); R(x + 18, t + 27, 4, 1, '#8f2a26');
   // the flap
-  box(x + 2, t + 36, 15, 6, '#3a2522'); R(x + 3, t + 37, 13, 1, '#5a3a35');
+  box(x + 2, t + 36, 15, 6, '#6e2320'); R(x + 3, t + 37, 13, 1, '#8f2a26');
   // the cable out of its side, and the plug lying beside it
   R(x + 24, t + 39, 1, 1, INK); R(x + 25, t + 40, 1, 3, INK); R(x + 26, t + 43, 3, 1, INK); R(x + 29, t + 42, 3, 2, '#c9cfd6'); R(x + 32, t + 42, 1, 1, '#9aa3ad');
 }
@@ -377,6 +387,35 @@ export function standTable(x, y, legs = TABLE_LEGS) {
   if (legs > 12) { lrect(x + 3, y - 7, w - 6, 2, INK); lrect(x + 4, y - 7, w - 8, 1, L.hi); }
   for (const dx of [2, w - 5]) { lrect(x + dx, top + 4, 3, legs, INK); lrect(x + dx + 1, top + 4, 1, legs - 1, L.hi); }
   lrect(x, top, w, 4, INK); lrect(x + 1, top + 1, w - 2, 2, L.top); lrect(x + 1, top + 3, w - 2, 1, L.edge);
+}
+/** The standing table kicked in (cof_table_1); `fenced` behind barrier tape
+ *  with Chantal's sign before it. Drawn by the trace and by cof_table_2c. */
+// Kevin's toilet rolls taped end to end, a tube out of the rack's left side
+// (its trace) and off it again once it is torn down (cof_kevin_learn_2a)
+export function rollTube(L, Y) {
+  for (const dx of [0, 6, 12]) {
+    lrect(L + dx + 1, Y, 5, 9, INK); lrect(L + dx, Y + 1, 7, 7, INK);
+    lrect(L + dx + 1, Y + 1, 5, 7, '#f4f4ef'); lrect(L + dx + 1, Y + 1, 5, 1, '#ffffff'); lrect(L + dx + 1, Y + 6, 5, 1, '#d6d8d2');
+    lrect(L + dx + 2, Y + 3, 3, 1, '#e3e5de');
+  }
+  for (const dx of [6, 12]) lrect(L + dx, Y - 1, 1, 11, '#9aa3ad');
+  lrect(L - 1, Y + 2, 2, 5, INK); lrect(L, Y + 3, 1, 3, '#a5774a');
+}
+export function wreckedTable(x, fenced) {
+  const Y = 138, L = TABLE_LOOK;
+  lrect(x + 4, Y - 19, 3, 15, INK); lrect(x + 5, Y - 19, 1, 14, L.leg);
+  lrect(x + 2, Y - 19, 3, 19, INK); lrect(x + 3, Y - 19, 1, 18, L.hi);
+  for (let i = 0; i < 9; i++) lrect(x + 4 + i, Y - 7 + Math.round(i * 0.6), 2, 2, INK);
+  lrect(x + 15, Y - 5, 3, 5, INK); lrect(x + 16, Y - 4, 1, 4, L.hi); lrect(x + 15, Y - 6, 1, 1, INK); lrect(x + 17, Y - 7, 1, 2, INK);
+  for (let i = 0; i < 24; i++) { const yy = Y - 23 + Math.round(i * 0.78); lrect(x + i, yy, 1, 4, INK); if (i > 0 && i < 23) { lrect(x + i, yy + 1, 1, 2, L.top); lrect(x + i, yy + 3, 1, 1, L.edge); } }
+  lrect(x + 24, Y - 1, 15, 2, INK); lrect(x + 25, Y - 1, 13, 1, L.hi); lrect(x + 38, Y - 2, 1, 1, INK);
+  for (const [dx, dy] of [[20, 1], [27, 2], [12, 1], [31, 3]]) lrect(x + dx, Y + dy, 1, 1, '#9aa3ad');
+  if (!fenced) return;
+  for (const px of [x - 2, x + 33]) { lrect(px, Y - 15, 3, 16, INK); lrect(px + 1, Y - 14, 1, 14, '#e9ecef'); lrect(px - 1, Y, 5, 2, INK); }
+  for (let i = 0; i < 36; i += 4) lrect(x + i, Y - 13, 4, 2, i % 8 ? '#f4f4ef' : '#d93030');
+  lrect(x + 6, Y - 8, 13, 9, INK); lrect(x + 7, Y - 7, 11, 7, '#f4f4ef');
+  lrect(x + 8, Y - 6, 9, 1, '#3a3f46'); lrect(x + 8, Y - 4, 7, 1, '#3a3f46'); lrect(x + 8, Y - 2, 8, 1, '#3a3f46');
+  lrect(x + 8, Y + 1, 2, 3, INK); lrect(x + 15, Y + 1, 2, 3, INK);
 }
 // The corner bench under the kitchen window (sim/state.js KBENCH), where
 // cof_gabi_sad_1 sits Gabi down: a bench along the wall with two cushions,
@@ -478,7 +517,12 @@ export const ITEM_DRAW = {
     lrect(x, y - 30, 32, 30, INK); lrect(x + 1, y - 29, 30, 28, '#cfc7b0'); lrect(x + 1, y - 29, 30, 5, '#b8ae92'); lrect(x + 3, y - 22, 10, 4, '#2a3039');
     lrect(x + 1, y - 14, 30, 1, '#a39a80'); lrect(x + 1, y - 7, 30, 1, '#a39a80'); lrect(x + 24, y - 21, 3, 2, '#d94141');
   },
-  standdesk(it) { const { x, y } = it; lrect(x, y - 30, 34, 3, INK); lrect(x + 1, y - 29, 32, 1, '#e9ecef'); lrect(x + 15, y - 27, 3, 27, INK); lrect(x + 8, y - 2, 18, 2, INK); lrect(x + 8, y - 44, 18, 13, INK); lrect(x + 9, y - 43, 16, 11, '#24324a'); },
+  standdesk(it, people = []) {
+    const { x, y } = it, on = LIVED.on && people.some(p => !p.path?.length && Math.abs(p.x - it.seat) < 6);
+    lrect(x, y - 30, 34, 3, INK); lrect(x + 1, y - 29, 32, 1, '#e9ecef'); lrect(x + 15, y - 27, 3, 27, INK); lrect(x + 8, y - 2, 18, 2, INK); lrect(x + 8, y - 44, 18, 13, INK); lrect(x + 9, y - 43, 16, 11, on ? '#eef2f6' : '#24324a');
+    // his board, in three columns, while he stands at it (lives/torben.js)
+    if (on) for (const [dx, dy, col] of [[1, 1, '#f2c230'], [1, 5, '#f49ac8'], [6, 1, '#5aa9ff'], [6, 5, '#f2c230'], [11, 1, '#5fb85a']]) lrect(x + 9 + dx, y - 43 + dy, 4, 3, col);
+  },
   sawhorse(it) { const { x, y } = it; lrect(x, y - 12, 26, 3, INK); lrect(x + 1, y - 11, 24, 1, '#c9a14a'); for (const dx of [2, 20]) { lrect(x + dx, y - 9, 2, 9, INK); lrect(x + dx + 3, y - 9, 2, 9, INK); } },
   barrier(it) { const { x, y } = it; lrect(x, y - 16, 8, 16, INK); lrect(x + 1, y - 15, 6, 15, '#e0a91a'); for (let i = 0; i < 6; i++) lrect(x - 40 + i * 7, y - 14, 7, 3, i % 2 ? '#d94141' : '#f4f4ef'); lrect(x - 41, y - 15, 49, 1, INK); },
   rackLive(it) { /* LEDs: painted by the floor's live layer, nothing stands in front */ },
@@ -642,4 +686,24 @@ export function sitStandDesk(x, y, lift) {
 export function deskScreen(x, T, col = '#3b4250') {
   lrect(x + 21, T - 4, 4, 4, '#3b4250'); lrect(x + 17, T - 1, 12, 1, '#3b4250');
   lrect(x + 13, T - 19, 20, 16, INK); lrect(x + 14, T - 18, 18, 14, col);
+}
+/** The fridge standing open: its door swung out to the left, and what lives in
+ *  there (render/pokes.js, and the scenes that turn on it: `fridgeopen`). */
+export function openFridge(lit = true, bare = false) {
+  const shelf = lit ? '#d8cfa8' : '#2c3036';
+  // the door swung out to the left, its inside to the room
+  lrect(9, 92, 8, 29, INK); lrect(10, 93, 6, 27, '#d6dce0');
+  for (const y of [100, 109]) lrect(10, y, 6, 1, '#b9c2c8');
+  lrect(11, 104, 2, 5, '#5aa36a'); lrect(11, 103, 2, 1, '#2f6b3e'); lrect(13, 113, 2, 3, '#e9c46a');
+  // and what lives in there
+  lrect(17, 93, 19, 27, lit ? '#f8f0cf' : '#3a3f46');
+  for (const y of [101, 110]) lrect(17, y, 19, 1, shelf);
+  if (lit) { lrect(10, 121, 28, 2, 'rgba(255,240,180,0.22)'); lrect(6, 123, 36, 2, 'rgba(255,240,180,0.1)'); }
+  if (bare) return;
+  lrect(19, 94, 3, 7, '#f4f4ef'); lrect(19, 94, 3, 2, '#3b82c4');
+  lrect(25, 97, 4, 4, '#c94a3a'); lrect(25, 96, 4, 1, '#e9c46a');
+  lrect(19, 105, 8, 5, '#3b82c4'); lrect(19, 105, 8, 1, '#6aa6e0');
+  lrect(29, 107, 3, 3, '#f4f4ef');
+  // at the back of the bottom shelf, a box nobody has opened for a while
+  lrect(22, 114, 9, 6, '#e9ecef'); lrect(23, 115, 7, 3, '#7f9a6a'); lrect(25, 116, 2, 1, '#5f7a4a');
 }

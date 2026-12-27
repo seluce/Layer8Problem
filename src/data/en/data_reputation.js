@@ -969,7 +969,7 @@ export const reputation = [
         title: "The Tribunal",
         reqRep: { "Chantal": -70 },
         reqStory: "path_chantal_war",
-        text: "Lunch break in the canteen. Chantal is standing on a table delivering a tirade against you. At that exact moment Dr Wichtig walks in. He sees Chantal on the table and turns red. 'MS CHANTAL! GET DOWN! IS THIS A ZOO?!'",
+        text: "The canteen is full. Chantal is standing on a table delivering a tirade against you. At that exact moment Dr Wichtig walks in. He sees Chantal on the table and turns red. 'MS CHANTAL! GET DOWN! IS THIS A ZOO?!'",
         opts: [
             { 
                 t: "'Yes, sir! You tell her!'", 
@@ -1255,7 +1255,8 @@ export const reputation = [
                 r: "You crawl under the radiator and bleed it yourself. Dirty work, and the room warms up. Egon looks disappointed that you could help yourself." 
             },
             { 
-                t: "'Have this doughnut.'", 
+                t: "'Have this doughnut.'",
+                rem: "donut", 
                 rep: { "Egon": 10 },
                 m: 5, l: 0, a: 10, b: 0, 
                 r: "You sacrifice your food. Egon takes it. 'Oh, look at that! Found the valve in my pocket after all!' The heating works again. Corruption wins." 
@@ -3070,11 +3071,11 @@ export const reputation = [
                 r: "You write a script that plays an MP3 when it hears 'hello'. 'There. That is as good as it gets.' Markus grabs it. 'Good enough! As long as it blinks!'" 
             },
             { 
-                t: "Pull an all-nighter", 
+                t: "Get down to it at once", 
                 next: "path_markus_more",
                 rep: { "Markus": 5 },
                 m: 30, l: -20, a: 20, b: -10,
-                r: "You sit there all night coding a wrapper. You have rings under your eyes. Markus just nods the next morning. 'There we go. Why not straight away?'" 
+                r: "You drop everything and code a wrapper that really wants a whole night. Your eyes are swimming. Markus just nods. 'There we go. Why not straight away?'" 
             },
             { 
                 t: "'Are you out of your mind?!'", 
@@ -3143,7 +3144,7 @@ export const reputation = [
         title: "Scope Creep",
         reqRep: { "Markus": -30 },
         reqStory: "path_markus_more",
-        text: "Markus comes in with a coffee (for himself). 'Miller. The voice control is running. But the client wants VR headset support as well now. By midday. You will manage, you are in the flow.'",
+        text: "Markus comes in with a coffee (for himself). 'Miller. The voice control is running. But the client wants VR headset support as well now. Today, that is. You will manage, you are in the flow.'",
         opts: [
             { 
                 t: "Crash his machine", 
@@ -3421,7 +3422,7 @@ export const reputation = [
         title: "Finale: Noise Control",
         reqRep: { "Gabi": 75 },
         reqStory: "path_gabi_rocker",
-        text: "Lunch break. Gabi has headphones on and is drumming aggressively on the counter with two pens. She spots you, grins and throws the horns. Dr Wichtig shoots out of his office into the corridor: 'Who is making that infernal racket?!'",
+        text: "Gabi has headphones on and is drumming aggressively on the counter with two pens. She spots you, grins and throws the horns. Dr Wichtig shoots out of his office into the corridor: 'Who is making that infernal racket?!'",
         opts: [
             { 
                 t: "'Gabi did it.'", 
@@ -3895,7 +3896,7 @@ export const reputation = [
         opts: [
             { 
                 t: "Simply stop answering", 
-                rep: { "Dr. Wichtig": 5 },
+                rep: { "Dr. Wichtig": -5 },
                 m: 10, l: 5, a: 5, b: 10, 
                 r: "You ignore the phone. Later the boss complains that IT cannot be reached by telephone. A points win for reception." 
             },

@@ -375,7 +375,7 @@ export const server = [
                 t: "Sell him Wi-Fi passwords", 
                 loot: "secret_list", 
                 m: 15, l: 0, a: -5, b: 5, 
-                r: "'Data! I need data!' He swaps his client list for the guest Wi-Fi password. A fair deal between madmen." 
+                r: "'Data! I need data!' He swaps HR's blacklist for the guest Wi-Fi password. How he came by it you do not ask. A fair deal between madmen." 
             },
             { 
                 t: "Admire him", 
@@ -483,7 +483,7 @@ export const server = [
                 loot: "energy",
                 rep: { "Kevin": -5 }, 
                 m: 5, l: 0, a: -5, b: 0, 
-                r: "'Hey Kevin, there are cheat codes on this.' Kevin believes you and gives you his last can of energy drink for it. A good trade. (Item lost, energy drink gained)" 
+                r: "'Hey Kevin, there are cheat codes on this.' Kevin believes you and gives you his last can of energy drink for it. A good trade." 
             }
         ]
     },
@@ -1990,7 +1990,7 @@ export const server = [
     {
         id: "srv_update_fail_1",
         title: "The Critical Patch",
-        text: "The dashboard is blinking red: 'Critical security hole in the time system! Patch available.' It is the lunch break, everyone is chewing on a Döner. Nobody is logged in. The perfect moment?",
+        text: "The dashboard is blinking red: 'Critical security hole in the time system! Patch available.' Sales is standing a round of Döner and half the building is queueing for it. Nobody is logged in. The perfect moment?",
         opts: [
             { 
                 t: "Install the update immediately", 
@@ -2118,7 +2118,7 @@ export const server = [
             },
             { 
                 t: "'Get out of my server room!'", 
-				rep: { "Dr. Wichtig": 2 },
+				rep: { "Dr. Wichtig": -2 },
                 m: 2, l: 0, a: -20, b: 40, 
                 r: "You throw him out. He threatens solicitors. The boss is furious. Your colleagues hail you as a hero of the resistance." 
             },
@@ -2348,7 +2348,6 @@ export const server = [
             },
             { 
                 t: "Blame the night shift", 
-				rep: { "Dr. Wichtig": -5 },
                 m: 5, l: 5, a: -5, b: 0, 
                 r: "You point at your colleague's note. 'He simply left.' The boss rages. 'That good-for-nothing!' Your neck is out of the noose. Your colleague's is in it." 
             }
@@ -2358,7 +2357,7 @@ export const server = [
         id: "srv_night_shift_2b",
         title: "Bright and Breezy",
         reqStory: "path_night_shift_fix",
-        text: "The night shift colleague comes in around midday (well rested). He sees the green LEDs. 'Ah, fixed itself, did it? Told you, it was only a glitch.'",
+        text: "The night shift colleague looks in again, well rested. He sees the green LEDs. 'Ah, fixed itself, did it? Told you, it was only a glitch.'",
         opts: [
             { 
                 t: "Adjust his chair", 
@@ -2948,7 +2947,7 @@ export const server = [
                 t: "Enter code '1899'",
                 loot: "corp_chronicles",
                 m: 15, l: -5, a: -10, b: 0,
-                r: "*Click*. The mechanism springs open! A feeling of triumph runs through you. It smells of old paper and greed. (New item, and it can be read in your inventory!)"
+                r: "*Click*. The mechanism springs open! A feeling of triumph runs through you. It smells of old paper and greed."
             },
             { 
                 t: "Try code '1234'",
@@ -3157,7 +3156,7 @@ export const server = [
     {
         id: "srv_paywall_1",
         title: "Ransomware from the Vendor",
-        text: "An ancient piece of proprietary server software has started demanding a credit card authorisation for a 'mandatory licence renewal' (€499); otherwise it shuts down in 5 minutes. The boss is on a plane and unreachable. Accounts have already clocked off.",
+        text: "An ancient piece of proprietary server software has started demanding a credit card authorisation for a 'mandatory licence renewal' (€499); otherwise it shuts down in 5 minutes. The boss is on a plane and unreachable. Nobody in Accounts is picking up the phone.",
         opts: [
             { 
                 t: "Let it shut down", 
@@ -3325,7 +3324,7 @@ export const server = [
         opts: [
             { 
                 t: "Wedge the Windows 95 manual under it",
-                req: "manual", 
+                rem: "manual", 
                 next: "path_rack_manual", 
                 m: 5, l: 5, a: 0, b: 0, 
                 r: "You ram the thick tome under the sinking corner with your foot. It stops the fall to the millimetre. Historical knowledge props up modern technology." 
@@ -3590,7 +3589,7 @@ export const server = [
                 loot: "screw", 
                 next: "path_screws_loot", 
                 m: 5, l: 0, a: -5, b: 0, 
-                r: "Never mind. You reach into the shelf and simply take a new pack. Life is too short for searching." 
+                r: "Never mind. You reach into the shelf and simply take a new set, screwdriver included. Life is too short for searching." 
             }
         ]
     },
@@ -3768,7 +3767,7 @@ export const server = [
     id: "srv_reel_2a",
     title: "Viral",
     reqStory: "path_reel_star",
-    text: "Chantal's reel has 40,000 views overnight. The audio is a trending sound, the comments are enthusiastic. All but one: 'Nice patch panel, very legible. Regards, your friendly neighbourhood pentester.'",
+    text: "Chantal's reel already has 40,000 views. The audio is a trending sound, the comments are enthusiastic. All but one: 'Nice patch panel, very legible. Regards, your friendly neighbourhood pentester.'",
     opts: [
         {
             t: "Ask Chantal to delete it",
@@ -3779,7 +3778,7 @@ export const server = [
         {
             t: "Secure everything that was filmed",
             m: 25, l: -5, a: 10, b: -5,
-            r: "You change every password and every label that was visible in the video. Two hours of work for fifteen seconds of fame. That comment can no longer touch you, though."
+            r: "You change every password and every label that was visible in the video. Half an hour of work for fifteen seconds of fame. That comment can no longer touch you, though."
         },
         {
             t: "Report the comment and pray",
@@ -4191,7 +4190,7 @@ export const server = [
             loot: "admin_pw",
             next: "path_folder_read",
             m: 15, l: -5, a: 5, b: 0,
-            r: "Between fax instructions and an evacuation plan with the smoking corner marked on it, a Post-it is stuck: 'root PW - DO NOT LOSE!!'. It has survived seventeen years. It still works. It would, of course."
+            r: "Between fax instructions and an evacuation plan with the smoking corner marked on it, a Post-it is stuck: 'root PW - DO NOT LOSE!!'. It has survived every office move. It still works. It would, of course."
         },
         {
             t: "Shred it unread for data protection reasons",
@@ -4576,7 +4575,7 @@ export const server = [
     id: "srv_patch23_2c",
     title: "House of Cards",
     reqStory: "path_patch_wackel",
-    text: "14:00, a call from Desk 14: 'The network has gone again. It worked briefly, then there was a crack.' The liquorice cable has given up, finally this time - as you pull it out the connector head stays stuck in the port.",
+    text: "A call from Desk 14: 'The network has gone again. It worked briefly, then there was a crack.' The liquorice cable has given up, finally this time - as you pull it out the connector head stays stuck in the port.",
     opts: [
         {
             t: "Declare Port 23 dead",

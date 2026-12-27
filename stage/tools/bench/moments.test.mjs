@@ -87,7 +87,10 @@ check('which windows hold one, and which one they take, is read off the clock: t
     const got = order(d).split(',').filter(x => x !== '-');
     // about one window in six: a number of its own here, not the constant read back
     assert.ok(got.length > 300 / 6 * 0.6 && got.length < 300 / 6 * 1.5, `day ${d}: ${got.length} of 300 windows hold one`);
-    assert.deepEqual(ids.filter(id => !got.includes(id)), [], `day ${d}`);
+    // each of them comes, and none much oftener: over windows enough to tell
+    const n = Object.fromEntries(ids.map(id => [id, 0])); let all = 0;
+    for (let w = 0; w < 6000; w++) if (M.momentWindow(w)) { n[M.momentPick(w, ids)]++; all++; }
+    for (const id of ids) assert.ok(n[id] > all / ids.length * 0.6 && n[id] < all / ids.length * 1.5, `day ${d}: ${id} ${n[id]} of ${all}`);
   }
   assert.equal(M.momentPick(7, []), null);
 });

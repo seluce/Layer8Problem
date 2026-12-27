@@ -11,7 +11,7 @@ export default {
   rituals: [
     // three o'clock, ticking off on a clipboard through the open-plan office
     { name: 'tick_off', at: [895, 915], place: 'openSeat3',
-      steps: t => [['go', 'openSeat3'], ['at', 214, 132], ['face', -1], ['hands', 'write', 'clipboard'], ['wait', t.spell(3, 4)], ['go', 'besideFreeDesk'], ['face', 1], ['hands', 'look', 'clipboard'], ['wait', 2], ['hands', 'write', 'clipboard'], ['wait', 1.6], ['home']] },
+      steps: t => [['go', 'openSeat3'], ['at', 214, 138], ['face', -1], ['hands', 'write', 'clipboard'], ['wait', t.spell(3, 4)], ['go', 'besideFreeDesk'], ['face', 1], ['hands', 'look', 'clipboard'], ['wait', 2], ['hands', 'write', 'clipboard'], ['wait', 1.6], ['home']] },
   ],
 
   habits: [

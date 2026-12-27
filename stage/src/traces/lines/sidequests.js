@@ -96,7 +96,7 @@ export const MARKS_SIDEQUESTS = {
   // the birthday cake on the counter, whole until the guards carry it off,
   // or with Müller's piece out of it for the day
   path_cake_panic: { thing: 'cakeWhole', at: 'receptionDesk', dx: 0, days: 0, fate: { sq_bday_2b: { 0: 'gone', 1: 'gone' } } },
-  path_cake_eat: { thing: 'cakeCut', at: 'receptionDesk', dx: 0, days: 0, fate: { sq_bday_2a: { 0: 'evening', 1: 'evening' } } },
+  path_cake_reception: { thing: 'cakeCut', at: 'receptionDesk', dx: 0, days: 0, fate: { sq_bday_2a: { 0: 'evening', 1: 'evening' } } },
   // the mindfulness corner on the third floor: the multi-plug compromise,
   // which by its follow-up has become the floor's socket, and one answer
   // sends it all home; or the tidy fixture under zip ties, which stays

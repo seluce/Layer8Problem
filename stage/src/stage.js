@@ -104,7 +104,7 @@ export function event(step, eventId, info = {}) {
     // the first event of the party takes the house down to it, at 17:00
     if (info.pool === 'party') enterGala();
     if (st.dark) GALA.dark = true;
-    current.event = { id: eventId, pool: info.pool, react: st.react, showOut: st.showOut };
+    current.event = { id: eventId, pool: info.pool, react: st.react, showOut: st.showOut, inHand: st.inHand };
     // a trace that waits for this scene stands when it opens (src/traces/marks.js)
     markOpen(eventId, st.at);
     openScene({ ...st, id: eventId });
@@ -116,7 +116,8 @@ export function event(step, eventId, info = {}) {
     const pair = step === 'answer' ? ours?.showOut?.[info.result ?? info.index] : null;
     if (pair) showOut(pair);
     dropMoods();
-    reactToAnswer({ ...info, react: info.react || own || null });
+    // an item the played scene has in his hand by itself is not held up as well
+    reactToAnswer({ ...info, item: ours?.inHand.includes(info.index) ? null : info.item, react: info.react || own || null });
     // what the answer leaves behind stands from now on (src/traces/marks.js)
     if (step === 'answer') markAnswer(eventId, info);
   } else if (step === 'close') { markClose(eventId); closeScene(); current.event = null; }
@@ -132,10 +133,13 @@ export const current = { event: null };
  *  Müller's desk (art/trophies.js), `rep` how each colleague stands with him,
  *  by the names data_chars writes (sim/reactions.js STANDING), `hideTickets`
  *  that the player has the count switched off: the board then asks, too.
+ *  `favours` says until which minute the boss is on the golf course (and by
+ *  id who went `along`), his
+ *  chair stands beside Müller's and Egon takes stock (sim/favours.js).
  *  `drunk` is how drunk Müller is, 0 to 1, and `shake` whether the picture
  *  may sway with it (render/drunk.js). */
 const told = {};
-export function values({ l, a, b, tickets, found, items, rep, hideTickets, drunk, shake } = {}) {
+export function values({ l, a, b, tickets, found, items, rep, hideTickets, drunk, shake, favours } = {}) {
   if (Number.isFinite(drunk)) DRUNK.v = Math.max(0, Math.min(1, drunk));
   if (shake !== undefined) DRUNK.shake = !!shake;
   for (const [k, v] of Object.entries({ l, a, b, tickets })) if (Number.isFinite(v)) told[k] = v;
@@ -144,6 +148,7 @@ export function values({ l, a, b, tickets, found, items, rep, hideTickets, drunk
   if (found) Object.assign(W.found, found);
   if (Array.isArray(items)) for (const id of Object.keys(W.items)) W.items[id] = items.includes(id);
   if (rep) for (const [name, v] of Object.entries(rep)) if (REP_NAMES[name] && Number.isFinite(v)) STANDING[REP_NAMES[name]] = v;
+  if (favours) hooks.lasting?.(favours);
 }
 
 /** The numbers are the game's. The stage's own routines count along - Chantal

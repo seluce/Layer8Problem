@@ -6,7 +6,7 @@ import { CH, HELD, clock, env } from './state.js';
 import { inFront } from './ways.js';
 import { weatherSays } from './weather.js';
 import { run, takenHold } from './life.js';
-import { AWAY, CAB, DAYTIME, HOME, HOUSE, STANDS, goHome, goUp, homePlace, nextCall, planTo, seatTaken } from './offstage.js';
+import { AWAY, CAB, DAYTIME, HOME, HOUSE, STANDS, goHome, goUp, homeDir, homePlace, nextCall, planTo, seatTaken } from './offstage.js';
 import { WALKERS, WALKONS, inScene } from './walkons.js';
 import { GALA, galaAct, galaSpot, markGala, standAtGala } from './gala.js';
 import { guestsAside, guestsBack, leaveHouse, releaseGuest, takeGuest, walkOutTogether } from './guests.js';
@@ -48,7 +48,6 @@ export const SEAT_NEAR = 60, SCENE_GAP = 18, SEATED_GAP = 30;
 // a seat that faces left (the board's chair), and where a visitor stands at
 // somebody's seat: beside it on the side without the desk, or in front of a
 // desk that stands before the chair
-export const SEAT_DIR = { ceoSeat: -1 };
 export const VISITOR_AT = { ceoSeat: [-48, 6] };
 // a place with furniture to sit on: whoever a line seats takes these in
 // turn, Müller first ([x, y, facing]; the lounge's wing chair and sofa,
@@ -71,6 +70,12 @@ export const STAND_AT = {
   ktable: [[168, 136, -1], [130, 136, 1], [145, 127, 1], [156, 128, 1], [117, 139, 1], [182, 139, -1]],
   // the canteen's counter: everybody on the guests' side of it
   counter: [[74, 137, -1], [52, 138, 1], [98, 138, -1], [120, 140, -1], [32, 140, 1]],
+  // beside Gabi's counter and not before her: he stood in front of her face
+  receptionDesk: [[380, 142, 1], [358, 144, 1], [466, 144, -1], [340, 146, 1]],
+  // the patio door from its side: before it the canteen's chair stands
+  patioDoor: [[298, 126, -1]],
+  // before the parked cars, whose roofs hid whoever stood among them
+  parking: [[792, 154, 1], [820, 154, -1], [764, 155, 1], [848, 155, -1]],
 };
 
 // at the gala the crowd stands everywhere: whoever stands or sits where the
@@ -102,7 +107,7 @@ export function sceneSpots(placeName, cast, sits = [], toward = [], id = null) {
   const p = placeOf(placeName, id), spots = [];
   const ownPlace = id => { const q = PLACES[SEAT_OF[id]]; return q && q.floor === p.floor && Math.abs(q.x - p.x) <= SEAT_NEAR ? q : null; };
   const seated = ['mueller', ...cast].filter(ownPlace);
-  for (const id of seated) { const q = ownPlace(id); spots.push({ id, x: q.x, y: q.y, sit: !STANDS.has(id), dir: SEAT_DIR[SEAT_OF[id]] || (STANDS.has(id) ? -1 : 1) }); }
+  for (const id of seated) { const q = ownPlace(id); spots.push({ id, x: q.x, y: q.y, sit: !STANDS.has(id), dir: homeDir(id) }); }
   const someonesSeat = Object.values(SEAT_OF).includes(placeName);
   let meX = p.x, meY = p.y;
   if (!seated.includes('mueller')) {
@@ -144,7 +149,7 @@ export function spotElsewhere(o, calls, id = null, caller = null) {
   if (!p) return null;
   // 'sit' seats them where the line puts them (Frau Elster in Müller's chair)
   const own = name === seat, sitsThere = o.pose === 'sit', sit = sitsThere || (own && !STANDS.has(o.id));
-  return { id: o.id, floor: p.floor, x: p.x, y: p.y, sit, dir: o.dir || (own ? SEAT_DIR[name] || (STANDS.has(o.id) ? -1 : 1) : 1),
+  return { id: o.id, floor: p.floor, x: p.x, y: p.y, sit, dir: o.dir || (own ? homeDir(o.id) : 1),
     pose: sitsThere ? 'idle' : o.pose || (calls ? (own && !OWN_PHONE.has(o.id) ? 'call' : 'phone') : sit ? 'type' : 'idle'), talk: calls };
 }
 /** What the corner of the picture shows of them (render/live.js): the middle
@@ -171,6 +176,8 @@ const ARRIVES = new Set(['elevOut', 'stairsOut']);
 
 export function holdInScene(s, floor) {
   const c = CH[s.id], p = HOUSE[s.id];
+  // sent home earlier today (sendAway), and a text has them here again: they are back
+  AWAY.delete(s.id);
   const pre = stillOnTheWay(s.id, floor) ?? (c ? { x: c.x, y: c.y, dir: c.dir, sit: c.sit, pose: c.pose, prop: c.prop, onFloor: !c.off && c.visible && !c.inElev, rest: restOf(c) } : null);
   if (c) takenHold(c);
   if (p) for (const list of [CAB.queue, CAB.riders]) for (let i = list.length - 1; i >= 0; i--) if (list[i].p === p) list.splice(i, 1);
@@ -211,7 +218,8 @@ export function openScene({ id = null, at: placeName, cast = [], sits = [], dim 
   // song), and closeScene() lights it again. Its marks stay the evening.
   Object.assign(SCENE, { id, at: placeName, floor: place.floor, walkOn: [...walkOn], dress, medium, line: null, empty: emptied(empty, place) });
   // who is on a round of their own through the house comes off it (sim/guests.js)
-  for (const w of walkOn) if (WALKERS[w]) { takeGuest(WALKERS[w]); WALKERS[w].on = true; }
+  // and who has a place of their own is back at it, wherever a scene before left them
+  for (const w of walkOn) if (WALKERS[w]) { takeGuest(WALKERS[w]); WALKERS[w].on = true; if (!inScene(w)) Object.assign(WALKERS[w], { x: WALKONS[w].x, y: WALKONS[w].y, dir: WALKONS[w].dir, visible: true }); }
   GALA.dim = dim;
   // the IT floor without power (cof_machine_broke_2c): it comes back a
   // second after the scene goes
@@ -233,11 +241,12 @@ export function openScene({ id = null, at: placeName, cast = [], sits = [], dim 
   for (const s of spots) holdInScene(s, place.floor);
   // the other end of the line, and whoever else the text shows away from
   // Müller: put where they are and held there while the scene stands. Who
-  // is in the room already, or went home for the day, is left out.
+  // is in the room already is left out, and who went home for the day, unless
+  // the line says where in the house they are now.
   const there = [];
   let onLine = null;
   for (const [o, calls] of [...(caller ? [[caller, true]] : []), ...far.map(o => [o, false])]) {
-    if (spots.some(s => s.id === o.id) || there.some(s => s.id === o.id) || AWAY.has(o.id)) continue;
+    if (spots.some(s => s.id === o.id) || there.some(s => s.id === o.id) || away.includes(o.id) || (AWAY.has(o.id) && !o.at)) continue;
     const walker = WALKERS[o.id];
     if (!walker && !CH[o.id] && !HOUSE[o.id]) continue;
     const s = spotElsewhere(o, calls, id, onLine);
@@ -281,19 +290,34 @@ export function backSteps(pre) {
 // them they are not seen: Egon stood between Müller and Kevin as a ghost for as
 // long as the text was read (the operator, 22.12.2026).
 const GONE_IN = 0.3, PASSING = 0.3, seenOf = new WeakMap();
-const passesBefore = (p, e) => Math.abs(e.spot.x - p.x) < 15 && p.y > e.spot.y + 1 && p.y < e.spot.y + 28;
+/** Whether `p` is drawn right in front of `e` of the scene: where the picture
+ *  has both, for a script moves one and sim/aside.js the other. Asked by where
+ *  their day had them, whoever stepped aside to pass in front was all there.
+ *  Whoever stands does not pass anybody: they are asked by where the scene put
+ *  its people, or the cook at the dispenser blinked out of the picture as
+ *  Müller walked along behind him. */
+function passesBefore(p, e) {
+  const stands = !p.path?.length;
+  if (stands && (e.walks || e.figure?.path?.length)) return false;
+  const at = e.figure ?? (stands ? null : (e.where === 'it' ? CH : HOUSE)[e.id]) ?? e.spot, y = p.y + (p.ay || 0);
+  return Math.abs(at.x - p.x - (p.ax || 0)) < 15 && y > at.y + 1 && y < at.y + 28;
+}
 /** Whether the scene is about `p`. */
 export const ofScene = p => p.id === 'mueller' || SCENE.people.some(e => e.id === p.id) || SCENE.walkOn.includes(p.walkOn);
+/** The guests the scene brings on and whoever its script does (sim/acts.js). */
+const broughtOn = floor => [...SCENE.walkOn.map(w => WALKERS[w]).filter(w => w?.on && w.floor === floor), ...(hooks.actExtras?.(floor) ?? [])].map(figure => ({ figure }));
 /** Where the people of the scene stand on `floor`, those it brings on included. */
-export const scenePlaces = floor => [...SCENE.people.filter(e => e.floor === floor).map(e => e.spot), ...SCENE.walkOn.map(w => WALKERS[w]).filter(w => w?.on && w.floor === floor)];
+export const scenePlaces = floor => [...SCENE.people.filter(e => e.floor === floor).map(e => e.spot), ...broughtOn(floor).map(e => e.figure)];
 const emptied = (empty, place) => (!empty || isSet(place.floor) ? [] : drawnRooms(place.floor).filter(([room]) => (empty === true ? room === roomAt(place.floor, place.x) : empty.includes(room))).map(([, a, b]) => [a, b]));
 /** How much of `p` the scene leaves to be seen on `floor`, from 0 to 1. */
 export function shownInScene(p, floor) {
   if (ofScene(p)) return 1;
-  const twice = hooks.actPlays?.(p.id, floor, p), here = floor === SCENE.floor;
-  const passing = here && hooks.actPlays && !p.onlooks && p.id !== 'dog' && SCENE.people.some(e => (e.floor ?? floor) === floor && passesBefore(p, e));
-  if (!twice && !passing && (!here || !SCENE.empty.length) && !seenOf.has(p)) return 1;
-  const want = twice || (here && SCENE.empty.some(([a, b]) => p.x > a && p.x < b)) ? 0 : passing ? (p.path?.length ? PASSING : 0) : 1, was = seenOf.get(p);
+  const twice = hooks.actPlays?.(p.id, floor, p), here = floor === SCENE.floor, corner = !here && SCENE.line?.floor === floor;
+  // a floor a script has gone to as well (he walks over to whoever rang)
+  const passing = (here || corner || !!SCENE.id && hooks.actExtras?.(floor)?.length > 0) && hooks.actPlays && !p.onlooks && p.id !== 'dog' && [...SCENE.people.filter(e => (e.floor ?? floor) === floor), ...broughtOn(floor)].some(e => passesBefore(p, e));
+  const bare = corner && !!SCENE.line.empty;
+  if (!twice && !passing && !bare && (!here || !SCENE.empty.length) && !seenOf.has(p)) return 1;
+  const want = twice || bare || (here && SCENE.empty.some(([a, b]) => p.x >= a && p.x < b)) ? 0 : passing ? (p.path?.length ? PASSING : 0) : 1, was = seenOf.get(p);
   // the scene's first look at them is in the dark of the cut: no fading there
   if (!was || was.of !== SCENE.empty || clock < was.at) { seenOf.set(p, { of: SCENE.empty, at: clock, much: want }); return want; }
   const step = (clock - was.at) / GONE_IN;
@@ -451,6 +475,7 @@ export function pin(e) {
   }
 }
 
+hooks.sceneHides = id => SCENE.people.some(e => e.id === id && e.hidden && e.where === 'it');
 /** Each step: the held stay put, and whoever the house has brought up comes
  *  out on the IT floor. */
 export function stepScene() {

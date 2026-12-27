@@ -28,6 +28,7 @@ export const KEYS = {
     // first time it happens. See engine_events.firstTimeHint().
     seenFirstMail: 'layer8_seen_first_mail',
     seenFirstBoss: 'layer8_seen_first_boss',
+    seenFirstFavour: 'layer8_seen_first_favour',
     tutorialDone: 'sysadmin_tutorial_done',
     // The gala is one evening, seen once per career (6.2). Up to 6.1 there
     // were three flags, one per difficulty - see engine_core.partyInvitation()
@@ -45,10 +46,11 @@ export const KEYS = {
 
     // --- Settings (deliberately survive the hard reset) ---
     language:      'layer8_lang',        // 'de' or 'en', see src/i18n/i18n.svelte.js
-    statsTab:      'layer8_stats_tab',     // last stats view (archive and global): 'day' or 'week'
+    statsTab:      'layer8_stats_tab',     // last stats view (worldwide and leaderboard): 'day' or 'week'
     keyBinds:      'layer8_keybinds',
     visualFX:      'layer8_fx',
     screenShake:   'layer8_shake',
+    dayFilm:       'layer8_dayfilm',
     oneClickItem:  'layer8_oneclick',
     fastChat:      'layer8_fastchat',
     blindStats:    'layer8_blindstats',
@@ -130,6 +132,7 @@ export const PROGRESS_KEYS = [
     KEYS.drawBags,
     KEYS.seenFirstMail,
     KEYS.seenFirstBoss,
+    KEYS.seenFirstFavour,
     KEYS.tutorialDone,
     KEYS.partyPlayed,
     // Still cleared by a reset, or the migration below would resurrect a gala

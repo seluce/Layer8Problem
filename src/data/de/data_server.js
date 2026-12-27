@@ -348,7 +348,7 @@ export const server = [
                 t: "Ihm WLAN-Passwörter verkaufen", 
                 loot: "secret_list", 
                 m: 15, l: 0, a: -5, b: 5, 
-                r: "'Daten! Ich brauche Daten!' Er tauscht seine Kundenliste gegen das Gast-WLAN-Passwort. Ein fairer Deal unter Wahnsinnigen." 
+                r: "'Daten! Ich brauche Daten!' Er tauscht die Schwarze Liste der Personalabteilung gegen das Gast-WLAN-Passwort. Wie er an die gekommen ist, fragst du nicht. Ein fairer Deal unter Wahnsinnigen." 
             },
             { 
                 t: "Ihn bewundern", 
@@ -456,7 +456,7 @@ export const server = [
                 loot: "energy",
                 rep: { "Kevin": -5 }, 
                 m: 5, l: 0, a: -5, b: 0, 
-                r: "'Hey Kevin, da sind Cheat-Codes drauf.' Kevin glaubt dir und gibt dir seine letzte Dose Energy Drink dafür. Ein guter Tausch. (Item verloren, Energy erhalten)" 
+                r: "'Hey Kevin, da sind Cheat-Codes drauf.' Kevin glaubt dir und gibt dir seine letzte Dose Energy Drink dafür. Ein guter Tausch." 
             }
         ]
     },
@@ -918,7 +918,7 @@ export const server = [
                 t: "Kabel tauschen", 
                 req: "cable", 
                 m: 15, l: -5, a: -5, b: -10, 
-                r: "Du findest das durchtrente Kabel (Bissspuren oder Riss?). Egal. Du steckst ein neues Patchkabel. Link ist da. Niemand hat was gesehen." 
+                r: "Du findest das durchtrennte Kabel (Bissspuren oder Riss?). Egal. Du steckst ein neues Patchkabel. Link ist da. Niemand hat was gesehen." 
             }
         ]
     },
@@ -1591,7 +1591,7 @@ export const server = [
                 t: "Mehr Kabelbinder!", 
                 rem: "zip_ties",
                 m: 5, l: 10, a: 0, b: 10, 
-                r: "Viel hilft viel. Du zurrste alles so fest, bis das Plastik weiß wird. Der Lärm wird höher, fast ein Pfeifen. Aber es wackelt weniger." 
+                r: "Viel hilft viel. Du zurrst alles so fest, bis das Plastik weiß wird. Der Lärm wird höher, fast ein Pfeifen. Aber es wackelt weniger." 
             }
         ]
     },
@@ -1963,7 +1963,7 @@ export const server = [
     {
         id: "srv_update_fail_1",
         title: "Der kritische Patch",
-        text: "Auf dem Dashboard blinkt es rot: 'Kritische Sicherheitslücke in der Zeiterfassung! Patch verfügbar.' Es ist gerade Mittagspause, alle kauen Döner. Niemand ist eingeloggt. Der perfekte Moment?",
+        text: "Auf dem Dashboard blinkt es rot: 'Kritische Sicherheitslücke in der Zeiterfassung! Patch verfügbar.' Der Vertrieb gibt eine Runde Döner aus, das halbe Haus steht dort Schlange. Niemand ist eingeloggt. Der perfekte Moment?",
         opts: [
             { 
                 t: "Sofort das Update installieren", 
@@ -2091,7 +2091,7 @@ export const server = [
             },
             { 
                 t: "'Raus aus meinem Serverraum!'", 
-				rep: { "Dr. Wichtig": 2 },
+				rep: { "Dr. Wichtig": -2 },
                 m: 2, l: 0, a: -20, b: 40, 
                 r: "Du wirfst ihn raus. Er droht mit Anwälten. Der Chef ist sauer, aber die Kollegen feiern dich als Helden des Widerstands." 
             },
@@ -2321,7 +2321,6 @@ export const server = [
             },
             { 
                 t: "Die Nachtschicht beschuldigen", 
-				rep: { "Dr. Wichtig": -5 },
                 m: 5, l: 5, a: -5, b: 0, 
                 r: "Du zeigst auf den Zettel des Kollegen. 'Er ist einfach gegangen.' Der Chef tobt. 'Dieser Nichtsnutz!' Dein Kopf ist aus der Schlinge, der Kollege ist fällig." 
             }
@@ -2331,7 +2330,7 @@ export const server = [
         id: "srv_night_shift_2b",
         title: "Frisch und Munter",
         reqStory: "path_night_shift_fix",
-        text: "Der Kollege der Nachtschicht kommt (ausgeschlafen) zur Mittagszeit rein. Er sieht die grünen LEDs. 'Ah, hat sich von selbst gefixt? Sag ich doch, war nur ein Glitch.'",
+        text: "Der Kollege der Nachtschicht schaut noch einmal rein, ausgeschlafen. Er sieht die grünen LEDs. 'Ah, hat sich von selbst gefixt? Sag ich doch, war nur ein Glitch.'",
         opts: [
             { 
                 t: "Seinen Stuhl verstellen", 
@@ -2921,7 +2920,7 @@ export const server = [
                 t: "Code '1899' eingeben",
                 loot: "corp_chronicles",
                 m: 15, l: -5, a: -10, b: 0,
-                r: "*Klick*. Der Mechanismus springt auf! Ein Gefühl von Triumph durchströmt dich. Es riecht nach altem Papier und Gier. (Neues Item und kann im Inventar gelesen werden!)"
+                r: "*Klick*. Der Mechanismus springt auf! Ein Gefühl von Triumph durchströmt dich. Es riecht nach altem Papier und Gier."
             },
             { 
                 t: "Code '1234' probieren",
@@ -3130,7 +3129,7 @@ export const server = [
     {
         id: "srv_paywall_1",
         title: "Die Ransomware vom Hersteller",
-        text: "Eine uralte, proprietäre Server-Software verlangt ab heute eine Kreditkarten-Autorisierung für eine 'zwingende Lizenzverlängerung' (499€), sonst fährt sie in 5 Minuten runter. Der Chef sitzt im Flugzeug und ist nicht erreichbar. Die Buchhaltung hat schon Feierabend.",
+        text: "Eine uralte, proprietäre Server-Software verlangt ab heute eine Kreditkarten-Autorisierung für eine 'zwingende Lizenzverlängerung' (499€), sonst fährt sie in 5 Minuten runter. Der Chef sitzt im Flugzeug und ist nicht erreichbar. In der Buchhaltung geht niemand ans Telefon.",
         opts: [
             { 
                 t: "Es runterfahren lassen", 
@@ -3298,7 +3297,7 @@ export const server = [
         opts: [
             { 
                 t: "Windows-95-Handbuch drunterklemmen",
-                req: "manual", 
+                rem: "manual", 
                 next: "path_rack_manual", 
                 m: 5, l: 5, a: 0, b: 0, 
                 r: "Du rammst den dicken Wälzer mit dem Fuß exakt unter die absinkende Ecke. Es stoppt den Fall auf den Millimeter genau. Historisches Wissen stützt moderne Technik." 
@@ -3556,14 +3555,14 @@ export const server = [
                 req: "tape", 
                 next: "path_screws_tape", 
                 m: 15, l: -5, a: 5, b: 0, 
-                r: "Du wickelst Tape umwechselseitig an einen Stift und fischst blind herum. Du rettest 80% der Schrauben." 
+                r: "Du wickelst Tape wechselseitig an einen Stift und fischst blind herum. Du rettest 80% der Schrauben." 
             },
             { 
                 t: "Ein neues Schrauben-Set nehmen", 
                 loot: "screw", 
                 next: "path_screws_loot", 
                 m: 5, l: 0, a: -5, b: 0, 
-                r: "Egal. Du greifst ins Regal und nimmst dir einfach eine neue Packung. Das Leben ist zu kurz zum Suchen." 
+                r: "Egal. Du greifst ins Regal und nimmst dir einfach ein neues Set, der Schraubendreher liegt gleich mit drin. Das Leben ist zu kurz zum Suchen." 
             }
         ]
     },
@@ -3741,7 +3740,7 @@ export const server = [
     id: "srv_reel_2a",
     title: "Viral",
     reqStory: "path_reel_star",
-    text: "Chantals Reel hat über Nacht 40.000 Aufrufe. Der Ton ist ein Trend-Sound, die Kommentare sind begeistert. Bis auf einen: 'Nettes Patchpanel, sehr gut lesbar. Grüße, euer freundlicher Pentester.'",
+    text: "Chantals Reel hat schon 40.000 Aufrufe. Der Ton ist ein Trend-Sound, die Kommentare sind begeistert. Bis auf einen: 'Nettes Patchpanel, sehr gut lesbar. Grüße, euer freundlicher Pentester.'",
     opts: [
         {
             t: "Chantal um Löschung bitten",
@@ -3752,7 +3751,7 @@ export const server = [
         {
             t: "Alles Gefilmte absichern",
             m: 25, l: -5, a: 10, b: -5,
-            r: "Du änderst jedes Passwort und jede Beschriftung, die im Video zu sehen war. Zwei Stunden Arbeit für fünfzehn Sekunden Ruhm. Aber jetzt kann der Kommentar dir nichts mehr."
+            r: "Du änderst jedes Passwort und jede Beschriftung, die im Video zu sehen war. Eine halbe Stunde Arbeit für fünfzehn Sekunden Ruhm. Aber jetzt kann der Kommentar dir nichts mehr."
         },
         {
             t: "Kommentar melden und beten",
@@ -4164,7 +4163,7 @@ export const server = [
             loot: "admin_pw",
             next: "path_folder_read",
             m: 15, l: -5, a: 5, b: 0,
-            r: "Zwischen Faxanleitungen und einem Evakuierungsplan mit eingezeichneter Raucherecke klebt ein Post-it: 'root-PW – NICHT VERLIEREN!!'. Es hat siebzehn Jahre überlebt. Es funktioniert noch. Natürlich funktioniert es noch."
+            r: "Zwischen Faxanleitungen und einem Evakuierungsplan mit eingezeichneter Raucherecke klebt ein Post-it: 'root-PW – NICHT VERLIEREN!!'. Es hat alle Umzüge überlebt. Es funktioniert noch. Natürlich funktioniert es noch."
         },
         {
             t: "Aus Datenschutzgründen ungelesen schreddern",
@@ -4549,7 +4548,7 @@ export const server = [
     id: "srv_patch23_2c",
     title: "Kartenhaus",
     reqStory: "path_patch_wackel",
-    text: "14 Uhr, Anruf von Arbeitsplatz 14: 'Das Netz ist wieder weg. Es ging kurz, dann kam ein Knacken.' Das Lakritz-Kabel hat aufgegeben, diesmal endgültig - beim Rausziehen bleibt der Steckerkopf im Port stecken.",
+    text: "Anruf von Arbeitsplatz 14: 'Das Netz ist wieder weg. Es ging kurz, dann kam ein Knacken.' Das Lakritz-Kabel hat aufgegeben, diesmal endgültig - beim Rausziehen bleibt der Steckerkopf im Port stecken.",
     opts: [
         {
             t: "Port 23 für tot erklären",

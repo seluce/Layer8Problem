@@ -3,12 +3,13 @@ import { hooks } from '../core/hooks.js';
 import { tx } from '../core/text.js';
 import { INK, lx } from './sprites.js';
 import { chair } from './figures.js';
-import { signWidth, text3 } from './rooms.js';
+import { WC, signWidth, text3 } from './rooms.js';
 import { RACK_THINGS } from './racks.js';
 import { LEFTOVERS, asScript } from './leftovers.js';
-import { MIND, PATIO, TABLE_LEGS, TABLE_LOOK, TABLE_W, armchair, armchairLights, deskPhone, deskScreen, lrect, mindCandle, mindSign, netCabinetOpen, patioPane, patioView, sitStandDesk, standTable } from './furniture.js';
+import { MIND, PATIO, TABLE_LEGS, TABLE_LOOK, TABLE_W, armchair, armchairLights, deskPhone, deskScreen, lrect, mindCandle, mindSign, netCabinetOpen, patioPane, patioView, rollTube, sitStandDesk, standTable, wreckedTable } from './furniture.js';
 import { env } from '../sim/state.js';
 import { phase } from '../sim/world.js';
+import { wcDoorOpen } from '../sim/everyday.js';
 import { RAIL } from './ground-left.js';
 
 // ---------- what a decision leaves behind (src/traces/marks.js) ----------
@@ -72,6 +73,15 @@ const suv = (x, y) => {
 function bentRail(L, top, t) {
   lrect(L + 4, top - 3, 10, 1, '#7d848f'); lrect(L + 6, top - 4, 6, 1, '#7d848f');
   asScript('bentrail', { y: RAIL.y }, RAIL.x, t);
+}
+
+/** Frau Elster's tearful sheet, its upper left corner at (L, y): blue ink run
+ *  where it got wet, and the strip of tape that holds it. */
+function weptNote(L, y) {
+  lrect(L, y, 12, 13, INK); lrect(L + 1, y + 1, 10, 11, '#f4f4ef');
+  for (const [dy, w] of [[2, 8], [4, 6], [6, 8], [8, 5]]) lrect(L + 2, y + 1 + dy, w, 1, '#3b5bdb');
+  lrect(L + 3, y + 6, 2, 2, 'rgba(110,150,220,0.7)'); lrect(L + 7, y + 8, 2, 2, 'rgba(110,150,220,0.7)'); lrect(L + 8, y + 10, 1, 1, 'rgba(110,150,220,0.7)');
+  lrect(L + 4, y - 1, 4, 2, 'rgba(230,232,220,0.85)');
 }
 
 export const THINGS = {
@@ -260,6 +270,8 @@ export const THINGS = {
     draw(x, y, t, m) {
       lrect(x + 1, 67, 24, 52, 'rgba(176,168,150,0.62)');
       for (let i = 0; i < 26; i++) lrect(x + (i * 7) % 24 + 1, 66 - (i % 3 === 0 ? 1 : 0), 2 + (i % 2), 1, 'rgba(196,188,170,0.9)');
+      // `bare`: before a finger has been at it (srv_dust_disaster_1)
+      if (m?.bare) return;
       const cx = x + 13, cy = 92;
       for (const [dx, dy] of [[-5, -3], [-5, -2], [4, -3], [4, -2], [-6, 3], [-5, 4], [-4, 5], [-3, 5], [-2, 6], [-1, 6], [0, 6], [1, 6], [2, 5], [3, 5], [4, 4], [5, 4], [6, 2]]) lrect(cx + dx, cy + dy, 1, 1, '#22262e');
       if (m?.how !== 0) return;
@@ -372,8 +384,8 @@ export const THINGS = {
     draw(x) {
       const x0 = x + 23, y0 = 65, x1 = x + 17, y1 = 43;
       lrect(x + 12, 40, 12, 4, '#1c2131'); lrect(x + 12, 40, 12, 1, '#0e1118'); lrect(x + 23, 39, 6, 2, '#d9dde0'); lrect(x + 23, 41, 6, 1, '#aab1b8');
-      for (let i = 0; i <= 22; i++) { const k = i / 22; lrect(Math.round(x0 + (x1 - x0) * k), Math.round(y0 + (y1 - y0) * k), 1, 1, '#4b5260'); }
-      lrect(x + 2, 65, 22, 1, '#4b5260'); lrect(x + 2, 65, 1, 4, '#4b5260'); lrect(x + 23, 65, 1, 4, '#4b5260');
+      for (let i = 0; i <= 22; i++) { const k = i / 22; const X = Math.round(x0 + (x1 - x0) * k), Y = Math.round(y0 + (y1 - y0) * k); lrect(X, Y, 1, 1, '#3f7fd0'); lrect(X + 1, Y, 1, 1, '#2c5a96'); }
+      lrect(x + 2, 65, 22, 1, '#3f7fd0'); lrect(x + 2, 65, 1, 4, '#3f7fd0'); lrect(x + 23, 65, 1, 4, '#3f7fd0'); lrect(x + 15, 36, 1, 8, '#3f7fd0'); lrect(x + 19, 36, 1, 8, '#3f7fd0'); lrect(x + 15, 36, 5, 1, '#3f7fd0');
     },
   },
   // the box of screws that went down: most fell through the grating, a few
@@ -607,6 +619,7 @@ export const THINGS = {
   // still smoking; clear of the wet-floor sign of the spill (cof_spill_1)
   scorchedStrip: {
     spots: ['foot'],
+    yields: ['wreckedTable', 'smoothiePuddle', 'xmasBox'],
     layer: 'floor',
     draw(x, y, t) {
       const L = x - 13;
@@ -628,7 +641,7 @@ export const THINGS = {
     spots: ['sign'],
     layer: 'wall',
     draw(x, y, t, m) {
-      const L = x + 11;
+      const L = x + 21;
       lrect(L, 62, 15, 18, INK); lrect(L + 1, 63, 13, 16, '#f4f4ef');
       lrect(L + 3, 64, 9, 3, '#4a3424'); lrect(L + 3, 67, 9, 6, '#e8c4a0'); lrect(L + 2, 65, 1, 4, '#4a3424'); lrect(L + 12, 65, 1, 3, '#4a3424');
       lrect(L + 5, 69, 1, 1, INK); lrect(L + 9, 69, 1, 1, INK); lrect(L + 6, 71, 3, 1, '#a0645a');
@@ -978,22 +991,7 @@ export const THINGS = {
     layer: 'item',
     depth: 2.5,
     replaces: 'ktable',
-    draw(x, y, t, m) {
-      const Y = 138, L = TABLE_LOOK;
-      lrect(x + 4, Y - 19, 3, 15, INK); lrect(x + 5, Y - 19, 1, 14, L.leg);
-      lrect(x + 2, Y - 19, 3, 19, INK); lrect(x + 3, Y - 19, 1, 18, L.hi);
-      for (let i = 0; i < 9; i++) lrect(x + 4 + i, Y - 7 + Math.round(i * 0.6), 2, 2, INK);
-      lrect(x + 15, Y - 5, 3, 5, INK); lrect(x + 16, Y - 4, 1, 4, L.hi); lrect(x + 15, Y - 6, 1, 1, INK); lrect(x + 17, Y - 7, 1, 2, INK);
-      for (let i = 0; i < 24; i++) { const yy = Y - 23 + Math.round(i * 0.78); lrect(x + i, yy, 1, 4, INK); if (i > 0 && i < 23) { lrect(x + i, yy + 1, 1, 2, L.top); lrect(x + i, yy + 3, 1, 1, L.edge); } }
-      lrect(x + 24, Y - 1, 15, 2, INK); lrect(x + 25, Y - 1, 13, 1, L.hi); lrect(x + 38, Y - 2, 1, 1, INK);
-      for (const [dx, dy] of [[20, 1], [27, 2], [12, 1], [31, 3]]) lrect(x + dx, Y + dy, 1, 1, '#9aa3ad');
-      if (!m.followed) return;
-      for (const px of [x - 2, x + 33]) { lrect(px, Y - 15, 3, 16, INK); lrect(px + 1, Y - 14, 1, 14, '#e9ecef'); lrect(px - 1, Y, 5, 2, INK); }
-      for (let i = 0; i < 36; i += 4) lrect(x + i, Y - 13, 4, 2, i % 8 ? '#f4f4ef' : '#d93030');
-      lrect(x + 6, Y - 8, 13, 9, INK); lrect(x + 7, Y - 7, 11, 7, '#f4f4ef');
-      lrect(x + 8, Y - 6, 9, 1, '#3a3f46'); lrect(x + 8, Y - 4, 7, 1, '#3a3f46'); lrect(x + 8, Y - 2, 8, 1, '#3a3f46');
-      lrect(x + 8, Y + 1, 2, 3, INK); lrect(x + 15, Y + 1, 2, 3, INK);
-    },
+    draw(x, y, t, m) { wreckedTable(x, !!m.followed); },
   },
 
   // ---- Müller's desk (at `muellerSeat`, x 690). The desk runs from x 695
@@ -1076,11 +1074,10 @@ export const THINGS = {
     spots: ['note'],
     layer: 'wall',
     draw(x) {
-      const L = x - 10;
-      lrect(L, 81, 12, 13, INK); lrect(L + 1, 82, 10, 11, '#f4f4ef');
-      for (const [dy, w] of [[2, 8], [4, 6], [6, 8], [8, 5]]) lrect(L + 2, 82 + dy, w, 1, '#3b5bdb');
-      lrect(L + 3, 87, 2, 2, 'rgba(110,150,220,0.7)'); lrect(L + 7, 89, 2, 2, 'rgba(110,150,220,0.7)'); lrect(L + 8, 91, 1, 1, 'rgba(110,150,220,0.7)');
-      lrect(L + 4, 80, 4, 2, 'rgba(230,232,220,0.85)');
+      // the door the game has there took half of that wall: on its leaf, above
+      // the lock, while it is shut
+      if (WC.on) { if (!(wcDoorOpen() > 0)) weptNote(WC.x + 3, 71); return; }
+      weptNote(x - 10, 81);
     },
   },
   // Bernd's sugar stand in the corridor (at `ctrB`, where his scene is
@@ -1300,9 +1297,9 @@ export const THINGS = {
     depth: 0.6,
     draw(x, y, t, m) {
       const L = x - 26, B = y - 22;
-      lrect(L, B - 10, 9, 10, INK); lrect(L + 1, B - 9, 7, 9, '#d6b98a'); lrect(L + 1, B - 9, 7, 1, '#c4a472'); lrect(L + 2, B - 11, 5, 1, INK);
+      lrect(L, B - 10, 9, 10, INK); lrect(L + 1, B - 9, 7, 9, '#c08a52'); lrect(L + 1, B - 9, 7, 1, '#8a5a36'); lrect(L + 7, B - 8, 1, 8, '#a9743f'); lrect(L + 2, B - 7, 4, 2, '#f4f4ef'); lrect(L + 3, B - 6, 2, 1, '#e0453a'); lrect(L + 2, B - 11, 5, 1, INK);
       if (!m?.followed) return;
-      lrect(L + 2, B - 5, 3, 3, '#b38a4e'); lrect(L + 5, B - 3, 2, 2, '#b38a4e');
+      lrect(L + 2, B - 5, 3, 3, '#8f5f30'); lrect(L + 5, B - 3, 2, 2, '#8f5f30');
       const w = Math.floor(t * 3) % 2;
       for (const sx of [1, 4, 7]) for (let k = 0; k < 3; k++) lrect(L + sx + ((k + w + sx) % 2), B - 15 - k * 2, 1, 1, '#8fae4a');
     },
@@ -1507,14 +1504,14 @@ export const THINGS = {
       at.forEach(([dx, dy], i) => lrect(x + dx, y + dy, 1, 1, (i + tw) % 5 ? '#f49ac8' : '#ffe6f4'));
     },
   },
-  // the boss's 'Hang in there' cat, stuck on the wall above the filing
-  // cabinet while its scene is open: Müller tears it down in one answer,
-  // and the cabinet's top holds the stolen cake (cakeStolen, y 82 to 92)
+  // the boss's 'Hang in there' cat, stuck on the wall right above the
+  // monitor, over the calendar (art/rooms.js, 711 to 728): Müller tears it
+  // down in one answer
   catPoster: {
     spots: ['poster'],
     layer: 'wall',
     draw(x) {
-      const L = x + 43, T = 58;
+      const L = x + 21, T = 59;
       lrect(L, T, 17, 22, INK); lrect(L + 1, T + 1, 15, 20, '#f4f4ef'); lrect(L + 2, T + 2, 13, 13, '#9fc6e0');
       lrect(L + 2, T + 4, 13, 1, '#6b5038'); lrect(L + 11, T + 3, 2, 1, '#3f8a4a');
       lrect(L + 6, T + 5, 1, 3, '#e5a050'); lrect(L + 9, T + 5, 1, 3, '#e5a050');
@@ -1748,14 +1745,7 @@ export const THINGS = {
     layer: 'item',
     stands: true,
     yields: ['bossSuv', 'suvBlocked', 'suvTaped'],
-    draw(x, y) {
-      const L = x - 19, BODY = '#8cc63f', DARK = '#6a9a2c';
-      lrect(L, y - 13, 38, 8, INK); lrect(L + 1, y - 12, 36, 6, BODY); lrect(L + 1, y - 7, 36, 1, DARK);
-      lrect(L + 6, y - 24, 25, 12, INK); lrect(L + 7, y - 23, 23, 11, BODY); lrect(L + 9, y - 22, 8, 7, '#9fc6e0'); lrect(L + 19, y - 22, 9, 7, '#9fc6e0'); lrect(L + 18, y - 22, 1, 9, DARK);
-      for (const wx of [3, 27]) { lrect(L + wx, y - 6, 8, 6, INK); lrect(L + wx + 3, y - 4, 2, 2, '#c9cfd6'); }
-      lrect(L + 36, y - 11, 2, 2, '#f6e27a'); lrect(L, y - 11, 2, 2, '#d94141');
-      lrect(L + 10, y - 23, 5, 1, '#ffffff'); lrect(L + 29, y - 12, 6, 1, '#d8f0b0'); lrect(L + 24, y - 23, 1, 1, '#ffffff');
-    },
+    draw(x, y, t) { asScript('smallcar', { y }, x - 19, t); },
   },
   // sq_parking_2_taped: the wiper taped down in a cross, a strip over every
   // door gap and handle, a wad round the exhaust
@@ -1782,16 +1772,7 @@ export const THINGS = {
   fanRolls: {
     spots: ['left'],
     layer: 'wall',
-    draw(x) {
-      const L = x - 29, Y = 80;
-      for (const dx of [0, 6, 12]) {
-        lrect(L + dx + 1, Y, 5, 9, INK); lrect(L + dx, Y + 1, 7, 7, INK);
-        lrect(L + dx + 1, Y + 1, 5, 7, '#f4f4ef'); lrect(L + dx + 1, Y + 1, 5, 1, '#ffffff'); lrect(L + dx + 1, Y + 6, 5, 1, '#d6d8d2');
-        lrect(L + dx + 2, Y + 3, 3, 1, '#e3e5de');
-      }
-      for (const dx of [6, 12]) lrect(L + dx, Y - 1, 1, 11, '#9aa3ad');
-      lrect(L - 1, Y + 2, 2, 5, INK); lrect(L, Y + 3, 1, 3, '#a5774a');
-    },
+    draw(x) { rollTube(x - 29, 80); },
   },
   // what Kevin left for Gunter behind the rack, peeking out at its right
   // side: a plate, a box of Belgian pralines and the note leaning on it
@@ -1891,7 +1872,7 @@ export const THINGS = {
     draw(x, y, t) {
       for (const [dx, dy] of [[-6, 145], [12, 141], [30, 146], [52, 142], [61, 146]]) { lrect(x + dx, dy, 2, 1, '#e9ecef'); lrect(x + dx + 2, dy, 1, 1, '#c9cfd6'); }
       for (const [dx, dy] of [[20, 145], [40, 140], [70, 144]]) { lrect(x + dx, dy, 3, 1, '#c9cfd6'); lrect(x + dx + 1, dy - 1, 1, 1, '#e9ecef'); }
-      pigeon(x + 2, 143, t, 0, 1); pigeon(x + 24, 142, t, 1.7, -1); pigeon(x + 46, 145, t, 3.1, -1);
+      RACK_THINGS.pigeons({ y: 143 }, x, t, 1e9);
     },
   },
   // where the swollen battery went off outside: the paving burnt black in a
@@ -2085,11 +2066,3 @@ export const GROUNDS = strewn(59, 150, r => {
   const h = Math.floor(42 * r() * r()), spread = 6 + h * 1.4;
   return [Math.round((r() * 2 - 1) * spread), h, r() < 0.15 ? 2 : 1, r() < 0.5 ? '#6e4a2c' : r() < 0.7 ? '#4a2f1c' : '#8a6040'];
 });
-// a pigeon standing on `y`, facing `dir`, its head going down to peck now
-// and then (`ph` puts each at its own moment)
-export function pigeon(x, y, t, ph, dir) {
-  const peck = Math.sin(t * 1.3 + ph) > 0.72 ? 3 : 0, F = (dx, dy, w, h, c) => lrect(dir > 0 ? x + dx : x - dx - w + 1, y + dy, w, h, c);
-  F(-5, -7, 10, 6, INK); F(-4, -6, 8, 4, '#8a929c'); F(-4, -3, 8, 1, '#6d7680'); F(-7, -6, 3, 3, INK); F(-6, -5, 2, 1, '#5c6474');
-  F(2, -10 + peck, 5, 5, INK); F(3, -9 + peck, 3, 3, '#8a929c'); F(3, -7 + peck, 2, 1, '#5f9a7a'); F(5, -9 + peck, 1, 1, '#f2a23a'); F(7, -8 + peck, 1, 1, '#c9a06a');
-  F(-1, -1, 1, 1, '#c0553a'); F(2, -1, 1, 1, '#c0553a');
-}

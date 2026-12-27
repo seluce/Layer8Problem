@@ -3,10 +3,11 @@ import { rng } from '../core/util.js';
 import { PLACES } from './places.js';
 import { CH, HELD, S, clock, env, vals } from './state.js';
 import { MICRO, resetMicro } from './canteen.js';
-import { busy, run } from './life.js';
+import { LOOKS_IN, busy, looksIn, run } from './life.js';
 import { elevBroken } from '../week/calendar.js';
-import { AWAY, HOUSE, STAIR_PEOPLE, STANDS, goHome, goUp, leaving, nextCall, planTo } from './offstage.js';
+import { AWAY, HOUSE, STAIR_PEOPLE, STANDS, goHome, goUp, homeDir, leaving, nextCall, planTo } from './offstage.js';
 import { SCENE } from './scene.js';
+import { walkersOn } from './walkons.js';
 import { GALA } from './gala.js';
 import { dayOn } from '../traces/marks.js';
 import { outOfOrder } from './broken.js';
@@ -84,13 +85,29 @@ export function atLeisure(id) {
   if (w.own) return busy(w.p) || w.p.actWait > 0 || w.p.untilF ? null : w;
   return w.p.state === 'free' && !w.p.plan.length && !w.p.path.length && !(w.p.wait > 0) && !leaving(w.p) ? w : null;
 }
+/** The boss's line at this minute comes to nothing at this radar: he does not
+ *  set out for it (sim/offstage.js nextCall). The recorded days have him ride
+ *  up all the same, and at 15:25 that took the golf club's hour. */
+export const noCall = (id, at) => id === 'wichtig' && at in LOOKS_IN && !looksIn(at);
+/** Up to the IT floor for a line of the routine that came to nothing after
+ *  all: it has gone by, none follows soon, and nobody up there has begun
+ *  anything. Whoever it is goes home again at once (sim/offstage.js think),
+ *  and not after the 25 minutes of the recorded days. */
+export function upForNothing(p) {
+  const c = CH[p.id];
+  return !!c?.off && !c.act && nextCall(p.id) > env.time + 25 && !EVERY.visits.some(v => v.id === p.id) && !SCENE.returns.some(r => r.id === p.id);
+}
 const everybody = () => Object.keys(HOUSE).filter(id => id !== 'dog');
 export const onFloor = floor => everybody().map(id => [id, seen(id)]).filter(([, w]) => w?.floor === floor).map(([id, w]) => ({ id, ...w }));
-/** Nobody stands there, and no scene plays there. */
-export function spotFree(name, who = null) {
+/** Nobody stands there, and no scene plays there. `guests` false for a ritual:
+ *  it may well be the guest it is for (the vendor at Gabi's counter). */
+export function spotFree(name, who = null, guests = true) {
   const q = PLACES[name];
   if (!q || onScene(q)) return false;
-  return !onFloor(q.floor).some(({ id, p }) => id !== who && Math.abs((p.path.at(-1)?.x ?? p.x) - q.x) < 15 && Math.abs((p.path.at(-1)?.y ?? p.y) - q.y) < 10);
+  // the guests too, or two of them stand in each other at the old copier; not
+  // who sits at a place of their own all day: a deed there stands beside them
+  const there = p => Math.abs((p.path.at(-1)?.x ?? p.x) - q.x) < 15 && Math.abs((p.path.at(-1)?.y ?? p.y) - q.y) < 10;
+  return !onFloor(q.floor).some(({ id, p }) => id !== who && there(p)) && !(guests && walkersOn(q.floor).some(p => p.walkOn !== who && !(p.sit && p.homeIs) && there(p)));
 }
 export const SCENE_AIR = 48;
 export const onScene = q => !!SCENE.id && SCENE.floor === q.floor && SCENE.people.some(e => e.floor === q.floor && Math.abs(e.spot.x - q.x) < SCENE_AIR);
@@ -101,7 +118,7 @@ export function stepsFor(id, own, floor, steps) {
   const out = [];
   let here = floor;
   for (const st of steps) {
-    const [k, a, b] = st;
+    const [k, a, b, c] = st;
     if (k === 'wc') { const v = visitWc(id); out.push(...stepsFor(id, own, here, [['go', 'wcDoor'], ['until', () => !EVERY.wc, 40], ['do', p => v.enter(p)], ['until', () => v.over, 90]])); here = 'og2'; continue; }
     if (k === 'reads') { out.push(['do', p => { p.reads = a; if (!a && p.prop === 'phone') p.prop = null; }]); continue; }
     if (own) {
@@ -114,7 +131,12 @@ export function stepsFor(id, own, floor, steps) {
       } else out.push(st);
       continue;
     }
-    if (k === 'go') { const q = PLACES[a]; out.push(...planTo({ id, floor: here }, a)); here = q.floor; }
+    if (k === 'go') {
+      // beside the place, by `b` and `c` pixels: two who meet at one stand opposite each other
+      const q = PLACES[a], way = planTo({ id, floor: here }, a), last = way.at(-1);
+      if (b || c) way[way.length - 1] = ['walk', last[1] + (b || 0), last[2] + (c || 0)];
+      out.push(...way); here = q.floor;
+    }
     else if (k === 'at') out.push(['walk', a, b]);
     else if (k === 'home') { out.push(['hands', 'idle', null], ...goHome({ id, floor: here })); }
     else if (k === 'prop') out.push(['do', p => { p.prop = a; }]);
@@ -225,7 +247,7 @@ export function dropBy(id, other) {
     const q = atLeisure(other);
     if (!q) { bubble(p, '?', 1.6); return; }
     t = chatTogether(p, q.p, spell(8, 20));
-    begin(other, 'listen', [['hands', 'idle'], ['until', () => t.over, 40], ['face', STANDS.has(other) ? -1 : 1], ['hands', STANDS.has(other) ? 'idle' : 'type']], q);
+    begin(other, 'listen', [['hands', 'idle'], ['until', () => t.over, 40], ['face', homeDir(other)], ['hands', STANDS.has(other) ? 'idle' : 'type']], q);
   };
   return begin(id, 'dropBy', [['at', o.p.x - 24, o.p.y + 3], ['face', 1], ['do', meet], ['until', () => !t || t.over, 40], ['home']], w);
 }
@@ -441,6 +463,21 @@ function bringSomebody() {
   EVERY.done[`${id}:${a[0]}`] = EVERY.clock;
 }
 /** The house has brought them to the lift or the stairs: out they come. */
+/** Whether somebody of the IT floor's own, downstairs just now, has the time
+ *  to come up, and the way there works (hooks.mayComeUp, sim/life.js GAGS). */
+export function mayComeUp(id) {
+  const c = CH[id], w = atLeisure(id);
+  return !!w && !w.own && w.floor !== 'og2' && c.off && !c.act && nextCall(id) - env.time > 25 && !hooks.lifeKeeps?.(id) && !EVERY.visits.some(v => v.id === id) && (STAIR_PEOPLE.has(id) || !elevBroken());
+}
+/** Up by the lift or the stairs, and there the steps of the routine's own
+ *  moment, whose first is the way out of it (hooks.callUp). */
+export function callUp(id, steps, label) {
+  const w = atLeisure(id);
+  if (!mayComeUp(id)) return false;
+  w.p.plan = [['hands', 'idle', null], ...goUp(w.p)];
+  EVERY.visits.push({ id, a: [label, () => 1, null, () => steps.slice(1)], since: EVERY.clock });
+  return true;
+}
 function stepVisits() {
   for (let i = EVERY.visits.length - 1; i >= 0; i--) {
     const v = EVERY.visits[i], p = HOUSE[v.id], c = CH[v.id];

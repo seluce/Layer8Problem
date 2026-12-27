@@ -131,7 +131,8 @@
     // i18n-uses: set.narration.kind.morning.title, set.narration.kind.morning.desc
     // i18n-uses: set.narration.kind.valves.title, set.narration.kind.valves.desc
     // i18n-uses: set.narration.kind.halgerd.title, set.narration.kind.halgerd.desc
-    const KINDS = ['events', 'emergencies', 'mails', 'excuses', 'endings', 'morning', 'valves', 'halgerd'];
+    // i18n-uses: set.narration.kind.favours.title, set.narration.kind.favours.desc
+    const KINDS = ['events', 'emergencies', 'favours', 'mails', 'excuses', 'endings', 'morning', 'valves', 'halgerd'];
 
     // Icon, wording and wiring of every row, by tab and section, in the order
     // they appear.
@@ -281,8 +282,13 @@
                       desc: t('set.fx.desc'),
                       get: () => game.visualFX, set: (v) => engine.toggleFX(v) },
                     { kind: 'toggle', icon: '🫨', img: 'set_shake', title: t('set.shake.title'),
-                      desc: t('set.shake.desc'),
+                      // the pixel look shakes too, and sways with a drunk Müller
+                      desc: classic ? t('set.shake.desc') : t('set.shake.descPixel'),
                       get: () => game.screenShake, set: (v) => engine.toggleShake(v) },
+                    ...(classic ? [] : [
+                    { kind: 'toggle', icon: '🎬', img: 'ui_clock', title: t('set.dayFilm.title'),
+                      desc: t('set.dayFilm.desc'),
+                      get: () => game.dayFilm, set: (v) => engine.toggleDayFilm(v) }]),
                     { kind: 'toggle', icon: '💬', img: 'set_chatanim', title: t('set.fastChat.title'),
                       desc: t('set.fastChat.desc'),
                       get: () => game.fastChat, set: (v) => engine.toggleFastChat(v) }

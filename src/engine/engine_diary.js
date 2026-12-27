@@ -158,8 +158,10 @@ const wrap = (slot, day, recent, clauses) => {
     return intro ? { intro, list: clauses } : null;
 };
 
-function factsOf(state, endReason) {
-    const used = Array.from(state.usedIDs ?? []);
+export function factsOf(state, endReason) {
+    // Today's scenes. A week carries the list through its nights, and it keeps
+    // the order they came in, through the save as well.
+    const used = Array.from(state.usedIDs ?? []).slice(state.dawnScenes ?? 0);
     const count = (prefix) => used.filter(id => id.startsWith(prefix)).length;
     const week = !!state.week?.active;
     const mult = state.difficultyMult ?? 1.0;
@@ -231,8 +233,9 @@ function factsOf(state, endReason) {
         rageWarned: !!state.rageWarningReceived,
         chefWarned: !!state.chefWarningReceived,
         blind: !!state.blindRun,
-        ach: (id) => (state.achievements ?? []).includes(id),
-        item: (id) => (state.inventory ?? []).some(i => i.id === id),
+        // Found or earned today, not on an evening before.
+        ach: (id) => (state.achievements ?? []).includes(id) && !(state.dawnTold ?? []).includes(id),
+        item: (id) => (state.inventory ?? []).some(i => i.id === id) && !(state.dawnItems ?? []).includes(id),
         hasEncounters: false,
         hasHabits: false
     };

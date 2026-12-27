@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { fakeContext } from './canvas.mjs';
+import { favourEvents } from './favours.mjs';
 
 const SHARE = process.argv.find(x => x.startsWith('--share='))?.slice(8).split('/').map(Number);
 const SURVEY = process.argv.includes('--survey');
@@ -52,6 +53,7 @@ const GAME = new URL('../../../src/', import.meta.url);
 const { POOL_NAMES } = await import(new URL('data.js', GAME));
 const events = new Map();
 for (const pool of POOL_NAMES) for (const e of [(await import(new URL(`data/de/data_${pool}.js`, GAME)))[pool]].flat()) if (e?.id) events.set(e.id, { pool, e });
+for (const [id, row] of await favourEvents('de')) events.set(id, row);
 
 // ---------- what carries a person ----------
 // A chair is drawn at its x with the seat from 7 before it to 4 after (mirrored
@@ -68,7 +70,9 @@ export function seatsOn(f) {
   if (f === 'og2') {
     for (const d of DESKS) out.push([d.x - SEAT_X, d.x + SEAT_X, d.y, SEAT_Y, 'desk chair']);
     out.push([KBENCH[0].x - 2, KBENCH[1].x + 8, KBENCH[0].y + 4, 6, 'corner bench']);
-    // up on the kitchen's worktop (art/rooms.js), the thighs on its top
+    // up on Müller's desk beside the monitor, and on the kitchen's worktop
+    // (art/rooms.js): the thighs on the top
+    out.push([722, 732, 117 + THIGHS, 2, 'desk top']);
     out.push([36, 212, G.top + THIGHS, 2, 'worktop']);
   }
   // the benches the floors paint (art/floors.js, furniture.js bench: x and width)
@@ -77,7 +81,7 @@ export function seatsOn(f) {
   return out;
 }
 // what a scene brings that a person may sit on, by its picture or effect
-export const SIT_ON = new Set(['box', 'boxes', 'carton', 'cartons', 'couch', 'stool', 'seat', 'crate', 'bucketup', 'serverpile', 'pallet', 'sofa', 'massage']);
+export const SIT_ON = new Set(['box', 'boxes', 'carton', 'cartons', 'couch', 'stool', 'seat', 'crate', 'risingdesk', 'bucketup', 'serverpile', 'pallet', 'sofa', 'massage', 'woodchair', 'leatherchair']);
 // a sitting figure's thighs begin this far above its feet (sim/places.js BENCH)
 const THIGHS = 11;
 /** Where a pile of `boxes` (art/effects.js) has its top: 17 a box, `high` at most. */
@@ -91,7 +95,7 @@ export function under(f, x, y) {
     if (!SIT_ON.has(name)) continue;
     const tx = thingX(th), w = th.k === 'pic' ? picSize(th.p)[0] * (th.big ? 2 : 1) : th.k === 'boxes' ? 22 * Math.ceil((th.n ?? 9) / (th.high ?? 3)) : th.w ?? 20;
     // on a pile of boxes the thighs are on its top; before it, the floor is under the feet
-    const on = th.k === 'boxes' ? Math.abs(y - THIGHS - boxTop(th)) <= 4 : Math.abs(y - (th.y ?? 0)) <= 6;
+    const on = th.k === 'risingdesk' ? y < th.y : th.k === 'boxes' ? Math.abs(y - THIGHS - boxTop(th)) <= 4 : Math.abs(y - (th.y ?? 0)) <= 6;
     if (x >= tx - 2 && x <= tx + w + 2 && on) return name;
   }
   return null;

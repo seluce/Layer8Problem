@@ -48,19 +48,21 @@ export const MOMENTS = [
   { id: 'gaper', floor: 'roof', dur: 13, look: { x: 812, y: 104, z: 2.4 }, ok: () => phase(env.time) === 'day' },
   { id: 'golf', floor: 'og5', dur: 6.5, look: { x: 806, y: 112, z: 2 }, ok: ceoAtDesk, scarce: true },
   // with somebody at the desk the two are at the glass (render/animals.js)
-  { id: 'fish', floor: 'og5', dur: 4.2, look: { x: 684, y: 100, z: 2.4 }, ok: () => !ceoAtDesk() },
+  { id: 'fish', floor: 'og5', dur: 4.2, look: { x: 684, y: 100, z: 2.4 }, ok: () => !ceoAtDesk() && !hooks.tankEmpty?.() },
   { id: 'portrait', floor: 'og4', dur: 5.4, look: { x: 386, y: 92, z: 2.4 }, ok: () => true },
   { id: 'curtain', floor: 'og3', dur: 7, look: { x: 800, y: 100, z: 1.8 }, ok: () => true },
   { id: 'copier', floor: 'og3', dur: 6, look: { x: 716, y: 108, z: 2 }, ok: () => phase(env.time) !== 'night' },
   { id: 'mindset', floor: 'og1', dur: 6.6, look: { x: 116, y: 90, z: 2 }, ok: () => true },
-  { id: 'cat', floor: 'eg', dur: 16, look: { x: 730, y: 124, z: 2 }, ok: () => !catAtDoor() },
+  { id: 'cat', floor: 'eg', dur: 16, look: { x: 730, y: 124, z: 2 }, ok: () => !catAtDoor() && !hooks.golfCarOut?.() },
   { id: 'sparks', floor: 'ug', dur: 4, look: { x: 400, y: 96, z: 2 }, ok: () => true }
 ];
 
 /** Whether window n of this day holds a moment: read off the clock, never rolled. */
 export function momentWindow(n) { return slotOf(`moment:${DAY}:${n}`, MOMENT_ODDS) === 0; }
-/** Which of `from` window n takes, the same way. */
-export function momentPick(n, from) { return from.length ? from[slotOf(`moment-pick:${DAY}:${n}`, from.length)] : null; }
+/** Which of `from` window n takes, the same way: out of an odd number of
+ *  slots, for the hash's last bit goes with the window's, and an even list
+ *  only ever gave the half of it. */
+export function momentPick(n, from) { return from.length ? from[slotOf(`moment-pick:${DAY}:${n}`, 1009) % from.length] : null; }
 /** The moments' clock, in real seconds (hooks.moments in sim/loop.js), so
  *  it runs on while the game's clock stands and the player reads. A window
  *  that begins with its moment possible starts it, and offers the camera a

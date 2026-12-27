@@ -2,6 +2,7 @@ import { KEYS } from './keys.js';
 import { language } from '../i18n/i18n.svelte.js';
 import { DB } from '../data.js';
 import { findEventById } from './recipe.js';
+import { NAME_OF } from './favours.js';
 
 /**
  * The pixel look: the stage (stage/ in the repository) fills the window and
@@ -52,6 +53,8 @@ import { findEventById } from './recipe.js';
  *                      handlePhoneChoice)
  *   stageFollow()      what the terminal now shows      (_setTerminal, and
  *                      handlePhoneChoice once a chat is over)
+ *   stageFavour()      a favour, an open account, or a colleague who comes
+ *                      into the open scene          (engine_favours.js)
  *   stageMail()        a mail arrives, is answered, runs out, closes
  *   stageRadio()       GlobalCorp FM on air or off, and  (radioSync)
  *                      the spot's id
@@ -93,6 +96,7 @@ export const stageRun = {
     open: null,         // the id of the scene open on the stage
     pick: null,         // { index } or { result } of the option just taken
     answer: null,       // [event id, step, info] of the last answer: a look switched on over its result plays it
+    desk: null,         // the favour or the open account on the screen: it lies in no pool (stageFavour)
     measure: null,      // the ResizeObserver behind stageMeasure()
     items: [],          // items used while a window stood over the terminal (stageItem)
     itemWait: null,     // the timer that asks again
@@ -113,6 +117,17 @@ export const GALA_HUB = 'party_hub';
  *  The week suite holds the two lists together. */
 export const STAGE_FLOORS = ['roof', 'og5', 'og4', 'og3', 'og2', 'og1', 'eg', 'ug'];
 const STAGE_COVERS = { top: 'stats-header', card: 'terminal-content', phone: 'smartphone', watch: 'stage-watch' };
+
+/** An answer's numbers for the stage: which option (or result), whose standing
+ *  it moves and the item it needs, takes or gives - Müller holds that one up. */
+export function answerInfo(opt, pick) {
+    const num = k => (typeof opt?.[k] === 'number' ? opt[k] : 0);
+    return { ...pick, m: num('m'), l: num('l'), a: num('a'), b: num('b'),
+        rep: opt?.rep ?? null, loot: !!opt?.loot, item: opt?.req || opt?.rem || opt?.loot || null };
+}
+
+/** The pool an event of the loaded tree lies in, by the game's name for it. */
+export const poolOf = id => Object.keys(DB).find(p => Array.isArray(DB[p]) && DB[p].some(e => e?.id === id)) ?? null;
 
 /** `then` in the n-th frame from now, or at once without a screen. */
 const afterFrames = (n, then) => n && globalThis.requestAnimationFrame ? requestAnimationFrame(() => afterFrames(n - 1, then)) : then();
@@ -243,7 +258,8 @@ export const stage = {
             // and the scene the player is in the middle of, if it is one
             const { activeEvent, currentEventId, currentEventType } = this.state;
             const answer = run.answer;
-            if (activeEvent && currentEventId) this.stageOpen(findEventById(DB, currentEventId), currentEventType);
+            if (activeEvent && run.desk) this.stageOpen(run.desk, run.desk.type);
+            else if (activeEvent && currentEventId) this.stageOpen(findEventById(DB, currentEventId), currentEventType);
             if (run.open && answer?.[0] === run.open) {
                 run.answer = answer;
                 try { run.mod.gameStage.event(answer[1], answer[0], answer[2]); } catch (err) { console.error('The stage missed an answer:', err); }
@@ -271,6 +287,7 @@ export const stage = {
     stageShow: function(on) {
         const changed = this.state.stageLive !== !!on;
         this.state.stageLive = !!on;
+        if (!on) this.skipFilm?.(true);
         stageRun.mod?.playStage(!!on && (stageRun.day || stageRun.front));
         if (!on || !stageRun.day) { this.state.stageHome = null; this.state.stageWatching = null; }
         const marks = globalThis.document?.body?.classList;
@@ -297,22 +314,8 @@ export const stage = {
     stageBeginDay: function(jump) {
         const mod = stageRun.mod;
         if (!mod) return;
-        const week = this.state.week;
-        const stats = this.state.archive?.stats ?? {};
         try {
-            mod.gameStage.startDay({
-                dayIndex: week.active ? week.dayIndex : (DAY_MODE_WEEKDAY[this.difficultyKey()] ?? 3),
-                storyFlags: { ...this.state.storyFlags },
-                // before the morning screen it is the one that screen will show
-                mood: (this.state.morningMoodShown ? this.state.lastMoodId : this.comingMood?.()) ?? null,
-                // anything that tells this run from the last, for the weather
-                run: week.active ? `week${stats.weeksStarted ?? 0}` : `day${stats.daysStarted ?? 0}`,
-                seen: [...this.state.usedIDs],
-                answers: this.stageAnswers(),
-                career: this.stageCareer(),
-                // the real one: the tree stands in December alone
-                month: new Date().getMonth() + 1,
-            });
+            mod.gameStage.startDay(this.stageDayOf());
             stageRun.day = true; stageRun.front = false; stageRun.open = null;
             // the things to press say what they are until the day's first
             // action; after that their keys are enough (StageSigns)
@@ -325,6 +328,25 @@ export const stage = {
                 mod.jumpStage(this.stageBehind());
             }
         } catch (err) { console.error('The stage could not start the day:', err); }
+    },
+
+    /** The day the game is in, as the stage begins it. */
+    stageDayOf: function() {
+        const week = this.state.week;
+        const stats = this.state.archive?.stats ?? {};
+        return {
+            dayIndex: week.active ? week.dayIndex : (DAY_MODE_WEEKDAY[this.difficultyKey()] ?? 3),
+            storyFlags: { ...this.state.storyFlags },
+            // before the morning screen it is the one that screen will show
+            mood: (this.state.morningMoodShown ? this.state.lastMoodId : this.comingMood?.()) ?? null,
+            // anything that tells this run from the last, for the weather
+            run: week.active ? `week${stats.weeksStarted ?? 0}` : `day${stats.daysStarted ?? 0}`,
+            seen: [...this.state.usedIDs],
+            answers: this.stageAnswers(),
+            career: this.stageCareer(),
+            // the real one: the tree stands in December alone
+            month: new Date().getMonth() + 1,
+        };
     },
 
     /** The week's answers for the stage, in their order, with the days since
@@ -391,6 +413,7 @@ export const stage = {
     stageOpen: function(ev, type) {
         const run = stageRun;
         run.answer = null;
+        if (run.desk !== ev) run.desk = null;
         if (!run.day || !ev?.id) return;
         try {
             this.state.stageWatching = null;
@@ -411,7 +434,8 @@ export const stage = {
      *  `{ result }` a chain ended in, or `{ fail: true }` for an emergency
      *  whose clock ran out. Read once by stageAnswer(). */
     stagePick: function(pick) {
-        stageRun.pick = pick;
+        // with the minute it was taken at, before its own have passed
+        stageRun.pick = pick && { ...pick, at: this.state.time };
     },
 
     /** A chain has gone on to its next step, in the terminal or on the
@@ -426,21 +450,11 @@ export const stage = {
         } catch (err) { console.error('The stage missed a step:', err); }
     },
 
-    /**
-     * The answer, as the data writes it: which option (or result), its
-     * numbers, whose standing it moves and the item it needs, takes or
-     * gives - Müller holds that one up.
-     */
+    /** The answer, as the data writes it (answerInfo). */
     stageAnswer: function(opt) {
         const run = stageRun;
-        const { fail = false, ...pick } = run.pick ?? {}; run.pick = null;
-        const num = k => (typeof opt?.[k] === 'number' ? opt[k] : 0);
-        const step = fail ? 'fail' : 'answer', info = {
-            ...pick,
-            m: num('m'), l: num('l'), a: num('a'), b: num('b'),
-            rep: opt?.rep ?? null, loot: !!opt?.loot,
-            item: opt?.req || opt?.rem || opt?.loot || null
-        };
+        const { fail = false, at = this.state.time, ...pick } = run.pick ?? {}; run.pick = null;
+        const step = fail ? 'fail' : 'answer', info = answerInfo(opt, pick);
         // kept with the stage off, too: it may be switched on over the result,
         // or tomorrow
         const id = run.open ?? this.state.currentEventId, week = this.state.week;
@@ -448,12 +462,41 @@ export const stage = {
         const key = fail ? 'fail' : (pick.result ?? pick.index);
         if (id && key != null) {
             const { [id]: before, ...answers } = this.state.answers ?? {};
-            this.state.answers = { ...answers, [id]: [week?.active ? week.dayIndex : 0, key] };
+            this.state.answers = { ...answers, [id]: [week?.active ? week.dayIndex : 0, key, at] };
         }
         if (!run.day || !run.open) return;
         try {
             run.mod.gameStage.event(step, run.open, info);
         } catch (err) { console.error('The stage missed an answer:', err); }
+    },
+
+    /**
+     * A favour or an open account (stage/src/staging/acts-favours.js): a scene
+     * of its own, 'favour' or 'bill' of `who`, with the friend who comes along,
+     * and `key` once something has come of it. 'help' is Egon or Frau Elster
+     * coming into the scene that is open already. `cross` takes it badly.
+     * `tell` is which of its versions the prose is in (engine_favours.tellOf),
+     * and `way` the same of the line that settles an account: the second one
+     * has a scene of its own, under the id with a _2 behind it.
+     */
+    stageFavour: function(kind, who, { pal = null, tell = 0, key = null, way = 0, item = null, hook = false, cross = null } = {}) {
+        const told = (id, i) => (i ? `${id}_${i + 1}` : id);
+        const run = stageRun, id = kind === 'help' ? run.open : told(`${kind}_${who}${pal ? `_${pal}` : ''}`, tell);
+        key &&= told(key, way);
+        if (kind !== 'help') {
+            if (run.desk?.id !== id) {
+                run.desk = { id, char: NAME_OF[who], type: kind };
+                this.stageOpen(run.desk, kind);
+            }
+            if (key) run.answer = [id, 'answer', { result: key }];
+        }
+        if (!run.day || !id || run.open !== id) return;
+        const { gameStage } = run.mod;
+        try {
+            if (kind === 'help') gameStage.help(who, { pal, item, hook, tell });
+            else if (key) gameStage.event('answer', id, { result: key });
+            if (cross) gameStage.cross(cross);
+        } catch (err) { console.error('The stage missed a favour:', err); }
     },
 
     /** What the terminal shows now (_setTerminal). Idle is the player going
@@ -465,6 +508,7 @@ export const stage = {
     stageFollow: function(mode) {
         const run = stageRun;
         globalThis.document?.body?.classList?.toggle('stage-boot', mode === 'boot');
+        if (mode === 'idle' || mode === 'boot' || mode === 'morning') run.desk = null;
         if (mode === 'boot') {
             const was = run.day;
             run.day = false; run.open = null;
@@ -527,7 +571,11 @@ export const stage = {
                 shake: s.screenShake !== false,
                 found: { board: doors.includes('board'), intranet: doors.includes('intranet') },
                 items: (s.inventory ?? []).map(i => i.id),
-                rep: { ...s.reputation }
+                rep: { ...s.reputation },
+                // until when the boss is on the golf course and who went
+                // along, until when he sits beside
+                // Müller, and Egon counts his things
+                favours: { golf: s.favours?.calm ?? 0, along: s.favours?.along ?? null, chair: s.favours?.watch ?? 0, dots: s.favours?.shut ?? 0 }
             });
         } catch { /* only the picture */ }
     },

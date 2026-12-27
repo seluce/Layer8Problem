@@ -105,9 +105,11 @@ export function arrivalFloor() {
   if (ARRIVAL.stairs) return me.state === 'stairs' ? from + (to - from) * Math.min(1, 1 - me.stairT / (2.2 * (from - to))) : to;
   return me.inCab ? Math.max(to, Math.min(from, CAB.pos)) : to;
 }
-/** The rest of the way at once: `step(seconds)` plays the stage on. */
-export function settleArrival(step) {
+/** The rest of the way at once: `step(seconds)` plays the stage on. The house
+ *  goes on in steps of its own within it (sim/loop.js); in longer ones it takes
+ *  half the time, which the cuts of the week's film are waiting for. */
+export function settleArrival(step, secs = 0.05) {
   if (!ARRIVAL.on) return;
   clockIn();
-  for (let i = 0; i < 6000 && ARRIVAL.on; i++) step(0.05);
+  for (let t = 0; t < 300 && ARRIVAL.on; t += secs) step(secs);
 }

@@ -40,12 +40,12 @@ import { DB, ensure, loadCore, currentLanguage } from '../src/data.js';
 const ALL_POOLS = ['server', 'coffee', 'calls', 'sidequests', 'emails', 'meetings',
                    'lunch', 'party', 'reputation', 'bossfights', 'special', 'board',
                    'diary', 'moods', 'achievements', 'excuses', 'newsTicker',
-                   'tutorial', 'chars', 'vending'];
+                   'tutorial', 'chars', 'vending', 'favours'];
 
 // Pools that are not arrays of events but trees of text: a plain list of
 // strings (excuses, newsTicker) or sections holding line lists (diary). They
 // are walked leaf by leaf, the way `special` always has been.
-const TREE_POOLS = new Set(['special', 'diary', 'excuses', 'newsTicker', 'vending']);
+const TREE_POOLS = new Set(['special', 'diary', 'excuses', 'newsTicker', 'vending', 'favours']);
 
 // Keys in a tree pool that hold no prose. The vending machine (6.3) is the
 // first tree with ids, picture paths and emoji between its sentences - walked

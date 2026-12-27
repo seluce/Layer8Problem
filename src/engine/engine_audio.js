@@ -832,19 +832,24 @@ export const audio = {
     },
 
     initMusic: function() {
-        // Registered here rather than at module scope: it runs once, before
-        // anything can be paused. Optional-call because the test bench's
-        // document has no listeners. The narrator follows the same rule from
-        // the same event - see engine_voice.syncNarrationToVisibility().
-        if (!this.bgmTracks) {
-            document.addEventListener?.('visibilitychange', () => {
-                this.syncMusicToVisibility();
-                this.syncNarrationToVisibility();
-                this.syncRadioToVisibility?.();
-                this.syncAmbience?.();
-            });
-        }
         this.bgmTracks = {};
+    },
+
+    /**
+     * Whatever is heard keeps to the browser tab: nobody hears a tab they
+     * cannot see. Once, at the start of the page (engine_core.init), and not
+     * with the first piece of music - with the music switched off that never
+     * came, and up to 8.0 the narrator and the radio talked on in a hidden tab.
+     */
+    followTab: function() {
+        document.addEventListener('visibilitychange', () => {
+            this.syncMusicToVisibility();
+            this.syncNarrationToVisibility();
+            this.syncRadioToVisibility?.();
+            this.syncAmbience?.();
+            // the day's film is for somebody who is looking (engine_film.js)
+            if (document.hidden) this.skipFilm?.(true);
+        });
     },
 
     /** Whether piece `id` should play from its four-channel file. */
@@ -898,7 +903,30 @@ export const audio = {
         // The end of a piece is the one moment that may bring on the next
         // without a scene asking for it: it fits, because nothing is cut.
         track.addEventListener('ended', () => this.onMusicEnded(id));
+        track.addEventListener('error', () => this.dropTrack(id, track));
         return track;
+    },
+
+    /**
+     * Piece `id` did not load - a connection gone at that moment. Its element
+     * says it is playing for good (`paused` stays false), so the band went
+     * quiet for the rest of the day. It goes, with all that hangs on it, and
+     * the next scene draws another. Not from here: while the connection is
+     * away that would run through the whole pool.
+     */
+    dropTrack: function(id, track) {
+        if (this.bgmTracks?.[id] !== track) return;
+        track.pause();
+        clearInterval(this.fadeTimers[id]);
+        delete this.fadeTimers[id];
+        delete this.bgmTracks[id];
+        delete this.gainNodes[id];
+        if (this.musicGraphs) delete this.musicGraphs[id];
+        const run = this.musicRuntime();
+        run.leaving.delete(id);
+        if (run.hall === id) run.hall = null;
+        if (run.interrupted === id) run.interrupted = null;
+        if (this.state.currentMusicTrack === id) this.state.currentMusicTrack = null;
     },
 
     /**

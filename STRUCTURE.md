@@ -25,9 +25,9 @@ src/
   platform.js           platform interface, web version
   platform_steam.js     Steam bridge over window.desktopBridge, only under Electron
 
-  components/           56 Svelte components, 8 of them for the intranet
-                        and 9 for the pixel look
-  engine/               34 modules; engine_state.svelte.js holds the state,
+  components/           67 Svelte components, 8 of them for the intranet
+                        and 10 for the pixel look
+  engine/               40 modules; engine_state.svelte.js holds the state,
                         engine_week.js the week mode, engine_hooks.js the
                         observer list the tutorial listens on,
                         engine_vending.js the machine on the third floor,
@@ -50,9 +50,15 @@ src/
                         engine_ambience.js the room sound while
                         looking around (8.0), ambience_voices.js its
                         synthesised beds, ambience_files.js its bought
-                        textures (written by tools/master-ambience.mjs)
-  data/de/              25 data files, the German source
-  data/en/              the same 25, in English
+                        textures (written by tools/master-ambience.mjs),
+                        engine_film.js the film of a day and of a week (8.1),
+                        favours.js the rules of the favours and the open
+                        accounts, engine_favours.js the booking of them,
+                        favour_view.js the faces at the displays,
+                        standing.js how a colleague stands with the player,
+                        archive_news.js what in the archive is new
+  data/de/              27 data files, the German source
+  data/en/              the same 27, in English
   i18n/                 language selection and interface strings
   assets/               processed by Vite, see below
 
@@ -73,8 +79,12 @@ tools/
   lint-assets.mjs       every image reference against the stock, npm run lint:assets
   simulate-day.mjs      day simulation, npm run sim
   simulate-week.mjs     week simulation, npm run sim:week
+  favour-bot.mjs        how the simulators' players use favours, for both
   make-motifs.mjs       the pictures beside the scenes, as code, into
                         public/assets/img/motifs/
+  make-pictures.mjs     the achievements, the items, the two copies in the
+                        vending machine and the three days, as code, into
+                        public/assets/img/{achievements,items,vending,difficulty}/
   master-music.mjs      the house band from music/ to public/audio/music/,
                         npm run music:master
   make-ambience.mjs     the room textures from the provider into ambience/,
@@ -141,9 +151,8 @@ the reference to the file?**
 `url()` in CSS or from an `import`. Vite then rewrites the URL and appends a
 checksum, so that a browser cache does not serve the old file after an update.
 
-Living there: the font files (JetBrains Mono in two weights, Kalam) and the
-three textures — all referenced from `app.css`. The fonts' licence texts are
-in `public/licenses/`, since the OFL wants them beside every copy.
+Living there: the font files, all referenced from `app.css`. The fonts' licence
+texts are in `public/licenses/`, since the OFL wants them beside every copy.
 
 **`public/manifest.json`** — a special case for the same reason, but the other
 way round: Vite *could* see the reference from `index.html` and would then write
@@ -154,7 +163,7 @@ sits — from `docs/build/` it would point at a file that is not there. In
 `index.html`, and the reference holds.
 
 **`public/assets/`** — when the path only comes into being at runtime. No
-bundler can resolve `assets/img/items/${id}.webp`, because `id` is not known
+bundler can resolve `assets/img/items/${id}.svg`, because `id` is not known
 until the game is running. These files are copied verbatim and keep their path.
 
 Living there: all item, character and achievement images, the interface icons
@@ -480,9 +489,14 @@ glanced at.
 | `diary` | the DRAW the page was made from — see below |
 | `text` | a warning's own line, and nothing else any more |
 
-`components/EndModal.svelte` resolves all of it on the way to the screen;
-`WeekBalance.svelte` and `PartyReport.svelte` draw the two blocks that used to
-arrive as HTML strings. That removed a trap as well as a translation gap: the
+`components/EndModal.svelte` decides which of two things stands on the overlay:
+a notice, drawn there, or the end of something, drawn in `EndScreen.svelte`
+(8.1). That one is a time card with the verdict stamped on it, and a page beside
+it for the gala, the diary, the curve and the log. It resolves all of the above
+on the way to the screen; `DayReport.svelte` draws the bars of a day,
+`WeekBalance.svelte` the five rows of a week, `NightCarry.svelte` what goes along
+into the next day, `PartyReport.svelte` the evening. Two of them used to arrive
+as HTML strings. That removed a trap as well as a translation gap: the
 balance sheet had to be built before `endWeek()` cleared the week, and a snapshot
 cannot forget what a builder can — which the gala had already got wrong once.
 
@@ -534,7 +548,18 @@ the kind of code that breaks exactly once, at the next new field.
 
 The week run has its own save slot (`KEYS.weekState`). `saveDay()` redirects
 there while a week is running, so that the day slot never holds half a week; a
-working day already begun is untouched by this and waits at its own button.
+working day already begun is untouched by this and waits at its own button,
+also when the week ends before it is taken up again.
+
+What everybody thinks of Miller belongs to the career and not to a run. A run's
+save carries a snapshot of it, for the scene that was open when the page closed
+and is played again; it is taken back only while no other run has moved the
+reputation since (`restoreReputation()`, by `state.runId` and the archive's
+`repAt` / `repRun`). Between two machines the later `repAt` decides.
+
+A day counts when it is left behind: `finishGame()` books a single day,
+`continueWeekNight()` a day of the week. The night screen is saved as such, and
+a week closed there goes on there.
 
 The same separation applies to the counters: weekdays do not increment the day
 counters, the week counts through `recordWeekResult()`. Only the streak carries
@@ -546,13 +571,96 @@ knew only "from twelve" and could therefore be pushed into the afternoon; it now
 has a window up to 14:00. For the same reason Friday only ends after the weekly
 meeting — between 15:00 and 16:30 there are only 90 minutes of buffer.
 
+## Favours and open accounts (8.1)
+
+An answer that gains a colleague ten points or more, and leaves them friendly
+at least, makes them owe him one; an answer that costs five or more with
+somebody who does not like him anyway opens an account, and they settle it the
+next morning. `src/engine/favours.js` is the rules alone, with every number, and
+the simulators import the same functions. `engine_favours.js` books them:
+`applyReputation()` tells it what an answer moved (`bookSympathy()`), and the
+result card says what came of it.
+
+Every favour is redeemed at the thing it is about. `favour_view.js` works out
+which face hangs at which display, for both looks and for the phone's row;
+`FavourFace`, `FavourFaces`, `FavourTip` and `FavourPanel` draw it. Egon turns up
+at a locked answer (`EventView`), Frau Elster at a result (`VoidButton`). One a
+day; each has a catch, which goes once the two are accomplices or when a friend
+of theirs comes along, and each annoys somebody (`RIVAL`). An account is a scene
+of its own after the morning screen (`openBill()`), and a favour can be spent to
+have somebody else settle it.
+
+`state.favours` belongs to the day and goes through the night in a week
+(`overnight()`, `drawBill()`); `mergeFavours()` makes a stored one safe. It keeps
+the recipes of what was answered, never sentences, so it follows a language
+switch. The prose is `data_favours.js`, by the colleague's id, with the scenes of
+a friend who comes along under `duo`. Everything is there in two versions that
+take turns (`tellOf()`, `archive.told`). The narrator reads them, so they have no
+holes: hours, numbers and items stand under the text as `facts`.
+
+**The team window is a cork board** (`TeamView.svelte`): seven photographs, a
+thread to Müller each, green or red, more of them the further it goes, and
+beside it the file of whoever is picked (`team/TeamFile.svelte`). `team/board.js`
+draws frame, cork and threads on a canvas, in squares in the pixel look and in
+round strokes in the classic one; both take their places from `AT`. Its colours
+(`CORK`, `FRAME`, `YARN`) are honey and petrol, and the case of the achievements
+(`ArchiveView.svelte`, `archive/lining.js`) has the same two the other way round.
+The trophies' shelf in the rack is petrol too.
+
+**What exists in the office looks like it, what belongs to the game is a plain
+window.** The noticeboard (`BoardView.svelte`) hangs on the same drawing without
+threads. Notebook, chronicle, vending machine and the intranet's browser keep one
+markup and are dressed for the pixel look by class in `src/stage.css`; the week
+suite holds the class names on both sides together. The chronicle's red cloth and
+the machine's red case stand as variables on `.book` (`LoreView.svelte`) and
+`.glass` (`VendingView.svelte`), both looks draw with them, and `snackMachine()`
+paints the same red into the house.
+
+**The house plays them.** `stageFavour()` tells the stage, the scenes are
+`stage/src/staging/acts-favours.js` (the second version's under the id with `_2`
+behind it), the colleague who takes it badly gets the
+corner picture (`stepCross()`, `sim/acts.js`), and what outlasts the scene stands
+in `sim/favours.js`: the boss's red car is gone while he golfs, his chair stands
+beside Müller's while he watches, Egon's stickers are on everything while he
+counts. The week's film names both in the credits and in the cast, the end
+screen in `EndFriends.svelte`.
+
+## The archive
+
+`ArchiveView.svelte` is an evidence room since 8.1: a rack with the finds, a
+case with the achievements, two time cards with the record, and beside them the
+sheet for whatever was picked (`components/archive/`). It is laid out in pixels
+of the drawing (`--c`), so the rack fits its window without scrolling; on a
+phone it scrolls and the sheet comes up from below.
+
+`archive.viewed` maps an id to the grade the player has looked at, and what
+`newsIn()` (`engine/archive_news.js`) finds above it wears a mark. A second star
+is news again. An archive from before 8.1 counts all it holds as looked at.
+
+A label is narrow, so a word of twelve letters or more needs its break in
+`components/archive/names.js`; the week suite names the one that has none.
+
+## The backpack
+
+`InventoryView.svelte` is an open backpack since 8.1 (`components/inventory/`),
+and beside it lies `ItemSheet.svelte`: what the picked item does, whether it is
+ready, use it or throw it away. The sheet has said it all, so it uses the item
+without asking again (`askUseItem(id, true)`); the quick slots open the same
+facts alone, as `ItemConfirm.svelte`. `Sheet.svelte` is the paper it shares with
+the archive. What an item moves hangs as a band under its picture
+(`ItemValues.svelte`), read off `use` and `passive` by `engine/item_values.js`;
+`use.desc` is the joke beside it and carries no number. Markus' cupboard shows
+the same values, small. The bag is light grey cloth with a compartment for every thing and
+petrol where the trophies are; its colours stand on `.bag`, for the drawing and
+for the boxes a phone has instead.
+
 ## The leaderboards (Steam)
 
 Three Steam boards per mode, one per level, and an "All" tab that merges them
 in the game; the window switches between the day and the week like the
-archive does, and remembers the choice with it (`KEYS.statsTab`). One board
+worldwide statistics do, and remembers the choice with them (`KEYS.statsTab`). One board
 for everything would fill from the top with the easy level: `npm run
-sim:week` has a sensible player finishing 85 % of the rested weeks and 35 %
+sim:week` has a sensible player finishing 83 % of the rested weeks and 27 %
 of the hardest. `engine/leaderboard.js` is pure - score, detail values, the
 merge - so the tests hold it without a game around it.
 
@@ -950,6 +1058,48 @@ tab; the band ducks to `DUCK.watching` while it plays, except at the gala,
 where the band is the hall. Watching ends, the room fades and its graph is
 taken down after `AMBIENCE_LINGER_MS`. `stage/tools/bench/ears.test.mjs`
 holds the stage's half, the week suite the game's.
+
+**The day's film (8.1).** After a day survived, the interface slides away and
+the house shows the day once more: the answer that went best, the one that went
+worst, what is left of it all, and the lights go out; then the day's window
+comes. `src/engine/engine_film.js` picks the scenes (`filmPicks()`: the least
+and the most aggro and radar), has the words and the music and decides when it
+runs (`filmWanted()`); `stage/src/film.js` is the picture. Nothing in it is
+recorded: the stage plays the day again, answer by answer at its own minute, in
+the dark before each cut, so what stands in the house at the end is what the
+day put there. That is what the third element of `state.answers` is for, the
+minute an answer was given at; one without it (a day begun before 8.1) is left
+out.
+
+The day is booked, scored and cleared before the first picture, so a page
+closed in the middle loses nothing. Space, Escape and the button lead straight
+to the window, as do a hidden tab, a window grown narrow and a picture that
+does not come (`filmDue()`). `state.film` is what is shown while it runs, and
+`windowOverTerminal()` is true for it. The switch is "End-of-day film" in the
+Display tab (pixel look only); the button "Watch the film" in the day's window
+stays when it is off, and is there after a lost day too.
+
+**The week's film (8.1)** comes after every week, won, lost or ended at the
+gala: a moment of each day (`weekPicks()`), the worst of the week in slow
+motion while the band is silent and the room is heard, the seven colleagues
+with what they think of the player, sorted from the least to the most, and
+the credits beside the one lit window. A lost week halts at the answer it ended
+with and has neither cast nor Miller at his desk. The reel (`filmReelOf()`) is a
+list of days, each with what it began with, and what comes after them; the
+week itself is cleared by then, so its numbers come with the end the window
+shows. The credits are a pool of their own (`data_credits.js`, both trees):
+`filmCredits()` takes a line for what was answered this week, one for whoever did
+him a favour or settled an account (from two on they have a page of their own),
+crew for the rest, the week's figures and the closing line for how it ended. How a colleague
+stands is named in `src/engine/standing.js`, for the team window as well.
+
+It is cut to the last bars of `day_3`: `FILM_MUSIC` counts back from the bar
+the piece ends with, `FILM_BAR` is a bar on the stage's side, and the week
+suite holds the two together. `stage/tools/bench/film.test.mjs` holds the cuts
+(dark for the eighth before one, for a quarter where the house has more than two
+hours to go; in a week the words come first and the picture with the next
+beat), the camera, what is left, each day of the week as it was, the slow
+motion, the cast and the evening after every way of leaving.
 
 **Müller drunk.** After the whisky with Bernd or the rum cake,
 `drunkEndTime` stands an hour past the drinking, and `drunkLevel()`
