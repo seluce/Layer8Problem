@@ -1,4 +1,4 @@
-[Unreleased]
+[8.1.0] - 2026-12-27
 
 The finishing touch for 8.0: one look for the whole game. And one thing that is new: favours.
 

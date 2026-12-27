@@ -17,7 +17,7 @@ import { favour } from './engine/engine_favours.js';
 import { switchLanguage, language, onLanguageChange, t } from './i18n/i18n.svelte.js';
 
 const engine = {
-    VERSION: "v8.0.1",
+    VERSION: "v8.1.0",
 
     // 1. Attach the mutable game state
     state: state,
