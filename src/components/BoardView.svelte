@@ -113,9 +113,11 @@
                                 <p class="text-[0.625rem] text-slate-600 italic mt-2">{note.note}</p>
                             {/if}
                             <!-- The tear-off tabs nobody ever takes -->
-                            <div class="flex justify-between mt-4 border-t border-dashed border-slate-300 pt-1">
+                            <!-- As tall as the longest of them, cut down to the edge of the paper.
+                                 pt and pb, not py: that one turns with the writing -->
+                            <div class="flex mt-4 -mb-4 border-t border-dashed border-slate-400">
                                 {#each note.tabs as tab, i (i)}
-                                    <div class="w-1/5 {i < note.tabs.length - 1 ? 'border-r border-dashed border-slate-300' : ''} h-10 text-[0.625rem] text-slate-600 rotate-90 flex items-center justify-center cursor-pointer hover:text-red-500 hover:font-bold transition-colors">{tab}</div>
+                                    <div class="w-1/5 min-w-0 {i < note.tabs.length - 1 ? 'border-r border-dashed border-slate-400' : ''} pt-2 pb-2 text-[0.625rem] text-slate-600 whitespace-nowrap [writing-mode:vertical-rl] flex items-center justify-center cursor-pointer hover:text-red-500 hover:font-bold transition-colors">{tab}</div>
                                 {/each}
                             </div>
                         </div>

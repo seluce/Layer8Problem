@@ -69,7 +69,7 @@ and you lose the whole week.
   <tr>
     <td width="50%">
       <img src="screenshots/intranet.webp" alt="The GlobalCorp intranet with corporate announcements">
-      <br><sub><b>The company intranet.</b> Four days without an incident in the server room, and an upward trend detected. The open-ticket deviation has been reported to the division head; a reply is not provided for.</sub>
+      <br><sub><b>The company intranet.</b> No day without an incident in the server room, as on most days. The employee of the month has signed a contract for a product that is still being thought up.</sub>
     </td>
     <td width="50%">
       <img src="screenshots/team.webp" alt="The colleagues on a cork board, with threads for who likes whom and a file on each of them">
@@ -79,7 +79,7 @@ and you lose the whole week.
   <tr>
     <td width="50%">
       <img src="screenshots/noticeboard.webp" alt="The notice board with handwritten and printed notes">
-      <br><sub><b>The notice board.</b> Eight notes out of thirty, redrawn every morning — among them a shredder going free to a good home, tear-off tabs included.</sub>
+      <br><sub><b>The notice board.</b> Eight notes out of thirty, redrawn every morning — among them an office chair going free to a good home, tear-off tabs included.</sub>
     </td>
     <td width="50%">
       <img src="screenshots/archive.webp" alt="The archive: a rack of exhibits with labels, and the sheet of the one that was picked">
