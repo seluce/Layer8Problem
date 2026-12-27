@@ -16,7 +16,12 @@ The film at the end:
 * In the pixel look, a working day you survive ends with a short film of its best and its worst moment, and every week with a longer one. Space skips it, Settings, Display switches it off.
 
 Bug fixes:
-* The whole game was gone through once more, and several hundred things were put right: in the house people sit, look and hold what the text says, days and weeks go on where you left them, the narrator no longer swallows his first words, what a phone chat costs depends on the difficulty, and the game stays in the language you play it in.
+* The narrator no longer swallows his first words.
+* Phone chats count aggro and boss radar correctly. How much depends on the difficulty, as it does everywhere else.
+* The game keeps the language you play it in, after a restart too.
+* Many events now show in the house what their text describes: who is there, what they do and what they hold.
+* Days and weeks go on where you left them.
+* Beyond that, the whole game was gone through once more, and many small things were put right.
 
 [8.0.1] - 2026-12-23
 
