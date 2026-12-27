@@ -647,7 +647,10 @@ and beside it lies `ItemSheet.svelte`: what the picked item does, whether it is
 ready, use it or throw it away. The sheet has said it all, so it uses the item
 without asking again (`askUseItem(id, true)`); the quick slots open the same
 facts alone, as `ItemConfirm.svelte`. `Sheet.svelte` is the paper it shares with
-the archive. The bag is light grey cloth with a compartment for every thing and
+the archive. What an item moves hangs as a band under its picture
+(`ItemValues.svelte`), read off `use` and `passive` by `engine/item_values.js`;
+`use.desc` is the joke beside it and carries no number. Markus' cupboard shows
+the same values, small. The bag is light grey cloth with a compartment for every thing and
 petrol where the trophies are; its colours stand on `.bag`, for the drawing and
 for the boxes a phone has instead.
 

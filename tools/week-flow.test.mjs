@@ -6649,6 +6649,35 @@ await ok('An item stands on the same lighter ground wherever it is shown', () =>
     }
 });
 
+await ok('What an item moves is drawn from the numbers the engine books', async () => {
+    // Up to 8.1 the sheet quoted it out of a sentence typed by hand, and
+    // nothing held "Lowers AGGRO by 15" to the `a: -15` beside it. Now the band
+    // under the picture reads the block itself, and the prose has no number.
+    const { valuesOf, signed } = await import('../src/engine/item_values.js');
+    const has = (id, ...want) => assert.deepEqual(valuesOf(DB.items[id]).map(x => x.key + signed(x.v)), want, id);
+    has('voodoo_doll', 'a−20', 'b+10'); has('orgone_accumulator', 'a−5', 'l+10'); has('sandwich', 'a−10', 'l−5');
+    has('tie', 'b−5'); has('screw'); has('kevin_ram');
+    let moving = 0;
+    for (const [id, item] of Object.entries(DB.items)) {
+        const from = item.use ?? item.passive, shown = Object.fromEntries(valuesOf(item).map(x => [x.key, x.v]));
+        for (const k of ['a', 'l', 'b']) assert.equal(shown[k] ?? 0, from?.[k] ?? 0, `the sheet of ${id} shows another ${k}`);
+        if (!from) continue;
+        moving++;
+        assert.ok(Object.keys(shown).length, `${id} can be used and moves nothing the sheet could show`);
+        assert.doesNotMatch(item.use?.desc ?? '', /\d/, `${id}: the line under "Effect" quotes a number`);
+        // the log still says it in words, and those are held to the block
+        const told = [...from.log.matchAll(/[-+−]\d+/g)].map(m => +m[0].replace('−', '-')).sort((x, y) => x - y);
+        assert.deepEqual(told, Object.values(shown).sort((x, y) => x - y), `${id}: the log tells other numbers than it books`);
+    }
+    assert.equal(moving, 9, 'another item moves a bar: look at its sheet');
+    // on the sheet, right under the picture, and in Markus' cupboard in both looks
+    const src = (f) => readFileSync(new URL(`../src/components/${f}.svelte`, import.meta.url), 'utf-8');
+    assert.match(src('ItemFacts'), /<div class=\{\['show item-ground'[\s\S]*?<\/div>\s*<ItemValues \{item\} \/>/, 'the band is not under the picture');
+    for (const f of ['EventView', 'stage/StageEvent']) assert.match(src(f), /<ItemValues item=\{o\.gives\} small \/>\{o\.note\}/, `${f} does not say what a thing in the cupboard does`);
+    // an answer is a button: nothing but spans inside
+    assert.doesNotMatch(src('ItemValues').replace(/<!--[\s\S]*?-->/g, ''), /<(?:div|p|ul|li|section)\b/, 'a block inside an answer');
+});
+
 await ok('A slot says what it can do in a frame the item ground does not swallow', () => {
     // The states were Tailwind's 1px 500 borders, made for the dark socket.
     // On the mid slate a mid blue all but disappeared (7.0, on a phone), so

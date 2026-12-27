@@ -13,6 +13,7 @@
 <script>
     import { state } from '../engine/engine_state.svelte.js';
     import { engine } from '../engine.js';
+    import ItemValues from './ItemValues.svelte';
     import ReadButton from './ReadButton.svelte';
     import StageEvent from './stage/StageEvent.svelte';
     import { faceOf, motifOf } from '../engine/motifs.js';
@@ -157,6 +158,7 @@
                                 { item: itemName(opt.req || opt.rem), n: GIVES.egon.hook.a }) : opt.note ?? null,
                 face: personOf(egon ? 'egon' : opt.face)?.img ?? null,
                 picture: item?.img ?? null,
+                gives: item,
                 press: () => (egon ? engine.chooseWithEgon(opt, index) : engine.chooseOption(opt, index)),
                 // A chain option pointing at another node continues the
                 // conversation; one pointing at a result ends it. Asked the
@@ -296,7 +298,7 @@
                     <span class="text-left wrap-break-word min-w-0 py-1">
                         {o.opt.t}
                         {#if o.locked}<span class="text-sm text-red-500 font-normal ml-2">({o.locked})</span>{/if}
-                        {#if o.note}<span class="block text-sm font-normal {o.face ? 'text-amber-300' : 'text-slate-300'}">{o.note}</span>{/if}
+                        {#if o.note}<span class="block text-sm font-normal {o.face ? 'text-amber-300' : 'text-slate-300'}"><ItemValues item={o.gives} small />{o.note}</span>{/if}
                     </span>
                 </div>
                 <div class="shrink-0 flex items-center h-full gap-2">

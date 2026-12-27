@@ -470,7 +470,7 @@ export const en = {
     'archive.reserved.trophy':     'This spot is reserved. Trophies come at the end of a longer story, mostly from colleagues who really like you.',
     'archive.kind':                'Type',
     'archive.effect.event':        'Opens an extra answer in some events.',
-    'archive.effect.passive':      'Works on its own as soon as {who} turns up: {what}.',
+    'archive.effect.passive':      'Works on its own as soon as {who} turns up.',
 
     // The case of badges: one star per difficulty.
     'archive.nth':                 'Achievement {no} of {all}',

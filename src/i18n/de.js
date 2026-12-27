@@ -479,7 +479,7 @@ export const de = {
     'archive.reserved.trophy':     'Der Platz ist reserviert. Trophäen gibt es am Ende einer längeren Geschichte, meist von Kollegen, die dich wirklich mögen.',
     'archive.kind':                'Art',
     'archive.effect.event':        'Öffnet bei manchen Ereignissen eine zusätzliche Antwort.',
-    'archive.effect.passive':      'Wirkt von allein, sobald {who} auftaucht: {what}.',
+    'archive.effect.passive':      'Wirkt von allein, sobald {who} auftaucht.',
 
     // The case of badges: one star per difficulty.
     'archive.nth':                 'Erfolg {no} von {all}',

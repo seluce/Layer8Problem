@@ -10,6 +10,7 @@
     import { state } from '../../engine/engine_state.svelte.js';
     import { engine } from '../../engine.js';
     import { t, tf } from '../../i18n/i18n.svelte.js';
+    import ItemValues from '../ItemValues.svelte';
     import ReadButton from '../ReadButton.svelte';
     import StagePortrait from './StagePortrait.svelte';
     import { GALA_HUB } from '../../engine/engine_stage.js';
@@ -78,7 +79,7 @@
                 {#if o.picture}<span class="px-option-item item-ground"><img src={o.picture} alt=""></span>{/if}
                 <span class="px-option-text">{o.opt.t}
                     {#if o.locked}<span class="px-option-why">{o.locked}</span>{/if}
-                    {#if o.note}<span class={['px-option-note', { 'px-option-help': o.face }]}>{o.note}</span>{/if}
+                    {#if o.note}<span class={['px-option-note', { 'px-option-help': o.face }]}><ItemValues item={o.gives} small />{o.note}</span>{/if}
                 </span>
                 {#if o.face}<img src={o.face} alt="" class="px-option-face">{/if}
                 {#if o.consumes}<span class="px-option-cost">−{o.consumes}</span>{/if}
