@@ -75,13 +75,16 @@ const HALL = pokeables('eg').filter(t => !ALL.some(a => a.id === t.id));
 GALA.on = false;
 ALL.push(...HALL);
 const inHall = th => HALL.includes(th);
+// and the snowman on a winter's afternoon only (src/sim/snow.js): the kind is
+// held here, the poke itself is snow.test.mjs's
+const SNOWMAN = 'snowman';
 // the day as it stands before anything is poked: nothing below may change it
 const snap = () => JSON.stringify({ W, env, S: ST.S, vals: ST.vals });
 const DAY_BEFORE = snap();
 
 check('the house has its things to poke, on the floors the stage draws', () => {
   const kinds = new Set(ALL.map(t => t.kind));
-  assert.deepEqual([...kinds].sort(), Object.keys(KINDS).sort(), 'a kind with nothing of it in the house, or a thing of no kind');
+  assert.deepEqual([...kinds, SNOWMAN].sort(), Object.keys(KINDS).sort(), 'a kind with nothing of it in the house, or a thing of no kind');
   assert.equal(ALL.filter(t => t.kind === 'rack').length + 1, 6, 'six racks, the last one H.A.L.G.E.R.D.\'s');
   assert.ok(ALL.filter(t => t.kind === 'plant').length >= 6, 'the plants of the floors');
   assert.equal(new Set(ALL.map(t => t.id)).size, ALL.length, 'two things under one id');
@@ -119,6 +122,7 @@ check('a thing answers only with the sounds its kind names, and every one of the
     restore();
   }
   for (const [kind, k] of Object.entries(KINDS)) {
+    if (kind === SNOWMAN) continue;
     assert.deepEqual([...heard[kind]].filter(s => !k.sounds.includes(s)), [], `${kind} answered with a sound it does not name`);
     assert.deepEqual(k.sounds.filter(s => !heard[kind].has(s)), [], `${kind} names a sound it never answers with`);
   }

@@ -1,9 +1,10 @@
 import { tx } from '../core/text.js';
 import { PLACES, slotOf } from '../sim/places.js';
 import { WEATHER } from '../sim/weather.js';
+import { snowLies } from '../sim/snow.js';
 import { metEvent } from '../sim/unlock.js';
 import { DAY } from '../week/calendar.js';
-import { momentNow } from '../sim/moments.js';
+import { catIn, momentNow } from '../sim/moments.js';
 import { INK } from '../art/sprites.js';
 import { signWidth } from '../art/rooms.js';
 import { lrect } from '../art/furniture.js';
@@ -74,11 +75,11 @@ export function drawCatLow(cx, cy, dir, step, flick) {
   r(-8, -1 - flick, 4, 1, dark);
   if (step) { r(-3, 0, 1, 1, dark); r(2, 0, 1, 1, dark); }
 }
-/** Where the cat goes today: under the boss's car while it rains; on a day
+/** Where the cat goes today: under the boss's car while it rains or snow lies on it; on a day
  *  of two after the mouse call (call_maus_hof) crouched by the yard; else
  *  onto the car's roof. Read off the weather and the clock, never rolled. */
 export function catWay() {
-  if (WEATHER.now === 'rain') return 'under';
+  if (WEATHER.now === 'rain' || snowLies()) return 'under';
   return metEvent('call_maus_hof') && slotOf(`cat-lurk:${DAY}`, 2) === 0 ? 'lurk' : 'roof';
 }
 /** The boss's car (furniture.js car, at parkingCeo): its x, its feet, and the
@@ -183,6 +184,20 @@ export const MOMENT_DRAW = {
     else if (a < 5.6) off(keep, s.length);
     else if (a < 6.4 && !fl) off(keep, s.length);
   },
+  cat_in(a) {
+    // in out of the rain, the wet off, a wash, and out again (sim/moments.js
+    // catIn has where she is; the prints of her paws are sim/tracks.js')
+    const { x, y, dir, does } = catIn(a), step = Math.floor(a * 6) % 2, flick = Math.floor(a * 2) % 3 === 0 ? 1 : 0;
+    if (does === 'walk') return drawCat(Math.round(x), y, dir, step, false, 0);
+    if (does === 'sit') return drawCat(x, y, dir, 0, true, flick);
+    const b = a - 5;
+    drawCat(x + (Math.floor(a * 18) % 2 ? 1 : 0), y, dir, Math.floor(a * 18) % 2, false, 0);
+    // the drops fly off to both sides and fall
+    for (let i = 0; i < 10; i++) {
+      const k = (b * 1.9 + i * 0.137) % 1, side = i % 2 ? 1 : -1, far = 5 + (i * 5) % 9, h = 4 + (i * 3) % 6;
+      lrect(Math.round(x + side * (3 + far * k)), Math.round(y - 5 - h * 4 * k * (1 - k) + 5 * k * k), 1, 1, i % 3 ? '#9fc0de' : '#dcebf7');
+    }
+  },
   cat(a) {
     const way = catWay(), step = Math.floor(a * 6) % 2, flick = Math.floor(a * 2) % 3 === 0 ? 1 : 0;
     if (way === 'under') {
@@ -233,10 +248,10 @@ export const MOMENT_DRAW = {
     }
   }
 };
-export const MOMENT_Y = { bird: 100, gaper: 128, pigeons: 100, golf: 136, fish: 100, portrait: 100, curtain: 100, copier: 124.1, mindset: 100, cat: 152, sparks: 100 };
+export const MOMENT_Y = { bird: 100, gaper: 128, pigeons: 100, golf: 136, fish: 100, portrait: 100, curtain: 100, copier: 124.1, mindset: 100, cat: 152, cat_in: 150, sparks: 100 };
 // the cat is drawn after the car while on its roof, before it while under
 // it, in front of it on the ground
-export const momentDepth = { cat: a => { const way = catWay(); return way === 'roof' && a >= 5 && a < 11.6 ? 150.5 : way === 'under' && a >= 5 && a < 12.8 ? 149.5 : 152; } };
+export const momentDepth = { cat: a => { const way = catWay(); return way === 'roof' && a >= 5 && a < 11.6 ? 150.5 : way === 'under' && a >= 5 && a < 12.8 ? 149.5 : 152; }, cat_in: a => catIn(a).y };
 
 /** What of a moment is to be drawn on this floor now: [depth, draw]. */
 export function momentsOn(floor) {

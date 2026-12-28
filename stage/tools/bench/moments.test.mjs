@@ -18,6 +18,7 @@ const { setDay } = await import('../../src/week/calendar.js');
 const O = await import('../../src/sim/offstage.js');
 const GA = await import('../../src/sim/gala.js');
 const M = await import('../../src/sim/moments.js');
+const { WEATHER } = await import('../../src/sim/weather.js');
 const stage = await import('../../src/stage.js');
 const src = name => readFileSync(new URL(`../../src/${name}`, import.meta.url), 'utf8');
 
@@ -29,8 +30,8 @@ const day = d => { stage.startDay({ dayIndex: d + 1, storyFlags: {} }); stage.en
 /** Real seconds, as the page's frames hand them over. */
 const frames = (secs, dt = 0.1) => { for (let i = 0; i < Math.round(secs / dt); i++) stepFrame(dt); };
 /** Every moment that begins in a day, with the camera answering `looks`. */
-const playDay = (d, looks = () => true) => {
-  day(d);
+const playDay = (d, looks = () => true, sky = null) => {
+  day(d); if (sky) WEATHER.now = sky;
   const begun = [], offered = [];
   hooks.glance = g => { offered.push(g); return looks(g); };
   let last = null, n = 0;
@@ -68,7 +69,7 @@ check('every moment has its picture and its place among the furniture, under its
 });
 check('the look of a moment is the room it plays in', () => {
   // the rooms the pictures are drawn in, by what they draw on
-  const ROOM = { pigeons: 'roof_west', bird: 'smokers', gaper: 'roof_east', golf: 'ceo', fish: 'ceo', portrait: 'corridor', curtain: 'renovation', copier: 'open_plan_east', mindset: 'marketing', cat: 'parking', sparks: 'corridor' };
+  const ROOM = { pigeons: 'roof_west', bird: 'smokers', gaper: 'roof_east', golf: 'ceo', fish: 'ceo', portrait: 'corridor', curtain: 'renovation', copier: 'open_plan_east', mindset: 'marketing', cat: 'parking', cat_in: 'reception', sparks: 'corridor' };
   for (const m of M.MOMENTS) assert.equal(roomAt(m.floor, m.look.x), ROOM[m.id] ?? roomAt(m.floor, m.look.x), `${m.id} looked at in ${roomAt(m.floor, m.look.x)}`);
   assert.deepEqual(Object.keys(ROOM).sort(), M.MOMENTS.map(m => m.id).sort());
 });
@@ -120,6 +121,7 @@ check('a paused page holds the moments\' clock', () => {
 
 // ---------- how rare ----------
 const week = [0, 1, 2, 3, 4].map(d => playDay(d));
+const wet = [0, 1, 2].map(d => playDay(d, () => true, 'rain'));
 check('a day brings a handful, each once, about two minutes apart', () => {
   for (const [d, { begun, secs }] of week.entries()) {
     const ids = begun.map(b => b.id);
@@ -133,8 +135,9 @@ check('two minutes or so between two moments, on the average of a week', () => {
   const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length;
   assert.ok(gaps.length >= 10 && mean > 75 && mean < 200, `${gaps.length} gaps, ${mean.toFixed(0)} s on average`);
 });
-check('a week shows every moment at least once', () => {
-  const seen = new Set(week.flatMap(w => w.begun.map(b => b.id)));
+check('a week shows every moment at least once, and the rain the one that needs it', () => {
+  assert.ok(!week.some(w => w.begun.some(b => b.id === 'cat_in')), 'the cat came in out of a dry sky');
+  const seen = new Set([...week, ...wet].flatMap(w => w.begun.map(b => b.id)));
   assert.deepEqual(M.MOMENTS.map(m => m.id).filter(id => !seen.has(id)), []);
 });
 check('each comes only where it can: the pigeons and the copier by day, the golf ball with the boss at his desk', () => {

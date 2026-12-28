@@ -10,6 +10,7 @@ import { GALA } from './gala.js';
 import { momentNow } from './moments.js';
 import { TODAY } from './guests.js';
 import { WEATHER } from './weather.js';
+import { snowLies } from './snow.js';
 import { DAY } from '../week/calendar.js';
 
 // What happens in the house while nobody needs it: the parcel van at the
@@ -339,7 +340,8 @@ const FEEDS = 'feeds';
 function beginFeed() {
   const w = atLeisure('egon');
   if (!w || w.own || hooks.lifeKeeps?.('egon')) return false;
-  if (WEATHER.now === 'rain' || goDice() < FEED.skips) return 'skip';
+  // not in the rain, and not on a bench under the snow
+  if (WEATHER.now === 'rain' || snowLies() || goDice() < FEED.skips) return 'skip';
   const feed = GOINGS.feed = { since: GOINGS.clock, crumbs: [], birds: [], n: FEED.birds[0] + Math.floor(goDice() * (FEED.birds[1] - FEED.birds[0] + 1)), thrown: 0, seated: false, landed: false, leaving: false, left: false, lastCrumb: 0 };
   const throws = FEED.throws[0] + Math.floor(goDice() * (FEED.throws[1] - FEED.throws[0] + 1));
   // the mark stays in his plan until he gets up again (feeding below)

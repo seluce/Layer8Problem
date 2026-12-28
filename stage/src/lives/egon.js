@@ -12,8 +12,30 @@
 // door, the archive at the end. The IT floor sees him on visits.
 
 import { W } from '../sim/state.js';
+import { pathY } from '../sim/snow.js';
 
 const sip = t => [['hands', 'drink', 'thermos'], ['wait', t.spell(1.8, 2.6)], ['hands', 'idle', 'thermos'], ['wait', t.spell(3, 6)]];
+
+// what he comes up for, in fresh prints; and where the bucket stands: past the
+// counter, where the last stroke ends
+const MUD_IS_ENOUGH = 9;
+export const BUCKET_AT = [386, 152];
+const mudUp = t => {
+  const [x, y] = BUCKET_AT, over = () => t.steppedOver('eg');
+  return [['hands', 'idle', 'mopbucket'], ['go', 'receptionDesk'], ['at', x + 9, y - 1], ['face', -1], ['wait', 0.5], t.bucketDown('egon', 'mud', 'eg', x, y), ['hands', 'idle', 'mop'], ['wait', 0.4],
+    ['go', 'waiting'], ['at', 508, 142], ['face', -1], t.mopUp('eg'), t.mopped,
+    // done: both hands at the top of it, and an eye on the door
+    ['at', x + 16, y - 6], ['face', 1], ['hands', 'idle', 'mop'], ['until', over, t.spell(9, 13)],
+    ...t.onlyIf(over, [['emote', '!'], t.caught('eg'), ['wait', 1.2], ['emote', 'anger'], ['wait', 1.6], t.mopUp('eg', 6), ['at', x + 16, y - 6], ['face', 1], ['hands', 'idle', 'mop'], ['emote', '...'], ['wait', 1.6]]),
+    ['at', x + 9, y - 1], ['face', -1], ['wait', 0.5], t.bucketUp, ['hands', 'idle', 'mopbucket'], ['go', 'workbench'], ['home']];
+};
+
+// from the door along the path in four pushes, each swung aside at its end
+const PUSH_TO = [560, 584, 610, 638];
+const shovel = t => [['go', 'entrance'], t.straight(534, 133), ['face', 1], ['hands', 'look', null], ['wait', 1.2], ['emote', '...'], ['wait', 1.2], ['hands', 'reach', null], ['wait', 0.6], ['hands', 'idle', 'snowshovel'], ['wait', 0.4],
+  ...PUSH_TO.flatMap((x, i) => [t.straight(x, Math.round(pathY(x))), ['face', 1], ['hands', 'shovel', 'snowshovel'], ['wait', i === 2 ? 1.5 : 3], ['hands', 'idle', 'snowshovel'], ...(i === 2 ? [['emote', 'sweat'], ['wait', t.spell(2, 3)]] : [])]),
+  // back over it, and the shovel stands by the door again
+  ['wait', 0.6], ...PUSH_TO.slice(0, -1).reverse().map(x => t.straight(x, Math.round(pathY(x)))), t.straight(534, 133), ['face', 1], ['wait', 0.8], ['hands', 'idle', null], ['wait', t.spell(1.5, 2.5)], ['hands', 'nod', null], ['wait', 1], ['home']];
 
 export default {
   id: 'egon',
@@ -111,6 +133,20 @@ export default {
   ],
 
   habits: [
+    // after two days of snow (sim/snow.js): the shovel by the front door, and
+    // a path to where the cars stand before the others come. What the blade
+    // has passed is clear (sim/snowprints.js)
+    { name: 'snow', at: [450, 600], again: 40, place: 'entrance', when: t => t.toShovel, steps: t => shovel(t) },
+    // the mast was hit and the lights went (sim/storm.js): he knew it would,
+    // and goes to see which fuse it was
+    { name: 'outage', again: 600, place: 'fuseBox', when: t => t.outage,
+      steps: t => [['emote', '...'], ['go', 'fuseBox'], ['face', 1], ['hands', 'look', null], ['wait', 1.4], ['emote', '!'], ['wait', 1.2], ['hands', 'reach', null], ['wait', 1.6], t.mended,
+        ['hands', 'idle', null], ['wait', 1], ['hands', 'cross', null], ['wait', t.spell(2, 3)], ['hands', 'nod', null], ['wait', 1.2], ['hands', 'idle', null], ['home']] },
+    // a wet morning's mud in the reception (sim/tracks.js): up with the bucket
+    // as soon as there is enough of it and he is free, the mop from the door
+    // inwards, and then he leans on it and looks who is the first to walk
+    // across. Again in the afternoon, for what has come in since.
+    { name: 'mud', at: [498, 965], again: 110, place: 'waiting', when: t => t.mud('eg') > MUD_IS_ENOUGH, steps: t => mudUp(t) },
     // the bunch before every locked door: two wrong ones, the third fits
     { name: 'keys', again: 120, w: 1.4, place: 'serverDoor',
       steps: t => [['go', 'serverDoor'], ['face', 1], ['hands', 'show', 'keyring'], ['wait', 1.6], ['hands', 'push', 'keyring'], ['wait', 1], ['emote', '?'], ['wait', 1],
@@ -183,7 +219,7 @@ export default {
 };
 
 function smoke(t) {
-  const rain = t.rain;
+  const rain = t.wet;
   // the courtyard door tied shut or its sensor taped over (sim/broken.js):
   // he has given that door up, and smokes at the front one
   const door = t.out?.('patio') ? 'entrance' : 'patioDoor';

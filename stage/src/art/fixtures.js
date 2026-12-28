@@ -1,3 +1,4 @@
+import { hooks } from '../core/hooks.js';
 import { tx } from '../core/text.js';
 import { env } from '../sim/state.js';
 import { GALA } from '../sim/gala.js';
@@ -137,6 +138,7 @@ export const FIXTURES = {
       lrect(x + 3, 118, 4, 3, INK); lrect(x + 25, 118, 4, 3, INK);
       lrect(x + 4, 96, 9, 4, INK); lrect(x + 5, 97, 7, 3, '#f4f4ef'); lrect(x + 14, 94, 11, 6, INK); lrect(x + 15, 95, 9, 5, '#c08a52'); lrect(x + 19, 95, 1, 5, '#d8a468');
       lrect(x + 12, 106, 8, 6, '#f4f4ef'); lrect(x + 13, 107, 6, 1, '#2f5f9e'); lrect(x + 13, 109, 5, 1, '#2f5f9e');
+      hooks.snowCap?.(x, 32, 95, 6);
     } }
   ],
   ug: [

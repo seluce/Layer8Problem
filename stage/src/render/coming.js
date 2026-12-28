@@ -2,6 +2,7 @@ import { clock, env } from '../sim/state.js';
 import { PLACES } from '../sim/places.js';
 import { HOUSE } from '../sim/offstage.js';
 import { GALA } from '../sim/gala.js';
+import { WEATHER } from '../sim/weather.js';
 import { BOXES, COMING, SPILT_AT, carAway } from '../sim/coming.js';
 import { INK, lx } from '../art/sprites.js';
 import { drawChar, drawEmote } from '../art/figures.js';
@@ -64,7 +65,7 @@ function drops(me) {
   if (age > 1.1) return;
   for (let i = 0; i < 12; i++) {
     const a = (age * 1.6 + i / 12) % 1, side = i % 2 ? 1 : -1, far = 5 + (i * 5) % 11;
-    lrect(Math.round(me.x + side * (4 + far * a)), Math.round(me.y - 24 + (i * 7) % 9 - 9 * a + 26 * a * a), 1, 1, '#a9d3f5');
+    lrect(Math.round(me.x + side * (4 + far * a)), Math.round(me.y - 24 + (i * 7) % 9 - 9 * a + 26 * a * a), 1, 1, WEATHER.now === 'snow' ? '#f3f7fb' : '#a9d3f5');
   }
 }
 

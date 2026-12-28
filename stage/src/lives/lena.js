@@ -9,6 +9,7 @@
 // 16:40, lunch at 12:16.
 
 import { toCircle } from './circle.js';
+import { buildsWithLena, snowmanRitual } from './snowman.js';
 
 const WED = 2, THU = 3, FRI = 4;
 
@@ -33,6 +34,8 @@ export default {
     { name: 'circle', at: [725, 736], days: [THU], place: 'meetingTable', keeps: true, gathers: true,
       steps: t => [...toCircle('lena'), t.cue('circleLena'), ...t.waitFor(() => t.cued('praiseLena'), 14), ...t.onlyIf(() => t.cued('praiseLena'), [['emote', 'heart'], ['hands', 'clap', null], ['wait', 1.4], ['hands', 'idle', null]]),
         ...t.waitFor(() => t.cued('circleOver'), 12), ['hands', 'clap', null], ['wait', 1], ['stand']] },
+    // the snowman, after lunch on a day with snow enough (snowman.js)
+    snowmanRitual(buildsWithLena),
     // Friday at home time, a selfie at the door, from the second week on
     { name: 'friday_selfie', at: [985, 996], days: [FRI], place: 'entrance', keeps: true, open: { tier: 'known' },
       steps: t => [['go', 'entrance'], ['face', -1], ['hands', 'selfie', 'phone'], ['wait', t.spell(2, 3)], ['emote', 'heart'], ['home']] },

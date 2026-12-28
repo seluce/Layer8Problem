@@ -18,7 +18,7 @@ const Wx = await import('../../src/sim/weather.js');
 const { STAGING, stagingFor } = await import('../../src/staging/index.js');
 const { openScene, closeScene } = await import('../../src/sim/scene.js');
 const stage = await import('../../src/stage.js');
-const { WEATHER, WEATHER_KINDS, WEATHER_SHARE, WEATHER_MOODS, weatherOfDay, beginWeather, weatherSays } = Wx;
+const { SKIES, WEATHER, WEATHER_KINDS, WEATHER_SHARE, WEATHER_MOODS, weatherOfDay, beginWeather, weatherSays } = Wx;
 
 let failures = 0;
 const check = (name, f) => { try { f(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message.split('\n').slice(0, 6).join(' | ')); } };
@@ -27,7 +27,8 @@ const day = (d, more = {}) => { stage.startDay({ dayIndex: d + 1, storyFlags: {}
 // what the game says, by id, and nothing else: each scene was read in full
 const SAID = {
   rain: ['lunch_jogging', 'lunch_slow_delivery', 'sq_fire_1', 'sq_fire_2c', 'srv_wlp_4', 'party_outside_3'],
-  clear: ['lunch_rooftop', 'sq_wrong_delivery_2c', 'rep_egon_filler_bad_1']
+  clear: ['lunch_rooftop', 'sq_wrong_delivery_2c', 'rep_egon_filler_bad_1'],
+  snow: ['sq_window_2b']
 };
 const rows = Object.entries(STAGING).flatMap(([pool, t]) => Object.entries(t).map(([id, r]) => ({ pool, id, r })));
 
@@ -86,11 +87,13 @@ check('the next day forgets the mood of the last', () => {
 
 check('the scenes that name the weather carry it, and no other does', () => {
   const carried = Object.fromEntries(rows.filter(({ r }) => r.weather).map(({ id, r }) => [id, r.weather]));
+  // the one in midsummer has any snow gone, and leaves the sky alone
+  assert.equal(carried.lunch_mettigel, 'warm'); delete carried.lunch_mettigel;
   const want = Object.fromEntries(Object.entries(SAID).flatMap(([k, ids]) => ids.map(id => [id, k])));
   assert.deepEqual(carried, want);
 });
 check('every weather a row names is one the stage knows', () => {
-  assert.deepEqual(rows.filter(({ r }) => r.weather && !WEATHER_KINDS.includes(r.weather) && r.weather !== 'dry').map(({ id, r }) => `${id}: ${r.weather}`), []);
+  assert.deepEqual(rows.filter(({ r }) => r.weather && !SKIES.includes(r.weather) && !['dry', 'warm'].includes(r.weather)).map(({ id, r }) => `${id}: ${r.weather}`), []);
 });
 check('a scene that names the weather makes it so, from its opening on', () => {
   for (const [kind, ids] of Object.entries(SAID)) for (const id of ids) {
@@ -114,7 +117,8 @@ check('a scene that says nothing leaves the sky as it is', () => {
   for (const before of WEATHER_KINDS) { WEATHER.now = before; openScene({ ...stagingFor('lunch', 'lunch_desk'), id: 'lunch_desk' }); assert.equal(WEATHER.now, before); closeScene(); }
 });
 check('dry turns rain to cloud and leaves the rest', () => {
-  for (const [from, to] of [['rain', 'cloudy'], ['cloudy', 'cloudy'], ['clear', 'clear']]) { WEATHER.now = from; weatherSays('dry'); assert.equal(WEATHER.now, to); }
+  for (const [from, to] of [['rain', 'cloudy'], ['cloudy', 'cloudy'], ['clear', 'clear'], ['snow', 'cloudy']]) { WEATHER.now = from; weatherSays('dry'); assert.equal(WEATHER.now, to); }
+  for (const [from, to] of [['snow', 'clear'], ['rain', 'rain'], ['cloudy', 'cloudy']]) { WEATHER.now = from; WEATHER.warm = false; weatherSays('warm'); assert.deepEqual([WEATHER.now, WEATHER.warm], [to, true]); }
   WEATHER.now = 'clear'; weatherSays('fog'); weatherSays(null); assert.equal(WEATHER.now, 'clear');
 });
 
@@ -141,11 +145,11 @@ const record = (kind, secs = 900) => {
   return JSON.stringify({ log: log.slice(lines).map(l => [l.key ?? l.text, l.t ?? l.time]), W, time: env.time });
 };
 // the first day a process plays differs from the next under any sky, so all
-// three are held against a day that is not the first
+// others are held against a day that is not the first
 record('clear');
 check('the simulation is the same under any sky', () => {
-  const clear = record('clear'), cloudy = record('cloudy'), rain = record('rain');
-  assert.equal(cloudy, clear); assert.equal(rain, clear);
+  const clear = record('clear'), cloudy = record('cloudy'), rain = record('rain'), snow = record('snow');
+  assert.equal(cloudy, clear); assert.equal(rain, clear); assert.equal(snow, clear);
 });
 
 // the moods it names are the game's, in both trees
@@ -155,6 +159,17 @@ if (existsSync(GAME)) {
   for (const lang of ['de', 'en']) moods[lang] = (await import(new URL(`data/${lang}/data_moods.js`, GAME))).moods;
   check('every mood that names the weather is a mood of the game, in both trees', () => {
     for (const lang of ['de', 'en']) assert.deepEqual(Object.keys(WEATHER_MOODS).filter(id => !moods[lang].some(m => m.id === id)), [], lang);
+  });
+  // four of eight were missing up to 8.1: pouring rain at the bus stop under a clear sky
+  const SAYS = {
+    de: /regne|regen|niesel|schnei|schnee|gewitter|himmel|die sonne|das wetter/i,
+    en: /\brain|drizzl|pouring|snow|thunder|\bsky\b|\bthe sun\b|the weather is/i
+  };
+  check('every morning whose text speaks of the sky has its weather, in both trees', () => {
+    for (const lang of ['de', 'en']) {
+      const said = moods[lang].filter(m => SAYS[lang].test(`${m.title}: ${m.text}`)).map(m => m.id);
+      assert.deepEqual(said.sort(), Object.keys(WEATHER_MOODS).sort(), lang);
+    }
   });
 } else { console.log('  FAIL the game\'s src/ is not where the stage expects it: the moods were not held against it'); failures++; }
 

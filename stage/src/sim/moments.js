@@ -6,6 +6,8 @@ import { env } from './state.js';
 import { DAY } from '../week/calendar.js';
 import { HOUSE } from './offstage.js';
 import { GALA } from './gala.js';
+import { WEATHER } from './weather.js';
+import { stormOn } from './storm.js';
 
 // Rare moments on the floors that are not the IT floor's. The IT floor's
 // eight (GAGS in sim/life.js) belong to the simulation: they roll its dice
@@ -42,10 +44,21 @@ export const ceoAtDesk = () => HOUSE.wichtig?.visible && HOUSE.wichtig.floor ===
  *  she has eaten and gone at the latest: the cat of the car park is she. */
 export const CAT_AT_DOOR = { from: 846, until: 874, done: 884 };
 const catAtDoor = () => env.time >= CAT_AT_DOOR.from - 5 && env.time < CAT_AT_DOOR.done;
+/** The house cat in out of the rain or the snow: from the car park to just inside the
+ *  door, where she shakes herself, washes, and thinks better of it. Where she
+ *  is `a` seconds in, for the picture (render/moments.js) and for the prints
+ *  of her paws (sim/tracks.js). */
+export function catIn(a) {
+  const y = 150, from = 640, at = 484, way = (x0, x1, k) => x0 + (x1 - x0) * Math.max(0, Math.min(1, k));
+  if (a < 5) return { x: way(from, at, a / 5), y, dir: -1, does: 'walk' };
+  if (a < 6.4) return { x: at, y, dir: -1, does: 'shake' };
+  if (a < 11) return { x: at, y, dir: a < 9 ? -1 : 1, does: 'sit' };
+  return { x: way(at, from, (a - 11) / 5), y: y + 3, dir: 1, does: 'walk' };
+}
 export const MOMENTS = [
-  { id: 'pigeons', floor: 'roof', dur: 10.5, look: { x: 206, y: 96, z: 2 }, ok: () => phase(env.time) === 'day' },
-  { id: 'bird', floor: 'roof', dur: 9, look: { x: 450, y: 70, z: 1.3 }, ok: () => phase(env.time) !== 'night' },
-  { id: 'gaper', floor: 'roof', dur: 13, look: { x: 812, y: 104, z: 2.4 }, ok: () => phase(env.time) === 'day' },
+  { id: 'pigeons', floor: 'roof', dur: 10.5, look: { x: 206, y: 96, z: 2 }, ok: () => phase(env.time) === 'day' && !stormOn() },
+  { id: 'bird', floor: 'roof', dur: 9, look: { x: 450, y: 70, z: 1.3 }, ok: () => phase(env.time) !== 'night' && !stormOn() },
+  { id: 'gaper', floor: 'roof', dur: 13, look: { x: 812, y: 104, z: 2.4 }, ok: () => phase(env.time) === 'day' && !stormOn() },
   { id: 'golf', floor: 'og5', dur: 6.5, look: { x: 806, y: 112, z: 2 }, ok: ceoAtDesk, scarce: true },
   // with somebody at the desk the two are at the glass (render/animals.js)
   { id: 'fish', floor: 'og5', dur: 4.2, look: { x: 684, y: 100, z: 2.4 }, ok: () => !ceoAtDesk() && !hooks.tankEmpty?.() },
@@ -54,6 +67,7 @@ export const MOMENTS = [
   { id: 'copier', floor: 'og3', dur: 6, look: { x: 716, y: 108, z: 2 }, ok: () => phase(env.time) !== 'night' },
   { id: 'mindset', floor: 'og1', dur: 6.6, look: { x: 116, y: 90, z: 2 }, ok: () => true },
   { id: 'cat', floor: 'eg', dur: 16, look: { x: 730, y: 124, z: 2 }, ok: () => !catAtDoor() && !hooks.golfCarOut?.() },
+  { id: 'cat_in', floor: 'eg', dur: 16, look: { x: 500, y: 124, z: 2 }, ok: () => (WEATHER.now === 'rain' || WEATHER.now === 'snow') && phase(env.time) === 'day' && !catAtDoor() },
   { id: 'sparks', floor: 'ug', dur: 4, look: { x: 400, y: 96, z: 2 }, ok: () => true }
 ];
 

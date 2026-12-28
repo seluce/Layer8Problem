@@ -5,6 +5,7 @@ import { WW } from '../sim/world.js';
 import { FLOORS, FLOOR_Y, ST, STREET_Y, X_LEFT, X_RIGHT, Y_BOTTOM, Y_TOP, slotOf, worldY } from '../sim/places.js';
 import { clock, dialTime, env } from '../sim/state.js';
 import { WEATHER } from '../sim/weather.js';
+import { rainHard } from '../sim/storm.js';
 import { CAB, HOIST_CAGE, STAIR_DOORS, housePeople } from '../sim/offstage.js';
 import { walkersOn } from '../sim/walkons.js';
 import { GALA } from '../sim/gala.js';
@@ -51,6 +52,7 @@ export const floorsIn = v => FLOORS.filter(f => worldY(f, 190) > v.y0 && worldY(
 // (fm_countdown_lights); in the game only, as all of LIVED
 export const LATE = { ceo: 1150, server: 1150, corridor: 1150, reception: 1100, canteen: 990 };
 export function houseLampOn(f, room) {
+  if (hooks.stormLampsOut?.(f, room)) return false;
   if (f === 'eg' && GALA.on) return galaLampOn(room);
   if (LIVED.on && f === 'og1' && room === 'sales') return true;
   // whoever is still at something in a room has its light on (sim/guests.js)
@@ -171,6 +173,8 @@ export function drawFloorLive(f, t) {
   if (f === 'roof') items.push(...roofItems(t));
   // the light in room 1.14, on the wall behind whoever passes
   if (f === 'og1') items.push([0, () => room114(t)]);
+  // sparks off the mast when it is hit (render/storm.js)
+  if (f === 'roof') items.push(...(hooks.mastItems?.() ?? []));
   // rain down the glass and through the open walls, and in front of all on the roof
   if (WEATHER.now === 'rain') {
     // on the glass it is outside: everything on the floor stands in front of it
@@ -179,8 +183,12 @@ export function drawFloorLive(f, t) {
   }
   // and what it brings into the ground floor (art/wet.js); the gala has its own drizzle
   if (f === 'eg' && WEATHER.now === 'rain' && !GALA.on) items.push(...wetItems(env.time, t));
+  // the flakes at the windows and behind the car park, the snowman (render/snow.js)
+  items.push(...(hooks.snowItems?.(f, atDesks, t) ?? []));
   // the floor the cleaner mopped this morning, and Müller's prints across it (sim/mopping.js)
   if (f === 'eg' && !GALA.on) items.push(...mopItems(mopView(env.time)));
+  // the mud and the water off everybody's shoes, in the game (render/tracks.js)
+  items.push(...(hooks.trackItems?.(f) ?? []));
   items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());
   if (gala) drawGalaOver(t);
   for (const p of [...people, ...walkers]) if (p.emote && p.head && shown(p) >= 1) drawEmote(p.head[0], p.head[1], p.emote, p.emoteAge);
@@ -233,7 +241,7 @@ export const RAIN_ON_GLASS = -10;
 /** Rain falling through a stretch of open air, x0..x1 and top..bottom. */
 export function rainFalling(x0, x1, top, bottom, t, seed = 0) {
   // a streak is three long, and ends where the air does
-  const w = x1 - x0, h = bottom - top - 3, n = Math.max(4, Math.round(w * (h + 3) / 160));
+  const w = x1 - x0, h = bottom - top - 3, n = Math.max(4, Math.round(w * (h + 3) / 160 * rainHard()));
   for (let i = 0; i < n; i++) {
     // where a streak falls and when, from one hash, so no two line up
     const k = Math.imul(i + 1, 2654435761) ^ Math.imul(seed + 7, 40503), u = k >>> 0, speed = 70 + (u % 5) * 9;
@@ -251,7 +259,7 @@ export function rainOnGlass(f, t, open) {
   for (const q of GLASS[f] || []) {
     if (open !== undefined && !q.open !== !open) continue;
     if (q.open) { rainFalling(q.x0, q.x1, q.top, q.bottom, t, q.x0); continue; }
-    const w = q.x1 - q.x0, h = q.bottom - q.top - 6, n = Math.max(4, Math.round(w * h / 55));
+    const w = q.x1 - q.x0, h = q.bottom - q.top - 6, n = Math.max(4, Math.round(w * h / 55 * rainHard()));
     for (let i = 0; i < n; i++) streakOnGlass(q, q.x0 + (i * 37) % w, Math.floor(q.top + 4 + (t * (14 + (i % 5) * 4) + i * 13) % h), 2);
   }
 }
@@ -288,9 +296,13 @@ export function drawWorld(t, v) {
   const ya = Math.max(Y_TOP, Math.floor(v.y0) - 1), yb = Math.min(Y_BOTTOM, Math.ceil(v.y0 + v.vh) + 1);
   if (yb <= ya) return;
   wctx.drawImage(house, 0, ya - Y_TOP, wo.width, yb - ya, 0, ya - Y_TOP, wo.width, yb - ya);
+  // a flash in the clouds, behind everything (render/storm.js); the IT floor has its own
+  hooks.stormSky?.(wctx, 0, ya - Y_TOP, wo.width, yb - ya, 0, ya - Y_TOP);
   const shown = floorsIn(v);
   if (shown.includes('og2')) wctx.drawImage(lo, 0, 18, WW, ST, -X_LEFT, 18 - Y_TOP, WW, ST);
   wctx.save(); drawInto(wctx);
+  // the snow on the roof and on the car park, in the game (render/snow.js)
+  if (hooks.snowGround) { wctx.setTransform(1, 0, 0, 1, -X_LEFT, -Y_TOP); hooks.snowGround(shown); }
   for (const f of shown) {
     wctx.setTransform(1, 0, 0, 1, -X_LEFT, FLOOR_Y[f] - Y_TOP);
     // the IT floor's own picture is the prototype's (render/live.js); its
@@ -306,6 +318,7 @@ export function drawWorld(t, v) {
     const roofTop = worldY('roof', 18);
     rainFalling(X_LEFT, -6, Y_TOP, STREET_Y, t, 1); rainFalling(WW + 6, X_RIGHT, Y_TOP, STREET_Y, t, 2); rainFalling(-6, WW + 6, Y_TOP, roofTop, t, 3);
   }
+  hooks.snowOpen?.(v, t);
   drawInto(null); wctx.restore();
 }
 

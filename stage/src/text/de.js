@@ -292,6 +292,9 @@ export const de = {
   // what somebody does of their own, under the picture (sim/lives.js): plain
   // words, the joke is in the picture
   'life.egon.breakfast': "frühstückt in der Werkstatt",
+  'life.egon.snow': "schaufelt den Weg zu den Autos frei",
+  'life.egon.mud': "wischt den Matsch vom Empfang",
+  'life.egon.outage': "drückt die Sicherung wieder rein",
   'life.egon.smoke': "raucht an der Hoftür",
   'life.egon.smoke_late': "raucht die zweite an der Hoftür",
   'life.egon.check_round': "macht die Montagsrunde",
@@ -525,6 +528,7 @@ export const de = {
   'life.lena.pilates': "macht mit beim Floor Pilates",
   'life.lena.printout': "druckt zur Sicherheit alles aus",
   'life.lena.smoothie': "trinkt Smoothie mit Chantal",
+  'life.lena.snowman': "baut einen Schneemann",
   'life.lena.friday_selfie': "macht das Freitagsselfie",
   'life.lena.voice_message': "spricht eine Sprachnachricht ein",
   'life.lena.phone': "telefoniert",
@@ -546,6 +550,7 @@ export const de = {
   'life.torben.circle': "nickt im Stuhlkreis",
   'life.torben.standup': "hält sein Stand-up allein",
   'life.torben.feelings': "leitet die Gefühlsrunde",
+  'life.torben.snowman': "nennt die zweite Kugel ein MVP",
   'life.torben.breathing': "atmet auf dem Sitzsack",
   'life.torben.heart_feedback': "verteilt Herz-Feedback",
   'life.torben.workshop': "plant einen Workshop",

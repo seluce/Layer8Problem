@@ -290,6 +290,9 @@ export const en = {
   // what somebody does of their own, under the picture (sim/lives.js): plain
   // words, the joke is in the picture
   'life.egon.breakfast': "has breakfast in the workshop",
+  'life.egon.snow': "shovels a path to the cars",
+  'life.egon.mud': "mops the mud out of reception",
+  'life.egon.outage': "pushes the fuse back in",
   'life.egon.smoke': "smokes at the yard door",
   'life.egon.smoke_late': "smokes his second at the yard door",
   'life.egon.check_round': "does the Monday round",
@@ -523,6 +526,7 @@ export const en = {
   'life.lena.pilates': "joins in the Floor Pilates",
   'life.lena.printout': "prints everything out, to be safe",
   'life.lena.smoothie': "has a smoothie with Chantal",
+  'life.lena.snowman': "builds a snowman",
   'life.lena.friday_selfie': "takes her Friday selfie",
   'life.lena.voice_message': "records a voice message",
   'life.lena.phone': "is on the phone",
@@ -544,6 +548,7 @@ export const en = {
   'life.torben.circle': "nods along in the circle",
   'life.torben.standup': "holds his stand-up alone",
   'life.torben.feelings': "leads the feelings round",
+  'life.torben.snowman': "calls the second snowball an MVP",
   'life.torben.breathing': "breathes on the beanbag",
   'life.torben.heart_feedback': "hands out heart feedback",
   'life.torben.workshop': "plans a workshop",

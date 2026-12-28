@@ -21,6 +21,8 @@ import { MAST } from './roof.js';
 import { blink, displaySays, lerp, letterAt, lookRound, playing, powerOut } from './poke-help.js';
 import { ROOM_KINDS, resetRooms, roomThings } from './pokes-rooms.js';
 import { CAR_TWO } from '../art/ground-left.js';
+import { MAN } from '../sim/snow.js';
+import { manShown } from './snow.js';
 
 // What a thing of the house does when the player clicks it while looking
 // around (state.stageWatching in the game): the water cooler bubbles, the
@@ -130,6 +132,8 @@ export function pokeables(f) {
       if (shownThings().some(m => m.thing === 'muellerCarTwo')) { const { x, y } = CAR_TWO; list.push({ id: 'muellerCar', kind: 'car', floor: 'eg', box: [x, y - 25, x + 70, y], x, y }); }
     }
   }
+  // the snowman, while there is something left of him (render/snow.js)
+  if (on('eg')) { const man = manShown(); if (man && man.built === MAN.steps && man.m > 0.4) list.push({ id: 'snowman', kind: 'snowman', floor: 'eg', box: [MAN.x - 10, MAN.y - 38, MAN.x + 10, MAN.y], x: MAN.x }); }
   if (on('roof')) {
     list.push({ id: 'mast', kind: 'mast', floor: 'roof', box: [MAST.x - 6, MAST.tip, MAST.x + 6, 121], x: MAST.x });
     for (const x of ROOF.hvac) list.push({ id: `hvac${x}`, kind: 'hvac', floor: 'roof', box: [x, 84, x + 40, 121], x });
@@ -461,6 +465,21 @@ export const KINDS = {
       lrect(x + 69, y - 14, 6, 5, 'rgba(255,246,200,0.35)');
     },
     light: (th, p, a) => [(p.sound === 'alarm' ? blink(a, 2) : a < 0.45) ? { x: th.x + 72, y: th.y - 12, r: 30, cut: 0.5, glow: 0.3, c: '255,240,190' } : null],
+  },
+  // the snowman wobbles, and some of him comes down; poked again and again he
+  // has whoever is out there look round
+  snowman: {
+    lasts: 1.1,
+    sounds: ['thump'],
+    poke(th, p) { if (p.streak === 3) lookRound('eg', th.x, 'heart'); return 'thump'; },
+    draw(th, p, a) {
+      for (let i = 0; i < 7; i++) {
+        const b = a - i * 0.05;
+        if (b < 0 || b > 0.8) continue;
+        const x = th.x + (i % 2 ? 1 : -1) * (3 + i + Math.round(b * (4 + i))), y = Math.min(th.box[3] + 1, Math.round(th.box[3] - 25 + i * 2 + 60 * b * b));
+        lrect(x, y, i % 3 ? 1 : 2, 1, i % 3 ? '#ffffff' : '#dfe8f1');
+      }
+    },
   },
   // GlobalCorp FM's mast crackles, and its lamp flashes with two quick rings
   mast: {

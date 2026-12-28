@@ -9536,7 +9536,7 @@ console.log('The pixel stage:');
         stageLanguage: (l) => told.push(['lang', l]),
         mountStage: () => {},
         // Müller on his way in: until somebody goes on, or a day begins anew
-        frontStage: () => told.push(['front']),
+        frontStage: (month) => told.push(['front', month]),
         seatStage: () => told.push(['seat']),
         arriveStage: () => { told.push(['arrive']); coming = true; minute = 480; },
         stageArriving: () => coming,
@@ -10268,8 +10268,47 @@ console.log('The pixel stage:');
             assert.equal(steps('item').length, 1, 'yesterday\'s chocolate came today');
             // and the stage's sounds play only in the pixel look
             const sounds = srcOf('src/engine/engine_stage.js');
-            assert.match(sounds, /mod\.onStageSound\?\.\(name => \{ if \(this\.state\.stageLive\) this\.playAudio\(name\); \}\);/, 'nothing plays what the stage hands back');
+            assert.match(sounds, /mod\.onStageSound\?\.\(name => this\.stageSounded\(name\)\);/, 'nothing plays what the stage hands back');
         } finally { engine.windowOverTerminal = shown; clearTimeout(stageRun.itemWait); stageRun.itemWait = null; }
+    });
+
+    await ok('The thunder gives way to whoever speaks and to every window, and plays in the pixel look alone', () => {
+        // Nobody clicked for it, so nothing the player reads or hears may be
+        // talked over by it (stage/src/sim/storm.js says when it comes).
+        const play = engine.playAudio, shown = engine.windowOverTerminal, was = { ...state, phone: { ...state.phone }, modal: { ...state.modal } };
+        const played = [];
+        let covered = false;
+        const calm = () => Object.assign(state, { stageLive: true, stageWatching: null, narrating: false, fmStation: 'idle', isEmailOpen: false });
+        try {
+            engine.playAudio = (name, level = 1) => { played.push([name, level]); };
+            engine.windowOverTerminal = () => covered;
+            state.phone.open = false; state.modal.open = false;
+            const heard = name => { played.length = 0; engine.stageSounded(name); return played.map(p => p.join()).join(); };
+            calm();
+            assert.equal(heard('thunder'), 'thunder,0.5', 'behind the terminal it is not half as loud');
+            state.stageWatching = { auto: true };
+            assert.equal(heard('thunder'), 'thunder,1');
+            assert.equal(heard('bubble'), 'bubble,1');
+            for (const [what, set, clear] of [
+                ['the narrator', () => { state.narrating = true; }, calm],
+                ['GlobalCorp FM', () => { state.fmStation = 'onair'; }, calm],
+                ['a mail', () => { state.isEmailOpen = true; }, calm],
+                ['the phone', () => { state.phone.open = true; }, () => { state.phone.open = false; }],
+                ['a notice', () => { state.modal.open = true; }, () => { state.modal.open = false; }],
+                ['a window', () => { covered = true; }, () => { covered = false; }]
+            ]) {
+                set();
+                assert.equal(heard('thunder_strike'), '', `the thunder over ${what}`);
+                assert.equal(heard('bubble'), 'bubble,1', `a poke is silent under ${what}`);
+                clear();
+            }
+            state.stageLive = false;
+            assert.equal(heard('thunder') + heard('bubble'), '', 'in the classic look');
+        } finally {
+            engine.playAudio = play; engine.windowOverTerminal = shown;
+            Object.assign(state, { stageLive: was.stageLive, stageWatching: was.stageWatching, narrating: was.narrating, fmStation: was.fmStation, isEmailOpen: was.isEmailOpen });
+            state.phone.open = was.phone.open; state.modal.open = was.modal.open;
+        }
     });
 
     await ok('The bridge asks the stage only for what stage/src/embed.js exports', () => {
@@ -10357,6 +10396,8 @@ console.log('The pixel stage:');
         state.morningMoodShown = false;
         engine.stageSync(); engine.stageSync();
         assert.equal(steps('front').length, 1, 'the house was built anew, or not at all');
+        // the tree and the snow are the month's
+        assert.equal(steps('front')[0][1], new Date().getMonth() + 1, 'the start screen does not know the month');
         assert.deepEqual(steps('play').at(-1), ['play', true], 'it stands there without moving');
         assert.equal(stageRun.day, false, 'the start screen counts as a day');
         state.time = 480;

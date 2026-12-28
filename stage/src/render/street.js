@@ -9,6 +9,7 @@ import { lrect } from '../art/furniture.js';
 import { SITE_THINGS } from '../art/site.js';
 import { text3 } from '../art/rooms.js';
 import { LIVED } from '../art/lived.js';
+import { hooks } from '../core/hooks.js';
 
 // The street behind the car park. The ground floor's car park is open at the
 // back (art/floors.js): the sky, the city, and a low wall in front of them.
@@ -92,6 +93,7 @@ function bus(p) {
   text3(lx, '8', sx + 5, y - 41, '#f2a23a');
   F(109, y - 15, 2, 4, '#f6e27a'); F(1, y - 15, 2, 4, '#d94141');
   for (const d of [12, 84]) wheel(F, d, y, 5, p.moved / 5);
+  hooks.snowRide?.('bus', x, y, 112, dir);
   // at the stop, its door open
   if (p.opens) { F(90, y - 33, 7, 21, INK); F(91, y - 32, 2, 19, pane); F(94, y - 32, 2, 19, '#3b4250'); }
 }

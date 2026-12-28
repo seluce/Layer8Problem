@@ -1,5 +1,5 @@
 import { hooks } from '../core/hooks.js';
-import { putStride, strideSoFar } from '../core/stride.js';
+import { WALK_START, putStride, strideSoFar } from '../core/stride.js';
 import { CX, FL, HAIR, HAIRBACK, HEAD, HOOD, INK, LEGS, PAL, SKIRT, TORSO, WALK, grid, lx, mirror, mix, put } from './sprites.js';
 import { PLACES } from '../sim/places.js';
 import { IN_HAND, pin } from './inhand.js';
@@ -143,7 +143,7 @@ export const inOtherHand = c => (c.gestT > 0 && ONE_HANDED.has(c.gest) ? c.gestP
  *  any frame rate, so a foot that is down stays exactly where it was put
  *  down. A walk begins on a passing frame, the legs together as they were
  *  while standing; a step backwards plays the cycle backwards. */
-export const WALK_START = 4;
+export { WALK_START };
 export function walkFrame(c) {
   const n = WALK.length, k = Math.floor(strideSoFar(c) + WALK_START) % n;
   return (k + n) % n;
@@ -167,6 +167,10 @@ export const ARM_SWING = [-3, -3, -2, -1, 0, 1, 2, 3, 3, 3, 2, 1, 0, -1, -2, -3]
 export const DANCE_BEAT = 6.6;
 /** The mop swung from side to side, standing or walking. */
 const mopArms = t => { const b = Math.round(Math.sin(t * 4.2) * 2); return { front: [6 + b, 3], back: [4 + b, 6], prop: 'mop' }; };
+/** The snow shovel (lives/egon.js): pushed along the ground, and at the end
+ *  of a stretch lifted with what is on it and swung aside. */
+const PUSHES = { front: [7, 3], back: [5, 5], prop: 'snowshovel' };
+const shovelArms = t => { const a = t % 1.5; return a < 0.5 ? { front: [7 + Math.round(a * 4), 3], back: [5, 5], prop: 'snowshovel' } : a < 0.95 ? { front: [9, -2], back: [6, 3], prop: 'snowload' } : { front: [10, -1], back: [6, 3], prop: 'snowshovel' }; };
 /** Chairs with no desk in front of them (art/floors.js), and what is in the
  *  hands of whoever sits there where the house would have them type: Egon's
  *  chair in the workshop, where he typed into thin air (the operator,
@@ -229,6 +233,9 @@ function armsOf(c, t, moving) {
     if (c.prop === 'box') return { front: [7, 2], back: [4, 2], prop: 'box' };
     // the cleaner's mop goes along on the floor, in both hands (sim/mopping.js)
     if (c.prop === 'mop') return mopArms(t);
+    if (c.prop === 'snowshovel') return PUSHES;
+    // a ball of the snowman rolled along: both hands at it (render/snow.js draws it)
+    if (c.prop === 'snowball') return { front: [9, 4], back: [8, 5], prop: null };
     const sw = ARM_SWING[walkFrame(c)], lift = Math.abs(sw) > 2 ? 1 : 0, held = c.shows || c.carry || c.prop || null;
     // a hand that carries something keeps it still; the other one swings
     if (PRESSED[held]) return { ...PRESSED[held], back: [HANG[0] - sw, HANG[1] - lift], prop: held };
@@ -281,6 +288,7 @@ function armsOf(c, t, moving) {
     case 'drill': { const b = Math.round(Math.sin(t * 38)); return { front: [8, 4 + b], back: [5, 4 + b], prop: 'jack' }; }
     case 'sweep': { const b = Math.round(Math.sin(t * 5) * 2); return { front: [6 + b, 3], back: [4 + b, 6], prop: 'broom' }; }
     case 'mop': return mopArms(t);
+    case 'shovel': return shovelArms(t);
     case 'scratch': return { front: [3 + Math.round(Math.sin(t * 9)), -14], elbow: [7, -6], back: FAR_HANG, prop: held };
     case 'shiver': { const b = Math.round(Math.sin(t * 24)); return { front: [6 + b, 2], back: [5 - b, 4] }; }
     case 'push': return { front: [10, 0], back: [9, 2] };
@@ -509,6 +517,14 @@ export function prop(kind, hx, hy, skin) {
       put(hx + 2, hy - 16, 3, 14, INK); put(hx + 3, hy - 15, 1, 13, '#a5774a');
       put(hx - 2, hy - 3, 8, 7, INK); put(hx - 1, hy - 2, 6, 5, '#8a96a8'); put(hx - 1, hy - 2, 6, 1, '#5aa9ff');
       put(hx, hy - 4, 2, 1, '#d9dde2'); put(hx + 4, hy - 4, 1, 1, '#b9c0c8');
+      break;
+    // a handful of snow; rolled along, the ball is render/snow.js's
+    case 'snowball': put(hx - 1, hy - 2, 5, 5, INK); put(hx, hy - 1, 3, 3, '#f3f7fb'); break;
+    // a wide blade at the end of the stick, with or without snow on it
+    case 'snowload': case 'snowshovel':
+      for (let i = 0; i < 16; i++) put(hx - 4 + Math.round(i / 2), hy - 5 + i, 1, 1, i % 8 ? '#a5774a' : '#c9995f');
+      put(hx + 2, hy + 8, 9, 5, INK); put(hx + 3, hy + 9, 7, 3, '#d94141'); put(hx + 3, hy + 9, 7, 1, '#f0726a'); put(hx + 3, hy + 12, 7, 1, '#c9cfd6');
+      if (kind === 'snowload') { put(hx + 3, hy + 5, 7, 4, '#f3f7fb'); put(hx + 4, hy + 4, 4, 1, '#ffffff'); put(hx + 3, hy + 8, 7, 1, '#cfdbe8'); }
       break;
     case 'brush': put(hx - 2, hy - 1, 10, 3, INK); put(hx - 1, hy, 5, 1, '#f49ac8'); put(hx + 4, hy - 3, 4, 3, INK); put(hx + 5, hy - 3, 2, 2, '#f4f4ef'); break;
     case 'broom': for (let i = 0; i < 18; i++) put(hx - 3 + Math.round(i / 3), hy - 6 + i, 1, 1, i % 9 ? '#a5774a' : '#c9995f'); put(hx - 1, hy + 11, 9, 4, INK); put(hx, hy + 12, 7, 3, '#d8b04a'); break;

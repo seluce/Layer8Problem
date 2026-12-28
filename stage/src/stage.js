@@ -1,6 +1,6 @@
 import { hooks } from './core/hooks.js';
 import { CH, W, env, inbox, vals } from './sim/state.js';
-import { WEATHER, beginWeather } from './sim/weather.js';
+import { WEATHER, WEATHER_MAILS, beginWeather, weatherSays } from './sim/weather.js';
 import { emote } from './sim/life.js';
 import { markAnswer, markClose, markNewDay, markOpen } from './traces/marks.js';
 import { standing } from './sim/loop.js';
@@ -74,6 +74,8 @@ export const idle = standing;
  *  through advance() once the window has gone. */
 export function mail(step, mailId, senderId) {
   const src = mailSource(mailId, senderId);
+  // the one that says how warm it is out there
+  if (step === 'arrive') weatherSays(WEATHER_MAILS[mailId]);
   if (step === 'arrive') inbox.mail = { id: mailId, src, step: 'arrive' };
   else if (inbox.mail && inbox.mail.id === mailId) inbox.mail.step = step;
   if (step === 'close') inbox.mail = null;

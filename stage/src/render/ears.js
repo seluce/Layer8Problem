@@ -3,6 +3,8 @@ import { chars, env } from '../sim/state.js';
 import { housePeople } from '../sim/offstage.js';
 import { walkersOn } from '../sim/walkons.js';
 import { WEATHER } from '../sim/weather.js';
+import { rainHard } from '../sim/storm.js';
+import { snowLevel } from '../sim/snow.js';
 import { GALA } from '../sim/gala.js';
 import { passers } from './street.js';
 import { TUBE, tubeOut } from '../art/lived.js';
@@ -70,6 +72,8 @@ const RAIN = { roof: 1, parking: 0.75, site: 0.3 };
 export const RAIN_INDOORS = 0.15;
 /** Outside the working day the town is quieter. */
 export const NIGHT_TRAFFIC = 0.35;
+/** And under snow, by how much of it lies (sim/snow.js snowLevel). */
+export const SNOW_HUSH = [1, 0.8, 0.6];
 const isNight = m => m < 435 || m >= 1090;
 
 /** How loud each passer is heard, and how far beyond the edge of the picture
@@ -111,8 +115,11 @@ export function earsOf(v, t) {
       for (const bed of BEDS) {
         let level = sound[bed] ?? 0;
         if (bed === 'traffic' && night) level *= NIGHT_TRAFFIC;
+        // the hush of it
+        if (bed === 'traffic') level *= SNOW_HUSH[snowLevel()];
         if (bed === 'buzz' && f === TUBE.floor && a <= TUBE.x && TUBE.x < b && tubeOut(t)) level = 0;
-        if (bed === 'rain' && wet) level = RAIN[kind] ?? (f === 'ug' ? 0 : RAIN_INDOORS);
+        // a thunderstorm's comes down harder, and is heard through the glass
+        if (bed === 'rain' && wet) level = Math.min(1, (RAIN[kind] ?? (f === 'ug' ? 0 : RAIN_INDOORS)) * rainHard());
         beds[bed] += w * level;
       }
       if (sound.texture) {

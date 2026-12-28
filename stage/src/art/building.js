@@ -2,10 +2,12 @@ import { rng } from '../core/util.js';
 import { tx } from '../core/text.js';
 import { WH, WW, phase } from '../sim/world.js';
 import { FLOORS, LIFT_B_STOPS, ST, STREET_Y, X_LEFT, X_RIGHT, Y_BOTTOM, Y_TOP, worldY } from '../sim/places.js';
-import { G, PANES, bg, cityOf, clouds, paintInto, skyOf, takePanes, text3 } from './rooms.js';
+import { CUT, G, HOLE, PANES, ROOF_SNOW, bg, cityOf, clouds, paintInto, skyOf, takePanes, text3 } from './rooms.js';
 import { POTS, lampHousing } from './furniture.js';
 import { STOREYS } from './floors.js';
 import { paintDeco } from './deco.js';
+import { snowLevel } from '../sim/snow.js';
+import { capOn } from './snow.js';
 
 // The whole building as one picture: the sky, the street, the earth around
 // the basement, and the eight floors stacked on FLOOR_Y. It is painted again
@@ -28,7 +30,7 @@ storeyCanvas.width = WW; storeyCanvas.height = WH;
 export const sctx = storeyCanvas.getContext('2d');
 
 export const HX = x => x - X_LEFT, HY = y => y - Y_TOP;
-export const H = (x, y, w, h, col) => { hctx.fillStyle = col; hctx.fillRect(HX(x), HY(y), w, h); };
+export const H = (x, y, w, h, col) => { if (CUT.on && col === HOLE) { hctx.clearRect(HX(x), HY(y), w, h); return; } hctx.fillStyle = col; hctx.fillRect(HX(x), HY(y), w, h); };
 
 // the steel frame of lift B, from the street up to the board's floor
 export const HOIST = { x0: 904, x1: 930, top: worldY('og5', 44), bottom: STREET_Y };
@@ -63,7 +65,7 @@ export function drawHouse(time) {
   // sky above the street, earth below it
   const g = hctx.createLinearGradient(0, 0, 0, HY(STREET_Y));
   sky.forEach((c, i) => g.addColorStop(i / (sky.length - 1), c));
-  hctx.fillStyle = g; hctx.fillRect(0, 0, house.width, HY(STREET_Y));
+  if (CUT.on) hctx.clearRect(0, 0, house.width, HY(STREET_Y)); else { hctx.fillStyle = g; hctx.fillRect(0, 0, house.width, HY(STREET_Y)); }
   H(X_LEFT, STREET_Y, house.width, Y_BOTTOM - STREET_Y, '#5e4f3d');
   for (let i = 0; i < 260; i++) { const r = (i * 9301 + 49297) % 233280 / 233280, q = (i * 4111 + 7) % 1000 / 1000; H(X_LEFT + Math.floor(r * house.width), STREET_Y + 8 + Math.floor(q * (Y_BOTTOM - STREET_Y - 8)), 2, 1, '#4e4132'); }
   // under cloud, the clouds; then the city behind the building, down at street level
@@ -73,6 +75,8 @@ export function drawHouse(time) {
     const w = 14 + Math.floor(rb() * 26), h = 40 + Math.floor(rb() * 160), col = cityOf(ph)[rb() > 0.5 ? 0 : 1];
     H(x, STREET_Y - h, w, h, col);
     if (ph !== 'day') for (let yy = STREET_Y - h + 4; yy < STREET_Y - 4; yy += 6) for (let xx = x + 2; xx < x + w - 2; xx += 4) if (rb() > 0.55) H(xx, yy, 2, 2, '#f2c27a');
+    // snow on its roof
+    if (snowLevel()) capOn((a, b, c, d, white) => H(a, b, c, d, white === '#f3f7fb' ? ROOF_SNOW[ph][0] : ROOF_SNOW[ph][1]), x, w, STREET_Y - h, snowLevel() > 1 ? 3 : 1, x);
     x += w + 2;
   }
   // pavement and kerb either side

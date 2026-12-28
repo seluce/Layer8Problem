@@ -3,11 +3,11 @@ import { lrect } from './furniture.js';
 
 // What a rainy day leaves on the ground floor (sim/weather.js): puddles on
 // the car park with the rain ringing in them, a stand beside the way in that
-// fills with umbrellas as the house arrives and empties as it leaves, and wet
-// footprints across the reception while people are coming in. Drawn only,
-// like the weather itself: no figure and no plan reads it, and nothing here
-// draws a die. weather.test.mjs holds the places clear of what a decision can
-// leave on the floor.
+// fills with umbrellas as the house arrives and empties as it leaves. Drawn
+// only, like the weather itself: no figure and no plan reads it, and nothing
+// here draws a die. (The tracks people carry in are sim/tracks.js.)
+// wet.test.mjs holds the places clear of what a decision can leave on the
+// floor.
 
 // [x, y, w] on the car park's asphalt, clear of the two parked cars
 export const PUDDLES = [[554, 152, 16], [630, 143, 14], [734, 151, 18], [790, 154, 20], [846, 157, 16]];
@@ -37,23 +37,10 @@ export function umbrellaStand(time) {
   lrect(x, y - 8, 6, 8, INK); lrect(x + 1, y - 7, 4, 7, '#8a939c'); lrect(x + 1, y - 7, 4, 1, '#b5bcc4'); lrect(x + 1, y - 4, 4, 1, '#6d7680');
 }
 
-// the footprints in from the open front, wet while the house comes in and
-// dry by half past ten
-export const STEPS = { from: 518, to: 460, y: 139 };
-export const wetAt = time => time < 470 ? 0 : time < 560 ? 1 : time < 630 ? (630 - time) / 70 : 0;
-export function footprints(time) {
-  const a = wetAt(time);
-  if (a <= 0) return;
-  const col = `rgba(58,66,80,${(0.55 * a).toFixed(3)})`;
-  // a sole and a heel behind it, walking left, the feet two apart
-  for (let x = STEPS.from - 4, i = 0; x > STEPS.to; x -= 7, i++) { const y = STEPS.y + (i % 2) * 2; lrect(x, y, 2, 1, col); lrect(x + 3, y, 1, 1, col); }
-}
-
 /** The ground floor's items on a rainy day, for the house to sort in. */
 export function wetItems(time, t) {
   return [
     ...PUDDLES.map(p => [0.5, () => puddle(p, t)]),
-    [0.5, () => footprints(time)],
     [STAND.y, () => umbrellaStand(time)],
   ];
 }

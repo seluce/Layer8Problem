@@ -253,7 +253,7 @@ export const STAGE_SIDEQUESTS = {
   sq_cable_2c: { at: 'muellerSeat', cast: ['kevin'] },
   sq_window_1: { at: 'iwin', cast: ['elster'], react: { 0: { elster: 'anger' } } },
   sq_window_2a: { at: 'muellerSeat' },
-  sq_window_2b: { at: 'muellerSeat', cast: ['wichtig'] },
+  sq_window_2b: { at: 'muellerSeat', weather: 'snow', cast: ['wichtig'] },
   sq_window_2c: { at: 'muellerSeat', cast: ['egon'] },
   sq_meta_donation: { at: 'muellerSeat', react: { 1: { wichtig: 'anger' } } },
   sq_moving_box: { at: 'elevWait' },

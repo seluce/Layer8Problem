@@ -3,6 +3,7 @@ import { language } from '../i18n/i18n.svelte.js';
 import { DB } from '../data.js';
 import { findEventById } from './recipe.js';
 import { NAME_OF } from './favours.js';
+import { SKY_SOUNDS } from './engine_audio.js';
 
 /**
  * The pixel look: the stage (stage/ in the repository) fills the window and
@@ -241,7 +242,7 @@ export const stage = {
                 mod.stageLanguage(language());
                 mod.onStageView?.(view => this.stageSeen(view));
                 mod.onStageObserved?.(key => this.stageObserved(key));
-                mod.onStageSound?.(name => { if (this.state.stageLive) this.playAudio(name); });
+                mod.onStageSound?.(name => this.stageSounded(name));
                 this.stageWire(canvas);
                 this.stageSync();
             }).catch(err => {
@@ -268,7 +269,7 @@ export const stage = {
         // nothing to play yet: the house behind the start screen
         if (!run.day && !run.front) {
             run.front = true;
-            try { run.mod.frontStage?.(); } catch (err) { console.error('The stage has no house to show:', err); }
+            try { run.mod.frontStage?.(new Date().getMonth() + 1); } catch (err) { console.error('The stage has no house to show:', err); }
         }
         this.stageShow(true);
     },
@@ -690,6 +691,20 @@ export const stage = {
         this.saveSystem();
         if (STAGE_FLOORS.every(f => poked.includes(f))) this.unlockAchievement('ach_department');
         return true;
+    },
+
+    /**
+     * A sound of the house, by its name. Most answer a click or an item; the
+     * thunder (SKY_SOUNDS) comes by itself, so it waits for nothing and gives
+     * way to everything: whoever is speaking, a window, a mail, the phone, a
+     * tab nobody is looking at. Behind the terminal it is only half as loud.
+     */
+    stageSounded: function(name) {
+        const s = this.state;
+        if (!s.stageLive) return;
+        if (!SKY_SOUNDS.includes(name)) { this.playAudio(name); return; }
+        if (globalThis.document?.hidden || s.narrating || s.fmStation === 'onair' || s.isEmailOpen || s.phone?.open || s.modal?.open || this.windowOverTerminal?.()) return;
+        this.playAudio(name, s.stageWatching ? 1 : 0.5);
     },
 
     /** The player has watched somebody of the house do something of their

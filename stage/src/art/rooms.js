@@ -3,7 +3,10 @@ import { tx } from '../core/text.js';
 import { WH, WW, phase } from '../sim/world.js';
 import { env } from '../sim/state.js';
 import { WEATHER } from '../sim/weather.js';
-import { INK, PLANT, PLANT_PAL } from './sprites.js';
+import { snowLevel } from '../sim/snow.js';
+import { STORM, STORM_STEPS } from '../sim/storm.js';
+import { n1 } from './snow.js';
+import { INK, PLANT, PLANT_PAL, mix } from './sprites.js';
 import { town } from './town.js';
 
 // ---------- the kitchen, drawn once per time-of-day into bg ----------
@@ -41,7 +44,16 @@ export const bgCtx = bg.getContext('2d');
 // background, or another floor's while it is painted (paintInto).
 export let bx = bgCtx;
 export function paintInto(ctx) { bx = ctx || bgCtx; }
-export function R(x, y, w, h, col) { bx.fillStyle = col; bx.fillRect(x, y, w, h); if (PANES.length) overGlass(x, y, w, h); }
+export function R(x, y, w, h, col) {
+  if (CUT.on && col === HOLE) bx.clearRect(x, y, w, h); else { bx.fillStyle = col; bx.fillRect(x, y, w, h); }
+  if (PANES.length) overGlass(x, y, w, h);
+}
+/** With `on`, the painters leave the sky and its clouds out: holes in the
+ *  picture wherever sky is seen, behind the town, the frames and whatever
+ *  stands before a window. render/storm.js paints the house that way once a
+ *  storm, for its flashes to be seen in the sky alone. */
+export const CUT = { on: false };
+export const HOLE = '#010203';
 export function box(x, y, w, h, fill) { R(x, y, w, h, INK); R(x + 1, y + 1, w - 2, h - 2, fill); }
 
 export const BAYER = [[0, 2], [3, 1]];
@@ -63,23 +75,42 @@ export const SKY_WEATHER = {
     day: ['#5f6a78', '#6c7785', '#7b8692', '#8c96a1'],
     evening: ['#363848', '#4a4a5a', '#5d5a66', '#706a72'],
     night: ['#0c0f1e', '#121628', '#181d30', '#1f2537']
+  },
+  snow: {
+    day: ['#9fb0c4', '#b3c1d0', '#c8d2dd', '#dfe6ed'],
+    evening: ['#4e4f6c', '#726a88', '#9a8798', '#b9a6ab'],
+    night: ['#141a32', '#1c233d', '#252e4a', '#303a57']
   }
 };
 export const CITY_WEATHER = {
   cloudy: { day: ['#8593a2', '#768595'], evening: ['#43405a', '#36344c'], night: ['#121830', '#0d1226'] },
-  rain: { day: ['#6d7885', '#616c79'], evening: ['#38394a', '#2e2f3f'], night: ['#10152a', '#0c1022'] }
+  rain: { day: ['#6d7885', '#616c79'], evening: ['#38394a', '#2e2f3f'], night: ['#10152a', '#0c1022'] },
+  snow: { day: ['#93a2b4', '#8494a8'], evening: ['#4b4966', '#3d3b57'], night: ['#161d38', '#10172e'] }
 };
 /** The clouds' body and underside, by weather and hour. */
 export const CLOUD = {
   cloudy: { day: ['#d6dce2', '#b9c3cc'], evening: ['#a08690', '#7d6a78'], night: ['#2a3046', '#20263a'] },
-  rain: { day: ['#7a8591', '#66707c'], evening: ['#57545f', '#47454f'], night: ['#1d2233', '#171b2a'] }
+  rain: { day: ['#7a8591', '#66707c'], evening: ['#57545f', '#47454f'], night: ['#1d2233', '#171b2a'] },
+  snow: { day: ['#e3e9ef', '#c6d1dc'], evening: ['#a9929e', '#877688'], night: ['#333b57', '#283049'] }
 };
-export const skyOf = ph => SKY_WEATHER[WEATHER.now]?.[ph] || SKY[ph];
-export const cityOf = ph => CITY_WEATHER[WEATHER.now]?.[ph] || CITY[ph];
+/** Snow on the town's roofs, and the shade of it: they are painted with the
+ *  picture of the house, whose light is the hour's. */
+export const ROOF_SNOW = { day: ['#eef4f9', '#d3dde8'], evening: ['#b4afca', '#938eac'], night: ['#5f6d94', '#4c587c'] };
+/** The same under a thunderstorm at its darkest (sim/storm.js); it is
+ *  painted in STORM_STEPS steps from the rain's. By night none comes. */
+export const STORM_LOOK = {
+  sky: { day: ['#333b4a', '#404959', '#4e5766', '#626a76'], evening: ['#23263a', '#2f3145', '#3d3c4c', '#4d4a56'] },
+  city: { day: ['#3b4452', '#323a47'], evening: ['#282a3b', '#212333'] },
+  cloud: { day: ['#4a5362', '#3a4250'], evening: ['#3a3947', '#2e2e3c'] }
+};
+const inStorm = (what, ph, calm) => { const dark = STORM.step && STORM_LOOK[what][ph]; return dark ? calm.map((c, i) => mix(c, dark[i], STORM.step / STORM_STEPS)) : calm; };
+export const skyOf = ph => (CUT.on ? [HOLE, HOLE, HOLE, HOLE] : inStorm('sky', ph, SKY_WEATHER[WEATHER.now]?.[ph] || SKY[ph]));
+export const cityOf = ph => inStorm('city', ph, CITY_WEATHER[WEATHER.now]?.[ph] || CITY[ph]);
 /** A bank of clouds between x0 and x1, top and bottom, through any painter. */
 export function clouds(paint, x0, x1, top, bottom, ph, seed = 1) {
-  const c = CLOUD[WEATHER.now]?.[ph];
-  if (!c) return;
+  const own = CLOUD[WEATHER.now]?.[ph];
+  if (!own) return;
+  const c = CUT.on ? [HOLE, HOLE] : inStorm('cloud', ph, own);
   // nothing reaches past the bank's edges: in a window, that is the frame
   const clip = (x, y, w, h, col) => { const a = Math.max(x, x0), b = Math.min(x + w, x1), t = Math.max(y, top), u = Math.min(y + h, bottom); if (b > a && u > t) paint(a, t, b - a, u - t, col); };
   const r = rng(seed), n = Math.max(2, Math.round((x1 - x0) * (bottom - top) / 2600));
@@ -121,7 +152,9 @@ export function drawWindow(ph, cactus = true, ox = 0, floor = 'og2') {
   if (WEATHER.now !== 'clear') clouds(R, gx, gx + gw, gy + 1, gy + 12, ph, 7);
   else if (ph === 'night') { for (let i = 0; i < 10; i++) R(gx + Math.floor(r() * gw), gy + 7 + Math.floor(r() * 8), 1, 1, r() > 0.5 ? '#e8ecff' : '#9aa6d8'); R(gx + 29, gy + 8, 3, 3, '#f3f0d8'); }
   // the town, as this window shows it (art/town.js)
-  town(R, { x: gx, y: gy, w: gw, h: gh, ...(floor === 'eg' && { foot: gy + gh }) }, { floor, x: gx + gw / 2 + ox }, { ph, city: cityOf(ph), sky });
+  town(R, { x: gx, y: gy, w: gw, h: gh, ...(floor === 'eg' && { foot: gy + gh }) }, { floor, x: gx + gw / 2 + ox }, { ph, city: cityOf(ph), sky, snow: snowLevel() && ROOF_SNOW[ph] });
+  // and what lies on the sill outside, blown into the corners of the panes
+  if (snowLevel()) for (let x = 0; x < gw; x++) { const n = snowLevel() - 1 + (Math.min(x % 20, 19 - x % 20) < 3 ? 1 : 0) + (n1(x + gx + ox, 3, 5) > 0.6 ? 1 : 0); if (n) { R(gx + x, gy + gh - n, 1, n, ROOF_SNOW[ph][0]); if (n > 1) R(gx + x, gy + gh - 1, 1, 1, ROOF_SNOW[ph][1]); } }
   if (ph === 'day') for (let i = 0; i < 9; i++) { R(gx + 3 + i, gy + 20 - i, 1, 1, 'rgba(255,255,255,0.35)'); R(gx + 22 + i, gy + 20 - i, 1, 1, 'rgba(255,255,255,0.22)'); }
   // the glass is done: from here on, what is painted stands in front of it
   PANES.push({ x0: gx + ox, x1: gx + gw + ox, top: gy, bottom: gy + gh, over: [] });

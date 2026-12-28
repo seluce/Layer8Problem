@@ -414,7 +414,6 @@ check('a sign is joined to the round it names, and a round with none open goes o
   check('the dog sits before the microwave while Bernd from sales warms his fish there', () => {
     const b = G.guestFigure('bernd'), d = CH.dog, w = CH.wichtig, m = PLACES.micro, keepB = { ...b }, keepD = { ...d, path: [...d.path] }, keepW = { ...w }, wasOn = LIFE.on, smell = W.smell;
     try {
-      assert.equal(hooks.petWants, petWants, 'the game hands the dog the lives\' wish (src/embed.js)');
       // his round to the IT floor's microwave is the one the wish reads
       const k = G.ROUNDS.bernd.rounds.findIndex(r => r.stops[0][0] === 'micro');
       assert.ok(k >= 0, 'Bernd has no round to the microwave');
@@ -422,6 +421,7 @@ check('a sign is joined to the round it names, and a round with none open goes o
       LIFE.on = true;
       Object.assign(b, { visible: true, round: true, on: false, floor: 'og2', x: m.x + at, y: m.y, path: [] });
       assert.deepEqual(petWants(), [DOG_FISH.x, DOG_FISH.y, 'sit']);
+      assert.deepEqual(hooks.petWants(), petWants(), 'the game does not hand the dog the lives\' wish (src/embed.js)');
       assert.ok(Math.abs(DOG_FISH.x - m.x) < 30 && placeNamed('micro').floor === 'og2', 'in front of the microwave');
       assert.equal((b.path = [{ x: 0, y: 0 }], petWants()), null, 'on his way'); b.path = [];
       assert.equal((b.x = m.x + 60, petWants()), null, 'elsewhere'); b.x = m.x + at;

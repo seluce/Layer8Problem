@@ -902,10 +902,47 @@ the places against everything a decision can leave on the IT floor.
 spot on air with the radio, and `heardOnAir` (`sim/noticing.js`, a hook the
 game alone sets) puts what a spot announces into the house: GlobalCorp FM's
 cake stands on the kitchen table with two pieces gone, and the IT floor goes
-for the rest. A rainy day leaves puddles on the car park, umbrellas by the way
-in and wet footprints at the reception (`stage/src/art/wet.js`), drawn only,
-like the weather; `wet.test.mjs` holds them clear of the furniture and of
-every trace on the ground floor.
+for the rest. A rainy day leaves puddles on the car park and umbrellas by the
+way in (`stage/src/art/wet.js`), drawn only, like the weather; `wet.test.mjs`
+holds them clear of the furniture and of every trace on the ground floor.
+
+**The tracks people carry in.** Whoever comes off the wet car park leaves a
+print where a foot really lands, in the sole of their own shoes
+(`stage/src/sim/tracks.js`: `SHOE`, `CARE`): mud by the door, then only water,
+a few wet ones out of the lift upstairs. Water dries by the game's clock, mud
+stays until a mop has been over it - any mop in anybody's hands. Mopped tiles
+are damp for a while, and whoever crosses them has wet soles again. Egon comes
+up for the mud (`mud` in `stage/src/lives/egon.js`), leans on the mop and
+catches the first to walk across; the house cat comes in out of the rain and
+leaves her paws (`cat_in`, `stage/src/sim/moments.js`). `stage/src/render/tracks.js`
+paints each floor's onto one sheet; `tracks.test.mjs` plays all of it.
+
+**Snow.** In December, January and February some of the grey and the rainy
+days have snow instead (`snowsOn`, `stage/src/sim/weather.js`), and what the
+morning screen says about the sky goes before it. `stage/src/sim/snow.js`
+knows how deep it lies by the clock, on each kind of day (`COURSE`): a dusting
+on the first morning and a blanket by noon, three deep with icicles after two
+days of it, melting under rain. On a deep morning Egon shovels a path to the
+cars (`snow` in `stage/src/lives/egon.js`); on a day with enough of it Lena and
+Torben build one of three snowmen after lunch (`stage/src/lives/snowman.js`),
+who melts through the afternoon. `stage/src/sim/snowprints.js` keeps what feet,
+paws and wheels leave in it until it is snowed over. `stage/src/art/snow.js`
+paints, `stage/src/render/snow.js` puts it into the picture: two sheets for
+the ground, the flakes as tiles. The town, the windows and whoever drives by
+get their white where they are painted. `snow.test.mjs` plays all of it.
+
+**The thunderstorm.** Some of the days that begin with rain bring one after
+noon, mostly in summer, unless the morning screen speaks of a drizzle.
+`stage/src/sim/storm.js` says when, how near it stands and when it flashes:
+far off the clouds light up, near there is a bolt behind the town, and once at
+most the mast on the roof is hit and the house is dark for some seconds.
+`stage/src/sim/shelter.js` is what the house does about it, Egon sees to the
+fuse (`outage` in `stage/src/lives/egon.js`), and nobody goes out on the roof
+(`stage/src/sim/broken.js`). `stage/src/render/storm.js` draws the flash, its
+light through the windows and the dark. The thunder is synthesised
+(`SKY_VOICES`, `src/engine/engine_audio.js`) and gives way to every voice and
+window (`stageSounded`, `src/engine/engine_stage.js`). `storm.test.mjs` plays
+all of it.
 
 **The morning and the start screen.** While the boot lines run and the morning
 screen stands there, Müller comes to work (`stage/src/sim/arrival.js`): from

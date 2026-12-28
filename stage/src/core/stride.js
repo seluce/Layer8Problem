@@ -18,6 +18,9 @@ export function strideOf(fromX, fromY, x, y, dir) {
   return (Math.abs(across) + Math.abs(y - fromY) * STRIDE_DEEP) * (across && Math.sign(across) !== dir ? -1 : 1);
 }
 
+/** A walk begins on a passing frame, the legs together (art/figures.js walkFrame). */
+export const WALK_START = 4;
+
 export const strideSoFar = c => STRIDES.get(c) || 0;
 /** After a step: the figure has come from there to where it is now. */
 export function countStride(c, fromX, fromY) { STRIDES.set(c, strideSoFar(c) + strideOf(fromX, fromY, c.x, c.y, c.dir)); }

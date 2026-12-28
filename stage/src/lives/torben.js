@@ -6,6 +6,7 @@
 // his room. In at 9:22, out at 16:52, lunch at 12:22.
 
 import { toCircle } from './circle.js';
+import { buildsWithTorben, snowmanRitual } from './snowman.js';
 
 const MON = 0, THU = 3;
 
@@ -26,6 +27,8 @@ export default {
     // (call_chantal_hostage_1): then nobody asks him any more
     { name: 'circle', at: [721, 740], days: [THU], place: 'meetingTable', keeps: true, gathers: true, open: { not: { seen: ['call_chantal_hostage_1'] } },
       steps: t => [...toCircle('torben'), ...t.waitFor(() => t.cued('praiseLena'), 14), ['hands', 'nod', null], ['wait', 2], ['emote', 'heart'], ...t.waitFor(() => t.cued('circleOver'), 14), ['hands', 'clap', null], ['wait', 1.4], ['stand']] },
+    // the snowman, after lunch on a day with snow enough (snowman.js)
+    snowmanRitual(buildsWithTorben),
     // two o'clock, breathing on the beanbag, the hands folded
     { name: 'breathing', at: [838, 858], place: 'torbenBeanbag',
       steps: t => [['go', 'torbenBeanbag'], ['sit', 1], ['hands', 'nod', null], ['wait', t.spell(8, 12)], ['emote', 'zzz'], ['wait', t.spell(4, 6)], ['emote', 'heart'], ['home']] },

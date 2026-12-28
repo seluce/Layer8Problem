@@ -2,6 +2,7 @@ import { hooks } from '../core/hooks.js';
 import { LIFT_A, ROOMS, STAIRWELL, placeNamed } from './places.js';
 import { env } from './state.js';
 import { elevBroken } from '../week/calendar.js';
+import { stormOverhead } from './storm.js';
 
 // ---------- what is out of order, and what the house does about it ----------
 // A decision can leave something of the house broken, shut or sealed. Then
@@ -38,6 +39,9 @@ export const OUT_OF_ORDER = [
   // nobody goes in, they get as far as the corridor before its door - and
   // the archive behind it is out of reach with it (cutOff)
   { id: 'server', room: ['ug', 'server'], before: ['fuseBox', 506, 126], face: 1, on: () => shows('sealedRoom') || shows('gasSign') },
+  // the roof under a thunderstorm (sim/storm.js): as far as the fifth floor,
+  // where it is heard, and back
+  { id: 'roof', floor: 'roof', before: ['og5Portrait', 498, 128], face: -1, on: () => stormOverhead() },
   // the IT floor's lift with its sign on the doors (week/calendar.js): every
   // floor climbs, not only the guests and the IT floor
   { id: 'lift', lift: true, on: elevBroken },
@@ -54,6 +58,7 @@ export const liftOut = () => isOut('lift');
  *  cuts off the rest of the floor on its other side (the server room, the
  *  archive beyond it). */
 export function cutOff(o, floor, x) {
+  if (o.floor) return o.floor === floor;
   if (!o.room || o.room[0] !== floor) return false;
   const [, from, to] = ROOMS[floor].find(r => Array.isArray(r) && r[0] === o.room[1]);
   if ([STAIRWELL, LIFT_A].every(d => d < from)) return x >= from;

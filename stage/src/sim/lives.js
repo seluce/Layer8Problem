@@ -7,11 +7,14 @@ import { SCENE } from './scene.js';
 import { WEATHER } from './weather.js';
 import { PLACES } from './places.js';
 import { DAYTIME, HOUSE, STAIR_PEOPLE, goUp, nextCall } from './offstage.js';
-import { EVERY, WALKERS_MOST, atLeisure, begin, heldNow, seen, spotFree, stepsFor, walkersOnFloor } from './everyday.js';
+import { EVERY, WALKERS_MOST, atLeisure, begin, heldNow, onScene, seen, spotFree, stepsFor, walkersOnFloor } from './everyday.js';
 import { GOINGS, goingWants, golfRound, greenFree, guestPutt } from './goings.js';
 import { ROUNDS, TODAY, allGuests, deedSteps, guestFigure, homeSteps, leaveSteps, vanish } from './guests.js';
 import { GOLF_CAR, resetGolfCar, setOff, tickGolfCar } from './golfclub.js';
 import { momentNow } from './moments.js';
+import { bucketDown, bucketUp, caught, mopUp, mopped, mudOn, steppedOver } from './tracks.js';
+import { STORM, clockLost } from './storm.js';
+import { MAN, SNOW, buildMan, manBegins, manToday, snowFalls, toShovel } from './snow.js';
 import { DAY, GIVEN, elevBroken, given } from '../week/calendar.js';
 import { blocks, isOut } from './broken.js';
 import { kindOf, open } from './unlock.js';
@@ -78,7 +81,9 @@ import { GUEST_LIVES } from '../lives/guests.js';
 // begun just before it outlasts the window (Markus on the phone upstairs
 // missed his second printer duel);
 // `when` a ritual that begins only once what it is for is there, asked of the
-// tools below each time it is tried (the courier in the house);
+// tools below each time it is tried (the courier in the house); a habit with
+// one is never drawn: it goes before the others as soon as it holds (the mud
+// in the reception), and `again` keeps two of them apart;
 // `where: 'og2'` is a ritual of somebody from
 // another floor that is played on the IT floor; `steps` is the everyday's
 // steps (sim/everyday.js stepsFor), or a function of the tools below.
@@ -95,6 +100,8 @@ export const lifeTools = {
   oneOf: list => oneOf(list),
   chance: p => lifeDice() < p,
   get rain() { return WEATHER.now === 'rain'; },
+  /** Whether it is coming down out there at all, wet or white. */
+  get wet() { return WEATHER.now === 'rain' || snowFalls(); },
   get time() { return env.time; },
   /** Whether a guest is in the house on that floor just now (a guest's `when`). */
   guestOn: (id, floor) => { const o = guestFigure(id); return !!o && o.visible && (o.round || o.on) && o.floor === floor; },
@@ -178,9 +185,35 @@ export const lifeTools = {
     const end = ['do', () => {}];
     return [['do', p => { if (cond()) return; const q = p.act?.steps ?? p.plan, i = q.indexOf(end); if (i >= 0) q.splice(0, i + 1); }], ...steps, end];
   },
+  /** The snow (sim/snow.js): whether there is a path to shovel; whether there
+   *  is enough of it for a snowman today that nobody has begun or finished,
+   *  that two are on their way to build him, how far he is and one more step
+   *  of him. */
+  get toShovel() { return toShovel(); },
+  get manDay() { return manToday() && SNOW.man.built < MAN.steps; },
+  manBegins: ['do', () => manBegins()],
+  manAt: n => SNOW.man.built >= n,
+  build: n => ['do', () => buildMan(n)],
+  /** The lights went out when the mast was hit, not long ago, and nobody has
+   *  seen to the fuse yet (sim/storm.js); and the step that has. */
+  get outage() { return clockLost(); },
+  mended: ['do', () => { STORM.mended = true; }],
+  /** The mud on a floor in fresh prints, a round with the mop over all of it,
+   *  and whoever walks across it afterwards (sim/tracks.js). The bucket goes
+   *  with the deed `name`, whatever ends it. */
+  mud: floor => mudOn(floor),
+  mopUp: (floor, most) => mopUp(floor, most),
+  mopped,
+  steppedOver: floor => steppedOver(floor),
+  caught: floor => ['do', () => caught(floor)],
+  bucketDown: (id, name, floor, x, y) => ['do', () => bucketDown(floor, x, y, () => doingOf(id) === lifeKey(id, name))],
+  bucketUp: ['do', () => bucketUp()],
   // down by the floor in one of the low ways (LOWS in art/figures.js:
   // 'kneel', 'crouch' ...) and up again; for the house's figures, whose
   // steps have no word for it
+  /** Straight there, on the same floor and with nothing in between: a walk
+   *  of the house goes out to the lane first and round what stands. */
+  straight: (x, y) => ['do', p => { p.path = [{ x, y, way: true }]; p.sit = false; p.pose = 'idle'; }],
   low: kind => ['do', p => { p.sit = true; p.ground = kind; }],
   rise: ['do', p => { p.sit = false; p.ground = false; p.pose = 'idle'; }],
   /** A step: the first of `who` (the IT floor's own, the dog among them) who
@@ -423,8 +456,10 @@ export function lifeDeed(id, w) {
   if (kept(id)) return keptNow(id, w) || (life?.rituals ?? []).some(r => ritualNow(id, r));
   if (goingWants(id)) return false;
   if (w.own && life?.trips && startTrip(id, life, w)) return true;
-  if (!life?.habits || lifeDice() > (life.share ?? 0.55)) return false;
-  const pool = life.habits.filter(h => openNow(id, h) && !upstairs(h, w) && (!h.place || spotFree(h.place, id)) && (!h.floor || h.floor === w.floor));
+  if (!life?.habits) return false;
+  if (seesTo(id, w)) return true;
+  if (lifeDice() > (life.share ?? 0.55)) return false;
+  const pool = life.habits.filter(h => !h.when && openNow(id, h) && !upstairs(h, w) && (!h.place || spotFree(h.place, id)) && (!h.floor || h.floor === w.floor));
   const h = pick(id, pool);
   return !!h && start(id, h, w);
 }
@@ -524,10 +559,23 @@ export function tickLives(dt) {
       LIFE.next[k] = LIFE.clock + spell(2, 5);
       ritualNow(id, r);
     }
+    // asked at every pause alone (lifeDeed) Egon had the mud in the reception
+    // before him twice in five mornings
+    if (life.habits?.some(h => h.when) && LIFE.clock >= (LIFE.next[id] ?? 0)) {
+      LIFE.next[id] = LIFE.clock + 3;
+      const w = !kept(id) && !goingWants(id) && atLeisure(id);
+      if (w) seesTo(id, w);
+    }
   }
   tickGuests();
 }
 /** One of their rituals begun, if it is due and they are free for it. */
+/** What somebody sees to as soon as it is there and they are free (a habit
+ *  with `when`): round whoever stands there, but not into a scene. */
+function seesTo(id, w) {
+  const h = LIVES[id]?.habits?.find(h => h.when && openNow(id, h) && !lately(id, h) && !upstairs(h, w) && !(h.place && onScene(PLACES[h.place])) && h.when(lifeTools));
+  return !!h && start(id, { ...h, ritual: true }, w);
+}
 function ritualNow(id, r) {
   if (LIFE.done[`${id}:${r.name}`] !== undefined || !openNow(id, r)) return false;
   // `when`: begun only once what it waits for is there (the courier in the house)

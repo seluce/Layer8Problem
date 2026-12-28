@@ -45,10 +45,11 @@ const ROWS = { near: layOut(NEAR), far: layOut(FAR) };
  *               `foot` is where the houses stand when something hides the
  *               street: downstairs the courtyard's wall
  * @param at     { floor, x } which floor, and where along the house
- * @param look   { ph, city, sky } the hour, and the colours of the hour
+ * @param look   { ph, city, sky } the hour, and the colours of the hour;
+ *               `snow`, what lies on the roofs and its shade, if any does
  */
 export function town(paint, pane, at, look) {
-  const { ph, city, sky } = look, eye = (UP[at.floor] ?? 2) + 0.6, haze = sky[sky.length - 1], bottom = pane.y + pane.h;
+  const { ph, city, sky, snow } = look, eye = (UP[at.floor] ?? 2) + 0.6, haze = sky[sky.length - 1], bottom = pane.y + pane.h;
   const clip = (x, y, w, h, col) => { const a = Math.max(x, pane.x), b = Math.min(x + w, pane.x + pane.w), t = Math.max(y, pane.y), u = Math.min(y + h, bottom); if (b > a && u > t) paint(a, t, b - a, u - t, col); };
   const line = pane.line ?? pane.y + EYE_LINE, turn = Math.max(-1, Math.min(1, (at.x - MIDDLE) / 300));
   // the ground, under everything: what is left between the houses down there
@@ -61,13 +62,16 @@ export function town(paint, pane, at, look) {
       if (x >= pane.x + pane.w || x + q.w <= pane.x) continue;
       const top = line + Math.round((eye - q.h) * per), body = far ? mix(city[q.tint], haze, 0.5) : city[q.tint];
       clip(x, top, q.w, Math.max(1, foot - top), body);
+      if (far && snow) clip(x, top, q.w, 1, mix(snow[0], haze, 0.35));
       if (far) { if (ph !== 'day') { const r = rng(q.seed); for (let y = top + 1; y < foot; y += 2) if (r() > 0.6) clip(x + 1 + Math.floor(r() * Math.max(1, q.w - 2)), y, 1, 1, mix(ph === 'night' ? '#c9a85a' : '#f2c27a', body, 0.35)); } continue; }
       // the side one sees, turned away from the light
       const side = Math.min(2, Math.round(Math.abs(turn) * 2.4)), left = turn > 0;
       if (side && q.w > 4) clip(left ? x : x + q.w - side, top, side, foot - top, mix(body, '#10141f', 0.28));
       // the roof, as much of it as the height lets one see
       const roof = Math.min(3, Math.round((eye - q.h) * 0.9));
-      if (roof > 0) { clip(x, top - roof, q.w, roof, mix(body, ph === 'day' ? '#ffffff' : haze, ph === 'day' ? 0.3 : 0.22)); if (q.seed % 3 === 0 && q.w > 5) clip(x + 1 + q.seed % (q.w - 3), top - roof, 2, 1, mix(body, '#10141f', 0.3)); }
+      if (snow) clip(x, top, q.w, 1, snow[1]);
+      if (roof <= 0 && snow) clip(x, top - 1, q.w, 1, snow[0]);
+      if (roof > 0) { clip(x, top - roof, q.w, roof, snow ? snow[0] : mix(body, ph === 'day' ? '#ffffff' : haze, ph === 'day' ? 0.3 : 0.22)); if (q.seed % 3 === 0 && q.w > 5) clip(x + 1 + q.seed % (q.w - 3), top - roof, 2, 1, mix(body, '#10141f', 0.3)); }
       // its windows
       const r = rng(q.seed), a = x + 1 + (left ? side : 0), b = x + q.w - 1 - (left ? 0 : side);
       for (let y = top + 1; y < foot - 1; y += 3) for (let xx = a; xx < b; xx += 2) {
@@ -84,5 +88,5 @@ export function town(paint, pane, at, look) {
   { const top = line + Math.round((eye - 11.5) * FAR.per), foot = pane.foot ?? line + Math.round(eye * FAR.per), col = mix(city[1], haze, 0.3); clip(tx, top, 1, foot - top, col); clip(tx - 1, top + 3, 3, 2, col); if (ph !== 'day') clip(tx, top, 1, 1, '#d94141'); }
   const foot = row(ROWS.near, NEAR, false);
   // the street, seen from low down: the pavement, the road and its line
-  if (foot < bottom) { clip(pane.x, foot, pane.w, 1, mix(city[0], haze, 0.4)); clip(pane.x, foot + 1, pane.w, bottom - foot - 1, ground); if (foot + 3 < bottom) for (let x = pane.x - Math.round(at.x * 0.7) % 6; x < pane.x + pane.w; x += 6) clip(x, foot + 3, 3, 1, mix(ground, '#ffffff', 0.35)); }
+  if (foot < bottom) { clip(pane.x, foot, pane.w, 1, snow ? snow[0] : mix(city[0], haze, 0.4)); clip(pane.x, foot + 1, pane.w, bottom - foot - 1, snow ? mix(ground, snow[1], 0.35) : ground); if (foot + 3 < bottom) for (let x = pane.x - Math.round(at.x * 0.7) % 6; x < pane.x + pane.w; x += 6) clip(x, foot + 3, 3, 1, mix(ground, '#ffffff', 0.35)); }
 }

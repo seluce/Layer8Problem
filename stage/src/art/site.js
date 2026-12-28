@@ -137,6 +137,7 @@ export const SITE_THINGS = {
     if (roof === 'taxi') { F(25, y - 35, 13, 6, INK); F(26, y - 34, 11, 4, '#f6e27a'); }
     if (roof === 'police') { F(1, y - 15, 64, 3, '#2f5fa8'); F(25, y - 34, 14, 5, INK); F(26, y - 33, 6, 3, lit ? '#5aa9ff' : '#1f3f7a'); F(32, y - 33, 6, 3, lit ? '#1f3f7a' : '#5aa9ff'); }
     for (const d of [9, 46]) wheel(F, d, y, turn);
+    hooks.snowRide?.('car', x, y, 66, dir);
   },
   // Müller's own, as it stands on its place (`replaces: 'muellerCar'` beside it)
   mycar(th, x) { ITEM_DRAW.car({ x, y: th.y, body: '#4f81bd' }); },
@@ -148,6 +149,7 @@ export const SITE_THINGS = {
     for (const wx of [3, 27]) { lrect(x + wx, y - 6, 8, 6, INK); lrect(x + wx + 3, y - 4, 2, 2, '#c9cfd6'); }
     lrect(x + 36, y - 11, 2, 2, '#f6e27a'); lrect(x, y - 11, 2, 2, '#d94141');
     lrect(x + 10, y - 23, 5, 1, '#ffffff'); lrect(x + 29, y - 12, 6, 1, '#d8f0b0'); lrect(x + 24, y - 23, 1, 1, '#ffffff');
+    hooks.snowRide?.('small', x, y, 38, 1);
   },
   // a delivery van, 76 long, with whose it is on its side: the caretaker's, or
   // the parcel service's (`parcels`)
@@ -161,6 +163,7 @@ export const SITE_THINGS = {
     const [from, to] = th.polish ?? [Infinity, 0], rubbed = Math.round(52 * Math.min(1, Math.max(0, (ACT.t - th.born - from) / (to - from))));
     if (th.scratched) for (let i = th.polish ? rubbed : 0; i < 52; i++) { const s = y - 15 - Math.round(i * 0.09) - (i % 17 > 12 ? 1 : 0); F(3 + i, s, 1, 1, '#4a3a38'); if (i % 11 < 8) F(3 + i, s - 1, 1, 1, '#a98f86'); }
     for (const d of [8, 56]) wheel(F, d, y, turn);
+    hooks.snowRide?.('van', x, y, 76, dir);
   },
   // five centimetres of it, with a cone on either side
   pothole(th, x) { const { y } = th; lrect(x, y - 1, 5, 2, '#2a2d33'); lrect(x + 1, y - 1, 3, 1, '#14161b'); },

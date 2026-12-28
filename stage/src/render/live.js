@@ -3,9 +3,11 @@ import { DETAIL, FRAME, framed } from '../core/frame.js';
 import { hhmm } from '../core/util.js';
 import { lang } from '../core/text.js';
 import { WW, phase } from '../sim/world.js';
-import { X_LEFT, X_RIGHT, Y_BOTTOM, Y_TOP, isSet, roomAt, setAt, setBounds, worldY } from '../sim/places.js';
+import { ST, X_LEFT, X_RIGHT, Y_BOTTOM, Y_TOP, isSet, roomAt, setAt, setBounds, worldY } from '../sim/places.js';
 import { CH, DESKS, KBENCH, KTABLE, W, chars, clock, dialTime, env, inbox, motes, parts, vals, wichtigNear } from '../sim/state.js';
 import { WEATHER, WEATHER_DIM } from '../sim/weather.js';
+import { STORM, STORM_DIM, rainHard } from '../sim/storm.js';
+import { snowLevel } from '../sim/snow.js';
 import { CAB, cabOpenAt, housePeople } from '../sim/offstage.js';
 import { walkersOn } from '../sim/walkons.js';
 import { GALA } from '../sim/gala.js';
@@ -116,6 +118,7 @@ export function line(x0, y0, x1, y1, col) {
 }
 export const AFTER_HOURS = 1020;
 export function lampOn(room) {
+  if (hooks.stormLampsOut?.('og2', room)) return false;
   if (W.power > 0) return false;
   // the cleaning man switches it on where he works, after everybody has gone
   // (sim/guests.js); by day a room that is dark is dark for a reason
@@ -313,6 +316,7 @@ export const itGuests = () => [...housePeople().filter(p => p.extra && p.visible
 
 export function drawLive(t) {
   lx.drawImage(bg, 0, 0);
+  hooks.stormSky?.(lx, -X_LEFT, 18 - Y_TOP, WW, ST, 0, 18);
   for (const [x, room] of [[124, 'kitchen'], [386, 'corridor'], [576, 'it'], [746, 'it']]) rect(x, 47, 52, 2, lampOn(room) ? '#fffbe6' : '#7d848f');
   if (env.deco) for (let x = 6, i = 0; x < WW; x += 12, i++) rect(x, 46 + Math.round(Math.sin(x / 9) * 1.2 + 1), 1, 1, ['#ff5a4a', '#f2c230', '#5dff8a', '#5aa9ff'][(i + Math.floor(t * 1.5)) % 4]);
   rect(39, 79, 60, 1, W.lights.kitchen ? '#fff1c2' : '#9aa1a8'); rect(151, 79, 60, 1, W.lights.kitchen ? '#fff1c2' : '#9aa1a8');
@@ -330,7 +334,8 @@ export function drawLive(t) {
   }
   if (W.piOn) rect(146, 102, 1, 1, Math.floor(t * 3) % 2 ? '#ff4d4d' : '#5dff8a');
   rect(33, 83, 1, 1, W.fridgeOff ? '#3a3f46' : (Math.floor(t * 0.7) % 2 ? '#5dff8a' : '#2f9e5b'));
-  if (W.power <= 0) text3(lx, hhmm(dialTime()), 171, 96, '#5dff8a');
+  // (after a strike of lightning it has lost the time and blinks: sim/storm.js)
+  if (W.power <= 0 && !(hooks.stormLampsOut?.('og2', 'kitchen') || (hooks.clockLost?.() && t % 1 > 0.6))) text3(lx, hooks.clockLost?.() ? '00:00' : hhmm(dialTime()), 171, 96, '#5dff8a');
   if (W.cables) {
     for (const [col, y0, x1] of [['#d9534f', 91, 139], ['#f2c230', 94, 141], ['#3b82c4', 97, 143]])
       for (let i = 0; i <= 14; i++) { const u = i / 14; rect(Math.round(128 + (x1 - 128) * u), Math.round(y0 + (101 - y0) * u + Math.sin(u * Math.PI) * 2), 1, 1, col); }
@@ -340,7 +345,8 @@ export function drawLive(t) {
   for (let i = 0; i < Math.min(W.dishes, 8); i++) { const dx = 47 + (i % 4) * 5, dy = 101 - Math.floor(i / 4) * 4; rect(dx, dy, 5, 4, INK); rect(dx + 1, dy + 1, 3, 2, ['#f1f1ea', '#d9534f', '#4a8fd1', '#f2c230'][i % 4]); }
   if (W.pigeon > 0) { const b = Math.floor(t * 3) % 2; rect(229, 85 - b, 7, 5, INK); rect(230, 86 - b, 5, 3, '#9aa3ad'); rect(234, 84 - b, 3, 3, INK); rect(235, 85 - b, 1, 1, '#c9cfd6'); rect(237, 86 - b, 1, 1, '#f2a23a'); }
   // the rain down the kitchen's window and Müller's, behind the cactus on the sill
-  if (env.rain || WEATHER.now === 'rain') for (const q of IT_GLASS) for (let i = 0; i < 16; i++) streakOnGlass(q, q.x0 + (i * 37) % 40, Math.floor(73 + ((t * (14 + (i % 5) * 4) + i * 13) % 15)), 2, rect);
+  if (env.rain || WEATHER.now === 'rain') for (const q of IT_GLASS) for (let i = 0; i < Math.round(16 * rainHard()); i++) streakOnGlass(q, q.x0 + (i * 37) % 40, Math.floor(73 + ((t * (14 + (i % 5) * 4) + i * 13) % 15)), 2, rect);
+  hooks.snowAtIT?.(t, rect);
   // corridor
   if (W.stairs > 0 || GUEST_DOORS.stairs > 0) { rect(461, 67, 24, 45, '#2a3340'); rect(485, 66, 4, 46, '#7f9a8c'); }
   if (hooks.gonePieces?.().has('printer')) { /* the place is empty, or another one stands there */ } else {
@@ -391,6 +397,8 @@ export function drawLive(t) {
   items.push(...(hooks.itemItems?.('og2', t) ?? []));
   // the boss's chair and Egon's stickers (render/favours.js), in the game alone
   items.push(...(hooks.favourItems?.() ?? []));
+  // the last wet soles out of the lift, and a mopped patch (render/tracks.js)
+  items.push(...(hooks.trackItems?.('og2') ?? []));
   // the secret dog looking out from under Müller's desk (render/animals.js)
   items.push(...dogPeekItems(t));
   items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());
@@ -433,7 +441,7 @@ export function shafts() {
   const ph = phase(env.time);
   // no sun through the window in the rain, and only a trace of it under cloud
   if (ph === 'night' || env.time < 600 || WEATHER.now === 'rain') return [];
-  const sun = WEATHER.now === 'cloudy' ? 0.35 : 1;
+  const sun = WEATHER.now === 'cloudy' || WEATHER.now === 'snow' ? 0.35 : 1;
   const sh = Math.max(0, Math.min(1, (env.time - 600) / 350)) * 40;
   return [0, 544].map(dx => ph === 'day'
     ? { P: [[219 + dx, 88], [259 + dx, 88], [216 - sh + dx, 186], [164 - sh + dx, 186]], floor: [[184 - sh + dx, 150], [224 - sh + dx, 150], [216 - sh + dx, 184], [168 - sh + dx, 184]], col: '255,244,210', a: 0.13 * sun, dx }
@@ -450,17 +458,20 @@ export function poly(P, v) { ox.beginPath(); P.forEach(([x, y], i) => { const [X
 const someoneAt = (x, r) => [...chars, ...housePeople().filter(p => p.floor === 'og2'), ...walkersOn('og2'), ...(hooks.actExtras?.('og2') ?? [])].some(c => c.visible && !c.inElev && !c.upstairs && Math.abs(c.x + (c.ax || 0) - x) < r);
 export function lightsNow(t) {
   const ph = phase(env.time), L = [];
+  // after a strike of lightning nothing in the kitchen has power, and the
+  // windows' daylight is render/storm.js's: this wide it lit the floor above
+  const out = room => !!hooks.stormLampsOut?.('og2', room);
   for (const [room, x] of [['kitchen', 150], ['corridor', 412], ['it', 602], ['it', 772]]) if (lampOn(room)) L.push({ x, y: 54, r: 150, cut: 0.9, glow: 0.07, c: '255,244,214' });
-  if (W.lights.kitchen && W.power <= 0) L.push({ x: 70, y: 84, r: 56, cut: 0.72, glow: 0.1, c: '255,232,170' }, { x: 180, y: 84, r: 50, cut: 0.72, glow: 0.1, c: '255,232,170' });
+  if (W.lights.kitchen && W.power <= 0 && !out('kitchen')) L.push({ x: 70, y: 84, r: 56, cut: 0.72, glow: 0.1, c: '255,232,170' }, { x: 180, y: 84, r: 50, cut: 0.72, glow: 0.1, c: '255,232,170' });
   if (W.power <= 0) {
     for (const d of DESKS) if (phoneLamp(d, t)) L.push({ x: d.x + PHONE_AT[0] + 4, y: d.y + PHONE_AT[1], r: 9, cut: 0.3, glow: 0.55, c: '255,70,60' });
     for (const d of DESKS) if (d.owner === 'kevin' ? W.kevinPC : muellerScreenOn() && !hooks.gonePieces?.().has('monitor')) { const c = deskGlow(d.owner); if (c) L.push({ x: d.x + 23, y: d.y - 26, r: 36, cut: 0.6, glow: 0.18, c }); }
     const state = hooks.coffeeUnplugged?.() ? 'dead' : coffeeShows(), dc = state === 'text' ? coffeeTold().col.match(/\w\w/g).map(h => parseInt(h, 16)).join() : state === 'doom' || state === 'melt' ? '255,92,60' : state === 'btc' ? '247,147,26' : state === 'empty' ? '255,90,80' : state === 'bsod' ? '90,140,255' : '93,255,138';
     if (state === 'melt') L.push({ x: 117, y: 95, r: 70, cut: 0.6, glow: 0.22 + Math.sin(t * 3) * 0.04, c: '255,70,40' });
-    if (state !== 'dead') L.push({ x: 117, y: 91, r: 34, cut: 0.5, glow: 0.18, c: dc });
+    if (state !== 'dead' && !out('kitchen')) L.push({ x: 117, y: 91, r: 34, cut: 0.5, glow: 0.18, c: dc });
     // (its lamp lies on the worktop; it painted whoever stood there green and red)
     if (W.piOn && !(LIVED.on && someoneAt(146, 14))) L.push({ x: 146, y: 102, r: 8, cut: 0.4, glow: 0.4, c: Math.floor(t * 3) % 2 ? '255,77,77' : '93,255,138' });
-    if (!(LIVED.on && someoneAt(180, 14))) L.push({ x: 180, y: 98, r: 13, cut: 0.4, glow: 0.16, c: '93,255,138' });
+    if (!out('kitchen') && !(LIVED.on && someoneAt(180, 14))) L.push({ x: 180, y: 98, r: 13, cut: 0.4, glow: 0.16, c: '93,255,138' });
     L.push({ x: 610, y: 65, r: 30, cut: 0.5, glow: 0.16, c: '127,227,255' });
     L.push({ x: 860, y: 95, r: 26, cut: 0.45, glow: 0.16, c: '93,255,138' });
     if (!hooks.gonePieces?.().has('printer')) L.push({ x: 402, y: 100, r: 6, cut: 0.25, glow: W.printer === 'jam' ? 0.3 : 0.1, c: W.printer === 'jam' ? '255,77,77' : '93,255,138' });
@@ -472,6 +483,7 @@ export function lightsNow(t) {
   if (W.radio > 0) L.push({ x: 728, y: 110, r: 14, cut: 0.4, glow: 0.25, c: '255,90,74' });
   for (const dx of [0, 544]) {
     if (ph === 'night') L.push({ x: 239 + dx, y: 78, r: 60, cut: 0.4, glow: 0.07, c: '150,170,255' });
+    if (out(dx ? 'it' : 'kitchen')) continue;
     if (ph === 'evening') L.push({ x: 239 + dx, y: 76, r: 74, cut: 0.6, glow: 0.12, c: '255,170,110' });
     if (ph === 'day') L.push({ x: 239 + dx, y: 76, r: 110, cut: 0.85, glow: 0.04, c: '255,250,235' });
   }
@@ -485,12 +497,13 @@ export function lightsNow(t) {
 export const TINT = {
   clear: { day: 'rgba(255,240,220,0.12)', evening: 'rgba(255,150,90,0.32)' },
   cloudy: { day: 'rgba(225,232,240,0.12)', evening: 'rgba(220,150,130,0.22)' },
-  rain: { day: 'rgba(190,206,228,0.16)', evening: 'rgba(150,150,180,0.22)' }
+  rain: { day: 'rgba(190,206,228,0.16)', evening: 'rgba(150,150,180,0.22)' },
+  snow: { day: 'rgba(216,228,244,0.14)', evening: 'rgba(178,156,176,0.24)' }
 };
 /** The dark of the hour, and a grey day's on top of it (sim/weather.js). */
 // from this radius on a light is a room's lamp or its window, not something that glows in it
 const LAMP_R = 60;
-export const darkNow = () => env.dark + (phase(env.time) === 'night' ? 0 : WEATHER_DIM[WEATHER.now] || 0);
+export const darkNow = () => env.dark + (phase(env.time) === 'night' ? 0 : (WEATHER_DIM[WEATHER.now] || 0) + STORM_DIM * STORM.level);
 
 // The IT floor is painted on a canvas of its own before the picture of the
 // house takes it over, which in the recorded pages happens every time. In the
@@ -507,8 +520,9 @@ export function render(t) { return framed(picture, t); }
 function picture(t) {
   // the signs on the walls are words, so the language belongs in the key too
   // and the gala, which repaints the ground floor
-  const key = phase(env.time) + env.deco + env.month + lang() + (GALA.on ? 'gala' : '') + WEATHER.now + knownKey();
-  if (env.bgKey !== key) { drawBackground(env.time); drawHouse(env.time); env.bgKey = key; }
+  const key = phase(env.time) + env.deco + env.month + lang() + (GALA.on ? 'gala' : '') + (snowLevel() || '') + WEATHER.now + knownKey();
+  const sky = key + (hooks.stormKey?.() ?? '');
+  if (env.bgKey !== sky) { hooks.stormCut?.(key); drawBackground(env.time); drawHouse(env.time); env.bgKey = sky; }
   const v = view(), b = v.b;
   itFloor(t, v);
   if (v.set) drawSet(v.set, t); else drawWorld(t, v);
@@ -537,12 +551,14 @@ function picture(t) {
   // a scene that has the lamps out (sim/acts.js actDark): they give no light,
   // whatever else glows there does
   const mid2 = v.y0 + v.vh / 2, gloom = hooks.actDark?.(v.set || floorsIn(v).find(f => mid2 >= worldY(f, 18) && mid2 < worldY(f, 190))) ?? 0;
-  const all = [...lightsNow(t), ...houseLights(v, t), ...(v.set ? setLights(v.set, t) : [])], margin = 160;
+  const all = [...lightsNow(t), ...houseLights(v, t), ...(v.set ? setLights(v.set, t) : hooks.stormGlow?.(floorsIn(v)) ?? [])], margin = 160;
   const L = gloom ? all.map(l => (l.r >= LAMP_R ? { ...l, cut: l.cut * (1 - gloom), glow: l.glow * (1 - gloom) } : l)) : all;
   lmx.globalCompositeOperation = 'source-over'; lmx.clearRect(0, 0, lm.width, lm.height);
   lmx.fillStyle = `rgba(6,9,24,${1 - (1 - darkNow()) * (1 - gloom)})`;
   const [wx0, wy0] = v.set ? toOut(b.x0, b.y0, v) : toOut(-6, worldY('roof', 112), v), [wx1, wy1] = v.set ? toOut(b.x1, b.y1, v) : toOut(WW + 6, deeper ? v.y0 + v.vh : Y_BOTTOM, v);
   lmx.fillRect(wx0 / 2, wy0 / 2, (wx1 - wx0) / 2, (wy1 - wy0) / 2);
+  // the rooms that have no light since the mast was hit (render/storm.js)
+  if (!v.set) hooks.stormDark?.(floorsIn(v), (x0, y0, x1, y1, how) => { const [X0, Y0] = toOut(x0, y0, v), [X1, Y1] = toOut(x1, y1, v); lmx.fillStyle = `rgba(6,9,24,${how})`; lmx.fillRect(X0 / 2, Y0 / 2, (X1 - X0) / 2, (Y1 - Y0) / 2); });
   lmx.globalCompositeOperation = 'destination-out';
   const vis = l => l.x + l.r > v.x0 - margin && l.x - l.r < v.x0 + v.vw + margin && l.y + l.r > v.y0 - margin && l.y - l.r < v.y0 + v.vh + margin;
   for (const l of L) {
@@ -576,6 +592,7 @@ function picture(t) {
       ox.fillStyle = `rgba(255,248,225,${a * (1 - m.u * 0.6)})`; ox.beginPath(); ox.arc(X, Y, r, 0, Math.PI * 2); ox.fill();
     }
   }
+  if (!v.set) hooks.stormLight?.(ox, v, toOut, floorsIn(v));
   drawSparks(v);
   drawSoft(v, true);
   const ph = phase(env.time);

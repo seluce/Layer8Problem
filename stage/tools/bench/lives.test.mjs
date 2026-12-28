@@ -30,7 +30,7 @@ const { DAYTIME, HOUSE, LUNCH } = await import('../../src/sim/offstage.js');
 const { ROUNDS } = await import('../../src/sim/guests.js');
 const { REACT_KINDS } = await import('../../src/sim/reactions.js');
 const { ROUTINE } = await import('../../src/sim/life.js');
-const { WEATHER_KINDS } = await import('../../src/sim/weather.js');
+const { SKIES } = await import('../../src/sim/weather.js');
 const { AT_DESK, EVERY, WALKERS_MOST, atLeisure, walkersOnFloor } = await import('../../src/sim/everyday.js');
 const { LIVES } = await import('../../src/lives/index.js');
 const { LIFE, AGAIN, doingOf, lifeDeed, lifeHolds, lifeKey, lifeTools, routineWeeks } = await import('../../src/sim/lives.js');
@@ -151,7 +151,7 @@ check('every flag is in the data, every badge an achievement, every spot on the 
     if (c.tier && !['known', 'familiar', 'regular'].includes(c.tier)) bad.push(`${at} tier ${c.tier}`);
     if (c.regard && !['friendly', 'close', 'cool', 'hostile'].includes(c.regard)) bad.push(`${at} regard ${c.regard}`);
     if (c.days && c.days.some(d => !(d >= 0 && d <= 4))) bad.push(`${at} days ${c.days}`);
-    if (c.weather && c.weather.some(w => !WEATHER_KINDS.includes(w))) bad.push(`${at} weather ${c.weather}`);
+    if (c.weather && c.weather.some(w => !SKIES.includes(w))) bad.push(`${at} weather ${c.weather}`);
     // a key open() does not know is never asked: the deed is open for good
     for (const k of Object.keys(c)) if (!CONDITION_KEYS.includes(k)) bad.push(`${at} key ${k}`);
     if (c.ago && !(c.given && c.ago.length === 2 && c.ago[0] >= 0 && c.ago[0] <= c.ago[1] && c.ago[1] <= 4)) bad.push(`${at} ago ${c.ago}`);
@@ -752,7 +752,10 @@ await part("Markus' week", async () => {
   check('Markus: Friday the two meetings, home by half past three, and the floor\'s printer at four without him', () => {
     const d = days.fri;
     assert.ok(d.names.includes('two_meetings') && !d.names.includes('solitaire'), d.names.join(' '));
-    assert.ok(d.gone !== null && d.gone < 945, `gone at ${d.gone}`);
+    // off at half past three, once an errand he is on is done; from his chair to
+    // the gate it is eight minutes, more with a queue at the lift. 938 to 946.5
+    // over eight sets of dice: at 945 the check was one on luck
+    assert.ok(d.gone !== null && d.gone < 950, `gone at ${d.gone}`);
     assert.ok(!d.at4, 'up on the IT floor at four');
   });
 });

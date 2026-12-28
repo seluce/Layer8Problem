@@ -40,7 +40,7 @@ export const STAGE_LUNCH = {
   lunch_fish_microwave: { at: 'micro', cast: ['kevin'], react: { 2: { kevin: 'sweat' } } },
   lunch_tupperware: { at: 'fridge' },
   lunch_kicker_bros: { at: 'beanbag', empty: true, cast: ['markus'] },
-  lunch_mettigel: { at: 'ktable', cast: ['elster'] },
+  lunch_mettigel: { at: 'ktable', cast: ['elster'], weather: 'warm' },
   lunch_nap_attack: { at: 'beanbag', empty: true, cast: ['chantal'], react: { 1: { chantal: '!' }, 2: { chantal: 'note' } } },
   lunch_teambuilding_pizza: { at: 'meetingTable', empty: true, cast: ['wichtig'] },
   lunch_fridge_thief: { at: 'fridge' },

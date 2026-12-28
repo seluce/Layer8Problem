@@ -4,9 +4,11 @@ import { WEATHER } from '../sim/weather.js';
 import { W, clock, env } from '../sim/state.js';
 import { INK, PLANT, PLANT_PAL, lx } from './sprites.js';
 import { HANDSET, chair, poseOf } from './figures.js';
-import { BAYER, FONT, G, R, WIDE, box, bx, cityOf, clouds, drawWindow, grid0, signWidth, skyOf, text3 } from './rooms.js';
+import { BAYER, FONT, G, R, ROOF_SNOW, WIDE, box, bx, cityOf, clouds, drawWindow, grid0, signWidth, skyOf, text3 } from './rooms.js';
 import { EYE_LINE, town } from './town.js';
 import { CUPS, LIVED, freshCoffee, lunchHot, steamOff } from './lived.js';
+import { snowLevel } from '../sim/snow.js';
+import { hooks } from '../core/hooks.js';
 
 // Painters for the floors beyond the IT floor, in its style and its numbers:
 // the slab spanAt 18, the ceiling void to 40, panels to 44, the wall to 112 (G),
@@ -260,6 +262,7 @@ export function cellarSky(x, y) {
   const ph = phase(env.time), grey = WEATHER.now !== 'clear';
   lrect(x + 2, y + 2, 20, 6, ph === 'night' ? '#1d2740' : ph === 'evening' ? (grey ? '#a88a80' : '#e0a878') : grey ? '#aab6c0' : '#b9dcf2');
   lrect(x + 2, y + 8, 20, 2, ph === 'day' ? (grey ? '#6c7a62' : '#7f9a6a') : '#2a3a34');
+  if (snowLevel()) { lrect(x + 2, y + 8 - (snowLevel() > 1 ? 1 : 0), 20, 1, ROOF_SNOW[ph][0]); if (snowLevel() > 1) lrect(x + 2, y + 8, 20, 2, ROOF_SNOW[ph][0]); }
   if (ph === 'day' && !grey) lrect(x + 4, y + 3, 5, 1, '#e6f4fc');
 }
 export function bench(x, w = 30) { R(x, 108, w, 3, INK); R(x + 1, 109, w - 2, 1, '#8a6a46'); R(x + 2, 111, 2, 10, INK); R(x + w - 4, 111, 2, 10, INK); R(x, 100, w, 2, '#6b5038'); R(x + 2, 102, 2, 6, INK); R(x + w - 4, 102, 2, 6, INK); }
@@ -510,6 +513,8 @@ export const ITEM_DRAW = {
     lrect(x + 14, y - 25, 40, 10, INK); lrect(x + 15, y - 24, 38, 9, body); lrect(x + 18, y - 23, 15, 7, '#9fc6e0'); lrect(x + 35, y - 23, 15, 7, '#9fc6e0');
     for (const wx of [12, 52]) { lrect(x + wx, y - 8, 10, 8, INK); lrect(x + wx + 3, y - 5, 4, 2, '#7d848f'); }
     lrect(dir > 0 ? x + 66 : x + 1, y - 13, 3, 3, '#f6e27a'); lrect(dir > 0 ? x + 1 : x + 66, y - 13, 3, 3, '#d94141');
+    // whatever has snowed on it goes where it goes (render/snow.js)
+    hooks.snowCar?.(x, y, body, dir);
   },
   beanbag(it) { const { x, y } = it; lrect(x, y - 9, 20, 9, INK); lrect(x + 1, y - 8, 18, 8, it.col || '#e0567a'); lrect(x + 4, y - 11, 12, 3, INK); lrect(x + 5, y - 10, 10, 2, it.col || '#e0567a'); },
   copier(it) {
@@ -524,7 +529,7 @@ export const ITEM_DRAW = {
     if (on) for (const [dx, dy, col] of [[1, 1, '#f2c230'], [1, 5, '#f49ac8'], [6, 1, '#5aa9ff'], [6, 5, '#f2c230'], [11, 1, '#5fb85a']]) lrect(x + 9 + dx, y - 43 + dy, 4, 3, col);
   },
   sawhorse(it) { const { x, y } = it; lrect(x, y - 12, 26, 3, INK); lrect(x + 1, y - 11, 24, 1, '#c9a14a'); for (const dx of [2, 20]) { lrect(x + dx, y - 9, 2, 9, INK); lrect(x + dx + 3, y - 9, 2, 9, INK); } },
-  barrier(it) { const { x, y } = it; lrect(x, y - 16, 8, 16, INK); lrect(x + 1, y - 15, 6, 15, '#e0a91a'); for (let i = 0; i < 6; i++) lrect(x - 40 + i * 7, y - 14, 7, 3, i % 2 ? '#d94141' : '#f4f4ef'); lrect(x - 41, y - 15, 49, 1, INK); },
+  barrier(it) { const { x, y } = it; lrect(x, y - 16, 8, 16, INK); lrect(x + 1, y - 15, 6, 15, '#e0a91a'); for (let i = 0; i < 6; i++) lrect(x - 40 + i * 7, y - 14, 7, 3, i % 2 ? '#d94141' : '#f4f4ef'); lrect(x - 41, y - 15, 49, 1, INK); hooks.snowCap?.(x - 40, 47, y - 15, 5); },
   rackLive(it) { /* LEDs: painted by the floor's live layer, nothing stands in front */ },
   catbed(it) { const { x, y } = it; lrect(x, y - 5, 16, 5, INK); lrect(x + 1, y - 4, 14, 4, '#9b5a8a'); lrect(x + 3, y - 4, 10, 2, '#c98ab8'); },
   // the standing table in the IT floor's kitchen (cof_table_1 wobbles it)
@@ -575,10 +580,17 @@ export function patioView(paint, ph, a = PATIO.x, b = PATIO.x + PATIO.w) {
   }
   clouds(clip, x, x + w, top + 1, top + 14, ph, 13);
   // the same houses as in the window beside it, down to the courtyard's wall
-  town(clip, { x, y: top, w, h, line: 66 + EYE_LINE, foot: ground - 3 }, { floor: 'eg', x: x + w / 2 }, { ph, city: cityOf(ph), sky });
+  town(clip, { x, y: top, w, h, line: 66 + EYE_LINE, foot: ground - 3 }, { floor: 'eg', x: x + w / 2 }, { ph, city: cityOf(ph), sky, snow: snowLevel() && ROOF_SNOW[ph] });
   clip(x, ground - 3, w, 3, '#8a8478'); clip(x, ground, w, bottom - ground, '#a49d90');
   for (let px = x + 3; px < x + w; px += 7) clip(px, ground + 2, 1, bottom - ground - 2, '#8f897d');
   clip(x + 4, ground - 12, 1, 12, '#5c6474'); clip(x + 2, ground - 13, 5, 2, '#5c6474');
+  // snow on the courtyard's wall, on the ash stand and on the paving
+  if (snowLevel()) {
+    const [white, shade] = ROOF_SNOW[ph], high = snowLevel();
+    clip(x, ground - 2 - high, w, high, white); clip(x + 2, ground - 13 - high, 5, high, white);
+    if (high > 1) { clip(x, ground, w, bottom - ground, white); for (let px = x; px < x + w; px += 5) clip(px + (px * 7) % 3, ground + 2 + (px * 5) % 4, 3, 1, shade); }
+    else for (let px = x; px < x + w; px += 2) clip(px, ground + (px * 5) % 7, 1, 1, white);
+  }
 }
 /** One pane, its left edge at x: the frame and two streaks of sheen. */
 export function patioPane(paint, x) {

@@ -464,6 +464,57 @@ const ITEM_VOICES = {
 /** The names an item's act in the pixel look may give. items.test.mjs checks them. */
 export const ITEM_SOUNDS = Object.keys(ITEM_VOICES);
 
+// --- The thunderstorm outside -------------------------------------------------
+// The stage says when (stage/src/sim/storm.js), and the thunder comes the later
+// the farther off it is. Nobody clicked for it, so engine_stage.stageSounded()
+// keeps it away from whatever is being read or listened to, and the names are
+// in a table of their own. No recording: rolling noise under a low-pass.
+//
+// The shared noise is one second long and would be heard going round. Two of it
+// at different speeds only meet again after a minute, and running slowly they
+// have the low end a thunder needs. A laptop plays little of that, which is what
+// the second, brighter lane is for.
+const rumble = (ctx, t, { dur, freq, to, peak, rolls, attack = 0.25 }) => {
+    const f = ctx.createBiquadFilter(), g = ctx.createGain();
+    f.type = 'lowpass'; f.Q.value = 0.4;
+    f.frequency.setValueAtTime(freq, t);
+    f.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak * rolls[0], t + attack);
+    // it rolls: louder and softer again, a little less every time
+    const step = (dur - attack) / rolls.length;
+    rolls.slice(1).forEach((k, i) => g.gain.linearRampToValueAtTime(peak * k, t + attack + step * (i + 1)));
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    f.connect(g); g.connect(ctx.destination);
+    for (const rate of [0.43, 0.61]) {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuffer(ctx); src.loop = true; src.playbackRate.value = rate;
+        src.connect(f); src.start(t, Math.random() * 0.9); src.stop(t + dur + 0.05);
+    }
+};
+const SKY_VOICES = {
+    // Far off: it comes up out of nothing, rolls and is gone.
+    thunder_far: (ctx, t, v) => {
+        rumble(ctx, t, { dur: 5, freq: 210, to: 90, peak: 0.36 * v, rolls: [0.5, 1, 0.45, 0.7, 0.3, 0.4], attack: 0.9 });
+    },
+    // Over the town: a tearing first, then the roll.
+    thunder: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.5, freq: 900, to: 260, q: 0.5, peak: 0.12 * v, attack: 0.03 });
+        rumble(ctx, t + 0.06, { dur: 4.6, freq: 620, to: 100, peak: 0.34 * v, rolls: [1, 0.55, 0.85, 0.4, 0.55, 0.2], attack: 0.1 });
+    },
+    // Into the mast: the crack, GlobalCorp FM's transmitter spitting static, and
+    // every fan of the house running down.
+    thunder_strike: (ctx, t, v) => {
+        burst(ctx, t, { dur: 0.22, filter: 'highpass', freq: 1500, to: 700, peak: 0.17 * v, attack: 0.004 });
+        for (let i = 0; i < 7; i++) burst(ctx, t + 0.12 + i * 0.07 + (i % 3) * 0.02, { dur: 0.04, freq: 2600 + (i % 4) * 700, q: 1.5, peak: 0.1 * v });
+        rumble(ctx, t + 0.03, { dur: 5.4, freq: 900, to: 90, peak: 0.36 * v, rolls: [1, 0.6, 0.9, 0.5, 0.6, 0.35, 0.2], attack: 0.05 });
+        held(ctx, t + 0.18, { wave: 'triangle', freq: 190, to: 38, dur: 1.5, peak: 0.07 * v, release: 0.5 });
+    },
+};
+
+/** The sky's sounds. stage/tools/bench/storm.test.mjs holds them against the stage's names. */
+export const SKY_SOUNDS = Object.keys(SKY_VOICES);
+
 // --- The heavy hit (7.2) -----------------------------------------------------
 // A decision landed hard (reportImpact: +30 aggro or radar, the screen
 // shakes): Mueller's heart thumps twice and his ears ring. Chosen by ear on a
@@ -509,12 +560,13 @@ export const audio = {
 
    // --- SYNTHESIZED SOUND ---
     audioCtx: null,
-    playAudio: function(type = 'ui') {
+    // `level` turns a single sound down (the thunder behind the terminal).
+    playAudio: function(type = 'ui', level = 1) {
         if (!this.state.audioEffects) return;
         
         // At volume 0, do not create tones at all.
         // exponentialRampToValueAtTime throws on a zero target value.
-        const vol = this.state.audioVolume;
+        const vol = this.state.audioVolume * level;
         if (vol <= 0) return;
         
         try {
@@ -528,7 +580,7 @@ export const audio = {
             const t = this.audioCtx.currentTime + 0.015; 
 
             // The vending machine's sounds build their own graphs, and so do the house's and an item's.
-            const voice = VENDING_VOICES[type] ?? STAGE_VOICES[type] ?? ITEM_VOICES[type];
+            const voice = VENDING_VOICES[type] ?? STAGE_VOICES[type] ?? ITEM_VOICES[type] ?? SKY_VOICES[type];
             if (voice) { voice(this.audioCtx, t, vol); return; }
             if (type === 'impact') { heartbeat(this.audioCtx, t, vol); return; }
 

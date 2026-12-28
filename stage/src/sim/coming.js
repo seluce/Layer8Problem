@@ -2,6 +2,7 @@ import { clock } from './state.js';
 import { emote, later } from './life.js';
 import { OUTSIDE, PLACES } from './places.js';
 import { WEATHER, weatherHash } from './weather.js';
+import { snowLies } from './snow.js';
 import { HOUSE } from './offstage.js';
 import { hooks } from '../core/hooks.js';
 
@@ -62,7 +63,7 @@ export function planComing(day, mood = null) {
   let way = WAY_OF[mood] ?? wayOfDay(WEATHER.run, day);
   // another car stands in his place, or his own does on the next one
   if (way !== 'bus' && way !== 'foot' && hooks.carTaken?.()) way = 'foot';
-  if (way === 'bike' && WEATHER.now === 'rain') way = 'drive';
+  if (way === 'bike' && (WEATHER.now === 'rain' || WEATHER.now === 'snow' || snowLies())) way = 'drive';
   Object.assign(COMING, { way, mood, day });
 }
 /** Whether he came without the car today: its place is empty. */
@@ -161,8 +162,10 @@ const START = {
 /** Rain, and he comes in from it: the umbrella down and shaken out under the
  *  roof, or himself, who had none. */
 function inFromTheRain() {
-  if (WEATHER.now !== 'rain') return [];
   const shake = ['do', () => { COMING.shook = clock; }];
+  // out of the snow he comes without one, and shakes himself
+  if (WEATHER.now === 'snow') return [straight(872, 134), ['hands', 'shiver'], shake, ['wait', 1], ['hands', 'idle']];
+  if (WEATHER.now !== 'rain') return [];
   if (SOAKED.has(COMING.mood)) return [straight(872, 134), ['hands', 'shiver'], shake, ['wait', 1.2], ['hands', 'idle'], ['emote', 'anger'], ['wait', 0.3]];
   return [['do', () => { COMING.brolly = true; }], straight(872, 134), ['do', () => { COMING.brolly = false; }], ['hands', 'hold', 'umbrella'], shake, ['wait', 0.9], ['hands', 'idle', 'umbrella']];
 }

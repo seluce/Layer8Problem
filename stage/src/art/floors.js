@@ -6,9 +6,10 @@ import { knows, told } from '../sim/known.js';
 import { GALA } from '../sim/gala.js';
 import { TIME_CLOCK } from '../sim/arrival.js';
 import { INK, hexRgb, mix } from './sprites.js';
-import { BAYER, G, PANES, R, box, bx, cityOf, clouds, skyOf, text3 } from './rooms.js';
+import { BAYER, G, PANES, R, ROOF_SNOW, box, bx, cityOf, clouds, skyOf, text3 } from './rooms.js';
 import { PATIO, netCabinet, patioFrame, patioPane, patioView, addingMachine, alarmPad, antenna, aquarium, ashtray, bench, bin, bookshelf, buckets, cabinet, ceiling, coolingDials, coolingUnit, counterBack, cutWall, kitchenBehind, fireExtinguisher, flipchart, floorStrip, folderShelf, fuseBox, goldFrame, hazard, hoistDoor, hvac, kanban, ladderStatic, snackMachine, layerPlate, liftFrame, logoWall, neon, outerWall, pegboard, pillar, pinboard, plantAt, portrait, poster, rackStatic, railing, roomDoor, screenTV, sheeting, slab, stairDoor, stickyNote, streetLamp, wainscot, wall, wallClock, wcDoor, windowAt, timeClock } from './furniture.js';
 import { paintGala } from './gala.js';
+import { snowLevel } from '../sim/snow.js';
 
 // The seven floors around the IT floor: what each room looks like, which
 // items stand in it and where its lamps hang. Every floor is painted in the
@@ -49,6 +50,8 @@ export function skyWall(x0, x1, ph, top = 18, bottom = G.base, part = null) {
     const w = 6 + Math.floor(rb() * 12), hh = 8 + Math.floor(rb() * 22), col = cityOf(ph)[rb() > 0.5 ? 0 : 1];
     R(x, bottom - hh, Math.min(w, x1 - x), hh, col);
     if (ph !== 'day') for (let yy = bottom - hh + 2; yy < bottom - 2; yy += 3) for (let xx = x + 1; xx < Math.min(x + w - 1, x1); xx += 2) if (rb() > 0.6) R(xx, yy, 1, 1, '#f2c27a');
+    // snow on its roof
+    if (snowLevel()) R(x, bottom - hh, Math.min(w, x1 - x), Math.min(2, snowLevel()), ROOF_SNOW[ph][0]);
     x += w + 1;
   }
 }

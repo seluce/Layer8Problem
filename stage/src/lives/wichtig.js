@@ -69,7 +69,7 @@ export default {
     // into the boot, and he is gone for the day (sim/golfclub.js). If the cat
     // sits on the roof of it, he waits until she has made up her mind. Not
     // on the day his son waits for him upstairs
-    { name: 'golf_club', at: [935, 970], days: [WED], place: 'parkingCeo', keeps: true, gathers: true, open: { not: { weather: ['rain'] } }, when: t => !t.cued('sonMet') && !t.shows('suvBlocked') && !t.shows('suvTaped'),
+    { name: 'golf_club', at: [935, 970], days: [WED], place: 'parkingCeo', keeps: true, gathers: true, open: { not: { weather: ['rain', 'snow'] } }, when: t => !t.cued('sonMet') && !t.shows('suvBlocked') && !t.shows('suvTaped'),
       steps: t => [['stand'], ['hands', 'look', 'watch'], ['wait', 1.4], ['emote', '!'], ['wait', 0.8], ['hands', 'idle', 'golfbag'], ['go', 'entrance'], ['at', 640, 152],
         ...t.onlyIf(() => t.moment === 'cat', [['face', 1], ['hands', 'cross', 'golfbag'], ['wait', 1], ['emote', '...'], ...t.waitFor(() => t.moment !== 'cat', 8)]),
         ['face', 1], ['hands', 'carry', 'golfbag'], ['wait', 1.2], ['hands', 'reach', null], ['wait', 0.5], ['hands', 'idle', null], ['wait', 0.4], ['at', 684, 153], ['face', -1], ['hands', 'reach', null], ['wait', 0.7], t.driveOff] },

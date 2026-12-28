@@ -45,7 +45,8 @@ console.log('\nWhat the table names');
 check('every piece, room and spot before a door is one of the house', () => {
   for (const o of B.OUT_OF_ORDER) {
     assert.ok(typeof o.on === 'function' && o.id, `${o.id}: no state`);
-    assert.ok(o.piece || o.room || o.lift, `${o.id}: takes nothing away`);
+    assert.ok(o.piece || o.room || o.lift || o.floor, `${o.id}: takes nothing away`);
+    if (o.floor) { const p = placeNamed(o.before[0]); assert.ok(ROOMS[o.floor] && p && p.floor !== o.floor, `${o.id}: the spot before it is out there`); }
     if (o.piece) assert.ok(PLACES[o.piece], `${o.id}: no place ${o.piece}`);
     if (o.instead) assert.ok(PLACES[o.instead], `${o.id}: no place ${o.instead} to go instead`);
     if (o.room) {
@@ -70,7 +71,8 @@ check('every thing the table asks for is drawn by a line, so its state can come'
 // not worked out the way the table does: the server room and the archive
 // behind it, which has no other way in
 const SHUT = { server: ['server', 'archive'] };
-const shut = (o, floor, x) => !!o.room && floor === o.room[0] && SHUT[o.id].includes(roomAt(floor, x));
+// (and the roof, which goes as a whole floor)
+const shut = (o, floor, x) => (o.floor ? floor === o.floor : !!o.room) && (!!o.floor || floor === o.room[0] && SHUT[o.id].includes(roomAt(floor, x)));
 // the same deeds as the game writes them out, with the dice fixed
 const tools = { ...lifeTools, spell: lo => lo, oneOf: list => list[0], chance: () => true, rain: false, time: 600, out: () => false };
 const written = d => (typeof d.steps === 'function' ? d.steps(tools) : d.steps);
@@ -136,7 +138,7 @@ check('a stop of a guest at what is out is a look there, or before the door', ()
         if (!hit) { assert.equal(at, stop); continue; }
         seen++;
         assert.ok(at[2] !== 'drink' && at[3] === null && at[4].emote, `${stop[0]}: ${at[2]} with ${at[3]}`);
-        if (o.room) assert.ok(!shut(o, o.room[0], placeNamed(at[0]).x + (at[4].dx ?? 0)), `${stop[0]}: still behind the door`);
+        if (o.before) assert.ok(!shut(o, placeNamed(at[0]).floor, placeNamed(at[0]).x + (at[4].dx ?? 0)), `${stop[0]}: still behind the door`);
       }
     } finally { restore(); }
   }

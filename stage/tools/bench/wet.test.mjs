@@ -21,7 +21,7 @@ const { MARK_LINES, MARK_SCENES, MARK_DAYS } = await import('../../src/traces/li
 const MK = await import('../../src/traces/marks.js');
 const { THINGS } = await import('../../src/art/things.js');
 const WET = await import('../../src/art/wet.js');
-const { PUDDLES, STAND, STEPS, brolliesAt, wetAt, puddle, umbrellaStand, footprints } = WET;
+const { PUDDLES, STAND, brolliesAt, puddle, umbrellaStand } = WET;
 const { STOREYS } = await import('../../src/art/floors.js');
 const { ITEM_DRAW, plantAt, bench } = await import('../../src/art/furniture.js');
 const { WEATHER } = await import('../../src/sim/weather.js');
@@ -39,9 +39,7 @@ painted.length = 0;
 const PUDDLE_PX = PUDDLES.map(p => { for (const t of [0, 0.13, 0.29, 0.41, 0.77, 1.9]) puddle(p, t); return pixels(); });
 for (let m = 440; m <= 1100; m += 5) { across(m); umbrellaStand(m); }
 const STAND_PX = pixels();
-for (let m = 440; m <= 700; m += 5) footprints(m);
-const STEPS_PX = pixels();
-const OURS = [...PUDDLE_PX.map((px, i) => [`puddle ${i}`, px]), ['the stand', STAND_PX], ['the footprints', STEPS_PX]];
+const OURS = [...PUDDLE_PX.map((px, i) => [`puddle ${i}`, px]), ['the stand', STAND_PX]];
 
 // what a decision can leave on the ground floor: every form of every line in
 // every state of its thing. A thing that `cover`s lies over the whole room.
@@ -78,26 +76,19 @@ check('each paints something of its own, on the ground floor between the recepti
 check('none meets the furniture: the cars, the reception, the plant, the bench', () => {
   for (const [name, px] of OURS) assert.ok(!meet(px, FURNITURE), `${name} meets the furniture`);
 });
-check('none stands where a decision can leave something, but a pallet may be put down on wet footprints', () => {
+check('none stands where a decision can leave something', () => {
   const bad = [];
-  for (const [name, px] of OURS) for (const f of FORMS) if (meet(px, f.px) && !(name === 'the footprints' && f.stands)) bad.push(`${name} / ${f.name}`);
-  // they lie on the floor, under whatever stands there
-  assert.match(src('art/wet.js'), /\[0\.5, \(\) => footprints\(time\)\]/);
+  for (const [name, px] of OURS) for (const f of FORMS) if (meet(px, f.px)) bad.push(`${name} / ${f.name}`);
   assert.deepEqual(bad, []);
 });
 check('the stand fills as the house comes in and empties as it goes, and is empty at night', () => {
   assert.deepEqual([440, 459, 460, 475, 490, 505, 600, 989].map(brolliesAt), [0, 0, 1, 2, 3, 4, 4, 4]);
   assert.deepEqual([991, 1000, 1010, 1020, 1030, 1100].map(brolliesAt), [3, 3, 2, 1, 0, 0]);
 });
-check('the footprints are wet while people come in and dry by half past ten', () => {
-  assert.deepEqual([469, 470, 559].map(wetAt), [0, 1, 1]);
-  assert.ok(wetAt(600) > 0 && wetAt(600) < 1);
-  assert.equal(wetAt(630), 0); assert.equal(wetAt(900), 0);
-});
 check('they draw no die', () => {
   const was = draws;
   for (const p of PUDDLES) for (const t of [0, 1, 2]) puddle(p, t);
-  for (let m = 440; m < 1100; m += 30) { umbrellaStand(m); footprints(m); }
+  for (let m = 440; m < 1100; m += 30) umbrellaStand(m);
   painted.length = 0;
   assert.equal(draws, was);
 });

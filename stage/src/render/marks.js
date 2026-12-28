@@ -92,6 +92,8 @@ const carGone = () => !!hooks.carNotThere?.() && !playedOn('muellerCar') && !sho
 const bossCarGone = () => !!hooks.golfCarOut?.() && !playedOn('bossCar');
 /** Another car stands in his place, or his own on the one beside it. */
 hooks.carTaken = () => shownThings().some(m => THINGS[m.thing].replaces === 'muellerCar');
+/** A car on place 2, or the boss's across both: no room for a snowman. */
+hooks.placeTwoTaken = () => shownThings().some(m => m.at === 'parkingTwo' || THINGS[m.thing].replaces === 'muellerCar');
 /** Which of THING_BLOCKS a shown thing stands as (tools/make-blocks.mjs):
  *  the thing at its spot, and after its follow-up as it is drawn then. */
 export const standKey = m => `${m.thing}@${PLACES[m.at].floor}:${m.rack ? `rack${m.rack}` : m.at}@${m.dx || 0}${m.followed ? '+' : ''}`;
@@ -100,6 +102,8 @@ export const standKey = m => `${m.thing}@${PLACES[m.at].floor}:${m.rack ? `rack$
 export function thingBlocks(f) {
   const found = [];
   for (const m of shownThings()) if (m.a.floor === f && THINGS[m.thing].stands) found.push(...(THING_BLOCKS[standKey(m)] || []));
+  // and the snowman, in the game (sim/snow.js)
+  if (hooks.snowBlocks) found.push(...hooks.snowBlocks(f));
   return found;
 }
 WAYS.things = thingBlocks;
