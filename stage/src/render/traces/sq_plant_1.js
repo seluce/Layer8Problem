@@ -1,3 +1,4 @@
+import { hooks } from '../../core/hooks.js';
 import { rng } from '../../core/util.js';
 import { TR, age, given, has } from '../../week/calendar.js';
 import { INK, PLANT } from '../../art/sprites.js';
@@ -10,7 +11,8 @@ export const sq_plant_1_draw = {
     if (pd >= 3 || (pd === 2 && TR.flyStrip)) { rect(515, 46, 1, 5, '#6b5a3a'); rect(513, 51, 5, 15, INK); rect(514, 51, 3, 14, '#e8c84a'); for (let i = 0; i < (pd >= 3 ? 9 : 3); i++) rect(514 + (i % 3), 53 + Math.floor(i * 1.4), 1, 1, '#1b1b1b'); }
   },
   items(items, t) {
-    items.push([126, () => drawFicus(t)]);
+    // in the game he is Hubert, whom the player can water (render/finds.js)
+    items.push([126, () => hooks.hubert?.() || drawFicus(t)]);
   },
   front(t) {
     const pd = age('path_plant_donut');

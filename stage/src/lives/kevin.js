@@ -12,6 +12,7 @@
 // and his rituals keep clear of every one of those minutes.
 
 const [MON, TUE, WED, THU, FRI] = [0, 1, 2, 3, 4];
+const BY_THE_FAN = [656, 131];
 
 export default {
   id: 'kevin',
@@ -41,6 +42,24 @@ export default {
         ...t.waitFor(() => t.muellerHears([['face', -1], t.cue('weekend'), ['hands', 'look', null], ['wait', 3.4], ['emote', '...'], ['wait', 3.4], ['hands', 'nod', null], ['wait', 1.4]]), 5),
         ...t.onlyIf(() => t.cued('weekend'), [['hands', 'show', 'phone'], ['emote', 'note'], ['wait', 2.2], ['hands', 'cheer', 'phone'], ['wait', 1.4], ['hands', 'show', 'phone'], ['wait', 1.8], ['emote', 'heart'], ['wait', 1.4]]),
         ['hands', 'scratch', null], ['emote', 'zzz'], ['wait', 1.6], ['home']] },
+    // the summer's fan between the two desks (sim/fans.js): turned to him.
+    // Müller turns it to himself without getting up, and in the end it swings
+    { name: 'fan_mine', at: [650, 687], place: 'kevinSeat', when: t => t.itFan && t.muellerIn,
+      steps: t => [['at', ...BY_THE_FAN], ['face', 1], ['hands', 'reach', null], ['wait', 0.8], t.turnFan(-1), ['hands', 'cheer', null], ['wait', 1.2], ['home'], ['wait', t.spell(3, 4)],
+        ...t.waitFor(() => !t.fanAt(-1) || t.muellerHears([['stand'], ['face', -1], ['hands', 'look', null], ['wait', 1.2], ['emote', '...'], ['wait', 1], ['hands', 'reach', null], ['wait', 0.8], t.turnFan(1), ['hands', 'idle', null], ['wait', 0.6]]), 6),
+        ...t.waitFor(() => t.fanAt(1), 5), ...t.onlyIf(() => t.fanAt(1), [['wait', 1.4], ['emote', 'anger'], ['wait', 1.6], ['at', ...BY_THE_FAN], ['face', 1], ['hands', 'cross', null], ['wait', 1.8], ['emote', 'idea']]),
+        ['hands', 'reach', null], ['wait', 0.8], t.turnFan(0), ['hands', 'nod', null], ['wait', 1.2], ['home']] },
+    // Monday the sheet from the data protection training, folded: a loop over
+    // Müller's desk, and up into the lamp (sim/paperplane.js). A long
+    // window: a walk to the coffee begun just before it takes half an hour
+    { name: 'paper_plane', at: [700, 734], days: [MON], place: 'kevinSeat', keeps: true, when: t => !t.planeUp,
+      steps: t => [['home'], ['hands', 'look', 'paper'], ['wait', 2], ['emote', '...'], ['wait', 1.2], ['hands', 'write', 'paper'], ['wait', t.spell(2.4, 3.4)], ['stand'], ['hands', 'show', 'plane'], ['emote', 'idea'], ['wait', 1.4],
+        t.throwPlane, ['hands', 'reach', null], ['wait', 0.6], ['hands', 'cheer', null], ['wait', 1.8], ['hands', 'idle', null], ['wait', 0.8], ['emote', '!'], t.bubble('mueller', '...'), ['wait', 1.6], ['hands', 'reach', null], ['wait', 0.8], ['emote', 'sweat'], ['wait', 1.2], ['home']] },
+    // Friday he gets it out with a ball of paper. It sails through the window,
+    // and he looks after it: the car park, the red car
+    { name: 'plane_free', at: [700, 732], days: [FRI], place: 'kevinSeat', keeps: true, when: t => t.planeUp,
+      steps: t => [['home'], ['stand'], ['hands', 'point', null], ['emote', '!'], ['wait', 1.2], ['hands', 'reach', null], t.freePlane, ['wait', 0.5], ['hands', 'cheer', null], ['wait', 1.6], ['emote', '?'], ['hands', 'idle', null],
+        ['go', 'iwin'], ['face', 1], ['hands', 'look', null], ...t.waitFor(() => t.planeDown, 6), ['wait', 0.6], ['emote', '!'], ['wait', 1.6], ['emote', 'sweat'], ['wait', 1.4], ['home']] },
     // Tuesday an old fan taken apart, to see what is in it
     { name: 'fan_apart', at: [688, 706], days: [TUE], place: 'kevinSeat', keeps: true,
       steps: t => [['home'], ['hands', 'show', 'fan'], ['wait', 1.6], ['hands', 'tinker', 'driver'], ['wait', t.spell(3, 5)], ['hands', 'look', 'fan'], ['wait', 1.2], ['hands', 'tinker', 'driver'], ['wait', t.spell(3, 5)], ['emote', '!'], ['wait', 1], ['hands', 'look', 'screw'], ['emote', 'sweat'], ['wait', 1.4], ['hands', 'type', null]] },

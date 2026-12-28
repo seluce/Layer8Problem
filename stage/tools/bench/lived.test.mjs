@@ -203,6 +203,8 @@ check('a cup steams under somebody sitting at it over a fresh coffee, and only t
   // Müller's own desk (render/live.js), at the same moment with him in his chair and out of it
   const d = DESKS.find(q => q.owner === 'mueller'), m = CH.mueller, was = { x: m.x, sit: m.sit, visible: m.visible };
   try {
+    // the notes on it are painted once and put down whole from then on
+    fills(() => drawDesk(d, 5));
     const at = (fresh, sit) => { env.time = minute('mueller', fresh); Object.assign(m, { x: d.x, sit, visible: true }); return fills(() => drawDesk(d, 5)); };
     assert.deepEqual([at(true, true) - at(true, false), at(false, true) - at(false, false)], [3, 0], 'Müller\'s mug');
   } finally { Object.assign(m, was); env.time = 600; }

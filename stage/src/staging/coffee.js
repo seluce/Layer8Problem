@@ -190,7 +190,8 @@ export const STAGE_COFFEE = {
   cof_grinder_2c: { at: 'coffee', empty: ['kitchen'] },
   cof_workout_2a: { at: 'coffee', cast: ['chantal'] },
   cof_dance_1: { at: 'coffee', empty: true, cast: ['wichtig'], react: { 0: { wichtig: '!' }, 1: { wichtig: '!' }, 2: { wichtig: 'anger' } } },
-  cof_advent_july: { at: 'ktable', cast: ['chantal'], react: { 0: { chantal: '...' } } },
+  // "Es ist Juli."
+  cof_advent_july: { at: 'ktable', cast: ['chantal'], weather: 'warm', react: { 0: { chantal: '...' } } },
   cof_elster_razzia: { at: 'fridge', cast: ['elster'], react: { 0: { elster: '?' } }, empty: ['kitchen'] },
   cof_elster_razzia_2a: { at: 'fridge', cast: ['elster'], react: { 2: { elster: 'sweat' } }, empty: ['kitchen'] },
   cof_elster_razzia_2b: { at: 'fridge' },

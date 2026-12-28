@@ -494,6 +494,14 @@ export function sheetOf(g, pal, flip) {
   }
   return two[i];
 }
+const stamps = new Map();
+/** A small picture painted once under its `key` and put down with one call:
+ *  `paint(put)` lays it out from its own left and top. */
+export function stamp(key, w, h, paint) {
+  let c = stamps.get(key);
+  if (!c) { c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); paint((a, b, q, r, col) => { x.fillStyle = col; x.fillRect(a, b, q, r); }); stamps.set(key, c); }
+  return c;
+}
 export function grid(g, pal, left, top, tint) {
   if (SHEETS.kept && !tint) { const o = sheetOf(g, pal, FL); lx.drawImage(o, FL ? 2 * CX - left - o.width : left, top); return; }
   for (let r = 0; r < g.length; r++) {

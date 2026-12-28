@@ -944,6 +944,64 @@ light through the windows and the dark. The thunder is synthesised
 window (`stageSounded`, `src/engine/engine_stage.js`). `storm.test.mjs` plays
 all of it.
 
+**The time of the year.** `stage/src/sim/season.js` knows which month it is out
+there: the one a text names, else the one the game began its day with. Three
+trees stand behind the car park's wall (`stage/src/art/trees.js`), in bud, in
+blossom, green, gold or bare, and so do the ones in the windows' town. What
+they let fall lies on the asphalt (`stage/src/sim/leaves.js`): petals in April,
+leaves from September on. In October and November Egon sweeps them into a heap
+(`stage/src/lives/leaves.js`), and it never lasts: Lena jumps in, the house cat
+hides in it or a gust takes it, on a Wednesday the boss drives through what he
+has swept up again. From June to August three fans stand in the offices
+(`stage/src/sim/fans.js`), the one between Müller and Kevin fought over.
+`stage/src/render/season.js` draws it, `stage/src/art/leaves.js` paints, and
+`season.test.mjs` plays all of it and reads the texts for months and cold
+rooms.
+
+**What a day leaves on the desks.** `stage/src/sim/desk.js` counts it: a note on
+Müller's monitor for every open ticket, a ring on his pad for every coffee, and
+everybody's waste paper by the hour. A ticket solved is a note peeled off,
+crumpled and thrown over the shoulder at the basket between his desk and
+Kevin's. Kevin throws cans, the whiteboard keeps the count, and Egon empties the
+basket in the afternoon (`basket` in `stage/src/lives/egon.js`), unless Müller
+has fallen out with him. `stage/src/render/desk.js` draws it,
+`stage/src/art/desk.js` paints. `clutter.test.mjs` plays all of it and holds
+every piece against whatever a decision can leave on the same spot
+(`stage/tools/bench/forms.mjs`, shared with `desk.test.mjs`).
+
+**Three things to come across.** Hubert, the ficus in the second floor's
+corridor, wilts over the week (`stage/src/sim/hubert.js`) unless the player
+clicks him: then Müller comes with the can, and whoever keeps it up has a tree.
+He turns away when two talk about him, and Egon carries his can past him to the
+plastic one. Kevin's paper plane (`stage/src/sim/paperplane.js`) goes into the
+IT office's lamp on Monday, Egon's ladder is too short for it on Wednesday, and
+on Friday it comes down on the boss's car. A rubber duck
+(`stage/src/sim/duck.js`) sits somewhere else every day and squeaks; found on
+five days, she has three ducklings on Müller's windowsill. The days are the
+career's (`stageKept()` in `engine_stage.js`). `stage/src/render/finds.js` draws
+and finds them, `stage/src/art/finds.js` paints, and `finds.test.mjs` plays all
+of it.
+
+**The evening behind the time card.** A day that ends at half past four or later
+goes on behind its card (`stage/src/sim/evening.js`): everybody goes home, a
+room's light goes out once nobody needs it, Frau Elster looks twice whether hers
+is off, and Egon makes his round with the torch
+(`stage/src/render/evening.js` lights it). Sales stays lit. The camera glides
+along the house (`stageEvening()` in `stage/src/embed.js`), and a button puts the
+card away (`stageEveningOn()` in `engine_stage.js`). The start screen stands at
+the hour of whoever sits before it: whoever has gone home by then has gone, and
+at night only sales is lit. `evening.test.mjs` plays four evenings and the
+hours.
+
+**A cold, and a fly.** One winter week in three somebody comes in with a cold
+(`stage/src/sim/cold.js`): Kevin on Monday, half the floor by Friday, and then
+the boss. Click whoever has it while looking around, and Müller blesses them.
+Frau Elster sticks a line on the floor on Wednesday, Gabi makes tea on Thursday.
+On one summer day in three a fly has got in (`stage/src/sim/fly.js`): she
+goes through the house by the clock, sits on people, and leaves by the IT
+office's window. `stage/src/render/cold.js` and `render/fly.js` draw them,
+`stage/src/art/cold.js` paints, `cold.test.mjs` and `fly.test.mjs` play both.
+
 **The morning and the start screen.** While the boot lines run and the morning
 screen stands there, Müller comes to work (`stage/src/sim/arrival.js`): from
 his car past Gabi to the time clock, and up in the lift. The morning screen

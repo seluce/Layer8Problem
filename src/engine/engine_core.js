@@ -123,7 +123,7 @@ export const core = {
         out.viewed = { ...viewedOf(out) };
         const viewed = viewedOf(c);
 
-        for (const key of ['items', 'achievements', 'seenEvents', 'seenFlags', 'doors', 'pokedFloors', 'observed', 'favoursUsed']) {
+        for (const key of ['items', 'achievements', 'seenEvents', 'seenFlags', 'doors', 'pokedFloors', 'observed', 'favoursUsed', 'wateredDays', 'duckDays']) {
             const list = Array.isArray(out[key]) ? out[key] : (out[key] = []);
             const seen = new Set(list.map(x => JSON.stringify(x)));
             for (const x of (Array.isArray(c[key]) ? c[key] : [])) {

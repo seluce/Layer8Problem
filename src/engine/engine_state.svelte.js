@@ -431,6 +431,11 @@ export function freshArchive() {
         // notebook under the portraits counts them (8.0). See
         // engine_stage.stageObserved() and stage/src/sim/lives.js.
         observed: [],
+        // The career days on which the player watered Hubert, the ficus of the
+        // second floor, and found the rubber duck (after 8.1). See
+        // engine_stage.stageKept(), stage/src/sim/hubert.js and duck.js.
+        wateredDays: [],
+        duckDays: [],
         // What the last day of the day mode left open between him and the
         // colleagues, and the last entry in everybody's file; `at` is when it
         // was written. See engine_favours.keepFavours().
@@ -760,6 +765,8 @@ export const state = $state({
     stageHome: null,
     stageWatching: null,
     stageScene: null,
+    // the day is over and the house plays its evening behind the time card
+    stageEvening: false,
     // whose face beside the displays has its card open (favour_view.js)
     favourTip: null,
     // the morning's mood, drawn while Müller is still on his way (comingMood)

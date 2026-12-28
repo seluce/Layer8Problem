@@ -10,6 +10,10 @@ import { BAYER, G, PANES, R, ROOF_SNOW, box, bx, cityOf, clouds, skyOf, text3 } 
 import { PATIO, netCabinet, patioFrame, patioPane, patioView, addingMachine, alarmPad, antenna, aquarium, ashtray, bench, bin, bookshelf, buckets, cabinet, ceiling, coolingDials, coolingUnit, counterBack, cutWall, kitchenBehind, fireExtinguisher, flipchart, floorStrip, folderShelf, fuseBox, goldFrame, hazard, hoistDoor, hvac, kanban, ladderStatic, snackMachine, layerPlate, liftFrame, logoWall, neon, outerWall, pegboard, pillar, pinboard, plantAt, portrait, poster, rackStatic, railing, roomDoor, screenTV, sheeting, slab, stairDoor, stickyNote, streetLamp, wainscot, wall, wallClock, wcDoor, windowAt, timeClock } from './furniture.js';
 import { paintGala } from './gala.js';
 import { snowLevel } from '../sim/snow.js';
+import { treeLook } from '../sim/season.js';
+import { WEATHER } from '../sim/weather.js';
+import { STORM, STORM_STEPS } from '../sim/storm.js';
+import { paintTrees } from './trees.js';
 
 // The seven floors around the IT floor: what each room looks like, which
 // items stand in it and where its lamps hang. Every floor is painted in the
@@ -192,6 +196,8 @@ export const STOREYS = {
       const rooms = [['canteen', 0, 300, '#e8dcc4'], ['reception', 300, 520, '#e4e0d4'], ['parking', 520, WW, 'open']];
       shell(rooms, { parking: 'concrete' });
       skyWall(520, WW, ph, 44, G.base);
+      // the trees of the year, behind the wall (sim/season.js): the game's only
+      paintTrees(R, treeLook(), ph, { sky: WEATHER.now, dark: STORM.step / STORM_STEPS, snow: snowLevel() });
       floorStrip([fspan(0, 300, 'tile', '#c9c3b2', '#b8b2a1'), fspan(300, 520, 'tile', '#d6d2c8', '#c9c5bb'), fspan(520, WW, 'asphalt', '#5d6168')], 9);
       outerWall(0, -1);
       // on the evening of the gala the canteen is the hall (art/gala.js)

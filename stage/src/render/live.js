@@ -8,6 +8,7 @@ import { CH, DESKS, KBENCH, KTABLE, W, chars, clock, dialTime, env, inbox, motes
 import { WEATHER, WEATHER_DIM } from '../sim/weather.js';
 import { STORM, STORM_DIM, rainHard } from '../sim/storm.js';
 import { snowLevel } from '../sim/snow.js';
+import { seasonKey } from '../sim/season.js';
 import { CAB, cabOpenAt, housePeople } from '../sim/offstage.js';
 import { walkersOn } from '../sim/walkons.js';
 import { GALA } from '../sim/gala.js';
@@ -257,6 +258,9 @@ export function drawDesk(d, t) {
   // his monitor may have been taken away for the day (render/marks.js PIECES)
   const noScreen = d.owner === 'mueller' && hooks.gonePieces?.().has('monitor');
   if (!noScreen) { rect(x + 21, y - 19, 4, 4, '#3b4250'); rect(x + 17, y - 16, 12, 1, '#3b4250'); rect(x + 13, y - 34, 20, 16, INK); screen(d, t); }
+  // the notes and the pad of the day, in the game (render/desk.js), before
+  // whatever stands on the desk
+  hooks.deskOwn?.(d);
   rect(x + 8, y - 16, 9, 1, '#d6dadd');
   // Kevin's telephone is under the pizza box for as long as there is one
   if (!(d.owner === 'kevin' && W.pizza)) deskPhone(x, y, handsetUp(d), phoneLamp(d, t));
@@ -399,6 +403,12 @@ export function drawLive(t) {
   items.push(...(hooks.favourItems?.() ?? []));
   // the last wet soles out of the lift, and a mopped patch (render/tracks.js)
   items.push(...(hooks.trackItems?.('og2') ?? []));
+  // the fan of the summer between the two desks (render/season.js)
+  items.push(...(hooks.fanItems?.('og2', t) ?? []));
+  // the baskets, and what is thrown at the one between the two (render/desk.js)
+  items.push(...(hooks.deskItems?.('og2', t) ?? []));
+  // the paper plane in the lamp, the rubber duck, water on its way (render/finds.js)
+  items.push(...(hooks.findItems?.('og2', t) ?? []));
   // the secret dog looking out from under Müller's desk (render/animals.js)
   items.push(...dogPeekItems(t));
   items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());
@@ -520,7 +530,7 @@ export function render(t) { return framed(picture, t); }
 function picture(t) {
   // the signs on the walls are words, so the language belongs in the key too
   // and the gala, which repaints the ground floor
-  const key = phase(env.time) + env.deco + env.month + lang() + (GALA.on ? 'gala' : '') + (snowLevel() || '') + WEATHER.now + knownKey();
+  const key = phase(env.time) + env.deco + env.month + lang() + (GALA.on ? 'gala' : '') + (snowLevel() || '') + WEATHER.now + seasonKey() + knownKey();
   const sky = key + (hooks.stormKey?.() ?? '');
   if (env.bgKey !== sky) { hooks.stormCut?.(key); drawBackground(env.time); drawHouse(env.time); env.bgKey = sky; }
   const v = view(), b = v.b;
@@ -551,7 +561,7 @@ function picture(t) {
   // a scene that has the lamps out (sim/acts.js actDark): they give no light,
   // whatever else glows there does
   const mid2 = v.y0 + v.vh / 2, gloom = hooks.actDark?.(v.set || floorsIn(v).find(f => mid2 >= worldY(f, 18) && mid2 < worldY(f, 190))) ?? 0;
-  const all = [...lightsNow(t), ...houseLights(v, t), ...(v.set ? setLights(v.set, t) : hooks.stormGlow?.(floorsIn(v)) ?? [])], margin = 160;
+  const all = [...lightsNow(t), ...houseLights(v, t), ...(v.set ? setLights(v.set, t) : [...(hooks.stormGlow?.(floorsIn(v)) ?? []), ...(hooks.eveningGlow?.(floorsIn(v)) ?? [])])], margin = 160;
   const L = gloom ? all.map(l => (l.r >= LAMP_R ? { ...l, cut: l.cut * (1 - gloom), glow: l.glow * (1 - gloom) } : l)) : all;
   lmx.globalCompositeOperation = 'source-over'; lmx.clearRect(0, 0, lm.width, lm.height);
   lmx.fillStyle = `rgba(6,9,24,${1 - (1 - darkNow()) * (1 - gloom)})`;

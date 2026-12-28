@@ -87,8 +87,8 @@ check('the next day forgets the mood of the last', () => {
 
 check('the scenes that name the weather carry it, and no other does', () => {
   const carried = Object.fromEntries(rows.filter(({ r }) => r.weather).map(({ id, r }) => [id, r.weather]));
-  // the one in midsummer has any snow gone, and leaves the sky alone
-  assert.equal(carried.lunch_mettigel, 'warm'); delete carried.lunch_mettigel;
+  // the two in summer have any snow gone, and leave the sky alone
+  for (const id of ['lunch_mettigel', 'cof_advent_july']) { assert.equal(carried[id], 'warm', id); delete carried[id]; }
   const want = Object.fromEntries(Object.entries(SAID).flatMap(([k, ids]) => ids.map(id => [id, k])));
   assert.deepEqual(carried, want);
 });

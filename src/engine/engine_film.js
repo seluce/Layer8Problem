@@ -194,6 +194,7 @@ export const film = {
                 scenes: all.filter(x => x.open.pool !== 'party'),
                 start: {
                     ...today, dayIndex: day, run: `week${s.archive?.stats?.weeksStarted ?? 0}`,
+                    career: { ...today.career, day: today.career.day - of.weekDay + day },
                     answers: before.map(([id, [on, k]]) => ({ id, k, ago: day - on })), seen: before.map(([id]) => id),
                     storyFlags: Object.fromEntries(Object.entries(s.storyFlags ?? {}).filter(([, on]) => on < day)),
                 },
@@ -255,6 +256,8 @@ export const film = {
         this.loadFilmMusic();
         this.filmDue(0);
         this.filmStart = setTimeout(() => {
+            // the film has an ending of its own, the evening behind the card is over
+            this.stageEveningOn?.(false);
             try { stageRun.mod.playFilm(this.filmReel = this.filmReelOf(this.filmOf), info => this.filmTells(info)); }
             catch (err) { console.error('The film did not begin:', err); this.filmTells({ kind: 'end' }); }
         }, FILM_AWAY_MS);

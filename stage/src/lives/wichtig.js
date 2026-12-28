@@ -103,6 +103,13 @@ export default {
     { name: 'golf_markus', at: [654, 674], days: [FRI], place: 'ceoGolf', keeps: true, gathers: true, when: t => t.near('markus', 'ceoGolf', 100) && t.greenFree,
       steps: t => [['stand'], ['at', 796, 145], ['face', 1], ['hands', 'idle', 'putter'], ...t.golf({ sure: true, win: [['hands', 'cheer', 'putter'], ['emote', 'heart'], t.cue('golfWon'), ['wait', 3]] },
         [t.cue('golfOpen'), ...t.waitFor(() => t.cued('golfMarkus'), 8), ['emote', 'money'], ['wait', 1]])] },
+    // in the summer, arms out before his fan without blades (sim/fans.js)
+    { name: 'breeze', at: [684, 738], place: 'ceoSeat', when: t => t.bossFan,
+      steps: t => [['home'], ['stand'], ['face', -1], ['hands', 'reach', null], ['wait', 1], ['hands', 'cheer', null], ['wait', t.spell(3, 4)], ['emote', 'heart'], ['wait', 1.4], ['hands', 'nod', null], ['wait', 1.2], ['home']] },
+    // a quarter past two on a summer's day: Gabi brings a letter, and he does not
+    // notice what sits on his head (sim/fly.js, lives/gabi.js fly)
+    { name: 'fly', at: [848, 872], days: [MON, TUE, FRI], place: 'ceoSeat', keeps: true, when: t => t.flyAt('og5'),
+      steps: t => [['home'], t.cue('flyBoss'), ['hands', 'look', 'phone'], ...t.waitFor(() => t.cued('flyDone'), 18), ['wait', 1.5], ['home']] },
     // Friday afternoon, the gala speech rehearsed on the carpet, to the window
     // (party_start, meet_kennzahlen_1)
     { name: 'speech', at: [880, 912], days: [FRI], place: 'ceoCarpet',

@@ -3,7 +3,7 @@ import { language } from '../i18n/i18n.svelte.js';
 import { DB } from '../data.js';
 import { findEventById } from './recipe.js';
 import { NAME_OF } from './favours.js';
-import { SKY_SOUNDS } from './engine_audio.js';
+import { UNASKED_SOUNDS } from './engine_audio.js';
 
 /**
  * The pixel look: the stage (stage/ in the repository) fills the window and
@@ -83,6 +83,9 @@ const POOL_OF_TYPE = { rep: 'reputation', sidequest: 'sidequests', boss: 'bossfi
 
 // The day mode is one weekday, the one its card names (i18n diff.*.name).
 const DAY_MODE_WEEKDAY = { hard: 1, normal: 3, easy: 5 };
+
+// How many days of the career the archive keeps for the stage (stageKept).
+const KEPT_DAYS = 12;
 
 // The minute by which Müller sits at his desk in the stage's own morning.
 const STAGE_AT_DESK = 500;
@@ -243,6 +246,7 @@ export const stage = {
                 mod.onStageView?.(view => this.stageSeen(view));
                 mod.onStageObserved?.(key => this.stageObserved(key));
                 mod.onStageSound?.(name => this.stageSounded(name));
+                mod.onStageKept?.(what => this.stageKept(what));
                 this.stageWire(canvas);
                 this.stageSync();
             }).catch(err => {
@@ -269,7 +273,10 @@ export const stage = {
         // nothing to play yet: the house behind the start screen
         if (!run.day && !run.front) {
             run.front = true;
-            try { run.mod.frontStage?.(new Date().getMonth() + 1); } catch (err) { console.error('The stage has no house to show:', err); }
+            try {
+                const now = new Date(), late = run.mod.frontStage?.(now.getMonth() + 1, now.getHours() * 60 + now.getMinutes());
+                globalThis.document?.body?.classList?.toggle?.('stage-late', !!late);
+            } catch (err) { console.error('The stage has no house to show:', err); }
         }
         this.stageShow(true);
     },
@@ -318,6 +325,7 @@ export const stage = {
         try {
             mod.gameStage.startDay(this.stageDayOf());
             stageRun.day = true; stageRun.front = false; stageRun.open = null;
+            this.stageEveningOn(false);
             // the things to press say what they are until the day's first
             // action; after that their keys are enough (StageSigns)
             this.state.stageNames = true;
@@ -340,8 +348,10 @@ export const stage = {
             storyFlags: { ...this.state.storyFlags },
             // before the morning screen it is the one that screen will show
             mood: (this.state.morningMoodShown ? this.state.lastMoodId : this.comingMood?.()) ?? null,
-            // anything that tells this run from the last, for the weather
-            run: week.active ? `week${stats.weeksStarted ?? 0}` : `day${stats.daysStarted ?? 0}`,
+            // anything that tells this run from the last, for the weather: the
+            // same before the first decision and after it, or a page loaded
+            // again in the middle of a day found another sky there
+            run: week.active ? `week${stats.weeksStarted ?? 0}` : `day${this.chronicleDayNo()}`,
             seen: [...this.state.usedIDs],
             answers: this.stageAnswers(),
             career: this.stageCareer(),
@@ -377,6 +387,11 @@ export const stage = {
             badges: (archive.achievements ?? []).filter(id => asks.has(id)),
             seen: (archive.seenEvents ?? []).filter(id => asks.has(id)),
             observed: [...(archive.observed ?? [])],
+            // today's number in the career, and the days on which the player
+            // watered the ficus and found the duck
+            day: this.chronicleDayNo(),
+            watered: [...(archive.wateredDays ?? [])],
+            ducks: [...(archive.duckDays ?? [])],
         };
     },
 
@@ -617,7 +632,21 @@ export const stage = {
         stageRun.items.length = 0;
         if (!stageRun.day) return;
         this.state.stageWatching = null;
-        try { stageRun.mod.gameStage.endDay(); } catch (err) { console.error('The stage missed the evening:', err); }
+        let evening = false;
+        try { evening = !!stageRun.mod.gameStage.endDay(); } catch (err) { console.error('The stage missed the evening:', err); }
+        this.stageEveningOn(evening);
+    },
+
+    /**
+     * The house plays its evening behind the time card: one room after another
+     * goes dark, and the camera goes along the house. The bars and signs of
+     * the day step aside for it and the window's ground is lighter
+     * (src/stage.css); EndScreen.svelte offers to put the card away.
+     */
+    stageEveningOn: function(on) {
+        this.state.stageEvening = on;
+        globalThis.document?.body?.classList?.toggle?.('stage-evening', on);
+        this.stageMeasure();
     },
 
     /** The language switched: signs and names follow. */
@@ -639,6 +668,8 @@ export const stage = {
         const size = id => { const el = doc.getElementById(STAGE_COVERS[id]); return { w: el?.offsetWidth ?? 0, h: el?.offsetHeight ?? 0 }; };
         const gap = parseFloat(getComputedStyle(doc.documentElement).fontSize) || 16;
         const edges = { top: 0, right: 0, bottom: 0, left: 0 };
+        // behind the time card nothing of the day's covers it any more
+        if (this.state.stageEvening) { mod.stageEdges(edges); return; }
         const phone = size('phone'), watching = !!this.state.stageWatching;
         const idle = this.state.terminal?.mode === 'idle' && !watching;
         if (!idle || phone.w) edges.top = size('top').h + gap;
@@ -670,12 +701,15 @@ export const stage = {
             const hit = at(e);
             if (!hit) return;
             if (hit.thing) { const sound = stageRun.mod.pokeStageThing(hit.thing); if (sound) { this.playAudio(sound); this.stagePoked(hit.floor); } return; }
-            if (this.state.stageWatching) this.stageWatch(hit.who ? { who: hit.who } : hit);
-            else if (hit.who) stageRun.mod.pokeStage(hit.who);
+            // whoever has a cold sneezes, and Müller says bless you
+            const sneezes = hit.cold ? stageRun.mod.blessStage(hit.cold) : null;
+            if (sneezes) this.playAudio(sneezes);
+            if (this.state.stageWatching) { if (hit.who || !hit.cold) this.stageWatch(hit.who ? { who: hit.who } : hit); }
+            else if (hit.who && !sneezes) stageRun.mod.pokeStage(hit.who);
         });
         canvas.addEventListener('mousemove', (e) => {
             const hit = stageRun.day ? at(e) : null;
-            canvas.style.cursor = hit?.who || (hit && this.state.stageWatching) ? 'pointer' : '';
+            canvas.style.cursor = hit?.who || hit?.cold || (hit && this.state.stageWatching) ? 'pointer' : '';
         });
     },
 
@@ -695,14 +729,15 @@ export const stage = {
 
     /**
      * A sound of the house, by its name. Most answer a click or an item; the
-     * thunder (SKY_SOUNDS) comes by itself, so it waits for nothing and gives
+     * thunder and Hubert's water (UNASKED_SOUNDS) come by themselves, or long
+     * after the click, so such a sound waits for nothing and gives
      * way to everything: whoever is speaking, a window, a mail, the phone, a
      * tab nobody is looking at. Behind the terminal it is only half as loud.
      */
     stageSounded: function(name) {
         const s = this.state;
         if (!s.stageLive) return;
-        if (!SKY_SOUNDS.includes(name)) { this.playAudio(name); return; }
+        if (!UNASKED_SOUNDS.includes(name)) { this.playAudio(name); return; }
         if (globalThis.document?.hidden || s.narrating || s.fmStation === 'onair' || s.isEmailOpen || s.phone?.open || s.modal?.open || this.windowOverTerminal?.()) return;
         this.playAudio(name, s.stageWatching ? 1 : 0.5);
     },
@@ -715,6 +750,22 @@ export const stage = {
         const seen = this.state.archive.observed ??= [];
         if (seen.includes(key)) return false;
         seen.push(key);
+        this.saveSystem();
+        return true;
+    },
+
+    /**
+     * Something the player did for the house today that the days to come know
+     * of: Hubert watered ('watered'), the rubber duck found ('duck'). The
+     * career's, by its day numbers; the last KEPT_DAYS are enough for both
+     * (stage/src/sim/hubert.js and duck.js).
+     */
+    stageKept: function(what) {
+        const key = { watered: 'wateredDays', duck: 'duckDays' }[what], day = this.chronicleDayNo();
+        if (!key) return false;
+        const days = this.state.archive[key] ??= [];
+        if (days.includes(day)) return false;
+        this.state.archive[key] = [...days, day].sort((a, b) => a - b).slice(-KEPT_DAYS);
         this.saveSystem();
         return true;
     },

@@ -56,6 +56,11 @@ export default {
     // comes at 9:28
     { name: 'tea', at: [552, 563], place: 'anteDesk', open: { given: ['cof_ceo_maschine_2a', 2, 'Tee'] },
       steps: t => [['hands', 'idle', 'thermos'], ['go', 'anteDesk', 52], ['face', -1], ['hands', 'push', 'thermos'], ['wait', 1], t.cue('flaskOut'), ['hands', 'idle', null], ['wait', 0.8], ['emote', 'note'], ['wait', t.spell(1, 2)], ['home']] },
+    // Thursday and Friday, when a cold has gone round (sim/cold.js): tea for
+    // whoever comes past, three cups along the counter
+    { name: 'cold_tea', at: [516, 551], days: [THU, FRI], place: 'gabiSeat', keeps: true, when: t => t.teaDue,
+      steps: t => [['go', 'gabiSeat'], ['hands', 'idle', 'thermos'], ['face', 1], ['wait', 1], ['hands', 'push', 'thermos'], ['wait', 1.4], ['hands', 'idle', 'thermos'], ['wait', 0.5], ['hands', 'push', 'thermos'], ['wait', 1.4], t.teaServed,
+        ['hands', 'show', 'tea'], ['wait', 1.6], ['emote', 'heart'], ['wait', 1], ['home'], ['hands', 'call', null]] },
     // 9:45, the daily courier at the counter: a biscuit across it. Only the
     // heavy one on Tuesdays and Thursdays is ducked (duck)
     // (he brings the post she takes up at ten: until then she stays, and the
@@ -88,7 +93,7 @@ export default {
     // Thursday the box K1 she reserved for accounts' birthday round (lives/k1.js):
     // up before two to keep it free, arms crossed, the candles lit on Frau
     // Sonntag's cake, a song, and back down before the heavy parcel comes
-    { name: 'birthday', at: [824, 834], days: [THU], where: 'og2', place: 'board', keeps: true, open: K1_OPEN, when: k1Stands,
+    { name: 'birthday', at: [824, 834], days: [THU], where: 'og2', place: 'board', keeps: true, gathers: true, open: K1_OPEN, when: k1Stands,
       // the candles at two, not before, whenever the cake came
       steps: t => [['go', 'board'], ['at', ...K1_AT.gabi], ['face', -1], ['hands', 'cross', null], ...t.waitFor(() => (t.cued('k1Cake') && t.time >= 839) || t.time >= 842, 18),
         ...t.onlyIf(() => t.cued('k1Cake'), [['hands', 'reach', null], ['wait', 1.4], t.cue('k1Candles'), ['hands', 'idle', null], ['emote', 'note'], ['wait', t.spell(2, 3)], ['emote', 'note'],
@@ -123,6 +128,11 @@ export default {
       steps: t => [['go', 'waiting'], ['face', 1], ['hands', 'reach', 'wateringcan'], ['wait', t.spell(3, 4)], ['hands', 'idle', 'wateringcan'], ['wait', 1], ['emote', 'note'], ['hands', 'idle', null], ['home']] },
     // Friday from three is the lost property's deadline (sq_kopfhoerer_fund):
     // an old umbrella held up, a shake of the head
+    // a quarter past two on a summer's day, a letter for the boss, and the fly sits
+    // on his head (sim/fly.js): she sees it, points, and rather says nothing
+    { name: 'fly', at: [850, 870], days: [MON, TUE, FRI], place: 'ceoCarpet', where: 'og5', keeps: true, gathers: true, when: t => t.cued('flyBoss') && t.flyAt('og5'),
+      steps: t => [['hands', 'idle', 'letter'], ['go', 'ceoCarpet', -34], ['face', 1], t.flyTo('wichtig'), ['hands', 'show', 'letter'], ['wait', 1.4], ['hands', 'look', 'letter'], ...t.waitFor(() => t.flyOn('wichtig'), 5),
+        ...t.onlyIf(() => t.flyOn('wichtig'), [['emote', '!'], ['wait', 1.6], ['hands', 'point', null], ['wait', 0.9], ['hands', 'idle', null], ['emote', '...'], ['wait', 2]]), t.cue('flyDone'), ['home']] },
     { name: 'lost_property', at: [905, 935], days: [4], place: 'receptionDesk', keeps: true,
       steps: t => [['go', 'receptionDesk'], ['face', -1], ['hands', 'reach', null], ['wait', 1.4], ['hands', 'show', 'umbrella'], ['wait', 2], ['face', 1], ['wait', 0.4], ['face', -1], ['wait', 0.4], ['face', 1],
         ['emote', '...'], ['hands', 'reach', 'umbrella'], ['wait', 1], ['hands', 'show', 'umbrella'], ['wait', t.spell(2, 3)], ['emote', '?'], ['hands', 'idle', null], ['home']] },

@@ -117,7 +117,7 @@ export const PLACES = {
   ficusLook: og2(482, 125), ficusSwat: og2(486, 127), ficusPhoto: og2(486, 128), ficusPot: og2(492, 127), plant: og2(494, 125), ficusStrip: og2(508, 127),
   // IT
   itdoor: og2(530, 120), itDoorOut: og2(538, 124), itDoorIn: og2(556, 130), white: og2(560, 118), kevinSeat: og2(600, 130), tickets: og2(610, 118),
-  queue: og2(650, 136), behind: og2(668, 137), muellerSeat: og2(690, 132), iwin: og2(790, 124), fanFront: og2(826, 128), coat: og2(826, 124),
+  queue: og2(650, 136), basket: og2(643, 134), behind: og2(668, 137), muellerSeat: og2(690, 132), iwin: og2(790, 124), fanFront: og2(826, 128), coat: og2(826, 124),
   fanSpot: og2(842, 127), pipe: og2(846, 126), rack: og2(858, 124), plasticPlant: og2(872, 127)
 };
 // The other floors. A seat is where somebody sits with the desk to their

@@ -7,6 +7,7 @@
 
 import { toCircle } from './circle.js';
 import { buildsWithTorben, snowmanRitual } from './snowman.js';
+import { filmsLeap, leapRitual } from './leaves.js';
 
 const MON = 0, THU = 3;
 
@@ -29,6 +30,8 @@ export default {
       steps: t => [...toCircle('torben'), ...t.waitFor(() => t.cued('praiseLena'), 14), ['hands', 'nod', null], ['wait', 2], ['emote', 'heart'], ...t.waitFor(() => t.cued('circleOver'), 14), ['hands', 'clap', null], ['wait', 1.4], ['stand']] },
     // the snowman, after lunch on a day with snow enough (snowman.js)
     snowmanRitual(buildsWithTorben),
+    // and into Egon's heap of leaves, on a day in autumn (leaves.js)
+    leapRitual(filmsLeap),
     // two o'clock, breathing on the beanbag, the hands folded
     { name: 'breathing', at: [838, 858], place: 'torbenBeanbag',
       steps: t => [['go', 'torbenBeanbag'], ['sit', 1], ['hands', 'nod', null], ['wait', t.spell(8, 12)], ['emote', 'zzz'], ['wait', t.spell(4, 6)], ['emote', 'heart'], ['home']] },

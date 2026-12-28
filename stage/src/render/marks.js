@@ -104,6 +104,10 @@ export function thingBlocks(f) {
   for (const m of shownThings()) if (m.a.floor === f && THINGS[m.thing].stands) found.push(...(THING_BLOCKS[standKey(m)] || []));
   // and the snowman, in the game (sim/snow.js)
   if (hooks.snowBlocks) found.push(...hooks.snowBlocks(f));
+  // and Egon's heap of leaves (sim/leaves.js)
+  if (hooks.leafStands) found.push(...hooks.leafStands(f));
+  // and Egon's ladder under the IT office's lamp (sim/paperplane.js)
+  if (hooks.findBlocks) found.push(...hooks.findBlocks(f));
   return found;
 }
 WAYS.things = thingBlocks;
@@ -231,7 +235,7 @@ export function tonerRims(hl, ht) {
   put(hl + 1, ht + 7, 1, 4, '#6cb8e0'); put(hl + 4, ht + 11, 2, 1, '#6cb8e0');
 }
 // a thick knitted scarf round the neck, one end hanging down the front
-function scarfIn(x, U, col, band) {
+export function scarfIn(x, U, col, band) {
   put(x - 5, U - 21, 11, 3, INK); put(x - 4, U - 20, 9, 1, col);
   put(x + 2, U - 18, 4, 7, INK); put(x + 3, U - 18, 2, 5, col);
   for (const sx of [-3, 1]) put(x + sx, U - 20, 1, 1, band);
@@ -451,5 +455,5 @@ export const marks_draw = {
   },
   // what a played scene puts on somebody (sim/acts.js, `wear`) goes over what the day has them in
   // and what an item of the backpack leaves on him for a while (sim/items.js): over the day's, under the scene's
-  deco(c, x, Y, U, hl, ht, t) { const on = c.donned || c.itemWear || c.wear; if (on && WEARS[on]) WEARS[on](hl, ht, x, U, t, c); },
+  deco(c, x, Y, U, hl, ht, t) { const on = c.donned || c.itemWear || c.wear; const worn = !!(on && WEARS[on]); if (worn) WEARS[on](hl, ht, x, U, t, c); hooks.coldFace?.(c, hl, ht, x, U, worn); hooks.leafHair?.(c, hl, ht); },
 };

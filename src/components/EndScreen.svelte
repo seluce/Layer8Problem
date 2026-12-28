@@ -75,6 +75,12 @@
     // The film of the day or the week once more (engine_film.js).
     const hasFilm = $derived(isFinal && game.stageLive && engine.filmReady(modal));
 
+    // The house goes dark behind the card, room by room (engine_stage.js
+    // stageEveningOn): the card can be put away to look at it.
+    const evening = $derived(game.stageLive && game.stageEvening);
+    let looking = $state(false);
+    const away = $derived(evening && looking);
+
     // The page beside the card. In a week it has to say which day it is about.
     // i18n-uses: end.toggle.party, end.toggle.diary, end.toggle.chart, end.toggle.log
     const tabs = $derived([
@@ -91,7 +97,7 @@
 </script>
 
 <!-- Keeps the id: engine.js finds the button of the confirm key through it. -->
-<div id="modal-content" class={['end', game.stageLive ? 'end-px' : 'end-classic', { alone: !tabs.length }]}>
+<div id="modal-content" class={['end', game.stageLive ? 'end-px' : 'end-classic', { alone: !tabs.length, away }]}>
     <section class="card">
         <div class="paper">
             <header>
@@ -148,6 +154,7 @@
     <!-- data-modal-continue is the anchor of the confirm key (engine.js) and of
          the focus: ring and key have to agree. Nothing else in here has it. -->
     <div class="next">
+        {#if evening}<button type="button" class="go" onclick={() => { engine.playAudio('ui'); looking = !looking; }}>{t(away ? 'end.btn.card' : 'end.btn.house')}</button>{/if}
         <button type="button" data-modal-continue onclick={() => isNight ? engine.continueWeekNight() : location.reload()}>
             {isNight ? tf('end.btn.next', { day: nextDay }) : t('end.btn.restart')}
         </button>
@@ -219,14 +226,19 @@
     .ruled { padding-left: 3.75rem; background: linear-gradient(to right, transparent 2.75rem, #eda6a0 2.75rem calc(2.75rem + 2px), transparent calc(2.75rem + 2px)) #fbf7ee; }
     .end .page :global(h3) { flex: none; margin-bottom: 0.5rem; color: #1e3a8a; font: 400 1.75rem/1.15 Kalam, cursive; }
 
-    .next { grid-area: next; display: flex; justify-content: flex-end; }
-    .next button { padding: 0.75rem 1.875rem 0.875rem; background: #a8741a; color: #fff6dd; font-weight: 700; font-size: 1.0625rem; line-height: 1.2; }
-    .next button:is(:hover, :focus-visible) { background: #bd8420; }
-    .end-px .next button { font-size: 1.4375rem; margin: 0 4px 4px; box-shadow: 0 0 0 4px var(--ink), inset 0 5px 0 0 #dba646, inset 0 -5px 0 0 #74490b; }
-    .end-classic .next button { border-radius: 4px; box-shadow: 0 8px 20px rgb(0 0 0 / 0.45); }
+    .next { grid-area: next; display: flex; justify-content: flex-end; align-items: center; gap: 1.25rem; }
+    .next [data-modal-continue] { padding: 0.75rem 1.875rem 0.875rem; background: #a8741a; color: #fff6dd; font-weight: 700; font-size: 1.0625rem; line-height: 1.2; }
+    .next [data-modal-continue]:is(:hover, :focus-visible) { background: #bd8420; }
+    .end-px .next [data-modal-continue] { font-size: 1.4375rem; margin: 0 4px 4px; box-shadow: 0 0 0 4px var(--ink), inset 0 5px 0 0 #dba646, inset 0 -5px 0 0 #74490b; }
+    .end-classic .next [data-modal-continue] { border-radius: 4px; box-shadow: 0 8px 20px rgb(0 0 0 / 0.45); }
+    /* put away: down out of the picture, and the two buttons into its corner */
+    :is(.card, .leaves) { transition: translate 320ms cubic-bezier(0.3, 0, 0.4, 1), visibility 320ms; }
+    .away :is(.card, .leaves) { translate: 0 105vh; visibility: hidden; }
+    .away .next { position: fixed; right: 1.75rem; bottom: 1.5rem; }
+    @media (prefers-reduced-motion: reduce) { :is(.card, .leaves) { transition: none; } }
     :is(.go, .link):focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
     .flag:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
-    .next button:focus-visible { outline: 3px solid #ffd166; outline-offset: 5px; }
+    .next [data-modal-continue]:focus-visible { outline: 3px solid #ffd166; outline-offset: 5px; }
 
     /* a low window: closer lines before anybody has to scroll */
     @media (min-width: 1025px) and (max-height: 820px) {
@@ -240,7 +252,7 @@
         footer { padding-top: 0.5rem; }
         .flags { gap: 0.375rem; padding: 0 0.75rem; }
         .flag { padding: 0 0.6875rem; }
-        .next button, .end-px .next button { padding: 0.5rem 1.5rem 0.625rem; font-size: 1.125rem; }
+        .next [data-modal-continue], .end-px .next [data-modal-continue] { padding: 0.5rem 1.5rem 0.625rem; font-size: 1.125rem; }
     }
 
     /* On a phone the page lies under the card, the window scrolls, and the way

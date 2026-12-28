@@ -12,7 +12,10 @@
 // door, the archive at the end. The IT floor sees him on visits.
 
 import { W } from '../sim/state.js';
+import { sweeps, sweepsAgain } from './leaves.js';
 import { pathY } from '../sim/snow.js';
+import { EMPTIED } from '../sim/desk.js';
+import { LADDER_IT } from '../sim/paperplane.js';
 
 const sip = t => [['hands', 'drink', 'thermos'], ['wait', t.spell(1.8, 2.6)], ['hands', 'idle', 'thermos'], ['wait', t.spell(3, 6)]];
 
@@ -118,6 +121,16 @@ export default {
         ? [['go', 'iwin'], ['at', 772, 126], ['face', 1], ['hands', 'cross', null], ['wait', t.spell(2, 3)], ['emote', '...'], ['wait', 1.4], ['hands', 'idle', null], ['home']]
         : [['go', 'iwin'], ['at', 798, 126], ['face', 1], t.low('kneel'), ['hands', 'tinker', 'key'], ['wait', t.spell(2.5, 3.5)], ['hands', 'show', 'mug'], ['wait', 2.4],
           ['hands', 'tinker', 'key'], ['wait', 1.2], t.rise, ['hands', 'reach', null], ['wait', 1.2], ['hands', 'idle', null], ['emote', '...'], ['wait', 1.2], ['home']]) },
+    // the IT office's basket in the afternoon (sim/desk.js): into the bag with
+    // it, and what lies beside it as well. At odds with Müller he has a look,
+    // and it stays as it is ('Dein Eimer stand 2cm zu weit links',
+    // rep_egon_simple_bad_2a)
+    { name: 'basket', at: [EMPTIED.from, EMPTIED.to], where: 'og2', place: 'basket', when: t => t.toEmpty,
+      steps: t => (t.binStrike
+        ? [['go', 'basket'], ['face', 1], ['hands', 'look', null], ['wait', 1.6], ['hands', 'cross', null], ['wait', t.spell(1.6, 2.4)], ['emote', '...'], ['wait', 1.4], ['hands', 'idle', null], ['home']]
+        : [['hands', 'idle', 'binbag'], ['go', 'basket'], ['face', 1], ['wait', 0.6],
+          ...t.onlyIf(() => t.missed > 0, [['emote', '...'], ['wait', 0.8], t.low('crouch'), ['wait', 1], t.sweptUp, ['wait', 0.4], t.rise, ['wait', 0.3]]),
+          ['hands', 'push', 'binbag'], ['wait', 1], t.emptied, ['wait', 0.6], ['hands', 'idle', 'binbag'], ['wait', 0.4], ['home']]) },
     // Thursday morning the archive's waste paper goes out of the front door
     // for the collection, with a puff, short of the cars
     { name: 'waste_paper', at: [500, 560], days: [3], place: 'archiveShelves',
@@ -137,6 +150,10 @@ export default {
     // a path to where the cars stand before the others come. What the blade
     // has passed is clear (sim/snowprints.js)
     { name: 'snow', at: [450, 600], again: 40, place: 'entrance', when: t => t.toShovel, steps: t => shovel(t) },
+    // October and November (sim/leaves.js): what lies in front of the cars is
+    // swept into a heap in the morning, and in the afternoon once more
+    { name: 'leaves', at: [500, 690], again: 40, place: 'entrance', when: t => t.toSweep, steps: t => sweeps(t) },
+    { name: 'leaves_again', at: [850, 925], again: 600, place: 'entrance', when: t => t.toSweepAgain, steps: t => sweepsAgain(t) },
     // the mast was hit and the lights went (sim/storm.js): he knew it would,
     // and goes to see which fuse it was
     { name: 'outage', again: 600, place: 'fuseBox', when: t => t.outage,
@@ -200,6 +217,11 @@ export default {
     // the IT floor's rack, the same distrust as his own
     { name: 'it_rack', w: 0.7, place: 'pipe',
       steps: t => [['go', 'pipe'], ['face', 1], ['hands', 'inspect', null], ['wait', t.spell(4, 6)], ['emote', '...'], ['wait', 1.4], ['home']] },
+    // the plant beside the server rack: it is plastic, he waters it. Hubert,
+    // who is not, he passes with the can in hand (sim/hubert.js)
+    { name: 'plastic', w: 1.6, place: 'plasticPlant',
+      steps: t => [['hands', 'idle', 'wateringcan'], ...(t.hubertDry ? [['go', 'ficusPot'], ['face', 1], ['hands', 'look', 'wateringcan'], ['wait', 2.4], ['emote', '...'], ['wait', 1.4], ['hands', 'idle', 'wateringcan']] : []),
+        ['go', 'plasticPlant'], ['face', 1], ['hands', 'inspect', 'wateringcan'], ['wait', t.spell(3, 5)], ['hands', 'nod', 'wateringcan'], ['emote', 'note'], ['wait', 1.4], ['home']] },
     // 'Montags grüßt er' (meet_beamer_1): in at the IT door, a nod, out
     { name: 'greet', w: 2, at: [480, 720], days: [0], place: 'itDoorIn', open: { tier: 'known' },
       steps: () => [['go', 'itDoorIn'], ['face', 1], ['hands', 'nod', null], ['wait', 1.4], ['hands', 'idle', null], ['wait', 0.8], ['home']] },
@@ -241,14 +263,18 @@ function smoke(t) {
 export const LEAN = { x: 393, y: 121, top: 92 };
 const toLamp = [['stairsOut'], ['go', 'ladder'], ['face', 1]];
 const back = [['pose', 'idle', null], ['go', 'stairs'], ['stairsIn']];
+const forThePlane = t => [['go', [LADDER_IT.x, LADDER_IT.y + 1]], ['face', -1], t.ladderInIT(true), ['pose', 'push', null], ['wait', 0.8],
+  ['note', 'routine.egon.lamp_plane', 2], ['lift', LADDER_IT.up], t.bubble('kevin', '!'), ['pose', 'reach'], ['wait', 1.8], ['pose', 'idle'], ['wait', 0.6], ['pose', 'reach'], ['wait', 1.8],
+  ['pose', 'idle'], ['emote', '...', 1.6], ['wait', 1.4], ['lift', 0], t.ladderInIT(false), ['prop', 'ladder']];
 export const LAMP_WEEK = {
   egon: { at: 610, name: 'lamp', days: [
     // Monday: it flickers, and he looks up
     () => [...toLamp, ['pose', 'look'], ['note', 'routine.egon.lamp_look', 2], ['wait', 3], ['emote', '?', 1.5], ['wait', 2], ...back],
     // Tuesday: into the book with it
     () => [...toLamp, ['pose', 'look', 'clipboard'], ['wait', 1.6], ['pose', 'write', 'clipboard'], ['note', 'routine.egon.lamp_note', 2], ['wait', 3.5], ['emote', '...', 1.2], ['wait', 1], ...back],
-    // Wednesday: the ladder, for tomorrow
-    t => [['stairsOut'], ['prop', 'ladder'], ['go', [LEAN.x + 12, LEAN.y + 4]], ['face', -1], ['pose', 'push', 'ladder'], ['wait', 1], t.cue('ladderLeans'), ['prop', null],
+    // Wednesday: the ladder, for tomorrow. Up here with it anyway, he tries for
+    // Kevin's paper plane in the IT office's lamp first (sim/paperplane.js)
+    t => [['stairsOut'], ['prop', 'ladder'], ...(t.planeUp ? forThePlane(t) : []), ['go', [LEAN.x + 12, LEAN.y + 4]], ['face', -1], ['pose', 'push', 'ladder'], ['wait', 1], t.cue('ladderLeans'), ['prop', null],
       ['note', 'routine.egon.lamp_ladder', 2], ['pose', 'idle'], ['wait', 1.5], ['emote', 'note', 1.2], ...back],
     // Thursday: up the ladder that has waited since yesterday, and it stays fixed
     t => [['stairsOut'], ['go', [LEAN.x + 12, LEAN.y + 4]], ['face', -1], ['pose', 'push'], ['wait', 0.8], t.uncue('ladderLeans'), ['do', () => { W.ladder = true; }],

@@ -8,6 +8,7 @@ import { BAYER, FONT, G, R, ROOF_SNOW, WIDE, box, bx, cityOf, clouds, drawWindow
 import { EYE_LINE, town } from './town.js';
 import { CUPS, LIVED, freshCoffee, lunchHot, steamOff } from './lived.js';
 import { snowLevel } from '../sim/snow.js';
+import { treeLook } from '../sim/season.js';
 import { hooks } from '../core/hooks.js';
 
 // Painters for the floors beyond the IT floor, in its style and its numbers:
@@ -515,6 +516,8 @@ export const ITEM_DRAW = {
     lrect(dir > 0 ? x + 66 : x + 1, y - 13, 3, 3, '#f6e27a'); lrect(dir > 0 ? x + 1 : x + 66, y - 13, 3, 3, '#d94141');
     // whatever has snowed on it goes where it goes (render/snow.js)
     hooks.snowCar?.(x, y, body, dir);
+    // and so does the paper plane that came down on the boss's (render/finds.js)
+    hooks.planeOnCar?.(x, y, body);
   },
   beanbag(it) { const { x, y } = it; lrect(x, y - 9, 20, 9, INK); lrect(x + 1, y - 8, 18, 8, it.col || '#e0567a'); lrect(x + 4, y - 11, 12, 3, INK); lrect(x + 5, y - 10, 10, 2, it.col || '#e0567a'); },
   copier(it) {
@@ -580,7 +583,7 @@ export function patioView(paint, ph, a = PATIO.x, b = PATIO.x + PATIO.w) {
   }
   clouds(clip, x, x + w, top + 1, top + 14, ph, 13);
   // the same houses as in the window beside it, down to the courtyard's wall
-  town(clip, { x, y: top, w, h, line: 66 + EYE_LINE, foot: ground - 3 }, { floor: 'eg', x: x + w / 2 }, { ph, city: cityOf(ph), sky, snow: snowLevel() && ROOF_SNOW[ph] });
+  town(clip, { x, y: top, w, h, line: 66 + EYE_LINE, foot: ground - 3 }, { floor: 'eg', x: x + w / 2 }, { ph, city: cityOf(ph), sky, snow: snowLevel() && ROOF_SNOW[ph], trees: treeLook() });
   clip(x, ground - 3, w, 3, '#8a8478'); clip(x, ground, w, bottom - ground, '#a49d90');
   for (let px = x + 3; px < x + w; px += 7) clip(px, ground + 2, 1, bottom - ground - 2, '#8f897d');
   clip(x + 4, ground - 12, 1, 12, '#5c6474'); clip(x + 2, ground - 13, 5, 2, '#5c6474');

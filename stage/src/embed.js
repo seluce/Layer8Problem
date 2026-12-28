@@ -12,7 +12,7 @@ import { callUp, mayComeUp, noCall, resetEveryday, stepEveryday, upForNothing } 
 import { endGoings, endGoingsOn, goingPeople, goingSeed, resetGoings, stepGoings, tickGoings } from './sim/goings.js';
 import { endNoticing, heardOnAir, noticeSeed, resetNoticing, tickNoticing } from './sim/noticing.js';
 import { berth, endBars, pileCups, resetBars } from './sim/bars.js';
-import { LIFE, bookOfLife, cupOf, doingOf, endLives, guestRound, lifeAppointment, lifeAtCounter, lifeDaytime, lifeDeed, lifeRefuses, keptAt, lifeHolds, lifeKeeps, lifeSeed, lifeSkipsLunch, lifeVisits, lifeMorning, lifeRoutine, observe, petWants, resetLives, routineHeld, tickLives, tripOf } from './sim/lives.js';
+import { LIFE, bookOfLife, cupOf, doingOf, endLives, fromTheChair, whereTheyAre, guestRound, lifeAppointment, lifeAtCounter, lifeDaytime, lifeDeed, lifeRefuses, keptAt, lifeHolds, lifeKeeps, lifeSeed, lifeSkipsLunch, lifeTools, lifeVisits, lifeMorning, lifeRoutine, observe, petWants, resetLives, routineHeld, tickLives, tripOf } from './sim/lives.js';
 import { MET, asks, hear, setCareer } from './sim/unlock.js';
 import { LIVES } from './lives/index.js';
 import { GUEST_LIVES } from './lives/guests.js';
@@ -27,13 +27,28 @@ import { dogHides, endShelter, resetShelter, startled, tickShelter } from './sim
 import { mastItems, stormCut, stormDark, stormGlow, stormKey, stormLampsOut, stormLight, stormSky } from './render/storm.js';
 import { SNOW, beginSnow, snowBlocks, snowFalls, stepSnow } from './sim/snow.js';
 import { layEarly, stepPrints } from './sim/snowprints.js';
+import { beginLeaves, catInLeaves, stepLeaves, tickLeaves } from './sim/leaves.js';
+import { stepFans } from './sim/fans.js';
+import { deskStill, stepDesk, tickDesk } from './sim/desk.js';
+import { deskItems, deskOwn } from './render/desk.js';
+import { beginHubert, hubertStill, stepHubert, tickHubert } from './sim/hubert.js';
+import { PLANE, beginPlane, planeStill, stepPlane, tickPlane } from './sim/paperplane.js';
+import { beginDuck } from './sim/duck.js';
+import { EVENING, EVENING_FROM, beginEvening, eveningDaytime, eveningHolds, eveningLamp, eveningLater, resetEvening, stepEvening, torchOf } from './sim/evening.js';
+import { eveningGlow } from './render/evening.js';
+import { findBlocks, findItems, hubert, planeOnCar } from './render/finds.js';
+import { blessCold, coldStill, isSick, sickNow, tickCold } from './sim/cold.js';
+import { coldFace, coldItems } from './render/cold.js';
+import { FLY, flySeen, flyStill, tickFly } from './sim/fly.js';
+import { flyItems } from './render/fly.js';
+import { fanItems, leafGround, leafHair, leafItems, leafStands } from './render/season.js';
 import { manShown, snowAtIT, snowCap, snowCar, snowGround, snowItems, snowOpen, snowRide } from './render/snow.js';
 import { DAY } from './week/calendar.js';
 import { KNOWN, hangNotes, knownFrom, learn } from './sim/known.js';
 import { SCENE } from './sim/scene.js';
 import { GALA } from './sim/gala.js';
 import { DETAIL, DETAILS, PACE, framed } from './core/frame.js';
-import { applyPhase, stepFrame } from './sim/loop.js';
+import { applyPhase, passSchedule, stepFrame } from './sim/loop.js';
 import { advance, endDay, event, idle, keepValues, mail, radio, startDay, values } from './stage.js';
 import { attach, cam, camT, cut, fade, frame, out, render, resize, setCam, toOut, view } from './render/live.js';
 import { DRUNK, hiccup, staggerX, swayPicture } from './render/drunk.js';
@@ -103,13 +118,14 @@ const landed = f => (...args) => { stageLand(); return f(...args); };
 // The tree by the lift and the garland are December's, and the IT office's
 // calendar shows the month. After startDay, which puts the world back as a
 // fresh page has it; without a month it stays what the recorded days have.
-// Whether it snows hangs on the month as well (sim/snow.js), and how likely a
-// rainy day brings a thunderstorm (sim/storm.js).
-function setMonth(month) { if (month) { env.month = month; env.deco = month === 12; } setSun(month); Object.assign(WEATHER, { month: month ?? null, winter: isWinter(month) }); beginWeather(); beginSnow(); beginStorm(); applyPhase(); }
+// Whether it snows hangs on the month as well (sim/snow.js), how likely a
+// rainy day brings a thunderstorm (sim/storm.js), and what the trees wear and
+// let fall (sim/season.js, sim/leaves.js).
+function setMonth(month) { if (month) { env.month = month; env.deco = month === 12; } setSun(month); Object.assign(WEATHER, { month: month ?? null, winter: isWinter(month) }); beginWeather(); beginSnow(); beginStorm(); beginLeaves(); applyPhase(); }
 export const gameStage = {
   // a day begun in the middle of a scene (a restart) has not closed it: left
   // standing, looking around led back to yesterday's picture
-  startDay: landed((...a) => { DRUNK.v = 0; stageItemShot = false; director.staged = false; if (!FILM.on) resetFilm(); endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); hangNotes(dt); stepFavours(); stepStorm(); stepSnow(); stepTracks(); stepPrints(); }; resetArrival(); resetShelter(); resetTracks(); resetPokes(); resetMoves(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); setMonth(a[0]?.month); planComing(DAY, a[0]?.mood ?? null); layEarly(); const seed = resetEveryday(); resetItems(itemSeed(seed)); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetLasting(); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: lifeDaytime, lifeRefuses, cupOf, guestRound, petWants: () => petWants() ?? dogHides(), routineFor: lifeRoutine, routineHeld: c => routineHeld(c) || golfsAlong(c), nextSummons, callUp, mayComeUp, skipsLunch: lifeSkipsLunch, atCounter: lifeAtCounter, noCall, upForNothing, keptAt, lifeHolds, lifeKeeps, appointment: lifeAppointment, tripOf, outOfOrder: true }); lifeMorning(); stageWatching = null; stageGoHome(); }),
+  startDay: landed((...a) => { DRUNK.v = 0; resetEvening(); stageItemShot = false; director.staged = false; if (!FILM.on) resetFilm(); endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); hangNotes(dt); stepFavours(); stepStorm(); stepSnow(); stepLeaves(); stepFans(); stepDesk(); stepHubert(); stepPlane(); stepTracks(); stepPrints(); stepEvening(dt); }; resetArrival(); resetShelter(); resetTracks(); resetPokes(); resetMoves(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); setMonth(a[0]?.month); beginHubert(a[0]?.career); beginPlane(); beginDuck(a[0]?.career); planComing(DAY, a[0]?.mood ?? null); layEarly(); const seed = resetEveryday(); resetItems(itemSeed(seed)); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetLasting(); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: id => eveningDaytime(id) ?? lifeDaytime(id), lifeRefuses, cupOf, guestRound, petWants: () => petWants() ?? dogHides(), routineFor: lifeRoutine, routineHeld: c => routineHeld(c) || golfsAlong(c) || eveningHolds(c.id), nextSummons, callUp, mayComeUp, skipsLunch: lifeSkipsLunch, atCounter: lifeAtCounter, noCall: (id, at) => noCall(id, at) || (at > 1000 && eveningHolds(id)), upForNothing, keptAt, lifeHolds, lifeKeeps, appointment: lifeAppointment, tripOf, outOfOrder: true }); lifeMorning(); stageWatching = null; stageGoHome(); }),
   event: landed((step, id, info = {}) => {
     // Egon hands over what the answer asks for first; whoever goes on sooner still gave it
     if (step === 'open' || step === 'close') finishHanding(); else if (handing(() => gameStage.event(step, id, info))) return;
@@ -131,7 +147,7 @@ export const gameStage = {
   help: landed((who, { item, ...how } = {}) => helpAct(who, { ...how, prop: ITEM_PROP[item] })),
   // and one who does not like it
   cross: landed(id => crossAct(id)),
-  endDay: landed(() => { finishHanding(); hangNotes(); stageWatching = null; director.home = null; director.hold = 0; resetItems(); stageItemShot = false; resetPokes(); endGoings(); endNoticing(); endLives(); endBars(); endDay(); }),
+  endDay: landed(() => { finishHanding(); hangNotes(); stageWatching = null; director.home = null; director.hold = 0; resetItems(); stageItemShot = false; resetPokes(); endGoings(); endNoticing(); endLives(); endBars(); endDay(); return stageEvening(); }),
   values: v => { if (!FILM.on) stageTold = v ?? {}; if (Number.isFinite(v?.time)) DIAL.minute = v.time; if (Array.isArray(v?.items)) ITEMS.carry = new Set(v.items); values(v); },
   // an item of the backpack used: Müller uses it in the picture (sim/items.js)
   item: id => useItem(id),
@@ -156,10 +172,10 @@ export function mountStage(canvas) {
   throughTheGate();
   KNOWN.all = false;
   dressActs();
-  Object.assign(hooks, { stormCut, stormDark, stormGlow, stormKey, stormLampsOut, stormLight, stormSky, mastItems,
+  Object.assign(hooks, { eveningLamp, eveningGlow, stormCut, stormDark, stormGlow, stormKey, stormLampsOut, stormLight, stormSky, mastItems,
     // a scene's text is the newer one: its clock runs
     clockLost: () => !SCENE.id && clockLost() });
-  Object.assign(hooks, { actItems, actLights, actCast, actDark, actExtras, actPlays, actReplaces, actScripted, actSeats, actThings, goingItems, trackItems, golfItems, golfCarOut, filmPicture, filmStill, comingItems, carNotThere, snowGround, snowItems, snowOpen, snowAtIT, snowCar, snowRide, snowCap, snowBlocks: f => (manShown() ? snowBlocks(f) : []), favourItems, lasting, bossOut, chairTaken, pokeItems, pokeLights, itemItems, itemCam: stageItemCam, itemSound: name => stageSounder?.(name), drunkX: staggerX, drunkChar: hiccup, drunkPicture: (ox, o, t) => stageCalm?.matches || swayPicture(ox, o, t), sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain(), sceneHome: () => director.on && director.at && { floor: SCENE.floor ?? 'og2', x: director.at[0], z: director.at[2] } });
+  Object.assign(hooks, { actItems, actLights, actCast, actDark, actExtras, actPlays, actReplaces, actScripted, actSeats, actThings, goingItems, trackItems, golfItems, golfCarOut, filmPicture, filmStill, comingItems, carNotThere, snowGround, snowItems, snowOpen, snowAtIT, snowCar, snowRide, snowCap, snowBlocks: f => (manShown() ? snowBlocks(f) : []), leafGround, leafItems, leafHair, leafStands, catInLeaves, fanItems, deskItems, deskOwn, findItems: (f, t) => [...findItems(f, t), ...coldItems(f, t), ...flyItems(f, t)], coldFace, findBlocks, hubert, planeOnCar, kept: what => stageKeeper?.(what), favourItems, lasting, bossOut, chairTaken, pokeItems, pokeLights, itemItems, itemCam: stageItemCam, itemSound: name => stageSounder?.(name), drunkX: staggerX, drunkChar: hiccup, drunkPicture: (ox, o, t) => stageCalm?.matches || swayPicture(ox, o, t), sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain(), sceneHome: () => director.on && director.at && { floor: SCENE.floor ?? 'og2', x: director.at[0], z: director.at[2] } });
   frame.on = true;
   attach(canvas);
   stageCanvas = canvas;
@@ -211,6 +227,7 @@ function stageFrameOf(now) {
   if (stageWatching) stageWatchStep(dt);
   else if (stageComing !== null) stageRideIn(dt);
   else if (stageFront !== null) stageFrontStep(dt);
+  else if (stageNight) stageEveningStep(dt);
   filmStep();
   // the film's slow motion, and its stills
   const own = dt * filmPace();
@@ -218,6 +235,9 @@ function stageFrameOf(now) {
   if (own && !stageLeap) { tickGoings(own); tickNoticing(own); tickLives(own); pileCups(); }
   filmHides();
   stageStorm(dt);
+  stageLeaves(dt);
+  stageDesk(own);
+  stageFinds(own);
   tickItems(dt, stageItemFree());
   if (stageWatching) stageObserve();
   keepValues();
@@ -240,7 +260,7 @@ function stageFrameOf(now) {
 function stageTravels() {
   if (stormMoves()) return true;
   const v = view(), floors = v.set ? [v.set] : floorsIn(v), before = stageStood;
-  if (filmRuns() || fade.v > 0 || fade.dir || stageLeap || ACT.shake || DRUNK.v > 0 || ITEMS.now || W.plane || parts.some(p => p.kind === 'spark') || floors.includes('roof')) return true;
+  if (filmRuns() || fade.v > 0 || fade.dir || stageLeap || ACT.shake || DRUNK.v > 0 || ITEMS.now || W.plane || PLANE.fly || (FLY.mode === 'air' && !v.set && floors.some(flySeen)) || parts.some(p => p.kind === 'spark') || floors.includes('roof')) return true;
   if (floors.includes('eg') && roomAt('eg', Math.min(WW - 1, v.x0 + v.vw)) === 'parking') return true;
   if ((WEATHER.now === 'rain' || snowFalls()) && !v.set && (v.x0 < 0 || v.x0 + v.vw > WW)) return true;
   let n = 0, i = 1;
@@ -272,6 +292,23 @@ function stageStorm(dt) {
   const flash = tickStorm(dt, { free: stageItemFree() && !ITEMS.now && W.radio <= 0 && W.power <= 0 && !peopleOn('roof').length, scene: !!SCENE.id || director.staged, calm: !!stageCalm?.matches, say: name => stageSounder?.(name) });
   if (flash) startled(flash);
   tickShelter();
+}
+/** What becomes of Egon's heap of leaves, for whoever is looking (sim/leaves.js). */
+function stageLeaves(dt) { if (!stageLeap && !FILM.on && stageFront === null) tickLeaves(dt, !!SCENE.id || director.staged); }
+/** The notes on Müller's monitor and what is thrown at the basket (sim/desk.js). */
+function stageDesk(dt) {
+  if (FILM.on) deskStill();
+  else if (!stageLeap && stageFront === null && stageComing === null) tickDesk(dt, { scene: !!SCENE.id || director.staged, act: fromTheChair });
+}
+/** Hubert and Kevin's paper plane (sim/hubert.js, sim/paperplane.js). */
+function stageFinds(dt) {
+  if (FILM.on) { hubertStill(); planeStill(); coldStill(); flyStill(); return; }
+  if (stageLeap || stageFront !== null || stageComing !== null) return;
+  tickHubert(dt, { people: peopleOn('og2'), fetch: lifeTools.muellerHears, say: name => stageSounder?.(name) });
+  const scene = !!SCENE.id || director.staged;
+  tickPlane(dt, scene);
+  tickCold(dt, { scene, on: peopleOn });
+  tickFly(dt, { scene, act: whereTheyAre });
 }
 const stormOver = () => { endFlash(); endShelter(); };
 
@@ -318,7 +355,7 @@ function stageLand() {
   if (l.minutes > 0) jumpStage(l.minutes);
 }
 function stageGoHome() {
-  stageComing = stageFront = null;
+  stageComing = stageFront = stageNight = null;
   Object.assign(director, { home: STAGE_HOME, follow: null });
   setCam(STAGE_HOME.x, STAGE_HOME.y, STAGE_HOME.z, 2.5, true);
 }
@@ -360,23 +397,66 @@ export function playFilm(reel, tell) {
   beginFilm(reel, tell);
 }
 
+// ---------- the evening ----------
+// Behind the time card: one room after another goes dark (sim/evening.js) while
+// the camera goes slowly up and down the house, and with Egon and his torch
+// once he is on his round. A day lost at eleven has the camera and no evening.
+let stageNight = null;                // { at: seconds into the glide, y }, once the day is over
+const NIGHT = { z: 0.36, top: 'og5', foot: 'eg', secs: 110, pan: 90 };
+function stageEvening() {
+  if (GALA.on || FILM.on) return false;
+  beginEvening();
+  stageNight = { at: null, y: cam.y };
+  Object.assign(director, { home: NIGHT, follow: null });
+  return true;
+}
+function stageEveningStep(dt) {
+  const low = worldY(NIGHT.foot, 70), high = worldY(NIGHT.top, 110), n = stageNight, egon = torchOf();
+  if (egon) { n.at = null; const d = Math.max(high, Math.min(low, worldY(egon.floor, 96))) - n.y; n.y += Math.sign(d) * Math.min(NIGHT.pan * dt, Math.abs(d) * (1 - Math.exp(-0.9 * dt))); }
+  else {
+    // on from where it is: up the first half of the round, down the second
+    n.at ??= Math.acos(1 - 2 * Math.max(0, Math.min(1, (low - n.y) / (low - high)))) / (Math.PI * 2) * NIGHT.secs;
+    n.at += dt;
+    n.y = low + (high - low) * (1 - Math.cos(n.at / NIGHT.secs * Math.PI * 2)) / 2;
+  }
+  setCam(WW / 2, n.y, NIGHT.z, 0.9);
+}
+
 // ---------- before the day ----------
-// Behind the start screen: the house on a bright morning, whoever is in
-// already at what they do, and the camera going slowly up and down it. No day
+// Behind the start screen: the house at the hour of whoever sits before it,
+// everybody at what they do by then, and the camera going slowly up and down
+// it. In the evening it is dark, and only sales still has its light on. No day
 // of the game's - the next gameStage.startDay() begins that. The month is the
 // real one: the tree stands there in December alone, and in winter snow lies.
+// frontStage() says whether it is the evening or the night.
 let stageFront = null;                // seconds since, while the start screen stands there
-const FRONT = { time: 545, z: 0.36, top: 'og5', foot: 'eg', secs: 90 };
-export function frontStage(month) {
+let stageFrontAt = 0;                 // and the minute it began at
+// `time`: a bright morning, for whoever does not say what time it is, and the
+// minutes between which the house is played: after ten everybody is in, and
+// the clock is only put on
+const FRONT = { time: 545, z: 0.36, top: 'og5', foot: 'eg', secs: 90, from: 450, till: 600 };
+export function frontStage(month, minute = null) {
   gameStage.startDay({ dayIndex: 3, mood: 'mood_lazy_6', month });
   if (WEATHER.winter) { SNOW.kind = 'lies'; stepSnow(); layEarly(); }
   DIAL.minute = null;                // no game, no minute of it
-  jumpStage(FRONT.time - env.time);
-  stageFront = 0;
+  const now = minute ?? FRONT.time, night = now < FRONT.from;
+  if (!night) jumpStage(Math.min(now, FRONT.till) - env.time);
+  if (night || now > FRONT.till) stageHour(now, night);
+  stageFront = 0; stageFrontAt = env.time;
   setCam(WW / 2, worldY(FRONT.foot, 70), FRONT.z, 2.5, true);
+  return EVENING.on;
+}
+/** The clock put on to a minute: nobody plays the hours in between. */
+function stageHour(now, night) {
+  env.time = env.target = now; env.lateUntil = 1440;
+  passSchedule();
+  applyPhase();
+  if (night || now >= EVENING_FROM) eveningLater();
 }
 function stageFrontStep(dt) {
   stageFront += dt;
+  // a minute of theirs is a minute of the house
+  env.ff = 1; env.target = Math.max(env.target, stageFrontAt + Math.floor(stageFront / 60));
   const up = (1 - Math.cos(stageFront / FRONT.secs * Math.PI * 2)) / 2, low = worldY(FRONT.foot, 70);
   setCam(WW / 2, low + (worldY(FRONT.top, 110) - low) * up, FRONT.z, 2.5);
 }
@@ -405,7 +485,7 @@ function stageSeat() {
  *  may name the weather: his card can go in. */
 export function stageClockIn(minute, mood = null) {
   clockIn(minute);
-  if (mood && WEATHER.mood !== mood) { WEATHER.mood = mood; beginWeather(); beginSnow(); beginStorm(); }
+  if (mood && WEATHER.mood !== mood) { WEATHER.mood = mood; beginWeather(); beginSnow(); beginStorm(); beginLeaves(); }
 }
 /** Whether he is still on his way: going on then passes the rest in the dark. */
 export const stageArriving = () => ARRIVAL.on;
@@ -584,6 +664,10 @@ function stageObserve() {
     if (observe(key)) stageObserver?.(key);
   }
 }
+let stageKeeper = null;
+/** Calls `f(what)` when the player has done something for the house the days
+ *  to come know of: 'watered' the ficus, found the 'duck'. */
+export function onStageKept(f) { stageKeeper = f; }
 /** Everything one person does of their own, for the game's notebook:
  *  `{ key, kind }`, the key a line of the stage's words. */
 export const stageLifeBook = who => bookOfLife(who);
@@ -611,12 +695,18 @@ export function stageHit(x, y) {
     const top = worldY(floor, at.p.y) - (id === 'dog' ? 18 : 38), low = worldY(floor, at.p.y) + 3;
     return [id, wy >= top && wy <= low ? Math.abs(wx - at.p.x) : 99];
   }).filter(([, d]) => d < air).sort((a, b) => a[1] - b[1])[0];
-  if (near) return { who: near[0] };
+  // somebody with a cold hears bless you for it, whether they can be followed or not
+  const cold = sickNow().length ? peopleOn(floor).find(p => isSick(p.id) && Math.abs(wx - p.x) < air && wy >= worldY(floor, p.y) - 38 && wy <= worldY(floor, p.y) + 3)?.id : null;
+  if (near) return { who: near[0], ...(cold === near[0] ? { cold } : {}) };
+  if (cold) return { cold, floor, room: roomAt(floor, wx) };
   if (wx < 0 || wx > WW) return null;
   const thing = stageWatching ? thingAt(floor, wx, wy - worldY(floor, 0)) : null;
   if (thing) return { thing: thing.id, floor, room: roomAt(floor, wx) };
   return { floor, room: roomAt(floor, wx) };
 }
+/** Somebody with a cold is clicked on: they sneeze, and Müller says it
+ *  (sim/cold.js). The sound the game plays, or null. */
+export const blessStage = id => (blessCold(id, peopleOn) ? 'sneeze' : null);
 /** Somebody is poked: a bubble, and a start. */
 export function pokeStage(id) {
   const at = stageFind(id);

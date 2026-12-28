@@ -29,6 +29,11 @@ export function schedule() {
   lurkSchedule();
 }
 
+/** The clock was put on, not played (src/embed.js stageHour): what was due
+ *  meanwhile has been, the last line of a day as well, which schedule() makes
+ *  up for however late it is. */
+export function passSchedule() { for (const s of SCHED) while (s.i < s.list.length && s.list[s.i][0] <= env.time) s.i++; }
+
 // ---------- stepping ----------
 export function stepChar(c, dt) {
   if (c.path.length) {
@@ -104,7 +109,7 @@ export function update(dt) {
   if (W.plane) { const p = W.plane; p.t += dt; p.x += p.vx * dt; p.y += (p.vy + p.t * 6) * dt; if (p.y > 128 || p.t > 6) { W.plane = null; } }
   // lights follow people once the day is over
   if (env.time > 1060 && Math.floor(clock * 2) !== Math.floor((clock - dt) * 2)) {
-    for (const r of ['kitchen', 'corridor', 'it']) if (W.lights[r] && !PEOPLE.some(p => p.visible && !p.off && ROOM(p.x) === r)) { if (env.time > 1080) W.lights[r] = false; }
+    for (const r of ['kitchen', 'corridor', 'it']) if (W.lights[r] && !PEOPLE.some(p => p.visible && !p.off && ROOM(p.x) === r)) { if (env.time > 1080 && hooks.eveningLamp?.('og2', r) === undefined) W.lights[r] = false; }
   }
   // the boss walks the floor above, more often the higher the radar
   nextBoss -= dt;

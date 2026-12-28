@@ -5610,6 +5610,47 @@ await ok('A thing poked on every floor of the house earns Not My Department', ()
     assert.match(bridge, /if \(sound\) \{ this\.playAudio\(sound\); this\.stagePoked\(hit\.floor\); \}/, 'the click no longer counts what the house answered');
 });
 
+await ok('Hubert watered and the rubber duck found are the career\'s, by its days', () => {
+    resetState();
+    const { archive } = state;
+    Object.assign(archive, { wateredDays: [], duckDays: [] });
+    archive.stats.daysStarted = 7;
+    // the day has the same number before its first decision and after it, and
+    // the house its weather: a page loaded again found another sky there
+    assert.equal(engine.stageCareer().day, 8);
+    const run = engine.stageDayOf().run;
+    assert.equal(engine.stageKept('watered'), true, 'the first water of the day was not kept');
+    engine.markDayStarted();
+    assert.equal(engine.stageCareer().day, 8, 'the first decision moved the day');
+    assert.equal(engine.stageDayOf().run, run, 'the first decision moved the weather');
+    assert.equal(engine.stageKept('watered'), false, 'one day was kept twice');
+    assert.equal(engine.stageKept('duck'), true);
+    assert.equal(engine.stageKept('plane'), false, 'something nobody asks for was kept');
+    assert.deepEqual([archive.wateredDays, archive.duckDays], [[8], [8]]);
+    const career = engine.stageCareer();
+    assert.deepEqual([career.watered, career.ducks], [[8], [8]], 'the stage is not told');
+    career.watered.push(99);
+    assert.deepEqual(archive.wateredDays, [8], 'the stage was handed the archive itself');
+    // the next day, and no more of them than the stage asks about
+    for (let day = 9; day < 30; day++) { state.dayActive = false; engine.markDayStarted(); engine.stageKept('watered'); }
+    assert.equal(archive.wateredDays.at(-1), 29);
+    assert.equal(archive.wateredDays.length, 12);
+    // an archive from before them, both machines, and a fresh one
+    delete archive.duckDays;
+    assert.deepEqual(engine.stageCareer().ducks, []);
+    assert.equal(engine.stageKept('duck'), true);
+    const out = engine.mergeArchives({ duckDays: [3, 5], wateredDays: [1] }, { duckDays: [5, 6] });
+    assert.deepEqual([out.duckDays, out.wateredDays], [[3, 5, 6], [1]], 'the merge loses a day one machine had');
+    assert.deepEqual([freshArchive().wateredDays, freshArchive().duckDays], [[], []]);
+    const bridge = readFileSync(new URL('../src/engine/engine_stage.js', import.meta.url), 'utf-8');
+    assert.match(bridge, /mod\.onStageKept\?\.\(what => this\.stageKept\(what\)\);/, 'nobody hears what the player did for the house');
+    // the week's film begins every day of it as it began, Hubert with it
+    const film = readFileSync(new URL('../src/engine/engine_film.js', import.meta.url), 'utf-8');
+    assert.match(film, /career: \{ \.\.\.today\.career, day: today\.career\.day - of\.weekDay \+ day \},/, 'Monday\'s Hubert is Friday\'s in the film');
+    Object.assign(archive, { wateredDays: [], duckDays: [] });
+    state.dayActive = false;
+});
+
 await ok('What the player watched the house do is kept, and the stage gets the career it asks for', () => {
     resetState();
     // only a line of the stage's lives is kept, and each once
@@ -5630,7 +5671,7 @@ await ok('What the player watched the house do is kept, and the stage gets the c
     state.archive.seenEvents = ['sq_raum_phoenix_2b', 'cof_milk_1'];
     stageRun.mod = { LIFE_ASKS: ['ach_keymaster', 'sq_raum_phoenix_2b'] };
     try {
-        assert.deepEqual(engine.stageCareer(), { days: 12, weeks: 3, badges: ['ach_keymaster'], seen: ['sq_raum_phoenix_2b'], observed: ['life.egon.keys'] });
+        assert.deepEqual(engine.stageCareer(), { days: 12, weeks: 3, badges: ['ach_keymaster'], seen: ['sq_raum_phoenix_2b'], observed: ['life.egon.keys'], day: 13, watered: [], ducks: [] });
     } finally { stageRun.mod = null; }
 
     // the bridge asks the stage only for what embed.js exports, and the
@@ -5644,6 +5685,63 @@ await ok('What the player watched the house do is kept, and the stage gets the c
     assert.match(bridge, /career: this\.stageCareer\(\),/, 'the day starts without the career');
     assert.match(bridge, /mod\.onStageObserved\?\.\(key => this\.stageObserved\(key\)\);/, 'nothing keeps what the stage reports watched');
     assert.match(embed, /setCareer\(a\[0\]\?\.career, a\[0\]\?\.seen\); startDay\(\.\.\.a\);/, 'the stage drops the career on its way in');
+});
+
+await ok('Behind the time card the house plays its evening, and whoever has a cold is blessed', () => {
+    resetState();
+    const srcAt = p => readFileSync(new URL(`../${p}`, import.meta.url), 'utf-8');
+    /** One function of the engine's, from its name to the end of its body. */
+    const fnBody = (text, name) => { const at = text.search(new RegExp(`^    (?:async )?${name}(?::|\\()`, 'm')); assert.ok(at >= 0, `no ${name}`); return text.slice(at, text.indexOf('\n    }', at)); };
+    const body = globalThis.document?.body, run = { mod: stageRun.mod };
+    const edges = [], marks = new Map();
+    const list = { toggle: (n, on) => marks.set(n, on) };
+    const had = body && Object.getOwnPropertyDescriptor(body, 'classList');
+    if (body) Object.defineProperty(body, 'classList', { value: list, configurable: true });
+    const measure = engine.stageMeasure;
+    engine.stageMeasure = () => edges.push(state.stageEvening);
+    try {
+        // the bars and signs of the day step aside with the mark on the body
+        engine.stageEveningOn(true);
+        assert.equal(state.stageEvening, true);
+        engine.stageEveningOn(false);
+        assert.equal(state.stageEvening, false);
+        assert.deepEqual(edges, [true, false], 'the stage measures its edges before the evening is known');
+        if (body) assert.equal(marks.get('stage-evening'), false);
+    } finally {
+        engine.stageMeasure = measure;
+        if (body) { if (had) Object.defineProperty(body, 'classList', had); else delete body.classList; }
+        stageRun.mod = run.mod;
+    }
+
+    // it begins with what the stage says of the day's end, and is over with
+    // the next morning and with the film, which has an ending of its own
+    const bridge = srcAt('src/engine/engine_stage.js'), film = srcAt('src/engine/engine_film.js');
+    assert.match(bridge, /evening = !!stageRun\.mod\.gameStage\.endDay\(\);/);
+    assert.match(bridge, /this\.stageEveningOn\(evening\);/);
+    assert.match(fnBody(bridge, 'stageBeginDay'), /this\.stageEveningOn\(false\);/, 'the evening goes on into the next morning');
+    assert.match(fnBody(film, 'playFilm'), /this\.stageEveningOn\?\.\(false\);/, 'the film runs behind the evening');
+    assert.match(srcAt('stage/src/embed.js'), /endDay\b[^\n]*stageEvening\(\)/, 'the stage no longer says whether it has an evening');
+
+    // the card goes away and comes back with one button, and only while there
+    // is a house to see; the way on stays the only continue
+    const end = srcAt('src/components/EndScreen.svelte');
+    assert.match(end, /const evening = \$derived\(game\.stageLive && game\.stageEvening\);/);
+    assert.match(end, /\{#if evening\}<button type="button" class="go"[^\n]*end\.btn\.card[^\n]*end\.btn\.house/);
+    assert.equal([...end.matchAll(/<button type="button" data-modal-continue\b/g)].length, 1, 'two buttons go on, or none');
+    const css = srcAt('src/stage.css');
+    for (const n of ['stage-evening', 'stage-late']) {
+        assert.match(css, new RegExp(`\\.${n}\\b`), `${n} is dressed nowhere`);
+        assert.ok(bridge.includes(`'${n}'`), `${n} is set nowhere`);
+    }
+
+    // a click on whoever has a cold: the sneeze is heard, and nobody is
+    // poked with a bubble over it (stage/src/sim/cold.js)
+    const embed = srcAt('stage/src/embed.js');
+    assert.match(bridge, /const sneezes = hit\.cold \? stageRun\.mod\.blessStage\(hit\.cold\) : null;\n\s*if \(sneezes\) this\.playAudio\(sneezes\);/);
+    assert.match(bridge, /else if \(hit\.who && !sneezes\) stageRun\.mod\.pokeStage\(hit\.who\);/);
+    const said = embed.match(/export const blessStage = id => \(blessCold\(id, peopleOn\) \? '(\w+)' : null\);/);
+    assert.ok(said, 'the stage blesses nobody');
+    assert.match(srcAt('src/engine/engine_audio.js'), new RegExp(`^    ${said[1]}: \\(ctx, t, v\\)`, 'm'), `${said[1]} is no sound`);
 });
 
 await ok('The side panel offers what was found, and not at the gala', () => {
@@ -10299,6 +10397,7 @@ console.log('The pixel stage:');
             ]) {
                 set();
                 assert.equal(heard('thunder_strike'), '', `the thunder over ${what}`);
+                assert.equal(heard('trickle'), '', `Hubert's water, seconds after the click, over ${what}`);
                 assert.equal(heard('bubble'), 'bubble,1', `a poke is silent under ${what}`);
                 clear();
             }

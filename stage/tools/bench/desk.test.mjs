@@ -8,8 +8,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 // the art needs a canvas to load: one that records what is painted on it
+import { formsOn, meet, painted, pixels } from './forms.mjs';
+
 const noop = () => {};
-const painted = [];
 const ctx = new Proxy({ fillRect(x, y, w, h) { painted.push({ x, y, w, h }); } }, { get: (o, k) => k in o ? o[k] : (k === 'createImageData' || k === 'getImageData' ? (w, h) => ({ data: new Uint8ClampedArray(Math.max(1, w * h * 4)) }) : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop: noop }) : k === 'measureText' ? () => ({ width: 0 }) : noop), set: (o, k, v) => { o[k] = v; return true; } });
 const el = () => ({ width: 320, height: 180, style: {}, getContext: () => ctx, getBoundingClientRect: () => ({ width: 640, height: 360 }), addEventListener: noop, classList: { add: noop, remove: noop, toggle: noop } });
 globalThis.window = { addEventListener: noop, devicePixelRatio: 1 };
@@ -18,7 +19,6 @@ let seed = 7 >>> 0;
 Math.random = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 const { W, DESKS } = await import('../../src/sim/state.js');
-const { setDay, setFlags } = await import('../../src/week/calendar.js');
 const { MARK_LINES, MARK_SCENES, MARK_DAYS } = await import('../../src/traces/lines/index.js');
 const MK = await import('../../src/traces/marks.js');
 const { THINGS } = await import('../../src/art/things.js');
@@ -35,36 +35,14 @@ const GAME = new URL('../../../src/', import.meta.url);
 let failures = 0;
 const check = (name, f) => { try { f(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message.split('\n').slice(0, process.env.LONG ? 30 : 8).join('\n        ')); } };
 const src = name => fs.readFileSync(new URL(`../../src/${name}`, import.meta.url), 'utf8');
-const pixels = () => { const px = new Set(); for (const r of painted.splice(0)) for (let x = Math.floor(r.x); x < r.x + r.w; x++) for (let y = Math.floor(r.y); y < r.y + r.h; y++) px.add(`${x}:${y}`); return px; };
-const meet = (a, b) => [...a].some(k => b.has(k));
 const desk = DESKS.find(d => d.owner === 'mueller');
 
 // what each trophy and mug paints, at his desk
 const TROPHY_PX = Object.fromEntries(Object.entries(TROPHIES).map(([id, tr]) => { painted.length = 0; tr.draw(desk.x, desk.y); return [id, pixels()]; }));
 const MUG_PX = MUGS.map(m => { painted.length = 0; drawMug(desk.x, desk.y, m); return pixels(); });
 
-// what a decision can leave on the IT floor: every form of every line in
-// every state of its thing, and the IT floor's own drawings of the traces.
-// A thing that `cover`s lies over the whole room on purpose (the powder).
-const STATES = [{ live: true, age: 0, followed: false }, { live: false, age: 1, followed: false }, { live: false, age: 2, followed: false }, { live: false, age: 2, followed: true }];
-const FORMS = [];
-const formsOf = (name, l, list) => { for (const form of list.filter(Boolean)) { const a = MK.anchorOf(form); if (a.floor !== 'og2' || THINGS[form.thing].cover) continue; for (const t of [0, 0.37, 0.71]) for (const st of STATES) THINGS[form.thing].draw(a.x, a.y, t, st); FORMS.push({ name, at: form.at, spots: THINGS[form.thing].spots || [], px: pixels() }); } };
-for (const [f, l] of Object.entries(MARK_LINES)) formsOf(f, l, [l.thing ? l : null, l.later?.thing ? l.later : null, l.also]);
-for (const [f, l] of Object.entries(MARK_SCENES)) formsOf(f, l, [l]);
-for (const [f, l] of Object.entries(MARK_DAYS)) formsOf(f, l, [l.thing ? l : null, l.also]);
-const dir = new URL('../../src/render/traces/', import.meta.url);
-W.power = 0;
-for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js') && f !== 'index.js')) {
-  const name = f.slice(0, -3), draw = (await import(new URL(f, dir)))[`${name}_draw`];
-  const flags = [...new Set([...fs.readFileSync(new URL(f, dir), 'utf8').matchAll(/'([a-z][a-z0-9]*_[a-z0-9_]+)'/g)].map(m => m[1]))];
-  painted.length = 0;
-  for (let age = 1; age <= 6; age++) {
-    setDay(9); setFlags(Object.fromEntries(flags.map(f => [f, 10 - age])));
-    for (const t of [0, 0.37, 0.71, 3.2, 6.4]) { draw.display?.(109, 88, t); draw.back?.(t); draw.front?.(t); const items = []; draw.items?.(items, t); for (const [, g] of items) g(); for (const d of DESKS) draw.desk?.(d, t); }
-  }
-  FORMS.push({ name: `traces/${name}`, at: null, spots: [], px: pixels() });
-}
-W.power = 1; setDay(1); setFlags({});
+// what a decision can leave on the IT floor (forms.mjs)
+const FORMS = await formsOn(['og2']);
 
 console.log('\nWhat he has found');
 const TREES = { de: (await import(new URL('data/de/data_items.js', GAME))).items, en: (await import(new URL('data/en/data_items.js', GAME))).items };

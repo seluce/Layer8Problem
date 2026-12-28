@@ -184,7 +184,7 @@ check('the game\'s entry reaches every module the director page draws with', () 
 const { de } = await import('../../src/text/de.js');
 const { en } = await import('../../src/text/en.js');
 const { DAY_IDS } = await import('../../src/week/calendar.js');
-const AREAS = ['routine', 'random', 'world', 'pet', 'trace', 'sign', 'morning', 'day', 'name', 'label', 'room', 'poke', 'where'];
+const AREAS = ['routine', 'random', 'world', 'pet', 'trace', 'sign', 'morning', 'day', 'name', 'label', 'room', 'poke', 'where', 'cold'];
 const BUILT = ['morning', 'day', 'name', 'label', 'room', 'floor', 'life'];   // keys put together at runtime from an id (life: tools/bench/lives.test.mjs)
 const srcFiles = (function walk(d) { return readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? (e.name === 'text' ? [] : walk(`${d}/${e.name}`)) : e.name.endsWith('.js') ? [`${d}/${e.name}`] : []); })('src');
 const used = new Map();

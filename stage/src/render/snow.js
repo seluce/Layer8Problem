@@ -207,15 +207,19 @@ export function snowRide(kind, x, y, long, dir) { if (lying()) rideSnow(lrect, k
 export function snowCap(x, w, y, seed, most = 3) { if (lying()) capOn(lrect, x, w, y, Math.min(most, lookNow().cap), seed); }
 
 // ---------- the snowman ----------
-// He is nobody's to see while a scene plays where he stands.
-const aside = { scene: null, away: false };
-function manGivesWay() {
-  if (aside.scene !== SCENE.id) Object.assign(aside, { scene: SCENE.id, away: false });
-  if (!SCENE.id || aside.away) return aside.away;
-  // once out of the way he stays so until it is over
-  const at = PLACES[SCENE.at];
-  return (aside.away = (at?.floor === 'eg' && Math.abs(at.x - MAN.x) < 62) || (hooks.actThings?.('eg') ?? []).some(th => th.y > 140 && th.x > MAN.x - 90 && th.x < MAN.x + 24));
+/** Whether what stands at `x` on the car park is nobody's to see, because a
+ *  scene plays there: a question to be kept and asked again. */
+export function givesWayAt(x) {
+  const aside = { scene: null, away: false };
+  return () => {
+    if (aside.scene !== SCENE.id) Object.assign(aside, { scene: SCENE.id, away: false });
+    if (!SCENE.id || aside.away) return aside.away;
+    // once out of the way it stays so until the scene is over
+    const at = PLACES[SCENE.at];
+    return (aside.away = (at?.floor === 'eg' && Math.abs(at.x - x) < 62) || (hooks.actThings?.('eg') ?? []).some(th => th.y > 140 && th.x > x - 90 && th.x < x + 24));
+  };
 }
+const manGivesWay = givesWayAt(MAN.x);
 /** What is drawn of him just now, or null. */
 export const manShown = () => { const man = snowmanNow(); return man && !manGivesWay() && !hooks.placeTwoTaken?.() ? man : null; };
 

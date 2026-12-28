@@ -24,6 +24,7 @@ globalThis.cancelAnimationFrame = noop;
 
 const { hooks } = await import('../../src/core/hooks.js');
 const ST = await import('../../src/sim/state.js');
+const { DESKS } = ST, { deskItems, deskOwn } = await import('../../src/render/desk.js'), { findItems, hubert } = await import('../../src/render/finds.js');
 const { CH, W, env, tickClock } = ST;
 const { roomAt, worldY } = await import('../../src/sim/places.js');
 const { GALA } = await import('../../src/sim/gala.js');
@@ -38,7 +39,7 @@ const R = await import('../../src/render/roof.js');
 const PL = await import('../../src/sim/places.js');
 const GO = await import('../../src/sim/goings.js');
 const GU = await import('../../src/sim/guests.js');
-const { INK } = await import('../../src/art/sprites.js');
+const { INK, SHEETS } = await import('../../src/art/sprites.js');
 const { PLANTS, SIGN } = await import('../../src/art/building.js');
 const { SNACK, ITEM_DRAW, ADDER } = await import('../../src/art/furniture.js');
 const { HANDSET } = await import('../../src/art/figures.js');
@@ -65,8 +66,10 @@ const lastsOf = (th, p) => typeof KINDS[th.kind].lasts === 'function' ? KINDS[th
 
 mountStage(el());
 playStage(true);
-// a morning on which Müller comes by car (src/sim/coming.js), or it is not there to poke
-gameStage.startDay({ dayIndex: 2, storyFlags: {}, mood: 'mood_normal_2' });
+// a morning on which Müller comes by car (src/sim/coming.js), or it is not
+// there to poke; the duck found on five days and Hubert watered already
+// (src/sim/duck.js, src/sim/hubert.js), or there is less of them to hear
+gameStage.startDay({ dayIndex: 2, storyFlags: {}, mood: 'mood_normal_2', career: { days: 3, weeks: 1, badges: [], seen: [], observed: [], day: 10, watered: [10], ducks: [1, 2, 3, 4, 5] } });
 run(4);
 const ALL = pokeables();
 // the gala's hall is there on its evening only; poked with the evening on
@@ -75,16 +78,19 @@ const HALL = pokeables('eg').filter(t => !ALL.some(a => a.id === t.id));
 GALA.on = false;
 ALL.push(...HALL);
 const inHall = th => HALL.includes(th);
-// and the snowman on a winter's afternoon only (src/sim/snow.js): the kind is
-// held here, the poke itself is snow.test.mjs's
-const SNOWMAN = 'snowman';
+// and what has its time of the year (src/sim/snow.js, src/sim/season.js): the
+// kinds are held here, the pokes themselves in snow.test.mjs, season.test.mjs
+// and fly.test.mjs
+const SEASONAL = ['snowman', 'tree', 'leafheap', 'fan', 'fly'];
+// what a person answers with, not a thing: whoever has a cold (cold.test.mjs)
+const FROM_PEOPLE = ['sneeze'];
 // the day as it stands before anything is poked: nothing below may change it
 const snap = () => JSON.stringify({ W, env, S: ST.S, vals: ST.vals });
 const DAY_BEFORE = snap();
 
 check('the house has its things to poke, on the floors the stage draws', () => {
   const kinds = new Set(ALL.map(t => t.kind));
-  assert.deepEqual([...kinds, SNOWMAN].sort(), Object.keys(KINDS).sort(), 'a kind with nothing of it in the house, or a thing of no kind');
+  assert.deepEqual([...kinds, ...SEASONAL].sort(), Object.keys(KINDS).sort(), 'a kind with nothing of it in the house, or a thing of no kind');
   assert.equal(ALL.filter(t => t.kind === 'rack').length + 1, 6, 'six racks, the last one H.A.L.G.E.R.D.\'s');
   assert.ok(ALL.filter(t => t.kind === 'plant').length >= 6, 'the plants of the floors');
   assert.equal(new Set(ALL.map(t => t.id)).size, ALL.length, 'two things under one id');
@@ -93,7 +99,7 @@ check('the house has its things to poke, on the floors the stage draws', () => {
 check('every sound a thing can answer with is one the game plays, and the game has none for nothing', () => {
   const game = new Set([...VENDING_SOUNDS, ...STAGE_SOUNDS]), named = new Set();
   for (const [kind, k] of Object.entries(KINDS)) for (const s of k.sounds) { assert.ok(game.has(s), `${kind} answers with "${s}", which src/engine/engine_audio.js does not play`); named.add(s); }
-  assert.deepEqual(STAGE_SOUNDS.filter(s => !named.has(s)), [], 'a sound of STAGE_VOICES no thing answers with');
+  assert.deepEqual(STAGE_SOUNDS.filter(s => !named.has(s) && !FROM_PEOPLE.includes(s)), [], 'a sound of STAGE_VOICES no thing answers with');
 });
 
 // every thing poked in every state it knows, many times over
@@ -122,7 +128,7 @@ check('a thing answers only with the sounds its kind names, and every one of the
     restore();
   }
   for (const [kind, k] of Object.entries(KINDS)) {
-    if (kind === SNOWMAN) continue;
+    if (SEASONAL.includes(kind)) continue;
     assert.deepEqual([...heard[kind]].filter(s => !k.sounds.includes(s)), [], `${kind} answered with a sound it does not name`);
     assert.deepEqual(k.sounds.filter(s => !heard[kind].has(s)), [], `${kind} names a sound it never answers with`);
   }
@@ -238,11 +244,20 @@ check('each thing of the IT floor stands where art/rooms.js paints it', () => {
   painted.length = 0; paintInto(ctx); drawBackground(600); paintInto(null);
   // the radiator is a fixture, drawn live, and the lift's panel is a small thing
   for (const x of FIXTURES.og2) if (x.id === 'radiatorIt') x.draw(x.x, 0);
-  const COLOUR = { fridge: '#e6eaed', coffee: '#2c313c', printer: '#d9dde2', cooler: '#9fd3ef', whiteboard: '#f4f6f7', ticketScreen: '#1a1e26', cableDrawer: '#a7b0b8', radiatorIt: '#e4e8ea', 'liftButton:og2': '#c9cfd6' };
+  // and so are the basket between the desks and the notes round the monitor,
+  // painted anew here and not put down as the sheets they are kept as
+  const kept = SHEETS.kept; SHEETS.kept = false;
+  for (const [, g] of deskItems('og2', 0)) g();
+  deskOwn(DESKS.find(d => d.owner === 'mueller'));
+  // and Hubert, the plane in the lamp, the ducklings and, some weeks, the duck
+  hubert(); for (const [, g] of findItems('og2', 0)) g();
+  SHEETS.kept = kept;
+  const LEAST = { liftbutton: 21, basket: 1, postits: 1, hubert: 1, paperplane: 1, duck: 1, ducklings: 1 };
+  const COLOUR = { fridge: '#e6eaed', coffee: '#2c313c', printer: '#d9dde2', cooler: '#9fd3ef', whiteboard: '#f4f6f7', ticketScreen: '#1a1e26', cableDrawer: '#a7b0b8', radiatorIt: '#e4e8ea', 'liftButton:og2': '#c9cfd6', basket_it: '#a9b1ba', postits: '#d9cda0', hubert: '#3f9a4a', paperplane: '#f7f7f2', duck: '#f6cf3c', ducklings: '#f6cf3c' };
   for (const th of pokeables('og2')) {
     const [x0, y0, x1, y1] = th.box, c = COLOUR[th.id];
     assert.ok(c, `${th.id} has no colour to be found by`);
-    assert.ok(painted.some(r => r.c === c && r.w * r.h >= (th.kind === 'liftbutton' ? 21 : 60) && r.x >= x0 && r.y >= y0 && r.x + r.w <= x1 && r.y + r.h <= y1), `${th.id} is not painted inside ${th.box}`);
+    assert.ok(painted.some(r => r.c === c && r.w * r.h >= (LEAST[th.kind] ?? 60) && r.x >= x0 && r.y >= y0 && r.x + r.w <= x1 && r.y + r.h <= y1), `${th.id} is not painted inside ${th.box}`);
   }
 });
 

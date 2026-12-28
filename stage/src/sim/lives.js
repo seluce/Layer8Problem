@@ -6,7 +6,7 @@ import { GALA } from './gala.js';
 import { SCENE } from './scene.js';
 import { WEATHER } from './weather.js';
 import { PLACES } from './places.js';
-import { DAYTIME, HOUSE, STAIR_PEOPLE, goUp, nextCall } from './offstage.js';
+import { DAYTIME, HOUSE, STAIR_PEOPLE, goUp, homePlace, nextCall } from './offstage.js';
 import { EVERY, WALKERS_MOST, atLeisure, begin, heldNow, onScene, seen, spotFree, stepsFor, walkersOnFloor } from './everyday.js';
 import { GOINGS, goingWants, golfRound, greenFree, guestPutt } from './goings.js';
 import { ROUNDS, TODAY, allGuests, deedSteps, guestFigure, homeSteps, leaveSteps, vanish } from './guests.js';
@@ -15,6 +15,14 @@ import { momentNow } from './moments.js';
 import { bucketDown, bucketUp, caught, mopUp, mopped, mudOn, steppedOver } from './tracks.js';
 import { STORM, clockLost } from './storm.js';
 import { MAN, SNOW, buildMan, manBegins, manToday, snowFalls, toShovel } from './snow.js';
+import { beginLine, lineDue, linePieces, teaDue, teaServed } from './cold.js';
+import { flyFloor, flyOn, flyTo, startle } from './fly.js';
+import { burst, heapLies, lastLeaf, leafIn, leapBegins, leapDay, sweptTo, takeOff, toSweep, toSweepAgain } from './leaves.js';
+import { FANS, bossFanOn, fansTurn, itFanOn, turnFan } from './fans.js';
+import { binStrike, emptyBasket, missedNow, sweepMissed, toEmpty } from './desk.js';
+import { treeLook } from './season.js';
+import { dryNow, hubertIs } from './hubert.js';
+import { freePlane, ladderInIT, planeDown, planeUp, throwPlane } from './paperplane.js';
 import { DAY, GIVEN, elevBroken, given } from '../week/calendar.js';
 import { blocks, isOut } from './broken.js';
 import { kindOf, open } from './unlock.js';
@@ -150,6 +158,14 @@ export const lifeTools = {
   /** Asks Müller, who has no life of his own to keep a date with, to stay and
    *  listen: true once he sits there with nothing in hand and does `steps`. */
   muellerHears: steps => { const w = LIFE.on && !LIFE.jumping && lifeTools.muellerIn && atLeisure('mueller'); return !!w && begin('mueller', 'meet', [...steps, ['home']], w); },
+  /** The IT office's waste paper (sim/desk.js): whether Egon's round is on,
+   *  whether he leaves the basket standing, what lies beside it, and the steps
+   *  that pick that up and empty it. */
+  get toEmpty() { return toEmpty(); },
+  get binStrike() { return binStrike(); },
+  get missed() { return missedNow().length; },
+  sweptUp: ['do', () => sweepMissed()],
+  emptied: ['do', () => emptyBasket()],
   /** The boss's green (sim/goings.js): a round of his as steps, a guest's
    *  putt on it, and whether nothing rolls there just now. */
   golf: (how, before) => golfRound(how, before),
@@ -194,6 +210,53 @@ export const lifeTools = {
   manBegins: ['do', () => manBegins()],
   manAt: n => SNOW.man.built >= n,
   build: n => ['do', () => buildMan(n)],
+  /** The leaves (sim/leaves.js): whether they are to be swept together, for
+   *  the first time or again, one more stroke, and the last one that comes
+   *  down; whether Lena is to jump in, and the steps of it. */
+  get toSweep() { return toSweep(); },
+  get toSweepAgain() { return toSweepAgain(); },
+  /** The cold (sim/cold.js): whether Frau Elster has a line to stick on the
+   *  floor today, that she begins with it and how much of it is down; whether
+   *  Gabi has tea to make, and that it stands there. */
+  get lineDue() { return lineDue(); },
+  lineBegins: ['do', () => beginLine()],
+  lineAt: n => linePieces() >= n,
+  get teaDue() { return teaDue(); },
+  teaServed: ['do', () => teaServed()],
+  /** The fly (sim/fly.js): which floor she is on, whether she sits on that
+   *  head or thing, a step that sends her there, and one that has her off. */
+  flyOn: id => flyOn(id),
+  flyTo: id => ['do', () => flyTo(id)],
+  flyAt: floor => flyFloor() === floor,
+  flyOff: ['do', () => startle()],
+  swept: (side, x) => ['do', () => sweptTo(side, x)],
+  lastLeaf: ['do', () => lastLeaf()],
+  get leapDay() { return leapDay(); },
+  get leafHeap() { return heapLies(); },
+  leapBegins: ['do', () => leapBegins()],
+  takeOff: ['do', p => takeOff(p)],
+  burst: by => ['do', () => burst(by)],
+  leafIn: (id, minutes) => ['do', () => leafIn(id, minutes)],
+  /** Hubert in the corridor lets his leaves hang (sim/hubert.js). */
+  get hubertDry() { return hubertIs() === 'own' && dryNow() > 0; },
+  /** Kevin's paper plane (sim/paperplane.js): thrown on Monday, whether it is
+   *  in the lamp over the office, got out on Friday, whether it has come down;
+   *  and Egon's ladder under that lamp. */
+  throwPlane: ['do', () => throwPlane()],
+  freePlane: ['do', () => freePlane()],
+  get planeUp() { return planeUp(); },
+  get planeDown() { return planeDown(); },
+  ladderInIT: on => ['do', () => ladderInIT(on)],
+  /** What the trees wear (sim/season.js), or null without a season. */
+  get trees() { return treeLook(); },
+  /** The fans of the summer (sim/fans.js): whether they turn, the one
+   *  between Kevin and Müller, the boss's, and whom the first of these blows
+   *  at from now on (-1 Kevin, 1 Müller, 0 it swings again). */
+  get fansTurn() { return fansTurn(); },
+  get itFan() { return itFanOn(); },
+  get bossFan() { return bossFanOn(); },
+  fanAt: way => FANS.it === way,
+  turnFan: way => ['do', () => turnFan(way)],
   /** The lights went out when the mast was hit, not long ago, and nobody has
    *  seen to the fuse yet (sim/storm.js); and the step that has. */
   get outage() { return clockLost(); },
@@ -556,6 +619,9 @@ export function tickLives(dt) {
     for (const r of life.rituals ?? []) {
       const k = `${id}:${r.name}`;
       if (LIFE.done[k] !== undefined || LIFE.clock < (LIFE.next[k] ?? 0) || !openNow(id, r)) continue;
+      // no die for one that is not on: the snowman and the heap of leaves,
+      // asked on a day without either, moved everybody else's
+      if (r.when && !r.when(lifeTools)) { LIFE.next[k] = LIFE.clock + 2; continue; }
       LIFE.next[k] = LIFE.clock + spell(2, 5);
       ritualNow(id, r);
     }
@@ -751,14 +817,32 @@ function sonStays() {
 function upToIt(id, d) {
   const c = CH[id], p = HOUSE[id];
   if (!c || !p || !atLeisure(id) || p.floor === 'og2' || !(c.off && !c.act && nextCall(id) - env.time > 12)) return false;
-  if (walkersOnFloor() + EVERY.visits.length >= WALKERS_MOST || (elevBroken() && !STAIR_PEOPLE.has(id))) return false;
-  if (d.place && !spotFree(d.place, id, !d.ritual)) return false;
+  if (elevBroken() && !STAIR_PEOPLE.has(id)) return false;
+  // a full floor holds up a visit, not an appointment: Frau Elster stood at her
+  // desk through the birthday round's ten minutes, because Chantal had come to
+  // gossip and somebody went to the water cooler
+  if (!d.keeps && walkersOnFloor() + EVERY.visits.length >= WALKERS_MOST) return false;
+  if (d.place && !d.gathers && !spotFree(d.place, id, !d.ritual)) return false;
   p.plan = [['hands', 'idle', null], ...goUp(p)];
   EVERY.visits.push({ id, a: [d.name, () => 1, d.place, () => stepsOf(id, d)], since: EVERY.clock });
   LIFE.done[`${id}:${d.name}`] = env.time;
   LIFE.log.push([LIFE.clock, id, d.name, env.time]);
   lookHere(id, d, { floor: p.floor, p });
   return true;
+}
+
+/** Kevin or Müller does `steps` from the own chair (sim/desk.js), if he sits
+ *  there with nothing before him, nothing of a life's or the house's due. */
+export function fromTheChair(id, name, steps) {
+  const c = CH[id], q = PLACES[`${id}Seat`], w = LIFE.on && !LIFE.jumping && !kept(id) && !goingWants(id) && atLeisure(id);
+  return !!w && w.own && c.sit && Math.abs(c.x - q.x) < 6 && begin(id, name, [...steps, ['home']], w);
+}
+/** The same for whoever has their place elsewhere in the house, sitting or
+ *  standing at it (sim/fly.js). */
+export function whereTheyAre(id, name, steps) {
+  if (PLACES[`${id}Seat`]?.floor === 'og2' && CH[id]) return fromTheChair(id, name, steps);
+  const w = LIFE.on && !LIFE.jumping && !kept(id) && !goingWants(id) && atLeisure(id), q = homePlace({ id });
+  return !!w && !w.own && w.floor === q.floor && Math.abs(w.p.x - q.x) < 6 && begin(id, name, [...steps, ['home']], w);
 }
 
 // ---------- what the player has watched ----------

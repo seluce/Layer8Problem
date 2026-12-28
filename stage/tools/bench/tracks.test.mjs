@@ -265,7 +265,7 @@ check('a floor is one sheet: a new print is painted on, and only what has change
 check('it lies under everybody, on every floor of the house, and is the game\'s alone', () => {
   for (const f of ['render/house.js', 'render/live.js']) assert.match(src(f), /hooks\.trackItems\?\.\(/, f);
   assert.ok(R.trackItems('eg')[0][0] < 1); assert.deepEqual(R.trackItems('roof'), []);
-  assert.match(src('embed.js'), /stepSnow\(\); stepTracks\(\); stepPrints\(\); \};/); assert.match(src('embed.js'), /resetTracks\(\);/);
+  assert.match(src('embed.js'), /stepSnow\(\);.* stepTracks\(\); stepPrints\(\);[^}]*\};/); assert.match(src('embed.js'), /resetTracks\(\);/);
 });
 check('no print and no shine is painted off its floor', () => {
   const px = []; const put = (x, y, w, h) => { px.push([x, y, w, h]); assert.ok(w > 0 && h > 0, `${w} by ${h}`); };

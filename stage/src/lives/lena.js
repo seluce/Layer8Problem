@@ -10,6 +10,7 @@
 
 import { toCircle } from './circle.js';
 import { buildsWithLena, snowmanRitual } from './snowman.js';
+import { leaps, leapRitual } from './leaves.js';
 
 const WED = 2, THU = 3, FRI = 4;
 
@@ -34,8 +35,15 @@ export default {
     { name: 'circle', at: [725, 736], days: [THU], place: 'meetingTable', keeps: true, gathers: true,
       steps: t => [...toCircle('lena'), t.cue('circleLena'), ...t.waitFor(() => t.cued('praiseLena'), 14), ...t.onlyIf(() => t.cued('praiseLena'), [['emote', 'heart'], ['hands', 'clap', null], ['wait', 1.4], ['hands', 'idle', null]]),
         ...t.waitFor(() => t.cued('circleOver'), 12), ['hands', 'clap', null], ['wait', 1], ['stand']] },
+    // the cherry blossom behind the car park in April (sim/season.js), and
+    // herself with it; some of it comes back in with her
+    { name: 'blossom', at: [655, 690], place: 'entrance', when: t => t.trees === 'blossom' && !t.wet,
+      steps: t => [['go', 'entrance'], ['at', 578, 141], ['face', 1], ['hands', 'look', null], ['wait', 1.4], ['emote', 'heart'], ['hands', 'phoneup', 'phone'], ['wait', t.spell(3, 4)], ['face', -1], ['hands', 'selfie', 'phone'], ['wait', t.spell(3, 4)],
+        t.leafIn('lena', 90), ['emote', 'heart'], ['wait', 1.2], ['go', 'entrance'], ['home']] },
     // the snowman, after lunch on a day with snow enough (snowman.js)
     snowmanRitual(buildsWithLena),
+    // and into Egon's heap of leaves, on a day in autumn (leaves.js)
+    leapRitual(leaps),
     // Friday at home time, a selfie at the door, from the second week on
     { name: 'friday_selfie', at: [985, 996], days: [FRI], place: 'entrance', keeps: true, open: { tier: 'known' },
       steps: t => [['go', 'entrance'], ['face', -1], ['hands', 'selfie', 'phone'], ['wait', t.spell(2, 3)], ['emote', 'heart'], ['home']] },

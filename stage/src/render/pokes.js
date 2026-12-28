@@ -1,6 +1,6 @@
 import { hooks } from '../core/hooks.js';
 import { hhmm } from '../core/util.js';
-import { W, clock, dialTime } from '../sim/state.js';
+import { CH, W, clock, dialTime } from '../sim/state.js';
 import { PLACES } from '../sim/places.js';
 import { GALA } from '../sim/gala.js';
 import { ARRIVAL, TIME_CLOCK } from '../sim/arrival.js';
@@ -9,7 +9,7 @@ import { emote } from '../sim/life.js';
 import { tx } from '../core/text.js';
 import { knows, told } from '../sim/known.js';
 import { INK, lx } from '../art/sprites.js';
-import { HANDSET } from '../art/figures.js';
+import { HANDSET, drawEmote } from '../art/figures.js';
 import { ADDER, PEG_TOOLS, PHONE_AT, SNACK, lrect, openFridge, pinboardNotes } from '../art/furniture.js';
 import { MICROWAVE } from '../art/fixtures.js';
 import { signWidth, text3 } from '../art/rooms.js';
@@ -21,8 +21,22 @@ import { MAST } from './roof.js';
 import { blink, displaySays, lerp, letterAt, lookRound, playing, powerOut } from './poke-help.js';
 import { ROOM_KINDS, resetRooms, roomThings } from './pokes-rooms.js';
 import { CAR_TWO } from '../art/ground-left.js';
-import { MAN } from '../sim/snow.js';
+import { MAN, snowLies } from '../sim/snow.js';
 import { manShown } from './snow.js';
+import { FANS, FAN_AT, fanThere } from '../sim/fans.js';
+import { BASKETS, FALLS, basketThere } from '../sim/desk.js';
+import { BASKET, drawBall } from '../art/desk.js';
+import { MONITOR_BOX, levelOf, notesShown } from './desk.js';
+import { HEAP, LEAVES, catInLeaves } from '../sim/leaves.js';
+import { treeLook } from '../sim/season.js';
+import { FALLEN, leaf } from '../art/leaves.js';
+import { TREES } from '../art/trees.js';
+import { heapShown } from './season.js';
+import { findThings } from './finds.js';
+import { flyThing } from './fly.js';
+import { pokeFly } from '../sim/fly.js';
+import { askHubert } from '../sim/hubert.js';
+import { duckToday, findDuck } from '../sim/duck.js';
 
 // What a thing of the house does when the player clicks it while looking
 // around (state.stageWatching in the game): the water cooler bubbles, the
@@ -93,6 +107,8 @@ const QUIET_ROOMS = [
 /** Whether an answer has shut down the rack at this x for the day (traces/lines/days.js). */
 const DARK = { rackDark: 1, racksDarkTwo: 2, racksDarkFour: 4, racksDarkSix: 6 };
 const rackDead = x => shownThings().some(m => { const n = DARK[m.thing], from = n === 6 ? 0 : (m.rack ?? 1) - 1; return n && RACK_X.slice(from, from + n).some(r => Math.abs(r - x) < 15); });
+/** What of each fan a click finds. */
+const FAN_BOX = { it: q => [q.x - 9, q.y - 43, q.x + 9, q.y], marketing: q => [q.x - 5, q.y - 13, q.x + 5, q.y], boss: q => [q.x - 1, q.y - 40, q.x + 11, q.y - 13] };
 export function pokeables(f) {
   const list = [], on = floor => !f || f === floor;
   const away = hooks.gonePieces?.() ?? new Set();
@@ -134,6 +150,18 @@ export function pokeables(f) {
   }
   // the snowman, while there is something left of him (render/snow.js)
   if (on('eg')) { const man = manShown(); if (man && man.built === MAN.steps && man.m > 0.4) list.push({ id: 'snowman', kind: 'snowman', floor: 'eg', box: [MAN.x - 10, MAN.y - 38, MAN.x + 10, MAN.y], x: MAN.x }); }
+  // the time of the year (sim/season.js): the trees' crowns where nothing
+  // stands before them, Egon's heap, and the fans
+  if (on('eg') && treeLook() && !GALA.on) {
+    for (const q of TREES) { const r = q.id === 'old' ? 40 : 16; list.push({ id: `tree_${q.id}`, kind: 'tree', floor: 'eg', box: [q.x - r, q.cy - 26, q.x + r, q.cy + 14], x: q.x, cy: q.cy }); }
+    if (heapShown() && LEAVES.heap >= 0.5) list.push({ id: 'leafHeap', kind: 'leafheap', floor: 'eg', box: [HEAP.x - HEAP.w, HEAP.y - HEAP.h, HEAP.x + HEAP.w, HEAP.y], x: HEAP.x });
+  }
+  for (const [id, q] of Object.entries(FAN_AT)) if (on(q.floor) && fanThere(id)) list.push({ id: `fan_${id}`, kind: 'fan', floor: q.floor, box: FAN_BOX[id](q), x: q.x, fan: id });
+  // everybody's waste paper, and the notes round Müller's monitor (sim/desk.js)
+  for (const [id, b] of Object.entries(BASKETS)) if (on(b.floor) && basketThere(id)) { const { w, h } = b.wide ? BASKET.wide : BASKET.small, x = b.x - (w - 1) / 2; list.push({ id: `basket_${id}`, kind: 'basket', floor: b.floor, box: [x, b.y - h, x + w, b.y], x: b.x, y: b.y, basket: id }); }
+  if (on('og2') && notesShown().length) list.push({ id: 'postits', kind: 'postits', floor: 'og2', box: MONITOR_BOX, x: MONITOR_BOX[0] });
+  // Hubert, the paper plane and the rubber duck (render/finds.js)
+  list.push(...findThings(on, list.find(t => t.id === 'bossCar')), ...flyThing(on));
   if (on('roof')) {
     list.push({ id: 'mast', kind: 'mast', floor: 'roof', box: [MAST.x - 6, MAST.tip, MAST.x + 6, 121], x: MAST.x });
     for (const x of ROOF.hvac) list.push({ id: `hvac${x}`, kind: 'hvac', floor: 'roof', box: [x, 84, x + 40, 121], x });
@@ -150,7 +178,8 @@ export function pokeables(f) {
 /** The thing at (x, y) on floor `f`, in the floor's own numbers, or null:
  *  the smallest box that holds the point, a pixel of slack all round. */
 export function thingAt(f, x, y) {
-  const area = ({ box: [x0, y0, x1, y1] }) => (x1 - x0) * (y1 - y0);
+  // the fly goes before whatever she sits on
+  const area = ({ kind, box: [x0, y0, x1, y1] }) => (kind === 'fly' ? 0 : (x1 - x0) * (y1 - y0));
   return pokeables(f).filter(({ box: [x0, y0, x1, y1] }) => x >= x0 - 1 && x <= x1 + 1 && y >= y0 - 1 && y <= y1 + 1).sort((a, b) => area(a) - area(b))[0] ?? null;
 }
 
@@ -479,6 +508,85 @@ export const KINDS = {
         const x = th.x + (i % 2 ? 1 : -1) * (3 + i + Math.round(b * (4 + i))), y = Math.min(th.box[3] + 1, Math.round(th.box[3] - 25 + i * 2 + 60 * b * b));
         lrect(x, y, i % 3 ? 1 : 2, 1, i % 3 ? '#ffffff' : '#dfe8f1');
       }
+    },
+  },
+  // a tree is shaken: a handful of what it wears comes down, or the snow off
+  // its boughs; and out of the old one, every third time, a bird
+  tree: {
+    lasts: 2.6,
+    sounds: ['rustle'],
+    draw(th, p, a) {
+      const look = treeLook(), white = snowLies(), P = white ? ['#ffffff', '#dfe8f1'] : look === 'blossom' ? FALLEN.petals : look === 'green' || look === 'fresh' || look === 'buds' ? ['#5aa85b', '#86c46f'] : FALLEN.leaves;
+      if (white || look !== 'bare') for (let i = 0; i < (look === 'buds' ? 5 : 14); i++) {
+        const b = a - (i % 7) * 0.09;
+        if (b < 0) continue;
+        const reach = th.box[2] - th.x, x = th.x + ((i * 37) % (reach * 2)) - reach + (white ? 0 : Math.round(Math.sin(b * 5 + i) * 3 - b * 4)), y = th.cy - 18 + (i * 13) % 28 + Math.round(white ? 90 * b * b : b * (17 + i % 5 * 3));
+        // down to the wall, and behind it
+        if (y < 102) leaf(lrect, x, y, P[i % P.length], i % 3, !white && Math.floor(b * 7 + i) % 3 === 0);
+      }
+      if (th.id === 'tree_old' && p.n % 3 === 0 && a < 1.7) { const x = th.x + 8 + Math.round(a * 70), y = Math.round(th.cy - 14 - Math.sin(Math.min(1, a / 1.7) * 1.9) * 24), up = Math.floor(a * 12) % 2; if (y >= 45 && x < 860) { lrect(x, y, 4, 2, INK); lrect(x + 4, y, 1, 1, '#f2c230'); lrect(x + (up ? 0 : 1), y + (up ? -2 : 2), 3, up ? 2 : 1, INK); } }
+    },
+  },
+  // the heap shakes and a few hop up; with the cat in it, two eyes look out
+  // (render/season.js shakes it)
+  leafheap: {
+    lasts: 1,
+    sounds: ['rustle'],
+    draw(th, p, a) {
+      for (let i = 0; i < 9; i++) { const b = a - i * 0.04; if (b < 0 || b > 0.7) continue; leaf(lrect, th.x + (i % 2 ? 1 : -1) * (2 + i * 2 + Math.round(b * 12)), Math.min(HEAP.y, Math.round(HEAP.y - 9 - 38 * b + 62 * b * b)), FALLEN.leaves[i % 5], i % 3, i % 4 === 0); }
+      if (catInLeaves() && a < 0.9) { lrect(th.x - 2, HEAP.y - 6, 1, 1, '#e8f6a0'); lrect(th.x + 2, HEAP.y - 6, 1, 1, '#e8f6a0'); }
+    },
+  },
+  // a basket is nudged: what lies on top hops, and falls back in
+  basket: {
+    lasts: 0.9,
+    sounds: ['rustle'],
+    poke(th) { if (!levelOf(th.basket)) lookRound(th.floor, th.x, '?'); return 'rustle'; },
+    draw(th, p, a) {
+      const { fill } = BASKETS[th.basket], n = Math.min(2, levelOf(th.basket));
+      for (let i = 0; i < n; i++) { const k = (a - i * 0.12) / 0.7; if (k > 0 && k < 1) drawBall(th.x + (i ? 2 : -2), Math.round(th.box[1] + 1 - 40 * k * (1 - k)), fill[(p.n + i) % fill.length], false, i); }
+    },
+  },
+  // one of the notes comes off, sails down and is stuck on again: it is drawn
+  // with the others (render/desk.js), here only the glue gives
+  postits: {
+    lasts: FALLS.back,
+    sounds: ['rustle'],
+    poke(th) { const m = CH.mueller; if (m.visible && !m.off && m.sit && Math.abs(m.x - th.x) < 30) emote(m, '...', 1.8); return 'rustle'; },
+    draw() {},
+  },
+  // Hubert gets his water (sim/hubert.js), and shakes his leaves whatever comes
+  hubert: {
+    lasts: 0.6,
+    sounds: ['rustle', 'glug'],
+    poke: (th, p) => askHubert(p.streak, () => hooks.kept?.('watered')),
+    draw() {},
+  },
+  // the paper plane wobbles where it is stuck; every third time Kevin looks up
+  paperplane: {
+    lasts: 0.9,
+    sounds: ['rustle'],
+    poke(th, p) { if (p.n % 3 === 0 && th.floor === 'og2') { const k = CH.kevin; if (k.visible && !k.off) emote(k, 'heart', 1.8); } return 'rustle'; },
+    draw() {},
+  },
+  // the rubber duck is squeezed and hops; the day's first time she is glad of it
+  duck: {
+    lasts: 1.6,
+    sounds: ['quack'],
+    poke(th, p) { p.found = findDuck(() => hooks.kept?.('duck')); return 'quack'; },
+    draw(th, p, a) { if (p.found && a > 0.3) drawEmote(th.x, th.box[1] - (duckToday().afloat ? 0 : 1), 'heart', a - 0.3); },
+  },
+  ducklings: { lasts: 0.9, sounds: ['cheep'], draw() {} },
+  // the fly is off before the click has landed (sim/fly.js)
+  fly: { lasts: 0.3, sounds: ['buzz'], poke: () => (pokeFly() ? 'buzz' : null), draw() {} },
+  // a fan runs at full tilt for a while; on a cold day it has to be asked
+  fan: {
+    lasts: 4,
+    sounds: ['hvac'],
+    poke: th => { FANS.hard[th.fan] = clock + 4; return 'hvac'; },
+    draw(th, p, a) {
+      const way = th.fan === 'marketing' ? -1 : 1, x = way > 0 ? th.box[2] + 2 : th.box[0] - 2, y = th.box[1] + 4;
+      for (let i = 0; i < 4; i++) { const k = (a * 1.8 + i * 0.27) % 1; lrect(Math.round(x + way * k * 16) - (way < 0 ? 4 : 0), y + i * 3, 4, 1, `rgba(225,240,250,${(0.75 * (1 - k)).toFixed(2)})`); }
     },
   },
   // GlobalCorp FM's mast crackles, and its lamp flashes with two quick rings

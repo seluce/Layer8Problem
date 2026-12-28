@@ -4,6 +4,7 @@ import { WH, WW, phase } from '../sim/world.js';
 import { env } from '../sim/state.js';
 import { WEATHER } from '../sim/weather.js';
 import { snowLevel } from '../sim/snow.js';
+import { monthNow, treeLook } from '../sim/season.js';
 import { STORM, STORM_STEPS } from '../sim/storm.js';
 import { n1 } from './snow.js';
 import { INK, PLANT, PLANT_PAL, mix } from './sprites.js';
@@ -152,7 +153,7 @@ export function drawWindow(ph, cactus = true, ox = 0, floor = 'og2') {
   if (WEATHER.now !== 'clear') clouds(R, gx, gx + gw, gy + 1, gy + 12, ph, 7);
   else if (ph === 'night') { for (let i = 0; i < 10; i++) R(gx + Math.floor(r() * gw), gy + 7 + Math.floor(r() * 8), 1, 1, r() > 0.5 ? '#e8ecff' : '#9aa6d8'); R(gx + 29, gy + 8, 3, 3, '#f3f0d8'); }
   // the town, as this window shows it (art/town.js)
-  town(R, { x: gx, y: gy, w: gw, h: gh, ...(floor === 'eg' && { foot: gy + gh }) }, { floor, x: gx + gw / 2 + ox }, { ph, city: cityOf(ph), sky, snow: snowLevel() && ROOF_SNOW[ph] });
+  town(R, { x: gx, y: gy, w: gw, h: gh, ...(floor === 'eg' && { foot: gy + gh }) }, { floor, x: gx + gw / 2 + ox }, { ph, city: cityOf(ph), sky, snow: snowLevel() && ROOF_SNOW[ph], trees: treeLook() });
   // and what lies on the sill outside, blown into the corners of the panes
   if (snowLevel()) for (let x = 0; x < gw; x++) { const n = snowLevel() - 1 + (Math.min(x % 20, 19 - x % 20) < 3 ? 1 : 0) + (n1(x + gx + ox, 3, 5) > 0.6 ? 1 : 0); if (n) { R(gx + x, gy + gh - n, 1, n, ROOF_SNOW[ph][0]); if (n > 1) R(gx + x, gy + gh - 1, 1, 1, ROOF_SNOW[ph][1]); } }
   if (ph === 'day') for (let i = 0; i < 9; i++) { R(gx + 3 + i, gy + 20 - i, 1, 1, 'rgba(255,255,255,0.35)'); R(gx + 22 + i, gy + 20 - i, 1, 1, 'rgba(255,255,255,0.22)'); }
@@ -225,7 +226,7 @@ export function corridorAndIT(ph) {
   text3(bx, tx('sign.hands_off'), 538, 80, '#d94141'); R(538, 86, 40, 1, '#d94141');
   box(592, 58, 36, 15, '#1a1e26');
   box(652, 61, 52, 19, '#f6f1e4'); R(653, 62, 50, 1, '#ffffff'); text3(bx, tx('sign.no_coffee'), 656, 64, '#7a3b2a'); text3(bx, tx('sign.no_support'), 654, 71, '#d94141');
-  box(711, 60, 17, 20, '#f4f4ef'); R(712, 61, 15, 7, '#d94141'); { const m = tx(`sign.month.${env.month}`); text3(bx, m, 712 + Math.floor((16 - signWidth(m)) / 2), 62, '#ffffff'); }
+  box(711, 60, 17, 20, '#f4f4ef'); R(712, 61, 15, 7, '#d94141'); { const m = tx(`sign.month.${monthNow() ?? env.month}`); text3(bx, m, 712 + Math.floor((16 - signWidth(m)) / 2), 62, '#ffffff'); }
   for (let i = 0; i < 12; i++) R(715 + (i % 4) * 3, 70 + Math.floor(i / 4) * 3, 1, 1, '#8a8f99');
   R(717, 73, 3, 1, '#d94141'); R(716, 72, 1, 3, '#d94141'); R(720, 72, 1, 3, '#d94141'); R(717, 75, 3, 1, '#d94141');
   R(600, G.base - 3, 246, 1, '#3a4250');

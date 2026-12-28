@@ -43,6 +43,17 @@ export default {
     // in at 7:38: the pens laid parallel, three seconds, then the computer
     { name: 'tidy_desk', at: [460, 490], place: 'elsterSeat',
       steps: t => [['home'], ['hands', 'tinker', 'pen'], ['wait', t.spell(2.6, 3.4)], ['hands', 'idle', null], ['wait', 0.8], ['hands', 'tinker', 'pen'], ['wait', 1.4], ['emote', 'note'], ...atDesk] },
+    // Wednesday, when a cold goes round (sim/cold.js): a line on the floor in
+    // the way to her desk, a hand's breadth at a time and straight, and she
+    // looks along it from her side
+    { name: 'distance', at: [530, 562], days: [WED], place: 'elsterSeat', keeps: true, when: t => t.lineDue,
+      steps: t => [['hands', 'idle', 'tape'], ['at', 704, 128], ['face', 1], ['hands', 'look', 'tape'], ['wait', 1], t.lineBegins, t.low('crouch'), ['hands', 'tinker', 'tape'], ['wait', 1.2], t.rise, ['hands', 'idle', 'tape'],
+        ['at', 702, 146], ['face', 1], t.low('crouch'), ['hands', 'tinker', 'tape'], ['until', () => t.lineAt(8), 12], t.rise, ['hands', 'idle', 'tape'], ['wait', 0.8], ['hands', 'look', null], ['wait', 1.4], ['emote', 'note'], ['wait', 1], ...atDesk] },
+    // eleven o'clock on a summer's day, the fly on her files (sim/fly.js):
+    // with the folder, and it is not there any more
+    { name: 'fly', at: [656, 690], days: [MON, THU, FRI], place: 'elsterSeat', keeps: true, when: t => t.flyAt('og1'),
+      steps: t => [['home'], ['hands', 'look', null], t.flyTo('desk'), ...t.waitFor(() => t.flyOn('desk'), 6),
+        ...t.onlyIf(() => t.flyOn('desk'), [['wait', 1], ['hands', 'look', 'folder'], ['wait', 0.8], ['hands', 'cheer', 'folder'], ['wait', 0.7], ['hands', 'push', 'folder'], t.flyOff, ['wait', 0.5], ['hands', 'idle', 'folder'], ['emote', 'anger'], ['wait', 1.6]]), ...atDesk] },
     // 9:40 airing on the IT floor: the window tilted, the stopwatch set, closed
     // again five minutes later and written down (fm_weather_draft, sq_window_1).
     // Cold or not; in the rain she shivers through it.
@@ -80,7 +91,7 @@ export default {
     // Thursday at two the birthday round at box K1 (lives/k1.js): she waits for
     // the cake and its candles, takes the candles off, lays the ruler on twice
     // and cuts, and writes it down. No cake: the empty box written down.
-    { name: 'birthday', at: [828, 838], days: [THU], where: 'og2', place: 'board', keeps: true, open: K1_OPEN, when: k1Stands,
+    { name: 'birthday', at: [828, 838], days: [THU], where: 'og2', place: 'board', keeps: true, gathers: true, open: K1_OPEN, when: k1Stands,
       steps: t => [['go', 'board'], ['at', ...K1_AT.elster], ['face', 1], ['hands', 'idle', 'ruler'],
         ...t.waitFor(() => t.cued('k1Cake'), 12), ...t.waitFor(() => t.cued('k1Candles') || t.time >= 842, 12),
         ...t.onlyIf(() => t.cued('k1Cake'), [['emote', 'note'], ['wait', t.spell(2, 3)], ['hands', 'reach', 'ruler'], t.uncue('k1Candles'), ['wait', 1],

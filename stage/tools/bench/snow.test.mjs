@@ -123,7 +123,7 @@ check('28 degrees in a text, and there is none: the mail, the sandwich in midsum
 check('and none at the gala', () => { begin('again'); GALA.on = true; S.stepSnow(); assert.deepEqual([SNOW.depth, SNOW.falls, S.snowmanNow()], [0, 0, null]); assert.deepEqual(R.snowItems('eg', [], 1), []); GALA.on = false; });
 check('on the start screen it lies in winter, and the tree stands in December alone', () => {
   E.frontStage(1); assert.deepEqual([SNOW.kind, env.deco, S.snowLies()], ['lies', false, true]); E.frontStage(12); assert.equal(env.deco, true); E.frontStage(7); assert.deepEqual([SNOW.kind, env.deco], [null, false]);
-  assert.match(readFileSync(new URL('../../../src/engine/engine_stage.js', import.meta.url), 'utf8'), /frontStage\?\.\(new Date\(\)\.getMonth\(\) \+ 1\)/);
+  assert.match(readFileSync(new URL('../../../src/engine/engine_stage.js', import.meta.url), 'utf8'), /frontStage\?\.\(now\.getMonth\(\) \+ 1, /);
 });
 
 // ---------- in it ----------
@@ -249,7 +249,7 @@ check('its sky is there at every hour, in the windows and beside the house, and 
 check('the page and the house ask for it by the names the game sets, and the clock comes before the feet', () => {
   const page = src('embed.js'), asked = new Set(['render/house.js', 'render/live.js', 'render/marks.js', 'render/street.js', 'art/furniture.js', 'art/site.js', 'art/fixtures.js'].flatMap(f => [...src(f).matchAll(/hooks\.(snow\w+)/g)].map(m => m[1])));
   assert.deepEqual([...asked].sort(), ['snowAtIT', 'snowBlocks', 'snowCap', 'snowCar', 'snowGround', 'snowItems', 'snowOpen', 'snowRide']);
-  assert.deepEqual([...asked].filter(n => typeof hooks[n] !== 'function'), []); assert.match(page, /stepSnow\(\); stepTracks\(\); stepPrints\(\); \};/);
+  assert.deepEqual([...asked].filter(n => typeof hooks[n] !== 'function'), []); assert.match(page, /stepSnow\(\);.* stepTracks\(\); stepPrints\(\);[^}]*\};/);
   for (const f of asked) for (const o of ['main.js']) assert.ok(!src(o).includes(f), `${f} on the director page`);
 });
 check('every floor\'s items can be drawn, in every depth and under every sky', () => {

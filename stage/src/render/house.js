@@ -55,6 +55,9 @@ export function houseLampOn(f, room) {
   if (hooks.stormLampsOut?.(f, room)) return false;
   if (f === 'eg' && GALA.on) return galaLampOn(room);
   if (LIVED.on && f === 'og1' && room === 'sales') return true;
+  // behind the time card a lamp goes out with the last one in the room (sim/evening.js)
+  const evening = hooks.eveningLamp?.(f, room);
+  if (evening !== undefined) return evening;
   // whoever is still at something in a room has its light on (sim/guests.js)
   if (env.time >= 435 && guestsIn(f, room).length) return true;
   return env.time >= 435 && env.time < (LATE[room] || 1090) && !(f === 'ug' && room === 'archive' && env.time > 900);
@@ -185,6 +188,12 @@ export function drawFloorLive(f, t) {
   if (f === 'eg' && WEATHER.now === 'rain' && !GALA.on) items.push(...wetItems(env.time, t));
   // the flakes at the windows and behind the car park, the snowman (render/snow.js)
   items.push(...(hooks.snowItems?.(f, atDesks, t) ?? []));
+  // what the trees let fall, Egon's heap, and the fans of the summer (render/season.js)
+  items.push(...(hooks.leafItems?.(f, atDesks, t) ?? []), ...(hooks.fanItems?.(f, t) ?? []));
+  // everybody's waste paper (render/desk.js)
+  items.push(...(hooks.deskItems?.(f, t) ?? []));
+  // the rubber duck, and the paper plane on its way to the car park (render/finds.js)
+  items.push(...(hooks.findItems?.(f, t) ?? []));
   // the floor the cleaner mopped this morning, and Müller's prints across it (sim/mopping.js)
   if (f === 'eg' && !GALA.on) items.push(...mopItems(mopView(env.time)));
   // the mud and the water off everybody's shoes, in the game (render/tracks.js)
@@ -301,8 +310,9 @@ export function drawWorld(t, v) {
   const shown = floorsIn(v);
   if (shown.includes('og2')) wctx.drawImage(lo, 0, 18, WW, ST, -X_LEFT, 18 - Y_TOP, WW, ST);
   wctx.save(); drawInto(wctx);
-  // the snow on the roof and on the car park, in the game (render/snow.js)
-  if (hooks.snowGround) { wctx.setTransform(1, 0, 0, 1, -X_LEFT, -Y_TOP); hooks.snowGround(shown); }
+  // the leaves on the car park, and the snow there and on the roof, in the
+  // game (render/season.js, render/snow.js)
+  if (hooks.snowGround) { wctx.setTransform(1, 0, 0, 1, -X_LEFT, -Y_TOP); hooks.leafGround?.(shown); hooks.snowGround(shown); }
   for (const f of shown) {
     wctx.setTransform(1, 0, 0, 1, -X_LEFT, FLOOR_Y[f] - Y_TOP);
     // the IT floor's own picture is the prototype's (render/live.js); its

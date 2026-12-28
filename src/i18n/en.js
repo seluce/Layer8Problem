@@ -713,6 +713,8 @@ export const en = {
     'end.share.saved':             'Picture saved.',
     'end.share.failed':            'The picture could not be made.',
     'end.btn.restart':             'Restart',
+    'end.btn.house':               'Watch the house',
+    'end.btn.card':                'Show the card',
     'end.btn.ok':                  'UNDERSTOOD',
 
     'event.type.calls':            'CALL',

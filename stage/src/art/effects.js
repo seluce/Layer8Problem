@@ -17,6 +17,7 @@ import { FAVOUR_THINGS } from './favour-things.js';
 import { armchair, armchairLights, cellarSky, deskPhone, deskScreen, lrect, mindCandle, mindSign, netCabinetOpen, openFridge, rollTube, sitStandDesk, wreckedTable } from './furniture.js';
 import { ROOF_SNOW, cityOf, skyOf } from './rooms.js';
 import { snowLevel } from '../sim/snow.js';
+import { treeLook } from '../sim/season.js';
 import { town } from './town.js';
 
 // Fire, water, smoke and broken glass: what a played scene (src/staging/acts.js)
@@ -480,7 +481,7 @@ export const EFFECTS = {
   officewindow(th, x, t) {
     const { y } = th, ph = phase(env.time), sky = skyOf(ph);
     for (let r = 0; r < 22; r++) lrect(x, y + r, 40, 1, sky[Math.min(sky.length - 1, Math.floor(r / 22 * sky.length))]);
-    town(lrect, { x, y, w: 40, h: 22 }, { floor: 'og2', x: x + 20 }, { ph, city: cityOf(ph), sky, snow: snowLevel() && ROOF_SNOW[ph] });
+    town(lrect, { x, y, w: 40, h: 22 }, { floor: 'og2', x: x + 20 }, { ph, city: cityOf(ph), sky, snow: snowLevel() && ROOF_SNOW[ph], trees: treeLook() });
     for (let i = 0; i < 12; i++) { const k = (t * 0.45 + i / 12) % 1; lrect(x + 38 - Math.round(k * 24 + i * 7 % 15), y + Math.round(k * 20), 1 + i % 2, 1 + i % 2, '#ffffff'); }
     for (const l of [x - 11, x + 41]) { lrect(l, y - 7, 10, 36, INK); lrect(l + 1, y - 6, 8, 34, '#eef1f3'); lrect(l + 3, y - 3, 4, 28, '#b9d4e4'); lrect(l + 4, y - 1, 1, 9, '#e6f4fc'); }
     lrect(x - 4, y + 10, 1, 4, '#9aa5ad'); lrect(x + 43, y + 10, 1, 4, '#9aa5ad');

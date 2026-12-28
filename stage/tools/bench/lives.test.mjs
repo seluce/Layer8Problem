@@ -31,7 +31,7 @@ const { ROUNDS } = await import('../../src/sim/guests.js');
 const { REACT_KINDS } = await import('../../src/sim/reactions.js');
 const { ROUTINE } = await import('../../src/sim/life.js');
 const { SKIES } = await import('../../src/sim/weather.js');
-const { AT_DESK, EVERY, WALKERS_MOST, atLeisure, walkersOnFloor } = await import('../../src/sim/everyday.js');
+const { AT_DESK, EVERY, WALKERS_MOST, atLeisure, spotFree, walkersOnFloor } = await import('../../src/sim/everyday.js');
 const { LIVES } = await import('../../src/lives/index.js');
 const { LIFE, AGAIN, doingOf, lifeDeed, lifeHolds, lifeKey, lifeTools, routineWeeks } = await import('../../src/sim/lives.js');
 const G = await import('../../src/sim/goings.js');
@@ -198,7 +198,9 @@ check('a ritual keeps to the hours its person is in the house, and to one at a t
     // two of one day at once only where one's `not` is the other's condition
     // (the printer duel before the boss's rage and after it)
     const implies = (q, c) => Object.entries(c).every(([k, v]) => (k === 'days' ? !!q.days && q.days.every(d => v.includes(d)) : JSON.stringify(q.open?.[k]) === JSON.stringify(v)));
-    const apart = (p, q) => (p.open?.not && implies(q, p.open.not)) || (q.open?.not && implies(p, q.open.not));
+    // and the snowman and the heap of leaves, which no day has both of (below)
+    const seasons = (p, q) => [p.name, q.name].sort().join() === 'leaves,snowman';
+    const apart = (p, q) => seasons(p, q) || (p.open?.not && implies(q, p.open.not)) || (q.open?.not && implies(p, q.open.not));
     for (let i = 0; i < rituals.length; i++) for (let j = i + 1; j < rituals.length; j++) {
       const p = rituals[i], q = rituals[j], sameDay = !p.days || !q.days || p.days.some(d => q.days.includes(d));
       if (sameDay && p.at[0] < q.at[1] && q.at[0] < p.at[1] && !apart(p, q)) bad.push(`${l.id}: ${p.name} and ${q.name} at once`);
@@ -669,16 +671,30 @@ await part("Elster's week", async () => {
     gameStage.startDay({ dayIndex: 2, career: CAREERS.all });
     jumpStage(588 - env.time);
     // the airing held back meanwhile, and the IT floor with room for her
-    // (upToIt refuses a visit while four walk there): what is asked is only
+    // and at the window (upToIt refuses a visit while four walk there): what is asked is only
     // whether lifeDeed begins it, not whether the floor is quiet
     LIFE.done['elster:airing'] = 0;
-    const free = () => atLeisure('elster')?.p?.sit && !atLeisure('elster').own && walkersOnFloor() + EVERY.visits.length < WALKERS_MOST;
+    const free = () => atLeisure('elster')?.p?.sit && !atLeisure('elster').own && walkersOnFloor() + EVERY.visits.length < WALKERS_MOST && spotFree('kwin', 'elster', false);
     for (let i = 0; i < 1200 && !free() && env.time < 597; i++) run(0.25);
     assert.ok(free(), `Elster not at leisure at her desk with room upstairs before the airing's end (${env.time})`);
     delete LIFE.done['elster:airing'];
     const mark = LIFE.log.length;
     assert.ok(lifeDeed('elster', atLeisure('elster')), 'lifeDeed began nothing');
     assert.deepEqual(startedIn(mark).map(([, id, name]) => `${id}:${name}`), ['elster:airing']);
+  });
+  // four who walk there already: a visit waits, an appointment does not
+  check('Elster: a full IT floor holds up a visit, not the birthday round', () => {
+    const asked = (day, minute, storyFlags = {}) => {
+      gameStage.startDay({ dayIndex: day, career: CAREERS.all, storyFlags });
+      jumpStage(minute - env.time);
+      for (let i = 0; i < 400 && !(atLeisure('elster')?.p?.sit && !atLeisure('elster').own); i++) run(0.25);
+      const mark = LIFE.log.length, there = EVERY.visits;
+      EVERY.visits = Array.from({ length: WALKERS_MOST }, () => ({ id: 'nobody' }));
+      try { lifeDeed('elster', atLeisure('elster')); } finally { EVERY.visits = there; }
+      return startedIn(mark).map(([, id, name]) => `${id}:${name}`);
+    };
+    assert.deepEqual(asked(4, 828, { path_karton_kult: 1 }), ['elster:birthday']);
+    assert.deepEqual(asked(2, 588), []);
   });
   // the box's drawing reads the cues by name (render/traces/sq_kopierer_karton.js):
   // a cue renamed on one side is a cake that never shows
@@ -1256,7 +1272,7 @@ await part("the routine's weeks", async () => {
     assert.deepEqual(got, [
       { d: 1, leansAtDawn: false, flicker: true, leans: false, ladder: false, lines: 'lamp_look', evening: true },
       { d: 2, leansAtDawn: false, flicker: true, leans: false, ladder: false, lines: 'lamp_note', evening: true },
-      { d: 3, leansAtDawn: false, flicker: true, leans: true, ladder: false, lines: 'lamp_ladder', evening: true },
+      { d: 3, leansAtDawn: false, flicker: true, leans: true, ladder: false, lines: 'lamp_plane lamp_ladder', evening: true },
       { d: 4, leansAtDawn: true, flicker: false, leans: false, ladder: false, lines: 'lamp_climbs lamp_fixed', evening: false },
       { d: 5, leansAtDawn: false, flicker: true, leans: false, ladder: false, lines: 'lamp_again', evening: true },
     ]);
@@ -1298,7 +1314,8 @@ await part('trips', async () => {
   });
 
   /** A weekday with Kevin's trips open and the day's share of them rolled
-   *  as `on` says, every chance taken: followed from `from` to `until`. */
+   *  as `on` says, every chance taken: followed from `from` until he is back,
+   *  or to `until`. */
   function tripDay(d, on, [from, until], b = 20) {
     gameStage.startDay({ dayIndex: d, career: CAREERS.all, answers: [{ id: 'call_diskret_3', k: 2, ago: d > 1 ? 1 : 0 }] });
     gameStage.values({ l: 20, a: 20, b, rep: {} });
@@ -1316,14 +1333,17 @@ await part('trips', async () => {
     try {
       TRIP.chance = 1;
       jumpStage(Math.max(0, from - env.time));
-      while (env.time < until) { watchStage(null); watchStage({ who: 'kevin' }); run(140, each); }
+      while (env.time < until && !seen.back) { watchStage(null); watchStage({ who: 'kevin' }); run(140, each); }
       // and home: the last one comes back
       for (let i = 0; i < 6 && LIFE.trip; i++) { watchStage(null); watchStage({ who: 'kevin' }); run(60, each); }
     } finally { TRIP.chance = chance; watchStage(null); }
     const went = LIFE.log.slice(mark).filter(([, id, name]) => id === 'kevin' && (name === 'club' || name === 'car'));
     return { went, seen };
   }
-  const club = tripDay(2, ['club'], [600, 660]), car = tripDay(3, ['car'], [765, 800]);
+  // he has to be at leisure with no line of the floor's close, and the
+  // carpenter, who works beside the machine for most of a morning, elsewhere:
+  // he has as long as the game gives him (lives/kevin.js trips)
+  const club = tripDay(2, ['club'], [600, 975]), car = tripDay(3, ['car'], [765, 800]);
   check('Kevin goes to the Club, crouches at C4, and comes back up to his desk', () => {
     assert.deepEqual(club.went.map(e => e[2]), ['club'], JSON.stringify(club.went));
     assert.ok(club.seen.offFloor && club.seen.club && club.seen.crouch && club.seen.back === 1, JSON.stringify(club.seen));

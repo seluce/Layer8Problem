@@ -726,6 +726,8 @@ export const de = {
     'end.share.saved':             'Bild gespeichert.',
     'end.share.failed':            'Das Bild ließ sich nicht erzeugen.',
     'end.btn.restart':             'Neustart',
+    'end.btn.house':               'Haus ansehen',
+    'end.btn.card':                'Karte zeigen',
     'end.btn.ok':                  'VERSTANDEN',
 
     'event.type.calls':            'ANRUF',

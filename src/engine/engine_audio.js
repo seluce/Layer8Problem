@@ -240,6 +240,29 @@ const STAGE_VOICES = {
         ring(ctx, t, { freq: 620, to: 980, dur: 0.18, peak: 0.07 * v });
         ring(ctx, t + 0.2, { freq: 760, to: 520, dur: 0.14, peak: 0.05 * v });
     },
+    // The rubber duck squeezed and let go: air through the hole in her foot,
+    // up in one go and, softer, back in.
+    // Somebody with a cold: two breaths in, higher each time, and out with it.
+    sneeze: (ctx, t, v) => {
+        for (const [dt, f] of [[0, 900], [0.2, 1250]]) burst(ctx, t + dt, { dur: 0.13, freq: f, q: 1.6, peak: 0.035 * v, attack: 0.06 });
+        burst(ctx, t + 0.42, { dur: 0.2, filter: 'highpass', freq: 2600, peak: 0.13 * v });
+        held(ctx, t + 0.42, { wave: 'triangle', freq: 520, to: 240, dur: 0.14, peak: 0.05 * v, release: 0.08 });
+    },
+    // The fly, off before the hand has come down: two wings a little out of tune.
+    buzz: (ctx, t, v) => {
+        for (const f of [208, 215]) held(ctx, t, { wave: 'sawtooth', freq: f * 1.25, to: f, dur: 0.42, peak: 0.018 * v, release: 0.12 });
+        burst(ctx, t, { dur: 0.45, freq: 1500, q: 2.2, peak: 0.012 * v });
+    },
+    quack: (ctx, t, v) => {
+        held(ctx, t, { wave: 'sawtooth', freq: 780, to: 1480, dur: 0.11, peak: 0.032 * v, release: 0.03 });
+        held(ctx, t, { wave: 'triangle', freq: 1560, to: 2960, dur: 0.11, peak: 0.03 * v, release: 0.03 });
+        burst(ctx, t, { dur: 0.1, freq: 2400, q: 1.2, peak: 0.05 * v });
+        held(ctx, t + 0.19, { wave: 'triangle', freq: 1500, to: 900, dur: 0.13, peak: 0.032 * v, release: 0.06 });
+    },
+    // Her three ducklings, one after the other and much smaller.
+    cheep: (ctx, t, v) => {
+        for (const [dt, f] of [[0, 2300], [0.12, 2650], [0.24, 2450]]) held(ctx, t + dt, { wave: 'triangle', freq: f, to: f * 1.4, dur: 0.06, peak: 0.03 * v, release: 0.02 });
+    },
     // The ladle against the glass of the bowl that is only for management.
     clink: (ctx, t, v) => {
         ring(ctx, t, { freq: 2900, dur: 0.25, peak: 0.08 * v });
@@ -515,6 +538,21 @@ const SKY_VOICES = {
 /** The sky's sounds. stage/tools/bench/storm.test.mjs holds them against the stage's names. */
 export const SKY_SOUNDS = Object.keys(SKY_VOICES);
 
+// --- What somebody does in the house after a click ---------------------------
+// Müller fetches the can when the player clicks Hubert (stage/src/sim/hubert.js),
+// and by the time the water runs the click is seconds ago.
+const HOUSE_VOICES = {
+    // A thin stream on dry soil, and the drops after it.
+    trickle: (ctx, t, v) => {
+        burst(ctx, t, { dur: 2.1, freq: 2100, to: 1500, q: 0.9, peak: 0.055 * v, attack: 0.25 });
+        for (let i = 0; i < 13; i++) ring(ctx, t + 0.12 + i * 0.155 + (i % 3) * 0.035, { freq: 620 + (i * 7 % 5) * 130, to: 1000 + (i * 3 % 4) * 170, dur: 0.05, peak: (i < 10 ? 0.045 : 0.03) * v });
+    },
+};
+export const HOUSE_SOUNDS = Object.keys(HOUSE_VOICES);
+/** What comes by itself, and so gives way to every voice and window
+ *  (engine_stage.stageSounded). */
+export const UNASKED_SOUNDS = [...SKY_SOUNDS, ...HOUSE_SOUNDS];
+
 // --- The heavy hit (7.2) -----------------------------------------------------
 // A decision landed hard (reportImpact: +30 aggro or radar, the screen
 // shakes): Mueller's heart thumps twice and his ears ring. Chosen by ear on a
@@ -580,7 +618,7 @@ export const audio = {
             const t = this.audioCtx.currentTime + 0.015; 
 
             // The vending machine's sounds build their own graphs, and so do the house's and an item's.
-            const voice = VENDING_VOICES[type] ?? STAGE_VOICES[type] ?? ITEM_VOICES[type] ?? SKY_VOICES[type];
+            const voice = VENDING_VOICES[type] ?? STAGE_VOICES[type] ?? ITEM_VOICES[type] ?? SKY_VOICES[type] ?? HOUSE_VOICES[type];
             if (voice) { voice(this.audioCtx, t, vol); return; }
             if (type === 'impact') { heartbeat(this.audioCtx, t, vol); return; }
 

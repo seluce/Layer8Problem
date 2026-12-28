@@ -83,6 +83,9 @@ export default {
     // walking (intranet blog: 'einfach mobil zu erledigen')
     { name: 'analogue_hour', at: [900, 918], days: [FRI], place: 'chantalSeat', keeps: true,
       steps: t => [['home'], ['hands', 'push', null], ['wait', 0.8], t.cue('analogue'), ['emote', 'note'], ['stand'], ['hands', 'phone', 'phone'], ['go', 'og1Door'], ['face', -1], ['wait', t.spell(4, 6)], ['hands', 'phoneup', 'phone'], ['wait', t.spell(3, 5)], ['home']] },
+    // the summer's fan on her desk (sim/fans.js) is a wind machine
+    { name: 'breeze', at: [670, 689], place: 'chantalSeat', when: t => t.fansTurn,
+      steps: t => [['home'], ['stand'], ['face', 1], ['hands', 'reach', null], ['wait', 0.8], ['hands', 'selfie', 'phone'], ['wait', t.spell(3, 4)], ['hands', 'scratch', 'phone'], ['wait', 1.2], ['hands', 'selfie', 'phone'], ['wait', t.spell(2, 3)], ['emote', 'heart'], ['wait', 1], ['home']] },
     // 15:25 golden hour at the window, against the light; sunny days only
     // (rep_chantal_simple_good_1: 'Neon-Hölle')
     { name: 'golden_hour', at: [925, 945], place: 'chantalSeat', open: { weather: ['clear'] },
