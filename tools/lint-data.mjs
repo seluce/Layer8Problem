@@ -1350,6 +1350,60 @@ for (const ev of DB.emails) {
   for (const one of NO_NAPKIN) { const [id, key] = one.split('/'); if (!entryOf(id, Number(key))) err(`[diary_sheets/NO_NAPKIN] ${one}: there is no such answer`); }
 }
 
+/* ---------- 9d) What the others write into the diary (8.2) ---------- */
+// data_margins.js names its answers from outside as well, and engine/diary_notes.js
+// looks a note up by answer and writer: a second one of the same hand would
+// never be read. A hand the page does not know is set like Müller's own.
+const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi', 'gunter', 'bello'];
+{
+  const { scenes = {}, pages = [], gunter = [], later = [] } = DB.margins ?? {};
+  const where = new Map(POOLS.concat('emails').flatMap(p => (DB[p] ?? []).map(ev => [ev.id, ev])));
+  const entryOf = (id, key) => { const ev = where.get(id); return (key === 'fail' ? ev?.fail : typeof key === 'number' ? ev?.opts?.[key] : ev?.results?.[key])?.d?.[1]; };
+  const note = (ctx, one, who) => {
+    if (!WRITERS.includes(who)) err(`${ctx}: nobody writes as "${who}" (${WRITERS.join(', ')})`);
+    if (who === 'bello') { if (one.text !== undefined) err(`${ctx}: Bello leaves a paw print, no words`); return; }
+    for (const text of [one.text, ...(one.back === undefined ? [] : [one.back])]) {
+      if (typeof text !== 'string' || !text.trim()) { err(`${ctx}: a line is missing`); continue; }
+      if (text.length > 90) err(`${ctx}: ${text.length} characters in the margin, 90 at most ("${text}")`);
+      if (/\p{Extended_Pictographic}/u.test(text)) err(`${ctx}: they write with pens, no emoji`);
+      if (/[„“”’"{}~]/.test(text)) err(`${ctx}: quotes are single and straight ('...'), and no mark is filled here ("${text}")`);
+    }
+    if (who === 'kevin' && /[^.]\.$/.test(one.text)) err(`${ctx}: Kevin never puts a full stop at the end, and Gunter's story rests on it ("${one.text}")`);
+  };
+  for (const [id, notes] of Object.entries(scenes)) {
+    const taken = new Set();
+    for (const one of notes) {
+      const ctx = `[margins/scenes/${id}/${one.who}]`;
+      note(ctx, one, one.who);
+      if (!one.on?.length) err(`${ctx}: 'on' names the answers it belongs to`);
+      for (const key of one.on ?? []) {
+        if (!entryOf(id, key)) err(`${ctx}: there is no answer ${JSON.stringify(key)} with lines for the diary`);
+        if (taken.has(`${key}|${one.who}`)) err(`${ctx}: a second note on answer ${JSON.stringify(key)}, nobody would read it`);
+        taken.add(`${key}|${one.who}`);
+      }
+    }
+  }
+  // Every view of a page a condition can get (diary_notes.js viewOf).
+  const views = [];
+  for (const end of ['WIN', 'RAGE', 'TICKETS', 'FIRED', 'PARTY']) for (const sheet of [null, 'tel', 'log', 'napkin', 'letter', end]) for (const drawing of [null, 'cup', 'dog'])
+    for (const lines of [1, 2, 4, 7]) for (let day = 0; day < 5; day++) for (const on of [false, true]) views.push({ end, sheet, drawing, lines, day, week: on, stain: on, also: on, eared: on });
+  const ids = new Set();
+  for (const one of pages) {
+    const ctx = `[margins/pages/${one.id}]`;
+    if (!one.id || ids.has(one.id)) err(`${ctx}: an id is missing or there twice, a kept page could show either`);
+    ids.add(one.id);
+    if (!one.lines?.length) { err(`${ctx}: no lines`); continue; }
+    for (const line of one.lines) note(ctx, line, one.who);
+    let fits = [];
+    try { fits = views.filter(one.when); } catch (e) { err(`${ctx}: the condition stumbles (${e.message})`); continue; }
+    if (!fits.length) warn(`${ctx}: the condition fits no conceivable page - the lines never appear`);
+    if (one.place === 'sheet' && fits.some(view => !['tel', 'log', 'napkin', 'letter'].includes(view.sheet))) err(`${ctx}: stands under a paper, and its condition does not ask for one`);
+  }
+  gunter.forEach((one, i) => note(`[margins/gunter/${i + 1}]`, one, one.who));
+  later.forEach((text, i) => { if (text.split('{no}').length !== 2) err(`[margins/later/${i}]: names the page once, as {no} ("${text}")`); });
+  if (!gunter.length || !later.length || !pages.length) err('[margins] gunter, later or pages is empty');
+}
+
 /* ---------- 10) Result keys: the res_ prefix ---------- */
 // A readability convention, not a mechanic: since 4.1 the "..." badge in
 // EventView looks the target up in ev.nodes the same way the engine routes,
@@ -1426,6 +1480,9 @@ for (const ev of DB.emails) {
     weekRest: weekDay > 0 ? 5 - weekDay : 0,
   });
 
+  // Who wrote in the book last night (section 9d).
+  const NOTED = [null, ...WRITERS];
+
   const days = [];
   const achList = [...achIds], itemList = [...itemIds];
 
@@ -1457,6 +1514,7 @@ for (const ev of DB.emails) {
       downName: 'Chantal', downBy: between(0, 30),
       streak: between(0, 9),
       rageWarned: rnd() < 0.4, chefWarned: rnd() < 0.4, blind: rnd() < 0.3,
+      noted: NOTED[i % NOTED.length], notedFirst: i % 20 === 3,
       ach: (id) => owned.has(id), item: (id) => carried.has(id),
       // Week facts (engine_diary.factsOf). Without them every week fragment
       // looked unreachable and produced a warning that could never be fixed -

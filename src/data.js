@@ -43,7 +43,7 @@
  */
 export const POOL_NAMES = [
     'board', 'bossfights', 'calls', 'coffee', 'compendium', 'credits', 'diary', 'emails',
-    'intranet', 'lore', 'lunch', 'meetings', 'party', 'radio', 'reputation',
+    'intranet', 'lore', 'lunch', 'margins', 'meetings', 'party', 'radio', 'reputation',
     'scraps', 'server', 'sidequests', 'vending'
 ];
 

@@ -52,6 +52,8 @@
  *   weekDay      1 (Montag) to 5 (Freitag) inside a week, else 0
  *   weekRest     week days left AFTER today (4 on Monday, 0 on Friday)
  *   rageWarned / chefWarned / blind
+ *   noted        who wrote in the book last night (diary_notes.js), or null
+ *   notedFirst   and nobody had before
  *   ach(id) / item(id)
  *
  * A condition that throws is treated as "does not fit" rather than taking the
@@ -62,7 +64,8 @@ import { DB } from '../data.js';
 import { KEYS } from './keys.js';
 import { dayNameValue } from './engine_week.js';
 import { resolveRef, renderRecipe } from './recipe.js';
-import { unfold, pathOf, sheetOf, renderSheet, DOODLE_OF } from './diary_page.js';
+import { unfold, pathOf, sheetOf, renderNote, renderSheet, DOODLE_OF } from './diary_page.js';
+import { pageOf } from './diary_book.js';
 import { tree, t, tf } from '../i18n/i18n.svelte.js';
 
 /**
@@ -162,19 +165,33 @@ function scenesOf(ids) {
     return found;
 }
 
+/** The answer that raised the flag a scene goes on with, or null. */
+function originOf(ev, state, scenes) {
+    if (!ev?.reqStory) return null;
+    for (const [id, [day, key, minute]] of Object.entries(state.answers ?? {})) {
+        if (id !== ev.id && answerOf(scenes.get(id), key).answer?.next === ev.reqStory) return { id, day, key, minute };
+    }
+    return null;
+}
+
 /**
  * When the story a scene goes on with began, for {since}: "gestern", "am
  * Dienstag" (diary_page.sinceValue). The flag knows its day, the answer that
  * raised it its minute.
  */
-function sinceOf(ev, state, scenes) {
-    const today = state.week?.active ? state.week.dayIndex : 0;
-    for (const [id, [day, key, minute]] of Object.entries(state.answers ?? {})) {
-        if (id === ev.id || answerOf(scenes.get(id), key).answer?.next !== ev.reqStory) continue;
-        if (day === today) return minute < 660 ? 'morning' : minute < 840 ? 'noon' : 'today';
-        return today - day === 1 ? 'yesterday' : day - 1;
-    }
-    return 'lately';
+function sinceOf(origin, today) {
+    if (!origin) return 'lately';
+    const { day, minute } = origin;
+    if (day === today) return minute < 660 ? 'morning' : minute < 840 ? 'noon' : 'today';
+    return today - day === 1 ? 'yesterday' : day - 1;
+}
+
+/** Where the scenes of a page went on from, on earlier days of this run: the days (0-based) and answers a note can lead from. */
+export function originsOf(state, page) {
+    if (!state.week?.active) return [];
+    const scenes = scenesOf(new Set(Object.keys(state.answers ?? {})));
+    return page.p.map(line => (Array.isArray(line) ? originOf(scenes.get(line[0]), state, scenes) : null))
+        .filter(origin => origin && origin.day < state.week.dayIndex).map(({ id, day, key }) => ({ d: day - 1, id, key }));
 }
 
 /**
@@ -195,13 +212,16 @@ export function momentsOf(state) {
         if (!KINDS.has(kindOf(id))) continue;
         const ev = scenes.get(id), { path, answer } = answerOf(ev, key);
         if (!Array.isArray(answer?.d)) continue;
+        const origin = originOf(ev, state, scenes);
+        // a story whose beginning is in the book already is told to its end
+        const begun = origin && origin.day < today && pageOf(state.archive?.diary ?? [], state.runId || 0, origin.day - 1)?.p.some(line => line[0] === origin.id && line[1] === origin.key);
         const rep = Object.values(answer.rep ?? {}).reduce((sum, by) => sum + Math.abs(by), 0);
         moments.push({
             id, key, minute: minute ?? 480, kind: kindOf(id), path, sheet: sheetOf(id, key), who: ev.char ?? ev.senderId ?? null,
-            since: ev.reqStory ? sinceOf(ev, state, scenes) : null,
+            since: ev.reqStory ? sinceOf(origin, today) : null,
             // what it moved, that it goes on with a story, that it was an emergency
             weight: Math.min(40, Math.abs(answer.a ?? 0) + Math.abs(answer.b ?? 0) + Math.abs(answer.l ?? 0) / 2) + Math.min(15, rep)
-                + (ev.reqStory ? 14 : 0) + (kindOf(id) === 'boss' ? 18 : 0) + (key === 'fail' ? 25 : 0) - (kindOf(id) === 'mail' ? 6 : 0)
+                + (ev.reqStory ? 14 : 0) + (begun ? 24 : 0) + (kindOf(id) === 'boss' ? 18 : 0) + (key === 'fail' ? 25 : 0) - (kindOf(id) === 'mail' ? 6 : 0)
         });
     }
     return moments;
@@ -249,8 +269,8 @@ function finaleOf(partyValue) {
 /**
  * What lies on the page beside the writing: at most one larger sheet, and small
  * things around it (data_scraps.js, components/diary/).
- * What takes much room - a letter, the note beside a paper - only comes to a page
- * with few paragraphs: a full one has to be scrolled in a low window.
+ * What takes much room - a letter, a telephone note, the yellow note beside a
+ * paper - only comes to a page with few paragraphs: a full one has to be scrolled in a low window.
  *
  * @returns what goes into the page: `k` the sheet, `x` the scenes on the yellow
  *          note, `z` the drawing, `r` the ring of a cup
@@ -259,7 +279,7 @@ function dress(day, chosen, moments, glues, before, first, lines) {
     const out = {}, lost = !day.survived, share = (of) => Math.random() < of;
     // a day that ended early brings its own paper, an evening its token
     const slips = DB.scraps?.slips?.[day.end], end = slips?.length && share(lost ? 0.7 : 0.6) ? pick(slips).id : null;
-    const sheets = glues ? chosen.map((m, i) => [m, i]).filter(([m]) => m.sheet && !(m.sheet === before && share(0.7)) && !(m.sheet === 'letter' && lines > 4)) : [];
+    const sheets = glues ? chosen.map((m, i) => [m, i]).filter(([m]) => m.sheet && !(m.sheet === before && share(0.7)) && lines <= ({ letter: 4, tel: 6 }[m.sheet] ?? 7)) : [];
     if (end) out.k = [day.end, end];
     else if (sheets.length) {
         const [m, i] = sheets.find(([m]) => m.sheet === 'letter') ?? pick(sheets);
@@ -307,6 +327,10 @@ export function factsOf(state, endReason) {
         if (delta < down.by) down = { name, by: delta };
     }
 
+    // What was written into the book when the last page went in.
+    const book = state.archive?.diary ?? [], theirs = book.flatMap(page => page.n ?? []).filter(note => note.w !== 'me');
+    const noted = theirs.find(note => note.at === book.at(-1)?.at)?.w ?? null;
+
     return {
         end: endReason,
         survived: endReason === 'WIN' || endReason === 'PARTY',
@@ -349,6 +373,7 @@ export function factsOf(state, endReason) {
         rageWarned: !!state.rageWarningReceived && !state.dawnWarned?.[0],
         chefWarned: !!state.chefWarningReceived && !state.dawnWarned?.[1],
         blind: !!state.blindRun,
+        noted, notedFirst: !!noted && theirs.length === 1,
         // Found or earned today, not on an evening before.
         ach: (id) => (state.achievements ?? []).includes(id) && !(state.dawnTold ?? []).includes(id),
         item: (id) => (state.inventory ?? []).some(i => i.id === id) && !(state.dawnItems ?? []).includes(id)
@@ -506,7 +531,7 @@ export function renderDiary(diary) {
     // Unconditional, so that even a page made entirely of literals makes its
     // reader a reader of the language rune. Same reasoning as in recipe.js.
     tree();
-    if (!diary) return { dayIndex: 0, head: null, paragraphs: [], slip: null, also: [] };
+    if (!diary) return { dayIndex: 0, head: null, paragraphs: [], slip: null, also: [], foot: [] };
 
     // Pages from before 8.2 wrap clauses into an intro ("..., dass {list}.").
     // The joint between clauses is a dictionary pattern, so it is tied here and
@@ -554,12 +579,13 @@ export function renderDiary(diary) {
         if (!text || /\{\w+\}/.test(text)) continue;
         // What cannot be glued in any more stays in his handwriting.
         const sheet = p.sheet ? renderSheet(p.sheet, text) : null;
-        paragraphs.push({ text, tone: p.tone, ...(sheet ? { sheet } : {}) });
+        const notes = (p.notes ?? []).flatMap(note => renderNote(note, diary));
+        paragraphs.push({ text, tone: p.tone, ...(sheet ? { sheet } : {}), ...(notes.length ? { notes } : {}) });
     }
 
     const head = diary.head ? renderRecipe(diary.head) : null;
     // Two scenes of a day may be headed alike; the note says each only once.
     const also = (diary.also ?? []).map(one => ({ text: renderRecipe(one), open: one.open }))
         .filter((one, i, all) => one.text && one.text !== head && all.findIndex(other => other.text === one.text) === i);
-    return { dayIndex: diary.dayIndex ?? 0, head, paragraphs, slip: diary.slip ? renderSheet(diary.slip) : null, also };
+    return { dayIndex: diary.dayIndex ?? 0, head, paragraphs, slip: diary.slip ? renderSheet(diary.slip) : null, also, foot: (diary.foot ?? []).flatMap(note => renderNote(note, diary)) };
 }

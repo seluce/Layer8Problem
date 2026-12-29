@@ -102,6 +102,11 @@ What it finds — throughout, things that fail **quietly** at runtime:
   exist, a printout has a minute for every sentence of its entry, a letter its
   length and its salutation, every ending its slips; a `~` that crosses a word
   out has its partner and stands in the frame only
+- **what the others write into the diary** (8.2, section 9d): the answers a note
+  names, one note per answer and writer, a hand the page can draw, ninety
+  characters, no emoji and no double quotes, no full stop at the end of Kevin's;
+  a note about a kind of page is tried on every kind there is, and one that fits
+  none is a warning
 - **the vending machine** (6.3, section 12): every compartment's `take` is one
   the engine accepts (`VENDING_TAKES` in `engine_vending.js`) and every take
   has a compartment; `limitRule` points at a rule that exists; the crank's

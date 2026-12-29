@@ -18,7 +18,8 @@
  *   z   the drawing (components/diary/doodles.js)
  *   r   1 for the ring of a cup
  *
- * and, once it is in the book, `at` `no` `run` `wk` `ear` (diary_book.js).
+ * and, once it is in the book, `at` `no` `run` `wk` `ear` (diary_book.js) and
+ * what has been written on it since, `n` `rd` `g` (diary_notes.js).
  *
  * An answer is an option's index, a chain's result, 'fail', or the first two
  * steps of the path to a gala's finale. A line of the frame is named by the id
@@ -28,9 +29,11 @@
 import { DB } from '../data.js';
 import { MOTIFS } from './motifs.js';
 import { LOGS, NO_NAPKIN, sentencesOf } from './diary_sheets.js';
-import { dayNameValue } from './engine_week.js';
+import { dayName, dayNameValue } from './engine_week.js';
+import { pageOf } from './diary_book.js';
+import { wordsOf } from './diary_notes.js';
 import { formatClock } from './engine_state.svelte.js';
-import { tree } from '../i18n/i18n.svelte.js';
+import { tree, tf } from '../i18n/i18n.svelte.js';
 
 /** Where an answer stands in its event. */
 export const pathOf = (key) => (Array.isArray(key) ? key : key === 'fail' ? ['fail'] : typeof key === 'number' ? ['opts', key] : ['results', key]);
@@ -61,13 +64,17 @@ const SHEETS = ['tel', 'log', 'napkin', 'letter'];
  *
  * What a later version no longer has drops out here or there, line by line; a
  * page never fails as a whole.
+ *
+ * @param {object[]} [pages] the book it stands in: a note may lead to another page
  */
-export function unfold(page) {
+export function unfold(page, pages = []) {
     const paragraphs = (page.p ?? []).map((line, i) => {
         const written = typeof line === 'string' ? frameLine(line) : {
             parts: [{ ref: { i: line[0], path: [...pathOf(line[1]), 'd', 1] }, ...(line[2] === undefined ? {} : { v: { since: sinceValue(line[2]) } }) }],
             tone: Array.isArray(line[1]) ? 'final' : 'body'
         };
+        const notes = page.n?.filter(note => note.p === i);
+        if (written && notes?.length) written.notes = notes;
         if (written && SHEETS.includes(page.k?.[0]) && page.k[1] === i) written.sheet = { kind: page.k[0], id: line[0], key: line[1], minute: page.k[2] };
         return written;
     }).filter(Boolean);
@@ -76,7 +83,7 @@ export function unfold(page) {
         head: page.h ? headline(page.h) : null,
         slip: page.k && !SHEETS.includes(page.k[0]) ? { kind: page.k[0], id: page.k[1] } : null,
         also: (page.x ?? []).map(one => ({ ...headline(one), open: one[1] === 'fail' })),
-        doodle: page.z ?? null, ring: !!page.r, page
+        doodle: page.z ?? null, ring: !!page.r, page, pages, foot: (page.n ?? []).filter(note => note.p === undefined)
     };
 }
 
@@ -89,6 +96,23 @@ export function sheetOf(id, key) {
     if (holds(scraps?.phone[id], key)) return 'tel';
     if (LOGS[id]?.[key]) return 'log';
     return id.startsWith('lunch_') && !NO_NAPKIN.includes(`${id}/${key}`) ? 'napkin' : null;
+}
+
+/**
+ * A note in the language of the moment, as one line or two: what somebody wrote,
+ * and what Müller wrote under it. `fresh` is what was not there when the page was
+ * last open, `no` the page one of his own leads to.
+ */
+export function renderNote(note, { page, pages }) {
+    const margins = tree()?.margins, seen = page.rd ?? 0;
+    if (!margins) return [];
+    if (note.w === 'me') {
+        const no = pageOf(pages, page.run, note.to)?.no, text = margins.later[note.l];
+        return no && text ? [{ who: 'me', no, text: tf('diary.later', { day: dayName(note.to), text: text.replace('{no}', no) }) }] : [];
+    }
+    const words = wordsOf(margins, page, note);
+    if (!words) return [];
+    return [{ who: note.w, text: words.text ?? '', fresh: note.at > seen }, ...(note.r && words.back ? [{ who: 'me', text: words.back, fresh: note.r > seen }] : [])];
 }
 
 /**

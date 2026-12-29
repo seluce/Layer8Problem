@@ -225,6 +225,22 @@ down. None of it is compulsory, and a page takes one at most:
 | printout of the server room | `LOGS` in `src/engine/diary_sheets.js`: a minute for every sentence | the entry, sentence by sentence |
 | napkin | every `lunch_` answer; `NO_NAPKIN` names the ones it does not suit | the entry |
 
+**And somebody may write beside it.** The colleagues read the diary, and some
+evenings later one of them leaves a line under an entry: `scenes` in
+`data_margins.js`, by event id, `{ on: [answers], who, text, back? }`, where
+`back` is what Miller answers. Not compulsory either, and only for somebody who
+was there or has reason to care.
+
+- It says what that person noticed, corrects or wants back: „Die auf Rack zwei
+  heißt Gerda." Never a verdict, never the joke explained.
+- Ninety characters at most, no emoji, quotation marks single and straight.
+- The hands: `egon` short, about tools and rooms; `elster` corrects figures;
+  `chef` about himself; `kevin` in small letters and **never a full stop at the
+  end** (Gunter's story rests on it); `chantal`, `markus`, `gabi`; `gunter` is
+  the goblin and writes only to whoever has made him up; `bello` leaves a paw
+  print and has no text.
+- One note per answer and writer.
+
 The drawing at the foot of a page follows the scene's picture (`motifs.js`,
 `DRAWN` in `src/engine/diary_page.js`). Insert an answer ahead of another and the
 papers and every page already written point at the wrong one: a new answer goes

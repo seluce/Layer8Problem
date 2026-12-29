@@ -364,6 +364,71 @@ export const diary = {
             ]
         },
         {
+            // The colleagues have been at the book (data_margins.js), the evening before.
+            id: "post_noted_first", rank: 3, when: d => d.survived && d.notedFirst,
+            lines: [
+                "Postscript: there is somebody else's writing in this book. I leafed back until I had found it, and read everything else in there along the way.",
+                "Postscript: somebody has written in this book, on an older page. As of today it lives in the bottom drawer, under the cable ties.",
+                "Postscript: there is a note in my diary that is not mine. I read it three times and then put the book in my jacket."
+            ]
+        },
+        {
+            id: "post_noted_egon", rank: 1, when: d => d.survived && d.noted === 'egon',
+            lines: [
+                "Postscript: Egon writes in here now, in capitals, as if on a box. The book was in the way, he says.",
+                "Postscript: the pencil note further back is Egon's. He keeps the pencil behind his ear."
+            ]
+        },
+        {
+            id: "post_noted_elster", rank: 1, when: d => d.survived && d.noted === 'elster',
+            lines: [
+                "Postscript: Ms Elster has been at this book, with a red pen and a ruler. I asked whether she had read all of it. 'Spot checks', she said."
+            ]
+        },
+        {
+            id: "post_noted_kevin", rank: 1, when: d => d.survived && d.noted === 'kevin',
+            lines: [
+                "Postscript: Kevin is reading this. Hello, Kevin.",
+                "Postscript: Kevin swears he has never seen my diary. His thumb is orange."
+            ]
+        },
+        {
+            id: "post_noted_chantal", rank: 1, when: d => d.survived && d.noted === 'chantal',
+            lines: [
+                "Postscript: there is a pink heart in this book now. Chantal asked me twice today whether I like reading."
+            ]
+        },
+        {
+            id: "post_noted_chef", rank: 1, when: d => d.survived && d.noted === 'chef',
+            lines: [
+                "Postscript: Dr Wichtig has written in my diary, with his fountain pen. You can still see it two pages on."
+            ]
+        },
+        {
+            id: "post_noted_gabi", rank: 1, when: d => d.survived && d.noted === 'gabi',
+            lines: [
+                "Postscript: Gabi only dusted the book, she says. Since then there has been something in purple in it."
+            ]
+        },
+        {
+            id: "post_noted_markus", rank: 1, when: d => d.survived && d.noted === 'markus',
+            lines: [
+                "Postscript: Markus has been reading my diary. He calls it 'content'."
+            ]
+        },
+        {
+            id: "post_noted_bello", rank: 1, when: d => d.survived && d.noted === 'bello',
+            lines: [
+                "Postscript: there is a paw print on one of the pages. It smells of pond."
+            ]
+        },
+        {
+            id: "post_noted_gunter", rank: 1, when: d => d.survived && d.noted === 'gunter',
+            lines: [
+                "Postscript: there is green writing in this book, very small and very polite. We do not even have green pens, I went and looked in Stores."
+            ]
+        },
+        {
             id: "post_week_baggage", rank: 1, when: d => d.week && d.survived && d.weekDay < 5 && d.tickets > 1,
             lines: [
                 "Postscript: {tickets} tickets are still open. I wished them good night, out loud, and Egon was standing in the doorway.",

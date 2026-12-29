@@ -12,6 +12,7 @@
     // Renamed so the $state rune stays usable in this file - see STRUCTURE.md.
     import { state as game, formatClock } from '../engine/engine_state.svelte.js';
     import { engine } from '../engine.js';
+    import { newsAt } from '../engine/diary_notes.js';
     import { dayName } from '../engine/engine_week.js';
     import { renderRecipe } from '../engine/recipe.js';
     import { t, tf, language } from '../i18n/i18n.svelte.js';
@@ -81,7 +82,9 @@
     let looking = $state(false);
     const away = $derived(evening && looking);
 
+    // Whether somebody has written in the book: then the way back leads there.
     const pages = $derived(game.archive.diary?.length ?? 0);
+    const news = $derived(newsAt(game.archive.diary));
 
     // The page beside the card. In a week it has to say which day it is about.
     // i18n-uses: end.toggle.party, end.toggle.diary, end.toggle.chart, end.toggle.log
@@ -98,7 +101,7 @@
     const of = $derived(modal.isWeek ? ` · ${dayName((isNight ? game.week.dayIndex : modal.weekDay ?? 1) - 1)}` : '');
 </script>
 
-{#snippet leaf()}<button type="button" class="link" onclick={() => engine.openDiary(modal.diary?.page?.no)}>{t('diary.browse')}</button>{/snippet}
+{#snippet leaf()}<button type="button" class={['link', { news }]} onclick={() => engine.openDiary(news || modal.diary?.page?.no)}>{t(news ? 'diary.news' : 'diary.browse')}</button>{/snippet}
 
 <!-- Keeps the id: engine.js finds the button of the confirm key through it. -->
 <div id="modal-content" class={['end', game.stageLive ? 'end-px' : 'end-classic', { alone: !tabs.length, away }]}>
@@ -205,6 +208,7 @@
     .rank span { min-width: 0; }
     .best { color: #7d5206; font-weight: 700; }
     .link { padding: 0.25rem 0.5rem; color: #2f3b63; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .link.news { background: #fff27a; }
     .link:is(:hover, :focus-visible) { background: var(--line); }
     footer { flex: none; display: flex; flex-wrap: wrap; gap: 0.875rem; padding: 0.75rem 2.125rem 0; }
     .go { padding: 0.5625rem 1.125rem 0.625rem; background: #2f3b63; color: #f3ead2; font-weight: 700; font-size: 0.9375rem; line-height: 1.2; }

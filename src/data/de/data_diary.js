@@ -363,6 +363,71 @@ export const diary = {
             ]
         },
         {
+            // The colleagues have been at the book (data_margins.js), the evening before.
+            id: "post_noted_first", rank: 3, when: d => d.survived && d.notedFirst,
+            lines: [
+                "Nachtrag: In diesem Heft ist eine fremde Schrift. Ich habe zurückgeblättert, bis ich sie gefunden hatte, und dabei gelesen, was da alles steht.",
+                "Nachtrag: Jemand hat in dieses Heft geschrieben, auf eine ältere Seite. Es liegt ab heute in der unteren Schublade, unter den Kabelbindern.",
+                "Nachtrag: In meinem Tagebuch steht eine Notiz, die nicht von mir ist. Ich habe sie dreimal gelesen und das Heft dann in die Jacke gesteckt."
+            ]
+        },
+        {
+            id: "post_noted_egon", rank: 1, when: d => d.survived && d.noted === 'egon',
+            lines: [
+                "Nachtrag: Egon schreibt hier jetzt mit, in Großbuchstaben, wie auf einen Karton. Das Heft lag im Weg, sagt er.",
+                "Nachtrag: Die Bleistiftnotiz weiter vorn ist von Egon. Den Stift trägt er hinterm Ohr."
+            ]
+        },
+        {
+            id: "post_noted_elster", rank: 1, when: d => d.survived && d.noted === 'elster',
+            lines: [
+                "Nachtrag: Frau Elster war an diesem Heft, mit rotem Stift und Lineal. Ob sie alles gelesen hat, habe ich gefragt. 'Stichproben', sagte sie."
+            ]
+        },
+        {
+            id: "post_noted_kevin", rank: 1, when: d => d.survived && d.noted === 'kevin',
+            lines: [
+                "Nachtrag: Kevin liest das hier. Hallo, Kevin.",
+                "Nachtrag: Kevin schwört, dass er mein Tagebuch noch nie gesehen hat. Sein Daumen ist orange."
+            ]
+        },
+        {
+            id: "post_noted_chantal", rank: 1, when: d => d.survived && d.noted === 'chantal',
+            lines: [
+                "Nachtrag: In diesem Heft ist jetzt ein rosa Herz. Chantal hat heute zweimal gefragt, ob ich gern lese."
+            ]
+        },
+        {
+            id: "post_noted_chef", rank: 1, when: d => d.survived && d.noted === 'chef',
+            lines: [
+                "Nachtrag: Dr. Wichtig hat in mein Tagebuch geschrieben, mit dem Füller. Man sieht es noch zwei Seiten weiter."
+            ]
+        },
+        {
+            id: "post_noted_gabi", rank: 1, when: d => d.survived && d.noted === 'gabi',
+            lines: [
+                "Nachtrag: Gabi hat das Heft nur abgestaubt, sagt sie. Seitdem steht etwas in Lila drin."
+            ]
+        },
+        {
+            id: "post_noted_markus", rank: 1, when: d => d.survived && d.noted === 'markus',
+            lines: [
+                "Nachtrag: Markus hat in meinem Tagebuch gelesen. Er nennt es 'Content'."
+            ]
+        },
+        {
+            id: "post_noted_bello", rank: 1, when: d => d.survived && d.noted === 'bello',
+            lines: [
+                "Nachtrag: Auf einer der Seiten ist ein Pfotenabdruck. Er riecht nach Teich."
+            ]
+        },
+        {
+            id: "post_noted_gunter", rank: 1, when: d => d.survived && d.noted === 'gunter',
+            lines: [
+                "Nachtrag: In diesem Heft ist eine grüne Schrift, sehr klein und sehr höflich. Grüne Stifte haben wir gar nicht, ich war im Lager."
+            ]
+        },
+        {
             id: "post_week_baggage", rank: 1, when: d => d.week && d.survived && d.weekDay < 5 && d.tickets > 1,
             lines: [
                 "Nachtrag: {tickets} Tickets sind noch offen. Ich habe ihnen eine gute Nacht gewünscht, laut, und Egon stand in der Tür.",

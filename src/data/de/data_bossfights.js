@@ -399,7 +399,7 @@ export const bossfights = [
                 t: "Mit den Hackern verhandeln und Zeit schinden", 
                 m: 120, l: 20, a: 15, b: -5, 
                 r: "Du schreibst im Chat-Fenster der Ransomware mit den Angreifern. Sie geben euch 24 Stunden Aufschub. Ein schwacher Sieg.",
-                d: ["Im Chat mit den Erpressern", "Auf allen vierhundert Bildschirmen stand ein roter Totenkopf. Ich habe mit den Leuten dahinter geschrieben, sie haben eine Supportseite, die besser ist als unsere. Vierundzwanzig Stunden Aufschub. Sie haben mir fünf Sterne angeboten."] 
+                d: ["Im Chat mit den Erpressern", "Auf allen vierhundert Bildschirmen stand ein roter Totenkopf. Ich habe mit den Leuten dahinter geschrieben, sie haben eine Supportseite, die besser ist als unsere. Vierundzwanzig Stunden Aufschub. Sie haben mich um fünf Sterne gebeten."] 
             },
             { 
                 t: "Root-Zugriff nutzen und Subnetze killen", 

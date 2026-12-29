@@ -557,6 +557,16 @@ drawings (`doodles.js`, chosen by the scene's motif), `DiaryDoor` the button on
 the start screen. The papers' own words stand in `data_scraps.js`; a telephone
 note, a printout and a napkin carry the entry itself, a letter lies under it.
 
+**What others write in it (8.2).** Once an evening, when a page goes in,
+`annotate()` (`diary_notes.js`) writes on older pages: Müller himself where a
+story went on ("see page 14"), his answer to a note, the next step of Gunter's
+story, or now and then one of the colleagues beside a scene they were in. A page
+keeps who wrote what and where in `n`, never the words; those stand in
+`data_margins.js`, by scene and answer, by kind of page, and as Gunter's fifteen
+steps. `rd` is when the page last lay open: a note later than that is news, yellow
+on the page and in the contents, a dot on the doors to the book, and a line of its
+own on the evening's page. `renderNote()` (`diary_page.js`) turns one into words.
+
 ## The week mode
 
 `engine_week.js` carries the entire mode. Two rules keep the day mode clear of

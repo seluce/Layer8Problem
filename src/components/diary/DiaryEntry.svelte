@@ -24,8 +24,15 @@
     import Pasted from './Pasted.svelte';
 
     // `side` is the page's place in the open book, which decides the corner that
-    // is folded and where its number stands.
-    let { diary, side = 'right', more = null } = $props();
+    // is folded and where its number stands. `onpage` turns to the page a note
+    // leads to.
+    let { diary, side = 'right', more = null, onpage = null } = $props();
+
+    // Whose hand it is, for whoever cannot see it. The names are the favours',
+    // whose uses are registered in engine_favours.js.
+    // i18n-uses: diary.by.bello, diary.by.gunter
+    const handOf = (who) => (who === 'me' ? '' : who === 'bello' || who === 'gunter' ? t(`diary.by.${who}`)
+        : tf('diary.by', { who: t(`favour.name.${who === 'chef' ? 'wichtig' : who}`) }));
 
     // The page as it reads right now. renderDiary() goes through tree(), so
     // this derived is a reader of the language rune.
@@ -54,6 +61,7 @@
             if (page.slip && i === slipAt) paste(page.slip);
             if (!p.sheet || p.sheet.kind === 'letter') out.at(-1).lines.push(p);
             if (p.sheet) paste(p.sheet, p.text);
+            out.at(-1).lines.push(...(p.notes ?? []));
         });
         if (page.slip && slipAt === paragraphs.length) paste(page.slip);
         return out.filter((piece, i) => piece.sheet || piece.lines.length || i === out.length - 1);
@@ -84,6 +92,20 @@
     };
 </script>
 
+<!-- what somebody has written on the page since (engine/diary_notes.js) -->
+{#snippet note(p)}
+    <p class={['by', { fresh: p.fresh }]} data-who={p.who} title={handOf(p.who) || undefined}>
+        {#if p.who !== 'me'}<span class="sr-only">{handOf(p.who)}{p.text ? ': ' : ''}</span>{/if}
+        {#if p.who === 'bello'}
+            <svg class="paw" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 19c6 0 11 6 10 11s-6 4-10 4-9 1-10-4 4-11 10-11zM8 13c3-1 5 1 5 4s-1 5-3 5-5-2-5-5 1-4 3-4zM16 5c3 0 4 2 4 5s-1 5-3 5-4-2-4-5 1-5 3-5zM26 5c2 1 3 3 2 6s-2 4-4 4-3-3-2-6 2-4 4-4zM34 14c2 1 2 3 1 5s-3 3-5 2-2-3-1-5 3-3 5-2z" /></svg>
+        {:else if p.no && onpage}
+            <button type="button" aria-label={`${p.text} ${tf('diary.to', { no: p.no })}`} onclick={() => onpage(p.no)}><span class="ink">{p.text}</span></button>
+        {:else}
+            <span class="ink">{p.text}{#if p.who === 'chantal'}<Doodle name="heart" seed={3} width="1.125em" />{/if}</span>
+        {/if}
+    </p>
+{/snippet}
+
 <article class={side} {@attach fit}>
     {#if page.head}
         <p class="day font-hand">{weekday}</p>
@@ -98,14 +120,19 @@
         {:else}
             <div class={['hand font-hand notebook-lines', { last: i === pieces.length - 1 }]}>
                 {#each piece.lines as p, j (j)}
-                    <p class={{ note: p.tone === 'note', warn: p.tone === 'warn', final: p.tone === 'final' }}>{#each strokes(p.text) as bit, k (k)}{#if k % 2}<s>{bit}</s>{:else}{bit}{/if}{/each}</p>
+                    {#if p.who}
+                        {@render note(p)}
+                    {:else}
+                        <p class={{ note: p.tone === 'note', warn: p.tone === 'warn', final: p.tone === 'final' }}>{#each strokes(p.text) as bit, k (k)}{#if k % 2}<s>{bit}</s>{:else}{bit}{/if}{/each}</p>
+                    {/if}
                 {:else}
                     {#if !page.paragraphs.length}<p>{t('diary.empty')}</p>{/if}
                 {/each}
                 {#if i === pieces.length - 1}
                     <!-- the initial is the player character's -->
                     <p class="sign">— M.</p>
-                    <div class={['foot', { beside: !page.also.length }]}>
+                    {#each page.foot as p, j (j)}{@render note(p)}{/each}
+                    <div class={['foot', { beside: !page.also.length && !page.foot.length }]}>
                         {#if diary?.doodle}<Doodle name={diary.doodle} {seed} />{/if}
                         {#if page.also.length}
                             <div class="note-pad" style:--tilt="{(seed % 9) - 4}deg">
@@ -150,6 +177,35 @@
     .final { text-decoration: underline; text-decoration-color: rgb(30 58 138 / 0.35); text-decoration-thickness: 2px; text-underline-offset: 5px; }
     .hand .sign { text-align: right; text-indent: 0; }
     s { text-decoration-thickness: 2px; }
+
+    /* Somebody else's hand: under the paragraph it is about, a little askew. One
+       typeface has to do for all of them, so it is the ink, the size, the slant
+       and the capitals that tell them apart. */
+    .hand .by { --tilt: -0.7deg; padding-left: 2.5rem; text-indent: 0; }
+    .by .ink { display: inline-block; max-width: 100%; rotate: var(--tilt); transform-origin: left; }
+    .by .ink :global(svg) { display: inline-block; vertical-align: -0.2em; margin-left: 0.25em; --pen: currentColor; --nib: 9; }
+    .by button { max-width: 100%; text-align: left; text-decoration: underline; text-decoration-color: rgb(31 41 55 / 0.35); text-underline-offset: 4px; }
+    .by button:hover { text-decoration-color: currentColor; }
+    .by button:focus-visible { outline: 3px solid #b45309; outline-offset: 1px; }
+    [data-who='egon'] { color: #4b4e55; font-size: 0.9375em; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    [data-who='egon'] .ink { transform: skewX(8deg); }
+    [data-who='elster'] { --tilt: 0deg; color: #b91c1c; font-size: 0.9375em; }
+    [data-who='elster'] .ink { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    [data-who='kevin'] { --tilt: -1.6deg; color: #a34a06; font-size: 1.0625em; }
+    [data-who='chantal'] { color: #be185d; }
+    [data-who='chef'] { color: #111827; font-size: 1.125em; font-weight: 700; }
+    [data-who='chef'] .ink { transform: skewX(-12deg); }
+    [data-who='markus'] { --tilt: -2.4deg; color: #0f6674; font-size: 1.125em; }
+    [data-who='gabi'] { --tilt: 0.6deg; color: #7e22ce; }
+    .hand [data-who='gunter'] { --tilt: 2deg; color: #166f36; font-size: 0.8125em; letter-spacing: 0.02em; text-align: right; }
+    [data-who='me'] { color: #1f2937; font-size: 0.9375em; }
+    /* what was not there the last time the page lay open */
+    .fresh .ink { background: linear-gradient(transparent 12%, #fff27a 12% 88%, transparent 88%); animation: written 900ms 250ms cubic-bezier(0.3, 0, 0.6, 1) backwards; }
+    @keyframes written { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
+    @media (prefers-reduced-motion: reduce) { .fresh .ink { animation: none; } }
+    /* Bello signs across the writing and takes no line for it. */
+    .hand [data-who='bello'] { height: 0; padding: 0; }
+    .paw { position: relative; z-index: 1; width: 3.25rem; height: 3.25rem; margin: -2.75rem 12% 0 auto; rotate: 24deg; fill: rgb(116 78 42 / 0.42); mix-blend-mode: multiply; pointer-events: none; }
 
     /* the lower half of the page: the drawing, and the note stuck on the lines */
     .foot { flex: 1 0 auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 0.25rem 0.5rem 0.375rem 1rem; }

@@ -21,5 +21,5 @@
 
 <style>
     svg { flex: none; display: block; overflow: visible; }
-    path { fill: none; stroke: #1e3a8a; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    path { fill: none; stroke: var(--pen, #1e3a8a); stroke-width: var(--nib, 2.6); stroke-linecap: round; stroke-linejoin: round; }
 </style>

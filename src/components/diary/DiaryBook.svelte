@@ -12,6 +12,7 @@
     import { state as game } from '../../engine/engine_state.svelte.js';
     import { engine } from '../../engine.js';
     import { chaptersOf } from '../../engine/diary_book.js';
+    import { hasNews } from '../../engine/diary_notes.js';
     import { unfold } from '../../engine/diary_page.js';
     import { headlinesOf } from '../../engine/engine_diary.js';
     import { dayName } from '../../engine/engine_week.js';
@@ -97,6 +98,13 @@
         if (now && !wasOpen) { where = { no: game.diaryAt, leaf: 0 }; turn = ''; earsOnly = false; }
         wasOpen = now;
     });
+    // What lay open for a moment has been read; what was only leafed past, not.
+    const LOOKED_AT = 700, lying = $derived(here.map(page => page.no).join());
+    $effect(() => {
+        const nos = lying.split(',').map(Number), since = performance.now();
+        return () => { if (performance.now() - since > LOOKED_AT) engine.readPages(nos); };
+    });
+
     // the last corner smoothed out while only those were listed
     $effect(() => { if (earsOnly && !eared) earsOnly = false; });
 
@@ -163,7 +171,7 @@
                     {const side = $derived(!wide || i ? 'right' : 'left')}
                     <section class={['paper', side, { ruled: page || leaf >= count }]}>
                         {#if page}
-                            <DiaryEntry diary={unfold(page)} {side} />
+                            <DiaryEntry diary={unfold(page, pages)} {side} onpage={goTo} />
                         {:else if leaf < front}
                             {#if !leaf}<h2>{t(earsOnly ? 'diary.ears' : 'diary.contents')}</h2>{/if}
                             <ul>
@@ -174,7 +182,8 @@
                                         <li>
                                             <button type="button" onclick={() => goTo(item.page.no)}>
                                                 <small>{dayName(item.page.d)}</small>
-                                                <span class="head">{heads.get(item.page.no) ?? t('diary.headless')}</span>
+                                                <span class={['head', { news: hasNews(item.page) }]}>{heads.get(item.page.no) ?? t('diary.headless')}</span>
+                                                {#if hasNews(item.page)}<small class="mark">{t('diary.new')}</small>{/if}
                                                 {#if item.page.ear > 0 && !earsOnly}<small class="mark">{t('diary.ear')}</small>{/if}
                                                 <i aria-hidden="true"></i>
                                                 <b>{item.page.no}</b>
@@ -249,6 +258,7 @@
     li small { flex: none; width: 5.75rem; color: #535b68; font-size: 0.9375rem; }
     li small.mark { width: auto; }
     .head { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .news { background: linear-gradient(transparent 14%, #fff27a 14% 84%, transparent 84%); }
     li i { flex: 1 1 1rem; border-bottom: 3px dotted rgb(30 58 138 / 0.28); translate: 0 -0.375rem; }
     li b { flex: none; font-weight: 400; }
     .tomcat { margin-top: auto; display: flex; align-items: flex-end; justify-content: flex-end; gap: 1rem; padding: 0 0.5rem 1rem; color: #2b2430; font: 400 1rem/1.3 Kalam, cursive; }

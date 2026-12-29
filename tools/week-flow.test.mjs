@@ -2267,7 +2267,7 @@ await ok("The knowledge book's notes sit on its ruled lines", () => {
     }
     const writing = [...diary.matchAll(/^\s*(\.hand[^{]*)\{([^}]*)\}/gm)];
     assert.ok(writing.some(m => /line-height: var\(--pitch\)/.test(m[2])), 'the writing does not take its height from the ruling');
-    for (const [, rule, body] of writing) assert.ok(!/line-height: (?!var\(--pitch\))|margin(-top|-bottom)?:|padding(-top|-bottom)?:|border/.test(body), `${rule.trim()} leaves the ruling: ${body}`);
+    for (const [, rule, body] of writing) assert.ok(!/line-height: (?!var\(--pitch\))|margin(-top|-bottom)?:|padding(-top|-bottom)?: (?!0;)|border/.test(body), `${rule.trim()} leaves the ruling: ${body}`);
 
     const view = readFileSync(new URL('../src/components/KnowledgeView.svelte', import.meta.url), 'utf-8');
     const ul = view.match(/<ul class="([^"]*\bnotebook-lines\b[^"]*)">/);
@@ -3231,6 +3231,147 @@ await ok('A page outlives what it was written from', async () => {
         assert.deepEqual(texts(), ['First.', ev.opts[0].d[1], 'Very last.'], 'an old page tells another sentence');
         assert.equal(renderDiary(unfold({ ...page, h: ['no_such_scene', 0] })).head, null);
     } finally { DB.diary = orig; }
+});
+await ok('The house writes in the book: on older pages, now and then, nothing twice', async () => {
+    const { annotate, hasNews, newsAt, wordsOf } = await import('../src/engine/diary_notes.js');
+    const { putPage } = await import('../src/engine/diary_book.js');
+    const { renderNote } = await import('../src/engine/diary_page.js');
+    await ensure('margins', 'diary');
+    const margins = DB.margins, told = Object.entries(margins.scenes).flatMap(([id, notes]) => notes.map(one => [id, one.on[0]]));
+    let at = 0;
+    const page = (run, d, more = {}) => ({ run, d, e: 'WIN', wk: run, at: ++at, t: {}, ...(Math.random() < 0.4 ? { k: ['napkin', 1, 700] } : {}), p: Array.from({ length: 2 + Math.floor(Math.random() * 6) }).map(() => told[Math.floor(Math.random() * told.length)]), ...more });
+    const career = (evenings, by = {}) => {
+        let pages = [];
+        for (let i = 0; i < evenings; i++) {
+            const before = pages;
+            pages = annotate(putPage(pages, page(Math.floor(i / 5), i % 5)), { margins, ...by });
+            const added = pages.flatMap(one => (one.n ?? []).filter(note => note.at === at));
+            assert.equal(pages.at(-1).n, undefined, 'somebody writes on the page he has just closed');
+            assert.ok(added.length <= 1, 'two write on one evening');
+            assert.equal(pages.flatMap(one => one.n ?? []).length, before.flatMap(one => one.n ?? []).length + added.length, 'a note is gone');
+        }
+        return pages;
+    };
+    for (const lived of [false, true]) {
+        const pages = career(110, { lived }), notes = pages.flatMap(one => (one.n ?? []).map(note => ({ page: one, note }))).sort((a, b) => a.note.at - b.note.at);
+        assert.ok(pages.findIndex(one => one.n) < 5, 'a whole week and nobody has written anything');
+        const share = pages.filter(one => one.n).length / pages.length;
+        assert.ok(share > 0.2 && share < 0.55, `${Math.round(share * 100)} % of the pages carry a note`);
+        notes.forEach(({ note }, i) => assert.ok(!i || note.w !== notes[i - 1].note.w, `${note.w} twice running`));
+        const texts = notes.map(({ page: one, note }) => note.i ?? note.g ?? `${note.w} ${one.p[note.p].join()}`);
+        assert.equal(new Set(texts).size, texts.length, 'the same note twice in one book');
+        for (const one of pages) {
+            assert.ok((one.n?.length ?? 0) <= 2 && (!one.n || one.p.length + (one.k ? 2 : 0) + one.n.length <= 9), 'a page written full');
+            for (const key of ['p', 'w']) assert.equal(new Set(one.n?.map(note => note[key])).size, one.n?.length ?? 0, 'two notes in one place, or in one hand');
+        }
+        for (const { page: one, note } of notes) {
+            const lines = renderNote(note, { page: one, pages });
+            assert.ok(lines.length && (note.w === 'bello' || lines[0].text), `a note nobody can read: ${JSON.stringify(note)}`);
+            assert.equal(lines.length, note.r ? 2 : 1);
+            assert.ok(!note.r || note.r > note.at, 'answered before it was written');
+        }
+        // Gunter tells his story in order, and only to whoever has made him up
+        const steps = notes.filter(({ note }) => note.g).map(({ note }) => note);
+        assert.deepEqual(steps.map(note => note.g), steps.map((_, i) => i + 1));
+        assert.equal(lived, steps.length > 5, `${steps.length} steps of Gunter's story`);
+        assert.ok(lived || !notes.some(({ note }) => note.w === 'gunter'), 'Gunter writes to somebody who has never heard of him');
+        steps.slice(1).forEach((note, i) => assert.ok(!margins.gunter[i].back || steps[i].r < note.at, 'the next step ahead of the answer to the last'));
+        assert.equal(Math.max(0, ...pages.map(one => one.g ?? 0)), steps.length);
+    }
+    // His story goes on where it was when the pages it stands on have gone.
+    const late = annotate(putPage([page(90, 0, { no: 1, g: margins.gunter.length, p: ['o:0'] })], page(90, 1)), { margins, lived: true });
+    assert.equal(late.at(-1).g, margins.gunter.length);
+    assert.ok(!late.some(one => one.n?.some(note => note.g)), 'it begins again');
+
+    // After a quiet week somebody is bound to write - but on no evening twice.
+    const silent = Array.from({ length: 6 }, (_, i) => page(80, i)).reduce((pages, next) => putPage(pages, next), []);
+    assert.equal(annotate(silent, { margins }).filter(one => one.n).length, 1);
+    assert.equal(annotate(silent, { margins, again: true }).filter(one => one.n).length, 0, 'the day was played anew, and somebody wrote again');
+
+    // Where a story went on, Müller notes the page - once the day is played.
+    const [[one, key], [two]] = told, week = [page(7, 0, { p: [[one, key]] }), page(7, 1, { p: [[two, 0]] })].reduce((pages, next) => putPage(pages, next), []);
+    const origins = [{ d: 0, id: one, key }], led = annotate(week, { margins, origins, again: true });
+    const own = led[0].n[0];
+    assert.deepEqual([own.w, own.p, own.to], ['me', 0, 1]);
+    const [line] = renderNote(own, { page: led[0], pages: led });
+    assert.equal(line.no, 2);
+    assert.ok(line.text.includes(dayName(1)) && line.text.includes('2') && !/[{}]/.test(line.text), line.text);
+    assert.equal(annotate(led, { margins, origins, again: true })[0].n.length, 1, 'noted twice');
+    assert.ok(!hasNews(led[0]), 'what he adds himself is no news');
+    assert.deepEqual(renderNote(own, { page: led[0], pages: [led[0]] }), [], 'a note leads to a page that is gone');
+    // The day goes another way: the note that led there goes with it, and what was written on its page.
+    const again = putPage([led[0], { ...led[1], n: [{ w: 'egon', p: 0, at }], ear: 3, g: 4 }], page(7, 1));
+    assert.deepEqual([again[0].n, again[1].n, again[1].ear, again[1].g], [[], undefined, 3, 4]);
+
+    // News is what somebody wrote, or Müller answered, since the page lay open.
+    assert.ok(hasNews({ n: [{ w: 'gabi', at: 5 }] }) && !hasNews({ rd: 5, n: [{ w: 'gabi', at: 5 }] }) && hasNews({ rd: 5, n: [{ w: 'gabi', at: 5, r: 6 }] }));
+    assert.equal(newsAt([{ no: 1, n: [{ w: 'gabi', at: 5 }] }, { no: 2 }]), 1);
+    assert.equal(newsAt([]) + newsAt(undefined), 0);
+    // A version that has dropped a text shows nothing, not a hole.
+    for (const note of [{ w: 'egon', p: 0 }, { w: 'egon', i: 'gone:0' }, { w: 'gunter', g: 99 }]) assert.deepEqual(renderNote(note, { page: { p: [['gone', 0]] }, pages: [] }), []);
+    assert.equal(wordsOf(margins, { p: [] }, { w: 'egon', p: 3 }), undefined);
+});
+await ok('What two machines hold of the notes is one book, and reading them is kept', async () => {
+    const { mergeBooks } = await import('../src/engine/diary_book.js');
+    const base = { run: 1, d: 0, no: 1, at: 10 }, egon = { w: 'egon', p: 0, at: 11 }, gabi = { w: 'gabi', i: 'any_gabi:0', at: 12 };
+    const mine = [{ ...base, n: [egon], rd: 20 }], theirs = [{ ...base, n: [{ ...egon, r: 13 }, gabi], rd: 15, g: 2 }];
+    for (const [a, b] of [[mine, theirs], [theirs, mine]]) assert.deepEqual(mergeBooks(a, b), [{ ...base, n: [{ ...egon, r: 13 }, gabi], rd: 20, g: 2 }]);
+    assert.deepEqual(mergeBooks(mine, [{ ...base, at: 30 }])[0].n, undefined, 'a note stands on a day that was played anew');
+
+    resetState();
+    await ensure('margins', 'coffee');
+    const scene = DB.coffee.find(ev => ev.id === 'cof_kevin_learn_1'), fresh = (d) => ({ page: { d, e: 'WIN', h: null, t: {}, p: [[scene.id, 1]] } });
+    const real = Math.random;
+    try {
+        state.archive.diary = []; state.week.active = false;
+        state.archive.seenOptions = { [scene.id]: 1 << 0 };
+        Math.random = () => 0;                               // everything that can be written is
+        const evening = (run) => { state.runId = run; state.answers = { [scene.id]: [0, 1, 600] }; return engine.keepPage(fresh(2)); };
+        evening(1); evening(2);
+        const writers = () => state.archive.diary.flatMap(page => (page.n ?? []).map(note => note.w));
+        assert.equal(writers().length, 1);
+        assert.ok(!writers().includes('gunter'), 'Gunter without the scene he comes from');
+        state.archive.seenOptions[scene.id] |= 1 << 1;
+        evening(3);
+        assert.equal(state.archive.diary[1].n[0].g, 1, 'the scene is lived, and Gunter says nothing');
+        assert.ok(state.archive.diary.every((page, i, all) => !i || page.at > all[i - 1].at), 'three evenings in one millisecond are one');
+        evening(3);
+        assert.equal(writers().length, 2, 'the same evening twice, and somebody wrote again');
+        await engine.openDiary();
+        assert.equal(state.diaryAt, 2, 'the book does not open on what is new');
+        engine.readPages([2]);
+        assert.ok(state.archive.diary[1].rd >= state.archive.diary[2].at);
+        await engine.openDiary();
+        assert.equal(state.diaryAt, 1);
+        engine.readPages([1, 2, 3]);
+        assert.equal(state.archive.diary[2].rd, undefined, 'a page without a note is written to');
+        await engine.openDiary();
+        assert.equal(state.diaryAt, 3);
+    } finally { Math.random = real; engine.closeDiary(); state.archive.diary = []; }
+});
+await ok('He notices who has been at his diary', async () => {
+    resetState();
+    await ensure('diary');
+    const { factsOf } = await import('../src/engine/engine_diary.js');
+    const facts = (...pages) => { state.archive.diary = pages; const { noted, notedFirst } = factsOf(state, 'WIN'); return [noted, notedFirst]; };
+    const page = (at, ...n) => ({ at, p: [], n });
+    try {
+        assert.deepEqual(facts(), [null, false]);
+        assert.deepEqual(facts(page(1, { w: 'egon', at: 2 }), page(2)), ['egon', true]);
+        assert.deepEqual(facts(page(1, { w: 'egon', at: 2 }), page(2), page(3)), [null, false], 'he notices days later');
+        assert.deepEqual(facts(page(1, { w: 'egon', at: 2 }), page(2, { w: 'gabi', at: 3 }), page(3)), ['gabi', false]);
+        assert.deepEqual(facts(page(1, { w: 'me', at: 2 }), page(2)), [null, false], 'his own hand is no surprise');
+    } finally { state.archive.diary = []; }
+    // each of the hands has a line, and the first time always gets one
+    const post = DB.diary.postscript.filter(one => one.id.startsWith('post_noted_'));
+    for (const noted of ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi', 'gunter', 'bello']) assert.equal(post.filter(one => one.when({ survived: true, noted })).length, 1, noted);
+    assert.ok(post.find(one => one.when({ survived: true, noted: 'egon', notedFirst: true }) && one.rank >= 3));
+    // and is drawn as somebody's
+    const entry = readFileSync(new URL('../src/components/diary/DiaryEntry.svelte', import.meta.url), 'utf-8');
+    // A postscript finds its page only in a book, and a note stays yellow until the book says it was open.
+    const view = readFileSync(new URL('../src/components/diary/DiaryBook.svelte', import.meta.url), 'utf-8');
+    for (const wire of ['unfold(page, pages)', 'onpage={goTo}', 'engine.readPages(nos)']) assert.ok(view.includes(wire), `the book has lost ${wire}`);
+    for (const who of ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi', 'gunter', 'bello', 'me']) assert.ok(entry.includes(`[data-who='${who}']`), `${who} writes in Müller's hand`);
 });
 await ok('Every paper there is can be glued in, and what cannot stays handwriting', async () => {
     await ensure('diary', 'scraps', 'server', 'calls', 'lunch', 'coffee', 'phone');
