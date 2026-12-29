@@ -320,4 +320,16 @@ export const STAGE_SIDEQUESTS = {
   sq_wc_fall_2: { at: 'muellerSeat', react: { 2: { kevin: 'idea' } } },
   sq_wc_fall_3: { at: 'anteBench', empty: true },
   sq_orgone_parcel: { at: 'muellerSeat' },
+  // The ten stories of 8.2 (German tree, 29.12.2026). The unveiling is in the
+  // foyer, the suggestion box hangs beside the lift, the pigeonhole and the
+  // yellowed notice are at the noticeboard.
+  sq_satz_2c: { at: 'receptionDesk', cast: ['gabi'] },
+  sq_schatten_2c: { at: 'printer', empty: ['corridor'] },
+  sq_kapsel_2b: { at: 'waiting', cast: ['wichtig'] },
+  sq_ideen_1: { at: 'elevWait' },
+  sq_ideen_2c: { at: 'elevWait', cast: ['wichtig', 'kevin'] },
+  sq_gruppe_1: { at: 'muellerSeat', cast: [], medium: 'chat' },
+  sq_gruppe_2b: { at: 'boardFront' },
+  sq_mutter_2b: { at: 'receptionDesk', cast: ['gabi'] },
+  sq_fehler_2b: { at: 'boardFront' }
 };

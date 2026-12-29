@@ -5594,4 +5594,361 @@ export const coffee = [
             }
         ]
     },
+    // story of 8.2 "satz" (no best answer, lint-data 12g)
+    {
+        id: "cof_satz_1",
+        char: "Gabi",
+        title: "Gabi liest aus dem Satz",
+        text: "In der Küche riecht es nach Kardamom. Gabi hat ein Kupferkännchen von zu Hause mitgebracht und gießt Mokka in Tassen ohne Henkel. Drei stehen schon umgedreht auf ihren Untertassen. 'Von meiner Oma', sagt sie. 'Die hat aus dem Satz gelesen, wann die Kohlen kommen.' Sie schiebt dir eine volle Tasse hin. Auf der Fensterbank steht noch die von Dr. Wichtig, halb ausgetrunken.",
+        opts: [
+            {
+                t: "Austrinken und sich die Tasse lesen lassen",
+                next: "path_satz_eigen",
+                rep: { "Gabi": 5 },
+                m: 10, l: 10, a: -10, b: 0,
+                r: "Der Mokka ist stark genug, um einen Löffel darin abzustellen. Gabi stürzt deine Tasse um, wartet, dreht sie dreimal und sieht lange hinein. 'Etwas Schweres kommt von oben', sagt sie schließlich. 'Aber es ist nicht für dich.' Mehr stehe nicht drin. Sie wischt den Untersetzer ab, als wäre die Sprechstunde beendet.",
+                d: ["Etwas Schweres von oben", "Gabi hat mir aus dem Mokkasatz gelesen, mit dem Kännchen ihrer Oma. Etwas Schweres kommt von oben, und es ist nicht für mich. Ich habe danach zweimal zur Decke gesehen. Die Platte über meinem Schreibtisch hängt wie immer."]
+            },
+            {
+                t: "Ihr die Tasse von Dr. Wichtig bringen",
+                next: "path_satz_chef",
+                rep: { "Gabi": 2 },
+                m: 5, l: 0, a: -10, b: 5,
+                r: "Du trägst die Tasse des Chefs zur Theke wie einen Befund. Gabi zögert genau so lange, wie es der Anstand verlangt, dann dreht sie sie um. 'Ein Mann mit Schlips verliert etwas, das er nie benutzt hat.' Sie stellt die Tasse sehr gerade hin. 'Das hast du nicht von mir.'",
+                d: ["Die Tasse des Chefs", "Dr. Wichtig hatte seinen Mokka halb stehen lassen. Ich habe Gabi die Tasse gebracht, und sie hat hineingesehen: Ein Mann mit Schlips verliert etwas, das er nie benutzt hat. Wir haben beide zur Tür geschaut. Es kam niemand."]
+            },
+            {
+                t: "'Gib her. Ich lese dir aus deiner.'",
+                next: "path_satz_gabi",
+                rep: { "Gabi": 5 },
+                m: 5, l: 5, a: -5, b: 0,
+                r: "Du nimmst Gabis Tasse, kneifst ein Auge zu und sagst das Erste, was nach Schicksal klingt: 'Du bekommst Post. Von weit her. Mit Federn.' Gabi wird still. 'Federn', wiederholt sie und schreibt es auf einen Zettel. Bis du wieder am Platz sitzt, wissen es drei Abteilungen.",
+                d: ["Post mit Federn", "Ich habe Gabi aus ihrer eigenen Tasse gelesen und mir dabei etwas ausgedacht: Post von weit her, mit Federn. Sie hat es aufgeschrieben und den Zettel an ihren Bildschirm geklebt. Im Satz war ein Fleck, der aussah wie ein Fleck."]
+            },
+            {
+                t: "Austrinken und die Tasse abwaschen",
+                next: "path_satz_gespuelt",
+                rep: { "Gabi": -2 },
+                m: 2, l: -5, a: 0, b: 0,
+                r: "Du trinkst aus, spülst die Tasse und hängst sie an den Haken. Gabi sieht dir dabei zu wie jemandem, der einen Brief ungelesen verbrennt. 'Das wäscht man nicht ab, Müller. Jetzt weiß es keiner.' Frau Elster steht in der Tür und nickt dir zu, zum ersten Mal in diesem Quartal.",
+                d: ["Abgewaschen", "Gabi liest neuerdings aus dem Kaffeesatz. Ich habe meinen Mokka getrunken und die Tasse gespült, bevor sie hineinsehen konnte. Sie war gekränkt. Frau Elster stand in der Tür und hat mir zugenickt, kurz, mit dem Kinn."]
+            }
+        ]
+    },
+    {
+        id: "cof_satz_2d",
+        char: "Frau Elster",
+        title: "Die Vernünftigen",
+        reqStory: "path_satz_gespuelt",
+        due: true,
+        text: "Frau Elster wartet an der Maschine, bis ihr allein seid. 'Herr Müller. Sie haben abgewaschen. Ich habe es gesehen.' Sie spricht leise, wie über einen Beleg, den es nicht geben darf. 'In der Buchhaltung wird nichts mehr vor dem Mittag gebucht, weil die Tasse von Frau Sonntag es so wollte. Sie und ich sind die Letzten mit Verstand in diesem Haus. Reden Sie mit Gabi.'",
+        opts: [
+            {
+                t: "'Was stand eigentlich in Ihrer Tasse?'",
+                rep: { "Frau Elster": -2 },
+                m: 5, l: 0, a: -5, b: -5,
+                r: "Rot wird Frau Elster nicht, das kann sie nicht. Aber sie sieht zum Fenster. 'Eine Prüfung', sagt sie nach einer Weile. 'Unangekündigt.' Seitdem hat sie drei Jahrgänge Reisekosten nachgerechnet. Sie nimmt ihren Tee, und an der Tür zieht sie den Blazer gerade, als stünde draußen schon jemand.",
+                d: ["Unangekündigt", "Frau Elster wollte, dass ich Gabi das Kaffeesatzlesen ausrede. Ich habe gefragt, was in ihrer eigenen Tasse stand. Eine Prüfung, unangekündigt. Sie rechnet seitdem alte Reisekosten nach. Auf ihrem Tisch liegen drei Jahrgänge, mit dem Lineal ausgerichtet."]
+            },
+            {
+                t: "Gabi das Kännchen ausreden",
+                rep: { "Frau Elster": 10, "Gabi": -5 },
+                m: 10, l: -5, a: 10, b: 0,
+                r: "Gabi hört dir zu, die Hand auf dem Kännchen. 'Die Buchhaltung schickt dich.' Es ist keine Frage. Sie wickelt es in ein Geschirrtuch und legt das Geschirrtuch in die unterste Schublade. Frau Elster bucht noch vor dem Mittag eine Rechnung, bei offener Tür. Deine Post reicht Gabi dir ab jetzt durch den Schlitz.",
+                d: ["Durch den Schlitz", "Frau Elster hat mich gebeten, Gabi das Kaffeesatzlesen auszureden, weil die Buchhaltung nur noch nach Tasse bucht. Ich habe es getan. Das Kännchen liegt jetzt in Gabis unterster Schublade, in einem Geschirrtuch. Meine Post kam durch den Schlitz."]
+            },
+            {
+                t: "'Ich würde heute auch nichts buchen.'",
+                rep: { "Frau Elster": -5 },
+                m: 2, l: 10, a: -15, b: 5,
+                r: "Du sagst es ernst und siehst dabei in deinen Becher. Frau Elster mustert dich wie eine Spesenabrechnung mit Trinkgeld. 'Sie auch', sagt sie nur. Bis zum Abend bleibt die Buchhaltung geschlossen, wegen Zeichen. Deine Bestellung für die neuen Netzteile liegt dort obenauf. Sie liegt gut.",
+                d: ["Wegen Zeichen geschlossen", "Frau Elster hielt mich für den letzten Vernünftigen, weil ich Gabis Mokkatasse abgewaschen hatte. Ich habe ihr gesagt, ich würde heute auch nichts buchen. Sie hat mich lange angesehen. An der Tür der Buchhaltung hängt jetzt ein Zettel, ohne Begründung."]
+            }
+        ]
+    },
+    // end of story "satz"
+    // story of 8.2 "schatten" (no best answer, lint-data 12g)
+    {
+        id: "cof_schatten_1",
+        title: "Der Schatten",
+        text: "An der Maschine steht ein Mann in deinem Hemd. Dasselbe Karo, derselbe Kugelschreiber in der Brusttasche, sogar der Kaffeefleck sitzt an der richtigen Stelle. Auf seinem Namensschild steht 'Möller, IT (extern)'. Er greift nach deiner Tasse am Haken, stockt und hängt sie zurück. 'Verzeihung. Gewohnheit.' Er lächelt, wie du lächelst, wenn Markus etwas erklärt. 'Ich laufe heute nur mit. Shadowing. Tun Sie einfach so, als wäre ich nicht da.'",
+        opts: [
+            {
+                t: "'Wer hat Sie bestellt?'",
+                next: "path_schatten_auftrag",
+                m: 5, l: 0, a: 10, b: -5,
+                r: "'Die Geschäftsführung', sagt Möller freundlich. 'Projekt Redundanz.' Er lässt das Wort einen Moment stehen und nimmt sich dann den Becher, den du auch genommen hättest. 'Es geht nicht um Sie. Es geht um die Funktion.' Er notiert etwas auf seinem Klemmbrett. Du kannst nur die Überschrift lesen. Es ist dein Name.",
+                d: ["Projekt Redundanz", "An der Kaffeemaschine stand ein Mann in meinem Hemd, Möller, extern. Ich habe gefragt, wer ihn bestellt hat. Die Geschäftsführung, Projekt Redundanz. Es gehe nicht um mich, nur um die Funktion. Auf seinem Klemmbrett steht oben mein Name."]
+            },
+            {
+                t: "Ihm zeigen, wie hier alles wirklich läuft",
+                next: "path_schatten_lehrling",
+                m: 25, l: -10, a: 0, b: 0,
+                r: "Du zeigst ihm alles. Den Hüftstoß, ohne den die Maschine kein Wasser zieht. Welcher Switch nur noch aus Trotz läuft. Wo die Dokumentation liegt, die es nicht gibt. Möller schreibt mit, in Blockschrift, und stellt die Fragen, die du vor Jahren aufgehört hast zu stellen. Am Ende hat er vier Seiten. Du hattest nie eine.",
+                d: ["Vier Seiten", "Ein Externer namens Möller läuft heute hinter mir her, im gleichen Hemd wie ich. Ich habe ihm alles gezeigt, auch den Hüftstoß an der Kaffeemaschine. Er hat vier Seiten mitgeschrieben. Den Hüftstoß hat er mit einer kleinen Zeichnung versehen."]
+            },
+            {
+                t: "So tun, als wäre er nicht da",
+                next: "path_schatten_luft",
+                m: 2, l: 5, a: -10, b: 0,
+                r: "Du nimmst ihn beim Wort. Du holst deinen Kaffee, als stünde dort niemand, und gehst an ihm vorbei wie an einer Säule. Möller nickt anerkennend und folgt dir im Abstand von zwei Schritten. Bleibst du stehen, bleibt er stehen. In der Scheibe des Serverraums spiegelt ihr euch beide, und nur einer von euch trinkt.",
+                d: ["Zwei Schritte Abstand", "Heute lief ein Externer namens Möller hinter mir her, zum Shadowing. Ich sollte so tun, als wäre er nicht da, und das habe ich getan. Er hielt zwei Schritte Abstand. Im Aufzug stand er hinter mir und hat denselben Knopf gedrückt, nach mir."]
+            }
+        ]
+    },
+    // end of story "schatten"
+    // story of 8.2 "kapsel" (no best answer, lint-data 12g)
+    {
+        id: "cof_kapsel_2a",
+        char: "Egon",
+        title: "An mich. Nicht an euch.",
+        reqStory: "path_kapsel_offen",
+        due: true,
+        text: "Egon steht an der Maschine und rührt in einem Kaffee, in dem nichts ist, was man umrühren müsste. 'Du hast sie aufgemacht.' Er sieht dich nicht an. 'Das Lot war von mir. Das hält dreißig Jahre, wenn keiner dran rumhebelt.' Er streckt die Hand aus, die Fläche nach oben. 'Den Umschlag. Der ist an mich.'",
+        opts: [
+            {
+                t: "'Erst sagst du mir, was auf der Diskette ist.'",
+                rep: { "Egon": -2 },
+                m: 10, l: 5, a: -10, b: 0,
+                r: "Egon schnaubt. 'Ein Zettel für euch, als Datei. Und ein Spiel. Das hat der alte Operator geschrieben, man fängt als Hausmeister Tauben. Es war verboten gut.' Er zeigt mit dem Löffel auf dich. 'Jetzt den Umschlag.' Er bekommt ihn. Die Diskette behältst du. Ein Laufwerk hast du nicht dafür, aber das muss er nicht wissen.",
+                d: ["Verboten gut", "Egon wollte seinen Umschlag aus der Zeitkapsel. Ich habe erst gefragt, was auf der Diskette ist. Ein Zettel für uns und ein Spiel, in dem ein Hausmeister Tauben fängt. Die Diskette liegt jetzt in meiner Schublade. Ein Laufwerk habe ich nicht."]
+            },
+            {
+                t: "Ihm den Umschlag ungeöffnet geben",
+                rep: { "Egon": 10 },
+                m: 5, l: 0, a: 5, b: 0,
+                r: "Egon dreht ihn zweimal um und prüft die Klebekante mit dem Daumennagel. Dann reißt er ihn auf, liest im Stehen, drei Zeilen, und steckt das Blatt in die Brusttasche zu den Zimmermannsbleistiften. 'Hat sich nicht alles erfüllt', sagt er. 'Aber das mit dem Dach schon.' Deine Tasse spült er mit ab.",
+                d: ["Das mit dem Dach", "Egon wollte den Umschlag aus der Zeitkapsel, den er sich selbst geschrieben hat. Ich habe ihn ungeöffnet hergegeben. Er hat ihn im Stehen gelesen, drei Zeilen. Nicht alles habe sich erfüllt, aber das mit dem Dach schon. Meine Tasse hat er mit abgespült."]
+            },
+            {
+                t: "Den Umschlag vor ihm öffnen und vorlesen",
+                rep: { "Egon": -10 },
+                m: 5, l: 0, a: -10, b: 0,
+                r: "'An mich in dreißig Jahren', liest du. 'Ich hoffe, du hast den Laden nicht hingeschmissen. Die werden dir was von Computern erzählen. Glaub ihnen nichts. Und frag sie endlich nach dem Tanzen.' Egon nimmt dir das Blatt aus der Hand, ohne Eile. An der Tür bleibt er stehen. 'Hab ich nie', sagt er. Welchen der Sätze er meint, sagt er nicht.",
+                d: ["Frag sie nach dem Tanzen", "Ich habe Egons Brief an sich selbst aus der Zeitkapsel vor ihm aufgemacht und vorgelesen. Er solle den Computerleuten nichts glauben und sie endlich nach dem Tanzen fragen. Er hat mir das Blatt abgenommen. 'Hab ich nie', hat er an der Tür gesagt."]
+            }
+        ]
+    },
+    // end of story "kapsel"
+    // story of 8.2 "chor" (no best answer, lint-data 12g)
+    {
+        id: "cof_chor_2b",
+        char: "Dr. Wichtig",
+        title: "Etwas fürs Herz",
+        reqStory: "path_chor_bass",
+        due: true,
+        text: "Dr. Wichtig fängt dich an der Maschine ab und senkt die Stimme, was bei ihm heißt, dass man ihn noch im Flur versteht. 'Müller. Ich höre, die IT singt.' Er hat es von Gabi, und Gabi hat es durch die Lüftung. 'Auf der Feier brauche ich etwas fürs Herz. Sie und der Hausmeister. Ein Duett. Ich sage Sie persönlich an.'",
+        opts: [
+            {
+                t: "'Egon singt nicht vor Leuten.'",
+                rep: { "Egon": 10 },
+                m: 5, l: 0, a: 0, b: 10,
+                r: "'Dann singen Sie allein', sagt Dr. Wichtig, und du merkst zu spät, wohin das läuft. Du redest dich auf den Stimmbruch heraus, auf den Brandschutz, auf die Server. Er lässt dich gehen, sichtlich enttäuscht. Später steht auf deinem Platz eine Thermoskanne mit Egons Initialen im Deckel. Es ist Tee darin, und der Tee ist richtig.",
+                d: ["Egons Thermoskanne", "Der Chef wollte auf der Feier ein Duett von Egon und mir. Ich habe gesagt, Egon singe nicht vor Leuten, und mich selbst herausgeredet. Er war enttäuscht. Später stand Egons Thermoskanne auf meinem Platz, mit Tee. Er hat nichts dazu gesagt."]
+            },
+            {
+                t: "Zusagen",
+                m: 5, l: 0, a: 10, b: -10,
+                r: "'Wunderbar.' Er schüttelt dir die Hand, zu lange. Wenig später steht es im Intranet, mit einem Foto von dir, das niemand hätte aufbewahren dürfen. Egon erfährt es aus dem Aushang. Er kommt in dein Büro, legt ein Notenblatt auf die Tastatur und geht wieder. Darauf steht in Bleistift: 'Du die Oberstimme.'",
+                d: ["Du die Oberstimme", "Der Chef hat gehört, dass ich im Chor mitsinge, und will auf der Feier ein Duett mit Egon. Ich habe zugesagt. Es stand im Intranet, bevor Egon es wusste. Er hat mir ein Notenblatt auf die Tastatur gelegt. Ich singe die Oberstimme."]
+            },
+            {
+                t: "Ihm den ganzen Chor anbieten",
+                rep: { "Frau Elster": -5 },
+                m: 5, l: 5, a: -5, b: -5,
+                r: "'Chef, da gibt es noch acht.' Dr. Wichtig hat bis jetzt nichts von einem Chor gewusst. Nun hat er einen. Er will ihn sehen, er will Gewänder, er will, dass es 'GlobalCorp Voices' heißt. Die Überraschung der Buchhaltung ist keine mehr. Frau Sonntag grüßt dich zweimal nicht, und Frau Elster lässt ausrichten, Gewänder buche sie nicht.",
+                d: ["GlobalCorp Voices", "Statt mit Egon ein Duett zu singen, habe ich dem Chef den ganzen Chor verraten. Er will Gewänder und einen Namen. Die Überraschung ist dahin. Frau Sonntag hat mich im Flur nicht gegrüßt, zweimal, beim zweiten Mal mit Mühe."]
+            }
+        ]
+    },
+    // end of story "chor"
+    // story of 8.2 "ideen" (no best answer, lint-data 12g)
+    {
+        id: "cof_ideen_2b",
+        char: "Chantal",
+        title: "Achtunddreißig fehlen",
+        reqStory: "path_ideen_auswahl",
+        due: true,
+        text: "An der Maschine wird es still, als du kommst. Dr. Wichtig hat 'die drei Ideen der Belegschaft' ins Intranet gestellt. Chantal hält ihr Handy hoch. 'Fahrradständer? Mein Vorschlag war ein Mood-Room. Mit Sitzsäcken.' Markus zählt an den Fingern. 'Ich hab vier eingeworfen.' Sogar Kevin sieht verletzt aus. Sie haben alle denselben Gedanken, und er trägt deinen Namen.",
+        opts: [
+            {
+                t: "Den Umschlag aus der Jacke holen und vorlesen",
+                m: 15, l: 10, a: -15, b: 5,
+                r: "Ihr lest sie reihum vor, an der Maschine, mit verteilten Rollen. 'Der Kaffee in Raum 3 schmeckt nach Hand' bekommt Applaus. Über die Parkplätze wird abgestimmt. Der Luftballon geht durch alle Hände, und Markus signiert ihn. Als Dr. Wichtig hereinkommt, hält Kevin ihn gerade hoch. Niemand lässt ihn fallen. Das ist das Problem.",
+                d: ["Mit verteilten Rollen", "Die achtunddreißig Zettel, die ich dem Chef nicht weitergegeben hatte, haben wir an der Kaffeemaschine vorgelesen, reihum. Markus hat seinen Luftballon signiert. Kevin hielt ihn gerade hoch, als der Chef hereinkam. Er hat ihn nicht fallen lassen."]
+            },
+            {
+                t: "Zugeben, dass du aussortiert hast",
+                rep: { "Chantal": -5, "Markus": -5, "Kevin": 5 },
+                m: 10, l: -5, a: 10, b: -5,
+                r: "'Ich war das.' Markus lacht kurz, ohne Freude. Chantal sagt 'Wow' und meint es nicht als Lob. Du erklärst die drei Stapel. Bei 'Beleidigung' will jeder wissen, auf welchem er lag, und du sagst es ihnen. Danach ist es sehr ruhig, bis Kevin fragt, ob 'Hilfe' auch eine Beleidigung war. Der war von ihm.",
+                d: ["Der war von ihm", "An der Kaffeemaschine wollten alle wissen, wo ihre Ideen geblieben sind. Ich habe zugegeben, dass ich sortiert habe, und jedem gesagt, auf welchem Stapel er lag. Kevin hat gefragt, ob 'Hilfe' eine Beleidigung war. Der Zettel war von ihm."]
+            },
+            {
+                t: "'Ausgewählt hat der Chef, nicht ich.'",
+                m: 2, l: 5, a: -5, b: 10,
+                r: "Sie glauben es sofort, weil sie es glauben wollen. Chantal schreibt noch im Stehen eine Mail an Dr. Wichtig, Betreff 'Mood-Room, bitte um Stellungnahme', Markus in Kopie. Der Chef liest sie zwischen zwei Terminen. Dann ruft er nicht Chantal an. Er ruft dich an und fragt, welche achtunddreißig Ideen er angeblich abgelehnt hat.",
+                d: ["Bitte um Stellungnahme", "An der Kaffeemaschine fehlten allen ihre Ideen. Ich habe gesagt, der Chef habe ausgewählt. Chantal hat ihm sofort geschrieben, wegen ihres Mood-Rooms. Er hat mich angerufen und gefragt, welche achtunddreißig er abgelehnt haben soll. Ich habe den Umschlag in der Jacke gefühlt."]
+            }
+        ]
+    },
+    // end of story "ideen"
+    // story of 8.2 "gruppe" (no best answer, lint-data 12g)
+    {
+        id: "cof_gruppe_2a",
+        char: "Chantal",
+        title: "Mehr als ein Ticket",
+        reqStory: "path_gruppe_humor",
+        due: true,
+        text: "An deinem Haken in der Küche hängt eine neue Tasse. Sie ist holo-pink. Darauf ist dein Gesicht, das vom Betriebsausweis, und darunter in Schreibschrift: 'Mehr als ein Ticket.' Chantal steht daneben und filmt deine Reaktion. 'Ich hab zwölf machen lassen, der Copyshop kann das in einer halben Stunde. Für das ganze Team. Als Zeichen.' Durch die offene Tür siehst du Kevin vorbeigehen. Er trinkt aus dir.",
+        opts: [
+            {
+                t: "'Was hat das gekostet?'",
+                rep: { "Chantal": -5, "Frau Elster": 5 },
+                m: 5, l: 0, a: 5, b: -5,
+                r: "'Das ist Wertschätzung, das kostet nichts', sagt Chantal. Es hat 214 Euro gekostet, Kostenstelle IT, Verwendungszweck 'Hardware'. Du findest die Buchung und leitest sie an Frau Elster weiter. Sie bucht um, auf Marketing, mit Ausrufezeichen. Chantal löscht das Video. Die zwölf Tassen bleiben, und irgendwer muss sie abwaschen.",
+                d: ["Verwendungszweck Hardware", "Chantal hat zwölf pinke Tassen mit meinem Gesicht bestellt, als Wiedergutmachung, auf Kostenstelle IT. 214 Euro. Ich habe die Buchung an Frau Elster gegeben, sie hat umgebucht. Die Tassen stehen im Schrank, alle mit dem Gesicht nach vorn."]
+            },
+            {
+                t: "Aus der Tasse trinken",
+                rep: { "Chantal": 10 },
+                m: 2, l: 0, a: 0, b: 0,
+                r: "Du trinkst aus deinem eigenen Gesicht. Der Kaffee schmeckt wie immer, nur sieht dich jetzt jemand dabei an. Chantal stellt das Video ein, Titel 'Wir sehen dich'. Bald stehen elf weitere Müller im Haus herum, auf Schreibtischen, im Kopierraum, einer als Stiftebecher bei Frau Elster. Sie hat das Gesicht zur Wand gedreht.",
+                d: ["Wir sehen dich", "Als Wiedergutmachung hat Chantal Tassen mit meinem Gesicht machen lassen, zwölf Stück, pink. Ich habe aus meiner getrunken, sie hat gefilmt. Eine steht bei Frau Elster als Stiftebecher, mit dem Gesicht zur Wand. Kevin benutzt seine für Suppe."]
+            },
+            {
+                t: "Eine davon auf den Platz von Dr. Wichtig stellen",
+                m: 5, l: 5, a: -15, b: 5,
+                r: "Henkel nach rechts, wie er es mag. Er findet sie noch am selben Tag. Er sieht lange auf dein Gesicht und auf den Satz darunter, und dann ruft er Chantal an: So eine wolle er auch. Mit seinem. Zweihundert Stück, für die Kunden. Chantal ist glücklich. Die Rechnung geht auf die Kostenstelle, auf der schon die ersten zwölf stehen, also auf deine.",
+                d: ["Zweihundert Stück", "Chantal hat Tassen mit meinem Gesicht bestellt. Eine habe ich dem Chef auf den Platz gestellt. Jetzt will er zweihundert mit seinem eigenen, für die Kunden. Die Rechnung läuft auf die IT. Auf meiner Tasse steht 'Mehr als ein Ticket'."]
+            }
+        ]
+    },
+    // end of story "gruppe"
+    // story of 8.2 "mutter" (no best answer, lint-data 12g)
+    {
+        id: "cof_mutter_2a",
+        char: "Dr. Wichtig",
+        title: "Was hat sie gesagt?",
+        reqStory: "path_mutter_durch",
+        due: true,
+        text: "Dr. Wichtig steht an der Maschine, als hätte er auf dich gewartet. Er wartet sonst auf niemanden. 'Müller.' Er sieht sich um und senkt die Stimme, diesmal wirklich. 'Das Gespräch vorhin. Bevor Sie durchgestellt haben.' Er rührt in einem Espresso, in den er keinen Zucker getan hat. 'Was hat sie Ihnen erzählt?'",
+        opts: [
+            {
+                t: "'Bubi.'",
+                m: 2, l: 5, a: -20, b: 10,
+                r: "Du sagst nur das eine Wort. Der Löffel bleibt in der Tasse stehen. Lange passiert nichts. Dann stellt Dr. Wichtig den Espresso ab, rückt die Krawatte zurecht und geht, ohne ein Wort. Bis zum Abend bekommst du von ihm keine einzige Mail. Es ist die schönste Stille, die dieses Haus je hervorgebracht hat. Du traust ihr nicht.",
+                d: ["Keine einzige Mail", "Der Chef wollte an der Kaffeemaschine wissen, was seine Mutter mir erzählt hat, bevor ich sie durchgestellt habe. Ich habe 'Bubi' gesagt, sonst nichts. Er ist gegangen. Seitdem kam keine Mail mehr von ihm. Ich habe zweimal nachgesehen, ob der Server läuft."]
+            },
+            {
+                t: "'Nur das mit der Jacke.'",
+                m: 5, l: 0, a: -5, b: 0,
+                r: "Dr. Wichtig schließt kurz die Augen. 'Die Jacke.' Er nickt, als sei das noch der gute Fall. 'Die ist mir zu klein, Müller, seit der Konfirmation. Sie hängt sie trotzdem jedes Jahr wieder hin.' Er klopft dir auf die Schulter, zweimal, wie einem Komplizen. Im Konferenzraum sagen sie inzwischen 'Bubi', sobald er die Tür hinter sich zumacht. Das hat ihm noch keiner erzählt.",
+                d: ["Seit der Konfirmation", "Der Chef wollte wissen, was seine Mutter mir am Telefon erzählt hat. Nur das mit der Jacke, habe ich gesagt. Sie ist ihm seit der Konfirmation zu klein. Er hat mir auf die Schulter geklopft. Im Konferenzraum nennen sie ihn jetzt Bubi, wenn er draußen ist."]
+            },
+            {
+                t: "'Dass sie stolz auf Sie ist.'",
+                rep: { "Dr. Wichtig": 5 },
+                m: 30, l: 5, a: 10, b: -10,
+                r: "Das hat sie nicht gesagt. Aber Dr. Wichtig stellt den Espresso ab und sieht aus dem Fenster, wo es nichts zu sehen gibt. 'Hat sie das.' Er räuspert sich. Dann erzählt er dir von seinem ersten Unternehmen, im Keller, mit acht, eine halbe Stunde lang und ohne Pause. Du kennst jetzt den Briefkopf. Die Kündigung der Schwester hat er aufgehoben. Sie hängt in seinem Büro zwischen den Urkunden, und er will sie dir zeigen.",
+                d: ["Der Briefkopf", "Der Chef wollte wissen, was seine Mutter mir erzählt hat. Ich habe gesagt, sie sei stolz auf ihn. Das hatte sie nicht gesagt. Er hat mir eine halbe Stunde von seiner ersten Firma erzählt, im Keller, mit acht. Die Kündigung seiner Schwester hängt gerahmt in seinem Büro."]
+            }
+        ]
+    },
+    // end of story "mutter"
+    // story of 8.2 "fehler" (no best answer, lint-data 12g)
+    {
+        id: "cof_fehler_2a",
+        char: "Markus",
+        title: "Zeile vierzehn",
+        reqStory: "path_fehler_weg",
+        due: true,
+        text: "Markus lehnt an der Maschine und lässt dich erst deinen Kaffee ziehen. Das tut er sonst nie. 'Müller', sagt er dann, sehr freundlich. 'Ich hab heute eine interessante Mail bekommen. Die war nachher weg. Aber ich lese schnell.' Er nippt. 'Zeile vierzehn. Das bist du. Ich sag nur so viel: Ich hätte an deiner Stelle längst mal gefragt.'",
+        opts: [
+            {
+                t: "'Und was steht in Zeile neun?'",
+                m: 5, l: 0, a: -10, b: 5,
+                r: "Markus hört auf zu nippen. 'Wieso neun.' Du hast die Liste nie geöffnet, aber Vertriebsleiter stehen immer irgendwo um die neun. Er wird eine Spur blasser. 'Das Fixum ist nur die halbe Wahrheit, das weißt du.' 'Natürlich', sagst du. Ihr trinkt schweigend aus. Keiner von euch fängt je wieder davon an. Markus hält dir beim Hinausgehen die Tür auf.",
+                d: ["Zeile neun", "Markus hat die Gehaltsliste gelesen, bevor ich sie löschen konnte, und kennt meine Zeile. Ich habe gefragt, was in Zeile neun steht. Ich hatte die Liste nie offen, aber er wurde blass. Wir haben schweigend ausgetrunken. Er hat mir die Tür aufgehalten."]
+            },
+            {
+                t: "'Was steht in Zeile dreizehn?'",
+                m: 5, l: 5, a: 10, b: -5,
+                r: "Markus grinst. 'Dreizehn ist Egon.' Er lässt das wirken. 'Mit Erschwerniszulage. Für das Dach.' Mehr sagt er nicht, er habe schließlich Anstand. Du trinkst deinen Kaffee aus und rechnest. Egon kommt herein, nimmt sich einen Becher und fragt, warum du ihn so ansiehst. Du sagst, es sei nichts. Für den Rest des Tages arbeitest du, als würde jemand mitzählen.",
+                d: ["Für das Dach", "Markus kennt die Gehaltsliste, die ich gelöscht habe, er hatte sie schon gelesen. Ich wollte wissen, was über meiner Zeile steht. Egon, mit Erschwerniszulage für das Dach. Kurz darauf kam Egon in die Küche. Ich habe ihm zum ersten Mal auf die Schuhe gesehen."]
+            },
+            {
+                t: "Ihm für sein Schweigen etwas anbieten",
+                rem: "chocolate",
+                rep: { "Markus": 5, "Frau Elster": 5 },
+                m: 5, l: -5, a: 5, b: -10,
+                r: "Du legst eine Tafel Schokolade auf die Arbeitsplatte. Markus betrachtet sie wie ein Angebot unter Listenpreis. 'Müller. Ich bin Vertrieb. Ich weiß, was Information wert ist.' Er nimmt sie trotzdem. 'Das ist die Anzahlung.' Bis zum Abend hat er niemandem etwas gesagt. Das weißt du von Gabi, und Gabi wüsste es. Er grüßt dich jetzt mit einem kleinen Nicken, das neu ist.",
+                d: ["Die Anzahlung", "Markus hatte die Gehaltsliste gelesen, bevor ich sie aus seinem Postfach ziehen konnte. Ich habe ihm für sein Schweigen eine Tafel Schokolade hingelegt. Das sei die Anzahlung, hat er gesagt und sie eingesteckt. Laut Gabi hat er bis zum Abend geschwiegen."]
+            }
+        ]
+    },
+    // end of story "fehler"
+    // story of 8.2 "tipp" (no best answer, lint-data 12g)
+    {
+        id: "cof_tipp_2c",
+        char: "Markus",
+        title: "Hundertvierzig",
+        reqStory: "path_tipp_weg",
+        due: true,
+        text: "Vor der Kaffeemaschine steht eine Schlange, aber nicht für Kaffee. Sie warten auf dich. 'Ich hatte zehn drin', sagt der Erste. 'Ich zwanzig', sagt Chantal. Markus hat seine Liste nicht mehr, die hast du, aber er hat ein gutes Gedächtnis für Summen. Du rechnest mit, während sie reden. Im Umschlag sind fünfundachtzig Euro. Die Forderungen stehen inzwischen bei hundertvierzig.",
+        opts: [
+            {
+                t: "Alles in die Kaffeekasse stecken",
+                m: 5, l: 5, a: -10, b: 5,
+                r: "Du hältst den Umschlag hoch, damit alle ihn sehen, und stopfst die Scheine in das Sparschwein neben der Maschine. Es dauert, das Schwein ist für Münzen gebaut. 'Ab heute Bohnen statt Pulver', sagst du. Der Protest ist kurz, gegen besseren Kaffee hat hier noch keiner gewonnen. Markus rechnet aus, dass er neunzehn Tassen trinken muss, um auf null zu kommen. Er fängt sofort an.",
+                d: ["Neunzehn Tassen", "Alle wollten ihren Einsatz aus dem Tipp-Topf zurück, zusammen hundertvierzig Euro. Im Umschlag waren fünfundachtzig. Ich habe alles ins Sparschwein der Kaffeekasse gesteckt, Schein für Schein. Markus muss neunzehn Tassen trinken, um auf null zu kommen. Er war bei der dritten, als ich ging."]
+            },
+            {
+                t: "Nach der Liste auszahlen",
+                rep: { "Chantal": -5 },
+                m: 20, l: -10, a: 10, b: 0,
+                r: "Du holst die Liste heraus und zahlst aus, Name für Name, gegen Unterschrift. Die Liste sagt fünfundachtzig, und bei fünfundachtzig ist Schluss. Chantal bekommt fünf statt zwanzig und will die Liste sehen. Sie sieht sie. Ihre fünf stehen da, mit Herz. Sie sagt, das Herz sei gefälscht. Markus bezeugt das Herz. Es dauert zwanzig Minuten, und Kaffee hast du danach keinen.",
+                d: ["Das Herz ist echt", "Vor der Kaffeemaschine wollten alle ihr Geld aus dem Tipp-Topf zurück, mehr, als je darin war. Ich habe nach der Liste ausgezahlt, gegen Unterschrift. Chantal bekam fünf Euro statt zwanzig. Das Herz neben ihrem Namen sei gefälscht. Markus hat das Herz bezeugt."]
+            },
+            {
+                t: "Den Umschlag Frau Elster übergeben",
+                rep: { "Frau Elster": 5 },
+                m: 10, l: 5, a: -5, b: -5,
+                r: "Frau Elster nimmt den Umschlag mit zwei Fingern entgegen. Sie zählt zweimal, quittiert und verbucht den Betrag als 'Fundsache, Herkunft ungeklärt'. Wer sein Geld zurückwill, braucht jetzt einen Antrag, einen Beleg über den Einsatz und eine Unterschrift von Markus. Markus unterschreibt nichts. Das Geld liegt im Tresor der Buchhaltung, und aus dem ist noch nie etwas wieder herausgekommen.",
+                d: ["Fundsache", "Alle wollten ihren Einsatz aus dem Tipp-Topf zurück. Ich habe den Umschlag Frau Elster gegeben. Sie hat zweimal gezählt und ihn als Fundsache verbucht. Wer sein Geld will, braucht einen Beleg und Markus' Unterschrift. Markus unterschreibt nichts. Das Geld liegt im Tresor."]
+            }
+        ]
+    },
+    // end of story "tipp"
+    // story of 8.2 "angebot" (no best answer, lint-data 12g)
+    {
+        id: "cof_angebot_2b",
+        char: "Dr. Wichtig",
+        title: "Unser größtes Talent",
+        reqStory: "path_angebot_bleib",
+        due: true,
+        text: "Dr. Wichtig kommt in die Küche, was er nur tut, wenn er etwas will. 'Müller. Ich höre, die Konkurrenz greift nach unserem größten Talent.' Er meint Kevin. Er sagt es ohne Zögern. 'Wir halten ihn. Machen Sie ihm ein Gegenangebot. Großzügig. Ein Zeichen.' Er klopft auf die Arbeitsplatte. 'Aus Ihrem Budget, versteht sich. Das Haus kann da nichts tun.'",
+        opts: [
+            {
+                t: "Kevin den eigenen zweiten Monitor abtreten",
+                rep: { "Kevin": 10 },
+                m: 10, l: -5, a: 10, b: -5,
+                r: "Du schraubst ihn ab und trägst ihn hinüber. Kevin sieht zu, wie du ihn anschließt, und sagt lange nichts. 'Das ist deiner', sagt er dann. 'Jetzt nicht mehr.' Er bleibt. Die Absage an NetzWerk Nord schreibt er auf zwei Bildschirmen. Du liest deine Logdateien seitdem auf einem, mit der Nase am Glas, und Dr. Wichtig lobt im Vorbeigehen deine Bescheidenheit.",
+                d: ["Mit der Nase am Glas", "Der Chef wollte, dass ich Kevin ein Gegenangebot mache, aus meinem Budget. Ich habe ihm meinen zweiten Monitor gegeben. Er bleibt. Die Absage an die Konkurrenz hat er auf zwei Bildschirmen geschrieben. Ich lese meine Logs jetzt auf einem. Der Chef hat meine Bescheidenheit gelobt."]
+            },
+            {
+                t: "Ihm einen Titel geben",
+                m: 5, l: 5, a: -10, b: -5,
+                r: "'Junior Infrastructure Specialist', sagst du. Es kostet nichts und passt auf ein Namensschild. Kevin ist überwältigt. Er ändert seine Signatur, sein Profilbild und die Art, wie er Türen öffnet. NetzWerk Nord sagt er ab, er habe sich 'intern weiterentwickelt'. Unter das nächste Ticket, das hereinkommt, schreibt er: 'Fällt nicht in meinen Bereich.'",
+                d: ["Fällt nicht in meinen Bereich", "Damit Kevin nicht zur Konkurrenz geht, habe ich ihm einen Titel gegeben: Junior Infrastructure Specialist. Er hat abgesagt und seine Signatur geändert. Unter das nächste Ticket hat er geschrieben, es falle nicht in seinen Bereich. Es war der Drucker."]
+            },
+            {
+                t: "'Chef, Kevin hat den Drucker gelöscht.'",
+                m: 5, l: 0, a: -5, b: 10,
+                r: "Dr. Wichtig hört sich die ganze Liste an. Der Drucker. Das Etikett auf dem Notausschalter. Das Backup, das seitdem 'Kevin_final_2' heißt. Er nickt bei jedem Punkt. 'Eigeninitiative', sagt er am Ende. 'Genau das meine ich.' Er macht Kevin selbst ein Angebot, an dir vorbei: einen Platz im Nachwuchsprogramm für Führungskräfte. Die erste Sitzung leitet er persönlich. Thema: 'Wie man die IT führt'.",
+                d: ["Eigeninitiative", "Der Chef hält Kevin für unser größtes Talent und wollte ein Gegenangebot aus meinem Budget. Ich habe aufgezählt, was Kevin schon alles gelöscht hat. 'Eigeninitiative', hat der Chef gesagt. Kevin sitzt jetzt im Nachwuchsprogramm für Führungskräfte. Das Thema der ersten Sitzung bin ich."]
+            }
+        ]
+    },
+    // end of story "angebot"
 ];

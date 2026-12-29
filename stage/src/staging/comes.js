@@ -124,7 +124,17 @@ export const COMES = {
   call_tonie_kid: { 0: 'wichtig asks' },
   call_waiting_hell: { 1: 'wichtig shakes' },
   call_junior: { 2: 'wichtig scolds' },
-  call_diskret_2: { 2: 'kevin despairs' }
+  call_diskret_2: { 2: 'kevin despairs' },
+  // the ten stories of 8.2
+  cof_satz_1: { 3: 'elster looks' },
+  cof_ideen_2b: { 0: 'wichtig looks' },
+  cof_gruppe_2a: { open: 'kevin passes' },
+  cof_fehler_2a: { 1: 'egon asks' },
+  cof_tipp_2c: { open: '+clerk1 asks, +clerk2 waits' },
+  srv_schatten_2a: { 2: '+moeller explains, wichtig looks' },
+  srv_tipp_2a: { 0: 'markus looks, chantal looks', 2: 'markus looksat' },
+  sq_schatten_2c: { 0: '+moeller takes:clipboard', 2: '+moeller notes' },
+  sq_kapsel_2b: { 0: 'egon looks' }
 };
 
 // What they do once they are there, in the steps of sim/acts.js; `p` is the

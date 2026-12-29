@@ -95,6 +95,8 @@ export function dressWalkOns() {
   look('student', { hair: 'markus', torso: 'elster', pal: { ...PAL.mueller, H: '#c9a35a', h: '#a8823e', J: '#41557a', j: '#33435f', W: '#f4f4ef', P: '#2f3540', p: '#22272f', K: '#eef2f7', k: '#c2c8d2', arm: '#41557a', armF: '#33435f' } });
   look('blaschke', { hair: 'wichtig', torso: 'egon', pal: { ...PAL.egon, H: '#6b5a4a', h: '#4f4236', W: '#d6c9b0', J: '#6b7a5a', j: '#545f46', P: '#4a4f5c', p: '#383c47', K: '#3a2a20', k: '#24180f', arm: '#6b7a5a', armF: '#545f46' } });
   look('azubi', { hair: 'markus', torso: 'mueller', pal: { ...PAL.mueller, H: '#e0c070', h: '#b89850', J: '#f4f4ef', j: '#d6dadd', W: '#f4f4ef', T: '#f4f4ef', P: '#41557a', p: '#33435f', K: '#eef2f7', k: '#c2c8d2', arm: '#f1c6a0', armF: '#d4a07c' } });
+  // Möller, IT (extern): the man in Müller's shirt (cof_schatten_1), Müller's figure line for line
+  look('moeller', { hair: 'mueller', torso: 'mueller', pal: { ...PAL.mueller } });
 }
 
 export function dressExtras() {

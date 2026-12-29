@@ -18,7 +18,7 @@ import { ACT, coffeeTold, deskShows, monitorShows } from '../sim/acts.js';
 import { knownKey, knows } from '../sim/known.js';
 import { wcBusy, wcDoorOpen } from '../sim/everyday.js';
 import { INK, SHEETS, faintly, lx } from '../art/sprites.js';
-import { chair, depthOf, drawChar, drawEmote, inFront, poseOf } from '../art/figures.js';
+import { chair, depthOf, drawChar, drawEmote, inFront, onCall } from '../art/figures.js';
 import { FONT, IT_GLASS, WC, bg, drawBackground, signWidth, text3 } from '../art/rooms.js';
 import { PHONE_AT, deskPhone, drawItem, tableCake } from '../art/furniture.js';
 import { PROGRAMS, PROGRAMS_LIVE, PROGRAM_GLOW, deskProgram } from '../art/screens.js';
@@ -227,7 +227,7 @@ export function screen(d, t) {
 
 /** A desk's handset is off its set while somebody at that desk has it at
  *  the ear, and its lamp blinks over a call Müller did not take. */
-export const handsetUp = d => chars.some(c => c.visible && !c.inElev && !c.upstairs && poseOf(c) === 'call' && c.x > d.x - 28 && c.x < d.x + 6 && Math.abs(c.y - d.y) < 8);
+export const handsetUp = d => chars.some(c => c.visible && !c.inElev && !c.upstairs && onCall(c) && c.x > d.x - 28 && c.x < d.x + 6 && Math.abs(c.y - d.y) < 8);
 export const phoneLamp = (d, t) => d.owner === 'mueller' && SCENE.medium === 'missed' && Math.floor(t * 3) % 2 === 0;
 
 /** The ladder against the wall between the noticeboard and the copier, its
@@ -419,6 +419,7 @@ export function drawLive(t) {
   hooks.traceFront?.(t);
   for (const c of [...chars, ...guests]) if (c.visible && c.emote && c.head && shown(c) >= 1) drawEmote(c.head[0], c.head[1], c.emote, c.emoteAge || 0);
   if (W.radio > 0 && Math.floor(t * 2) % 2) drawEmote(728, 98, 'note', 1);
+  hooks.topicOver?.('og2');
 }
 
 export function drawSoft(v, late) {

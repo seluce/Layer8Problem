@@ -110,6 +110,11 @@ export function freshDay(mult = 1.0) {
         usedIDs: new SvelteSet(),
         usedEmails: new SvelteSet(),
         storyFlags: {},
+        // The minute of the day each of today's story flags was set at (8.2). Only
+        // a follow-up marked `due` reads it (engine_events.dueFollowUp). Not
+        // carried over a night: a flag without a minute is from an earlier day,
+        // and that is old enough.
+        flagAt: {},
         // Which way each scene went, in the order they were answered: event id
         // -> [day, answer, minute], the answer an option's index, a chain's or
         // chat's result or 'fail', the minute when it was taken (since 8.1, for

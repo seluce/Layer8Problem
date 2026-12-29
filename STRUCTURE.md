@@ -1164,6 +1164,32 @@ others. Drawn only and in the game only (`MOODS.on`), without a die:
 `moods.test.mjs` holds the tables, `acts.test.mjs` looks at every pair in every
 scene.
 
+**Whose hands go where** (`stage/src/art/hands.js`). A pose says where a hand
+is; up to 8.1 it was there in the next picture, and so was whatever it held. In
+the game the arm travels, and a thing is fetched from where it is kept
+(`COMES_FROM`): the phone out of the pocket, a letter out of the jacket, a box
+off the floor with bent knees. Between two people who stand together it goes
+from hand to hand. Drawn only (`HANDS.on`), kept by figure and forgotten after a
+cut; `hands.test.mjs` holds that no hand jumps and that each arrives at the pose
+itself.
+
+**What the talk is about** (`stage/src/sim/topics.js`, drawn by
+`stage/src/render/topics.js`, painted by `stage/src/art/topics.js`). Whoever
+speaks now and then has a bubble with a picture of the subject: in a scene the
+one `src/engine/motifs.js` names, which the bridge hands over with the event
+(`about`), on an ordinary day something they always have on their mind
+(`ON_THEIR_MIND`). In a call's corner it hangs beside the head, and a caller
+nobody sees has one with a jagged edge out of the receiver. One at a time, never
+with a feeling. `topics.test.mjs` plays every sixth scene, `--all` every one.
+
+**How Müller sits through a call** (`stage/src/staging/phone.js`). The calls are
+sorted by their text (shouted, long, grave, hushed, looked up meanwhile), and
+each list has its manners: the receiver away from the ear, small circles on the
+pad, the cord round a finger. `sim/acts.js` (`onThePhone()`) picks one while the
+script has nothing for him, never the same twice running; the scripts in
+`acts-calls.js` ask for one by name. `phone.test.mjs` holds the lists and that no
+manner outlives its call.
+
 **Not My Department.** A poke the house answers (a sound came back) reports
 its floor to `engine_stage.stagePoked()`, which keeps the floors in
 `archive.pokedFloors` across days and machines; all eight (`STAGE_FLOORS`,

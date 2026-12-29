@@ -1095,4 +1095,69 @@ export const lunch = [
           d: ["Durch die Glaswand", "Mit dem Tablett zurück an den Schreibtisch, vorbei am Vorstand und vorbei an Kevin und Chantal. Von hier sieht man beide Tische. Der Kartoffelbrei hatte noch die Form der Kelle."] }
     ]
 },
+    // story of 8.2 "tipp" (no best answer, lint-data 12g)
+    {
+        id: "lunch_tipp_1",
+        char: "Markus",
+        title: "MITTAG: DER TIPP-TOPF",
+        text: "In der Kantine geht ein Umschlag von Tisch zu Tisch. Markus führt die Liste. 'Müller! Genau der Richtige.' Er dreht das Blatt zu dir. Die Frage steht oben, unterstrichen: 'Wann fällt der Server das nächste Mal aus?' Darunter stehen vierzehn Namen und vierzehn Tipps. Die meisten setzen auf diese Woche. Chantal hat 'heute' geschrieben, mit Herz. Im Umschlag sind fünfundachtzig Euro.",
+        opts: [
+            {
+                t: "Den Topf einziehen",
+                next: "path_tipp_weg",
+                rep: { "Markus": -5 },
+                m: 30, l: 0, a: 5, b: -5,
+                r: "'Glücksspiel auf Firmeninfrastruktur', sagst du und nimmst den Umschlag an dich. Am Tisch wird es still. Markus hebt beide Hände. 'Müller, das ist Teambuilding!' Du steckst den Umschlag ein, die Liste auch. Vierzehn Leute sehen dir nach, als du das Tablett wegbringst. Fünfundachtzig Euro wiegen in der Brusttasche mehr, als man denkt.",
+                d: ["Teambuilding", "In der Kantine lief eine Wette, wann mein Server das nächste Mal ausfällt. Fünfundachtzig Euro, vierzehn Tipps, Markus führte die Liste. Ich habe den Umschlag eingezogen. Vierzehn Leute haben mir nachgesehen. Er steckt in meiner Brusttasche und ist schwerer als gedacht."]
+            },
+            {
+                t: "Fünf Euro auf 'nie' setzen",
+                next: "path_tipp_nie",
+                m: 30, l: 5, a: -10, b: 5,
+                r: "'Nie?' Markus lacht so laut, dass sich der Nachbartisch umdreht. 'Der Mann glaubt an sich!' Er trägt dich ein, in Druckbuchstaben, und hält die Liste hoch. Vierzehn Leute wissen jetzt, dass du gegen sie gewettet hast und dass sie nur gewinnen, wenn bei dir etwas schiefgeht. Das Schnitzel ist gut. Du isst es mit dem Rücken zur Wand.",
+                d: ["Auf 'nie'", "In der Kantine wetten sie, wann mein Server das nächste Mal ausfällt. Ich habe fünf Euro auf 'nie' gesetzt. Markus hat die Liste hochgehalten. Vierzehn Leute gewinnen jetzt nur, wenn bei mir etwas schiefgeht. Das Schnitzel habe ich mit dem Rücken zur Wand gegessen."]
+            },
+            {
+                t: "Fragen, wer auf heute gesetzt hat",
+                next: "path_tipp_heute",
+                m: 30, l: -5, a: 5, b: 0,
+                r: "Markus tippt auf die Liste. 'Nur eine. Chantal.' Du siehst zum Marketingtisch hinüber. Chantal winkt, zu fröhlich. Dir fällt ein, dass sie vorhin gefragt hat, wo der Serverraum eigentlich genau ist und ob man da 'einfach so reinkann'. Du hast es für Interesse gehalten. Du lässt das Schnitzel stehen und zählst im Kopf die Schlüssel durch.",
+                d: ["Mit Herz", "In der Kantine wetten sie auf den nächsten Serverausfall. Nur Chantal hat auf heute gesetzt, mit Herz. Vorhin hat sie mich gefragt, ob man in den Serverraum einfach so hineinkann. Ich habe das Schnitzel stehen lassen und die Schlüssel durchgezählt. Es fehlt keiner. Glaube ich."]
+            }
+        ]
+    },
+    // end of story "tipp"
+    // story of 8.2 "angebot" (no best answer, lint-data 12g)
+    {
+        id: "lunch_angebot_1",
+        char: "Kevin",
+        title: "MITTAG: KEVINS ANGEBOT",
+        text: "Kevin setzt sich dir gegenüber und schiebt sein Tablett so weit vor, dass es deins berührt. Er hat nur Pudding genommen. 'Ich muss dir was sagen. Aber nicht hier.' Er sagt es hier. 'Die von NetzWerk Nord haben mir geschrieben. Die wollen mich. Als Junior. Mit Diensthandy.' Er zeigt dir die Mail unter dem Tisch, wie man früher Zettel gezeigt hat. Sie ist echt. 'Soll ich?'",
+        opts: [
+            {
+                t: "'Was zahlen die?'",
+                next: "path_angebot_zahl",
+                m: 30, l: -5, a: 5, b: 0,
+                r: "Kevin nennt die Zahl. Du legst die Gabel hin. Es ist nicht viel Geld, aber es ist ein Einstiegsgehalt, und es liegt näher an deinem, als gut für euch beide ist. 'Ist das viel?', fragt Kevin. 'Es ist in Ordnung', sagst du und trinkst Wasser. Er will wissen, warum du so guckst. Du sagst, es sei der Fisch. Es gibt heute keinen Fisch.",
+                d: ["Es ist der Fisch", "Kevin hat ein Angebot von NetzWerk Nord, als Junior, mit Diensthandy. Ich habe gefragt, was sie zahlen. Die Zahl liegt näher an meinem Gehalt, als mir lieb ist. Er wollte wissen, warum ich so gucke. Ich habe es auf den Fisch geschoben. Es gab Nudeln."]
+            },
+            {
+                t: "'Nimm es.'",
+                next: "path_angebot_geh",
+                rep: { "Kevin": 5 },
+                m: 30, l: 5, a: -10, b: 0,
+                r: "Kevin sieht dich an, als hättest du ihm etwas geschenkt und im selben Zug etwas weggenommen. 'Echt?' 'Mit Diensthandy', sagst du. Er nickt langsam. Dann isst er den Pudding, zum ersten Mal mit geradem Rücken, und fragt, wie man eigentlich kündigt und ob das per Sprachnachricht geht. Du erklärst ihm, was ein Briefumschlag ist.",
+                d: ["Per Sprachnachricht", "Kevin hat ein Angebot von der Konkurrenz und wollte wissen, ob er es nehmen soll. Ich habe Ja gesagt. Er hat seinen Pudding mit geradem Rücken gegessen und gefragt, ob man per Sprachnachricht kündigen kann. Ich habe ihm einen Briefumschlag erklärt."]
+            },
+            {
+                t: "'Bleib.'",
+                next: "path_angebot_bleib",
+                rep: { "Kevin": 5 },
+                m: 30, l: 0, a: 0, b: 0,
+                r: "Es rutscht dir heraus, schneller als gedacht. Kevin strahlt. 'Echt? Du brauchst mich?' Am Nachbartisch dreht sich Gabi um. Sie hat das Wort 'brauchst' gehört, und mehr braucht sie nicht. Bevor der Pudding leer ist, weiß das Haus, dass die IT um ihren Azubi kämpft. Kevin isst langsamer als sonst. Er lässt sich Zeit damit.",
+                d: ["Du brauchst mich", "Kevin hat ein Angebot von der Konkurrenz. 'Bleib', habe ich gesagt, bevor ich nachgedacht hatte. Gabi saß am Nachbartisch und hat es gehört. Jetzt weiß das Haus, dass die IT um ihren Azubi kämpft. Kevin hat für den Pudding eine Viertelstunde gebraucht."]
+            }
+        ]
+    },
+    // end of story "angebot"
 ];

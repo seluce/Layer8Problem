@@ -120,7 +120,7 @@ if (tables) {
   });
   check('and where a scene says it is summer, no snow lies', () => { for (const [id, m] of Object.entries(Y.SCENE_MONTH)) assert.equal(staged[id].weather, m > 4 && m < 10 ? 'warm' : staged[id].weather, id); });
   // cold in a server room, in a drink or in somebody's voice: read, and no matter to a fan
-  const COLD_ELSEWHERE = ['boss_frost', 'call_climate_emergency', 'cof_kevin_hack_2a', 'cof_egon_fix_2a', 'cof_descale_absurd_1', 'lunch_rooftop', 'party_outside_1', 'party_outside_5', 'rep_egon_story_2a', 'rep_markus_nemesis_2c', 'rep_chantal_bad_1', 'srv_cold_1', 'srv_label_fail', 'sq_fire_2c', 'sq_wrong_delivery_2b', 'sq_smoke_2b', 'cof_spill_1', 'lunch_microwave_queue', 'party_lounge_3', 'call_fbi_1', 'sq_manual_read_1', 'srv_puppe_2'];
+  const COLD_ELSEWHERE = ['boss_frost', 'call_climate_emergency', 'cof_kevin_hack_2a', 'cof_egon_fix_2a', 'cof_descale_absurd_1', 'lunch_rooftop', 'party_outside_1', 'party_outside_5', 'rep_egon_story_2a', 'rep_markus_nemesis_2c', 'rep_chantal_bad_1', 'srv_cold_1', 'srv_label_fail', 'sq_fire_2c', 'sq_wrong_delivery_2b', 'sq_smoke_2b', 'cof_spill_1', 'lunch_microwave_queue', 'party_lounge_3', 'call_fbi_1', 'sq_manual_read_1', 'srv_puppe_2', 'srv_chor_2c'];
   const COLD = /\bfrier|\bfröst|\bkalt|\beiskalte[rn]? wind|heizlüfter|winterjacke|atem sieht|\b(?:1?\d|zwei|sechs|acht|zehn) grad\b|zieht es/i, COLD_MOOD = /klimaanlage|\bkalt|fröst|frier|heizung/i;
   // cold sweat, a cold chair, cold smoke; a train heated to forty degrees; the server room
   const NOT_COLD = ['mood_radar_1', 'mood_lazy_10', 'mood_normal_20', 'mood_normal_47', 'mood_bonus_3'];

@@ -5626,4 +5626,361 @@ export const coffee = [
             }
         ]
     },
+    // story of 8.2 "satz" (no best answer, lint-data 12g)
+    {
+        id: "cof_satz_1",
+        char: "Gabi",
+        title: "Gabi Reads the Grounds",
+        text: "The kitchenette smells of cardamom. Gabi has brought a little copper pot from home and is pouring mocha into cups without handles. Three already stand upside down on their saucers. 'From my gran,' she says. 'She could read in the grounds when the coal was coming.' She pushes a full cup towards you. On the windowsill stands Dr Wichtig's, half drunk.",
+        opts: [
+            {
+                t: "Drink up and have your cup read",
+                next: "path_satz_eigen",
+                rep: { "Gabi": 5 },
+                m: 10, l: 10, a: -10, b: 0,
+                r: "The mocha is strong enough to stand a spoon in. Gabi tips your cup over, waits, turns it three times and looks into it for a long while. 'Something heavy is coming from above,' she says at last. 'But it is not for you.' That is all it says. She wipes the saucer as if surgery hours were over.",
+                d: ["Something heavy from above", "Gabi read my coffee grounds, with her gran's little pot. Something heavy is coming from above, and it is not for me. I looked up at the ceiling twice afterwards. The tile above my desk hangs the way it always does."]
+            },
+            {
+                t: "Bring her Dr Wichtig's cup",
+                next: "path_satz_chef",
+                rep: { "Gabi": 2 },
+                m: 5, l: 0, a: -10, b: 5,
+                r: "You carry the boss's cup to the counter like a lab result. Gabi hesitates for exactly as long as decency demands, then turns it over. 'A man in a tie loses something he has never used.' She sets the cup down very straight. 'You did not get that from me.'",
+                d: ["The boss's cup", "Dr Wichtig had left his mocha half drunk. I took Gabi the cup, and she looked into it: a man in a tie loses something he has never used. We both looked at the door. Nobody came."]
+            },
+            {
+                t: "'Give it here. I will read yours.'",
+                next: "path_satz_gabi",
+                rep: { "Gabi": 5 },
+                m: 5, l: 5, a: -5, b: 0,
+                r: "You take Gabi's cup, screw up one eye and say the first thing that sounds like fate: 'You will get post. From far away. With feathers.' Gabi goes quiet. 'Feathers,' she repeats, and writes it on a slip of paper. By the time you are back at your desk, three departments know.",
+                d: ["Post with feathers", "I read Gabi's fortune from her own cup and made something up: post from far away, with feathers. She wrote it down and stuck the note to her screen. In the grounds there was a stain that looked like a stain."]
+            },
+            {
+                t: "Drink up and wash the cup",
+                next: "path_satz_gespuelt",
+                rep: { "Gabi": -2 },
+                m: 2, l: -5, a: 0, b: 0,
+                r: "You drink up, rinse the cup and hang it on its hook. Gabi watches you the way one watches somebody burn a letter unread. 'You do not wash that off, Miller. Now nobody knows.' Ms Elster is standing in the doorway and nods to you, for the first time this quarter.",
+                d: ["Washed up", "Gabi has taken to reading coffee grounds. I drank my mocha and rinsed the cup before she could look into it. She was hurt. Ms Elster stood in the doorway and nodded to me, briefly, with her chin."]
+            }
+        ]
+    },
+    {
+        id: "cof_satz_2d",
+        char: "Frau Elster",
+        title: "The Sensible Ones",
+        reqStory: "path_satz_gespuelt",
+        due: true,
+        text: "Ms Elster waits at the machine until the two of you are alone. 'Mr Miller. You washed your cup. I saw it.' She speaks quietly, as if about a receipt that must not exist. 'In Accounts nothing is booked before lunch any more, because Ms Sonntag's cup wished it so. You and I are the last people with any sense in this building. Talk to Gabi.'",
+        opts: [
+            {
+                t: "'What did your own cup say, actually?'",
+                rep: { "Frau Elster": -2 },
+                m: 5, l: 0, a: -5, b: -5,
+                r: "Ms Elster does not blush; she is not able to. But she looks towards the window. 'An audit,' she says after a while. 'Unannounced.' Since then she has rechecked three years of travel expenses. She takes her tea, and at the door she straightens her blazer as if somebody were already standing outside.",
+                d: ["Unannounced", "Ms Elster wanted me to talk Gabi out of reading coffee grounds. I asked what her own cup had said. An audit, unannounced. She has been rechecking old travel expenses ever since. Three years of them lie on her desk, lined up with a ruler."]
+            },
+            {
+                t: "Talk Gabi out of the little pot",
+                rep: { "Frau Elster": 10, "Gabi": -5 },
+                m: 10, l: -5, a: 10, b: 0,
+                r: "Gabi listens to you, one hand on the pot. 'Accounts sent you.' It is not a question. She wraps it in a tea towel and puts the tea towel in the bottom drawer. Ms Elster books an invoice before lunch, with her door open. From now on Gabi hands you your post through the slot.",
+                d: ["Through the slot", "Ms Elster asked me to talk Gabi out of reading coffee grounds, because Accounts now only books by the cup. I did. The little pot is in Gabi's bottom drawer now, in a tea towel. My post came through the slot."]
+            },
+            {
+                t: "'I would not book anything today either.'",
+                rep: { "Frau Elster": -5 },
+                m: 2, l: 10, a: -15, b: 5,
+                r: "You say it gravely, looking into your mug. Ms Elster studies you like an expenses claim with a tip on it. 'You as well,' is all she says. Accounts stays closed until the evening, on account of signs. Your order for the new power supplies lies on top of the pile there. It lies well.",
+                d: ["Closed on account of signs", "Ms Elster took me for the last sensible person, because I had washed Gabi's mocha cup. I told her I would not book anything today either. She looked at me for a long time. There is a note on the door of Accounts now, giving no reason."]
+            }
+        ]
+    },
+    // end of story "satz"
+    // story of 8.2 "schatten" (no best answer, lint-data 12g)
+    {
+        id: "cof_schatten_1",
+        title: "The Shadow",
+        text: "At the machine stands a man in your shirt. The same check, the same biro in the breast pocket, even the coffee stain is in the right place. His name badge reads 'Millar, IT (external)'. He reaches for your mug on its hook, stops and hangs it back. 'Forgive me. Habit.' He smiles the way you smile when Markus explains something. 'I am only tagging along today. Shadowing. Just carry on as if I were not here.'",
+        opts: [
+            {
+                t: "'Who ordered you?'",
+                next: "path_schatten_auftrag",
+                m: 5, l: 0, a: 10, b: -5,
+                r: "'The management,' says Millar pleasantly. 'Project Redundancy.' He lets the word stand for a moment and then takes the paper cup you would have taken too. 'It is not about you. It is about the function.' He notes something on his clipboard. You can only read the heading. It is your name.",
+                d: ["Project Redundancy", "At the coffee machine stood a man in my shirt, Millar, external. I asked who had ordered him. The management, Project Redundancy. It is not about me, only about the function. My name is at the top of his clipboard."]
+            },
+            {
+                t: "Show him how things really run here",
+                next: "path_schatten_lehrling",
+                m: 25, l: -10, a: 0, b: 0,
+                r: "You show him everything. The nudge with the hip without which the machine draws no water. Which switch is only still running out of spite. Where the documentation is kept that does not exist. Millar takes notes, in block capitals, and asks the questions you stopped asking years ago. In the end he has four pages. You never had one.",
+                d: ["Four pages", "An external called Millar is following me about today, in the same shirt as mine. I showed him everything, including the nudge with the hip at the coffee machine. He wrote four pages. He added a small drawing to the nudge."]
+            },
+            {
+                t: "Carry on as if he were not there",
+                next: "path_schatten_luft",
+                m: 2, l: 5, a: -10, b: 0,
+                r: "You take him at his word. You fetch your coffee as if nobody were standing there and walk past him as past a pillar. Millar nods approvingly and follows you at a distance of two paces. When you stop, he stops. In the glass of the server room the two of you are reflected, and only one of you is drinking.",
+                d: ["Two paces behind", "Today an external called Millar walked behind me, shadowing. I was to carry on as if he were not there, and I did. He kept two paces behind. In the lift he stood behind me and pressed the same button, after me."]
+            }
+        ]
+    },
+    // end of story "schatten"
+    // story of 8.2 "kapsel" (no best answer, lint-data 12g)
+    {
+        id: "cof_kapsel_2a",
+        char: "Egon",
+        title: "To Me. Not to You Lot.",
+        reqStory: "path_kapsel_offen",
+        due: true,
+        text: "Egon is standing at the machine, stirring a coffee with nothing in it that needs stirring. 'You opened it.' He does not look at you. 'That solder was mine. It holds for thirty years if nobody goes levering at it.' He holds out his hand, palm up. 'The envelope. It is addressed to me.'",
+        opts: [
+            {
+                t: "'First you tell me what is on the floppy disk.'",
+                rep: { "Egon": -2 },
+                m: 10, l: 5, a: -10, b: 0,
+                r: "Egon snorts. 'A note for you lot, as a file. And a game. The old operator wrote it; you are a caretaker catching pigeons. It was indecently good.' He points the spoon at you. 'Now the envelope.' He gets it. The floppy disk you keep. You have no drive for it, but he does not need to know that.",
+                d: ["Indecently good", "Egon wanted his envelope from the time capsule. I asked first what is on the floppy disk. A note for us and a game in which a caretaker catches pigeons. The floppy disk is in my drawer now. I do not have a drive."]
+            },
+            {
+                t: "Give him the envelope unopened",
+                rep: { "Egon": 10 },
+                m: 5, l: 0, a: 5, b: 0,
+                r: "Egon turns it over twice and tests the flap with his thumbnail. Then he tears it open, reads standing up, three lines, and puts the sheet in his breast pocket with the carpenter's pencils. 'It has not all come true,' he says. 'But the bit about the roof has.' He washes up your mug along with his.",
+                d: ["The bit about the roof", "Egon wanted the envelope from the time capsule that he had written to himself. I handed it over unopened. He read it standing up, three lines. Not all of it has come true, but the bit about the roof has. He washed up my mug along with his."]
+            },
+            {
+                t: "Open the envelope in front of him and read it out",
+                rep: { "Egon": -10 },
+                m: 5, l: 0, a: -10, b: 0,
+                r: "'To me in thirty years,' you read. 'I hope you have not thrown the job in. They will tell you things about computers. Do not believe a word. And ask her to dance, at long last.' Egon takes the sheet out of your hand, unhurried. At the door he stops. 'Never did,' he says. Which of the sentences he means, he does not say.",
+                d: ["Ask her to dance", "I opened Egon's letter to himself from the time capsule in front of him and read it out. He was not to believe the computer people and was to ask her to dance at long last. He took the sheet from me. 'Never did,' he said at the door."]
+            }
+        ]
+    },
+    // end of story "kapsel"
+    // story of 8.2 "chor" (no best answer, lint-data 12g)
+    {
+        id: "cof_chor_2b",
+        char: "Dr. Wichtig",
+        title: "Something for the Heart",
+        reqStory: "path_chor_bass",
+        due: true,
+        text: "Dr Wichtig catches you at the machine and lowers his voice, which in his case means he can still be understood in the corridor. 'Miller. I hear IT sings.' He has it from Gabi, and Gabi has it through the ventilation. 'At the party I need something for the heart. You and the caretaker. A duet. I shall announce you personally.'",
+        opts: [
+            {
+                t: "'Egon does not sing in front of people.'",
+                rep: { "Egon": 10 },
+                m: 5, l: 0, a: 0, b: 10,
+                r: "'Then you will sing alone,' says Dr Wichtig, and you notice too late where this is heading. You talk your way out of it with your voice breaking, with fire safety, with the servers. He lets you go, visibly disappointed. Later there is a thermos flask at your desk with Egon's initials in the lid. There is tea in it, and the tea is right.",
+                d: ["Egon's thermos flask", "The boss wanted a duet from Egon and me at the party. I said Egon does not sing in front of people, and talked my own way out as well. He was disappointed. Later Egon's thermos flask stood at my desk, with tea in it. He said nothing about it."]
+            },
+            {
+                t: "Agree",
+                m: 5, l: 0, a: 10, b: -10,
+                r: "'Wonderful.' He shakes your hand, for too long. A little later it is on the intranet, with a photograph of you that nobody should have kept. Egon learns of it from the notice. He comes into your office, lays a sheet of music on the keyboard and leaves again. On it, in pencil: 'You take the top line.'",
+                d: ["You take the top line", "The boss has heard that I sing in the choir and wants a duet with Egon at the party. I agreed. It was on the intranet before Egon knew. He laid a sheet of music on my keyboard. I am singing the top line."]
+            },
+            {
+                t: "Offer him the whole choir",
+                rep: { "Frau Elster": -5 },
+                m: 5, l: 5, a: -5, b: -5,
+                r: "'Boss, there are eight more.' Until now Dr Wichtig knew nothing of a choir. Now he has one. He wants to see it, he wants robes, he wants it to be called 'GlobalCorp Voices'. The surprise from Accounts is a surprise no longer. Ms Sonntag fails to greet you twice, and Ms Elster sends word that she does not book robes.",
+                d: ["GlobalCorp Voices", "Instead of singing a duet with Egon, I gave the whole choir away to the boss. He wants robes and a name. The surprise is gone. Ms Sonntag did not greet me in the corridor, twice, the second time with an effort."]
+            }
+        ]
+    },
+    // end of story "chor"
+    // story of 8.2 "ideen" (no best answer, lint-data 12g)
+    {
+        id: "cof_ideen_2b",
+        char: "Chantal",
+        title: "Thirty-Eight Are Missing",
+        reqStory: "path_ideen_auswahl",
+        due: true,
+        text: "At the machine it goes quiet as you come in. Dr Wichtig has put 'the three ideas of the workforce' on the intranet. Chantal holds up her phone. 'Bicycle stands? My suggestion was a mood room. With beanbags.' Markus counts on his fingers. 'I put in four.' Even Kevin looks hurt. They all have the same thought, and it bears your name.",
+        opts: [
+            {
+                t: "Take the envelope out of your jacket and read them out",
+                m: 15, l: 10, a: -15, b: 5,
+                r: "You read them out in turn, at the machine, taking parts. 'The coffee in room 3 tastes of hand' gets applause. The parking spaces are put to a vote. The balloon passes through every hand, and Markus signs it. When Dr Wichtig walks in, Kevin happens to be holding it up. Nobody drops it. That is the problem.",
+                d: ["Taking parts", "The thirty-eight slips I had not passed on to the boss we read out at the coffee machine, in turn. Markus signed his balloon. Kevin was holding it up just as the boss walked in. He did not drop it."]
+            },
+            {
+                t: "Admit that you sorted them out",
+                rep: { "Chantal": -5, "Markus": -5, "Kevin": 5 },
+                m: 10, l: -5, a: 10, b: -5,
+                r: "'That was me.' Markus laughs briefly, without joy. Chantal says 'Wow' and does not mean it as praise. You explain the three piles. At 'insult' everybody wants to know which pile theirs was on, and you tell them. After that it is very quiet, until Kevin asks whether 'Help' was an insult too. That one was his.",
+                d: ["That one was his", "At the coffee machine everybody wanted to know where their ideas had gone. I admitted that I had sorted them, and told each of them which pile theirs was on. Kevin asked whether 'Help' was an insult. The slip was his."]
+            },
+            {
+                t: "'The boss did the choosing, not me.'",
+                m: 2, l: 5, a: -5, b: 10,
+                r: "They believe it at once, because they want to believe it. Chantal writes an email to Dr Wichtig where she stands, subject 'Mood room, please respond', Markus in copy. The boss reads it between two appointments. Then he does not ring Chantal. He rings you and asks which thirty-eight ideas he is supposed to have turned down.",
+                d: ["Please respond", "At the coffee machine everybody was missing their ideas. I said the boss had done the choosing. Chantal wrote to him at once about her mood room. He rang me and asked which thirty-eight he is supposed to have turned down. I felt for the envelope in my jacket."]
+            }
+        ]
+    },
+    // end of story "ideen"
+    // story of 8.2 "gruppe" (no best answer, lint-data 12g)
+    {
+        id: "cof_gruppe_2a",
+        char: "Chantal",
+        title: "More Than a Ticket",
+        reqStory: "path_gruppe_humor",
+        due: true,
+        text: "On your hook in the kitchenette hangs a new mug. It is holographic pink. On it is your face, the one from your staff pass, and under it in joined-up writing: 'More than a ticket.' Chantal stands beside it, filming your reaction. 'I had twelve made; the copy shop can do that in half an hour. For the whole team. As a gesture.' Through the open door you see Kevin walk past. He is drinking out of you.",
+        opts: [
+            {
+                t: "'What did that cost?'",
+                rep: { "Chantal": -5, "Frau Elster": 5 },
+                m: 5, l: 0, a: 5, b: -5,
+                r: "'It is appreciation; it does not cost anything,' says Chantal. It cost 214 euros, cost centre IT, purpose 'hardware'. You find the entry and forward it to Ms Elster. She rebooks it, to Marketing, with an exclamation mark. Chantal deletes the video. The twelve mugs stay, and somebody has to wash them up.",
+                d: ["Purpose: hardware", "Chantal ordered twelve pink mugs with my face on them, to make up for it, on cost centre IT. 214 euros. I passed the entry to Ms Elster; she rebooked it. The mugs are in the cupboard, all facing forwards."]
+            },
+            {
+                t: "Drink from the mug",
+                rep: { "Chantal": 10 },
+                m: 2, l: 0, a: 0, b: 0,
+                r: "You drink out of your own face. The coffee tastes as it always does, only now somebody is watching you do it. Chantal posts the video, title 'We see you'. Soon eleven more Millers are standing about the building, on desks, in the copier room, one as a pen pot at Ms Elster's. She has turned the face to the wall.",
+                d: ["We see you", "To make up for it Chantal had mugs made with my face on them, twelve of them, pink. I drank from mine; she filmed. One stands at Ms Elster's as a pen pot, with the face to the wall. Kevin uses his for soup."]
+            },
+            {
+                t: "Put one of them on Dr Wichtig's desk",
+                m: 5, l: 5, a: -15, b: 5,
+                r: "Handle to the right, the way he likes it. He finds it the same day. He looks at your face for a long time, and at the sentence under it, and then he rings Chantal: he wants one like that too. With his own. Two hundred of them, for the clients. Chantal is happy. The invoice goes to the cost centre that already carries the first twelve, which is to say yours.",
+                d: ["Two hundred of them", "Chantal ordered mugs with my face on them. I put one on the boss's desk. Now he wants two hundred with his own, for the clients. The invoice is going to IT. My mug says 'More than a ticket'."]
+            }
+        ]
+    },
+    // end of story "gruppe"
+    // story of 8.2 "mutter" (no best answer, lint-data 12g)
+    {
+        id: "cof_mutter_2a",
+        char: "Dr. Wichtig",
+        title: "What Did She Say?",
+        reqStory: "path_mutter_durch",
+        due: true,
+        text: "Dr Wichtig is standing at the machine as if he had been waiting for you. He does not otherwise wait for anybody. 'Miller.' He looks round and lowers his voice, really this time. 'The call earlier. Before you put it through.' He is stirring an espresso into which he has put no sugar. 'What did she tell you?'",
+        opts: [
+            {
+                t: "'Poppet.'",
+                m: 2, l: 5, a: -20, b: 10,
+                r: "You say only the one word. The spoon stops dead in the cup. For a long time nothing happens. Then Dr Wichtig puts the espresso down, straightens his tie and leaves without a word. Until the evening you do not get a single email from him. It is the loveliest silence this building has ever produced. You do not trust it.",
+                d: ["Not a single email", "At the coffee machine the boss wanted to know what his mother had told me before I put her through. I said 'Poppet', nothing else. He left. Since then no email has come from him. I checked twice whether the server is running."]
+            },
+            {
+                t: "'Only the thing about the jacket.'",
+                m: 5, l: 0, a: -5, b: 0,
+                r: "Dr Wichtig shuts his eyes for a moment. 'The jacket.' He nods as if that were still the better case. 'It has been too small for me since my confirmation, Miller. She hangs it up there again every year all the same.' He pats you on the shoulder, twice, like an accomplice. In the conference room they now say 'Poppet' as soon as he has shut the door behind him. Nobody has told him that yet.",
+                d: ["Since his confirmation", "The boss wanted to know what his mother had told me on the phone. Only the thing about the jacket, I said. It has been too small for him since his confirmation. He patted me on the shoulder. In the conference room they call him Poppet now when he is outside."]
+            },
+            {
+                t: "'That she is proud of you.'",
+                rep: { "Dr. Wichtig": 5 },
+                m: 30, l: 5, a: 10, b: -10,
+                r: "She did not say that. But Dr Wichtig puts the espresso down and looks out of the window, where there is nothing to see. 'Did she.' He clears his throat. Then he tells you about his first company, in the cellar, at eight, for half an hour and without a break. You now know the letterhead. His sister's notice of dismissal he has kept. It hangs in his office among the certificates, and he wants to show it to you.",
+                d: ["The letterhead", "The boss wanted to know what his mother had told me. I said she is proud of him. She had not said that. He told me for half an hour about his first company, in the cellar, at eight. His sister's notice of dismissal hangs framed in his office."]
+            }
+        ]
+    },
+    // end of story "mutter"
+    // story of 8.2 "fehler" (no best answer, lint-data 12g)
+    {
+        id: "cof_fehler_2a",
+        char: "Markus",
+        title: "Line Fourteen",
+        reqStory: "path_fehler_weg",
+        due: true,
+        text: "Markus is leaning against the machine and lets you get your coffee first. He never does that otherwise. 'Miller,' he says then, very pleasantly. 'I got an interesting email today. Afterwards it was gone. But I am a fast reader.' He sips. 'Line fourteen. That is you. I will say only this much: in your place I would have asked long ago.'",
+        opts: [
+            {
+                t: "'And what does it say in line nine?'",
+                m: 5, l: 0, a: -10, b: 5,
+                r: "Markus stops sipping. 'Why nine.' You never opened the list, but heads of sales are always somewhere around nine. He goes a shade paler. 'The basic salary is only half the truth; you know that.' 'Of course,' you say. You both drink up in silence. Neither of you ever raises it again. On the way out Markus holds the door for you.",
+                d: ["Line nine", "Markus read the payroll list before I could delete it, and knows my line. I asked what it says in line nine. I never had the list open, but he went pale. We drank up in silence. He held the door for me."]
+            },
+            {
+                t: "'What does it say in line thirteen?'",
+                m: 5, l: 5, a: 10, b: -5,
+                r: "Markus grins. 'Thirteen is Egon.' He lets that sink in. 'With a hardship allowance. For the roof.' He says no more; he has some decency, after all. You drink up your coffee and do the sums. Egon comes in, takes a mug and asks why you are looking at him like that. You say it is nothing. For the rest of the day you work as if somebody were keeping count.",
+                d: ["For the roof", "Markus knows the payroll list I deleted; he had already read it. I wanted to know what stands above my line. Egon, with a hardship allowance for the roof. Shortly afterwards Egon came into the kitchen. For the first time I looked at his shoes."]
+            },
+            {
+                t: "Offer him something for his silence",
+                rem: "chocolate",
+                rep: { "Markus": 5, "Frau Elster": 5 },
+                m: 5, l: -5, a: 5, b: -10,
+                r: "You lay a bar of chocolate on the worktop. Markus regards it like an offer below list price. 'Miller. I am Sales. I know what information is worth.' He takes it all the same. 'That is the deposit.' By the evening he has told nobody anything. You know that from Gabi, and Gabi would know. He now greets you with a small nod that is new.",
+                d: ["The deposit", "Markus had read the payroll list before I could pull it out of his mailbox. I laid a bar of chocolate down for his silence. That is the deposit, he said, and pocketed it. According to Gabi he kept quiet until the evening."]
+            }
+        ]
+    },
+    // end of story "fehler"
+    // story of 8.2 "tipp" (no best answer, lint-data 12g)
+    {
+        id: "cof_tipp_2c",
+        char: "Markus",
+        title: "A Hundred and Forty",
+        reqStory: "path_tipp_weg",
+        due: true,
+        text: "In front of the coffee machine there is a queue, but not for coffee. They are waiting for you. 'I had ten in,' says the first. 'I had twenty,' says Chantal. Markus no longer has his list; you have it, but he has a good memory for sums. You add up as they talk. There are eighty-five euros in the envelope. The claims now stand at a hundred and forty.",
+        opts: [
+            {
+                t: "Put it all in the coffee kitty",
+                m: 5, l: 5, a: -10, b: 5,
+                r: "You hold up the envelope so that everybody can see it, and stuff the notes into the piggy bank beside the machine. It takes a while; the pig is built for coins. 'From today, beans instead of powder,' you say. The protest is brief; nobody here has ever won against better coffee. Markus works out that he has to drink nineteen cups to get back to nil. He starts at once.",
+                d: ["Nineteen cups", "Everybody wanted their stake back from the sweepstake, a hundred and forty euros between them. There were eighty-five in the envelope. I put it all in the coffee kitty's piggy bank, note by note. Markus has to drink nineteen cups to get back to nil. He was on his third when I left."]
+            },
+            {
+                t: "Pay out according to the list",
+                rep: { "Chantal": -5 },
+                m: 20, l: -10, a: 10, b: 0,
+                r: "You take out the list and pay out, name by name, against signature. The list says eighty-five, and at eighty-five it stops. Chantal gets five instead of twenty and wants to see the list. She sees it. Her five is there, with a heart. She says the heart is forged. Markus vouches for the heart. It takes twenty minutes, and afterwards you have no coffee.",
+                d: ["The heart is genuine", "At the coffee machine everybody wanted their money back from the sweepstake, more than was ever in it. I paid out according to the list, against signature. Chantal got five euros instead of twenty. The heart beside her name is forged, she says. Markus vouched for the heart."]
+            },
+            {
+                t: "Hand the envelope over to Ms Elster",
+                rep: { "Frau Elster": 5 },
+                m: 10, l: 5, a: -5, b: -5,
+                r: "Ms Elster takes the envelope with two fingers. She counts twice, issues a receipt and books the amount as 'lost property, origin unknown'. Anybody who wants their money back now needs an application, proof of the stake and a signature from Markus. Markus signs nothing. The money is in the Accounts safe, and nothing has ever come back out of that.",
+                d: ["Lost property", "Everybody wanted their stake back from the sweepstake. I gave the envelope to Ms Elster. She counted twice and booked it as lost property. Anybody who wants their money needs proof and Markus's signature. Markus signs nothing. The money is in the safe."]
+            }
+        ]
+    },
+    // end of story "tipp"
+    // story of 8.2 "angebot" (no best answer, lint-data 12g)
+    {
+        id: "cof_angebot_2b",
+        char: "Dr. Wichtig",
+        title: "Our Greatest Talent",
+        reqStory: "path_angebot_bleib",
+        due: true,
+        text: "Dr Wichtig comes into the kitchen, which he only does when he wants something. 'Miller. I hear the competition is reaching for our greatest talent.' He means Kevin. He says it without hesitating. 'We are keeping him. Make him a counter-offer. A generous one. A signal.' He raps on the worktop. 'Out of your budget, naturally. The company can do nothing there.'",
+        opts: [
+            {
+                t: "Give up your own second monitor to Kevin",
+                rep: { "Kevin": 10 },
+                m: 10, l: -5, a: 10, b: -5,
+                r: "You unscrew it and carry it across. Kevin watches you connect it and says nothing for a long time. 'That is yours,' he says then. 'Not any more.' He stays. He writes his refusal to NetzWerk Nord on two screens. You have read your log files on one ever since, with your nose to the glass, and Dr Wichtig praises your modesty in passing.",
+                d: ["Nose to the glass", "The boss wanted me to make Kevin a counter-offer, out of my budget. I gave him my second monitor. He is staying. He wrote his refusal to the competition on two screens. I read my logs on one now. The boss praised my modesty."]
+            },
+            {
+                t: "Give him a title",
+                m: 5, l: 5, a: -10, b: -5,
+                r: "'Junior Infrastructure Specialist,' you say. It costs nothing and fits on a name badge. Kevin is overwhelmed. He changes his signature, his profile picture and the way he opens doors. He turns NetzWerk Nord down; he has 'developed internally'. Under the next ticket that comes in he writes: 'Not within my remit.'",
+                d: ["Not within my remit", "So that Kevin does not go to the competition, I gave him a title: Junior Infrastructure Specialist. He turned them down and changed his signature. Under the next ticket he wrote that it is not within his remit. It was the printer."]
+            },
+            {
+                t: "'Boss, Kevin deleted the printer.'",
+                m: 5, l: 0, a: -5, b: 10,
+                r: "Dr Wichtig listens to the whole list. The printer. The label on the emergency stop. The backup that has been called 'Kevin_final_2' ever since. He nods at every item. 'Initiative,' he says at the end. 'Exactly what I mean.' He makes Kevin an offer himself, over your head: a place on the leadership programme for young talent. He will chair the first session personally. Subject: 'How to lead IT'.",
+                d: ["Initiative", "The boss takes Kevin for our greatest talent and wanted a counter-offer out of my budget. I listed everything Kevin has deleted so far. 'Initiative,' said the boss. Kevin is now on the leadership programme for young talent. The subject of the first session is me."]
+            }
+        ]
+    },
+    // end of story "angebot"
 ];

@@ -1,4 +1,5 @@
 import { INK, grid, put } from './sprites.js';
+import { INKS, PICS } from './pics.js';
 
 // What Müller holds while he uses an item of the backpack (sim/items.js), in
 // the states the using leaves it in: the stress ball squeezed flat, the
@@ -106,6 +107,14 @@ export const IN_HAND = {
   cakeslice(hx, hy) { grid(SLICE, CAKE, hx - 2, hy - 7); },
   cakebite(hx, hy) { grid(SLICE_LEFT, CAKE, hx - 2, hy - 7); },
   markers(hx, hy) { ['#f2c230', '#f08fb8', '#5fd35f'].forEach((col, i) => { put(hx - 1 + i * 3, hy - 8 + i % 2, 4, 9, INK); put(hx + i * 3, hy - 7 + i % 2, 2, 2, '#23262d'); put(hx + i * 3, hy - 5 + i % 2, 2, 5, col); }); },
+  // the stories of 8.2 (staging/acts-stories.js): a carrier pigeon, carried like a
+  // folder, and what the boss's mother has knitted (both as art/pics.js has them)
+  pigeon(hx, hy) { grid(PICS.pigeon, INKS, hx - 1, hy - 6); },
+  knit(hx, hy) { grid(PICS.knit, INKS, hx - 3, hy - 3); },
+  // the time capsule, carried up to the boss; and the mug with Müller's face
+  // on it, in his own hand
+  biscuittin(hx, hy) { grid(PICS.biscuittin, INKS, hx - 2, hy - 4); },
+  pinkmug(hx, hy) { put(hx + 1, hy - 3, 5, 5, INK); put(hx + 2, hy - 2, 3, 3, '#f49ac8'); put(hx + 3, hy - 1, 1, 1, '#f0c39c'); put(hx, hy - 2, 1, 2, INK); },
   // the one Kevin has leant against the desk (art/pics.js), carried upright and clear of the face
   longladder(hx, hy) { for (const x of [hx + 2, hx + 9]) { put(x, hy - 37, 3, 48, INK); put(x + 1, hy - 36, 1, 46, '#c08a52'); } for (let i = 0; i < 8; i++) { put(hx + 4, hy - 35 + i * 6, 6, 1, '#c08a52'); put(hx + 4, hy - 34 + i * 6, 6, 1, '#9a6a3a'); } },
   bubbles(hx, hy) { put(hx - 3, hy - 8, 15, 13, INK); put(hx - 2, hy - 7, 13, 11, '#bfe0f2'); for (let i = 0; i < 20; i++) put(hx - 1 + i % 5 * 2 + (Math.floor(i / 5) % 2), hy - 6 + Math.floor(i / 5) * 3, 1, 1, '#ffffff'); },

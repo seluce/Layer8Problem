@@ -64,7 +64,11 @@ export const WALKONS = {
   blaschke: { talk: 1 },
   // the boss's son, on the bench outside his father's door (sq_wc_fall_3):
   // 'Kopfhörer auf, eine grüne Dose neben sich'
-  junior: { talk: 1, wears: 'headphones' }
+  junior: { talk: 1, wears: 'headphones' },
+  // 'Möller, IT (extern)', the man in Müller's shirt who tags along for a
+  // day (cof_schatten_1): Müller's figure under a name of its own, so that
+  // nothing kept by figure is shared between the two
+  moeller: { talk: 1 }
 };
 /** A walk-on without a place of his own stands in the scene. */
 export const inScene = id => !!WALKONS[id] && WALKONS[id].floor == null;

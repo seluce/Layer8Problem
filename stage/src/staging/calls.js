@@ -204,5 +204,19 @@ export const STAGE_CALLS = {
   call_tennis_3: {},
   call_orgone_hotline: { cast: ['wichtig'] },
   call_orgone_invoice: { caller: 'elster' },
-  call_orgone_callback: {}
+  call_orgone_callback: {},
+  // The ten stories of 8.2 (German tree, 29.12.2026). The boss's mother and
+  // Frau Brinkmann of NetzWerk Nord are voices; Markus rings from the first
+  // floor's stairwell door, where accounts is singing.
+  call_satz_2b: { caller: 'wichtig' },
+  call_schatten_2b: { caller: 'gabi' },
+  call_chor_2a: { caller: { markus: 'og1Door' } },
+  call_ideen_2a: { caller: 'wichtig' },
+  call_gruppe_2c: { caller: 'chantal' },
+  call_mutter_1: {},
+  call_mutter_2c: {},
+  call_fehler_1: { caller: 'elster' },
+  call_fehler_2c: { caller: 'elster' },
+  call_tipp_2b: { caller: 'chantal' },
+  call_angebot_2c: {}
 };

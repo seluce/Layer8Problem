@@ -50,6 +50,7 @@ export function drawSet(id, t) {
   items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());
   art.over(t, dress);
   for (const p of figures) if (p.emote && p.head) drawEmote(p.head[0], p.head[1], p.emote, p.emoteAge);
+  hooks.topicOver?.(id);
   drawInto(null); setCtx.setTransform(1, 0, 0, 1, 0, 0);
 }
 

@@ -13,6 +13,7 @@ import { face, floorOfFigure, gesture, whereIs } from './reactions.js';
 import { STAGE_ACTS } from '../staging/acts.js';
 import { DISPLAYS } from '../staging/displays.js';
 import { COMES, HOW, comers } from '../staging/comes.js';
+import { AT_DESK_ONLY, OFF_THE_EAR, PHONE_WAYS, waysOf } from '../staging/phone.js';
 import { ALONG, HANDED, HELPS, LAID, PEACE, STAGE_FAVOURS } from '../staging/acts-favours.js';
 
 // A scene that is played and not only set (the play test of 15.12.2026:
@@ -92,7 +93,9 @@ function settle(a) {
 }
 const sitDown = (a, sit, ground = false) => { a.p.sit = sit; a.p.ground = ground; if (a.e) a.e.spot.sit = sit; };
 const turn = (a, v) => { const to = typeof v === 'string' ? find(v)?.p.x : null; a.p.dir = to === null || to === undefined ? (typeof v === 'number' ? v : a.p.dir) : to >= a.p.x ? 1 : -1; const p = a.p; if (p.sit && a.home.sit && p.pose === 'type' && p.dir !== a.home.dir) p.pose = 'idle'; };
-function speak(a, s) { a.talkT = s; a.p.talk = s; }
+function speak(a, s) { a.talkT = s; a.p.talk = s; if (OFF_THE_EAR.includes(a.p.gest)) a.p.gestT = Math.min(a.p.gestT, 0.01); }
+/** Whoever hangs up or takes something else in hand is done with the telephone's manners. */
+const offPhone = p => { if (p.gestT > 0 && p.gest?.startsWith('call')) Object.assign(p, { gest: null, gestT: 0, gestProp: null }); };
 function play(a, [k, u, v, w]) {
   const p = a.p;
   switch (k) {
@@ -111,7 +114,7 @@ function play(a, [k, u, v, w]) {
     case 'stand': sitDown(a, false); if (p.pose === 'type' || p.pose === 'lean') p.pose = 'idle'; break;
     case 'hide': case 'show': p.visible = k === 'show'; if (a.e) a.e.hidden = k === 'hide'; break;
     // whoever types at their desk has turned back to it
-    case 'pose': if (u === 'type' && p.sit && a.home.sit) p.dir = a.home.dir; p.pose = u; if (v !== undefined) p.prop = v; p.shows = v ?? null; break;
+    case 'pose': offPhone(p); if (u === 'type' && p.sit && a.home.sit) p.dir = a.home.dir; p.pose = u; if (v !== undefined) p.prop = v; p.shows = v ?? null; break;
     case 'gest': gesture(p, u, v ?? 2, w ?? null); p.gestScripted = true; break;
     case 'speed': p.speed = u; break;
     case 'wear': p.donned = u || null; if (a.extra) p.gait = u === 'bent' ? u : null; break;
@@ -172,8 +175,18 @@ function converse(dt) {
   if (handsFree(a) && !a.p.sit && dice() < 0.5) gesture(a.p, actPick(['point', 'shrug', 'show', 'cross']), Math.min(t.left, actSpell(1, 2)));
   for (const o of here) if (o !== a && !o.p.sit && !o.walking && o.floor === a.floor && !o.away === !a.away) turn(o, a.id);
 }
+/** Through a call: the cord, the pad, the brow (staging/phone.js), never the
+ *  same twice running, and nothing in between now and then. */
+function onThePhone(a) {
+  const p = a.p, ways = (a.id === 'mueller' ? waysOf(ACT.id) : PHONE_WAYS.any).filter(w => w !== a.way && (hooks.atDesk?.(p) || !AT_DESK_ONLY.includes(w)));
+  const secs = actSpell(3, 6);
+  a.next = secs + actSpell(1.5, 5);
+  if (!ways.length || ACT.talk?.who === a.id) { a.next = 1.2; return; }
+  gesture(p, a.way = actPick(ways), secs);
+}
 /** In between: somebody shifts their feet, looks away, leans back. */
 function fidget(a) {
+  if (a.p.pose === 'call' && mayFidget(a) && !(a.p.gestT > 0)) { onThePhone(a); return; }
   const p = a.p, alone = !ACT.talk?.among.includes(a.id);
   a.next = actSpell(2.5, 7);
   if (!handsFree(a) || ACT.talk?.who === a.id) return;
@@ -197,7 +210,7 @@ function fidget(a) {
 
 // ---------- the act ----------
 export function clearActs() {
-  for (const a of ACT.players) { Object.assign(a.p, { talk: 0, prop: a.home.prop, shows: null, speed: a.home.speed, ground: false, donned: null }); if (a.up) a.p.lift = a.p.liftT = 0; if (a.e) { if (a.e.hidden) a.p.visible = true; a.e.walks = a.e.hidden = false; } }
+  for (const a of ACT.players) { offPhone(a.p); Object.assign(a.p, { talk: 0, prop: a.home.prop, shows: null, speed: a.home.speed, ground: false, donned: null }); if (a.up) a.p.lift = a.p.liftT = 0; if (a.e) { if (a.e.hidden) a.p.visible = true; a.e.walks = a.e.hidden = false; } }
   for (const w of Object.values(WALKERS)) if (w.talk === 0 && WALKONS[w.walkOn]?.talk) w.talk = WALKONS[w.walkOn].talk;
   Object.assign(ACT, { id: null, t: 0, row: null, players: [], talk: null, things: [], extras: [], seats: [], dressed: [], shots: [], shot: null, shake: 0, after: 0, shows: {}, shown: 0, holds: 0, waits: null, cross: null, dark: null, darkAt: 0, outAt: 0 });
 }

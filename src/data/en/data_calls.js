@@ -4827,4 +4827,359 @@ export const calls = [
 			}
 		]
 	},
+    // story of 8.2 "satz" (no best answer, lint-data 12g)
+    {
+        id: "call_satz_2b",
+        char: "Dr. Wichtig",
+        title: "Something He Has Never Used",
+        reqStory: "path_satz_chef",
+        due: true,
+        text: "'Miller. My laptop is gone.' Dr Wichtig sounds as if his house had been cleared out. 'The new one. The thin one.' You call up the device record. Issued six months ago, never switched on since, still in its protective film according to the inventory. 'Somebody has taken it,' he says. 'I can feel it.'",
+        opts: [
+            {
+                t: "'Gabi saw that in your cup.'",
+                rep: { "Gabi": 5 },
+                m: 5, l: 5, a: -10, b: 10,
+                r: "Silence on the line. 'In the grounds,' says Dr Wichtig. 'In my grounds.' You hear him sit down. Shortly afterwards he decrees that Ms Gabi is to appear in his office with the little pot before every board meeting from now on. The laptop stays missing. He has more important things now.",
+                d: ["To the board with the little pot", "Dr Wichtig was looking for his laptop. I told him that Gabi had seen it in his cup. He forgot the laptop over that. Gabi now reads before every board meeting. She has hung a second blouse in the office for it."]
+            },
+            {
+                t: "Trace the device",
+rep: { "Dr. Wichtig": 5 },
+                m: 15, l: -5, a: 5, b: -10,
+                r: "The device has never been on the network, but the tracking tag on the box is transmitting. It is transmitting from the canteen. You find the laptop under the short leg of table 4, in its film, with a beer mat on top. The table has not wobbled for six months. You swap the laptop for three beer mats.",
+                d: ["Under table 4", "Dr Wichtig missed his new laptop, the one he never unpacked. The trace pointed to the canteen. It lay under the short leg of table 4, still in its film. I put three beer mats there instead. Now the table wobbles a little again."]
+            },
+            {
+                t: "Simply order a new one",
+                rep: { "Frau Elster": -5 },
+                m: 5, l: 10, a: 0, b: -5,
+                r: "One form, two clicks, and Dr Wichtig is consoled. Ms Elster receives the order for approval and does not even ring. She sends the inventory list. The old device is marked in yellow, with a question mark behind it in 28-point type. The new one arrives next week, in film.",
+                d: ["A question mark in 28 point", "Instead of looking for the boss's vanished laptop, I ordered a new one. Ms Elster sent me the inventory list, the old device marked in yellow, a very large question mark behind it. I closed the file without saving."]
+            }
+        ]
+    },
+    // end of story "satz"
+    // story of 8.2 "schatten" (no best answer, lint-data 12g)
+    {
+        id: "call_schatten_2b",
+        char: "Gabi",
+        title: "Your Brother",
+        reqStory: "path_schatten_luft",
+        due: true,
+        text: "'Miller, your brother is a treasure.' Gabi sounds as if she had been given cake. 'He was standing at my desk just now, tapped the mouse once, and it works again. Then he went to Markus. Four minutes. Markus said thank you. Markus!' In the ticket system six cases are closed that you have never seen. Handled by: Millar (external). Each one has the same solution: 'Was only loose.'",
+        opts: [
+            {
+                t: "Let him keep the tickets",
+                m: 2, l: 15, a: -15, b: 10,
+                r: "'Give him my regards,' you say, and put your feet up on the pedestal. Over the course of the day Millar closes eleven more cases. On the phone they are asking for the other Miller now, the quick one. One of them wants to know whether he can be booked for home visits. You pass on the extension. It is yours.",
+                d: ["The other Miller", "The external is solving my tickets, and Gabi takes him for my brother. I let him get on with it and put my feet up. On the phone they now ask for the other Miller, the quick one. Each time I said he was in a meeting just now."]
+            },
+            {
+                t: "'He is not my brother.'",
+                m: 10, l: -10, a: 10, b: -5,
+                r: "'No?' Gabi thinks. 'But he knew your password.' You never gave it to Millar. Then you remember the yellow note under your keyboard, and how thoroughly a man tags along when you carry on as if he were not there. You change the password. Then the note.",
+                d: ["The yellow note", "Gabi took the external for my brother because he knew my password. I had ignored him; he had not ignored me. The note under my keyboard is a new one now. I crossed out the old password, very often, until the paper gave way."]
+            },
+            {
+                t: "Check the cable at Markus's desk again yourself",
+                rem: "cable",
+                rep: { "Markus": 10 },
+                m: 15, l: -5, a: 0, b: 0,
+                r: "Markus's printer is running. On the casing is a little flag: 'Cable was loose. M.' You check the cable from the other end and find the kink that would have caused the next outage in three weeks. You replace it and stick a flag of your own beside his. Markus looks at you as if there were two of you now and that were an offer.",
+                d: ["Two flags on the printer", "The external had fixed Markus's printer, 'cable was loose'. I went up, found the kink he had missed and replaced the cable. There are two flags on the printer now. Mine is the lower one, but it is bigger."]
+            }
+        ]
+    },
+    // end of story "schatten"
+    // story of 8.2 "chor" (no best answer, lint-data 12g)
+    {
+        id: "call_chor_2a",
+        char: "Markus",
+        title: "In Four Parts, with Echo",
+        reqStory: "path_chor_raus",
+        due: true,
+        text: "'Miller! Accounts is singing in the stairwell.' Markus is ringing from his mobile, and you can hear it in the background, in four parts and with an echo. 'I have a client in the lift. He asked whether we are a sect. They say you threw them out of the basement. So do something. Time is money!'",
+        opts: [
+            {
+                t: "'Tell him it is our hold music.'",
+                rep: { "Markus": 5 },
+                m: 2, l: 5, a: -10, b: 5,
+                r: "Markus tells him. The client thinks it is marvellous and wants to know which agency does it. Markus names a figure. By the ground floor he has sold the man four voices and a caretaker as an 'acoustic brand experience', deliverable from next quarter. Who is to deliver it has not been settled. He will be ringing you about that again.",
+                d: ["Acoustic brand experience", "The choir I threw out of the server room is singing in the stairwell. Markus had a client in the lift. I said he should pass it off as hold music. He sold it to the client, caretaker included, deliverable from next quarter."]
+            },
+            {
+                t: "Book them a meeting room",
+                m: 15, l: -10, a: 5, b: -5,
+                r: "You book them room 3, weekly, subject 'Harmonisation'. It has windows, a glass wall and a board that walks past. After the first rehearsal the whole building knows about the surprise. Dr Wichtig sends word that he would like something from the old days and will be shutting his eyes for it. Egon has dropped out. He does not sing behind glass.",
+                d: ["Subject: Harmonisation", "The choir had been singing in the stairwell since I threw it out of the server room. I booked it room 3, with the glass wall. Now the whole building knows about the surprise. The boss already has requests. Egon no longer sings with them, not behind glass."]
+            },
+            {
+                t: "Hold the basement door open again",
+                rep: { "Egon": 5 },
+                m: 5, l: 5, a: 5, b: 0,
+                r: "You go to the stairwell and hold the door open without saying a word. Nine people file past you, folders pressed to their chests. Ms Sonntag stops for a moment. 'Fire safety,' she says. Nothing more. In the server room it is eighteen degrees and four voices again. Egon switches the light on behind him, for you as well.",
+                d: ["Held the door open", "The choir I had thrown out of the server room was singing in the stairwell, and Markus had clients in. I held the basement door open for them again. 'Fire safety,' Ms Sonntag said as she passed. Egon switched the light on."]
+            }
+        ]
+    },
+    // end of story "chor"
+    // story of 8.2 "ideen" (no best answer, lint-data 12g)
+    {
+        id: "call_ideen_2a",
+        char: "Dr. Wichtig",
+        title: "Number Thirty",
+        reqStory: "path_ideen_alles",
+        due: true,
+        text: "'Miller. I have read your list. All forty-one.' Dr Wichtig is breathing audibly. 'Number seventeen. The balloon. And number thirty: the boss should have fewer ideas. I want to know who that was. You had the slips in your hand. You know the handwriting.' You do. The balloon is from Markus. Number thirty is in block capitals, but only one person in the building makes an E like that.",
+        opts: [
+            {
+                t: "'Number thirty was me.'",
+                rep: { "Frau Elster": 10 },
+                m: 5, l: 0, a: -5, b: 15,
+                r: "It is not true, but it is out. The other end goes very quiet. 'You,' says Dr Wichtig. Then, after a while: 'That took courage.' He wants to talk about it, at leisure, over a lunch that he will pay for. Later Ms Elster wordlessly puts a yoghurt on your desk. The spoon is already beside it.",
+                d: ["A yoghurt with a spoon", "The boss wanted to know who wrote that he should have fewer ideas. I said it was me. It was Ms Elster; I know her E. He wants to take me to lunch. She put a yoghurt on my desk and laid the spoon straight beside it."]
+            },
+            {
+                t: "'The box is anonymous. Otherwise nobody will put anything in it again.'",
+                rep: { "Markus": 5 },
+                m: 5, l: 0, a: 0, b: 5,
+                r: "You can hear him think. 'That is correct,' Dr Wichtig says at last, and it already sounds as if he had said it himself. Tomorrow it will be on the intranet, under his name. The balloon he has Chantal 'place in graphic context'. She concludes that it comes across as 'light and approachable'. Markus has had a smile ever since that he cannot explain.",
+                d: ["Light and approachable", "The boss wanted names for two slips from the suggestion box. I said the box is anonymous. He found that correct and now takes it for his own sentence. Chantal assessed the balloon: light and approachable. Markus nodded to me in the corridor."]
+            },
+            {
+                t: "Name Markus",
+                rep: { "Markus": -10 },
+                m: 2, l: 5, a: 0, b: -10,
+                r: "'The balloon is Sales,' you say. It takes no more than that. Dr Wichtig thanks you with the warmth of a man who now has plans. Soon the drawing hangs framed in Markus's office, with a dedication from the boss: 'For your creativity.' Markus does not know whether that is an honour. Who gave him away, on the other hand, he knows exactly.",
+                d: ["For your creativity", "The boss wanted to know who drew him as a balloon in the suggestion box. I named Markus. The drawing now hangs framed in his office, with a dedication from the boss. Markus looked at me through the glass wall and straightened the frame."]
+            }
+        ]
+    },
+    // end of story "ideen"
+    // story of 8.2 "gruppe" (no best answer, lint-data 12g)
+    {
+        id: "call_gruppe_2c",
+        char: "Chantal",
+        title: "Just Checking In",
+        reqStory: "path_gruppe_grau",
+        due: true,
+        text: "'Hi Miller, it is Chantal, I was just checking in.' She has never rung you just to check in. 'Your phone, it shows you everything, right? Groups and so on. Even when somebody deletes something?' In the background a biro is clicking, very fast. 'Do you actually need a new monitor? I would have budget for that.'",
+        opts: [
+            {
+                t: "'I read it.'",
+                rep: { "Chantal": 10 },
+                m: 5, l: 0, a: 0, b: 0,
+                r: "Silence. Then, very small: 'Okay.' She does not say that it was a mistake. She says that it was mean, and that she only noticed the shirt because she notices shirts. Later a travel iron lies on your chair, in its original packaging, with no card. Whether it is an apology or a second attempt, it does not say.",
+                d: ["No card", "Chantal rang to find out whether I had read her deleted message about my shirt. I said yes. She thought it mean herself. Later a travel iron lay on my chair, in its original packaging. I put it in the drawer with the cables."]
+            },
+            {
+                t: "'What should I have read, then?'",
+                m: 5, l: 0, a: -10, b: 0,
+                r: "The biro stops clicking. 'Nothing,' says Chantal. 'Nothing at all. No reason.' After that she talks about the weather, the monitor and how much she values IT; she simply wanted to say so for once. You let her talk. When she hangs up she knows less than before, and the clicking starts again.",
+                d: ["No reason", "Chantal wanted to know on the phone whether my phone shows deleted messages. I asked what I should have read, then. Nothing, nothing at all. Then she praised IT, at some length. I listened and smoothed my shirt as I did."]
+            },
+            {
+                t: "'Write something nice about IT in the newsletter.'",
+                rep: { "Chantal": 5 },
+                m: 5, l: 0, a: 0, b: -5,
+                r: "'Will do. Right away.' She sounds relieved, and that should have warned you. The newsletter comes out the same day. The headline is 'The man behind the ticket'. Under it is an interview you never gave, with answers better than yours. Dr Wichtig forwards it to everybody, with 'Keep it up!'. The photograph is the one from your staff pass. You are wearing the shirt in it.",
+                d: ["The man behind the ticket", "Chantal wanted to find out on the phone whether I had read her deleted message, and offered me all sorts of things. I asked for a nice piece in the newsletter. It came with an interview I never gave. In the photograph I am wearing the shirt."]
+            }
+        ]
+    },
+    // end of story "gruppe"
+    // story of 8.2 "mutter" (no best answer, lint-data 12g)
+    {
+        id: "call_mutter_1",
+        title: "The Mother",
+        text: "'Am I speaking to the computer department? This is Wichtig. The mother.' The voice is small and brooks no contradiction. 'My son is not answering his telephone. The lady at reception says he is in a meeting, and she has been saying that for three days. And my tablet shows nothing but the grandchild now, and he is standing on his head.' She draws breath. 'Tell Poppet his jacket is still hanging in my hall.'",
+        opts: [
+            {
+                t: "Put her through to him in the meeting",
+                next: "path_mutter_durch",
+                m: 2, l: 5, a: -15, b: 5,
+                r: "You press two keys. In the conference room the spider phone rings on the table, in the middle of the quarterly figures, and it is on speaker. 'Poppet? Is that you? You sound as if you have a cold.' You stay on the line a second too long. You hear twelve people stop breathing at the same time. Then you hang up, very carefully, as if he could trace the click.",
+                d: ["You sound as if you have a cold", "The boss's mother rang me because he does not answer his phone. I put her through to his meeting, to the spider phone, which was on speaker. 'Poppet? Is that you?' Twelve people heard it. I hung up as quietly as I could."]
+            },
+            {
+                t: "Help her with the tablet",
+                next: "path_mutter_tablet",
+                m: 20, l: -5, a: 5, b: 0,
+                r: "'At the top right there is a small padlock with an arrow.' 'I can only see the grandchild.' It takes eighteen minutes. First you turn the tablet, then the grandchild, and in the end she finds the button without you and would rather you had not noticed. 'You are a patient person,' she says. 'My son could have had that from me.' Then she asks how big the computer in the basement actually is. You tell her without thinking.",
+                d: ["The grandchild is standing on his head", "The boss's mother rang; her tablet was showing the grandchild upside down. Eighteen minutes, then he was the right way up. I am a patient person, she said, and her son could have had that from her. At the end she wanted to know how big the server is. I gave her the measurements."]
+            },
+            {
+                t: "Let her talk",
+                next: "path_mutter_reden",
+                m: 15, l: 5, a: -10, b: 0,
+                r: "You put the receiver on speaker and carry on working. She talks. That at eight he founded a company in the cellar, with a letterhead. That after two weeks he had to dismiss his sister, 'for operational reasons'. That to this day he will not eat sprouts. After a quarter of an hour you know more about the management than the supervisory board does. 'Now I have kept you,' she says, and does not hang up.",
+                d: ["For operational reasons", "The boss's mother rang me because he does not pick up. I let her talk. At eight he founded a company in the cellar and after two weeks dismissed his sister. To this day he will not eat sprouts. I closed three tickets on the side."]
+            },
+            {
+                t: "'We have a specialist for that.'",
+                next: "path_mutter_kevin",
+                rep: { "Kevin": 5 },
+                m: 2, l: 5, a: -5, b: 0,
+                r: "You pass the receiver on. Kevin takes it in both hands. 'Kevin, Support, what can I do for you?' He has practised the sentence; you can hear it. You go to fetch coffee. When you come back, they are still on the phone. Kevin has taken his shoes off. He says 'Yes, Mrs Wichtig' and 'No, Mrs Wichtig' and once, very quietly: 'My gran always said that too.'",
+                d: ["Yes, Mrs Wichtig", "The boss's mother rang, about her tablet and a jacket. I passed her on to Kevin, as the specialist. When I came back with the coffee, they were still on the phone. Kevin had taken his shoes off and was saying 'Yes, Mrs Wichtig'."]
+            }
+        ]
+    },
+    {
+        id: "call_mutter_2c",
+        title: "Yes or No",
+        reqStory: "path_mutter_reden",
+        due: true,
+        text: "'Mr Miller? Wichtig. The mother. I have written down your extension, next to the doctor's.' She does not want anything much. Only whether he has had lunch. Whether he is wearing the jacket. And whether it is true that he now has people call him 'See-Ee-Oh'. 'You do not have to give anything away. Simply say yes or no.'",
+        opts: [
+            {
+                t: "'He is well. He is eating.'",
+                rep: { "Dr. Wichtig": 5 },
+                m: 5, l: 0, a: 0, b: -5,
+                r: "'A hot meal every day,' you say. 'And the jacket is hanging in his office.' She breathes out. 'Then it is a different jacket.' To that you say nothing more. As she rings off she asks you to tell him that she is proud. You tell him, in the corridor, in passing. Dr Wichtig stops. He does not ask where you got it from. He says 'Thank you, Miller', and it is the first time.",
+                d: ["A different jacket", "The boss's mother has my extension now and wanted to know whether he is eating. I said, a hot meal every day. I was to tell him that she is proud. I did, in the corridor. He stopped and thanked me."]
+            },
+            {
+                t: "Report truthfully",
+                m: 10, l: 5, a: -10, b: 10,
+                r: "'Lunch: no. Jacket: no. And yes, he has people call him that.' She writes it down; you can hear the pencil. An hour later a taxi pulls up outside the building. The driver hands Gabi an insulated box, 'for the doctor, from his mother, he will know'. Dr Wichtig eats stuffed cabbage at his desk, with the door shut. She has not told him who reported. So far.",
+                d: ["Stuffed cabbage by taxi", "The boss's mother wanted to know whether he is eating and wearing the jacket. I answered truthfully, no twice. An hour later a taxi brought an insulated box. He ate stuffed cabbage with the door shut. You could smell it out in the corridor."]
+            },
+            {
+                t: "Connect her to Gabi",
+                rep: { "Gabi": 5 },
+                m: 2, l: 5, a: -5, b: 0,
+                r: "'We have an expert for that here.' You put her through to reception. Gabi and the boss's mother are on the phone for forty minutes. Afterwards Gabi knows what the jacket is all about, and the mother knows who in the building is with whom. Gabi comes down to you specially. 'Sprouts,' is all she says, holding on to the door frame.",
+                d: ["Forty minutes", "The boss's mother wanted to know from me whether he is eating. I connected her to Gabi. The two of them were on the phone for forty minutes. Afterwards Gabi came down to me, said only 'sprouts' and had to hold on to the door frame."]
+            }
+        ]
+    },
+    // end of story "mutter"
+    // story of 8.2 "fehler" (no best answer, lint-data 12g)
+    {
+        id: "call_fehler_1",
+        char: "Frau Elster",
+        title: "Distribution List: All",
+        text: "Ms Elster is whispering. She never whispers otherwise; she has no need to. 'Mr Miller. I have sent a file. To the wrong distribution list.' Paper rustles. 'It is the payroll list. Every name, every figure. And the list is called All.' She breathes once through her nose. 'Four minutes ago. I have never yet made a mistake in this building that I was not the first to find.'",
+        opts: [
+            {
+                t: "Look into the file yourself first",
+                next: "path_fehler_blick",
+                m: 5, l: 10, a: -10, b: 5,
+                r: "'I have to check the file before I do anything,' you say. That is not a lie. You open it. You look for your name, then for the names next to it, and then you sit very still for a while. Chantal. Markus. The column on the far right is headed 'Special payment' and is not empty for exactly one person. You close the file. Only then do you start deleting.",
+                d: ["The column on the far right", "Ms Elster sent the payroll list to everybody and rang me in a whisper. Before I deleted it, I looked inside. Four minutes. The column on the far right is headed 'Special payment' and is not empty for one single person."]
+            },
+            {
+                t: "Delete the email from every mailbox",
+                next: "path_fehler_weg",
+                rep: { "Frau Elster": 5 },
+                m: 15, l: -10, a: 5, b: 0,
+                r: "With the admin account you go through eighty-three mailboxes and pull the email out, one after another, like splinters. In mailbox sixty-one it is no longer marked 'unread'. Opened two minutes ago, attachment saved. You delete it all the same. To Ms Elster you say 'done', and that is true for eighty-two out of eighty-three.",
+                d: ["Eighty-two out of eighty-three", "Ms Elster sent the payroll list to everybody. I pulled the email out of eighty-three mailboxes without looking inside. In one it had already been opened, the attachment saved. I told her 'done'. I know whose mailbox it was."]
+            },
+            {
+                t: "'You have to report that.'",
+                next: "path_fehler_melden",
+                rep: { "Frau Elster": -5 },
+                m: 5, l: 5, a: 0, b: -5,
+                r: "The other end goes quiet. 'Report,' says Ms Elster, as if you had used a foreign word. 'To whom?' 'To the data protection officer.' You hear a folder open and shut again. 'Very well,' she says then, very calmly. 'I shall report it. Through official channels, with a carbon copy.' She hangs up without thanking you. You have to delete the email all the same, but that is a different file now.",
+                d: ["With a carbon copy", "Ms Elster sent the payroll list to everybody and wanted me to make it quietly disappear. I said she would have to report it, to the data protection officer. She opened a folder and hung up, without a word of thanks."]
+            }
+        ]
+    },
+    {
+        id: "call_fehler_2c",
+        char: "Frau Elster",
+        title: "How We Book This",
+        reqStory: "path_fehler_blick",
+        due: true,
+        text: "Ms Elster is no longer whispering. 'Mr Miller. I have had the access log given to me. By Kevin; he can do that by now.' Paper rustles. 'The file was opened exactly once before it disappeared. For four minutes. From your account.' She leaves a pause in which one could hear a rubber stamp drop. 'I made a mistake. You made one. The question is how we book this.'",
+        opts: [
+            {
+                t: "'Who actually gets the special payment?'",
+                rep: { "Frau Elster": -5 },
+                m: 5, l: 5, a: -15, b: 10,
+                r: "The line goes very cold. 'You did not see that.' 'Column on the far right.' She hangs up. Ten minutes later she is standing in your doorway, for the first time ever, and shuts the door behind her. She names no name. She says only that some figures are better not understood and that she herself has kept to that for years. Then she wipes a finger across your monitor and looks at the finger.",
+                d: ["Figures one does not understand", "Ms Elster knows that I looked into the payroll list. I asked about the special payment. Ten minutes later she was standing in my office and shut the door. She did not name a name. She wiped dust off my monitor and looked at it."]
+            },
+            {
+                t: "'Against each other. Then it comes to nil.'",
+                rep: { "Frau Elster": 10 },
+                m: 5, l: 5, a: 0, b: 0,
+                r: "Ms Elster is silent, and you hear her calculating. 'A set-off,' she says at last. 'That is permissible.' She asks for no promise, and you give none. But when you pass Accounts later, she lifts her eyes from the adding machine and nods to you the way one nods to somebody with whom one has buried something. On your next expenses claim the usual query is missing.",
+                d: ["A set-off", "Ms Elster saw in the log that I had looked into the payroll list. I proposed setting her mistake off against mine. 'A set-off, that is permissible,' she said. In the corridor she nodded to me, from the adding machine."]
+            },
+            {
+                t: "Admit everything and apologise",
+                m: 10, l: -5, a: 5, b: -5,
+                r: "'I looked inside. Four minutes. I am sorry.' Silence. 'That was more than I wanted to hear,' says Ms Elster. She would rather have negotiated; nothing can be set off against a confession. She has you sign a confidentiality agreement, backdated, with a date that lies before her mistake. She keeps the carbon copy. It goes into a folder with nothing but your name on its spine.",
+                d: ["Backdated", "Ms Elster knew from the log that I had looked into the payroll list. I admitted everything. She would rather have negotiated. I signed a confidentiality agreement, backdated. There is now a folder with my name on its spine."]
+            }
+        ]
+    },
+    // end of story "fehler"
+    // story of 8.2 "tipp" (no best answer, lint-data 12g)
+    {
+        id: "call_tipp_2b",
+        char: "Chantal",
+        title: "Purely in Theory",
+        reqStory: "path_tipp_heute",
+        due: true,
+        text: "'Hi Miller! Really quick.' Chantal sounds like a prize draw. 'Tell me, the server. It sounds sort of tired today, right? I have this feeling.' In the background an envelope rustles. 'Just in theory: if it were to take a ten-minute break now. For the work-life balance. There are a hundred and twenty euros in the pot. I would share.'",
+        opts: [
+            {
+                t: "'The server does not take breaks.'",
+                m: 5, l: -5, a: 5, b: -5,
+                r: "'Pity,' says Chantal, and it sounds as if she had a plan B. Half an hour later she is standing outside the server room with a watering can, 'for the plant'. There is no plant in the server room. You take the can off her and walk her to the lift. On the way she asks whether servers can actually cope with water. Purely out of interest.",
+                d: ["For the plant", "Chantal bet on a server outage today and offered me half the pot on the phone. I declined. Half an hour later she stood outside the server room with a watering can. There is no plant in there. I walked her to the lift and kept the can."]
+            },
+            {
+                t: "'Sixty for me, and it is called a maintenance window.'",
+                rep: { "Chantal": 5, "Markus": -5 },
+                m: 15, l: 10, a: -15, b: 10,
+                r: "You even announce it, four minutes beforehand. Ten minutes of downtime. Chantal wins, shrieks and brings you sixty euros in an envelope with glitter. Markus checks the announcement, the time and your face. 'Maintenance window,' he says. 'In broad daylight.' He writes something after your name on the list. It is only one word, and he shows it to nobody.",
+                d: ["Maintenance window", "Chantal had bet on a server outage today and offered me half. I shut the server down for ten minutes and called it a maintenance window. Sixty euros, in an envelope with glitter. Markus wrote a word after my name. I could not read it."]
+            },
+            {
+                t: "Tip Markus off",
+                rep: { "Markus": 5, "Chantal": -5 },
+                m: 5, l: 0, a: -10, b: -5,
+                r: "Markus listens and turns serious. A betting shop lives on trust. He strikes Chantal off the list, in front of everybody, with a ruler. Her stake stays in the pot, as a 'handling fee'. Chantal calls that totally toxic and sits down at another table. You Markus appoints 'integrity officer' of the sweepstake. That means you may no longer place a bet.",
+                d: ["With a ruler", "Chantal wanted me to make the server go down for her bet, for half the pot. I tipped Markus off. He struck her off the list, with a ruler, in front of everybody. I am now the integrity officer of the sweepstake and may no longer bet."]
+            }
+        ]
+    },
+    // end of story "tipp"
+    // story of 8.2 "angebot" (no best answer, lint-data 12g)
+    {
+        id: "call_angebot_2c",
+        title: "The Reference",
+        reqStory: "path_angebot_zahl",
+        due: true,
+        text: "'NetzWerk Nord, HR, Brinkmann. Mr Miller? You have been named as a referee.' Kevin named you without asking. 'We have just three short questions about your apprentice. First: does he work independently? Second: how does he deal with mistakes? And third, we always ask this.' She pauses. 'Would you hire him again?'",
+        opts: [
+            {
+                t: "'Do you need a senior as well?'",
+                m: 5, l: 5, a: -10, b: 5,
+                r: "Silence on the line. Then the clatter of a keyboard. 'We would indeed have something,' says Ms Brinkmann. 'However, we would then need a reference from you as well. Whom may we ring?' You think. Dr Wichtig. Ms Elster. Markus. You go through the whole building, floor by floor. In the end you name Kevin.",
+                d: ["Whom may we ring?", "The competition rang; I am Kevin's referee. I asked whether they need a senior as well. They do. But then they want a reference about me. I went through the whole building. In the end I named Kevin."]
+            },
+            {
+                t: "Praise him out of the door",
+                rep: { "Kevin": 10 },
+                m: 5, l: 0, a: -5, b: 0,
+                r: "'Independently? The man works so independently that I often only hear about it afterwards.' You do not lie once. Ms Brinkmann takes notes and is delighted. Kevin has the offer in his inbox the same day. He comes to you with it and hugs you before you can dodge. 'You lied for me,' he says, moved. You leave him in that belief.",
+                d: ["Did not lie once", "NetzWerk Nord wanted a reference about Kevin from me. I said he works so independently that I often only hear about it afterwards. They were delighted. Kevin got the offer and hugged me. He believes I lied for him."]
+            },
+            {
+                t: "Tell the truth",
+                rep: { "Kevin": -5 },
+                m: 10, l: -10, a: 5, b: -10,
+                r: "You tell it as it is. The printer. The label on the emergency stop. That he once renamed the Wi-Fi to something you would rather not repeat. Ms Brinkmann grows quieter with every item. 'I see,' she says. The rejection comes in writing. Kevin shows it to you. 'They write that my reference was very detailed.' He looks at you, longer than usual.",
+                d: ["Very detailed", "The competition wanted a reference about Kevin from me. I told the truth, printer and emergency stop included. The rejection came in writing. His reference had been very detailed, it said. Kevin showed me the sheet and looked at me for a long time."]
+            }
+        ]
+    },
+    // end of story "angebot"
 ];

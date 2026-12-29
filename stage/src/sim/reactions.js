@@ -93,7 +93,9 @@ export const repFace = d => (d >= 10 ? 'heart' : d > 0 ? 'note' : d <= -10 ? 'an
  *  as it lasts (art/figures.js `poseOf`) and leaves the pose itself alone, so
  *  a routine that changes the pose meanwhile finds it as it left it. Like the
  *  faces it comes out of the answer's numbers, never out of its text. */
-export const GESTURES = ['kick', 'yell', 'cross', 'cheer', 'lean', 'shrug', 'thumbs', 'point', 'show'];
+export const GESTURES = ['kick', 'yell', 'cross', 'cheer', 'lean', 'shrug', 'thumbs', 'point', 'show',
+  // on the telephone (staging/phone.js)
+  'callcord', 'calldoodle', 'calldrum', 'callbrow', 'callchest', 'callclamp', 'callaway'];
 /** The gesture an answer's numbers give, unless a script has them do something
  *  by now: crossed arms hid the mop, the hammer and the cake for the first
  *  seconds (what they give at once an answer's script ends, sim/acts.js). */

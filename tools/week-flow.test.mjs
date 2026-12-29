@@ -5002,6 +5002,63 @@ await ok('A week leans towards its open threads as Friday nears', () => {
                      'engine and simulator disagree about the follow-up chance');
 });
 
+// --- A follow-up the player is owed (8.2) ------------------------------------
+// The new stories tell every answer on in a scene of its own, and with the
+// roll alone that scene came the same day in 44% of the cases at best.
+await ok('A follow-up marked due comes for certain, but not on the next click', () => {
+    resetState();
+    const base = Array.from({ length: 30 }, (_, i) => ({ id: `base_${i}` }));
+    const owed = { id: 'owed', reqStory: 'path_owed', due: true };
+    const other = { id: 'other', reqStory: 'path_other' };
+    const pool = [...base, owed, other];
+
+    state.time = 600;
+    engine.setStoryFlag('path_owed');
+    engine.setStoryFlag('path_other');
+    assert.equal(state.flagAt.path_owed, 600, 'the minute a flag was set at is not kept');
+    assert.equal(engine.dueFollowUp(pool), null, 'it opens on the very next click');
+    state.time = 600 + engine.DUE_GAP - 1;
+    assert.equal(engine.dueFollowUp(pool), null, 'the gap is not kept to the minute');
+    state.time = 600 + engine.DUE_GAP;
+    for (let i = 0; i < 40; i++) assert.equal(engine.pickFromPool(pool).id, 'owed', 'a roll still decides');
+
+    // An ordinary follow-up keeps its roll: the stock's pacing is untouched.
+    const plain = [...base, other];
+    assert.equal(engine.dueFollowUp(plain), null, 'a follow-up without the mark is owed too');
+    let hits = 0;
+    for (let i = 0; i < 600; i++) if (engine.pickFromPool(plain).id === 'other') hits++;
+    assert.ok(hits > 600 * 0.18 && hits < 600 * 0.42, `an ordinary follow-up came ${hits} times in 600`);
+
+    // Never without its flag; a flag from an earlier day has no minute and is
+    // old enough; of several the oldest.
+    state.storyFlags = {};
+    assert.equal(engine.dueFollowUp(pool), null, 'due without its flag');
+    state.storyFlags = { path_owed: 1 };
+    state.flagAt = {};
+    assert.equal(engine.dueFollowUp(pool)?.id, 'owed', 'a flag of an earlier day is not old enough');
+    const later = { id: 'later', reqStory: 'path_later', due: true };
+    state.storyFlags = { path_owed: true, path_later: true };
+    state.flagAt = { path_owed: 500, path_later: 520 };
+    state.time = 700;
+    assert.equal(engine.dueFollowUp([later, owed])?.id, 'owed', 'not the oldest first');
+    assert.equal(engine.dueFollowUp([owed, later])?.id, 'owed', 'the order of the pool decides');
+
+    // The night forgets the minutes: freshDay() holds the field, the carry does not.
+    assert.deepEqual(freshDay().flagAt, {}, 'flagAt is not a field of the day');
+    const week = readFileSync(new URL('../src/engine/engine_week.js', import.meta.url), 'utf-8');
+    assert.ok(!week.includes('flagAt'), 'the week carries the minutes over a night: yesterday\'s flag would have to wait again');
+
+    // The lunch break has a draw of its own, and both simulators a hand copy.
+    const events = readFileSync(new URL('../src/engine/engine_events.js', import.meta.url), 'utf-8');
+    const lunch = events.slice(events.indexOf('triggerLunch: async function'), events.indexOf('renderTerminal(randomLunch'));
+    assert.match(lunch, /this\.dueFollowUp\(/, 'the lunch break does not ask');
+    for (const f of ['simulate-day.mjs', 'simulate-week.mjs']) {
+        const sim = readFileSync(new URL(`../tools/${f}`, import.meta.url), 'utf-8');
+        assert.equal(Number(sim.match(/const DUE_GAP = (\d+);/)?.[1]), engine.DUE_GAP, `${f}: another gap than the engine's`);
+        assert.equal(sim.match(/dueFollowUp\(/g)?.length, 2, `${f}: the action pools and the lunch break both ask`);
+    }
+});
+
 await ok('On the stacked layout the terminal comes to the player', async () => {
     // At 375x812 the page is 1838px tall: the four action buttons sat at 1742
     // and the event at 358, so every action was scroll down, tap, scroll up to
@@ -12649,9 +12706,10 @@ console.log('The review before 8.1:');
         assert.deepEqual(F.inTheHouse(golf(), 600, his), his, 'an empty pool is worse than a boss in two places');
         assert.equal(F.inTheHouse(golf({ along: 'markus' }), 600, [...markus, ...his, DB.coffee[0]]).length, 1, 'Markus went along');
         assert.equal(F.inTheHouse(golf(), 600, markus).length, markus.length);
-        // Asked in each of the four draws, and in both simulators
+        // Asked in each of the four draws, once more for a scene the lunch
+        // break owes (dueFollowUp, 8.2), and in both simulators
         const ev = srcOf('src/engine/engine_events.js');
-        assert.equal(ev.match(/this\.inTheHouse\(/g).length, 4);
+        assert.equal(ev.match(/this\.inTheHouse\(/g).length, 5);
         for (const sim of ['day', 'week']) assert.equal(srcOf(`tools/simulate-${sim}.mjs`).match(/inTheHouse\(s\.f, s\.time, /g).length, 2, sim);
         day(); state.reputation[boss] = 70; state.reputation.Markus = 70; owed('wichtig'); run.redeemFavour('wichtig');
         assert.deepEqual([state.favours.calm, state.favours.along], [660, 'markus']);

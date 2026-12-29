@@ -173,6 +173,10 @@ for (const p of POOLS) {
       err(`${ctx}: reqStoryAge ${ev.reqStoryAge} - 1 to 4 is allowed (nights since the trigger)`);
     if (ev.reqWeekDayMin != null && (!Number.isInteger(ev.reqWeekDayMin) || ev.reqWeekDayMin < 2 || ev.reqWeekDayMin > 5))
       err(`${ctx}: reqWeekDayMin ${ev.reqWeekDayMin} - 2 to 5 is allowed (Monday would have no effect)`);
+    // due: this follow-up is drawn for certain once its flag is old enough
+    // (engine_events.dueFollowUp). Without a flag there is nothing to be due.
+    if (ev.due != null && (ev.due !== true || !ev.reqStory))
+      err(`${ctx}: due ${JSON.stringify(ev.due)} - only \`due: true\`, and only beside a reqStory`);
     // hours: [from, until] in minutes, at least an hour of the working day.
     if (ev.hours != null && !(Array.isArray(ev.hours) && ev.hours.length === 2 && ev.hours.every(Number.isInteger)
         && ev.hours[0] >= 480 && ev.hours[1] <= 990 && ev.hours[1] - ev.hours[0] >= 60))
@@ -1172,10 +1176,10 @@ const EVENT_KEYS = {
   // the reputation and lunch draws ask it for continuations alone, so a
   // block there would be quietly ignored on the events that need it
   bossfights: ['timer', 'fail', 'reqStory', 'reqStoryAge', 'blockStory'],   // gated in engine_events since 6.2.1; reqWeekDayMin deliberately not blessed yet
-  calls:      ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory', 'hours'],
-  coffee:     ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory', 'hours'],
-  server:     ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory', 'hours'],
-  sidequests: ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'kind', 'appName', 'blockStory', 'hours'],
+  calls:      ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory', 'hours', 'due'],
+  coffee:     ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory', 'hours', 'due'],
+  server:     ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory', 'hours', 'due'],
+  sidequests: ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'kind', 'appName', 'blockStory', 'hours', 'due'],
   // Deliberately WITHOUT reqStoryAge/reqWeekDayMin: the encounter pool is
   // reserved for the quest items, and those have to stay reachable. Every
   // filler chain added here lowers the chance of the item events being drawn
@@ -1184,7 +1188,7 @@ const EVENT_KEYS = {
   // the quest-item design, not with a passing content wave.
   reputation: ['reqStory', 'reqRep'],
   party:      ['loc', 'textByProgress'],   // hub variants by progress (engine_core.reset)
-  lunch:      ['reqStory', 'reqStoryAge', 'weekDay'],   // gated in engine_events.triggerLunch
+  lunch:      ['reqStory', 'reqStoryAge', 'weekDay', 'due'],   // gated in engine_events.triggerLunch
   meetings:   ['startNodeGala'],   // alternative opening when tonight's gala fires (engine_week.triggerMeeting)
   tutorial:   ['type', 'step']
 };
@@ -1931,6 +1935,89 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
   // told in turns (engine_favours tellOf): one version of the lot would tell
   // the same story every time
   for (const id of PEOPLE) for (const kind of ['use', 'bill', 'peace']) if (!Array.isArray(DB.favours[id]?.[kind]) || DB.favours[id][kind].length < 2) err(`[favours] ${id}.${kind} has one way to be told`);
+}
+
+/* ---------- 12g) Stories without a best answer (8.2) ---------- */
+// The stock has 247 openings with a follow-up, and in 203 of its scenes one
+// answer is the best on every bar and no slower than the others: read twice,
+// such a scene is a quiz with the solution known. A story named here is built
+// the other way round. Every answer of its opening is told on in a scene of
+// its own, that scene is owed to the player (`due`, engine_events.dueFollowUp)
+// and has three answers, and nowhere is one answer simply better than another:
+// each pays on one axis and costs on another, so which is right depends on
+// how the day stands. None of this is visible at runtime. A story that loses
+// a follow-up, or gains an answer nobody would not take, plays without a word.
+{
+  // the openings; their follow-ups are found by the flags the answers set
+  const STORIES = ['cof_satz_1', 'cof_schatten_1', 'srv_kapsel_1', 'srv_chor_1', 'sq_ideen_1', 'sq_gruppe_1', 'call_mutter_1', 'call_fehler_1', 'lunch_tipp_1', 'lunch_angebot_1'];
+  // a follow-up with two answers, because its question has two sides
+  const TWO_SIDED = new Set([]);
+  const POOLS = ['coffee', 'server', 'calls', 'sidequests', 'lunch'];
+  const byId = new Map(), byFlag = new Map(), setBy = new Map();
+  // an answer: an option of a plain scene, a result of a conversation
+  const answersOf = ev => ev.opts ? ev.opts.map((o, i) => [`opts[${i}]`, o]) : Object.entries(ev.results ?? {});
+  for (const pool of POOLS) for (const ev of DB[pool] ?? []) {
+    byId.set(ev.id, [pool, ev]);
+    if (ev.reqStory) byFlag.set(ev.reqStory, [...(byFlag.get(ev.reqStory) ?? []), [pool, ev]]);
+    for (const [, o] of answersOf(ev)) if (o.next && !ev.nodes?.[o.next] && !ev.results?.[o.next]) setBy.set(o.next, [...(setBy.get(o.next) ?? []), ev.id]);
+  }
+  // What an answer costs on the axes a player weighs, smaller being better:
+  // minutes, laziness, aggro, radar, standing (all colleagues in one sum) and
+  // the backpack (a find is a gain, an item asked for is a price).
+  const axes = o => [o.m ?? 0, o.l ?? 0, o.a ?? 0, o.b ?? 0,
+    -Object.values(o.rep ?? {}).reduce((sum, v) => sum + v, 0), (o.loot ? -1 : 0) + (o.req || o.rem ? 1 : 0)];
+  const beats = (x, y) => x.every((v, i) => v <= y[i]) && x.some((v, i) => v < y[i]);
+  const plus = (x, y) => x.map((v, i) => v + y[i]);
+  // within one scene: no answer that another beats on every axis
+  const weigh = (ctx, list) => {
+    for (const [name, o] of list) {
+      const by = list.find(([other, p]) => other !== name && beats(axes(p), axes(o)));
+      if (by) err(`${ctx} ${name}: "${o.t ?? name}" is beaten by ${by[0]} on every axis (minutes, laziness, aggro, radar, standing, backpack) - nobody who has seen both takes it`);
+    }
+  };
+  let scenes = 0, bestOnTop = 0;
+  const top = (list) => {
+    if (list.length < 2 || !list.every(([name]) => name.startsWith('opts['))) return;
+    const sum = ([, o]) => (o.l ?? 0) + (o.a ?? 0) + (o.b ?? 0) - (o.loot ? 10 : 0);
+    scenes++;
+    if (list.slice(1).every(x => sum(x) > sum(list[0]))) bestOnTop++;
+  };
+
+  for (const id of STORIES) {
+    const hit = byId.get(id);
+    if (!hit) { err(`[stories] ${id}: named as the opening of a story, and no such scene in ${POOLS.join(', ')}`); continue; }
+    const [pool, ev] = hit, ctx = `[${pool}/${id}]`, list = answersOf(ev);
+    if (ev.reqStory) err(`${ctx}: the opening of a story has a precondition of its own (${ev.reqStory})`);
+    if (list.length < 3) err(`${ctx}: the opening of a story has ${list.length} answers - three or four`);
+    weigh(ctx, list); top(list);
+    const paths = [];
+    for (const [name, o] of list) {
+      if (!o.next) { err(`${ctx} ${name}: an answer of a story without \`next\` - every answer is told on`); continue; }
+      if (setBy.get(o.next)?.length !== 1) err(`${ctx} ${name}: the flag ${o.next} is set by ${setBy.get(o.next)?.join(', ')} - a story's flag is its own`);
+      const told = byFlag.get(o.next) ?? [];
+      if (!told.length) { err(`${ctx} ${name}: no scene asks for ${o.next} - the answer leads nowhere`); continue; }
+      const ends = [];
+      for (const [fp, fu] of told) {
+        const fctx = `[${fp}/${fu.id}]`, fl = answersOf(fu);
+        if (!fu.due) err(`${fctx}: the follow-up of a story is not marked \`due\` - with the roll alone it mostly never comes`);
+        if (fl.length < 3 && !TWO_SIDED.has(fu.id)) err(`${fctx}: ${fl.length} answers - a story's follow-up has three (or is named in TWO_SIDED)`);
+        if (told.length > 1 && !told.every(([, other]) => other === fu || fu.blockStory)) err(`${fctx}: one of ${told.length} follow-ups to ${o.next} without a blockStory - both would come`);
+        weigh(fctx, fl); top(fl);
+        for (const [, f] of fl) ends.push(plus(axes(o), axes(f)));
+      }
+      paths.push([name, o, ends]);
+    }
+    // A path nobody needs: every one of its endings is beaten by an ending
+    // of another path. Then the answer that opens it is the wrong one, however
+    // well its own scene is balanced.
+    for (const [name, o, ends] of paths) {
+      const others = paths.filter(p => p[0] !== name).flatMap(p => p[2]);
+      if (ends.length && ends.every(e => others.some(x => beats(x, e))))
+        err(`${ctx} ${name}: every ending behind "${o.t ?? name}" is beaten by an ending behind another answer - the path is one nobody needs`);
+    }
+  }
+  if (scenes >= 9 && bestOnTop * 3 > scenes)
+    warn(`[stories] in ${bestOnTop} of ${scenes} scenes the answer with the lowest sum stands on top - a third at most, or the first button is the solution again`);
 }
 
 /* ---------- 13) Years the calendar can overtake ---------- */

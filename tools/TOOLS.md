@@ -141,6 +141,16 @@ What it finds — throughout, things that fail **quietly** at runtime:
 - **the favours** (8.1, section 12f): nothing in `data_favours.js` stands in
   braces, because the narrator reads it, except the item in Egon's own favour,
   which goes to the log; and every favour, account and peace has two versions
+- **stories without a best answer** (8.2, section 12g): for every opening
+  named in `STORIES` - each answer has a `next` of its own, each flag is set by
+  that answer alone and asked for by a scene, that scene is marked `due` and
+  has three answers (two only when named in `TWO_SIDED`); within a scene no
+  answer is beaten by another on all six axes (minutes, laziness, aggro,
+  radar, standing, backpack), and no path's every ending is beaten by an
+  ending behind another answer. A warning when the mildest answer stands on
+  top in more than a third of the scenes. `due` itself is checked with the
+  other fields: only `true`, only beside a `reqStory`. A new story is added
+  to `STORIES` by its opening's id, or none of this is looked at
 
 **Introduced a new field? Then add it here** (`EVENT_KEYS`, `OPT_KEYS`,
 `USE_FIELDS`, `PASSIVE_FIELDS`), otherwise it is an error.
@@ -664,6 +674,9 @@ one. The meetings pool spoke 46,176 characters and spent **5,754 credits** —
 0.125 credits a character on v4 Turbo inside a Starter plan. An earlier
 version of this tool multiplied those credits by the per-character dollar rate
 and printed a figure that meant nothing at all.
+
+Plan with **0.2 credits a character**, not with that first figure: every large
+run since came out between 0.197 and 0.203.
 
 So the dollar line before a run is an **upper bound at the published
 pay-as-you-go rate**, which is the dearest way to buy the characters; usage

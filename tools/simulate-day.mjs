@@ -134,6 +134,18 @@ const clampStats = (s) => {
     s.cr = Math.max(0, Math.min(100, s.cr));
 };
 
+/**
+ * engine_events.dueFollowUp - keep the two in step. A follow-up marked `due`
+ * comes for certain once its flag is DUE_GAP minutes old (or from an earlier
+ * day: flagAt holds today's flags alone); several at once, the oldest.
+ */
+const DUE_GAP = 40;
+const dueFollowUp = (pool, s) => {
+    const age = (e) => s.flagAt.has(e.reqStory) ? s.time - s.flagAt.get(e.reqStory) : Infinity;
+    const due = pool.filter(e => e.due && e.reqStory && s.flags.has(e.reqStory) && age(e) >= DUE_GAP);
+    return due.length ? due.reduce((a, b) => age(b) > age(a) ? b : a) : null;
+};
+
 // ---------- how the three player types choose ----------
 function unlocked(opts, inv, shut = false) {
     return opts.filter(o => {
@@ -199,7 +211,7 @@ function apply(s, o, poolType) {
     s.radarPaid += Math.max(0, bEff);
     s.radarBase += Math.max(0, b);
 
-    if (o.next) s.flags.add(o.next);
+    if (o.next) { s.flags.add(o.next); s.flagAt.set(o.next, s.time); }
     if (o.loot) s.inv.add(o.loot);
     if (o.rem) s.inv.delete(o.rem);
 }
@@ -251,7 +263,7 @@ function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
         tickets: diffCfg.startTickets,
         rageUsed: false, chefUsed: false, lunchDone: false,
         excusesLeft: EXCUSES ? EXCUSES[DIFFS.indexOf(diffCfg)] : (diffCfg.mult < 1.0 ? 3 : (diffCfg.mult > 1.0 ? 1 : 2)),
-        flags: new Set(), used: new Set(), usedMails: new Set(),
+        flags: new Set(), flagAt: new Map(), used: new Set(), usedMails: new Set(),
         inv: new Set(), lastMail: -999,
         radarPaid: 0, radarBase: 0,
         mails: 0, callsDone: 0, events: 0, currentPool: '',
@@ -333,8 +345,9 @@ function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
             if (!pool.length) { s.time += 5; if (checkEnd(s)) break; continue; }
             const fu = pool.filter(e => e.reqStory);
             const base = pool.filter(e => !e.reqStory);
-            ev = (fu.length && Math.random() < 0.30) ? rnd(fu)
-               : (base.length ? rnd(base) : rnd(fu));
+            ev = dueFollowUp(pool, s)
+               ?? ((fu.length && Math.random() < 0.30) ? rnd(fu)
+               : (base.length ? rnd(base) : rnd(fu)));
         }
 
         s.used.add(ev.id);
@@ -385,7 +398,9 @@ function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
         if (!s.lunchDone && s.time >= 720) {
             quiet = true;
             s.lunchDone = true;
-            const lunch = rnd(DB.lunch);
+            // a continuation the player is owed comes first (engine_events.triggerLunch)
+            const lunch = dueFollowUp(DB.lunch.filter(e => !s.used.has(e.id) && gateOpen(e)), s) ?? rnd(DB.lunch);
+            s.used.add(lunch.id);
             hearScene('lunch');
             if (lunch.opts?.length) apply(s, pick(unlocked(lunch.opts, s.inv), s) ?? lunch.opts[0], 'lunch');
             end = checkEnd(s);

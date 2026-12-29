@@ -3,6 +3,7 @@ import { language } from '../i18n/i18n.svelte.js';
 import { DB } from '../data.js';
 import { findEventById } from './recipe.js';
 import { NAME_OF } from './favours.js';
+import { MOTIFS } from './motifs.js';
 import { UNASKED_SOUNDS } from './engine_audio.js';
 
 /**
@@ -441,7 +442,7 @@ export const stage = {
             this.state.stageNames = false;
             this.state.stageScene = { char: ev.char ?? null, type };
             run.mod.gameStage.event('open', ev.id, {
-                pool: POOL_OF_TYPE[type] ?? type, char: ev.char ?? null, loc: ev.loc ?? null
+                pool: POOL_OF_TYPE[type] ?? type, char: ev.char ?? null, loc: ev.loc ?? null, about: MOTIFS[ev.id] ?? null
             });
         } catch (err) { console.error('The stage missed a scene:', err); }
     },

@@ -9005,4 +9005,298 @@ export const sidequests = [
         }
     ]
 },
+    // story of 8.2 "satz" (no best answer, lint-data 12g)
+    {
+        id: "sq_satz_2c",
+        kind: "text",
+        char: "Gabi",
+        title: "Post mit Federn",
+        reqStory: "path_satz_gabi",
+        due: true,
+        text: "Gabi winkt dich an den Empfang, mit beiden Armen. Auf dem Tresen, zwischen Klingel und Besucherliste, sitzt eine Taube. Sie trägt einen Ring am Fuß und daran eine winzige Kapsel, und sie sieht aus, als hätte sie einen Termin. 'Post', flüstert Gabi. 'Von weit her. Mit Federn.' Sie sieht dich an wie einen Arzt, der recht behalten hat.",
+        opts: [
+            {
+                t: "Zugeben, dass du es dir ausgedacht hast",
+                rep: { "Gabi": 10 },
+                m: 5, l: 0, a: 5, b: 0,
+                r: "'Gabi. Ich habe das erfunden.' Sie nickt langsam. 'Dann ist es ja noch schlimmer', sagt sie. 'Dann kannst du es und weißt es nicht.' Sie trägt dich in die Besucherliste ein, Spalte Anliegen: 'Gabe'. Die Taube pickt nach dem Kugelschreiber. Am Empfang wird es leiser, sobald du vorbeigehst.",
+                d: ["Anliegen: Gabe", "Auf Gabis Tresen saß eine Taube mit Ring am Fuß, wie ich es ihr aus Spaß vorhergesagt hatte. Ich habe zugegeben, dass es erfunden war. Sie glaubt mir jetzt erst recht. In der Besucherliste stehe ich mit dem Anliegen 'Gabe'."]
+            },
+            {
+                t: "Die Taube zu Egon aufs Dach bringen",
+                rep: { "Egon": 5 },
+                loot: "tape",
+                m: 20, l: -10, a: 0, b: 0,
+                r: "Die Taube lässt sich tragen wie ein Aktenordner. Egon liest den Ring mit der Lupe an seinem Taschenmesser. 'Belgierin. Reisetaube. Die hat sich um vierhundert Kilometer verflogen.' Er setzt sie zu seinen und stellt ihr Wasser hin. 'Was die wert ist, sag ich dir nicht. Sonst trägst du sie anders.' Zum Abschied drückt er dir eine Rolle Panzertape in die Hand, wie man einem Kind eine Münze gibt.",
+                d: ["Eine Belgierin", "Auf Gabis Tresen saß eine Reisetaube, genau wie ich es ihr aus Spaß vorhergesagt hatte. Ich habe sie zu Egon aufs Dach gebracht. Er hat den Ring gelesen und leise gepfiffen. Sie hat jetzt den besten Platz im Schlag, und ich habe eine Rolle Panzertape."]
+            },
+            {
+                t: "'Morgen kommt etwas mit vier Rädern.'",
+                m: 5, l: 10, a: -15, b: 10,
+                r: "Du sagst es mit halb geschlossenen Augen, und Gabi schreibt mit. Bald darauf steht eine Schlange an deinem Schreibtisch, Tassen in der Hand, höflich, in der Reihenfolge des Eintreffens. Markus will wissen, ob das Quartal hält. Als Vorletzter steht Dr. Wichtig an. Er hat seine Tasse in eine Serviette gewickelt.",
+                d: ["Sprechstunde", "Die Taube auf Gabis Tresen hat mir recht gegeben, also habe ich gleich die nächste Vorhersage gemacht: etwas mit vier Rädern. Danach stand das halbe Haus mit Tassen an meinem Schreibtisch an. Dr. Wichtig hatte seine in eine Serviette gewickelt."]
+            }
+        ]
+    },
+    // end of story "satz"
+    // story of 8.2 "schatten" (no best answer, lint-data 12g)
+    {
+        id: "sq_schatten_2c",
+        kind: "text",
+        title: "Das Klemmbrett",
+        reqStory: "path_schatten_auftrag",
+        due: true,
+        text: "Auf dem Kopierer im Flur liegt Möllers Klemmbrett, die Schrift nach oben. Niemand zu sehen. Es ist ein Formular mit deinem Namen im Kopf und einer Strichliste darunter. Kaffee: 6. Seufzer: 41. 'Das haben wir schon immer so gemacht': 3. Probleme gelöst: 9, davon durch Neustart: 7. Die letzte Zeile ist noch leer. 'Ersetzbar durch:'",
+        opts: [
+            {
+                t: "Es ihm nachtragen, die Schrift nach unten",
+                m: 10, l: -5, a: -10, b: 5,
+                r: "Möller nimmt das Brett und dreht es um. 'Sie haben nicht gelesen.' 'Bis Zeile zwei.' Er nickt. 'Ich hätte bis zum Ende gelesen.' Dann schreibt er etwas in die letzte Zeile und hält die Hand davor wie in der Schule. Zum Abschied gibt er dir seinen Kugelschreiber. Es ist deiner. Er steckte den ganzen Tag in der falschen Brusttasche.",
+                d: ["Bis Zeile zwei", "Möllers Klemmbrett lag am Kopierer, mit einer Strichliste über mich. Ich habe bis Zeile zwei gelesen und es ihm dann gebracht. Er hat etwas in die letzte Zeile geschrieben und die Hand davorgehalten. Meinen Kugelschreiber habe ich wieder."]
+            },
+            {
+                t: "Die Zahlen korrigieren",
+                m: 5, l: 5, a: -5, b: -10,
+                r: "Aus 41 Seufzern machst du 4, aus sieben Neustarts einen. In die leere Zeile schreibst du in Möllers Blockschrift, die du inzwischen ganz gut kannst: 'nicht ersetzbar'. Später steht Möller am Kopierer und zählt etwas an den Fingern nach, lange. Hinter die 4 setzt er ein kleines Fragezeichen.",
+                d: ["Vier Seufzer", "Möllers Klemmbrett lag am Kopierer, mit einer Strichliste über mich. Ich habe aus 41 Seufzern 4 gemacht und 'nicht ersetzbar' in die letzte Zeile geschrieben, in seiner Schrift. Er hat ein Fragezeichen dahinter gesetzt. Beim Schreiben habe ich geseufzt."]
+            },
+            {
+                t: "Eine Strichliste über ihn danebenlegen",
+                m: 10, l: 5, a: -15, b: 10,
+                r: "Du ziehst ein Blatt aus dem Kopierer. Notizen pro Stunde: 30. Nicken: 14. 'Interessant': 9. Eigene Ideen: 0. Als Möller zurückkommt, liest er lange. Dann hakt er jede Zeile ab, korrigiert bei 'Nicken' auf 15 und heftet dein Blatt als Anlage an seinen Bericht. An die Geschäftsführung geht jetzt beides.",
+                d: ["Nicken: 15", "Möller führt eine Strichliste über mich, sie lag offen am Kopierer. Ich habe eine über ihn angelegt und danebengelegt. Er hat sie abgehakt, bei 'Nicken' von 14 auf 15 korrigiert und als Anlage an seinen Bericht geheftet."]
+            }
+        ]
+    },
+    // end of story "schatten"
+    // story of 8.2 "kapsel" (no best answer, lint-data 12g)
+    {
+        id: "sq_kapsel_2b",
+        kind: "text",
+        char: "Dr. Wichtig",
+        title: "Die Enthüllung",
+        reqStory: "path_kapsel_chef",
+        due: true,
+        text: "Das Foyer ist voll. Dr. Wichtig steht am Stehtisch, vor sich die Keksdose, neben sich ein Fotograf vom Stadtanzeiger. Egon hat den Deckel mit dem Lötbrenner gelöst und ist gegangen, ohne hineinzusehen. Der Chef hebt eine Diskette hoch wie einen Pokal. 'Die Botschaft unserer Gründergeneration! Herr Müller wird sie uns jetzt vorlesen.' Im ganzen Haus gibt es kein Laufwerk mehr, das dieses Ding nimmt.",
+        opts: [
+            {
+                t: "Eine Botschaft erfinden",
+                rep: { "Egon": -5 },
+                m: 5, l: 10, a: -10, b: -5,
+                r: "Du hältst die Diskette schräg ins Licht, als könnte man sie so lesen. 'Hier steht: Vertraut der EDV. Gebt ihr, was sie braucht. Vor allem einen zweiten Mann und einen Raum mit Fenster.' Der Chef nickt ergriffen, der Fotograf drückt ab. Nur Egon, wieder in der Tür, hebt eine Augenbraue. Er war damals dabei. Er weiß, was drauf ist.",
+                d: ["Ein Raum mit Fenster", "Bei der Öffnung der Zeitkapsel sollte ich die Diskette vorlesen, vor allen, ohne Laufwerk. Ich habe sie ins Licht gehalten und eine Botschaft erfunden: mehr Leute für die EDV und ein Raum mit Fenster. Der Chef war ergriffen. Egon stand in der Tür und sah mich an."]
+            },
+            {
+                t: "'Die ist nicht mehr lesbar. Das Material.'",
+                m: 15, l: 5, a: 5, b: -10,
+                r: "'Entmagnetisiert', sagst du. 'Die Zeit.' Ein Raunen geht durchs Foyer. Dr. Wichtig findet das noch besser als eine Botschaft. Er spricht zwölf Minuten über Vergänglichkeit und digitale Verantwortung und lässt die Diskette rahmen. Sie hängt jetzt im Flur zum Vorstand, hinter Glas. Auf dem Schild darunter steht dein Name, als Gutachter.",
+                d: ["Gutachter", "Bei der Öffnung der Zeitkapsel sollte ich eine Diskette vorlesen, für die es kein Laufwerk mehr gibt. Ich habe gesagt, sie sei entmagnetisiert. Der Chef hat zwölf Minuten über Vergänglichkeit geredet. Die Diskette hängt jetzt gerahmt im Flur, mit meinem Namen darunter."]
+            },
+            {
+                t: "'Dafür muss ich ins Archiv.'",
+                m: 40, l: -15, a: 10, b: -5,
+                r: "Im Archiv liegt unter den Faxgeräten ein Laufwerk mit einem Kabel, das es nicht mehr gibt. Du brauchst zwei Adapter. Das Foyer wartet bei Sekt. Dann steht auf der Leinwand eine Textdatei: 'Wenn ihr das lesen könnt, habt ihr noch ein Laufwerk A. Dann ist es nicht so weit. Dose bitte wieder zulöten.' Darunter liegt eine zweite Datei, TAUBEN.EXE. Du sagst, es sei ein Treiber.",
+                d: ["Noch nicht so weit", "Für die Diskette aus der Zeitkapsel habe ich im Archiv ein altes Laufwerk gefunden und über zwei Adapter angeschlossen. Das Foyer hat bei Sekt gewartet. Auf der Diskette stand, wer sie lesen könne, habe noch ein Laufwerk, also sei es nicht so weit. Dose bitte wieder zulöten."]
+            }
+        ]
+    },
+    // end of story "kapsel"
+    // story of 8.2 "ideen" (no best answer, lint-data 12g)
+    {
+        id: "sq_ideen_1",
+        kind: "text",
+        title: "Der Ideenkasten",
+        text: "Neben dem Aufzug hängt seit kurzem ein Kasten aus Plexiglas: 'Ihre Idee. Unsere Zukunft.' Dr. Wichtig will die Zettel 'digitalisiert' haben, also abgetippt, also von dir. Der Kasten ist voll. Obenauf liegt 'Mehr Parkplätze.' Darunter 'Weniger Ideenkästen.' Dann 'Der Kaffee in Raum 3 schmeckt nach Hand.' Und einer in der Handschrift des Chefs selbst: 'Dr. Wichtig mehr zutrauen.'",
+        opts: [
+            {
+                t: "Nur das Brauchbare weitergeben",
+                next: "path_ideen_auswahl",
+                m: 15, l: -5, a: -5, b: 0,
+                r: "Du sortierst auf dem Kopierer drei Stapel: Brauchbar, Beleidigung, Einkaufsliste. Der erste hat am Ende drei Zettel. Fahrradständer. Ein zweiter Wasserkocher. 'Keine Meetings vor dem ersten Kaffee.' Die anderen achtunddreißig wandern in einen Umschlag in deiner Jackentasche. Du schickst dem Chef drei Zeilen. Es ist die kürzeste Zukunft, die er je bekommen hat.",
+                d: ["Drei Stapel", "Ich sollte den Ideenkasten des Chefs abtippen. Ich habe sortiert: brauchbar, Beleidigung, Einkaufsliste. Brauchbar waren drei von einundvierzig. Die anderen achtunddreißig stecken in einem Umschlag in meiner Jacke. Er knistert beim Gehen."]
+            },
+            {
+                t: "Einen eigenen Zettel dazulegen",
+                next: "path_ideen_eigener",
+                m: 10, l: 5, a: -10, b: 0,
+                r: "Du reißt einen Zettel vom Block und schreibst mit links, damit es keiner erkennt: 'Die IT bekommt einen zweiten Mann.' Du faltest ihn zweimal und schiebst ihn in die Mitte des Stapels. Dann tippst du alles ab, auch deinen, und lässt dabei genau einen anderen weg. Es ist der, auf dem jemand den Chef als Luftballon gezeichnet hat.",
+                d: ["Mit links geschrieben", "Beim Abtippen des Ideenkastens habe ich einen eigenen Zettel dazugelegt, mit links geschrieben: Die IT bekommt einen zweiten Mann. Dafür habe ich die Zeichnung weggelassen, auf der der Chef ein Luftballon ist. Sie liegt in meiner Schublade, unter den Kabelbindern."]
+            },
+            {
+                t: "Alles abtippen, Wort für Wort",
+                next: "path_ideen_alles",
+                m: 30, l: -15, a: 10, b: 0,
+                r: "Einundvierzig Zettel. Du tippst sie ab, wie sie sind, mit Rechtschreibung und Kaffeerand. Drei sind Einkaufslisten. Einer ist eine Zeichnung des Chefs als Luftballon. Einer lautet nur: 'Hilfe.' Du setzt nichts dazu und lässt nichts weg und schickst die Liste an Dr. Wichtig, mit dem Betreff, den er sich gewünscht hat: 'Unsere Zukunft'.",
+                d: ["Unsere Zukunft", "Den Ideenkasten des Chefs abgetippt, einundvierzig Zettel, Wort für Wort. Drei Einkaufslisten, eine Zeichnung von ihm als Luftballon, und auf einem stand nur 'Hilfe'. Die Zeichnung habe ich beschrieben, so sachlich es ging: 'rund, an einer Schnur'."]
+            }
+        ]
+    },
+    {
+        id: "sq_ideen_2c",
+        kind: "text",
+        char: "Dr. Wichtig",
+        title: "Angenommen",
+        reqStory: "path_ideen_eigener",
+        due: true,
+        text: "Dr. Wichtig erwartet dich am Aufzug, neben dem Kasten. Er hält einen Zettel zwischen zwei Fingern, zweimal gefaltet, mit links geschrieben. 'Die IT bekommt einen zweiten Mann. Müller, das ist die einzige Idee, die sich sofort umsetzen lässt.' Er strahlt. Hinter ihm tritt Kevin aus dem Aufzug. Er trägt ein Namensschild, das noch warm vom Laminieren ist: 'Kevin. IT-Leitung (stellv.)'.",
+        opts: [
+            {
+                t: "'Das war nicht mein Zettel.'",
+                m: 5, l: 10, a: -5, b: 5,
+                r: "'Natürlich nicht', sagt Dr. Wichtig und zwinkert. 'Der Kasten ist ja anonym.' Er hängt den Zettel an die Glaswand seines Büros, als erste umgesetzte Idee. Kevin behält das Schild. Er trägt es in der Kantine und beim Rauchen, obwohl er nicht raucht. Drei Kollegen geben bei ihm ein Ticket auf. Eines davon löst er, und du weißt nicht, wie.",
+                d: ["Stellvertretend", "Mein eigener Zettel aus dem Ideenkasten wurde angenommen: Die IT hat einen zweiten Mann. Es ist Kevin, mit laminiertem Schild, stellvertretende Leitung. Ich habe den Zettel abgestritten. Kevin hat heute ein Ticket gelöst. Ich habe nachgesehen. Es ist wirklich gelöst."]
+            },
+            {
+                t: "Ihm das Bereitschaftshandy übergeben",
+                m: 5, l: 15, a: -15, b: 10,
+                r: "'Als Stellvertreter gehört dir das hier.' Du legst ihm das Handy in die Hand, das seit vier Jahren an deinem Gürtel hängt. Kevin nimmt es wie einen Orden. Später ruft Markus wegen des Druckers an, und Kevin geht hin. Du hörst es bis hierher: erst Markus, dann lange nichts, dann lachen beide. An deinem Platz klingelt nichts.",
+                d: ["Es klingelt nichts", "Kevin ist seit heute stellvertretende IT-Leitung, wegen meines Zettels im Ideenkasten. Ich habe ihm das Bereitschaftshandy gegeben. Als Markus wegen des Druckers anrief, ging Kevin hin. Ich saß am Platz und habe auf den leeren Gürtel gefasst, mehrmals."]
+            },
+            {
+                t: "Kevin einarbeiten",
+                rep: { "Kevin": 5 },
+                m: 30, l: -10, a: 10, b: -5,
+                r: "Du gibst ihm die Aufgabe, an der er nichts kaputt machen kann: die Kaffeekapseln im Lager beschriften. Kevin erledigt das in zwanzig Minuten und kommt mit einem Organigramm zurück. Oben steht er. Darunter du, an einer gestrichelten Linie. 'Die ist nur fachlich', sagt er. 'Disziplinarisch bleibst du bei dir.' Er meint es freundlich. Er hat es laminiert.",
+                d: ["Gestrichelte Linie", "Wegen meines Zettels im Ideenkasten ist Kevin jetzt stellvertretende IT-Leitung. Ich habe ihn eingearbeitet. Er hat ein Organigramm gemacht, auf dem ich unter ihm hänge, an einer gestrichelten Linie, nur fachlich. Es hängt am Kühlschrank. Laminiert."]
+            }
+        ]
+    },
+    // end of story "ideen"
+    // story of 8.2 "gruppe" (no best answer, lint-data 12g)
+    {
+        id: "sq_gruppe_1",
+        char: "Chantal",
+        kind: "phone",
+        appName: "WhatsApp",
+        title: "Gruppe 'Team Vibes'",
+        startNode: "root",
+        nodes: {
+            "root": {
+                text: "Chantal: 'Leute, Müller sieht heute wieder aus wie ein Ticket auf zwei Beinen 😂😂 wer sagt ihm, dass man Hemden auch bügeln kann'\n[System: Diese Gruppe hat 34 Mitglieder. Du bist eines davon.]",
+                opts: [
+                    { t: "Das Ticket hat Ohren. Und theoretisch ein Bügeleisen.", next: "res_humor" },
+                    { t: "[Nichts tun und die Haken grau lassen]", next: "res_grau" },
+                    { t: "[Screenshot an Gabi senden]", next: "res_screenshot" }
+                ]
+            }
+        },
+        results: {
+            "res_humor": {
+                txt: "Drei Punkte. Dann nichts. Dann: 'OMG. Falsche Gruppe. MÜLLER. Es tut mir SO leid 🙈' Dann elf Herzen von Leuten, die bisher mitgelesen und geschwiegen haben, und von Markus ein Bügeleisen. Chantal schreibt dir privat, sie wolle das wiedergutmachen. 'Ich hab da schon eine Idee.' Es ist der Satz, vor dem man sich bei ihr fürchten muss.",
+                d: ["Ein Ticket auf zwei Beinen", "Chantal hat in die große Gruppe geschrieben, ich sähe aus wie ein Ticket auf zwei Beinen. Falsche Gruppe. Ich habe geantwortet, das Ticket habe Ohren. Elf Herzen, ein Bügeleisen von Markus. Sie will es wiedergutmachen und hat schon eine Idee."],
+                rep: { "Chantal": 5 },
+                m: 5, l: 0, a: -5, b: 0,
+                next: "path_gruppe_humor"
+            },
+            "res_grau": {
+                txt: "Du legst das Handy hin, Bildschirm nach unten. Nach vier Minuten steht dort: 'Diese Nachricht wurde gelöscht.' Chantal weiß nicht, ob du es gelesen hast. Sie kommt an deinem Platz vorbei, zweimal, ohne Grund, und fragt beim zweiten Mal, ob du etwas brauchst. Einen Kaffee vielleicht. Sie hat dich noch nie gefragt, ob du etwas brauchst.",
+                d: ["Graue Haken", "Chantal hat in der großen Gruppe über mein Hemd geschrieben und die Nachricht nach vier Minuten gelöscht. Ich hatte sie gelesen, aber die Haken grau gelassen. Sie kam zweimal an meinem Platz vorbei und hat gefragt, ob ich etwas brauche."],
+                m: 2, l: -5, a: 0, b: 0,
+                next: "path_gruppe_grau"
+            },
+            "res_screenshot": {
+                txt: "[Bild gesendet] Gabi antwortet nach vier Sekunden: 'NEIN.' Dann: 'Darf ich?' Du schreibst nichts, und für Gabi ist das ein Ja. Bis zur nächsten Kaffeepause kennen es der Einkauf, die Buchhaltung und der Mann, der die Pflanzen gießt. Chantal löscht ihre Nachricht. Es ist, als wollte man einen Brief zurückholen, der schon am Schwarzen Brett hängt.",
+                d: ["Darf ich?", "Chantal hat mich in der großen Gruppe ein Ticket auf zwei Beinen genannt, aus Versehen. Ich habe Gabi einen Screenshot geschickt. 'Darf ich?', hat sie gefragt, und ich habe nicht geantwortet. Chantal hat gelöscht. Gabi hatte es da schon ausgedruckt."],
+                rep: { "Chantal": -5, "Gabi": 5 },
+                m: 2, l: 5, a: -10, b: 0,
+                next: "path_gruppe_screenshot"
+            }
+        }
+    },
+    {
+        id: "sq_gruppe_2b",
+        kind: "text",
+        title: "Größe eintragen",
+        reqStory: "path_gruppe_screenshot",
+        due: true,
+        text: "Am Schwarzen Brett im Flur hängt ein Ausdruck. Es ist Chantals Nachricht, vergrößert. Jemand hat ein Strichmännchen dazugemalt, das ein Ticket ist. Es hat Beine und, das muss man zugeben, dein Hemd. Darunter hängt eine Liste: 'T-Shirt-Bestellung. Motiv: Ticket auf zwei Beinen. Größe eintragen.' Neun Namen. Der erste ist der von Markus. Er nimmt XL.",
+        opts: [
+            {
+                t: "Alle Ausdrucke im Haus einsammeln",
+                rep: { "Chantal": 10 },
+                m: 20, l: -5, a: 10, b: 0,
+                r: "Du nimmst den Ausdruck ab, auch die Liste. Im Papierkorb der Teeküche liegt ein zweiter. Im Kopierer steckt ein dritter. Du gehst das Haus ab, Stockwerk für Stockwerk, und findest vierzehn. Den letzten gibt dir Chantal selbst, an ihrer Bürotür, mit beiden Händen. Sie sagt nichts. Du auch nicht. Es ist das längste Gespräch, das ihr je hattet.",
+                d: ["Vierzehn Ausdrucke", "Chantals Satz über mich hing am Schwarzen Brett, mit Strichmännchen und T-Shirt-Liste. Ich habe das ganze Haus abgesucht und vierzehn Ausdrucke eingesammelt. Den letzten hat sie mir selbst gegeben, an ihrer Tür. Wir haben beide nichts gesagt."]
+            },
+            {
+                t: "Sich selbst in die Liste eintragen",
+                rep: { "Markus": 5 },
+                m: 2, l: 5, a: -10, b: 0,
+                r: "Größe L, in Blockschrift. Als die Shirts kommen, trägt der halbe Vertrieb dein Hemd als Aufdruck, und Markus verkauft drei davon an Kunden. Du trägst deins unter dem echten. Chantal sieht den Flur hinunter, zählt die Strichmännchen und nimmt für den Rest der Woche das Treppenhaus.",
+                d: ["Größe L", "Am Schwarzen Brett hing eine Liste für T-Shirts mit mir als Ticket auf zwei Beinen. Ich habe mich eingetragen, Größe L. Der halbe Vertrieb trägt es jetzt. Meins habe ich unter dem Hemd an. Chantal nimmt seitdem die Treppe."]
+            },
+            {
+                t: "Von Markus einen Anteil verlangen",
+                loot: "chocolate",
+                m: 10, l: 10, a: 0, b: 5,
+                r: "'Fünf Euro pro Shirt. Das Hemd gehört mir.' Markus rechnet. 'Zwei.' Ihr trefft euch bei drei fünfzig, zahlbar in dem, was ein Vertriebsleiter immer in der Schublade hat. Du bekommst eine Tafel Schweizer Schokolade mit dem Logo eines Kunden und eine Quittung dazu. Vor allen anderen nennt er dich jetzt 'Partner'.",
+                d: ["Partner", "Markus lässt T-Shirts mit mir als Ticket auf zwei Beinen drucken. Ich habe einen Anteil verlangt. Wir haben uns bei drei fünfzig pro Stück getroffen, zahlbar in Schokolade aus seiner Schublade. Er nennt mich jetzt 'Partner', laut, wenn andere dabei sind."]
+            }
+        ]
+    },
+    // end of story "gruppe"
+    // story of 8.2 "mutter" (no best answer, lint-data 12g)
+    {
+        id: "sq_mutter_2b",
+        kind: "text",
+        title: "Zopfmuster",
+        reqStory: "path_mutter_tablet",
+        due: true,
+        text: "Am Empfang liegt ein Päckchen für dich, verschnürt mit Paketband. Ein Taxi hat es gebracht, und Gabi hat es schon geschüttelt. Darin ist etwas Gestricktes in Dunkelgrün, mit Zopfmuster, zwei Meter lang und unten offen. Dabei liegt eine Karte in Schönschrift: 'Für den Computer im Keller, damit er es warm hat. Gestrickt war es für die Standuhr, aber die steht in der Stube. Mein Sohn sagt, der Computer läuft heiß, aber das sagt er über alles. Mit Gruß, Wichtig. Die Mutter.'",
+        opts: [
+            {
+                t: "Es dem Server anziehen",
+                m: 10, l: 5, a: -10, b: 5,
+                r: "Der Überzug passt über Rack 2 wie angegossen, deine Maße waren gut. Nach zwanzig Minuten meldet der Sensor 41 Grad, und du krempelst ihn bis zur Hälfte hoch. Das Rack sieht jetzt aus wie jemand, der in einem Bach steht. Kevin fotografiert es von drei Seiten. Eines der Bilder ist seitdem sein Hintergrund.",
+                d: ["Wie im Bach", "Die Mutter des Chefs hat dem Server einen gestrickten Überzug geschickt, dunkelgrün mit Zopfmuster, damit er es warm hat. Er war für ihre Standuhr. Ich habe ihn Rack 2 angezogen. Bei 41 Grad habe ich ihn bis zur Hälfte hochgekrempelt. Kevin hat ein Foto gemacht und es als Hintergrund eingestellt."]
+            },
+            {
+                t: "Es Dr. Wichtig bringen",
+                m: 10, l: 0, a: 0, b: -10,
+                r: "Dr. Wichtig erkennt das Zopfmuster sofort. Er wird sehr ruhig. 'Das hat sie Ihnen geschickt.' Er hält das Gestrickte an sich, es reicht ihm bis zu den Schuhen. 'So einen habe ich als Kind für das Fahrrad bekommen.' Dann legt er es in die Schublade, in der die Dinge liegen, über die nicht gesprochen wird, und bedankt sich bei dir für dein Schweigen. Du hattest gar nicht vor zu schweigen.",
+                d: ["Für das Fahrrad", "Die Mutter des Chefs hat dem Server einen gestrickten Überzug geschickt. Ich habe ihn dem Chef gebracht. Er hat das Muster sofort erkannt. Als Kind hat er so einen für sein Fahrrad bekommen. Er hat ihn in eine Schublade gelegt und mir für mein Schweigen gedankt."]
+            },
+            {
+                t: "Ihr einen Dankesbrief schreiben",
+                rep: { "Gabi": 5 },
+                loot: "chocolate",
+                m: 15, l: -5, a: -5, b: 0,
+                r: "Du schreibst mit der Hand, das gehört sich so. 'Der Computer hat es jetzt warm.' Gabi stempelt den Umschlag, liest mit und reicht ihn dem Taxifahrer hinaus. Später steht er wieder da, mit einem zweiten Päckchen: Socken, Größe 43, eine Tafel Schokolade und ein Zettel. 'Für Sie. Der Computer hat ja keine Füße. Sagen Sie dem Bubi nichts, der bekommt seine zum Geburtstag.' Sie passen. Woher sie deine Größe hat, weiß nur Gabi.",
+                d: ["Größe 43", "Die Mutter des Chefs hat dem Server einen gestrickten Überzug geschickt, und ich habe mich mit einem Brief bedankt, von Hand. Zurück kamen Socken für mich, Größe 43, und Schokolade. Dem Bubi solle ich nichts sagen. Sie passen. Gabi hat beim Stempeln mitgelesen."]
+            }
+        ]
+    },
+    // end of story "mutter"
+    // story of 8.2 "fehler" (no best answer, lint-data 12g)
+    {
+        id: "sq_fehler_2b",
+        kind: "text",
+        title: "In Vertretung",
+        reqStory: "path_fehler_melden",
+        due: true,
+        text: "In deinem Postfach im Flur liegt ein Formular, dreifach, mit Durchschlag. 'Meldung eines Datenschutzvorfalls.' Ausgefüllt in Frau Elsters Schrift, lückenlos, mit Uhrzeit auf die Minute. Der Datenschutzbeauftragte hat quer darübergestempelt: 'Befangen. Eigenes Gehalt betroffen. Weiter an die Vertretung.' Wer das ist, steht auf einem vergilbten Aushang am Schwarzen Brett. Die Vertretung bist laut Aushang du. Unterschrieben hat das Dr. Wichtig. Gefragt hat dich nie jemand.",
+        opts: [
+            {
+                t: "Den Aushang abnehmen",
+                rep: { "Frau Elster": -5 },
+                m: 5, l: 10, a: -10, b: 5,
+                r: "Vier Reißzwecken, und der Datenschutzbeauftragte hat keine Vertretung mehr. Das Formular legst du in Frau Elsters Eingangskorb zurück, Vermerk: 'Ebenfalls befangen'. Sie findet es innerhalb einer Stunde. Kurz darauf hängt ein neuer Aushang am Brett, in Klarsichtfolie, mit sechs Reißzwecken. Dein Name steht jetzt in Großbuchstaben darauf. Darunter, neu: 'Vertretung der Vertretung: ebenfalls Müller.'",
+                d: ["Ebenfalls befangen", "Der Datenschutzbeauftragte hat sich für befangen erklärt, sein Gehalt steht auf der Liste. Laut einem alten Aushang vertrete ich ihn. Ich habe den Aushang abgenommen und das Formular zurückgelegt, Vermerk: ebenfalls befangen. Eine Stunde später hing ein neuer, in Folie. Ich vertrete jetzt auch mich selbst."]
+            },
+            {
+                t: "Den Vorfall ordentlich bearbeiten",
+                rep: { "Frau Elster": 10 },
+                m: 40, l: -15, a: 15, b: -5,
+                r: "Du liest zum ersten Mal nach, was ein Datenschutzbeauftragter tut. Es ist viel, und du verstehst jetzt, warum der Mann so aussieht. Du schreibst dreiundachtzig Leute an, belehrst sie, lässt dir die Löschung bestätigen und legst eine Akte an. Frau Elster bekommt ihren Durchschlag zurück, abgezeichnet. Sie hält deine Unterschrift neben die auf deiner Reisekostenabrechnung. Dann locht sie das Blatt und heftet es ab. Der Ordner steht bei ihr im Regal, auf Augenhöhe.",
+                d: ["Auf Augenhöhe", "Laut Aushang vertrete ich den Datenschutzbeauftragten, der sich für befangen erklärt hat. Frau Elsters Meldung habe ich ordentlich bearbeitet, dreiundachtzig Leute angeschrieben, Akte angelegt. Sie hat meine Unterschrift mit der auf der Reisekostenabrechnung verglichen. Der Ordner steht bei ihr auf Augenhöhe."]
+            },
+            {
+                t: "Das Formular an Dr. Wichtig weiterreichen",
+                m: 10, l: 5, a: 5, b: -10,
+                r: "Du legst es dem Chef hin, mit einem Klebezettel: 'Zuständigkeit klären?' Dr. Wichtig klärt. Er setzt noch für denselben Tag eine Schulung an, Pflicht für alle, Thema: 'Datenschutz beginnt im Kopf'. Der Referent bist du. Er hat dir dafür zwölf Folien geschickt. Auf elf davon ist sein Foto.",
+                d: ["Datenschutz beginnt im Kopf", "Frau Elsters Meldung über die verschickte Gehaltsliste lag bei mir, weil ich laut Aushang den Datenschutzbeauftragten vertrete. Ich habe sie an den Chef weitergereicht. Er hat eine Pflichtschulung angesetzt. Ich halte sie. Auf elf von zwölf Folien ist sein Foto."]
+            }
+        ]
+    },
+    // end of story "fehler"
 ];

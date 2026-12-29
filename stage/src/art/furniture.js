@@ -3,7 +3,7 @@ import { WW, phase } from '../sim/world.js';
 import { WEATHER } from '../sim/weather.js';
 import { W, clock, env } from '../sim/state.js';
 import { INK, PLANT, PLANT_PAL, lx } from './sprites.js';
-import { HANDSET, chair, poseOf } from './figures.js';
+import { HANDSET, chair, onCall } from './figures.js';
 import { BAYER, FONT, G, R, ROOF_SNOW, WIDE, box, bx, cityOf, clouds, drawWindow, grid0, signWidth, skyOf, text3 } from './rooms.js';
 import { EYE_LINE, town } from './town.js';
 import { CUPS, LIVED, freshCoffee, lunchHot, steamOff } from './lived.js';
@@ -372,7 +372,7 @@ export function lrect(x, y, w, h, col) { lx.fillStyle = col; lx.fillRect(x, y, w
  *  or holds a call nobody took. */
 export const PHONE_AT = [26, -16];
 /** Whether somebody sitting at the desk at x has its handset at the ear. */
-export const handsetLifted = (x, people) => !!people?.some(p => p.sit && poseOf(p) === 'call' && Math.abs(p.x - x) < 4);
+export const handsetLifted = (x, people) => !!people?.some(p => p.sit && onCall(p) && Math.abs(p.x - x) < 4);
 export function deskPhone(x, y, lifted = false, lamp = false) {
   const px = x + PHONE_AT[0], py = y + PHONE_AT[1];
   lrect(px, py - 1, 7, 2, INK); lrect(px + 1, py, 5, 1, '#c4ba9a'); lrect(px + 3, py, lamp ? 3 : 1, 1, lamp ? '#ff4a3d' : '#7d7660');

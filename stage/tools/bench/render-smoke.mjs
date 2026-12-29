@@ -73,7 +73,7 @@ const COFFEE = Object.entries(STAGING.coffee);
 // son has his among the callers, which the game puts on at its start
 dressVoices();
 must(Object.values(WALKERS).every(w => PAL[w.id] && HAIR[w.id] && TORSO[w.id]), 'a walk-on without a figure: ' + Object.values(WALKERS).filter(w => !(PAL[w.id] && HAIR[w.id] && TORSO[w.id])).map(w => w.walkOn));
-must(COFFEE.length === 219, `${COFFEE.length} coffee scenes`);
+must(COFFEE.length === 230, `${COFFEE.length} coffee scenes`);
 let coffeeFrames = 0;
 for (const [id, l] of COFFEE) {
   // the lift shut first, so the scene has to open it
@@ -100,7 +100,7 @@ must(!itGuests().some(p => p.walkOn || p.state === 'scene'), `after the coffee p
 // the server pool, every scene of it: most in the basement, and whoever a
 // scene brings on from outside stands on the scene's floor and is drawn there
 const SERVER = Object.entries(STAGING.server);
-must(SERVER.length === 232, `${SERVER.length} server scenes`);
+must(SERVER.length === 241, `${SERVER.length} server scenes`);
 let serverFrames = 0;
 for (const [id, l] of SERVER) {
   event('open', id, { pool: 'server' });
@@ -245,11 +245,11 @@ for (const [pool, id] of WASH) {
 // the desk's handset is off its set while Müller has it, and what he reads
 // instead is on his screen
 const CALLS = Object.entries(STAGING.calls).map(([id, l]) => ['calls', id, l]);
-must(CALLS.length === 175, `${CALLS.length} call scenes`);
+must(CALLS.length === 186, `${CALLS.length} call scenes`);
 // and after them every scene of the other pools that has Müller hold or read
 // something, or shows somebody away from him
 const HELD = Object.entries(STAGING).filter(([pool]) => pool !== 'calls').flatMap(([pool, t]) => Object.entries(t).filter(([, l]) => l.medium || l.caller || l.far || l.inset).map(([id, l]) => [pool, id, l]));
-must(HELD.length === 140, `${HELD.length} scenes of the other pools with something in his hand or on his screen`);
+must(HELD.length === 141, `${HELD.length} scenes of the other pools with something in his hand or on his screen`);
 let callFrames = 0, insets = 0, twoShots = 0, clockT = 5000;
 {
   const { DESKS } = await import('../../src/sim/state.js');

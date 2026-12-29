@@ -201,6 +201,7 @@ export function drawFloorLive(f, t) {
   items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());
   if (gala) drawGalaOver(t);
   for (const p of [...people, ...walkers]) if (p.emote && p.head && shown(p) >= 1) drawEmote(p.head[0], p.head[1], p.emote, p.emoteAge);
+  hooks.topicOver?.(f);
 }
 
 // A clock's hands at the minute the game shows, and the pin they turn on.

@@ -20,9 +20,12 @@ import { MEETING_SEATS } from '../sim/places.js';
 const sigh = downWith(['emote', '...', 2.4]), cross = downWith(['emote', 'anger', 2.4], ['gest', 'cross', 1.6]), sweats = downWith(['emote', 'sweat', 2.8]), oops = downWith(['emote', '!', 2], ['wait', 1.4], ['emote', 'sweat', 2.4]);
 const pleased = [['pose', 'idle'], ['emote', 'note', 2.4], ['wait', 1], ['pose', 'lean'], ['wait', 5], ['pose', 'type']], works = [['pose', 'idle'], ['wait', 0.7], ['pose', 'type'], ['wait', 6], ['emote', 'idea', 2]], guilty = downWith(['emote', 'sad', 3], ['wait', 1]);
 /** The handset as far from the ear as the arm goes, for `s` seconds. */
-const earful = (s = 3) => [['pose', 'show', 'handset'], ['emote', 'sweat', 2.2], ['wait', s], ['pose', 'call', null]];
-/** He talks and talks, and puts the handset down in the end. */
-const explains = (n, ...end) => [...Array.from({ length: n }, () => [['say', 2.4], ['wait', 1.2]]).flat(), ...(end.length ? end : sigh)];
+const earful = (s = 3) => [['gest', 'callaway', s], ['emote', 'sweat', 2.2], ['wait', s], ['wait', 0.4]];
+/** He talks and talks, the cord round his finger and then a hand at his brow,
+ *  and puts the handset down in the end. */
+const explains = (n, ...end) => [...Array.from({ length: n }, (_, i) => [...(i % 2 ? [['gest', 'callcord', 3]] : []), ['say', 2.4], ...(i && i % 2 === 0 ? [['gest', 'callbrow', 1.2]] : []), ['wait', 1.2]]).flat(), ...(end.length ? end : sigh)];
+/** Seen to with the handset between ear and shoulder, both hands on the keys. */
+const onTheKeys = (secs, ...then) => [['gest', 'callclamp', secs], ['wait', 1.4], ...then];
 /** A ticket, a note: he writes it down with the handset back on the hook. */
 const notes = [['pose', 'idle'], ['wait', 0.6], ['pose', 'write', 'paper'], ['wait', 4], ['pose', 'type', null]];
 const headphones = [['pose', 'idle'], ['gest', 'show', 1.2, 'headphones'], ['wait', 1.2], ['wear', 'headphones'], ['pose', 'lean']];
@@ -167,10 +170,10 @@ export const ACTS_CALLS = {
     0: both([['emote', 'anger', 2.4], ['say', 2.6], ['pose', 'idle'], ['pose', 'cross']], [['say', 3], ['wait', 2], ...sigh]),
     1: both([['wait', 1], ['emote', 'note', 2.4], ['pose', 'idle'], ['wait', 0.8], ['pose', 'lean']], [['pose', 'idle'], ['wait', 0.6], ['pose', 'type'], ['wait', 2], ['emote', 'note', 2]])
   } },
-  call_schmidt: { after: {
+  call_schmidt: { play: { mueller: [['wait', 0.6], ...earful(2.6), ['emote', '?', 2]] }, after: {
     0: both(null, [['say', 1], ['pose', 'idle'], ['gest', 'shrug', 1.6], ['wait', 1.6], ['pose', 'type']]),
     1: both(null, [['pose', 'look', 'paper'], ['say', 4], ['wait', 1.4], ['emote', 'heart', 2.4], ['pose', 'idle', null], ['wait', 1], ['pose', 'type']]),
-    2: both(null, [['say', 1.6], ['pose', 'idle'], ['pose', 'type'], ['wait', 4], ['emote', 'sweat', 2.4], ['wait', 3], ['emote', 'sweat', 2.4]])
+    2: both(null, [['say', 1.6], ...onTheKeys(6, ['wait', 2.4], ['emote', 'sweat', 2.4], ['wait', 2.6]), ...earful(2.6), ['pose', 'idle'], ['pose', 'type']])
   } },
   // Herr Aluhut in purchasing, and the foil
   call_aluhut: { ...rings('aluhut', 'east1', [['face', -1], ['wait', 0.8], ['face', 1], ['say', 2.6], ['emote', '!', 2], ['face', -1], ['wait', 0.8], ['face', 1], ['say', 2]]), after: {
@@ -180,7 +183,7 @@ export const ACTS_CALLS = {
   } },
   // the grandmother: her voice alone, until she is at the fuse box
   call_grandma_1: { play: { mueller: [['emote', 'heart', 2], ['wait', 2], ['say', 1.4]] }, after: {
-    restart: both(null, [['wait', 3], ['emote', '...', 2.6], ['wait', 4], ['emote', 'zzz', 2.6], ['wait', 3], ['emote', '!', 1.4], ...DOWN], { holds: 8 }),
+    restart: both(null, [['wait', 1], ['gest', 'calldoodle', 6], ['wait', 2.4], ['emote', '...', 2.6], ['wait', 4], ['gest', 'calldrum', 2.4], ['wait', 2.4], ['emote', 'zzz', 2.6], ['wait', 2], ['emote', '!', 1.4], ...DOWN], { holds: 8 }),
     pull_plug: { blackout: true, holds: 7, play: { mueller: [['wait', 0.6], ['emote', '!', 2], ['pose', 'idle'], ['wait', 1.6], ['emote', '?', 2.4], ['face', -1], ['wait', 1.4], ['face', 1], ['emote', 'sweat', 2.4]] } },
     res_bad_grandson: both(null, guilty)
   } },
@@ -188,9 +191,9 @@ export const ACTS_CALLS = {
     lie_hacker: both(null, downWith(['emote', 'note', 2]), { holds: 8, play: { egon: [['emote', '!', 2], ['pose', 'idle'], ['wait', 1], ['pose', 'show', 'broom'], ['wait', 1.4], ['to', 424, 136], ['wait', 1], ['to', 380, 136], ['wait', 1], ['again']] } }),
     truth_oma: both(null, downWith(['emote', 'heart', 2.4]), { holds: 6, blackout: false, play: { egon: [['emote', 'note', 2.4], ['say', 2], ['face', -1], ['pose', 'push'], ['wait', 1.4], ['pose', 'idle'], ['gest', 'thumbs', 1.6]] } })
   } },
-  call_auditor: { play: { mueller: [['wait', 2], ['emote', 'sweat', 2.6]] }, after: {
+  call_auditor: { play: { mueller: [['wait', 2], ['emote', 'sweat', 2.6], ['gest', 'callbrow', 2.6], ['wait', 3], ['gest', 'callcord', 4], ['wait', 4]] }, after: {
     0: both(null, [['pose', 'show', 'donut'], ['say', 2], ['wait', 2], ['emote', 'note', 2], ['pose', 'drink', 'donut'], ['wait', 3], ['pose', 'type', null]]),
-    1: both(null, [['say', 1.4], ['wait', 2], ['emote', 'sweat', 2.6], ['wait', 2], ...sweats]),
+    1: both(null, [['say', 1.4], ['gest', 'callcord', 2.4], ['wait', 2.4], ['emote', 'sweat', 2.6], ['wait', 1.6], ...sweats]),
     2: both(null, [['say', 2], ['pose', 'write', 'paper'], ['wait', 5], ['emote', 'money', 2.6], ['pose', 'idle', null], ['wait', 1], ['emote', 'sad', 2.6], ['pose', 'type']]),
     3: both(null, [['pose', 'idle'], ['emote', '!', 1.6], ['wait', 0.6], ['pose', 'type'], ['wait', 3], ['emote', 'sweat', 2.6], ['face', -1], ['wait', 1], ['face', 1]])
   } },
@@ -200,7 +203,7 @@ export const ACTS_CALLS = {
     2: both(null, [['say', 2.4], ['wait', 1], ...sweats], { play: { lena: [['wait', 2.4], ['emote', 'idea', 1.6], ['pose', 'idle'], ['stand'], ['to', 76, 140], ['pose', 'yell'], ['say', 2], ['pose', 'cheer'], ['wait', 1.2], ['pose', 'idle']] } })
   } },
   // the boss's son; whoever shouts at him has the father on the stairs (comes.js)
-  call_junior: { play: { mueller: [['wait', 2], ['emote', '...', 2.4]] }, after: {
+  call_junior: { play: { mueller: [['wait', 1.2], ...earful(2.4), ['emote', '...', 2.4]] }, after: {
     0: both(null, [['say', 4], ['wait', 1.4], ...pleased]), 1: both(null, [['pose', 'idle'], ['pose', 'type'], ['wait', 5], ['emote', '!', 2], ['wait', 1.6], ['emote', 'sweat', 2.6]]), 2: both(null, [['pose', 'yell'], ['emote', 'anger', 2], ['say', 2.6], ['pose', 'idle'], ['emote', 'sweat', 2.6]])
   } },
   // the office has locked its own doors
@@ -276,11 +279,11 @@ export const ACTS_CALLS = {
   // Werner, over the Atlantic
   call_werner_tablet: { play: { mueller: earful(4) }, after: {
     0: both(null, [...headphones, ['wait', 4], ['say', 0.6], ['wait', 4], ['say', 1], ['wait', 4], ['say', 0.6]]), 1: both(null, [['pose', 'look', 'manual'], ['say', 5], ['wait', 1.6], ['say', 4], ['emote', 'note', 2], ['pose', 'idle', null], ['wait', 1], ['pose', 'type']]),
-    2: both(null, [['say', 2.4], ['wait', 1.4], ['emote', '...', 2], ['say', 2.4], ['wait', 1.4], ['pose', 'idle'], ['emote', 'sweat', 2.4], ['wait', 2], ['pose', 'type']]), 3: both(null, [['say', 1.4], ['wait', 2.4], ...guilty])
+    2: both(null, [['say', 2.4], ...earful(1.8), ['emote', '...', 2], ['say', 2.4], ['gest', 'callbrow', 2.4], ['wait', 2.6], ['pose', 'idle'], ['emote', 'sweat', 2.4], ['wait', 2], ['pose', 'type']]), 3: both(null, [['say', 1.4], ['wait', 2.4], ...guilty])
   } },
-  call_tonie_kid: { after: {
+  call_tonie_kid: { play: { mueller: [['emote', '!', 1.6], ['wait', 1], ...earful(3), ['say', 1], ['emote', '?', 2]] }, after: {
     0: both(null, [['pose', 'idle'], ['stand'], ['go', -13, 8], ['face', 1], ['pose', 'kick'], ['wait', 1.2], ['pose', 'push'], ['wait', 0.8], ['pose', 'kick'], ['wait', 1.4], ['pose', 'idle'], ['emote', 'sweat', 2.4]]),
-    1: both(null, [['face', -1], ['wait', 0.6], ['face', 1], ['say', 2.6], ['emote', 'note', 2.2], ...pleased]), 2: both(null, [['pose', 'idle'], ['pose', 'cross'], ['wait', 3], ['pose', 'type']])
+    1: both(null, [['gest', 'callchest', 1.2], ['face', -1], ['wait', 0.8], ['face', 1], ['wait', 0.5], ['say', 2.6], ['emote', 'note', 2.2], ...pleased]), 2: both(null, [['pose', 'idle'], ['pose', 'cross'], ['wait', 3], ['pose', 'type']])
   } },
   call_silence_creepy: { play: { mueller: [['emote', '?', 2.4], ['wait', 3], ['emote', '...', 2.4]] }, after: {
     hello: both(null, [['pose', 'show', 'handset'], ['emote', '?', 2.2], ['wait', 3], ...DOWN]), res_weird: both(null, [['pose', 'show', 'handset'], ['wait', 4.4], ['emote', 'sweat', 2.2], ['wait', 1], ...DOWN], { holds: 6 })
@@ -370,7 +373,7 @@ export const ACTS_CALLS = {
     2: both([['wait', 4], ['emote', '...', 2.4], ['wait', 2], ['pose', 'sleep'], ['emote', 'zzz', 4], ['wait', 5], ['emote', 'zzz', 4]], [['pose', 'look', 'manual'], ['say', 5], ['wait', 1], ['say', 4], ['wait', 1], ['pose', 'idle', null], ['wait', 1], ['pose', 'type']])
   } },
   // the boss in the tunnel
-  call_boss_tunnel: { play: { mueller: [['emote', '?', 2], ['pose', 'show', 'handset'], ['wait', 2], ['pose', 'call', null], ['emote', '?', 2]] }, after: {
+  call_boss_tunnel: { play: { mueller: [['emote', '?', 2], ['wait', 0.8], ['gest', 'callaway', 2.4], ['wait', 2.8], ['say', 0.6], ['emote', '?', 2]] }, after: {
     0: both(null, [['pose', 'yell'], ['say', 1.4], ['wait', 1.4], ...sigh]), 1: both(null, [['say', 1.2], ['wait', 1.6], ['emote', '?', 2], ['wait', 1], ['pose', 'idle'], ['wait', 2], ['pose', 'type'], ['wait', 2], ['emote', '!', 2]]), 2: both(null, pleased)
   } },
   // Kevin has rung Microsoft
@@ -397,12 +400,12 @@ export const ACTS_CALLS = {
     2: both(null, [...DOWN, ['wait', 4], ['emote', '...', 2.2]], { things: [PRINTER('#5dff8a', { feeds: true, lasts: 4 }), PRINTER('#ff6b5a', { late: 4 })], play: { gabi: [['wait', 4], ['pose', 'show', 'paper'], ['emote', '!', 2], ['wait', 2], ['emote', 'sweat', 2.4], ['pose', 'idle', null]] } })
   } },
   call_scam_microsoft: { nodes: {
-    troll: { play: { mueller: [['say', 2], ['emote', 'note', 1.8], ['wait', 1.4], ['say', 2.4], ['gest', 'shrug', 1.4], ['wait', 1.6], ['emote', '...', 2], ['wait', 1.4], ['again']] } }
+    troll: { play: { mueller: [['say', 2], ['emote', 'note', 1.8], ['wait', 1.4], ['say', 2.4], ['gest', 'calldoodle', 4], ['wait', 4.4], ['emote', '...', 2], ['gest', 'callchest', 1.6], ['emote', 'note', 1.6], ['wait', 2], ['again']] } }
   }, after: {
     res_fun: both(null, [['emote', 'note', 2], ['pose', 'idle'], ['gest', 'cheer', 1.6], ['wait', 2], ['pose', 'lean'], ['emote', 'heart', 2]], { holds: 5 }),
     rage: { holds: 7, silent: true, people: KEVIN, play: { mueller: [['pose', 'yell', 'handset'], ['emote', 'anger', 2.6], ['say', 3.2], ['pose', 'idle', null], ['wait', 1.4], ['pose', 'type']], kevin: [['wait', 1], ['emote', '!', 1.4], ['wait', 1.2], ['wear', 'headphones']] } }
   } },
-  call_waiting_hell: { play: { mueller: [['emote', '...', 2.4], ['wait', 3], ['emote', 'anger', 2.2], ['wait', 3], ['again']] }, after: {
+  call_waiting_hell: { play: { mueller: [['gest', 'calldoodle', 5], ['emote', '...', 2.4], ['wait', 5.4], ['gest', 'calldrum', 3], ['emote', 'anger', 2.2], ['wait', 3.4], ['gest', 'callaway', 2], ['wait', 2.4], ['gest', 'callcord', 4], ['wait', 4.4], ['again']] }, after: {
     0: both(null, [['wait', 3], ['emote', 'anger', 2.4], ['wait', 2], ['emote', '!', 1.4], ['pose', 'idle'], ['wait', 1], ['pose', 'sleep'], ['emote', 'anger', 2.6]]), 1: both(null, [['pose', 'yell', 'handset'], ['emote', 'anger', 2.4], ['say', 2.4], ['pose', 'idle', null], ['emote', 'sweat', 2.4]]), 2: both(null, [['pose', 'push', 'wrap'], ['wait', 4], ['emote', 'note', 2.4], ['wait', 3], ['again']])
   } },
   // the mouse blinks in Morse, the printer reads minds
@@ -423,7 +426,7 @@ export const ACTS_CALLS = {
     0: both([['wait', 1.4], ['emote', 'note', 2.6], ['gest', 'cheer', 1.2], ['wait', 1.6], ...DOWN], [['say', 1.4], ['wait', 1.4], ...pleased]), 1: both([['wait', 4], ['emote', 'idea', 1.8], ['wait', 1], ['emote', 'note', 2.6], ['say', 1.4], ...DOWN], explains(2, ['emote', 'note', 2.6], ['gest', 'cheer', 1.4], ['wait', 1.4], ...DOWN))
   } },
   // he rings himself, from later
-  call_time_1: { play: { mueller: [['emote', '?', 2.2], ['wait', 2.4], ['emote', '!', 2]] }, after: {
+  call_time_1: { play: { mueller: [['emote', '?', 2.2], ['wait', 1], ['gest', 'callaway', 2], ['wait', 2.4], ['emote', '!', 2]] }, after: {
     0: both(null, [['say', 1], ['wait', 1.6], ['emote', '!', 1.8], ['pose', 'show', 'handset'], ['wait', 3], ...DOWN]), 1: both(null, [['pose', 'idle'], ['face', -1], ['wait', 1.4], ['face', 1], ['emote', '?', 2], ['pose', 'write', 'paper'], ['wait', 3], ['pose', 'type', null]])
   } },
   call_time_2: { play: { mueller: [['emote', '!', 2], ['wait', 2.4], ['emote', '...', 2.4]] }, after: {
@@ -438,7 +441,7 @@ export const ACTS_CALLS = {
     res_money: both(null, [['say', 1], ['emote', 'money', 2.4], ['wait', 1.6], ...pleased]), res_hacker: both(null, [['say', 1.4], ['pose', 'idle'], ['pose', 'lean'], ['wait', 2.4], ['emote', '?', 2.4], ['pose', 'idle'], ['face', -1], ['wait', 1.2], ['face', 1], ['pose', 'type']], { holds: 5 }),
     res_printer: both(null, [['say', 1.4], ['pose', 'show', 'handset'], ['emote', '?', 2], ['wait', 1.8], ...sigh]), res_nothing: both(null, [['pose', 'idle'], ['gest', 'shrug', 1.6], ['wait', 1.4], ['pose', 'drink', 'mug'], ['wait', 3], ['pose', 'type', null]])
   } },
-  call_fbi_1: { play: { mueller: [['wait', 1], ['emote', '!', 2], ['wait', 2], ['emote', 'sweat', 2.8]] }, after: {
+  call_fbi_1: { play: { mueller: [['wait', 1], ['emote', '!', 2], ['wait', 1.6], ['gest', 'callchest', 2], ['face', -1], ['wait', 1], ['face', 1], ['wait', 1.2], ['emote', 'sweat', 2.8]] }, after: {
     joke: both(null, [['emote', 'sweat', 2.4], ['say', 1.4], ['pose', 'idle'], ['wait', 1], ['pose', 'type'], ['wait', 3], ['emote', '...', 2.6]], { holds: 5 }), paranoid: both(null, [['pose', 'idle'], ['emote', '!', 1.6], ['pose', 'inspect', 'card'], ['wait', 1.6], ['pose', 'drink', 'card'], ['wait', 3], ['pose', 'idle', null], ['emote', 'sad', 2.6]], { holds: 7 })
   } },
   // fifteen boxes, downstairs
@@ -457,7 +460,7 @@ export const ACTS_CALLS = {
   call_excel_hell: { ...rings('wuttke', 'open3', [...angry, ['say', 2.4]]), after: {
     0: both([['emote', 'idea', 1.8], ['say', 1], ['pose', 'idle'], ['pose', 'lean'], ['wait', 4], ['emote', 'note', 2]], [['say', 1.4], ['wait', 1], ...pleased]), 1: both([['wait', 3], ['emote', '?', 2], ['wait', 3], ['emote', '?', 2], ['wait', 4], ['emote', '!', 1.6], ...DOWN], explains(4, ['emote', 'sad', 2.4], ...DOWN)), 2: both(slams, [['say', 1], ['wait', 1.4], ['pose', 'show', 'handset'], ['wait', 1.6], ...DOWN])
   } },
-  call_nato_1: { ...rings('jablonski', 'east2', [['pose', 'look', 'paper'], ['say', 2], ['emote', '?', 2], ['say', 2], ['pose', 'call', null], ['say', 1.4]], { play: { mueller: [['wait', 3], ['emote', '...', 2.4], ['wait', 3], ['emote', '...', 2.4]] } }), after: {
+  call_nato_1: { ...rings('jablonski', 'east2', [['pose', 'look', 'paper'], ['say', 2], ['emote', '?', 2], ['say', 2], ['pose', 'call', null], ['say', 1.4]], { play: { mueller: [['gest', 'calldoodle', 3.4], ['wait', 3.4], ['emote', '...', 2.4], ['gest', 'callbrow', 2.4], ['wait', 3], ['gest', 'calldoodle', 4], ['wait', 2], ['emote', '...', 2.4], ['wait', 2]] } }), after: {
     res_nato_teach: both([['wait', 4], ['emote', 'anger', 2.4], ['say', 1.4], ...DOWN], explains(3, ...DOWN), { holds: 6 }), res_nato_suffer: both([['say', 3], ['wait', 1], ['say', 3], ...DOWN], [['emote', '...', 2.4], ['wait', 3], ['emote', 'anger', 2.4], ['wait', 2], ['pose', 'sleep']], { holds: 6 }),
     res_nato_reset: both([['emote', '?', 2], ['pose', 'idle'], ['pose', 'type']], cross), res_nato_hangup: both([['pose', 'show', 'handset'], ['emote', '?', 2.4], ['wait', 2], ['pose', 'idle', null]], [['pose', 'idle'], ['emote', 'sad', 2.8], ['wait', 1.4], ['pose', 'sleep']])
   } },
@@ -512,10 +515,10 @@ export const ACTS_CALLS = {
   call_domain_1: { play: { mueller: [['wait', 2], ['emote', '!', 2], ['wait', 2], ['emote', 'sweat', 2.4]] }, after: {
     0: both(null, [['pose', 'show', 'card'], ['wait', 2], ['pose', 'push', null], ['wait', 2], ['emote', 'note', 2.4], ...pleased]), 1: both(null, [['say', 2.4], ['wait', 1.4], ['emote', 'anger', 2], ['say', 2.6], ['wait', 1.4], ['say', 2], ['pose', 'idle'], ['pose', 'sleep'], ['emote', '...', 2.4]]), 2: both(null, [['pose', 'idle'], ['gest', 'shrug', 1.6], ['wait', 1.4], ['pose', 'lean']])
   } },
-  call_domain_2a: { play: { mueller: [['emote', '!', 2], ['wait', 3], ['emote', 'sweat', 2.8]] }, after: {
+  call_domain_2a: { play: { mueller: [['emote', '!', 2], ['wait', 2.4], ['gest', 'callbrow', 3], ['emote', 'sweat', 2.8], ['wait', 3.2]] }, after: {
     0: both(null, [['pose', 'idle'], ['emote', '!', 1.6], ['wait', 1], ['emote', 'sweat', 3], ['face', -1], ['wait', 1.4], ['face', 1], ['pose', 'type']]), 1: both(null, [['say', 2], ['wait', 2.4], ['emote', 'note', 2], ...pleased])
   } },
-  call_domain_2b: { after: { 0: both(null, [['say', 1], ['emote', 'money', 2.2], ...sigh]), 1: both(null, [['pose', 'yell', 'handset'], ['emote', 'anger', 2.4], ['say', 2.6], ['wait', 1], ['pose', 'idle', null], ['wait', 1], ['emote', '!', 2], ['pose', 'type'], ['emote', 'sweat', 2.6]]) } },
+  call_domain_2b: { play: { mueller: [['wait', 1.4], ['emote', 'heart', 1.8], ['wait', 2], ['gest', 'callbrow', 2.6], ['emote', 'money', 2.2], ['wait', 2.8]] }, after: { 0: both(null, [['say', 1], ['emote', 'money', 2.2], ...sigh]), 1: both(null, [['pose', 'yell', 'handset'], ['emote', 'anger', 2.4], ['say', 2.6], ['wait', 1], ['pose', 'idle', null], ['wait', 1], ['emote', '!', 2], ['pose', 'type'], ['emote', 'sweat', 2.6]]) } },
   call_domain_2c: { play: { mueller: earful(4) }, after: { 0: both(null, [['say', 1.4], ...earful(3), ['emote', 'money', 2.2], ...sweats]), 1: both(null, [['emote', 'sweat', 1.8], ['say', 2.6], ['wait', 2], ['emote', 'note', 2.4], ...pleased]) } },
   // the fridge rings
   call_fridge_1: { play: { mueller: [['emote', '?', 2.4], ['wait', 2], ['pose', 'show', 'handset'], ['wait', 2], ['pose', 'call', null]] }, line: { floor: 'og2', x: 34, y: 118, w: 72 }, things: [thing('fridgetalks', 'og2', 19, 84, { depth: 108 }), thing('glow', 'og2', 14, 79, { w: 25, h: 17, col: '110,200,255', a: 0.35, depth: 108 })], after: {
@@ -576,8 +579,8 @@ export const ACTS_CALLS = {
   } },
   // Markus at the customer's, twelve people looking at him
   call_markus_demo: { play: { mueller: [['emote', '!', 2], ['wait', 2], ['say', 1.4], ['emote', 'sweat', 2.4]] }, after: {
-    res_quickfix: both(null, [['pose', 'idle'], ['pose', 'type'], ['wait', 3], ['emote', 'note', 2.2], ['pose', 'lean']]), res_repair: both(null, [['pose', 'idle'], ['pose', 'type'], ['wait', 4], ['emote', 'sweat', 2], ['wait', 2], ['emote', 'idea', 2]], { holds: 5 }),
-    res_shotgun: both(null, [['pose', 'idle'], ['pose', 'type'], ['wait', 3], ['emote', '...', 2.4]]), res_describe: both(null, [['say', 2.4], ['emote', '?', 2], ['wait', 1.4], ['say', 1.6], ['emote', 'idea', 2], ...DOWN], { holds: 5 })
+    res_quickfix: both(null, [...onTheKeys(4, ['wait', 2.4]), ['emote', 'note', 2.2], ['pose', 'idle'], ['wait', 0.6], ['pose', 'lean']]), res_repair: both(null, [...onTheKeys(7, ['wait', 2], ['emote', 'sweat', 2], ['wait', 3]), ['emote', 'idea', 2]], { holds: 5 }),
+    res_shotgun: both(null, [...onTheKeys(4.4, ['wait', 2.8]), ['pose', 'idle'], ['pose', 'type'], ['wait', 1], ['emote', '...', 2.4]]), res_describe: both(null, [['say', 2.4], ['emote', '?', 2], ['wait', 1.4], ['say', 1.6], ['emote', 'idea', 2], ...DOWN], { holds: 5 })
   } },
   call_markus_demo_2a: { play: { mueller: [['wait', 1], ['emote', '!', 2], ['wait', 2], ['emote', 'sweat', 2.6]] }, after: {
     0: { play: { mueller: [['pose', 'look', 'manual'], ['wait', 3], ['pose', 'type', null], ['wait', 4], ['emote', 'sweat', 2], ['wait', 3], ['emote', 'note', 2.4]] } },
@@ -596,7 +599,7 @@ export const ACTS_CALLS = {
     2: { play: { mueller: [['pose', 'type'], ['wait', 3], ['pose', 'lean'], ['emote', 'note', 2.4], ['wait', 2], ['emote', 'sweat', 2]] } }
   } },
   // caller number thirty-eight
-  call_hotline_queue: { play: { mueller: [['wait', 2], ['emote', 'sad', 2.4], ['wait', 4], ['emote', '...', 2.4]] }, after: {
+  call_hotline_queue: { play: { mueller: [['wait', 2], ['emote', 'sad', 2.4], ['wait', 2.6], ['gest', 'callbrow', 2], ['wait', 2.4], ['gest', 'calldrum', 3], ['emote', '...', 2.4], ['wait', 3.2]] }, after: {
     0: both(null, [['pose', 'lean', 'handset'], ['emote', 'note', 2], ['wait', 5], ['emote', 'note', 2], ['wait', 5], ['pose', 'call', null], ['emote', '!', 1.6], ['say', 1.4], ['emote', 'heart', 2.4]]), 1: both(null, [...DOWN, ['pose', 'lean'], ['emote', 'note', 2]]), 2: both(null, [...DOWN, ['wait', 4], ['pose', 'lean'], ['emote', '...', 2.4]])
   } },
   call_hotline_queue_2a: { play: { mueller: [['emote', '!', 1.6], ['wait', 1.4], ['say', 1], ['emote', 'heart', 2.4]] }, after: {
@@ -664,7 +667,7 @@ export const ACTS_CALLS = {
     2: toDesk('elster', [['emote', 'sweat', 2], ['say', 2.4], ['wait', 6], ['emote', 'heart', 2.4]], { people: { elster: { floor: 'og1', x: 664, y: 132, dir: 1, sit: true } }, play: { elster: [['wait', 5], ['emote', '...', 2], ['pose', 'call'], ['say', 2.4], ['wait', 2], ['say', 1.4], ['pose', 'idle'], ['pose', 'point'], ['say', 1.6]] } })
   } },
   // ---------- traps: voices from outside ----------
-  call_falle_umfrage: { play: { mueller: [['emote', '?', 2.2], ['wait', 3], ['emote', '...', 2.4]] }, after: {
+  call_falle_umfrage: { play: { mueller: [['emote', '?', 2.2], ['wait', 3], ['gest', 'callcord', 4], ['wait', 4], ['emote', '...', 2.4]] }, after: {
     0: both(null, explains(4, ['emote', 'note', 2], ...DOWN, ['wait', 2], ['emote', 'sweat', 2.4])), 1: both(null, [['say', 1], ['wait', 0.8], ...DOWN]), 2: both(null, [['say', 0.6], ['wait', 0.8], ['gest', 'thumbs', 1], ['say', 0.6], ['wait', 0.8], ['gest', 'thumbs', 1], ['say', 0.6], ...pleased])
   } },
   // a beamer, for all anybody knew
@@ -739,7 +742,7 @@ export const ACTS_CALLS = {
     2: both(null, [['say', 1.4], ['wait', 1.4], ...DOWN, ['wait', 1], ['pose', 'call'], ['wait', 1], ['emote', '...', 2], ['pose', 'idle'], ['wait', 1], ['pose', 'call'], ['emote', 'sad', 2.2]], { play: { gabi: [['emote', 'anger', 2.4], ...DOWN, ['wait', 2], ['pose', 'push'], ['wait', 1], ['pose', 'idle'], ['wait', 0.8], ['pose', 'push'], ['emote', 'note', 2], ['pose', 'type']] } })
   } },
   // at home, where the vacuum cleaner was
-  call_vpn_privat: { play: { mueller: [['emote', '?', 2], ['wait', 3], ['emote', '...', 2.4]] }, after: {
+  call_vpn_privat: { play: { mueller: [['emote', '?', 2], ['wait', 3], ['emote', '...', 2.4], ['gest', 'calldrum', 3], ['wait', 3.2]] }, after: {
     0: both(null, [['say', 1], ['wait', 2], ['emote', 'note', 2.2], ...pleased]), 1: both(null, [['pose', 'look', 'phone'], ['say', 2.4], ['wait', 2], ['pose', 'idle', null], ['wait', 2], ['pose', 'look', 'phone'], ['emote', 'sad', 2.4], ['wait', 1.6], ['pose', 'type', null]]),
     2: both(null, explains(3)), 3: both(null, explains(4, ['emote', '!', 1.8], ['wait', 1.2], ...sigh))
   } },
@@ -977,8 +980,8 @@ export const ACTS_CALLS = {
     2: { line: { floor: 'eg', x: 760, y: 147, w: 116 }, holds: 12, things: [thing('smallcar', 'eg', 726, 150, { depth: 150, way: [[5.6, 560], [8, 726]] })], extras: { proud: onEg('kevin', 770, 155, { dir: 1, hidden: true }) }, people: { ...KEVIN, wichtig: { floor: 'eg', x: 804, y: 155, dir: -1 } }, play: { mueller: [['face', -1], ['pose', 'show', 'card'], ['wait', 2.7], ['pose', 'idle', null], ['wait', 1], ['face', 1], ['emote', 'note', 2]], kevin: [['pose', 'idle'], ['stand'], ['to', 664, 140], ['face', 1], ['pose', 'push'], ['wait', 0.4], ['pose', 'show', 'card'], ['emote', '!', 1.2], ['wait', 0.8], ['pose', 'idle', 'card'], ...runTo(560, 138)], wichtig: [['wait', 8.4], ['emote', '?', 1.8], ['wait', 0.8], ['pose', 'wave'], ['wait', 1.2], ['pose', 'idle']], proud: [['wait', 8.6], ['show'], ['wait', 2.6], ['pose', 'wave'], ['wait', 1.6], ['pose', 'idle'], ['emote', 'note', 2]] } }
   } },
   // Brandt, the other one: he sells, without full stops
-  call_kalt_1: { play: { mueller: [['emote', '...', 2.4], ['wait', 2], ['pose', 'show', 'handset'], ['wait', 2], ['pose', 'call', null]] }, after: {
-    0: both(null, [['say', 1], ['wait', 1.6], ...DOWN]), 1: both(null, [['say', 1.2], ['wait', 1.4], ['emote', 'note', 2], ...pleased]), 2: both(null, [['say', 0.8], ['pose', 'idle'], ['wait', 2], ['pose', 'type'], ['emote', '...', 2]])
+  call_kalt_1: { play: { mueller: [['emote', '...', 2.4], ['wait', 1.6], ['gest', 'callaway', 2.4], ['wait', 3], ['gest', 'calldrum', 3], ['wait', 3.4], ['gest', 'calldoodle', 6], ['wait', 4], ['emote', 'zzz', 2.4], ['wait', 2.4]] }, after: {
+    0: both(null, [['say', 1], ['wait', 1.6], ...DOWN]), 1: both(null, [['say', 1.2], ['wait', 1.4], ['emote', 'note', 2], ...pleased]), 2: both(null, [['say', 0.8], ['gest', 'calldoodle', 2.4], ['wait', 2.4], ['pose', 'idle'], ['wait', 1.4], ['pose', 'type'], ['emote', '...', 2]])
   } },
   // ticket 108, seven years old
   call_grabowski_1: { play: { mueller: [['emote', '?', 2], ['wait', 3], ['emote', '...', 2]] }, after: {

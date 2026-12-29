@@ -316,6 +316,8 @@ export const events = {
      */
     pickFromPool: function(pool) {
         if (!pool?.length) return null;
+        const due = this.dueFollowUp(pool);
+        if (due) return due;
         const followUps = pool.filter(ev => ev.reqStory);
         const base = pool.filter(ev => !ev.reqStory);
         const draw = (list) => { const l = this.preferUnseen(list); return l[Math.floor(Math.random() * l.length)]; };
@@ -399,7 +401,35 @@ export const events = {
     setStoryFlag: function(name) {
         if (!name) return;
         this.state.storyFlags[name] = this.state.week?.active ? this.state.week.dayIndex : true;
+        this.state.flagAt = { ...this.state.flagAt, [name]: this.state.time };
         this.recordSeen('flag', name);
+    },
+
+    /**
+     * A follow-up marked `due` is owed to the player (8.2).
+     *
+     * An ordinary follow-up jumps the queue on a roll (followUpChance), and
+     * measured over the day mode it arrives the same day in 44% of the cases
+     * when its thread was opened before noon, in 25% after, and less often
+     * still when it plays in another pool. That is the right pacing for the
+     * stock, where a thread is a bonus. A story whose every answer is told
+     * on in a scene of its own is half a story without that scene, so such a
+     * scene says `due: true`: once its flag is DUE_GAP minutes old - or from
+     * an earlier day of the week - it is drawn for certain on the next visit
+     * to its pool. The gap keeps the two apart: a scene about what came of
+     * it must not open on the very next click.
+     *
+     * Several at once: the oldest. Every other gate was asked before the
+     * pool was handed over (storyGateOpen, inTheHouse), so this decides only
+     * the order. The simulators carry a hand copy (simulate-day, simulate-week).
+     */
+    DUE_GAP: 40,
+    dueFollowUp: function(pool) {
+        const { storyFlags, flagAt = {}, time } = this.state;
+        const age = (ev) => flagAt[ev.reqStory] == null ? Infinity : time - flagAt[ev.reqStory];
+        const due = (pool ?? []).filter(ev => ev.due && ev.reqStory && storyFlags[ev.reqStory] && age(ev) >= this.DUE_GAP);
+        if (!due.length) return null;
+        return due.reduce((a, b) => age(b) > age(a) ? b : a);
     },
 
     /**
@@ -1860,8 +1890,12 @@ export const events = {
         const followUps = pool.filter(ev => ev.reqStory && this.storyGateOpen(ev)
                                                 && !this.state.usedIDs.has(ev.id));
         const basePool = pool.filter(ev => !ev.reqStory);
+        // A scene the player is owed comes before the roll (dueFollowUp).
+        const due = this.dueFollowUp(this.inTheHouse(followUps));
 
-        if (followUps.length > 0 && Math.random() < this.followUpChance()) {
+        if (due) {
+            pool = [due];
+        } else if (followUps.length > 0 && Math.random() < this.followUpChance()) {
             pool = followUps;
         } else if (basePool.length > 0) {
             pool = basePool;

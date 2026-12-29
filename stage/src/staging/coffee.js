@@ -236,5 +236,20 @@ export const STAGE_COFFEE = {
   cof_empfang_2: { at: 'receptionDesk', cast: ['gabi'], react: { 0: { gabi: '...' }, 2: { gabi: 'note' } } },
   cof_orgone_1: { at: 'coffee', empty: ['kitchen'] },
   cof_orgone_barcodes: { at: 'coffee', empty: ['kitchen'] },
-  cof_orgone_aura: { at: 'coffee', cast: ['torben'], react: { 0: { torben: '!' }, 1: { torben: 'idea' }, 2: { torben: 'heart' } } }
+  cof_orgone_aura: { at: 'coffee', cast: ['torben'], react: { 0: { torben: '!' }, 1: { torben: 'idea' }, 2: { torben: 'heart' } } },
+  // The ten stories of 8.2 (German tree, 29.12.2026). Gabi reads the grounds at
+  // the standing table, Millar the external stands at the machine in Müller's
+  // own shirt (a walk-on with his figure), the queue in cof_tipp_2c is there
+  // for its money and not for coffee (staging/comes.js).
+  cof_satz_1: { at: 'ktable', cast: ['gabi'], react: { 3: { gabi: 'sad' } } },
+  cof_satz_2d: { at: 'coffee', cast: ['elster'], react: { 0: { elster: 'sweat' } } },
+  cof_schatten_1: { at: 'coffee', walkOn: ['moeller'], react: { 0: { moeller: 'note' }, 1: { moeller: 'note' } } },
+  cof_kapsel_2a: { at: 'coffee', cast: ['egon'], react: { 2: { egon: 'sad' } } },
+  cof_chor_2b: { at: 'coffee', cast: ['wichtig'], react: { 1: { wichtig: 'heart' }, 2: { wichtig: 'idea' } } },
+  cof_ideen_2b: { at: 'coffee', cast: ['chantal', 'markus', 'kevin'], react: { 1: { kevin: 'sad' } } },
+  cof_gruppe_2a: { at: 'coffee', cast: ['chantal'] },
+  cof_mutter_2a: { at: 'coffee', cast: ['wichtig'], react: { 0: { wichtig: '...' }, 1: { wichtig: 'sweat' } } },
+  cof_fehler_2a: { at: 'coffee', cast: ['markus'], react: { 0: { markus: 'sweat' } } },
+  cof_tipp_2c: { at: 'coffee', cast: ['markus', 'chantal'], react: { 0: { markus: 'note' }, 1: { chantal: 'anger' } } },
+  cof_angebot_2b: { at: 'coffee', cast: ['wichtig'], react: { 2: { wichtig: 'idea' } } }
 };

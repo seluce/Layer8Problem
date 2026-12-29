@@ -157,6 +157,17 @@ const rnd = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 /** engine_events.FOLLOWUP_BY_DAY - keep the two in step. */
 const FOLLOWUP_BY_DAY = [0.30, 0.30, 0.35, 0.45, 0.55];
+/**
+ * engine_events.dueFollowUp - keep the two in step. A follow-up marked `due`
+ * comes for certain once its flag is DUE_GAP minutes old (or from an earlier
+ * day: flagAt holds today's flags alone); several at once, the oldest.
+ */
+const DUE_GAP = 40;
+const dueFollowUp = (pool, s) => {
+    const age = (e) => s.flagAt.has(e.reqStory) ? s.time - s.flagAt.get(e.reqStory) : Infinity;
+    const due = pool.filter(e => e.due && e.reqStory && s.flags.has(e.reqStory) && age(e) >= DUE_GAP);
+    return due.length ? due.reduce((a, b) => age(b) > age(a) ? b : a) : null;
+};
 const clamp = (lo, v, hi) => Math.max(lo, Math.min(v, hi));
 
 /**
@@ -289,7 +300,7 @@ function apply(s, o, poolType) {
     clampStats(s);
     favours.answer(s, o.rep, s.tier);
 
-    if (o.next) s.flags.set(o.next, s.dayIndex);
+    if (o.next) { s.flags.set(o.next, s.dayIndex); s.flagAt.set(o.next, s.time); }
     if (o.loot) grant(s, o.loot);
     if (o.rem) consume(s, o.rem);
 }
@@ -377,6 +388,7 @@ function playWeekDay(s, cfg, strat, dayIndex) {
     s.mult = cfg.base + RAMP * (dayIndex - 1);
     s.time = 8 * 60;
     s.lunchDone = false;
+    s.flagAt = new Map();                 // today's flags alone, as in the engine
     s.meetingDone = dayIndex !== 5 || MEET <= 0;
     s.lastMail = -999;
 
@@ -442,8 +454,9 @@ function playWeekDay(s, cfg, strat, dayIndex) {
             // as it runs out of days. Unseen events are preferred too
             // (engine.preferUnseen), which a single week cannot model - the
             // archive is a career, and a week here starts from nothing.
-            ev = (fu.length && Math.random() < FOLLOWUP_BY_DAY[s.dayIndex - 1]) ? rnd(fu)
-               : (base.length ? rnd(base) : rnd(fu));
+            ev = dueFollowUp(pool, s)
+               ?? ((fu.length && Math.random() < FOLLOWUP_BY_DAY[s.dayIndex - 1]) ? rnd(fu)
+               : (base.length ? rnd(base) : rnd(fu)));
         }
 
         s.used.add(ev.id);
@@ -492,7 +505,9 @@ function playWeekDay(s, cfg, strat, dayIndex) {
             s.lunchDone = true;
             const served = DB.lunch.filter(e => !e.weekDay || e.weekDay === s.dayIndex);
             const lp = served.filter(e => !s.used.has(e.id));
-            const lunch = lp.length ? rnd(lp) : rnd(served);
+            // a continuation the player is owed comes first (engine_events.triggerLunch)
+            const owed = dueFollowUp(lp.filter(e => !e.reqStoryAge || s.dayIndex - (s.flags.get(e.reqStory) ?? 99) >= e.reqStoryAge), s);
+            const lunch = owed ?? (lp.length ? rnd(lp) : rnd(served));
             s.used.add(lunch.id);
             if (lunch.opts?.length) {
                 const av = unlocked(lunch.opts, s);

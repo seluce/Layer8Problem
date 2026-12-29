@@ -343,6 +343,36 @@ export const PICS = {
   toaster: ['.OOOOOOOOO.', 'OwwkkwkkwwO', 'OwwwwwwwwwO', 'OwgwwwwwwwO', 'OwwwwwwwwRO', 'OOOOOOOOOOO'],
   cans: ['..OOO.......', '..OGO..OOO..', '..OGO.ORRO..', 'OOOOOOORRO..', 'ORRROGGOOOOO', 'ORRROGGOBBBO', 'OOOOOOOOOOOO'],
   basket: ['..OOOOOOOOOOOOOOOOOO..', '.OPPPPPPPPPPPPPPPPPPO.', 'OMOOOOOOOOOOOOOOOOOOMO', 'OmMmMmMmMmMmMmMmMmMmmO', 'OMmMmMmMmMmMmMmMmMmMMO', '.OOOOOOOOOOOOOOOOOOOO.'],
+  // ---------- the ten stories of 8.2 (staging/acts-stories.js) ----------
+  // Gabi's copper pot from home, three cups turned over on the table, and one
+  // left half full on the window sill
+  mokka: ['.OOOOO...', '.OmmmO...', '..OmOOOOO', '.OmmmO...', 'OmYmmMO..', 'OmmmmMO..', '.OOOOO...'],
+  cupsdown: ['.OO..OO..OO.', 'OWWOOWWOOWWO', 'OOOOOOOOOOOO'],
+  mokkacup: ['OOOOO', 'OWNWO', '.OWO.', '.OOO.'],
+  // a carrier pigeon with a ring on its foot
+  pigeon: ['..OOO....', '.OgggO...', 'YOkggO...', '.OgVgOOO.', '.OgwwwwgO', '..OwwwwgO', '...OOOOO.', '...R.O...'],
+  // a crate of slats, hip high, something white inside; and what is in it
+  slatcrate: ['OOOOOOOOOOOOOOOOOOOO', 'OmmmmmmmmmmmmmmmmmmO', 'OMMMMMMMMMMMMMMMMMMO', 'OOOOOOOOOOOOOOOOOOOO', 'OmOWWWWOmmOWWWWWOmmO', 'OmOWWWWOmmOWWWWWOmmO', 'OMOOOOOOMMOOOOOOOMMO', 'OmmmmmmmmmmmmmmmmmmO', 'OOOOOOOOOOOOOOOOOOOO', 'OmOWWWWOmmOWWwWWOmmO',
+    'OmOWWWWOmmOWwwWWOmmO', 'OMOOOOOOMMOOOOOOOMMO', 'OmmmmmmmmmmmmmmmmmmO', 'OMMMMMMMMMMMMMMMMMMO', 'OOOOOOOOOOOOOOOOOOOO'],
+  bust: ['...OOOOOO...', '..OWWWWWWO..', '..OWkWWkWO..', '..OWWWwWWO..', '..OWWwwWWO..', '...OWWWWO...', '.OOOWWWWOOO.', 'OWWWWwwWWWWO', 'OWWWWwwWWWWO', 'OWWWWWwWWWWO', 'OOOOOOOOOOOO', '.OwwwwwwwwO.', '.OOOOOOOOOO.'],
+  // the computing department's time capsule: a biscuit tin, soldered shut
+  biscuittin: ['.OOOOOOOOOO.', 'OwwwwwwwwwwO', 'OOOOOOOOOOOO', 'ObbYbbbbYbbO', 'ObYYYbbYYYbO', 'ObbYbbbbYbbO', 'OOOOOOOOOOOO'],
+  // a mug in holo pink with a face on it
+  pinkmug: ['OOOOOO..', 'OPPPPOOO', 'OPSSPO.O', 'OPkkPOOO', 'OPPPPO..', '.OOOO...'],
+  // the boss's box for ideas, of acrylic glass, full of slips
+  ideabox: ['OOOOOOOOOOO', 'OCCCCCCCCCO', 'OCkkkkkkkCO', 'OCCCCCCCCCO', 'OCWCCWWCCCO', 'OCWWCWCWWCO', 'OCWWWWWWWCO', 'OCWwWWwWWCO', 'OCWWWWWWWCO', 'OOOOOOOOOOO'],
+  // the choir's: a music stand; and what the room needs since they breathe in it
+  musicstand: ['OOOOOOOOO', 'OWWWWWWWO', 'OWkkWkkWO', 'OWWWWWWWO', 'OWkWkkkWO', 'OWWWWWWWO', 'OOOOOOOOO', '....O....', '....O....', '....O....', '....O....', '....O....', '....O....', '....O....', '...OOO...', '..O.O.O..', '.O..O..O.'],
+  dehumid: ['OOOOOOOOOO', 'OwwwwwwwwO', 'OwkkkkkkwO', 'OwwwwwwwwO', 'OwkkkkkkwO', 'OwwwwwwwwO', 'OwkkkkkkwO', 'OwwwwwwwwO', 'OwwwwwLwwO', 'OwwwwwwwwO', 'OOOOOOOOOO', '.O......O.'],
+  // knitted in dark green, with a cable pattern
+  knit: ['OOOOOOOOOOOOOO', 'OnGnnGnnGnnGnO', 'OnnGnnGnnGnnGO', 'OnGnnGnnGnnGnO', 'OnnGnnGnnGnnGO', 'OOOOOOOOOOOOOO'],
+  // a white flag on every cable of a rack, and the printer they came out of
+  flagrow: ['d..d..d..d..d..d..d..d.', 'WW.WW.WW.WW.WW.WW.WW.WW', 'WW.WW.WW.WW.WW.WW.WW.WW'],
+  labeller: ['.OOOOOOOO.', 'OddddddddO', 'OdkkkkWWWO', 'OddddddWWO', 'OOOOOOOOOO'],
+  // a clipboard left lying on the copier, its writing up
+  clipflat: ['...OgO....', 'OOOOOOOOOO', 'OMWWWWWWMO', 'OOOOOOOOOO'],
+  // Chantal's message, enlarged, and a ticket on two legs drawn under it
+  ticketman: ['OOOOOOOOOOO', 'OWWWWWWWWWO', 'OWkkkkkkkWO', 'OWWWWWWWWWO', 'OWWOOOOOWWO', 'OWWOYYYOWWO', 'OWWOOOOOWWO', 'OWWWOWOWWWO', 'OWWWOWOWWWO', 'OWWWWWWWWWO', 'OOOOOOOOOOO'],
 };
 /** How wide and how tall a picture is. */
 export const picSize = p => [Math.max(...PICS[p].map(r => r.length)), PICS[p].length];

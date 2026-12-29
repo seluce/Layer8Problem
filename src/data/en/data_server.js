@@ -6366,4 +6366,279 @@ export const server = [
         }
     ]
 },
+    // story of 8.2 "satz" (no best answer, lint-data 12g)
+    {
+        id: "srv_satz_2a",
+        title: "Not for Miller",
+        reqStory: "path_satz_eigen",
+        due: true,
+        text: "In front of rack 2 stands a wooden crate, waist-high, that was not there on your last visit. A drag mark leads from the basement stairs to your feet. On top is a note in Egon's block capitals: 'NOT FOR MILLER.' Through the slats you can see something white. It has a nose.",
+        opts: [
+            {
+                t: "Use it as a step to reach the top rack unit",
+                m: 10, l: -5, a: 0, b: 0,
+                r: "With the crate under your feet you finally reach the top shelf, which nobody has been able to reach since the ladder moved out. You push home the patch cable that has been wobbling up there for months. Beneath you something crunches once, softly and for good. Two shoe prints stay on the lid, right under the word 'FRAGILE'.",
+                d: ["Two shoe prints", "Stood on a crate that, according to Egon's note, is not for me, and finally pushed home the patch cable at the very top. What is in it, I do not know. It crunched once beneath me. My soles are on the lid now."]
+            },
+            {
+                t: "Prise the crate open",
+                loot: "bubble_wrap",
+                m: 10, l: 5, a: -15, b: 10,
+                r: "Two slats give way. Under three layers of bubble wrap stands Dr Wichtig in marble, life-size down to the chest, his gaze on the future and a price tag on the plinth. You keep the bubble wrap. The slats you nail back on with the handle of the screwdriver; one sits crooked. Through the gap he is looking at you now, wherever you stand.",
+                d: ["The boss in marble", "In the server room stood a crate with Egon's note 'Not for Miller'. I prised it open. Inside is a bust of Dr Wichtig, white, with a price tag. I nailed one slat back on crooked. Through the gap you can see an eye."]
+            },
+            {
+                t: "Carry the crate up to Dr Wichtig",
+                rep: { "Dr. Wichtig": 5 },
+                m: 30, l: -10, a: 10, b: -5,
+                r: "The lift will only take the crate on its end. Dr Wichtig opens the door himself, looks first at the crate, then at you, then down the corridor. 'That was to stay downstairs. Until the unveiling.' He thinks. 'You have not looked inside,' he establishes. You carry it back down, and he holds the door for you.",
+                d: ["Up and back down", "Carried the crate from the server room up to Dr Wichtig, because it said 'Not for Miller' on it. It was meant to stay downstairs until the unveiling. I carried it back down. He held the door for me and asked whether it was heavy."]
+            }
+        ]
+    },
+    // end of story "satz"
+    // story of 8.2 "schatten" (no best answer, lint-data 12g)
+    {
+        id: "srv_schatten_2a",
+        title: "Two Hundred and Eleven Little Flags",
+        reqStory: "path_schatten_lehrling",
+        due: true,
+        text: "In the server room a little white flag hangs from every cable. Block capitals, both sides, with port and far end. Millar has been here. You check three of them, then ten. They are all correct. On the cable you have called 'the grey one' for years it says where it leads. You never knew. On rack 1 lies a label printer, still warm, and beside it a note: 'You are welcome. M.'",
+        opts: [
+            {
+                t: "Leave the flags where they are",
+                m: 5, l: 10, a: -10, b: 10,
+                r: "You work in a server room in which things can be found. It is restful and a little humiliating. Later Millar's interim report goes to the management, one line of it copied to you: 'Infrastructure now fully documented. Handover to third parties possible at any time.'",
+                d: ["Handover possible at any time", "Millar has labelled every cable in the server room, and every flag is correct. I left them where they are. The grey one leads to the printer in Sales; I know that now. His report says a handover to third parties is possible at any time."]
+            },
+            {
+                t: "Snip all the flags off again",
+                m: 20, l: -10, a: 0, b: 0,
+                r: "Two hundred and eleven little flags. You snip each one off and collect them in a bucket. Afterwards the room looks like yours again. At the next cable you go looking for, you stand in front of rack 3 for a long time. Then you take a single flag out of the bucket, look round and hang it back.",
+                d: ["A bucketful", "Millar labelled every cable in the server room. I snipped all the flags off again, two hundred and eleven, into a bucket. Then I went looking for the cable to the printer and could not find it. One single flag is hanging there again. I looked round as I did it."]
+            },
+            {
+                t: "Swap two of the flags",
+                rep: { "Markus": -5 },
+                m: 5, l: 5, a: -5, b: -10,
+                r: "Port 14 and port 41, it takes no more than that. When Millar shows the boss round the room and pulls a cable to prove his point, the printer in Sales goes off. You can hear Markus all the way down in the basement. Dr Wichtig looks first at Millar, then at you. You shrug, as only a man can who has all of this in his head.",
+                d: ["Port 14 and port 41", "Millar labelled the whole server room, correctly. I swapped two flags. At the demonstration for the boss he pulled a cable, and Markus's printer went off. I shrugged. Which two they were, I am no longer quite sure myself."]
+            }
+        ]
+    },
+    // end of story "schatten"
+    // story of 8.2 "kapsel" (no best answer, lint-data 12g)
+    {
+        id: "srv_kapsel_1",
+        title: "The Time Capsule",
+        text: "Behind the blanking plate at the very bottom of rack 3 sits a biscuit tin. The lid is soldered shut all round. On it, in marker pen: 'Time capsule of the Computing Department. Not to be opened until the paperless office has arrived.' Underneath are four signatures. One of them is Egon's, with the hook on the g that he still makes today. Out in the corridor the printer is drawing in paper. It does not sound as if the time had come.",
+        opts: [
+            {
+                t: "Tuck a note of your own under the band and push it back",
+                next: "path_kapsel_dazu",
+                m: 5, l: -5, a: -5, b: 0,
+                r: "Opening it is out of the question; the condition has not been met. On the back of a delivery note you write: 'As of today: it has not arrived. The printer lives. M.' You tuck the note under the rubber band and push the tin back behind the plate. You tighten the four screws harder than they were.",
+                d: ["As of today", "In the rack sits a time capsule of the Computing Department, to be opened when the paperless office has arrived. I left it shut and tucked a note in with it: it has not arrived, the printer lives. Then I screwed the plate back on, tighter than before."]
+            },
+            {
+                t: "Prise the tin open",
+                next: "path_kapsel_offen",
+                m: 10, l: 5, a: -10, b: 0,
+                r: "The solder gives like old chewing gum. On top lies a photograph: four people in tank tops in front of a beige cabinet, one of them Egon with hair. Under it a floppy disk, a five-mark coin 'for the first coffee in the paperless office' and four sealed envelopes. One of them says: 'To me. Not to you lot. E.'",
+                d: ["Egon with hair", "Behind a plate in the rack sat a soldered biscuit tin, the time capsule of the Computing Department. I prised it open. A photograph, a floppy disk, a five-mark coin and four envelopes. In the photograph Egon has hair. One of the envelopes he addressed to himself."]
+            },
+            {
+                t: "Take it unopened to Dr Wichtig",
+                next: "path_kapsel_chef",
+                m: 10, l: 0, a: 5, b: -5,
+                r: "Dr Wichtig holds the tin to his ear and shakes it. 'Miller, this is corporate culture you can touch.' He wants to open it ceremonially, in the foyer, before the staff and a photographer from the local paper. 'You will stand beside me. In case there is something technical in it.' He is already practising the face one lifts a lid with.",
+                d: ["Culture you can touch", "In the rack lay a soldered biscuit tin, the time capsule of the Computing Department. I took it unopened to the boss. He wants to open it in the foyer, ceremonially, with a photographer. I am to stand beside him in case there is something technical in it. He did not hand the tin back."]
+            }
+        ]
+    },
+    {
+        id: "srv_kapsel_2c",
+        char: "Egon",
+        title: "The Second Tin",
+        reqStory: "path_kapsel_dazu",
+        due: true,
+        text: "The plate in rack 3 sits crooked. Somebody has been at the tin. Your note is still tucked under the rubber band, but beneath it there is now something in pencil, in a hand with a hook on the g: 'We know. Hence the tin.' Behind you Egon clears his throat. He is holding a second biscuit tin in his arm, a bigger one, and a soldering iron that is already warm. 'For the ones after us,' he says. 'What are you putting in?'",
+        opts: [
+            {
+                t: "'A note. You write it.'",
+                rep: { "Egon": 5 },
+                m: 10, l: 0, a: -10, b: 0,
+                r: "Egon writes for a long time, his tongue in the corner of his mouth, covering the sheet with his forearm. When he has finished, you may sign it but not read it. Your signature now stands under a text you do not know, in a tin nobody will open. Egon solders. 'Nothing bad in it,' he says. 'Only the truth.'",
+                d: ["Only the truth", "Egon wants to put a second time capsule in the rack. He wrote the note for it himself and covered it with his arm. I was allowed to sign but not to read. There is nothing bad in it, he says, only the truth. Then he soldered it shut."]
+            },
+            {
+                t: "'Nothing. One is enough.'",
+                rep: { "Egon": -2 },
+                m: 10, l: -10, a: 0, b: 0,
+                r: "Egon looks at the tin, then at you. 'One is enough,' he repeats. He pulls the plug of the soldering iron and winds up the lead, very neatly. Into the free slot you fit the switch that has been lying on the floor for weeks. On his way out Egon puts the empty tin on your desk. There are still two biscuits in it.",
+                d: ["Two biscuits", "Egon wanted to put a second time capsule in the rack. One is enough, I said, and into the free slot I fitted the switch that had been lying on the floor for weeks. Egon packed up the soldering iron and left me the empty tin. There were still two biscuits in it."]
+            },
+            {
+                t: "Put in the stick with the emergency documentation",
+                rem: "usb_stick",
+                rep: { "Egon": 10 },
+                m: 5, l: -5, a: -5, b: 0,
+                r: "'Everything is on there,' you say. 'How the place really runs.' Egon weighs the stick in his hand like a screw with the wrong thread. 'And what are they going to read that on?' You have no answer. He puts it in all the same, wrapped in a cloth handkerchief, and solders the lid. On it he writes: 'Not to be opened until the printer works.'",
+                d: ["Until the printer works", "Egon stood in the server room with a second biscuit tin, for the ones after us. I put in the stick with the emergency documentation. What they are supposed to read it on, he wanted to know. He wrapped it in a handkerchief and soldered the tin shut. There is a new condition on the lid."]
+            }
+        ]
+    },
+    // end of story "kapsel"
+    // story of 8.2 "chor" (no best answer, lint-data 12g)
+    {
+        id: "srv_chor_1",
+        title: "The Rehearsal",
+        text: "In the server room nine people stand in a semicircle, with folders. Accounts, Sales, two from Purchasing. Ms Sonntag strikes a tuning fork against the rack and holds it to her ear. 'The company choir,' she whispers, as if that settled everything. 'It is always eighteen degrees in here, and nobody hears us. We are rehearsing for the party. It is meant to be a surprise.' At the back, half hidden by rack 4, stands Egon, not looking at you.",
+        opts: [
+            {
+                t: "'You are short of a bass.'",
+                next: "path_chor_bass",
+                m: 20, l: 10, a: -10, b: 0,
+                r: "You take your place beside Egon. He shifts half a step; more agreement than that you will not get from him. Ms Sonntag raises her hand, and between the fans something arises that, with goodwill, can be called 'Die Gedanken sind frei'. The servers hum the low D along with it. It is the first time in months that anything in this room has been in tune.",
+                d: ["The low D", "The company choir rehearses in secret in the server room, on account of the eighteen degrees. I stood beside Egon as a bass. He shifted half a step. We sang 'Die Gedanken sind frei', and the servers held the low D."]
+            },
+            {
+                t: "Ask them to leave",
+                next: "path_chor_raus",
+                rep: { "Egon": -2 },
+                m: 5, l: -5, a: 5, b: -5,
+                r: "You say 'fire safety' and 'humidity' and even mean it. Nine people shut their folders. Ms Sonntag pockets the tuning fork like a confiscated knife. Egon is the last to go and switches off the light although you are still inside. Through the door you hear them humming on in the corridor, a little too high.",
+                d: ["Fire safety", "In the server room stood the company choir, rehearsing, nine people with folders. I asked them to leave, on account of fire safety and humidity. Egon was the last to go and switched off the light. I was still inside. In the corridor they hummed on."]
+            },
+            {
+                t: "'The room costs money.'",
+                next: "path_chor_miete",
+                m: 5, l: -5, a: -5, b: 0,
+                r: "Ms Sonntag nods as if she had been waiting for that. In Accounts they know about such things. You agree on payment in kind: the choir will record the new hold music for the hotline. In return they go on rehearsing, twice a week. You sign a sheet headed 'Licence to Occupy'. Egon reads it over your shoulder and says nothing about it.",
+                d: ["Licence to Occupy", "The company choir rehearses in the server room. I asked for rent, and Ms Sonntag nodded. In return they are recording the new hold music. I signed a licence to occupy that she already had with her, with my name printed on it."]
+            }
+        ]
+    },
+    {
+        id: "srv_chor_2c",
+        title: "Sixty-Eight Per Cent",
+        reqStory: "path_chor_miete",
+        due: true,
+        text: "On rack 2 a sensor is blinking that you had taken for dead. The display says 'HUMIDITY 68% - WARNING'. A drop is running down the cold rear wall. Nine people have rehearsed in here today, twice a week is the plan, and the air conditioning cannot get rid of the breath even now. On the music stand in front of rack 4 lies the score of the new hold music. It has turned out beautifully. It even has a canon in it.",
+        opts: [
+            {
+                t: "Leave the door open during rehearsals",
+                m: 2, l: 5, a: -15, b: 5,
+                r: "With the door open the humidity drops, and the canon drifts through the basement as far as the stairwell. At the next rehearsal people are sitting on the steps, listening, with coffee. Dr Wichtig joins them, stops, shuts his eyes. Then he asks you quietly since when the server room has actually been standing open and who in this building has a key.",
+                d: ["An audience on the stairs", "The choir is breathing my server room damp, 68 per cent. I now leave the door open during rehearsals. People sat on the basement stairs and listened. The boss too, with his eyes shut. Afterwards he asked who has a key."]
+            },
+            {
+                t: "Terminate the licence to occupy",
+                m: 5, l: -5, a: 5, b: -5,
+                r: "You lay the sheet on the music stand, crossed out. At the next rehearsal nine people stand in front of a locked door. They sing the canon to the end in the corridor before they go. Ms Sonntag withdraws the hold music. The hotline goes on playing the piece that has been sticking at second forty for years. The sensor is back on green.",
+                d: ["Second forty", "On account of the humidity in the server room I gave the choir notice. They stood at the door and sang the canon to the end in the corridor. I am not getting the new hold music. The old one still sticks at second forty. The sensor is green."]
+            },
+            {
+                t: "Set up a dehumidifier",
+rep: { "Egon": 5 },
+                m: 20, l: -10, a: 0, b: 0,
+                r: "Egon has one in the basement, 'from the water damage that time'. The thing is as loud as two servers and fills a bucket per rehearsal. The choir now sings against it and has improved as a result, above all in the forte. The bucket is emptied by you. That is not in the licence to occupy, but it has turned out that way.",
+                d: ["One bucket per rehearsal", "The choir makes the server room damp. Egon lent me his dehumidifier from the water damage. The thing is so loud that they have to sing against it. In the forte they are good now. After every rehearsal I carry a bucket of water to the sink."]
+            }
+        ]
+    },
+    // end of story "chor"
+    // story of 8.2 "mutter" (no best answer, lint-data 12g)
+    {
+        id: "srv_mutter_2d",
+        char: "Kevin",
+        title: "Knit Two, Purl Two",
+        reqStory: "path_mutter_kevin",
+        due: true,
+        text: "Kevin is sitting on the floor of the server room in front of rack 2, the diagnostic laptop on his knees. On the screen is an old lady in reading glasses, very close and from below. 'Now the left needle through the loop, Kevin. Do not tug.' Kevin is knitting. It is something grey made of patch cable, twenty centimetres long already. 'She is teaching me,' he whispers. 'And she wanted to know whether I can do her Wi-Fi. I gave her ours.'",
+        opts: [
+            {
+                t: "Take the laptop away from Kevin",
+                rep: { "Kevin": -5 },
+                m: 5, l: -5, a: 0, b: -5,
+                r: "'The device is needed.' Kevin says 'Bye, Mrs Wichtig' into the camera, and she waves until you shut the lid. He winds up his knitting carefully and puts it in his rucksack. After that he works without having to be asked, and does not speak to you. He has never got so much done in one day.",
+                d: ["Bye, Mrs Wichtig", "Kevin was sitting in the server room being taught to knit by the boss's mother over video, with patch cable. I took the laptop away from him. She waved until the lid was shut. Since then he has been working and not speaking to me."]
+            },
+            {
+                t: "Sit down with them",
+                m: 20, l: 5, a: -20, b: 5,
+                r: "You sit down on the floor beside Kevin. Mrs Wichtig eyes you over her glasses. 'You are the one who passed me on.' She lets you cast on all the same, knit two, purl two, with a patch cable in yellow. After twenty minutes you have eight stitches and a cramp in your thumb. Kevin has half a scarf. 'The lad can do it,' she says. She does not mean you.",
+                d: ["Eight stitches", "Kevin is learning to knit in the server room, over video, from the boss's mother. I sat down with them and was given a yellow patch cable. After twenty minutes I had eight stitches and a cramp. Kevin has half a scarf. 'The lad can do it,' she said."]
+            },
+            {
+                t: "Change the Wi-Fi password",
+                m: 15, l: -15, a: 5, b: -5,
+                r: "You change it while the two of them go on knitting. All over the building the phones drop off the network. Your phone rings fourteen times, and the fifteenth time it is Mrs Wichtig herself, from Kevin's screen, with a raised forefinger. 'Young man. Kevin gave me that in confidence.' You spell out the new one for her. She writes it down, repeats every letter and by halfway has got one wrong again.",
+                d: ["In confidence", "Kevin gave the boss's mother our Wi-Fi password while she was teaching him to knit over video. I changed it. Fourteen calls from the building, the fifteenth from her. I spelt out the new one for her. At the third letter I had to start again."]
+            }
+        ]
+    },
+    // end of story "mutter"
+    // story of 8.2 "tipp" (no best answer, lint-data 12g)
+    {
+        id: "srv_tipp_2a",
+        title: "Disk 3",
+        reqStory: "path_tipp_nie",
+        due: true,
+        text: "On rack 2 something is lit that was not lit earlier. Disk 3, yellow. The display says 'DISK 3: PREDICTIVE FAILURE'. Not broken yet, but soon. If you swap it now, the server is down for ten minutes, and ten minutes are an outage. Markus's envelope now holds over a hundred euros, and fourteen people are waiting for exactly that. If you do not swap it, it keeps running. Perhaps until the evening.",
+        opts: [
+            {
+                t: "Wait until clocking-off",
+                m: 5, l: 10, a: -10, b: 10,
+                r: "You tell nobody. You merely put a chair in front of rack 2 and watch the yellow LED like a pan that must not boil over. It holds. Markus comes by, 'just to have a look', then Chantal, then somebody from Purchasing with a coffee for you, which you do not accept. You will swap the disk tonight, when nobody is watching. Until then you breathe shallowly.",
+                d: ["A chair in front of rack 2", "I bet that the server will never go down, and then disk 3 reported an imminent failure. I did not swap it; I sat down in front of it. Markus and Chantal came to look. I am changing the disk tonight. I did not take my eyes off the LED."]
+            },
+            {
+                t: "Swap the disk at once",
+                m: 20, l: -15, a: 10, b: -5,
+                r: "Ten minutes of downtime, properly announced. There is cheering in the building; you hear it through the ceiling. The winner is Chantal, with a heart. She collects the envelope and explains that the server 'simply had the energy'. Your five euros are gone. The new disk is running. On the old one somebody has written 'Thank you!' in marker pen and left it on your desk.",
+                d: ["Thank you!", "I had bet that the server will never go down. Then disk 3 reported an imminent failure, and I swapped it. Ten minutes of downtime. There was cheering in the building; Chantal won the pot. Later the old disk lay on my desk, with 'Thank you!' written on it."]
+            },
+            {
+                t: "Cover the LED with duct tape",
+                rem: "tape",
+                m: 5, l: 10, a: -15, b: 5,
+                r: "One strip of duct tape, and the disk is healthy again, from the outside at any rate. Markus makes his inspection round and finds nothing. 'Runs like clockwork,' he says, disappointed. Behind the tape it goes on blinking yellow. You can see the glow at the edge when the light is off. You no longer switch the light off.",
+                d: ["Behind the tape", "I bet that the server will never go down, and then disk 3 lit up yellow. I covered the LED with duct tape. Markus came to check and found nothing. At the edge of the tape you can see it blinking when it is dark. The light in the server room stays on now."]
+            }
+        ]
+    },
+    // end of story "tipp"
+    // story of 8.2 "angebot" (no best answer, lint-data 12g)
+    {
+        id: "srv_angebot_2a",
+        char: "Kevin",
+        title: "Borrowed",
+        reqStory: "path_angebot_geh",
+        due: true,
+        text: "In front of rack 2 a collection is laid out on the floor, sorted by size. Three mice. A switch. The label printer. Your good side cutters, missing since the summer party. On each item is a note with a date and the word 'borrowed'. Kevin is just adding the last piece, the spare key to the server room. 'So that I leave clean,' he says. 'I have more at home. Most of it is yours.'",
+        opts: [
+            {
+                t: "Book everything into the store",
+                loot: "cable",
+                m: 10, l: 5, a: -5, b: 5,
+                r: "What nobody has missed for three years, nobody misses now. You book it all into the store as 'returns'. The stock is now correct down to the last piece, because it consists of other people's things. One LAN cable you pocket yourself; it is better than yours. Kevin watches. 'So I actually did something good, then,' he says. You do not contradict him loudly enough.",
+                d: ["Returns", "Kevin wants to go to the competition and first brought back everything he had borrowed in three years. I booked it into the store as returns. The stock is correct now, with other people's things. I kept a LAN cable. And my side cutters."]
+            },
+            {
+                t: "Take the things back in his name",
+                rep: { "Kevin": 10 },
+                m: 25, l: -10, a: 5, b: 0,
+                r: "Ms Elster's mouse. Gabi's headset. Markus's charging cable, whose disappearance he has been blaming on three colleagues since the spring. You take each item back and say the same sentence every time: 'From Kevin, with thanks.' Ms Elster checks the mouse against her inventory list. It matches. By the time you are back downstairs, Kevin has a reputation in the building that he never had. He is considered reliable.",
+                d: ["From Kevin, with thanks", "Before leaving, Kevin put back everything he had borrowed. I distributed the things around the building, in his name. Ms Elster checked her mouse against the inventory list. Markus has his charging cable back and has to apologise to three people."]
+            },
+            {
+                t: "'You have not signed yet, have you?'",
+                m: 5, l: 0, a: -10, b: 5,
+                r: "Kevin freezes, the key still in his hand. He has not signed. He has not even replied; he wanted to tidy up first. Together you look at the pile. Then he takes everything back again, piece by piece, in reverse order, your side cutters last. 'Only until I know,' he says. He keeps the key as well.",
+                d: ["In reverse order", "Kevin had put back in the server room everything he had ever borrowed, because he wants to go to the competition. I asked whether he has signed yet. He has not. He packed it all up again, my side cutters and the spare key included."]
+            }
+        ]
+    },
+    // end of story "angebot"
 ];

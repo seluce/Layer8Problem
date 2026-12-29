@@ -90,6 +90,7 @@ missing or deliberately absent.
 | `opts` | compulsory, except in chains | The options, see below. |
 | `char` | optional everywhere | Shows a character's portrait. The name **exactly** as in `data_chars.js`. |
 | `reqStory` | coffee, server room, calls, errands, encounters, lunch break, boss fights | Precondition: the event only appears once this story flag is set, and a continuation jumps the queue with the same `FOLLOWUP_CHANCE` as everywhere else. **The party does not evaluate the field** — there it is a silent dud, and `lint-data` rejects it as an unknown field at that position. The lunch break and the boss fights both used to ignore it and no longer do; see section 8 for what a gated emergency means. |
+| `due` | coffee, server room, calls, errands, lunch break — only together with `reqStory` | `true`: the follow-up is **owed**. It comes for certain on the next visit to its area once its flag is 40 game minutes old (or from an earlier day), instead of on the 30 % roll. For the follow-ups of a story without a best answer, see section 3. `lint-data` refuses it without a `reqStory`. |
 | `reqStoryAge` | coffee, server room, calls, errands, lunch break, boss fights — only together with `reqStory` | Week mode: the flag has to be at least this many **nights** old (1 = tomorrow at the earliest). Never satisfiable in day mode, see section 3. |
 | `reqWeekDayMin` | coffee, server room, calls, errands | Week mode: appears **from** this weekday onwards (2 = Tuesday … 5 = Friday), not only on it. Never satisfiable in day mode. |
 | `hours` | coffee, server room, calls, errands | `[from, until]` in minutes of the day: the event only comes while the clock stands between the two. For a text that names an hour ("nine o'clock, and nobody is at their desk"); otherwise the text names none, and `lint-data` warns. 480 to 990, at least an hour apart. |
@@ -413,6 +414,60 @@ unlock a coffee event or trigger a call — 34 stories already do this. Simply u
 An unlocked follow-up event gets priority when drawing: in 30 % of cases the
 engine chooses from the open continuations rather than from the base stock. The
 same rule applies to the lunch break.
+
+### A story without a best answer: `due` (since 8.2)
+
+Most follow-ups in the stock are a bonus: one answer of the opening sets a
+flag, the others end there, and whether the second part ever comes is a roll.
+Read twice, such a scene is a quiz with the solution known. Ten stories are
+built the other way round, two each for coffee, server room, errands, calls and
+lunch, and a new one of that kind follows five rules. `lint-data` holds all of
+them (section 12g) once the opening's id stands in its `STORIES` list:
+
+1. **Every answer of the opening is told on.** Three or four answers, each with
+   a `next` of its own, each flag asked for by exactly one scene.
+2. **The follow-up plays somewhere else**, and the place has to follow from the
+   answer: whoever sends the caller to Kevin meets Kevin at the rack, whoever
+   pins the list to the board finds something at the board. A scene that could
+   stand in any pool is in the wrong one.
+3. **The follow-up is owed.** It carries `due: true`, so it comes on the next
+   visit to its area, 40 game minutes after the answer at the earliest. With
+   the roll alone a story of four paths would mostly end after its opening.
+4. **Three answers in the follow-up**, or two where the question has two sides
+   (then the id goes into `TWO_SIDED` in the linter).
+5. **No answer is simply better.** The linter weighs every answer on six axes:
+   minutes, laziness, aggro, radar, standing with the colleagues, and the
+   backpack (a find is a gain, an item asked for is a price). An answer that
+   another one beats on all six is an error, and so is a whole path whose
+   every ending is beaten by an ending behind another answer. Which answer is
+   right then depends on how the day stands: with the radar high the one that
+   costs time, with the clock late the one that costs standing.
+
+```js
+// the opening: every answer has its own `next`
+{ id: "lunch_tipp_1", char: "Markus", title: "MITTAG: DER TIPP-TOPF", text: "…", opts: [
+    { t: "Den Topf einziehen",                next: "path_tipp_weg",   rep: { "Markus": -5 }, m: 30, l: 0,  a: 5,   b: -5, r: "…", d: ["…", "…"] },
+    { t: "Fünf Euro auf 'nie' setzen",        next: "path_tipp_nie",   m: 30, l: 5,  a: -10, b: 5,  r: "…", d: ["…", "…"] },
+    { t: "Fragen, wer auf heute gesetzt hat", next: "path_tipp_heute", m: 30, l: -5, a: 5,   b: 0,  r: "…", d: ["…", "…"] }
+] },
+// one of its three follow-ups, in another area, owed
+{ id: "srv_tipp_2a", title: "Platte 3", reqStory: "path_tipp_nie", due: true, text: "…", opts: [ /* three */ ] }
+```
+
+Three more things the linter cannot see:
+
+- **The good answer does not stand on top.** Mix the order; the linter only
+  warns when the mildest answer leads in more than a third of a story's scenes.
+- **Every ending is strong on its own.** No ending that only says "nothing
+  happens", and none that ends on a verdict about what the player did. A fine
+  ending and a nasty one are both worth playing for; a flat one is not.
+- **A story's flag is its own.** Do not reuse a flag of the stock, and do not
+  let a second scene raise it (`lint-data` 4b2 and 12g both refuse that).
+
+`due` is not a way to make an ordinary follow-up come more often: an owed scene
+takes the place of whatever the area would have drawn, and with many of them
+the day is all sequels. `npm run sim` and `npm run sim:week` carry the rule as
+a hand copy; run both before and after.
 
 **Not in the encounters.** In `data_reputation.js` multi-day chains are not
 provided for: the pool is firmly allocated elsewhere, and additional chains

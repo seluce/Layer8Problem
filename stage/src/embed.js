@@ -68,9 +68,13 @@ import { carNotThere, comingItems } from './render/coming.js';
 import { COMING, planComing } from './sim/coming.js';
 import { pokeItems, pokeLights, pokeThing, resetPokes, thingAt } from './render/pokes.js';
 import { LIVED } from './art/lived.js';
+import { HANDS } from './art/hands.js';
 import { MOODS, resetMoves } from './art/moods.js';
 import { SHEETS } from './art/sprites.js';
 import { earsOf, peopleOn } from './render/ears.js';
+import { TOPICS, resetTopics, tickTopics, topicAnswered, topicOf } from './sim/topics.js';
+import { drawTopicOver, facesIn } from './render/topics.js';
+import { atDesk } from './art/figures.js';
 import { ITEMS, endItems, itemSeed, resetItems, tickItems, tieFor, useItem } from './sim/items.js';
 import { itemItems } from './render/items.js';
 import { FILM, beginFilm, filmEdges, filmHides, filmPace, filmPicture, filmPush, filmRuns, filmStep, filmStill, resetFilm } from './film.js';
@@ -125,7 +129,7 @@ function setMonth(month) { if (month) { env.month = month; env.deco = month === 
 export const gameStage = {
   // a day begun in the middle of a scene (a restart) has not closed it: left
   // standing, looking around led back to yesterday's picture
-  startDay: landed((...a) => { DRUNK.v = 0; resetEvening(); stageItemShot = false; director.staged = false; if (!FILM.on) resetFilm(); endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); hangNotes(dt); stepFavours(); stepStorm(); stepSnow(); stepLeaves(); stepFans(); stepDesk(); stepHubert(); stepPlane(); stepTracks(); stepPrints(); stepEvening(dt); }; resetArrival(); resetShelter(); resetTracks(); resetPokes(); resetMoves(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); setMonth(a[0]?.month); beginHubert(a[0]?.career); beginPlane(); beginDuck(a[0]?.career); planComing(DAY, a[0]?.mood ?? null); layEarly(); const seed = resetEveryday(); resetItems(itemSeed(seed)); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetLasting(); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: id => eveningDaytime(id) ?? lifeDaytime(id), lifeRefuses, cupOf, guestRound, petWants: () => petWants() ?? dogHides(), routineFor: lifeRoutine, routineHeld: c => routineHeld(c) || golfsAlong(c) || eveningHolds(c.id), nextSummons, callUp, mayComeUp, skipsLunch: lifeSkipsLunch, atCounter: lifeAtCounter, noCall: (id, at) => noCall(id, at) || (at > 1000 && eveningHolds(id)), upForNothing, keptAt, lifeHolds, lifeKeeps, appointment: lifeAppointment, tripOf, outOfOrder: true }); lifeMorning(); stageWatching = null; stageGoHome(); }),
+  startDay: landed((...a) => { DRUNK.v = 0; resetTopics(); resetEvening(); stageItemShot = false; director.staged = false; if (!FILM.on) resetFilm(); endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); hangNotes(dt); stepFavours(); stepStorm(); stepSnow(); stepLeaves(); stepFans(); stepDesk(); stepHubert(); stepPlane(); stepTracks(); stepPrints(); stepEvening(dt); }; resetArrival(); resetShelter(); resetTracks(); resetPokes(); resetMoves(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); setMonth(a[0]?.month); beginHubert(a[0]?.career); beginPlane(); beginDuck(a[0]?.career); planComing(DAY, a[0]?.mood ?? null); layEarly(); const seed = resetEveryday(); resetItems(itemSeed(seed)); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetLasting(); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: id => eveningDaytime(id) ?? lifeDaytime(id), lifeRefuses, cupOf, guestRound, petWants: () => petWants() ?? dogHides(), routineFor: lifeRoutine, routineHeld: c => routineHeld(c) || golfsAlong(c) || eveningHolds(c.id), nextSummons, callUp, mayComeUp, skipsLunch: lifeSkipsLunch, atCounter: lifeAtCounter, noCall: (id, at) => noCall(id, at) || (at > 1000 && eveningHolds(id)), upForNothing, keptAt, lifeHolds, lifeKeeps, appointment: lifeAppointment, tripOf, outOfOrder: true }); lifeMorning(); stageWatching = null; stageGoHome(); }),
   event: landed((step, id, info = {}) => {
     // Egon hands over what the answer asks for first; whoever goes on sooner still gave it
     if (step === 'open' || step === 'close') finishHanding(); else if (handing(() => gameStage.event(step, id, info))) return;
@@ -136,9 +140,9 @@ export const gameStage = {
     if (step === 'open') { learn(id); MET.add(id); } else if (step === 'answer') learn(id, info.result ?? info.index);
     event(step, id, info);
     // and from here on it is played (sim/acts.js)
-    if (step === 'open') openAct(id);
+    if (step === 'open') { openAct(id); topicOf(info.about); }
     else if (step === 'node') nodeAct(info.node);
-    else if (step === 'answer' || step === 'fail') answerAct(step === 'fail' ? 'fail' : info.result ?? info.index);
+    else if (step === 'answer' || step === 'fail') { answerAct(step === 'fail' ? 'fail' : info.result ?? info.index); topicAnswered(); }
     // what goes on in the house gives way wherever the scene and its script look
     if (step !== 'close') for (const f of stageSceneFloors()) endGoingsOn(f);
   }),
@@ -167,7 +171,7 @@ function stageSceneFloors() {
 export function mountStage(canvas) {
   if (stageCanvas === canvas) return;
   Object.assign(hooks, TRACE_DRAWING);
-  WC.on = WAYS.wc = WAYS.front = ACTS.on = PROGRAMS_LIVE.on = LIVED.on = MOODS.on = SHEETS.kept = true;
+  WC.on = WAYS.wc = WAYS.front = ACTS.on = PROGRAMS_LIVE.on = LIVED.on = MOODS.on = HANDS.on = TOPICS.on = SHEETS.kept = true;
   GLOSS.on = DETAIL.gloss;
   throughTheGate();
   KNOWN.all = false;
@@ -175,7 +179,7 @@ export function mountStage(canvas) {
   Object.assign(hooks, { eveningLamp, eveningGlow, stormCut, stormDark, stormGlow, stormKey, stormLampsOut, stormLight, stormSky, mastItems,
     // a scene's text is the newer one: its clock runs
     clockLost: () => !SCENE.id && clockLost() });
-  Object.assign(hooks, { actItems, actLights, actCast, actDark, actExtras, actPlays, actReplaces, actScripted, actSeats, actThings, goingItems, trackItems, golfItems, golfCarOut, filmPicture, filmStill, comingItems, carNotThere, snowGround, snowItems, snowOpen, snowAtIT, snowCar, snowRide, snowCap, snowBlocks: f => (manShown() ? snowBlocks(f) : []), leafGround, leafItems, leafHair, leafStands, catInLeaves, fanItems, deskItems, deskOwn, findItems: (f, t) => [...findItems(f, t), ...coldItems(f, t), ...flyItems(f, t)], coldFace, findBlocks, hubert, planeOnCar, kept: what => stageKeeper?.(what), favourItems, lasting, bossOut, chairTaken, pokeItems, pokeLights, itemItems, itemCam: stageItemCam, itemSound: name => stageSounder?.(name), drunkX: staggerX, drunkChar: hiccup, drunkPicture: (ox, o, t) => stageCalm?.matches || swayPicture(ox, o, t), sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain(), sceneHome: () => director.on && director.at && { floor: SCENE.floor ?? 'og2', x: director.at[0], z: director.at[2] } });
+  Object.assign(hooks, { atDesk, topicOver: drawTopicOver, actItems, actLights, actCast, actDark, actExtras, actPlays, actReplaces, actScripted, actSeats, actThings, goingItems, trackItems, golfItems, golfCarOut, filmPicture, filmStill, comingItems, carNotThere, snowGround, snowItems, snowOpen, snowAtIT, snowCar, snowRide, snowCap, snowBlocks: f => (manShown() ? snowBlocks(f) : []), leafGround, leafItems, leafHair, leafStands, catInLeaves, fanItems, deskItems, deskOwn, findItems: (f, t) => [...findItems(f, t), ...coldItems(f, t), ...flyItems(f, t)], coldFace, findBlocks, hubert, planeOnCar, kept: what => stageKeeper?.(what), favourItems, lasting, bossOut, chairTaken, pokeItems, pokeLights, itemItems, itemCam: stageItemCam, itemSound: name => stageSounder?.(name), drunkX: staggerX, drunkChar: hiccup, drunkPicture: (ox, o, t) => stageCalm?.matches || swayPicture(ox, o, t), sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain(), sceneHome: () => director.on && director.at && { floor: SCENE.floor ?? 'og2', x: director.at[0], z: director.at[2] } });
   frame.on = true;
   attach(canvas);
   stageCanvas = canvas;
@@ -238,6 +242,7 @@ function stageFrameOf(now) {
   stageLeaves(dt);
   stageDesk(own);
   stageFinds(own);
+  stageTopics(own);
   tickItems(dt, stageItemFree());
   if (stageWatching) stageObserve();
   keepValues();
@@ -309,6 +314,12 @@ function stageFinds(dt) {
   tickPlane(dt, scene);
   tickCold(dt, { scene, on: peopleOn });
   tickFly(dt, { scene, act: whereTheyAre });
+}
+/** Who shows what the talk is about (sim/topics.js), of those in the picture. */
+function stageTopics(dt) {
+  const v = view(), floors = new Set(v.set ? [v.set] : floorsIn(v));
+  if (SCENE.line) floors.add(SCENE.line.floor);
+  tickTopics(dt, [...floors].flatMap(f => facesIn(f, v)), fade.v > 0.3 || !!stageLeap || stageComing !== null || stageFront !== null);
 }
 const stormOver = () => { endFlash(); endShelter(); };
 

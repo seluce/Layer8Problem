@@ -1111,4 +1111,69 @@ export const lunch = [
 			  d: ["Through the glass wall", "Took my tray back to my desk, past the board and past Kevin and Chantal. You can see both tables from here. The mashed potato still had the shape of the ladle."] }
 		]
 	},
+    // story of 8.2 "tipp" (no best answer, lint-data 12g)
+    {
+        id: "lunch_tipp_1",
+        char: "Markus",
+        title: "LUNCH: THE SWEEPSTAKE",
+        text: "In the canteen an envelope is going from table to table. Markus keeps the list. 'Miller! Just the man.' He turns the sheet towards you. The question is at the top, underlined: 'When will the server next go down?' Under it are fourteen names and fourteen guesses. Most are betting on this week. Chantal has written 'today', with a heart. In the envelope there are eighty-five euros.",
+        opts: [
+            {
+                t: "Confiscate the pot",
+                next: "path_tipp_weg",
+                rep: { "Markus": -5 },
+                m: 30, l: 0, a: 5, b: -5,
+                r: "'Gambling on company infrastructure,' you say, and take charge of the envelope. The table goes quiet. Markus raises both hands. 'Miller, this is team building!' You pocket the envelope, and the list too. Fourteen people watch you go as you take your tray back. Eighty-five euros weigh more in a breast pocket than one would think.",
+                d: ["Team building", "In the canteen a bet was running on when my server will next go down. Eighty-five euros, fourteen guesses, Markus keeping the list. I confiscated the envelope. Fourteen people watched me go. It is in my breast pocket and heavier than expected."]
+            },
+            {
+                t: "Put five euros on 'never'",
+                next: "path_tipp_nie",
+                m: 30, l: 5, a: -10, b: 5,
+                r: "'Never?' Markus laughs so loudly that the next table turns round. 'The man believes in himself!' He enters you, in block capitals, and holds up the list. Fourteen people now know that you have bet against them and that they only win if something goes wrong on your side. The schnitzel is good. You eat it with your back to the wall.",
+                d: ["On 'never'", "In the canteen they are betting on when my server will next go down. I put five euros on 'never'. Markus held up the list. Fourteen people now only win if something goes wrong on my side. I ate the schnitzel with my back to the wall."]
+            },
+            {
+                t: "Ask who bet on today",
+                next: "path_tipp_heute",
+                m: 30, l: -5, a: 5, b: 0,
+                r: "Markus taps the list. 'Only one. Chantal.' You look across to the Marketing table. Chantal waves, too cheerfully. It occurs to you that earlier she asked where exactly the server room is and whether one can 'just walk in'. You took it for interest. You leave the schnitzel where it is and count through the keys in your head.",
+                d: ["With a heart", "In the canteen they are betting on the next server outage. Only Chantal bet on today, with a heart. Earlier she asked me whether one can just walk into the server room. I left the schnitzel and counted the keys. None is missing. I think."]
+            }
+        ]
+    },
+    // end of story "tipp"
+    // story of 8.2 "angebot" (no best answer, lint-data 12g)
+    {
+        id: "lunch_angebot_1",
+        char: "Kevin",
+        title: "LUNCH: KEVIN'S OFFER",
+        text: "Kevin sits down opposite you and pushes his tray so far forward that it touches yours. He has taken nothing but pudding. 'I have to tell you something. But not here.' He tells you here. 'The people at NetzWerk Nord have written to me. They want me. As a junior. With a work phone.' He shows you the email under the table, the way notes used to be shown. It is genuine. 'Should I?'",
+        opts: [
+            {
+                t: "'What do they pay?'",
+                next: "path_angebot_zahl",
+                m: 30, l: -5, a: 5, b: 0,
+                r: "Kevin names the figure. You put your fork down. It is not much money, but it is a starting salary, and it lies closer to yours than is good for either of you. 'Is that a lot?' Kevin asks. 'It is all right,' you say, and drink some water. He wants to know why you are looking like that. You say it is the fish. There is no fish today.",
+                d: ["It is the fish", "Kevin has an offer from NetzWerk Nord, as a junior, with a work phone. I asked what they pay. The figure lies closer to my salary than I care for. He wanted to know why I was looking like that. I blamed the fish. It was pasta."]
+            },
+            {
+                t: "'Take it.'",
+                next: "path_angebot_geh",
+                rep: { "Kevin": 5 },
+                m: 30, l: 5, a: -10, b: 0,
+                r: "Kevin looks at you as if you had given him something and taken something away in the same breath. 'Really?' 'With a work phone,' you say. He nods slowly. Then he eats the pudding, for the first time with a straight back, and asks how one actually resigns and whether a voice message will do. You explain to him what an envelope is.",
+                d: ["By voice message", "Kevin has an offer from the competition and wanted to know whether he should take it. I said yes. He ate his pudding with a straight back and asked whether one can resign by voice message. I explained an envelope to him."]
+            },
+            {
+                t: "'Stay.'",
+                next: "path_angebot_bleib",
+                rep: { "Kevin": 5 },
+                m: 30, l: 0, a: 0, b: 0,
+                r: "It slips out, faster than you thought. Kevin beams. 'Really? You need me?' At the next table Gabi turns round. She has heard the word 'need', and she needs no more than that. Before the pudding is finished, the building knows that IT is fighting for its apprentice. Kevin eats more slowly than usual. He is taking his time over it.",
+                d: ["You need me", "Kevin has an offer from the competition. 'Stay,' I said, before I had thought. Gabi was sitting at the next table and heard it. Now the building knows that IT is fighting for its apprentice. Kevin took a quarter of an hour over the pudding."]
+            }
+        ]
+    },
+    // end of story "angebot"
 ];

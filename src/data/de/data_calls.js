@@ -4823,4 +4823,359 @@ export const calls = [
 			}
 		]
 	},
+    // story of 8.2 "satz" (no best answer, lint-data 12g)
+    {
+        id: "call_satz_2b",
+        char: "Dr. Wichtig",
+        title: "Etwas, das er nie benutzt hat",
+        reqStory: "path_satz_chef",
+        due: true,
+        text: "'Müller. Mein Laptop ist weg.' Dr. Wichtig klingt, als hätte man ihm das Haus ausgeräumt. 'Der neue. Der dünne.' Du rufst die Gerätedaten auf. Ausgegeben vor einem halben Jahr, seitdem nie eingeschaltet, laut Inventar noch in der Schutzfolie. 'Den hat jemand genommen', sagt er. 'Ich spüre das.'",
+        opts: [
+            {
+                t: "'Gabi hat das in Ihrer Tasse gesehen.'",
+                rep: { "Gabi": 5 },
+                m: 5, l: 5, a: -10, b: 10,
+                r: "Stille in der Leitung. 'Im Satz', sagt Dr. Wichtig. 'In meinem Satz.' Du hörst, wie er sich setzt. Kurz darauf ordnet er an, dass Frau Gabi künftig vor jeder Vorstandssitzung mit dem Kännchen bei ihm erscheint. Der Laptop bleibt verschwunden. Er hat jetzt Wichtigeres.",
+                d: ["Mit dem Kännchen zum Vorstand", "Dr. Wichtig suchte seinen Laptop. Ich habe ihm gesagt, dass Gabi es in seiner Tasse gesehen hat. Den Laptop hat er darüber vergessen. Gabi liest jetzt vor jeder Vorstandssitzung. Sie hat sich dafür eine zweite Bluse ins Büro gehängt."]
+            },
+            {
+                t: "Das Gerät orten",
+rep: { "Dr. Wichtig": 5 },
+                m: 15, l: -5, a: 5, b: -10,
+                r: "Am Netz war das Gerät nie, aber das Ortungsetikett am Karton sendet. Es sendet aus der Kantine. Du findest den Laptop unter dem kurzen Bein von Tisch 4, in der Folie, mit einem Bierdeckel obendrauf. Der Tisch hat seit einem halben Jahr nicht mehr gewackelt. Du tauschst den Laptop gegen drei Bierdeckel.",
+                d: ["Unter Tisch 4", "Dr. Wichtig hat seinen neuen Laptop vermisst, den er nie ausgepackt hat. Die Ortung zeigte in die Kantine. Er lag unter dem kurzen Bein von Tisch 4, noch in der Folie. Ich habe drei Bierdeckel daruntergelegt. Jetzt wackelt der Tisch wieder ein bisschen."]
+            },
+            {
+                t: "Einfach einen neuen bestellen",
+                rep: { "Frau Elster": -5 },
+                m: 5, l: 10, a: 0, b: -5,
+                r: "Ein Formular, zwei Klicks, und Dr. Wichtig ist getröstet. Frau Elster bekommt die Bestellung zur Freigabe und ruft nicht einmal an. Sie schickt die Inventarliste. Das alte Gerät ist gelb markiert, dahinter steht ein Fragezeichen in Schriftgröße 28. Das neue kommt nächste Woche, in Folie.",
+                d: ["Fragezeichen in Größe 28", "Statt den verschwundenen Laptop des Chefs zu suchen, habe ich einen neuen bestellt. Frau Elster hat mir die Inventarliste geschickt, das alte Gerät gelb markiert, dahinter ein sehr großes Fragezeichen. Ich habe die Datei geschlossen, ohne zu speichern."]
+            }
+        ]
+    },
+    // end of story "satz"
+    // story of 8.2 "schatten" (no best answer, lint-data 12g)
+    {
+        id: "call_schatten_2b",
+        char: "Gabi",
+        title: "Dein Bruder",
+        reqStory: "path_schatten_luft",
+        due: true,
+        text: "'Müller, dein Bruder ist ja ein Schatz.' Gabi klingt, als hätte sie Kuchen bekommen. 'Der stand vorhin bei mir, hat einmal auf die Maus geklopft, und sie geht wieder. Dann war er bei Markus. Vier Minuten. Markus hat sich bedankt. Markus!' Im Ticketsystem sind sechs Vorgänge geschlossen, die du nie gesehen hast. Bearbeiter: Möller (extern). Bei jedem steht dieselbe Lösung: 'War nur lose.'",
+        opts: [
+            {
+                t: "Ihm die Tickets lassen",
+                m: 2, l: 15, a: -15, b: 10,
+                r: "'Grüß ihn von mir', sagst du und legst die Füße auf den Rollcontainer. Im Lauf des Tages schließt Möller elf weitere Vorgänge. Am Telefon fragen sie jetzt nach dem anderen Müller, dem schnellen. Einer will wissen, ob man ihn auch für zu Hause buchen kann. Du gibst die Durchwahl weiter. Es ist deine.",
+                d: ["Der andere Müller", "Der Externe löst meine Tickets, und Gabi hält ihn für meinen Bruder. Ich habe ihn gelassen und die Füße hochgelegt. Am Telefon fragen sie jetzt nach dem anderen Müller, dem schnellen. Ich habe jedes Mal gesagt, er sei gerade im Gespräch."]
+            },
+            {
+                t: "'Er ist nicht mein Bruder.'",
+                m: 10, l: -10, a: 10, b: -5,
+                r: "'Nicht?' Gabi denkt nach. 'Er hat aber dein Passwort gewusst.' Du hast es Möller nie gegeben. Dann fällt dir der gelbe Zettel unter deiner Tastatur ein, und wie gründlich einer mitläuft, wenn man so tut, als wäre er nicht da. Du änderst das Passwort. Danach den Zettel.",
+                d: ["Der gelbe Zettel", "Gabi hielt den Externen für meinen Bruder, weil er mein Passwort kannte. Ich hatte ihn ignoriert, er mich nicht. Der Zettel unter meiner Tastatur ist jetzt ein neuer. Das alte Passwort habe ich durchgestrichen, sehr oft, bis das Papier durch war."]
+            },
+            {
+                t: "Das Kabel bei Markus selbst noch einmal prüfen",
+                rem: "cable",
+                rep: { "Markus": 10 },
+                m: 15, l: -5, a: 0, b: 0,
+                r: "Markus' Drucker läuft. Auf dem Gehäuse klebt ein Fähnchen: 'Kabel war lose. M.' Du prüfst das Kabel von der anderen Seite und findest den Knick, der in drei Wochen den nächsten Ausfall gemacht hätte. Du tauschst es und klebst ein eigenes Fähnchen dazu. Markus sieht dich an, als gäbe es euch jetzt zweimal und als sei das ein Angebot.",
+                d: ["Zwei Fähnchen am Drucker", "Der Externe hatte bei Markus den Drucker repariert, 'Kabel war lose'. Ich bin hinauf, habe den Knick gefunden, den er übersehen hat, und das Kabel getauscht. Am Drucker kleben jetzt zwei Fähnchen. Meins ist das untere, aber es ist größer."]
+            }
+        ]
+    },
+    // end of story "schatten"
+    // story of 8.2 "chor" (no best answer, lint-data 12g)
+    {
+        id: "call_chor_2a",
+        char: "Markus",
+        title: "Vierstimmig, mit Hall",
+        reqStory: "path_chor_raus",
+        due: true,
+        text: "'Müller! Im Treppenhaus singt die Buchhaltung.' Markus ruft vom Handy an, und man hört es im Hintergrund, vierstimmig und mit Hall. 'Ich hab einen Kunden im Aufzug. Der hat gefragt, ob wir eine Sekte sind. Die sagen, du hast sie aus dem Keller geworfen. Also mach was. Zeit ist Geld!'",
+        opts: [
+            {
+                t: "'Sag ihm, das ist unsere Warteschleife.'",
+                rep: { "Markus": 5 },
+                m: 2, l: 5, a: -10, b: 5,
+                r: "Markus sagt es ihm. Der Kunde findet es großartig und will wissen, welche Agentur das macht. Markus nennt eine Zahl. Bis zum Erdgeschoss hat er dem Mann vier Stimmen und einen Hausmeister als 'akustisches Markenerlebnis' verkauft, lieferbar ab dem nächsten Quartal. Wer das liefern soll, steht noch nicht fest. Er wird dich deswegen noch einmal anrufen.",
+                d: ["Akustisches Markenerlebnis", "Der Chor, den ich aus dem Serverraum geworfen habe, singt im Treppenhaus. Markus hatte einen Kunden im Aufzug. Ich habe gesagt, er solle es als Warteschleife ausgeben. Er hat es dem Kunden verkauft, mit Hausmeister, lieferbar ab dem nächsten Quartal."]
+            },
+            {
+                t: "Ihnen einen Besprechungsraum buchen",
+                m: 15, l: -10, a: 5, b: -5,
+                r: "Du buchst ihnen Raum 3, wöchentlich, Betreff 'Abstimmung'. Dort gibt es Fenster, eine Glaswand und einen Vorstand, der vorbeigeht. Nach der ersten Probe weiß das ganze Haus von der Überraschung. Dr. Wichtig lässt ausrichten, er wünsche sich etwas von früher und werde dabei die Augen schließen. Egon hat sich abgemeldet. Er singt nicht hinter Glas.",
+                d: ["Betreff: Abstimmung", "Der Chor sang im Treppenhaus, seit ich ihn aus dem Serverraum geworfen habe. Ich habe ihm Raum 3 gebucht, mit Glaswand. Jetzt weiß das ganze Haus von der Überraschung. Der Chef hat schon Wünsche. Egon singt nicht mehr mit, nicht hinter Glas."]
+            },
+            {
+                t: "Die Kellertür wieder aufhalten",
+                rep: { "Egon": 5 },
+                m: 5, l: 5, a: 5, b: 0,
+                r: "Du gehst ins Treppenhaus und hältst die Tür auf, ohne etwas zu sagen. Neun Leute ziehen an dir vorbei, die Mappen an die Brust gedrückt. Frau Sonntag bleibt kurz stehen. 'Brandschutz', sagt sie. Mehr nicht. Im Serverraum sind es wieder achtzehn Grad und vier Stimmen. Egon macht hinter sich das Licht an, für dich mit.",
+                d: ["Die Tür aufgehalten", "Der Chor, den ich aus dem Serverraum geworfen hatte, sang im Treppenhaus, und Markus hatte Kundschaft. Ich habe ihnen die Kellertür wieder aufgehalten. 'Brandschutz', hat Frau Sonntag im Vorbeigehen gesagt. Egon hat das Licht angemacht."]
+            }
+        ]
+    },
+    // end of story "chor"
+    // story of 8.2 "ideen" (no best answer, lint-data 12g)
+    {
+        id: "call_ideen_2a",
+        char: "Dr. Wichtig",
+        title: "Nummer dreißig",
+        reqStory: "path_ideen_alles",
+        due: true,
+        text: "'Müller. Ich habe Ihre Liste gelesen. Alle einundvierzig.' Dr. Wichtig atmet hörbar. 'Nummer siebzehn. Der Luftballon. Und Nummer dreißig: Der Chef soll weniger Ideen haben. Ich will wissen, wer das war. Sie hatten die Zettel in der Hand. Sie kennen die Schriften.' Du kennst sie. Der Luftballon ist von Markus. Nummer dreißig ist in Druckbuchstaben, aber dieses E macht im Haus nur eine.",
+        opts: [
+            {
+                t: "'Nummer dreißig war ich.'",
+                rep: { "Frau Elster": 10 },
+                m: 5, l: 0, a: -5, b: 15,
+                r: "Es stimmt nicht, aber es ist heraus. Am anderen Ende wird es sehr still. 'Sie', sagt Dr. Wichtig. Dann, nach einer Weile: 'Das hat Mut gebraucht.' Er will darüber reden, in Ruhe, bei einem Mittagessen, das er bezahlt. Frau Elster stellt dir später wortlos einen Joghurt auf den Tisch. Der Löffel liegt schon dabei.",
+                d: ["Ein Joghurt mit Löffel", "Der Chef wollte wissen, wer geschrieben hat, er solle weniger Ideen haben. Ich habe gesagt, das war ich. Es war Frau Elster, ich kenne ihr E. Er will mit mir essen gehen. Sie hat mir einen Joghurt hingestellt und den Löffel gerade daneben gelegt."]
+            },
+            {
+                t: "'Der Kasten ist anonym. Sonst wirft keiner mehr etwas ein.'",
+                rep: { "Markus": 5 },
+                m: 5, l: 0, a: 0, b: 5,
+                r: "Man hört ihn denken. 'Das ist richtig', sagt Dr. Wichtig schließlich, und es klingt schon, als hätte er es selbst gesagt. Morgen steht es im Intranet, unter seinem Namen. Den Luftballon lässt er von Chantal 'grafisch einordnen'. Sie kommt zu dem Ergebnis, er wirke 'leicht und nahbar'. Markus hat seitdem ein Lächeln, das er nicht erklären kann.",
+                d: ["Leicht und nahbar", "Der Chef wollte Namen zu zwei Zetteln aus dem Ideenkasten. Ich habe gesagt, der Kasten sei anonym. Das fand er richtig und hält es jetzt für seinen Satz. Den Luftballon hat Chantal begutachtet: leicht und nahbar. Markus hat mir im Flur zugenickt."]
+            },
+            {
+                t: "Markus nennen",
+                rep: { "Markus": -10 },
+                m: 2, l: 5, a: 0, b: -10,
+                r: "'Der Luftballon ist Vertrieb', sagst du. Mehr braucht es nicht. Dr. Wichtig bedankt sich mit der Wärme eines Mannes, der jetzt etwas vorhat. Bald hängt die Zeichnung gerahmt in Markus' Büro, mit einer Widmung des Chefs: 'Für Ihre Kreativität.' Markus weiß nicht, ob das eine Auszeichnung ist. Wer ihn verraten hat, weiß er dagegen genau.",
+                d: ["Für Ihre Kreativität", "Der Chef wollte wissen, wer ihn im Ideenkasten als Luftballon gezeichnet hat. Ich habe Markus genannt. Die Zeichnung hängt jetzt gerahmt in seinem Büro, mit Widmung vom Chef. Markus hat mich durch die Glaswand angesehen und den Rahmen gerade gerückt."]
+            }
+        ]
+    },
+    // end of story "ideen"
+    // story of 8.2 "gruppe" (no best answer, lint-data 12g)
+    {
+        id: "call_gruppe_2c",
+        char: "Chantal",
+        title: "Nur mal hören",
+        reqStory: "path_gruppe_grau",
+        due: true,
+        text: "'Hi Müller, hier ist Chantal, ich wollte nur mal hören.' Sie hat dich noch nie angerufen, um nur mal zu hören. 'Dein Handy, das zeigt bei dir alles an, oder? Also Gruppen und so. Auch wenn man was löscht?' Im Hintergrund klickt ein Kugelschreiber, sehr schnell. 'Brauchst du eigentlich einen neuen Monitor? Ich hätte da Budget.'",
+        opts: [
+            {
+                t: "'Ich habe es gelesen.'",
+                rep: { "Chantal": 10 },
+                m: 5, l: 0, a: 0, b: 0,
+                r: "Stille. Dann, sehr klein: 'Okay.' Sie sagt nicht, dass es ein Versehen war. Sie sagt, dass es gemein war, und dass ihr das Hemd nur aufgefallen ist, weil sie auf Hemden achtet. Später liegt auf deinem Stuhl ein Reisebügeleisen, originalverpackt, ohne Karte. Ob das eine Entschuldigung ist oder ein zweiter Versuch, steht nicht dabei.",
+                d: ["Ohne Karte", "Chantal rief an, um herauszufinden, ob ich ihre gelöschte Nachricht über mein Hemd gelesen habe. Ich habe Ja gesagt. Sie fand es selbst gemein. Später lag ein Reisebügeleisen auf meinem Stuhl, originalverpackt. Ich habe es in die Schublade zu den Kabeln gelegt."]
+            },
+            {
+                t: "'Was hätte ich denn lesen sollen?'",
+                m: 5, l: 0, a: -10, b: 0,
+                r: "Der Kugelschreiber hört auf zu klicken. 'Nichts', sagt Chantal. 'Gar nichts. War nur so.' Danach redet sie über das Wetter, den Monitor und wie sehr sie die IT schätzt, das wolle sie einfach einmal sagen. Du lässt sie reden. Als sie auflegt, weiß sie weniger als vorher, und das Klicken fängt wieder an.",
+                d: ["War nur so", "Chantal wollte am Telefon wissen, ob mein Handy gelöschte Nachrichten anzeigt. Ich habe gefragt, was ich denn hätte lesen sollen. Nichts, gar nichts. Dann hat sie die IT gelobt, ziemlich lange. Ich habe zugehört und dabei mein Hemd glatt gestrichen."]
+            },
+            {
+                t: "'Schreib im Newsletter etwas Nettes über die IT.'",
+                rep: { "Chantal": 5 },
+                m: 5, l: 0, a: 0, b: -5,
+                r: "'Mach ich. Sofort.' Sie klingt erleichtert, und das hätte dich warnen müssen. Der Newsletter erscheint noch am selben Tag. Die Überschrift lautet 'Der Mann hinter dem Ticket'. Darunter steht ein Interview, das du nie gegeben hast, mit Antworten, die besser sind als deine. Dr. Wichtig leitet es an alle weiter, mit 'Weiter so!'. Das Foto ist das vom Betriebsausweis. Du trägst darauf das Hemd.",
+                d: ["Der Mann hinter dem Ticket", "Chantal wollte am Telefon herausfinden, ob ich ihre gelöschte Nachricht gelesen habe, und bot mir alles Mögliche an. Ich habe mir einen netten Text im Newsletter gewünscht. Er kam mit einem Interview, das ich nie gegeben habe. Auf dem Foto trage ich das Hemd."]
+            }
+        ]
+    },
+    // end of story "gruppe"
+    // story of 8.2 "mutter" (no best answer, lint-data 12g)
+    {
+        id: "call_mutter_1",
+        title: "Die Mutter",
+        text: "'Spreche ich mit der EDV? Hier ist Wichtig. Die Mutter.' Die Stimme ist klein und duldet keinen Widerspruch. 'Mein Sohn geht nicht ans Telefon. Die Dame am Empfang sagt, er ist in einer Besprechung, und das sagt sie seit drei Tagen. Und mein Tablet zeigt nur noch den Enkel, und der steht auf dem Kopf.' Sie holt Luft. 'Sagen Sie dem Bubi, die Jacke hängt immer noch bei mir im Flur.'",
+        opts: [
+            {
+                t: "Sie zu ihm ins Meeting durchstellen",
+                next: "path_mutter_durch",
+                m: 2, l: 5, a: -15, b: 5,
+                r: "Du drückst zwei Tasten. Im Konferenzraum klingelt die Spinne auf dem Tisch, mitten in den Quartalszahlen, und sie steht auf Lautsprecher. 'Bubi? Bist du das? Du klingst erkältet.' Du bleibst eine Sekunde zu lange in der Leitung. Du hörst, wie zwölf Leute gleichzeitig aufhören zu atmen. Dann legst du auf, sehr vorsichtig, als könnte er das Klicken zuordnen.",
+                d: ["Du klingst erkältet", "Die Mutter des Chefs rief bei mir an, weil er nicht ans Telefon geht. Ich habe sie in sein Meeting durchgestellt, auf die Spinne, die auf Lautsprecher stand. 'Bubi? Bist du das?' Zwölf Leute haben es gehört. Ich habe aufgelegt, so leise ich konnte."]
+            },
+            {
+                t: "Ihr mit dem Tablet helfen",
+                next: "path_mutter_tablet",
+                m: 20, l: -5, a: 5, b: 0,
+                r: "'Oben rechts ist ein kleines Schloss mit einem Pfeil.' 'Ich sehe nur den Enkel.' Es dauert achtzehn Minuten. Ihr dreht erst das Tablet, dann den Enkel, und am Ende findet sie den Knopf ohne dich und möchte nicht, dass du es gemerkt hast. 'Sie sind ein geduldiger Mensch', sagt sie. 'Von mir hätte mein Sohn das haben können.' Dann fragt sie, wie groß der Computer im Keller eigentlich ist. Du sagst es ihr, ohne nachzudenken.",
+                d: ["Der Enkel steht auf dem Kopf", "Die Mutter des Chefs rief an, ihr Tablet zeigte den Enkel verkehrt herum. Achtzehn Minuten, dann stand er richtig. Ich sei ein geduldiger Mensch, von ihr hätte ihr Sohn das haben können. Zum Schluss wollte sie wissen, wie groß der Server ist. Ich habe ihr die Maße gegeben."]
+            },
+            {
+                t: "Sie erzählen lassen",
+                next: "path_mutter_reden",
+                m: 15, l: 5, a: -10, b: 0,
+                r: "Du stellst den Hörer auf laut und arbeitest weiter. Sie erzählt. Dass er mit acht im Keller eine Firma gegründet hat, mit Briefkopf. Dass er seine Schwester nach zwei Wochen entlassen musste, 'betriebsbedingt'. Dass er bis heute keinen Rosenkohl isst. Nach einer Viertelstunde weißt du mehr über die Geschäftsführung als der Aufsichtsrat. 'Jetzt habe ich Sie aufgehalten', sagt sie und legt nicht auf.",
+                d: ["Betriebsbedingt", "Die Mutter des Chefs hat mich angerufen, weil er nicht abnimmt. Ich habe sie erzählen lassen. Mit acht hat er im Keller eine Firma gegründet und nach zwei Wochen seine Schwester entlassen. Rosenkohl isst er bis heute nicht. Ich habe nebenbei drei Tickets geschlossen."]
+            },
+            {
+                t: "'Dafür haben wir einen Spezialisten.'",
+                next: "path_mutter_kevin",
+                rep: { "Kevin": 5 },
+                m: 2, l: 5, a: -5, b: 0,
+                r: "Du reichst den Hörer weiter. Kevin nimmt ihn mit beiden Händen. 'Kevin, Support, was kann ich für Sie tun?' Er hat den Satz geübt, man hört es. Du gehst Kaffee holen. Als du zurückkommst, telefonieren sie immer noch. Kevin hat die Schuhe ausgezogen. Er sagt 'Ja, Frau Wichtig' und 'Nein, Frau Wichtig' und einmal, sehr leise: 'Das hat meine Oma auch immer gesagt.'",
+                d: ["Ja, Frau Wichtig", "Die Mutter des Chefs rief an, wegen ihres Tablets und einer Jacke. Ich habe sie an Kevin weitergegeben, als Spezialisten. Als ich mit dem Kaffee zurückkam, telefonierten sie noch. Kevin hatte die Schuhe ausgezogen und sagte 'Ja, Frau Wichtig'."]
+            }
+        ]
+    },
+    {
+        id: "call_mutter_2c",
+        title: "Ja oder Nein",
+        reqStory: "path_mutter_reden",
+        due: true,
+        text: "'Herr Müller? Wichtig. Die Mutter. Ich habe mir Ihre Durchwahl aufgeschrieben, neben der vom Arzt.' Sie will nichts Großes. Nur ob er zu Mittag gegessen hat. Ob er die Jacke trägt. Und ob es stimmt, dass er sich jetzt 'Sie-Eh-Oh' nennen lässt. 'Sie müssen mir nichts verraten. Sagen Sie einfach Ja oder Nein.'",
+        opts: [
+            {
+                t: "'Es geht ihm gut. Er isst.'",
+                rep: { "Dr. Wichtig": 5 },
+                m: 5, l: 0, a: 0, b: -5,
+                r: "'Jeden Tag warm', sagst du. 'Und die Jacke hängt bei ihm im Büro.' Sie atmet aus. 'Dann ist es eine andere Jacke.' Darauf sagst du nichts mehr. Zum Abschied bittet sie dich, ihm auszurichten, dass sie stolz ist. Du richtest es aus, im Flur, im Vorbeigehen. Dr. Wichtig bleibt stehen. Er fragt nicht, woher du es hast. Er sagt 'Danke, Müller', und es ist das erste Mal.",
+                d: ["Eine andere Jacke", "Die Mutter des Chefs hat jetzt meine Durchwahl und wollte wissen, ob er isst. Ich habe gesagt, jeden Tag warm. Ich sollte ihm ausrichten, dass sie stolz ist. Das habe ich im Flur getan. Er ist stehen geblieben und hat sich bedankt."]
+            },
+            {
+                t: "Ehrlich berichten",
+                m: 10, l: 5, a: -10, b: 10,
+                r: "'Mittagessen: nein. Jacke: nein. Und ja, er lässt sich so nennen.' Sie schreibt mit, man hört den Bleistift. Eine Stunde später hält ein Taxi vor dem Haus. Der Fahrer gibt bei Gabi eine Warmhaltebox ab, 'für den Herrn Doktor, von der Mutter, er weiß schon'. Dr. Wichtig isst Kohlrouladen am Schreibtisch, bei geschlossener Tür. Wer berichtet hat, hat sie ihm nicht gesagt. Bisher.",
+                d: ["Kohlrouladen im Taxi", "Die Mutter des Chefs wollte wissen, ob er isst und die Jacke trägt. Ich habe ehrlich geantwortet, zweimal Nein. Eine Stunde später brachte ein Taxi eine Warmhaltebox. Er hat Kohlrouladen gegessen, bei geschlossener Tür. Man hat es bis in den Flur gerochen."]
+            },
+            {
+                t: "Sie mit Gabi verbinden",
+                rep: { "Gabi": 5 },
+                m: 2, l: 5, a: -5, b: 0,
+                r: "'Dafür gibt es bei uns eine Fachfrau.' Du stellst sie an den Empfang durch. Gabi und die Mutter des Chefs telefonieren vierzig Minuten. Danach weiß Gabi, was es mit der Jacke auf sich hat, und die Mutter weiß, wer im Haus mit wem. Gabi kommt eigens zu dir herunter. 'Rosenkohl', sagt sie nur und hält sich am Türrahmen fest.",
+                d: ["Vierzig Minuten", "Die Mutter des Chefs wollte von mir wissen, ob er isst. Ich habe sie mit Gabi verbunden. Die beiden haben vierzig Minuten telefoniert. Gabi kam danach zu mir herunter, sagte nur 'Rosenkohl' und musste sich am Türrahmen festhalten."]
+            }
+        ]
+    },
+    // end of story "mutter"
+    // story of 8.2 "fehler" (no best answer, lint-data 12g)
+    {
+        id: "call_fehler_1",
+        char: "Frau Elster",
+        title: "Verteiler: Alle",
+        text: "Frau Elster flüstert. Sie flüstert sonst nie, sie hat es nicht nötig. 'Herr Müller. Ich habe eine Datei verschickt. An den falschen Verteiler.' Papier raschelt. 'Es ist die Gehaltsliste. Alle Namen, alle Zahlen. Und der Verteiler heißt Alle.' Sie atmet einmal durch die Nase. 'Vor vier Minuten. Ich habe in diesem Haus noch keinen Fehler gemacht, den ich nicht als Erste gefunden hätte.'",
+        opts: [
+            {
+                t: "Erst selbst in die Datei sehen",
+                next: "path_fehler_blick",
+                m: 5, l: 10, a: -10, b: 5,
+                r: "'Ich muss die Datei prüfen, bevor ich etwas tue', sagst du. Das ist nicht gelogen. Du öffnest sie. Du suchst deinen Namen, dann die Namen daneben, und dann sitzt du eine Weile sehr still. Chantal. Markus. Die Spalte ganz rechts heißt 'Sonderzahlung' und ist bei genau einer Person nicht leer. Du schließt die Datei. Erst danach fängst du an zu löschen.",
+                d: ["Die Spalte ganz rechts", "Frau Elster hat die Gehaltsliste an alle geschickt und mich flüsternd angerufen. Bevor ich sie gelöscht habe, habe ich hineingesehen. Vier Minuten. Die Spalte ganz rechts heißt 'Sonderzahlung' und ist bei einer einzigen Person nicht leer."]
+            },
+            {
+                t: "Die Mail aus allen Postfächern löschen",
+                next: "path_fehler_weg",
+                rep: { "Frau Elster": 5 },
+                m: 15, l: -10, a: 5, b: 0,
+                r: "Du gehst mit dem Admin-Konto durch dreiundachtzig Postfächer und ziehst die Mail heraus, eine nach der anderen, wie Splitter. In Postfach einundsechzig steht sie nicht mehr auf 'ungelesen'. Geöffnet vor zwei Minuten, Anhang gespeichert. Du löschst sie trotzdem. Frau Elster sagst du 'erledigt', und das stimmt bei zweiundachtzig von dreiundachtzig.",
+                d: ["Zweiundachtzig von dreiundachtzig", "Frau Elster hat die Gehaltsliste an alle geschickt. Ich habe die Mail aus dreiundachtzig Postfächern gezogen, ohne hineinzusehen. In einem war sie schon geöffnet, der Anhang gespeichert. Ihr habe ich 'erledigt' gesagt. Ich weiß, wessen Postfach es war."]
+            },
+            {
+                t: "'Das müssen Sie melden.'",
+                next: "path_fehler_melden",
+                rep: { "Frau Elster": -5 },
+                m: 5, l: 5, a: 0, b: -5,
+                r: "Am anderen Ende wird es still. 'Melden', sagt Frau Elster, als hättest du ein Fremdwort benutzt. 'An wen?' 'An den Datenschutzbeauftragten.' Du hörst einen Ordner aufgehen und wieder zu. 'Gut', sagt sie dann, sehr ruhig. 'Ich melde es. Auf dem Dienstweg, mit Durchschlag.' Sie legt auf, ohne sich zu bedanken. Löschen musst du die Mail trotzdem, aber das ist jetzt eine andere Akte.",
+                d: ["Mit Durchschlag", "Frau Elster hat die Gehaltsliste an alle geschickt und wollte, dass ich sie still verschwinden lasse. Ich habe gesagt, das müsse sie melden, an den Datenschutzbeauftragten. Sie hat einen Ordner aufgeschlagen und aufgelegt, ohne Dank."]
+            }
+        ]
+    },
+    {
+        id: "call_fehler_2c",
+        char: "Frau Elster",
+        title: "Wie wir das verbuchen",
+        reqStory: "path_fehler_blick",
+        due: true,
+        text: "Frau Elster flüstert nicht mehr. 'Herr Müller. Ich habe mir das Zugriffsprotokoll geben lassen. Von Kevin, der kann das inzwischen.' Papier raschelt. 'Die Datei wurde genau einmal geöffnet, bevor sie verschwand. Vier Minuten lang. Von Ihrem Konto.' Sie macht eine Pause, in der man einen Stempel fallen hören könnte. 'Ich habe einen Fehler gemacht. Sie haben einen gemacht. Die Frage ist, wie wir das verbuchen.'",
+        opts: [
+            {
+                t: "'Wer bekommt eigentlich die Sonderzahlung?'",
+                rep: { "Frau Elster": -5 },
+                m: 5, l: 5, a: -15, b: 10,
+                r: "Die Leitung wird sehr kalt. 'Das haben Sie nicht gesehen.' 'Spalte ganz rechts.' Sie legt auf. Zehn Minuten später steht sie in deiner Tür, zum ersten Mal überhaupt, und schließt sie hinter sich. Sie nennt keinen Namen. Sie sagt nur, dass man manche Zahlen besser nicht versteht und dass sie selbst es seit Jahren so hält. Dann wischt sie mit dem Finger über deinen Monitor und sieht sich den Finger an.",
+                d: ["Zahlen, die man nicht versteht", "Frau Elster weiß, dass ich in die Gehaltsliste gesehen habe. Ich habe nach der Sonderzahlung gefragt. Zehn Minuten später stand sie in meinem Büro und hat die Tür zugemacht. Einen Namen hat sie nicht genannt. Sie hat Staub von meinem Monitor gewischt und ihn angesehen."]
+            },
+            {
+                t: "'Gegeneinander. Dann steht es null.'",
+                rep: { "Frau Elster": 10 },
+                m: 5, l: 5, a: 0, b: 0,
+                r: "Frau Elster schweigt, und du hörst, wie sie rechnet. 'Aufrechnung', sagt sie schließlich. 'Das ist zulässig.' Sie verlangt keine Zusage, und du gibst keine. Aber als du später an der Buchhaltung vorbeikommst, hebt sie den Blick von der Rechenmaschine und nickt dir zu, wie man jemandem zunickt, mit dem man etwas vergraben hat. Auf deiner nächsten Reisekostenabrechnung fehlt die übliche Rückfrage.",
+                d: ["Aufrechnung", "Frau Elster hat im Protokoll gesehen, dass ich in die Gehaltsliste geschaut habe. Ich habe vorgeschlagen, ihren Fehler gegen meinen zu rechnen. 'Aufrechnung, das ist zulässig', hat sie gesagt. Im Flur hat sie mir zugenickt, von der Rechenmaschine aus."]
+            },
+            {
+                t: "Alles zugeben und sich entschuldigen",
+                m: 10, l: -5, a: 5, b: -5,
+                r: "'Ich habe hineingesehen. Vier Minuten. Es tut mir leid.' Stille. 'Das war mehr, als ich hören wollte', sagt Frau Elster. Sie hätte lieber verhandelt, mit einem Geständnis lässt sich nichts verrechnen. Sie lässt dich eine Verschwiegenheitserklärung unterschreiben, rückwirkend, mit einem Datum, das vor ihrem Fehler liegt. Den Durchschlag behält sie. Er kommt in einen Ordner, auf dessen Rücken nur dein Name steht.",
+                d: ["Rückwirkend", "Frau Elster wusste aus dem Protokoll, dass ich in die Gehaltsliste gesehen habe. Ich habe alles zugegeben. Sie hätte lieber verhandelt. Ich habe eine Verschwiegenheitserklärung unterschrieben, rückwirkend. Es gibt jetzt einen Ordner mit meinem Namen auf dem Rücken."]
+            }
+        ]
+    },
+    // end of story "fehler"
+    // story of 8.2 "tipp" (no best answer, lint-data 12g)
+    {
+        id: "call_tipp_2b",
+        char: "Chantal",
+        title: "Rein theoretisch",
+        reqStory: "path_tipp_heute",
+        due: true,
+        text: "'Hi Müller! Ganz kurz.' Chantal klingt wie ein Gewinnspiel. 'Sag mal, der Server. Der klingt heute irgendwie müde, oder? Ich hab da so ein Gefühl.' Im Hintergrund raschelt ein Umschlag. 'Nur mal theoretisch: Wenn der jetzt zehn Minuten Pause machen würde. Für die Work-Life-Balance. Im Topf sind hundertzwanzig Euro. Ich würde teilen.'",
+        opts: [
+            {
+                t: "'Der Server macht keine Pause.'",
+                m: 5, l: -5, a: 5, b: -5,
+                r: "'Schade', sagt Chantal, und es klingt, als hätte sie einen Plan B. Eine halbe Stunde später steht sie vor dem Serverraum, mit einer Gießkanne, 'für die Pflanze'. Im Serverraum steht keine Pflanze. Du nimmst ihr die Kanne ab und bringst sie zum Aufzug. Unterwegs fragt sie, ob Server eigentlich Wasser vertragen. Rein interessehalber.",
+                d: ["Für die Pflanze", "Chantal hat auf einen Serverausfall heute gewettet und mir am Telefon die Hälfte vom Topf angeboten. Ich habe abgelehnt. Eine halbe Stunde später stand sie mit einer Gießkanne vor dem Serverraum. Dort gibt es keine Pflanze. Ich habe sie zum Aufzug gebracht, die Kanne habe ich behalten."]
+            },
+            {
+                t: "'Sechzig für mich, und es heißt Wartungsfenster.'",
+                rep: { "Chantal": 5, "Markus": -5 },
+                m: 15, l: 10, a: -15, b: 10,
+                r: "Du kündigst es sogar an, vier Minuten vorher. Zehn Minuten Stillstand. Chantal gewinnt, kreischt und bringt dir sechzig Euro in einem Umschlag mit Glitzer. Markus prüft die Ankündigung, die Uhrzeit und dein Gesicht. 'Wartungsfenster', sagt er. 'Am helllichten Tag.' Er schreibt etwas hinter deinen Namen auf der Liste. Es ist nur ein Wort, und er zeigt es keinem.",
+                d: ["Wartungsfenster", "Chantal hatte auf einen Serverausfall heute gesetzt und mir die Hälfte angeboten. Ich habe den Server zehn Minuten heruntergefahren und es Wartungsfenster genannt. Sechzig Euro, in einem Umschlag mit Glitzer. Markus hat ein Wort hinter meinen Namen geschrieben. Ich konnte es nicht lesen."]
+            },
+            {
+                t: "Es Markus stecken",
+                rep: { "Markus": 5, "Chantal": -5 },
+                m: 5, l: 0, a: -10, b: -5,
+                r: "Markus hört zu und wird ernst. Ein Wettbüro lebt vom Vertrauen. Er streicht Chantal von der Liste, vor allen, mit Lineal. Ihr Einsatz bleibt im Topf, als 'Bearbeitungsgebühr'. Chantal nennt das total toxisch und setzt sich an einen anderen Tisch. Dich ernennt Markus zum 'Integritätsbeauftragten' des Tipp-Topfs. Tippen darfst du damit nicht mehr.",
+                d: ["Mit Lineal", "Chantal wollte, dass ich den Server für ihre Wette ausfallen lasse, gegen die Hälfte vom Topf. Ich habe es Markus gesteckt. Er hat sie von der Liste gestrichen, mit Lineal, vor allen. Ich bin jetzt Integritätsbeauftragter des Tipp-Topfs und darf nicht mehr tippen."]
+            }
+        ]
+    },
+    // end of story "tipp"
+    // story of 8.2 "angebot" (no best answer, lint-data 12g)
+    {
+        id: "call_angebot_2c",
+        title: "Die Referenz",
+        reqStory: "path_angebot_zahl",
+        due: true,
+        text: "'NetzWerk Nord, Personalabteilung, Brinkmann. Herr Müller? Sie sind als Referenz angegeben.' Kevin hat dich angegeben, ohne zu fragen. 'Wir haben nur drei kurze Fragen zu Ihrem Auszubildenden. Erstens: Arbeitet er selbstständig? Zweitens: Wie geht er mit Fehlern um? Und drittens, das fragen wir immer.' Sie macht eine Pause. 'Würden Sie ihn wieder einstellen?'",
+        opts: [
+            {
+                t: "'Brauchen Sie auch einen Senior?'",
+                m: 5, l: 5, a: -10, b: 5,
+                r: "Stille in der Leitung. Dann Tastaturklappern. 'Wir hätten da tatsächlich etwas', sagt Frau Brinkmann. 'Allerdings bräuchten wir dann auch von Ihnen eine Referenz. Wen dürfen wir anrufen?' Du denkst nach. Dr. Wichtig. Frau Elster. Markus. Du gehst das ganze Haus durch, Stockwerk für Stockwerk. Am Ende nennst du Kevin.",
+                d: ["Wen dürfen wir anrufen?", "Die Konkurrenz rief an, ich sei Kevins Referenz. Ich habe gefragt, ob sie auch einen Senior brauchen. Brauchen sie. Aber dann wollen sie eine Referenz über mich. Ich bin das ganze Haus durchgegangen. Am Ende habe ich Kevin genannt."]
+            },
+            {
+                t: "Ihn wegloben",
+                rep: { "Kevin": 10 },
+                m: 5, l: 0, a: -5, b: 0,
+                r: "'Selbstständig? Der Mann arbeitet so selbstständig, dass ich oft erst hinterher davon erfahre.' Du lügst kein einziges Mal. Frau Brinkmann schreibt mit und ist begeistert. Die Zusage hat Kevin noch am selben Tag im Postfach. Er kommt damit zu dir und umarmt dich, bevor du ausweichen kannst. 'Du hast für mich gelogen', sagt er gerührt. Du lässt ihn in dem Glauben.",
+                d: ["Kein einziges Mal gelogen", "NetzWerk Nord wollte von mir eine Referenz über Kevin. Ich habe gesagt, er arbeite so selbstständig, dass ich oft erst hinterher davon erfahre. Sie waren begeistert. Kevin hat die Zusage bekommen und mich umarmt. Er glaubt, ich hätte für ihn gelogen."]
+            },
+            {
+                t: "Die Wahrheit sagen",
+                rep: { "Kevin": -5 },
+                m: 10, l: -10, a: 5, b: -10,
+                r: "Du sagst es, wie es ist. Der Drucker. Das Etikett auf dem Notausschalter. Dass er das WLAN einmal umbenannt hat, in etwas, das du nicht wiederholen möchtest. Frau Brinkmann wird mit jedem Punkt stiller. 'Verstehe', sagt sie. Die Absage kommt schriftlich. Kevin zeigt sie dir. 'Die schreiben, meine Referenz sei sehr ausführlich gewesen.' Er sieht dich an, länger als sonst.",
+                d: ["Sehr ausführlich", "Die Konkurrenz wollte von mir eine Referenz über Kevin. Ich habe die Wahrheit gesagt, mit Drucker und Notausschalter. Die Absage kam schriftlich. Seine Referenz sei sehr ausführlich gewesen, stand darin. Kevin hat mir das Blatt gezeigt und mich lange angesehen."]
+            }
+        ]
+    },
+    // end of story "angebot"
 ];

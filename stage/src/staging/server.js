@@ -254,5 +254,17 @@ export const STAGE_SERVER = {
   srv_nach_update: { at: 'muellerSeat' },
   srv_nach_anruf: { at: 'receptionDesk', cast: ['gabi'] },
   srv_nach_anruf_2: { at: 'muellerSeat' },
-  srv_orgone_purchasing: { at: 'muellerSeat', medium: 'call' }
+  srv_orgone_purchasing: { at: 'muellerSeat', medium: 'call' },
+  // The ten stories of 8.2 (German tree, 29.12.2026). The choir is nine in the
+  // text; the stage shows the three from accounts it has a figure for, and
+  // Egon behind them.
+  srv_satz_2a: { at: 'rackFront' },
+  srv_schatten_2a: { at: 'rackFront' },
+  srv_kapsel_1: { at: 'rackFront' },
+  srv_kapsel_2c: { at: 'rackFront', cast: ['egon'] },
+  srv_chor_1: { at: 'rackFront', cast: ['egon'], walkOn: ['sonntag', 'holger', 'student'], react: { 1: { sonntag: 'anger' }, 2: { sonntag: 'note' } } },
+  srv_chor_2c: { at: 'rackFront' },
+  srv_mutter_2d: { at: 'rackFront', cast: ['kevin'], react: { 1: { kevin: 'heart' } } },
+  srv_tipp_2a: { at: 'rackFront' },
+  srv_angebot_2a: { at: 'rackFront', cast: ['kevin'] }
 };

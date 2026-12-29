@@ -51,5 +51,8 @@ export const STAGE_LUNCH = {
   lunch_gruppenfoto: { at: 'muellerSeat', cast: ['chantal'], react: { 0: { kevin: 'heart' }, 1: { chantal: '?' } } },
   lunch_nach_lauf: { at: 'canteenTable1' },
   lunch_nach_sushi: { at: 'muellerSeat', medium: 'mail' },
-  lunch_nach_vorstand: { at: 'canteenTable1', cast: ['kevin', 'chantal', 'wichtig'] }
+  lunch_nach_vorstand: { at: 'canteenTable1', cast: ['kevin', 'chantal', 'wichtig'] },
+  // The ten stories of 8.2 (German tree, 29.12.2026)
+  lunch_tipp_1: { at: 'canteenTable1', cast: ['markus'] },
+  lunch_angebot_1: { at: 'canteenTable1', cast: ['kevin'] }
 };

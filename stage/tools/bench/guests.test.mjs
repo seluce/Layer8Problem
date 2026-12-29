@@ -43,10 +43,11 @@ check('the art was read: poses, props and faces', () => assert.ok(POSES.size > 2
 check('every guest is a walk-on without a place of their own, and every such walk-on has a day or is named here', () => {
   const free = Object.keys(WK.WALKONS).filter(WK.inScene);
   assert.deepEqual(G.GUEST_IDS.filter(id => !free.includes(id)), []);
-  // the fire brigade's commander comes for a fire and for nothing else, and
-  // Kai-Uwe in his beige suit for Markus's scene (the consultant has the round)
-  assert.deepEqual(free.filter(id => !G.ROUNDS[id]), ['kaiuwe', 'firefighter']);
-  assert.equal(free.length, 30);
+  // the fire brigade's commander comes for a fire and for nothing else,
+  // Kai-Uwe in his beige suit for Markus's scene (the consultant has the round),
+  // and Möller, the external man in Miller's shirt, for the story he shadows him in
+  assert.deepEqual(free.filter(id => !G.ROUNDS[id]), ['kaiuwe', 'firefighter', 'moeller']);
+  assert.equal(free.length, 31);
 });
 check('every stop is at a place of the house, never in a set', () => {
   const bad = everyStop.filter(s => { const p = placeNamed(s.place); return !p || isSet(p.floor) || !FLOORS.includes(p.floor); }).map(s => `${s.id} ${s.place}`);

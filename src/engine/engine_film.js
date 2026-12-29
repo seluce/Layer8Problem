@@ -3,6 +3,7 @@ import { DB, ensure } from '../data.js';
 import { t, tf } from '../i18n/i18n.svelte.js';
 import { levelOf } from './standing.js';
 import { idOf } from './favours.js';
+import { MOTIFS } from './motifs.js';
 import { dayName } from './engine_week.js';
 import { MUSIC_DIR, MUSIC_FILES } from './music_files.js';
 import { answerInfo, poolOf, stageRun } from './engine_stage.js';
@@ -150,7 +151,7 @@ export const film = {
             const fail = key === 'fail';
             scenes.push({
                 id, minute, next: opt.next ?? null, step: fail ? 'fail' : 'answer',
-                open: { pool, char: ev.char ?? null, loc: ev.loc ?? null },
+                open: { pool, char: ev.char ?? null, loc: ev.loc ?? null, about: MOTIFS[id] ?? null },
                 info: answerInfo(opt, fail ? {} : typeof key === 'number' ? { index: key } : { result: key }),
                 plays: stageRun.mod?.stagePlays?.(id, key) ?? 0,
                 // the answer in the player's words; a chain's or chat's end has none

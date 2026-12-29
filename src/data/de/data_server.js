@@ -6339,4 +6339,279 @@ export const server = [
         }
     ]
 },
+    // story of 8.2 "satz" (no best answer, lint-data 12g)
+    {
+        id: "srv_satz_2a",
+        title: "Nicht für Müller",
+        reqStory: "path_satz_eigen",
+        due: true,
+        text: "Vor Rack 2 steht eine Holzkiste, hüfthoch, die bei deinem letzten Besuch noch nicht da war. Eine Schleifspur führt von der Kellertreppe bis vor deine Füße. Obenauf klebt ein Zettel in Egons Blockschrift: 'NICHT FÜR MÜLLER.' Durch die Latten sieht man etwas Weißes. Es hat eine Nase.",
+        opts: [
+            {
+                t: "Sie als Tritt für die oberste Höheneinheit benutzen",
+                m: 10, l: -5, a: 0, b: 0,
+                r: "Mit der Kiste unter den Füßen kommst du endlich an das oberste Fach, an das niemand mehr reicht, seit die Leiter ausgezogen ist. Du steckst das Patchkabel fest, das dort seit Monaten wackelt. Unter dir knirscht es einmal, leise und endgültig. Auf dem Deckel bleiben zwei Schuhabdrücke, genau unter dem Aufdruck 'FRAGILE'.",
+                d: ["Zwei Schuhabdrücke", "Auf einer Kiste gestanden, die laut Egons Zettel nicht für mich ist, und endlich das Patchkabel ganz oben festgesteckt. Was darin ist, weiß ich nicht. Es hat unter mir einmal geknirscht. Auf dem Deckel sind jetzt meine Sohlen."]
+            },
+            {
+                t: "Die Kiste aufhebeln",
+                loot: "bubble_wrap",
+                m: 10, l: 5, a: -15, b: 10,
+                r: "Zwei Latten geben nach. Unter drei Lagen Luftpolsterfolie steht Dr. Wichtig in Marmor, lebensgroß bis zur Brust, den Blick in der Zukunft und ein Preisschild am Sockel. Die Folie behältst du. Die Latten nagelst du mit dem Griff des Schraubendrehers wieder an, eine sitzt schief. Durch den Spalt sieht er dich jetzt an, egal, wo du stehst.",
+                d: ["Der Chef in Marmor", "Im Serverraum stand eine Kiste mit Egons Zettel 'Nicht für Müller'. Ich habe sie aufgehebelt. Darin ist eine Büste von Dr. Wichtig, weiß, mit Preisschild. Eine Latte habe ich schief wieder angenagelt. Durch den Spalt sieht man ein Auge."]
+            },
+            {
+                t: "Die Kiste zu Dr. Wichtig hinauftragen",
+                rep: { "Dr. Wichtig": 5 },
+                m: 30, l: -10, a: 10, b: -5,
+                r: "Der Aufzug nimmt die Kiste nur hochkant. Dr. Wichtig öffnet selbst, sieht erst die Kiste an, dann dich, dann den Flur hinunter. 'Die sollte unten bleiben. Bis zur Enthüllung.' Er überlegt. 'Sie haben nicht hineingesehen', stellt er fest. Du trägst sie wieder hinunter, und er hält dir dabei die Tür auf.",
+                d: ["Hinauf und wieder hinunter", "Die Kiste aus dem Serverraum zu Dr. Wichtig getragen, weil 'Nicht für Müller' daraufstand. Sie sollte unten bleiben, bis zur Enthüllung. Ich habe sie wieder hinuntergetragen. Er hat mir die Tür aufgehalten und gefragt, ob sie schwer sei."]
+            }
+        ]
+    },
+    // end of story "satz"
+    // story of 8.2 "schatten" (no best answer, lint-data 12g)
+    {
+        id: "srv_schatten_2a",
+        title: "Zweihundertelf Fähnchen",
+        reqStory: "path_schatten_lehrling",
+        due: true,
+        text: "Im Serverraum hängt an jedem Kabel ein weißes Fähnchen. Blockschrift, beidseitig, mit Port und Gegenstelle. Möller war hier. Du prüfst drei Stück, dann zehn. Sie stimmen alle. An dem Kabel, das du seit Jahren 'das Graue' nennst, steht, wohin es führt. Du hast es nie gewusst. Auf Rack 1 liegt ein Etikettendrucker, noch warm, daneben ein Zettel: 'Gern geschehen. M.'",
+        opts: [
+            {
+                t: "Die Fähnchen hängen lassen",
+                m: 5, l: 10, a: -10, b: 10,
+                r: "Du arbeitest in einem Serverraum, in dem man etwas findet. Es ist erholsam und ein wenig demütigend. Später geht Möllers Zwischenbericht an die Geschäftsführung, eine Zeile davon in Kopie an dich: 'Infrastruktur jetzt vollständig dokumentiert. Übergabe an Dritte jederzeit möglich.'",
+                d: ["Übergabe jederzeit möglich", "Möller hat jedes Kabel im Serverraum beschriftet, und alle Fähnchen stimmen. Ich habe sie hängen lassen. Das Graue führt zum Drucker im Vertrieb, das weiß ich jetzt. In seinem Bericht steht, eine Übergabe an Dritte sei jederzeit möglich."]
+            },
+            {
+                t: "Alle Fähnchen wieder abknipsen",
+                m: 20, l: -10, a: 0, b: 0,
+                r: "Zweihundertelf Fähnchen. Du knipst jedes einzeln ab und sammelst sie in einem Eimer. Danach sieht der Raum wieder aus wie deiner. Beim nächsten Kabel, das du suchst, stehst du lange vor Rack 3. Dann holst du ein einzelnes Fähnchen aus dem Eimer, siehst dich um und hängst es wieder hin.",
+                d: ["Ein Eimer voll", "Möller hat jedes Kabel im Serverraum beschriftet. Ich habe alle Fähnchen wieder abgeknipst, zweihundertelf, in einen Eimer. Danach suchte ich das Kabel zum Drucker und fand es nicht. Ein einziges Fähnchen hängt jetzt wieder. Ich habe mich dabei umgesehen."]
+            },
+            {
+                t: "Zwei Fähnchen vertauschen",
+                rep: { "Markus": -5 },
+                m: 5, l: 5, a: -5, b: -10,
+                r: "Port 14 und Port 41, mehr braucht es nicht. Als Möller dem Chef den Raum vorführt und zum Beweis ein Kabel zieht, geht im Vertrieb der Drucker aus. Man hört Markus bis in den Keller. Dr. Wichtig sieht erst Möller an, dann dich. Du hebst die Schultern, wie nur einer es kann, der hier alles im Kopf hat.",
+                d: ["Port 14 und Port 41", "Möller hat den ganzen Serverraum beschriftet, richtig. Ich habe zwei Fähnchen vertauscht. Bei der Vorführung vor dem Chef zog er ein Kabel, und bei Markus ging der Drucker aus. Ich habe mit den Schultern gezuckt. Welche zwei es waren, weiß ich selbst nicht mehr sicher."]
+            }
+        ]
+    },
+    // end of story "schatten"
+    // story of 8.2 "kapsel" (no best answer, lint-data 12g)
+    {
+        id: "srv_kapsel_1",
+        title: "Die Zeitkapsel",
+        text: "Hinter der Blindblende ganz unten in Rack 3 steckt eine Keksdose. Der Deckel ist rundum verlötet. Darauf steht in Edding: 'Zeitkapsel der EDV. Erst öffnen, wenn das papierlose Büro da ist.' Darunter vier Unterschriften. Eine davon ist die von Egon, mit dem Haken am G, den er heute noch macht. Draußen im Flur zieht der Drucker Papier ein. Er klingt nicht, als wäre es so weit.",
+        opts: [
+            {
+                t: "Einen eigenen Zettel dazuklemmen und sie zurückschieben",
+                next: "path_kapsel_dazu",
+                m: 5, l: -5, a: -5, b: 0,
+                r: "Öffnen kommt nicht in Frage, die Bedingung ist nicht erfüllt. Du schreibst auf die Rückseite eines Lieferscheins: 'Stand heute: Es ist nicht da. Der Drucker lebt. M.' Den Zettel klemmst du unter das Gummiband, die Dose schiebst du zurück hinter die Blende. Die vier Schrauben ziehst du fester an, als sie waren.",
+                d: ["Stand heute", "Im Rack steckt eine Zeitkapsel der EDV, zu öffnen, wenn das papierlose Büro da ist. Ich habe sie zugelassen und einen Zettel dazugeklemmt: Es ist nicht da, der Drucker lebt. Dann habe ich die Blende wieder angeschraubt, fester als vorher."]
+            },
+            {
+                t: "Die Dose aufhebeln",
+                next: "path_kapsel_offen",
+                m: 10, l: 5, a: -10, b: 0,
+                r: "Das Lot gibt nach wie altes Kaugummi. Obenauf liegt ein Foto: vier Leute in Pullundern vor einem beigen Schrank, einer davon Egon mit Haaren. Darunter eine Diskette, ein Fünfmarkstück 'für den ersten Kaffee im papierlosen Büro' und vier zugeklebte Umschläge. Auf einem steht: 'An mich. Nicht an euch. E.'",
+                d: ["Egon mit Haaren", "Hinter einer Blende im Rack steckte eine verlötete Keksdose, die Zeitkapsel der EDV. Ich habe sie aufgehebelt. Ein Foto, eine Diskette, ein Fünfmarkstück und vier Umschläge. Auf dem Foto hat Egon Haare. Einen der Umschläge hat er an sich selbst adressiert."]
+            },
+            {
+                t: "Sie ungeöffnet zu Dr. Wichtig bringen",
+                next: "path_kapsel_chef",
+                m: 10, l: 0, a: 5, b: -5,
+                r: "Dr. Wichtig hält die Dose ans Ohr und schüttelt sie. 'Müller, das ist Unternehmenskultur zum Anfassen.' Er will sie feierlich öffnen, im Foyer, vor der Belegschaft und einem Fotografen vom Stadtanzeiger. 'Sie stehen neben mir. Falls etwas Technisches darin ist.' Er übt schon das Gesicht, mit dem man einen Deckel abhebt.",
+                d: ["Kultur zum Anfassen", "Im Rack lag eine verlötete Keksdose, die Zeitkapsel der EDV. Ich habe sie ungeöffnet zum Chef getragen. Er will sie im Foyer öffnen, feierlich, mit Fotograf. Ich soll danebenstehen, falls etwas Technisches darin ist. Die Dose hat er nicht mehr hergegeben."]
+            }
+        ]
+    },
+    {
+        id: "srv_kapsel_2c",
+        char: "Egon",
+        title: "Die zweite Dose",
+        reqStory: "path_kapsel_dazu",
+        due: true,
+        text: "Die Blende in Rack 3 sitzt schief. Jemand war an der Dose. Dein Zettel klemmt noch unter dem Gummiband, aber darunter steht jetzt etwas in Bleistift, in einer Schrift mit Haken am G: 'Wissen wir. Deswegen die Dose.' Hinter dir räuspert sich Egon. Er hält eine zweite Keksdose im Arm, größer, und einen Lötkolben, der schon warm ist. 'Für die nach uns', sagt er. 'Was legst du rein?'",
+        opts: [
+            {
+                t: "'Einen Zettel. Den schreibst du.'",
+                rep: { "Egon": 5 },
+                m: 10, l: 0, a: -10, b: 0,
+                r: "Egon schreibt lange, die Zunge im Mundwinkel, und deckt das Blatt mit dem Unterarm ab. Als er fertig ist, darfst du unterschreiben, aber nicht lesen. Deine Unterschrift steht jetzt unter einem Text, den du nicht kennst, in einer Dose, die keiner öffnen wird. Egon lötet. 'Steht nichts Schlimmes drin', sagt er. 'Nur die Wahrheit.'",
+                d: ["Nur die Wahrheit", "Egon will eine zweite Zeitkapsel ins Rack stellen. Den Zettel dafür hat er selbst geschrieben und mit dem Arm abgedeckt. Ich durfte unterschreiben, aber nicht lesen. Es stehe nichts Schlimmes darin, sagt er, nur die Wahrheit. Dann hat er zugelötet."]
+            },
+            {
+                t: "'Nichts. Eine reicht.'",
+                rep: { "Egon": -2 },
+                m: 10, l: -10, a: 0, b: 0,
+                r: "Egon sieht auf die Dose, dann auf dich. 'Eine reicht', wiederholt er. Er zieht den Stecker des Lötkolbens und wickelt das Kabel auf, sehr ordentlich. In das freie Fach baust du den Switch, der seit Wochen auf dem Boden liegt. Beim Hinausgehen stellt Egon dir die leere Dose auf den Schreibtisch. Es sind noch zwei Kekse darin.",
+                d: ["Zwei Kekse", "Egon wollte eine zweite Zeitkapsel ins Rack stellen. Eine reicht, habe ich gesagt, und in das freie Fach den Switch gebaut, der seit Wochen am Boden lag. Egon hat den Lötkolben eingepackt und mir die leere Dose hingestellt. Es waren noch zwei Kekse darin."]
+            },
+            {
+                t: "Den Stick mit der Notfall-Doku hineinlegen",
+                rem: "usb_stick",
+                rep: { "Egon": 10 },
+                m: 5, l: -5, a: -5, b: 0,
+                r: "'Da ist alles drauf', sagst du. 'Wie der Laden wirklich läuft.' Egon wiegt den Stick in der Hand wie eine Schraube mit falschem Gewinde. 'Und worauf lesen die das?' Du hast keine Antwort. Er legt ihn trotzdem hinein, in ein Stofftaschentuch gewickelt, und lötet zu. Auf den Deckel schreibt er: 'Erst öffnen, wenn der Drucker geht.'",
+                d: ["Wenn der Drucker geht", "Egon stand mit einer zweiten Keksdose im Serverraum, für die nach uns. Ich habe den Stick mit der Notfall-Doku hineingelegt. Worauf die das lesen sollen, wollte er wissen. Er hat ihn in ein Taschentuch gewickelt und zugelötet. Auf dem Deckel steht eine neue Bedingung."]
+            }
+        ]
+    },
+    // end of story "kapsel"
+    // story of 8.2 "chor" (no best answer, lint-data 12g)
+    {
+        id: "srv_chor_1",
+        title: "Die Probe",
+        text: "Im Serverraum stehen neun Leute im Halbkreis, mit Mappen. Buchhaltung, Vertrieb, zwei aus dem Einkauf. Frau Sonntag schlägt eine Stimmgabel am Rack an und hält sie ans Ohr. 'Der Betriebschor', flüstert sie, als wäre damit alles gesagt. 'Hier sind es immer achtzehn Grad, und keiner hört uns. Wir proben für die Feier. Es soll eine Überraschung werden.' Hinten, halb verdeckt von Rack 4, steht Egon und sieht dich nicht an.",
+        opts: [
+            {
+                t: "'Euch fehlt ein Bass.'",
+                next: "path_chor_bass",
+                m: 20, l: 10, a: -10, b: 0,
+                r: "Du stellst dich neben Egon. Er rückt einen halben Schritt, mehr Zustimmung gibt es von ihm nicht. Frau Sonntag hebt die Hand, und zwischen den Lüftern entsteht etwas, das man mit gutem Willen 'Die Gedanken sind frei' nennen kann. Die Server brummen das tiefe D dazu. Es ist das erste Mal seit Monaten, dass in diesem Raum etwas stimmt.",
+                d: ["Das tiefe D", "Im Serverraum probt heimlich der Betriebschor, wegen der achtzehn Grad. Ich habe mich als Bass neben Egon gestellt. Er ist einen halben Schritt gerückt. Wir haben 'Die Gedanken sind frei' gesungen, und die Server haben das tiefe D gehalten."]
+            },
+            {
+                t: "Sie hinausbitten",
+                next: "path_chor_raus",
+                rep: { "Egon": -2 },
+                m: 5, l: -5, a: 5, b: -5,
+                r: "Du sagst 'Brandschutz' und 'Luftfeuchte' und meinst es sogar. Neun Leute klappen ihre Mappen zu. Frau Sonntag steckt die Stimmgabel ein wie ein beschlagnahmtes Messer. Egon geht als Letzter und macht das Licht aus, obwohl du noch drin bist. Durch die Tür hörst du sie im Flur weitersummen, etwas zu hoch.",
+                d: ["Brandschutz", "Im Serverraum stand der Betriebschor und probte, neun Leute mit Mappen. Ich habe sie hinausgebeten, wegen Brandschutz und Luftfeuchte. Egon ging als Letzter und hat das Licht ausgemacht. Ich stand noch drin. Im Flur haben sie weitergesummt."]
+            },
+            {
+                t: "'Der Raum kostet.'",
+                next: "path_chor_miete",
+                m: 5, l: -5, a: -5, b: 0,
+                r: "Frau Sonntag nickt, als hätte sie darauf gewartet. In der Buchhaltung kennt man sich mit so etwas aus. Ihr einigt euch auf Naturalien: Der Chor singt die neue Warteschleife für die Hotline ein. Dafür proben sie weiter, zweimal die Woche. Du unterschreibst ein Blatt, auf dem 'Nutzungsüberlassung' steht. Egon liest es über deine Schulter und sagt nichts dazu.",
+                d: ["Nutzungsüberlassung", "Der Betriebschor probt im Serverraum. Ich habe Miete verlangt, und Frau Sonntag hat genickt. Sie singen dafür die neue Warteschleife ein. Ich habe eine Nutzungsüberlassung unterschrieben, die sie schon dabeihatte, mit meinem Namen vorgedruckt."]
+            }
+        ]
+    },
+    {
+        id: "srv_chor_2c",
+        title: "Achtundsechzig Prozent",
+        reqStory: "path_chor_miete",
+        due: true,
+        text: "An Rack 2 blinkt ein Sensor, den du für tot gehalten hast. Auf dem Display steht 'HUMIDITY 68% - WARNING'. An der kalten Rückwand läuft ein Tropfen herunter. Neun Menschen haben hier heute geprobt, zweimal die Woche soll das so gehen, und die Klimaanlage bekommt den Atem schon jetzt nicht weg. Auf dem Notenständer vor Rack 4 liegen die Noten der neuen Warteschleife. Sie ist schön geworden. Sie hat sogar einen Kanon.",
+        opts: [
+            {
+                t: "Die Tür während der Proben offen lassen",
+                m: 2, l: 5, a: -15, b: 5,
+                r: "Mit offener Tür sinkt die Feuchte, und der Kanon zieht durch den Keller bis ins Treppenhaus. Bei der nächsten Probe sitzen Leute auf den Stufen und hören zu, mit Kaffee. Dr. Wichtig kommt dazu, bleibt stehen, schließt die Augen. Dann fragt er dich leise, seit wann der Serverraum eigentlich offen steht und wer hier alles einen Schlüssel hat.",
+                d: ["Publikum auf der Treppe", "Der Chor atmet mir den Serverraum feucht, 68 Prozent. Ich lasse bei den Proben jetzt die Tür offen. Auf der Kellertreppe saßen Leute und hörten zu. Der Chef auch, mit geschlossenen Augen. Danach hat er gefragt, wer alles einen Schlüssel hat."]
+            },
+            {
+                t: "Die Nutzungsüberlassung kündigen",
+                m: 5, l: -5, a: 5, b: -5,
+                r: "Du legst das Blatt auf den Notenständer, durchgestrichen. Zur nächsten Probe stehen neun Leute vor verschlossener Tür. Sie singen den Kanon im Flur zu Ende, bevor sie gehen. Die Warteschleife zieht Frau Sonntag zurück. Die Hotline spielt weiter das Stück, das seit Jahren bei Sekunde vierzig hängt. Der Sensor steht wieder auf Grün.",
+                d: ["Sekunde vierzig", "Wegen der Feuchte im Serverraum habe ich dem Chor gekündigt. Sie standen vor der Tür und haben den Kanon im Flur zu Ende gesungen. Die neue Warteschleife bekomme ich nicht. Die alte hängt weiter bei Sekunde vierzig. Der Sensor ist grün."]
+            },
+            {
+                t: "Einen Entfeuchter aufstellen",
+rep: { "Egon": 5 },
+                m: 20, l: -10, a: 0, b: 0,
+                r: "Egon hat einen im Keller, 'vom Wasserschaden damals'. Das Gerät ist so laut wie zwei Server und füllt in einer Probe einen Eimer. Der Chor singt jetzt dagegen an und ist dadurch besser geworden, vor allem im Forte. Den Eimer leerst du. Das steht nicht in der Nutzungsüberlassung, aber es hat sich so ergeben.",
+                d: ["Ein Eimer pro Probe", "Der Chor macht den Serverraum feucht. Egon hat mir seinen Entfeuchter vom Wasserschaden geliehen. Das Ding ist so laut, dass sie dagegen ansingen müssen. Im Forte sind sie jetzt gut. Nach jeder Probe trage ich einen Eimer Wasser zum Ausguss."]
+            }
+        ]
+    },
+    // end of story "chor"
+    // story of 8.2 "mutter" (no best answer, lint-data 12g)
+    {
+        id: "srv_mutter_2d",
+        char: "Kevin",
+        title: "Zwei rechts, zwei links",
+        reqStory: "path_mutter_kevin",
+        due: true,
+        text: "Kevin sitzt im Serverraum auf dem Boden vor Rack 2, das Diagnose-Notebook auf den Knien. Auf dem Bildschirm ist eine alte Dame mit Lesebrille, sehr nah und von unten. 'Jetzt die linke Nadel durch die Schlaufe, Kevin. Nicht reißen.' Kevin strickt. Es ist etwas Graues aus Patchkabel, schon zwanzig Zentimeter lang. 'Sie bringt es mir bei', flüstert er. 'Und sie wollte wissen, ob ich ihr WLAN machen kann. Ich hab ihr unseres gegeben.'",
+        opts: [
+            {
+                t: "Kevin das Notebook abnehmen",
+                rep: { "Kevin": -5 },
+                m: 5, l: -5, a: 0, b: -5,
+                r: "'Das Gerät wird gebraucht.' Kevin sagt 'Tschüss, Frau Wichtig' in die Kamera, und sie winkt, bis du den Deckel zuklappst. Er wickelt sein Gestrick sorgfältig auf und steckt es in den Rucksack. Danach arbeitet er, ohne dass man ihn bitten muss, und redet nicht mit dir. So viel hat er an einem Tag noch nie geschafft.",
+                d: ["Tschüss, Frau Wichtig", "Kevin saß im Serverraum und ließ sich von der Mutter des Chefs per Video das Stricken beibringen, mit Patchkabel. Ich habe ihm das Notebook abgenommen. Sie hat gewinkt, bis der Deckel zu war. Seitdem arbeitet er und redet nicht mit mir."]
+            },
+            {
+                t: "Sich dazusetzen",
+                m: 20, l: 5, a: -20, b: 5,
+                r: "Du setzt dich neben Kevin auf den Boden. Frau Wichtig mustert dich über die Brille. 'Sie sind der mit dem Weiterreichen.' Sie lässt dich trotzdem anschlagen, zwei rechts, zwei links, mit einem Patchkabel in Gelb. Nach zwanzig Minuten hast du acht Maschen und einen Krampf im Daumen. Kevin hat einen halben Schal. 'Der Bub kann das', sagt sie. Sie meint nicht dich.",
+                d: ["Acht Maschen", "Kevin lernt im Serverraum stricken, per Video, von der Mutter des Chefs. Ich habe mich dazugesetzt und ein gelbes Patchkabel bekommen. Nach zwanzig Minuten hatte ich acht Maschen und einen Krampf. Kevin hat einen halben Schal. 'Der Bub kann das', hat sie gesagt."]
+            },
+            {
+                t: "Das WLAN-Passwort ändern",
+                m: 15, l: -15, a: 5, b: -5,
+                r: "Du änderst es, während die beiden weiterstricken. Im ganzen Haus fallen die Handys aus dem Netz. Dein Telefon klingelt vierzehnmal, und beim fünfzehnten Mal ist es Frau Wichtig selbst, von Kevins Bildschirm aus, mit erhobenem Zeigefinger. 'Junger Mann. Der Kevin hat mir das im Vertrauen gegeben.' Du buchstabierst ihr das neue. Sie schreibt mit, wiederholt jeden Buchstaben und hat nach der Hälfte schon wieder einen falsch.",
+                d: ["Im Vertrauen", "Kevin hat der Mutter des Chefs unser WLAN-Passwort gegeben, während sie ihm per Video das Stricken beibrachte. Ich habe es geändert. Vierzehn Anrufe aus dem Haus, der fünfzehnte von ihr. Ich habe ihr das neue buchstabiert. Beim dritten Buchstaben musste ich von vorn anfangen."]
+            }
+        ]
+    },
+    // end of story "mutter"
+    // story of 8.2 "tipp" (no best answer, lint-data 12g)
+    {
+        id: "srv_tipp_2a",
+        title: "Platte 3",
+        reqStory: "path_tipp_nie",
+        due: true,
+        text: "An Rack 2 leuchtet etwas, das vorhin nicht geleuchtet hat. Platte 3, gelb. Auf dem Display steht 'DISK 3: PREDICTIVE FAILURE'. Noch nicht kaputt, aber bald. Tauschst du sie jetzt, steht der Server zehn Minuten, und zehn Minuten sind ein Ausfall. Im Umschlag von Markus liegen inzwischen über hundert Euro, und vierzehn Leute warten auf genau das. Tauschst du nicht, läuft er weiter. Vielleicht bis zum Abend.",
+        opts: [
+            {
+                t: "Bis zum Feierabend warten",
+                m: 5, l: 10, a: -10, b: 10,
+                r: "Du sagst niemandem etwas. Du stellst dir nur einen Stuhl vor Rack 2 und siehst die gelbe LED an wie einen Topf, der nicht überkochen soll. Sie hält. Markus kommt vorbei, 'nur mal schauen', dann Chantal, dann einer aus dem Einkauf mit einem Kaffee für dich, den du nicht annimmst. Die Platte tauschst du heute Nacht, wenn keiner zusieht. Bis dahin atmest du flach.",
+                d: ["Ein Stuhl vor Rack 2", "Ich habe gewettet, dass der Server nie ausfällt, und dann meldete Platte 3 einen baldigen Defekt. Ich habe sie nicht getauscht, sondern mich davorgesetzt. Markus und Chantal kamen schauen. Die Platte wechsle ich heute Nacht. Ich habe die LED nicht aus den Augen gelassen."]
+            },
+            {
+                t: "Die Platte sofort tauschen",
+                m: 20, l: -15, a: 10, b: -5,
+                r: "Zehn Minuten Stillstand, sauber angekündigt. Im Haus wird gejubelt, du hörst es durch die Decke. Gewonnen hat Chantal, mit Herz. Sie holt den Umschlag ab und erklärt, der Server habe 'einfach die Energie gehabt'. Deine fünf Euro sind weg. Die neue Platte läuft. Auf die alte hat jemand mit Edding 'Danke!' geschrieben und sie dir auf den Schreibtisch gelegt.",
+                d: ["Danke!", "Ich hatte gewettet, dass der Server nie ausfällt. Dann meldete Platte 3 einen baldigen Defekt, und ich habe sie getauscht. Zehn Minuten Stillstand. Im Haus wurde gejubelt, Chantal hat den Topf gewonnen. Die alte Platte lag später auf meinem Schreibtisch, mit 'Danke!' beschriftet."]
+            },
+            {
+                t: "Die LED mit Panzertape abkleben",
+                rem: "tape",
+                m: 5, l: 10, a: -15, b: 5,
+                r: "Ein Streifen Panzertape, und die Platte ist wieder gesund, jedenfalls von außen. Markus macht seinen Kontrollgang und findet nichts. 'Läuft ja wie ein Uhrwerk', sagt er enttäuscht. Hinter dem Tape blinkt es gelb weiter. Man sieht den Schein am Rand, wenn das Licht aus ist. Du machst das Licht nicht mehr aus.",
+                d: ["Hinter dem Tape", "Ich habe gewettet, dass der Server nie ausfällt, und dann leuchtete Platte 3 gelb. Ich habe die LED mit Panzertape abgeklebt. Markus kam nachsehen und fand nichts. Am Rand des Tapes sieht man es blinken, wenn es dunkel ist. Das Licht im Serverraum bleibt jetzt an."]
+            }
+        ]
+    },
+    // end of story "tipp"
+    // story of 8.2 "angebot" (no best answer, lint-data 12g)
+    {
+        id: "srv_angebot_2a",
+        char: "Kevin",
+        title: "Geliehen",
+        reqStory: "path_angebot_geh",
+        due: true,
+        text: "Vor Rack 2 liegt eine Sammlung auf dem Boden, sortiert nach Größe. Drei Mäuse. Ein Switch. Der Etikettendrucker. Dein guter Seitenschneider, vermisst seit dem Sommerfest. An jedem Teil klebt ein Zettel mit einem Datum und dem Wort 'geliehen'. Kevin legt gerade das letzte Stück dazu, den Zweitschlüssel zum Serverraum. 'Damit ich sauber gehe', sagt er. 'Zu Hause hab ich noch mehr. Das meiste ist von dir.'",
+        opts: [
+            {
+                t: "Alles ins Lager einbuchen",
+                loot: "cable",
+                m: 10, l: 5, a: -5, b: 5,
+                r: "Was drei Jahre niemand vermisst hat, vermisst auch jetzt niemand. Du buchst alles als 'Rücklauf' ins Lager. Der Bestand stimmt jetzt auf das Stück genau, weil er aus fremden Sachen besteht. Ein LAN-Kabel steckst du selbst ein, es ist besser als deine. Kevin sieht zu. 'Dann hab ich ja eigentlich was Gutes getan', sagt er. Du widersprichst nicht laut genug.",
+                d: ["Rücklauf", "Kevin will zur Konkurrenz und hat vorher alles zurückgebracht, was er sich in drei Jahren geliehen hat. Ich habe es als Rücklauf ins Lager gebucht. Der Bestand stimmt jetzt, mit fremden Sachen. Ein LAN-Kabel habe ich behalten. Meinen Seitenschneider auch."]
+            },
+            {
+                t: "Die Sachen in seinem Namen zurückbringen",
+                rep: { "Kevin": 10 },
+                m: 25, l: -10, a: 5, b: 0,
+                r: "Die Maus von Frau Elster. Das Headset von Gabi. Markus' Ladekabel, dessen Verschwinden er seit dem Frühjahr drei Kollegen vorwirft. Du bringst jedes Teil zurück und sagst jedes Mal denselben Satz: 'Von Kevin, mit Dank.' Frau Elster prüft die Maus gegen ihre Inventarliste. Sie stimmt. Bis du wieder unten bist, hat Kevin im Haus einen Ruf, den er nie hatte. Er gilt als zuverlässig.",
+                d: ["Von Kevin, mit Dank", "Kevin hat vor seinem Abschied alles zurückgelegt, was er sich geliehen hatte. Ich habe die Sachen im Haus verteilt, in seinem Namen. Frau Elster hat ihre Maus gegen die Inventarliste geprüft. Markus hat sein Ladekabel wieder und muss sich bei drei Leuten entschuldigen."]
+            },
+            {
+                t: "'Du hast noch gar nicht unterschrieben, oder?'",
+                m: 5, l: 0, a: -10, b: 5,
+                r: "Kevin erstarrt, den Schlüssel noch in der Hand. Er hat nicht unterschrieben. Er hat nicht einmal geantwortet, er wollte erst aufräumen. Ihr seht gemeinsam auf den Stapel. Dann nimmt er alles wieder an sich, Stück für Stück, in umgekehrter Reihenfolge, zuletzt deinen Seitenschneider. 'Nur bis ich es weiß', sagt er. Den Schlüssel behält er auch.",
+                d: ["In umgekehrter Reihenfolge", "Kevin hatte im Serverraum alles zurückgelegt, was er sich je geliehen hat, weil er zur Konkurrenz will. Ich habe gefragt, ob er schon unterschrieben hat. Hat er nicht. Er hat alles wieder eingepackt, auch meinen Seitenschneider und den Zweitschlüssel."]
+            }
+        ]
+    },
+    // end of story "angebot"
 ];

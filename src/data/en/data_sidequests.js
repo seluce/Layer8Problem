@@ -9053,4 +9053,298 @@ export const sidequests = [
         }
     ]
 },
+    // story of 8.2 "satz" (no best answer, lint-data 12g)
+    {
+        id: "sq_satz_2c",
+        kind: "text",
+        char: "Gabi",
+        title: "Post with Feathers",
+        reqStory: "path_satz_gabi",
+        due: true,
+        text: "Gabi waves you over to reception, with both arms. On the counter, between the bell and the visitors' list, sits a pigeon. It wears a ring on its foot with a tiny capsule on it, and it looks as if it had an appointment. 'Post,' Gabi whispers. 'From far away. With feathers.' She looks at you like a doctor who has been proved right.",
+        opts: [
+            {
+                t: "Admit that you made it up",
+                rep: { "Gabi": 10 },
+                m: 5, l: 0, a: 5, b: 0,
+                r: "'Gabi. I invented that.' She nods slowly. 'Then it is even worse,' she says. 'Then you can do it and do not know.' She enters you in the visitors' list, under purpose of visit: 'gift'. The pigeon pecks at the biro. Reception goes quieter whenever you walk past.",
+                d: ["Purpose of visit: gift", "On Gabi's counter sat a pigeon with a ring on its foot, just as I had predicted to her for a joke. I admitted that I had made it up. She believes me all the more now. In the visitors' list my purpose of visit is 'gift'."]
+            },
+            {
+                t: "Take the pigeon up to Egon on the roof",
+                rep: { "Egon": 5 },
+                loot: "tape",
+                m: 20, l: -10, a: 0, b: 0,
+                r: "The pigeon lets itself be carried like a lever arch file. Egon reads the ring with the magnifying glass on his pocket knife. 'Belgian. Racing pigeon. She is four hundred kilometres off course.' He puts her in with his own and sets out water. 'What she is worth, I am not telling you. You would carry her differently.' As you leave he presses a roll of duct tape into your hand, the way one gives a child a coin.",
+                d: ["A Belgian", "On Gabi's counter sat a racing pigeon, exactly as I had predicted to her for a joke. I took it up to Egon on the roof. He read the ring and whistled softly. She has the best perch in the loft now, and I have a roll of duct tape."]
+            },
+            {
+                t: "'Tomorrow something with four wheels will come.'",
+                m: 5, l: 10, a: -15, b: 10,
+                r: "You say it with your eyes half closed, and Gabi takes it down. Soon afterwards there is a queue at your desk, cups in hand, polite, in order of arrival. Markus wants to know whether the quarter will hold. Second to last in line is Dr Wichtig. He has wrapped his cup in a napkin.",
+                d: ["Surgery hours", "The pigeon on Gabi's counter proved me right, so I made the next prediction straight away: something with four wheels. After that half the building queued at my desk with cups. Dr Wichtig had wrapped his in a napkin."]
+            }
+        ]
+    },
+    // end of story "satz"
+    // story of 8.2 "schatten" (no best answer, lint-data 12g)
+    {
+        id: "sq_schatten_2c",
+        kind: "text",
+        title: "The Clipboard",
+        reqStory: "path_schatten_auftrag",
+        due: true,
+        text: "On the copier in the corridor lies Millar's clipboard, face up. Nobody in sight. It is a form with your name at the top and a tally underneath. Coffee: 6. Sighs: 41. 'We have always done it this way': 3. Problems solved: 9, of which by restart: 7. The last line is still empty. 'Replaceable by:'",
+        opts: [
+            {
+                t: "Take it after him, face down",
+                m: 10, l: -5, a: -10, b: 5,
+                r: "Millar takes the board and turns it over. 'You did not read it.' 'As far as line two.' He nods. 'I would have read to the end.' Then he writes something in the last line and shields it with his hand, the way one did at school. As he leaves he gives you his biro. It is yours. It has been in the wrong breast pocket all day.",
+                d: ["As far as line two", "Millar's clipboard lay on the copier, with a tally about me. I read as far as line two and then took it to him. He wrote something in the last line and shielded it with his hand. I have my biro back."]
+            },
+            {
+                t: "Correct the figures",
+                m: 5, l: 5, a: -5, b: -10,
+                r: "You turn 41 sighs into 4 and seven restarts into one. In the empty line you write, in Millar's block capitals, which you can do quite well by now: 'not replaceable'. Later Millar is standing at the copier, counting something off on his fingers, for a long time. Behind the 4 he puts a small question mark.",
+                d: ["Four sighs", "Millar's clipboard lay on the copier, with a tally about me. I turned 41 sighs into 4 and wrote 'not replaceable' in the last line, in his hand. He put a question mark behind it. I sighed as I wrote."]
+            },
+            {
+                t: "Lay a tally about him beside it",
+                m: 10, l: 5, a: -15, b: 10,
+                r: "You pull a sheet out of the copier. Notes per hour: 30. Nods: 14. 'Interesting': 9. Ideas of his own: 0. When Millar comes back, he reads for a long time. Then he ticks off every line, corrects 'Nods' to 15 and attaches your sheet to his report as an appendix. Both now go to the management.",
+                d: ["Nods: 15", "Millar keeps a tally about me; it lay open on the copier. I started one about him and laid it beside it. He ticked it off, corrected 'Nods' from 14 to 15 and attached it to his report as an appendix."]
+            }
+        ]
+    },
+    // end of story "schatten"
+    // story of 8.2 "kapsel" (no best answer, lint-data 12g)
+    {
+        id: "sq_kapsel_2b",
+        kind: "text",
+        char: "Dr. Wichtig",
+        title: "The Unveiling",
+        reqStory: "path_kapsel_chef",
+        due: true,
+        text: "The foyer is full. Dr Wichtig stands at the bar table, the biscuit tin in front of him, a photographer from the local paper beside him. Egon loosened the lid with the blowtorch and left without looking inside. The boss holds up a floppy disk like a trophy. 'The message of our founding generation! Mr Miller will now read it out to us.' In the whole building there is no drive left that takes this thing.",
+        opts: [
+            {
+                t: "Invent a message",
+                rep: { "Egon": -5 },
+                m: 5, l: 10, a: -10, b: -5,
+                r: "You hold the floppy disk at an angle to the light, as if it could be read that way. 'It says here: trust the Computing Department. Give it what it needs. Above all a second man and a room with a window.' The boss nods, moved; the photographer presses the shutter. Only Egon, back in the doorway, raises an eyebrow. He was there at the time. He knows what is on it.",
+                d: ["A room with a window", "At the opening of the time capsule I was to read out the floppy disk, in front of everybody, without a drive. I held it to the light and invented a message: more people for computing and a room with a window. The boss was moved. Egon stood in the doorway and looked at me."]
+            },
+            {
+                t: "'It is no longer readable. The material.'",
+                m: 15, l: 5, a: 5, b: -10,
+                r: "'Demagnetised,' you say. 'Time.' A murmur goes through the foyer. Dr Wichtig finds that even better than a message. He speaks for twelve minutes about transience and digital responsibility and has the floppy disk framed. It now hangs in the corridor to the board, behind glass. On the plate underneath is your name, as the expert.",
+                d: ["The expert", "At the opening of the time capsule I was to read out a floppy disk for which there is no drive any more. I said it was demagnetised. The boss talked for twelve minutes about transience. The floppy disk hangs framed in the corridor now, with my name underneath."]
+            },
+            {
+                t: "'I will have to go to the archive for that.'",
+                m: 40, l: -15, a: 10, b: -5,
+                r: "In the archive, under the fax machines, lies a drive with a cable that no longer exists. You need two adapters. The foyer waits over sparkling wine. Then a text file stands on the screen: 'If you can read this, you still have a drive A. Then the time has not come. Please solder the tin shut again.' Under it lies a second file, PIGEONS.EXE. You say it is a driver.",
+                d: ["Not yet time", "For the floppy disk from the time capsule I found an old drive in the archive and connected it through two adapters. The foyer waited over sparkling wine. The disk said that whoever can read it still has a drive, so the time has not come. Please solder the tin shut again."]
+            }
+        ]
+    },
+    // end of story "kapsel"
+    // story of 8.2 "ideen" (no best answer, lint-data 12g)
+    {
+        id: "sq_ideen_1",
+        kind: "text",
+        title: "The Suggestion Box",
+        text: "Next to the lift there has lately been a box of acrylic glass: 'Your idea. Our future.' Dr Wichtig wants the slips 'digitised', which means typed up, which means by you. The box is full. On top lies 'More parking spaces.' Under it 'Fewer suggestion boxes.' Then 'The coffee in room 3 tastes of hand.' And one in the boss's own handwriting: 'Trust Dr Wichtig with more.'",
+        opts: [
+            {
+                t: "Pass on only what is usable",
+                next: "path_ideen_auswahl",
+                m: 15, l: -5, a: -5, b: 0,
+                r: "On the copier you sort three piles: usable, insult, shopping list. The first ends up with three slips. Bicycle stands. A second kettle. 'No meetings before the first coffee.' The other thirty-eight go into an envelope in your jacket pocket. You send the boss three lines. It is the shortest future he has ever been given.",
+                d: ["Three piles", "I was to type up the boss's suggestion box. I sorted: usable, insult, shopping list. Three out of forty-one were usable. The other thirty-eight are in an envelope in my jacket. It rustles when I walk."]
+            },
+            {
+                t: "Add a slip of your own",
+                next: "path_ideen_eigener",
+                m: 10, l: 5, a: -10, b: 0,
+                r: "You tear a slip off the pad and write with your left hand, so that nobody recognises it: 'IT gets a second man.' You fold it twice and push it into the middle of the pile. Then you type up everything, yours included, and leave out exactly one other. It is the one on which somebody has drawn the boss as a balloon.",
+                d: ["Written left-handed", "While typing up the suggestion box I added a slip of my own, written left-handed: IT gets a second man. In exchange I left out the drawing in which the boss is a balloon. It is in my drawer, under the cable ties."]
+            },
+            {
+                t: "Type up everything, word for word",
+                next: "path_ideen_alles",
+                m: 30, l: -15, a: 10, b: 0,
+                r: "Forty-one slips. You type them up as they are, spelling and coffee rings included. Three are shopping lists. One is a drawing of the boss as a balloon. One says only: 'Help.' You add nothing and leave nothing out, and send the list to Dr Wichtig under the subject he asked for: 'Our future'.",
+                d: ["Our future", "Typed up the boss's suggestion box, forty-one slips, word for word. Three shopping lists, a drawing of him as a balloon, and one that said only 'Help'. The drawing I described as soberly as I could: 'round, on a string'."]
+            }
+        ]
+    },
+    {
+        id: "sq_ideen_2c",
+        kind: "text",
+        char: "Dr. Wichtig",
+        title: "Accepted",
+        reqStory: "path_ideen_eigener",
+        due: true,
+        text: "Dr Wichtig is waiting for you at the lift, next to the box. He holds a slip between two fingers, folded twice, written left-handed. 'IT gets a second man. Miller, this is the only idea that can be implemented at once.' He beams. Behind him Kevin steps out of the lift. He is wearing a name badge still warm from the laminator: 'Kevin. Head of IT (deputy)'.",
+        opts: [
+            {
+                t: "'That was not my slip.'",
+                m: 5, l: 10, a: -5, b: 5,
+                r: "'Of course not,' says Dr Wichtig and winks. 'The box is anonymous, after all.' He hangs the slip on the glass wall of his office, as the first idea implemented. Kevin keeps the badge. He wears it in the canteen and on smoking breaks, although he does not smoke. Three colleagues raise a ticket with him. One of them he solves, and you do not know how.",
+                d: ["Deputy", "My own slip from the suggestion box was accepted: IT has a second man. It is Kevin, with a laminated badge, deputy head. I denied the slip was mine. Kevin solved a ticket today. I checked. It really is solved."]
+            },
+            {
+                t: "Hand him the on-call phone",
+                m: 5, l: 15, a: -15, b: 10,
+                r: "'As deputy, this is yours.' You put the phone into his hand that has hung on your belt for four years. Kevin takes it like a medal. Later Markus rings about the printer, and Kevin goes. You can hear it from here: first Markus, then nothing for a long time, then both of them laughing. At your desk nothing rings.",
+                d: ["Nothing rings", "Kevin has been deputy head of IT since today, on account of my slip in the suggestion box. I gave him the on-call phone. When Markus rang about the printer, Kevin went. I sat at my desk and reached for my empty belt, several times."]
+            },
+            {
+                t: "Train Kevin up",
+                rep: { "Kevin": 5 },
+                m: 30, l: -10, a: 10, b: -5,
+                r: "You give him the one job in which he cannot break anything: labelling the coffee capsules in the store. Kevin does it in twenty minutes and comes back with an organisation chart. He is at the top. Below him are you, on a dotted line. 'That one is only functional,' he says. 'For discipline you still report to yourself.' He means it kindly. He has laminated it.",
+                d: ["Dotted line", "On account of my slip in the suggestion box Kevin is now deputy head of IT. I trained him up. He made an organisation chart in which I hang below him, on a dotted line, functional only. It is on the fridge. Laminated."]
+            }
+        ]
+    },
+    // end of story "ideen"
+    // story of 8.2 "gruppe" (no best answer, lint-data 12g)
+    {
+        id: "sq_gruppe_1",
+        char: "Chantal",
+        kind: "phone",
+        appName: "WhatsApp",
+        title: "Group 'Team Vibes'",
+        startNode: "root",
+        nodes: {
+            "root": {
+                text: "Chantal: 'Guys, Miller looks like a ticket on two legs again today 😂😂 who is going to tell him that shirts can be ironed'\n[System: This group has 34 members. You are one of them.]",
+                opts: [
+                    { t: "The ticket has ears. And, in theory, an iron.", next: "res_humor" },
+                    { t: "[Do nothing and leave the ticks grey]", next: "res_grau" },
+                    { t: "[Send Gabi a screenshot]", next: "res_screenshot" }
+                ]
+            }
+        },
+        results: {
+            "res_humor": {
+                txt: "Three dots. Then nothing. Then: 'OMG. Wrong group. MILLER. I am SO sorry 🙈' Then eleven hearts from people who until now have read along and kept quiet, and from Markus an iron. Chantal messages you privately to say she wants to make up for it. 'I already have an idea.' It is the sentence one has to be afraid of with her.",
+                d: ["A ticket on two legs", "Chantal wrote in the big group that I look like a ticket on two legs. Wrong group. I replied that the ticket has ears. Eleven hearts, an iron from Markus. She wants to make up for it and already has an idea."],
+                rep: { "Chantal": 5 },
+                m: 5, l: 0, a: -5, b: 0,
+                next: "path_gruppe_humor"
+            },
+            "res_grau": {
+                txt: "You put the phone down, screen to the desk. After four minutes it says: 'This message was deleted.' Chantal does not know whether you read it. She comes past your desk, twice, for no reason, and the second time asks whether you need anything. A coffee, perhaps. She has never asked you before whether you need anything.",
+                d: ["Grey ticks", "Chantal wrote about my shirt in the big group and deleted the message after four minutes. I had read it but left the ticks grey. She came past my desk twice and asked whether I need anything."],
+                m: 2, l: -5, a: 0, b: 0,
+                next: "path_gruppe_grau"
+            },
+            "res_screenshot": {
+                txt: "[Image sent] Gabi replies after four seconds: 'NO.' Then: 'May I?' You write nothing, and for Gabi that is a yes. By the next coffee break Purchasing knows, Accounts knows, and so does the man who waters the plants. Chantal deletes her message. It is like trying to call back a letter that is already on the noticeboard.",
+                d: ["May I?", "Chantal called me a ticket on two legs in the big group, by mistake. I sent Gabi a screenshot. 'May I?' she asked, and I did not answer. Chantal deleted it. By then Gabi had already printed it out."],
+                rep: { "Chantal": -5, "Gabi": 5 },
+                m: 2, l: 5, a: -10, b: 0,
+                next: "path_gruppe_screenshot"
+            }
+        }
+    },
+    {
+        id: "sq_gruppe_2b",
+        kind: "text",
+        title: "Enter Your Size",
+        reqStory: "path_gruppe_screenshot",
+        due: true,
+        text: "On the noticeboard in the corridor hangs a printout. It is Chantal's message, enlarged. Somebody has added a stick figure that is a ticket. It has legs and, one has to admit, your shirt. Under it hangs a list: 'T-shirt order. Design: ticket on two legs. Enter your size.' Nine names. The first is Markus's. He takes XL.",
+        opts: [
+            {
+                t: "Collect every printout in the building",
+                rep: { "Chantal": 10 },
+                m: 20, l: -5, a: 10, b: 0,
+                r: "You take down the printout, and the list. In the kitchenette bin lies a second. In the copier a third is stuck. You walk the building, floor by floor, and find fourteen. The last one Chantal gives you herself, at her office door, with both hands. She says nothing. Neither do you. It is the longest conversation the two of you have ever had.",
+                d: ["Fourteen printouts", "Chantal's sentence about me hung on the noticeboard, with a stick figure and a T-shirt list. I searched the whole building and collected fourteen printouts. The last one she gave me herself, at her door. Neither of us said anything."]
+            },
+            {
+                t: "Put your own name on the list",
+                rep: { "Markus": 5 },
+                m: 2, l: 5, a: -10, b: 0,
+                r: "Size L, in block capitals. When the shirts arrive, half of Sales is wearing your shirt as a print, and Markus sells three of them to clients. You wear yours under the real one. Chantal looks down the corridor, counts the stick figures and takes the stairwell for the rest of the week.",
+                d: ["Size L", "On the noticeboard hung a list for T-shirts with me as a ticket on two legs. I put my name down, size L. Half of Sales is wearing it now. I have mine on under my shirt. Chantal has taken the stairs ever since."]
+            },
+            {
+                t: "Demand a share from Markus",
+                loot: "chocolate",
+                m: 10, l: 10, a: 0, b: 5,
+                r: "'Five euros a shirt. The shirt is mine.' Markus does the sums. 'Two.' You meet at three fifty, payable in what a head of sales always has in his drawer. You get a bar of Swiss chocolate bearing a client's logo, and a receipt with it. In front of everybody else he now calls you 'partner'.",
+                d: ["Partner", "Markus is having T-shirts printed with me as a ticket on two legs. I demanded a share. We met at three fifty apiece, payable in chocolate from his drawer. He now calls me 'partner', loudly, when others are present."]
+            }
+        ]
+    },
+    // end of story "gruppe"
+    // story of 8.2 "mutter" (no best answer, lint-data 12g)
+    {
+        id: "sq_mutter_2b",
+        kind: "text",
+        title: "Cable Knit",
+        reqStory: "path_mutter_tablet",
+        due: true,
+        text: "At reception there is a parcel for you, tied up with packing tape. A taxi brought it, and Gabi has already shaken it. Inside is something knitted in dark green, in cable stitch, two metres long and open at the bottom. With it comes a card in copperplate: 'For the computer in the basement, so that it keeps warm. I knitted it for the grandfather clock, but that stands in the parlour. My son says the computer runs hot, but he says that about everything. With regards, Wichtig. The mother.'",
+        opts: [
+            {
+                t: "Put it on the server",
+                m: 10, l: 5, a: -10, b: 5,
+                r: "The cover fits over rack 2 like a glove; your measurements were good. After twenty minutes the sensor reports 41 degrees, and you roll it up halfway. The rack now looks like somebody standing in a stream. Kevin photographs it from three sides. One of the pictures has been his wallpaper ever since.",
+                d: ["As if in a stream", "The boss's mother sent the server a knitted cover, dark green in cable stitch, so that it keeps warm. It was meant for her grandfather clock. I put it on rack 2. At 41 degrees I rolled it up halfway. Kevin took a photograph and set it as his wallpaper."]
+            },
+            {
+                t: "Take it to Dr Wichtig",
+                m: 10, l: 0, a: 0, b: -10,
+                r: "Dr Wichtig recognises the cable stitch at once. He goes very quiet. 'She sent you that.' He holds the knitting against himself; it reaches down to his shoes. 'I was given one like this for my bicycle as a child.' Then he puts it in the drawer where the things lie that are not talked about, and thanks you for your silence. You had not been planning on silence at all.",
+                d: ["For his bicycle", "The boss's mother sent the server a knitted cover. I took it to the boss. He recognised the pattern at once. As a child he was given one like it for his bicycle. He put it in a drawer and thanked me for my silence."]
+            },
+            {
+                t: "Write her a thank-you letter",
+                rep: { "Gabi": 5 },
+                loot: "chocolate",
+                m: 15, l: -5, a: -5, b: 0,
+                r: "You write by hand; that is how it is done. 'The computer is warm now.' Gabi stamps the envelope, reads along and hands it out to the taxi driver. Later he is back, with a second parcel: socks, size 43, a bar of chocolate and a note. 'For you. The computer has no feet, after all. Do not say anything to Poppet; he is getting his for his birthday.' They fit. Where she got your size from, only Gabi knows.",
+                d: ["Size 43", "The boss's mother sent the server a knitted cover, and I thanked her with a letter, by hand. Back came socks for me, size 43, and chocolate. I am not to say anything to Poppet. They fit. Gabi read along as she stamped it."]
+            }
+        ]
+    },
+    // end of story "mutter"
+    // story of 8.2 "fehler" (no best answer, lint-data 12g)
+    {
+        id: "sq_fehler_2b",
+        kind: "text",
+        title: "The Stand-In",
+        reqStory: "path_fehler_melden",
+        due: true,
+        text: "In your pigeonhole in the corridor lies a form, in triplicate, with carbon copies. 'Report of a data protection incident.' Filled in in Ms Elster's hand, without a gap, with the time to the minute. The data protection officer has stamped across it: 'Conflict of interest. Own salary affected. Pass on to stand-in.' Who that is, a yellowed notice on the noticeboard says. According to the notice, the stand-in is you. Dr Wichtig signed it. Nobody ever asked you.",
+        opts: [
+            {
+                t: "Take the notice down",
+                rep: { "Frau Elster": -5 },
+                m: 5, l: 10, a: -10, b: 5,
+                r: "Four drawing pins, and the data protection officer no longer has a stand-in. You put the form back in Ms Elster's in-tray, marked: 'Conflict of interest here too'. She finds it within the hour. Shortly afterwards a new notice hangs on the board, in a plastic sleeve, with six drawing pins. Your name is on it in capitals now. Under it, new: 'Stand-in for the stand-in: also Miller.'",
+                d: ["Conflict of interest here too", "The data protection officer declared a conflict of interest; his salary is on the list. According to an old notice I stand in for him. I took the notice down and put the form back, marked the same. An hour later a new one was hanging, in a sleeve. I now stand in for myself as well."]
+            },
+            {
+                t: "Handle the incident properly",
+                rep: { "Frau Elster": 10 },
+                m: 40, l: -15, a: 15, b: -5,
+                r: "For the first time you read up on what a data protection officer does. It is a great deal, and you understand now why the man looks the way he does. You write to eighty-three people, instruct them, have the deletion confirmed and open a file. Ms Elster gets her carbon copy back, initialled. She holds your signature beside the one on your expenses claim. Then she punches the sheet and files it. The folder stands on her shelf, at eye level.",
+                d: ["At eye level", "According to the notice I stand in for the data protection officer, who declared a conflict of interest. I handled Ms Elster's report properly, wrote to eighty-three people, opened a file. She compared my signature with the one on my expenses claim. The folder stands at eye level in her office."]
+            },
+            {
+                t: "Pass the form on to Dr Wichtig",
+                m: 10, l: 5, a: 5, b: -10,
+                r: "You put it on the boss's desk with a Post-it: 'Clarify who is responsible?' Dr Wichtig clarifies. He schedules a training session for the very same day, compulsory for all, subject: 'Data protection begins in the mind'. The speaker is you. He has sent you twelve slides for it. His photograph is on eleven of them.",
+                d: ["Data protection begins in the mind", "Ms Elster's report about the payroll list lay with me, because according to the notice I stand in for the data protection officer. I passed it on to the boss. He scheduled compulsory training. I am giving it. His photograph is on eleven of twelve slides."]
+            }
+        ]
+    },
+    // end of story "fehler"
 ];

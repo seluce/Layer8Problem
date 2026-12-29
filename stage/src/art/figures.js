@@ -3,6 +3,7 @@ import { WALK_START, putStride, strideSoFar } from '../core/stride.js';
 import { CX, FL, HAIR, HAIRBACK, HEAD, HOOD, INK, LEGS, PAL, SKIRT, TORSO, WALK, grid, lx, mirror, mix, put } from './sprites.js';
 import { PLACES } from '../sim/places.js';
 import { IN_HAND, pin } from './inhand.js';
+import { HANDS, handsOf } from './hands.js';
 import { AT_EASE, moveOf } from './moods.js';
 import { MOVE } from '../core/moves.js';
 
@@ -123,6 +124,8 @@ Object.assign(PAL, {
 // a gesture (sim/reactions.js) goes over the pose while it lasts and leaves
 // it alone; who sleeps keeps sleeping. What it holds up goes over the prop.
 export const poseOf = c => (c.gestT > 0 && c.gest && c.pose !== 'sleep' ? c.gest : c.pose);
+/** On the telephone, whatever the other hand is doing (staging/phone.js). */
+export const onCall = c => !!poseOf(c)?.startsWith('call');
 // what a trace has somebody carry (sim/marked.js) is in the hand all day, over what a routine would hold;
 // what a played scene has put there (`shows`) goes over both
 // what is held pressed to the body rather than carried: the cool pack on
@@ -183,6 +186,15 @@ export const bareSeat = c => (c.sit && BARE_SEATS.find(({ place }) => {
   // the house seats them up to two pixels either side of the place
   return c.floor === P.floor && Math.abs(c.x - P.x) <= 3 && Math.abs(c.y - P.y) < 2;
 })) || null;
+/** The receiver at the ear, and the other hand: the cord round its finger, a
+ *  pencil on the pad, the fingers on the desk. */
+const curl = (x0, y0, x1, y1, tight) => { const n = Math.max(3, Math.abs(x1 - x0)); for (let i = 0; i <= n; i++) put(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n + Math.sin(i / n * Math.PI) * 3), 1, 1, HANDSET); put(x1 - 1, y1 - (tight ? 1 : 0), 3, 1, HANDSET); };
+const pencil = (x, y) => { put(x, y - 4, 1, 4, '#f2c230'); put(x, y, 1, 1, INK); put(x, y - 5, 1, 1, '#f49ac8'); };
+const cordArms = t => { const g = t * 3.4, x = 6 + Math.round(Math.cos(g)), y = -4 + Math.round(Math.sin(g)); return { front: [-2, -6], back: [x, y], prop: 'handset', paint: (hx, hy) => curl(hx + 1, hy + 4, hx + 1 + x, hy + 7 + y, Math.sin(g) > 0) }; };
+const doodleArms = (c, t) => { const g = t * 5, up = c.sit ? 0 : 2, x = 9 + Math.round(Math.cos(g) * 1.4) - up, y = DESK_TOP + (Math.sin(g) > 0.4 ? -1 : 0) - up; return { front: [-2, -6], back: [x, y], prop: 'handset', paint: (hx, hy) => pencil(hx + 3 + x, hy + 6 + y) }; };
+const drumArms = (c, t) => { const q = Math.floor(t * 9) % 12; return { front: [-2, -6], back: c.sit ? [9 + (q < 3 ? q : 1), DESK_TOP - (q === 0 || q === 2 ? 1 : 0)] : FAR_HANG, prop: 'handset' }; };
+/** Held away from the ear, and what comes out of it. */
+const awayArms = (c, t) => { const q = Math.floor(t * 7) % 4, far = q > 1; return { front: [-11, -8 + (q === 0 ? 1 : 0)], elbow: [-6, 1], back: c.sit ? [5, 5] : FAR_HANG, prop: 'handset', paint: (hx, hy) => { if (q) put(hx + (far ? 4 : 2), hy - (far ? 4 : 3), 1, far ? 5 : 3, '#f4f4ef'); } }; };
 /** Seconds since the gesture began, for the moves that are timed from it. */
 export const since = (c, t) => Math.max(0, t - (c.gestAt ?? t));
 /** On a chair no arm hangs: straight down it ended below the seat, a hand
@@ -259,6 +271,17 @@ function armsOf(c, t, moving) {
     // the desk telephone's handset upright at the ear; the other hand stays
     // on the desk
     case 'call': return { front: [-2, -6], back: c.sit ? [5, 5] : FAR_HANG, prop: 'handset' };
+    // what he does through a long call (staging/phone.js): the cord wound round
+    // a finger, small circles on the pad, the fingers drumming, a hand at the
+    // brow, the receiver against the chest, between ear and shoulder with both
+    // hands on the keys, and away from the ear when somebody shouts down it
+    case 'callcord': return cordArms(t);
+    case 'calldoodle': return doodleArms(c, t);
+    case 'calldrum': return drumArms(c, t);
+    case 'callbrow': return { front: [-2, -6], back: [9, -9 + (Math.floor(t * 1.6) % 3 === 0 ? 1 : 0)], prop: 'handset' };
+    case 'callchest': return { front: [3, 3], elbow: [0, 7], back: c.sit ? [5, 5] : FAR_HANG, prop: 'handset' };
+    case 'callclamp': return { front: [9, DESK_TOP - (j > 0 ? 1 : 0)], back: [12, DESK_TOP - (j > 0 ? 0 : 1)], prop: 'handset', at: [-11, -3 + (j > 0 ? 1 : 0)] };
+    case 'callaway': return awayArms(c, t);
     // reading the smartphone, held up before the face; the thumb types now and then
     case 'chat': return { front: [8, -5 + (Math.floor(t * 3) % 5 === 0 ? 1 : 0)], back: FAR_HANG, prop: 'phone' };
     // an arm raised goes up in front of the face, bent at the elbow: straight
@@ -864,11 +887,18 @@ function lowArms(low, arms, c, t, sh, Y) {
     const b = pose === 'shiver' ? Math.round(Math.sin(t * 24)) : 0;
     return { ...arms, front: [8 + b, 2], back: [7 - b, 3], elbow: null };
   }
-  // flat on the floor a hand rests on it, a pixel in the ink; the others keep theirs above it
+  return onFloor(arms, low, sh, Y);
+}
+/** Flat on the floor a hand rests on it, a pixel in the ink; the others keep theirs above it. */
+function onFloor(arms, low, sh, Y) {
   const out = { ...arms }, floor = low === 'flat' ? Y - 2 : Y - 3;
   for (const k of ['front', 'back']) if (out[k] && sh + out[k][1] > floor) out[k] = [out[k][0] + 1, floor - sh];
   return out;
 }
+/** What somebody has in the near hand by what they are doing, and the gestures
+ *  that are timed from their start: there nothing is fetched first. */
+const inNearHand = c => (c.path?.length ? c.shows || c.carry || c.prop : armsOf(c, 0, false).prop || scriptedProp(c)) || null;
+const TIMED = new Set(['squeeze', 'toss', 'bounce', 'bite', 'knock', 'dunk', 'chug', 'stab', 'twist', 'pop', 'wring', 'jiggle', 'jolt']);
 /** The moods that last a whole scene and show in the hands as well. */
 const MOOD_HANDS = { sad: 'sad', anger: 'anger', fed: '...' };
 /** The arms of a figure that stands or sits, in its own way of doing it
@@ -897,7 +927,12 @@ export function drawChar(c, t) {
   const frame = treads ? Math.floor(t * 11) % WALK.length : stepsStiff(c) ? stiffFrame(c) : walkFrame(c);
   // down on the floor (sim/acts.js), and how
   const low = lowOf(c), ground = !!low, laid = LAID[low], sitDrop = ground ? DROP[low] : c.sit ? 3 : 0;
-  const [arms0, move] = moving || low ? [armsFor(c, t, moving && !treads), null] : movedArms(c, t), stands = move && !c.sit;
+  const [arms1, move] = moving || low ? [armsFor(c, t, moving && !treads), null] : movedArms(c, t), stands = move && !c.sit;
+  // (whoever walks has it in the hand in front already)
+  const other = low || moving && !treads ? null : inOtherHand(c), arms2 = other ? { ...arms1, back: [6, 4] } : arms1;
+  // on the way from the last pose to this one, and what is in the hand meanwhile (art/hands.js)
+  const goes = (arms, keeps) => (HANDS.on ? handsOf(c, t, arms, { prop: arms1.prop || (moving ? null : scriptedProp(c)), other, moving: moving && !treads, down: !!low, timed: TIMED.has(poseOf(c)), holds: inNearHand, elbowOf, keeps }) : null);
+  const up = low ? null : goes(arms2, a => (moving ? a : seated(c, a)));
   // `feet` is the ground they stand on; the body above them sinks with the step
   const feet = y - (stands && move.hop || 0) - Math.round(c.lift || 0) + Math.round(c.bob) - (c.pose === 'dance' && !moving && Math.abs(Math.sin(t * DANCE_BEAT)) > 0.6 ? 1 : 0), Y = feet + (moving && !c.sit ? WALK_SINK[frame] : 0);
   mirror(x, (c.dir < 0) !== !!(stands && move.turn));
@@ -907,12 +942,10 @@ export function drawChar(c, t) {
   const red = c.red > 0.05 ? Math.min(1, c.red) * (tone ? 0.25 : 0.6) : 0;
   const tint = tone || red ? (ch, col) => { if (ch !== 'S' && ch !== 's') return col; const own = tone ? mix(col, tone[0], tone[1]) : col; return red ? mix(own, '#e0533d', red) : own; } : null;
   const skin = tint ? tint('S', pal.S) : pal.S;
-  const U = Y + sitDrop + (stands && move.sink || 0) + (SHORT[c.id] ?? 0);
+  const U = Y + sitDrop + (stands && move.sink || 0) + (c.sit ? 0 : up?.sink ?? 0) + (SHORT[c.id] ?? 0);
   const lx = x + (laid?.x ?? 0), ly = Y + (laid?.y ?? 0);
   const near = lx + SHOULDER.near, far = lx + SHOULDER.far, sh = laid ? ly - 11 : U + SHOULDER.y;
-  // (whoever walks has it in the hand in front already)
-  const other = low || moving && !treads ? null : inOtherHand(c);
-  const arms = low ? lowArms(low, arms0, c, t, sh, Y) : other ? { ...arms0, back: [6, 4] } : arms0;
+  const ends = low ? lowArms(low, arms2, c, t, sh, Y) : arms2, way = low && !laid && low !== 'feetup' && low !== 'lie' ? goes(ends, a => onFloor(a, low, sh, Y)) : up, arms = way ? way.arms : ends;
   if ((!c.sit || ground) && low !== 'feetup' && !c.lift) shadow(x, y);
   const hand = c.hands || hooks.handTone?.(c) || skin;
   if (arms.back) arm(far, sh, far + arms.back[0], sh + arms.back[1], pal.armF, hand, null, arms.backElbow && [far + arms.backElbow[0], sh + arms.backElbow[1]]);
@@ -973,9 +1006,9 @@ export function drawChar(c, t) {
     };
     const elbow = arms.elbow && [near + arms.elbow[0], sh + arms.elbow[1]];
     arm(near, sh, hx, hy, mix(pal.arm, '#ffffff', SLEEVE_LIGHT), hand, under, elbow);
-    const inHand = arms.prop || (moving ? null : scriptedProp(c));
+    const inHand = way ? way.prop : arms.prop || (moving ? null : scriptedProp(c));
     if (inHand) prop(inHand, hx + (arms.at?.[0] ?? 0), hy + (arms.at?.[1] ?? 0), skin);
-    arms.paint?.(hx, hy);
+    if (!way?.busy) arms.paint?.(hx, hy);
     c.mug = [FL ? 2 * CX - hx - 4 : hx + 3, hy - 3];
     // where the near arm lies, shoulder to hand, for what is worn on it (a
     // bandage, render/marks.js), in the figure's own frame like the rest
