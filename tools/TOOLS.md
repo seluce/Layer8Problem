@@ -93,6 +93,15 @@ What it finds — throughout, things that fail **quietly** at runtime:
   fallback included. Without the pair the chronicle quietly records the
   standard evening
 - the diary: conditions that stumble or fit no conceivable day
+- **the lines an answer has in the diary** (8.2, section 9b): every option,
+  result, time-out and mail answer carries `d: [headline, entry]`, within its
+  lengths, with straight single quotes and no emoji; `{since}` is the only mark
+  and stands only where a story goes on, never at the head of a sentence, never
+  after a preposition, and in English behind its verb
+- **the papers glued into the diary** (8.2, section 9c): the answers they name
+  exist, a printout has a minute for every sentence of its entry, a letter its
+  length and its salutation, every ending its slips; a `~` that crosses a word
+  out has its partner and stands in the frame only
 - **the vending machine** (6.3, section 12): every compartment's `take` is one
   the engine accepts (`VENDING_TAKES` in `engine_vending.js`) and every take
   has a compartment; `limitRule` points at a rule that exists; the crank's
@@ -145,7 +154,9 @@ bossfights special board diary moods achievements excuses newsTicker tutorial
 chars vending`. The intranet stays out on purpose (component-rendered, a tone of
 its own). `special`, `diary`, `excuses`, `newsTicker` and `vending` are trees of
 text rather than event lists and are walked leaf by leaf; for `vending` the ids,
-picture paths, emoji and the type plate are skipped.
+picture paths, emoji and the type plate are skipped. `diary` also reads the `d`
+of every answer in the ten event pools (8.2), all of them together: they stand
+in one book.
 
 **`--lang=de|en`, default `de`.** The language is in the report's header line;
 if the requested tree does not load, the tool aborts rather than falling back to

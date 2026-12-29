@@ -44,7 +44,7 @@
 export const POOL_NAMES = [
     'board', 'bossfights', 'calls', 'coffee', 'compendium', 'credits', 'diary', 'emails',
     'intranet', 'lore', 'lunch', 'meetings', 'party', 'radio', 'reputation',
-    'server', 'sidequests', 'vending'
+    'scraps', 'server', 'sidequests', 'vending'
 ];
 
 /** Needed before the first click, so these come in one go at boot. */

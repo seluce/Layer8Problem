@@ -90,36 +90,44 @@ export const meetings = [
 		results: {
 			res_klartext: {
 				txt: "Stille. Frau Vogl klappt das Tablet zu. 'Genau diese Silodenke meinen wir.' Der Chef entschuldigt sich bei ihr — bei ihr, nicht bei dir. Draußen am Kopierer steht Kevin und streckt dir durch die Glaswand einen Daumen entgegen.",
+				d: ["Personal ist ein Symptom", "Zwei Leute von Synerqon Consulting wollten uns ein Framework verkaufen. Ich habe ihnen die offenen Tickets vorgerechnet. Silodenken, sagte Frau Vogl, und der Chef hat sich bei ihr entschuldigt. Kevin stand draußen am Kopierer und hielt den Daumen gegen die Scheibe."],
 				rep: { "Kevin": 5 },
 				m: 50, l: 0, a: 10, b: 5
 			},
 			res_nicken: {
 				txt: "Bei Folie 31 hört der Chef auf mitzuschreiben, bei Folie 38 hört er auf zu nicken. Deine Abteilung bekommt trotzdem ein Framework. Es heißt SYNERGATE, und niemand wird es je wieder erwähnen — außer im nächsten Review.",
+				d: ["Achtunddreißig Folien", "Bei den Beratern von Synerqon gesessen und durchgehalten. Drei Kreise, dann dieselben Kreise mit Pfeilen. Wir haben jetzt ein Framework, es heißt SYNERGATE. Ab Folie 31 habe ich die Deckenplatten gezählt, es sind achtundvierzig."],
 				m: 55, l: 10, a: 5, b: -5
 			},
 			res_zweifel: {
 				txt: "Du lässt es ihm. Er bekommt sein Nicken, der Chef bekommt seine Zahl, und du behältst das Einzige, was in diesem Raum knapp ist: Zeit. Manche Siege gewinnt man still.",
+				d: ["Eine Spalte voller Nullen", "Herr Brandtner von Synerqon hat bei uns vierzig Prozent Reibungsverlust gemessen, aus einer Spalte, die seit 2019 nur Nullen liefert. Ich habe nichts gesagt. Um zehn vor war ich wieder am Platz."],
 				m: 45, l: 0, a: 5, b: 5
 			},
 			res_zerknirscht: {
 				txt: "Du nickst zerknirscht. Der Chef nickt erleichtert. Die Berater nicken zufrieden. Für einen Moment nickt der ganze Raum im Takt, und irgendwo entsteht daraus eine Folie mit dem Titel 'Commitment'.",
+				d: ["Alle haben genickt", "Den Beratern gegenüber zerknirscht genickt, wegen vierzig Prozent Reibungsverlust. Der Chef nickte auch, dann sie. Einen Augenblick lang ging es im Takt, wie bei den Hunden auf der Hutablage."],
 				m: 45, l: 5, a: 5, b: -5
 			},
 			res_einlenken: {
 				txt: "'Symptom, natürlich.' Frau Vogl lächelt, als hätte sie dir etwas beigebracht. Hat sie ja auch. Auf dem Flipchart steht jetzt SYMPTOM, darunter dein Name in Klammern. Der Chef findet, das sei ein produktives Gespräch gewesen.",
+				d: ["SYMPTOM (Müller)", "Ich hatte gesagt, wir brauchen Personal. Personal sei ein Symptom, sagte die Beraterin, und ich habe gesagt, so meinte ich das. Auf dem Flipchart steht jetzt SYMPTOM und darunter mein Name, in Klammern."],
 				m: 50, l: 5, a: 10, b: -5
 			},
 			res_frage: {
 				txt: "Deine Frage war als Abkürzung gedacht. Herr Brandtner freut sich sichtlich und springt zurück zu Folie 7, um sie im Zusammenhang zu beantworten. Es dauert zwölf Minuten. Der Chef sieht dich an, als hättest du das mit Absicht getan.",
+				d: ["Eine Frage zu Folie 7", "Um die Berater zu beschleunigen, habe ich eine Frage gestellt. Herr Brandtner hat sich sehr gefreut. Zwölf Minuten hat er geantwortet, mit allen Pfeilen. Der Chef hat danach die Tür als Erster erreicht."],
 				m: 60, l: 0, a: 15, b: 0
 			},
 			res_aufdecken: {
 				txt: "Du nennst das Dashboard, das Baujahr und die Spalte mit den Nullen. Herr Brandtner blättert weiter, ohne aufzusehen. Der Chef fragt nach, dreimal, und beim dritten Mal versteht er es. Am Montag liegt eine Mail im Postfach: Bitte um Prüfung der Datengrundlage, in CC die Berater.",
+				d: ["Das Dashboard von 2019", "Den Beratern gesagt, woher ihre vierzig Prozent kommen: aus einem Dashboard mit einer kaputten Spalte. Der Chef hat dreimal nachgefragt. Beim dritten Mal wurde er rot, und Herr Brandtner blätterte schneller."],
 				rep: { "Frau Elster": 5 },
 				m: 55, l: -5, a: 5, b: 10
 			},
 			res_ausweichen: {
 				txt: "'Ich sage lieber nichts zu, was ich nicht halten kann.' Die Zeile auf der Folie bleibt leer. Frau Vogl notiert das ebenfalls, in ihre eigene Liste. Der Chef schweigt den ganzen Weg zum Aufzug, und beim Aussteigen sagt er: 'Das war korrekt.' Für seine Verhältnisse ist das eine Auszeichnung.",
+				d: ["Eine leere Zeile", "Auf der Folie stand COMMITMENT, und ich sollte etwas versprechen. Ich habe nichts versprochen, was ich nicht halten kann. Die Zeile blieb leer. Im Aufzug schwieg der Chef bis zum Erdgeschoss, und dann sagte er: 'Das war korrekt.'"],
 				m: 45, l: 0, a: -5, b: 5
 						}
 		}
@@ -198,39 +206,48 @@ export const meetings = [
 		results: {
 			res_protokoll: {
 				txt: "Du sprichst im Diktattempo. Chantal kommt mit, Herr Petersen schläft mit offenen Augen, und der Chef hält deinen Wochenbericht am Ende für 'sehr strukturiert'. Das Protokoll enthält zwei Rechtschreibfehler und einmal das Wort 'Sachen'.",
+				d: ["Zum Mitschreiben", "Meinen Wochenbericht im Diktattempo vorgetragen, weil Chantal das Protokoll schrieb. Ausfall mit zwei L, habe ich gesagt. Der Berater von McKandy hat mit offenen Augen geschlafen. Sehr strukturiert, fand der Chef."],
 				rep: { "Chantal": 5 },
 				m: 50, l: 5, a: 5, b: -5
 			},
 			res_mail: {
 				txt: "'Mail ist gut', sagt Chantal und klappt zu. Herr Petersen hebt eine Braue: 'Asynchrone Kommunikation. Mutig.' Es klingt nicht wie ein Kompliment, aber der Chef notiert es sich als Innovationsimpuls.",
+				d: ["Asynchrone Kommunikation", "Statt im Termin zu berichten, schicke ich eine Mail. Das heißt 'asynchrone Kommunikation' und ist mutig, sagt Herr Petersen von McKandy. Er hätte sie gern in Kopie. Ich habe sie viermal umgeschrieben, sie besteht jetzt aus Datum und Gruß."],
 				m: 45, l: -5, a: 0, b: -5
 			},
 			res_delta: {
 				txt: "'Delta', sagt Herr Petersen, 'ist die Lücke zwischen Ist und Soll.' Du fragst, was Ist und Soll sind. 'Das definieren wir im Workshop.' Der Workshop kostet das Budget von vier Stellen. Deine ist vorerst nicht dabei. Vorerst.",
+				d: ["Delta", "Herr Petersen hat ein Kreisdiagramm mit einem großen Delta. Was das ist, klärt ein Workshop, der so viel kostet wie vier Leute. Ich habe es ausgerechnet, auf dem Rand der Tagesordnung. Der Chef hat das Diagramm fotografiert."],
 				m: 50, l: 0, a: 10, b: 0
 			},
 			res_lob: {
 				txt: "'Sehr klares Diagramm.' Herr Petersen strahlt und schenkt dir einen McKandy-Kugelschreiber. Der Chef sieht den Kugelschreiber. Der Chef hätte auch gern einen Kugelschreiber. Du spürst: Das wird noch Thema.",
+				d: ["Der Kugelschreiber", "Das Diagramm von Herrn Petersen gelobt und dafür einen Kugelschreiber bekommen, schwer, mit Logo. Der Chef hat ihn angesehen, den ganzen Termin lang. Den zweiten habe ich ihm hinübergeschoben. Er hat ihn sofort ausprobiert, auf seiner Hand."],
 				m: 45, l: 5, a: 0, b: 5
 			},
 			res_vorfall: {
 				txt: "'Vorfall' steht jetzt im Protokoll, siebenmal. Es liest sich, als sei diese Woche etwas Schreckliches passiert, und in gewisser Weise stimmt das. Herr Petersen unterstreicht das Wort und fragt, ob es dazu eine Häufigkeitsstatistik gibt.",
+				d: ["Vorfall, siebenmal", "Chantal wusste nicht, wie man 'Ausfall der Klimaanlage' ins Protokoll schreibt. Schreib einfach 'Vorfall', habe ich gesagt. Jetzt steht es da siebenmal. Der Berater hat gefragt, ob es bei uns jemanden gibt, mit dem man reden kann."],
 				m: 45, l: 5, a: 5, b: 5
 			},
 			res_intern: {
 				txt: "'Internes Protokoll' bringt den Raum kurz zum Stehen. Herr Petersen nickt verständnisvoll, Chantal sieht zwischen euch hin und her. Der Chef sagt später im Flur, das sei 'vielleicht etwas eng gesehen' gewesen. Die Mail schickst du trotzdem nur nach innen.",
+				d: ["Vielleicht etwas eng gesehen", "Herr Petersen von McKandy wollte unser Protokoll in Kopie, und ich habe gesagt, es ist intern. Es wurde kurz still. Der Chef fand das im Flur 'etwas eng gesehen'. Er hat dabei leise gesprochen, und die Tür war zu."],
 				m: 45, l: 0, a: 0, b: 10
 			},
 			res_mhm: {
 				txt: "Du sagst nichts, der Chef sagt 'mhm', der Workshop steht im Kalender. Auf dem Rückweg rechnest du es doch aus, im Kopf, und kommst auf vier Stellen. Es hilft niemandem, dass du es jetzt weißt.",
+				d: ["Vier Stellen", "Einen Workshop über Delta bekommen wir, das ist die Lücke zwischen Ist und Soll. Ich habe nichts gesagt, der Chef sagte 'mhm'. Auf der Treppe habe ich den Tagessatz umgerechnet. Vier Leute. Auf dem Absatz im ersten Stock habe ich es noch einmal gerechnet."],
 				m: 45, l: 5, a: 10, b: -5
 			},
 			res_stift: {
 				txt: "Du steckst deinen ein. Der zweite bleibt liegen, bis Herr Petersen ihn beim Aufräumen wieder einpackt. Der Chef sieht es. Er sagt nichts, aber er hat es gesehen, und dieser Kugelschreiber wird noch Thema.",
+				d: ["Der zweite Kugelschreiber", "Herr Petersen hat mir einen Kugelschreiber geschenkt, und ein zweiter lag auf dem Tisch. Der Chef hat ihn angesehen, dann mich. Ich habe meinen eingesteckt. Der andere fuhr mit Herrn Petersen wieder nach Hause."],
 				m: 45, l: 0, a: 0, b: 10
 			},
 			res_chantal_allein: {
 				txt: "Du überlässt Chantal das Protokoll. Sie schreibt es allein und liest es am Ende vor. Es ist erstaunlich kurz, erstaunlich präzise und enthält kein einziges Wort von Herrn Petersen. Er merkt es nicht.",
+				d: ["Chantals Protokoll", "Chantal hat das Protokoll allein geschrieben und vorgelesen. Vier Zeilen. Alles, was stimmt, stand darin, und nichts von Herrn Petersen. Er hat genickt und gesagt, da finde er sich wieder."],
 				m: 40, l: 10, a: 0, b: 0
 			}
 		}
@@ -309,43 +326,52 @@ export const meetings = [
 		results: {
 			res_quelle: {
 				txt: "'Aus Ihrem Daten-Lake', sagt Herr Berger. Ihr habt keinen Daten-Lake. Ihr habt einen Ordner namens 'NEU_FINAL_2'. Du lässt es gut sein. Dr. Wichtig notiert sich 'Daten-Lake' mit zwei Ausrufezeichen.",
+				d: ["NEU_FINAL_2", "Der Berater hat meine Woche als Wasserfall gezeigt, die Zahlen kamen aus unserem 'Daten-Lake'. Wir haben einen Ordner, er heißt NEU_FINAL_2. Dr. Wichtig hat sich 'Daten-Lake' notiert, mit zwei Ausrufezeichen, und möchte dort gern einmal hin."],
 				m: 50, l: 0, a: 10, b: 0
 			},
 			res_wirken: {
 				txt: "Das Diagramm wirkt. Dr. Wichtig ist beeindruckt, der Chef ist erleichtert, und deine Woche ist jetzt offiziell eine 'Wachstumsstory mit Reibungspunkten'. Klingt besser, als sie sich angefühlt hat.",
+				d: ["Unser Potenzial", "Dr. Wichtig hat auf den höchsten Balken in meinem Wochendiagramm gezeigt und ihn Potenzial genannt. Ich habe zugestimmt. Es war der Tag, an dem die Klimaanlage ausfiel und Kevin mit den Füßen im Putzeimer saß."],
 				rep: { "Dr. Wichtig": 5 },
 				m: 45, l: 5, a: -5, b: -5
 			},
 			res_konzentrier: {
 				txt: "Kevin nickt und ist zwei Minuten lang das konzentrierteste Mitglied der Runde. Dann malt er das Wasserfalldiagramm ab und gibt den Farben Namen. Die unbekannte nennt er 'Donnerstag'.",
+				d: ["Eine Visualisierung", "Kevin saß in der Besprechung mit einem Teller, und ich habe ihm gesagt, er soll sich konzentrieren. Er hat das Diagramm abgemalt und jeder Farbe einen Namen gegeben. Eine Visualisierung, habe ich dem Berater erklärt. Die Farbe ohne Namen heißt jetzt 'Donnerstag'."],
 				rep: { "Kevin": 5 },
 				m: 45, l: 5, a: -5, b: 0
 			},
 			res_zustimmen: {
 				txt: "'Stimmt', flüsterst du, 'im Intranet wirkt er größer.' Kevin prustet in seinen Teller. Alle sehen zu euch. Dr. Wichtig hebt eine Augenbraue, sehr langsam, wie ein Mann, der Zeit hat.",
+				d: ["Größer im Intranet", "Ich dachte, der wäre größer, flüsterte Kevin, als Dr. Wichtig in der Besprechung saß. Im Intranet wirkt er größer, sagte ich. Kevin hat in seinen Teller geprustet. Eine Erbse ist bis zum Berater gekommen."],
 				rep: { "Kevin": 5, "Dr. Wichtig": -5 },
 				m: 45, l: 5, a: -5, b: 10
 			},
 			res_ordner: {
 				txt: "Du erklärst NEU_FINAL_2, inklusive der Unterordner NEU_FINAL_2_alt und NEU_FINAL_2_wirklich. Herr Berger schreibt mit. Dr. Wichtig hört auf zu notieren. Auf dem Rückweg fragt der Chef, ob man das nicht 'aufräumen' könne, und meint damit dich.",
+				d: ["Alt und wirklich", "Den Leuten erklärt, was unser Daten-Lake ist: ein Ordner NEU_FINAL_2, darin NEU_FINAL_2_alt und NEU_FINAL_2_wirklich. Der Berater schrieb mit. Dr. Wichtig hat den Stift hingelegt. Der Chef möchte, dass jemand aufräumt, und sah dabei an mir herunter."],
 				m: 55, l: -5, a: 5, b: 5
 			},
 			res_donnerstag: {
 				txt: "'Das ist der Donnerstag mit der Klimaanlage.' Dr. Wichtig sieht den Balken an, dann dich. 'Auch Potenzial', sagt er und setzt sich. Der Balken heißt ab sofort Potenzial, aber alle im Raum wissen jetzt, was er wirklich war.",
+				d: ["Auch Potenzial", "Dr. Wichtig nannte einen Balken Potenzial, und ich habe gesagt, das ist der Donnerstag mit der Klimaanlage. Er sah mich lange an. 'Auch Potenzial', sagte er. Der Chef hat angefangen zu klatschen und es sich dann überlegt."],
 				m: 50, l: 0, a: -5, b: 5
 			},
 			res_malen: {
 				txt: "'Er malt es ab.' Kurze Stille. Dann lacht Herr Berger als Einziger, laut und eine Spur zu lang. Kevin schiebt das Blatt weg und wird für den Rest der Sitzung nicht mehr gesehen. Am Montag liegt es zusammengefaltet auf deinem Schreibtisch.",
+				d: ["Er malt es ab", "Der Berater hielt Kevins Zeichnung für eine Visualisierung, und ich habe gesagt, er malt es nur ab. Herr Berger hat gelacht, als Einziger. Kevin hat das Blatt umgedreht. Er hat danach nichts mehr vom Teller gegessen."],
 				rep: { "Kevin": -5 },
 				m: 45, l: 0, a: 5, b: 0
 			},
 			res_laut: {
 				txt: "'Im Intranet wirkt er größer.' Du sagst es in einen Raum, der still ist. Der Chef atmet ein. Dr. Wichtig sieht dich lange an und sagt dann: 'Das Foto ist von 2011.' Es klingt fast versöhnlich. Kevin strahlt, als hättest du ein Königreich erobert.",
+				d: ["Das Foto ist von 2011", "Laut wiederholt, dass Dr. Wichtig im Intranet größer wirkt. Er hatte darum gebeten. Man hörte den Beamer. 'Das Foto ist von 2011', sagte er dann, und kurz sah er aus wie jemand, der gern noch einmal dorthin führe."],
 				rep: { "Kevin": 10, "Dr. Wichtig": -5 },
 				m: 45, l: 0, a: -10, b: 15
 			},
 			res_uhr_kenn: {
 				txt: "Du siehst auf die Uhr, und Dr. Wichtig sieht, dass du auf die Uhr siehst. Der Balken bleibt Potenzial, dein Blick bleibt im Protokoll. Es steht dort nicht, aber alle im Raum haben es gesehen.",
+				d: ["Auf die Uhr gesehen", "Während Dr. Wichtig über Potenzial sprach, habe ich auf die Uhr gesehen, und er hat es gesehen. Dann hat er auch auf die Uhr gesehen. Sie geht vier Minuten vor, das weiß nur ich."],
 				m: 40, l: 5, a: 5, b: 5
 			}
 		}
@@ -424,40 +450,49 @@ export const meetings = [
 		results: {
 			res_eingang: {
 				txt: "Zwei Klicks, das Bild steht. Frau Kienzle bedankt sich beim Chef. Du sagst nichts, und der Chef nimmt den Dank an. Das Angebot für den 'präsentationsfähigen Raum' liegt am nächsten Tag in deinem Postfach, weitergeleitet, mit einem Wort: 'Prüfen.'",
+				d: ["Zwei Klicks", "Der Beamer zeigte Blau, er stand auf dem falschen Eingang. Zwei Klicks. Die Beraterin hat sich beim Chef bedankt, und er sagte 'gern geschehen'. Sie kennt jemanden, der unseren Raum präsentationsfähig machen kann."],
 				m: 45, l: 0, a: 10, b: -5
 			},
 			res_leiter: {
 				txt: "Egon stellt die Leiter auf, steigt hoch und dreht den Eingang am Gerät um. Von oben, mit einem Kugelschreiber. Das Bild steht. 'War die Elektrik', sagt er zum Chef, der beeindruckt nickt.",
+				d: ["Die Elektrik", "Egon kam wegen des Beamers mit der Leiter, stieg hinauf und drückte oben mit dem Kugelschreiber auf einen Knopf. 'War die Elektrik', sagte er. Ich habe genickt. Er hat die Leiter dann sehr langsam zusammengeklappt."],
 				rep: { "Egon": 5 },
 				m: 50, l: 5, a: 0, b: -5
 			},
 			res_spaet: {
 				txt: "Du gehst hin und drückst zweimal. Das Bild steht. 'Hätte ich auch hinbekommen', sagt Frau Kienzle. Der Chef notiert sich die sechs Minuten als Reaktionszeit der IT.",
+				d: ["Sechs Minuten Reaktionszeit", "Ich bin sitzen geblieben, während die Beraterin den Beamer suchte, den Eingang und den Stick. Sechs Minuten. Dann habe ich zweimal gedrückt. Der Chef hat es sich notiert, als Reaktionszeit, ich konnte es verkehrt herum lesen."],
 				m: 50, l: 0, a: 5, b: 5
 			},
 			res_lob: {
 				txt: "Sie sieht dich an, dann den Beamer, dann wieder dich. Zwei Klicks später steht das Bild, und sie sagt nichts mehr dazu. Auf Folie 9 geht es um Verantwortungsdiffusion.",
+				d: ["Verantwortungsdiffusion", "Der Beamer ging nicht, und ich habe zur Beraterin gesagt, sie mache das gut. Sie hat ihn dann selbst repariert. Auf Folie 9 stand VERANTWORTUNGSDIFFUSION. Sie hat sie recht lange stehen lassen."],
 				m: 50, l: 5, a: 0, b: 5
 			},
 			res_richtigstellen: {
 				txt: "Du sagst es sachlich, in einem Satz. Frau Kienzle notiert nichts. Der Chef notiert etwas. Der Raum bleibt präsentationsfähig, das Angebot kommt trotzdem, drei Wochen später, per Mail, mit dir in CC.",
+				d: ["Der Eingang war falsch", "Frau Kienzle fand unseren Besprechungsraum nicht präsentationsfähig. Doch, habe ich gesagt, nur der Eingang war falsch. Der Chef hat etwas notiert und sie nicht. Ich hätte es gern umgekehrt gehabt."],
 				m: 50, l: 0, a: 5, b: 5
 			},
 			res_aufloesen: {
 				txt: "'Er hat den Eingang umgestellt.' Egon steigt herunter, ohne dich anzusehen, klappt die Leiter zusammen und geht. Der Chef versteht es nicht und fragt später nach. Egon grüßt dich am Montag trotzdem, aber er sagt nichts dazu, und das ist die Nachricht.",
+				d: ["Egon und der Kugelschreiber", "Egon hat am Beamer den Eingang umgestellt und es 'die Elektrik' genannt, und ich habe es richtiggestellt. Er stieg herunter und klappte die Leiter zu. Er hat dabei nicht zu mir gesehen. Im Flur stieß sie zweimal gegen die Wand, das passiert ihm sonst nie."],
 				rep: { "Egon": -5 },
 				m: 45, l: 0, a: 5, b: 0
 			},
 			res_gerufen: {
 				txt: "'Es hat mich niemand gerufen.' Der Chef sieht auf seinen Zettel, dann auf dich, dann streicht er die sechs Minuten durch. Darunter schreibt er etwas Neues, das du von hier aus nicht lesen kannst. Nichtwissen ist hier meistens die bessere Lage.",
+				d: ["Es hat mich niemand gerufen", "Sechs Minuten hat der Beamer nicht funktioniert, und der Chef wollte sie mir aufschreiben. Mich hat ja keiner gerufen, sagte ich. Er strich die Zeile durch. Darunter kam eine neue, die war länger."],
 				m: 45, l: 0, a: -5, b: 10
 			},
 			res_folie9: {
 				txt: "'Aus Erfahrung?' Frau Kienzle lächelt zum ersten Mal ehrlich. 'Aus sehr viel Erfahrung.' Danach läuft die Präsentation deutlich schneller, und zwei Folien überspringt sie ganz. Der Chef merkt es nicht.",
+				d: ["Aus sehr viel Erfahrung", "Die Beraterin hatte eine Folie über Verantwortungsdiffusion. Ob die aus Erfahrung kommt, habe ich gefragt. 'Aus sehr viel Erfahrung', sagte Frau Kienzle und lächelte. Zwei Folien hat sie danach übersprungen. Ich glaube, meinetwegen."],
 				m: 40, l: 0, a: -10, b: 0
 			},
 			res_weggesehen: {
 				txt: "Du siehst weg, als Egon von der Leiter steigt. Es war die Elektrik, es bleibt die Elektrik. Am Montag steht ein Kaffee auf deinem Schreibtisch, ohne Zettel. Egon trinkt keinen Kaffee.",
+				d: ["Aus dem Fenster gesehen", "Egon hat auf der Leiter nur einen Knopf gedrückt und dem Chef gesagt, es sei die Elektrik gewesen. Ich habe aus dem Fenster gesehen, da stand ein Lieferwagen. Beim Hinausgehen hielt Egon mir die Tür auf, mit der Leiter unterm Arm."],
 				rep: { "Egon": 5 },
 				m: 45, l: 0, a: -5, b: 0
 			}
@@ -537,43 +572,52 @@ export const meetings = [
 		results: {
 			res_logo: {
 				txt: "'Genau', sagt Herr Sobotka, ohne aus dem Takt zu kommen. 'Wir haben es für Sie individualisiert.' Der Chef findet das nachvollziehbar. Auf dem Weg hinaus fragt er dich, warum die IT so etwas nicht selbst hinbekommt.",
+				d: ["Nur runder", "Ein Berater hat uns ein neues Ticketsystem vorgeführt. Es ist unseres, mit einem runden Logo. 'Individualisiert', sagte Herr Sobotka. Warum wir so etwas nicht selbst könnten, fragte mich der Chef auf dem Flur."],
 				m: 50, l: 0, a: 10, b: 0
 			},
 			res_preis: {
 				txt: "Die Zahl steht drei Sekunden auf der Folie. Sie hat vor dem Komma eine Stelle mehr, als du erwartet hast. Frau Elster macht ein Geräusch.",
+				d: ["Drei Sekunden", "Der Preis für das neue Ticketsystem war drei Sekunden zu sehen. Frau Elster hat ein Geräusch gemacht, das ich nur vom Wasserkessel kenne. Darüber sprechen wir später, sagte Herr Sobotka. Sie hatte es schon aufgeschrieben."],
 				rep: { "Frau Elster": 5 },
 				m: 45, l: 0, a: 5, b: -5
 			},
 			res_zahl: {
 				txt: "Pro Monat. Pro Nutzer. Frau Elster schreibt sich beides auf und unterstreicht es zweimal. Im Protokoll steht später, die Buchhaltung habe Klärungsbedarf angemeldet.",
+				d: ["Pro Monat, pro Nutzer", "Frau Elster sollte einen Vertrag unterschreiben und wusste nicht, ob die Zahl pro Jahr gilt. Pro Monat. Pro Nutzer. Ich habe auch die automatische Verlängerung vorgelesen, laut. Sie hat zweimal unterstrichen, und beim zweiten Mal ging es durch das Papier."],
 				rep: { "Frau Elster": 5 },
 				m: 50, l: 0, a: 0, b: 5
 			},
 			res_nichts: {
 				txt: "Sie legt den Ordner weg. Als Herr Sobotka nach der Unterschrift fragt, sagt sie: 'Herr Müller prüft das noch.' Du hast das nicht gesagt. Du prüfst es jetzt.",
+				d: ["Herr Müller prüft das noch", "Unterschreiben Sie heute nichts, habe ich zu Frau Elster gesagt. Sie hat dann gesagt, ich prüfe das. Der Berater wollte einen Termin, und ich habe einen genannt. Jetzt liegt der Ordner bei mir, er wiegt zwei Kilo."],
 				rep: { "Frau Elster": 5 },
 				m: 50, l: 0, a: 5, b: 5
 			},
 			res_stelle: {
 				txt: "Du sagst nicht, dass es deine Stelle ist. Du sagst, es sei 'eine Stelle im Haus'. Der Chef rechnet trotzdem nach — man sieht es an seinem Gesicht — und sagt danach den ganzen Termin lang nichts mehr. Unterschrieben wird nichts.",
+				d: ["Eine Stelle im Haus", "Das neue Ticketsystem kostet im Jahr mehr als ich. Ich habe gesagt, mehr als 'eine Stelle im Haus'. Der Chef hat im Kopf gerechnet, man sah es, und bei einer Zahl sah er zu mir herüber. Unterschrieben wurde nichts."],
 				m: 55, l: 0, a: 5, b: 5
 			},
 			res_jetzt: {
 				txt: "'Sprechen wir jetzt darüber.' Herr Sobotka klickt zurück, langsam, und der Preis steht wieder da. Diesmal vierzig Sekunden. Frau Elster schreibt mit. Der Chef sagt anschließend, man müsse das 'in Ruhe bewerten', und meint damit: nicht heute.",
+				d: ["Vierzig Sekunden", "Über den Preis wollte der Berater später sprechen, und ich habe gesagt, jetzt. Er hat zurückgeklickt, sehr langsam. Vierzig Sekunden stand die Zahl da. Man müsse das in Ruhe bewerten, sagte der Chef, und Frau Elster schraubte ihren Füller zu."],
 				rep: { "Frau Elster": 5 },
 				m: 55, l: 0, a: 10, b: 0
 			},
 			res_zuklappen: {
 				txt: "Du nickst ihr zu, sie klappt den Ordner zu. Kein Wort fällt, und trotzdem ist die Sache entschieden. Herr Sobotka packt ein und sagt beim Hinausgehen, er melde sich im neuen Quartal. Frau Elster sagt: 'Das tut er.'",
+				d: ["Der Ordner ging zu", "Frau Elster sollte einen Vertrag gegenzeichnen, sechsunddreißig Monate. Ich habe ihr zugenickt, und sie hat den Ordner zugeklappt. Mehr war nicht. Er melde sich im neuen Quartal, sagte der Berater. 'Das tut er', sagte sie."],
 				rep: { "Frau Elster": 5 },
 				m: 45, l: 0, a: -5, b: 0
 			},
 			res_kein_termin: {
 				txt: "'Ich nenne Ihnen keinen Termin.' Herr Sobotka lächelt, als hätte er das erwartet, und legt das Formular trotzdem auf den Tisch. Es liegt dort noch, als alle gegangen sind. Am Montag liegt es in deinem Postfach, mit einem Haftzettel: 'zur Erinnerung'.",
+				d: ["Ein Formular auf dem Tisch", "Dem Berater mit dem Ticketsystem keinen Termin genannt. Er hat gelächelt und das Formular liegen lassen. Beim Hinausgehen habe ich ein Wasserglas daraufgestellt, damit es nicht wegfliegt. Es zieht dort nicht."],
 				m: 45, l: 0, a: 5, b: 5
 			},
 			res_elster_macht: {
 				txt: "Du lässt Frau Elster machen. Sie stellt vier Fragen, alle zu Zahlen, und beim vierten Mal blättert Herr Sobotka zurück, ohne gefragt worden zu sein. Dann packt er ein. Du hast in diesem Termin nichts gesagt und alles bekommen.",
+				d: ["Vier Fragen", "Frau Elster hat dem Berater vier Fragen gestellt, alle zu Zahlen. Bei der vierten hat er zurückgeblättert, ohne dass jemand darum gebeten hatte. Dann packte er ein. Ich saß daneben und habe ihr den Bleistift gehalten."],
 				rep: { "Frau Elster": 5 },
 				m: 45, l: 10, a: -5, b: 0
 			}
@@ -653,40 +697,49 @@ export const meetings = [
 		results: {
 			res_drucker: {
 				txt: "Er schreibt es auf. Wörtlich, mit dem Drucker. Zwei Wochen später steht der Satz in einer Präsentation unter der Überschrift 'Stimmen aus der Organisation', und der Chef fragt dich, wer das gesagt hat.",
+				d: ["Im selben Raum, mit demselben Drucker", "Ein Berater an seinem ersten Tag wollte wissen, wo ich meine Abteilung in drei Jahren sehe. Im selben Raum, mit demselben Drucker. Er hat es aufgeschrieben, wörtlich. Welche Marke, hat er noch gefragt."],
 				m: 45, l: 0, a: 10, b: 5
 			},
 			res_ernst: {
 				txt: "Du antwortest drei Minuten lang. Er tippt mit, verliert den Anschluss und fragt, ob du das noch einmal von vorn sagen kannst. Auf dem Flur telefoniert sein Kollege weiter über Kapazitäten.",
+				d: ["Noch einmal von vorn", "Dem jungen Berater erklärt, wohin es mit der IT gehen müsste, drei Minuten lang. Er kam nicht mit. Ich habe es wiederholt, langsamer, und beim zweiten Mal fiel mir auf, dass es ein guter Plan ist. Er hatte dann keinen Platz mehr auf dem Blatt."],
 				m: 55, l: 5, a: 5, b: -5
 			},
 			res_markus: {
 				txt: "Markus redet elf Minuten über Abschlussquoten. Der Berater notiert alles. Als Markus geht, fragt er dich, was ein Abschluss ist.",
+				d: ["Elf Minuten Abschlussquoten", "Markus kam in die Bestandsaufnahme und sprach elf Minuten über Abschlussquoten. Der junge Berater hat alles notiert. Was ein Abschluss ist, fragte er mich danach. Und ob die IT dafür zuständig sei. Nein, sagte ich, und er strich zwei Seiten durch."],
 				rep: { "Markus": 5 },
 				m: 50, l: 0, a: 0, b: 0
 			},
 			res_erklaeren: {
 				txt: "'Bestandsaufnahme', wiederholt Markus. 'Von wem beauftragt?' Der Berater blättert. Markus steht auf und geht telefonieren. Draußen trifft er den Kollegen des Beraters, und die beiden reden lange.",
+				d: ["Von wem beauftragt?", "Ein junger Berater macht bei uns Bestandsaufnahme, und Markus wollte wissen, wer ihn geschickt hat. Er blätterte lange. Den Namen der Firma kannte keiner im Raum. Ich habe ihn mitgeschrieben, er selbst musste zweimal nachsehen."],
 				rep: { "Markus": -5 },
 				m: 45, l: 0, a: 5, b: 5
 			},
 			res_haekchen: {
 				txt: "Du zeigst auf das Häkchen. Er wird rot bis zu den Ohren, murmelt etwas von einer Vorlage und dreht das Blatt um. Auf der Rückseite steht dieselbe Skala, unausgefüllt. Er stellt dir danach zwei Fragen, die nicht auf dem Ablauf stehen, und die sind die besseren.",
+				d: ["Das Häkchen neben der Zehn", "Auf dem Fragebogen des jungen Beraters war die Zehn schon angekreuzt. Ich habe darauf gezeigt. Er wurde rot bis zu den Ohren und drehte das Blatt um. Danach hat er mich gefragt, was hier eigentlich nicht funktioniert, und wir haben die Zeit überzogen."],
 				m: 50, l: 0, a: -10, b: 0
 			},
 			res_schicken: {
 				txt: "Du bietest an, es aufzuschreiben. Er ist sichtlich erleichtert und notiert deine Mailadresse falsch. Die Zusammenfassung schickst du trotzdem, an ihn und in Kopie an dich selbst. Sie taucht später wörtlich in einem Bericht auf, unter seinem Namen.",
+				d: ["Falsch notiert", "Herr Lohmann hatte seinen ersten Tag und kam beim Mitschreiben nicht hinterher. Ich habe ihm angeboten, es zu schicken. Er hat meine Adresse falsch aufgeschrieben, mit zwei L in der Mitte. Ich habe es ihm trotzdem geschickt, an die richtige."],
 				m: 45, l: -5, a: 0, b: -5
 			},
 			res_erklaerung: {
 				txt: "Du erklärst, was ein Abschluss ist, wer ihn macht und was die IT damit zu tun hat, nämlich nichts. Er schreibt alles mit. In der späteren Präsentation steht die IT unter 'vertriebsnahe Funktionen', und niemand weiß, wie das passieren konnte.",
+				d: ["Was ein Abschluss ist", "Einem jungen Berater erklärt, was ein Abschluss ist und dass die IT damit nichts zu tun hat. Er schrieb alles mit. Auf seinem Blatt standen danach die Wörter 'Abschluss' und 'IT', und dazwischen ein Pfeil. Den habe ich zu spät gesehen."],
 				m: 55, l: -5, a: 10, b: 0
 			},
 			res_kaffee: {
 				txt: "Du holst ihm einen Kaffee. Er trinkt ihn in einem Zug und redet zum ersten Mal ohne Ablauf: erster Tag, zweite Woche im Beruf, der Kollege draußen ist sein Vorgesetzter. Dann klappt er den Laptop zu und will wissen, ob das nun im Protokoll landet.",
+				d: ["Erster Tag", "Dem jungen Berater einen Kaffee geholt. Er hat ihn in einem Zug ausgetrunken und dann erzählt, dass er seit zwei Wochen arbeitet und der Mann, der im Flur schreit, sein Chef ist. Ob das ins Protokoll kommt, wollte er wissen. Ich habe ihm noch einen geholt."],
 				m: 50, l: 0, a: -10, b: 0
 			},
 			res_ablauf: {
 				txt: "Du lässt ihn den ausgedruckten Ablauf zu Ende lesen. Es sind neun Fragen, und ab der sechsten wiederholen sie sich. Er merkt es selbst, wird schneller und hört bei acht auf. Beim Hinausgehen bedankt er sich zweimal.",
+				d: ["Neun Fragen", "Ein Berater hat mir neun Fragen vorgelesen, von einem Ausdruck mit Textmarker. Ab der sechsten kamen sie wieder von vorn. Er hat es gemerkt und wurde schneller. Bei acht hörte er auf, und wir haben beide auf das Blatt gesehen."],
 				m: 55, l: 5, a: 5, b: -5
 			}
 		}
@@ -773,43 +826,53 @@ export const meetings = [
 		results: {
 			res_stichprobe: {
 				txt: "'Die Zahlen stimmen. Sie bedeuten nur nichts.' Sabine schweigt einen Moment zu lang, dann klappt sie den Laptop zu. Die Folie mit den hundert Prozent taucht nie wieder auf. Die mit dem Obstkorb schon.",
+				d: ["Hundert Prozent von zwei", "Laut Umfrage sind hundert Prozent der IT unzufrieden, gefragt wurden zwei. Die Zahlen stimmen, habe ich gesagt, sie bedeuten nur nichts. Sabine hat den Laptop zugeklappt. Die Torte mit den bunten Stücken war noch kurz auf ihrem Pullover zu sehen."],
 				m: 45, l: 0, a: 5, b: 5
 			},
 			res_zurueck: {
 				txt: "Du ruderst zurück, und die hundert Prozent bleiben stehen. Zwei Wochen später hängen sie ausgedruckt am schwarzen Brett, mit einem Pfeil nach unten und der Überschrift 'Hier setzen wir an'.",
+				d: ["Hier setzen wir an", "Zwei Leute aus der IT haben die Umfrage ausgefüllt, das sind jetzt hundert Prozent. Ich habe es erklärt und dann doch nicht. Der Chef hatte die Zahl schon unterstrichen, mit Lineal."],
 				m: 45, l: 5, a: 10, b: -5
 			},
 			res_einzelmeinung: {
 				txt: "'Zwei identische Antworten sind zwei Antworten.' Sabine notiert es tatsächlich. Im Ergebnisbericht steht später ein neuer Absatz: 'Personalsituation (mehrfach genannt)'. Es ist der erste Satz zum Thema, der es je in ein Dokument geschafft hat.",
+				d: ["Zu wenig Personal", "In der Mitarbeiterbefragung steht zweimal 'Zu wenig Personal', wortgleich. Eine Einzelmeinung, sagte Sabine. Zwei gleiche Antworten sind zwei Antworten, habe ich gesagt. Sie hat es notiert, und ich habe zugesehen, bis der Punkt dahinter stand."],
 				rep: { "Frau Elster": 5 },
 				m: 55, l: -5, a: 5, b: 5
 			},
 			res_protokolliert: {
 				txt: "Du lässt es protokollieren und ziehst weiter. Der Satz steht im Protokoll, das Protokoll steht im Ordner, der Ordner steht im Regal, und dort steht er wenigstens.",
+				d: ["Im Ordner im Regal", "Zwei Leute haben in der Umfrage dasselbe geschrieben, es fehlt an Personal. Es steht im Protokoll. Ich habe Sabine gefragt, in welchen Ordner das kommt. Sie hat ihn mir gezeigt, er steht ganz oben, man braucht den Tritt."],
 				m: 45, l: 10, a: 0, b: -5
 			},
 			res_app: {
 				txt: "Du sagst zu, die App zu betreuen, bevor sie jemand anderes ausschreibt. Sabine ist begeistert. Was du dir eingehandelt hast, wirst du erst im nächsten Quartal begreifen, aber es wird wenigstens funktionieren.",
+				d: ["Die Zufriedenheits-App", "HR hat drei Maßnahmen gegen unsere Unzufriedenheit. Eine ist eine App, und alle sahen mich an. Ich habe sie übernommen, ehe es jemand anderes tut. Sabine hat in die Hände geklatscht. Es gibt schon einen Namen, er hat ein Ausrufezeichen."],
 				m: 55, l: -10, a: 10, b: -10
 			},
 			res_obstkorb: {
 				txt: "'Den Obstkorb hatten wir schon.' Kurze Stille. Sabine sagt, diesmal werde er 'begleitet'. Der Chef findet Begleitung wichtig. Auf dem Rückweg denkst du an die Entnahmeliste und schweigst.",
+				d: ["Diesmal begleitet", "Gegen die Unzufriedenheit in der IT hilft laut Sabine ein Obstkorb. Den hatten wir schon, habe ich gesagt. Diesmal wird er 'begleitet'. Ich habe den ganzen Rückweg darüber nachgedacht, von wem."],
 				m: 45, l: 0, a: 10, b: 0
 			},
 			res_regel: {
 				txt: "Du lässt die Regel stehen. Die IT bleibt grau, und Grau ist neutral. Beim Hinausgehen fällt dir auf, dass Neutral auf dieser Folie direkt neben Unzufrieden liegt, farblich betrachtet.",
+				d: ["Grau ist neutral", "Auf der Folie zur Zufriedenheit hat jede Abteilung eine Farbe, nur wir sind grau. Unter fünf Antworten gibt es keine. Ich habe nichts dazu gesagt. Die Buchhaltung ist türkis. Holger hat sich danach ein passendes Hemd angesehen, im Internet."],
 				m: 40, l: 5, a: 5, b: 0
 			},
 			res_nachfragen: {
 				txt: "'Welche Abteilungen liegen sonst noch unter fünf?' Sabine blättert. Es sind vier. Drei davon sind bunt. Sie sagt, das müsse ein Formatierungsfehler sein, und notiert sich, es zu prüfen. Geprüft wird es nicht, aber gefragt hat jemand.",
+				d: ["Vier unter fünf", "Die IT ist in der Umfrage grau, weil es zu wenig Antworten gab. Ich habe gefragt, wen das noch trifft. Vier Abteilungen, und drei davon sind bunt. Ein Formatierungsfehler, sagte Sabine und wurde selbst kurz grau."],
 				m: 50, l: 0, a: 5, b: 5
 			},
 			res_schweigen_umf: {
 				txt: "Du schweigst. Der Chef antwortet an deiner Stelle: die IT sei 'sehr gefordert'. Sabine notiert 'gefordert'. Zum ersten Mal beschreibt jemand in diesem Haus den Zustand deiner Abteilung richtig, und ausgerechnet er hat es getan.",
+				d: ["Sehr gefordert", "Alle warteten, dass ich etwas zur Unzufriedenheit in der IT sage. Ich habe geschwiegen. Die IT sei sehr gefordert, sagte da der Chef. Ich habe ihn angesehen, und er sah aus, als wäre es ihm auch gerade erst aufgefallen."],
 				m: 40, l: 10, a: 0, b: -5
 			},
 			res_foto: {
 				txt: "Du fotografierst die Folie ab. Sabine fragt, wofür. Du sagst: 'Für die Unterlagen.' Sie findet das professionell. Im März wird die Folie in einer anderen Präsentation auftauchen, in geänderter Form, und du wirst das Original haben.",
+				d: ["Für die Unterlagen", "Die Folie abfotografiert, auf der die IT ein graues Tortenstück ist. Wofür, fragte Sabine. Für die Unterlagen, sagte ich. Sie fand das professionell und hat sich danebengestellt."],
 				m: 45, l: -5, a: 0, b: 10
 			}
 		}
@@ -882,38 +945,47 @@ export const meetings = [
 		results: {
 			res_deckel: {
 				txt: "'Technische Störung.' Der Chef gibt sich damit zufrieden, Süd auch. Die vier auf der Leinwand sehen dich an, und einer von ihnen hebt kurz den Daumen. Ihr habt euch nie gesprochen, aber jetzt schuldet dir jemand in Süddeutschland etwas.",
+				d: ["Technische Störung", "Schalte zu den Kollegen in Süd, ohne Ton. Als er kam, hörte man gerade, was sie von uns halten. 'Technische Störung', habe ich zum Chef gesagt. Auf der Leinwand hob einer den Daumen, nur bis zur Tischkante."],
 				m: 50, l: 0, a: -10, b: 5
 			},
 			res_wiederholen: {
 				txt: "Du wiederholst es wörtlich. In Süd wird sehr still. Der Chef will es zweimal genau wissen. Beim zweiten Mal antwortet Herr Leuchter höflich, es sei um die Kaffeequalität gegangen. Es war nicht um die Kaffeequalität gegangen.",
+				d: ["Die Kaffeequalität", "Der Ton aus Süd kam mitten in einem Satz über uns. Was da gesagt wurde, fragte der Chef, und ich habe es wiederholt. Zweimal. Es sei um den Kaffee gegangen, sagte Herr Leuchter und sah dabei aus dem Fenster, obwohl dort keines ist."],
 				m: 50, l: 0, a: 10, b: 5
 			},
 			res_erklaeren_sued: {
 				txt: "Du erklärst es ruhig: das rote Symbol, der Knopf, die Reihenfolge. Sie bedankt sich, legt auf, und zwölf Sekunden später kommt der Ton. Beim Verabschieden sagt Herr Leuchter deinen Namen, richtig ausgesprochen. Es ist das erste Mal.",
+				d: ["Das rote Symbol", "Die Kollegen in Süd hatten sich stummgeschaltet und merkten es nicht. Ich habe angerufen und es erklärt, Knopf für Knopf. Zwölf Sekunden später kam der Ton. 'Auf Wiedersehen, Herr Müller', sagte Herr Leuchter zum Schluss. Sonst sagt er 'Möller'."],
 				m: 55, l: -5, a: -5, b: 0
 			},
 			res_winkt: {
 				txt: "'Ich sehe ihn. Er winkt gerade.' Am anderen Ende ist es kurz still. Dann sagt sie: 'Ach so, die Schalte.' Der Ton kommt, Herr Leuchter setzt sich, und ihr habt endlich gleichzeitig geredet, ohne euch je erreicht zu haben.",
+				d: ["Ich sehe ihn. Er winkt gerade", "In Süd angerufen, weil die Schalte keinen Ton hatte. Herr Leuchter sei in einem Termin, sagte die Kollegin. Ich sah ihn auf der Leinwand, er winkte, und hinter ihm saß sie und telefonierte mit mir. Ich habe auch gewunken."],
 				m: 45, l: 0, a: -10, b: 0
 			},
 			res_blatt: {
 				txt: "Du zeigst auf das Blatt. Der Chef liest KEIN TON, sieht auf seine Notizen, dann auf die sieben Minuten, die er gerade gesprochen hat. 'Das wiederhole ich nicht', sagt er, und der Termin ist beendet. Niemand widerspricht.",
+				d: ["KEIN TON", "Sieben Minuten hat der Chef in eine stumme Leinwand gesprochen. Dann habe ich auf das Blatt gezeigt, das sie in Süd hochhielten. KEIN TON. 'Das wiederhole ich nicht', sagte er und ging. In Süd haben sie ihm nachgewunken."],
 				m: 45, l: 0, a: -5, b: 5
 			},
 			res_vortrag: {
 				txt: "Er bringt es zu Ende, und es ist gut. Erst danach fällt das Blatt auf. Der Chef fragt in die Runde, ob wenigstens hier jemand zugehört habe. Alle nicken. Gefragt wird nicht nach.",
+				d: ["Ein guter Vortrag", "Der Chef hat den Kollegen in Süd etwas vorgetragen, sieben Minuten, sehr gut. Es gab nur keinen Ton. Ich habe ihn ausreden lassen. Ob wenigstens hier jemand zugehört habe, fragte er dann, und wir haben alle genickt, auch der, der gerade erst hereingekommen war."],
 				m: 55, l: 5, a: 5, b: -5
 			},
 			res_antwort: {
 				txt: "'Ich dachte, es fällt jemandem auf.' Der Chef sagt: 'Es ist jemandem aufgefallen. Ihnen.' Damit hat er recht, und du wirst diesen Satz noch eine Weile mit dir herumtragen.",
+				d: ["Ihnen", "Süd hörte uns nicht, die ganze Zeit. Warum ich das erst jetzt sage, fragte der Chef. Ich dachte, es fällt jemandem auf. 'Es ist jemandem aufgefallen', sagte er. 'Ihnen.' Ich sitze seit einer Stunde an der Antwort."],
 				m: 45, l: 0, a: 10, b: 5
 			},
 			res_reparieren: {
 				txt: "Du antwortest nicht, du machst. Zwei Sätze in den Chat, ein Anruf, Ton. Der Chef vergisst die Frage über der Lösung, wie immer, und Süd redet endlich — vierzig Minuten, ohne Pause, über Themen, die euch nicht betreffen.",
+				d: ["Vierzig Minuten Süd", "Der Schalte nach Süd den Ton besorgt, zwei Zeilen im Chat und ein Anruf. Dann haben sie geredet, vierzig Minuten. Es ging um ihre Parkplätze. Ich hätte mir Zeit lassen können."],
 				m: 60, l: -5, a: 5, b: -5
 			},
 			res_ton_aus: {
 				txt: "Du schaltest den Ton wieder ab, bevor der Satz zu Ende ist. Auf der Leinwand sieht man, wie Herr Leuchter erleichtert die Augen schließt. Der Chef fragt, was los sei. 'Leitung', sagst du. Niemand widerspricht einer Leitung.",
+				d: ["Leitung", "Der Ton aus Süd kam mitten in einem Satz, den der Chef nicht hören sollte. Ich habe ihn wieder abgedreht. Herr Leuchter hat auf der Leinwand die Augen geschlossen. 'Leitung', habe ich gesagt, und der Chef hat das Kabel vorwurfsvoll angesehen."],
 				m: 45, l: 5, a: -10, b: 0
 			}
 		}
@@ -986,40 +1058,49 @@ export const meetings = [
 		results: {
 			res_mit_mir: {
 				txt: "'Mit mir.' Gabi nickt ernst, stellt den Poststapel ab und setzt sich für zwei Minuten dazu. Sie sagt nichts, du sagst nichts, die zwölf Gläser stehen unbenutzt. Es ist die friedlichste Besprechung des Jahres.",
+				d: ["Mit mir", "Zu einer Besprechung gegangen, zu der sonst keiner kam. Zwölf Wassergläser. Mit wem ich denn den Termin habe, fragte Gabi. Mit mir, sagte ich. Sie hat sich zwei Minuten dazugesetzt, und wir haben auf die Gläser gesehen."],
 				rep: { "Gabi": 5 },
 				m: 45, l: 0, a: -10, b: 0
 			},
 			res_gabi_weiss: {
 				txt: "Gabi weiß es natürlich. 'Das war mal die Projektrunde. Das Projekt ist seit einem Jahr durch.' Sie sagt es beiläufig, wie das Wetter. Den Termin löschen kann sie nicht, sagt sie, sie sei ja nicht der Organisator. Der Organisator ist niemand.",
+				d: ["Seit einem Jahr durch", "Allein im Besprechungsraum gesessen, bis Gabi kam und mir sagte, was das für ein Termin ist. Eine Projektrunde, das Projekt ist seit einem Jahr vorbei. Der Beamer lief. Jemand hatte zwölf Gläser hingestellt, und sie wusste auch nicht, wer."],
 				rep: { "Gabi": 5 },
 				m: 50, l: 0, a: -5, b: 0
 			},
 			res_serientermin: {
 				txt: "Der Termin läuft seit vierzehn Monaten. In dieser Zeit hat ihn genau einmal jemand wahrgenommen: du, heute. Gabi findet das lustig, du findest es weniger lustig, und der Beamer läuft immer noch.",
+				d: ["Vierzehn Monate, ein Teilnehmer", "Es gibt einen Termin, der seit vierzehn Monaten jede Woche stattfindet, ohne dass jemand kommt. Heute war ich da. Gabi hat gelacht, bis sie sich setzen musste. Ich habe mir von den zwölf Gläsern eins eingeschenkt."],
 				m: 45, l: 10, a: -5, b: 0
 			},
 			res_kopierer: {
 				txt: "Der Kopierer im dritten Stock wird abgebaut, weil er laut Statistik zu selten genutzt wird. Die Statistik zählt nur Aufträge über das Netzwerk. Der Kopierer im dritten Stock hängt nicht am Netzwerk. Das erklärt die Statistik vollständig.",
+				d: ["Der Kopierer im dritten Stock", "Mein Termin fand ohne Teilnehmer statt, dafür hat Gabi im Raum die Post sortiert. Der Kopierer im dritten Stock kommt weg, weil ihn niemand nutzt. Gezählt wird übers Netzwerk. Er hängt nicht am Netzwerk. Sie hat mir dabei einen Brief gegeben, mit Knick."],
 				m: 50, l: -5, a: 10, b: 0
 			},
 			res_loeschen: {
 				txt: "Du löschst den Serientermin. Es dauert vier Sekunden und beendet vierzehn Monate. Am Montag fragt niemand danach. Am übernächsten Freitag fällt jemandem im Flur auf, dass er auf einmal Zeit hat, und er weiß nicht, warum.",
+				d: ["Vier Sekunden", "Einen Serientermin gelöscht, der seit vierzehn Monaten läuft und zu dem keiner geht. Der Kalender hat gefragt, ob ich sicher bin. Danach war da eine weiße Stelle, jeden Freitag, bis zum Rand."],
 				m: 45, l: -5, a: -5, b: 5
 			},
 			res_absage: {
 				txt: "Du lässt ihn stehen und legst dir die Absage als Vorlage an. Nächsten Freitag brauchst du sie wieder, und den Freitag darauf. Es ist die effizienteste Lösung und die falsche, und beides weißt du.",
+				d: ["Leider terminlich verhindert", "Zu dem Termin war ich als Einziger gekommen, dreizehn hatten abgesagt, alle mit demselben Satz. Ich habe ihn mir als Vorlage gespeichert. 'Leider terminlich verhindert.' Es gibt ihn jetzt vierzehnmal."],
 				m: 40, l: 10, a: 0, b: 0
 			},
 			res_naechster: {
 				txt: "Du sagst auch den nächsten ab. Die Bestätigung kommt, die Verschiebung kommt, der Kreis schließt sich. Irgendwo läuft ein Kalendereintrag im Leerlauf und wird alle euch überleben.",
+				d: ["Verschoben auf nächsten Freitag", "Einen Termin abgesagt, der dann auf nächsten Freitag rutschte. Den habe ich auch abgesagt. Er rutschte wieder. Ich habe eine Weile zugesehen, wie weit er geht, im Dezember nächsten Jahres habe ich aufgehört."],
 				m: 40, l: 5, a: 5, b: 0
 			},
 			res_gehen: {
 				txt: "Du gehst. Der Beamer läuft weiter, die zwölf Gläser stehen weiter, und am nächsten Freitag wird beides wieder so sein. Auf dem Flur überlegst du kurz, ob du den Beamer hättest ausschalten sollen, und gehst zurück.",
+				d: ["Zwölf Gläser", "Der Besprechungsraum war leer, bis auf zwölf Gläser und einen laufenden Beamer. Ich bin gegangen. Im Flur bin ich umgedreht und habe ihn ausgeschaltet. Er hat nachgelüftet, und so lange stand ich da."],
 				m: 40, l: 10, a: -5, b: 0
 			},
 			res_ueberlassen: {
 				txt: "Du überlässt Gabi den Raum und gehst. Auf dem Flur hörst du sie hinter dir telefonieren, laut und gut gelaunt. Der Beamer läuft weiter, die zwölf Gläser stehen weiter, und immerhin nutzt jetzt jemand den Termin.",
+				d: ["Gabi hat den Raum", "Zu einem Termin gekommen, den es nicht gibt, und Gabi brauchte den Raum für die Post. Ich habe ihn ihr gelassen. Hinter mir hat sie jemanden angerufen und sehr gelacht. Mein Name kam einmal vor."],
 				m: 35, l: 5, a: -5, b: 0
 			}
 		}
@@ -1098,41 +1179,50 @@ export const meetings = [
 		results: {
 			res_bereinigen: {
 				txt: "Du sagst zu, die sieben Konten zu sperren. Frau Elster notiert Datum und Uhrzeit deiner Zusage — nicht aus Misstrauen, sondern weil sie alles notiert. Im März wird sie die Seite aufschlagen, und dann willst du dort ein Häkchen sehen.",
+				d: ["Sieben Konten", "Beim Durchgehen der Prüfungsliste habe ich zugegeben, dass ein altes Konto noch aktiv ist. Es sind sieben, sagte Frau Elster und schlug die Seite auf. Ich sperre sie. Sie hat Datum und Uhrzeit notiert, 'so gegen drei' war ihr zu ungenau."],
 				rep: { "Frau Elster": 5 },
 				m: 55, l: -5, a: 5, b: 0
 			},
 			res_zustaendig: {
 				txt: "'Dafür muss jemand entscheiden, wer zuständig ist.' Kurze Stille. Der Chef sagt, das sei doch klar. Frau Elster fragt: 'Wer denn?' Der Chef antwortet nicht, und die Frage steht bis zum Ende des Termins im Raum.",
+				d: ["Wer denn?", "Sieben Leute, die hier nicht mehr arbeiten, können sich noch anmelden. Dafür muss jemand zuständig sein, habe ich gesagt. Das sei doch klar, fand der Chef. 'Wer denn?', fragte Frau Elster. Danach hat er sehr lange seine Brille geputzt."],
 				m: 50, l: 0, a: 5, b: 10
 			},
 			res_fragezeichen: {
 				txt: "'Was bedeuten die Fragezeichen?' Frau Elster sieht auf. 'Dass ich es prüfen werde.' Sie sagt es freundlich. Es ist die höflichste Drohung, die dir je jemand ausgesprochen hat, und sie meint es nicht als eine.",
+				d: ["Mit Bleistift", "Ich habe die Prüfungsliste abgehakt, und Frau Elster malte kleine Fragezeichen daneben. Was die bedeuten, wollte ich wissen. 'Dass ich es prüfen werde', sagte sie freundlich. Mein Kaffee war danach kalt, ich hatte ihn die ganze Zeit in der Hand."],
 				m: 45, l: 0, a: 10, b: 0
 			},
 			res_weiter: {
 				txt: "Ihr hakt vierzehn Punkte in elf Minuten ab. Der Chef ist zufrieden, das Protokoll ist kurz, und am Rand von Frau Elsters Liste stehen jetzt neun Fragezeichen. Sie wird jedes einzelne prüfen. Sie hat Zeit bis März.",
+				d: ["Vierzehn Punkte in elf Minuten", "Vierzehn Punkte der Prüfungsliste abgehakt, in elf Minuten. Der Chef hat gestrahlt. Bei neun davon hat Frau Elster ein Fragezeichen an den Rand gesetzt, und bei jedem hat sie den Bleistift kurz angehoben und mich angesehen."],
 				m: 40, l: 10, a: 5, b: -5
 			},
 			res_realistisch: {
 				txt: "Du sagst vier von vierzehn zu, mit Datum. Der Chef findet vier wenig. Frau Elster findet vier realistisch und schreibt es so ins Protokoll. Im März sind es vier erledigte Punkte — die ersten seit zwei Prüfungen.",
+				d: ["Vier von vierzehn", "Vierzehn Punkte wollte der Chef bis März, ich habe vier zugesagt. Das sei wenig. 'Das ist realistisch', sagte Frau Elster und schrieb es auf, ehe er antworten konnte. Hinter die Vier hat sie einen sehr kleinen Haken gesetzt."],
 				rep: { "Frau Elster": 10 },
 				m: 50, l: -5, a: 0, b: 5
 			},
 			res_alle: {
 				txt: "Du sagst alle vierzehn zu. Der Chef ist begeistert und sagt es auch. Frau Elster schreibt es auf, ohne etwas zu sagen, und du weißt beim Schreiben schon, dass sie im März eine dritte identische Liste haben wird.",
+				d: ["Alle vierzehn", "Dem Chef versprochen, die ganze Prüfungsliste bis März zu erledigen, vierzehn Punkte. Meine zwei Vorgänger haben das auch versprochen. Frau Elster schrieb mit, ohne aufzusehen. Sie hat dafür gar kein neues Blatt gebraucht, die Liste ist ja dieselbe."],
 				m: 45, l: 5, a: 10, b: -10
 			},
 			res_neben: {
 				txt: "'Neben dem Tagesgeschäft.' Frau Elster nickt und schreibt es genau so ins Protokoll: neben dem Tagesgeschäft. Der Satz wird im März gelesen werden, von Leuten, die wissen, was er bedeutet.",
+				d: ["Neben dem Tagesgeschäft", "Vierzehn Punkte bis zur Prüfung, ich habe es angeboten. 'Und neben dem Tagesgeschäft?', fragte Frau Elster. Neben dem Tagesgeschäft, sagte ich. Sie hat es wörtlich ins Protokoll geschrieben und mir dann einen Keks hingeschoben."],
 				m: 50, l: 0, a: 10, b: -5
 			},
 			res_liegenbleiben: {
 				txt: "Du zählst auf, was dafür liegen bleibt: Ticketrückstand, Serverwartung, zwei Migrationen. Der Chef hört bis zur Hälfte zu. Frau Elster hört bis zum Ende zu und schreibt alles mit. Eines der beiden ist mehr wert.",
+				d: ["Was liegen bleibt", "Aufgezählt, was liegen bleibt, wenn ich die Prüfungsliste abarbeite. Tickets, Wartung, zwei Migrationen. Der Chef war nach der Wartung mit den Gedanken woanders. Frau Elster hat alles mitgeschrieben und bei den Migrationen gefragt, ob mit einem oder zwei M."],
 				rep: { "Frau Elster": 5 },
 				m: 55, l: -5, a: 5, b: 5
 			},
 			res_elster_rat: {
 				txt: "'Was würden Sie an meiner Stelle tun?' Frau Elster sieht auf, überrascht, und denkt tatsächlich nach. 'Vier Punkte. Schriftlich. Mit Datum.' Dann, leiser: 'Und die anderen zehn im nächsten Jahr, mit demselben Satz.'",
+				d: ["Vier Punkte, schriftlich, mit Datum", "Frau Elster gefragt, was sie an meiner Stelle täte, wegen der vierzehn offenen Punkte. Das hat sie wohl noch nie jemand gefragt. 'Vier. Schriftlich. Mit Datum', sagte sie, und dann hat sie mir ihren zweiten Bleistift geliehen."],
 				rep: { "Frau Elster": 10 },
 				m: 50, l: -5, a: -5, b: 0
 			}
@@ -1206,39 +1296,48 @@ export const meetings = [
 		results: {
 			res_protokoll_ki: {
 				txt: "Die Frage steht im Protokoll, unbeantwortet, mit deinem Namen davor. Das ist wenig und mehr als nichts. Aiden geht im Januar in den Pilotbetrieb, und deine Frage geht mit ihm.",
+				d: ["Eine Frage im Protokoll", "Aiden beantwortet jetzt Tickets, gelernt hat er es von meinen Antworten. Wer die freigegeben hat, wollte ich wissen. Das steht nun im Protokoll, mit einem Fragezeichen dahinter. Er hat in der Zwischenzeit weitergetippt, ohne aufzusehen."],
 				m: 50, l: 0, a: 10, b: -5
 			},
 			res_keine_rechts: {
 				txt: "'Wir haben keine Rechtsabteilung.' Der Berater blättert, findet nichts und notiert es. Der Chef sagt, man werde 'jemanden hinzuziehen'. Drei Wochen später sitzt tatsächlich eine Anwältin im Haus, und sie stellt genau deine Frage.",
+				d: ["Wir haben keine Rechtsabteilung", "Ob man meine Ticketantworten einfach einer KI geben darf, klärt die Rechtsabteilung, sagte der Berater. Die haben wir nicht. Er hat in seinen Unterlagen geblättert, vor und zurück. Dann schrieb er 'keine' auf und unterstrich es."],
 				rep: { "Frau Elster": 5 },
 				m: 55, l: 0, a: 10, b: 5
 			},
 			res_vierte: {
 				txt: "Du liest die vierte Antwort laut vor, bis zu der Stelle mit dem Neustart. Der Berater sagt, das sei ein Trainingsartefakt. Der Chef fragt, was ein Produktivserver ist. Aiden geht trotzdem in den Pilotbetrieb, aber mit einer Freigabestufe davor.",
+				d: ["Neustart", "Aiden, die neue KI, hat vier Tickets beantwortet, und in der vierten Antwort sollte ein Kunde den Produktivserver neu starten. Ich habe sie laut vorgelesen. Was ein Produktivserver ist, fragte der Chef. Es gibt jetzt jemanden, der alles freigibt, und ich ahne, wer."],
 				m: 55, l: -5, a: 5, b: 5
 			},
 			res_still: {
 				txt: "Du sagst nichts und nimmst die Antwort abends still aus dem Material. Niemand erfährt es, niemand dankt dafür, und im Januar startet ein Pilot, der eine Katastrophe weniger enthält. Es ist die Art Arbeit, für die es keine Zeile im Protokoll gibt.",
+				d: ["Eine Antwort weniger", "Eine von meinen Antworten an einem schlechten Freitag steckt in der neuen KI. Sie rät dort Kunden, den Hauptserver neu zu starten. Im Termin habe ich nichts gesagt. Später habe ich sie herausgenommen, es war eine Zeile, und das Licht im Flur ging schon aus."],
 				m: 45, l: -10, a: 0, b: 0
 			},
 			res_mein_komma: {
 				txt: "'Es ist mein Komma.' Der Raum ist kurz still. Der Berater sagt, das zeige doch, wie gut das Modell die Hausstimme treffe. Er meint es als Kompliment, und in gewisser Hinsicht ist es eines. Du gehst trotzdem anders aus dem Termin, als du hineingegangen bist.",
+				d: ["Mein Komma", "Die neue KI schreibt Ticketantworten, und in einer sitzt das Komma falsch. Es ist mein Komma. Ich setze es seit Jahren dorthin. Wie gut das Modell die Hausstimme treffe, sagte der Berater. Ich habe heute vier Mails ohne ein einziges Komma geschrieben."],
 				m: 50, l: 0, a: 15, b: 0
 			},
 			res_gut_problem: {
 				txt: "'Es ist gut. Das ist das Problem.' Der Chef versteht es beim zweiten Anlauf und wird still. Der Berater klickt zur nächsten Folie, auf der ein Einsparpotenzial steht. Er überspringt sie, ohne sie zu erklären, und alle haben sie gesehen.",
+				d: ["Es ist gut", "Aiden beantwortet Druckerfragen so wie ich, in zwei Sekunden. Es ist gut, habe ich gesagt, das ist das Problem. Der Chef brauchte einen Moment. Auf der nächsten Folie stand ein Einsparpotenzial, und der Berater klickte sehr schnell weiter."],
 				m: 50, l: 0, a: 10, b: 5
 			},
 			res_daneben: {
 				txt: "Du stellst die richtige Antwort daneben: zwei Sätze, ein Haken in den Druckeinstellungen. Der Unterschied ist auf der Leinwand gut zu sehen. Der Berater fotografiert die Folie ab. Er sagt, das sei wertvolles Trainingsmaterial, und meint dich.",
+				d: ["Zwei Sätze und ein Haken", "Die KI hat auf eine Frage zum Etikettendruck vier Absätze geschrieben, alle falsch. Ich habe die richtige Antwort danebengestellt, zwei Sätze. Wertvolles Trainingsmaterial, sagte der Berater und fotografierte. Ich war auch mit auf dem Bild."],
 				m: 55, l: -5, a: 0, b: 5
 			},
 			res_loben: {
 				txt: "Der Chef lobt die Antwort ausführlich, besonders die Struktur. Aiden hat vier Absätze über etwas geschrieben, das er nicht weiß, und wurde dafür gelobt. Du erkennst darin ein Karrieremodell, das in diesem Haus gut funktioniert.",
+				d: ["Sehr strukturiert", "Aiden hat zum Etikettendruck vier freundliche Absätze geschrieben, in denen nichts stimmt. Der Chef hat sie gelobt, vor allem die Struktur. Ich habe an meine eigene Antwort von neulich gedacht. Sie hatte zwei Sätze und kein Lob."],
 				m: 45, l: 5, a: 5, b: -5
 			},
 			res_haftung: {
 				txt: "'Wer haftet für die Antworten?' Der Berater sagt, das Modell sei ein Werkzeug. Du fragst, wer für ein Werkzeug haftet. Er sagt: der Anwender. Alle im Raum sehen dich an, und du bist der Anwender.",
+				d: ["Der Anwender", "Wer haftet, wenn die neue KI einem Kunden etwas Falsches rät? Der Berater sagte, sie sei ein Werkzeug, und beim Werkzeug hafte der Anwender. Dann sahen alle zu mir. Ich habe hinter mich gesehen, da war die Wand."],
 				m: 50, l: 0, a: 10, b: 5
 			}
 		}
@@ -1311,38 +1410,47 @@ export const meetings = [
 		results: {
 			res_folgetermin: {
 				txt: "'Im Kalender steht der Folgetermin.' Die Beraterin sieht nach und nickt anerkennend. 'Zur Wirksamkeitskontrolle.' Sie sagt es, ohne zu zögern, und in diesem Moment verstehst du, dass sie ihren Beruf sehr gut beherrscht.",
+				d: ["Zur Wirksamkeitskontrolle", "Es gab ein Meeting darüber, dass wir zu viele Meetings haben. Das machen wir nur einmal, sagte die Beraterin. Der Folgetermin stand schon im Kalender, ich habe ihn ihr gezeigt. 'Zur Wirksamkeitskontrolle', sagte sie, ohne Luft zu holen."],
 				m: 50, l: 0, a: 5, b: 5
 			},
 			res_belassen: {
 				txt: "Du lässt es. Die Zahl bleibt auf dem Flipchart stehen, den ganzen Termin lang, und niemand sieht sie noch einmal an. Beim Abbau reißt die Beraterin das Blatt ab und nimmt es mit.",
+				d: ["Eine Zahl mit Eurozeichen", "Ein Workshop gegen zu viele Meetings. Auf dem Flipchart stand die ganze Zeit eine Zahl mit Eurozeichen, der Tagessatz. Keiner hat hingesehen. Die Beraterin hat das Blatt am Ende abgerissen und sehr klein gefaltet."],
 				m: 45, l: 10, a: 0, b: -5
 			},
 			res_verstoss: {
 				txt: "'Dieser Termin verstößt gegen alle drei.' Es ist still. Dann lacht die Beraterin, ehrlich und laut, und sagt: 'Ja.' Der Termin endet vierzig Minuten früher als geplant. Es ist der einzige Freitag, an dem du vor Egon das Haus verlässt.",
+				d: ["Alle drei Regeln", "Keine Termine ohne Agenda, keine über dreißig Minuten, und wer nichts beiträgt, sagt ab. Ich habe gesagt, dass dieser Termin gegen alle drei verstößt. Die Beraterin hat gelacht und 'Ja' gesagt. Vierzig Minuten früher war Schluss, und Egon hat auf dem Parkplatz auf die Uhr gesehen."],
 				m: 35, l: 0, a: -10, b: 5
 			},
 			res_anwenden: {
 				txt: "Du schreibst die drei Regeln mit und wendest sie ab Montag an. Deine eigenen Termine werden kürzer, und zweimal sagst du ab, weil du nichts beitragen kannst. Beim zweiten Mal fragt der Chef nach, warum du gefehlt hast.",
+				d: ["Drei Regeln, abgeschrieben", "Im Workshop gegen zu viele Besprechungen drei Regeln mitgeschrieben. Agenda, dreißig Minuten, absagen. Ich habe den Zettel an den Monitor geklebt und danach eine Einladung abgelehnt. Sie war für den Folgetermin."],
 				m: 50, l: -5, a: 5, b: 5
 			},
 			res_schreibweise: {
 				txt: "Du stellst die Schreibweise richtig. Die Beraterin korrigiert es in der Datei, und der Posten wandert aus 'Sonstige' in deine Abteilung. Der Balken deiner Abteilung ist danach der zweitlängste im Haus. Der Chef sieht ihn sich sehr genau an.",
+				d: ["Mit Bindestrich", "In der Auswertung der Besprechungszeiten standen wir unter 'Sonstige', falsch geschrieben, mit Bindestrich. Ich habe es berichtigt. Jetzt hat die IT den zweitlängsten Balken im Haus. Der Chef ist aufgestanden, um ihn von Nahem zu sehen."],
 				m: 50, l: 0, a: 5, b: 10
 			},
 			res_auswertung: {
 				txt: "'Verändert das die Auswertung?' Die Beraterin sieht nach. Es verändert sie erheblich: zwei Abteilungen tauschen die Plätze, und der Vertrieb ist plötzlich nicht mehr Spitzenreiter. Sie sagt, sie rechne es neu. Die neue Fassung sieht niemand je.",
+				d: ["Der Vertrieb ist nicht mehr vorn", "Unsere Abteilung war in der Auswertung falsch einsortiert. Ob das etwas ändert, habe ich gefragt. Zwei Abteilungen tauschten die Plätze, und der Vertrieb war nicht mehr Erster. Sie rechne es neu, sagte die Beraterin und klappte den Laptop zu, bevor Markus vorbeikam."],
 				m: 50, l: -5, a: 0, b: 10
 			},
 			res_bereinigen_serien: {
 				txt: "Du bietest an, die achtzig verwaisten Serientermine zu bereinigen. Der Chef findet das großartig. Die Beraterin notiert es als Ergebnis des Workshops, und im Bericht steht später, der Workshop habe achtzig Termine eingespart. Gearbeitet hat daran genau eine Person.",
+				d: ["Achtzig verwaiste Termine", "Achtzig Serientermine laufen im Haus, deren Organisator nicht mehr hier arbeitet. Ich räume sie auf. Das sei ein Ergebnis des Workshops, sagte die Beraterin und schrieb es sich auf. Bei Nummer zwölf habe ich den Kollegen gefunden, der vor mir an diesem Platz saß."],
 				m: 55, l: -10, a: 5, b: 0
 			},
 			res_warum: {
 				txt: "'Warum hat das noch niemand getan?' Die Beraterin sieht den Chef an. Der Chef vertieft sich in seine Unterlagen. Nach einer Weile sagt sie: 'Weil niemand zuständig ist.' Sie schreibt ZUSTÄNDIGKEIT ans Flipchart, doppelt unterstrichen.",
+				d: ["ZUSTÄNDIGKEIT", "Dreihundertelf Serientermine gibt es, und achtzig davon gehören niemandem mehr. Warum das noch keiner aufgeräumt hat, habe ich gefragt. Der Chef las plötzlich sehr genau in seinen Unterlagen. Sie lagen falsch herum."],
 				m: 45, l: 0, a: 5, b: 5
 			},
 			res_auch_gf: {
 				txt: "'Gelten die Regeln auch für die Geschäftsführung?' Die Beraterin sieht den Chef an. Der Chef sagt 'selbstverständlich', in einem Tonfall, der etwas anderes bedeutet. Sie schreibt es trotzdem auf, wörtlich, mit seinem Namen davor.",
+				d: ["Selbstverständlich", "Drei Regeln gegen zu viele Besprechungen, und ich habe gefragt, ob sie auch für die Geschäftsführung gelten. 'Selbstverständlich', sagte der Chef, und es klang wie etwas anderes. Die Beraterin hat es wörtlich aufgeschrieben, mit seinem Namen davor."],
 				m: 45, l: 0, a: 5, b: 10
 			}
 		}

@@ -11,6 +11,7 @@ import { freshDay, freshArchive, DAY_TIMERS, TUTORIAL_FIELDS, snapshotDay, forma
 import { PRESENCE_TYPES, PRESENCE_TOKEN } from './presence.js';
 import { MOTIFS, motifOf } from './motifs.js';
 import { GALA_HUB } from './engine_stage.js';
+import { mergeBooks } from './diary_book.js';
 
 /**
  * The gala runs on its own clock. Twelve stations at half an hour each carry
@@ -210,6 +211,7 @@ export const core = {
         // and null until the evening happens. Without this, a machine that
         // never got there would out-vote the one that did.
         out.gala = out.gala ?? c.gala ?? null;
+        out.diary = mergeBooks(out.diary, c.diary);
         // Present and false on the machine that has not asked yet, likewise.
         out.lookMet = !!(out.lookMet || c.lookMet);
 
@@ -2318,6 +2320,7 @@ export const core = {
                 this.silenceForTheScreen();
                 this.clearDayTimers();
                 this.state.emailPending = false;
+                end.diary = this.keepPage?.(end.diary) ?? end.diary;
                 this.showNightScreen(end);
                 this.state.pendingEnd = null;
                 // The natural place to stop for today, so the day is saved as
@@ -2333,6 +2336,7 @@ export const core = {
             if (end.outcome) {
                 this.recordDayResult(end.outcome);
                 end.diary = this.generateDiaryEntry(end.diaryKey);
+                end.diary = this.keepPage?.(end.diary) ?? end.diary;
             }
 
             // Any real ending while a week runs ends the WEEK - win on

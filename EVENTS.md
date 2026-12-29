@@ -48,20 +48,23 @@ The basic type, as it appears in coffee, server room, errands and calls:
             rep: { "Chantal": 5, "Kevin": -2 },  // optional: reputation with colleagues
             m: 5, l: 0, a: 0, b: 0,              // house style: always all four, zeros included
                                                  // (exception, the party: only l and a, see 9)
-            r: "Zwei Minuten Erklärung, danach nickt sie zufrieden und drückt trotzdem den falschen Knopf. Immerhin weiß sie jetzt, welchen."   // required: the result
+            r: "Zwei Minuten Erklärung, danach nickt sie zufrieden und drückt trotzdem den falschen Knopf. Immerhin weiß sie jetzt, welchen.",   // required: the result
+            d: ["Der falsche Knopf", "Chantal wollte vom Kaffeeautomaten wissen, was ein Kern-Spülgang ist. Zwei Minuten habe ich erklärt. Sie hat genickt und dann gedrückt, mit dem kleinen Finger, wegen der Nägel."]   // required: the diary
         },
         {
             t: "Ihr den Donut aus dem Rucksack anbieten",
             rem: "donut",                        // optional: consumes the item
             rep: { "Chantal": 10 },
             m: 5, l: 5, a: -5, b: 0,
-            r: "Sie isst ihn ohne Nachfrage und ohne Danke. Der Automat ist vergessen, das Problem gelöst, der Donut weg."
+            r: "Sie isst ihn ohne Nachfrage und ohne Danke. Der Automat ist vergessen, das Problem gelöst, der Donut weg.",
+            d: ["Der Donut", "Meinen Donut hat Chantal gegessen, im Stehen, vor dem blinkenden Automaten. Danke hat sie nicht gesagt. Der Spinat hing noch eine Stunde im Display."]
         },
         {
             t: "'Kein Kommentar.'",
             loot: "energy",
             m: 2, l: 0, a: 5, b: 0,
-            r: "Du nimmst dir aus dem Kühlschrank, was du brauchst, und gehst. Hinter dir piept der Automat weiter, jetzt mit Publikum."
+            r: "Du nimmst dir aus dem Kühlschrank, was du brauchst, und gehst. Hinter dir piept der Automat weiter, jetzt mit Publikum.",
+            d: ["Kein Kommentar", "Am Automaten stand Chantal und las mir die Anzeige vor. Ich habe mir eine Dose aus dem Kühlschrank geholt. Auf dem Flur hörte ich es noch piepen, und dann piepte Chantal zurück."]
         }
     ]
 }
@@ -71,7 +74,7 @@ The basic type, as it appears in coffee, server room, errands and calls:
 stock. Keeping to it makes every file read the same way:
 
 - on the event: `id` → `char` → `kind` → `title` → `reqRep` → `reqStory` → `text` → `opts`
-- in the option: `t` → `req`/`rem`/`loot` → `next` → `rep` → `m, l, a, b` → `r`
+- in the option: `t` → `req`/`rem`/`loot` → `next` → `rep` → `m, l, a, b` → `r` → `d`
 
 `m, l, a, b` sit together on one line, and **all four** of them, even when three
 are 0. Without the zeros you cannot tell at a glance whether an effect is
@@ -120,6 +123,7 @@ but an error.
 |---|---|
 | `t` | Compulsory: the label of the button — the same in every area, the inbox included. |
 | `r` | Compulsory: the result text. It also goes into the log afterwards. **Exception: a door.** A result of exactly `CMD:OPEN_BOARD`, `CMD:OPEN_INTRANET` or `CMD:OPEN_VENDING` is an instruction rather than a sentence — the log gets a fixed line and the window opens. `lint-data` (section 12b) reads the list out of `engine_events.js`: any other `CMD:` would reach the player word for word, and is an error. |
+| `d` | Compulsory since 8.2: `[headline, entry]`, what Miller writes about this answer in his diary that evening - on an option, on a result of a chain, on `fail` and on the answer to a mail. See "What goes into the diary". Only a mail thrown away unread, a door (`CMD:`) and the foyer of the party have none. |
 | `m` | Costs minutes of playing time. The working day is limited; this is the real currency. |
 | `l` | Laziness (positive = lazier). Applies 1:1. |
 | `a` | Aggro. Positive values are scaled up with the difficulty, negative ones apply 1:1. |
@@ -186,6 +190,45 @@ with the real pools and the engine formulas.
 - **The best answer is not always at the top.** Spread it across the slots. Only
   cancelling, ignoring, hanging up and deleting belong at the end, where people
   look for them.
+
+## What goes into the diary: the field `d`
+
+In the evening Miller writes down two to four scenes of the day, and the lines he
+writes stand on the answer that was given: `d: ["headline", "entry"]`. An answer
+without them does not exist in the diary, so `lint-data` refuses it (section 9b).
+
+- **He writes it, in the first person and past tense, in the evening.** The
+  scene has to be understandable by itself: who, what, what he did about it, how
+  it went. Nobody who reads it on Friday remembers the event.
+- **Not the result over again.** The result told it already. The entry adds what
+  only he saw: what lay on the desk afterwards, what somebody said on the way
+  out.
+- **It ends on something seen, heard or done**, never on a verdict or a moral.
+- **Vary how it begins.** „Kevin hat ..., und ich habe ..." for every third
+  entry was the first draft, and it read like a form.
+- The headline has at most 42 characters and no full stop, the entry 45 to 330
+  characters - two hundred is usual. Quotation marks are single and straight.
+- **`{since}`** stands for the moment the story began (this morning, yesterday,
+  on Tuesday) and is allowed only on an event with `reqStory`: „der Knopf, den
+  ich {since} gedrückt habe". Never at the head of a sentence and never after a
+  preposition, since it may turn into „am Dienstag".
+- `node tools/report-prose.mjs diary` reads all of them together and lists the
+  echoes.
+
+An answer may bring a paper that is glued into the page instead of being written
+down. None of it is compulsory, and a page takes one at most:
+
+| Paper | Where it is entered | What stands on it |
+|---|---|---|
+| telephone note | `phone` in `data_scraps.js`: `on` (the answers), `who`, `tick` | the entry |
+| a letter never sent | `letters` in `data_scraps.js`: `on`, `to`, `text`, `bye` | its own text, 150 to 280 characters; the entry stands above it |
+| printout of the server room | `LOGS` in `src/engine/diary_sheets.js`: a minute for every sentence | the entry, sentence by sentence |
+| napkin | every `lunch_` answer; `NO_NAPKIN` names the ones it does not suit | the entry |
+
+The drawing at the foot of a page follows the scene's picture (`motifs.js`,
+`DRAWN` in `src/engine/diary_page.js`). Insert an answer ahead of another and the
+papers and every page already written point at the wrong one: a new answer goes
+at the end.
 
 ---
 

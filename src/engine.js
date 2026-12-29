@@ -14,6 +14,7 @@ import { stage } from './engine/engine_stage.js';
 import { film } from './engine/engine_film.js';
 import { ambience } from './engine/engine_ambience.js';
 import { favour } from './engine/engine_favours.js';
+import { book } from './engine/engine_book.js';
 import { switchLanguage, language, onLanguageChange, t } from './i18n/i18n.svelte.js';
 
 const engine = {
@@ -40,6 +41,7 @@ const engine = {
     ...film,
     ...ambience,
     ...favour,
+    ...book,
 
     // 3. Language. Not a module of its own: these two are all the rest of the
     //    game needs, and the shell reaches them through src/actions.js.
@@ -259,6 +261,7 @@ document.addEventListener('keydown', (event) => {
         if (isVisible('team-modal')) { engine.closeTeam(); return; }
         if (isVisible('archive-modal')) { engine.closeArchive(); return; }
         if (isVisible('knowledge-modal')) { engine.closeKnowledge(); return; }
+        if (isVisible('diary-modal')) { engine.closeDiary(); return; }
         if (engine.state.intranetOpen) { engine.closeIntranet(); return; }
         if (engine.state.vendingOpen) { engine.closeVending(); return; }
         if (isVisible('board-modal')) { engine.closeBoard(); return; }

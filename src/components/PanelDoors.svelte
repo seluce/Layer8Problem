@@ -14,8 +14,17 @@
     import { t } from '../i18n/i18n.svelte.js';
     import { engine } from '../engine.js';
 
+    // The diary lies there from the first page he has written (8.2).
+    const diary = $derived(!state.isPartyMode && state.archive.diary?.length > 0);
     const doors = $derived(state.isPartyMode ? [] : (state.archive.doors ?? []));
 </script>
+
+{#if diary}
+    <button type="button" onclick={() => engine.openDiary()}
+            class="cursor-pointer hover:bg-slate-800 rounded-sm px-1 transition-colors flex items-center gap-2 text-left">
+        <span class="text-[0.625rem] text-rose-300 font-bold flex items-center gap-1 sm:gap-1.5 whitespace-nowrap overflow-hidden"><img src="assets/img/ui/ui_diary.webp" alt="" width="20" height="20" class="w-5 h-5 shrink-0 select-none"><span>{t('nav.diary')}</span></span>
+    </button>
+{/if}
 
 {#if doors.includes('intranet')}
     <button type="button" onclick={() => engine.openIntranet()}

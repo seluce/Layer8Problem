@@ -502,20 +502,29 @@ cannot forget what a builder can — which the gala had already got wrong once.
 
 ### The diary is a draw, not a page
 
-`buildDiary()` used to hand over finished paragraphs, which made it the one part
-of the screen that could not be told again. It now writes down **what was
-drawn**: per paragraph a list of parts, and a part is either one line
-(`{ref: {p:'diary', path:[slot, poolIndex, 'lines', lineIndex]}}`) or an intro
-with the clauses it wraps. `renderDiary()` — the only place that turns any of it
-into a sentence — resolves the paths, ties the clauses together with
-`diary.listJoin` and fills the marks in.
+A page tells the day's scenes (8.2). Every answer in the tree carries its own
+two lines for it, `d: [headline, entry]`; `momentsOf()` finds today's answers in
+`state.answers` and `state.mailAnswers`, weighs them (what they moved, whether a
+story went on, whether it was an emergency), and `pickMoments()` takes two to
+four with some luck in it, never the same colleague twice while others are left.
+What was told in the last eighty pages or so waits (`KEYS.diaryRecent`). Around
+them stands a frame out of `data_diary.js`: an opening, a figure of the day, a
+warning, a closing line - most pages have one or two of these, none has all. A
+day that was lost ends with the answer it was lost on, a gala with its finale.
 
-Three things this rests on, each of which breaks quietly if it is dropped:
+`buildDiary()` writes down **what was drawn**, not the sentences: a page of ids,
+some 300 bytes (`diary_page.js` lists its letters). `unfold()` turns it into
+paths - into the frame (`{ref: {p:'diary', path:[slot, poolIndex, 'lines',
+lineIndex]}}`) or into an event (`{ref: {i: eventId, path:['opts', 1, 'd',
+1]}}`) - and `renderDiary()` is the only place that turns any of it into a
+sentence.
 
-- **The pool index, not the filtered one.** Lines are drawn from the fragments
-  that FIT; the path has to name the position in the whole slot. Writing down the
-  filtered index points at a different fragment as soon as one before it does not
-  fit — which is the normal case, not the edge.
+Four things this rests on, each of which breaks quietly if it is dropped:
+
+- **The fragment's id, never its place.** A line of the frame is kept as
+  `fragment:line` and looked up when the page is read: a page stands in the book
+  for years, and a fragment written ahead of it in a later version would move it
+  to another sentence.
 - **`renderDiary()` reads through `tree()`, never `DB`.** It runs inside a
   `$derived`. In Node the two are the same object, so only the browser would show
   it: the page would stay in yesterday's language while the frame around it
@@ -523,10 +532,30 @@ Three things this rests on, each of which breaks quietly if it is dropped:
 - **Two of the marks are not figures.** `{weekday}` is a dictionary entry and
   `{party}` is prose from the data tree, so both travel as recipes; the rest are
   numbers and colleagues' names, which read the same in either tree.
+- **`{since}` is the one mark an entry may carry**, and only where the scene goes
+  on with a story (`reqStory`). It says when that story began - this morning,
+  yesterday, on Tuesday - worked out from the answer that raised the flag.
 
 A part that will not resolve drops its paragraph rather than being guessed at,
 and so does a mark that stays unfilled — a paragraph with a hole in it is not the
-paragraph. An entry from before 6.1 carries `text` and renders as it stands.
+paragraph. An entry from before 6.1 carries `text` and renders as it stands; one
+from before 8.2 may wrap clauses into an intro (`diary.listJoin`).
+
+**The book (8.2).** `keepPage()` (`engine_book.js`) puts the evening's page into
+`archive.diary` and hands back what is shown tonight, read out of the book, so
+the two cannot differ. Its identity is the run and the day: a night reached twice
+from the save keeps the page already written, unless the day has meanwhile gone
+another way. `diary_book.js` holds the rules without touching the state: 120
+pages plus up to 40 dog-eared ones, numbers that only rise, two machines' books
+as one (`mergeBooks()`), the chapters of the contents.
+
+`components/diary/` draws it. `DiaryEntry` is one page, the same beside the time
+card and in the book; it fills the paper it is put on and tries four sizes of
+writing before it scrolls. `DiaryBook` is the notebook around it, with the
+contents as leaves of their own, `Pasted` the papers glued in, `Doodle` the
+drawings (`doodles.js`, chosen by the scene's motif), `DiaryDoor` the button on
+the start screen. The papers' own words stand in `data_scraps.js`; a telephone
+note, a printout and a napkin carry the entry itself, a letter lies under it.
 
 ## The week mode
 

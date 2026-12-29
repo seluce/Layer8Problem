@@ -114,7 +114,7 @@ export const DOORS = {
 const WINDOWS_OVER_TERMINAL = [
     'item-confirm-modal', 'save-export-modal', 'save-import-modal',
     'report-modal', 'global-stats-modal', 'leaderboard-modal', 'inventory-modal', 'team-modal',
-    'archive-modal', 'knowledge-modal', 'board-modal', 'excuse-modal', 'settings-modal'
+    'archive-modal', 'knowledge-modal', 'diary-modal', 'board-modal', 'excuse-modal', 'settings-modal'
 ];
 
 /**
@@ -986,6 +986,7 @@ export const ui = {
         // day under an open archive.
         if (this.isOverlayOpen('archive-modal')) this.closeArchive();
         if (this.isOverlayOpen('knowledge-modal')) this.closeKnowledge();
+        if (this.isOverlayOpen('diary-modal')) this.closeDiary();
         if (this.isOverlayOpen('settings-modal')) this.closeSettings();
     },
 

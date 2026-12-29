@@ -262,6 +262,21 @@ const walkTree = (pool, node, path, chain = []) => {
   }
 };
 
+// Since 8.2 the diary is written mostly on the answers themselves, in `d`
+// ([headline, entry]). They are read together, across the pools, because that
+// is how they stand in the book: an opening that every colleague has is an echo
+// on the page, however far apart the two scenes are.
+const DIARY_POOLS = ['server', 'coffee', 'calls', 'sidequests', 'emails', 'meetings', 'lunch', 'party', 'reputation', 'bossfights'];
+if (pools.includes('diary')) {
+  await ensure(...DIARY_POOLS);
+  for (const ev of DIARY_POOLS.flatMap(p => DB[p] ?? [])) {
+    const entry = (field, d) => { push('diary', ev.id, `${field}.d[0]`, 'label', d?.[0]); push('diary', ev.id, `${field}.d[1]`, 'prose', d?.[1]); };
+    (ev.opts ?? []).forEach((o, i) => entry(`opts[${i}]`, o.d));
+    for (const [rid, res] of Object.entries(ev.results ?? {})) entry(`!${rid}`, res.d);
+    entry('fail', ev.fail?.d);
+  }
+}
+
 for (const pool of pools) {
   if (TREE_POOLS.has(pool)) { walkTree(pool, DB[pool], ''); continue; }
   const entries = pool === 'board' ? (DB.board ?? []) : (DB[pool] ?? []);

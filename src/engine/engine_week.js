@@ -328,6 +328,7 @@ export const week = {
         s.dawnScenes = s.usedIDs.size;
         s.dawnItems = s.inventory.map(i => i.id);
         s.dawnTold = told;
+        s.dawnWarned = [!!s.rageWarningReceived, !!s.chefWarningReceived];
         this.startCurve?.();
 
         return carry.report;

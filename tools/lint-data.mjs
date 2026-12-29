@@ -27,6 +27,7 @@
 import { readFileSync, readdirSync } from 'fs';
 import { DB, ensure, loadCore, POOL_NAMES } from '../src/data.js';
 import { PEOPLE } from '../src/engine/favours.js';
+import { LOGS, NO_NAPKIN, sentencesOf } from '../src/engine/diary_sheets.js';
 /**
  * Language (6.0): the pools live under src/data/<lang>. Pass --lang=en to run
  * against the English tree; without it the German source is checked. The core
@@ -1191,17 +1192,17 @@ const EVENT_KEYS = {
 // b boss radar. Results used to accept min/fl/al/cr as second names for the
 // four effects - an alias for events that no longer exist, used by not one
 // place in the stock, dropped with the rename.
-const OPT_KEYS      = ['t', 'r', 'm', 'l', 'a', 'b', 'rep', 'loot', 'req', 'rem', 'next', 'action'];
+const OPT_KEYS      = ['t', 'r', 'd', 'm', 'l', 'a', 'b', 'rep', 'loot', 'req', 'rem', 'next', 'action'];
 const NODE_KEYS     = ['text', 'opts', 'char'];
 const NODE_OPT_KEYS = ['t', 'next', 'req', 'rem', 'action'];
-const RESULT_KEYS   = ['txt', 'm', 'l', 'a', 'b', 'rep', 'loot', 'rem', 'next'];
+const RESULT_KEYS   = ['txt', 'd', 'm', 'l', 'a', 'b', 'rep', 'loot', 'rem', 'next'];
 const FAIL_KEYS     = OPT_KEYS.filter(k => k !== 't');
 // `senderId` is the identifier behind the display name in `sender`: EmailView
 // keys the CC list off it. Before it existed the component matched the sender
 // PROSE ("buchhaltung", "sicherheit"), which works for exactly as long as the
 // pool is German — see the mail block in UEBERGABE.md.
 const MAIL_KEYS     = ['id', 'sender', 'senderId', 'subj', 'body', 'opts', 'linked', 'blockStory'];
-const MAIL_OPT_KEYS = ['t', 'r', 'm', 'l', 'a', 'b', 'rep', 'loot', 'ignoreEmail', 'nextEmail'];
+const MAIL_OPT_KEYS = ['t', 'r', 'd', 'm', 'l', 'a', 'b', 'rep', 'loot', 'ignoreEmail', 'nextEmail'];
 
 const checkKeys = (obj, allowed, ctx, what) => {
   if (!obj || typeof obj !== 'object') return;
@@ -1261,6 +1262,94 @@ for (const ev of DB.emails) {
   (ev.opts ?? []).forEach((o, i) => checkKeys(o, MAIL_OPT_KEYS, `${ctx} opts[${i}]`, 'in the option list'));
 }
 
+/* ---------- 9b) What Mueller writes about an answer (8.2) ---------- */
+// `d: [headline, entry]` stands on every answer, result and time-out: the
+// evening's page is put together out of them (engine_diary.js momentsOf()). An
+// answer without one is not in the diary, however much it moved, and nothing
+// says so. No lines have a mail thrown away unread, a door (CMD:), the lesson
+// and the rare ones.
+//
+// A mark the engine does not fill drops the paragraph; {since} is filled only
+// where a story goes on, and becomes "am Dienstag" or "gestern" - after a
+// preposition or at the head of a sentence it reads wrong.
+{
+  const check = (ctx, ev, a, skip = false) => {
+    if (!a || skip) return;
+    if (a.d === undefined) return err(`${ctx}: no lines for the diary (d: [headline, entry]) - whoever plays this finds nothing of it on the evening's page`);
+    if (!Array.isArray(a.d) || a.d.length !== 2 || a.d.some(x => typeof x !== 'string' || !x.trim()))
+      return err(`${ctx}: d is [headline, entry], two sentences for the diary`);
+    const [head, entry] = a.d;
+    if (head.length > 42 || /[.]$/.test(head)) err(`${ctx}: d - a headline of ${head.length} characters, or with a full stop ("${head}")`);
+    if (entry.length < 45 || entry.length > 330) err(`${ctx}: d - an entry of ${entry.length} characters`);
+    for (const [, mark] of (head + entry).matchAll(/\{(\w+)\}/g)) if (mark !== 'since' || head.includes('{')) err(`${ctx}: d - {${mark}} is not filled here`);
+    if (entry.includes('{since}') && !ev.reqStory) err(`${ctx}: d - {since} on a scene that goes on with nothing (no reqStory)`);
+    if (/(?:^|[.!?:] )\{since\}|\b(?:von|vom|seit|nach|bis|für|zu|from|since|of|by) \{since\}/i.test(entry)) err(`${ctx}: d - {since} after a preposition or at the head of a sentence`);
+    if (LANG === 'en' && /(?<!\b(?:because|where|and|that|why|truth|when|as|but|so)|,) \{since\} (?:I|we|he|she|it|they|[A-Z][a-z]+) had\b/i.test(entry)) err(`${ctx}: d - the word order: ... I had done {since}`);
+    if (/~/.test(head + entry)) err(`${ctx}: d - ~crossed out~ is for the frame (data_diary.js); on a glued-in paper the marks would show`);
+    if (/\p{Extended_Pictographic}/u.test(head + entry)) err(`${ctx}: d - he writes with a pen, no emoji`);
+    if (/[„“”’"]/.test(head + entry)) err(`${ctx}: d - quotes are single and straight ('...')`);
+  };
+  for (const p of POOLS) if (p !== 'tutorial') for (const ev of DB[p]) {
+    const ctx = `[${p}/${ev.id}]`;
+    (ev.opts ?? []).forEach((o, i) => check(`${ctx} opts[${i}]`, ev, o, (o.r ?? '').startsWith('CMD:') || o.checkPool || (!o.r && !o.action)));
+    for (const [rid, res] of Object.entries(ev.results ?? {})) check(`${ctx}!${rid}`, ev, res);
+    check(`${ctx}.fail`, ev, ev.fail);
+  }
+  for (const ev of DB.emails) (ev.opts ?? []).forEach((o, i) => check(`[emails/${ev.id}] opts[${i}]`, ev, o, o.ignoreEmail));
+}
+
+/* ---------- 9c) The papers in the diary (8.2) ---------- */
+// data_scraps.js and engine/diary_sheets.js name their answers from outside, so
+// a scene rewritten or renumbered leaves its telephone note behind at 0 errors:
+// the note then lies on another story, or never appears. And a printout has one
+// time per sentence of the entry; one sentence more, and it is not printed.
+{
+  const { phone = {}, letters = {}, slips = {} } = DB.scraps ?? {};
+  const where = new Map(POOLS.concat('emails').flatMap(p => (DB[p] ?? []).map(ev => [ev.id, ev])));
+  const entryOf = (id, key) => { const ev = where.get(id); return (key === 'fail' ? ev?.fail : typeof key === 'number' ? ev?.opts?.[key] : ev?.results?.[key])?.d?.[1]; };
+  const prose = (ctx, texts) => {
+    for (const text of texts) {
+      if (typeof text !== 'string' || !text.trim()) { err(`${ctx}: a line is missing`); continue; }
+      if (/\p{Extended_Pictographic}/u.test(text)) err(`${ctx}: he writes with a pen, no emoji`);
+      if (/[„“”’"{}]/.test(text)) err(`${ctx}: quotes are single and straight ('...'), and no mark is filled here ("${text}")`);
+    }
+  };
+  const answers = (ctx, id, on) => {
+    if (!Array.isArray(on) || !on.length) return err(`${ctx}: 'on' names the answers it belongs to`);
+    for (const key of on) if (!entryOf(id, key)) err(`${ctx}: there is no answer ${JSON.stringify(key)} with lines for the diary`);
+  };
+  for (const [id, it] of Object.entries(phone)) {
+    const ctx = `[scraps/phone/${id}]`;
+    answers(ctx, id, it.on);
+    prose(ctx, [it.who, it.tick]);
+    for (const text of [it.who, it.tick]) if (text?.length > 26) err(`${ctx}: ${text.length} characters on a slip 26 wide ("${text}")`);
+  }
+  for (const [id, it] of Object.entries(letters)) {
+    const ctx = `[scraps/letters/${id}]`;
+    answers(ctx, id, it.on);
+    prose(ctx, [it.to, it.text, it.bye]);
+    if (!it.to?.endsWith(',')) err(`${ctx}: the salutation ends with a comma ("${it.to}")`);
+    if (it.text?.length < 150 || it.text?.length > 280) err(`${ctx}: a letter of ${it.text.length} characters (150 to 280)`);
+  }
+  for (const end of ['FIRED', 'TICKETS', 'RAGE', 'PARTY']) {
+    const list = slips[end] ?? [];
+    if (!list.length) err(`[scraps/slips] nothing for a day that ends in ${end}`);
+    if (new Set(list.map(one => one.id)).size !== list.length) err(`[scraps/slips/${end}] an id twice, a kept page could show either`);
+    for (const one of list) {
+      prose(`[scraps/slips/${end}/${one.id}]`, [one.title, one.foot, ...one.rows]);
+      for (const row of [one.title, ...one.rows]) if (row.length > 44) err(`[scraps/slips/${end}/${one.id}]: ${row.length} characters on a slip 44 wide ("${row}")`);
+    }
+  }
+  for (const end of Object.keys(slips)) if (!['FIRED', 'TICKETS', 'RAGE', 'PARTY'].includes(end)) err(`[scraps/slips] ${end} is no ending`);
+  for (const [id, by] of Object.entries(LOGS)) for (const [key, at] of Object.entries(by)) {
+    const entry = entryOf(id, /^\d+$/.test(key) ? Number(key) : key), ctx = `[diary_sheets/${id}/${key}]`;
+    if (!entry) { err(`${ctx}: there is no such answer with lines for the diary`); continue; }
+    const lines = sentencesOf(entry);
+    if (lines.length !== at.length) err(`${ctx}: ${at.length} times for ${lines.length} sentences (${lines.map(line => line.slice(0, 24)).join(' | ')})`);
+  }
+  for (const one of NO_NAPKIN) { const [id, key] = one.split('/'); if (!entryOf(id, Number(key))) err(`[diary_sheets/NO_NAPKIN] ${one}: there is no such answer`); }
+}
+
 /* ---------- 10) Result keys: the res_ prefix ---------- */
 // A readability convention, not a mechanic: since 4.1 the "..." badge in
 // EventView looks the target up in ev.nodes the same way the engine routes,
@@ -1285,9 +1374,11 @@ for (const ev of DB.emails) {
 // days. A condition that throws would otherwise only surface at 16:30 on
 // somebody's screen, and one that can never fit is a line nobody ever reads.
 {
-  const CHOICE_SLOTS = ['mood', 'place', 'ending', 'postscript'];
-  const LIST_SLOTS = { encounters: 'encountersIntro', habits: 'habitsIntro', warnings: 'warningsIntro' };
+  // An opening and a closing have to fit every day: a day with nothing answered
+  // has only them. The rest may stay empty.
+  const SLOTS = { opening: true, detail: false, people: false, warnings: false, postscript: false, closing: true };
   const ENDS = ['WIN', 'RAGE', 'TICKETS', 'FIRED', 'PARTY'];
+  const DIARY_MARKS = new Set(['up', 'down', 'upBy', 'downBy', 'tickets', 'coffee', 'mails', 'excuses', 'items', 'events', 'streak', 'restdays', 'weekday', 'party']);
   const achIds = new Set(DB.achievements.map(a => a.id));
 
   // A spread of days: every ending, both warnings, all three difficulties,
@@ -1367,7 +1458,6 @@ for (const ev of DB.emails) {
       streak: between(0, 9),
       rageWarned: rnd() < 0.4, chefWarned: rnd() < 0.4, blind: rnd() < 0.3,
       ach: (id) => owned.has(id), item: (id) => carried.has(id),
-      hasEncounters: rnd() < 0.5, hasHabits: rnd() < 0.5,
       // Week facts (engine_diary.factsOf). Without them every week fragment
       // looked unreachable and produced a warning that could never be fixed -
       // ten permanent false alarms are the fastest way to teach someone that
@@ -1389,8 +1479,7 @@ for (const ev of DB.emails) {
               calm: figures.peakValue < 40,
               upName: 'Kevin', downName: 'Chantal',
               rageWarned: share > 0, chefWarned: share === 1, blind: share > 0,
-              ach: (id) => owned.has(id), item: (id) => carried.has(id),
-              hasEncounters: share > 0, hasHabits: share === 1
+              ach: (id) => owned.has(id), item: (id) => carried.has(id)
             });
           }
         }
@@ -1413,6 +1502,7 @@ for (const ev of DB.emails) {
       f.lines.forEach((line, k) => {
         if (typeof line !== 'string' || !line.trim()) err(`${ctx} lines[${k}]: empty`);
         else checkText(ctx, `lines[${k}]`, line);
+        if (String(line).split('~').length % 2 === 0) err(`${ctx} lines[${k}]: a ~ without its partner - the rest of the line would be crossed out`);
       });
 
       // Names that do not exist: ach('ach_typo') would never fire, and the only
@@ -1426,39 +1516,26 @@ for (const ev of DB.emails) {
       let fitted = 0;
       for (const day of days) {
         try { if (f.when(day)) fitted++; }
-        catch (e) { err(`${ctx}: Bedingung stolpert (${e.message})`); return; }
+        catch (e) { err(`${ctx}: the condition stumbles (${e.message})`); return; }
       }
       if (fitted === 0) warn(`${ctx}: the condition fits no conceivable day - the lines never appear`);
 
-      // Placeholders: the sentence around a list needs its {list}.
-      if (Object.values(LIST_SLOTS).includes(slot))
-        f.lines.forEach((line, k) => {
-          if (!line.includes('{list}')) err(`${ctx} lines[${k}]: {list} is missing - the list would have no room`);
-        });
-      else
-        f.lines.forEach((line, k) => {
-          if (line.includes('{list}')) err(`${ctx} lines[${k}]: {list} stands outside a list intro`);
-        });
+      // A mark the engine does not fill leaves a hole, and a page drops the
+      // paragraph a hole stands in (renderDiary).
+      for (const line of f.lines) for (const [, mark] of line.matchAll(/\{(\w+)\}/g))
+        if (!DIARY_MARKS.has(mark)) err(`${ctx}: {${mark}} is no mark of the diary - the line would never be shown`);
     });
   }
 
-  // A choice slot with no fitting fragment yields an empty line. For the ending
-  // that is the worst case: the day would close without a closing sentence.
-  for (const slot of CHOICE_SLOTS) {
+  for (const [slot, always] of Object.entries(SLOTS)) {
     if (!DB.diary[slot]) { err(`[diary/${slot}]: the slot is missing`); continue; }
-    if (slot === 'postscript') continue;   // may stay empty, it is an afterword
-    const orphans = days.filter(d => !DB.diary[slot].some(f => { try { return f.when(d); } catch { return false; } }));
+    const orphans = always ? days.filter(d => !DB.diary[slot].some(f => { try { return f.when(d); } catch { return false; } })) : [];
     if (orphans.length) {
       const ends = [...new Set(orphans.map(d => d.end))].join(', ');
-      err(`[diary/${slot}]: no fragment fits ${ends} - the paragraph would stay empty`);
+      err(`[diary/${slot}]: no fragment fits ${ends} - a day with nothing answered would have an empty page`);
     }
   }
-
-  // Every collecting slot needs its intro, or the clauses stand there bare.
-  for (const [listSlot, introSlot] of Object.entries(LIST_SLOTS)) {
-    if (!DB.diary[listSlot]) err(`[diary/${listSlot}]: the slot is missing`);
-    if (!DB.diary[introSlot]) err(`[diary/${introSlot}]: the intro for ${listSlot} is missing`);
-  }
+  for (const slot of Object.keys(DB.diary)) if (!(slot in SLOTS)) err(`[diary/${slot}]: a slot buildDiary() never draws from`);
 
   const total = Object.values(DB.diary).flat().reduce((n, f) => n + (f.lines?.length ?? 0), 0);
   info(`diary: ${Object.values(DB.diary).flat().length} fragments with ${total} lines in ${Object.keys(DB.diary).length} slots`);

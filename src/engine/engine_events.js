@@ -676,6 +676,8 @@ export const events = {
             ? (field) => ({ ref: { i: mailId, path: ['opts', optIndex, field] } })
             : () => null;
 
+        if (mailId && optIndex > -1) this.state.mailAnswers = { ...this.state.mailAnswers, [mailId]: [optIndex, this.state.time] };
+
         let message = null;
         let color = "";
 
@@ -2203,7 +2205,8 @@ export const events = {
         // above does, as a reference rather than as the words that came in.
         this.recordDayResult('survived');
         const partyValue = argsRef ? { ref: { ...argsRef, path: [...argsRef.path, 1] } } : text;
-        const diary = this.generateDiaryEntry("PARTY", partyValue);
+        let diary = this.generateDiaryEntry("PARTY", partyValue);
+        diary = this.keepPage?.(diary) ?? diary;
 
         // 4. A gala on the Friday of a week closes the WEEK as well: counters,
         // balance sheet below the party report, save slot. Level and day are

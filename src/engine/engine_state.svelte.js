@@ -101,6 +101,8 @@ export function freshDay(mult = 1.0) {
         dawnScenes: 0,
         dawnItems: [],
         dawnTold: [],
+        // the valve and the warning, which stay with the week
+        dawnWarned: [false, false],
 
         // Progress
         inventory: [],
@@ -116,6 +118,8 @@ export function freshDay(mult = 1.0) {
         // hangs there again after a reload (engine_stage.js). Nothing in the
         // game reads it. An older save has none.
         answers: {},
+        // The mails answered today, for tonight's diary: id -> [option, minute].
+        mailAnswers: {},
         // Who owes him a favour, who has an account open and what of it is
         // going on today (8.1): engine/favours.js, engine_favours.js.
         favours: freshFavours(),
@@ -436,6 +440,9 @@ export function freshArchive() {
         // engine_stage.stageKept(), stage/src/sim/hubert.js and duck.js.
         wateredDays: [],
         duckDays: [],
+        // His diary, page by page (8.2): ids and figures, never a sentence. See
+        // engine/diary_page.js for a page and engine/diary_book.js for the book.
+        diary: [],
         // What the last day of the day mode left open between him and the
         // colleagues, and the last entry in everybody's file; `at` is when it
         // was written. See engine_favours.keepFavours().
@@ -672,6 +679,9 @@ export const state = $state({
 
     // Whether the knowledge modal is on screen; the view builds on demand.
     knowledgeOpen: false,
+    // The diary, and the number of the page it opens on (0 the contents).
+    diaryOpen: false,
+    diaryAt: 0,
 
     // Reputation system (-100 to +100).
     // Re-seeded from DB.chars in core.loadSystem(); these are only the defaults.

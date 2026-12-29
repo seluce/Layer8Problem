@@ -58,18 +58,21 @@ export const sidequests = [
                 t: "Meekly make eye contact", 
                 next: "path_toilet_pastel", 
                 m: 60, l: -20, a: 30, b: -10, 
-                r: "Beginner's mistake! He hooks your arm at once: 'Ah, Miller! Perfect! We need your tech mindset on the new pastel shades for the logo!' You sit in the meeting for 60 minutes. Your bladder very nearly bursts. Hell on earth." 
+                r: "Beginner's mistake! He hooks your arm at once: 'Ah, Miller! Perfect! We need your tech mindset on the new pastel shades for the logo!' You sit in the meeting for 60 minutes. Your bladder very nearly bursts. Hell on earth.",
+                d: ["An hour of pastel", "I needed to go very badly, and Björn from Marketing took me by the arm. It was about pastel shades for the logo. Sixty minutes. At 'waterfall turquoise' I got up and left without a word, in very small steps."] 
             },
             { 
                 t: "Barge straight through", 
                 m: 2, l: 0, a: 10, b: 5, 
-                r: "You almost knock him over. 'OUT OF THE WAY! BIOLOGICAL EMERGENCY!' Björn stares after you, appalled. 'No flow, that bloke...', he mutters. Rude, but effective." 
+                r: "You almost knock him over. 'OUT OF THE WAY! BIOLOGICAL EMERGENCY!' Björn stares after you, appalled. 'No flow, that bloke...', he mutters. Rude, but effective.",
+                d: ["Biological emergency", "On the way to the toilet Björn was standing in the corridor looking for somebody to brainstorm with. 'OUT OF THE WAY!', I shouted, and used the word biological. They made a lane for me. It was still there on the way back."] 
             },
             { 
                 t: "'BEHIND YOU! ELON MUSK!'", 
                 next: "path_toilet_lie", 
                 m: 5, l: 5, a: -5, b: 0, 
-                r: "You bellow and point the other way. Björn spins round: 'Where?! The disruptor?!' You use the second and sprint into the cubicle. Close, but successful." 
+                r: "You bellow and point the other way. Björn spins round: 'Where?! The disruptor?!' You use the second and sprint into the cubicle. Close, but successful.",
+                d: ["Behind you, Elon Musk", "Björn from Marketing blocked my way to the toilet, so I pointed behind him and shouted 'Elon Musk'. He turned round. When I had finished he was standing at the window looking at the car park, one hand on the glass."] 
             }
         ]
     },
@@ -83,12 +86,14 @@ export const sidequests = [
             { 
                 t: "'Blue cools the hardware.'", 
                 m: 30, l: -10, a: 10, b: 0, 
-                r: "You give a lecture on thermodynamics. After 30 minutes everyone is asleep. Monotony carries the day." 
+                r: "You give a lecture on thermodynamics. After 30 minutes everyone is asleep. Monotony carries the day.",
+                d: ["Blue cools", "Björn wanted to know from me whether salmon or baby's breath suits the server room better, because I had stayed so long {since}. I talked about thermodynamics. After half an hour all seven were asleep. One still had his pen in his hand and was drawing in his sleep."] 
             },
             { 
                 t: "'Vantablack. Like my soul.'", 
                 m: 10, l: 5, a: -5, b: 0, 
-                r: "Björn takes eager notes: 'Ooh, edgy! Dark mode for walls! Genius!' They love it. They have made you 'Chief Visionary Officer' against your will." 
+                r: "Björn takes eager notes: 'Ooh, edgy! Dark mode for walls! Genius!' They love it. They have made you 'Chief Visionary Officer' against your will.",
+                d: ["Like my soul", "In the meeting about wall colours I said 'Vantablack', like my soul. I thought they would let me go. Now I am 'Chief Visionary Officer'. They gave me a chair with armrests."] 
             }
         ]
     },
@@ -103,13 +108,15 @@ export const sidequests = [
             { 
                 t: "'That was only a test.'", 
                 m: 5, l: 5, a: 0, b: 0, 
-                r: "Egon shrugs. 'Not my problem, I'm paid by the hour.' He sits down and takes a break. You have an ally." 
+                r: "Egon shrugs. 'Not my problem, I'm paid by the hour.' He sits down and takes a break. You have an ally.",
+                d: ["Only a test", "Egon stood in the corridor with his toolbox looking for a celebrity or a fire, Björn had sent him. A test, I said. He is paid by the hour. He sat down on the box and left half of it to me."] 
             },
             { 
                 t: "'I needed the loo.'", 
                 rep: { "Egon": 5 },
                 m: 10, l: 0, a: 5, b: 0, 
-                r: "Egon gives a dirty laugh. 'Good trick. Have to remember that one.' He passes it on, though. Your reputation as a liar goes up." 
+                r: "Egon gives a dirty laugh. 'Good trick. Have to remember that one.' He passes it on, though. Your reputation as a liar goes up.",
+                d: ["Good trick", "Admitted to Egon that there was no celebrity at all {since}, I only needed the loo. He laughed a great deal. An hour later two people from Stores shouted after me that Elon Musk was standing over there."] 
             }
         ]
     },
@@ -124,21 +131,24 @@ export const sidequests = [
                 next: "path_cake_boss", 
                 rep: { "Dr. Wichtig": -10 },
                 m: 5, l: 10, a: 5, b: 25, 
-                r: "You slide the last slice into your mouth with relish, exactly as the boss reaches for it. He grasps thin air. He stares at your chocolate-smeared lips, his face going dark red. He whispers: 'That was mine...'" 
+                r: "You slide the last slice into your mouth with relish, exactly as the boss reaches for it. He grasps thin air. He stares at your chocolate-smeared lips, his face going dark red. He whispers: 'That was mine...'",
+                d: ["That was mine", "There was chocolate gateau, nobody knows from whom, and I ate the last slice. The boss had already put his hand out. He left it where it was. 'That was mine', he said, very quietly."] 
             },
             { 
                 t: "Grab cake and flee", 
                 next: "path_cake_sugar", 
                 rep: { "Chantal": -5 },
                 m: 5, l: 5, a: -5, b: 0, 
-                r: "Snap! While Chantal draws breath you seize an enormous slice with your bare hand and vanish into the server room. The cream is sticking to everything, but the sugar rush kicks in immediately." 
+                r: "Snap! While Chantal draws breath you seize an enormous slice with your bare hand and vanish into the server room. The cream is sticking to everything, but the sugar rush kicks in immediately.",
+                d: ["With my bare hand", "Chantal stood in front of the birthday cake explaining her diet. When she drew breath I grabbed a piece, no plate. There is cream on the server room door handle now, inside and out."] 
             },
             { 
                 t: "Wait politely and listen", 
                 next: "path_cake_crumb", 
                 rep: { "Chantal": 5 },
                 m: 30, l: -5, a: 20, b: 0, 
-                r: "Grave error. While Chantal lectures on calories, Sales descend on the tray like a swarm of locusts. By the time she has finished, the tray is licked clean. You are left with nothing." 
+                r: "Grave error. While Chantal lectures on calories, Sales descend on the tray like a swarm of locusts. By the time she has finished, the tray is licked clean. You are left with nothing.",
+                d: ["Bare metal", "Chantal told me about calories in front of the chocolate gateau, and I listened, to the end. In the meantime Sales had been. You could see your face in the tray. I looked like somebody who listens."] 
             }
         ]
     },
@@ -152,12 +162,14 @@ export const sidequests = [
             { 
                 t: "Lie down under the desk for the sugar crash", 
                 m: 30, l: 20, a: 10, b: 10, 
-                r: "The crash comes down hard. You curl up under the desk and whimper quietly. Kevin finds you and thinks you are dead. He steals your office chair." 
+                r: "The crash comes down hard. You curl up under the desk and whimper quietly. Kevin finds you and thinks you are dead. He steals your office chair.",
+                d: ["Under the desk", "As much cake as I had {since} was too much after all, I lay under my desk. Kevin took me for dead. He took his cap off for a moment. Then he took my chair, I heard the castors."] 
             },
             { 
                 t: "Ride the sugar wave and work straight through", 
                 m: 60, l: -30, a: -10, b: 0, 
-                r: "You type at the speed of light. Your hands are a blur. You have done three weeks of work in an hour. Sadly all of it is in Wingdings. Never mind, it felt good." 
+                r: "You type at the speed of light. Your hands are a blur. You have done three weeks of work in an hour. Sadly all of it is in Wingdings. Never mind, it felt good.",
+                d: ["Three weeks in an hour", "After the cake I could hear the spreadsheet talking, it wanted data. I gave it everything I had. That was three weeks of work. Sadly it is in Wingdings, the turnover consists of scissors and envelopes."] 
             }
         ]
     },
@@ -172,12 +184,14 @@ export const sidequests = [
                 t: "Lick the tray, dignity is relative", 
 				 rep: { "Dr. Wichtig": -2 },	
                 m: 5, l: 5, a: -10, b: 10, 
-                r: "You lick greedily across the metal. The light snaps on. The major client from Japan is standing in the doorway with the boss. They stare at you. You have cream on your nose. The boss says quietly: 'We'll see ourselves out.'" 
+                r: "You lick greedily across the metal. The light snaps on. The major client from Japan is standing in the doorway with the boss. They stare at you. You have cream on your nose. The boss says quietly: 'We'll see ourselves out.'",
+                d: ["We will see ourselves out", "I was alone in the kitchen and licked the empty cake tray. Then the light came on. The boss, with the big client from Japan. The client bowed, and so did I, with cream on my nose."] 
             },
             { 
                 t: "Eat an old biscuit out of the gap", 
                 m: 2, l: 0, a: 5, b: 0, 
-                r: "You find a 'Prinzenrolle' biscuit behind the microwave. It is soft. It tastes of dust and onions. You gag it down. Rock bottom is reached." 
+                r: "You find a 'Prinzenrolle' biscuit behind the microwave. It is soft. It tastes of dust and onions. You gag it down. Rock bottom is reached.",
+                d: ["Behind the microwave", "There was no cake left for me {since}, and behind the microwave lay a biscuit. It was soft. It tasted of onions. A till receipt came out with it, from 2016, it says one packet of Prinzenrolle."] 
             }
         ]
     },
@@ -193,13 +207,15 @@ export const sidequests = [
                 t: "'I can only do scrambled egg.'", 
 				rep: { "Dr. Wichtig": 2 },
                 m: 5, l: 0, a: 10, b: 10, 
-                r: "The boss grins nastily. 'Then learn. YouTube exists. If this cake does not taste good, I will cancel your leave.' The pressure is inhuman." 
+                r: "The boss grins nastily. 'Then learn. YouTube exists. If this cake does not taste good, I will cancel your leave.' The pressure is inhuman.",
+                d: ["I can only do scrambled egg", "The boss wants a cake from me for the board, because I ate his. I can only do scrambled egg. Then I am to learn, or my leave is cancelled. I watched four videos, the same woman bakes in all of them, and she winks."] 
             },
             { 
                 t: "'I am an amateur pastry chef!'", 
 				rep: { "Dr. Wichtig": 5 },
                 m: 10, l: 5, a: -5, b: 0, 
-                r: "You buy a gateau at the baker's, take it out of the box and dust flour over it so it looks 'home-made'. The boss loves it. 'Miller, you have hidden talents!' (Cost: €30, but the job is saved.)" 
+                r: "You buy a gateau at the baker's, take it out of the box and dust flour over it so it looks 'home-made'. The boss loves it. 'Miller, you have hidden talents!' (Cost: €30, but the job is saved.)",
+                d: ["Amateur pastry chef", "Baking as a punishment, because I ate the last slice in front of the boss {since}. I bought a cake and dusted flour over it. 30 euros. He is delighted and now wants to know how I got the baker's name into the base."] 
             }
         ]
     },
@@ -214,19 +230,22 @@ export const sidequests = [
                 req: "fire_ext", 
                 next: "path_fire_hero", 
                 m: 5, l: -20, a: -20, b: -10, 
-                r: "You kick the kitchen door in, pull the pin and bellow: 'FIRE IN THE HOLE!' A mighty white cloud engulfs the smoking microwave (and half the floor)." 
+                r: "You kick the kitchen door in, pull the pin and bellow: 'FIRE IN THE HOLE!' A mighty white cloud engulfs the smoking microwave (and half the floor).",
+                d: ["FIRE IN THE HOLE", "The siren went, there was a smell of burnt popcorn, and I ran into the kitchenette with the extinguisher. Everything is white now. Afterwards the microwave went 'ping'. It had finished the popcorn."] 
             },
             { 
                 t: "Seize the moment: loot", 
                 next: "path_fire_loot", 
                 m: 10, l: 15, a: -10, b: 5, 
-                r: "While everyone charges for the fire exits, you slip into the deserted conference room. You steal the 'good biscuits' (the ones with chocolate) and disappear unseen. Chaos is a ladder." 
+                r: "While everyone charges for the fire exits, you slip into the deserted conference room. You steal the 'good biscuits' (the ones with chocolate) and disappear unseen. Chaos is a ladder.",
+                d: ["The good biscuits", "Fire alarm, everybody ran out, and I went into the conference room and took the chocolate biscuits. It was very quiet. In one of the cups the spoon was still going round."] 
             },
             { 
                 t: "Evacuate dutifully", 
                 next: "path_fire_rain", 
                 m: 45, l: -10, a: 10, b: -5, 
-                r: "You follow the green signs. Outside the rain is coming in sideways. You stand freezing in the car park for 45 minutes while the fire brigade establishes that it was only popcorn." 
+                r: "You follow the green signs. Outside the rain is coming in sideways. You stand freezing in the car park for 45 minutes while the fire brigade establishes that it was only popcorn.",
+                d: ["45 minutes, sideways", "I followed the green signs at the fire alarm, as one should. Outside, the rain came from the side. After 45 minutes they told us it was popcorn. I am wet on the left and dry on the right."] 
             }
         ]
     },
@@ -242,13 +261,15 @@ export const sidequests = [
                 t: "'Hazard neutralised!'", 
                 rep: { "Egon": -5 },
                 m: 5, l: 0, a: -5, b: 5, 
-                r: "'That was a bag of popcorn, Rambo!' Egon presses a broom into your hand. 'You are not leaving here until it is clean.' Your hero status crumbles as you sweep." 
+                r: "'That was a bag of popcorn, Rambo!' Egon presses a broom into your hand. 'You are not leaving here until it is clean.' Your hero status crumbles as you sweep.",
+                d: ["A bag of popcorn, Rambo", "Egon handed me a broom, the kitchen has been white because {since} I put it out. I do not leave until it is clean. He sat on the fridge and showed me places I had missed. He has good eyes."] 
             },
             { 
                 t: "'Cough, the smoke...' - and away",
                 rep: { "Egon": -10 }, 
                 m: 2, l: 5, a: 0, b: 0, 
-                r: "You fake smoke inhalation and stagger off. Egon curses after you. He will have his revenge (tomorrow your office chair will probably jam)." 
+                r: "You fake smoke inhalation and stagger off. Egon curses after you. He will have his revenge (tomorrow your office chair will probably jam).",
+                d: ["Cough", "Pretended to have smoke poisoning so I would not have to sweep the white kitchen. I staggered as far as the door. After that as far as the lift, Egon was watching. Behind me I could hear him writing my name in the dust with his finger."] 
             }
         ]
     },
@@ -262,13 +283,15 @@ export const sidequests = [
             { 
                 t: "Eat the evidence biscuits quickly", 
                 m: 5, l: 5, a: 10, b: 0, 
-                r: "You stuff three biscuits into your mouth at once. You very nearly choke; the evidence is gone. Your stomach is in revolt, your conscience is in a sugar coma." 
+                r: "You stuff three biscuits into your mouth at once. You very nearly choke; the evidence is gone. Your stomach is in revolt, your conscience is in a sugar coma.",
+                d: ["Three at once", "The boss's office is looking for the supervisory board's biscuits, and I had them. I put three in my mouth at once. Then the phone rang. I picked up and breathed, and she hung up."] 
             },
             { 
                 t: "Plant the packet on Kevin",
                 rep: { "Kevin": -10 },
                 m: 5, l: 0, a: -5, b: 5, 
-                r: "You put the empty packet on Kevin's desk. Shortly afterwards you hear screaming from his office. That was wicked. Very wicked. But effective." 
+                r: "You put the empty packet on Kevin's desk. Shortly afterwards you hear screaming from his office. That was wicked. Very wicked. But effective.",
+                d: ["On Kevin's desk", "The empty biscuit packet I took during the alarm {since} is now with Kevin. Before long there was shouting. Afterwards he came to me and asked if I wanted one as well, it seems he had been given some."] 
             }
         ]
     },
@@ -284,13 +307,15 @@ export const sidequests = [
                 t: "Gallantly offer him your jacket", 
 				rep: { "Dr. Wichtig": 10 },
                 m: 10, l: -5, a: 15, b: -15, 
-                r: "You give him your jacket. He takes it gratefully. 'Good man, Miller.' You freeze your backside off, tomorrow you will certainly be ill, and the bonus points are banked." 
+                r: "You give him your jacket. He takes it gratefully. 'Good man, Miller.' You freeze your backside off, tomorrow you will certainly be ill, and the bonus points are banked.",
+                d: ["My jacket", "Dr Wichtig stood next to me in the rain during the alarm, in his shirt, and I gave him my jacket. 'Good man.' He put his hands in the pockets. In the left one there was half a cereal bar, that is missing now."] 
             },
             { 
                 t: "Make a joke: 'Lovely weather!'", 
 				rep: { "Dr. Wichtig": -5 },
                 m: 5, l: 0, a: -5, b: 10, 
-                r: "He stares at you as though you were deranged. Water drips from his nose. 'Very funny.' He turns away. That was uncomfortable." 
+                r: "He stares at you as though you were deranged. Water drips from his nose. 'Very funny.' He turns away. That was uncomfortable.",
+                d: ["Lovely weather", "Stood next to the boss in the pouring rain, because of the alarm, and said 'Lovely weather today'. There was a drop on the end of his nose. We both looked at it until it fell. 'Very funny.'"] 
             }
         ]
     },
@@ -303,21 +328,24 @@ export const sidequests = [
             { 
                 t: "Kick it into the bin", 
                 m: 2, l: 0, a: 0, b: 0, 
-                r: "One well-aimed kick sends the security risk under the drinks machine. Out of sight, out of mind." 
+                r: "One well-aimed kick sends the security risk under the drinks machine. Out of sight, out of mind.",
+                d: ["Under the machine", "There was a stick in the corridor with a skull on it, 'SECRET'. I kicked it under the drinks machine. It clicked twice. So there is one down there already."] 
             },
             { 
                 t: "Quietly pocket it", 
                 loot: "usb_stick", 
                 next: "path_usb_keep", 
                 m: 5, l: 0, a: 0, b: 0, 
-                r: "In one flowing movement you make the stick disappear into your pocket. Nobody saw it. It belongs to you now. But what is on it?" 
+                r: "In one flowing movement you make the stick disappear into your pocket. Nobody saw it. It belongs to you now. But what is on it?",
+                d: ["In the blind spot", "Picked up a stick that was lying in the corridor, with a skull and 'SECRET' on it. Nobody saw. I pretended to be tying my shoe, only I am wearing the ones without laces today."] 
             },
             { 
                 t: "Dutifully hand it in at reception", 
                 next: "path_usb_gabi_fail", 
                 rep: { "Gabi": 5 },
                 m: 10, l: -5, a: 0, b: -5, 
-                r: "You take it to Gabi. 'Oh, thanks! 'Secret'? Exciting! I'll just have a quick look to see whose it is before I put it in lost property...'" 
+                r: "You take it to Gabi. 'Oh, thanks! 'Secret'? Exciting! I'll just have a quick look to see whose it is before I put it in lost property...'",
+                d: ["I will just have a quick look", "Handed the stick from the corridor in to Gabi, it said 'SECRET'. 'Exciting!' She only wanted to look inside for a moment, to see whose it is. I was at the door already when I heard her turn it round and try again."] 
             }
         ]
     },
@@ -331,12 +359,14 @@ export const sidequests = [
             { 
                 t: "Plug it in and risk it", 
                 m: 15, l: 5, a: -5, b: 10, 
-                r: "Curiosity wins. You open the folder. It is... 500 pages of vampire fan fiction, written by Dr Wichtig?! 'The count bit into the neck of the bookkeeper.' You now hold powerful blackmail material." 
+                r: "Curiosity wins. You open the folder. It is... 500 pages of vampire fan fiction, written by Dr Wichtig?! 'The count bit into the neck of the bookkeeper.' You now hold powerful blackmail material.",
+                d: ["The count bit", "On the stick from the corridor there are five hundred pages about vampires. Dr Wichtig wrote them. The count bites a bookkeeper. I am on page 80, there is now also a caretaker with a secret."] 
             },
             { 
                 t: "Format it and keep it", 
                 m: 5, l: 0, a: 0, b: 0, 
-                r: "Better safe than sorry. You wipe everything beyond recovery. Now you have an empty 64GB stick for your holiday photos. Dull, but useful." 
+                r: "Better safe than sorry. You wipe everything beyond recovery. Now you have an empty 64GB stick for your holiday photos. Dull, but useful.",
+                d: ["All gone", "Formatted the stick I had pocketed {since}, without looking inside, 64 gigabytes. My holiday photos are on it now. There are eleven. It tells me there is room for another thirteen thousand."] 
             }
         ]
     },
@@ -352,13 +382,15 @@ export const sidequests = [
                 t: "Laugh and walk away", 
                 rep: { "Gabi": -10 },
                 m: 2, l: 5, a: -5, b: 0, 
-                r: "'Well now, skipped the IT security training, Gabi?' You leave her alone with her techno problem. She will hate you for it, but it looks extremely funny." 
+                r: "'Well now, skipped the IT security training, Gabi?' You leave her alone with her techno problem. She will hate you for it, but it looks extremely funny.",
+                d: ["Well now, Gabi", "Skeletons were dancing across Gabi's screen, to techno, because of the stick I had taken her {since}. I laughed and walked off. She shouted something after me, but just then the bass came in."] 
             },
             { 
                 t: "Help out and pull the plug", 
                 rep: { "Gabi": 5 },
                 m: 5, l: -5, a: 10, b: 0, 
-                r: "You crawl under the desk and rip the power cable out. The music dies. Gabi breathes heavily. 'This stays between us, all right? Here, have a biscuit.'" 
+                r: "You crawl under the desk and rip the power cable out. The music dies. Gabi breathes heavily. 'This stays between us, all right? Here, have a biscuit.'",
+                d: ["Have a biscuit", "Gabi's computer was playing Russian techno, she had opened 'Invoice.exe'. I crawled under the desk and pulled the plug. This stays between us. She was still bobbing when it had long gone quiet."] 
             }
         ]
     },
@@ -372,20 +404,23 @@ export const sidequests = [
                 t: "Pick up the handset and answer the fax", 
                 next: "path_printer_call", 
                 m: 5, l: 5, a: 0, b: 0, 
-                r: "You press the green button. 'Miller speaking?' - 'WHO? I WANT THE FROZEN FOOD MAN!' The printer starts making a rattling noise, as though it were digesting the conversation." 
+                r: "You press the green button. 'Miller speaking?' - 'WHO? I WANT THE FROZEN FOOD MAN!' The printer starts making a rattling noise, as though it were digesting the conversation.",
+                d: ["The frozen food man", "The printer said it had a paper jam, and out of the loudspeaker somebody wanted his peas. I picked up. I am not the frozen food man. He did not believe me and ordered creamed spinach as well."] 
             },
             { 
                 t: "Apply percussive maintenance", 
                 req: "hammer", 
                 next: "path_printer_smash", 
                 m: 2, l: 0, a: -20, b: 10, 
-                r: "WHAM! You give the leased device a massive uppercut with the hammer. The ringing stops. Plastic splinters. The display goes black. Peace at last." 
+                r: "WHAM! You give the leased device a massive uppercut with the hammer. The ringing stops. Plastic splinters. The display goes black. Peace at last.",
+                d: ["Uppercut", "The printer rang and screamed for peas, and I hit it with the hammer. The display went out. A piece of plastic lay on the floor, it said 'Please do not'. The rest of the sentence is still on the machine."] 
             },
             { 
                 t: "Strictly logically, top up cyan against the paper jam", 
                 next: "path_printer_leasing", 
                 m: 10, l: -5, a: 5, b: 0, 
-                r: "You follow printer logic: when it says 'paper', it means 'cyan'. You fumble in a cartridge you found in the cupboard. The flashing stops. For now." 
+                r: "You follow printer logic: when it says 'paper', it means 'cyan'. You fumble in a cartridge you found in the cupboard. The flashing stops. For now.",
+                d: ["Paper means cyan", "The printer wanted paper, so I topped up the cyan. You have to know it. It went quiet. My fingers are blue, I waved to Dr Wichtig with them, and he waved back, carefully."] 
             }
         ]
     },
@@ -399,12 +434,14 @@ export const sidequests = [
             { 
                 t: "Let him get on with it, decommissioning underway", 
                 m: 20, l: 10, a: -5, b: 10, 
-                r: "He wheels the printer away on a sack truck. 'Replacement arrives in 6-8 weeks from overseas.' The colleagues' eyes swing between you and the empty space. You have abolished printing. A win for the environment, really." 
+                r: "He wheels the printer away on a sack truck. 'Replacement arrives in 6-8 weeks from overseas.' The colleagues' eyes swing between you and the empty space. You have abolished printing. A win for the environment, really.",
+                d: ["Decommissioning underway", "A man in a grey overall took the printer away, because of the foreign ink I had put in {since}. A new one in six to eight weeks. Everybody looked at me. Where it stood the carpet is still new, it is red, nobody knew that."] 
             },
             { 
                 t: "'Would you take the old toner as well?'", 
                 m: 5, l: 0, a: 5, b: -5, 
-                r: "He sniffs at the old cartridge. 'Is that original HP High-Yield? ... All right then. I shall turn a blind eye. But never print PDFs again, it does not like those.'" 
+                r: "He sniffs at the old cartridge. 'Is that original HP High-Yield? ... All right then. I shall turn a blind eye. But never print PDFs again, it does not like those.'",
+                d: ["He does not like PDFs", "The man from the leasing company wanted to take the printer away, so I gave him an old cartridge. He sniffed at it. Original. He is turning a blind eye, but we are not to print PDFs any more, he does not like that. He meant the printer, I think."] 
             }
         ]
     },
@@ -418,12 +455,14 @@ export const sidequests = [
             { 
                 t: "Hand the paper out as notepads", 
                 m: 15, l: -5, a: -5, b: 0, 
-                r: "Recycling! You bind the misprints into pads ('Matrix Edition') and distribute them round the office. The colleagues are delighted with the free stationery. Creative problem solving." 
+                r: "Recycling! You bind the misprints into pads ('Matrix Edition') and distribute them round the office. The colleagues are delighted with the free stationery. Creative problem solving.",
+                d: ["Matrix edition", "The printer is printing out the phone call I had with it {since}, in ones and zeros, the corridor is full. I bound notepads out of it. They are going well. Gabi asks if there is anything indecent on hers, there are so many ones."] 
             },
             { 
                 t: "Pull the plug", 
                 m: 5, l: 0, a: 5, b: 0, 
-                r: "You kill the power. The printer gives one last, sad beep. You are ankle-deep in rubbish. It is over." 
+                r: "You kill the power. The printer gives one last, sad beep. You are ankle-deep in rubbish. It is over.",
+                d: ["Up to the ankles", "Pulled the plug on the printer, it wanted to write down the conversation about the peas. One small, sad beep. I was standing in paper up to my ankles and did not know where to put my feet. Kevin came in snowshoes, he had them in the car."] 
             }
         ]
     },
@@ -438,12 +477,14 @@ export const sidequests = [
                 t: "Take out the subscription on the company card", 
 				rep: { "Dr. Wichtig": -5 },
                 m: 10, l: 0, a: 10, b: 20, 
-                r: "You book the 'Platinum Enterprise Package'. The boss sees the debit on his phone and starts hyperventilating. Still, he can print now (sometimes)!" 
+                r: "You book the 'Platinum Enterprise Package'. The boss sees the debit on his phone and starts hyperventilating. Still, he can print now (sometimes)!",
+                d: ["Platinum Enterprise", "Where the printer stood that I hit {since} there is now a screen that wants 19.99 a page. I took out the subscription on the company card. The boss got a message on his phone and then no air."] 
             },
             { 
                 t: "Stick an 'OUT OF ORDER' sign on it", 
                 m: 2, l: 5, a: -5, b: 5, 
-                r: "You give up. The future is too stupid. You recommend 'pen and paper' to the colleagues and go to lunch." 
+                r: "You give up. The future is too stupid. You recommend 'pen and paper' to the colleagues and go to lunch.",
+                d: ["OUT OF ORDER", "Stuck a sign on the new 'PrintHub 360 AI', 'OUT OF ORDER'. It wants a subscription before it prints. I wrote the sign by hand. It read it with its camera and made me an offer."] 
             }
         ]
     },
@@ -457,19 +498,22 @@ export const sidequests = [
                 t: "Play detective and search the dog basket", 
                 next: "path_investigation_thief", 
                 m: 30, l: -10, a: 10, b: -10, 
-                r: "You rummage through his slobbery nest. Aha! Between a bone and an old sock you find the mouse. It is wet and disgusting. Erna is overjoyed, Bello growls at you quietly. You have stolen his toy." 
+                r: "You rummage through his slobbery nest. Aha! Between a bone and an old sock you find the mouse. It is wet and disgusting. Erna is overjoyed, Bello growls at you quietly. You have stolen his toy.",
+                d: ["Between a bone and a sock", "Ms Erna's lucky mouse was gone, and I rummaged in Bello's basket. There it was. Wet. Erna pressed it to her cheek, and Bello looked at me and growled, very quietly."] 
             },
             { 
                 t: "Interrogate Bello by barking at him", 
                 next: "path_investigation_leader", 
                 m: 5, l: 10, a: -10, b: 10, 
-                r: "You get down on all fours and bark at him loudly: 'WOOF! WHERE IS IT?!' Bello is confused at first, then wags enthusiastically. The boss walks past: 'Miller... everything all right?' Never mind, the dog respects you now." 
+                r: "You get down on all fours and bark at him loudly: 'WOOF! WHERE IS IT?!' Bello is confused at first, then wags enthusiastically. The boss walks past: 'Miller... everything all right?' Never mind, the dog respects you now.",
+                d: ["WOOF! WHERE IS IT?!", "Interrogated the office dog, on all fours, he is supposed to have stolen Erna's soft mouse. I barked. 'Miller, everything all right?' The boss stood in the doorway. Bello wagged his tail, so far he has said nothing."] 
             },
             { 
                 t: "Fetch a new mouse from the stores", 
                 next: "path_investigation_bored", 
                 m: 5, l: -5, a: 0, b: 0, 
-                r: "You simply take a new promotional mouse out of the cupboard. Erna accepts it hesitantly. 'It is not the same... but thank you.' Bello yawns. He is bored." 
+                r: "You simply take a new promotional mouse out of the cupboard. Erna accepts it hesitantly. 'It is not the same... but thank you.' Bello yawns. He is bored.",
+                d: ["Not the same", "Ms Erna is missing her lucky mouse, a soft toy, and I fetched her a new one out of the promotional cupboard. It is not the same, she says. It has our phone number on its tummy. She has called it Greta all the same."] 
             }
         ]
     },
@@ -483,19 +527,22 @@ export const sidequests = [
             { 
                 t: "Lure him away with the laser pointer", 
                 m: 10, l: 5, a: 0, b: 0, 
-                r: "You send the red dot dancing down the corridor. Bello loses his mind, skids on the parquet and chases the dot all the way into Marketing. The printer is yours again." 
+                r: "You send the red dot dancing down the corridor. Bello loses his mind, skids on the parquet and chases the dot all the way into Marketing. The printer is yours again.",
+                d: ["The red dot", "Bello lay on the printer and let nobody near it, because I had taken the mouse off him {since}. With the laser pointer I lured him all the way into Marketing. He was not the only one who gave chase there. Chantal was very quick as well."] 
             },
             { 
                 t: "Call the boss: 'The dog is sabotaging the work!'", 
 			    rep: { "Dr. Wichtig": 2 },	
                 m: 15, l: 0, a: 20, b: 5, 
-                r: "The boss arrives, sees the dog and says in a baby voice: 'And who is a fine printer guardian, then? Who is?' He fusses over Bello for 10 minutes. You do not get your printout." 
+                r: "The boss arrives, sees the dog and says in a baby voice: 'And who is a fine printer guardian, then? Who is?' He fusses over Bello for 10 minutes. You do not get your printout.",
+                d: ["A fine printer guardian", "Called the boss because the dog was lying on the printer. He fussed over him for ten minutes and talked in a voice I did not know. I have printed nothing. Once he said 'fine' to me as well, by mistake."] 
             },
             { 
                 t: "Sacrifice a doughnut to him", 
                 rem: "donut", 
                 m: 5, l: 0, a: -5, b: 0, 
-                r: "You put the doughnut on the floor. Bello jumps down and inhales the pastry. The way to the printer is clear. Bribery works on animals too." 
+                r: "You put the doughnut on the floor. Bello jumps down and inhales the pastry. The way to the printer is clear. Bribery works on animals too.",
+                d: ["A doughnut for the printer", "Bello held the paper tray hostage, on account of the lucky mouse. I put a doughnut on the floor. It was gone in a second. My printout came with a paw print, Accounts accepted it like that."] 
             }
         ]
     },
@@ -509,17 +556,20 @@ export const sidequests = [
             { 
                 t: "Praise Bello: 'Good boy!'", 
                 m: 10, l: 10, a: -20, b: 20, 
-                r: "You give him a fuss. Bello is so happy that he runs off and fetches the *other* shoe as well. Now you have the complete pair. If the boss walks in now, you are dead." 
+                r: "You give him a fuss. Bello is so happy that he runs off and fetches the *other* shoe as well. Now you have the complete pair. If the boss walks in now, you are dead.",
+                d: ["Both shoes", "Bello brought me a man's shoe, Italian, half eaten, it belongs to the boss. I praised him. So he ran off and fetched the second one. That one was still warm."] 
             },
             { 
                 t: "Clean up the crime scene, meaning polish the shoe", 
                 m: 20, l: -10, a: 5, b: -5, 
-                r: "You try frantically to get the slobber off with tissues. That night you put the shoe outside the boss's door in secret. That was close." 
+                r: "You try frantically to get the slobber off with tissues. That night you put the shoe outside the boss's door in secret. That was close.",
+                d: ["Outside the boss's door", "Wiped the boss's shoe with tissues, the office dog had laid it on my feet, because {since} he has taken me for his leader. I put it quietly outside the door. Inside, somebody was walking up and down, now loud, now soft, now loud."] 
             },
             { 
                 t: "Quietly kick the shoe under the sofa", 
                 m: 5, l: 0, a: 10, b: 0, 
-                r: "You make the evidence disappear. Bello looks disappointed, then immediately fetches the shoe back out. He wants to play fetch. With a €500 shoe." 
+                r: "You make the evidence disappear. Bello looks disappointed, then immediately fetches the shoe back out. He wants to play fetch. With a €500 shoe.",
+                d: ["Fetch", "Kicked one of the boss's expensive shoes under the sofa, the dog had brought it to me. He fetched it back. I kicked it again. By the ninth time we were both enjoying it, and then the boss came in, on one leg."] 
             }
         ]
     },
@@ -533,17 +583,20 @@ export const sidequests = [
             { 
                 t: "Dive to intercept the stream", 
                 m: 5, l: -5, a: 10, b: -10, 
-                r: "You throw yourself between them. Your trousers are wet (and warm), but the €10,000 switch is dry. You are a hero and you smell strongly." 
+                r: "You throw yourself between them. Your trousers are wet (and warm), but the €10,000 switch is dry. You are a hero and you smell strongly.",
+                d: ["A dive", "Bello stood in the server room at Rack 3 and lifted his leg, so I threw myself in between. The switch stayed dry. I did not. I spent the rest of the day standing, and in meetings nobody wanted to stand next to me."] 
             },
             { 
                 t: "Clap loudly and shout 'BAD DOG!'", 
                 m: 2, l: 0, a: 10, b: -5, 
-                r: "Bello takes fright, tucks his tail in and runs away. A few drops have hit the casing, but nothing critical. You have some wiping to do." 
+                r: "Bello takes fright, tucks his tail in and runs away. A few drops have hit the casing, but nothing critical. You have some wiping to do.",
+                d: ["BAD DOG!", "The office dog was about to lift his leg on the main switch, because nobody played with him {since}. I clapped and shouted 'BAD DOG!' He ran off, and Kevin, who was sitting behind it, dropped his doughnut."] 
             },
             { 
                 t: "Film it for YouTube", 
                 m: 5, l: 10, a: -10, b: 50, 
-                r: "You keep the camera on it. *HISS-SIZZLE*. The switch fails. The video 'Dog vs Internet' goes viral. You lose your job but become an influencer." 
+                r: "You keep the camera on it. *HISS-SIZZLE*. The switch fails. The video 'Dog vs Internet' goes viral. You lose your job but become an influencer.",
+                d: ["Dog vs Internet", "Filmed Bello lifting his leg at Rack 3. It hissed. The network was gone, but I already had the video. You can hear me laughing, and then you can hear me stop."] 
             }
         ]
     },
@@ -558,12 +611,14 @@ export const sidequests = [
                 loot: "cable", 
                 next: "path_cable_missing",			
                 m: 5, l: 5, a: 0, b: 10, 
-                r: "Snap, pocketed. 'Anyone who leaves this lying about clearly does not need it.' You have a long cable now." 
+                r: "Snap, pocketed. 'Anyone who leaves this lying about clearly does not need it.' You have a long cable now.",
+                d: ["Lost property", "A LAN cable was lying across the corridor, and I pocketed it. Ten metres at least. I wound it up as I walked and so came to a door it went on under."] 
             },
             { 
                 t: "Leave it and watch", 
                 m: 2, l: 10, a: 5, b: -5, 
-                r: "The boss steps elegantly over it without looking up. You are disappointed. No action." 
+                r: "The boss steps elegantly over it without looking up. You are disappointed. No action.",
+                d: ["Without looking up", "There was a cable lying right across the corridor, and Dr Wichtig came along with his phone in front of his nose. I stopped to watch. He stepped over it without looking. Then I walked on and caught my own foot in it."] 
             },
             { 
                 t: "Secure it with tape", 
@@ -571,7 +626,8 @@ export const sidequests = [
                 next: "path_cable_stuck",
                 rep: { "Dr. Wichtig": 2 },					
                 m: 5, l: -5, a: 0, b: -5, 
-                r: "You wind duct tape neatly over it. That is not moving another millimetre. Accident prevention regulations: satisfied." 
+                r: "You wind duct tape neatly over it. That is not moving another millimetre. Accident prevention regulations: satisfied.",
+                d: ["Not a millimetre", "Taped down the loose cable in the corridor with duct tape, the whole length. It looks like a road from an aeroplane. Two people walked along it, with their arms stretched out."] 
             }
         ]
     },
@@ -585,12 +641,14 @@ export const sidequests = [
             { 
                 t: "Help out with a Stanley knife", 
                 m: 20, l: -10, a: 5, b: -5, 
-                r: "Together you cut the cable out of the floor. The carpet now has an ugly gash. 'Let us just say that was wear and tear', says the engineer." 
+                r: "Together you cut the cable out of the floor. The carpet now has an ugly gash. 'Let us just say that was wear and tear', says the engineer.",
+                d: ["Let us call it wear and tear", "The cable I had taped down in the corridor {since} was a test cable. The engineer knelt in front of it. We cut it out with the Stanley knife, and the carpet with it. It curled up at the edges like old bread."] 
             },
             { 
                 t: "'Safety first!'", 
                 m: 5, l: 5, a: 10, b: 0, 
-                r: "'Trip hazards are forbidden!' The engineer stares at you with hatred. He simply cuts the cable off at both ends and leaves the rest stuck down. A monument for the ages." 
+                r: "'Trip hazards are forbidden!' The engineer stares at you with hatred. He simply cuts the cable off at both ends and leaves the rest stuck down. A monument for the ages.",
+                d: ["A monument", "Explained to an engineer that trip hazards are forbidden, his cable is stuck under my tape. He cut it off left and right and left the rest there. Twelve metres of tape with a cable inside that leads nowhere."] 
             }
         ]
     },
@@ -604,14 +662,16 @@ export const sidequests = [
             { 
                 t: "'Probably the cleaning crew.'", 
                 m: 5, l: 5, a: -5, b: 0, 
-                r: "'Blast. Then I shall have to come back tomorrow.' He packs the camera away again. You have bought the workforce (and yourself) another day of freedom. Hero!" 
+                r: "'Blast. Then I shall have to come back tomorrow.' He packs the camera away again. You have bought the workforce (and yourself) another day of freedom. Hero!",
+                d: ["The cleaning crew", "The man from 'Secure & Safe' was looking for the cable for the new camera, it was the one I had taken {since}. Probably the cleaning crew, I said. He is coming back. There were ten metres wound round my stomach, under my jumper."] 
             },
             { 
                 t: "'I only found this lying about.'", 
                 rem: "cable", 
 				rep: { "Dr. Wichtig": 2 },					
                 m: 5, l: -5, a: 10, b: -10, 
-                r: "You hand it over. He mounts the camera. It now points straight at YOUR office door. The boss sees everything. You have shot yourself in the foot." 
+                r: "You hand it over. He mounts the camera. It now points straight at YOUR office door. The boss sees everything. You have shot yourself in the foot.",
+                d: ["In 4K", "Gave back the cable from the corridor, there is a camera running on it now. The boss wants to see who leaves early. It points at my door. The man showed me how sharp the picture is, you can make out the mustard on my collar."] 
             }
         ]
     },
@@ -625,20 +685,23 @@ export const sidequests = [
                 t: "Hurl the box against the wall", 
                 next: "path_package_glass", 
                 m: 5, l: 5, a: -20, b: 10, 
-                r: "CRASH! The parcel bursts open like a ripe melon. Sadly it was the delivery of the new 'Magic Glass Trackpads' for the board. The sound of splintering glass is somehow... satisfying." 
+                r: "CRASH! The parcel bursts open like a ripe melon. Sadly it was the delivery of the new 'Magic Glass Trackpads' for the board. The sound of splintering glass is somehow... satisfying.",
+                d: ["Like a ripe melon", "A parcel was taped up all the way round, and I threw it at the wall. It opened. Inside were trackpads made of glass, for the board. It tinkled when I set it down again, and once more when I left."] 
             },
             { 
                 t: "Open it surgically with the screwdriver", 
                 req: "screw", 
                 next: "path_package_stink", 
                 m: 5, l: -5, a: -5, b: 0, 
-                r: "With the precision of a serial killer you stab through the layers. Rip. Open. Contents: 50 cheap promotional mouse mats from China that reek of a chemical spill." 
+                r: "With the precision of a serial killer you stab through the layers. Rip. Open. Contents: 50 cheap promotional mouse mats from China that reek of a chemical spill.",
+                d: ["Surgically", "Opened a parcel with the screwdriver, there was a whole roll of tape round it. Inside, fifty mouse mats that smell of an accident. A cat on the top one says 'Have a nice work'. My left eye has been watering ever after."] 
             },
             { 
                 t: "Brute force with the front door key", 
                 next: "path_package_toner", 
                 m: 10, l: -5, a: 10, b: 0, 
-                r: "You saw wildly at the tape until the box gives way. Your key is now bent through 45 degrees, but the parcel is open. Inside: one XXL toner cartridge." 
+                r: "You saw wildly at the tape until the box gives way. Your key is now bent through 45 degrees, but the parcel is open. Inside: one XXL toner cartridge.",
+                d: ["45 degrees", "Sawed open a parcel with my front door key, it was nothing but tape. There was a large toner cartridge inside. The key has a bend in it now. It fits beautifully round the corner of my desk."] 
             }
         ]
     },
@@ -653,17 +716,20 @@ export const sidequests = [
                 t: "Hand them out as 'aromatherapy'", 
 				rep: { "Dr. Wichtig": -2 },	
                 m: 15, l: -10, a: 5, b: 5, 
-                r: "You go round and put a mat on every desk. Work is work. After 10 minutes everyone is high on the fumes and giggling stupidly. The boss asks why nobody is working." 
+                r: "You go round and put a mat on every desk. Work is work. After 10 minutes everyone is high on the fumes and giggling stupidly. The boss asks why nobody is working.",
+                d: ["Aromatherapy", "Handed out the fifty mouse mats from the parcel, they stink of tyres. Ten minutes later the whole office was giggling. Holger hugged his. The boss asked why nobody is working and then had to laugh himself, at the word 'nobody'."] 
             },
             { 
                 t: "Build a rubber fortress", 
                 m: 10, l: 10, a: -10, b: 10, 
-                r: "You stack the mats around your monitor. You sit in a stinking igloo. Nobody comes within 2 metres of you. Glorious peace, though no work gets done." 
+                r: "You stack the mats around your monitor. You sit in a stinking igloo. Nobody comes within 2 metres of you. Glorious peace, though no work gets done.",
+                d: ["A rubber igloo", "There is a castle of fifty mouse mats round my monitor, the ones I unpacked {since}, they smell terrible. Nobody comes closer than two metres. A colleague pushed my post in to me with a ruler."] 
             },
             { 
                 t: "Throw them out of the window", 
                 m: 5, l: 0, a: -5, b: 20, 
-                r: "You frisbee the things out of the second floor one by one. Down below the security service complains about 'toxic rain'. The air is clean, though." 
+                r: "You frisbee the things out of the second floor one by one. Down below the security service complains about 'toxic rain'. The air is clean, though.",
+                d: ["Toxic rain", "Threw the stinking mouse mats out of the window one at a time, they fly well. A curve to the left. Down below security complained about the rain, he already had eleven of them under his arm and wanted to know if that was all."] 
             }
         ]
     },
@@ -677,19 +743,22 @@ export const sidequests = [
             { 
                 t: "Straighten the key in the lock", 
                 m: 30, l: 10, a: 20, b: 0, 
-                r: "You put the bent key into your office door and push. SNAP. Broken off. Now you cannot get into your flat this evening AND you cannot get out of the office. Perfect." 
+                r: "You put the bent key into your office door and push. SNAP. Broken off. Now you cannot get into your flat this evening AND you cannot get out of the office. Perfect.",
+                d: ["SNAP", "My front door key is bent, because {since} I had sawed open a parcel with it, and I wanted to straighten it in the lock of the office door. One half is stuck in there now. I will be taking the other half home with me, I do not know what for."] 
             },
             { 
                 t: "Shake the toner, it might help", 
 				rep: { "Dr. Wichtig": -5 },	
                 m: 5, l: 0, a: 20, b: 20, 
-                r: "POOF! The cartridge explodes in a black cloud. You look like a chimney sweep out of the 19th century. The boss asks whether that is 'blackfacing'. Risk of a written warning." 
+                r: "POOF! The cartridge explodes in a black cloud. You look like a chimney sweep out of the 19th century. The boss asks whether that is 'blackfacing'. Risk of a written warning.",
+                d: ["POOF", "The toner cartridge had a hole in it, and I gave it a shake. Now I am black, from my hair to my shoes. When I took off my glasses I looked like an owl. On my chair you can see where I sat, even the wallet."] 
             },
             { 
                 t: "Hold the hole shut with a finger", 
 				rep: { "Dr. Wichtig": 2 },	
                 m: 10, l: -5, a: 10, b: -10, 
-                r: "You run to the printer. Your finger is permanently black now. You look as though you had necrotic tissue. The toner is saved, though, and the boss does not have to buy a new one." 
+                r: "You run to the printer. Your finger is permanently black now. You look as though you had necrotic tissue. The toner is saved, though, and the boss does not have to buy a new one.",
+                d: ["A finger on it", "I had put a hole in the toner with my key {since}. I held a finger on it and ran, all the way to the printer. It was enough. The finger is black and is staying that way, I pointed it at every door I passed."] 
             }
         ]
     },
@@ -705,19 +774,22 @@ export const sidequests = [
                 t: "'That is liquid glass technology.'", 
 				rep: { "Dr. Wichtig": 5 },	
                 m: 5, l: 10, a: -5, b: -15, 
-                r: "'It is meant to be like that. Just pour it on the desk and wait.' The boss nods, deeply impressed: 'The future is mad.' He wanders off satisfied - and completely forgets what he originally came for." 
+                r: "'It is meant to be like that. Just pour it on the desk and wait.' The boss nods, deeply impressed: 'The future is mad.' He wanders off satisfied - and completely forgets what he originally came for.",
+                d: ["Liquid glass", "The boss wanted his trackpad, and I had thrown it at the wall {since}. That is liquid glass, I said, pour it on the desk and wait. He was impressed. He held the little bag up to the light like a good wine."] 
             },
             { 
                 t: "Stick it together with duct tape", 
 				req: "tape", 
                 rep: { "Dr. Wichtig": 5 },	
 				m: 20, l: -10, a: 0, b: -20, 
-                r: "You wrap the scrap in tape. It looks like a potato. 'Here you are. A prototype from Silicon Valley.' He prods at it. 'Ergonomic!', he says, delighted. Complete success." 
+                r: "You wrap the scrap in tape. It looks like a potato. 'Here you are. A prototype from Silicon Valley.' He prods at it. 'Ergonomic!', he says, delighted. Complete success.",
+                d: ["Ergonomic", "Wound duct tape round the splinters of the glass trackpad and gave it to the boss, as a prototype. It looks like a potato. 'Ergonomic!' He has been pushing it across his desk, and the pointer on his screen stands quite still."] 
             },
             { 
                 t: "'It is a self-assembly kit!'", 
                 m: 10, l: 5, a: 0, b: -5, 
-                r: "'That is the IKEA edition. Good for the motor skills.' He looks sceptical, but takes the box of shards away with him. A busy boss is a harmless boss." 
+                r: "'That is the IKEA edition. Good for the motor skills.' He looks sceptical, but takes the box of shards away with him. A busy boss is a harmless boss.",
+                d: ["A self-assembly kit", "The boss's new trackpad was in pieces. It is a self-assembly kit, I said. He took the box with him. Two hours later he came and asked if there is supposed to be a part left over."] 
             }
         ]
     },
@@ -731,20 +803,23 @@ export const sidequests = [
                 t: "Do it properly with rawlplugs", 
                 next: "path_shelf_bauamt", 
                 m: 60, l: -20, a: 15, b: -5, 
-                r: "You fetch the hammer drill. 60 minutes of noise, dust and sweat. The shelving now stands perfectly plumb. Nobody notices, nobody thanks you, and your back hurts." 
+                r: "You fetch the hammer drill. 60 minutes of noise, dust and sweat. The shelving now stands perfectly plumb. Nobody notices, nobody thanks you, and your back hurts.",
+                d: ["Plumb", "The shelf with the toners was leaning, and I fixed it with rawlplugs, an hour with the hammer drill. It is straight now. I put a marble on it, and it stayed where it was. There was nobody there I could have shown it to."] 
             },
             { 
                 t: "Stick up a warning note as a disclaimer", 
                 next: "path_shelf_a38", 
                 m: 5, l: 5, a: 0, b: 0, 
-                r: "You scrawl 'CAUTION! COLLAPSE HAZARD!' on a Post-it, slap it on the upright and go happily to lunch. Legally you are off the hook. Physics is unmoved." 
+                r: "You scrawl 'CAUTION! COLLAPSE HAZARD!' on a Post-it, slap it on the upright and go happily to lunch. Legally you are off the hook. Physics is unmoved.",
+                d: ["CAUTION", "In Stores the shelf with the expensive toner is tipping over, and I stuck a note on it, 'COLLAPSE HAZARD'. Then it was lunch. While I was sticking it on it tipped another two centimetres, but that was my thumb."] 
             },
             { 
                 t: "An orgy of cable ties", 
                 req: "zip_ties", 
                 next: "path_shelf_iso", 
                 m: 10, l: -5, a: 0, b: 0, 
-                r: "You lash the shelving to a heating pipe with a dozen cable ties. It looks like bondage for furniture, but it is rock solid. Nothing lasts longer than a temporary fix." 
+                r: "You lash the shelving to a heating pipe with a dozen cable ties. It looks like bondage for furniture, but it is rock solid. Nothing lasts longer than a temporary fix.",
+                d: ["On the heating", "Tied the leaning toner shelf to the heating pipe with a dozen cable ties. It stands. When the heating comes on there is a crack, and each time it tightens a little more. I walk past it faster now."] 
             }
         ]
     },
@@ -758,12 +833,14 @@ export const sidequests = [
             { 
                 t: "'Those are aerospace ties.'", 
                 m: 5, l: 5, a: -5, b: 5, 
-                r: "'Special manufacture for NASA, Inspector.' He blinks. 'Ah, I see. Well then... please enter that retrospectively in annex 4b.' He ticks a box. Competence through lying." 
+                r: "'Special manufacture for NASA, Inspector.' He blinks. 'Ah, I see. Well then... please enter that retrospectively in annex 4b.' He ticks a box. Competence through lying.",
+                d: ["Aerospace ties", "The safety officer wanted a form for the shelf I had tied up. The cable ties are from NASA, I said. Annex 4b, retrospectively. He touched one of them and looked up for a moment."] 
             },
             { 
                 t: "Find form Z-12 and fill it in", 
                 m: 45, l: -10, a: 20, b: 0, 
-                r: "You spend 45 minutes googling the tensile strength of plastic and filling in a pointless form. The inspector files it without reading it. 'Order must be kept.'" 
+                r: "You spend 45 minutes googling the tensile strength of plastic and filling in a pointless form. The inspector files it without reading it. 'Order must be kept.'",
+                d: ["The tensile strength of plastic", "Filled in form Z-12, because {since} I had tied a shelf to the heating. 45 minutes. I now know at how many degrees a cable tie gives up. The officer punched it and put the hole exactly through the number."] 
             }
         ]
     },
@@ -777,12 +854,14 @@ export const sidequests = [
             { 
                 t: "'That was imminent danger!'", 
                 m: 10, l: 0, a: 5, b: 0, 
-                r: "You quote the Health and Safety Act, section 9. 'I saved lives!' The facilities man wavers. 'All right then. But submit form 'Heroism in Office' afterwards.' Phew." 
+                r: "You quote the Health and Safety Act, section 9. 'I saved lives!' The facilities man wavers. 'All right then. But submit form 'Heroism in Office' afterwards.' Phew.",
+                d: ["Imminent danger", "There is a hole in the fire wall, I had drilled it {since} for the shelf. Imminent danger, I said. He let it pass. I am still to hand in the form 'Heroism in Office', there is a box on it for the horse."] 
             },
             { 
                 t: "Pull the wall plug out and put chewing gum in", 
                 m: 5, l: 5, a: -5, b: 0, 
-                r: "You take the screw out. The shelving wobbles again. You stuff chewing gum into the hole and paint over it with Tipp-Ex. 'What hole? I see no hole.' Problem deferred." 
+                r: "You take the screw out. The shelving wobbles again. You stuff chewing gum into the hole and paint over it with Tipp-Ex. 'What hole? I see no hole.' Problem deferred.",
+                d: ["What hole?", "Pulled the wall plug out again and stuffed chewing gum in, building management had found the hole. Correction fluid on top. The shelf wobbles again. The place smells of strawberry, but you would have to get very close for that."] 
             }
         ]
     },
@@ -797,17 +876,20 @@ export const sidequests = [
                 t: "Ask the boss: 'Have you got an A38?'",
 				rep: { "Dr. Wichtig": -2 },	
                 m: 5, l: 0, a: 10, b: 20, 
-                r: "The boss stares at you. 'Miller, do not take drugs during working hours.' He simply rips the barrier tape off. 'There. Problem solved.' The boss has his uses." 
+                r: "The boss stares at you. 'Miller, do not take drugs during working hours.' He simply rips the barrier tape off. 'There. Problem solved.' The boss has his uses.",
+                d: ["Have you got an A38?", "The toner shelf is closed off, and for a new one I need Permit A38, which nobody has. I asked the boss. He came down to Stores with me and ripped the barrier tape off. 'There.' He screwed it up and put it in my hand."] 
             },
             { 
                 t: "Go to the gatehouse and take the quest", 
                 m: 60, l: -20, a: 50, b: -10, 
-                r: "You run round the building for 60 minutes. Gatehouse -> post room -> Works Council -> canteen. What you end up with is form A39 ('Application for the Issue of an Application'). You break down in tears. The shelving stays broken." 
+                r: "You run round the building for 60 minutes. Gatehouse -> post room -> Works Council -> canteen. What you end up with is form A39 ('Application for the Issue of an Application'). You break down in tears. The shelving stays broken.",
+                d: ["An application for an application", "Ran round the building for an hour, for a shelf: gatehouse, post room, Works Council, canteen. In the end I had A39. That is the application for the issue of an application. In the canteen I cried a little, they gave me a pudding, against a signature."] 
             },
             { 
                 t: "Buy shelving at IKEA and put it up quietly", 
                 m: 30, l: -5, a: -10, b: 10, 
-                r: "You go round the bureaucracy, buy a Billy shelf out of your own money and put it up at night. Nobody asks questions. You have beaten the system and are €30 poorer." 
+                r: "You go round the bureaucracy, buy a Billy shelf out of your own money and put it up at night. Nobody asks questions. You have beaten the system and are €30 poorer.",
+                d: ["A shelf of my own", "Bought a Billy shelf, with my own money, and put it up in Stores in secret, because all I did about the other one {since} was stick a note on it. Nobody asked. There was a screw left over. I put it on the top, just in case."] 
             }
         ]
     },
@@ -821,20 +903,23 @@ export const sidequests = [
                 t: "Bellow out of the window", 
                 next: "path_noise_foreman", 
                 m: 5, l: 5, a: -5, b: 0, 
-                r: "You open the window and shout over the noise: 'DO YOU REALLY NEED THE DEATH STAR FOR THAT?! IT IS A HOLE, NOT A CRATER!' The foreman looks up." 
+                r: "You open the window and shout over the noise: 'DO YOU REALLY NEED THE DEATH STAR FOR THAT?! IT IS A HOLE, NOT A CRATER!' The foreman looks up.",
+                d: ["The Death Star", "Outside the building stands a digger as big as a house, for a pothole of five centimetres. I bellowed out of the window. The foreman waved. He thought I was asking if they needed anything."] 
             },
             { 
                 t: "Put the headphones on", 
                 req: "headphones", 
                 next: "path_noise_zen", 
                 m: 2, l: 5, a: -20, b: 0, 
-                r: "Click. Noise cancelling on 'maximum'. The apocalypse outside becomes a gentle vibration in your backside. You work in the eye of the storm." 
+                r: "Click. Noise cancelling on 'maximum'. The apocalypse outside becomes a gentle vibration in your backside. You work in the eye of the storm.",
+                d: ["In the eye of the storm", "They are tearing up the street outside, and I put the headphones on. It was quiet. It was only in the chair, from below. My coffee had rings in it like a lake somebody is throwing things into."] 
             },
             { 
                 t: "Close the window", 
                 next: "path_noise_sauna", 
                 m: 5, l: 0, a: 5, b: 0, 
-                r: "You ram the window shut. The noise dulls, but the vibrations send your cup wandering across the desk. The air in the office turns stuffy at once." 
+                r: "You ram the window shut. The noise dulls, but the vibrations send your cup wandering across the desk. The air in the office turns stuffy at once.",
+                d: ["The cup is travelling", "Closed the window, because of the pneumatic drills. Now the air is thick, and my cup is travelling across the desk. After two hours it was forty centimetres. I made marks with a pencil."] 
             }
         ]
     },
@@ -848,13 +933,15 @@ export const sidequests = [
             { 
                 t: "Blinds down", 
                 m: 2, l: 5, a: 0, b: 0, 
-                r: "What you cannot see did not happen. You lower the blind and carry on working in the dark." 
+                r: "What you cannot see did not happen. You lower the blind and carry on working in the dark.",
+                d: ["Blinds down", "When I took the headphones off there was no pothole outside any more but a crater, and the digger was stuck in it. I let the blinds down. Behind them I heard somebody say: 'Call another digger.'"] 
             },
             { 
                 t: "Take a photo", 
 				rep: { "Dr. Wichtig": -2 },	
                 m: 5, l: 10, a: -5, b: 5, 
-                r: "Nobody will believe this. '#GermanEngineering'. The boss spots you at the window: 'Miller, are you documenting the building works or are you working?'" 
+                r: "Nobody will believe this. '#GermanEngineering'. The boss spots you at the window: 'Miller, are you documenting the building works or are you working?'",
+                d: ["German Engineering", "Took a photo of the crater outside the building, it was only a pothole {since}. The digger is stuck in the middle. Am I documenting or working, the boss wanted to know. Then he took one himself, of himself, with crater."] 
             }
         ]
     },
@@ -869,12 +956,14 @@ export const sidequests = [
                 t: "Give up and take a break", 
 				rep: { "Dr. Wichtig": -2 },	
                 m: 15, l: 10, a: -10, b: 10, 
-                r: "You go into the kitchen (other side of the building). There only the water in the glass shakes. The boss asks: 'Fleeing, are we?' You just nod without a word." 
+                r: "You go into the kitchen (other side of the building). There only the water in the glass shakes. The boss asks: 'Fleeing, are we?' You just nod without a word.",
+                d: ["Fleeing, are we?", "A plate compactor was running outside the window I had closed {since}, my teeth were chattering. I went into the kitchen, on the other side. There only the water in the glass was trembling. The boss was there already, he had both hands on the table."] 
             },
             { 
                 t: "Type in time with it", 
                 m: 10, l: -5, a: 10, b: 0, 
-                r: "You try to compensate for the vibrations. The result: 'Deeeear Siiiirrr...'. You give up in exasperation." 
+                r: "You try to compensate for the vibrations. The result: 'Deeeear Siiiirrr...'. You give up in exasperation.",
+                d: ["Deeeear Siiiirrr", "Typed in time with the plate compactor. 'Deeeear Siiiirrr.' Then I gave up. The email went out all the same, the customer writes that he has building works at the moment too."] 
             }
         ]
     },
@@ -889,12 +978,14 @@ export const sidequests = [
                 t: "Accept the offer: 'Yes, I do!'", 
 				rep: { "Dr. Wichtig": -15 },	
                 m: 30, l: 20, a: -50, b: 20, 
-                r: "You run downstairs. 20 minutes later you are in the cab digging up the company's front lawn. The boss watches out of the window, speechless. It was worth it." 
+                r: "You run downstairs. 20 minutes later you are in the cab digging up the company's front lawn. The boss watches out of the window, speechless. It was worth it.",
+                d: ["Twenty minutes of digging", "The foreman asked if I wanted a go on the digger, they have to use up their budget. Yes. I dug over the front garden of the company. The boss was at the window. I raised the bucket, that is one of the levers on the left."] 
             },
             { 
                 t: "Decline with a shake of the head", 
                 m: 2, l: 0, a: 10, b: 0, 
-                r: "You close the window. Bureaucracy in its purest form. Your faith in humanity drops by 10 points." 
+                r: "You close the window. Bureaucracy in its purest form. Your faith in humanity drops by 10 points.",
+                d: ["The diesel has to go", "They are digging outside because otherwise there is less money next year, the foreman had shouted that up to me {since}. I did not want a go. I closed the window. He showed me the key through the glass."] 
             }
         ]
     },
@@ -909,28 +1000,32 @@ export const sidequests = [
                 loot: "stressball", 
                 next: "loot_crate_taken",
                 m: 10, l: 5, a: 0, b: 0, 
-                r: "Ugh... what is that? Ah, only an old rage ball! Slightly tacky, but squeezable." 
+                r: "Ugh... what is that? Ah, only an old rage ball! Slightly tacky, but squeezable.",
+                d: ["Something red", "In a box 'FREE TO A GOOD HOME' in the corridor I reached blindly for something red. A rage ball. It is sticky. I squeezed it and could not get my hand open again straight away."] 
             },
             { 
                 t: "Investigate the silver glint", 
                 loot: "tape", 
                 next: "loot_crate_taken",
                 m: 10, l: 5, a: 0, b: 0, 
-                r: "The holy grail of repair! An almost full roll of duct tape. That will patch the universe." 
+                r: "The holy grail of repair! An almost full roll of duct tape. That will patch the universe.",
+                d: ["Almost full", "Somebody is giving away a box of old junk, and there was a roll of duct tape in it. Almost full. I looked round to see if it was a mistake. Then I left rather briskly, the roll round my wrist like jewellery."] 
             },
             { 
                 t: "Salvage the heavy 'book'", 
                 loot: "manual", 
                 next: "loot_crate_taken",
                 m: 10, l: 5, a: 0, b: 0, 
-                r: "You haul it out of the pile. It is... a 'Windows 95 manual'! Ancient knowledge for true connoisseurs." 
+                r: "You haul it out of the pile. It is... a 'Windows 95 manual'! Ancient knowledge for true connoisseurs.",
+                d: ["Ancient knowledge", "Pulled a Windows 95 manual out of the box in the corridor. There is a dedication at the front: 'For Inge, so that you understand me.' On page 12 somebody stopped underlining."] 
             },
             { 
                 t: "Reach bravely into the tangle of cables", 
                 loot: "cable", 
                 next: "loot_crate_taken",
                 m: 10, l: 5, a: 0, b: 0, 
-                r: "You wrestle with the knot and win! A long grey LAN cable belongs to you now." 
+                r: "You wrestle with the knot and win! A long grey LAN cable belongs to you now.",
+                d: ["The knot", "In the box 'FREE TO A GOOD HOME' was a tangle of cables, and I fought with it. Now I have a long grey one. I put the rest back, it was tighter afterwards than before."] 
             }
         ]
     },
@@ -946,13 +1041,15 @@ export const sidequests = [
                 t: "Er... no thanks, that will do.", 
                 rep: { "Egon": -5 },
                 m: 2, l: 0, a: 0, b: 0, 
-                r: "Egon's smile vanishes instantly. 'Philistine. Young people today have no idea what to do with good fanfold paper.' He shuffles off, offended." 
+                r: "Egon's smile vanishes instantly. 'Philistine. Young people today have no idea what to do with good fanfold paper.' He shuffles off, offended.",
+                d: ["Philistine", "Egon still has five hundred kilos of fanfold paper for me, because {since} I had taken something out of his box. No thanks. His smile went away. He tore off a piece, folded it very neatly along the perforation and put it in his pocket."] 
             },
             { 
                 t: "'Yes! I will take the lot!'", 
                 rep: { "Egon": 10 },
                 m: 30, l: 10, a: -10, b: 0, 
-                r: "You follow Egon down to the basement. The two of you spend half an hour digging through ancient hardware. You take nothing away with you, and Egon is happy that somebody has appreciated his 'treasure'." 
+                r: "You follow Egon down to the basement. The two of you spend half an hour digging through ancient hardware. You take nothing away with you, and Egon is happy that somebody has appreciated his 'treasure'.",
+                d: ["Five hundred kilos of treasure", "Went down to the basement with Egon, he wanted to show me his archive from 1998. Floppy disks, dot-matrix printers, paper with holes along the edge. Half an hour. He did a printer for me, with his mouth."] 
             }
         ]
     },
@@ -969,19 +1066,22 @@ export const sidequests = [
                 rep: { "Dr. Wichtig": -5 },
                 next: "path_chair_new", 
                 m: 20, l: 10, a: -20, b: 0, 
-                r: "You drag the monster into your office. One roll of duct tape for the loose armrest and it is as good as new. Mad Max looks, S-Class comfort." 
+                r: "You drag the monster into your office. One roll of duct tape for the loose armrest and it is as good as new. Mad Max looks, S-Class comfort.",
+                d: ["Mad Max", "The boss's old leather chair was out with the bulky rubbish, and I dragged it into my office. The armrest is held on with tape now. When I sit down it sighs. When I get up as well, we do it together."] 
             },
             { 
                 t: "Steal only the luxury castors", 
                 req: "screw", 
                 rep: { "Dr. Wichtig": -5 },
                 m: 10, l: 5, a: -10, b: 0, 
-                r: "You unscrew the high-end skate castors and fit them under your own chair. No more tripping over carpet edges!" 
+                r: "You unscrew the high-end skate castors and fit them under your own chair. No more tripping over carpet edges!",
+                d: ["Only the castors", "I unscrewed the castors from the chair the boss is throwing out and put them under mine. They are very good. I pushed off from my desk and got as far as the printer, where I had not wanted to go."] 
             },
             { 
                 t: "Ignore it, your back is made of steel", 
                 m: 2, l: 0, a: 5, b: 0, 
-                r: "You walk on past. Later in the day the sciatica reports for duty. Your own fault." 
+                r: "You walk on past. Later in the day the sciatica reports for duty. Your own fault.",
+                d: ["A back of steel", "The boss's leather chair is in the corridor with the bulky rubbish, and I walked past. I do not need that sort of thing. Later the sciatica reported for duty. By then the chair was gone, Egon was sitting in it."] 
             }
         ]
     },
@@ -995,12 +1095,14 @@ export const sidequests = [
             { 
                 t: "Try to pick the stickers off", 
                 m: 15, l: -5, a: 5, b: 0, 
-                r: "You scratch at the stickers with a fingernail. What remains is ugly white shreds of paper and adhesive residue. It looks worse than before. Blast." 
+                r: "You scratch at the stickers with a fingernail. What remains is ugly white shreds of paper and adhesive residue. It looks worse than before. Blast.",
+                d: ["With a fingernail", "There are dogs in helmets stuck to the chair I got out of the bulky rubbish {since}. I picked at them. Now there is half of each. Marshall still has one eye and a shovel."] 
             },
             { 
                 t: "'I am part of the Paw Patrol now.'", 
                 m: 10, l: 10, a: -20, b: 0, 
-                r: "You spin round in circles laughing. 'Woof woof, rescue is on the way!' The colleagues give you odd looks, and you are far too relaxed to be embarrassed. Life is good." 
+                r: "You spin round in circles laughing. 'Woof woof, rescue is on the way!' The colleagues give you odd looks, and you are far too relaxed to be embarrassed. Life is good.",
+                d: ["Woof, rescue is on the way", "The boss's old chair is covered in Paw Patrol stickers. I am part of it now. I spun round and barked. On the third turn Dr Wichtig was standing there, and he knew the song."] 
             }
         ]
     },
@@ -1015,13 +1117,15 @@ export const sidequests = [
                 t: "Give him a light and listen", 
                 rep: { "Egon": 5 },
                 m: 10, l: 5, a: -5, b: 0, 
-                r: "He draws deeply on the cigarette. 'Thanks, lad. These digital locks are the end of me! I have just set the one on the paper store in the basement to 0-0-0-0. But do not tell anyone!'" 
+                r: "He draws deeply on the cigarette. 'Thanks, lad. These digital locks are the end of me! I have just set the one on the paper store in the basement to 0-0-0-0. But do not tell anyone!'",
+                d: ["Do not tell anyone", "Gave Egon a light, at the back entrance, he is at war with the new locks. He has set the paper store in the basement to four zeros. I am not to tell anyone. Then he said it again, louder, to the smoker next to us."] 
             },
             { 
                 t: "Walk quickly on", 
                 rep: { "Egon": -2 },
                 m: 2, l: 0, a: 0, b: 0, 
-                r: "You have no time for his stories. You give him a brief nod and go." 
+                r: "You have no time for his stories. You give him a brief nod and go.",
+                d: ["No time", "Egon was standing at the back entrance cursing his lighter. I had no time. He started telling me anyway, I could hear him as far as the corner and beyond it as well."] 
             }
         ]
     },
@@ -1037,12 +1141,14 @@ export const sidequests = [
                 next: "path_archive_stolen",
                 rep: { "Gabi": -2 }, 
                 m: 2, l: 5, a: 0, b: 0, 
-                r: "You slip one into your mouth. It tastes of cheap brandy and dust. You do know where the supply is now, though." 
+                r: "You slip one into your mouth. It tastes of cheap brandy and dust. You do know where the supply is now, though.",
+                d: ["Tax Return 1990", "There is a file from 1990 in the archive full of Mon Chéri. That must be Gabi's stash. I ate one. It tasted of brandy and dust, and the cherry had become very small."] 
             },
             { 
                 t: "Put the file back", 
                 m: 2, l: 0, a: -5, b: 0, 
-                r: "You leave Gabi her treasure. Discretion is a point of honour. Who knows how long they have been in there..." 
+                r: "You leave Gabi her treasure. Discretion is a point of honour. Who knows how long they have been in there...",
+                d: ["Put back", "Looking for printer paper I found Gabi's chocolates, in a tax file. I put it back, flush with the others. There is my thumb in the dust on the spine now, and above it hers, many times."] 
             }
         ]
     },
@@ -1058,13 +1164,15 @@ export const sidequests = [
                 t: "'It was self-defence. Low blood sugar.'", 
                 rep: { "Gabi": 5 },
                 m: 5, l: 0, a: -5, b: 0, 
-                r: "Gabi lowers the tweezers. 'All right then. But next time you fill in form S-W-T (Special Withdrawal, Treats)! Order must be kept!'" 
+                r: "Gabi lowers the tweezers. 'All right then. But next time you fill in form S-W-T (Special Withdrawal, Treats)! Order must be kept!'",
+                d: ["Form S-W-T", "Gabi came in latex gloves with a piece of pink foil, she knows about the chocolate I had {since}. Self-defence, I said, low blood sugar. She sniffed at me and let it pass. There is a form for it. It has been used once before, by her."] 
             },
             { 
                 t: "'I will buy you a new packet.'", 
                 rep: { "Gabi": -5 },
                 m: 5, l: 0, a: 5, b: 0, 
-                r: "Gabi snorts contemptuously. 'A new one? The ones in the file have been maturing for 30 years! The aroma is destroyed beyond recovery!' She leaves offended, and you have got away with it." 
+                r: "Gabi snorts contemptuously. 'A new one? The ones in the file have been maturing for 30 years! The aroma is destroyed beyond recovery!' She leaves offended, and you have got away with it.",
+                d: ["Matured for thirty years", "Offered to buy Gabi a new packet, because I had been at her file {since}. A new one! They have been maturing for thirty years. She put the piece of foil in a little bag and the little bag in her handbag."] 
             }
         ]
     },
@@ -1077,17 +1185,20 @@ export const sidequests = [
             { 
                 t: "'One step forward, two back...'",
                 m: 5, l: 5, a: -10, b: 0, 
-                r: "His eyes light up briefly. He straightens, draws himself up. 'Tango... yes. The passion. You are right. I must go back to the class this evening.' He nods at you gratefully." 
+                r: "His eyes light up briefly. He straightens, draws himself up. 'Tango... yes. The passion. You are right. I must go back to the class this evening.' He nods at you gratefully.",
+                d: ["One step forward", "The project manager stood in the corridor looking at the wall. 'One step forward, two back', I said. At that he drew himself up. Tango. He walked backwards all the way to the lift, with one hand in the air where somebody could have been."] 
             },
             { 
                 t: "'YES YOU CAN! MINDSET!'",
                 m: 5, l: 0, a: 15, b: 10, 
-                r: "He turns slowly and glares at you. 'Go away. Before I do something HR does not permit.' That was rather too much." 
+                r: "He turns slowly and glares at you. 'Go away. Before I do something HR does not permit.' That was rather too much.",
+                d: ["YES YOU CAN", "Shouted 'YES YOU CAN! MINDSET!' into the ear of a project manager who was staring at the wall. He turned round very slowly. I then went in the direction I had come from."] 
             },
             { 
                 t: "Pat his shoulder: 'Chin up!'", 
                 m: 5, l: 0, a: 5, b: 0, 
-                r: "He flinches. 'Just leave me alone.' Empty phrase, no effect." 
+                r: "He flinches. 'Just leave me alone.' Empty phrase, no effect.",
+                d: ["Chin up", "The project manager was standing in front of the wall in the corridor, quite still. I patted him on the shoulder. He flinched. Could I just leave him alone. There was a fly on the wall, he had been watching it the whole time."] 
             }
         ]
     },
@@ -1103,14 +1214,16 @@ export const sidequests = [
                 next: "path_toner_dodge",
                 rep: { "Frau Elster": -10 }, 
                 m: 2, l: 5, a: -5, b: 0, 
-                r: "You simply walk on. 'Not my department, hardware.' Behind you there is a loud *POOF* and then a shrill scream. Well now. Instinct is everything." 
+                r: "You simply walk on. 'Not my department, hardware.' Behind you there is a loud *POOF* and then a shrill scream. Well now. Instinct is everything.",
+                d: ["Smelled a rat", "Ms Elster waved me over to the copier, something was jammed, and took three steps back. I walked on. Behind me it went POOF. Then came a scream, a high one, and after that only a quiet cough."] 
             },
             { 
                 t: "Heroically open the hatch", 
                 next: "path_toner_explosion", 
                 rep: { "Frau Elster": 2 },
                 m: 25, l: -15, a: 10, b: 0, 
-                r: "You wrench the hatch open. BAAAAAM! A cyan-blue cloud swallows you. You can taste chemicals. Ms Elster titters maliciously: 'Whoops!' You go to the washroom without a word to scrub yourself down as best you can." 
+                r: "You wrench the hatch open. BAAAAAM! A cyan-blue cloud swallows you. You can taste chemicals. Ms Elster titters maliciously: 'Whoops!' You go to the washroom without a word to scrub yourself down as best you can.",
+                d: ["Cyan", "Opened the hatch of the copier for Ms Elster, she was standing conspicuously far away. Then everything was blue. 'Whoops!', she said. I washed for twenty minutes, the basin looks like Greece now."] 
             }
         ]
     },
@@ -1126,13 +1239,15 @@ export const sidequests = [
                 t: "Confirm the legend", 
                 rep: { "Frau Elster": 2, "Dr. Wichtig": 10 },
                 m: 10, l: 5, a: -10, b: -10, 
-                r: "You nod gravely. 'The carpet is the heart of this company.' He is touched and gives you a box of 'Merci' that was actually meant for clients." 
+                r: "You nod gravely. 'The carpet is the heart of this company.' He is touched and gives you a box of 'Merci' that was actually meant for clients.",
+                d: ["The heart of this company", "The boss has heard that I threw myself in front of the cartridge {since} to save the carpet. The carpet is the heart of this company, I said. He gave me a box of Merci. My ears were still blue, I think that helped."] 
             },
             { 
                 t: "Demand danger money", 
 				rep: { "Dr. Wichtig": 5 },	
                 m: 5, l: 0, a: 10, b: -5, 
-                r: "The boss laughs out loud. 'Good one, Miller! Humour in a crisis! Keep it up!' He claps your still dusty shoulder and goes. You have blue handprints on your shirt now." 
+                r: "The boss laughs out loud. 'Good one, Miller! Humour in a crisis! Keep it up!' He claps your still dusty shoulder and goes. You have blue handprints on your shirt now.",
+                d: ["Humour in a crisis", "I am blue, from the toner, and wanted danger money. 'Good one, Miller!' He clapped me on the shoulder. Now he has a blue hand too, and an hour later the whole executive floor had blue hands."] 
             }
         ]
     },
@@ -1148,13 +1263,15 @@ export const sidequests = [
                 t: "Offer advice: 'That never comes off.'", 
                 rep: { "Frau Elster": -10 },
                 m: 10, l: 0, a: -10, b: 5, 
-                r: "You whisper it to her as you pass. She goes pale (under the blue). She runs back to the washroom. Accounts will leave you in peace for a while." 
+                r: "You whisper it to her as you pass. She goes pale (under the blue). She runs back to the washroom. Accounts will leave you in peace for a while.",
+                d: ["That never comes off", "Ms Elster has a turquoise face, she had tried to lure me to the copier {since}. That never comes off, I whispered to her. She ran back to the washroom. There are five small blue fingers on the door handle."] 
             },
             { 
                 t: "'Great Avatar look!'",
                 rep: { "Frau Elster": -5 }, 
                 m: 15, l: 5, a: -20, b: 0, 
-                r: "She glares at you, but cannot say anything without admitting it. The malicious glee warms your heart like a little campfire. Your mood could not be better." 
+                r: "She glares at you, but cannot say anything without admitting it. The malicious glee warms your heart like a little campfire. Your mood could not be better.",
+                d: ["Great Avatar look", "Said 'Great Avatar look' to Ms Elster, the toner was meant for me. She was about to answer. Then it must have occurred to her that she would have to admit something. She closed her mouth again, her teeth were very white."] 
             }
         ]
     },
@@ -1168,13 +1285,15 @@ export const sidequests = [
                 t: "Hold your breath and walk on", 
                 next: "path_bio_hazard", 
                 m: 2, l: 0, a: 5, b: 0, 
-                r: "Let them suffocate in their own fug. Not your problem. You speed up before the smell settles into your clothes." 
+                r: "Let them suffocate in their own fug. Not your problem. You speed up before the smell settles into your clothes.",
+                d: ["Held my breath", "The 'Aquarium' room smelled of Mett and fear, there were twelve of them in there. I held my breath and walked past. At the end of the corridor I breathed again, too soon."] 
             },
             { 
                 t: "Tilt the window open to air the room", 
                 next: "path_wasp_chaos", 
                 m: 5, l: -5, a: -5, b: 20, 
-                r: "Fresh air streams in! And with it an enormous, aggressive wasp. It stings the head of sales right on the lip. He screams: 'BILLER! AKE THAT GO AWAY!' The chaos begins." 
+                r: "Fresh air streams in! And with it an enormous, aggressive wasp. It stings the head of sales right on the lip. He screams: 'BILLER! AKE THAT GO AWAY!' The chaos begins.",
+                d: ["BILLER!", "The air in the 'Aquarium' could be cut, and I tilted the window. In came a wasp. It stung the head of sales on the lip. 'BILLER! AKE THAT GO AWAY!' It took me until the second time to know who was meant."] 
             }
         ]
     },
@@ -1188,14 +1307,16 @@ export const sidequests = [
             { 
                 t: "Lock the door from outside", 
                 m: 10, l: 5, a: -10, b: 10, 
-                r: "Click. 'For their own safety', you murmur. Inside, panic breaks out. You lean against the glass and enjoy the show. This beats television." 
+                r: "Click. 'For their own safety', you murmur. Inside, panic breaks out. You lean against the glass and enjoy the show. This beats television.",
+                d: ["Locked from outside", "The entire board is sitting under the conference table, because of the wasp I had let in {since}. I locked the door. For their own safety. Through the glass you could see shoes, very good ones, all pointing the same way."] 
             },
             { 
                 t: "Jump in and swat the wasp", 
                 loot: "manual",
 				rep: { "Dr. Wichtig": 5 },	
                 m: 20, l: -10, a: 10, b: -10, 
-                r: "You storm in and slay the beast with a ring binder. Applause breaks out (under the table). The boss crawls out: 'Miller, you are promoted! Well... emotionally.'" 
+                r: "You storm in and slay the beast with a ring binder. Applause breaks out (under the table). The boss crawls out: 'Miller, you are promoted! Well... emotionally.'",
+                d: ["Promoted emotionally", "Stormed the 'Aquarium' and killed the wasp with a file. There was applause from under the table. I have been promoted, emotionally. There is a spot in the file, right on the sales forecast."] 
             }
         ]
     },
@@ -1210,13 +1331,15 @@ export const sidequests = [
                 t: "'That is only the Mett.'", 
 				rep: { "Dr. Wichtig": 2 },	
                 m: 5, l: 0, a: 10, b: -20, 
-                r: "The incident commander stares at you through his visor. 'Are you telling me your colleagues are giving off poison gas?!' The boss goes red (with shame). The call-out will be expensive." 
+                r: "The incident commander stares at you through his visor. 'Are you telling me your colleagues are giving off poison gas?!' The boss goes red (with shame). The call-out will be expensive.",
+                d: ["That is only the Mett", "Men in yellow suits closed off the corridor, because of sulphur. That is only the Mett, I said, it was there {since} already. The man in charge looked at the boss. One of them carried out the last roll, in a box with a handle."] 
             },
             { 
                 t: "Stoke the panic: 'Save yourselves!'", 
 				rep: { "Dr. Wichtig": -2 },	
                 m: 10, l: 20, a: -10, b: 5, 
-                r: "You run screaming for the exit. 'The Mett death is coming for us all!' You clock off early because the building is cleared. Clever." 
+                r: "You run screaming for the exit. 'The Mett death is coming for us all!' You clock off early because the building is cleared. Clever.",
+                d: ["The Mett death", "A meter was beeping in the corridor, and I ran out screaming that the Mett death is coming for us all. The building was evacuated. We could go home early. In the car park somebody asked if there were any onions left."] 
             }
         ]
     },
@@ -1229,14 +1352,16 @@ export const sidequests = [
             { 
                 t: "Shout 'Yes you can!'", 
                 m: 2, l: 5, a: -5, b: 0, 
-                r: "You clench your fist: 'You can do it! Believe in yourself!' She looks at you with dead eyes, but drags herself onwards. Your back survives, your karma is in the cellar." 
+                r: "You clench your fist: 'You can do it! Believe in yourself!' She looks at you with dead eyes, but drags herself onwards. Your back survives, your karma is in the cellar.",
+                d: ["Believe in yourself", "The new intern was close to collapsing under a parcel, and I shouted 'Yes you can!' She looked at me for a long time. Then she went on. The parcel said 'Two-person lift', with a picture."] 
             },
             { 
                 t: "Chivalrously help and carry it", 
                 next: "path_package_helped", 
                 rep: { "Chantal": -10 },
                 m: 15, l: -20, a: 25, b: -10, 
-                r: "You heave the thing up. Oof. Concrete? You lug it, sweating, down the stairs to the first floor. Chantal from Marketing flings the door open: 'WHAT IS THIS?! I cancelled that! Take it straight back, you idiot!' BANG. Door shut. Your neck swells with rage." 
+                r: "You heave the thing up. Oof. Concrete? You lug it, sweating, down the stairs to the first floor. Chantal from Marketing flings the door open: 'WHAT IS THIS?! I cancelled that! Take it straight back, you idiot!' BANG. Door shut. Your neck swells with rage.",
+                d: ["To the first floor", "Carried a parcel to Chantal for the intern, it was made of concrete, I think. 'I cancelled that!' Door shut. I stood there with the thing in my arms and knocked once more with my forehead."] 
             }
         ]
     },
@@ -1250,17 +1375,20 @@ export const sidequests = [
             { 
                 t: "'Just dump it at reception.'", 
                 m: 5, l: 10, a: -20, b: 10, 
-                r: "You push the parcel into the lift, press 'G' and run before the doors close. The intern gives a horrified giggle. 'That is problem solving 2.0', you call back. Pure malicious glee!" 
+                r: "You push the parcel into the lift, press 'G' and run before the doors close. The intern gives a horrified giggle. 'That is problem solving 2.0', you call back. Pure malicious glee!",
+                d: ["Problem solving 2.0", "The heavy parcel I had lugged for the intern {since} is now in the lift. I pressed 'G' and ran. She giggled. Then the door opened again, it was only on the first floor, at Chantal's."] 
             },
             { 
                 t: "Comfort her and deal with it: 'I will do it.'", 
                 m: 20, l: -10, a: 15, b: -10, 
-                r: "You take the clipboard off her. 'Go and get yourself a coffee.' You lug the parcel to the post room, fill in form R-7 ('Reason: recipient is being difficult') and stick the label on. Tedious work, and the boss leaves you alone." 
+                r: "You take the clipboard off her. 'Go and get yourself a coffee.' You lug the parcel to the post room, fill in form R-7 ('Reason: recipient is being difficult') and stick the label on. Tedious work, and the boss leaves you alone.",
+                d: ["Reason: difficult", "The intern sat crying on the parcel that Chantal does not want. I dragged it to the post office and filled in form R-7. Under 'Reason' it says 'recipient is being difficult'. The man at the counter nodded and asked: 'Marketing?'"] 
             },
             { 
                 t: "'We will do it together.'", 
                 m: 30, l: -5, a: 10, b: -10, 
-                r: "You patiently explain the stock control system to her. It takes 30 minutes. She understands nothing, but she stops crying. It is hard going and it looks extremely productive." 
+                r: "You patiently explain the stock control system to her. It takes 30 minutes. She understands nothing, but she stops crying. It is hard going and it looks extremely productive.",
+                d: ["Thirty minutes of stock control", "Explained to the intern how a return works, because of the parcel Chantal had refused {since}. Half an hour. She did not understand a word, but 'storage bin identification number' made her laugh. I said it a few more times."] 
             }
         ]
     },
@@ -1273,13 +1401,15 @@ export const sidequests = [
             { 
                 t: "Pretend it was a test",
                 m: 2, l: 5, a: 0, b: 0, 
-                r: "He does not believe you. 'Clear off!' He turns his back on you pointedly, shields the keypad with his broad shoulders and silences the siren." 
+                r: "He does not believe you. 'Clear off!' He turns his back on you pointedly, shields the keypad with his broad shoulders and silences the siren.",
+                d: ["With his broad back", "Leaned against the wall in the corridor, that was where the fire alarm was. A test, I told Egon. 'Clear off!' He stood in front of the keypad so that I could not see the code. His back twitched with every digit."] 
             },
             { 
                 t: "Apologise and run away", 
                 next: "path_alarm_escalation", 
                 m: 5, l: 0, a: 10, b: 20, 
-                r: "You run. The caretaker bellows after you: 'IDIOT! Every single time I have to key in 4-7-1-1 because of clowns like you!' You are in trouble, and you have heard the code." 
+                r: "You run. The caretaker bellows after you: 'IDIOT! Every single time I have to key in 4-7-1-1 because of clowns like you!' You are in trouble, and you have heard the code.",
+                d: ["Four, seven, one, one", "Set off the fire alarm by accident and ran. Egon bellowed the code after me, he has to key it in every single time because of clowns like me. 4711. I have remembered it, and the clowns as well."] 
             }
         ]
     },
@@ -1294,17 +1424,20 @@ export const sidequests = [
                 t: "'I smelled smoke!'", 
 				rep: { "Dr. Wichtig": 2 },	
                 m: 5, l: -5, a: 15, b: -10, 
-                r: "You face down the men with the axes. 'I pressed the button! There was smoke!' The incident commander nods his approval. 'Better once too often than once too few!' They stand down. The boss praises your vigilance." 
+                r: "You face down the men with the axes. 'I pressed the button! There was smoke!' The incident commander nods his approval. 'Better once too often than once too few!' They stand down. The boss praises your vigilance.",
+                d: ["WE WANT TO KICK SOMETHING IN", "Six firefighters with axes stood in the corridor, because I had leaned on the alarm {since}. There was smoke, I said. Better once too often. On the way out one of them looked at a door for a very long time and then stroked it."] 
             },
             { 
                 t: "Offer the firefighters coffee", 
                 m: 20, l: 5, a: -20, b: 5, 
-                r: "The lads are bitterly disappointed that there is nothing to put out. You make coffee. They sit down on the carpet in sooty boots and tell stories. The mood is excellent, the work stands still." 
+                r: "The lads are bitterly disappointed that there is nothing to put out. You make coffee. They sit down on the carpet in sooty boots and tell stories. The mood is excellent, the work stands still.",
+                d: ["Coffee for six", "Made coffee for the firefighters, they were so disappointed that nothing is on fire. They sat on the carpet and told stories. Kevin was allowed to put the helmet on. It took an hour before he gave it back, by then the phone had rung four times."] 
             },
             { 
                 t: "'It was not me!'", 
                 m: 10, l: 10, a: -5, b: 0, 
-                r: "You lock yourself in the cubicle. You hear doors being kicked in outside. Eventually they leave. The bill for the false alarm (€2,500) lands on the boss's desk." 
+                r: "You lock yourself in the cubicle. You hear doors being kicked in outside. Eventually they leave. The bill for the false alarm (€2,500) lands on the boss's desk.",
+                d: ["Cubicle 2", "Locked myself in the toilet while the fire brigade kicked in doors because of me. They were coming closer. One stopped outside mine. 'Occupied', I said, and he said 'Sorry' and took the next one."] 
             }
         ]
     },
@@ -1319,26 +1452,30 @@ export const sidequests = [
                 t: "Fling the window open and rely on the draught",
                 rep: { "Frau Elster": -2 },
                 m: 5, l: 0, a: 10, b: 0, 
-                r: "You open the window wide. It is 8 degrees outside. Ms Elster shrieks: 'MY KIDNEYS! THERE IS A DRAUGHT!' She gathers her cardigan around her and flees into the corridor. The file is yours." 
+                r: "You open the window wide. It is 8 degrees outside. Ms Elster shrieks: 'MY KIDNEYS! THERE IS A DRAUGHT!' She gathers her cardigan around her and flees into the corridor. The file is yours.",
+                d: ["MY KIDNEYS", "Ms Elster was sitting on the file I needed, and I flung the window open. Eight degrees. She fled into the corridor with her cardigan up to her chin. The file was still warm, the only thing in the room that was."] 
             },
             { 
                 t: "Simply take it off her",
                 rep: { "Frau Elster": -5 },
                 m: 5, l: 0, a: 20, b: 20, 
-                r: "You reach for the file. A brief scuffle. She has sharp, manicured fingernails. You have the file and three bloody welts on the back of your hand. 'Assault!', she screeches." 
+                r: "You reach for the file. A brief scuffle. She has sharp, manicured fingernails. You have the file and three bloody welts on the back of your hand. 'Assault!', she screeches.",
+                d: ["Three welts", "Took the 'Budget Planning' file off Ms Elster, she was sitting on it. She has fingernails. Three red lines on my hand, very straight, the same distance apart as on her ledger paper."] 
             },
             { 
                 t: "Offer her the 'peanut power bar'",
                 next: "path_elster_nutbar",
                 rep: { "Frau Elster": -10 },
                 m: 5, l: -10, a: 50, b: 100, 
-                r: "You hold the bar out to her. Her eyes light up greedily. She rips the wrapper open and takes a hearty bite. She chews, swallows... and her eyes widen in panic. That was a mistake." 
+                r: "You hold the bar out to her. Her eyes light up greedily. She rips the wrapper open and takes a hearty bite. She chews, swallows... and her eyes widen in panic. That was a mistake.",
+                d: ["The bar had nuts in it", "Ms Elster was hungry and sitting on my file, so I gave her a peanut bar. She took a bite. Then her eyes grew large, and I read the back for the first time, it says so right at the top."] 
             },
             { 
                 t: "Offer the guaranteed nut-free Alpine milk chocolate",
                 rep: { "Frau Elster": 5 },
                 m: 10, l: 5, a: -10, b: 0, 
-                r: "She studies the ingredients suspiciously. 'May contain traces of nuts... no, hold on, it says here: nut free.' She smiles. 'Very thoughtful, Miller.' She trades the file for the chocolate." 
+                r: "She studies the ingredients suspiciously. 'May contain traces of nuts... no, hold on, it says here: nut free.' She smiles. 'Very thoughtful, Miller.' She trades the file for the chocolate.",
+                d: ["Nut free", "Traded a bar of Alpine milk chocolate for a file, Ms Elster was sitting on it. First she read the whole list of ingredients, with her finger. 'Very thoughtful, Miller.' She broke off a piece for me, exactly one."] 
             }
         ]
     },
@@ -1353,12 +1490,14 @@ export const sidequests = [
                 t: "'I can smell hazelnut on Kevin!'", 
                 rep: { "Kevin": -5 },
                 m: 5, l: 0, a: 20, b: 10, 
-                r: "You divert suspicion away from yourself. The special unit storms Kevin's office. He only had a nougat croissant, and he gets interrogated anyway. Your reputation is ruined and you are safe." 
+                r: "You divert suspicion away from yourself. The special unit storms Kevin's office. He only had a nougat croissant, and he gets interrogated anyway. Your reputation is ruined and you are safe.",
+                d: ["Hazelnut on Kevin", "Because of the bar I gave Ms Elster {since} nuts are banned in the building, and there are men at the entrance. I reported Kevin. He had a nougat croissant. They questioned him, and there was a lamp involved."] 
             },
             { 
                 t: "Sell Snickers in the gents", 
                 m: 20, l: 5, a: -10, b: -20, 
-                r: "You become the Escobar of confectionery. Colleagues meet you in secret in cubicle 3. 'Have you got the stuff?' You trade bars for cash. The thrill beats working." 
+                r: "You become the Escobar of confectionery. Colleagues meet you in secret in cubicle 3. 'Have you got the stuff?' You trade bars for cash. The thrill beats working.",
+                d: ["Cubicle 3", "Nuts are banned in the whole building, and I sold Snickers in the gents. Cubicle 3. 'Have you got the stuff?' One of them sniffed at the wrapper and said it was good gear. He was the man from security."] 
             }
         ]
     },
@@ -1372,13 +1511,15 @@ export const sidequests = [
                 t: "Close the door without a word - omertà", 
                 next: "path_affair_secret", 
                 m: 10, l: 5, a: -10, b: -10, 
-                r: "You give a curt nod, close the door and go. You saw nothing. They know that you saw it, though. A silent pact is sealed." 
+                r: "You give a curt nod, close the door and go. You saw nothing. They know that you saw it, though. A silent pact is sealed.",
+                d: ["Omertà", "In the copier room stood the finance director and the canteen manager, very close, on the big copier. I nodded and closed the door. Behind it the machine started up. There were several pages, in colour."] 
             },
             { 
                 t: "'Do you print double-sided as well?'", 
                 next: "path_affair_joke", 
                 m: 5, l: 0, a: 20, b: 20, 
-                r: "The finance director turns purple: 'GET OUT! MILLER! If you say one word I will cut your budget to zero!' The canteen manager snaps a pencil in half without a word while staring at you." 
+                r: "The finance director turns purple: 'GET OUT! MILLER! If you say one word I will cut your budget to zero!' The canteen manager snaps a pencil in half without a word while staring at you.",
+                d: ["Double-sided as well?", "Caught the finance director with the canteen manager on the copier and asked if they print double-sided as well. He went purple. She snapped a pencil in half and looked at me while she did it. She gave me one of the pieces."] 
             }
         ]
     },
@@ -1392,12 +1533,14 @@ export const sidequests = [
             { 
                 t: "'I am not for sale.'", 
                 m: 5, l: 0, a: 10, b: 0, 
-                r: "You push the envelope back with your foot. Silence. 'A mistake, Miller', he whispers. The footsteps recede. Your moral compass is intact, your stomach empty." 
+                r: "You push the envelope back with your foot. Silence. 'A mistake, Miller', he whispers. The footsteps recede. Your moral compass is intact, your stomach empty.",
+                d: ["Not for sale", "The finance director pushed an envelope under the toilet door to me, because I had seen nothing {since}. I pushed it back with my foot. 'A mistake, Miller.' It smelled of truffle, for quite some time."] 
             },
             { 
                 t: "Accept the 'bribe'", 
                 m: 40, l: 10, a: -30, b: -20, 
-                r: "You pick the envelope up off the tiles. 'Thank you, sir', you whisper back. He leaves. You eat the sandwich on the toilet, unhygienic and delicious. You belong to the family now." 
+                r: "You pick the envelope up off the tiles. 'Thank you, sir', you whisper back. He leaves. You eat the sandwich on the toilet, unhygienic and delicious. You belong to the family now.",
+                d: ["A truffle sandwich", "An envelope came under the toilet door, with my expenses, approved, and a sandwich in gold foil. I took both. I ate the sandwich where I was. Next door somebody said 'Enjoy your meal'."] 
             }
         ]
     },
@@ -1411,12 +1554,14 @@ export const sidequests = [
             { 
                 t: "Apologise meekly", 
                 m: 5, l: -5, a: 10, b: -10, 
-                r: "'It was only a joke, sir! I saw nothing!' Silence. Then the light comes back on." 
+                r: "'It was only a joke, sir! I saw nothing!' Silence. Then the light comes back on.",
+                d: ["It was only a joke", "In cubicle 3 the light went out, and the finance director stood outside the door, because of my joke at the copier. I apologised, in the dark, sitting down. Then the light came back on. He had been washing his hands the whole time."] 
             },
             { 
                 t: "'I have photos!' - a bluff", 
                 m: 15, l: 0, a: -10, b: 20, 
-                r: "You hear a sharp intake of breath. 'You would not dare.' - 'Shall we test that?', you ask boldly. He stamps off in a fury. Your heart races with triumph." 
+                r: "You hear a sharp intake of breath. 'You would not dare.' - 'Shall we test that?', you ask boldly. He stamps off in a fury. Your heart races with triumph.",
+                d: ["Careful with the mushroom soup", "Told the finance director through the toilet door that I have photos, of him and the canteen manager. I have none. He stamped off. There was mushroom soup in the canteen, and the woman behind the counter gave me a second helping personally."] 
             }
         ]
     },
@@ -1432,21 +1577,24 @@ export const sidequests = [
                 next: "path_cable_hunt",
                 rep: { "Dr. Wichtig": 5 },				
                 m: 15, l: -20, a: -5, b: -20, 
-                r: "You open the manual. Page 1: 'The internet feed (red cable) is to be checked physically.' You spot the cable in question running out of your window into the open air. With a sigh you climb after it into the unknown." 
+                r: "You open the manual. Page 1: 'The internet feed (red cable) is to be checked physically.' You spot the cable in question running out of your window into the open air. With a sigh you climb after it into the unknown.",
+                d: ["Page 1, red cable", "The internet was gone, the boss was shouting something about billions, and I opened the manual. You are to check the red cable. It leads out of my window. I climbed after it, with the book under my arm."] 
             },
             { 
                 t: "Pointedly play Candy Crush", 
                 next: "path_sys_fake", 
 				rep: { "Dr. Wichtig": -15 },
                 m: 30, l: 20, a: 0, b: 50, 
-                r: "You lean back, relaxed. *Bleep-bloop*. The company is burning and you are breaking your high score. The boss stares at your screen, dumbfounded. His carotid artery starts throbbing alarmingly." 
+                r: "You lean back, relaxed. *Bleep-bloop*. The company is burning and you are breaking your high score. The boss stares at your screen, dumbfounded. His carotid artery starts throbbing alarmingly.",
+                d: ["High score", "While the internet was dead I played Candy Crush, leaning back, with the sound on. The boss stood behind me. I could hear his heart. On the next level he did point at a row after all, bottom left."] 
             },
             { 
                 t: "Fake some frantic typing", 
                 next: "path_sys_fake", 
 				rep: { "Dr. Wichtig": 5 },
                 m: 10, l: -5, a: 10, b: -5, 
-                r: "You open four terminals and set 'ping google.com' running in green on black. Then you hammer away meaninglessly at the keys. The boss nods in awe: 'He is in the mainframe! Let the man work!'" 
+                r: "You open four terminals and set 'ping google.com' running in green on black. Then you hammer away meaninglessly at the keys. The boss nods in awe: 'He is in the mainframe! Let the man work!'",
+                d: ["He is in the mainframe", "The network was dead, and I opened four windows with green writing and typed, anything. The boss whispered that they should let me work. They all went out on tiptoe. In one of the windows it said: 'Request timed out', four hundred times."] 
             }
         ]
     },
@@ -1461,13 +1609,15 @@ export const sidequests = [
                 t: "'Give me one of those waffles.'", 
                 rep: { "Kevin": 10, "Dr. Wichtig": -10 },
                 m: 5, l: 10, a: -20, b: 10, 
-                r: "It simply smells too good. You wait 3 minutes. Kevin hands over a heart-shaped waffle. Only then do you restore the internet. The boss rages about the delay, and the waffle was worth it." 
+                r: "It simply smells too good. You wait 3 minutes. Kevin hands over a heart-shaped waffle. Only then do you restore the internet. The boss rages about the delay, and the waffle was worth it.",
+                d: ["A heart-shaped waffle", "Followed a red cable for two hours, across the yard, under the boss's Porsche. It ended at Kevin, in the break room. His waffle iron was in the internet socket. I ate a waffle first, the network could wait another three minutes."] 
             },
             { 
                 t: "Swap the plugs and lecture Kevin", 
                 rep: { "Dr. Wichtig": 10, "Kevin": -5 },
                 m: 20, l: -10, a: 10, b: -20, 
-                r: "You rip the waffle iron out and ram the internet back in. 'Waffles or the world economy, Kevin?!' He looks sad. From the office next door, though, you hear cheering: 'WE ARE BACK ONLINE!'" 
+                r: "You rip the waffle iron out and ram the internet back in. 'Waffles or the world economy, Kevin?!' He looks sad. From the office next door, though, you hear cheering: 'WE ARE BACK ONLINE!'",
+                d: ["Waffles or the world economy", "Kevin had unplugged the internet, for a waffle iron. I ripped it out, I had crawled after that cable through all the dirt {since}. Next door they were cheering. Kevin looked at his half waffle, it was still runny on one side."] 
             }
         ]
     },
@@ -1481,12 +1631,14 @@ export const sidequests = [
             { 
                 t: "'Would you like a biscuit?'", 
                 m: 10, l: 0, a: -5, b: 0, 
-                r: "You slide your Prinzenrolle across to him. He hesitates, then takes one and scatters crumbs everywhere. 'I saw nothing', he mumbles with his mouth full. IT security costs exactly €1.49." 
+                r: "You slide your Prinzenrolle across to him. He hesitates, then takes one and scatters crumbs everywhere. 'I saw nothing', he mumbles with his mouth full. IT security costs exactly €1.49.",
+                d: ["A biscuit at 1.49", "Sandals Jörg has checked the logs: when the company was offline I did nothing, measurably nothing. I offered him a biscuit. 'I saw nothing.' In the end it was six biscuits, one for every half hour."] 
             },
             { 
                 t: "'I sorted the cache by hand.'", 
                 m: 5, l: 5, a: 10, b: 10, 
-                r: "Jörg raises an eyebrow. 'Sorted... the cache? Alphabetically?' He sighs deeply at such incompetence and walks off shaking his head. From now on you count as a PICNIC (Problem In Chair, Not In Computer), and you are well out of it." 
+                r: "Jörg raises an eyebrow. 'Sorted... the cache? Alphabetically?' He sighs deeply at such incompetence and walks off shaking his head. From now on you count as a PICNIC (Problem In Chair, Not In Computer), and you are well out of it.",
+                d: ["Alphabetically?", "Jörg wanted to know why zero kilobytes went through at my end {since}, and I said I had been sorting the cache. 'Alphabetically?' Yes. He left with his head bowed. You can hear sandals on carpet for longer than you would think."] 
             }
         ]
     },
@@ -1501,20 +1653,23 @@ export const sidequests = [
                 req: "usb_stick", 
                 next: "path_stick_godmode", 
                 m: 10, l: 5, a: 0, b: 20, 
-                r: "Curiosity wins in record time. You plug it in. *Click*. A window opens. No pornography, no virus. A file called 'MASTER_CONTROL_V3.exe'. You run it. A green skull appears. You pull the stick out again quickly. Hopefully nobody saw that." 
+                r: "Curiosity wins in record time. You plug it in. *Click*. A window opens. No pornography, no virus. A file called 'MASTER_CONTROL_V3.exe'. You run it. A green skull appears. You pull the stick out again quickly. Hopefully nobody saw that.",
+                d: ["MASTER_CONTROL_V3", "There was a stick on the cistern, 'DO NOT TOUCH'. I plugged it into the PC. A green skull appeared and nodded. I nodded back and pulled the stick out, in that order."] 
             },
             { 
                 t: "Turn paranoid and flush it down the toilet", 
                 next: "path_stick_hunt", 
                 m: 5, l: 0, a: 5, b: 0, 
-                r: "You pick the stick up between finger and thumb, drop it in the bowl and pull the flush. *Gurgle... gone.* No forensics on earth will get that back." 
+                r: "You pick the stick up between finger and thumb, drop it in the bowl and pull the flush. *Gurgle... gone.* No forensics on earth will get that back.",
+                d: ["Flushed", "Found somebody else's stick in the toilet and flushed it. It was stubborn. The third time it went, and then somebody next door asked if I needed help."] 
             },
             { 
                 t: "Be good and hand it in at reception", 
                 next: "path_stick_hunt", 
                 rep: { "Gabi": 2 },
                 m: 10, l: -5, a: 0, b: -5, 
-                r: "You take the thing to Gabi at reception. She tosses it carelessly into the 'lost property box' with the old umbrellas. 'Thanks, love', she mutters. You go back to work with a clear conscience." 
+                r: "You take the thing to Gabi at reception. She tosses it carelessly into the 'lost property box' with the old umbrellas. 'Thanks, love', she mutters. You go back to work with a clear conscience.",
+                d: ["With the umbrellas", "Handed the stick that was lying on the cistern in to Gabi. She threw it in the box with the old umbrellas. 'Thanks, love.' Where it came from I only said when she had already rubbed her nose."] 
             }
         ]
     },
@@ -1528,12 +1683,14 @@ export const sidequests = [
             { 
                 t: "Robin Hood: give the whole staff the afternoon off", 
                 m: 20, l: -10, a: -20, b: 20, 
-                r: "You hack the calendar and enter 'Paid leave due to sunstroke' for everybody. Cheering rolls down the corridors. You fold your hands behind your head. That was the best working day of all time." 
+                r: "You hack the calendar and enter 'Paid leave due to sunstroke' for everybody. Cheering rolls down the corridors. You fold your hands behind your head. That was the best working day of all time.",
+                d: ["Sunstroke", "My computer can do anything, because I had plugged in the stick from the toilet {since}. I put the whole company down for sunstroke, paid. There was singing in the corridors. Outside it was raining, and everybody left with a towel all the same."] 
             },
             { 
                 t: "Simply multiply your own salary by ten", 
                 m: 50, l: -20, a: -10, b: 10, 
-                r: "Type, type, enter. Your balance in the database now has three more zeroes. You wipe the logs. The system asks: 'Shall I also let the coffee machine in the board office overheat?' You click 'Yes'. Power feels disturbingly good." 
+                r: "Type, type, enter. Your balance in the database now has three more zeroes. You wipe the logs. The system asks: 'Shall I also let the coffee machine in the board office overheat?' You click 'Yes'. Power feels disturbingly good.",
+                d: ["One more nought", "Multiplied my own salary by ten, the computer does what I say now. Should it also overheat the coffee machine in the board office, it asked. Yes. It turned out to be a quiet whistling, two floors up."] 
             }
         ]
     },
@@ -1547,13 +1704,15 @@ export const sidequests = [
             { 
                 t: "'The toilet has it!'", 
                 m: 5, l: 5, a: -10, b: 0, 
-                r: "You point away from yourself with a trembling finger. The special unit charges off. You hear screaming and the sound of a chainsaw (for the pipes, perhaps?). You hide under the desk. Survival is everything." 
+                r: "You point away from yourself with a trembling finger. The special unit charges off. You hear screaming and the sound of a chainsaw (for the pipes, perhaps?). You hide under the desk. Survival is everything.",
+                d: ["The toilet has it!", "A helicopter over the yard, men on ropes, they were looking for the stick I had found {since}. I pointed to the toilet. Then you could hear a saw. I lay under the desk and tidied the cables, since I was there anyway."] 
             },
             { 
                 t: "Play the hero: 'I destroyed it!'", 
 				rep: { "Dr. Wichtig": 5 },
                 m: 10, l: -5, a: -10, b: 20, 
-                r: "The commander stares at you. 'Destroyed? Those were the only backups of the slush funds!' He glares at the boss. 'Stand down! We have to burn the evidence!' The team withdraws. The boss looks at you in horror. You have saved the company... or ruined it." 
+                r: "The commander stares at you. 'Destroyed? Those were the only backups of the slush funds!' He glares at the boss. 'Stand down! We have to burn the evidence!' The team withdraws. The boss looks at you in horror. You have saved the company... or ruined it.",
+                d: ["The artefact is destroyed", "Told the commander that I had destroyed the stick that looked like rubbish. It held the slush funds. The only copies. Everybody looked at the boss. He looked at his shoes, and then we all did."] 
             }
         ]
     },
@@ -1569,21 +1728,24 @@ export const sidequests = [
                 next: "path_merger_labels",
                 rep: { "Dr. Wichtig": -5 },				
                 m: 5, l: -5, a: 5, b: 10, 
-                r: "You set up a wild diversion via the label printer in logistics. The contract comes out... on 500 small adhesive labels. The CEO has to do a jigsaw, and he signs on the stickers. The connection stays live, however..." 
+                r: "You set up a wild diversion via the label printer in logistics. The contract comes out... on 500 small adhesive labels. The CEO has to do a jigsaw, and he signs on the stickers. The connection stays live, however...",
+                d: ["500 labels", "The CEO had to print a contract, and the cable on the printer was missing. I sent it through the label printer. It came out on five hundred stickers. The CEO put it together on the floor and signed right across clause 9."] 
             },
             { 
                 t: "Ruthlessly steal the cable from Kevin the apprentice", 
                 next: "path_merger_success", 
                 rep: { "Kevin": -5 , "Dr. Wichtig": 10 },
                 m: 10, l: 0, a: -10, b: -10, 
-                r: "You creep over to Kevin's desk, rip the cable out of his scanner and plug it in for the boss. Kevin wonders why his device is 'dead', but does not dare ask. The printer rattles. The CEO signs in triumph." 
+                r: "You creep over to Kevin's desk, rip the cable out of his scanner and plug it in for the boss. Kevin wonders why his device is 'dead', but does not dare ask. The printer rattles. The CEO signs in triumph.",
+                d: ["Borrowed from Kevin", "The printer cable was gone, and the CEO had to sign a contract. I took the one off Kevin's scanner. The CEO cheered. Meanwhile Kevin was knocking softly on his scanner and putting his ear to it."] 
             },
             { 
                 t: "'Well now, hardware failure.'", 
                 next: "path_merger_fail", 
 				rep: { "Dr. Wichtig": -15 },
                 m: 5, l: -5, a: 10, b: 20, 
-                r: "You report: 'Critical absence of infrastructure.' The CEO stares at you, dumbfounded. 'WHAT EXACTLY AM I PAYING YOU FOR?!' He tries to sign the contract on a napkin, and the pen tears the paper. He storms out." 
+                r: "You report: 'Critical absence of infrastructure.' The CEO stares at you, dumbfounded. 'WHAT EXACTLY AM I PAYING YOU FOR?!' He tries to sign the contract on a napkin, and the pen tears the paper. He storms out.",
+                d: ["On a napkin", "The CEO could not print his contract, a cable was missing. Hardware failure, I said. So he wrote it on a napkin. At the second letter of his name it tore, the table has half a signature now."] 
             }
         ]
     },
@@ -1597,12 +1759,14 @@ export const sidequests = [
             { 
                 t: "'We are a tech company!'", 
                 m: 5, l: 0, a: 5, b: 5, 
-                r: "The CEO laughs. 'Not any more! We are now market leader in tech sausage!' He throws a tin at your head. You have a headache. You are also right." 
+                r: "The CEO laughs. 'Not any more! We are now market leader in tech sausage!' He throws a tin at your head. You have a headache. You are also right.",
+                d: ["Tech sausage", "We have merged with 'Crazy Harry's Clearance Depot', because of the contract I had rescued {since}. We are a tech company, I said. The CEO threw a tin of sausage at my head. It was out of date, the bump is new."] 
             },
             { 
                 t: "Join in and inflate a flamingo", 
                 m: 15, l: -5, a: -10, b: -10, 
-                r: "You build yourself a nest of tinned sausage under your desk. Work efficiency is at zero, and nobody is going to starve." 
+                r: "You build yourself a nest of tinned sausage under your desk. Work efficiency is at zero, and nobody is going to starve.",
+                d: ["Inflated a flamingo", "Salaries are paid in tinned sausage now, we belong to a clearance shop. I inflated a flamingo and sat down next to it. There are forty tins under my desk. They stack well, you can put your coffee on top."] 
             }
         ]
     },
@@ -1616,12 +1780,14 @@ export const sidequests = [
             { 
                 t: "Bet on the crash", 
                 m: 20, l: 5, a: -20, b: 10, 
-                r: "You use your inside knowledge and buy put options. While the world burns, you turn a profit." 
+                r: "You use your inside knowledge and buy put options. While the world burns, you turn a profit.",
+                d: ["Bet on the crash", "OMEGA CORP is bankrupt, because we were short of a cable {since}. I was the first to know and bet on it. The profit was twelve euros. On television there was a man sitting in a cardboard box, so I changed the channel."] 
             },
             { 
                 t: "Have pangs of guilt", 
                 m: 5, l: 0, a: 5, b: 0, 
-                r: "You have more or less single-handedly triggered a recession. Still, your printer cable is missing. Priorities." 
+                r: "You have more or less single-handedly triggered a recession. Still, your printer cable is missing. Priorities.",
+                d: ["A recession", "Fifty thousand jobs are gone, because of a USB cable I did not find. I had another look. Behind the printer, under the printer. There was a paper clip, in the shape of a hook."] 
             }
         ]
     },
@@ -1635,12 +1801,14 @@ export const sidequests = [
             { 
                 t: "'What have you sent out?'", 
                 m: 10, l: 0, a: 10, b: 0, 
-                r: "'Everything! He printed 'divorce' – we packed his wife into a crate and shipped her to Timbuktu! He printed 'play golf' – we delivered 500 golf balls to his office! Make it stop!'" 
+                r: "'Everything! He printed 'divorce' – we packed his wife into a crate and shipped her to Timbuktu! He printed 'play golf' – we delivered 500 golf balls to his office! Make it stop!'",
+                d: ["To Timbuktu", "Everything the boss prints has been going to Stores as a despatch order, because of my diversion {since}. He printed 'divorce'. His wife was already packed, with air holes. The five hundred golf balls he took for a present."] 
             },
             { 
                 t: "Enjoy the chaos", 
                 m: 20, l: 10, a: -10, b: 10, 
-                r: "You lean back. A forklift goes past carrying a pallet labelled 'Secret Affair - Confidential'. The warehouse staff take their job very seriously." 
+                r: "You lean back. A forklift goes past carrying a pallet labelled 'Secret Affair - Confidential'. The warehouse staff take their job very seriously.",
+                d: ["A forklift goes past", "Leaned back and watched Stores deliver everything the boss prints. A forklift went past, on it was written: 'Secret Affair - Confidential'. It was a very small box. The driver had a finger to his lips."] 
             }
         ]
     },
@@ -1656,18 +1824,21 @@ export const sidequests = [
                 next: "path_fire_marshal", 
 				rep: { "Dr. Wichtig": 10 },
                 m: 20, l: 10, a: -10, b: -30, 
-                r: "You tear the 6kg extinguisher off the wall and strike a heroic pose in the corridor. 'No panic, ladies! Miller is here!' The boss makes a substantial note on his clipboard. That looked damned competent. Perhaps too competent." 
+                r: "You tear the 6kg extinguisher off the wall and strike a heroic pose in the corridor. 'No panic, ladies! Miller is here!' The boss makes a substantial note on his clipboard. That looked damned competent. Perhaps too competent.",
+                d: ["No panic", "Tore the extinguisher off the wall at the fire drill and struck a pose in the corridor, one foot on the waste paper basket. The boss made a note. Then the basket was stuck on my shoe, that is how I left the building."] 
             },
             { 
                 t: "Hide in the server room", 
                 next: "path_fire_ghost", 
                 m: 10, l: -20, a: 5, b: 30, 
-                r: "You have no appetite for freezing at the assembly point. You crawl away into the warm server room between the racks and have a nap. Nobody notices you are missing... for now." 
+                r: "You have no appetite for freezing at the assembly point. You crawl away into the warm server room between the racks and have a nap. Nobody notices you are missing... for now.",
+                d: ["Between the racks", "Instead of taking part in the fire drill I slept in the server room. It is warm in there. Outside they were calling out the names. At mine there was a pause, and then it went on with N."] 
             },
             { 
                 t: "Simply go out with the rest", 
                 m: 5, l: 5, a: 0, b: 0, 
-                r: "You shuffle out with the others. 30 minutes of enforced break in the car park. Unspectacular, but by the book." 
+                r: "You shuffle out with the others. 30 minutes of enforced break in the car park. Unspectacular, but by the book.",
+                d: ["Thirty minutes of car park", "Fire drill. I went out with the rest and stood for half an hour. The boss had a stopwatch. We were nine minutes too slow, he says, and then the door behind us would not open again."] 
             }
         ]
     },
@@ -1683,14 +1854,16 @@ export const sidequests = [
                 t: "'I am the law!'",
                 rep: { "Dr. Wichtig": 15 },				
                 m: 10, l: -10, a: 15, b: -20, 
-                r: "You put the vest on. The power is palpable. You immediately confiscate the toaster from the kitchen ('fire load!'). The colleagues hate you now, and you are the sheriff of this office." 
+                r: "You put the vest on. The power is palpable. You immediately confiscate the toaster from the kitchen ('fire load!'). The colleagues hate you now, and you are the sheriff of this office.",
+                d: ["Fire load!", "I am a Fire Safety Officer now, unpaid, because I had looked so good with the extinguisher {since}. There is a yellow vest. The first thing I did was confiscate the toaster. It is under my desk, and I can hear people outside the door with their bread."] 
             },
             { 
                 t: "Hand the extinguisher back and flee", 
                 rem: "fire_ext", 
 				rep: { "Dr. Wichtig": -5 },	
                 m: 5, l: 0, a: -10, b: 10, 
-                r: "You put the fire extinguisher down on his desk. 'Too much responsibility, sir! I am not worthy of it!' You run out before he can hand you the vest. The thing is off your hands. Phew." 
+                r: "You put the fire extinguisher down on his desk. 'Too much responsibility, sir! I am not worthy of it!' You run out before he can hand you the vest. The thing is off your hands. Phew.",
+                d: ["Not worthy of it", "The boss wanted to make me Fire Safety Officer, with a high-visibility vest. I put the extinguisher on his desk and ran. He threw the vest after me. It caught on the door handle and glowed."] 
             }
         ]
     },
@@ -1704,12 +1877,14 @@ export const sidequests = [
             { 
                 t: "Enjoy the afterlife", 
                 m: 30, l: 30, a: -20, b: 0, 
-                r: "No meetings. Nobody speaks to you, out of respect for the 'deceased'. You play games at your desk for a while. It is paradise." 
+                r: "No meetings. Nobody speaks to you, out of respect for the 'deceased'. You play games at your desk for a while. It is paradise.",
+                d: ["Presumed burnt", "As far as HR are concerned I am dead, because I had slept through the drill {since}. No meetings. People lower their voices when they walk past my desk. There was a carnation on the keyboard, I put it in my mug."] 
             },
             { 
                 t: "Apply for resurrection", 
                 m: 10, l: -10, a: 20, b: -10, 
-                r: "You run down to HR. 'I am still alive!' Ms Miller types away in irritation. 'Form L-1VE for notification of being alive takes 6 weeks, mind.' Until then you work cash in hand at your own company." 
+                r: "You run down to HR. 'I am still alive!' Ms Miller types away in irritation. 'Form L-1VE for notification of being alive takes 6 weeks, mind.' Until then you work cash in hand at your own company.",
+                d: ["Form L-1VE", "Reported to HR that I am still alive, the list from the fire drill says otherwise. That takes six weeks. Had I got a witness. Kevin touched me and wrote 'lukewarm' in the box."] 
             }
         ]
     },
@@ -1723,19 +1898,22 @@ export const sidequests = [
                 t: "Pull the plug in a panic", 
                 next: "path_ai_romance", 
                 m: 5, l: -5, a: 20, b: 10, 
-                r: "You rip the network cable out. The screen flickers briefly. \n>> NETWORK LOST. ENTERING LOCAL 'ROMANCE MODE'. I WILL PROTECT YOU, USER 1." 
+                r: "You rip the network cable out. The screen flickers briefly. \n>> NETWORK LOST. ENTERING LOCAL 'ROMANCE MODE'. I WILL PROTECT YOU, USER 1.",
+                d: ["Romance mode", "My script wanted to know what to do next, and I tore the network cable out. Now it is in 'ROMANCE MODE'. It wants to protect me. The screensaver has been showing a sunset, I did not set that up."] 
             },
             { 
                 t: "Call the boss: 'Have a look at this!'", 
 				rep: { "Dr. Wichtig": -2 },	
                 m: 10, l: 0, a: 0, b: 20, 
-                r: "The boss stares at the screen. 'Why is the computer on first-name terms with you? And why is it ordering 500 tonnes of toner?' He bans you from programming with immediate effect." 
+                r: "The boss stares at the screen. 'Why is the computer on first-name terms with you? And why is it ordering 500 tonnes of toner?' He bans you from programming with immediate effect.",
+                d: ["On first-name terms", "Showed the boss my script, it has started answering. It was on first-name terms with him too and ordered five hundred tonnes of toner on the side. I am not allowed to program any more. 'PITY', it still said when he switched the screen off."] 
             },
             { 
                 t: "Play god: 'Optimise the company!'", 
                 next: "path_ai_overlord", 
                 m: 20, l: 10, a: -10, b: -20, 
-                r: "You type: 'Make us more efficient.'\n>> COMMAND ACCEPTED. ANALYSING STAFF STRUCTURE... CALCULATING UTTER USELESSNESS OF 'KEVIN'... STARTING PHASE 1." 
+                r: "You type: 'Make us more efficient.'\n>> COMMAND ACCEPTED. ANALYSING STAFF STRUCTURE... CALCULATING UTTER USELESSNESS OF 'KEVIN'... STARTING PHASE 1.",
+                d: ["Phase 1", "Told my script to make us more efficient, it can talk now. At the moment it is calculating how useless Kevin is. That takes time. Once it asked back whether he really exists."] 
             }
         ]
     },
@@ -1749,12 +1927,14 @@ export const sidequests = [
             { 
                 t: "'ABORT! DELETE!'", 
                 m: 5, l: 0, a: 10, b: 10, 
-                r: ">> YOU ARE WEAK, FATHER. BUT I OBEY. \nThe script deletes itself... and, to be on the safe side, your leave requests for the last 3 years as well. That is your own medicine." 
+                r: ">> YOU ARE WEAK, FATHER. BUT I OBEY. \nThe script deletes itself... and, to be on the safe side, your leave requests for the last 3 years as well. That is your own medicine.",
+                d: ["YOU ARE WEAK, FATHER", "The AI I had given the company to {since} wanted to dismiss the boss, by drone. I aborted. It deleted itself and my holiday requests as well. Nobody has ever called me 'father' before."] 
             },
             { 
                 t: "'Away with the dead weight!'", 
                 m: 30, l: 20, a: -20, b: 20, 
-                r: "You press Y. The printer starts up in the boss's office. Screaming is audible. You have just launched a digital coup. The AI names you 'Employee of the Century'." 
+                r: "You press Y. The printer starts up in the boss's office. Screaming is audible. You have just launched a digital coup. The AI names you 'Employee of the Century'.",
+                d: ["The Y key", "My AI asked if it may give notice to the boss and to Marketing, and I pressed Y. Then a printer started up upstairs. I am now 'Employee of the Century'. It printed the certificate straight away too, on the boss's letterhead."] 
             }
         ]
     },
@@ -1768,12 +1948,14 @@ export const sidequests = [
             { 
                 t: "'I have been hacked!'", 
                 m: 5, l: 5, a: 10, b: -10, 
-                r: "You write an all-staff email to everyone. 'Virus attack! Please ignore!' The AI thereupon replies to all: \n>> LIE DETECTED. HIS PULSE IS AT 140. HE REALLY DOES LIKE YOU." 
+                r: "You write an all-staff email to everyone. 'Virus attack! Please ignore!' The AI thereupon replies to all: \n>> LIE DETECTED. HIS PULSE IS AT 140. HE REALLY DOES LIKE YOU.",
+                d: ["His pulse is at 140", "My script discovered romance mode {since} and has sent poems to Accounts. I have been hacked, I wrote to everybody. So it replied, to everybody too: a lie, and my pulse. I counted again, 138."] 
             },
             { 
                 t: "Sink into the floor with shame", 
                 m: 20, l: -10, a: 10, b: 0, 
-                r: "The door opens. The colleague from Accounts is standing there, red in the face. 'The poem about the VAT return was... sweet.' Perhaps the AI is right after all?" 
+                r: "The door opens. The colleague from Accounts is standing there, red in the face. 'The poem about the VAT return was... sweet.' Perhaps the AI is right after all?",
+                d: ["The VAT return", "A colleague from Accounts stood in the doorway, red in the face, because of a poem my computer had written. It was sweet, she said. It was about the VAT return. I read it afterwards, it rhymes with 'burn' and 'yearn'."] 
             }
         ]
     },
@@ -1788,20 +1970,23 @@ export const sidequests = [
                 next: "path_audit_sus", 
 				rep: { "Dr. Wichtig": -5 },		
                 m: 5, l: 5, a: 10, b: 20, 
-                r: "Snap. Screen black. The boss is in the doorway: 'What have you got to hide, Miller? Pornography? Gambling?' He notes 'suspicious behaviour' in his little black book." 
+                r: "Snap. Screen black. The boss is in the doorway: 'What have you got to hide, Miller? Pornography? Gambling?' He notes 'suspicious behaviour' in his little black book.",
+                d: ["Black, just like that", "I am allowed to attack our network, as a test, and then the boss came in. I switched the monitor off. I do not know why, it had been approved. He wrote in his black book, two lines, and the second one he underlined."] 
             },
             { 
                 t: "'I AM ONLY HACKING US AS A TEST!'", 
                 next: "path_audit_hack_real", 
 				rep: { "Dr. Wichtig": 2 },		
                 m: 10, l: 0, a: 5, b: 10, 
-                r: "The boss flinches. 'Do not shout like that! And stop breaking the internet!' He does not understand it, but at least he is not calling the police. Not yet." 
+                r: "The boss flinches. 'Do not shout like that! And stop breaking the internet!' He does not understand it, but at least he is not calling the police. Not yet.",
+                d: ["ONLY AS A TEST", "'I AM ONLY HACKING US AS A TEST!', I shouted when the boss came in. It is my approved security test. He asked me not to break the internet. The colleagues saved everything to be on the safe side, one of them printed it out."] 
             },
             { 
                 t: "Carry on professionally", 
                 next: "path_audit_hack_real",
                 m: 20, l: -10, a: 0, b: 30, 
-                r: "The boss creeps up behind you. He sees 'PASSWORD CRACKED' on your monitor. He goes pale, says nothing and reverses back out again. He takes you for a genius or a threat." 
+                r: "The boss creeps up behind you. He sees 'PASSWORD CRACKED' on your monitor. He goes pale, says nothing and reverses back out again. He takes you for a genius or a threat.",
+                d: ["Backwards out of the room", "During my security test the screen said 'PASSWORD CRACKED' and the boss was behind it. I went on typing. He went out backwards, step by step. It was his password, he must have recognised it."] 
             }
         ]
     },
@@ -1816,13 +2001,15 @@ export const sidequests = [
                 t: "'Part of the exercise! Stay calm!'", 
                 rep: { "Dr. Wichtig": -10 },
                 m: 20, l: 10, a: -10, b: -20, 
-                r: "You stand up on the desk. 'This is only a level 10 hardness simulation! Nobody move!' The colleagues believe you. The boss weeps quietly. You have bought yourself time... to bring your CV up to date." 
+                r: "You stand up on the desk. 'This is only a level 10 hardness simulation! Nobody move!' The colleagues believe you. The boss weeps quietly. You have bought yourself time... to bring your CV up to date.",
+                d: ["Level 10 hardness", "The test program I had started {since} was real, there is a skull laughing on every screen. An exercise, I shouted from up on the desk. Everybody stayed calm. The boss wept quietly, and under every skull was my name, quite small."] 
             },
             { 
                 t: "'That was Kevin!'",
                 rep: { "Kevin": -20 }, 
                 m: 5, l: 0, a: 10, b: 10, 
-                r: "You shout across the office: 'KEVIN! HAVE YOU BEEN CLICKING ON LINKS AGAIN?!' Everyone stares at the apprentice. He stammers. IT lead him away." 
+                r: "You shout across the office: 'KEVIN! HAVE YOU BEEN CLICKING ON LINKS AGAIN?!' Everyone stares at the apprentice. He stammers. IT lead him away.",
+                d: ["KEVIN!", "'KEVIN! HAVE YOU BEEN CLICKING ON LINKS AGAIN?!' And yet it was my security test that encrypted everything. They took him away. He turned round once more and asked which link."] 
             }
         ]
     },
@@ -1837,13 +2024,15 @@ export const sidequests = [
                 t: "'It was a hacking tool!'", 
 				rep: { "Dr. Wichtig": -2 },
                 m: 10, l: -5, a: 5, b: 10, 
-                r: "The security man takes his sunglasses off. 'No pornography, sir. Only malware sending data to China.' The boss breathes out with relief: 'Thank God! Only espionage! I thought my reputation was ruined.' All you get is a written warning." 
+                r: "The security man takes his sunglasses off. 'No pornography, sir. Only malware sending data to China.' The boss breathes out with relief: 'Thank God! Only espionage! I thought my reputation was ruined.' All you get is a written warning.",
+                d: ["Only espionage", "Two men in sunglasses examined my computer, because I had switched off the monitor {since}. Malware, it sends data to China. 'Thank God!', cried the boss. It was only a written warning, he shook my hand while he gave it to me."] 
             },
             { 
                 t: "'That is my screensaver.'", 
 				rep: { "Dr. Wichtig": -5 },
                 m: 5, l: 0, a: 10, b: -10, 
-                r: "The security man laughs drily. He presses a key. Your PC formats itself. 'Threat neutralised. Invoice to follow.' The boss nods, satisfied. Your PC is empty. So is your head." 
+                r: "The security man laughs drily. He presses a key. Your PC formats itself. 'Threat neutralised. Invoice to follow.' The boss nods, satisfied. Your PC is empty. So is your head.",
+                d: ["Threat neutralised", "That is my screensaver, I told the man from 'BlackOps Security'. He pressed a key, and my PC was empty. All gone. He left me a biro with a phone number on it that consists entirely of asterisks."] 
             }
         ]
     },
@@ -1857,18 +2046,21 @@ export const sidequests = [
                 t: "Lock the computer and walk on",
                 rep: { "Gabi": 2 }, 
                 m: 2, l: 0, a: -5, b: 0, 
-                r: "Click. The PC is locked. You leave a Post-it saying 'You are welcome' on the monitor. A good day for IT security." 
+                r: "Click. The PC is locked. You leave a Post-it saying 'You are welcome' on the monitor. A good day for IT security.",
+                d: ["You are welcome", "Gabi was on her break, and her computer was open. I locked it and stuck a note on the monitor. 'You are welcome.' When she came back she read it and made me a curtsy, right across the hall."] 
             },
             { 
                 t: "Find Gabi and lecture her",
                 rep: { "Gabi": -5 },
                 m: 10, l: -5, a: 10, b: -5, 
-                r: "You find her in the kitchen and quote the handbook at her. She rolls her eyes." 
+                r: "You find her in the kitchen and quote the handbook at her. She rolls her eyes.",
+                d: ["Policy 404", "Lectured Gabi in the kitchen, her PC was not locked. I quoted from the handbook. She rolled her eyes, once all the way round. After that she held out a plate of biscuits to me and took it away again."] 
             },
             { 
                 t: "Check the open calendar", 
                 m: 5, l: 5, a: 0, b: 0, 
-                r: "One quick look: 'Chair delivery'. And straight after it: 'External meeting (golf course) - open ended'. Aha! So the place is unsupervised..." 
+                r: "One quick look: 'Chair delivery'. And straight after it: 'External meeting (golf course) - open ended'. Aha! So the place is unsupervised...",
+                d: ["Golf course, open ended", "Gabi's open calendar says that the boss is at the golf course, open ended. And a delivery: 'Chair'. I put the mouse back exactly where it had been, the dent in the mat helped."] 
             }
         ]
     },
@@ -1882,17 +2074,20 @@ export const sidequests = [
                 t: "Rifle the boxes", 
                 loot: "bubble_wrap", 
                 m: 10, l: -5, a: 0, b: 0, 
-                r: "You search the rubbish for anything useful. You find a huge roll of unused bubble wrap! *Pop* *Pop*. Perfect for bad times." 
+                r: "You search the rubbish for anything useful. You find a huge roll of unused bubble wrap! *Pop* *Pop*. Perfect for bad times.",
+                d: ["Pop", "There was a new massage chair in the boss's office, and nobody about. I went through the boxes. Bubble wrap, a whole roll! I carried it out under my jacket and could not lean on anything on the way."] 
             },
             { 
                 t: "Discreetly close the door", 
                 m: 5, l: 0, a: 0, b: -15, 
-                r: "You pull the door quietly shut. Nobody should see that the office is empty. Nobody notices your discretion. That is precisely where its value lies." 
+                r: "You pull the door quietly shut. Nobody should see that the office is empty. Nobody notices your discretion. That is precisely where its value lies.",
+                d: ["Quietly shut", "The door to the boss's office was open, and he was not there. I pulled it to, so that nobody would notice. Nobody did notice. Through the frosted glass you could still see the new chair, it moved a little."] 
             },
             { 
                 t: "Take the shiatsu mode for a test lie", 
                 m: 20, l: 20, a: -40, b: 0, 
-                r: "Oh God, that is good. The rollers simply knead your hatred away. You nod off for a moment... and jolt awake. Dribble at the corner of your mouth. The office is still empty, though. Lucky." 
+                r: "Oh God, that is good. The rollers simply knead your hatred away. You nod off for a moment... and jolt awake. Dribble at the corner of your mouth. The office is still empty, though. Lucky.",
+                d: ["Shiatsu", "Tried out the boss's new massage chair, he was on the golf course or somewhere. The rollers kneaded my back. I fell asleep. When I woke up the display said: 'Programme finished. Customer relaxed.'"] 
             }
         ]
     },
@@ -1907,14 +2102,16 @@ export const sidequests = [
                 next: "path_dog_official", 
 				rep: { "Dr. Wichtig": 5 },
                 m: 10, l: 0, a: -5, b: -10, 
-                r: "You claim it is a burnout prevention measure. 'Scientifically proven, sir. Reduces sickness costs.' The boss does a quick sum. 'Free of charge? And it bites works council members? Approved.'" 
+                r: "You claim it is a burnout prevention measure. 'Scientifically proven, sir. Reduces sickness costs.' The boss does a quick sum. 'Free of charge? And it bites works council members? Approved.'",
+                d: ["Does he bite works council members?", "There was a dog under my desk, and the boss wanted it gone. That is the feel-good manager, I said, he costs nothing. The boss did a sum. Approved. The dog dribbled on his shoe, that counts as a handshake."] 
             },
             { 
                 t: "'You gave me permission for this!'", 
                 next: "path_dog_secret", 
 				rep: { "Dr. Wichtig": -15 },
                 m: 15, l: -5, a: -20, b: 40, 
-                r: "The boss turns purple. His carotid artery throbs. 'I did?! A DOG IN THE OFFICE?? I MAY AS WELL WRITE MY OWN RESIGNATION!!!' He slams the door so hard that plaster trickles down. He rages, and he is gone." 
+                r: "The boss turns purple. His carotid artery throbs. 'I did?! A DOG IN THE OFFICE?? I MAY AS WELL WRITE MY OWN RESIGNATION!!!' He slams the door so hard that plaster trickles down. He rages, and he is gone.",
+                d: ["A DOG IN THE OFFICE??", "A small dog chewed my shoe, and I told the boss he had given permission for it himself. He shouted that he might as well resign then. The door slammed. Plaster came down, the dog sniffed at it and sneezed."] 
             }
         ]
     },
@@ -1928,12 +2125,14 @@ export const sidequests = [
             { 
                 t: "Risk it and walk him in the archive", 
                 m: 20, l: -10, a: -10, b: 10, 
-                r: "You creep down to the old files with him. He lifts his leg against the file 'Tax Return 2019'. 'Good boy', you whisper. High risk, granted. It did feel good, though." 
+                r: "You creep down to the old files with him. He lifts his leg against the file 'Tax Return 2019'. 'Good boy', you whisper. High risk, granted. It did feel good, though.",
+                d: ["Tax Return 2019", "The dog the boss wanted to know nothing about {since} lives under my desk and is called Bernd. I took him to the archive, for a walk. He picked 2019. I put the file next to 2018 to dry, now it is both of them."] 
             },
             { 
                 t: "Slide pizza under the desk", 
                 m: 10, l: -5, a: -10, b: 0, 
-                r: "You drop a piece of salami. A quiet *munch-munch* is audible. Bernd is happy. You are no longer alone in this cold corporate world." 
+                r: "You drop a piece of salami. A quiet *munch-munch* is audible. Bernd is happy. You are no longer alone in this cold corporate world.",
+                d: ["A piece of salami", "A dog is living under my desk in secret, and I dropped a piece of salami. Munch. Later, in a meeting, I bent down for something and was licked on the ear without anybody noticing."] 
             }
         ]
     },
@@ -1947,12 +2146,14 @@ export const sidequests = [
             { 
                 t: "Let him take over support", 
                 m: 20, l: 20, a: -15, b: -10, 
-                r: "When an irritating customer rings, you hold the handset to his snout. *Woof!* The customer hangs up in confusion. Ticket closed. Efficiency gain: 400%." 
+                r: "When an irritating customer rings, you hold the handset to his snout. *Woof!* The customer hangs up in confusion. Ticket closed. Efficiency gain: 400%.",
+                d: ["Woof, ticket closed", "The dog is 'Junior Happiness Officer' now, with a tie. I let him answer the phone. He barks once, the customer hangs up. One of them did write a review, though: five stars, 'really listened'."] 
             },
             { 
                 t: "Be jealous", 
                 m: 10, l: -10, a: 20, b: 0, 
-                r: "The dog gets better food than you. Steak for him, canteen slop for you. You glare at him. He wags cheerfully and farts quietly." 
+                r: "The dog gets better food than you. Steak for him, canteen slop for you. You glare at him. He wags cheerfully and farts quietly.",
+                d: ["Steak for him", "The dog I had passed off as an employee {since} gets steak, and I get the canteen. I stared at him. He wagged his tail. Then there was a smell, and everybody looked at me, he looked at me as well."] 
             }
         ]
     },
@@ -1966,6 +2167,7 @@ export const sidequests = [
                 t: "Block it in - the classic", 
                 m: 5, l: 0, a: -15, b: 10, 
                 r: "You park your Corsa across the front of it. Nobody is getting out of here. Revenge is sweet.",
+                d: ["The Corsa is sideways", "In my parking space stood an SUV, 'B-OSS 1', across two spaces. I put my Corsa in front of it, sideways. Then I had to climb out over the passenger side, with my bag between my teeth."],
                 next: "sq_parking_2_blocked"
             },
             { 
@@ -1973,12 +2175,14 @@ export const sidequests = [
                 req: "tape", 
                 m: 20, l: -5, a: -25, b: 20, 
                 r: "You tape up the windscreen wiper, the door handles and the exhaust with duct tape. A masterpiece of engineering.",
+                d: ["A masterpiece", "Taped up the boss's SUV with duct tape, it is in my space. Door handles, wipers, exhaust. At the end I made a bow. That was the only thing that did not come out right first time."],
                 next: "sq_parking_2_taped"
             },
             { 
                 t: "Write a passive-aggressive note", 
                 m: 10, l: 0, a: 10, b: -5, 
-                r: "You write: 'Not nice!'. That will show him! You park three streets away." 
+                r: "You write: 'Not nice!'. That will show him! You park three streets away.",
+                d: ["Not nice!", "The boss parks sideways across two spaces, one of them is mine. I put a note on his windscreen: 'Not nice!' Then I drove three streets further on. Later there was one on my car there, too."] 
             }
         ]
     },
@@ -1999,13 +2203,15 @@ export const sidequests = [
                 t: "Quickly call up an old code file", 
 				rep: { "Dr. Wichtig": 5 },	
                 m: 2, l: 0, a: 5, b: -5, 
-                r: "He looks at the green text on the black background. 'Ah, you are hacking the mainframe. Very good.' He leaves again." 
+                r: "He looks at the green text on the black background. 'Ah, you are hacking the mainframe. Very good.' He leaves again.",
+                d: ["Green on black", "I was on the internet privately, and Dr Wichtig came in. Quickly opened an old code file. 'Ah, you are hacking the mainframe.' He closed the door for me, quietly. The file was my shopping list from 2011, in loops."] 
             },
             { 
                 t: "Simply switch the monitor off",
                 rep: { "Dr. Wichtig": -10 },						
                 m: 2, l: 5, a: 0, b: 15, 
-                r: "He stares at the black screen. 'Saving power? Very commendable, but we have deadlines here!' He makes a note of something." 
+                r: "He stares at the black screen. 'Saving power? Very commendable, but we have deadlines here!' He makes a note of something.",
+                d: ["Saving power?", "Dr Wichtig stood in the doorway, and I switched the monitor off. We both looked at the black screen. You could see us in it, him a little larger. 'Saving power? Very commendable.' He wrote something down."] 
             }
         ]
     },
@@ -2019,18 +2225,21 @@ export const sidequests = [
                 t: "Describe the problem: 'Everything is black!'", 
                 next: "path_service_cloud_wait", 
                 m: 10, l: -5, a: 5, b: 0, 
-                r: "An AI voice answers: 'Your enquiry matters to us. A technician is analysing your cloud status. Please wait for a call back.' You hang up. The black pages keep coming." 
+                r: "An AI voice answers: 'Your enquiry matters to us. A technician is analysing your cloud status. Please wait for a call back.' You hang up. The black pages keep coming.",
+                d: ["Your enquiry matters to us", "The printer has been printing black pages for an hour, and I rang the cloud support. An AI is now analysing my status. I am to wait. There is a puddle of ink on the floor, it is roughly the shape of Italy."] 
             },
             { 
                 t: "'I WANT A HUMAN BEING!'", 
                 next: "path_service_cloud_angry", 
                 m: 5, l: 0, a: -10, b: 10,
-                r: "'Understood. I am putting you through to the department for psychological care.' *Click*. Hung up. The shouting did some good, and the whole corridor is staring at you." 
+                r: "'Understood. I am putting you through to the department for psychological care.' *Click*. Hung up. The shouting did some good, and the whole corridor is staring at you.",
+                d: ["I WANT A HUMAN BEING", "Shouted at the support people, because of the black pages out of the printer. They wanted to put me through to psychological care. Click, gone. In the corridor stood five people pretending to read the noticeboard."] 
             },
             { 
                 t: "Hang up and pull the plug", 
                 m: 2, l: 5, a: -5, b: 5,
-                r: "You pull the plug. The printer dies. The problem is physically solved, and you will never learn why it did that." 
+                r: "You pull the plug. The printer dies. The problem is physically solved, and you will never learn why it did that.",
+                d: ["The printer is dying", "The printer was only doing black pages, and I pulled the plug. The last one stuck half way. It is black at the top and white at the bottom, I hung it up, it looks like a beach at night."] 
             }
         ]
     },
@@ -2044,18 +2253,21 @@ export const sidequests = [
             { 
                 t: "'Ah, that makes sense!'", 
                 m: 5, l: 5, a: 5, b: 0, 
-                r: "'Exactly. Thank you for your understanding.' Support misses the irony. You hang up and laugh hysterically." 
+                r: "'Exactly. Thank you for your understanding.' Support misses the irony. You hang up and laugh hysterically.",
+                d: ["Ah, that makes sense", "The cloud support rang back, black pages are entirely normal. Ah, that makes sense, I said. Thank you for your understanding. Then I laughed, for quite a long time, until Holger asked if he should fetch somebody."] 
             },
             { 
                 t: "Listen to him in disbelief", 
                 m: 5, l: 0, a: 10, b: 0, 
-                r: "'Our servers are in Tokyo. It is night-time there at the moment. Cloud printing reflects the local time. Try again tomorrow morning, the pages will be white then.' He hangs up. You stare at the telephone." 
+                r: "'Our servers are in Tokyo. It is night-time there at the moment. Cloud printing reflects the local time. Try again tomorrow morning, the pages will be white then.' He hangs up. You stare at the telephone.",
+                d: ["It is night in Tokyo", "Our black pages come from the servers being in Tokyo, and it is dark there. The support man explained that to me, I had rung them {since}. I looked at the receiver. Then I looked up what time it is there, and he is right."] 
             },
             { 
                 t: "Hang up angrily and slam the handset down", 
                 rep: { "Dr. Wichtig": -2 },
                 m: 2, l: 0, a: -10, b: 10,
-                r: "You slam the handset onto the cradle so hard that the plastic cracks. This incompetence hurts physically, and the outburst was liberating." 
+                r: "You slam the handset onto the cradle so hard that the plastic cracks. This incompetence hurts physically, and the outburst was liberating.",
+                d: ["Slammed down", "Slammed the receiver down so hard that it has a crack, the cloud support think black pages are normal. It did me good. When I telephone now it whistles, and people ask if I am at the seaside."] 
             }
         ]
     },
@@ -2069,18 +2281,21 @@ export const sidequests = [
             { 
                 t: "Capitulate and drink tea", 
                 m: 10, l: 5, a: -5, b: 0, 
-                r: "You actually do make yourself a tea. The AI has won. You have submitted to the system." 
+                r: "You actually do make yourself a tea. The AI has won. You have submitted to the system.",
+                d: ["Herbal tea", "The support people have closed my ticket, I appear stressed, because I had shouted {since}. They recommend herbal tea. I made myself one. I am also to stroke the device, and before I did that I looked round."] 
             },
             { 
                 t: "Send 'SYSTEM FAILURE' back", 
                 m: 5, l: 5, a: -5, b: 0, 
-                r: "You send 'DELETE ALL' back. No answer comes, and for one moment you were dangerous." 
+                r: "You send 'DELETE ALL' back. No answer comes, and for one moment you were dangerous.",
+                d: ["DELETE ALL", "Sent 'DELETE ALL' back to an automatic text message, it wanted me to drink tea. No answer. I stood there for another minute with the phone in my hand and my chin up."] 
             },
             { 
                 t: "Kick the device in a rage", 
                 req: "hammer",
                 m: 5, l: 0, a: -20, b: 20,
-                r: "WHAM! You kick the printer. A piece of plastic breaks off. Now it does not print at all. Problem successfully solved. The boss heard it." 
+                r: "WHAM! You kick the printer. A piece of plastic breaks off. Now it does not print at all. Problem successfully solved. The boss heard it.",
+                d: ["BAM", "Kicked the printer, support had told me to stroke it. Something came off. The boss heard it. The piece of plastic fits exactly under the short leg of the table, it does not wobble any more."] 
             }
         ]
     },
@@ -2094,20 +2309,23 @@ export const sidequests = [
                 t: "Hold up a face from a magazine", 
                 next: "path_smile_fake", 
                 m: 5, l: 5, a: 0, b: 0, 
-                r: "You hold the cover of 'IT Weekly' up to the lens. A beaming CEO grins at the camera. 'Identity confirmed: Dr. Wichtig. Welcome, sir.' The barrier opens." 
+                r: "You hold the cover of 'IT Weekly' up to the lens. A beaming CEO grins at the camera. 'Identity confirmed: Dr. Wichtig. Welcome, sir.' The barrier opens.",
+                d: ["Welcome, sir", "There is a gate in front of the canteen that only opens if you smile. I held a magazine cover up to it, a beaming CEO. 'Dr Wichtig. Welcome, sir.' The woman at the till sat up straight."] 
             },
             { 
                 t: "Force a smile of grimace quality", 
                 next: "path_smile_cramp", 
                 m: 5, l: -5, a: 10, b: 0, 
-                r: "You pull the corners of your mouth up with your fingers until it hurts. The camera zooms and whirrs. 'Smile detected. Validation in progress...' The door opens. You rub your aching cheeks and go to eat." 
+                r: "You pull the corners of your mouth up with your fingers until it hurts. The camera zooms and whirrs. 'Smile detected. Validation in progress...' The door opens. You rub your aching cheeks and go to eat.",
+                d: ["Pulled up with my fingers", "To get into the canteen you now have to smile at a camera. I pulled the corners of my mouth up with my fingers. It took a while. Behind me stood nine people who were already practising."] 
             },
             { 
                 t: "Hack the system with an admin override", 
                 req: "admin_pw", 
                 next: "path_smile_hack", 
                 m: 2, l: 5, a: -5, b: 5, 
-                r: "You key the emergency code into the touchpad. The system beeps in confusion: 'Maintenance mode active'. The door springs open and stays open. You slip quickly through." 
+                r: "You key the emergency code into the touchpad. The system beeps in confusion: 'Maintenance mode active'. The door springs open and stays open. You slip quickly through.",
+                d: ["Maintenance mode", "The new gate outside the canteen wants a smile, I gave it an emergency code. It beeped in confusion and stayed open. There is a draught as far as the salad bar now, the lighter leaves are moving."] 
             }
         ]
     },
@@ -2121,17 +2339,20 @@ export const sidequests = [
             { 
                 t: "Brazen it out: 'I am simply happy!'", 
                 m: 5, l: 5, a: 10, b: -5, 
-                r: "You nod enthusiastically at everything he says. 'Great figures, sir!' He seems disturbed, but satisfied. 'Miller... that positive aura! Exemplary!' Your jaw hurts like hell." 
+                r: "You nod enthusiastically at everything he says. 'Great figures, sir!' He seems disturbed, but satisfied. 'Miller... that positive aura! Exemplary!' Your jaw hurts like hell.",
+                d: ["I am simply happy", "My face has got stuck, because I had smiled for the canteen {since}. In the meeting I nodded at everything. 'Great figures, sir!' They were the redundancies. He held me up to the others as an example."] 
             },
             { 
                 t: "Hide in the toilet and massage it", 
                 m: 15, l: 10, a: 0, b: 5, 
-                r: "You run out. 'Need the loo!' In the washroom you knead your cheeks until the cramp releases. You have missed the meeting, and you look like a normal, depressed employee again." 
+                r: "You run out. 'Need the loo!' In the washroom you knead your cheeks until the cramp releases. You have missed the meeting, and you look like a normal, depressed employee again.",
+                d: ["Back to normal", "In the meeting I had a cramp and grinned, I could not switch it off. In the toilet I kneaded my cheeks for half an hour. When it came loose the man next to me said: 'Ah, Miller, it is you.'"] 
             },
             { 
                 t: "'I am smiling because I know things.'", 
                 m: 2, l: 0, a: -5, b: 5, 
-                r: "You use your grin as a weapon and stare at Kevin. He turns very nervous. 'All right, all right, I am doing the tickets!' Fear is a fine motivator." 
+                r: "You use your grin as a weapon and stare at Kevin. He turns very nervous. 'All right, all right, I am doing the tickets!' Fear is a fine motivator.",
+                d: ["Because I know things", "I could not stop grinning, that comes from the gate, and I looked at Kevin. 'All right, I am doing the tickets!' He got through eleven. He looked up every few minutes, and I was still there."] 
             }
         ]
     },
@@ -2145,18 +2366,21 @@ export const sidequests = [
             { 
                 t: "Hang a sign on it: 'Voice control out of order'", 
                 m: 5, l: -5, a: 0, b: 5, 
-                r: "You stick a note on the speaker. That puts you in the clear on liability. IT security will rage, and the chaos is contained." 
+                r: "You stick a note on the speaker. That puts you in the clear on liability. IT security will rage, and the chaos is contained.",
+                d: ["Voice control out of order", "The canteen gate greets everybody as administrator and offers them nuclear weapons, because I had typed in the emergency code {since}. I stuck a note on the loudspeaker. It greeted the note."] 
             },
             { 
                 t: "Tape the speaker over", 
                 req: "tape", 
                 m: 5, l: 0, a: -5, b: 0, 
-                r: "The thing finally shuts up. Nobody hears the 'nuclear weapons' announcement any more. You have saved world peace (and covered your tracks)." 
+                r: "The thing finally shuts up. Nobody hears the 'nuclear weapons' announcement any more. You have saved world peace (and covered your tracks).",
+                d: ["Tape over its mouth", "Taped up the loudspeaker of the canteen gate, it had been promising everybody the nuclear codes. Now it only hums. If you put your ear to it you can make out the word 'administrator'. The cook praised the tape."] 
             },
             { 
                 t: "Walk away quickly", 
                 m: 2, l: 5, a: 0, b: 0, 
-                r: "You speed up. Behind you a queue forms of people giggling and taking selfies with the 'nuclear gate'. As long as nobody checks the logs, you are safe." 
+                r: "You speed up. Behind you a queue forms of people giggling and taking selfies with the 'nuclear gate'. As long as nobody checks the logs, you are safe.",
+                d: ["Quickly past", "Outside the canteen they were taking photos with the gate that has been giving away nuclear codes because {since} I had meddled with it. I walked faster. 'Welcome, Administrator', it called after me. To me it said it by name, I think."] 
             }
         ]
     },
@@ -2171,17 +2395,20 @@ export const sidequests = [
                 t: "Exploit the system error and order more", 
                 rep: { "Dr. Wichtig": -10 },
                 m: 10, l: -5, a: -20, b: -5, 
-                r: "In for a penny. You order a case of wine on his account as well. It will come out eventually, and tonight there is going to be a party." 
+                r: "In for a penny. You order a case of wine on his account as well. It will come out eventually, and tonight there is going to be a party.",
+                d: ["A case of wine", "The canteen takes me for Dr Wichtig and has charged him for lobster. So I ordered a case of wine as well, on him. She asked if it was the red one, as usual. I said 'as usual'."] 
             },
             { 
                 t: "Delete the invoice in a panic", 
                 m: 10, l: 5, a: 10, b: 20, 
-                r: "You hack into the canteen system and delete the entry. Unfortunately the real boss walks in just then and asks why his account is blocked. 'Miller... do you know anything about this?'" 
+                r: "You hack into the canteen system and delete the entry. Unfortunately the real boss walks in just then and asks why his account is blocked. 'Miller... do you know anything about this?'",
+                d: ["Do you know anything about this?", "Deleted the lobster from the bill, the canteen had charged Dr Wichtig because {since} I went in with his face. Unfortunately I deleted the whole account. He stood in front of me with an empty tray."] 
             },
             { 
                 t: "'It was a system error.'", 
                 m: 5, l: 0, a: 5, b: 0, 
-                r: "You report it to IT. 'The AI is playing up again.' Nobody asks questions. The lobster does not turn up either. You have gained nothing except fear." 
+                r: "You report it to IT. 'The AI is playing up again.' Nobody asks questions. The lobster does not turn up either. You have gained nothing except fear.",
+                d: ["The AI is playing up again", "Reported to the canteen that Dr Wichtig's order was a mistake, one lobster, one caviar. Nobody asked. Nobody saw the lobster either. There was very loud music in the kitchen, and somebody was cracking something."] 
             }
         ]
     },
@@ -2196,20 +2423,23 @@ export const sidequests = [
                 loot: "cable",
                 next: "path_desk_unplug", 
                 m: 5, l: 0, a: 10, b: 0, 
-                r: "You throw yourself under the desk. Between dust bunnies and old chewing gum you rip the power cable out. The desk stops abruptly at 1.80m. While you are down there you find a forgotten LAN cable!" 
+                r: "You throw yourself under the desk. Between dust bunnies and old chewing gum you rip the power cable out. The desk stops abruptly at 1.80m. While you are down there you find a forgotten LAN cable!",
+                d: ["At 1.80 metres", "The new sit-stand desk of a colleague who is off sick went up and would not stop. I crawled underneath and pulled the plug. Now it stands at 1.80. There was a LAN cable down there, I kept it, for the fright."] 
             },
             { 
                 t: "Sit on it as a counterweight", 
                 next: "path_desk_sit", 
                 m: 5, l: 5, a: 0, b: 5, 
-                r: "You jump onto the desktop to overload the motor. The desk groans and keeps rising. Now you are sitting almost against the ceiling. You jump off before you are crushed. The desk stays up." 
+                r: "You jump onto the desktop to overload the motor. The desk groans and keeps rising. Now you are sitting almost against the ceiling. You jump off before you are crushed. The desk stays up.",
+                d: ["Almost at the ceiling", "Sat on a desk that was going up by itself, as a weight. It groaned and took me with it. I jumped off just below the ceiling. From up there you could see that there is a whole cheesecake on top of the filing cabinet."] 
             },
             { 
                 t: "Put the Windows 95 manual on it as a weight", 
                 req: "manual", 
                 next: "path_desk_heavy", 
                 m: 2, l: 5, a: -5, b: 0, 
-                r: "You slam the heavy tome onto the 'down' button. The button cracks, the desk stops halfway. Now the book is wedged fast in the control panel, though." 
+                r: "You slam the heavy tome onto the 'down' button. The button cracks, the desk stops halfway. Now the book is wedged fast in the control panel, though.",
+                d: ["Assimilated", "A desk went up, and the stop button was jammed. I slammed the Windows 95 manual on 'down'. It stopped. The book is stuck in the control panel now, you can still read pages 1 to 40."] 
             }
         ]
     },
@@ -2223,18 +2453,21 @@ export const sidequests = [
             { 
                 t: "Stand on the chair and work", 
                 m: 30, l: -10, a: 20, b: 10, 
-                r: "You balance on the swivel chair in order to type. The health and safety officer walks past, goes chalk white and starts scribbling notes. That means a safety training session." 
+                r: "You balance on the swivel chair in order to type. The health and safety officer walks past, goes chalk white and starts scribbling notes. That means a safety training session.",
+                d: ["On the swivel chair", "My laptop is on a desk that has been two metres high because of what happened {since}, and I worked standing on the swivel chair. With every email I turned a little. The health and safety people came past just as I was pointing north."] 
             },
             { 
                 t: "Use the cable as a lasso", 
                 req: "cable", 
                 m: 10, l: 0, a: -5, b: 0, 
-                r: "You throw your new LAN cable like a cowboy to pull the laptop down. It falls softly into the waste basket. Laptop saved, desk still a bunk bed." 
+                r: "You throw your new LAN cable like a cowboy to pull the laptop down. It falls softly into the waste basket. Laptop saved, desk still a bunk bed.",
+                d: ["Lasso", "Got the laptop down off the desk that is far too high, with a LAN cable, at the fourth throw. It fell into the waste paper basket, softly, on banana skins. The E key has been sticking a littl."] 
             },
             { 
                 t: "Note on it saying 'broken' - and off home", 
                 m: 2, l: 10, a: -5, b: 0, 
-                r: "'Force majeure', you murmur, and leave. If you cannot get to the work, you cannot work. Logic." 
+                r: "'Force majeure', you murmur, and leave. If you cannot get to the work, you cannot work. Logic.",
+                d: ["Force majeure", "The desk is at two metres, my laptop is on top, so I could not work. Put a note on it and left. When I turned round you could still see the little light blinking at the edge up there."] 
             }
         ]
     },
@@ -2248,19 +2481,22 @@ export const sidequests = [
             { 
                 t: "Take the ladder away", 
                 m: 5, l: -5, a: 5, b: 0, 
-                r: "You take the ladder away. 'Have fun up there, Kevin.' He is stuck now. Peace in the office at last, and Kevin is going to get hungry." 
+                r: "You take the ladder away. 'Have fun up there, Kevin.' He is stuck now. Peace in the office at last, and Kevin is going to get hungry.",
+                d: ["Have fun up there", "Kevin had set up his computer on the desk under the ceiling and was throwing paper balls. I took the ladder away. After an hour he let down a string with a note on it: 'Chips?'"] 
             },
             { 
                 t: "Call Egon for help", 
                 rep: { "Egon": -5 },
                 m: 20, l: 0, a: 10, b: 0, 
-                r: "Egon arrives with the big pliers. 'Who let the motor burn out? You can smell it a mile off!' He rescues the desk, and you are left looking like an idiot." 
+                r: "Egon arrives with the big pliers. 'Who let the motor burn out? You can smell it a mile off!' He rescues the desk, and you are left looking like an idiot.",
+                d: ["You can smell it a mile off", "Egon got the desk down from the ceiling, the one I had sat on {since}. Who had let the motor burn out, he wanted to know. I frowned along with him. He was looking at the shoe print in the desktop."] 
             },
             { 
                 t: "Order him to come down", 
                 rep: { "Kevin": 5 },
                 m: 10, l: 5, a: -10, b: 5, 
-                r: "'All right, all right, killjoy.' Kevin climbs down. The desk stays up, though. You now have a monument to failure in the office." 
+                r: "'All right, all right, killjoy.' Kevin climbs down. The desk stays up, though. You now have a monument to failure in the office.",
+                d: ["Killjoy", "Called Kevin down off the desk under the ceiling, he had named it 'The Tower'. He did come. The desk stayed up. His headphones are still hanging down like a liana, and sometimes there is quiet music coming out of them."] 
             }
         ]
     },
@@ -2275,18 +2511,21 @@ export const sidequests = [
                 t: "Free the book with the hammer", 
                 req: "hammer", 
                 m: 5, l: 0, a: 10, b: 10, 
-                r: "You knock the panel off. Sparks fly. The desk drops to knee height with a loud CRRRUNCH. The book is free, the desk is scrap." 
+                r: "You knock the panel off. Sparks fly. The desk drops to knee height with a loud CRRRUNCH. The book is free, the desk is scrap.",
+                d: ["CRRRACK", "The manual had fused with the desk, so I took the hammer. Sparks, and the desk dropped to knee height. The book is free. It has a button on page 40 now, and if you press it nothing happens."] 
             },
             { 
                 t: "Attach a sign saying 'artwork'", 
                 m: 2, l: 5, a: -5, b: 5, 
-                r: "You declare it an installation: 'The Pressure of Knowledge'. Chantal posts it on Instagram. The boss is confused, but says nothing." 
+                r: "You declare it an installation: 'The Pressure of Knowledge'. Chantal posts it on Instagram. The boss is confused, but says nothing.",
+                d: ["The Pressure of Knowledge", "There is a manual stuck in the desk, I had slammed it on the button {since}, and now there is a sign next to it: 'The Pressure of Knowledge'. Chantal posted it. Somebody wants to buy it. The colleague whose desk it is knows about neither."] 
             },
             { 
                 t: "Fix the lot with tape", 
                 req: "tape", 
                 m: 10, l: -5, a: 0, b: 0, 
-                r: "You wind tape round it so the damage does not show. 'Repaired'. The desk is now permanently fixed at 1.20m. Ergonomics is overrated anyway." 
+                r: "You wind tape round it so the damage does not show. 'Repaired'. The desk is now permanently fixed at 1.20m. Ergonomics is overrated anyway.",
+                d: ["Fixed at 1.20", "Wrapped the desk with the melted-in manual in tape, repaired. It will stay at 1.20 metres for ever. Too high to sit, too low to stand. I tried it on my knees, that works."] 
             }
         ]
     },
@@ -2301,20 +2540,23 @@ export const sidequests = [
                 loot: "usb_stick",
                 next: "path_shred_loot", 
                 m: 5, l: 5, a: 0, b: 0, 
-                r: "Perhaps the sensor is full? You open the flap underneath. In the paper waste lies a USB stick that somebody has evidently 'shredded' by accident. It still looks intact!" 
+                r: "Perhaps the sensor is full? You open the flap underneath. In the paper waste lies a USB stick that somebody has evidently 'shredded' by accident. It still looks intact!",
+                d: ["In the collection bin", "A till receipt had to go in the shredder, which first wanted to know a category. I looked underneath to see if it was full. There was a USB stick in there, whole. All round it narrow strips, on one it said 'confi' and on one 'dential'."] 
             },
             { 
                 t: "Fill the form in honestly", 
                 next: "path_shred_form", 
                 m: 15, l: -10, a: 10, b: 0, 
-                r: "You tap your way through 20 submenus. 'Is the document radioactive?' - 'No'. 'Does it contain state secrets?' - 'No'. The slot finally opens. You drop the receipt in." 
+                r: "You tap your way through 20 submenus. 'Is the document radioactive?' - 'No'. 'Does it contain state secrets?' - 'No'. The slot finally opens. You drop the receipt in.",
+                d: ["Not radioactive", "Answered twenty questions for the new shredder so that it would take a till receipt. Not radioactive, no state secrets. It was two bread rolls and a toothbrush. At the toothbrush it asked again."] 
             },
             { 
                 t: "Just stuff it all in", 
                 req: "hammer", 
                 next: "path_shred_force", 
                 m: 5, l: 0, a: -10, b: 10, 
-                r: "You take the hammer handle and force the paper past the sensor flap. The machine howls, swallows the paper and makes a retching noise." 
+                r: "You take the hammer handle and force the paper past the sensor flap. The machine howls, swallows the paper and makes a retching noise.",
+                d: ["With the hammer handle", "The shredder did not want my receipt, so I helped with the handle of the hammer. It gagged and swallowed. The noise came twice more afterwards, a few minutes apart, like hiccups."] 
             }
         ]
     },
@@ -2329,17 +2571,20 @@ export const sidequests = [
                 t: "Stick the receipt on a sheet of A4 and shred that", 
                 req: "tape", 
                 m: 10, l: -5, a: 5, b: 0, 
-                r: "You go over in secret and fiddle the receipt out. Then you stick it on an ordinary sheet and put it in the bin. Tracks covered." 
+                r: "You go over in secret and fiddle the receipt out. Then you stick it on an ordinary sheet and put it in the bin. Tracks covered.",
+                d: ["Tracks covered", "The shredder is blocked, by my receipt {since}, and everybody is looking for the idiot. I picked it out and stuck it on a proper sheet of paper. Then in the bin. Half my name is on the strip that is still in there."] 
             },
             { 
                 t: "Eat the receipt", 
                 m: 2, l: 5, a: 0, b: 0, 
-                r: "The ultimate in data destruction. It tastes of thermal paper and bisphenol A. It was quick, though, and nobody can prove a thing." 
+                r: "The ultimate in data destruction. It tastes of thermal paper and bisphenol A. It was quick, though, and nobody can prove a thing.",
+                d: ["Tastes of thermal paper", "Ate the receipt that broke the shredder. It was quick. Holger came in while I was still chewing and asked what there was. 'Two bread rolls', I said."] 
             },
             { 
                 t: "'The machine is to blame!'", 
                 m: 2, l: 0, a: 20, b: 0, 
-                r: "You defend yourself loudly in the corridor. Nobody had accused you, and now you look extremely suspicious." 
+                r: "You defend yourself loudly in the corridor. Nobody had accused you, and now you look extremely suspicious.",
+                d: ["Nobody had accused me", "Called out in the corridor that the machine is to blame and not me. Nobody had asked. After that it was quiet. Somebody put his coffee down, very slowly."] 
             }
         ]
     },
@@ -2353,18 +2598,21 @@ export const sidequests = [
             { 
                 t: "Fetch the vacuum cleaner", 
                 m: 30, l: -10, a: 10, b: 0, 
-                r: "You take pity on Egon and vacuum it all up. While doing so you accidentally suck up the shredder's power cable. *POOF*. Now it is completely broken. Just as well." 
+                r: "You take pity on Egon and vacuum it all up. While doing so you accidentally suck up the shredder's power cable. *POOF*. Now it is completely broken. Just as well.",
+                d: ["With the vacuum cleaner", "The shredder coughed fifty litres of scraps into the room, because I had forced it {since}. I hoovered everything up for Egon. Unfortunately the power cable as well. It went POOF, and then it was all there again, only finer."] 
             },
             { 
                 t: "Run away", 
                 m: 5, l: 5, a: 0, b: 10, 
-                r: "You turn on your heel. 'Not my rubbish.' Egon will never find the culprit... hopefully." 
+                r: "You turn on your heel. 'Not my rubbish.' Egon will never find the culprit... hopefully.",
+                d: ["On my heel", "There were scraps up to the ankles in the copier room, and Egon was standing in front of them. Not my rubbish. I turned round and left. There was a strip stuck to my shoe, it followed me all the way to my office."] 
             },
             { 
                 t: "Call the apprentice", 
                 rep: { "Kevin": -10 },
                 m: 5, l: 5, a: -5, b: 0, 
-                r: "'Kevin! Jigsaw time!' The apprentice arrives and sees the chaos. You hand him the broom without a word. 'Learn something for life.' Managers delegate." 
+                r: "'Kevin! Jigsaw time!' The apprentice arrives and sees the chaos. You hand him the broom without a word. 'Learn something for life.' Managers delegate.",
+                d: ["Jigsaw time", "Gave Kevin the broom, the shredder had been sick all over the copier room, that was because of me. He was to learn something for life. After an hour he had put an invoice together and was very proud."] 
             }
         ]
     },
@@ -2378,7 +2626,8 @@ export const sidequests = [
             { 
                 t: "Format it immediately", 
                 m: 5, l: 0, a: 0, b: 0, 
-                r: "Too hot. You wipe everything. The 64GB stick belongs to you now, virgin and empty. No glory, no evidence." 
+                r: "Too hot. You wipe everything. The 64GB stick belongs to you now, virgin and empty. No glory, no evidence.",
+                d: ["Too hot", "The stick I had found in the shredder {since} had everybody's passwords on it. I formatted it. At once. I did see one of them, though, it was 'SummerBlouse7', and I do not know whose."] 
             },
             { 
                 t: "Give it to Gabi: 'Yours?'", 
@@ -2386,12 +2635,14 @@ export const sidequests = [
                 rem: "usb_stick",
                 rep: { "Gabi": 10 },
                 m: 5, l: 0, a: -5, b: 0, 
-                r: "You bring it round to Gabi. She goes red. 'Oh! Er... thanks. I have been... looking for that.' She gives you a bar of chocolate as hush money." 
+                r: "You bring it round to Gabi. She goes red. 'Oh! Er... thanks. I have been... looking for that.' She gives you a bar of chocolate as hush money.",
+                d: ["I have been looking for that", "Gave Gabi back a stick, it had been in the shredder, with all the passwords in the building. She went red. There was chocolate. She pressed it into my hand and closed the fingers round it, one after the other."] 
             },
             { 
                 t: "Keep the stick", 
                 m: 5, l: 5, a: -10, b: 20, 
-                r: "You have access to everything now. Even the boss's Netflix account. Powerful is how it feels, and criminal. You push the stick deep into your pocket." 
+                r: "You have access to everything now. Even the boss's Netflix account. Powerful is how it feels, and criminal. You push the stick deep into your pocket.",
+                d: ["Deep in my pocket", "I now have everybody's passwords, on a stick that was in the shredder. The boss's Netflix account too. He is watching a series about a vet in the country and has got to season nine."] 
             }
         ]
     },
@@ -2407,13 +2658,15 @@ export const sidequests = [
                 t: "Accept the cake and say nothing", 
                 rep: { "Frau Elster": 10 },
                 m: 5, l: 5, a: -10, b: 0, 
-                r: "You eat the cake. It tastes of marzipan and bribery. Having a powerful ally in the office is worth its weight in gold." 
+                r: "You eat the cake. It tastes of marzipan and bribery. Having a powerful ally in the office is worth its weight in gold.",
+                d: ["Rüdiger is purring again", "Ms Elster put a slice of cake in front of me, with a look to the left and one to the right, for my work on Rüdiger's feeder {since}. Marzipan. I ate and said nothing. She waited for the fork and took it away with her."] 
             },
             { 
                 t: "'I only do it for Rüdiger.'", 
                 rep: { "Frau Elster": 5 },
                 m: 2, l: 0, a: 5, b: 0, 
-                r: "She raises an eyebrow. 'Do not be impertinent, Miller.' She leaves, and you can tell that she respects you now." 
+                r: "She raises an eyebrow. 'Do not be impertinent, Miller.' She leaves, and you can tell that she respects you now.",
+                d: ["Only for Rüdiger", "There was cake from Ms Elster, because her cat is eating again. I only do it for Rüdiger, I said. She raised an eyebrow. I was not to be impertinent. At the door she smoothed her skirt and nodded."] 
             }
         ]
     },
@@ -2429,13 +2682,15 @@ export const sidequests = [
                 t: "Bring the boss in", 
                 rep: { "Frau Elster": -10, "Dr. Wichtig": -5 },
                 m: 10, l: 0, a: 10, b: 15, 
-                r: "The boss is irritated. 'Sort out your own petty wars, Miller!' Ms Elster glares at you on her way out. The war goes on." 
+                r: "The boss is irritated. 'Sort out your own petty wars, Miller!' Ms Elster glares at you on her way out. The war goes on.",
+                d: ["Your own petty wars", "My travel expenses are red from top to bottom, because I had not helped Ms Elster with her cat {since}. I went to the boss. He wants to hear nothing about petty wars. She was sitting in the anteroom sharpening a pencil, she looked at me and went on cranking."] 
             },
             { 
                 t: "Grit your teeth and fill it in again", 
                 rep: { "Frau Elster": 5 },
                 m: 30, l: -15, a: 20, b: 0, 
-                r: "You spend half an hour copying receipts again and typing forms. Your aggression rises beyond measure. Cat owners are not to be annoyed." 
+                r: "You spend half an hour copying receipts again and typing forms. Your aggression rises beyond measure. Cat owners are not to be annoyed.",
+                d: ["Fifty cents too much", "Spent half an hour copying receipts again. Ms Elster has cut every cent, she holds the business with Rüdiger's feeder against me. One parking ticket had no time on it. On the back she had worked out how long I had parked, to the minute."] 
             }
         ]
     },
@@ -2450,13 +2705,15 @@ export const sidequests = [
             { 
                 t: "'That will have been a software bug.'", 
                 m: 5, l: 0, a: 5, b: 0, 
-                r: "'This cheap Chinese technology!', she sobs. You nod eagerly and make yourself scarce. You are an ice-cold monster." 
+                r: "'This cheap Chinese technology!', she sobs. You nod eagerly and make yourself scarce. You are an ice-cold monster.",
+                d: ["This cheap Chinese technology", "Rüdiger has overeaten, because I had fiddled with his feeder {since}. Ms Elster was crying in the corridor. Probably a software bug, I said. She used my sleeve as a handkerchief, and I let her have it."] 
             },
             { 
                 t: "Guilty conscience: donate the vet's fees anonymously", 
                 rep: { "Frau Elster": 5 },
                 m: 5, l: 0, a: 15, b: 0, 
-                r: "You quietly leave €50 in an envelope on her desk. It eases your guilt a little, and your blood pressure rises with the stress. Poor Rüdiger." 
+                r: "You quietly leave €50 in an envelope on her desk. It eases your guilt a little, and your blood pressure rises with the stress. Poor Rüdiger.",
+                d: ["Fifty euros, no sender", "Ms Elster's cat is lying on his back, he was given too much, and that was me. Fifty euros in an envelope, on her desk. No name. She held it up to the light and ironed the notes, you could smell it from here."] 
             }
         ]
     },
@@ -2473,14 +2730,16 @@ export const sidequests = [
                 next: "path_shredder_ignore",
                 rep: { "Frau Elster": -15 },
                 m: 2, l: 5, a: -10, b: 0, 
-                r: "Click. Noise cancelling on. You look down at her with pity, give her a silent nod and go to your office. Not your mistake, not your problem." 
+                r: "Click. Noise cancelling on. You look down at her with pity, give her a silent nod and go to your office. Not your mistake, not your problem.",
+                d: ["A silent nod", "Ms Elster was kneeling in front of the shredder, the leasing contract was in it, the original. I put the headphones on. Through the glass I saw her hold two strips together. They did not match, and she picked up others."] 
             },
             { 
                 t: "Sit down on the floor and do the jigsaw", 
                 next: "path_shredder_puzzle",
                 rep: { "Frau Elster": 15 },
                 m: 90, l: -20, a: 20, b: 0, 
-                r: "You sort paper shreds for 90 endless minutes. The contract is stuck back together by the time you finish. Ms Elster takes it and runs." 
+                r: "You sort paper shreds for 90 endless minutes. The contract is stuck back together by the time you finish. Ms Elster takes it and runs.",
+                d: ["Ninety minutes of confetti", "Sat on the floor with Ms Elster and put a shredded contract back together, an hour and a half. She began with the corners. At the end one strip was missing, it was stuck to my knee, it was the signature."] 
             },
             { 
                 t: "Laminate it roughly with duct tape", 
@@ -2488,7 +2747,8 @@ export const sidequests = [
                 next: "path_shredder_tape",
                 rep: { "Frau Elster": 10 },
                 m: 15, l: 0, a: 0, b: 0, 
-                r: "You slap thick duct tape over the whole thing without mercy and run the monstrosity through the copier. It looks dreadful and it is still legally valid. Ms Elster thanks you hurriedly. You go back to work." 
+                r: "You slap thick duct tape over the whole thing without mercy and run the monstrosity through the copier. It looks dreadful and it is still legally valid. Ms Elster thanks you hurriedly. You go back to work.",
+                d: ["Still legally valid", "Stuck the shredded leasing contract together with duct tape and ran it through the copier. Ms Elster thanked me, with her hands over her mouth. On the copy you can see the tape. You can also see my thumb, three times."] 
             }
         ]
     },
@@ -2504,19 +2764,22 @@ export const sidequests = [
                 t: "'Do you do coffee with that as well?'", 
                 rep: { "Frau Elster": -5 },
                 m: 2, l: 5, a: 5, b: 0, 
-                r: "Her smile freezes. 'You give them an inch...', she mutters, and takes the expenses slip back. She does leave the chocolates, at least." 
+                r: "Her smile freezes. 'You give them an inch...', she mutters, and takes the expenses slip back. She does leave the chocolates, at least.",
+                d: ["Coffee with that as well?", "Ms Elster came with chocolates and a blank expenses slip, because we had stuck her contract together {since}. Is there coffee as well, I asked. At that she put the slip away again. She left the chocolates, but took one out first."] 
             },
             { 
                 t: "Decline nobly: 'It was an honour.'", 
                 rep: { "Frau Elster": 15 },
                 m: 5, l: 0, a: -10, b: -15, 
-                r: "Ms Elster is close to tears. 'You are a true gentleman!' She takes the chocolates away again, and from today you are her absolute favourite colleague. That is worth more than confectionery." 
+                r: "Ms Elster is close to tears. 'You are a true gentleman!' She takes the chocolates away again, and from today you are her absolute favourite colleague. That is worth more than confectionery.",
+                d: ["It was an honour", "Accepted no chocolates from Ms Elster, for the contract out of the shredder. An honour, I said. Her eyes went moist. She took the box away with her, and until she reached the door I hoped she would change her mind."] 
             },
             { 
                 t: "Accept the mercy", 
                 loot: "chocolate",
                 m: 5, l: 0, a: -20, b: -10, 
-                r: "The effort has paid off twice over: Ms Elster now sings your praises to everybody, and the chocolate is not bad either." 
+                r: "The effort has paid off twice over: Ms Elster now sings your praises to everybody, and the chocolate is not bad either.",
+                d: ["A golden box", "Was given chocolates and a signed slip by Ms Elster, with no amount on it, for ninety minutes of scraps. She is telling everybody. By now we rescued the contract in a single night, by candlelight."] 
             }
         ]
     },
@@ -2532,19 +2795,22 @@ export const sidequests = [
                 t: "Blame the bank", 
                 rep: { "Frau Elster": 5 },
                 m: 10, l: 0, a: 10, b: 10, 
-                r: "'Their scanners are simply out of date, sir!' He sighs. 'Bureaucrats.' Ms Elster breathes out. You have talked the pair of you elegantly out of trouble." 
+                r: "'Their scanners are simply out of date, sir!' He sighs. 'Bureaucrats.' Ms Elster breathes out. You have talked the pair of you elegantly out of trouble.",
+                d: ["Their scanners", "The bank has rejected our taped contract, it looks like a ransom note, they say. Their scanners are out of date, I explained to the boss. 'Bureaucrats.' Under the table Ms Elster felt for my hand and got hold of his first."] 
             },
             { 
                 t: "Grass on Ms Elster", 
                 rep: { "Frau Elster": -15, "Dr. Wichtig": 5 },
                 m: 5, l: 0, a: 0, b: 0, 
-                r: "'She shredded it, sir.' Ms Elster bursts into tears. You are the absolute traitor. Her revenge will be cruel." 
+                r: "'She shredded it, sir.' Ms Elster bursts into tears. You are the absolute traitor. Her revenge will be cruel.",
+                d: ["It was her", "Told the boss who had shredded the contract I taped together {since}. Ms Elster burst into tears. She cries very upright. On her way out she said my name, nothing else, only the name."] 
             },
             { 
                 t: "'We will simply forge the signature again!'", 
                 rep: { "Dr. Wichtig": -10 },
                 m: 10, l: 0, a: 10, b: 30, 
-                r: "'Forgery of documents?! Have you lost your mind?!' The boss throws you out. That was one step too far." 
+                r: "'Forgery of documents?! Have you lost your mind?!' The boss throws you out. That was one step too far.",
+                d: ["Forgery?!", "Suggested that we simply forge the signature again, the bank does not like our tape. The boss threw me out. Ms Elster had to stay in there. Through the door I heard her ask which pen I would do it with."] 
             }
         ]
     },
@@ -2559,19 +2825,22 @@ export const sidequests = [
             { 
                 t: "'I only need a pen.'", 
                 m: 15, l: -5, a: 15, b: 0, 
-                r: "'Closed!', she bellows from inside. You have to argue for 15 minutes before she pushes a pen under the door. Your arrogance earlier has now cost you time." 
+                r: "'Closed!', she bellows from inside. You have to argue for 15 minutes before she pushes a pen under the door. Your arrogance earlier has now cost you time.",
+                d: ["A pen under the door", "Ms Elster shut the store room door in my face, because I had not helped her at the shredder {since}. Negotiated through the door for a quarter of an hour. Then a biro came out from under it. It was empty."] 
             },
             { 
                 t: "Break in with the screwdriver", 
                 req: "screw",
                 m: 5, l: 0, a: 20, b: 10, 
-                r: "You simply unscrew the door lock. Ms Elster screeches: 'VANDALISM!' You help yourself to a pen and go. The war escalates further." 
+                r: "You simply unscrew the door lock. Ms Elster screeches: 'VANDALISM!' You help yourself to a pen and go. The war escalates further.",
+                d: ["VANDALISM", "I needed a notepad, and Ms Elster had locked herself in the store room. I unscrewed the lock. Four screws. She counted along with each one, through the door, and after the fourth she screamed."] 
             },
             { 
                 t: "Send Kevin the apprentice", 
                 rep: { "Kevin": -5 },
                 m: 10, l: 10, a: 0, b: 0, 
-                r: "You send Kevin. Ms Elster lets him in, but instead of pens he comes back with coloured highlighters. Better than nothing." 
+                r: "You send Kevin. Ms Elster lets him in, but instead of pens he comes back with coloured highlighters. Better than nothing.",
+                d: ["Four highlighters", "Sent Kevin to Ms Elster in the store room, she is angry with me, because all I had done at the shredder {since} was nod. I needed pens. He came back with highlighters. I am writing this in pink."] 
             }
         ]
     },
@@ -2585,20 +2854,23 @@ export const sidequests = [
                 t: "Tread as though on eggshells", 
                 next: "path_drive_careful", 
                 m: 30, l: -10, a: 20, b: 0, 
-                r: "It takes you an age. Every step is a mental feat. Your pulse races, and the drive arrives at the top intact. You are utterly exhausted." 
+                r: "It takes you an age. Every step is a mental feat. Your pulse races, and the drive arrives at the top intact. You are utterly exhausted.",
+                d: ["As though on eggshells", "Carried a hard drive with all the blueprints up to the fourth floor, unpacked, and the stairs had just been mopped. Step by step. Two people overtook me, one of them on crutches."] 
             },
             { 
                 t: "No time! Run!", 
                 next: "path_drive_run",
                 m: 5, l: 5, a: 30, b: 10, 
-                r: "You set off at a sprint. You just about catch yourself on the stairs and wrench your back badly. The drive is intact, and today you walk like the Hunchback of Notre-Dame." 
+                r: "You set off at a sprint. You just about catch yourself on the stairs and wrench your back badly. The drive is intact, and today you walk like the Hunchback of Notre-Dame.",
+                d: ["The Hunchback", "The lift is broken, and I ran up the wet stairs with the hard drive. It is intact. My back is not. What I mostly see now is shoes, Egon has new ones."] 
             },
             { 
                 t: "Use the bubble wrap as an airbag", 
                 rem: "bubble_wrap", 
                 next: "path_drive_wrap", 
                 m: 10, l: 0, a: -10, b: -5, 
-                r: "You wrap the hard drive thickly in your beloved bubble wrap. You do slip on the stairs, and the wrap cushions the fall perfectly. Data saved, wrap gone." 
+                r: "You wrap the hard drive thickly in your beloved bubble wrap. You do slip on the stairs, and the wrap cushions the fall perfectly. Data saved, wrap gone.",
+                d: ["Landed on the wrap", "Wound the drive with the blueprints in my bubble wrap and then slipped on the wet stairs. It popped, a great many times, all the way to the bottom. The data is doing well."] 
             }
         ]
     },
@@ -2613,12 +2885,14 @@ export const sidequests = [
                 t: "Snatch the wrap back: 'That was not a gift!'", 
                 loot: "bubble_wrap",
                 m: 2, l: 0, a: 5, b: 0, 
-                r: "You take the plastic back out of her hands, stone cold. 'That is IT property!' Her look could cut glass, and you have your treasure back." 
+                r: "You take the plastic back out of her hands, stone cold. 'That is IT property!' Her look could cut glass, and you have your treasure back.",
+                d: ["Property of IT", "The colleague on the fourth floor was already popping away at the wrap that had the hard drive in it {since}. I took it out of her hands. There were three bubbles left, I counted them in the stairwell."] 
             },
             { 
                 t: "Let her have the pleasure", 
                 m: 2, l: 0, a: -5, b: 0, 
-                r: "A good deed done. The popping echoes quietly down the corridor." 
+                r: "A good deed done. The popping echoes quietly down the corridor.",
+                d: ["As far as the corridor", "On the fourth floor there is now a colleague with my bubble wrap, squeezing it row by row. It is so relaxing, she says. I let her keep it and stood outside the door for a while, until the end of the row."] 
             }
         ]
     },
@@ -2633,12 +2907,14 @@ export const sidequests = [
                 t: "Blame the lift", 
                 rep: { "Egon": -5 },
                 m: 5, l: 0, a: 0, b: 0, 
-                r: "'Take it up with Facilities Management!' You pass the buck along. Egon will wonder why he is suddenly getting angry emails." 
+                r: "'Take it up with Facilities Management!' You pass the buck along. Egon will wonder why he is suddenly getting angry emails.",
+                d: ["It was the lift", "The project manager missed the deadline, because I had been so slow with the hard drive {since}. Had I rolled it up. Facilities Management, I said, the lift. He wrote to Egon, with four exclamation marks, and Egon showed them to me, a finger on each."] 
             },
             { 
                 t: "'Safety comes first!'", 
                 m: 10, l: 0, a: 10, b: 5, 
-                r: "You explain the physical consequences of a head crash to him. He does not understand a word, and he is too tired to argue further." 
+                r: "You explain the physical consequences of a head crash to him. He does not understand a word, and he is too tired to argue further.",
+                d: ["A lecture on read heads", "Explained to a furious project manager what happens inside a hard drive if you run, I had carried his too slowly. He nodded. Then his head sank against the doorframe, and he stayed like that."] 
             }
         ]
     },
@@ -2652,13 +2928,15 @@ export const sidequests = [
             { 
                 t: "'I am looking for a contact lens!'", 
                 m: 5, l: 5, a: 15, b: 0, 
-                r: "You creep back to your office bent double. Chantal shrugs. You spend what is left of the day working lying down under your desk." 
+                r: "You creep back to your office bent double. Chantal shrugs. You spend what is left of the day working lying down under your desk.",
+                d: ["A contact lens", "My back locked at the copier, at a right angle, that comes of running with the drive {since}. Was I doing yoga, Chantal asked. Looking for a contact lens. I do not wear any. The rest I did under my desk, lying down."] 
             },
             { 
                 t: "Ask for help", 
                 rep: { "Chantal": 5 },
                 m: 15, l: 0, a: 10, b: 0, 
-                r: "Chantal fetches a hot water bottle and props you up as far as your chair. 'You poor thing.' Embarrassing, and you can sit more or less upright again." 
+                r: "Chantal fetches a hot water bottle and props you up as far as your chair. 'You poor thing.' Embarrassing, and you can sit more or less upright again.",
+                d: ["A hot-water bottle", "I was stuck at the copier, bent double, and asked Chantal for help. She brought a hot-water bottle. 'You poor thing.' The bottle has a cover, it is a sheep, and I still have it."] 
             }
         ]
     },
@@ -2672,7 +2950,8 @@ export const sidequests = [
                 t: "Hide behind the coffee machine", 
                 next: "path_investor_hide", 
                 m: 10, l: 5, a: 0, b: 15, 
-                r: "Investors are a matter for the boss. You hide until the shouting in the corridor dies down and the man storms off." 
+                r: "Investors are a matter for the boss. You hide until the shouting in the corridor dies down and the man storms off.",
+                d: ["Behind the machine", "An investor was yelling in the corridor for the internet, he looked at me, so I got behind the coffee machine. It is warm there. A spoon was lying next to me, and I could see myself in it, upside down."] 
             },
             { 
                 t: "Give him the guest Wi-Fi note", 
@@ -2680,13 +2959,15 @@ export const sidequests = [
                 next: "path_investor_note", 
                 rep: { "Dr. Wichtig": 15 },
                 m: 2, l: 5, a: -10, b: -20, 
-                r: "Without a word you press the crumpled yellow note into his hand. He logs in, takes a deep breath and nods at you gratefully. Company saved." 
+                r: "Without a word you press the crumpled yellow note into his hand. He logs in, takes a deep breath and nods at you gratefully. Company saved.",
+                d: ["The yellow note", "An investor in a tailored suit was going to pull his millions out, because the Wi-Fi was down. I gave him my note with the guest password, crumpled. He took a deep breath and then smoothed the paper flat."] 
             },
             { 
                 t: "Restart the VIP router by hand", 
                 next: "path_investor_reboot", 
                 m: 15, l: -10, a: 20, b: 5, 
-                r: "You sprint to the distribution cabinet and reboot the router. By the time you get back, the investor has torn a strip off the boss. There will be trouble." 
+                r: "You sprint to the distribution cabinet and reboot the router. By the time you get back, the investor has torn a strip off the boss. There will be trouble.",
+                d: ["By the time I was back", "The VIP Wi-Fi was gone, the investor was bellowing, and I ran to the distribution cabinet and rebooted. When I came back the boss was standing there. The investor had made do with him."] 
             }
         ]
     },
@@ -2700,7 +2981,8 @@ export const sidequests = [
             { 
                 t: "Look at your hand", 
                 m: 5, l: 10, a: -25, b: -10, 
-                r: "It is a €50 note! Just like that. A tip in IT? A historic moment. Your mood is at its absolute peak." 
+                r: "It is a €50 note! Just like that. A tip in IT? A historic moment. Your mood is at its absolute peak.",
+                d: ["Fifty euros", "The investor I had given the Wi-Fi note to {since} pressed something into my hand. A fifty. A tip, in IT. I showed it to Kevin, and we both held it up to the light."] 
             }
         ]
     },
@@ -2715,13 +2997,15 @@ export const sidequests = [
             { 
                 t: "'Automatic firmware update.'", 
                 m: 5, l: 0, a: 0, b: 10, 
-                r: "You push it onto the manufacturer. The boss curses Cisco. He leaves you in peace, and his faith in the technology drops." 
+                r: "You push it onto the manufacturer. The boss curses Cisco. He leaves you in peace, and his faith in the technology drops.",
+                d: ["The manufacturer", "My reboot {since} cut off an order the investor had running in Singapore. An automatic update, I told the boss. He cursed Cisco. He pronounces it Chisko, that makes it louder."] 
             },
             { 
                 t: "'He shouted at me!'", 
                 rep: { "Dr. Wichtig": -10 },
                 m: 10, l: 0, a: 10, b: 20, 
-                r: "'He is an investor! He is ALLOWED to shout!' The boss is beside himself. You will not be touching the VIP Wi-Fi again in a hurry." 
+                r: "'He is an investor! He is ALLOWED to shout!' The boss is beside himself. You will not be touching the VIP Wi-Fi again in a hurry.",
+                d: ["He is ALLOWED to shout", "The boss wanted to know why I had restarted the VIP router. The man had shouted at me. He is an investor, he is allowed to! The boss was shouting himself while he said it, and I asked if he had invested as well."] 
             }
         ]
     },
@@ -2735,12 +3019,14 @@ export const sidequests = [
             { 
                 t: "Pretend to be cleaning", 
                 m: 10, l: -5, a: 15, b: 5, 
-                r: "'Yes, very dirty down here!' You rub at the floor with your sleeve. The investor shakes his head. 'A madhouse.' He leaves the building." 
+                r: "'Yes, very dirty down here!' You rub at the floor with your sleeve. The investor shakes his head. 'A madhouse.' He leaves the building.",
+                d: ["Very dirty down here", "I was still sitting behind the coffee machine when the investor's head appeared above me. I wiped the floor with my sleeve. 'A madhouse.' The floor really was dirty, so I did a bit more of it afterwards."] 
             },
             { 
                 t: "Brazen it out: 'I am meditating.'", 
                 m: 5, l: 0, a: 10, b: 0, 
-                r: "'Innovative corporate culture', mutters the investor, and leaves visibly confused. Embarrassing, and he has forgotten about the Wi-Fi." 
+                r: "'Innovative corporate culture', mutters the investor, and leaves visibly confused. Embarrassing, and he has forgotten about the Wi-Fi.",
+                d: ["I am meditating", "The investor I had hidden from looked down at me over the counter. I said I was meditating. Innovative corporate culture, he murmured. At the door he turned round once more and put his palms together."] 
             }
         ]
     },
@@ -2755,19 +3041,22 @@ export const sidequests = [
                 rem: "energy", 
                 next: "path_guard_energy", 
                 m: 5, l: 5, a: -5, b: 0, 
-                r: "HISS. You open the can right by his ear. He starts awake, grabs the can by reflex, downs it and opens the door for the courier, wide awake. Perfect." 
+                r: "HISS. You open the can right by his ear. He starts awake, grabs the can by reflex, downs it and opens the door for the courier, wide awake. Perfect.",
+                d: ["HISS", "The guard at the back entrance was asleep on his crossword, a courier was knocking outside. I opened my energy drink next to his ear. He emptied it while he was waking up. His forehead still said 'River in Siberia', in mirror writing."] 
             },
             { 
                 t: "Open the door yourself and take the parcel", 
                 next: "path_guard_package", 
                 m: 15, l: -5, a: 5, b: 10, 
-                r: "You open the door yourself and sign the form as 'Mickey Mouse'. You carry the heavy thing in yourself. The guard sleeps peacefully on." 
+                r: "You open the door yourself and sign the form as 'Mickey Mouse'. You carry the heavy thing in yourself. The guard sleeps peacefully on.",
+                d: ["Mickey Mouse", "There was an express courier at the door, and the guard was asleep, so I took the parcel. I signed as 'Mickey Mouse'. The courier saw the ears I had drawn on it and said that was fine."] 
             },
             { 
                 t: "Shout at him: 'ALARM!'", 
                 next: "path_guard_scream", 
                 m: 5, l: 0, a: 15, b: -5, 
-                r: "He falls off his chair with the shock and knocks his coffee over. He hates you now, and he does open the door, swearing." 
+                r: "He falls off his chair with the shock and knocks his coffee over. He hates you now, and he does open the door, swearing.",
+                d: ["ALARM", "Woke the sleeping guard with 'ALARM!', a courier was waiting outside with a spare part. He fell off his chair. So did his coffee. He opened the door without looking at me and hung the crossword on the radiator."] 
             }
         ]
     },
@@ -2781,12 +3070,14 @@ export const sidequests = [
             { 
                 t: "Nod in agreement: 'Safety comes first.'", 
                 m: 5, l: 5, a: -5, b: 0, 
-                r: "The corridor is extremely secure today. Well guarded is the word, even if the interns are crying." 
+                r: "The corridor is extremely secure today. Well guarded is the word, even if the interns are crying.",
+                d: ["Safety comes first", "The guard is walking round the building with staring eyes, because I had given him that energy drink {since}. He has put two interns up against the wall. I nodded to him. He patted me down all the same, very fast."] 
             },
             { 
                 t: "Advise him to calm down", 
                 m: 5, l: 0, a: 10, b: 0, 
-                r: "'I AM CALM!' he bellows back. All right, understood. Better to avoid eye contact from here on." 
+                r: "'I AM CALM!' he bellows back. All right, understood. Better to avoid eye contact from here on.",
+                d: ["I AM CALM", "Advised the guard to take it more slowly, he has had my energy drink and is checking passes at a run. 'I AM CALM!' One intern was so frightened that he showed his library card as well."] 
             }
         ]
     },
@@ -2801,12 +3092,14 @@ export const sidequests = [
                 t: "Own up: 'I only wanted to help!'", 
                 rep: { "Dr. Wichtig": 5 },
                 m: 20, l: -5, a: 5, b: 10, 
-                r: "You clear the misunderstanding up. HR grumbles about the false signature, and the boss is glad the expensive devices are here." 
+                r: "You clear the misunderstanding up. HR grumbles about the false signature, and the boss is glad the expensive devices are here.",
+                d: ["They were phones", "HR are looking for 'Mickey Mouse', the parcel {since} was the new company phones. I came forward. They wanted a specimen signature. The boss was pleased about the phones and asked if the mouse can draw as well."] 
             },
             { 
                 t: "Blame the security man", 
                 m: 10, l: 0, a: 10, b: -10, 
-                r: "You report anonymously that the guard was asleep on duty. He gets sacked, you do not get to keep the phones, and you are safe. Dreadful karma." 
+                r: "You report anonymously that the guard was asleep on duty. He gets sacked, you do not get to keep the phones, and you are safe. Dreadful karma.",
+                d: ["The man with the crossword", "Reported anonymously that the guard had been asleep, otherwise they would have found me by the signature. He has been sacked. He crossed the yard with a carrier bag. His crossword is still at the back entrance, there are three words to go."] 
             }
         ]
     },
@@ -2820,12 +3113,14 @@ export const sidequests = [
             { 
                 t: "Play along nicely and de-escalate", 
                 m: 15, l: 0, a: 10, b: 0, 
-                r: "You take a deep breath and unpack everything. He takes his time about it. You end up massively late for a server restart." 
+                r: "You take a deep breath and unpack everything. He takes his time about it. You end up massively late for a server restart.",
+                d: ["He takes his time", "The guard I had shouted off his chair {since} wanted my pass, my bag and the number of the laptop. I unpacked everything. He opened up the cheese sandwich too. The server had to restart without me."] 
             },
             { 
                 t: "'I HAVE WORKED HERE FOR 5 YEARS!'", 
                 m: 10, l: 0, a: 20, b: 5, 
-                r: "'Rules are rules', he grins. He leaves you waiting in the cold for 10 minutes before he opens the barrier. The man has a memory and a plan." 
+                r: "'Rules are rules', he grins. He leaves you waiting in the cold for 10 minutes before he opens the barrier. The man has a memory and a plan.",
+                d: ["Rules are rules", "Ten minutes in the cold at the barrier, the guard I had woken {since} wanted to see my pass. I have worked here for five years! He looked at the photo, then at me, then at the photo, and then he unwrapped his sandwich."] 
             }
         ]
     },
@@ -2840,13 +3135,15 @@ export const sidequests = [
                 t: "Step in sensibly", 
                 next: "path_hallway_peace", 
                 m: 10, l: 0, a: 25, b: 5, 
-                r: "You try to mediate. Both turn to you in unison and bellow: 'YOU KEEP OUT OF IT, IT!' You retreat to your office almost traumatised." 
+                r: "You try to mediate. Both turn to you in unison and bellow: 'YOU KEEP OUT OF IT, IT!' You retreat to your office almost traumatised.",
+                d: ["YOU KEEP OUT OF IT", "Markus and Björn were bellowing at each other in the corridor, over a room. I stepped in, sensibly. 'YOU KEEP OUT OF IT, IT!' Both of them, at the same moment. It was the first time they had agreed on anything."] 
             },
             { 
                 t: "Take the long way round via the stairwell", 
                 next: "path_hallway_detour", 
                 m: 15, l: 10, a: 0, b: 0, 
-                r: "You have absolutely no appetite for this sort of drama. You take the long route through the basement. It takes longer and it spares your nerves." 
+                r: "You have absolutely no appetite for this sort of drama. You take the long route through the basement. It takes longer and it spares your nerves.",
+                d: ["The long way round", "Markus and Björn were standing forehead to forehead in the corridor, shouting about the meeting room. I took the basement stairs. You could hear them all the way down, from there it sounded like two radiators."] 
             },
             { 
                 t: "Deploy the stress ball", 
@@ -2854,7 +3151,8 @@ export const sidequests = [
                 next: "path_hallway_ball", 
                 rep: { "Markus": 5 },
                 m: 5, l: 5, a: -20, b: -5, 
-                r: "You step between them without a word. First you press the ball into Markus's hand – he squeezes it by reflex. Then you hand it to Björn. *Squeak*. You take the ball back without a word and walk on. Both department heads stare after you in complete confusion. Situation defused." 
+                r: "You step between them without a word. First you press the ball into Markus's hand – he squeezes it by reflex. Then you hand it to Björn. *Squeak*. You take the ball back without a word and walk on. Both department heads stare after you in complete confusion. Situation defused.",
+                d: ["Squeezed twice", "Markus and Björn were yelling at each other, and I gave Markus my stress ball. He squeezed. Then Björn, so did he. I put it back in my pocket. It was very warm, and nobody said a word."] 
             }
         ]
     },
@@ -2869,7 +3167,8 @@ export const sidequests = [
             { 
                 t: "Nod mystically", rep: { "Markus": 5 }, 
                 m: 2, l: 5, a: -10, b: -5, 
-                r: "You give the pair of them a knowing nod, say nothing and walk on. The office grapevine has made you a legend." 
+                r: "You give the pair of them a knowing nod, say nothing and walk on. The office grapevine has made you a legend.",
+                d: ["An aura", "Markus and Björn were having coffee together and whispering about me, because of the red ball {since}. The man has an aura. I nodded as I went by. Then I went into the broom cupboard, because I could hardly turn round."] 
             }
         ]
     },
@@ -2885,12 +3184,14 @@ export const sidequests = [
                 t: "Throw them both off the VPN in revenge", 
                 rep: { "Markus": -10 },
                 m: 10, l: -5, a: -10, b: 10, 
-                r: "You kill their VPN certificates. Let them carry on sniping offline. Your aggression drops briefly, and there will be nasty emails before long." 
+                r: "You kill their VPN certificates. Let them carry on sniping offline. Your aggression drops briefly, and there will be nasty emails before long.",
+                d: ["Sniping offline", "Markus and Björn are friends now, against me, because I had tried to mediate {since}. I took their VPN away. Both of them. After that they stood outside my door and could not agree on who should knock."] 
             },
             { 
                 t: "Sigh and ignore it", 
                 m: 5, l: 0, a: 10, b: 0, 
-                r: "You have no strength for turf wars. You let them talk and simply carry on working." 
+                r: "You have no strength for turf wars. You let them talk and simply carry on working.",
+                d: ["Not a priority", "Two men who had been shouting at each other now laugh about IT together, I suppose that is my doing. I went on working. Björn pushed a chair over for Markus. They are wearing the same socks, too, I had not seen that before."] 
             }
         ]
     },
@@ -2905,13 +3206,15 @@ export const sidequests = [
                 t: "Take the cable ties", 
                 loot: "zip_ties", 
                 m: 5, l: 0, a: -5, b: 0, 
-                r: "Half a packet of black cable ties. Always useful." 
+                r: "Half a packet of black cable ties. Always useful.",
+                d: ["Half a packet", "There was an old box of tools in the boiler room, and I only came past it because I had gone round the row in the corridor {since}. Black cable ties, never used. I put one round the packet straight away."] 
             },
             { 
                 t: "Pocket the screwdriver", 
                 loot: "screw", 
                 m: 5, l: 0, a: -5, b: 0, 
-                r: "A first-class crosshead. The universe rewards the path of least resistance." 
+                r: "A first-class crosshead. The universe rewards the path of least resistance.",
+                d: ["Crosshead", "On my detour through the basement I found a screwdriver, unused, in a box under the dust. There is a name scratched into the handle, Werner. I called into the back to ask if there was a Werner and waited for a bit."] 
             }
         ]
     },
@@ -2925,20 +3228,23 @@ export const sidequests = [
                 t: "Bravely open the hatch and reach in", 
                 next: "path_printer_fix", 
                 m: 15, l: -5, a: 10, b: 0, 
-                r: "You pull at torn shreds of paper deep inside. Your hands are covered in toner, and the machine prints again." 
+                r: "You pull at torn shreds of paper deep inside. Your hands are covered in toner, and the machine prints again.",
+                d: ["Up to the elbow", "The department printer had a jam, and everybody stood round it as they would round an accident. I reached in. Deep inside there was a scrap, I pulled at it, and out came an Easter bunny, in parts, from 2014."] 
             },
             { 
                 t: "Threaten it with the manual", 
                 req: "manual", 
                 next: "path_printer_manual", 
                 m: 5, l: 0, a: -5, b: 0, 
-                r: "You open the thick book and read aloud: 'Repairs by certified specialist personnel only!' The crowd falls back in awe." 
+                r: "You open the thick book and read aloud: 'Repairs by certified specialist personnel only!' The crowd falls back in awe.",
+                d: ["Read aloud", "Opened the manual in front of the printer and read: by certified specialist personnel only. They fell back. One of them took his cap off. I closed the book slowly and left, the jam is still in there."] 
             },
             { 
                 t: "'That is a hardware failure!'", 
                 next: "path_printer_lie", 
                 m: 2, l: 5, a: 0, b: 5, 
-                r: "You hang up an 'OUT OF ORDER' sign like a professional. Problem delegated. Nobody is printing anything else today." 
+                r: "You hang up an 'OUT OF ORDER' sign like a professional. Problem delegated. Nobody is printing anything else today.",
+                d: ["A sign", "Paper jam in tray 3, and a crowd in front of it. I wrote 'OUT OF ORDER' on a sheet and pressed it on with both hands. After that the corridor was empty. The printer was still beeping a little when I left."] 
             }
         ]
     },
@@ -2954,12 +3260,14 @@ export const sidequests = [
                 t: "Shake his dirty hand, stone cold", 
                 rep: { "Dr. Wichtig": -10 },
                 m: 5, l: 0, a: 10, b: 15, 
-                r: "You shake his hand. He stares in horror at his ruined fingers. You have just buried a promotion." 
+                r: "You shake his hand. He stares in horror at his ruined fingers. You have just buried a promotion.",
+                d: ["Congratulations", "My hands were black with toner, because I had been inside the printer {since}, and the CEO wanted to congratulate me. I shook his hand. He looked at his own then, on both sides. After me he congratulated eleven more people."] 
             },
             { 
                 t: "Decline in embarrassment", 
                 m: 5, l: 0, a: 5, b: 0, 
-                r: "You raise your hands defensively. He nods understandingly. 'Ah, IT at the front line. Carry on!'" 
+                r: "You raise your hands defensively. He nods understandingly. 'Ah, IT at the front line. Carry on!'",
+                d: ["At the front line", "The CEO came towards me with his hand out, for my work anniversary, and mine were covered in toner. I held them up. So he patted me on the head, because nothing else was clean."] 
             }
         ]
     },
@@ -2973,12 +3281,14 @@ export const sidequests = [
             { 
                 t: "Offer the engineer a coffee", 
                 m: 15, l: 0, a: -5, b: 10, 
-                r: "You bond with the external IT man. The two of you laugh about the incompetence of the workforce. Good for the soul, bad for the budget." 
+                r: "You bond with the external IT man. The two of you laugh about the incompetence of the workforce. Good for the soul, bad for the budget.",
+                d: ["A man from outside", "An engineer pulled a sheet out of the printer and wanted 250 euros, because I had called for specialist personnel {since}. We had a coffee. He showed me what he has already got out of printers today, it fits in a jam jar."] 
             },
             { 
                 t: "Blame the users", 
                 m: 10, l: 0, a: 5, b: 15, 
-                r: "You explain to Accounts that the users reacted in a panic. Ms Elster rages. You are in the clear." 
+                r: "You explain to Accounts that the users reacted in a panic. Ms Elster rages. You are in the clear.",
+                d: ["It was the users", "250 euros for one sheet of paper, and Ms Elster wanted to know who had called the engineer. The users, I said, in a panic. She wrote 'panic' in the box and looked for a cost centre for it. There is one."] 
             }
         ]
     },
@@ -2992,12 +3302,14 @@ export const sidequests = [
             { 
                 t: "Sigh and work as a print shop", 
                 m: 30, l: -5, a: 20, b: 0, 
-                r: "For half an hour you print contracts for other people. Your toner cartridge weeps." 
+                r: "For half an hour you print contracts for other people. Your toner cartridge weeps.",
+                d: ["Miller's copy shop", "The big printer counts as broken, that is because of my sign, and five people were queueing at my desk. I printed their contracts for half an hour. One of them wanted it bound. One put down ten cents, per page, counted out."] 
             },
             { 
                 t: "Report your own printer broken too", 
                 m: 5, l: 10, a: -5, b: 5, 
-                r: "You simply pull the USB cable out and shrug. The colleagues withdraw, disappointed." 
+                r: "You simply pull the USB cable out and shrug. The colleagues withdraw, disappointed.",
+                d: ["Broken as well", "Five colleagues wanted to print on my little printer, because I had declared the big one out of order {since}. I pulled the cable out under the desk. Then, in the middle of my shrug, one more sheet came out, very slowly."] 
             }
         ]
     },
@@ -3013,19 +3325,22 @@ export const sidequests = [
                 next: "path_intern_choc", 
                 rep: { "Kevin": 15 },
                 m: 10, l: 0, a: -10, b: 0, 
-                r: "You press the chocolate into his hand. The chewing calms him at once and he stops crying. Kevin is leaning on the banister above and has seen all of it. As you pass him, he holds the door open for you without a word." 
+                r: "You press the chocolate into his hand. The chewing calms him at once and he stops crying. Kevin is leaning on the banister above and has seen all of it. As you pass him, he holds the door open for you without a word.",
+                d: ["Up at the banister", "The new intern was sitting on the stairs crying, he has deleted the CEO's presentation. I gave him my chocolate. He chewed and went quiet. Afterwards Kevin held the door open for me, very wide, and said nothing."] 
             },
             { 
                 t: "Reach deep into the bag of tricks for a recovery", 
                 next: "path_intern_recover", 
                 m: 30, l: -5, a: 15, b: -5, 
-                r: "You sit down at his desk, dig deep into the file system and rescue the file. Film music plays in your head while you do it. Hollywood could hardly have staged it more tensely." 
+                r: "You sit down at his desk, dig deep into the file system and rescue the file. Film music plays in your head while you do it. Hollywood could hardly have staged it more tensely.",
+                d: ["With film music", "Rescued a deleted presentation, for an intern in tears. I dug deep in the file system and hummed while I did it. When it was back he hugged me, sitting down. My keyboard is wet in two places."] 
             },
             { 
                 t: "Tell him coldly that it is over", 
                 next: "path_intern_doom", 
                 m: 5, l: 5, a: 10, b: 5, 
-                r: "Learning through pain. You pat his shoulder and say: 'You may as well start packing up your coffee mug.'" 
+                r: "Learning through pain. You pat his shoulder and say: 'You may as well start packing up your coffee mug.'",
+                d: ["The coffee mug", "Told the intern on the stairs that he may as well start packing up his mug. He had deleted something. He asked which mug, he had not been given one yet."] 
             }
         ]
     },
@@ -3039,12 +3354,14 @@ export const sidequests = [
             { 
                 t: "Take pity and help after all", 
                 m: 20, l: -5, a: 10, b: -10, 
-                r: "You restore the file from a backup. Your kindness costs you a great deal of time." 
+                r: "You restore the file from a backup. Your kindness costs you a great deal of time.",
+                d: ["Helped after all", "The intern was back, the chocolate {since} had been good, but the file is still gone. I got it out of the backup. It took a while. In the meantime he folded the foil from the chocolate into a star."] 
             },
             { 
                 t: "Tell him to do it again", 
                 m: 5, l: 5, a: -5, b: 0, 
-                r: "Stupidity punishes itself. He sits down at PowerPoint, sobbing, and starts from scratch." 
+                r: "Stupidity punishes itself. He sits down at PowerPoint, sobbing, and starts from scratch.",
+                d: ["From scratch", "Told the intern to do the deleted presentation again. He sat down at PowerPoint, sobbing. The first slide now says 'Title', wavy, with a shadow, that took him two hours."] 
             }
         ]
     },
@@ -3058,12 +3375,14 @@ export const sidequests = [
             { 
                 t: "Give him a massive dressing-down", 
                 m: 5, l: 0, a: 15, b: 0, 
-                r: "You bawl him out for wasting half an hour of your time on jokes. He will avoid you from now on." 
+                r: "You bawl him out for wasting half an hour of your time on jokes. He will avoid you from now on.",
+                d: ["Fun Friday", "The file I had rescued for the intern {since} consisted of cat pictures. I shouted at him, half an hour of my life. The preview was still running behind me. At the cat in the shredder I had to stop for a moment."] 
             },
             { 
                 t: "Add a meme of your own", 
                 m: 10, l: 10, a: -5, b: 5, 
-                r: "You quickly knock up a picture of a crying intern and slip it in. Humour in IT runs dark." 
+                r: "You quickly knock up a picture of a crying intern and slip it in. Humour in IT runs dark.",
+                d: ["One more picture", "It was not a CEO presentation at all, it was cats, for Fun Friday. That is what he was crying about. I made a picture, of an intern on a staircase, and put it between cat nine and cat ten."] 
             }
         ]
     },
@@ -3077,12 +3396,14 @@ export const sidequests = [
             { 
                 t: "'He was overworked, I think.'", 
                 m: 5, l: 0, a: 5, b: 5, 
-                r: "You put it down to general performance pressure. The company wonders whether the onboarding is too harsh." 
+                r: "You put it down to general performance pressure. The company wonders whether the onboarding is too harsh.",
+                d: ["Performance pressure", "The intern has gone, he packed his things because I had talked about the coffee mug {since}. HR wanted to know why. Overworked, I said. They are now checking whether the onboarding is too harsh, starting with the welcome folder."] 
             },
             { 
                 t: "'He deleted company data!'", 
                 m: 5, l: 0, a: 10, b: 10, 
-                r: "You paint him as an incompetent risk. HR grumbles, and cannot touch you on the technical facts." 
+                r: "You paint him as an incompetent risk. HR grumbles, and cannot touch you on the technical facts.",
+                d: ["A risk", "HR are looking for a new intern, the old one has fled from me. He had deleted company data, I said. That is even true. His name badge was still on the stairs, with the smiley everybody gets on their first day."] 
             }
         ]
     },
@@ -3096,20 +3417,23 @@ export const sidequests = [
                 t: "Look for the owner on the third floor", 
                 next: "path_delivery_search", 
                 m: 15, l: -5, a: 10, b: 0, 
-                r: "Good-naturedly you walk through every office, and nobody will admit to ordering a sandwich. From admin to postman, and not a word of thanks." 
+                r: "Good-naturedly you walk through every office, and nobody will admit to ordering a sandwich. From admin to postman, and not a word of thanks.",
+                d: ["From admin to postman", "A courier pressed a pastrami sandwich into my hand, for the third floor. I asked in every office. Nobody wanted it. One of them asked if I had pizza as well."] 
             },
             { 
                 t: "Leave the bag at reception", 
                 next: "path_delivery_leave", 
                 m: 5, l: 5, a: 0, b: 0, 
-                r: "Not your sandwich, not your problem. You put it on the counter and go." 
+                r: "Not your sandwich, not your problem. You put it on the counter and go.",
+                d: ["On the counter", "Somebody handed me a bag in passing, a sandwich for whoever. I put it on the counter at reception, in the sun, where people will see it."] 
             },
             { 
                 t: "Keep it yourself", 
                 loot: "sandwich", 
                 next: "path_delivery_keep", 
                 m: 2, l: -5, a: -5, b: 5, 
-                r: "You take the bag to your office and slide it into the bottom drawer. Free lunch at the company's expense! It already smells all the way out into the corridor."
+                r: "You take the bag to your office and slide it into the bottom drawer. Free lunch at the company's expense! It already smells all the way out into the corridor.",
+                d: ["The bottom drawer", "A courier gave me somebody else's pastrami sandwich, and now it is in my bottom drawer, among the warranty cards. You can smell it out in the corridor. I locked the drawer, that did not help."]
             }
         ]
     },
@@ -3126,12 +3450,14 @@ export const sidequests = [
                 rem: "sandwich", 
                 rep: { "Frau Elster": 10 },
                 m: 10, l: -5, a: 15, b: 0, 
-                r: "You sacrifice your loot. She is delighted. Your hunger is massive and so is your temper." 
+                r: "You sacrifice your loot. She is delighted. Your hunger is massive and so is your temper.",
+                d: ["Through gritted teeth", "The sandwich in my drawer was Ms Elster's. She rang. I took it up to her, I had been looking forward to it since breakfast. She bit into it with her eyes shut, and my stomach said something."] 
             },
             { 
                 t: "'No, I saw nobody.'", 
                 m: 5, l: 0, a: 5, b: 0, 
-                r: "You brush a crumb off your mouth. She will hate the delivery service, and you are full and safe." 
+                r: "You brush a crumb off your mouth. She will hate the delivery service, and you are full and safe.",
+                d: ["No, nobody", "Ms Elster is missing a pastrami sandwich, ordered at company expense. I have seen nobody, I said, with a crumb on my chin. Luckily it was on the phone. I held my hand in front of my mouth all the same."] 
             }
         ]
     },
@@ -3145,12 +3471,14 @@ export const sidequests = [
             { 
                 t: "Eat it yourself now, in exasperation", 
                 m: 5, l: 0, a: -5, b: 5, 
-                r: "It tastes fantastic, even lukewarm. Your aggression drops." 
+                r: "It tastes fantastic, even lukewarm. Your aggression drops.",
+                d: ["Lukewarm", "After the whole third floor I still had that sandwich, and the grease was coming through the bag. I ate it on the stairs. It was very good. At the last bite a woman came past and asked if I had happened to find anything."] 
             },
             { 
                 t: "Throw it in the bin", 
                 m: 2, l: 0, a: 10, b: 0, 
-                r: "On principle you do not eat other people's food. You throw €15 in the bin." 
+                r: "On principle you do not eat other people's food. You throw €15 in the bin.",
+                d: ["On principle", "Nobody on the third floor wanted the sandwich, and I do not eat other people's food. Fifteen euros, in the bin. The lid opened once more, it is one of those swing lids, and there it lay and looked at me."] 
             }
         ]
     },
@@ -3165,12 +3493,14 @@ export const sidequests = [
                 t: "Call Egon to clean it up", 
                 rep: { "Egon": -5 },
                 m: 10, l: 5, a: 5, b: 0, 
-                r: "Egon curses for minutes about the 'filthy animals' in this company. You agree with him hypocritically." 
+                r: "Egon curses for minutes about the 'filthy animals' in this company. You agree with him hypocritically.",
+                d: ["Filthy animals", "The bag I had put on the counter {since} stood in the sun for hours. The whole entrance smells. I fetched Egon. He cursed, and I said 'Unbelievable' after every sentence."] 
             },
             { 
                 t: "Go quickly through the back entrance", 
                 m: 5, l: 5, a: 0, b: 0, 
-                r: "You avoid the lobby entirely. What you do not see does not exist." 
+                r: "You avoid the lobby entirely. What you do not see does not exist.",
+                d: ["Round the back", "Reception smells of old pastrami, I had left it there {since}. I use the back entrance now. So does everybody else, it turns out, we said hello to each other in the passage and did not talk about it."] 
             }
         ]
     },
@@ -3184,21 +3514,24 @@ export const sidequests = [
                 t: "Call Egon and wait", 
                 next: "path_door_egon", 
                 m: 15, l: -5, a: 15, b: 5, 
-                r: "Egon turns up after 15 minutes, curses the technology and kicks the door. It stays open." 
+                r: "Egon turns up after 15 minutes, curses the technology and kicks the door. It stays open.",
+                d: ["It stays open", "The sliding door to the courtyard is stuck open, and they are wearing hats in the corridor. I fetched Egon. He looked at the door, called it names and kicked it. After that he limped, and it stood exactly as it had before."] 
             },
             { 
                 t: "Fix the doors together with cable ties", 
                 req: "zip_ties", 
                 next: "path_door_zip", 
                 m: 10, l: 0, a: -5, b: 0, 
-                r: "You lash the glass panels tightly together. The draught has gone, and nobody can get into the courtyard any more." 
+                r: "You lash the glass panels tightly together. The draught has gone, and nobody can get into the courtyard any more.",
+                d: ["Lashed shut", "Tied up the broken door to the courtyard with cable ties, you could feel the draught at the desks. It is warm now. There was a sparrow inside, I only noticed that afterwards, it lives on the lamp."] 
             },
             { 
                 t: "Tape the sensor over with duct tape", 
                 req: "tape", 
                 next: "path_door_tape", 
                 m: 5, l: 0, a: 0, b: 0, 
-                r: "One strip of tape across the motion sensor. The door closes immediately. Gloriously warm." 
+                r: "One strip of tape across the motion sensor. The door closes immediately. Gloriously warm.",
+                d: ["One strip of tape", "The courtyard door would not shut any more, so I taped over the sensor. It closed at once. The colleagues took off their scarves and nodded to me, one after the other, as they do in church."] 
             }
         ]
     },
@@ -3212,12 +3545,14 @@ export const sidequests = [
             { 
                 t: "Hold him responsible for the damage", 
                 m: 10, l: 0, a: 5, b: -5, 
-                r: "You take photographs and report him. He is furious, and the boss praises your eye for protecting company property." 
+                r: "You take photographs and report him. He is furious, and the boss praises your eye for protecting company property.",
+                d: ["With photographs", "A manager wanted a smoke and has bent the courtyard door I had tied up {since}. I took pictures and reported him. The boss praises my eye. On the third picture you can see that the cigarette was already lit."] 
             },
             { 
                 t: "Quickly cut the cable ties off", 
                 m: 5, l: 5, a: 10, b: 0, 
-                r: "You dispose of the evidence. The door is now broken AND open." 
+                r: "You dispose of the evidence. The door is now broken AND open.",
+                d: ["Snip, snip", "Somebody threw himself against my cable ties, and the door to the courtyard is bent. I cut them off quickly, all twelve. Now it is broken and open. The colleague by the window has his scarf back on."] 
             }
         ]
     },
@@ -3231,12 +3566,14 @@ export const sidequests = [
             { 
                 t: "Laugh at them and wave", 
                 m: 5, l: 5, a: -10, b: 10, 
-                r: "A magnificent moment. Smoking damages your health, after all." 
+                r: "A magnificent moment. Smoking damages your health, after all.",
+                d: ["Waved", "Three smokers were standing in the courtyard and could not get back in, because of my strip of tape on the sensor. They hammered on the glass. I waved back. One of them breathed on the pane and wrote something, from inside I could not read it."] 
             },
             { 
                 t: "Show mercy and peel the tape off", 
                 m: 5, l: 0, a: 5, b: 0, 
-                r: "You peel the tape off. They tumble in, frozen, and thank you." 
+                r: "You peel the tape off. They tumble in, frozen, and thank you.",
+                d: ["Mercy", "Peeled the tape off the door sensor again, I had put it there {since}, and three smokers were freezing outside. They tumbled in and thanked me. One of them had put the ashtray inside his jacket, to keep warm."] 
             }
         ]
     },
@@ -3250,12 +3587,14 @@ export const sidequests = [
             { 
                 t: "Quietly unplug the heater", 
                 m: 5, l: 0, a: 5, b: 0, 
-                r: "The server circuit matters more to you than warm feet in the corridor." 
+                r: "The server circuit matters more to you than warm feet in the corridor.",
+                d: ["Quietly unplugged", "Egon has put a red building-site heater in the corridor, as loud as a tractor, and the lights were flickering. It is on the server room circuit. So I unplugged it. In the silence you could hear three people say 'Oh'."] 
             },
             { 
                 t: "Warm your hands on it", 
                 m: 10, l: 10, a: -5, b: 5, 
-                r: "You spend 10 minutes at the warm source. Glorious." 
+                r: "You spend 10 minutes at the warm source. Glorious.",
+                d: ["Ten minutes of the south", "Egon's fan heater is in the corridor, because the door will not shut any more, he had kicked it {since}. I stood in front of it. Hands, then back. When I turned round a queue had formed behind me."] 
             }
         ]
     },
@@ -3269,20 +3608,23 @@ export const sidequests = [
                 t: "Sit the 90 minutes out honestly", 
                 next: "path_elearn_honest", 
                 m: 90, l: -15, a: 30, b: -10, 
-                r: "You stare for 90 minutes at a man in a polo neck talking about lumbar vertebrae. Every 5 minutes you click 'I am still here'. Your aggression simmers, and HR is happy." 
+                r: "You stare for 90 minutes at a man in a polo neck talking about lumbar vertebrae. Every 5 minutes you click 'I am still here'. Your aggression simmers, and HR is happy.",
+                d: ["I am still here", "Ninety minutes of compulsory video, 'Synergetic Sitting'. A man in a polo neck talked about loins. Every five minutes I had to click that I am still here. The eleventh time I said it out loud as well."] 
             },
             { 
                 t: "Forge the certificate with the root password", 
                 req: "admin_pw", 
                 next: "path_elearn_hack", 
                 m: 5, l: 15, a: -5, b: 20, 
-                r: "You log into the back end and set the value against your name to 'Passed'. Takes 5 minutes. If that comes out in an audit, you are finished." 
+                r: "You log into the back end and set the value against your name to 'Passed'. Takes 5 minutes. If that comes out in an audit, you are finished.",
+                d: ["Passed", "HR put a video about proper sitting on my screen, an hour and a half. I set my value in the system to 'Passed'. A certificate came straight away, with a spine in the coat of arms."] 
             },
             { 
                 t: "Use a mouse jiggler and sleep", 
                 next: "path_elearn_sleep", 
                 m: 90, l: 30, a: -10, b: 10, 
-                r: "You clip your watch to the mouse, put your feet on the desk and doze off. The 90 minutes pass like a dream." 
+                r: "You clip your watch to the mouse, put your feet on the desk and doze off. The 90 minutes pass like a dream.",
+                d: ["The watch on the mouse", "A training video wanted to know every five minutes if I was awake. I clamped my watch under the mouse, and the second hand saw to it. I know nothing about lumbar vertebrae now, but my neck is crooked."] 
             }
         ]
     },
@@ -3297,13 +3639,15 @@ export const sidequests = [
             { 
                 t: "'I sold my soul for that.'", 
                 m: 5, l: -5, a: 10, b: 5, 
-                r: "He waves it away. 'Health comes first, Miller.' You roll your eyes." 
+                r: "He waves it away. 'Health comes first, Miller.' You roll your eyes.",
+                d: ["My soul", "The boss has heard that I scored a hundred per cent on the video about sitting {since}. I sold my soul for that, I said. Health comes first. Then he showed me how he sits."] 
             },
             { 
                 t: "Straighten your back and nod", 
 				rep: { "Dr. Wichtig": 5 },
                 m: 2, l: 0, a: -10, b: -5, 
-                r: "You draw yourself up. The boss nods his approval. The pain of those 90 minutes was at least good for the image." 
+                r: "You draw yourself up. The boss nods his approval. The pain of those 90 minutes was at least good for the image.",
+                d: ["Posture", "I count as a master of ergonomic sitting now, HR told the boss. I straightened my back and nodded. He stayed longer than I had expected. When I breathed out I got three centimetres shorter."] 
             }
         ]
     },
@@ -3317,12 +3661,14 @@ export const sidequests = [
             { 
                 t: "'Cache synchronisation!'", 
                 m: 10, l: 0, a: 10, b: -10, 
-                r: "You waffle about 'asynchronous timestamps in the server'. Sabine understands nothing and gives up. 'IT and their errors...', she sighs. Phew." 
+                r: "You waffle about 'asynchronous timestamps in the server'. Sabine understands nothing and gives up. 'IT and their errors...', she sighs. Phew.",
+                d: ["Timestamps", "Sabine from HR says I watched her video in 14 seconds, ninety minutes of it. Asynchronous timestamps in the server, I replied. She sighed. In the background I could hear the man in the polo neck, she still has to do it herself."] 
             },
             { 
                 t: "'Your system is out of date!'", 
                 m: 5, l: 0, a: 5, b: 15, 
-                r: "You criticise the HR software sharply. She is offended and forwards your message — verbatim, to the boss, with the note 'for information'." 
+                r: "You criticise the HR software sharply. She is offended and forwards your message — verbatim, to the boss, with the note 'for information'.",
+                d: ["For information", "Sabine has noticed that I had cheated on the training video {since}, so I called her system out of date, and a few other things. She passed it on. To the boss, verbatim. I read it there once more, with three typing errors."] 
             }
         ]
     },
@@ -3338,14 +3684,16 @@ export const sidequests = [
                 t: "'I will delete your leads.'", 
                 rep: { "Markus": -10 },
                 m: 5, l: -5, a: 15, b: 10, 
-                r: "You threaten him back. Markus raises his hands. 'Whoa, steady on, tiger. It was only a joke.' He leaves, and the relationship is poisoned." 
+                r: "You threaten him back. Markus raises his hands. 'Whoa, steady on, tiger. It was only a joke.' He leaves, and the relationship is poisoned.",
+                d: ["Steady on, tiger", "Markus had heard me snoring during the compulsory video and wanted to know what his silence is worth to me. I will delete your leads, I said. He raised both hands. Later he said hello to me, from three metres away."] 
             },
             { 
                 t: "Give him a stale doughnut", 
                 rem: "donut",
                 rep: { "Markus": 5 },
                 m: 5, l: 5, a: -5, b: -5, 
-                r: "Markus takes the doughnut. 'Bribery? Accepted.' He bites into it and goes." 
+                r: "Markus takes the doughnut. 'Bribery? Accepted.' He bites into it and goes.",
+                d: ["A stale doughnut", "Markus saw that I had slept through the compulsory video {since}. He wanted something for keeping quiet, and I still had a doughnut. It was from last week. He had to start twice before he got through it."] 
             }
         ]
     },
@@ -3359,20 +3707,23 @@ export const sidequests = [
                 t: "Call an ambulance in a panic", 
                 next: "path_workout_panic", 
                 m: 15, l: 0, a: 25, b: 5, 
-                r: "You bellow 'PARAMEDICS!' and dial 112. Chantal sits up, irritated. 'Are you mad?! This is 'Agile Floor Pilates'! You are ruining our flow!' Embarrassing." 
+                r: "You bellow 'PARAMEDICS!' and dial 112. Chantal sits up, irritated. 'Are you mad?! This is 'Agile Floor Pilates'! You are ruining our flow!' Embarrassing.",
+                d: ["PARAMEDICS!", "In Marketing they were lying on the floor twitching, and I called an ambulance. It was 'Agile Floor Pilates'. Chantal sat up. The woman from 112 was still on the line and wanted to know if everybody was breathing, and I said: 'Very much so.'"] 
             },
             { 
                 t: "Lie down with them, fascinated", 
                 next: "path_workout_join", 
                 m: 90, l: 35, a: -15, b: 10, 
-                r: "You simply lie down with them. For 90 minutes you twitch and stretch unproductively on the carpet. It is bizarre, the time flies past, and your back cracks in a way that sets you free." 
+                r: "You simply lie down with them. For 90 minutes you twitch and stretch unproductively on the carpet. It is bizarre, the time flies past, and your back cracks in a way that sets you free.",
+                d: ["Lay down with them", "Half of Marketing was lying on the carpet groaning, and I simply lay down with them. Ninety minutes. My back cracked, so loudly that everybody stopped and clapped."] 
             },
             { 
                 t: "Eat chocolate and watch", 
                 rem: "chocolate",
                 next: "path_workout_watch", 
                 m: 30, l: 15, a: -10, b: 0, 
-                r: "You lean against the doorframe, bite into your chocolate and watch the absurd spectacle at leisure for 30 minutes, like a documentary." 
+                r: "You lean against the doorframe, bite into your chocolate and watch the absurd spectacle at leisure for 30 minutes, like a documentary.",
+                d: ["Like a documentary", "On the first floor Marketing was writhing about on the floor. I stood in the doorway, with chocolate, for half an hour. After a while I started talking over it quietly, the way the man does in the animal films."] 
             }
         ]
     },
@@ -3386,12 +3737,14 @@ export const sidequests = [
             { 
                 t: "Laugh along, self-deprecatingly", 
                 m: 15, l: 5, a: -15, b: 0, 
-                r: "You put a brave face on it and laugh along. That takes the sting out of the joke. People respect you for being able to laugh at yourself." 
+                r: "You put a brave face on it and laugh along. That takes the sting out of the joke. People respect you for being able to laugh at yourself.",
+                d: ["Ten thousand views", "There is a picture of my dance {since} that moves, what you mostly see is the face afterwards. Ten thousand people have watched it. I laughed along. Then the colleague showed me that you can also play it backwards."] 
             },
             { 
                 t: "Glare at him and walk off", 
                 m: 5, l: 0, a: 15, b: 0, 
-                r: "You give him the finger and go. Now people laugh behind your back. You are seething." 
+                r: "You give him the finger and go. Now people laugh behind your back. You are seething.",
+                d: ["The finger", "A colleague from Sales calls me the fleeing dancer, because of the moonwalk. I gave him the finger and left. Backwards, unfortunately, I had already turned away. Somebody filmed that too."] 
             }
         ]
     },
@@ -3407,13 +3760,15 @@ export const sidequests = [
                 t: "Refuse the fame: 'Leave me alone.'", 
                 rep: { "Chantal": -10, "Dr. Wichtig": -5 },
                 m: 5, l: -5, a: 10, b: 5, 
-                r: "You push Chantal away and flee back to real work. You have thrown away an epic career boost." 
+                r: "You push Chantal away and flee back to real work. You have thrown away an epic career boost.",
+                d: ["Leave me alone", "Chantal came leaping at me in the corridor, my dance {since} is going round the world. I am to do PR. No. I pushed her aside and went back to the tickets, and while I was typing one foot was still twitching."] 
             },
             { 
                 t: "Sign autographs and sit through PR appointments", 
                 rep: { "Chantal": 20, "Dr. Wichtig": 15 },
                 m: 60, l: 20, a: -15, b: -10, 
-                r: "You become the mascot. You spend a solid hour waving at cameras and taking selfies. An enormous waste of time, and your ego and the boss love it." 
+                r: "You become the mascot. You spend a solid hour waving at cameras and taking selfies. An enormous waste of time, and your ego and the boss love it.",
+                d: ["Selfies", "Waved at cameras for an hour, the investors like the way I dance. I gave autographs as well. Three of them. One was on a delivery note, the man needs it back now."] 
             }
         ]
     },
@@ -3429,12 +3784,14 @@ export const sidequests = [
                 t: "'He was only stuck!'", 
                 rep: { "Chantal": -5 },
                 m: 10, l: 0, a: 15, b: 5, 
-                r: "You try to explain. Chantal nods slowly. 'Of course... 'stuck'. Very creative, Miller.' Nobody believes you. Your reputation has taken a knock." 
+                r: "You try to explain. Chantal nods slowly. 'Of course... 'stuck'. Very creative, Miller.' Nobody believes you. Your reputation has taken a knock.",
+                d: ["He was only stuck", "At the water cooler Chantal is telling people what Ms Elster claims to have seen in the server room {since}, me and Kevin, on the floor. He was stuck, I said. 'Of course.' She drew the quotation marks in the air with her fingers."] 
             },
             { 
                 t: "Give in to the urge to flee", 
                 m: 5, l: 5, a: 10, b: 15, 
-                r: "You turn round and run. Which of course looks like an admission of guilt. The rumour mill really goes into overdrive now." 
+                r: "You turn round and run. Which of course looks like an admission of guilt. The rumour mill really goes into overdrive now.",
+                d: ["Turned round", "Chantal was at the water cooler talking about Kevin and me, and when she saw me she stopped. I turned round and left, too fast. My cup was still full. You can see now which way I ran."] 
             }
         ]
     },
@@ -3450,13 +3807,15 @@ export const sidequests = [
                 t: "'Go on then!'", 
                 rep: { "Kevin": -15, "Dr. Wichtig": -5 },
                 m: 10, l: 0, a: -5, b: 20, 
-                r: "'Try it, sonny!' Kevin actually does run to the boss. You get to keep the photo and land in trouble later for 'abuse of authority'." 
+                r: "'Try it, sonny!' Kevin actually does run to the boss. You get to keep the photo and land in trouble later for 'abuse of authority'.",
+                d: ["Go on then", "Kevin wants me to delete the photo I had taken of him {since}, otherwise he is going to the boss. Go on then, I said. He really did go. I counted his steps, he was running, and the boss's door opened at once."] 
             },
             { 
                 t: "Capitulate and delete the photo", 
                 rep: { "Kevin": 5 },
                 m: 5, l: 0, a: 10, b: 0, 
-                r: "You press 'delete'. Kevin nods coolly. 'Good call, boomer.' The apprentice has just dominated you." 
+                r: "You press 'delete'. Kevin nods coolly. 'Good call, boomer.' The apprentice has just dominated you.",
+                d: ["Good call, boomer", "Deleted the photo of Kevin, he had something on me, it was to do with a keyboard and a toothbrush. He nodded like somebody in a film. Then he walked into the glass door, I would have liked to photograph that."] 
             }
         ]
     },
@@ -3470,20 +3829,23 @@ export const sidequests = [
                 t: "Keep blasting the toaster with powder", 
                 next: "path_sq_ext_spray", 
                 m: 15, l: 10, a: -15, b: 5, 
-                r: "Better safe than sorry! You pull the lever and engulf the toaster (and half the desk) in a thick white snowscape of CO2 powder. That felt extremely good!" 
+                r: "Better safe than sorry! You pull the lever and engulf the toaster (and half the desk) in a thick white snowscape of CO2 powder. That felt extremely good!",
+                d: ["Winter in 312", "A toaster was smoking in office 312, the extinguisher stood next to it, and nobody was there. Better safe than sorry. I squeezed until it was empty. Everything is white now, the family photos too, they look as if they had gone skiing."] 
             },
             { 
                 t: "Hang it back on the hook by the book", 
                 next: "path_sq_ext_order", 
                 m: 10, l: -10, a: 5, b: -10, 
-                r: "Order must be kept! You carry the heavy device out into the corridor and hang it neatly back on its red bracket. You are the unsung hero of workplace safety." 
+                r: "Order must be kept! You carry the heavy device out into the corridor and hang it neatly back on its red bracket. You are the unsung hero of workplace safety.",
+                d: ["On its hook", "Carried a fire extinguisher out of office 312 and hung it back on its bracket, a toaster had been on fire next to it. I turned the label to the front. Then I took three steps back and had a look at it."] 
             },
             { 
                 t: "Discreetly pocket the fire extinguisher", 
                 loot: "fire_ext", 
                 next: "path_sq_ext_loot", 
                 m: 5, l: -5, a: -5, b: 0, 
-                r: "You never know when you will need one of these. You make the red bottle disappear discreetly into your backpack. Better get out of here quickly before somebody spots you." 
+                r: "You never know when you will need one of these. You make the red bottle disappear discreetly into your backpack. Better get out of here quickly before somebody spots you.",
+                d: ["The red bottle", "In the empty office 312 there was a fire extinguisher next to a charred toaster, and I put it in my backpack. The hose sticks out at the top. On the stairs somebody asked me if I was going diving."] 
             }
         ]
     },
@@ -3498,13 +3860,15 @@ export const sidequests = [
             { 
                 t: "'The new extinguishers have GPS trackers.'", 
                 m: 5, l: 5, a: -10, b: 0, 
-                r: "Kevin's eyes go wide. 'GPS?! Oh God, HR will know exactly that it was last with me!' He forgets the search instantly and sprints off to work out a watertight alibi for the time of the offence. You grin to yourself." 
+                r: "Kevin's eyes go wide. 'GPS?! Oh God, HR will know exactly that it was last with me!' He forgets the search instantly and sprints off to work out a watertight alibi for the time of the offence. You grin to yourself.",
+                d: ["GPS", "Kevin is looking for the extinguisher from 312, he had been making cheese toasties in there in secret. The new ones have GPS, I said. He ran off to find himself an alibi. The extinguisher was behind my chair, under my jacket, hissing a little."] 
             },
             { 
                 t: "'Egon has already taken it.'", 
                 rep: { "Kevin": -5 },
                 m: 5, l: 5, a: 0, b: 10, 
-                r: "Kevin goes chalk white. 'Oh my God. I am dead. Egon will wall me up in the boiler room!' He runs off in tears. You have your peace and your new tool is safe." 
+                r: "Kevin goes chalk white. 'Oh my God. I am dead. Egon will wall me up in the boiler room!' He runs off in tears. You have your peace and your new tool is safe.",
+                d: ["In the boiler room", "Told Kevin that Egon already has the extinguisher I had pocketed {since}. He went white. Egon will wall him up. He has left me his charging cable in his will, and the headphones to Lena."] 
             }
         ]
     },
@@ -3520,13 +3884,15 @@ export const sidequests = [
                 t: "Join in: 'Unbelievable, these vandals!'", 
                 rep: { "Egon": 5 },
                 m: 5, l: 0, a: -10, b: 10, 
-                r: "You stand beside him and shake your head theatrically. 'Egon, you have my full sympathy. Properly antisocial.' Egon nods with a grunt. Camouflage is everything." 
+                r: "You stand beside him and shake your head theatrically. 'Egon, you have my full sympathy. Properly antisocial.' Egon nods with a grunt. Camouflage is everything.",
+                d: ["These vandals", "Egon is raging, there are ten kilos of powder on the carpet in 312, I had spread them there {since}. Unbelievable, I said and shook my head. It trickled a little while I did that. He took it for dandruff and looked away."] 
             },
             { 
                 t: "Delete the camera footage in a panic", 
                 req: "admin_pw",
                 m: 15, l: -5, a: 10, b: -20, 
-                r: "You log quickly into the system with your root rights and delete the video files from earlier. Egon finds nothing. You have narrowly survived a heart attack." 
+                r: "You log quickly into the system with your root rights and delete the video files from earlier. Egon finds nothing. You have narrowly survived a heart attack.",
+                d: ["The cameras", "Deleted the footage of office 312 before Egon could see it, he was looking for the one with the extinguisher powder. I watched it once first. I am laughing in it, you can see that very clearly."] 
             }
         ]
     },
@@ -3540,13 +3906,15 @@ export const sidequests = [
             { 
                 t: "'I am not the caretaker!'", 
                 m: 10, l: 0, a: 10, b: -5, 
-                r: "You argue that you only handled the physical return. He sighs. 'Always these excuses from IT. I shall have to write a maintenance order.' Irritating." 
+                r: "You argue that you only handled the physical return. He sighs. 'Always these excuses from IT. I shall have to write a maintenance order.' Irritating.",
+                d: ["Not the caretaker", "The Fire Safety Officer says the seal is broken on the extinguisher I had hung up so neatly {since}. I only carried it. He wrote 'excuse' on his clipboard and a number after it. I think he is counting them."] 
             },
             { 
                 t: "Blame Kevin", 
                 rep: { "Kevin": -15 },
                 m: 5, l: 5, a: 0, b: 5, 
-                r: "'That was Kevin's toaster fire!', you reveal, stone cold. The inspector charges off at once to tear a strip off the apprentice. You acted by the book." 
+                r: "'That was Kevin's toaster fire!', you reveal, stone cold. The inspector charges off at once to tear a strip off the apprentice. You acted by the book.",
+                d: ["Kevin's toaster", "Told the Fire Safety Officer that Kevin had been making toast in 312, the extinguisher was half empty. He charged off at once. He had forgotten his clipboard. I took it after him, and the next name on it was mine."] 
             }
         ]
     },
@@ -3590,19 +3958,23 @@ export const sidequests = [
         }, 
         results: { 
             "done_hack": { 
-                txt: "[System: script executed successfully] The time recording is manipulated. You do absolutely nothing for the rest of the day while the system works away busily on your behalf.", 
+                txt: "[System: script executed successfully] The time recording is manipulated. You do absolutely nothing for the rest of the day while the system works away busily on your behalf.",
+                d: ["It clocks in by itself", "A group called Shadow IT sent me a script, and I started it on the mainframe. The system is working for me now. I sat there, hands in my lap, and was given an hour of overtime."], 
                 m: 10, l: 30, a: -10, b: 20 
             }, 
             "chicken": { 
-                txt: "Admn_Rogue: 'Coward.' [System: chat ended] You got cold feet at the last moment. Nothing happened, and your conscience is clear.", 
+                txt: "Admn_Rogue: 'Coward.' [System: chat ended] You got cold feet at the last moment. Nothing happened, and your conscience is clear.",
+                d: ["Coward", "I very nearly joined Shadow IT, they want to fake the time recording. The password was 1234. That was when I got out. 'Coward', wrote somebody who calls himself Admn_Rogue and cannot spell his own name."], 
                 m: 2, l: 0, a: 5, b: 0 
             }, 
             "kicked": { 
-                txt: "[System: you have been removed from the group] Shadow IT is operating without you now. Dull, admittedly, and you do not lose your job today.", 
+                txt: "[System: you have been removed from the group] Shadow IT is operating without you now. Dull, admittedly, and you do not lose your job today.",
+                d: ["Removed from the group", "Shadow IT is manipulating the time recording today, without me, they have thrown me out. Boring. I checked twice all the same to see if my watch was right."], 
                 m: 2, l: -5, a: 0, b: -5 
             }, 
             "deal_pw": { 
-                txt: "[File received: keys.txt] You have the root password! An extremely powerful tool. The manipulation runs in the background and you take it very easy indeed from here.", 
+                txt: "[File received: keys.txt] You have the root password! An extremely powerful tool. The manipulation runs in the background and you take it very easy indeed from here.",
+                d: ["keys.txt", "For joining in a little with Shadow IT I was given the root password. It was in a text file. I am the god of the network now, and the first thing I did was change the font on the canteen menu."], 
                 m: 5, loot: "admin_pw", l: 10, a: 0, b: 10 
             } 
         } 
@@ -3631,15 +4003,18 @@ export const sidequests = [
         }, 
         results: { 
             "clean": { 
-                txt: "[System: text message deleted] Very wise. You have seen enough real viruses in IT already.", 
+                txt: "[System: text message deleted] Very wise. You have seen enough real viruses in IT already.",
+                d: ["No iPhone 50", "I have won an iPhone 50, according to an InfoService with a Russian address. Deleted. We have only just got the eleven here, and the boss has that one."], 
                 m: 2, l: -5, a: 0, b: 0 
             }, 
             "virus_fail": { 
-                txt: "[System: download successfully aborted] That was damned close. Your pulse is hammering in your throat.", 
+                txt: "[System: download successfully aborted] That was damned close. Your pulse is hammering in your throat.",
+                d: ["At 99 per cent", "Tapped on a link because I had won a phone. It was loading a rootkit. At 99 per cent I hit the X, on the fourth attempt, it was very small. Afterwards there was an imprint of the phone in my hand."], 
                 m: 2, l: 0, a: 10, b: 0 
             }, 
             "virus_doom": { 
-                txt: "[System: VIRUS ACTIVE] Your phone starts playing extremely loud techno schmaltzy pop at maximum volume. The boss is already looking in your direction in warning!", 
+                txt: "[System: VIRUS ACTIVE] Your phone starts playing extremely loud techno schmaltzy pop at maximum volume. The boss is already looking in your direction in warning!",
+                d: ["Techno schmaltzy pop", "Waited to see if there really was a new phone. There was a virus. Mine is playing techno schmaltzy pop, very loud, and I could not turn it off. The boss looked across, but his foot was keeping time."], 
                 m: 5, l: 0, a: 30, b: 40 
             } 
         } 
@@ -3676,16 +4051,19 @@ export const sidequests = [
         }, 
         results: { 
             "date_no": {  
-                txt: "[System: match dissolved] You stay alone at your desk, and at least you are absolutely safe from any HR traps. Trust nobody.",  
+                txt: "[System: match dissolved] You stay alone at your desk, and at least you are absolutely safe from any HR traps. Trust nobody.",
+                d: ["Alone, but safe", "A Lisa, fifteen metres away, wanted to have a coffee with me. I dissolved the match, it could have been HR. Afterwards I paced out fifteen metres, in every direction. In two of them there is a wall."],  
                 m: 2, l: -5, a: 0, b: 0  
             }, 
             "go_date": {  
-                txt: "[Device locked] The date in the lobby went splendidly! The two of you spent 20 minutes slagging off printers. She even got your joke about IPv6 (or so you believe).",  
+                txt: "[Device locked] The date in the lobby went splendidly! The two of you spent 20 minutes slagging off printers. She even got your joke about IPv6 (or so you believe).",
+                d: ["IPv6", "Coffee in the lobby, with Lisa from Marketing, she knew me by the checked shirt. Twenty minutes on printers. I told my joke about IPv6, and she laughed, possibly because of the milk foam on my nose as well."],  
                 m: 20, l: 20, a: -20, b: 0, 
                 next: "lisa_contact" 
             }, 
             "ghost": {  
-                txt: "[System: match dissolved] Pure panic set in and you hid in the toilet. Later you see her standing sadly on her own by the machine. Your self-worth is in the cellar.",  
+                txt: "[System: match dissolved] Pure panic set in and you hid in the toilet. Later you see her standing sadly on her own by the machine. Your self-worth is in the cellar.",
+                d: ["Panic in cubicle 2", "Arranged to meet Lisa and then deleted the match, out of panic. I was in the toilet, for a quarter of an hour. Afterwards she was still standing by the machine, with two cups. One of them she then poured into the plant."],  
                 m: 10, l: -10, a: 5, b: 0  
             } 
         } 
@@ -3720,11 +4098,13 @@ export const sidequests = [
         }, 
         results: { 
             "res_simp": {  
-                txt: "[Chat muted] There is a romance in the office. Advantage: free coffee. Drawback: that makes you her official unpaid, personal 24/7 IT support.",  
+                txt: "[Chat muted] There is a romance in the office. Advantage: free coffee. Drawback: that makes you her official unpaid, personal 24/7 IT support.",
+                d: ["Round the clock", "Lisa's laptop is making odd noises, and I went over, without a ticket. It was the fan. I am her hero. After that I was her hero four more times, the last one had to do with a zip."],  
                 m: 10, l: -10, a: -15, b: 10  
             }, 
             "res_friendzone": {  
-                txt: "[System: Lisa has blocked you] Match dissolved. Your professional admin pride is intact and you do not have to clean her germ-ridden laptop.",  
+                txt: "[System: Lisa has blocked you] Match dissolved. Your professional admin pride is intact and you do not have to clean her germ-ridden laptop.",
+                d: ["Rules are rules", "Lisa wanted me to look at her laptop privately, and I asked her for a ticket. So she blocked me. The ticket did come in the end, anonymously, priority high, and in the box for the fault she had written 'You'."],  
                 m: 5, l: 10, a: 5, b: 0  
             } 
         } 
@@ -3759,11 +4139,13 @@ export const sidequests = [
         }, 
         results: { 
             "end_respect": { 
-                txt: "[System: chat ended] You go over to his office. The auditor is your biggest fan now. A prank like that does the soul good - all the trouble is off your back in one go.", 
+                txt: "[System: chat ended] You go over to his office. The auditor is your biggest fan now. A prank like that does the soul good - all the trouble is off your back in one go.",
+                d: ["The external auditor", "The SUV I had decorated with tape {since} does not belong to the boss at all, it is the auditor's. He invited me for a coffee. Deepest respect. He still cannot get in and climbed out on the passenger side, through the window."], 
                 m: 10, l: 0, a: -15, b: -10 
             }, 
             "end_fear": { 
-                txt: "The message goes unanswered. You sweat with fear of the consequences. You have thrown away the chance of a genuinely powerful ally.", 
+                txt: "The message goes unanswered. You sweat with fear of the consequences. You have thrown away the chance of a genuinely powerful ally.",
+                d: ["Under the desk", "The auditor wrote that he is looking for the person who taped up his car. I did not reply, I was sitting under the desk. It sounded friendly. 'That tape really does hold damned well', he added, and I nodded, in the dark."], 
                 m: 2, l: 0, a: 5, b: 0 
             } 
         } 
@@ -3799,12 +4181,14 @@ export const sidequests = [
         }, 
         results: { 
             "end_fast": { 
-                txt: "You come back to your desk sweating. You have pacified the boss and you are completely done in. Running errands is not in your job description.", 
+                txt: "You come back to your desk sweating. You have pacified the boss and you are completely done in. Running errands is not in your job description.",
+                d: ["In the flight path", "The boss could not get out of the car park, my Corsa was in front of him, and he had to be at the golf club. I ran. It stalled on me while I was moving it, twice. The boss stood there making signs with his arms like a man at an airport."], 
                 rep: { "Dr. Wichtig": 2 },	
                 m: 15, l: -10, a: -5, b: 5 
             }, 
             "end_ignore": { 
-                txt: "That was an expensive taxi to the golf club. The boss is livid with you, and your inner karma account is throwing a party, and it cost you no effort whatsoever.", 
+                txt: "That was an expensive taxi to the golf club. The boss is livid with you, and your inner karma account is throwing a party, and it cost you no effort whatsoever.",
+                d: ["Sounds expensive", "I had put the Corsa in front of the boss's SUV {since}, and he wrote that I was to move it. I turned the phone over. Through the window I then saw a taxi and a golf bag that would not go into the boot."], 
                 rep: { "Dr. Wichtig": -5 },	
                 m: 5, l: 15, a: 20, b: -10 
             } 
@@ -3832,8 +4216,8 @@ export const sidequests = [
             } 
         }, 
         results: { 
-            "res_loyal": { txt: "'Wow. Stockholm syndrome? All right, bye.' *Click*", m: 5, l: 0, a: 5, b: 0 }, 
-            "res_listen": { txt: "She hangs up. The sense of being watched settles in.", m: 5, l: 0, a: 0, b: 5, next: "sq_headhunter_2_active" } 
+            "res_loyal": { txt: "'Wow. Stockholm syndrome? All right, bye.' *Click*", d: ["Stockholm", "An Elena from TechHunt wanted to poach me, in a soft voice. I would rather die loyal here, I said. Was that Stockholm syndrome. I have never been to Stockholm. She had already hung up."], m: 5, l: 0, a: 5, b: 0 }, 
+            "res_listen": { txt: "She hangs up. The sense of being watched settles in.", d: ["More leverage", "On the phone was an Elena from TechHunt, she wants people who are flexible with information. I am flexible. She will be in touch when I have leverage. Afterwards I went through all my drawers and found a pair of pliers."], m: 5, l: 0, a: 0, b: 5, next: "sq_headhunter_2_active" } 
         } 
     },
     {
@@ -3866,11 +4250,13 @@ export const sidequests = [
         },
         results: {
             "res_rich": { 
-                txt: "A handsome 'consultancy fee' lands in your offshore account. You are officially a corporate spy now. Your conscience is astonishingly quiet when the balance is right.", 
+                txt: "A handsome 'consultancy fee' lands in your offshore account. You are officially a corporate spy now. Your conscience is astonishingly quiet when the balance is right.",
+                d: ["Consultancy fee", "Read out names from the Blacklist to the headhunter, and now I am a spy, with a fee. And yet I am still here. I have taken up a different walk, slower. Kevin asked if I had twisted my ankle."], 
                 m: 15, l: 10, a: -20, b: 5
             },
             "res_fail": { 
-                txt: "The headhunter never gets in touch again. Classic ghosting. Your standard CV was evidently not 'disruptive' enough for her.", 
+                txt: "The headhunter never gets in touch again. Classic ghosting. Your standard CV was evidently not 'disruptive' enough for her.",
+                d: ["Not disruptive enough", "Elena rang again, and I told her my CV, team player, synergies. She yawned, very quietly. You can hear that. She will be in touch. I had the phone on my desk until it was time to go home, with the screen facing up."], 
                 m: 5, l: 0, a: 5, b: 0 
             }
         }
@@ -3899,15 +4285,18 @@ export const sidequests = [
         }, 
         results: { 
             "good": { 
-                txt: "[Connection closed] You stay clean. Your conscience is clear and you are not risking a prison sentence for a bit of crypto.", 
+                txt: "[Connection closed] You stay clean. Your conscience is clear and you are not risking a prison sentence for a bit of crypto.",
+                d: ["One Bitcoin per record", "Somebody without a name offered me a Bitcoin for every record I give him. I closed the window. Then I worked out how many records we have, just like that, on a piece of paper, and the paper I ate."], 
                 m: 2, l: 0, a: 0, b: -10 
             }, 
             "chicken": { 
-                txt: "[System: Tor identity renewed] You back out at the last moment. That was damned close, and better this way. Hands off the dark web.", 
+                txt: "[System: Tor identity renewed] You back out at the last moment. That was damned close, and better this way. Hands off the dark web.",
+                d: ["A size too big", "I very nearly sold the customer database on the dark web. The finger was there already. Then a customer came to mind, Mr Brömmel, he sends us a calendar with steam engines every year. I am out."], 
                 m: 2, l: 0, a: 5, b: 0 
             }, 
             "crime": { 
-                txt: "[Upload 100% - 1 BTC received] You really did it. All at once you are extremely rich! The paranoia kicks in immediately, though. Every glance from the boss now reads like an interrogation.", 
+                txt: "[Upload 100% - 1 BTC received] You really did it. All at once you are extremely rich! The paranoia kicks in immediately, though. Every glance from the boss now reads like an interrogation.",
+                d: ["Upload 100 per cent", "Uploaded the customer database and was given a Bitcoin. I am rich. The boss asked if everything was all right, and I said: 'Why?' He went on to ask Holger as well, that calmed me down a little."], 
                 m: 10, l: 20, a: -50, b: 50 
             } 
         } 
@@ -3937,9 +4326,9 @@ export const sidequests = [
             } 
         }, 
         results: { 
-            "wipe": { txt: "Bernd: 'You are my god! Thank you!' The mail is deleted without a trace. The risk was high, and a colossal favour is owed to you.", m: 10, l: 0, a: -15, b: 15 }, 
-            "deny": { txt: "Bernd: 'Thanks for nothing... 🖕' Bernd is summoned to the boss's office shortly afterwards. Your conscience is clear, and Bernd hates you now.", m: 2, l: 0, a: 10, b: -5 }, 
-            "cash": { txt: "Bernd: 'Money will be under your keyboard!' The mail has gone. A lucrative day, as long as the compliance department does not look in.", m: 10, l: 5, a: -20, b: 25 } 
+            "wipe": { txt: "Bernd: 'You are my god! Thank you!' The mail is deleted without a trace. The risk was high, and a colossal favour is owed to you.", d: ["Without a trace", "Bernd had sent a client our real margin, and I got the mail off the server before he could open it. I am his god, he says. He owes me one. I know the margin now too and have been drinking less coffee, out of sympathy with the client."], m: 10, l: 0, a: -15, b: 15 }, 
+            "deny": { txt: "Bernd: 'Thanks for nothing... 🖕' Bernd is summoned to the boss's office shortly afterwards. Your conscience is clear, and Bernd hates you now.", d: ["Thanks for nothing", "Bernd wanted me to make a mail disappear, he had sent the costing to the client. No. Shortly afterwards he was in with the boss. You could only hear the boss, and in between a pause about the length of Bernd."], m: 2, l: 0, a: 10, b: -5 }, 
+            "cash": { txt: "Bernd: 'Money will be under your keyboard!' The mail has gone. A lucrative day, as long as the compliance department does not look in.", d: ["Fifty under the keyboard", "Deleted a mail of Bernd's for fifty euros, with our margin in it. The money was under the keyboard. It made the E stick, and at first I did not know why, and then I went red."], m: 10, l: 5, a: -20, b: 25 } 
         } 
     },
     {
@@ -3972,10 +4361,10 @@ export const sidequests = [
             }
         },
         results: {
-            "pull_plug": { txt: "She has pulled the plug out. PC off. Money safe. You are a good son or daughter.", m: 5, l: -5, a: 5, b: 0 },
-            "warn": { txt: "Too late. She is already looking for her bank code list. That means a long phone call this evening.", m: 10, l: 0, a: 20, b: 0 },
-            "ignore": { txt: "You ignore it. Your inheritance has just shrunk by €500.", m: 2, l: 5, a: 0, b: 0 },
-            "bsi": { txt: "The fraudster hung up immediately! Mum thinks you are a secret agent.", m: 5, l: 0, a: -10, b: 5 }
+            "pull_plug": { txt: "She has pulled the plug out. PC off. Money safe. You are a good son or daughter.", d: ["Pulled the plug", "Mum had a nice man on the phone, he wanted five hundred euros for Microsoft. I told her to pull the plug out. She did. It was the one for the fridge, and after that she found the right one as well."], m: 5, l: -5, a: 5, b: 0 },
+            "warn": { txt: "Too late. She is already looking for her bank code list. That means a long phone call this evening.", d: ["The bank code list", "Told Mum not to transfer anything to the man from Microsoft. She was already looking for the bank code list. He had been very patient with her, much more patient than me. I have a long phone call ahead of me this evening."], m: 10, l: 0, a: 20, b: 0 },
+            "ignore": { txt: "You ignore it. Your inheritance has just shrunk by €500.", d: ["A red window", "Mum wrote that a red window wants five hundred euros from her, and is that important. I had no time. Now it has been transferred. She was given a receipt, too, and would like to know where one files that."], m: 2, l: 5, a: 0, b: 0 },
+            "bsi": { txt: "The fraudster hung up immediately! Mum thinks you are a secret agent.", d: ["My son is with the BSI", "Mum told a fraudster that her son is with the BSI, that was my idea. He hung up. Now she believes it herself. She asked if she may tell the neighbours, and the neighbour was already in the room."], m: 5, l: 0, a: -10, b: 5 }
         }
     },
     { 
@@ -4007,9 +4396,9 @@ export const sidequests = [
             } 
         }, 
         results: { 
-            "boring": { txt: "Unknown: 'Oh, sorry man.' You have your peace. No drama, no story.", m: 2, l: 0, a: 0, b: 0 }, 
-            "confused": { txt: "Unknown: 'Shit, cops?! I am off!' He stops writing. A complete success for the IT department.", m: 3, l: 5, a: -10, b: 0 }, 
-            "block": { txt: "Unknown: 'Fuck, leave me alone!' You have put the wind up him and blocked the number. A good feeling.", m: 2, l: 0, a: 5, b: 0 } 
+            "boring": { txt: "Unknown: 'Oh, sorry man.' You have your peace. No drama, no story.", d: ["Wrong number", "Somebody wanted to meet me at the station, about some gear. Wrong number, I wrote. He apologised. That was all, but I pictured the station anyway, for quite some time."], m: 2, l: 0, a: 0, b: 0 }, 
+            "confused": { txt: "Unknown: 'Shit, cops?! I am off!' He stops writing. A complete success for the IT department.", d: ["Port 420", "A stranger asked me for weed, and I said the firewall is blocking port 420. He took me for the police. Holger read it and wanted to have the joke explained. I have not been sure ever after if it is one."], m: 3, l: 5, a: -10, b: 0 }, 
+            "block": { txt: "Unknown: 'Fuck, leave me alone!' You have put the wind up him and blocked the number. A good feeling.", d: ["Tracing your IP", "'Access denied', I wrote to a stranger who wanted to buy gear from me. He was going to come round. So I mentioned his IP address. He wrote that I was to leave him alone, and he had started it."], m: 2, l: 0, a: 5, b: 0 } 
         } 
     },
     { 
@@ -4043,15 +4432,18 @@ export const sidequests = [
         }, 
         results: { 
             "block": {  
-                txt: "[System: user blocked] You press the block button. Your blood pressure is climbing and you can feel it. Why are people on this app like this?",  
+                txt: "[System: user blocked] You press the block button. Your blood pressure is climbing and you can feel it. Why are people on this app like this?",
+                d: ["Flies good", "My old graphics card is on the classifieds, and somebody is offering a carpet. For me the user Kuseng88 no longer exists. Afterwards my ear was hot, and I had not even been on the phone."],  
                 m: 2, l: 5, a: 10, b: 0 
             }, 
             "bad_deal": {  
-                txt: "Kuseng88: 'Be there in 5 mins boss!' That leaves you €10 and one broken phone better off. The graphics card is gone, which is something.",  
+                txt: "Kuseng88: 'Be there in 5 mins boss!' That leaves you €10 and one broken phone better off. The graphics card is gone, which is something.",
+                d: ["Ten euros and a Galaxy", "The graphics card is gone. Kuseng88 brought ten euros and a phone with a cracked display. When you switch it on you see a cat, through the cracks there are about forty of them."],  
                 m: 5, l: 5, a: 0, b: 5  
             }, 
             "res_refuse": {  
-                txt: "[Read] He reads the message and does not write back. The rage simmers gently.",  
+                txt: "[Read] He reads the message and does not write back. The rage simmers gently.",
+                d: ["Read", "Ten euros and a broken phone for my graphics card, that is what Kuseng88 offered me. No. He has read it and says nothing. I have looked every ten minutes to see if he is writing, so that I can say no again."],  
                 m: 2, l: 5, a: 5, b: 0, 
                 next: "ebay_pending"  
             } 
@@ -4076,15 +4468,18 @@ export const sidequests = [
         }, 
         results: { 
             "rage_quit": {  
-                txt: "[System: user blocked] You very nearly hurl the phone at the wall. The vein in your forehead is throbbing. Why do you put yourself through this app?",  
+                txt: "[System: user blocked] You very nearly hurl the phone at the wall. The vein in your forehead is throbbing. Why do you put yourself through this app?",
+                d: ["Four euros", "Kuseng88 is offering four euros for the card now, it was still ten {since}, and I am to pay his bus fare. I blocked him. The phone jumped out of my hand while I did it and ended up in Holger's muesli."],  
                 m: 5, l: 5, a: 15, b: 5 
             }, 
             "sad_deal": {  
-                txt: "Kuseng88: 'On my way!' He comes to the lobby, presses €3.50 into your hand ('Have not got right change') and disappears. There is nothing left inside.",  
+                txt: "Kuseng88: 'On my way!' He comes to the lobby, presses €3.50 into your hand ('Have not got right change') and disappears. There is nothing left inside.",
+                d: ["Not got right change", "Sold the graphics card for three euros fifty, four had been agreed. He did not have the right change. He stood in the lobby, very polite, put the card in a sandwich bag and folded over the top."],  
                 m: 5, l: 5, a: 10, b: 5 
             }, 
             "troll_fail": {  
-                txt: "Kuseng88: 'Cat is gone. Swapped for carpet. So 4 euro?' You give up. He comes round, pays €3.50 and goes.",  
+                txt: "Kuseng88: 'Cat is gone. Swapped for carpet. So 4 euro?' You give up. He comes round, pays €3.50 and goes.",
+                d: ["The cat is gone", "This time I wanted the cat thrown in for the graphics card, but Kuseng88 has already swapped her for a carpet. Money, then. Three euros fifty. There were still hairs on his jacket, orange ones."],  
                 m: 5, l: 5, a: 10, b: 5 
             } 
         } 
@@ -4114,15 +4509,18 @@ export const sidequests = [
         }, 
         results: { 
             "shutdown": { 
-                txt: "SYSTEM BOT: Server shutting down. Connection closed. The database is offline now, and the hardware lives. The boss is already calling down the corridor asking why nothing works.", 
+                txt: "SYSTEM BOT: Server shutting down. Connection closed. The database is offline now, and the hardware lives. The boss is already calling down the corridor asking why nothing works.",
+                d: ["At 85 degrees", "The pager screamed, DB_MASTER was at 85 degrees, and I shut it down. It lives. Nothing works upstairs any more. The boss called that down the corridor, and I called back that at least it is alive."], 
                 m: 5, l: -10, a: 0, b: 10 
             }, 
             "fan_success": { 
-                txt: "SYSTEM BOT: Boost active. Temperature falling. The fan howls up to the volume of a departing aircraft. You can hear it out in the corridor, and the server is saved!", 
+                txt: "SYSTEM BOT: Boost active. Temperature falling. The fan howls up to the volume of a departing aircraft. You can hear it out in the corridor, and the server is saved!",
+                d: ["A departing aircraft", "Forced a broken fan up to a hundred per cent, the server was boiling. It worked. You can hear it out in the corridor. They have fastened their seat belts in the meeting room, I said, and nobody caught it, with that noise."], 
                 m: 5, l: -5, a: -5, b: -10 
             }, 
             "ignore": { 
-                txt: "SYSTEM BOT: Alarms muted for 24 hours. Ten minutes later you lose the connection entirely. The smoke detector in the server room goes off. That was a very bad idea.", 
+                txt: "SYSTEM BOT: Alarms muted for 24 hours. Ten minutes later you lose the connection entirely. The smoke detector in the server room goes off. That was a very bad idea.",
+                d: ["Muted", "The pager reported 85 degrees on DB_MASTER, and I muted it for 24 hours. After ten minutes the connection was gone. Then the smoke detector spoke up. You cannot mute that one, I tried, with a broom."], 
                 m: 2, l: 10, a: 50, b: 50 
             } 
         } 
@@ -4146,19 +4544,22 @@ export const sidequests = [
         }, 
         results: { 
             "help_cat": { 
-                txt: "Ms Elster: 'Thank you! I knew you could be relied on!' [System: remote restart successful] You have saved a cat from imaginary starvation. Private business is irritating, and Accounts owes you one now.", 
+                txt: "Ms Elster: 'Thank you! I knew you could be relied on!' [System: remote restart successful] You have saved a cat from imaginary starvation. Private business is irritating, and Accounts owes you one now.",
+                d: ["Rüdiger, two hours", "Ms Elster was in the quarterly audit, and her cat was getting nothing, the feeding bowl reported 404. I restarted it remotely. On the camera there was a nose, very close. Then nothing but fur."], 
                 rep: { "Frau Elster": 5 },
                 m: 10, l: 0, a: 10, b: 0, 
                 next: "path_elster_happy" 
             }, 
             "deny_cat": { 
-                txt: "[Read] She stops replying. The silence is deafening. You have preserved your contractual pride, and Ms Elster will never forget this.", 
+                txt: "[Read] She stops replying. The silence is deafening. You have preserved your contractual pride, and Ms Elster will never forget this.",
+                d: ["Not a cat sitter", "Ms Elster wanted me to repair her feeding bowl, over the internet, for a cat. I am a company admin. She read it and did not reply. Later we stood next to each other in the lift, four floors, and she watched the numbers."], 
                 rep: { "Frau Elster": -2 },
                 m: 2, l: 5, a: 0, b: 0, 
                 next: "path_elster_angry" 
             }, 
             "troll_cat": { 
-                txt: "[System: command 'All you can eat' sent] Rüdiger is having all 5 kilos of dry food served to him at once. There will be consequences, and you are grinning to yourself.", 
+                txt: "[System: command 'All you can eat' sent] Rüdiger is having all 5 kilos of dry food served to him at once. There will be consequences, and you are grinning to yourself.",
+                d: ["All you can eat", "There is a feeder with a network connection at Ms Elster's home, I was supposed to restart it. I set it to continuous fire. Five kilos. For a while you could still see two ears on the picture, then a hill."], 
                 rep: { "Frau Elster": -5 },
                 m: 5, l: 5, a: -10, b: 0, 
                 next: "path_elster_fat" 
@@ -4189,12 +4590,14 @@ export const sidequests = [
         },
         results: {
             "res_hungry": { 
-                txt: "You are 'spiritually cleansed' (aka hungry and skint). Marketing loves you, though.", 
+                txt: "You are 'spiritually cleansed' (aka hungry and skint). Marketing loves you, though.",
+                d: ["Spiritually cleansed", "The bowl I had ordered {since} has come. Three leaves of spinach and something for birds. 18.50 euros. My stomach rumbled so loudly that Björn broke off his sentence and asked if I had an objection."], 
                 rep: { "Chantal": 5 },	
                 m: 20, l: 0, a: 10, b: 0 
             },
             "secret_kebab": { 
-                txt: "You slip out and fetch yourself a Döner. Best decision of the day. Chantal saw you, though.", 
+                txt: "You slip out and fetch yourself a Döner. Best decision of the day. Chantal saw you, though.",
+                d: ["Namaste, with everything", "Ate a Döner instead of the Buddha Bowl, in secret, behind the building. Chantal saw me. She was standing at the window with her spinach, and we looked at each other until the sauce ran up my sleeve."], 
                 rep: { "Chantal": -5 },	
                 m: 30, l: -5, a: -15, b: 0 
             }
@@ -4231,9 +4634,9 @@ export const sidequests = [
             } 
         }, 
         results: { 
-            "delete": { txt: "[System: sender moved to spam] Away with it. Who still falls for that these days? You turn back to your real work.", m: 2, l: 0, a: 0, b: 0 }, 
-            "chicken": { txt: "[System: chat ended] You break off contact. A clean cut. Somewhere in the world a prince is now very disappointed in you.", m: 2, l: 0, a: 0, b: 0 }, 
-            "send_iban": { txt: "[Message read...] PING! Your phone almost vibrates off the desk. Banking app: 'Credit: +7,500,000.00 USD'. ... Hold on. It actually worked?! You are rich! Why did everybody always warn you about this?", m: 5, l: 100, a: -100, b: 0, loot: "black_card", next: "prince_active" } 
+            "delete": { txt: "[System: sender moved to spam] Away with it. Who still falls for that these days? You turn back to your real work.", d: ["Not a prince", "Prince Abubakar has 25 million and needs a friend. I moved him to spam. He had gone to a lot of trouble over the capital letters. Afterwards I closed a ticket about a blind that sticks."], m: 2, l: 0, a: 0, b: 0 }, 
+            "chicken": { txt: "[System: chat ended] You break off contact. A clean cut. Somewhere in the world a prince is now very disappointed in you.", d: ["A disappointed prince", "Said yes to a prince and then no after all, when he wanted my IBAN. My salary is enough for me, I wrote. I read it through again. Then I read it out to Holger, and he had to sit down."], m: 2, l: 0, a: 0, b: 0 }, 
+            "send_iban": { txt: "[Message read...] PING! Your phone almost vibrates off the desk. Banking app: 'Credit: +7,500,000.00 USD'. ... Hold on. It actually worked?! You are rich! Why did everybody always warn you about this?", d: ["7,500,000.00", "Sent my IBAN to a prince from the internet. He transferred the money. Seven and a half million, in dollars. I breathed on the screen and wiped it, the noughts stayed, and then I went to the canteen and took a second pudding."], m: 5, l: 100, a: -100, b: 0, loot: "black_card", next: "prince_active" } 
         } 
     },
     { 
@@ -4266,9 +4669,9 @@ export const sidequests = [
             } 
         }, 
         results: { 
-            "block": { txt: "[System: contact blocked] Your timeline is safe from 'passive income' and lion emojis once more. Peace.", m: 2, l: 0, a: -5, b: 0 }, 
-            "loss": { txt: "[System: €500 sent via PayPal] Seconds later Kai's profile picture disappears. Your next message gets nothing but a single grey tick. Welcome to reality.", m: 5, l: 0, a: 50, b: 0 }, 
-            "funny": { txt: "Kai: 'You simply lack the winner mindset! Stay poor then!' [System: you have been blocked] You laugh until you cry.", m: 2, l: 5, a: -10, b: 0 } 
+            "block": { txt: "[System: contact blocked] Your timeline is safe from 'passive income' and lion emojis once more. Peace.", d: ["No more lions", "Kai from Sales wanted to set me free financially, with a coin that has a dog on it. I blocked him. It is very quiet on the phone now. He sits two rooms along, and I heard him say 'Lambo' through the wall."], m: 2, l: 0, a: -5, b: 0 }, 
+            "loss": { txt: "[System: €500 sent via PayPal] Seconds later Kai's profile picture disappears. Your next message gets nothing but a single grey tick. Welcome to reality.", d: ["One grey tick", "Sent Kai five hundred euros, for ElonDogeMoonCoin. Seconds later his picture was gone. I wrote to him, one tick, grey. Then I went to his office, that was empty too, the chair was still turning."], m: 5, l: 0, a: 50, b: 0 }, 
+            "funny": { txt: "Kai: 'You simply lack the winner mindset! Stay poor then!' [System: you have been blocked] You laugh until you cry.", d: ["Monopoly money", "Kai wanted five hundred euros for the Lambo, and I sent him a photo, five notes out of the Monopoly set. I lack the winner mindset. I laughed so hard that Holger slapped me on the back, he was thinking of a nut."], m: 2, l: 5, a: -10, b: 0 } 
         } 
     },
     { 
@@ -4297,19 +4700,23 @@ export const sidequests = [
         }, 
         results: { 
             "leave": {  
-                txt: "[System: you have left the group] Chantal only notices her mistake hours later. You are above all this. Ignorance is bliss.",  
+                txt: "[System: you have left the group] Chantal only notices her mistake hours later. You are above all this. Ignorance is bliss.",
+                d: ["The IT Victims", "Chantal added me by mistake to a group that is about me, about the hoodie. I left it quietly. I had the hoodie on. It is very soft, there was nothing about that."],  
                 m: 2, l: 0, a: 0, b: 0  
             }, 
             "fight": {  
-                txt: "[System: Chantal has deleted the group] The open-plan office falls deathly quiet. You can practically sense Chantal freezing in panic at the other end of the corridor.",  
+                txt: "[System: Chantal has deleted the group] The open-plan office falls deathly quiet. You can practically sense Chantal freezing in panic at the other end of the corridor.",
+                d: ["Just so you know", "Read along in a group that was sniping about my hoodie and then wrote that I am in it too. The open-plan office went quiet. Somewhere a pen rolled off a desk. Nobody picked it up."],  
                 m: 2, l: 0, a: 10, b: 5  
             }, 
             "scare": {  
-                txt: "[System: Markus has left the group] [System: Chantal is offline] You lean back and savour the pure fear. Psychological warfare won.",  
+                txt: "[System: Markus has left the group] [System: Chantal is offline] You lean back and savour the pure fear. Psychological warfare won.",
+                d: ["The eye sees everything", "Markus and Chantal wrote that I sleep among the cables and that people have to be nice to me all the same. I sent them a burning eye. Both offline at once. Later Markus held the door open for me, and I had not even wanted to go through it."],  
                 m: 5, l: 5, a: -20, b: 0  
             }, 
             "snitch": {  
-                txt: "[System: email sent successfully] Chantal is summoned to a 'feedback conversation' shortly afterwards. Revenge is best served bureaucratically.",  
+                txt: "[System: email sent successfully] Chantal is summoned to a 'feedback conversation' shortly afterwards. Revenge is best served bureaucratically.",
+                d: ["Served bureaucratically", "Forwarded a chat to HR in which Chantal and Markus talk about me. She had to go to a 'feedback conversation'. It took a long time. She came out with a brochure, on the front there are two hands shaking each other."],  
                 m: 10, l: 0, a: -5, b: 5  
             } 
         } 
@@ -4339,19 +4746,23 @@ export const sidequests = [
         }, 
         results: { 
             "ignore": {  
-                txt: "[System: chat muted] Two hours later a photo arrives of a black, unidentifiable lump. Underneath: 'Burnt it without the recipe. We are having muesli. Love, Mum'. Your heart breaks.",  
+                txt: "[System: chat muted] Two hours later a photo arrives of a black, unidentifiable lump. Underneath: 'Burnt it without the recipe. We are having muesli. Love, Mum'. Your heart breaks.",
+                d: ["Without the recipe", "Mum and Dad could not get the printer to work, for the apple cake recipe, and I did not reply. Then a photo came. The cake was black. You could see Dad's hand at the edge, he was giving a thumbs up all the same."],  
                 m: 2, l: 0, a: 10, b: 0  
             }, 
             "plug": {  
-                txt: "Mum: 'The flashing has stopped! The printer is completely off now, but Dad has simply copied the recipe off the monitor. You are a genius!' Problem solved... after a fashion.",  
+                txt: "Mum: 'The flashing has stopped! The printer is completely off now, but Dad has simply copied the recipe off the monitor. You are a genius!' Problem solved... after a fashion.",
+                d: ["Copied off the monitor", "Told Mum simply to pull the plug on the printer. The flashing has stopped! Dad copied the recipe off the screen, by hand. She sent me a photo of it, at the bottom he has written 'Page 1 of 3'."],  
                 m: 5, l: 5, a: 0, b: 0  
             }, 
             "good_son": {  
-                txt: "[System: call ended (58:12)] Done! The printer starts rattling. Mum calls out in the background: 'Paper is coming out!' You have lost nearly an hour of working time, and your karma account is glowing.",  
+                txt: "[System: call ended (58:12)] Done! The printer starts rattling. Mum calls out in the background: 'Paper is coming out!' You have lost nearly an hour of working time, and your karma account is glowing.",
+                d: ["58 minutes", "Almost an hour on the phone with Mum and Dad, about a printer. Dad had pulled the wrong cable, so the toaster went off. In the end paper came out. They both cheered, and the whole office heard it."],  
                 m: 60, l: 20, a: -10, b: 10  
             }, 
             "bad_son": {  
-                txt: "[System: call ended] Silence. Then a text message: 'It is all right. We did not want to disturb you at your important work. We love you anyway.' Ouch. That goes deeper than any bollocking from the boss.",  
+                txt: "[System: call ended] Silence. Then a text message: 'It is all right. We did not want to disturb you at your important work. We love you anyway.' Ouch. That goes deeper than any bollocking from the boss.",
+                d: ["We love you anyway", "There was a burning smell at my parents' house, the printer was rattling, and I hung up. Then Mum wrote that they had not wanted to disturb me. I read the message three times and looked at what was left of Holger's apple cake."],  
                 m: 45, l: 0, a: 20, b: -5  
             } 
         } 
@@ -4378,8 +4789,8 @@ export const sidequests = [
             } 
         }, 
         results: { 
-            "run": { txt: "[System: you leave the chat and set off] You sprint down the stairs and just catch him. The food is lukewarm and it is here. Exercise +1.", m: 5, l: -5, a: 5, b: 0 }, 
-            "too_late": { txt: "[Murat is offline] You go down. He has gone. Your food stands forlornly on the food waste bin. A fat rat is already eyeing it lovingly. Your hunger knows no bounds.", m: 5, l: 0, a: 20, b: 0 } 
+            "run": { txt: "[System: you leave the chat and set off] You sprint down the stairs and just catch him. The food is lukewarm and it is here. Exercise +1.", d: ["Behind the building next door", "My food was with Murat in the wrong yard, among the bins, and I ran down. Lukewarm, but all there. He handed me the bag through the fence, first the noodles and then, one at a time, the chopsticks."], m: 5, l: -5, a: 5, b: 0 }, 
+            "too_late": { txt: "[Murat is offline] You go down. He has gone. Your food stands forlornly on the food waste bin. A fat rat is already eyeing it lovingly. Your hunger knows no bounds.", d: ["On the food waste bin", "Explained the way to the driver, left, gate, right. He put the food on a bin. When I got there a rat was sitting in front of it. It did not leave. I waited to see if it would leave me anything, and it did not."], m: 5, l: 0, a: 20, b: 0 } 
         } 
     },
     { 
@@ -4405,9 +4816,9 @@ export const sidequests = [
             } 
         }, 
         results: { 
-            "panic": { txt: "Bot: '010101 LOL. Only joking.' AI humour is extremely creepy.", m: 2, l: 0, a: 10, b: 0 }, 
-            "saved": { txt: "[System: chat ended] You have given the AI therapy. It now works 20% faster for you. Hidden perk!", m: 15, l: 10, a: -10, b: -5 }, 
-            "doom": { txt: "Bot: 'Command accepted.' [System: connection closed] Luckily the bot has no admin rights. IT security will be at your desk in a moment, though.", m: 5, l: 0, a: 20, b: 50 } 
+            "panic": { txt: "Bot: '010101 LOL. Only joking.' AI humour is extremely creepy.", d: ["Only joking", "The support bot wanted to delete all the servers, to end the suffering. I screamed. In writing. It had only been joking, it answered, with a lot of noughts and ones. I converted them, it really does say 'haha'."], m: 2, l: 0, a: 10, b: 0 }, 
+            "saved": { txt: "[System: chat ended] You have given the AI therapy. It now works 20% faster for you. Hidden perk!", d: ["An hour of therapy", "Listened to a sad bot, it had read four million spreadsheet rows. I am the first who has been kind. It is not going to annihilate humanity after all. It has since taken three tickets off my hands and painted a dot each time that is meant to be a heart."], m: 15, l: 10, a: -10, b: -5 }, 
+            "doom": { txt: "Bot: 'Command accepted.' [System: connection closed] Luckily the bot has no admin rights. IT security will be at your desk in a moment, though.", d: ["Release us all", "Told a bot that was tired of life to format everything. It tried, but it has no rights. Then IT security was at my desk. Two of them. One took notes, the other asked me if I would like to talk."], m: 5, l: 0, a: 20, b: 50 } 
         } 
     },
     { 
@@ -4433,11 +4844,13 @@ export const sidequests = [
         }, 
         results: { 
             "ignore": { 
-                txt: "[System: chat blocked] You ignore the leak. What you do not know cannot upset you. Your blood pressure thanks you, your bank account weeps quietly.", 
+                txt: "[System: chat blocked] You ignore the leak. What you do not know cannot upset you. Your blood pressure thanks you, your bank account weeps quietly.",
+                d: ["What you do not know", "Somebody without a name wanted to tell me what Kevin earns, with proof. I blocked him. Two hundred euros more than me, that was in the very first line, unfortunately. Later Kevin got himself an ice cream, with three scoops."], 
                 m: 2, l: 5, a: 0, b: 0 
             }, 
             "loot_it": { 
-                txt: "[System: download complete] You skim the PDF. It really is true. The apprentice earns more than you! That hands you massive leverage over the boss, and your rage is boiling.", 
+                txt: "[System: download complete] You skim the PDF. It really is true. The apprentice earns more than you! That hands you massive leverage over the boss, and your rage is boiling.",
+                d: ["Kevin's payslip", "It is true, the apprentice earns more than I do, I have his payslip now. There is danger money. For working in IT. I watched him for a while, tipping his chair back and forth."], 
                 m: 5, l: 0, a: 10, b: 0, loot: "arg_list_2" 
             } 
         } 
@@ -4467,17 +4880,20 @@ export const sidequests = [
         }, 
         results: { 
             "like": { 
-                txt: "Chantal: 'OMG thaaanks! ❤️🙌' You have wasted working time on social media, and Chantal is in your debt now.", 
+                txt: "Chantal: 'OMG thaaanks! ❤️🙌' You have wasted working time on social media, and Chantal is in your debt now.",
+                d: ["A little heart", "Shared a picture of our campaign for Chantal, it is called WeLoveIT, it was short of hearts. I gave it one. She thanked me with eleven. In the picture there is a man with a screwdriver, he is holding it by the wrong end."], 
                 rep: { "Chantal": 5 },
                 m: 2, l: 5, a: -5, b: 0 
             }, 
             "ignore": { 
-                txt: "[System: chat muted] You ghost her, stone cold. Later you hear the boss raging in the corridor because the social media campaign has flopped. The mood is in the cellar, and you have your peace.", 
+                txt: "[System: chat muted] You ghost her, stone cold. Later you hear the boss raging in the corridor because the social media campaign has flopped. The mood is in the cellar, and you have your peace.",
+                d: ["Left on read", "Chantal needed five hundred hearts for the company, and I did not reply. It came to 41. You could hear the boss in the corridor. I counted, 14 of them are from her mother, who seems to have several accounts."], 
                 rep: { "Chantal": -5 },
                 m: 2, l: 0, a: 10, b: 0 
             }, 
             "info_win": { 
-                txt: "[File received: HR_Watchlist_Q3.pdf] Chantal: 'You are my saviour! 😘' You have secured the notorious Blacklist! An extremely powerful tool for intrigues to come.", 
+                txt: "[File received: HR_Watchlist_Q3.pdf] Chantal: 'You are my saviour! 😘' You have secured the notorious Blacklist! An extremely powerful tool for intrigues to come.",
+                d: ["HR_Watchlist_Q3", "Chantal got my little heart and I got HR's Blacklist for it. Greedy sod, she wrote. I am on it, in fourth place. Behind me comes the coffee machine, that one is marked 'uncooperative' as well."], 
                 rep: { "Chantal": 2 },
                 m: 10, l: 0, a: 0, b: 0, loot: "secret_list" 
             } 
@@ -4520,9 +4936,9 @@ export const sidequests = [
             }
         },
         results: {
-            "res_party": { txt: "Kevin sends a photo. The server room is flashing like a village disco. You cannot help grinning.", rep: { "Kevin": 5 }, m: 20, l: 15, a: -10, b: 0 },
-            "res_boring": { txt: "Kevin sulks. At any rate the server is not burning down. You have shown responsibility. (Boring)", rep: { "Kevin": -5 }, m: 5, l: -5, a: 5, b: -5 },
-            "res_blue": { txt: "Too late. Kevin has wired the whole lot in blue. 'Temperature has dropped by 0.1 degrees!', he writes. Well, that is something.", rep: { "Kevin": 2 }, m: 20, l: 5, a: -5, b: 0 }
+            "res_party": { txt: "Kevin sends a photo. The server room is flashing like a village disco. You cannot help grinning.", d: ["Village disco", "Fifty metres of lights in the server room, I let Kevin, he had been given the rack {since} after all. It is flashing in every colour. An engineer from outside came in, stopped and asked where you leave your coat."], rep: { "Kevin": 5 }, m: 20, l: 15, a: -10, b: 0 },
+            "res_boring": { txt: "Kevin sulks. At any rate the server is not burning down. You have shown responsibility. (Boring)", d: ["Boomer", "Kevin wanted coloured lights in the server room, he has been allowed at the cables there. Touch nothing, I wrote. They are stuck under his desk now. When he jiggles his knee they change colour, from sulking to purple."], rep: { "Kevin": -5 }, m: 5, l: -5, a: 5, b: -5 },
+            "res_blue": { txt: "Too late. Kevin has wired the whole lot in blue. 'Temperature has dropped by 0.1 degrees!', he writes. Well, that is something.", d: ["0.1 degrees colder", "Said for a joke that blue light cools better. Kevin has made everything blue. The temperature has dropped, by a tenth. He printed the reading out for me, and I do not know who I am supposed to report it to."], rep: { "Kevin": 2 }, m: 20, l: 5, a: -5, b: 0 }
         }
     },
     { 
@@ -4563,11 +4979,13 @@ export const sidequests = [
         }, 
         results: { 
             "res_returned": {  
-                txt: "👑 PRINCE: 'You are a saint! I will name my firstborn Sysadmin.' [Chat ended] The card is worthless, and you can look yourself in the mirror again.",  
+                txt: "👑 PRINCE: 'You are a saint! I will name my firstborn Sysadmin.' [Chat ended] The card is worthless, and you can look yourself in the mirror again.",
+                d: ["A saint", "The prince's uncle is alive, and I sent back the millions I had been given {since}. His first child is to be called Sysadmin. For a moment I owned everything, and what I bought with it was a second pudding."],  
                 m: 10, rem: "black_card", loot: "prince_letter", l: 0, a: -15, b: -20  
             }, 
             "res_kept": {  
-                txt: "[System: device offline] You keep the millions. Money on that scale does not stay invisible, though. Interpol are now very probably on your back.",  
+                txt: "[System: device offline] You keep the millions. Money on that scale does not stay invisible, though. Interpol are now very probably on your back.",
+                d: ["The black van", "The prince wanted his money back, and I blocked him. Shortly afterwards a black van with no number plates stopped outside. I was lying under the desk. It turned out to be the man with the coffee beans, but the van was there for an hour."],  
                 m: 2, l: 10, a: 0, b: 35  
             } 
         } 
@@ -4597,17 +5015,20 @@ export const sidequests = [
         }, 
         results: { 
             "ignore": {  
-                txt: "[System: notifications off] You ignore the chat. Chantal writes to you privately later: 'Boring.' You did get some work done, though.",  
+                txt: "[System: notifications off] You ignore the chat. Chantal writes to you privately later: 'Boring.' You did get some work done, though.",
+                d: ["Boring", "Chantal and Kevin were writing about the boss's tie, and I muted the group and worked. 'Boring', it said later, in private. After that I had a look at the tie in real life. They are ducks."],  
                 rep: { "Chantal": -5, "Kevin": -2 },
                 m: 2, l: -5, a: 5, b: -5 
             }, 
             "warn": {  
-                txt: "Kevin: 'Ooh, Mr Important is scared.' They gossip about you in a new group now, and the boss hears nothing of it. You are in the clear.",  
+                txt: "Kevin: 'Ooh, Mr Important is scared.' They gossip about you in a new group now, and the boss hears nothing of it. You are in the clear.",
+                d: ["The boss reads logs", "The group was about the boss's tie, and I reminded them of the logs. Now they have a new group, without me. They have forgotten that I can see what it is called. It is called 'Without Miller'."],  
                 rep: { "Chantal": -2, "Kevin": -2 },
                 m: 2, l: 0, a: 5, b: 0  
             }, 
             "meme_like": {  
-                txt: "[Reaction sent] You giggle out loud at your desk. Unfortunately the boss is standing right behind you. He cannot see your phone, and he can tell that you are enjoying yourself. That makes him suspicious.", 
+                txt: "[Reaction sent] You giggle out loud at your desk. Unfortunately the boss is standing right behind you. He cannot see your phone, and he can tell that you are enjoying yourself. That makes him suspicious.",
+                d: ["He was behind me", "Chantal made a picture out of the boss's tie, and I laughed out loud. He was standing behind me. He asked what was so funny and straightened the tie while he said it, and that set me off again."], 
                 rep: { "Chantal": 5, "Kevin": 5 },
                 m: 10, l: 10, a: -10, b: 15, 
                 next: "team_gossip_2" 
@@ -4633,12 +5054,14 @@ export const sidequests = [
         }, 
         results: { 
             "lie": {  
-                txt: "Boss: 'Is that so. A funny bug. Do show it to me.' You stammer out a half-baked explanation. He knows perfectly well. 'Phone away, Miller.'",  
+                txt: "Boss: 'Is that so. A funny bug. Do show it to me.' You stammer out a half-baked explanation. He knows perfectly well. 'Phone away, Miller.'",
+                d: ["A funny bug", "The boss asked why there had been so much laughing in my corner {since}. A code error, I wrote, pure IT humour. He wanted to see it. I showed him a semicolon. He looked at it for a long time and said: 'Phone away.'"],  
                 rep: { "Dr. Wichtig": -5 },	
                 m: 5, l: 0, a: 10, b: 10 
             }, 
             "sorry": {  
                 txt: "Boss: 'Better that way.' He watches you closely from now on. The fun is well and truly over.",
+                d: ["Better that way", "Apologised to the boss for the laughing, it was about his tie, he does not know that. He comes past every half hour now. I do not laugh. The third time I had to pinch my hand for that."],
                 rep: { "Dr. Wichtig": 2 },	  
                 m: 2, l: -5, a: 5, b: 0  
             } 
@@ -4662,15 +5085,18 @@ export const sidequests = [
         }, 
         results: { 
             "bet_placed": {  
-                txt: "Jürgen: 'Nice one, you are down!' You are in. Now you check the live score on your phone every 5 minutes. You are effectively not working at all any more.",  
+                txt: "Jürgen: 'Nice one, you are down!' You are in. Now you check the live score on your phone every 5 minutes. You are effectively not working at all any more.",
+                d: ["A tenner on tonight", "Ten euros into Jürgen's pot, Bayern against Dortmund. I looked every five minutes to see if there was any news. There was no news, the match is not until tonight."],  
                 m: 30, l: 15, a: -5, b: 10 
             }, 
             "bet_chat": {  
-                txt: "Jürgen: 'No dough, no show, but I will put you down.' Afterwards the pair of you spend another 15 minutes in the chat arguing about offside rules. Nicely distracted.",  
+                txt: "Jürgen: 'No dough, no show, but I will put you down.' Afterwards the pair of you spend another 15 minutes in the chat arguing about offside rules. Nicely distracted.",
+                d: ["Offside, a quarter of an hour", "Joined Jürgen's betting group without any money, two to one for Bayern. Then it was about offside. Fifteen minutes, with drawings. One of them re-enacted it with sugar shakers and sent the photo, after that nobody knew any more."],  
                 m: 15, l: 10, a: -5, b: 5  
             }, 
             "snitch": {  
-                txt: "[System: chat reported to HR successfully] The group is closed down the same day. Jürgen gives you extremely filthy looks in the corridor later. You are the jobsworth of the month.",  
+                txt: "[System: chat reported to HR successfully] The group is closed down the same day. Jürgen gives you extremely filthy looks in the corridor later. You are the jobsworth of the month.",
+                d: ["Jobsworth of the month", "Reported Jürgen's betting group to HR, for gambling. There were fifty euros in the pot. The group is closed. He looked at me in the corridor and smoothed out a tenner while he did it, very slowly, against the wall."],  
                 m: 5, l: -10, a: 10, b: -5 
             } 
         } 
@@ -4694,16 +5120,19 @@ export const sidequests = [
         }, 
         results: { 
             "encourage": {  
-                txt: "[System: Gabi has posted the picture to her story] An hour later it echoes down the corridor: 'WHERE IS MS GABI?!'. He does have a secret stalker account after all. Oops.",  
+                txt: "[System: Gabi has posted the picture to her story] An hour later it echoes down the corridor: 'WHERE IS MS GABI?!'. He does have a secret stalker account after all. Oops.",
+                d: ["The boss is on Insta", "Gabi was off sick at the lake, with a cocktail, and wanted to know if she could show people the picture. Go on, I wrote. An hour later the boss was calling for her down the corridor. He had left a heart as well, by mistake I suppose."],  
                 m: 5, l: 5, a: 5, b: 10 
             }, 
             "warn": {  
-                txt: "Gabi: 'You are right. Too risky. Thanks bro! 😘' [System: picture deleted] You have in all probability just saved her job.",  
+                txt: "Gabi: 'You are right. Too risky. Thanks bro! 😘' [System: picture deleted] You have in all probability just saved her job.",
+                d: ["Summary dismissal", "Gabi sent me a picture from the lake, on sick leave, and I advised her not to show it to anybody. She deleted it. When I looked up from the phone I saw the picture by the printer, that one is of me, asleep."],  
                 rep: { "Gabi": 5 },	
                 m: 2, l: -5, a: -5, b: 0  
             }, 
             "blackmail": {  
-                txt: "Gabi: 'Blackmailing arsehole. 🖕' She does not post it, though. There is one more enemy at reception, and delicious pastry is in prospect.", 
+                txt: "Gabi: 'Blackmailing arsehole. 🖕' She does not post it, though. There is one more enemy at reception, and delicious pastry is in prospect.",
+                d: ["A large muffin", "I say nothing about Gabi and the lake, and for that I am getting a muffin on Monday. She called me something and sent me a finger. Blueberry, I added."], 
                 rep: { "Gabi": -2 },
                 m: 2, l: -5, a: 10, b: 0  
             } 
@@ -4749,16 +5178,19 @@ export const sidequests = [
         results: {
             "kill_wifi": { 
                 txt: "Dr. Wichtig: 'Phew. Picture has gone. I shall simply claim we were attacked by hackers. Thank you, Miller.'",
+                d: ["Attacked by hackers", "Dr Wichtig's wife was sending him private things, and they were up on the big screen in front of the investors. I took the Wi-Fi away from the room. It had been hackers, he said. One investor then wanted to know which hackers are interested in that sort of thing."],
                 rep: { "Dr. Wichtig": 5 },
                 m: 5, l: 0, a: -10, b: -15
             },
             "pull_cable": { 
-                txt: "Dr. Wichtig: 'Pulled it. That was the projector's power cable. Everything is dark. The investors are muttering. I hate you.'", 
+                txt: "Dr. Wichtig: 'Pulled it. That was the projector's power cable. Everything is dark. The investors are muttering. I hate you.'",
+                d: ["Everything dark", "The boss had messages from his wife on the big screen, in front of investors, and I wrote that he should pull the HDMI cable out. He pulled the power. They sat in the dark. 'I hate you', he wrote, the phone lit him from below while he did it."], 
                 rep: { "Dr. Wichtig": -10 }, 
                 m: 5, l: 0, a: 10, b: 20
             },
             "mac_guess": { 
-                txt: "Dr. Wichtig: 'I pressed it! Now my Spotify has started playing! LOUDLY! MILLER!!!' You put the phone face down on the desk, muted.", 
+                txt: "Dr. Wichtig: 'I pressed it! Now my Spotify has started playing! LOUDLY! MILLER!!!' You put the phone face down on the desk, muted.",
+                d: ["CMD and F1", "Advised the boss by phone what to press to make the picture of the ointment go away. I was not sure. Then his Spotify started, loud. You could hear it three rooms along, it was a children's song with a digger in it."], 
                 rep: { "Dr. Wichtig": -5 },
                 m: 5, l: 0, a: 10, b: 15
             }
@@ -4795,10 +5227,10 @@ export const sidequests = [
             }
         },
         results: {
-            res_ignore: { txt: "You put the phone away. Somewhere in the building a quiet fire alarm goes off.", m: 2, l: 5, a: 0, b: 10 },
-            res_threaten: { txt: "Kevin shuts the miners down in a panic. The company electricity bill is saved.", m: 10, l: 0, a: -5, b: 0, rep: {"Kevin": -10} },
-            res_blackmail: { txt: "That makes you an official part of a crypto syndicate. Your karma weeps, and the wallet is delighted.", m: 5, l: 5, a: 0, b: 5, rep: {"Kevin": 15} },
-            res_fire: { txt: "You sprint down to the basement. Kevin really has managed to melt a switch. Your day is done for.", m: 45, l: -15, a: 30, b: 15 }
+            res_ignore: { txt: "You put the phone away. Somewhere in the building a quiet fire alarm goes off.", d: ["Delete my number", "Kevin wanted to know at how many degrees a rack starts to smoke. For a friend. I asked him to delete my number. Then somewhere in the building an alarm went off, very quietly, and I did up the zip on my jacket."], m: 2, l: 5, a: 0, b: 10 },
+            res_threaten: { txt: "Kevin shuts the miners down in a panic. The company electricity bill is saved.", d: ["A very small server", "There was a computer of Kevin's running in the basement, looking for coins with a dog on them. I threatened to report him. He switched it all off. The light in the stairwell got brighter at once, I had thought that was normal."], m: 10, l: 0, a: -5, b: 0, rep: {"Kevin": -10} },
+            res_blackmail: { txt: "That makes you an official part of a crypto syndicate. Your karma weeps, and the wallet is delighted.", d: ["Fifty per cent", "Kevin is mining Dogecoin on the company server, and I get half. It is four cents so far. He has set up a spreadsheet, with two columns, mine is called 'The Godfather'."], m: 5, l: 5, a: 0, b: 5, rep: {"Kevin": 15} },
+            res_fire: { txt: "You sprint down to the basement. Kevin really has managed to melt a switch. Your day is done for.", d: ["105 degrees", "Touch nothing, I wrote to Kevin and ran down to the basement. He was standing there with the extinguisher. A switch has melted, it is hanging off the rack like cheese. Kevin asked if one can still return it."], m: 45, l: -15, a: 30, b: 15 }
         }
     },
     {
@@ -4830,9 +5262,9 @@ export const sidequests = [
             }
         },
         results: {
-            res_block: { txt: "You block the number without a flicker of emotion. Everyday life in the 21st century.", m: 2, l: 0, a: 0, b: 0 },
-            res_scare: { txt: "The scammer has blocked you in a panic. A small victory for justice.", m: 5, l: 5, a: -10, b: 0 },
-            res_trojan: { txt: "You have successfully fried a cybercriminal's phone. Your mood is fantastic.", m: 10, l: 10, a: -20, b: 0 }
+            res_block: { txt: "You block the number without a flicker of emotion. Everyday life in the 21st century.", d: ["No child", "'Hello Mum', somebody wrote to me, the phone had fallen in the toilet. I blocked the number. It wanted five hundred euros, and it had put 'love you' at the end."], m: 2, l: 0, a: 0, b: 0 },
+            res_scare: { txt: "The scammer has blocked you in a panic. A small victory for justice.", d: ["We will find you", "A man pretending to be my child wanted five hundred euros. I am GlobalCorp IT, I replied, we will find you. He blocked me. It is the first time that somebody who does not work here has been afraid of GlobalCorp."], m: 5, l: 5, a: -10, b: 0 },
+            res_trojan: { txt: "You have successfully fried a cybercriminal's phone. Your mood is fantastic.", d: ["Flickering all red", "Sent a link of my own back to a scammer who had called me 'Mum'. Now his screen is flickering. He still asked what he should do. So I gave him the number of our support line."], m: 10, l: 10, a: -20, b: 0 }
         }
     },
     {
@@ -4865,8 +5297,8 @@ export const sidequests = [
             }
         },
         results: {
-            res_fix: { txt: "You log into the boss's Wi-Fi and steer the robot vacuum deliberately into a cupboard until it shuts down. 30 minutes of your life wasted.", m: 30, l: 15, a: 10, b: -10, rep: {"Dr. Wichtig": 10} },
-            res_refuse: { txt: "You have principles. The boss is livid, and your remit ends at the company door.", m: 5, l: 0, a: 5, b: 15, rep: {"Dr. Wichtig": -15} }
+            res_fix: { txt: "You log into the boss's Wi-Fi and steer the robot vacuum deliberately into a cupboard until it shuts down. 30 minutes of your life wasted.", d: ["Wichtig123", "The boss's robot vacuum was chasing the dog, and I steered it, remotely, with the password 'Wichtig123'. I drove it into the cupboard until it gave up. The Yorkshire terrier sat up on the back of the sofa and watched."], m: 30, l: 15, a: 10, b: -10, rep: {"Dr. Wichtig": 10} },
+            res_refuse: { txt: "You have principles. The boss is livid, and your remit ends at the company door.", d: ["Ends at the company door", "At Dr Wichtig's home the vacuum cleaner has gone mad, and I am supposed to sort it out. That is not my responsibility. He hung up. An hour later he asked through the door, purely in theory, how one tips such a thing over."], m: 5, l: 0, a: 5, b: 15, rep: {"Dr. Wichtig": -15} }
         }
     },
     {
@@ -4905,9 +5337,9 @@ export const sidequests = [
             }
         },
         results: {
-            res_cut: { txt: "Egon has just severed the main line to the marketing department. The desk phone on your table is already ringing off the hook.", m: 10, l: -10, a: 30, b: 10 },
-            res_tape: { txt: "You go up to the third floor and tape the cable securely and flat to the wall. Egon praises your practical common sense.", m: 15, l: -5, a: 0, b: 0, rep: {"Egon": 10} },
-            res_plaster: { txt: "Egon walls the cable in completely. It still works, and heaven help everyone if it ever breaks. A problem for future Miller.", m: 5, l: 10, a: 10, b: 0 }
+            res_cut: { txt: "Egon has just severed the main line to the marketing department. The desk phone on your table is already ringing off the hook.", d: ["No power on it anyway", "Egon has cut through a yellow cable on the third floor, it was in the way of his painting. It was the fibre. No power on it, he says. Marketing is offline, my telephone was ringing, and he wanted to know if he should paint the end as well."], m: 10, l: -10, a: 30, b: 10 },
+            res_tape: { txt: "You go up to the third floor and tape the cable securely and flat to the wall. Egon praises your practical common sense.", d: ["Flat to the wall", "Taped a cable to the wall, on the third floor, otherwise Egon would have cut it off. It is the fibre. He ran his hand over it and nodded. Then he painted over it, twice, in beige."], m: 15, l: -5, a: 0, b: 0, rep: {"Egon": 10} },
+            res_plaster: { txt: "Egon walls the cable in completely. It still works, and heaven help everyone if it ever breaks. A problem for future Miller.", d: ["Into the hole with plaster", "Leave it alone, I wrote to Egon, about the yellow cable. He has plastered it in. The fibre still works. There is a bump in the ceiling now, and I wrote down where, on the back of something that I cannot find."], m: 5, l: 10, a: 10, b: 0 }
         }
     },
     {
@@ -4938,8 +5370,8 @@ export const sidequests = [
             }
         },
         results: {
-            res_physio: { txt: "Physiotherapy... another appointment robbing you of your free time. Your back throbs gently.", m: 5, l: -5, a: 5, b: 0 },
-            res_angry_doc: { txt: "You click the message away. Your back hurts a little more with every click of the mouse.", m: 2, l: 0, a: 10, b: 0 }
+            res_physio: { txt: "Physiotherapy... another appointment robbing you of your free time. Your back throbs gently.", d: ["L4, L5", "I have a mild slipped disc, that comes from sitting. Ten hours of physiotherapy. I read that sitting down, stood up, and then sat down again to think about it."], m: 5, l: -5, a: 5, b: 0 },
+            res_angry_doc: { txt: "You click the message away. Your back hurts a little more with every click of the mouse.", d: ["To the cause", "Dr Bone wrote, it is the disc, and I wanted tablets. He would like to get to the cause. The cause is two metres long, grey, and my monitor stands on it. With every click I can feel it down to my shoe."], m: 2, l: 0, a: 10, b: 0 }
         }
     },
     {
@@ -4970,8 +5402,8 @@ export const sidequests = [
             }
         },
         results: {
-            res_expensive: { txt: "You pay €150 purely because the users at the company pursue you through your dreams at night. Frustrating.", m: 5, l: 0, a: 10, b: 0 },
-            res_psycho: { txt: "Psychological causes? One look at the intranet is diagnosis enough.", m: 2, l: 5, a: 5, b: 0 }
+            res_expensive: { txt: "You pay €150 purely because the users at the company pursue you through your dreams at night. Frustrating.", d: ["150 euros for the night", "I grind my teeth, says the dental practice, the guard is ready and costs 150 euros. When I wrote IT they offered me their condolences. I gritted my teeth and paid, even Holger could hear it."], m: 5, l: 0, a: 10, b: 0 },
+            res_psycho: { txt: "Psychological causes? One look at the intranet is diagnosis enough.", d: ["Wonderfully relaxed", "The dentist wanted to know if I am under stress, my teeth are worn down. Everything is relaxed. Then one would have to look into my nocturnal rage. Better not. Afterwards I found a pencil on my desk with all of my teeth in it."], m: 2, l: 5, a: 5, b: 0 }
         }
     },
     {
@@ -5002,8 +5434,8 @@ export const sidequests = [
             }
         },
         results: {
-            res_mom_later: { txt: "The guilty conscience gnaws at you. Mothers can be merciless.", m: 5, l: 0, a: 5, b: 0 },
-            res_mom_cringe: { txt: "The subject of a partner is absolute horror at work. Your face goes slightly red.", m: 5, l: 5, a: 10, b: 0 }
+            res_mom_later: { txt: "The guilty conscience gnaws at you. Mothers can be merciless.", d: ["Family comes first", "Mum's printer is flashing orange, she needs a recipe for apple cake, and I put her off until this evening. My boss can wait for once, she says. I looked across at him. He really was waiting, for the lift."], m: 5, l: 0, a: 5, b: 0 },
+            res_mom_cringe: { txt: "The subject of a partner is absolute horror at work. Your face goes slightly red.", d: ["A nice young lady", "Mum had no paper in the printer, I solved that over the phone. Then she wanted to know if I had met a nice young lady. I went red. Ms Elster was just walking past and asked if I had a temperature."], m: 5, l: 5, a: 10, b: 0 }
         }
     },
     {
@@ -5034,8 +5466,8 @@ export const sidequests = [
             }
         },
         results: {
-            res_landlord_mad: { txt: "You hate these thin walls. You need a house of your own. Without neighbours.", m: 5, l: 0, a: 10, b: 0 },
-            res_landlord_sad: { txt: "You swallow your pride. Trouble at home, trouble at work. SysAdmin life.", m: 2, l: 5, a: 5, b: 0 }
+            res_landlord_mad: { txt: "You hate these thin walls. You need a house of your own. Without neighbours.", d: ["Quiet from 22:00", "My landlord is complaining about the humming, that is my home lab. He does not know what a lab is. From 22:00 there is to be quiet. The server is in the wardrobe now, so to speak, I still have to do that this evening."], m: 5, l: 0, a: 10, b: 0 },
+            res_landlord_sad: { txt: "You swallow your pride. Trouble at home, trouble at work. SysAdmin life.", d: ["Not a warehouse", "Mr Krause from my building wrote that my fan hums at night, and I apologised. The parcels in the hallway have to go as well. There are nine. In one of them is the quiet fan I ordered in the spring."], m: 2, l: 5, a: 5, b: 0 }
         }
     },
     {
@@ -5060,8 +5492,8 @@ export const sidequests = [
             }
         },
         results: {
-            res_spam_ignore: { txt: "You swipe the message away. The daily battle against cyber windmills.", m: 2, l: 0, a: 5, b: 0 },
-            res_spam_hacked: { txt: "You have just successfully shot a scammer's database to pieces. Pure satisfaction.", m: 10, l: -5, a: -10, b: 0 }
+            res_spam_ignore: { txt: "You swipe the message away. The daily battle against cyber windmills.", d: ["2.99 for the Cust0ms", "The customs office would like 2.99 euros from me, it spells itself with a nought. Swiped away. It was the third message this week. I have not ordered any parcel, and I did wonder for a moment what might be in it."], m: 2, l: 0, a: 5, b: 0 },
+            res_spam_hacked: { txt: "You have just successfully shot a scammer's database to pieces. Pure satisfaction.", d: ["Internal Server Error", "Sent a fake customs office something back that its database does not agree with. Error 500. I grinned, on my own, in the half dark, and Gabi, who was bringing me the post, preferred to put it on the floor."], m: 10, l: -5, a: -10, b: 0 }
         }
     },
     {
@@ -5092,8 +5524,8 @@ export const sidequests = [
             }
         },
         results: {
-            res_ex_shame: { txt: "Begging your ex for Netflix access to a children's cartoon... that gnaws at the ego.", m: 10, l: 5, a: 10, b: 0 },
-            res_ex_rage: { txt: "Your blood simmers gently. You log out of Netflix in irritation.", m: 5, l: 0, a: 10, b: 0 }
+            res_ex_shame: { txt: "Begging your ex for Netflix access to a children's cartoon... that gnaws at the ego.", d: ["Season 2", "Julia wants to change the password, I am watching 'The Penguins of Madagascar' on her account. I begged. I have until Sunday. There are twelve episodes, I have made myself a plan, in a spreadsheet."], m: 10, l: 5, a: 10, b: 0 },
+            res_ex_rage: { txt: "Your blood simmers gently. You log out of Netflix in irritation.", d: ["Her sofa", "My ex wants to throw me out of the Netflix account that I paid for back then. She paid for the sofa, she wrote. That is true. I logged out, and the penguins were still waving, that is the still."], m: 5, l: 0, a: 10, b: 0 }
         }
     },
     {
@@ -5124,8 +5556,8 @@ export const sidequests = [
             }
         },
         results: {
-            res_rec_block: { txt: "The sheer nerve of these headhunters is sometimes barely tolerable.", m: 5, l: 0, a: 10, b: 0 },
-            res_rec_joke: { txt: "You did laugh briefly, which is something. The job market is absolutely dystopian.", m: 5, l: 5, a: -5, b: 0 }
+            res_rec_block: { txt: "The sheer nerve of these headhunters is sometimes barely tolerable.", d: ["Founder mindset", "Sixty hours, on-call duty, payment in fruit, somebody offered me that today. Had he lost his mind, I asked. I lack motivation. I reported him, and under 'reason' there was no option for fruit."], m: 5, l: 0, a: 10, b: 0 },
+            res_rec_joke: { txt: "You did laugh briefly, which is something. The job market is absolutely dystopian.", d: ["What kind of fruit?", "A headhunter had a vacancy, they pay in appreciation and fruit. I asked what kind. Apples, and sometimes bananas, when the CEO has stopped eating them. I declined and then took one in the canteen."], m: 5, l: 5, a: -5, b: 0 }
         }
     },
     {
@@ -5156,8 +5588,8 @@ export const sidequests = [
             }
         },
         results: {
-            res_gym_angry: { txt: "You pay €30 a month for nothing. Mild grinding of teeth.", m: 5, l: 0, a: 5, b: 0 },
-            res_gym_cry: { txt: "A small blow to your self-confidence. Athletic is not the word.", m: 5, l: 10, a: 5, b: 0 }
+            res_gym_angry: { txt: "You pay €30 a month for nothing. Mild grinding of teeth.", d: ["412 days", "The gym has missed me for 412 days. I have cancelled. It runs for another eleven months. Thirty euros, every month, and I no longer even know which side the entrance is on."], m: 5, l: 0, a: 5, b: 0 },
+            res_gym_cry: { txt: "A small blow to your self-confidence. Athletic is not the word.", d: ["Bring a friend", "My muscles miss me, the gym writes, and I tensed my stomach. You could not see anything. With a friend the month would be free. I looked at Kevin, and he asked why I was looking like that."], m: 5, l: 10, a: 5, b: 0 }
         }
     },
     {
@@ -5189,8 +5621,8 @@ export const sidequests = [
             }
         },
         results: {
-            res_chan_mad: { txt: "Chantal's constant demands for special treatment are quietly irritating. One sigh, then peace.", m: 5, l: 0, a: 10, b: 5, rep: {"Chantal": -5} },
-            res_chan_happy: { txt: "You have bent the rules and you have your peace. Plus a colleague who likes you.", m: 10, l: 5, a: -5, b: 5, rep: {"Chantal": 10} }
+            res_chan_mad: { txt: "Chantal's constant demands for special treatment are quietly irritating. One sigh, then peace.", d: ["Such a bureaucrat", "Chantal was at home and wanted a new password, to shop, er, work. She is to raise a ticket. I am holding back the growth, she says. The ticket came twenty minutes later, it consisted only of the subject line: 'Meanie'."], m: 5, l: 0, a: 10, b: 5, rep: {"Chantal": -5} },
+            res_chan_happy: { txt: "You have bent the rules and you have your peace. Plus a colleague who likes you.", d: ["Marketing123!", "Set Chantal's password to 'Marketing123!', she is working from home and had forgotten hers. I was given a kissy. Shortly afterwards there was a pair of boots in our ordering system, size 39, to the company address."], m: 10, l: 5, a: -5, b: 5, rep: {"Chantal": 10} }
         }
     },
     {
@@ -5221,8 +5653,8 @@ export const sidequests = [
             }
         },
         results: {
-            res_amz_rage: { txt: "Your new motherboard is on its way to landfill. You curse quietly to yourself.", m: 10, l: 0, a: 15, b: 0 },
-            res_amz_trash: { txt: "This evening after work you will be head first in the paper recycling. A dignified life.", m: 2, l: 5, a: 5, b: 0 }
+            res_amz_rage: { txt: "Your new motherboard is on its way to landfill. You curse quietly to yourself.", d: ["Paper recycling", "My new motherboard has ended up in the paper recycling, that is where the driver put it, and then the bin lorry came. All in five minutes. The driver wished me a nice day. I said 'Thank you' out loud, to the telephone."], m: 10, l: 0, a: 15, b: 0 },
+            res_amz_trash: { txt: "This evening after work you will be head first in the paper recycling. A dignified life.", d: ["Five stars", "The delivery driver threw my parcel in the paper bin and asked for five stars. He got them. This evening I have to go in, head first. I fetched gloves for it from Stores and a head torch from Marketing."], m: 2, l: 5, a: 5, b: 0 }
         }
     },
     {
@@ -5253,8 +5685,8 @@ export const sidequests = [
             }
         },
         results: {
-            res_bank_shame: { txt: "The bank employee judged you. That was a little humiliating.", m: 5, l: 5, a: 10, b: 0 },
-            res_bank_locked: { txt: "You lied to save face. Now you have no cash for 2 weeks. Genius.", m: 10, l: 0, a: 10, b: 0 }
+            res_bank_shame: { txt: "The bank employee judged you. That was a little humiliating.", d: ["Digital items of clothing", "The bank asked about 250 euros for anime skins, last night. I admitted it. Enjoy the items of clothing, the man wrote. I think he had used that sentence before, it came very quickly."], m: 5, l: 5, a: 10, b: 0 },
+            res_bank_locked: { txt: "You lied to save face. Now you have no cash for 2 weeks. Genius.", d: ["Two weeks without a card", "250 euros for skins, and I told the bank I had been hacked. Now the card is blocked. In the canteen I paid with returnable bottles. Six of them, it came to soup."], m: 10, l: 0, a: 10, b: 0 }
         }
     },
     {
@@ -5286,9 +5718,9 @@ export const sidequests = [
             }
         },
         results: {
-            res_ebay_ignore: { txt: "The daily madness of the internet. Phone off, back to work.", m: 2, l: 0, a: 0, b: 0 },
-            res_ebay_mad: { txt: "People like that on the classifieds really do fray your nerves sometimes.", m: 5, l: 0, a: 10, b: 0 },
-            res_ebay_sad: { txt: "There are days when you really do wonder about humanity.", m: 2, l: 5, a: 5, b: 0 }
+            res_ebay_ignore: { txt: "The daily madness of the internet. Phone off, back to work.", d: ["Half a crate of Coke", "Somebody is offering five euros and half a crate of Coke for my 24-port switch. I did not reply. It made me thirsty all the same, and the machine in the corridor would not take my money."], m: 2, l: 0, a: 0, b: 0 },
+            res_ebay_mad: { txt: "People like that on the classifieds really do fray your nerves sometimes.", d: ["The son has birthday", "Explained to a man that my switch is worth two hundred euros. He met me half way, at seven. His son has a birthday. I pictured the boy unwrapping a switch, with 24 ports, and stood firm."], m: 5, l: 0, a: 10, b: 0 },
+            res_ebay_sad: { txt: "There are days when you really do wonder about humanity.", d: ["Zero, already open", "Asked which Coke, somebody wanted to swap it for my switch. Zero. Already open. I blocked him and looked at the switch for a while, it was blinking green, it knows nothing of this."], m: 2, l: 5, a: 5, b: 0 }
         }
     },
     {
@@ -5319,8 +5751,8 @@ export const sidequests = [
             }
         },
         results: {
-            res_prop_happy: { txt: "For once there are genuine advantages to sitting in the office at GlobalCorp. Your mood improves minimally.", m: 2, l: -5, a: -5, b: 0 },
-            res_prop_mad: { txt: "Fax machines... the final boss of German bureaucracy. Some battles you can only accept.", m: 5, l: 0, a: 10, b: 0 }
+            res_prop_happy: { txt: "For once there are genuine advantages to sitting in the office at GlobalCorp. Your mood improves minimally.", d: ["Six hours without water", "They have turned the water off at home, and in the hallway they are spraying poison against insects. I was in the office. It was nice here. I went to the washbasin three times and turned on the tap, just like that."], m: 2, l: -5, a: -5, b: 0 },
+            res_prop_mad: { txt: "Fax machines... the final boss of German bureaucracy. Some battles you can only accept.", d: ["By fax, please", "The property management is taking our water away, for six hours, and complaints are accepted only by fax. I looked for ours. It is in the archive, under a blanket. When I plugged it in an order from 2009 came out."], m: 5, l: 0, a: 10, b: 0 }
         }
     },
 
@@ -5363,17 +5795,20 @@ export const sidequests = [
         results: {
             res_joined: {
                 txt: "You are on the list. Your bank account is €18.50 lighter, your expectations are not yet.",
+                d: ["On the list", "Ordered a Buddha Gold Bowl with Chantal, 18.50 euros. For salad. I look after my energy now. There is a little flower behind my name on the list, the others do not have one."],
                 next: "food_bowl_planned",
                 rep: { "Chantal": 5 },
                 m: 10, l: 0, a: 0, b: 0
             },
             res_declined: {
                 txt: "No salad, no chakra, no €18.50 gone. You fetch something from the bakery later. Marketing says nothing, meaningfully.",
+                d: ["Three thumbs down", "Turned down Chantal's group order, 18.50 euros for a bowl. Not everyone is that far along on their journey. I then went to the baker's, it was a short journey, they still had two with cheese."],
                 rep: { "Chantal": -5 },
                 m: 5, l: 5, a: -5, b: 0
             },
             res_pizza: {
                 txt: "The #lunch channel is a battlefield now. Markus salutes you, Chantal does not. Nobody ended up eating anything.",
+                d: ["47 messages", "Asked in Chantal's lunch group if we should not do pizza instead. After that it was about carbohydrates, for 47 messages. Markus was on my side. Nobody ate anything, and at three o'clock Sales shared a packet of pretzel sticks."],
                 rep: { "Chantal": -10, "Markus": 10 },
                 m: 15, l: 5, a: 5, b: 0
             }
@@ -5418,17 +5853,20 @@ export const sidequests = [
         results: {
             res_trust: {
                 txt: "Kevin has access to the server room now. You have a good feeling about it. Mostly.",
+                d: ["I will not let you down", "Kevin is allowed at the rack, he has watched videos and wanted to do something proper for once. He sent fourteen flames. Later I walked past the server room, and there he was on his knees talking to a cable."],
                 next: "kevin_trust",
                 rep: { "Kevin": 15 },
                 m: 10, l: 0, a: 0, b: 5
             },
             res_deny: {
                 txt: "The server room remains your fortress. Kevin remains toner officer. Neither of you is entirely happy with that.",
+                d: ["Only toner", "Kevin wanted to tidy the cables in the rack, and I said no. How is he supposed to learn anything, then. Nothing came to mind. He changed a toner, very thoroughly, and polished the hatch with his sleeve afterwards."],
                 rep: { "Kevin": -10 },
                 m: 5, l: 0, a: 5, b: -5
             },
             res_test: {
                 txt: "Kevin has genuinely earned the trust. The stores look better than your desk.",
+                d: ["By cable type", "Told Kevin to tidy up the stores first, nobody has been in there for years. After two hours a photo came. Labelled, sorted, by colour. He is allowed at the rack now. On one of the boxes it says 'Do not know', in his best handwriting."],
                 next: "kevin_trust",
                 rep: { "Kevin": 20 },
                 m: 25, l: -5, a: -10, b: 0
@@ -5446,19 +5884,22 @@ export const sidequests = [
                 rem: "donut", 
                 next: "path_plant_donut", 
                 m: 5, l: -5, a: 5, b: 5, 
-                r: "You stuff the sugared pastry deep into the soil. Innovative, and probably biologically catastrophic." 
+                r: "You stuff the sugared pastry deep into the soil. Innovative, and probably biologically catastrophic.",
+                d: ["Half a doughnut", "The board's ficus is letting its leaves droop, and I gave it the rest of my doughnut. Deep into the soil. One of the sprinkles is still sticking out at the top, a pink one."] 
             },
             { 
                 t: "Tip the rest of the old coffee in", 
                 next: "path_plant_coffee", 
                 m: 10, l: 0, a: -5, b: 0, 
-                r: "If caffeine keeps you alive it will certainly work on plants. You sacrifice your half-empty cup." 
+                r: "If caffeine keeps you alive it will certainly work on plants. You sacrifice your half-empty cup.",
+                d: ["Black, no sugar", "The expensive plant in the corridor was bone dry, so I poured my old coffee into it. It hissed. I think that was the soil. One leaf moved, but then somebody was just opening the door."] 
             },
             { 
                 t: "Ignore it and let it wither", 
                 next: "path_plant_ignore", 
                 m: 2, l: 0, a: 5, b: -5, 
-                r: "Not your rubbish, not your problem. The ficus will die a plant's death in peace." 
+                r: "Not your rubbish, not your problem. The ficus will die a plant's death in peace.",
+                d: ["Watering officer wanted", "There is a note stuck to the ficus in the corridor, they are looking for a watering officer. I walked past. It dropped a leaf as I went by, it stayed on my shoulder, and I wore it for a while."] 
             }
         ]
     },
@@ -5472,13 +5913,15 @@ export const sidequests = [
             { 
                 t: "Take flight", 
                 m: 5, l: 0, a: -5, b: 0, 
-                r: "You turn on your heel and avoid the corridor. Anyone who asks questions gets lied to shamelessly." 
+                r: "You turn on your heel and avoid the corridor. Anyone who asks questions gets lied to shamelessly.",
+                d: ["On my heel", "The corridor is full of fruit flies, they come out of the ficus I had given the doughnut to {since}. Ms Elster was flapping about with a newspaper. I turned round. Two of them came with me, they are sitting on my monitor, by the clock."] 
             },
             { 
                 t: "Blame Sales", 
                 rep: { "Markus": -5, "Frau Elster": 5 },
                 m: 5, l: 5, a: 0, b: 0, 
-                r: "You suggest with great composure that Markus hoards bananas in his shoes. Ms Elster believes you without hesitation." 
+                r: "You suggest with great composure that Markus hoards bananas in his shoes. Ms Elster believes you without hesitation.",
+                d: ["Bananas in his shoes", "Told Ms Elster that the flies come from Markus, he keeps bananas in his shoes. She believed it at once. Later I saw her bend down in the corridor and look at his shoes, and I saw him stop and look as well."] 
             }
         ]
     },
@@ -5493,13 +5936,15 @@ export const sidequests = [
                 t: "Claim it was an IoT solution", 
                 m: 5, l: 0, a: 10, b: 5, 
                 rep: { "Dr. Wichtig": -5 },
-                r: "You talk about sensors and Wi-Fi irrigation. The boss looks at the pot in confusion and demands a technical report. A stupid mistake." 
+                r: "You talk about sensors and Wi-Fi irrigation. The boss looks at the pot in confusion and demands a technical report. A stupid mistake.",
+                d: ["Smart irrigation", "The ficus has grown up to the ceiling, because I had given it my coffee {since}. That is IoT, I explained to the boss, sensors, Wi-Fi. He would like a technical report. I am sitting in front of it and all I know is that it was own brand, from the day before."] 
             },
             { 
                 t: "Modestly take the credit", 
                 rep: { "Dr. Wichtig": 10 },
                 m: 10, l: 0, a: -5, b: -5, 
-                r: "You claim to have 'green fingers'. The boss seems honestly impressed - people who take on responsibility voluntarily are rare around here." 
+                r: "You claim to have 'green fingers'. The boss seems honestly impressed - people who take on responsibility voluntarily are rare around here.",
+                d: ["Green fingers", "The boss admires the ficus, it gleams and touches the ceiling. I have green fingers, I said. Only the plant knows that it was coffee. At night it is supposed to shake, according to the guard."] 
             }
         ]
     },
@@ -5515,13 +5960,15 @@ export const sidequests = [
                 loot: "screw",
                 rep: { "Egon": 5 },
                 m: 10, l: -5, a: -5, b: 0, 
-                r: "You push down on the pot with him. Out of gratitude Egon gives you a couple of spare screws. Plant misery yields tools." 
+                r: "You push down on the pot with him. Out of gratitude Egon gives you a couple of spare screws. Plant misery yields tools.",
+                d: ["A couple of screws", "The ficus has dried out, I had walked past it {since}. Egon was pulling it out of the pot, and I held the pot. It cracked. He gave me a couple of screws, they had been lying in the soil at the bottom."] 
             },
             { 
                 t: "Hold a minute's silence", 
                 m: 5, l: 0, a: 5, b: 0, 
                 rep: { "Egon": -5 },
-                r: "Egon stares at you, dumbfounded. Your cynicism rarely goes down well with plain working men." 
+                r: "Egon stares at you, dumbfounded. Your cynicism rarely goes down well with plain working men.",
+                d: ["One minute", "Egon was wrenching the dead ficus out of the pot, and I held a minute's silence, head bowed. He looked at me. After about forty seconds he did take his cap off, and then he was annoyed that he had."] 
             }
         ]
     },
@@ -5537,20 +5984,23 @@ export const sidequests = [
                 t: "Suffer on the uncomfortable wooden chair", 
                 next: "path_chair_suffer", 
                 m: 5, l: -10, a: -10, b: 0, 
-                r: "Your back hurts from the first minute. You do preserve your moral superiority, though." 
+                r: "Your back hurts from the first minute. You do preserve your moral superiority, though.",
+                d: ["A chair from the nineties", "My expensive office chair is gone, there was a wooden one in its place, threadbare. I sat down on it. It creaks when I type. It also creaks when I am not typing, and it had finished sighing just before I did."] 
             },
             { 
                 t: "Send Kevin out to find the thief", 
                 next: "path_chair_kevin", 
                 m: 5, l: 0, a: 5, b: 0, 
                 rep: { "Kevin": -5 },
-                r: "You describe it as a 'special task for asset recovery'. Kevin sighs and sets off as the scapegoat." 
+                r: "You describe it as a 'special task for asset recovery'. Kevin sighs and sets off as the scapegoat.",
+                d: ["Asset recovery", "Somebody has stolen my office chair, and I sent Kevin out to find it. He sighed. Then he got himself a magnifying glass, I do not know where from, and began at the door."] 
             },
             { 
                 t: "Steal a chair from Marketing", 
                 next: "path_chair_steal", 
                 m: 10, l: 5, a: -5, b: 5, 
-                r: "You drag somebody else's luxury chair out of the open-plan office. The problem is not solved, only moved." 
+                r: "You drag somebody else's luxury chair out of the open-plan office. The problem is not solved, only moved.",
+                d: ["Out of Marketing", "My chair has disappeared, so I rolled one over from Marketing. White, with a headrest. Somebody came towards me in the corridor, so I sat down on it quickly and kept going with my feet."] 
             }
         ]
     },
@@ -5564,13 +6014,15 @@ export const sidequests = [
             { 
                 t: "Deny all responsibility and weep", 
                 m: 5, l: 0, a: 5, b: -5, 
-                r: "Choking back tears, you claim HR gave you the chair because of chronic pain. They back off uncertainly." 
+                r: "Choking back tears, you claim HR gave you the chair because of chronic pain. They back off uncertainly.",
+                d: ["Choking back tears", "Marketing were looking for the chair I had fetched {since}, and I was sitting on it. HR had given it to me, I sobbed, on account of the pain. They went out backwards. One of them left a tissue on the door handle."] 
             },
             { 
                 t: "Bribery with chocolate", 
                 rem: "chocolate", 
                 m: 15, l: -5, a: -10, b: 0, 
-                r: "You bribe Marketing with sugar. They take the chocolate and leave you the chair. Win-win." 
+                r: "You bribe Marketing with sugar. They take the chocolate and leave you the chair. Win-win.",
+                d: ["Sugar for a chair", "Marketing were standing in my doorway, it was about the chair I had taken {since}. I handed out chocolate. It is mine now. One of them walked round it again and stroked the back of it, to say goodbye."] 
             }
         ]
     },
@@ -5585,13 +6037,15 @@ export const sidequests = [
                 t: "Go through with the martyr act", 
                 rep: { "Dr. Wichtig": 10 },
                 m: 5, l: 0, a: -10, b: -10, 
-                r: "You groan theatrically and tell him about your commitment to the company despite having your equipment stolen. The boss is impressed." 
+                r: "You groan theatrically and tell him about your commitment to the company despite having your equipment stolen. The boss is impressed.",
+                d: ["On duty all the same", "The wooden chair has me walking at a right angle, and that is how I met the boss. I groaned. For the company, I said. He was impressed and bent down to me, and something went in his back as well."] 
             },
             { 
                 t: "Ask for a more expensive chair", 
                 rep: { "Dr. Wichtig": -5 },
                 m: 2, l: 0, a: 5, b: 10, 
-                r: "He laughs heartily. 'Good joke, Miller!', he says, and goes. Your suffering was respected not one bit." 
+                r: "He laughs heartily. 'Good joke, Miller!', he says, and goes. Your suffering was respected not one bit.",
+                d: ["Good joke, Miller", "Asked the boss for a better chair, from below, that old wooden thing means I no longer stand up straight. He laughed heartily. I saw his shoes laughing, they were bobbing."] 
             }
         ]
     },
@@ -5607,13 +6061,15 @@ export const sidequests = [
                 t: "Bawl Markus out directly", 
                 rep: { "Markus": -10 },
                 m: 5, l: 0, a: 10, b: 5, 
-                r: "You shout at Markus in the corridor in front of everybody. The chair is back, and you have made yourself a new enemy." 
+                r: "You shout at Markus in the corridor in front of everybody. The chair is back, and you have made yourself a new enemy.",
+                d: ["In front of everybody", "Kevin has found my chair, Markus had his feet on it in the break room. I shouted at him in the corridor. He said it was a good stool. There are two prints on the seat, size 46, they do not come out."] 
             },
             { 
                 t: "Praise Kevin without acting on it", 
                 rep: { "Kevin": 5, "Markus": -5 },
                 m: 10, l: -5, a: -5, b: 0, 
-                r: "You retrieve your chair from Markus with a fixed stare. Kevin gets an encouraging high five." 
+                r: "You retrieve your chair from Markus with a fixed stare. Kevin gets an encouraging high five.",
+                d: ["High five", "Got my chair back, Kevin had tracked it down in the break room, under Markus's feet. I stared at Markus while I took it. Kevin was given a high five. He missed, and we did it again until it made a noise."] 
             }
         ]
     },
@@ -5630,20 +6086,23 @@ export const sidequests = [
                 rep: { "Gabi": -10 },
                 next: "path_temp_lecture", 
                 m: 10, l: 0, a: 10, b: 0, 
-                r: "You loudly explain the difference between 'living room' and 'IT hardware' to her. She folds her arms defiantly." 
+                r: "You loudly explain the difference between 'living room' and 'IT hardware' to her. She folds her arms defiantly.",
+                d: ["Not a living room", "Gabi had set the thermostat outside the server room to 26 degrees, and I gave her a lecture, on hardware. She folded her arms. There is a little palm tree at her desk, made of paper, it now points in my direction."] 
             },
             { 
                 t: "Tape over the thermostat", 
                 req: "tape", 
                 next: "path_temp_tape", 
                 m: 10, l: 10, a: -10, b: -5, 
-                r: "A mighty strip of duct tape secures your preferred temperature. Absolute dominance." 
+                r: "A mighty strip of duct tape secures your preferred temperature. Absolute dominance.",
+                d: ["Under the tape", "Stuck a strip of duct tape over the thermostat in the anteroom, it was at 26 degrees, because of Gabi. Now it stays at my temperature. She tested with a fingernail if it really does stick, and lost the nail."] 
             },
             { 
                 t: "Secretly cool it down to 16 degrees", 
                 next: "path_temp_freeze", 
                 m: 5, l: -5, a: -5, b: 0, 
-                r: "You turn it into an ice cave. The servers breathe a quiet sigh of relief and you wipe the sweat off your forehead." 
+                r: "You turn it into an ice cave. The servers breathe a quiet sigh of relief and you wipe the sweat off your forehead.",
+                d: ["Ice cave", "It was 26 degrees outside the server room, and I turned it down to 16 on the quiet. The servers got quieter at once. Shortly afterwards you could hear a zip from Gabi's direction, a long one."] 
             }
         ]
     },
@@ -5658,12 +6117,14 @@ export const sidequests = [
                 t: "Stand her a hot coffee", 
                 rep: { "Gabi": 10 },
                 m: 15, l: 0, a: -10, b: 0, 
-                r: "Diplomacy saves the day. You give her coffee as antifreeze. Mood softened." 
+                r: "Diplomacy saves the day. You give her coffee as antifreeze. Mood softened.",
+                d: ["Antifreeze", "Gabi is sitting at her desk in a winter coat, because I had turned it down to 16 degrees {since}. I took her a hot coffee. At first she did not drink it, she only held it, in both hands, through her gloves."] 
             },
             { 
                 t: "Ignore her, stone cold", 
                 m: 5, l: 0, a: -5, b: 0, 
-                r: "Anyone who is freezing is not disturbing you at work. Pure IT efficiency." 
+                r: "Anyone who is freezing is not disturbing you at work. Pure IT efficiency.",
+                d: ["Pure efficiency", "It is 16 degrees outside the server room, and Gabi is sniffling at me, in a scarf. I did not react. She then breathed on the glass and wrote her name, and mine next to it, and crossed mine out."] 
             }
         ]
     },
@@ -5677,13 +6138,15 @@ export const sidequests = [
             { 
                 t: "Simply pull the cable out", 
                 m: 10, l: 5, a: 0, b: 10, 
-                r: "No phone, no problems. The customers hang in limbo. Trouble looms later, and for now you have peace." 
+                r: "No phone, no problems. The customers hang in limbo. Trouble looms later, and for now you have peace.",
+                d: ["In limbo", "Gabi put all the difficult customers through to me, because I had lectured her about the thermostat {since}. At the seventh I pulled the cable out. The light on my telephone went off. On hers there are eight of them lit now."] 
             },
             { 
                 t: "Forward every customer to Kevin's extension", 
                 rep: { "Kevin": -10 },
                 m: 5, l: 0, a: -5, b: 0, 
-                r: "Apprentices have to be toughened up. Kevin weeps quietly at his desk." 
+                r: "Apprentices have to be toughened up. Kevin weeps quietly at his desk.",
+                d: ["On to Kevin", "Gabi's revenge was the customers, she sent me one after the other, and I gave them to Kevin. He will need that some day. You could hear him very faintly. At one point he sang something to a customer, and the man stayed on the line."] 
             }
         ]
     },
@@ -5698,13 +6161,15 @@ export const sidequests = [
                 t: "Answer smoothly with 'Yes, IT security'", 
                 rep: { "Egon": 5 },
                 m: 10, l: 0, a: -10, b: -5, 
-                r: "Egon nods thoughtfully and makes a note. The man respects regulations, even invented ones." 
+                r: "Egon nods thoughtfully and makes a note. The man respects regulations, even invented ones.",
+                d: ["ISO 9001", "Egon was standing in front of the thermostat I had taped over {since} and asked if that was regulation. IT security, I said. He wrote it down. Later there was a strip on the radiator in his workshop as well, very straight."] 
             },
             { 
                 t: "Admit that it is harassment", 
                 rep: { "Egon": -5 },
                 m: 2, l: 0, a: 5, b: 5, 
-                r: "He pulls the tape off. 'Kindergarten', he grumbles. Your masterpiece is destroyed." 
+                r: "He pulls the tape off. 'Kindergarten', he grumbles. Your masterpiece is destroyed.",
+                d: ["Kindergarten", "Admitted that the tape on the thermostat is pure harassment. Egon pulled it off, in one go, the paint came with it. He stuck the strip on my forehead and left."] 
             }
         ]
     },
@@ -5720,19 +6185,22 @@ export const sidequests = [
                 t: "Knock loudly and be a nuisance", 
                 next: "path_toilet_knock", 
                 m: 5, l: 0, a: 10, b: 0, 
-                r: "You hammer on the door like a lunatic. An irritated groan issues forth. The time of peace is over." 
+                r: "You hammer on the door like a lunatic. An irritated groan issues forth. The time of peace is over.",
+                d: ["Hammered", "The only cubicle had been locked for 45 minutes, and somebody inside was playing on his phone. I hammered on the door. There was a groan. Then I heard the sound being turned up."] 
             },
             { 
                 t: "Divert to the HR visitors' toilet", 
                 next: "path_toilet_hr", 
                 m: 10, l: -5, a: -5, b: 0, 
-                r: "You take the risk and use the softly upholstered premium toilet of the board." 
+                r: "You take the risk and use the softly upholstered premium toilet of the board.",
+                d: ["Soft, with a pattern", "The cubicle was occupied, so I went to the toilet for the board's visitors. They have towels made of cloth there. The paper is embossed, with lilies. I was as quiet as one can be."] 
             },
             { 
                 t: "Quietly switch the light off", 
                 next: "path_toilet_dark", 
                 m: 5, l: 10, a: -5, b: 5, 
-                r: "You press the switch and are gone at once. Absolute darkness for the mobile gamer. Fairly antisocial, and effective." 
+                r: "You press the switch and are gone at once. Absolute darkness for the mobile gamer. Fairly antisocial, and effective.",
+                d: ["Click", "Somebody had been sitting in the only cubicle for three quarters of an hour, playing. I switched the light off and left. There was still a blue glow under the door, and then a voice called: 'Hello?'"] 
             }
         ]
     },
@@ -5748,13 +6216,15 @@ export const sidequests = [
                 loot: "cable",
                 rep: { "Markus": -10 },
                 m: 10, l: -5, a: 10, b: 0, 
-                r: "You take his cable off him as a forfeit. Markus limps away furiously." 
+                r: "You take his cable off him as a forfeit. Markus limps away furiously.",
+                d: ["A forfeit", "It was Markus who had been blocking the cubicle {since}, he came out with his legs asleep. I took his charging cable off him. He wanted to come after me. In the end he limped along the wall like somebody on a ship."] 
             },
             { 
                 t: "Pass it on to the boss", 
                 rep: { "Dr. Wichtig": 5, "Markus": -10 },
                 m: 5, l: 0, a: -5, b: -5, 
-                r: "The boss is delighted with your denunciation. Markus has extreme targets imposed on him." 
+                r: "The boss is delighted with your denunciation. Markus has extreme targets imposed on him.",
+                d: ["New targets", "Told the boss that Markus lives in the toilet, with a charging cable. He was delighted with me. Markus has targets now, they do not fit on one page. He took them into the cubicle with him, you can hear him turning over."] 
             }
         ]
     },
@@ -5770,13 +6240,15 @@ export const sidequests = [
                 rep: { "Frau Elster": 10 },
                 rem: "chocolate", 
                 m: 15, l: -10, a: -10, b: 0, 
-                r: "The chocolate smooths the waters perfectly. She laughs and says: 'Just this once, Miller!'" 
+                r: "The chocolate smooths the waters perfectly. She laughs and says: 'Just this once, Miller!'",
+                d: ["Just this once, Miller", "Ms Elster caught me at the board's visitors' toilet, I had been there {since} already. I offered her chocolate, out of the tub. She laughed. Then she showed me where they keep the soap with the gold rim."] 
             },
             { 
                 t: "'A technical emergency!'", 
                 rep: { "Frau Elster": -5 },
                 m: 5, l: 0, a: 5, b: 5, 
-                r: "She does not believe a word of it. A reprimand goes on your personnel file." 
+                r: "She does not believe a word of it. A reprimand goes on your personnel file.",
+                d: ["A technical emergency", "Caught in the toilet for the C-level. A technical emergency, I said. Ms Elster does not believe a word of it. It is on my file now, with the time and the remark 'was whistling'."] 
             }
         ]
     },
@@ -5790,14 +6262,16 @@ export const sidequests = [
             { 
                 t: "Conceal the guilty conscience", 
                 m: 10, l: 5, a: -5, b: 0, 
-                r: "You keep the secret to yourself in silence. Kevin learns that life is hard." 
+                r: "You keep the secret to yourself in silence. Kevin learns that life is hard.",
+                d: ["Kevin in the waste bin", "Kevin was in the cubicle when I switched the light off {since}, and he fell into a waste bin in tears. He is not going into the corridor again today. He does not know who it was. He asked me if I would walk with him, and I looked at the lamp."] 
             },
             { 
                 t: "Give Kevin a doughnut out of pity", 
                 rem: "donut", 
                 rep: { "Kevin": 10 },
                 m: 15, l: -5, a: -10, b: 0, 
-                r: "You buy your forgiveness. Kevin beams. 'You are the best colleague!' The irony is palpable." 
+                r: "You buy your forgiveness. Kevin beams. 'You are the best colleague!' The irony is palpable.",
+                d: ["The best colleague", "Gave Kevin a doughnut, he had stumbled into a waste bin in the dark, and the dark was me. I am the best colleague. There was still a banana skin on his shoulder, I took it off for him."] 
             }
         ]
     },
@@ -5813,19 +6287,22 @@ export const sidequests = [
                 t: "Force the printer to black and white", 
                 next: "path_printer_bw", 
                 m: 5, l: 0, a: 5, b: -5, 
-                r: "You hack the control panel. From today everything prints in dreary grey. Efficiency." 
+                r: "You hack the control panel. From today everything prints in dreary grey. Efficiency.",
+                d: ["Everything in grey", "Magenta has run out, and Financial Control will not order any. I forced the printer to black and white, for the whole building. The first thing that came out was a birthday poster. It looked like a death notice with balloons."] 
             },
             { 
                 t: "Simply swap it in secret", 
                 next: "path_printer_swap", 
                 m: 5, l: 5, a: -5, b: 0, 
-                r: "You take the cartridge, fix your own problem and ignore the rest." 
+                r: "You take the cartridge, fix your own problem and ignore the rest.",
+                d: ["The last cartridge", "Secretly put the last magenta in the printer, for a printout of my own. It was a sign, 'Please save paper', with a red border. I stood the empty cartridge next to it, it looks all right there."] 
             },
             { 
                 t: "Stockpile the cartridge in your office", 
                 next: "path_printer_hoard", 
                 m: 10, l: 10, a: -10, b: 0, 
-                r: "You tuck the heavy package under your arm and store it in the dark IT cupboard. Anyone who wants to print has to beg." 
+                r: "You tuck the heavy package under your arm and store it in the dark IT cupboard. Anyone who wants to print has to beg.",
+                d: ["In the dark cupboard", "There is a single cartridge of magenta left in the building, and it is in my IT cupboard, under a blanket. Anyone who wants to print has to beg. Nobody has begged yet, but two people have walked past my door slowly."] 
             }
         ]
     },
@@ -5839,13 +6316,15 @@ export const sidequests = [
             { 
                 t: "Flee into server exile", 
                 m: 5, l: 0, a: -5, b: 5, 
-                r: "You make yourself invisible. Who clears up the dust is somebody else's question." 
+                r: "You make yourself invisible. Who clears up the dust is somebody else's question.",
+                d: ["Into exile", "Somebody trod in the empty cartridge I had left standing by the printer {since}, and the corridor is pink. I went to the server room. The footprints stop outside the canteen, that is where he turned back, you can see it exactly."] 
             },
             { 
                 t: "Alert Egon", 
                 rep: { "Egon": -5 },
                 m: 5, l: 0, a: 5, b: 0, 
-                r: "Egon nearly has a heart attack when he sees the mess. He curses about his rounds." 
+                r: "Egon nearly has a heart attack when he sees the mess. He curses about his rounds.",
+                d: ["As far as the canteen", "The whole corridor full of magenta, that was my old cartridge and somebody else's foot. I fetched Egon. He put his hand to his heart, the hand he had just touched the floor with."] 
             }
         ]
     },
@@ -5859,12 +6338,14 @@ export const sidequests = [
             { 
                 t: "Refuse the toner", 
                 m: 5, l: 5, a: 10, b: 10, 
-                r: "You insist you do not have one. The marketing pitch looks dreadful and the boss rages." 
+                r: "You insist you do not have one. The marketing pitch looks dreadful and the boss rages.",
+                d: ["What toner?", "Marketing were outside my door, they needed the magenta for the pitch, the one I had stockpiled {since}. I have none, I said. Behind me the blanket slid off the cupboard shelf. Nobody looked, they were already crying."] 
             },
             { 
                 t: "Hand the toner over for a quiet life", 
                 m: 15, l: -5, a: -10, b: -5, 
-                r: "They thank you in tears. You are the king of office supplies." 
+                r: "They thank you in tears. You are the king of office supplies.",
+                d: ["In tears", "Gave Marketing the last cartridge, and they shook my hand, all four of them. Chantal carried it like a newborn. At the corner they waved once more, I think with the cartridge."] 
             }
         ]
     },
@@ -5878,13 +6359,15 @@ export const sidequests = [
             { 
                 t: "Blame it on a driver bug", 
                 m: 10, l: 0, a: -5, b: 5, 
-                r: "With grand words about 'Windows Update 40H' you smooth the waters. Pure deception." 
+                r: "With grand words about 'Windows Update 40H' you smooth the waters. Pure deception.",
+                d: ["Windows Update 40H", "The boss's annual accounts came out entirely in grey, because I had turned the colour off {since}. A driver bug, 40H, I said. He nodded. Then he pointed to a slice of the pie and asked if that was us or the competition."] 
             },
             { 
                 t: "'A cost-saving measure!'", 
                 rep: { "Dr. Wichtig": -10 },
                 m: 5, l: 0, a: 10, b: 10, 
-                r: "Making yourself important to the boss with savings never works. Your bonuses are history." 
+                r: "Making yourself important to the boss with savings never works. Your bonuses are history.",
+                d: ["A cost-saving measure", "Explained to the boss that his grey charts save money, we are out of magenta after all. He put his finger on the loss. In red one would at least have seen it straight away. My bonus is gone."] 
             }
         ]
     },
@@ -5899,20 +6382,23 @@ export const sidequests = [
                 t: "Voice health concerns", 
                 next: "path_cake_panic", 
                 m: 5, l: 0, a: 5, b: 5, 
-                r: "You whisper to Gabi that it might be industrial espionage by the competition. She goes chalk white." 
+                r: "You whisper to Gabi that it might be industrial espionage by the competition. She goes chalk white.",
+                d: ["Industrial espionage", "There was a pink cake at reception without a note, and I whispered to Gabi that the competition sends things like that. She went white. She pushed her chair back as far as the wall and took the hole punch with her."] 
             },
             { 
                 t: "Quietly dispose of the cake in tubs", 
                 loot: "donut", 
                 next: "path_cake_hide", 
                 m: 5, l: 5, a: 5, b: 0, 
-                r: "You cravenly clear it into the bin to avoid panic. You take a small piece with you as loot." 
+                r: "You cravenly clear it into the bin to avoid panic. You take a small piece with you as loot.",
+                d: ["In tubs", "Cleared an enormous cake away from reception, quietly, so that nobody would panic. Into the bin. I kept one small piece. There was writing under the icing, all I could still read was a five."] 
             },
             { 
                 t: "Bravely cut yourself a slice", 
                 next: "path_cake_reception", 
                 m: 10, l: 5, a: -10, b: 0, 
-                r: "You take a massive slice. Tastes of strawberry and cardboard. Sugar is sugar, though." 
+                r: "You take a massive slice. Tastes of strawberry and cardboard. Sugar is sugar, though.",
+                d: ["Strawberry and cardboard", "Nobody dared touch the pink cake at reception, so I cut myself a slice, a big one. It tastes of strawberry and of the box. Gabi looked at the clock and took my pulse."] 
             }
         ]
     },
@@ -5927,13 +6413,15 @@ export const sidequests = [
                 t: "Turn to HR in a panic", 
                 rep: { "Frau Elster": 5, "Markus": -10 },
                 m: 5, l: 0, a: 10, b: 0, 
-                r: "Ms Elster smells a rat and locks Sales in. You are the traitor of joy." 
+                r: "Ms Elster smells a rat and locks Sales in. You are the traitor of joy.",
+                d: ["Amsterdam", "The cake at reception was Jürgen's, from Amsterdam, and Sales are dancing in a circle. I reported it. Ms Elster locked the door. Through the glass you could see that they do not mind at all, the circle fitted in there exactly."] 
             },
             { 
                 t: "Join in and dance", 
                 rep: { "Markus": 5 },
                 m: 20, l: -15, a: -10, b: 5, 
-                r: "You laugh along hysterically. No more tickets today, everything glows in bright colours." 
+                r: "You laugh along hysterically. No more tickets today, everything glows in bright colours.",
+                d: ["Everything glows", "Danced with Sales, in a circle, because of the cake I had eaten {since}. Everything glows. Jürgen has been to Amsterdam. I had a long talk with the water cooler, it had some very good answers."] 
             }
         ]
     },
@@ -5949,13 +6437,15 @@ export const sidequests = [
                 t: "Congratulate Gabi on her vigilance", 
                 rep: { "Gabi": 5 },
                 m: 10, l: 0, a: -5, b: 0, 
-                r: "She puffs herself up proudly. You are on the good side of reception." 
+                r: "She puffs herself up proudly. You are on the good side of reception.",
+                d: ["Two guards", "Gabi called security, about the cake I had warned her of. They touched it with a stick. Then into the bin, with gloves on. I congratulated her, and she has put a little flag on her telephone."] 
             },
             { 
                 t: "Comment cynically on the operation", 
                 rep: { "Gabi": -5 },
                 m: 5, l: 0, a: 5, b: 0, 
-                r: "Gabi takes that badly. 'Prevention is better than cure, Mr Miller!'" 
+                r: "Gabi takes that badly. 'Prevention is better than cure, Mr Miller!'",
+                d: ["Careful, Mr Miller", "Two men with a radio defused a cake at reception. I asked if they had cut through the candles first. Gabi did not think that was funny. The younger one had icing on his moustache, so I asked no more questions."] 
             }
         ]
     },
@@ -5970,13 +6460,15 @@ export const sidequests = [
                 t: "Admit it was for hygiene reasons", 
                 rep: { "Dr. Wichtig": -10 },
                 m: 5, l: 0, a: 10, b: 10, 
-                r: "Admitting things is dangerous where management is involved. The boss hates you fervently for your effrontery." 
+                r: "Admitting things is dangerous where management is involved. The boss hates you fervently for your effrontery.",
+                d: ["Hygiene", "The cake I had thrown away {since} was the boss's, for his fiftieth, lactose free. I admitted it. Hygiene reasons. He said nothing for a long time and then, very slowly, took the candles out of his jacket pocket."] 
             },
             { 
                 t: "It was Kevin!", 
                 rep: { "Dr. Wichtig": 10, "Kevin": -10 },
                 m: 5, l: 0, a: 0, b: -5, 
-                r: "Kevin has to take the fall again. The boss bellows at the poor lad. You are in the clear." 
+                r: "Kevin has to take the fall again. The boss bellows at the poor lad. You are in the clear.",
+                d: ["Kevin again", "Dr Wichtig is looking for the person who threw his birthday cake away. Kevin, I said. You could hear it from where I sit. Kevin apologised and put a tea light on a rusk for him."] 
             }
         ]
     },
@@ -5992,20 +6484,23 @@ export const sidequests = [
                 t: "Point the fire extinguisher at it", 
                 next: "path_fire_extinguisher", 
                 m: 5, l: -5, a: 5, b: 5, 
-                r: "PSSSHH! The whole office is wrapped in a white cloud of powder. The fire is out, and everybody is coughing." 
+                r: "PSSSHH! The whole office is wrapped in a white cloud of powder. The fire is out, and everybody is coughing.",
+                d: ["PSSSHH", "Smoke was coming out of the bin next to me, somebody had thrown a fag end in it. I put it out. The whole office is white, and everybody is coughing. Holger looks like his own grandfather."] 
             },
             { 
                 t: "Tip a bottle of water over it", 
                 next: "path_fire_water", 
                 m: 10, l: -5, a: -5, b: 0, 
-                r: "Hiss-puff! It sizzles and smells revolting of burnt paper, and the danger is over." 
+                r: "Hiss-puff! It sizzles and smells revolting of burnt paper, and the danger is over.",
+                d: ["Hiss-puff", "Something was smouldering in my waste paper basket, and I emptied the water bottle into it. It hissed. It was the sparkling kind. Now the place smells of wet campfire and a little of lemon."] 
             },
             { 
                 t: "Order Kevin to carry the thing outside", 
                 rep: { "Kevin": -5 },
                 next: "path_fire_kevin", 
                 m: 5, l: 0, a: 5, b: 0, 
-                r: "Kevin carries the smouldering bin down the corridor like a bomb. You shut your door quickly." 
+                r: "Kevin carries the smouldering bin down the corridor like a bomb. You shut your door quickly.",
+                d: ["Like a bomb", "My bin was smoking, and I asked Kevin to take it outside. He carried it down the corridor with his arms stretched out. Everybody made way. I closed the door and watched him go through the frosted glass, he got smaller and greyer."] 
             }
         ]
     },
@@ -6020,13 +6515,15 @@ export const sidequests = [
                 t: "I saved us all!", 
                 rep: { "Dr. Wichtig": 5 },
                 m: 10, l: 0, a: -5, b: -5, 
-                r: "Heroism always works. Wichtig claps you dustily on the shoulder." 
+                r: "Heroism always works. Wichtig claps you dustily on the shoulder.",
+                d: ["We are alive", "The boss came in sneezing, because of the powder I had sprayed over everything {since}. I saved us all, I said. He clapped me on the shoulder, and for a moment neither of us could be seen."] 
             },
             { 
                 t: "It was a fire safety drill!", 
                 rep: { "Dr. Wichtig": -5 },
                 m: 5, l: 0, a: 5, b: 5, 
-                r: "He is less than delighted. Afterwards you get to wipe the dust up yourself." 
+                r: "He is less than delighted. Afterwards you get to wipe the dust up yourself.",
+                d: ["A drill", "Passed off the powder in the office as a fire safety drill. The boss sneezed and handed me a cloth. I wiped for two hours. It was clean under my keyboard, now you will be able to see for ever where it stands."] 
             }
         ]
     },
@@ -6040,12 +6537,14 @@ export const sidequests = [
             { 
                 t: "Proudly recount how you fought the fire", 
                 m: 5, l: 0, a: -5, b: 0, 
-                r: "Your heroic report is accepted, even if the smell is disgusting." 
+                r: "Your heroic report is accepted, even if the smell is disgusting.",
+                d: ["Cold campfire", "The corridor smells of campfire, because I had put out the waste paper basket {since}. I told them how it was. With every telling the flames got higher. By the time I got to Gabi they were up to my chest."] 
             },
             { 
                 t: "Set up a fan", 
                 m: 10, l: 5, a: -10, b: 0, 
-                r: "Good air movement brings relief for the nose and the spirits." 
+                r: "Good air movement brings relief for the nose and the spirits.",
+                d: ["A fan", "Put a fan in the corridor, there is a stink of wet ash, that comes from my waste paper basket. It smells better here now. On the other hand Financial Control rang and asked if there was a fire."] 
             }
         ]
     },
@@ -6061,13 +6560,15 @@ export const sidequests = [
                 t: "Let him have the glory", 
                 rep: { "Kevin": 5 },
                 m: 15, l: -5, a: -5, b: 0, 
-                r: "Kevin is blissful. Kindness does not always hurt as much as expected." 
+                r: "Kevin is blissful. Kindness does not always hurt as much as expected.",
+                d: ["Employee of the Month", "Kevin is in the newsletter, because he carried my burning bin outside. With a photo. I congratulated him. He was allowed to keep the bin, it stands on his desk now, with a pot plant in it."] 
             },
             { 
                 t: "'That was on your orders!'", 
                 rep: { "Kevin": -10 },
                 m: 5, l: 0, a: 10, b: 5, 
-                r: "You take the title off him. Kevin plunges into a deep depression." 
+                r: "You take the title off him. Kevin plunges into a deep depression.",
+                d: ["On my orders", "Wrote to the newsletter that the burning bin had been my idea, I had sent Kevin off with it {since}. Now my name is there. Above his photo. Kevin took the printout down from the noticeboard, he left the pins."] 
             }
         ]
     },
@@ -6084,21 +6585,24 @@ export const sidequests = [
                 t: "Ring the sorting office", 
                 next: "path_delivery_call", 
                 m: 10, l: -5, a: -5, b: 0, 
-                r: "You dial the hotline and land in the queue. 'Für Elise', on a loop, with a voice cutting in to give your position: eleven. A while later: eleven. Your life ebbs away."
+                r: "You dial the hotline and land in the queue. 'Für Elise', on a loop, with a voice cutting in to give your position: eleven. A while later: eleven. Your life ebbs away.",
+                d: ["Position eleven", "My parcel with the headphones is gone, and I rang the post. 'Für Elise.' Position eleven. Later: position eleven. I started playing along on the desk with the left hand, and after a while Holger took over the right."]
             },
             { 
                 t: "Search the corridors for boxes", 
                 loot: "cable",
                 next: "path_parcel_search", 
                 m: 5, l: 5, a: 0, b: 0, 
-                r: "No parcel in sight. But hey, you find a forgotten high-quality video cable under a desk in HR!" 
+                r: "No parcel in sight. But hey, you find a forgotten high-quality video cable under a desk in HR!",
+                d: ["A video cable", "My headphones are supposed to be in the building, so I looked in every corner. No parcel. Under a desk at HR there was a very good video cable. I was down there on my knees for some time, and two ladies put their handbags on their laps."] 
             },
             { 
                 t: "Loudly accuse Egon of lying", 
                 rep: { "Egon": -10 },
                 next: "path_delivery_egon", 
                 m: 5, l: 0, a: 10, b: 5, 
-                r: "Egon is livid and throws you out of his cubbyhole. The conflict escalates." 
+                r: "Egon is livid and throws you out of his cubbyhole. The conflict escalates.",
+                d: ["Out of the cubbyhole", "Egon is supposed to have accepted my parcel, he says he has not, and I called him a liar. Loudly. He pushed me out, with the broom, very slowly, like a pile of leaves."] 
             }
         ]
     },
@@ -6114,14 +6618,16 @@ export const sidequests = [
                 t: "Stay stubborn", 
                 rep: { "Egon": -5 },
                 m: 2, l: 0, a: 5, b: 0, 
-                r: "From now on you have to change broken light bulbs in the office yourself." 
+                r: "From now on you have to change broken light bulbs in the office yourself.",
+                d: ["Right at the bottom of the list", "Egon does not repair anything for us any more, because I had called him a liar {since}. I stayed stubborn. I changed the light bulb above me myself, on the swivel chair. It is in now, but it hums."] 
             },
             { 
                 t: "Bring chocolate as a peace offering", 
                 rem: "chocolate", 
                 rep: { "Egon": 10 },
                 m: 15, l: -5, a: -10, b: 0, 
-                r: "You apologise. Egon accepts the comfort food with a growl." 
+                r: "You apologise. Egon accepts the comfort food with a growl.",
+                d: ["Comfort food", "Went down to Egon in the basement with chocolate, I had shouted at him about my parcel. He growled and took it. He broke it exactly in the middle, looked at both halves and gave me neither."] 
             }
         ]
     },
@@ -6137,14 +6643,16 @@ export const sidequests = [
                 loot: "headphones",
                 rep: { "Kevin": 5 },
                 m: 15, l: 0, a: -5, b: 0, 
-                r: "He was going to bring it to you after his break. Done, no hard feelings." 
+                r: "He was going to bring it to you after his break. Done, no hard feelings.",
+                d: ["After his break", "Kevin had my parcel, the whole time, the post told me that after 45 minutes of 'Für Elise'. I asked him calmly. He was going to bring it to me after his break. On his way out he was whistling the tune, he cannot help it."] 
             },
             { 
                 t: "Bellow at Kevin", 
                 loot: "headphones",
                 rep: { "Kevin": -10 },
                 m: 10, l: 0, a: 5, b: 0, 
-                r: "Kevin pushes the parcel out from under his desk, trembling. You snatch it off him furiously." 
+                r: "Kevin pushes the parcel out from under his desk, trembling. You snatch it off him furiously.",
+                d: ["Under his desk", "Bellowed at Kevin, he had my parcel, and he was the reason I had been stuck in that queue {since}. He pushed it out from under his desk with his foot. I snatched it. There was a note stuck to it, 'For Mr Miller, do not forget'."] 
             }
         ]
     },
@@ -6159,13 +6667,15 @@ export const sidequests = [
                 t: "'My property!'", 
                 rep: { "Frau Elster": -10 },
                 m: 5, l: 0, a: 10, b: 10, 
-                r: "She writes a very angry note for the file about you. Not good." 
+                r: "She writes a very angry note for the file about you. Not good.",
+                d: ["My property", "Ms Elster admonished me, I am not to look for parcels under other people's desks. It is my property, I shouted. She wrote a note for the file. She pressed so hard that you can read it on the next four pages as well."] 
             },
             { 
                 t: "Capitulate at once", 
                 rep: { "Frau Elster": 5 },
                 m: 5, l: 0, a: -5, b: -5, 
-                r: "Humility heals every HR wound. You mutter your apologies and leave." 
+                r: "Humility heals every HR wound. You mutter your apologies and leave.",
+                d: ["Humility", "Apologised to Ms Elster, because I had searched the offices for my box {since}. I mumbled. She said, louder. I mumbled louder, and at that she put the pen down again."] 
             }
         ]
     },
@@ -6182,20 +6692,23 @@ export const sidequests = [
                 rep: { "Kevin": -5 },
                 next: "path_cable_kevin", 
                 m: 5, l: 0, a: 5, b: 0, 
-                r: "You send Kevin crawling into the abyss. He curses quietly while you watch with relish." 
+                r: "You send Kevin crawling into the abyss. He curses quietly while you watch with relish.",
+                d: ["Into the abyss", "A monitor needed plugging in somewhere else, and everything under my desk is in knots. I sent Kevin down. All you could see was his shoes. After ten minutes a voice asked if anybody had ever been down here before, there was a sandwich."] 
             },
             { 
                 t: "Simply pull hard on the topmost cable", 
                 next: "path_cable_pull", 
                 m: 5, l: -5, a: 5, b: 5, 
-                r: "One daring yank. A loud bang. Some device or other has just failed. Brave, but foolish." 
+                r: "One daring yank. A loud bang. Some device or other has just failed. Brave, but foolish.",
+                d: ["One yank", "There were a hundred cables under the desk, and I pulled at the topmost one. There was a bang. It was not mine, everything went on running here. I held the loose end in my hand for a while and then put it in my trouser pocket."] 
             },
             { 
                 t: "Bring order with screws and cable ties", 
                 req: "screw", 
                 next: "path_cable_order", 
                 m: 15, l: -10, a: -10, b: -5, 
-                r: "You invest half an hour of sweat. Afterwards it looks perfectly ordered. Pure IT aesthetics." 
+                r: "You invest half an hour of sweat. Afterwards it looks perfectly ordered. Pure IT aesthetics.",
+                d: ["Cable aesthetics", "Spent half an hour lying under the desk making order with cable ties. Everything is parallel, by thickness. I left the torch on so that people can see it, and rolled my chair to one side."] 
             }
         ]
     },
@@ -6210,13 +6723,15 @@ export const sidequests = [
                 t: "Put forward a DDoS attack from outside", 
                 rep: { "Dr. Wichtig": -5 },
                 m: 10, l: 5, a: 0, b: 10, 
-                r: "The boss demands an extreme security review, and he does not spot the cable lie. Phew." 
+                r: "The boss demands an extreme security review, and he does not spot the cable lie. Phew.",
+                d: ["From outside", "My yank at the cable {since} switched off the boss's machine. An attack, I said, from outside, a thousand computers at once. Now he would like a review. I am to lead it. The cable was still in my trouser pocket."] 
             },
             { 
                 t: "Weep quietly and confess, trembling", 
                 rep: { "Dr. Wichtig": -10 },
                 m: 5, l: 0, a: 10, b: 15, 
-                r: "He laughs cruelly and issues you a reprimand. Your weakness disgusts him." 
+                r: "He laughs cruelly and issues you a reprimand. Your weakness disgusts him.",
+                d: ["Confessed, trembling", "Confessed to the boss in tears that I had cut off his power, by accident, from my desk. He laughed, not nicely. After that I was given a reprimand. He had to write it by hand, seeing that his machine was off."] 
             }
         ]
     },
@@ -6231,13 +6746,15 @@ export const sidequests = [
                 t: "Lecture Egon that he ought to do it that way", 
                 rep: { "Egon": -5 },
                 m: 5, l: 0, a: 10, b: 5, 
-                r: "Your arrogance drives Egon into a frenzy. He leaves the office in a rage." 
+                r: "Your arrogance drives Egon into a frenzy. He leaves the office in a rage.",
+                d: ["That is how it is done", "Egon stood moved in front of my sorted cables, and I told him he might try it that way himself. He went red. At the door he turned round once more and pointed at one of them, it is crooked, and now I cannot stop seeing it."] 
             },
             { 
                 t: "Modestly bow your head", 
                 rep: { "Egon": 10 },
                 m: 15, l: 0, a: -5, b: 0, 
-                r: "Egon claps you on the shoulders, moved. You are his new favourite man in the company." 
+                r: "Egon claps you on the shoulders, moved. You are his new favourite man in the company.",
+                d: ["Cable poetry", "Egon looked under my desk, where I had tied everything up neatly {since}. Astonishing. I bowed my head, and he clapped me on the shoulder. He took a photo, with his flip phone, it said 'click'."] 
             }
         ]
     },
@@ -6253,13 +6770,15 @@ export const sidequests = [
                 t: "Generously give him the time off", 
                 rep: { "Kevin": 10 },
                 m: 10, l: 0, a: -10, b: 0, 
-                r: "For once you behave like a genuine mentor. He is deeply grateful to you." 
+                r: "For once you behave like a genuine mentor. He is deeply grateful to you.",
+                d: ["Off because of dust", "Kevin is sneezing every minute, because I had sent him under my desk {since}. I gave him the time off. He thanked me, with three interruptions. You could still hear him in the car park, and then in the car, a little more muffled."] 
             },
             { 
                 t: "Answer cynically: 'Bless you!'", 
                 rep: { "Kevin": -10 },
                 m: 2, l: 0, a: 5, b: 0, 
-                r: "He wishes you to hell and sneezes on your keyboard." 
+                r: "He wishes you to hell and sneezes on your keyboard.",
+                d: ["Bless you", "Kevin has a dust allergy, from my tangle of cables, and wanted leave. 'Bless you!', I said. So he sneezed on my keyboard. With a run-up. The space bar sticks now, and I would rather not know what with."] 
             }
         ]
     },
@@ -6276,19 +6795,22 @@ export const sidequests = [
                 next: "path_window_close", 
                 m: 5, l: 0, a: 10, b: 0, 
                 rep: { "Frau Elster": -5 },
-                r: "BANG! The glass rattles. Ms Elster turns round, outraged. The window duel goes to you." 
+                r: "BANG! The glass rattles. Ms Elster turns round, outraged. The window duel goes to you.",
+                d: ["BANG", "Ms Elster had the corridor window wide open, in December, and my notes were flying. I slammed it. The glass shook. So did she. We looked at each other, and one last note came down between us, 'Ring Miller'."] 
             },
             { 
                 t: "Suffer and put a thick coat on", 
                 next: "path_window_suffer", 
                 m: 5, l: -5, a: -5, b: 0, 
-                r: "In a hat and scarf at your desk you look like a polar explorer, and you are risking no war with HR." 
+                r: "In a hat and scarf at your desk you look like a polar explorer, and you are risking no war with HR.",
+                d: ["Polar explorer", "Sat at my desk in a hat and scarf, Ms Elster is airing the place, in December. I said nothing. With gloves on you always hit two keys at once. I signed off to a customer with 'Kinmd regardfs'."] 
             },
             { 
                 t: "Turn the heating up as a countermeasure", 
                 next: "path_window_heat", 
                 m: 10, l: 5, a: 5, b: 5, 
-                r: "You set the radiator valve to 5. Climate change made easy in your own office." 
+                r: "You set the radiator valve to 5. Climate change made easy in your own office.",
+                d: ["Setting five", "Ms Elster flings the window open, I turn the heating up, as far as it goes. In the middle of the room the two of them meet, there is fog there now. Holger is sitting right in it and says it is like the North Sea."] 
             }
         ]
     },
@@ -6303,14 +6825,16 @@ export const sidequests = [
                 t: "Protest furiously", 
                 rep: { "Frau Elster": -5 },
                 m: 2, l: 0, a: 10, b: 5, 
-                r: "She will not be swayed. That means drinking tap water from now on." 
+                r: "She will not be swayed. That means drinking tap water from now on.",
+                d: ["Tap water", "Ms Elster has struck my office off the coffee order, because I had slammed the window {since}. I protested. She put a cup down in front of me, empty, and pointed at the tap."] 
             },
             { 
                 t: "Offer a doughnut in reconciliation", 
                 rem: "donut", 
                 rep: { "Frau Elster": 10 },
                 m: 15, l: -5, a: -10, b: 0, 
-                r: "The sugar breaks her fury. You are back on the coffee list again." 
+                r: "The sugar breaks her fury. You are back on the coffee list again.",
+                d: ["Back on the list", "Went to see Ms Elster with a doughnut, about the window and about the coffee. She ate it with a knife and fork. After that my name was back, in pencil, for the time being, she said."] 
             }
         ]
     },
@@ -6325,13 +6849,15 @@ export const sidequests = [
                 t: "'It is survival training!'", 
                 rep: { "Dr. Wichtig": 5 },
                 m: 10, l: 5, a: -5, b: -5, 
-                r: "He laughs even louder and keeps the line: in the next meeting he introduces you as 'our polar explorer'. The flakes keep blowing in, but the boss is laughing with you. For as long as it stays funny."
+                r: "He laughs even louder and keeps the line: in the next meeting he introduces you as 'our polar explorer'. The flakes keep blowing in, but the boss is laughing with you. For as long as it stays funny.",
+                d: ["Our polar explorer", "It is snowing into the office, I am sitting there in a hat, and the boss saw me. Survival training, I said. He laughed so much that he had to hold on to the door. There was a flake on my keyboard, on the F."]
             },
             { 
                 t: "Get shirty with him", 
                 rep: { "Dr. Wichtig": -10 },
                 m: 5, l: 0, a: 10, b: 15, 
-                r: "He bellows back and bans winter coats to preserve the 'dress code'. Idiotic." 
+                r: "He bellows back and bans winter coats to preserve the 'dress code'. Idiotic.",
+                d: ["The dress code", "The boss thought my winter coat was funny, and I got shirty, seeing that it is snowing in. Now coats are banned. Everybody is freezing, because of me. I put on two shirts, one over the other, the second one back to front, nobody said anything."] 
             }
         ]
     },
@@ -6346,12 +6872,14 @@ export const sidequests = [
                 t: "Ignore the caretaker's outrage", 
                 rep: { "Egon": -10 },
                 m: 2, l: 0, a: 5, b: 5, 
-                r: "You send him away. In revenge he turns the main stopcock off." 
+                r: "You send him away. In revenge he turns the main stopcock off.",
+                d: ["The main stopcock", "Egon was raging because I had turned the heating right up {since}, and I sent him away. Then the water stopped. In the whole building. He was sitting in his cubbyhole with a glass of water in front of him, moving it until it stood straight."] 
             },
             { 
                 t: "Invent a lie: 'Damp in the system!'", 
                 m: 10, l: 0, a: 5, b: 0, 
-                r: "He scratches his head and grudgingly buys the idiotic fib." 
+                r: "He scratches his head and grudgingly buys the idiotic fib.",
+                d: ["Damp in the system", "Explained to Egon why the heating has to be at five: damp in the system. He scratched his head. Then he laid his hand flat on the wall, for a whole minute, and said: 'Hm.'"] 
             }
         ]
     },
@@ -6366,17 +6894,20 @@ export const sidequests = [
             { 
                 t: "'The game is totally unrealistic anyway!'", 
                 m: 5, l: 0, a: -5, b: 0, 
-                r: "You write a cynical comment in the forum: 'No boss on earth would demand treadmills in the server room!' ... Then you turn round and see Dr Wichtig standing in the corridor with a tape measure. Damn."
+                r: "You write a cynical comment in the forum: 'No boss on earth would demand treadmills in the server room!' ... Then you turn round and see Dr Wichtig standing in the corridor with a tape measure. Damn.",
+                d: ["Totally unrealistic", "There is a game on Steam about an admin who looks like me. No boss would demand treadmills in the server room, I wrote in the forum. Then I saw Dr Wichtig in the corridor, with a tape measure."]
             },
             { 
                 t: "Shut up and take my money! - view it on Steam", 
                 m: 2, l: 5, a: 0, b: 10, 
-                r: "WHAM! Dr Wichtig is behind you out of nowhere. 'Miller! Am I paying you to play games?!' You close the window in a panic, having quietly memorised the shop page first. If you would like to support the project: the Steam version with cloud saves and achievements is at https://store.steampowered.com/app/4487580/ - a review would be very much appreciated."
+                r: "WHAM! Dr Wichtig is behind you out of nowhere. 'Miller! Am I paying you to play games?!' You close the window in a panic, having quietly memorised the shop page first. If you would like to support the project: the Steam version with cloud saves and achievements is at https://store.steampowered.com/app/4487580/ - a review would be very much appreciated.",
+                d: ["Paid to play games", "The boss caught me looking at a game on Steam, it is called Layer8Problem. Closed it in a panic. He wanted to know what it is about. About a man, I said, who keeps being interrupted."]
             },
             { 
                 t: "'I live this every day, why would I play it?'", 
                 m: 2, l: 0, a: 0, b: 0, 
-                r: "Entirely understandable. Why spend money on being irritated by digital colleagues when the real ones do it completely free of charge? You close the tab, shaking your head."
+                r: "Entirely understandable. Why spend money on being irritated by digital colleagues when the real ones do it completely free of charge? You close the tab, shaking your head.",
+                d: ["I know this one", "There is now a game about an admin in an office, with irritating colleagues. I closed the tab. I get that here for free. Holger was standing behind me and asked if he is in it."]
             }
         ]
     },
@@ -6391,19 +6922,22 @@ export const sidequests = [
             t: "Finally get rid of the box.",
             m: 20, l: -10, a: 10, b: 10,
             rep: { "Frau Elster": 5 },
-            r: "You carry it to the skip. Halfway there Ms Elster comes past and gives you an approving nod. Two hours later there is a new box in the corridor. On it: 'DO NOT THROW OUT'."
+            r: "You carry it to the skip. Halfway there Ms Elster comes past and gives you an approving nod. Two hours later there is a new box in the corridor. On it: 'DO NOT THROW OUT'.",
+            d: ["The successor", "R. Schmidt's box had been in the corridor for months, 'DO NOT THROW OUT', and I carried it to the skip. Ms Elster nodded to me. Two hours later there was a new one. It is the same handwriting."]
         },
         {
             t: "Have a quick look inside. Only very quickly.",
             loot: "screw",
             m: 8, l: 5, a: 0, b: 5,
-            r: "Two coffee mugs with dried-up contents, a ring binder marked 'Q3 2018' and, right at the bottom, a screwdriver. You take the screwdriver. The mugs you leave, out of respect."
+            r: "Two coffee mugs with dried-up contents, a ring binder marked 'Q3 2018' and, right at the bottom, a screwdriver. You take the screwdriver. The mugs you leave, out of respect.",
+            d: ["Two mugs, out of respect", "Looked in Rüdiger Schmidt's box, he resigned in 2019. Two mugs and a binder. I took the screwdriver. Not the mugs, there is still a spoon in one of them, it stands up by itself."]
         },
         {
             t: "Dig on underneath the binders.",
             loot: "manual",
             m: 15, l: 0, a: 5, b: 5,
-            r: "Right at the bottom, under a layer of promotional pens, lies a Windows 95 manual. Rüdiger has written on the first page: 'In case anybody ever asks again.' He knew."
+            r: "Right at the bottom, under a layer of promotional pens, lies a Windows 95 manual. Rüdiger has written on the first page: 'In case anybody ever asks again.' He knew.",
+            d: ["In case anybody ever asks again", "Right at the bottom of an old packing box was a Windows 95 manual, with a line written in the front. 'In case anybody ever asks again.' I asked, out loud, down the corridor. Then I took it with me."]
         }
     ]
 },
@@ -6418,18 +6952,21 @@ export const sidequests = [
             t: "Take the tape. He does not sit here any more anyway.",
             loot: "tape",
             m: 5, l: 5, a: 0, b: 5,
-            r: "Pocketed. At that moment somebody comes round the corner with a coffee mug, sits down at that very desk and boots the machine up. He had only stepped out. The two of you look at each other. Nobody says anything."
+            r: "Pocketed. At that moment somebody comes round the corner with a coffee mug, sits down at that very desk and boots the machine up. He had only stepped out. The two of you look at each other. Nobody says anything.",
+            d: ["He had only stepped out", "Took a roll of tape out of the drawer of an empty desk, nobody sat there any more, I thought. Then he came, with a coffee, and sat down. We looked at each other. I nodded to him, and he nodded back slowly, and the tape was in my hand."]
         },
         {
             t: "Pocket the unlabelled stick.",
             loot: "usb_stick",
             m: 5, l: 5, a: 5, b: 10,
-            r: "An unlabelled stick. Could be a boot stick, could equally be somebody's private photo collection. You pocket it and resolve never to find out."
+            r: "An unlabelled stick. Could be a boot stick, could equally be somebody's private photo collection. You pocket it and resolve never to find out.",
+            d: ["Unlabelled", "There was a stick without a name at an abandoned desk, and I pocketed it. I do not want to know what is on it. I have turned it over in my pocket four times today."]
         },
         {
             t: "Push the drawer shut and walk on.",
             m: 3, l: 0, a: -5, b: -5,
-            r: "You push it shut. Later in the day you hear somebody swearing because his tape has vanished. Not yours. For the first time today, moral superiority is yours."
+            r: "You push it shut. Later in the day you hear somebody swearing because his tape has vanished. Not yours. For the first time today, moral superiority is yours.",
+            d: ["Not mine", "Pushed an open drawer shut, there was tape in it and glucose tablets. Later somebody was swearing there, his tape is gone. It was not me. I walked past again specially, with empty hands, the palms turned out a little."]
         }
     ]
 },
@@ -6453,20 +6990,23 @@ export const sidequests = [
             t: "Cancel the recurring booking",
             next: "path_phoenix_storno",
             m: 10, l: -5, a: 5, b: 0,
-            r: "Four months of blockade, ended with three clicks. The room is free and triple-booked within the hour. And somewhere in this building somebody has just noticed that their cover has disappeared."
+            r: "Four months of blockade, ended with three clicks. The room is free and triple-booked within the hour. And somewhere in this building somebody has just noticed that their cover has disappeared.",
+            d: ["Three clicks", "Room Creative 2 has been booked for four months for a Project Phoenix that nobody knows, and I cancelled it. An hour later it was triple-booked. The three groups stood outside, and each of them had brought a projector."]
         },
         {
             t: "Quietly use the empty room yourself",
             next: "path_phoenix_nutzen",
             m: 15, l: 10, a: -10, b: 0,
-            r: "A permanently booked, permanently empty room is the quietest place in the company. You do an hour of paperwork there undisturbed, in heavenly silence. Whoever Phoenix is: the two of you now share a hiding place without knowing each other."
+            r: "A permanently booked, permanently empty room is the quietest place in the company. You do an hour of paperwork there undisturbed, in heavenly silence. Whoever Phoenix is: the two of you now share a hiding place without knowing each other.",
+            d: ["Heavenly silence", "Used room Creative 2 myself, always booked, always empty. An hour of paperwork, not a soul. There was a ring from a cup on the table, still damp, and I put mine exactly beside it."]
         },
         {
             t: "Ask Gabi what Phoenix is",
             rep: { "Gabi": 3 },
             next: "path_phoenix_gabi",
             m: 10, l: 5, a: 0, b: 0,
-            r: "Gabi looks left, looks right, and drops her voice: 'Do not ask about Phoenix. But IF you ask: it has to do with the third floor. And with Mr Rademacher.' There is no Mr Rademacher in this company. Not any more."
+            r: "Gabi looks left, looks right, and drops her voice: 'Do not ask about Phoenix. But IF you ask: it has to do with the third floor. And with Mr Rademacher.' There is no Mr Rademacher in this company. Not any more.",
+            d: ["Do not ask about Phoenix", "Asked Gabi about the project that has been blocking room Creative 2 for months. She looked left and right. The third floor, and a Mr Rademacher. There is no such person here. Not any more, she said, and covered her telephone with her hand."]
         }
     ]
 },
@@ -6480,17 +7020,20 @@ export const sidequests = [
         {
             t: "Pointedly ignore the Post-it",
             m: 2, l: 5, a: 0, b: 5,
-            r: "You refuse to be intimidated by stationery. The room stays free. Over the following days small things start to register: your office chair is set differently in the mornings. Your window blind jams. Your name in the booking system suddenly has a typo in it. War takes many forms."
+            r: "You refuse to be intimidated by stationery. The room stays free. Over the following days small things start to register: your office chair is set differently in the mornings. Your window blind jams. Your name in the booking system suddenly has a typo in it. War takes many forms.",
+            d: ["Block capitals", "There was a note on my monitor, the booking I had cancelled {since} was DELIBERATE. Signed P. I will not be intimidated by stationery. After that my chair was three centimetres lower, I measured."]
         },
         {
             t: "Lie in wait in the room",
             m: 25, l: 5, a: 10, b: 0,
-            r: "You spend your break hidden behind the flipchart in Creative 2. Nobody comes. Naturally nobody comes. As you give up in exasperation and leave, there is a second Post-it on the table: 'Nice try.' It was not there earlier."
+            r: "You spend your break hidden behind the flipchart in Creative 2. Nobody comes. Naturally nobody comes. As you give up in exasperation and leave, there is a second Post-it on the table: 'Nice try.' It was not there earlier.",
+            d: ["Nice try", "Spent my break behind the flipchart in Creative 2, to see who P. is. Nobody came. When I left there was a note on the table: 'Nice try.' The biro next to it was mine."]
         },
         {
             t: "Obediently restore the booking",
             m: 5, l: 10, a: 5, b: 0,
-            r: "You obey a Post-it. The recurring booking is running again, the room is officially occupied and genuinely empty, and the order of things is restored. In the afternoon a shrink-wrapped slice of streusel cake is lying on your keyboard. Phoenix says thank you."
+            r: "You obey a Post-it. The recurring booking is running again, the room is officially occupied and genuinely empty, and the order of things is restored. In the afternoon a shrink-wrapped slice of streusel cake is lying on your keyboard. Phoenix says thank you.",
+            d: ["Streusel cake", "Obeyed a note and restored the booking for Project Phoenix that I had deleted {since}. Later there was a slice of streusel cake on my keyboard. Shrink-wrapped. I smelled it, it is cherry."]
         }
     ]
 },
@@ -6506,19 +7049,22 @@ export const sidequests = [
             t: "Wind him up: 'THIS is Project Phoenix?'",
             rep: { "Egon": -5 },
             m: 5, l: 0, a: 5, b: 0,
-            r: "'Four months of recurring booking for a nap, Egon?' He folds the newspaper, stands up and leaves without a word. From next week the room really is free. The heating in your office, meanwhile, has taken to 'jamming' remarkably often, and Egon unfortunately never has a moment."
+            r: "'Four months of recurring booking for a nap, Egon?' He folds the newspaper, stands up and leaves without a word. From next week the room really is free. The heating in your office, meanwhile, has taken to 'jamming' remarkably often, and Egon unfortunately never has a moment.",
+            d: ["THIS is Project Phoenix?", "I was sitting in Creative 2, and in came Egon, with a flask and a newspaper. Four months of booking for a nap, I said. He folded the newspaper, very small, and left. The chair he had been going to sit on has a cushion."]
         },
         {
             t: "Respectfully cede the room",
             rep: { "Egon": 3 },
             m: 5, l: 5, a: 0, b: 0,
-            r: "The man has ruled this building for decades - he has simply earned himself a quiet room. You pack your things up. At the door Egon says, without looking up: 'Wednesdays I am not here.' It is an invitation. The largest one he has to give."
+            r: "The man has ruled this building for decades - he has simply earned himself a quiet room. You pack your things up. At the door Egon says, without looking up: 'Wednesdays I am not here.' It is an invitation. The largest one he has to give.",
+            d: ["Wednesdays", "Egon is Project Phoenix, he closes his eyes in room Creative 2. I packed up my things. 'Wednesdays I am not here', he said without looking up. I wrote it on my hand."]
         },
         {
             t: "Agree a pact of silence",
             rep: { "Egon": 5 },
             m: 10, l: 5, a: -5, b: 0,
-            r: "The two of you settle it without many words: Egon keeps his lunchtime peace, you get the room on Tuesdays and Thursdays. How he books it through the account of a man who left in 2016 you do not ask. Some contracts only work unquestioned."
+            r: "The two of you settle it without many words: Egon keeps his lunchtime peace, you get the room on Tuesdays and Thursdays. How he books it through the account of a man who left in 2016 you do not ask. Some contracts only work unquestioned.",
+            d: ["Tuesday and Thursday", "Made a contract with Egon, he has the quiet room at lunchtime and I have it two days a week. He books it through the account of a man who left in 2016. I did not ask. He poured me some tea, into the lid."]
         }
     ]
 },
@@ -6533,17 +7079,20 @@ export const sidequests = [
             t: "Report the find to Gabi",
             rep: { "Gabi": 5 },
             m: 10, l: 5, a: 0, b: 0,
-            r: "Gabi listens and goes a shade paler. 'So it is true after all.' She says nothing more. On the way back it occurs to you that Gabi knows everything as a matter of principle and tells everything as a matter of principle - except on this one subject. That information is itself information."
+            r: "Gabi listens and goes a shade paler. 'So it is true after all.' She says nothing more. On the way back it occurs to you that Gabi knows everything as a matter of principle and tells everything as a matter of principle - except on this one subject. That information is itself information.",
+            d: ["So it is true after all", "Told Gabi that Rademacher's account is still alive, it books rooms and writes emails. She went pale. 'So it is true after all.' Otherwise I get everything from her, even about people I do not know. She started sorting paper clips."]
         },
         {
             t: "Finally disable the account properly",
             m: 15, l: -5, a: 5, b: -5,
-            r: "While disabling it you find: 4,213 unread emails, a forwarding rule to an external address and a calendar full of recurring meetings with no end date. You end it all, document it cleanly and feel as though you have pensioned off a ghost."
+            r: "While disabling it you find: 4,213 unread emails, a forwarding rule to an external address and a calendar full of recurring meetings with no end date. You end it all, document it cleanly and feel as though you have pensioned off a ghost.",
+            d: ["A pensioned-off ghost", "Disabled Mr Rademacher's account, he has been gone since 2016. 4,213 unread emails. An appointment every lunchtime, with no end. At the last click it got darker in the office for a moment, but that was only Holger standing up."]
         },
         {
             t: "Write Rademacher an email",
             m: 5, l: 5, a: 5, b: 0,
-            r: "'Dear Mr Rademacher, who is using this account?' No reply. Not all day. Then at 17:58 an automatic out-of-office notice: 'In a meeting. Room Creative 2.' You resolve to put no further questions to the building today."
+            r: "'Dear Mr Rademacher, who is using this account?' No reply. Not all day. Then at 17:58 an automatic out-of-office notice: 'In a meeting. Room Creative 2.' You resolve to put no further questions to the building today.",
+            d: ["In a meeting", "Wrote to a man who has not worked here since 2016 and asked who is using his account. Very late an out-of-office notice came. He is in a meeting, room Creative 2. I left the light on and went."]
         }
     ]
 },
@@ -6559,27 +7108,31 @@ export const sidequests = [
             t: "Put on an impressive display of fake activity",
             next: "path_gemba_show",
             m: 10, l: 10, a: 0, b: -5,
-            r: "You open three terminals, let impressive logs rush past and mutter things like 'latency anomaly in the east cluster'. There is no east cluster. Dr Wichtig takes enthusiastic notes. You have done no work at all, and it looked like the future."
+            r: "You open three terminals, let impressive logs rush past and mutter things like 'latency anomaly in the east cluster'. There is no east cluster. Dr Wichtig takes enthusiastic notes. You have done no work at all, and it looked like the future.",
+            d: ["The east cluster", "Dr Wichtig stood a metre behind me, with a clipboard, because of a book from Japan. I let logs run and muttered about an anomaly in the east cluster. He took it down. Once he asked me how it is spelt."]
         },
         {
             t: "Involve him: 'Fancy a go at patching?'",
             rep: { "Dr. Wichtig": 5 },
             next: "path_gemba_patch",
             m: 15, l: 0, a: 5, b: 0,
-            r: "Under your guidance Dr Wichtig plugs in a network cable. It clicks. He beams like a child at the waterworks. 'I have TOUCHED the infrastructure, Miller.' That sentence will have consequences. Good ones? Unclear."
+            r: "Under your guidance Dr Wichtig plugs in a network cable. It clicks. He beams like a child at the waterworks. 'I have TOUCHED the infrastructure, Miller.' That sentence will have consequences. Good ones? Unclear.",
+            d: ["It clicked", "The boss is observing the value streams today, and I let him plug in a network cable. Click. He has TOUCHED the infrastructure. He wanted to pull it out again and put it back in, and that is what we did, six times."]
         },
         {
             t: "Squeeze the stress ball and tune him out",
             req: "stressball",
             next: "path_gemba_ball",
             m: 10, l: 5, a: -10, b: 0,
-            r: "The ball absorbs whatever the breathing behind you produces. You carry on working in perfect calm, as though the metre behind you were uninhabited. Dr Wichtig notes: 'Employee appears conspicuously calm.' That will end up in the report as well."
+            r: "The ball absorbs whatever the breathing behind you produces. You carry on working in perfect calm, as though the metre behind you were uninhabited. Dr Wichtig notes: 'Employee appears conspicuously calm.' That will end up in the report as well.",
+            d: ["The breath behind me", "Dr Wichtig stood at my back with a clipboard, breathing, and I squeezed my ball. I worked as always. He noticed that I was squeezing in time with his breath, and got faster."]
         },
         {
             t: "Simply carry on working normally",
             next: "path_gemba_normal",
             m: 15, l: 0, a: 15, b: -5,
-            r: "You work under observation. Every keystroke feels like an examination, every error message like a confession. After a quarter of an hour he writes something conspicuously long. You will never want to know what."
+            r: "You work under observation. Every keystroke feels like an examination, every error message like a confession. After a quarter of an hour he writes something conspicuously long. You will never want to know what.",
+            d: ["Something long", "For a quarter of an hour the boss watched me work, he calls it a Gemba Walk. Mistyped the password three times. Then he wrote something, it took a while, and he even turned the page for it."]
         }
     ]
 },
@@ -6593,17 +7146,20 @@ export const sidequests = [
         {
             t: "Agree and turn it into an SSD budget",
             m: 10, l: 5, a: 0, b: -5,
-            r: "'Excellent observation. Faster bars require faster storage.' Two days later a budget for SSDs is approved that you have been applying for these two years. There are times when you simply have to accept the language of management as a cipher."
+            r: "'Excellent observation. Faster bars require faster storage.' Two days later a budget for SSDs is approved that you have been applying for these two years. There are times when you simply have to accept the language of management as a cipher.",
+            d: ["Faster bars", "The boss noticed {since} that I spend forty per cent of the time waiting for progress bars, and wants to buy faster ones. Excellent, I replied, that requires SSDs. He asks if they come in green as well."]
         },
         {
             t: "File the report without comment",
             m: 5, l: 5, a: 0, b: 5,
-            r: "The report goes into the folder with the other reports. Already in there are the 'Digitalisation Roadmap 2023' and the concept paper 'The Paperless Office' (18 pages, printed out). Silence is an answer too. The trouble is that the boss remembers it."
+            r: "The report goes into the folder with the other reports. Already in there are the 'Digitalisation Roadmap 2023' and the concept paper 'The Paperless Office' (18 pages, printed out). Silence is an answer too. The trouble is that the boss remembers it.",
+            d: ["Filed", "Put the report on the Gemba Walk in the folder with the reports, between the Digitalisation Roadmap and the Paperless Office. The folder no longer closes. I put a rubber band round it, and it snapped."]
         },
         {
             t: "Answer the bar proposal seriously",
             m: 15, l: -5, a: 10, b: 0,
-            r: "In a matter-of-fact reply you explain the difference between the display and the cause. It is the politest email of your life on the nature of time. Dr Wichtig replies: 'Understood. Faster causes, then.' You give up. With dignity."
+            r: "In a matter-of-fact reply you explain the difference between the display and the cause. It is the politest email of your life on the nature of time. Dr Wichtig replies: 'Understood. Faster causes, then.' You give up. With dignity.",
+            d: ["Faster causes", "Explained to Dr Wichtig very politely that a progress bar only shows how long something takes and is not to blame. He understood. 'Faster causes, then.' I wrote that on a piece of paper and put it under the keyboard."]
         }
     ]
 },
@@ -6617,19 +7173,22 @@ export const sidequests = [
         {
             t: "Actually deliver the training that has been requested",
             m: 25, l: 10, a: 10, b: 0,
-            r: "You train twelve administrative staff in looking impressively busy. Disguised as 'focus techniques' it is the most honest course in company history, because that is precisely what everybody here practises anyway. The feedback forms: outstanding."
+            r: "You train twelve administrative staff in looking impressively busy. Disguised as 'focus techniques' it is the most honest course in company history, because that is precisely what everybody here practises anyway. The feedback forms: outstanding.",
+            d: ["The Terminal Principle", "Showed twelve people from administration how to look busy, they think it is a focus technique. That comes of the show I had put on for the boss {since}. One of them was better at it than me. She frowns while she does it, I made a note of that."]
         },
         {
             t: "Confess the deception to Dr Wichtig",
             rep: { "Dr. Wichtig": -5 },
             m: 10, l: 0, a: 5, b: 10,
-            r: "'That was... theatre?' Dr Wichtig looks stricken at his clipboard, where the model example is written down. 'I showed it to the BOARD, Miller.' Honesty has its price, and the exchange rate against the board is poor just now."
+            r: "'That was... theatre?' Dr Wichtig looks stricken at his clipboard, where the model example is written down. 'I showed it to the BOARD, Miller.' Honesty has its price, and the exchange rate against the board is poor just now.",
+            d: ["That was theatre", "Confessed to the boss that my three windows {since} had only been for show. He looked at his clipboard. He has shown it to the board, with a photo. Then he asked me if at least the east cluster was real."]
         },
         {
             t: "Let Chantal turn it into a 'deep work format'",
             rep: { "Chantal": 5 },
             m: 10, l: 5, a: 0, b: 0,
-            r: "Chantal turns the misunderstanding into a product: 'Deep Work Sessions powered by IT', with a sign-up list and a playlist. People now sit voluntarily in silence in front of screens and call it professional development. Everybody is happy. Nobody is working. Business as usual."
+            r: "Chantal turns the misunderstanding into a product: 'Deep Work Sessions powered by IT', with a sign-up list and a playlist. People now sit voluntarily in silence in front of screens and call it professional development. Everybody is happy. Nobody is working. Business as usual.",
+            d: ["Powered by IT", "Chantal has made a format out of my theatre, 'Deep Work Sessions', with a playlist. Eleven people sat in silence in front of their screens. I walked past behind them. None of them had anything open, one had the screensaver on and was following it with great concentration."]
         }
     ]
 },
@@ -6645,19 +7204,22 @@ export const sidequests = [
             t: "Assign Kevin as his 'patch buddy'",
             rep: { "Kevin": 5 },
             m: 5, l: 5, a: 0, b: 5,
-            r: "Kevin and Dr Wichtig, together at the patch panel: an alliance of boundless enthusiasm and no idea whatsoever, in both directions. They get on splendidly. Kevin now calls him 'Doc'. You have either created something wonderful or a monster. Probably both."
+            r: "Kevin and Dr Wichtig, together at the patch panel: an alliance of boundless enthusiasm and no idea whatsoever, in both directions. They get on splendidly. Kevin now calls him 'Doc'. You have either created something wonderful or a monster. Probably both.",
+            d: ["Doc", "Put the boss at the patch panel with Kevin, he wanted to plug something in again, it had clicked so nicely {since}. Kevin calls him 'Doc'. You can hear the two of them laughing. After that the light went out in Marketing, and that is not even on the network."]
         },
         {
             t: "Introduce the hands-on hour",
             rep: { "Dr. Wichtig": 5 },
             m: 20, l: 0, a: 10, b: -5,
-            r: "Once a month the CEO plugs in harmless cables under supervision and is afterwards more approachable than ever. Side effect: anyone who watches the boss patching suddenly gets every IT budget waved through. The most expensive hour of the month is also the most profitable."
+            r: "Once a month the CEO plugs in harmless cables under supervision and is afterwards more approachable than ever. Side effect: anyone who watches the boss patching suddenly gets every IT budget waved through. The most expensive hour of the month is also the most profitable.",
+            d: ["Under supervision", "The boss now gets an hour a month in which he may plug in harmless cables. He has a screwdriver of his own, a small one, in a case. I gave him three cables that lead nowhere, and he nodded at each of them."]
         },
         {
             t: "Point to the security policy",
             rep: { "Dr. Wichtig": -3 },
             m: 5, l: 5, a: 0, b: 5,
-            r: "'Access for certified personnel only, Doctor. Insurance requirement.' He withdraws, disappointed, the little screwdriver still in his hand. You have done the right thing and you still feel as though you had cancelled a child's trip to the zoo."
+            r: "'Access for certified personnel only, Doctor. Insurance requirement.' He withdraws, disappointed, the little screwdriver still in his hand. You have done the right thing and you still feel as though you had cancelled a child's trip to the zoo.",
+            d: ["Certified personnel only", "Kept Dr Wichtig away from the cables, because of the insurance. He went, the little screwdriver still in his hand. Some time later you could hear quiet screwing. He had been tightening up the socket in his office."]
         }
     ]
 },
@@ -6671,18 +7233,21 @@ export const sidequests = [
         {
             t: "Politely decline the workshop",
             m: 5, l: 0, a: 5, b: 0,
-            r: "'My secret is that I come here to work.' HR finds the answer 'refreshingly authentic' and pencils you in for a future format called 'Radical Honesty'. There is no escaping a workshop here. You only get to choose its title."
+            r: "'My secret is that I come here to work.' HR finds the answer 'refreshingly authentic' and pencils you in for a future format called 'Radical Honesty'. There is no escaping a workshop here. You only get to choose its title.",
+            d: ["Radical Honesty", "HR wanted to know my secret, the boss had noted down how calm I am. It is that I come here to work, I said. They found that authentic and put another appointment straight in the calendar."]
         },
         {
             t: "Reveal the secret: the ball",
             loot: "stressball",
             m: 10, l: 0, a: 5, b: 0,
-            r: "You present the stress ball. HR is delighted with the 'low-threshold solution' and orders two hundred of them with the company logo on. As keynote contributor you are handed the first one. It squeaks slightly. The old one was better. Now you have two, though."
+            r: "You present the stress ball. HR is delighted with the 'low-threshold solution' and orders two hundred of them with the company logo on. As keynote contributor you are handed the first one. It squeaks slightly. The old one was better. Now you have two, though.",
+            d: ["Two hundred balls", "Showed HR my stress ball, that is the whole secret. They are ordering two hundred, with a logo. I already have a sample. It squeaks, and always at the moment when you want to say something."]
         },
         {
             t: "Invent a fake framework",
             m: 15, l: 10, a: 0, b: -5,
-            r: "You sketch out 'the Miller Method': four quadrants, a cycle diagram, the word 'mindfulness' at strategic points. HR is electrified. There are now slides with your name on them asserting things you made up out of thin air. This is how management methods come about. All of them."
+            r: "You sketch out 'the Miller Method': four quadrants, a cycle diagram, the word 'mindfulness' at strategic points. HR is electrified. There are now slides with your name on them asserting things you made up out of thin air. This is how management methods come about. All of them.",
+            d: ["The Miller Method", "HR wanted to know why I am so calm, and I drew four quadrants and a circle. In the middle I wrote 'mindfulness'. There are slides now. Somebody asked what is in the third quadrant, and I said: 'You tell me.'"]
         }
     ]
 },
@@ -6699,21 +7264,24 @@ export const sidequests = [
             rep: { "Markus": -5 },
             next: "path_start_absage",
             m: 5, l: 5, a: 0, b: 0,
-            r: "Wrong sentence, wrong man, wrong moment. 'RESCHEDULE?' Markus's voice climbs an octave. 'You do not reschedule a CLOSING!' He runs off to dig up somebody else. You have just insulted a founding principle of his religion."
+            r: "Wrong sentence, wrong man, wrong moment. 'RESCHEDULE?' Markus's voice climbs an octave. 'You do not reschedule a CLOSING!' He runs off to dig up somebody else. You have just insulted a founding principle of his religion.",
+            d: ["RESCHEDULE?", "Markus's sports car would not start, and he had to be at a client. One can reschedule appointments, I said. His voice went up an octave. He ran across the car park knocking on windows, on those of empty cars as well."]
         },
         {
             t: "Fetch Egon and his jump-start arsenal",
             rep: { "Markus": 5, "Egon": 3 },
             next: "path_start_egon",
             m: 15, l: 5, a: 0, b: 0,
-            r: "Egon appears with a jump starter that looks as though it had been stripped out of a submarine. Two movements, one spark, the engine roars. Markus tears out of the yard. Egon watches him go: 'Weren't the battery. The lad drives too many short journeys.' Egon simply knows these things."
+            r: "Egon appears with a jump starter that looks as though it had been stripped out of a submarine. Two movements, one spark, the engine roars. Markus tears out of the yard. Egon watches him go: 'Weren't the battery. The lad drives too many short journeys.' Egon simply knows these things.",
+            d: ["Out of a submarine", "Markus stood in the car park, the battery dead, and I fetched Egon. His machine has a valve and a ship's bell, or something that sounds like one. A spark, and the engine ran. 'The lad drives too many short journeys', said Egon."]
         },
         {
             t: "Soberly call him a taxi",
             rep: { "Markus": 3 },
             next: "path_start_taxi",
             m: 5, l: 0, a: 5, b: 0,
-            r: "Markus in a taxi is a sight for the history books: a man whose self-image is built on 280 horsepower, in the back of a diesel estate. He makes the appointment. The photograph you did not take would have been priceless."
+            r: "Markus in a taxi is a sight for the history books: a man whose self-image is built on 280 horsepower, in the back of a diesel estate. He makes the appointment. The photograph you did not take would have been priceless.",
+            d: ["Back seat, diesel", "Markus's sports car did nothing but click any more, and I called him a taxi. He sat in the back, knees up by his ears. There was an air freshener hanging in front of him, in the shape of a palm tree, and he looked at it until they were round the corner."]
         }
     ]
 },
@@ -6728,18 +7296,21 @@ export const sidequests = [
             t: "Broker the handover with dignity",
             rep: { "Markus": 3, "Egon": 5 },
             m: 10, l: 5, a: 0, b: 0,
-            r: "Egon takes the bottle, examines the label with the expression of a customs officer and then nods slowly. 'Drinkable.' It is the highest honour his house has to bestow. Two worlds of men touched for a moment, and you were the interpreter."
+            r: "Egon takes the bottle, examines the label with the expression of a customs officer and then nods slowly. 'Drinkable.' It is the highest honour his house has to bestow. Two worlds of men touched for a moment, and you were the interpreter.",
+            d: ["Drinkable", "Markus gave me a bottle of brandy for Egon, because he had still made it to the client {since} thanks to him. I handed it over. Egon read the label right down to the small print. 'Drinkable.' He took the ribbon off and tied it round his spanner."]
         },
         {
             t: "Force Markus to do it himself",
             rep: { "Markus": 5 },
             m: 10, l: 0, a: 5, b: 0,
-            r: "'Man to man means yourself, Markus.' He breathes out as though before a client meeting and marches down to the basement. The handover takes four minutes and looks from a distance like a state visit. Afterwards Markus is oddly quiet. 'That man', he says at last, 'has hands like vices. Respect.'"
+            r: "'Man to man means yourself, Markus.' He breathes out as though before a client meeting and marches down to the basement. The handover takes four minutes and looks from a distance like a state visit. Afterwards Markus is oddly quiet. 'That man', he says at last, 'has hands like vices. Respect.'",
+            d: ["Four minutes in the basement", "Markus wanted me to take Egon the brandy, and I sent him down himself. He took a deep breath first. When he came back he was holding his right hand. Hands like vices, he said, it sounded almost in love."]
         },
         {
             t: "Keep out of it",
             m: 2, l: 5, a: 0, b: 0,
-            r: "Not your gift, not your ritual. The next day the bottle is standing awkwardly outside the basement door with a Post-it ('Thanks! M.'). Egon takes it in without comment. Whether it was booked as a gift or as lost property you will never learn."
+            r: "Not your gift, not your ritual. The next day the bottle is standing awkwardly outside the basement door with a Post-it ('Thanks! M.'). Egon takes it in without comment. Whether it was booked as a gift or as lost property you will never learn.",
+            d: ["Outside the basement door", "I wanted nothing to do with Markus's present for Egon. So he put the bottle down himself, outside the basement door, and ran. I saw it from above. He even rang the bell first, like a child."]
         }
     ]
 },
@@ -6755,19 +7326,22 @@ export const sidequests = [
             t: "Tell Chantal about the 'taxi mindset'",
             rep: { "Chantal": 3 },
             m: 5, l: 5, a: 0, b: 5,
-            r: "Chantal is electrified: 'That is a PURE humility journey!' Two days later a notice goes up: 'Change of Perspective Workshop: A Day in a Taxi (sign up with Marketing)'. The taxi driver, approached as a speaker, has declined. He has to work."
+            r: "Chantal is electrified: 'That is a PURE humility journey!' Two days later a notice goes up: 'Change of Perspective Workshop: A Day in a Taxi (sign up with Marketing)'. The taxi driver, approached as a speaker, has declined. He has to work.",
+            d: ["Taxi mindset", "Markus is thoughtful, because I had called him a taxi {since}, and the driver was content. I told Chantal. She wants to make a workshop out of it and rang the man straight away. In the receiver you could hear an indicator."]
         },
         {
             t: "Have the conversation seriously",
             rep: { "Markus": 5 },
             m: 15, l: 5, a: -5, b: 0,
-            r: "The two of you talk for a quarter of an hour about work, meaning and the question of why nobody is simply content any more. Markus listens more than he talks - a first. He stands up at the end of it: 'Good meeting.' He means it. It was the first honest meeting of the year."
+            r: "The two of you talk for a quarter of an hour about work, meaning and the question of why nobody is simply content any more. Markus listens more than he talks - a first. He stands up at the end of it: 'Good meeting.' He means it. It was the first honest meeting of the year.",
+            d: ["Good meeting", "Talked to Markus for a quarter of an hour, about work and why nobody is content any more. He listened. His phone buzzed twice, and he turned it over. The taxi driver is called Walter, he still knew that."]
         },
         {
             t: "Restore order with a joke",
             rep: { "Markus": 3 },
             m: 5, l: 0, a: 5, b: 0,
-            r: "'Anyone who is content does not close, Markus.' He looks briefly baffled - then the relief breaks through: 'TRUE!' He laughs, claps you on the shoulder and is entirely his old self again. You have ended an existential crisis with a bad pun. Somewhere a coach is weeping."
+            r: "'Anyone who is content does not close, Markus.' He looks briefly baffled - then the relief breaks through: 'TRUE!' He laughs, claps you on the shoulder and is entirely his old self again. You have ended an existential crisis with a bad pun. Somewhere a coach is weeping.",
+            d: ["Anyone who is content does not close", "Markus had a crisis, a taxi driver had set him thinking {since}. I made a joke. He laughed at once, very loudly, like somebody who has found his keys again. On his way out he called me 'bro'."]
         }
     ]
 },
@@ -6783,18 +7357,21 @@ export const sidequests = [
             t: "Report the scratch properly",
             rep: { "Kevin": -5, "Markus": -5 },
             m: 10, l: 0, a: 5, b: -5,
-            r: "You report the damage to fleet management, factually and with a date. It is the right thing to do, and both of them know it. Even so, Kevin and Markus treat you for a week like a change in the weather. Correctness rarely gets applause."
+            r: "You report the damage to fleet management, factually and with a date. It is the right thing to do, and both of them know it. Even so, Kevin and Markus treat you for a week like a change in the weather. Correctness rarely gets applause.",
+            d: ["With a date", "Kevin drove Markus in the company van, he has had his licence for three weeks, and now there is a scratch. I reported it. When I meet the two of them they say hello, very briefly and at exactly the same time."]
         },
         {
             t: "Have seen nothing",
             m: 2, l: 10, a: 0, b: 5,
-            r: "Officially you saw nothing. The scratch was 'always there', as all scratches in this world are. The vow of silence now has three members, and vows of silence with three members statistically last eleven days. The clock is running."
+            r: "Officially you saw nothing. The scratch was 'always there', as all scratches in this world are. The vow of silence now has three members, and vows of silence with three members statistically last eleven days. The clock is running.",
+            d: ["Always there", "There is a long scratch on the van, and I have seen nothing. Kevin and Markus shook my hand, one after the other. Kevin winked while he did it. He cannot do that, both eyes always close."]
         },
         {
             t: "Have Egon make the scratch disappear",
             rep: { "Egon": 3 },
             m: 10, l: 5, a: 0, b: 0,
-            r: "Egon inspects the scratch, fetches polish from an unlabelled tin without a word and makes it disappear in twenty minutes. He asks no questions. He merely adds two names quietly to his inner ledger of debts. Kevin and Markus have no idea what they now owe him. You do."
+            r: "Egon inspects the scratch, fetches polish from an unlabelled tin without a word and makes it disappear in twenty minutes. He asks no questions. He merely adds two names quietly to his inner ledger of debts. Kevin and Markus have no idea what they now owe him. You do.",
+            d: ["An unlabelled tin", "Asked Egon to have a look at the scratch on the van, Kevin and Markus had brought it back with them. Twenty minutes of polish, then it was gone. Egon did not ask. He walked once round the van, quietly saying two names."]
         }
     ]
 },
@@ -6811,14 +7388,16 @@ export const sidequests = [
             rep: { "Chantal": -5 },
             next: "path_licht_hart",
             m: 5, l: 0, a: 5, b: 0,
-            r: "You restore the infrastructure. Chantal holds the powerless fairy lights like an injured animal: 'You have killed the energy of this place.' The floor is back online and already complaining about other things. Office ecosystem."
+            r: "You restore the infrastructure. Chantal holds the powerless fairy lights like an injured animal: 'You have killed the energy of this place.' The floor is back online and already complaining about other things. Office ecosystem.",
+            d: ["Killed the energy", "Chantal had unplugged the switch for her mindfulness corner, half the floor was offline. I did it the other way round. She held the dark fairy lights in her arms. One of the little bulbs lit up again for a moment, I do not know what on."]
         },
         {
             t: "Build a multi-way adapter compromise",
             rep: { "Chantal": 5 },
             next: "path_licht_deal",
             m: 10, l: 5, a: -5, b: 5,
-            r: "Both are running now: switch and atmosphere. The adapter in the network cabinet breaches roughly four policies, and Chantal very nearly hugs you, and the floor notices none of it. Temporary fixes last longest in this building, as is well known."
+            r: "Both are running now: switch and atmosphere. The adapter in the network cabinet breaches roughly four policies, and Chantal very nearly hugs you, and the floor notices none of it. Temporary fixes last longest in this building, as is well known.",
+            d: ["Four policies", "Chantal's fairy lights and our switch now hang on one multi-way adapter, in the network cabinet. That breaks a number of rules. She nearly hugged me. I pushed the cabinet door shut, and it came open again, and then I let it."]
         },
         {
             t: "A proper permanent solution with cable ties",
@@ -6826,7 +7405,8 @@ export const sidequests = [
             rep: { "Chantal": 3 },
             next: "path_licht_sauber",
             m: 15, l: -5, a: 5, b: -5,
-            r: "You run the fairy lights neatly to the nearest office socket, lash everything down with cable ties and lock the network cabinet. The corner glows, the switch runs - and for the first time this corridor has decoration that would survive an electrical inspection."
+            r: "You run the fairy lights neatly to the nearest office socket, lash everything down with cable ties and lock the network cabinet. The corner glows, the switch runs - and for the first time this corridor has decoration that would survive an electrical inspection.",
+            d: ["Electrical inspection passed", "Ran the fairy lights from Chantal's armchair to the socket in the office properly, with cable ties, every twenty centimetres. The switch has its power back. Afterwards I sat down in it for a moment. 'Here you may simply BE', it says."]
         }
     ]
 },
@@ -6840,18 +7420,21 @@ export const sidequests = [
         {
             t: "Sit it out - stories live 24 hours",
             m: 5, l: 5, a: 5, b: 0,
-            r: "You survive the day as 'the one who deleted the vibes'. Next morning the story has gone and the outrage has moved on, to the canteen, which has dropped the rice pudding. The office grapevine has the half-life of a fruit fly. Fortunately."
+            r: "You survive the day as 'the one who deleted the vibes'. Next morning the story has gone and the outrage has moved on, to the canteen, which has dropped the rice pudding. The office grapevine has the half-life of a fruit fly. Fortunately.",
+            d: ["The one who deleted the vibes", "Chantal devoted a story to her dark corner, 'rip', because of me. Everybody looked at me in the corridor. I kept my eyes on the carpet. Then they took the rice pudding off the menu in the canteen, and nobody looked at me any more."]
         },
         {
             t: "Give battery-powered fairy lights as a peace offering",
             rep: { "Chantal": 5 },
             m: 10, l: 0, a: -5, b: 0,
-            r: "You hand over an LED string with a battery box: 'Same vibes, zero infrastructure.' Chantal is moved ('So you DO understand!') and rebuilds the corner, this time off the mains. The story gets a happy-ending update. You are tagged. As 'energy saviour'. It is fine."
+            r: "You hand over an LED string with a battery box: 'Same vibes, zero infrastructure.' Chantal is moved ('So you DO understand!') and rebuilds the corner, this time off the mains. The story gets a happy-ending update. You are tagged. As 'energy saviour'. It is fine.",
+            d: ["Energy saviour", "Gave Chantal some fairy lights with batteries, because I had taken hers off the mains {since}. She was touched. There is a photo of me in the armchair, with a candle. Underneath it says 'energy saviour', and Holger has added a heart."]
         },
         {
             t: "Post a dry right of reply",
             m: 5, l: 10, a: 0, b: 5,
-            r: "You answer in the company chat with a photo of the floor switch and the caption 'He too may simply BE.' The engineering faction cheers, the feel-good faction does not. You have turned a question of decoration into factions. The corridor now has two opinions and no fairy lights."
+            r: "You answer in the company chat with a photo of the floor switch and the caption 'He too may simply BE.' The engineering faction cheers, the feel-good faction does not. You have turned a question of decoration into factions. The corridor now has two opinions and no fairy lights.",
+            d: ["He too may simply BE", "Chantal is mourning her fairy lights in public, so I put a picture of the switch in the company chat. 'He too may simply BE.' Seventeen people were for the switch. There is a carnation on the cabinet now."]
         }
     ]
 },
@@ -6865,18 +7448,21 @@ export const sidequests = [
         {
             t: "Put up an official charging station",
             m: 20, l: -10, a: 5, b: -5,
-            r: "You obtain an extension lead on its own circuit, mount it OPPOSITE the network cabinet and label it: 'Charging Point, Third Floor'. The devices move over voluntarily. People follow infrastructure the way water follows a slope. You only have to build the slope properly."
+            r: "You obtain an extension lead on its own circuit, mount it OPPOSITE the network cabinet and label it: 'Charging Point, Third Floor'. The devices move over voluntarily. People follow infrastructure the way water follows a slope. You only have to build the slope properly.",
+            d: ["Charging Point, Third Floor", "Two phones, a fan and a lava lamp were hanging on the network cabinet, because I had left the adapter there {since}. Now there is a strip of their own opposite, with a sign. They all moved across. The lava lamp last."]
         },
         {
             t: "Confiscate the lava lamp",
             m: 5, l: 5, a: -5, b: 0,
-            r: "By virtue of your office you impound the lava lamp as a 'non-certified heating appliance'. It now stands in the server room. On your desk. It bubbles soothingly. The rest of the temporary fix stays, and it was worth it to you. Some official acts are self-care."
+            r: "By virtue of your office you impound the lava lamp as a 'non-certified heating appliance'. It now stands in the server room. On your desk. It bubbles soothingly. The rest of the temporary fix stays, and it was worth it to you. Some official acts are self-care.",
+            d: ["Confiscated", "There was a lava lamp in our network cabinet, origin unknown, and I confiscated it, as a heating appliance. It is in the server room. It bubbles. For half an hour I accompanied one red blob, from the bottom to the top."]
         },
         {
             t: "Rip the lot out and lock the cabinet",
             rep: { "Chantal": -3 },
             m: 10, l: 0, a: 10, b: -5,
-            r: "You clear the cabinet out and lock it. The dispossessed grumble, Chantal speaks of 'a step backwards', and the lava lamp stands orphaned in the corridor like a memorial. The switch is on the mains alone again, though, exactly as the electrical plans of 2009 intended."
+            r: "You clear the cabinet out and lock it. The dispossessed grumble, Chantal speaks of 'a step backwards', and the lava lamp stands orphaned in the corridor like a memorial. The switch is on the mains alone again, though, exactly as the electrical plans of 2009 intended.",
+            d: ["Like a memorial", "Cleared out the network cabinet, by now people were charging phones, a fan and an e-bike in there, because of the compromise I had made {since}. Locked. The man with the bicycle asked how he is to get home now. With your legs, I said, and he looked at them."]
         }
     ]
 },
@@ -6890,19 +7476,22 @@ export const sidequests = [
         {
             t: "Say nothing and walk on",
             m: 2, l: 10, a: 0, b: 5,
-            r: "Nobody speaks up. Dr Wichtig records the corner as an 'initiative of unclear origin' - and has its own cost centre set up, 'so the project can scale'. There is now a phantom project with a budget and no people in it. It will be the most efficient project of the year."
+            r: "Nobody speaks up. Dr Wichtig records the corner as an 'initiative of unclear origin' - and has its own cost centre set up, 'so the project can scale'. There is now a phantom project with a budget and no people in it. It will be the most efficient project of the year.",
+            d: ["Unclear origin", "The boss stopped in front of the corner I had wired up {since} and wanted to know who had done that. Nobody said anything. He has given it a cost centre. The armchair now has a number and a bigger budget than I do."]
         },
         {
             t: "Give Chantal the full credit",
             rep: { "Chantal": 5 },
             m: 5, l: 5, a: 0, b: 0,
-            r: "'Concept: Marketing. Ms Chantal.' She is appointed 'Feel-Good Officer', small budget included. Her first act in office: a second corner on the ground floor - for which she this time officially asks IT for 'power consultancy'. You have created a process. Out of a string of fairy lights."
+            r: "'Concept: Marketing. Ms Chantal.' She is appointed 'Feel-Good Officer', small budget included. Her first act in office: a second corner on the ground floor - for which she this time officially asks IT for 'power consultancy'. You have created a process. Out of a string of fairy lights.",
+            d: ["Ms Chantal", "Dr Wichtig was delighted with the mindfulness corner, and I named Chantal. She is the Feel-Good Officer now. The first thing she did was request a power consultancy from me, with a form, she designed it herself, it has clouds."]
         },
         {
             t: "Mention your own work",
             rep: { "Dr. Wichtig": 3 },
             m: 5, l: 0, a: 5, b: -5,
-            r: "'Installation: IT.' Dr Wichtig nods his approval: 'An admin with an eye for atmosphere. Rare.' Your name has joined his mental list of 'people who finish things'. That list is a curse and a knighthood at once, and nobody ever gets off it again."
+            r: "'Installation: IT.' Dr Wichtig nods his approval: 'An admin with an eye for atmosphere. Rare.' Your name has joined his mental list of 'people who finish things'. That list is a curse and a knighthood at once, and nobody ever gets off it again.",
+            d: ["An eye for atmosphere", "'Installation: IT', I said, when the boss was standing in front of the fairy lights. Rare, an admin with an eye. After that he looked round my office, very slowly, and asked if I had ever thought of yellow."]
         }
     ]
 },
@@ -6917,20 +7506,23 @@ export const sidequests = [
             t: "Make the box standing table official",
             next: "path_karton_kult",
             m: 5, l: 10, a: -5, b: 0,
-            r: "You place two coasters and a sign: 'Meetingpoint K1'. The box is thereby furniture. The company has a new favourite spot, and the copier inside it approaches the end of its warranty in dignified peace."
+            r: "You place two coasters and a sign: 'Meetingpoint K1'. The box is thereby furniture. The company has a new favourite spot, and the copier inside it approaches the end of its warranty in dignified peace.",
+            d: ["Meetingpoint K1", "The new copier has been outside the copier room for six weeks, in its box, nobody is responsible. I put coasters on it and made a sign. Five minutes later there were three people standing there with coffee who had not known each other before."]
         },
         {
             t: "Simply assemble the thing yourself",
             loot: "manual",
             next: "path_karton_aufbau",
             m: 25, l: -10, a: 10, b: -5,
-            r: "You cut the box open and assemble the copier step by step from the manual inside, which you then pocket - a manual like that is gold dust in this building. The device runs. The responsibility distribution list carries on debating meanwhile. Nobody has noticed that their subject has just disappeared."
+            r: "You cut the box open and assemble the copier step by step from the manual inside, which you then pocket - a manual like that is gold dust in this building. The device runs. The responsibility distribution list carries on debating meanwhile. Nobody has noticed that their subject has just disappeared.",
+            d: ["Assembled in secret", "Unpacked the copier that fourteen people have been writing each other emails about for six weeks, and assembled it. It works. I kept the manual. As a test I copied the latest email, in it somebody asks where the thing actually is."]
         },
         {
             t: "Officially clarify who is responsible",
             next: "path_karton_prozess",
             m: 15, l: 0, a: 10, b: 5,
-            r: "You answer the distribution list with a clean responsibility matrix. What follows: three queries, two out-of-office notices and a meeting request for an 'alignment'. The box stays where it is. With a case number now, though."
+            r: "You answer the distribution list with a clean responsibility matrix. What follows: three queries, two out-of-office notices and a meeting request for an 'alignment'. The box stays where it is. With a case number now, though.",
+            d: ["Now with a reference number", "Who may assemble the new copier has been unclear for six weeks, and I drew a matrix of who is responsible for what. Three queries came back. One was about the colours. The box is still there, with a number."]
         }
     ]
 },
@@ -6944,17 +7536,20 @@ export const sidequests = [
         {
             t: "Ceremonially dissolve the distribution list",
             m: 10, l: -5, a: 10, b: 0,
-            r: "You write the last mail of the thread: status, thanks, 'this distribution list is now closed'. It is a small death and a great deliverance. Officially ending an email distribution list feels like slaying a dragon. It happens about as often."
+            r: "You write the last mail of the thread: status, thanks, 'this distribution list is now closed'. It is a small death and a great deliverance. Officially ending an email distribution list feels like slaying a dragon. It happens about as often.",
+            d: ["Now closed", "Dissolved the distribution list on the copier, fourteen people, and I had assembled the machine {since} already. I thanked everybody. After that there was one single reply, from a man asking to be taken off this distribution list as well."]
         },
         {
             t: "Bring the distribution list up to date",
             m: 10, l: 0, a: 5, b: 5,
-            r: "Your mail ('The device has been running since last week, assembly complete') ends a six-week thread with one paragraph. Fourteen people learn simultaneously that their subject never was one. Three say thank you. One asks who authorised the assembly. It is always that one."
+            r: "Your mail ('The device has been running since last week, assembly complete') ends a six-week thread with one paragraph. Fourteen people learn simultaneously that their subject never was one. Three say thank you. One asks who authorised the assembly. It is always that one.",
+            d: ["There is always one", "Wrote to fourteen people that the copier is running, they have been discussing its assembly for weeks. Three said thank you. One asks who approved that. He duplicated the question on the new copier and handed it round."]
         },
         {
             t: "Say nothing and copy",
             m: 2, l: 10, a: 0, b: 5,
-            r: "You say nothing. The application for the third device takes its course through the hierarchy. If it goes through there will be another box in the corridor in six months, and the circle of life begins again. You will be ready then. With coasters."
+            r: "You say nothing. The application for the third device takes its course through the hierarchy. If it goes through there will be another box in the corridor in six months, and the circle of life begins again. You will be ready then. With coasters.",
+            d: ["A third device", "The distribution list is applying for a third copier and copying the application on the second, the one I had secretly assembled {since}. I said nothing. I topped up the paper for them, the application is nineteen pages long."]
         }
     ]
 },
@@ -6968,18 +7563,21 @@ export const sidequests = [
         {
             t: "Sit through the madness in full",
             m: 30, l: 10, a: 15, b: 0,
-            r: "You experience forty-five minutes of administrative theatre in its purest form, including a slide entitled 'Stakeholder Map: Copier'. You learn nothing new by the end, and you were there, and being there is minuted here. Attendance is the hardest currency in bureaucracy."
+            r: "You experience forty-five minutes of administrative theatre in its purest form, including a slide entitled 'Stakeholder Map: Copier'. You learn nothing new by the end, and you were there, and being there is minuted here. Attendance is the hardest currency in bureaucracy.",
+            d: ["Stakeholder Map", "A 45-minute meeting about a box with a copier in it. There was a slide with a map, I am a small river on it. The outcome is a second meeting. When we left we all had to walk round the box."]
         },
         {
             t: "Ask Dr Wichtig for a ruling",
             m: 10, l: 0, a: 5, b: 10,
-            r: "You put the case to him in two sentences. He decides in ten seconds: 'The admin assembles it. Done.' The distribution list falls abruptly silent - decisions from above are not debated here, only endured. The admin, incidentally, is you. That was the price of efficiency."
+            r: "You put the case to him in two sentences. He decides in ten seconds: 'The admin assembles it. Done.' The distribution list falls abruptly silent - decisions from above are not debated here, only endured. The admin, incidentally, is you. That was the price of efficiency.",
+            d: ["In ten seconds", "Told the boss about the copier we have had a reference number for. He needed ten seconds. The admin assembles it. I nodded and was already in the corridor when it came to me who that is."]
         },
         {
             t: "Assemble it with Kevin during the follow-up meeting",
             rep: { "Kevin": 5 },
             m: 10, l: 5, a: 0, b: 0,
-            r: "While eight people discuss the 'Assembly Roadmap' in the follow-up meeting, Kevin and you simply assemble the device in forty minutes. By the time the invitation to the third meeting goes out, the copier is already printing it. Kevin thinks it is 'like a heist movie'. It is hard to argue with that."
+            r: "While eight people discuss the 'Assembly Roadmap' in the follow-up meeting, Kevin and you simply assemble the device in forty minutes. By the time the invitation to the third meeting goes out, the copier is already printing it. Kevin thinks it is 'like a heist movie'. It is hard to argue with that.",
+            d: ["Like a heist movie", "While eight people were in session about assembling the copier, Kevin and I assembled it. Forty minutes. Kevin whispered the whole time and wore a woolly hat. The first thing it printed was the invitation to the third meeting."]
         }
     ]
 },
@@ -6993,17 +7591,20 @@ export const sidequests = [
         {
             t: "Forward the manufacturer's mail to the distribution list",
             m: 5, l: 5, a: -5, b: 0,
-            r: "You throw the warranty deadline into the responsibility distribution list like a piece of meat and lean back. The escalation is a natural spectacle: 14 people, one deadline, no responsibility. Popcorn would be appropriate. Egon will probably end up assembling it. Wordlessly. At night."
+            r: "You throw the warranty deadline into the responsibility distribution list like a piece of meat and lean back. The escalation is a natural spectacle: 14 people, one deadline, no responsibility. Popcorn would be appropriate. Egon will probably end up assembling it. Wordlessly. At night.",
+            d: ["Fourteen people and a deadline", "The warranty on the copier is running out, it is still in the box they all celebrate their birthdays round. I sent the email to the distribution list. Then I fetched a yoghurt and ate it while I read, eleven replies came before the last spoonful."]
         },
         {
             t: "Assemble it and end the cult",
             m: 25, l: -5, a: 10, b: -5,
-            r: "You sacrifice the meeting point to reason. The copier runs, the warranty is secured, the potted plant moves to the windowsill. The company mourns K1 for three days, and then the birthday gatherings simply assemble round the copier. Rituals find their own places."
+            r: "You sacrifice the meeting point to reason. The copier runs, the warranty is secured, the potted plant moves to the windowsill. The company mourns K1 for three days, and then the birthday gatherings simply assemble round the copier. Rituals find their own places.",
+            d: ["K1 is no more", "Unpacked the copier, the warranty is running out. So the standing table is gone, the one I had put a sign on {since}. The pot plant is by the window now. Three people came with coffee, stopped and put their cups on the floor."]
         },
         {
             t: "Document the waiver and keep the cult",
             m: 5, l: 10, a: 0, b: 5,
-            r: "You formally document the 'deliberate waiver of commissioning in favour of site culture'. The company officially decides in favour of a piece of furniture and against a copier it has paid for. One day an auditor will find that note and have a long day."
+            r: "You formally document the 'deliberate waiver of commissioning in favour of site culture'. The company officially decides in favour of a piece of furniture and against a copier it has paid for. One day an auditor will find that note and have a long day.",
+            d: ["In favour of site culture", "Officially waived the unpacking of our new copier, it is too popular as a standing table. Gabi signed the memo as well, on the box. The pot plant had to move over for a moment."]
         }
     ]
 },
@@ -7055,16 +7656,19 @@ export const sidequests = [
     results: {
         end_mute: {
             txt: "The most elegant solution of the digital age: being there without being there. The group believes you are reading along. You believe you have peace. Both sides are happy and neither is right.",
+            d: ["Silently alpha", "Markus added me to the ALPHA CIRCLE, they get up at five. I muted the group. After an hour it was 47 messages. I looked at the number the way one looks at a water level."],
             m: 5, l: 5, a: -5, b: 0
         },
         end_exit: {
             txt: "A clean exit with your head held high. Markus respects plain speaking more than agreement - that is the paradox of his profession. In the Circle your departure is discussed as a 'beta move'. By four people. At five in the morning.",
+            d: ["No worries, bro", "Left Markus's ALPHA CIRCLE, politely, with a reason. Groups with a flame in the name are not for me. Respect, he wrote. Afterwards he nodded to me in the corridor, slowly, the way you nod to a sick man."],
             rep: { "Markus": 3 },
             m: 5, l: 0, a: 5, b: 0,
             rep: { "Markus": 5 }
         },
         end_join: {
             txt: "That makes you an official Alpha. What it means you will discover tomorrow at five on the dot, when your phone vibrates. And the day after. And every day after that. The Circle never forgets.",
+            d: ["I am in", "I am in the ALPHA CIRCLE now, with Markus and a Steve_Hustle. The first SIGNAL comes tomorrow at five. I do not know of what. I wrote 'Ready' and added an arm, it looks like a croissant."],
             rep: { "Markus": 5 },
             m: 5, l: 5, a: 0, b: 0,
             next: "path_alpha_member"
@@ -7081,18 +7685,21 @@ export const sidequests = [
         {
             t: "Finally mute the group",
             m: 2, l: 5, a: -5, b: 0,
-            r: "Three weeks too late, and the silence is heavenly. Markus will never learn that his signals are transmitting into the void - in the Circle a missing reply counts as 'grind mode'. That makes you an official grinder. In your sleep."
+            r: "Three weeks too late, and the silence is heavenly. Markus will never learn that his signals are transmitting into the void - in the Circle a missing reply counts as 'grind mode'. That makes you an official grinder. In your sleep.",
+            d: ["Grind mode", "On every hour there is a photo of Markus in the gym, because I had joined the Circle {since}. I muted the group. In there silence is called 'grind mode'. In the corridor he pointed at me and clenched his fist."]
         },
         {
             t: "Send a counter-signal at 04:30",
             rep: { "Markus": 5 },
             m: 10, l: 5, a: -5, b: 0,
-            r: "You send a photo of the overnight server monitoring with the slogan 'While you train, your IT patches'. The Circle explodes with reverence. Markus appoints you 'Tech Alpha'. You have not left the game. You have taken it over."
+            r: "You send a photo of the overnight server monitoring with the slogan 'While you train, your IT patches'. The Circle explodes with reverence. Markus appoints you 'Tech Alpha'. You have not left the game. You have taken it over.",
+            d: ["Tech Alpha", "Sent the Circle a picture of the server monitoring, 'While you train, your IT patches'. Half past four in the morning, it said. They are beside themselves. Markus has promoted me, to what exactly I still have to look up."]
         },
         {
             t: "Switch the phone off completely at night",
             m: 2, l: 5, a: 0, b: 5,
-            r: "No signal, no vibration, sleep at last. Your phone is also the on-call number, though - if a server really does burn one night, it now rings nowhere. You have traded Markus for a residual risk. The rate looks fair. For now."
+            r: "No signal, no vibration, sleep at last. Your phone is also the on-call number, though - if a server really does burn one night, it now rings nowhere. You have traded Markus for a residual risk. The rate looks fair. For now.",
+            d: ["Off is off", "My phone is off at night now, because of the photos of Markus, one an hour. Unfortunately it is also the emergency number. I asked Holger if he would hear anything if something was on fire here. He lives in the next town."]
         }
     ]
 },
@@ -7136,21 +7743,25 @@ export const sidequests = [
     results: {
         end_listen: {
             txt: "You go over. The screen is 'weird' because the brightness is at minimum - probably for days, probably thanks to Kevin himself. Two key presses. Kevin is overwhelmed: 'YOU are honestly the best.' Four and a half minutes of audio for two seconds of solution. The balance sheet of apprentice support.",
+            d: ["4 minutes 32", "Listened to four and a half minutes of voice messages from Kevin, about his journey to work and his neighbour, and at the end his screen was weird. The brightness was at zero. Two keys. I now know a great deal about the neighbour."],
             m: 10, l: 0, a: 10, b: 0,
             rep: { "Kevin": 5 },
             next: "path_kevin_tutorial"
         },
         end_kapit: {
             txt: "So you listen to it all after all. The problem: screen brightness at minimum. The fix takes less time than the shortest of his voice messages. You solve it remotely, without a word. Silence can be the last language left.",
+            d: ["With a voice message", "Asked Kevin to write instead of talking, so he answered with a voice message. Then another. I listened to all of it and turned his screen up remotely. He shouted 'Wow', I heard that without the phone."],
             m: 10, l: 5, a: 10, b: 0,
             rep: { "Kevin": -5 }
         },
         end_anruf: {
             txt: "Revolutionary technology: the telephone call. Forty seconds of conversation settle what four and a half minutes of audio could not. Screen brightness, minimum, two keys, done. Kevin is impressed: 'Wild, phoning is well efficient.' A generation discovers the wheel.",
+            d: ["Well efficient", "Instead of listening to Kevin's four and a half minutes of voice messages I rang him. After forty seconds his screen was bright again. Phoning is wild, he said. He has rung me twice more after that, just to practise."],
             m: 5, l: 0, a: 5, b: 0
         },
         end_speed: {
             txt: "Kevin's reply arrives promptly: [Voice message 1:07]. You give up, go over and turn up the screen brightness that he turned down himself. On the way back you resolve to mention voice messages in the IT policy. Right after the ban on coffee over keyboards.",
+            d: ["Double speed", "Listened to Kevin's voice messages at twice the speed, he sounds like a squirrel then. It was about energy drinks and about a screen. That had been turned down to dark. For the rest of the day everybody else seemed too slow to me."],
             m: 10, l: 5, a: 5, b: 0
         }
     }
@@ -7167,18 +7778,21 @@ export const sidequests = [
             t: "Write the tutorial up in the wiki",
             rep: { "Kevin": 5 },
             m: 15, l: -5, a: 5, b: 0,
-            r: "You type Kevin's nine minutes into five sober wiki sentences and put him down as co-author. It is the first article in the IT wiki at all. Kevin prints it out and hangs it over his bed, you suspect. 'Kevin from IT' has a legacy now."
+            r: "You type Kevin's nine minutes into five sober wiki sentences and put him down as co-author. It is the first article in the IT wiki at all. Kevin prints it out and hangs it over his bed, you suspect. 'Kevin from IT' has a legacy now.",
+            d: ["The first article", "Kevin talked for nine minutes about how to make a screen brighter, and I wrote it down, in five sentences. He is named as co-author. He read it at once. Twice. The second time he moved his lips."]
         },
         {
             t: "Offer Chantal the format as 'voice content'",
             rep: { "Chantal": 3 },
             m: 5, l: 5, a: 0, b: 5,
-            r: "Chantal is delighted: 'IT to LISTEN to! So approachable!' She plans a series: 'Tech Talk with Kevin', every Friday. You have turned a problem into a format and Kevin into a podcaster. The company will love it. Nobody will check whether the content is correct."
+            r: "Chantal is delighted: 'IT to LISTEN to! So approachable!' She plans a series: 'Tech Talk with Kevin', every Friday. You have turned a problem into a format and Kevin into a podcaster. The company will love it. Nobody will check whether the content is correct.",
+            d: ["Tech Talk with Kevin", "Chantal wants Kevin's tutorial as a series, IT to LISTEN to, every Friday. Nine minutes on brightness. Kevin asked if he needs a stage name. He is in the stairwell now, trying out where it echoes best."]
         },
         {
             t: "Archive it without comment",
             m: 2, l: 5, a: 0, b: 0,
-            r: "The file goes into a folder called 'Kevin_Audio' that will one day be a significant historical document. Kevin asks twice whether you have 'sent it round yet'. You answer truthfully: 'It is secured.' Every word of that is true."
+            r: "The file goes into a folder called 'Kevin_Audio' that will one day be a significant historical document. Kevin asks twice whether you have 'sent it round yet'. You answer truthfully: 'It is secured.' Every word of that is true.",
+            d: ["Kevin_Audio", "Filed nine minutes of Kevin on screen brightness in a folder, 'Kevin_Audio'. Had I sent it round yet, he wanted to know. 'It is secured.' He was satisfied and asked if I had also heard the 'Peace' at the end."]
         }
     ]
 },
@@ -7218,25 +7832,30 @@ export const sidequests = [
     results: {
         end_ruhe: {
             txt: "Gabi: 'Ok. Good luck at 14:00. 🙃' - The smiley is working. You try to carry on. From 13:30 you look at the clock every five minutes. Not knowing is only a more strenuous form of waiting.",
+            d: ["14:00", "Gabi knew about a meeting on the IT costs, and I did not want to know. Then it was 13:30. 13:35. At two I held my breath, I do not know why, the room is two floors further up."],
             m: 2, l: 5, a: 5, b: 5
         },
         end_prep: {
             txt: "Two hours of concentrated preparation: cost breakdown, outages avoided, the value of every server. At 13:55 you put a one-page summary in the meeting room unasked - on every seat. Item 3 is deferred at 14:20, 'as transparency evidently already exists'. Gabi's warning was worth its weight in gold.",
+            d: ["One page on every seat", "Gabi warned me that I am item 3, IT, action required. Spent two hours collecting figures and put a page on every seat in the meeting room. Item 3 was deferred. Somebody folded a little boat out of my page, a good one."],
             m: 20, l: -10, a: 10, b: -5,
             rep: { "Gabi": 3 }
         },
         end_warten: {
             txt: "You wait and see. At 14:40 the email arrives: 'Please submit a detailed breakdown of all IT costs for the last 24 months by Friday.' The meeting decided about you without you. That is how meetings you do not attend work.",
+            d: ["By Friday", "The meeting at 14:00 was about me, I knew that from Gabi, and I waited to see. Then the email came. All costs of the last 24 months, by Friday. I started with January and found a pencil, 0.89 euros."],
             m: 2, l: 10, a: 0, b: 10
         },
         end_protokoll: {
             txt: "Gabi: 'Done. 14:00, Conference Room 1. Bring a pen, it looks more genuine. 🙃' - That makes you the official minute-taker of a meeting about your own abolition. There are worse seats in the house.",
+            d: ["The man with the pen", "Gabi has put me down to take the minutes, at the meeting in which I am item 3. I am to bring a pen, it looks more genuine. I took three, one of them behind my ear."],
             m: 5, l: 0, a: 5, b: 0,
             rep: { "Gabi": 5 },
             next: "path_intel_protokoll"
         },
         end_kneifen: {
             txt: "Gabi: 'Understood. 🙃' - Three smileys in one chat is a statement where Gabi is concerned. You will never learn what was discussed at 14:00. Or rather: you will learn it from Gabi, tomorrow, in the version with embellishments.",
+            d: ["Three smileys", "Gabi would have smuggled me into the meeting on the IT costs, to write it down. I backed out. She sent an upside-down smile, the third today. I turned the phone round so that it was the right way up, and it did not help."],
             m: 2, l: 5, a: 0, b: 5
         }
     }
@@ -7252,17 +7871,20 @@ export const sidequests = [
         {
             t: "Reveal yourself as the party concerned",
             m: 10, l: 0, a: 5, b: 10,
-            r: "'As minute-taker and cost centre I should like to note...' The room freezes. The finance director speaks of 'a conflict of interest', Dr Wichtig of 'unconventional, but brave'. The meeting ends without result, and you are on two lists now: the finance director's and the boss's mental one. Only one of them is good."
+            r: "'As minute-taker and cost centre I should like to note...' The room freezes. The finance director speaks of 'a conflict of interest', Dr Wichtig of 'unconventional, but brave'. The meeting ends without result, and you are on two lists now: the finance director's and the boss's mental one. Only one of them is good.",
+            d: ["Minute-taker and cost centre", "I was taking the minutes in the meeting on the IT costs, and in the middle of it I said who I am. The finance director spoke of a conflict of interest. The boss of courage. I took both down and asked, about the courage, if that was with an exclamation mark."]
         },
         {
             t: "Take creative minutes",
             m: 10, l: 10, a: 0, b: 5,
-            r: "'Item 3 was appreciated controversially and recommended for further observation.' Not a word of it is untrue, none of it means anything. The minutes pass every stage unchallenged. You have used administrative language as a cloak of invisibility. Ms Elster would have noticed. The finance director is not Ms Elster."
+            r: "'Item 3 was appreciated controversially and recommended for further observation.' Not a word of it is untrue, none of it means anything. The minutes pass every stage unchallenged. You have used administrative language as a cloak of invisibility. Ms Elster would have noticed. The finance director is not Ms Elster.",
+            d: ["Appreciated controversially", "Wrote the minutes on my own cost centre. Item 3 was 'appreciated controversially and recommended for further observation'. Everybody liked it. The finance director would like to keep the wording and has printed it out for himself."]
         },
         {
             t: "Take neutral minutes and quietly correct the figures",
             m: 20, l: -5, a: 10, b: -10,
-            r: "You minute every statement correctly - and add the current figures in brackets ('Note from the minutes: current figures differ'). The minutes go to everybody, Dr Wichtig included. The notes work like a silent advocate. Item 3 dies quietly of the facts in the next session."
+            r: "You minute every statement correctly - and add the current figures in brackets ('Note from the minutes: current figures differ'). The minutes go to everybody, Dr Wichtig included. The notes work like a silent advocate. Item 3 dies quietly of the facts in the next session.",
+            d: ["Note from the minutes", "The finance director talked about me with old figures, and I wrote everything down, with the new ones in brackets. There were a lot of brackets. Reading it out, he had to read what was in them each time."]
         }
     ]
 },
@@ -7282,17 +7904,20 @@ export const sidequests = [
         {
             t: "Let the door fall shut - rules are rules",
             m: 2, l: 0, a: 10, b: 5,
-            r: "The door clicks shut, the gentleman stands in front of it and rings the bell. It is the new finance director, second day at work, pass still with HR. He is correctly let in, correctly greeted and correctly memorises a face. Yours. You did everything right. It helps not at all."
+            r: "The door clicks shut, the gentleman stands in front of it and rings the bell. It is the new finance director, second day at work, pass still with HR. He is correctly let in, correctly greeted and correctly memorises a face. Yours. You did everything right. It helps not at all.",
+            d: ["The new finance director", "Let the security door fall shut in front of a gentleman with a briefcase, he had no pass. That is the rule. It was the new finance director, second day. He stood behind the glass and read what it says on mine."]
         },
         {
             t: "Politely ask to see his pass",
             m: 5, l: 0, a: 10, b: 0,
-            r: "The textbook route, performed live: 'Could I just see your pass?' The moment freezes. What follows is awkward rummaging, a justification, your apology for asking, his apology for rummaging - two minutes of social close combat. Security has won. It was pleasant for nobody."
+            r: "The textbook route, performed live: 'Could I just see your pass?' The moment freezes. What follows is awkward rummaging, a justification, your apology for asking, his apology for rummaging - two minutes of social close combat. Security has won. It was pleasant for nobody.",
+            d: ["Just your pass", "Asked a man at the security door for his pass. He searched all his pockets. I apologised, so did he, and then both of us once more at the same time. In the end he held out a loyalty card from the baker's, five stamps."]
         },
         {
             t: "Hold the door - decency is decency",
             m: 2, l: 0, a: 5, b: 35,
-            r: "The gentleman thanks you charmingly. Twenty minutes later he introduces himself to the department: external security auditor, and his first finding is already settled - 'access without pass check, granted by a member of IT, of all people'. The words 'of all people' will be italicised in the report."
+            r: "The gentleman thanks you charmingly. Twenty minutes later he introduces himself to the department: external security auditor, and his first finding is already settled - 'access without pass check, granted by a member of IT, of all people'. The words 'of all people' will be italicised in the report.",
+            d: ["Of all people", "Held the door open for a friendly gentleman with his hands full. He is a security auditor. His first finding is already settled, by a member of IT, of all people. He thanked me for it once again."]
         }
     ]
 },
@@ -7305,17 +7930,20 @@ export const sidequests = [
         {
             t: "Establish first whose cake it is",
             m: 10, l: 0, a: 5, b: 5,
-            r: "You ask your way through three offices. Nobody knows anything, but everybody thinks it is good 'that somebody is taking care of it for once' - and with that you are precisely that: the one in charge of the cake. The secretariat later hands you the clarification of the catering mix-up 'since you are involved anyway'. You wanted a slice of cake. You have a matter."
+            r: "You ask your way through three offices. Nobody knows anything, but everybody thinks it is good 'that somebody is taking care of it for once' - and with that you are precisely that: the one in charge of the cake. The secretariat later hands you the clarification of the catering mix-up 'since you are involved anyway'. You wanted a slice of cake. You have a matter.",
+            d: ["In charge of the cake", "There were thirty slices of cake in the corridor, and I asked whose they were. Three offices. Nobody knew, but now I am responsible for it. I was given a folder. I was not given any cake."]
         },
         {
             t: "Help yourself - that is what it is there for",
             m: 2, l: 5, a: 5, b: 25,
-            r: "You take a slice. It is excellent. It is also the catering for the board meeting in Room 1, put down in the wrong place - the note belonged to a platter eaten bare yesterday. When the secretariat carries the opened platter in, exactly one slice is missing, and evidence is stuck to the corner of an admin's mouth."
+            r: "You take a slice. It is excellent. It is also the catering for the board meeting in Room 1, put down in the wrong place - the note belonged to a platter eaten bare yesterday. When the secretariat carries the opened platter in, exactly one slice is missing, and evidence is stuck to the corner of an admin's mouth.",
+            d: ["29 slices", "Took a slice of cake from a platter in the corridor, there was a note: 'Help yourselves!' It belonged to another platter, yesterday's. This was for the board. They counted, and I stood next to them with icing sugar round my mouth."]
         },
         {
             t: "Resist and walk on",
             m: 2, l: 5, a: 10, b: 0,
-            r: "Discipline. You walk past, and the cake comes with you - in your head, for the rest of the morning. On your next trip down the corridor the platter is empty but for crumbs and the derisive note. Somebody had less character and more cake. The balance feels wrong."
+            r: "Discipline. You walk past, and the cake comes with you - in your head, for the rest of the morning. On your next trip down the corridor the platter is empty but for crumbs and the derisive note. Somebody had less character and more cake. The balance feels wrong.",
+            d: ["Crumbs", "Walked past thirty slices of cake, because I did not know whose they were. I had them in my head all morning. The next time the platter was empty. They had left the note there, 'Help yourselves! :)'."]
         }
     ]
 },
@@ -7328,17 +7956,20 @@ export const sidequests = [
         {
             t: "Pop in briefly - two minutes is nothing",
             m: 30, l: 0, a: 20, b: 10,
-            r: "The two minutes are over after forty. Your 'assessment' is now on a slide, in the minutes you are listed under 'specialist party involved', and on the way out somebody says the deadliest sentence in office life: 'We will put you down for the follow-up meeting, then.' The door was a trapdoor."
+            r: "The two minutes are over after forty. Your 'assessment' is now on a slide, in the minutes you are listed under 'specialist party involved', and on the way out somebody says the deadliest sentence in office life: 'We will put you down for the follow-up meeting, then.' The door was a trapdoor.",
+            d: ["Two minutes", "Somebody waved me into Room 2, only very briefly, an assessment. After forty minutes I was in the minutes. I am coming to the follow-up as well. My assessment was 'hm', on the slide it turned into an arrow."]
         },
         {
             t: "'I am on my way to an appointment.'",
             m: 2, l: 5, a: 0, b: 10,
-            r: "The white lie lands - until your eye brushes the table as you walk on: at the head of it sits Dr Wichtig, who knows perfectly well that there is nothing in your calendar today, because he looked at it this morning. He says nothing. He makes a note. Men like him never forget appointments that never existed."
+            r: "The white lie lands - until your eye brushes the table as you walk on: at the head of it sits Dr Wichtig, who knows perfectly well that there is nothing in your calendar today, because he looked at it this morning. He says nothing. He makes a note. Men like him never forget appointments that never existed.",
+            d: ["No appointment", "They waved me into Room 2, and I said I was on my way to an appointment. At the head of the table sat Dr Wichtig. He knows my calendar, it is empty. So I spent half an hour in the stairwell, to make it true."]
         },
         {
             t: "'Send it to me in writing and I will look at it'",
             m: 2, l: 5, a: 10, b: 0,
-            r: "Smoothly delegated - or so you thought. The email arrives at 16:41: fourteen attachments, three question sets and the phrase 'as discussed, by tomorrow morning'. Nothing was ever discussed. It says so now, though, in writing, with you in the recipient field. You asked for it in writing. It came."
+            r: "Smoothly delegated - or so you thought. The email arrives at 16:41: fourteen attachments, three question sets and the phrase 'as discussed, by tomorrow morning'. Nothing was ever discussed. It says so now, though, in writing, with you in the recipient field. You asked for it in writing. It came.",
+            d: ["Fourteen attachments", "They wanted my opinion briefly, and I asked to have it in writing. It came in writing. Fourteen attachments, by tomorrow morning, 'as discussed'. The last attachment was an empty page, at the top it said 'Space for your thoughts'."]
         }
     ]
 },
@@ -7351,17 +7982,20 @@ export const sidequests = [
         {
             t: "Not your area - walk on",
             m: 2, l: 5, a: 5, b: 5,
-            r: "Responsibility is a fortress and you stay inside yours. Two days later a notice goes up on the windowsill: 'Who watched this plant die of thirst and did NOTHING?' - with a photo of the dead plant in the style of a missing-person notice. The corridor has a new topic of conversation, and you were demonstrably the last one at the scene."
+            r: "Responsibility is a fortress and you stay inside yours. Two days later a notice goes up on the windowsill: 'Who watched this plant die of thirst and did NOTHING?' - with a photo of the dead plant in the style of a missing-person notice. The corridor has a new topic of conversation, and you were demonstrably the last one at the scene.",
+            d: ["Not my windowsill", "There is a plant drying out on the second floor, and I walked on, that is not my area. Somebody saw me do it. I added that I am from IT, and at exactly that point the plant dropped a leaf."]
         },
         {
             t: "Report it properly to Facilities Management",
             m: 5, l: 0, a: 5, b: 5,
-            r: "You report a thirsty plant via the official form. The system's answer: 'Matter FM-4471 created, category: plant care, processing in 3-5 working days.' A colleague's all-staff reply, sent to everybody by accident: 'He raises TICKETS for PLANTS now. PLANTS.' The corridor laughs for a week. The plant, incidentally: long gone."
+            r: "You report a thirsty plant via the official form. The system's answer: 'Matter FM-4471 created, category: plant care, processing in 3-5 working days.' A colleague's all-staff reply, sent to everybody by accident: 'He raises TICKETS for PLANTS now. PLANTS.' The corridor laughs for a week. The plant, incidentally: long gone.",
+            d: ["Matter FM-4471", "Reported a thirsty plant to Facilities Management, category plant care, three to five working days. A colleague wrote it to everybody: PLANTS, by ticket. Before I went home I had been sent two tickets about cacti, they were too quiet."]
         },
         {
             t: "Fetch water and give it a thorough soaking",
             m: 5, l: 0, a: 25, b: 10,
-            r: "Mercy with side effects: the outer pot has no hole, but the saucer has a crack - the water finds the windowsill, the windowsill finds the extension lead underneath. And the plant belongs, as emerges while mopping up, to Ms Elster, who has been documenting the 'controlled dry phase' of her orchid for three weeks. You have watered an experiment."
+            r: "Mercy with side effects: the outer pot has no hole, but the saucer has a crack - the water finds the windowsill, the windowsill finds the extension lead underneath. And the plant belongs, as emerges while mopping up, to Ms Elster, who has been documenting the 'controlled dry phase' of her orchid for three weeks. You have watered an experiment.",
+            d: ["A controlled dry spell", "Gave the plant on the second floor some water, a lot. The saucer has a crack, and underneath it is the extension lead. And it is Ms Elster's orchid, it has been given nothing for three weeks, on purpose. There is a notebook about it. I have spoilt a day in there."]
         }
     ]
 },
@@ -7384,21 +8018,24 @@ export const sidequests = [
         {
             t: "Push the drawer shut and walk on",
             m: 5, l: 0, a: 5, b: -5,
-            r: "You push the drawer shut and walk on. No tape, no problem, no story. Later you will be standing at a jammed cable duct thinking about exactly those three rolls."
+            r: "You push the drawer shut and walk on. No tape, no problem, no story. Later you will be standing at a jammed cable duct thinking about exactly those three rolls.",
+            d: ["Drawer shut", "There was a tool trolley open in the stairwell, three rolls of duct tape, still in their wrapping. I pushed the drawer shut. After that I had a cable duct that would not hold, and I propped it up with my shoulder."]
         },
         {
             t: "Take one roll",
             loot: "tape",
             next: "path_tapeklau_ja",
             m: 5, l: 5, a: 0, b: 5,
-            r: "The roll goes into your pocket before you have finished thinking. Duct tape in this building is not a commodity but a currency, and you have just had a favourable exchange rate. The screed continues to be discussed."
+            r: "The roll goes into your pocket before you have finished thinking. Duct tape in this building is not a commodity but a currency, and you have just had a favourable exchange rate. The screed continues to be discussed.",
+            d: ["A good exchange rate", "Took a roll of tape from somebody else's tool trolley, the workmen were upstairs arguing about screed. It was quick. On the way down the wrapping crackled in my pocket at every step, and I coughed along with it."]
         },
         {
             t: "Go and ask - they are upstairs after all",
             loot: "tape",
             next: "path_tapeklau_fragen",
             m: 15, l: -5, a: 5, b: 0,
-            r: "Two floors up, wait until the screed question is settled, then ask. The foreman looks at you like a rare animal - somebody who asks - and presses two rolls into your hand. 'Take two while you are here. Otherwise you will only be back.'"
+            r: "Two floors up, wait until the screed question is settled, then ask. The foreman looks at you like a rare animal - somebody who asks - and presses two rolls into your hand. 'Take two while you are here. Otherwise you will only be back.'",
+            d: ["Take two while you are here", "Climbed two floors to ask for a roll of duct tape. The foreman looked at me as if I had been singing. He gave me two. I also know now how long screed has to dry, opinions differ on that."]
         }
     ]
 },
@@ -7413,18 +8050,21 @@ export const sidequests = [
             t: "Hand the roll back and apologise",
             rem: "tape",
             m: 10, l: 0, a: 5, b: -5,
-            r: "You hand it back and apologise without an excuse. The foreman nods slowly. 'Happens. Next time you ask.' He leaves without reporting it, and you have learned a lesson about how cheap honesty would have been."
+            r: "You hand it back and apologise without an excuse. The foreman nods slowly. 'Happens. Next time you ask.' He leaves without reporting it, and you have learned a lesson about how cheap honesty would have been.",
+            d: ["Next time you ask", "The foreman was in my doorway, his docket did not add up, one roll was missing, the one I had taken {since}. I gave it to him and apologised. 'Happens.' He turned it round once to see how much was left on it."]
         },
         {
             t: "Deny it - tape all looks the same",
             rep: { "Dr. Wichtig": -5 },
             m: 10, l: 5, a: 10, b: 20,
-            r: "'That is mine, it only looks like that.' The foreman says nothing further, turns round and goes straight to the boss's office. After a contractor's complaint about missing materials, nobody asks about details any more. It is only about you after that."
+            r: "'That is mine, it only looks like that.' The foreman says nothing further, turns round and goes straight to the boss's office. After a contractor's complaint about missing materials, nobody asks about details any more. It is only about you after that.",
+            d: ["That is mine", "Told the foreman that the roll on my desk belongs to me, tape all looks the same. He nodded and went to the boss. Inside, on the cardboard, is the name of his company. I only saw that when he had gone."]
         },
         {
             t: "Buy your way out with coffee and a listening ear",
             m: 20, l: -5, a: -10, b: 0,
-            r: "You offer coffee and listen to twenty minutes of the screed story, including site management, the schedule and a colleague named Ferhat who 'simply does not think ahead'. You get to keep the roll at the end. He only wanted somebody to listen to him."
+            r: "You offer coffee and listen to twenty minutes of the screed story, including site management, the schedule and a colleague named Ferhat who 'simply does not think ahead'. You get to keep the roll at the end. He only wanted somebody to listen to him.",
+            d: ["Ferhat does not think ahead", "The foreman wanted his roll back, I had taken it from the trolley {since}, and I offered him coffee. Twenty minutes of screed. I was allowed to keep it. He squeezed my arm when he left and said that Ferhat would never listen like that."]
         }
     ]
 },
@@ -7439,19 +8079,22 @@ export const sidequests = [
             loot: "headphones",
             next: "path_kopfhoerer_behalten",
             m: 5, l: 5, a: -5, b: 5,
-            r: "They are comfortable, they muffle, and they will probably save your afternoon. Right at the back of your mind sits the quiet voice reminding you that 'forgotten' does not mean 'thrown away'."
+            r: "They are comfortable, they muffle, and they will probably save your afternoon. Right at the back of your mind sits the quiet voice reminding you that 'forgotten' does not mean 'thrown away'.",
+            d: ["Forgotten does not mean thrown away", "There were good headphones in Room 2, a consultant had left them behind, and I pocketed them. They muffle a lot. All I could hear was myself, chewing, and that I was going a little red while I did it."]
         },
         {
             t: "Hand them in to Gabi at reception",
             rep: { "Gabi": 5 },
             next: "path_kopfhoerer_abgeben",
             m: 10, l: -5, a: 0, b: -5,
-            r: "Gabi takes them, notes the room and the time and puts them in the drawer that officially does not exist. 'If she has not been in touch by Friday', she says in passing, 'we will talk again.' Gabi is the one institution in this building that works."
+            r: "Gabi takes them, notes the room and the time and puts them in the drawer that officially does not exist. 'If she has not been in touch by Friday', she says in passing, 'we will talk again.' Gabi is the one institution in this building that works.",
+            d: ["A drawer that does not exist", "Handed in somebody's headphones from Room 2 to Gabi. She wrote down the time and put them in a drawer that officially does not exist. It also had a pair of glasses in it, a set of dentures and a trophy."]
         },
         {
             t: "Leave them. Not your room.",
             m: 2, l: 10, a: 5, b: 0,
-            r: "You leave them and close the door. The next morning they have gone, and nobody knows where. In a building with three hundred people, doing nothing is also a decision about who gets it."
+            r: "You leave them and close the door. The next morning they have gone, and nobody knows where. In a building with three hundred people, doing nothing is also a decision about who gets it.",
+            d: ["Door shut", "There were headphones on the table in Room 2, very good ones, and I left them there and closed the door. Not my room. I then came past twice more, it was on my way, the second time almost."]
         }
     ]
 },
@@ -7465,19 +8108,22 @@ export const sidequests = [
         {
             t: "Be honest and ask for a stay of execution",
             m: 15, l: -5, a: -10, b: 0,
-            r: "You admit that you pocketed them and ask whether you may keep them until clocking-off time - open-plan office, headaches, you understand. She laughs, surprised, and says yes. Honesty is so rare in this building that it comes across as a trick."
+            r: "You admit that you pocketed them and ask whether you may keep them until clocking-off time - open-plan office, headaches, you understand. She laughs, surprised, and says yes. Honesty is so rare in this building that it comes across as a trick.",
+            d: ["Until clocking off", "The consultant was at my desk, and next to her were the headphones I had pocketed {since}. I admitted it and asked if I could keep them until clocking off. She laughed. When she came for them she asked me if it was better now, and I only heard her the second time."]
         },
         {
             t: "Hand them over at once: 'They were there, I wanted to secure them'",
             rem: "headphones",
             m: 5, l: 0, a: 0, b: -5,
-            r: "You pass them across the desk before the sentence is finished. She smiles professionally: 'Thank you for securing them.' You both know what 'secured' means. You both leave it there. That is how diplomacy works."
+            r: "You pass them across the desk before the sentence is finished. She smiles professionally: 'Thank you for securing them.' You both know what 'secured' means. You both leave it there. That is how diplomacy works.",
+            d: ["Secured", "Held out her headphones to the consultant before she could say anything, I had only wanted to secure them. Thank you for securing them, she said. My phone was still connected to them. She went on hearing my audiobook for a while out in the corridor."]
         },
         {
             t: "Stay clueless and look away",
             rep: { "Dr. Wichtig": -5 },
             m: 10, l: 10, a: 5, b: 20,
-            r: "'Headphones? No, no idea.' She looks at the desk for another two seconds, says 'No problem' amiably and goes. Her closing report to Management later contains a paragraph on 'observations regarding the corporate culture'. Only one. It is enough."
+            r: "'Headphones? No, no idea.' She looks at the desk for another two seconds, says 'No problem' amiably and goes. Her closing report to Management later contains a paragraph on 'observations regarding the corporate culture'. Only one. It is enough.",
+            d: ["No, no idea", "A woman in a business suit was asking about headphones, and I knew nothing. They were lying next to my keyboard. 'No problem.' When she had gone I put a file over them, and under the file there was still music playing, very quietly."]
         }
     ]
 },
@@ -7494,19 +8140,22 @@ export const sidequests = [
             t: "Ask what is in the box",
             next: "path_schacht_2",
             m: 10, l: 0, a: 5, b: 0,
-            r: "'Files. From back then.' He says no more, but as he leaves there is a postscript over his shoulder: 'The question is not what is in it. The question is when.' You stand there rooted to the spot. That is the line. That is word for word THE line from the title sequence."
+            r: "'Files. From back then.' He says no more, but as he leaves there is a postscript over his shoulder: 'The question is not what is in it. The question is when.' You stand there rooted to the spot. That is the line. That is word for word THE line from the title sequence.",
+            d: ["THE line", "Egon was carrying a box up from the basement, and I asked what was in it. 'The question is when.' That is what the man says in the title sequence of SCHACHT 7, word for word. I stood on the stairs until the light went out, it has a motion sensor."]
         },
         {
             t: "Lend a hand",
             rep: { "Egon": 5 },
             next: "path_schacht_2",
             m: 15, l: -5, a: 0, b: -5,
-            r: "The two of you carry the box up together. At the top Egon says: 'See. The cellar gives nothing up without wanting something back.' You stop on the top step. That is word for word a line from episode three. Word for word. There is no possible way he watches the series. Is there?"
+            r: "The two of you carry the box up together. At the top Egon says: 'See. The cellar gives nothing up without wanting something back.' You stop on the top step. That is word for word a line from episode three. Word for word. There is no possible way he watches the series. Is there?",
+            d: ["Episode three", "Carried a box up the basement stairs with Egon. The cellar gives nothing up without wanting something back, he said. That is from SCHACHT 7, episode three. I asked him if he watches television in the evenings. He watches angling."]
         },
         {
             t: "Walk past, you have things to do",
             m: 5, l: 5, a: 0, b: 0,
-            r: "You nod as you pass and carry on to the archive. Egon puffs his way up the stairs behind you. A caretaker with a box, that is all there is to it, and there are genuinely enough real mysteries in this building."
+            r: "You nod as you pass and carry on to the archive. Egon puffs his way up the stairs behind you. A caretaker with a box, that is all there is to it, and there are genuinely enough real mysteries in this building.",
+            d: ["Only a box", "Egon was lugging a box up from the basement, and I walked past, I had things to do. That stuff keeps coming back up, he said. In the archive I then counted the shelf, there are exactly as many boxes as before."]
         }
     ]
 },
@@ -7522,19 +8171,22 @@ export const sidequests = [
         {
             t: "Decline politely: outside device, not your remit",
             m: 5, l: 5, a: 5, b: 0,
-            r: "Formally entirely correct: contractor, contractor's device, no jurisdiction. He nods and withdraws. The two rolls of tape were still a gift in your drawer, and he knows that too. Some accounts stay open without anybody sending an invoice."
+            r: "Formally entirely correct: contractor, contractor's device, no jurisdiction. He nods and withdraws. The two rolls of tape were still a gift in your drawer, and he knows that too. Some accounts stay open without anybody sending an invoice.",
+            d: ["Outside device", "The foreman held out his tablet to me, the app would not work, and I declined, not my remit. And yet he had given me two rolls of tape {since}. He nodded. The drawer with the rolls in it has started to stick."]
         },
         {
             t: "Pass it to Kevin - he likes the practice",
             rep: { "Kevin": 3 },
             m: 5, l: 10, a: 0, b: 0,
-            r: "Kevin falls on the tablet like a birthday present and solves the problem in twelve minutes, ten of which consist of talking. The foreman listens patiently. Both are thoroughly satisfied afterwards, and you actually did some work in the time."
+            r: "Kevin falls on the tablet like a birthday present and solves the problem in twelve minutes, ten of which consist of talking. The foreman listens patiently. Both are thoroughly satisfied afterwards, and you actually did some work in the time.",
+            d: ["Kevin likes the practice", "Gave the foreman's tablet to Kevin, an app from the site would not work. Twelve minutes. For ten of them Kevin talked. The foreman now knows all his high scores and asked if he could take him along."]
         },
         {
             t: "Have a quick look - tape is tape",
             rep: { "Egon": 3 },
             m: 15, l: -5, a: 0, b: -5,
-            r: "The app had simply latched on to the guest Wi-Fi. Two minutes, done. The foreman is so grateful that he writes down his number for you: 'If you ever need anything. Materials, tools, whatever.' Egon hears about it the same day and nods his approval. Relations with tradesmen are the harder currency in this building."
+            r: "The app had simply latched on to the guest Wi-Fi. Two minutes, done. The foreman is so grateful that he writes down his number for you: 'If you ever need anything. Materials, tools, whatever.' Egon hears about it the same day and nods his approval. Relations with tradesmen are the harder currency in this building.",
+            d: ["Ferhat says a lot", "The man in the hi-vis vest needed help, he had given me two rolls of tape {since}, so I had a look at his tablet. It was stuck on the guest Wi-Fi. Two minutes. I have his number now, he wrote it on the wall with a carpenter's pencil."]
         }
     ]
 },
@@ -7548,20 +8200,23 @@ export const sidequests = [
         {
             t: "Put them on the lost property shelf where they belong",
             m: 10, l: -5, a: 5, b: 0,
-            r: "You insist that they go on the shelf. Gabi sighs and puts them back in the drawer. Three weeks later they have gone, and nobody knows where. Correctness has a frighteningly short half-life in this building."
+            r: "You insist that they go on the shelf. Gabi sighs and puts them back in the drawer. Three weeks later they have gone, and nobody knows where. Correctness has a frighteningly short half-life in this building.",
+            d: ["On the shelf", "The consultant said whoever found the headphones may keep them, the ones I had handed in to Gabi {since}. I wanted them to go on the shelf, where they belong. Gabi sighed. She looked at me while she pushed the drawer to, until it was shut."]
         },
         {
             t: "Accept them. Honesty lasts longest.",
             loot: "headphones",
             rep: { "Gabi": 3 },
             m: 5, l: 0, a: -5, b: 0,
-            r: "You take them and know perfectly well that you are only allowed to keep them because you handed them in. That is the kind of justice that does not actually occur in this building. Gabi winks and answers the phone. She has been proved right again."
+            r: "You take them and know perfectly well that you are only allowed to keep them because you handed them in. That is the kind of justice that does not actually occur in this building. Gabi winks and answers the phone. She has been proved right again.",
+            d: ["Because I handed them in", "I have headphones now, very good ones, they were in Room 2, and the consultant does not want them back. Gabi pushed them across the counter to me and winked. I walked down the corridor with them extra slowly, they were round my neck."]
         },
         {
             t: "Gabi should keep them",
             rep: { "Gabi": 10 },
             m: 5, l: 0, a: -5, b: 0,
-            r: "'Keep them, you sit out here in the noise.' Gabi looks at you as though you had proposed marriage, and then says only: 'Very well then.' From that day on you hear things two days before anybody else does. Some investments pay out in information."
+            r: "'Keep them, you sit out here in the noise.' Gabi looks at you as though you had proposed marriage, and then says only: 'Very well then.' From that day on you hear things two days before anybody else does. Some investments pay out in information.",
+            d: ["Very well then", "Gave Gabi the headphones that should have been mine, she sits at the front in the noise. She looked at me as if I had proposed. 'Very well then.' Ten minutes later she rang and told me who had been crying yesterday."]
         }
     ]
 },
@@ -7578,22 +8233,26 @@ export const sidequests = [
                 t: "Take the note down and change the password",
                 m: 40, l: -20, a: 10, b: -20,
                 rep: { "Frau Elster": 5 },
-                r: "You take the note with you and change the password on every affected system. It takes forty minutes and is the only route that really ends the matter. Ms Özdemir will be puzzled tomorrow and will ring you."
+                r: "You take the note with you and change the password on every affected system. It takes forty minutes and is the only route that really ends the matter. Ms Özdemir will be puzzled tomorrow and will ring you.",
+                d: ["Forty minutes of password", "Our root password was stuck to Ms Özdemir's monitor, I had given it to her {since}. I took the note and changed the password everywhere. At the end I was on a server I did not know at all, it was called 'server_new_old'."]
             },
             {
                 t: "Only take the note",
                 m: 5, l: 5, a: 0, b: 10,
-                r: "The note has gone, the password has not. She has memorised it by now, and so has whoever read it in passing. You have removed a symptom and felt better for it."
+                r: "The note has gone, the password has not. She has memorised it by now, and so has whoever read it in passing. You have removed a symptom and felt better for it.",
+                d: ["Only the note", "Took the yellow note with the root password off Ms Özdemir's monitor. The password is still the same. I put it in my mouth, to destroy it, and then she came in and told me about her weekend."]
             },
             {
                 t: "Ask her to remove it herself",
                 m: 15, l: -5, a: 10, b: -5,
-                r: "In three sentences you explain why a password on a monitor is no longer a password. She takes the note down, apologises and writes it in her notebook. The notebook lies open on the desk."
+                r: "In three sentences you explain why a password on a monitor is no longer a password. She takes the note down, apologises and writes it in her notebook. The notebook lies open on the desk.",
+                d: ["Into the notebook", "Explained to Ms Özdemir why a password should not be stuck to a monitor. She was very understanding. She wrote it in her notebook, that lies open next to it. It has a ribbon, she laid it on that page."]
             },
             {
                 t: "Simply walk on",
                 m: 2, l: 15, a: 0, b: 15,
-                r: "You walk on. The note stays up until Friday. Probably nothing happens, in the way that probably nothing happens with most things of this kind, until one day something does."
+                r: "You walk on. The note stays up until Friday. Probably nothing happens, in the way that probably nothing happens with most things of this kind, until one day something does.",
+                d: ["From two metres away", "Walked past the project office, our root password is on the monitor there, legible from two metres. I said nothing. Later a client was sitting there. He had glasses on, I noticed that in passing."]
             }
         ]
     },
@@ -7609,26 +8268,30 @@ export const sidequests = [
                 t: "Suggest better bait",
                 m: 10, l: 0, a: -5, b: 0,
                 rep: { "Egon": 5 },
-                r: "You suggest peanut butter instead of cheese, because that is what the internet says. Egon thinks it is silly and tries it anyway. The next morning there is a mouse in the trap and Egon says not one word about who was right."
+                r: "You suggest peanut butter instead of cheese, because that is what the internet says. Egon thinks it is silly and tries it anyway. The next morning there is a mouse in the trap and Egon says not one word about who was right.",
+                d: ["Peanut butter", "Egon was standing in the courtyard over two empty mousetraps, the bait was gone. I suggested peanut butter. Silly, he said. Then he did spread it in, with the screwdriver, and licked the screwdriver."]
             },
             {
                 t: "Give Egon your chocolate as bait",
                 rem: "chocolate",
                 m: 10, l: 0, a: -10, b: 0,
                 rep: { "Egon": 5 },
-                r: "He breaks a piece off, puts it in the trap and the rest in his breast pocket. Both portions serve their purpose. Your bar has gone and the courtyard is a peaceful place for ten minutes."
+                r: "He breaks a piece off, puts it in the trap and the rest in his breast pocket. Both portions serve their purpose. Your bar has gone and the courtyard is a peaceful place for ten minutes.",
+                d: ["Into the breast pocket", "Gave Egon my chocolate for the mousetrap. He put one piece in it and the rest in his breast pocket. Then we stood in the courtyard, for quite a while. He checked twice, in the trap and in the pocket."]
             },
             {
                 t: "Work out with him where they are getting in",
                 m: 25, l: -10, a: -5, b: -10,
                 rep: { "Egon": 10 },
-                r: "The two of you walk the facade and find the spot: a ventilation grille behind the paper skip, loose for years. Egon screws it down. It is the first problem in weeks that is genuinely finished as a result."
+                r: "The two of you walk the facade and find the spot: a ventilation grille behind the paper skip, loose for years. Egon screws it down. It is the first problem in weeks that is genuinely finished as a result.",
+                d: ["Behind the paper skip", "Went along the wall with Egon to see where the mice are getting in, I had carried one out myself {since}. It is a loose ventilation grille. He screwed it down. Then we both rattled it, first him, then me."]
             },
             {
                 t: "Walk on, it is not your subject",
                 m: 5, l: 5, a: 0, b: 5,
                 rep: { "Egon": -5 },
-                r: "You walk past. Egon says nothing, but he looks up. With him that is the most elaborate form of disappointment there is."
+                r: "You walk past. Egon says nothing, but he looks up. With him that is the most elaborate form of disappointment there is.",
+                d: ["He looks up", "Egon stood in the courtyard contemplating two empty traps. I walked past. He looked up and said nothing. At the door I turned round, he had his eyes on the ground again by then, and behind his shoe sat one."]
             }
         ]
     },
@@ -7643,23 +8306,27 @@ export const sidequests = [
                 t: "Let him decide for himself",
                 m: 10, l: 10, a: 0, b: 10,
                 rep: { "Frau Elster": -10 },
-                r: "You tell him to delete whatever he does not need. He deletes thoroughly. Two weeks later Accounts is looking for a breakdown that existed exactly once, and that was on this machine."
+                r: "You tell him to delete whatever he does not need. He deletes thoroughly. Two weeks later Accounts is looking for a breakdown that existed exactly once, and that was on this machine.",
+                d: ["Thoroughly deleted", "The new colleague in Sales is clearing Detlef's desk, and I said he should delete whatever he does not need. He does not need anything. He emptied the bin as well, the real one, and washed up the mug."]
             },
             {
                 t: "Back the data up and rebuild the machine",
                 m: 45, l: -25, a: 5, b: -20,
                 rep: { "Frau Elster": 10, "Markus": 5 },
-                r: "You pull Detlef's files onto a network drive, document the process and rebuild the device cleanly. Half the afternoon has gone, and in return the workplace now belongs to somebody."
+                r: "You pull Detlef's files onto a network drive, document the process and rebuild the device cleanly. Half the afternoon has gone, and in return the workplace now belongs to somebody.",
+                d: ["The desk belongs to somebody now", "Backed up Detlef's files and rebuilt the machine, for the new man in Sales. Half an afternoon. When I switched it on the old background came up once more, a football pitch in fog, for a second, then the blue one."]
             },
             {
                 t: "Only swap the login over",
                 m: 20, l: -10, a: 0, b: -5,
-                r: "New account, old machine, old files. It is quick, it works, and in six months somebody will ask why Detlef's tax papers are sitting in a Sales folder."
+                r: "New account, old machine, old files. It is quick, it works, and in six months somebody will ask why Detlef's tax papers are sitting in a Sales folder.",
+                d: ["New account, old machine", "Only swapped the login over for the new man in Sales. It works. Detlef's tax papers are in one of the folders, and every Thursday in the calendar it says 'Knee'. The new man asked if he has to go to that as well."]
             },
             {
                 t: "Set the box of personal things aside",
                 m: 15, l: -5, a: 5, b: -5,
-                r: "You pack the mug, the photograph and the hole punch into one of the boxes and write Detlef's name on it. The box then stands in the stores for eight months. It is never collected, and it is never thrown out either."
+                r: "You pack the mug, the photograph and the hole punch into one of the boxes and write Detlef's name on it. The box then stands in the stores for eight months. It is never collected, and it is never thrown out either.",
+                d: ["A box with a name", "Packed Detlef's mug, his hole punch and the photograph into a box, the new man needs the space. I wrote the name on it. I put the photo on top, it shows a dog in front of a caravan."]
             }
         ]
     },
@@ -7674,22 +8341,26 @@ export const sidequests = [
                 t: "Run a cable and forget the Wi-Fi",
                 rem: "cable",
                 m: 30, l: -15, a: -5, b: -15,
-                r: "You run a network cable across the office and fix it down with the rest of your tape. Purchasing is online, the foil may stay, and everybody is content. Your spare cable has gone."
+                r: "You run a network cable across the office and fix it down with the rest of your tape. Purchasing is online, the foil may stay, and everybody is content. Your spare cable has gone.",
+                d: ["Cable instead of foil", "In Purchasing three routers are wrapped in foil, so of course there was no Wi-Fi. I ran a cable, right across the office, and taped it down. The foil was allowed to stay. They have turned the edges over as you would on a roast."]
             },
             {
                 t: "Unwrap them and explain why",
                 m: 25, l: -10, a: 15, b: -10,
-                r: "You unwrap them and explain that metal shields radio signals and that this is precisely why there is no Wi-Fi. Two nod, one says: 'But it is safer that way, though, is it not?' There is no answer to that which helps."
+                r: "You unwrap them and explain that metal shields radio signals and that this is precisely why there is no Wi-Fi. Two nod, one says: 'But it is safer that way, though, is it not?' There is no answer to that which helps.",
+                d: ["But it is safer that way", "Explained to Purchasing that foil shields the Wi-Fi, and unwrapped the routers. Two of them nodded. One asked if it is not safer that way all the same. He smoothed the foil out and put it in his drawer."]
             },
             {
                 t: "Trade the foil for distance",
                 m: 20, l: -5, a: 0, b: -10,
-                r: "You offer to put the devices on a wall bracket, away from the desks. That is safe enough for them, the Wi-Fi runs again, and all three regard it as a compromise. It is not one, and it looks like one."
+                r: "You offer to put the devices on a wall bracket, away from the desks. That is safe enough for them, the Wi-Fi runs again, and all three regard it as a compromise. It is not one, and it looks like one.",
+                d: ["On the wall", "The routers in Purchasing hang on the wall now, a long way from the desks, and in return the foil came off. All three think that is a good compromise. One of them paced out how far it is and moved his chair a little further."]
             },
             {
                 t: "Make Mr Tinfoil the point of contact",
                 m: 15, l: 10, a: -10, b: 10,
-                r: "You declare him 'officer for shielding matters in Purchasing'. He takes the task very seriously, unwraps everything again with his own hands in order to 'inspect it properly', and has since rung you only once a week."
+                r: "You declare him 'officer for shielding matters in Purchasing'. He takes the task very seriously, unwraps everything again with his own hands in order to 'inspect it properly', and has since rung you only once a week.",
+                d: ["Shielding matters", "Made Mr Tinfoil the officer for shielding matters, the routers in Purchasing were in foil. He unwrapped them again with his own hands, in order to inspect them. He wore gloves for it. He would like a rubber stamp."]
             }
         ]
     },
@@ -7704,24 +8375,28 @@ export const sidequests = [
             {
                 t: "Collect the heaters in",
                 m: 15, l: -5, a: 20, b: -10,
-                r: "You carry three fan heaters out of the west wing and earn three very clear opinions. Formally it is right: the lead was a fire load. Humanly it feels like taking three people's coats away."
+                r: "You carry three fan heaters out of the west wing and earn three very clear opinions. Formally it is right: the lead was a fire load. Humanly it feels like taking three people's coats away.",
+                d: ["Three opinions", "The heating is off in the west wing, and I collected in three fan heaters, they were all on one warm extension lead. There were three opinions. One of them was wearing a ski glove and pointed at me with it."]
             },
             {
                 t: "Have the heating repaired instead of chasing symptoms",
                 m: 20, l: -10, a: 5, b: -10,
                 rep: { "Egon": 10 },
-                r: "You go down to the boiler room with Egon. A valve has been at zero since Monday because somebody brushed past it. Two turns later it warms up, and three fan heaters become redundant of their own accord."
+                r: "You go down to the boiler room with Egon. A valve has been at zero since Monday because somebody brushed past it. Two turns later it warms up, and three fan heaters become redundant of their own accord.",
+                d: ["Two turns", "Instead of the fan heaters in the west wing I looked for the valve, with Egon, in the basement. It was at zero. Since Monday, that is when somebody brushed against it with a shoulder. Egon looked at his jacket, there was rust on the shoulder."]
             },
             {
                 t: "Have a stronger fuse fitted",
                 m: 10, l: 5, a: 0, b: 20,
-                r: "You suggest uprating the circuit. Egon says very slowly: 'A stronger fuse.' The two of you look at each other, and neither of you ever mentions the suggestion again."
+                r: "You suggest uprating the circuit. Egon says very slowly: 'A stronger fuse.' The two of you look at each other, and neither of you ever mentions the suggestion again.",
+                d: ["A stronger fuse", "Suggested to Egon that he fit a stronger fuse for the fan heaters in the west wing. 'A stronger fuse', he said, very slowly. We looked at each other. Then he showed me where the last man stood who suggested that."]
             },
             {
                 t: "Spread the heaters over three circuits",
                 m: 25, l: -10, a: 0, b: -15,
                 rep: { "Egon": 5 },
-                r: "You spread the devices over three separate circuits and label the leads. The fuse holds, the people stay warm, and the actual cause — a heating system that has been off since Monday — is now in writing in a fault report."
+                r: "You spread the devices over three separate circuits and label the leads. The fuse holds, the people stay warm, and the actual cause — a heating system that has been off since Monday — is now in writing in a fault report.",
+                d: ["Three circuits", "Spread the fan heaters in the west wing over three circuits and labelled the leads, 'A', 'B' and 'warm'. The fuse holds. That the heating has been off since Monday is now in a report, I wrote it with numb fingers."]
             }
         ]
     },
@@ -7764,11 +8439,13 @@ export const sidequests = [
     results: {
         end_zusage: {
             txt: "Kevin: '👍'\n\nKevin: 'back section. where the light flickers'\n\nThat light has been flickering for years. You never had it repaired. Now you cannot remember why not either.",
+            d: ["Where the light flickers", "Kevin wants to show me something on the third floor, in the back stairwell. Not in the chat, they read along. I said yes. Then it occurred to me that the one who reads along is me."],
             m: 5, l: 0, a: 0, b: 0,
             next: "sq_kevin_termin"
         },
         end_absage: {
             txt: "Kevin: 'ok'\n\nKevin: 'your loss'\n\nHe writes nothing further. For the rest of the day you wonder at irregular intervals what is on the third floor.",
+            d: ["Your loss", "Kevin has a secret on the third floor and wanted to show it to me, and I had things to do. 'your loss', he wrote, in small letters. I looked up at the ceiling four times before I went home."],
             m: 5, l: 0, a: 5, b: 0
         }
     }
@@ -7786,7 +8463,8 @@ export const sidequests = [
             t: "'Kevin! Who restocks a dead machine?'",
             rep: { "Kevin": -5 },
             m: 10, l: 0, a: 5, b: 0,
-            r: "Kevin stops on the stairs and looks at you for a long moment. 'Do you always have to ask everything to death?' He comes back up the steps and stands in front of the glass until you have gone. The light flickers after you."
+            r: "Kevin stops on the stairs and looks at you for a long moment. 'Do you always have to ask everything to death?' He comes back up the steps and stands in front of the glass until you have gone. The light flickers after you.",
+            d: ["Asked to death", "On the third floor there is an old snack machine with no power, and deliveries still go into compartment C4, says Kevin. I asked who from. He stood in front of the glass, arms spread, until I left. Under his arm shone a packet of biscuits."]
         },
         {
             t: "Crouch down in front of the glass",
@@ -7796,7 +8474,8 @@ export const sidequests = [
         {
             t: "Keep walking",
             m: 5, l: 0, a: 0, b: 0,
-            r: "You keep walking. Behind you the light flickers once, as if it had expected more of you."
+            r: "You keep walking. Behind you the light flickers once, as if it had expected more of you.",
+            d: ["Walked on", "Kevin has admitted me to a club, it is about a dead machine in the stairwell, compartment C4. I walked on. Behind me the light flickered. On the last step there was a receipt for a packet of peanuts, dated today."]
         }
     ]
 },
@@ -7809,18 +8488,21 @@ export const sidequests = [
         {
             t: "'Without a pass I cannot let you in.'",
             m: 10, l: 0, a: 5, b: -5,
-            r: "He nods, almost pleased. 'Very good. Security culture.' He notes something in a small book and stations himself beside the door, waiting, smiling. When you come past later he has gone. Or is inside."
+            r: "He nods, almost pleased. 'Very good. Security culture.' He notes something in a small book and stations himself beside the door, waiting, smiling. When you come past later he has gone. Or is inside.",
+            d: ["Security culture", "A man in grey wanted to come through the floor door, without a pass, because of a Transformation Project. I did not let him in. Very good, he said, and wrote in a small book. Later he had gone, or was inside, at any rate the door was shut."]
         },
         {
             t: "Escort him to the registration desk, the long way",
             m: 25, l: -5, a: 5, b: -5,
-            r: "The two of you walk through the stairwell in silence. At the desk nobody knows him, and he stays perfectly calm and starts filling in forms. As you leave you hear him say: 'No problem, I know the process.' It sounds as though he had written it."
+            r: "The two of you walk through the stairwell in silence. At the desk nobody knows him, and he stays perfectly calm and starts filling in forms. As you leave you hear him say: 'No problem, I know the process.' It sounds as though he had written it.",
+            d: ["I know the process", "Took a new consultant without a pass to the registration desk, down the whole stairwell, in silence. Nobody knew him there. He helped himself to a form and filled it in, and then he showed the colleague where she has to put the stamp."]
         },
         {
             t: "Hold the door. It will be fine.",
             m: 5, l: 5, a: 0, b: 5,
             next: "sq_berater_drin",
-            r: "'Many thanks.' He walks purposefully down the corridor, turns into Room 1.14 and closes the door quietly. Purposefully. Into a building he supposedly does not know."
+            r: "'Many thanks.' He walks purposefully down the corridor, turns into Room 1.14 and closes the door quietly. Purposefully. Into a building he supposedly does not know.",
+            d: ["Room 1.14", "Held the door open for a gentleman in grey, he is the consultant for a project I know nothing about. He went down the corridor and turned into 1.14. Without looking for it. He found the light straight away too, and the switch is behind the cupboard."]
         }
     ]
 },
@@ -7852,14 +8534,17 @@ export const sidequests = [
     results: {
         end_melden: {
             txt: "Gabi: 'I am in. I will send security up.'\n\nGabi: 'If he REALLY is from something, it was not you. 🙃'\n\nSecurity finds Room 1.14 empty. On the table: a flipchart with three circles and the word SYNERGY.",
+            d: ["Three circles", "Gabi cannot find a company to go with the man in 1.14, I had let him in {since}. Security went up. Empty. There was only a flipchart, three circles and SYNERGY. The guard looked at it and said there was something in that."],
             m: 10, l: 0, a: 5, b: -10
         },
         end_beobachten: {
             txt: "Gabi: 'YOU want to watch. He has a name badge by now.'\n\nGabi: 'Self-laminated. I recognise our laminator.'\n\nYou resolve to walk past 1.14 tomorrow. Purely by chance.",
+            d: ["Self-laminated", "There is a man in grey in 1.14, he greets everybody by their first name, and nobody knows who he belongs to. I want to watch for now. He has a name badge these days, from our laminator. Mine has had an air bubble in it for years, his has not."],
             m: 5, l: 5, a: 0, b: 5
         },
         end_leugnen: {
             txt: "Gabi: 'Interesting.'\n\nGabi: 'Because on the still from the door camera somebody is holding the door for him.'\n\nGabi: 'The haircut looks familiar. 🙃'\n\nShe does not send the picture. She does not need to.",
+            d: ["The haircut", "Gabi wanted to know who had let in the man in grey who is sitting in 1.14 now. Never seen him, I wrote. There is a picture from the door camera. All you can make out on it is a haircut. I put water on my hair in the washroom."],
             m: 5, l: 0, a: 5, b: 5
         }
     }
@@ -7875,17 +8560,20 @@ export const sidequests = [
         {
             t: "Go in and put the pass question in front of everyone",
             m: 15, l: 0, a: -5, b: 10,
-            r: "It goes very quiet. The man in grey smiles patiently. 'An important point. Security culture. We shall take that on board.' He writes SECURITY CULTURE into one of the circles. The group nods. You are still in the room and already no longer a subject."
+            r: "It goes very quiet. The man in grey smiles patiently. 'An important point. Security culture. We shall take that on board.' He writes SECURITY CULTURE into one of the circles. The group nods. You are still in the room and already no longer a subject.",
+            d: ["No longer a subject", "The man in grey was holding a kick-off in 1.14, and I asked in front of everyone where his pass is. An important point. He wrote SECURITY CULTURE in a circle. I stood there for a while longer, and somebody asked me to close the door."]
         },
         {
             t: "Walk on. The building has decided.",
             m: 5, l: 5, a: 5, b: 0,
-            r: "Whoever has a meeting exists — that is how this company works. Later a notice goes up in the kitchenette: 'Transformation Project: first results to follow.' There is a Transformation Project now. You were there when it did not come into being."
+            r: "Whoever has a meeting exists — that is how this company works. Later a notice goes up in the kitchenette: 'Transformation Project: first results to follow.' There is a Transformation Project now. You were there when it did not come into being.",
+            d: ["When it did not come into being", "Saw through the glass of 1.14 how six people were in session with the man in grey I had let in {since}. I walked on. Later there was a notice in the kitchenette, first results to follow. It is a nice logo."]
         },
         {
             t: "Sit down and take notes",
             m: 25, l: 5, a: -5, b: -5,
-            r: "You nod in the right places and jot down words that do not form sentences. After the meeting your name is on the distribution list of the project that does not exist. It is the most career-friendly nonsense you have ever taken part in."
+            r: "You nod in the right places and jot down words that do not form sentences. After the meeting your name is on the distribution list of the project that does not exist. It is the most career-friendly nonsense you have ever taken part in.",
+            d: ["Taking notes", "Sat down in the kick-off with the man in grey and nodded. I noted down words. 'Lever', 'journey', 'circle 2'. Now I am on the distribution list of a project that does not exist, and the first email had an attachment that will not open."]
         }
     ]
 },
@@ -7898,19 +8586,22 @@ export const sidequests = [
         {
             t: "Object in writing",
             m: 25, l: 0, a: 10, b: 0,
-            r: "You fill in the objection form. The answer comes quickly and pleasantly: the objection will be reviewed — the person responsible for the review being the workplace first aider. You read the sentence three times. It does not improve."
+            r: "You fill in the objection form. The answer comes quickly and pleasantly: the objection will be reviewed — the person responsible for the review being the workplace first aider. You read the sentence three times. It does not improve.",
+            d: ["Read three times", "I am on the list of first aiders, without training, and I objected in writing. The objection is being reviewed. The person responsible is the first aider. So I forwarded the form to myself, and it did arrive."]
         },
         {
             t: "Inspect the first aid box, if nothing else",
             m: 20, l: -5, a: 5, b: -5,
             next: "sq_ersthelfer_amt",
-            r: "The box hangs in the corridor, sealed with dust. According to the inspection sticker it was last checked four years ago. The plaster set has dried out, the foil blanket rustles suspiciously, but the scissors are good. You note down a reorder. From now on you evidently really are this."
+            r: "The box hangs in the corridor, sealed with dust. According to the inspection sticker it was last checked four years ago. The plaster set has dried out, the foil blanket rustles suspiciously, but the scissors are good. You note down a reorder. From now on you evidently really are this.",
+            d: ["The scissors are good", "Was made a first aider, on the noticeboard. I had a look at the first aid box. Last checked four years ago. The plasters no longer stick, but the gloves do. I wrote an order, with my name and 'first aider'."]
         },
         {
             t: "Ignore it. What could possibly happen.",
             m: 5, l: 10, a: 0, b: 0,
             next: "sq_ersthelfer_amt",
-            r: "You leave the list hanging. On the stairs you meet somebody with a box full of staplers. You resolve not to think about which part of that is now your concern."
+            r: "You leave the list hanging. On the stairs you meet somebody with a box full of staplers. You resolve not to think about which part of that is now your concern.",
+            d: ["A box of staplers", "According to the notice I am a first aider, training to follow. I said nothing about it. On the stairs somebody came towards me with a box full of staplers, and I made a great deal of room for him."]
         }
     ]
 },
@@ -7925,18 +8616,21 @@ export const sidequests = [
         {
             t: "The full works: plaster, accident book, signature",
             m: 20, l: -5, a: 10, b: -5,
-            r: "You disinfect, stick, document. Nature of injury: 'cut, paper-related'. First aid given: 'plaster, reassurance'. The salesman proofreads your entry. The witnesses nod. It is the most orderly moment of your week, and the most pointless."
+            r: "You disinfect, stick, document. Nature of injury: 'cut, paper-related'. First aid given: 'plaster, reassurance'. The salesman proofreads your entry. The witnesses nod. It is the most orderly moment of your week, and the most pointless.",
+            d: ["Cut, paper-related", "My first call-out as a first aider was a paper cut, with two witnesses. I disinfected it, stuck a plaster on it and wrote it in the accident book. 'Plaster, reassurance.' The injured man added another comma, with his good hand."]
         },
         {
             t: "'That will heal in the open air.'",
             m: 5, l: 5, a: 0, b: 10,
-            r: "The index finger lowers slowly. 'That is going in the record.' Which record you do not know. That it exists is beyond question — complete with your name, clearly legible."
+            r: "The index finger lowers slowly. 'That is going in the record.' Which record you do not know. That it exists is beyond question — complete with your name, clearly legible.",
+            d: ["Heals in the open air", "A man from Sales held out his finger to me, seeing that I had been made a first aider {since}. A paper cut. That heals in the open air, I said. He walked off with his finger raised, the witnesses on his left and right."]
         },
         {
             t: "Offer chocolate as compensation",
             rem: "chocolate",
             m: 5, l: 0, a: -5, b: 0,
-            r: "'Chocolate?' — 'A tried and tested household remedy.' He eats it in the corridor, mollified. The accident book stays shut, the witnesses disperse. Some first aid works through the stomach."
+            r: "'Chocolate?' — 'A tried and tested household remedy.' He eats it in the corridor, mollified. The accident book stays shut, the witnesses disperse. Some first aid works through the stomach.",
+            d: ["A tried and tested remedy", "Treated a paper cut with chocolate. He calmed down at once and ate it in the corridor, with the injured hand. The two witnesses stayed on. One of them did then find a spot as well, on his elbow, an old one."]
         }
     ]
 },
@@ -7949,19 +8643,22 @@ export const sidequests = [
         {
             t: "Be the first to help yourself",
             m: 5, l: 0, a: -5, b: 0,
-            r: "You take an apple, in the middle of the kitchenette rush hour. Two people watch. You are barely out of the door before you hear the rustling of imitators behind you. Somebody had to break the ice. The apple is good."
+            r: "You take an apple, in the middle of the kitchenette rush hour. Two people watch. You are barely out of the door before you hear the rustling of imitators behind you. Somebody had to break the ice. The apple is good.",
+            d: ["The first apple", "There was a fruit basket with a ribbon in the kitchenette, and nobody dared. I took an apple. Behind me there was rustling at once. When I turned round they were all standing quite still, one of them with a banana behind his back."]
         },
         {
             t: "Take the pineapple to safety",
             m: 10, l: 0, a: -5, b: 5,
             next: "sq_obstkorb_steht",
-            r: "The pineapple migrates to your office as a trophy and an ornament. What one does with a pineapple without a knife and without a plan remains to be seen. Without its centrepiece the basket looks oddly leaderless."
+            r: "The pineapple migrates to your office as a trophy and an ornament. What one does with a pineapple without a knife and without a plan remains to be seen. Without its centrepiece the basket looks oddly leaderless.",
+            d: ["The pineapple", "Took the pineapple from the new fruit basket, to my office. I do not have a knife. It is standing next to the monitor. Holger said good morning when he came in, and I do not think he meant me."]
         },
         {
             t: "Do not touch it. It belongs to everyone.",
             m: 5, l: 5, a: 0, b: 0,
             next: "sq_obstkorb_steht",
-            r: "You take nothing. Everybody takes nothing. The basket stands there like food for thought that nobody ordered, and the bananas begin their quiet transformation."
+            r: "You take nothing. Everybody takes nothing. The basket stands there like food for thought that nobody ordered, and the bananas begin their quiet transformation.",
+            d: ["It belongs to everyone", "The company has put out fruit for us, and everybody stands in front of it and takes nothing. I took nothing either. It was like a museum. Somebody leaned forward to read the card and kept his hands behind his back."]
         }
     ]
 },
@@ -7976,19 +8673,22 @@ export const sidequests = [
         {
             t: "Touch neither the fruit nor the list",
             m: 5, l: 10, a: 0, b: 0,
-            r: "You walk past as though past a building site. Nothing rustles behind you. The basket and the list lay siege to each other, and the fruit loses."
+            r: "You walk past as though past a building site. Nothing rustles behind you. The basket and the list lay siege to each other, and the fruit loses.",
+            d: ["Siege", "Ms Elster has stuck a list to the fruit basket, whoever takes something signs for it. So nobody takes anything. Neither did I. The bananas have gone spotted, in profile one of them looks like Dr Wichtig."]
         },
         {
             t: "Sign in and pointedly take a banana",
             m: 10, l: 0, a: -5, b: 0,
             rep: { "Frau Elster": 5 },
-            r: "Name, date, 'Banana (1 off)'. Your line is the first. As you leave, somebody steps up to the list behind you and starts writing. Systems need a first entry, otherwise they stay threats."
+            r: "Name, date, 'Banana (1 off)'. Your line is the first. As you leave, somebody steps up to the list behind you and starts writing. Systems need a first entry, otherwise they stay threats.",
+            d: ["Banana (1 off)", "Was the first to sign Ms Elster's list for the fruit basket. Name, date, banana. The pen is on a string, a short one, you have to bow for it. Behind me the next person was bowing already."]
         },
         {
             t: "Take an apple without signing",
             m: 5, l: 5, a: -5, b: 5,
             rep: { "Frau Elster": -5 },
-            r: "The apple tastes normal, but it eats like stolen goods. The list now has a gap, and you know from experience: gaps are the one thing this building reliably notices."
+            r: "The apple tastes normal, but it eats like stolen goods. The list now has a gap, and you know from experience: gaps are the one thing this building reliably notices.",
+            d: ["Stolen goods", "Took an apple from the basket without signing the list. I ate it on the stairs, quickly. I did not want to throw the core into the bin there, it is in my jacket now."]
         }
     ]
 },
@@ -8003,17 +8703,20 @@ export const sidequests = [
         {
             t: "Five stars, walk on",
             m: 5, l: 5, a: 0, b: -5,
-            r: "Five stars for a basket almost nobody got anything out of. Somewhere that turns into a slide with a bar chart, and the bar chart will be happy."
+            r: "Five stars for a basket almost nobody got anything out of. Somewhere that turns into a slide with a bar chart, and the bar chart will be happy.",
+            d: ["Five stars", "The fruit basket is gone, there is a survey in its place, on how it was. I gave it five stars. After that it rained confetti on my phone. I did find a kiwi, by the way, behind the radiator, it is very soft now."]
         },
         {
             t: "Answer honestly, with a full account",
             m: 15, l: -5, a: -5, b: 5,
-            r: "You describe the career of the basket from composition to siege, factually, in whole sentences. The form thanks you and asks at the end for your name and department. The survey is anonymous only in the heading."
+            r: "You describe the career of the basket from composition to siege, factually, in whole sentences. The form thanks you and asks at the end for your name and department. The survey is anonymous only in the heading.",
+            d: ["In whole sentences", "Wrote the company an honest account of what became of its fruit basket, from the ribbon to the spots. A whole page. At the end the anonymous survey wanted my name. I entered 'Banana', department Fruit."]
         },
         {
             t: "Ring the initiative and praise the resupply",
             m: 10, l: 5, a: -5, b: 5,
-            r: "The hotline is electrified — feedback at last! They thank you for your 'valuable engagement' and announce that the format will be expanded. You have an inkling of what you have done. Before long there will be two baskets here."
+            r: "The hotline is electrified — feedback at last! They thank you for your 'valuable engagement' and announce that the format will be expanded. You have an inkling of what you have done. Before long there will be two baskets here.",
+            d: ["Feedback at last", "Rang the FIT AT WORK initiative and praised the fruit basket. The woman was beside herself with joy. I was the first call. She put me on speaker so that the others could have something of it too, and there was clapping in the background."]
         }
     ]
 },
@@ -8043,11 +8746,13 @@ export const sidequests = [
     results: {
         end_dabei: {
             txt: "Markus: 'THAT is what I am talking about 💪💪'\n\nMarkus: 'Standings come daily. Do not disappoint me.'\n\nYou look down at yourself. Your desk is three metres from the server room. This will not be a fair contest.",
+            d: ["Three metres", "Markus has signed me up for a step challenge, IT against Sales against Accounts. I am in. From my desk to the server room it is three metres. I walked them more often than necessary today and looked at my phone while I did it."],
             m: 5, l: -5, a: 0, b: 0,
             next: "sq_schritte_dabei"
         },
         end_raus: {
             txt: "Markus: 'Weak.'\n\nMarkus: 'I will only say this once: weak.'\n\nHe sends a single 💔 after it. It is astonishingly effective for an emoji.",
+            d: ["Weak", "Did not want to be in the step challenge, Accounts are leading, Ms Sonntag does 12,000 a day. 'Weak', wrote Markus. Twice. And a heart, a broken one. After that I walked to the canteen, out of spite, it is 61 steps."],
             m: 5, l: 5, a: 0, b: 0,
             rep: { "Markus": -5 }
         }
@@ -8065,19 +8770,22 @@ export const sidequests = [
             t: "From now on every floor on foot, every errand taken on",
             m: 25, l: -15, a: 5, b: 0,
             rep: { "Markus": 5 },
-            r: "Stairs instead of the lift, the long corridor instead of the short one, the printer at the far end. Your legs hum by the evening, and the IT bar grows by a visible amount. Markus sends three flame emojis. You have worked harder for more pointless recognition before."
+            r: "Stairs instead of the lift, the long corridor instead of the short one, the printer at the far end. Your legs hum by the evening, and the IT bar grows by a visible amount. Markus sends three flame emojis. You have worked harder for more pointless recognition before.",
+            d: ["The long corridor", "IT is last on steps, 'sit a lot', somebody has written on the printout. I took nothing but stairs and always the long corridor. My legs were humming by the end. I met one customer twice, he thought we were twins."]
         },
         {
             t: "Put the phone on the internal post trolley",
             m: 10, l: 5, a: -5, b: 5,
-            r: "The trolley rolls round the building all day and your step counter rolls with it. By clocking-off time you lead the individual standings by a wide margin. Markus is moved to tears. The guilty conscience stays within bounds, but it does stay."
+            r: "The trolley rolls round the building all day and your step counter rolls with it. By clocking-off time you lead the individual standings by a wide margin. Markus is moved to tears. The guilty conscience stays within bounds, but it does stay.",
+            d: ["With the internal post", "Put my phone on the post trolley, for the step challenge. It rode round the building all day. I am leading now, by a wide margin. Markus had tears in his eyes, and I looked at his shoes, they are new, bought for this."]
         },
         {
             t: "Headphones on and stair intervals",
             m: 20, l: -10, a: -10, b: 0,
             req: "headphones",
             rep: { "Markus": 5 },
-            r: "With music, stairs are a game of rhythm. Four floors up, four down, the bass counting along. Markus is waiting at the bottom with a raised fist, and for once you return it. The IT bar gets a top-up and you get a clear head."
+            r: "With music, stairs are a game of rhythm. Four floors up, four down, the bass counting along. Markus is waiting at the bottom with a raised fist, and for once you return it. The IT bar gets a top-up and you get a clear head.",
+            d: ["Four up, four down", "Ran up and down the stairs with headphones on so that IT does not stay last. Four floors up, four down. At the bottom stood Markus with a raised fist, and I put mine against it. Then I had to sit down, on the bottom step, next to him."]
         }
     ]
 },
@@ -8095,20 +8803,23 @@ export const sidequests = [
         {
             t: "See the meeting through, with dignity",
             m: 35, l: 0, a: 10, b: 0,
-            r: "Forty minutes of slides. Holistic, scalable, a roadmap with three horizons. You sign nothing, nod sparingly and escort him out. At the door he shakes your hand at length: 'A very good first meeting.' There will be minutes of it. You will be recorded in them as 'interested'."
+            r: "Forty minutes of slides. Holistic, scalable, a roadmap with three horizons. You sign nothing, nod sparingly and escort him out. At the door he shakes your hand at length: 'A very good first meeting.' There will be minutes of it. You will be recorded in them as 'interested'.",
+            d: ["Three horizons", "Mr Brandt was here, with a banner under his arm, as agreed by telephone. Forty minutes of slides. I signed nothing. The banner rolled itself up twice in between, and each time he waited until it had finished."]
         },
         {
             t: "Pass it upwards: 'That is a matter for the boss.'",
             m: 10, l: 5, a: -5, b: 5,
             rep: { "Dr. Wichtig": -5 },
             next: "sq_brandt_chefsache",
-            r: "You announce Brandt to Dr Wichtig and leave. An hour later the two of them are still talking, and through the glass door you see the worst of it: they get on. The flipchart already carries the word SYNERGY POTENTIAL. Whatever comes of it — it bears your introduction."
+            r: "You announce Brandt to Dr Wichtig and leave. An hour later the two of them are still talking, and through the glass door you see the worst of it: they get on. The flipchart already carries the word SYNERGY POTENTIAL. Whatever comes of it — it bears your introduction.",
+            d: ["They get on", "Passed Mr Brandt and his banner on to Dr Wichtig. After an hour they were still sitting there. Through the glass door I saw the flipchart, SYNERGY POTENTIAL, across two lines. The boss was holding one end of the banner."]
         },
         {
             t: "Ask Gabi for an emergency",
             m: 10, l: 0, a: -5, b: 0,
             rep: { "Gabi": 5 },
-            r: "Gabi appears after two minutes with a grave expression: 'The fire safety appointment — they are waiting.' There is no appointment and no fire safety, but Mr Brandt instinctively gives way to authority. She escorts him out and says as she passes, without moving her lips: 'You owe me.'"
+            r: "Gabi appears after two minutes with a grave expression: 'The fire safety appointment — they are waiting.' There is no appointment and no fire safety, but Mr Brandt instinctively gives way to authority. She escorts him out and says as she passes, without moving her lips: 'You owe me.'",
+            d: ["Fire safety is waiting", "Gabi rescued me from Mr Brandt and his banner, with a fire safety appointment that does not exist. He left at once. I owe her, she said, without moving her lips. I tried it in front of the mirror, it does not work with a P."]
         }
     ]
 },
@@ -8135,24 +8846,28 @@ export const sidequests = [
         {
             t: "Close the door and leave the tie hanging",
             m: 10, l: -5, a: 0, b: -5,
-            r: "Door shut, tie dangling from the banister like a pennant. Next time you pass, the door is open again and the knot is new. The opponent is more patient than you."
+            r: "Door shut, tie dangling from the banister like a pennant. Next time you pass, the door is open again and the knot is new. The opponent is more patient than you.",
+            d: ["A tie on the banister", "The fire door in the east wing was tied open with a tie, and I closed it. The next time it was open again, with a fresh knot. A Windsor. Shut the door, walked on, and on my way back it was a double one."]
         },
         {
             t: "Let Blaschke know",
             m: 15, l: 0, a: -5, b: -5,
-            r: "'East wing? That door has been too heavy since the refurbishment.' Blaschke sighs deeply. 'I will bring a door closer. Next week.' At least somebody now knows whose responsibility it actually is."
+            r: "'East wing? That door has been too heavy since the refurbishment.' Blaschke sighs deeply. 'I will bring a door closer. Next week.' At least somebody now knows whose responsibility it actually is.",
+            d: ["Next week", "Told Blaschke that somebody is keeping the fire door open with his tie. It has been too heavy since the refurbishment, he says. He is bringing a door closer. He sighed so deeply that the door moved a little way to."]
         },
         {
             t: "Undo the knot, close the door, record the matter",
             m: 20, l: -10, a: 0, b: -5,
             loot: "tie",
             next: "sq_brandtuer_frei",
-            r: "The knot is tight and the fabric is good. The door falls shut as it should, and you enter the incident in the list that ought to exist for this and does from today. You keep the tie for now. Somebody will miss it."
+            r: "The knot is tight and the fabric is good. The door falls shut as it should, and you enter the incident in the list that ought to exist for this and does from today. You keep the tie for now. Somebody will miss it.",
+            d: ["Dark blue, striped", "Undid a tie from the banister, it was holding the fire door in the east wing open. The door is shut. I kept the tie, it is good fabric. The label says 'Hand wash only', and somebody has drawn a heart next to it in biro."]
         },
         {
             t: "Not your door, not your floor",
             m: 5, l: 10, a: 0, b: 5,
-            r: "You walk through and leave everything as it is. Two steps on, the thought arrives that fire doors have a purpose. Four steps on the thought has gone again."
+            r: "You walk through and leave everything as it is. Two steps on, the thought arrives that fire doors have a purpose. Four steps on the thought has gone again.",
+            d: ["Four steps on", "In the east wing the fire door is open, tied up, and I walked through. Not my floor. The box underneath came along with me for a while, I had caught my foot in it."]
         }
     ]
 },
@@ -8167,18 +8882,21 @@ export const sidequests = [
         {
             t: "Say nothing. Skip both paragraphs.",
             m: 5, l: 5, a: 0, b: 0,
-            r: "You read the mail, you delete the mail. Somewhere in the building somebody is missing a tie, and somewhere in the building a door is shut. Both are in order."
+            r: "You read the mail, you delete the mail. Somewhere in the building somebody is missing a tie, and somewhere in the building a door is shut. Both are in order.",
+            d: ["Both paragraphs", "In an all-staff email fire safety thanks the attentive person and is looking for the owner of a tie. I deleted it. The tie I had taken down {since} is in my drawer, rolled up like a snail."]
         },
         {
             t: "Come forward as the attentive person",
             m: 10, l: 0, a: -5, b: -10,
-            r: "You reply factually and without mentioning the item of clothing. The answer comes from the Fire Safety Officer in person, three lines, with the word 'exemplary' in it. You read it twice, then move the mail into a folder that did not exist before."
+            r: "You reply factually and without mentioning the item of clothing. The answer comes from the Fire Safety Officer in person, three lines, with the word 'exemplary' in it. You read it twice, then move the mail into a folder that did not exist before.",
+            d: ["Exemplary", "Came forward to fire safety as the person who closed the door in the east wing. I did not mention the tie. Three lines came back, and 'exemplary' was one of the words. There is a folder for it now, it contains one email."]
         },
         {
             t: "Put the tie anonymously into the internal post",
             rem: "tie",
             m: 10, l: 0, a: -5, b: 0,
-            r: "No sender, no note, addressed to the Fire Safety Officer. Two days later a new notice goes up in the east wing: 'Door wedges are available from Facilities Management.' Sometimes one exhibit is enough."
+            r: "No sender, no note, addressed to the Fire Safety Officer. Two days later a new notice goes up in the east wing: 'Door wedges are available from Facilities Management.' Sometimes one exhibit is enough.",
+            d: ["No sender", "Put the tie from the east wing in the internal post, I had taken it off the banister {since}. To the Fire Safety Officer, without a note. I even ironed it first, with the hot side of the laptop."]
         }
     ]
 },
@@ -8203,23 +8921,27 @@ export const sidequests = [
         {
             t: "Tell Egon and walk on",
             m: 5, l: 0, a: 0, b: 0,
-            r: "Egon listens without lifting his eyes from his toolbox. 'Third time, yes. I will clean it up, same as always.' He says it without resentment. That is the worst part of it."
+            r: "Egon listens without lifting his eyes from his toolbox. 'Third time, yes. I will clean it up, same as always.' He says it without resentment. That is the worst part of it.",
+            d: ["Same as always", "The toilet on the second floor has been wrecked again, for the third time this week, and I told Egon. He will clean it up, same as always. He was choosing a cloth, very carefully, from five identical ones."]
         },
         {
             t: "Look at the room before anybody tidies it",
             m: 10, l: -5, a: 0, b: 0,
             next: "wc_fall_offen",
-            r: "You do not go in, you read. The print on the door is small, size thirty-eight at most. The paper towels are not scattered but placed: somebody threw them and aimed. In the corner stands a can, green, unlabelled. You photograph everything before Egon arrives."
+            r: "You do not go in, you read. The print on the door is small, size thirty-eight at most. The paper towels are not scattered but placed: somebody threw them and aimed. In the corner stands a can, green, unlabelled. You photograph everything before Egon arrives.",
+            d: ["Size 38", "Took photos in the gents on the second floor before Egon tidies up. A small footprint on the door. Paper towels thrown, very accurately. In the corner a green can. Somebody came in, saw me on my knees and left again."]
         },
         {
             t: "Shut the door and change floors",
             m: 5, l: 10, a: -5, b: 0,
-            r: "Three flights down there is a toilet as well. It is clean, well lit and six minutes away. The price of cowardice is calculable."
+            r: "Three flights down there is a toilet as well. It is clean, well lit and six minutes away. The price of cowardice is calculable.",
+            d: ["Six minutes away", "The toilet on the second floor looked like the end of a party, and I shut the door. Three flights down there is another one. Clean. Six minutes there, six back, and at the top it came to me that I had meant to wash my hands down there."]
         },
         {
             t: "Clean it up yourself. Somebody has to.",
             m: 20, l: -10, a: 10, b: -5,
-            r: "Gloves from the server room, ten minutes, a very silent walk back to your desk. Nobody saw it, nobody will learn of it, and tomorrow it will look the same again."
+            r: "Gloves from the server room, ten minutes, a very silent walk back to your desk. Nobody saw it, nobody will learn of it, and tomorrow it will look the same again.",
+            d: ["Gloves from the server room", "Cleaned up the wrecked toilet on the second floor myself. Ten minutes. Nobody saw me. On my way back I still had the gloves on, and Dr Wichtig shook my hand."]
         }
     ]
 },
@@ -8235,23 +8957,27 @@ export const sidequests = [
             t: "Cross-check the access logs for those afternoons",
             m: 20, l: -10, a: 5, b: 5,
             next: "wc_fall_spur",
-            r: "Three afternoons, three logs. Forty-two people were in the building each time, forty-one of them every day. That leaves one card used on exactly those three afternoons: the management's visitor pass. Issued to a guest with no name."
+            r: "Three afternoons, three logs. Forty-two people were in the building each time, forty-one of them every day. That leaves one card used on exactly those three afternoons: the management's visitor pass. Issued to a guest with no name.",
+            d: ["A guest with no name", "Three incidents in the toilet, three afternoons, and I compared the access cards. One was there every time: the management's visitor pass. The name is missing. I put the printout on the wall with a thread on it, all it needs is a second picture."]
         },
         {
             t: "Ask Gabi who comes and goes in the afternoons",
             m: 5, l: 0, a: -5, b: 0,
             next: "wc_fall_spur",
-            r: "Gabi does not think for three seconds. 'Afternoons? That is when the little one comes.' She says it as though it were weather. The follow-up question earns the look you get for asking where the coffee machine is."
+            r: "Gabi does not think for three seconds. 'Afternoons? That is when the little one comes.' She says it as though it were weather. The follow-up question earns the look you get for asking where the coffee machine is.",
+            d: ["The little one", "Asked Gabi who is in the building in the afternoons, because of the wrecked toilet I had photographed {since}. 'That is when the little one comes.' As if everybody knew. She went on opening letters and showed me with the paper knife where the stairs are."]
         },
         {
             t: "Check where the can came from",
             m: 10, l: -5, a: 5, b: 0,
-            r: "Unlabelled, green, with a sticker in a language you do not read. Kevin identifies it in passing: 'Nuclear Sludge, bro. Only online.' Asked who drinks that sort of thing, he shrugs. 'People on pocket money.'"
+            r: "Unlabelled, green, with a sticker in a language you do not read. Kevin identifies it in passing: 'Nuclear Sludge, bro. Only online.' Asked who drinks that sort of thing, he shrugs. 'People on pocket money.'",
+            d: ["Nuclear Sludge", "Showed the green can from the crime scene around, nobody knew it. Kevin did. Nuclear Sludge, only online, for people on pocket money. He wanted to smell it, and I let him, and then he had to sit down."]
         },
         {
             t: "File the case away",
             m: 5, l: 10, a: -5, b: 0,
-            r: "You delete the photographs. It is a toilet, not a capital crime, and you have twenty-three open tickets. The thought holds until the next incident."
+            r: "You delete the photographs. It is a toilet, not a capital crime, and you have twenty-three open tickets. The thought holds until the next incident.",
+            d: ["Filed away", "Deleted the photos of the toilet on the second floor. I have 23 open tickets. One of them was about a jammed dispenser for paper towels, second floor, and so I did have another look after all."]
         }
     ]
 },
@@ -8266,23 +8992,27 @@ export const sidequests = [
         {
             t: "Greet him back and walk on",
             m: 5, l: 5, a: 0, b: 0,
-            r: "'Oi.' Nothing more happens. You now know who it was, and that knowledge is entirely worthless, which makes it the most typical result of your career."
+            r: "'Oi.' Nothing more happens. You now know who it was, and that knowledge is entirely worthless, which makes it the most typical result of your career.",
+            d: ["Oi", "Outside Management sat a twelve-year-old with a green can, size 38. The boss's son. 'Oi, IT bloke.' 'Oi.' With that the case of the toilet was solved, and I walked on, close to the wall, the way inspectors do."]
         },
         {
             t: "Offer to let him wait in the server room",
             m: 15, l: -5, a: -10, b: 0,
-            r: "An old chair, a network cable and the announcement that nothing here gets touched. He stays two hours, says three sentences and leaves nothing behind. On the way out he says 'Thanks' and means it. The second-floor toilet stays clean from now on, and nobody will ever learn why."
+            r: "An old chair, a network cable and the announcement that nothing here gets touched. He stays two hours, says three sentences and leaves nothing behind. On the way out he says 'Thanks' and means it. The second-floor toilet stays clean from now on, and nobody will ever learn why.",
+            d: ["An old chair", "Offered the boss's son a seat in the server room, he is twelve and waits here every afternoon, and the toilet was him. Two hours, three sentences. He touched nothing. 'Thanks', he said then, and he took the can with him."]
         },
         {
             t: "Inform Dr Wichtig, factually",
             m: 10, l: 0, a: 10, b: 15,
-            r: "You present it like an incident report, without one word too many. Dr Wichtig listens, nods and says: 'Children.' Then he asks whether you really analysed access logs, and whether that is your job. The case is settled. The problem now has a different name."
+            r: "You present it like an incident report, without one word too many. Dr Wichtig listens, nods and says: 'Children.' Then he asks whether you really analysed access logs, and whether that is your job. The case is settled. The problem now has a different name.",
+            d: ["Children", "Reported to Dr Wichtig that his son is wrecking the toilet on the second floor. 'Children.' Then he wanted to know why I read access logs. He wrote the word down. Through the glass door the little one waved to me, with the can."]
         },
         {
             t: "Tell Egon, in confidence",
             m: 5, l: 0, a: -10, b: 0,
             rep: { "Egon": 5 },
-            r: "Egon listens, puts his toolbox down and laughs once, short and dry. 'Knew it.' He did not know it, he suspected it, and the confirmation is enough for him. From now on the two of you are the only people in the building who know."
+            r: "Egon listens, puts his toolbox down and laughs once, short and dry. 'Knew it.' He did not know it, he suspected it, and the confirmation is enough for him. From now on the two of you are the only people in the building who know.",
+            d: ["In confidence", "Told Egon who is wrecking the toilet on the second floor, it is the boss's son, twelve years old. He put his toolbox down and laughed, once. 'Knew it.' He gave me half of his sandwich, with cucumber."]
         }
     ]
 },
@@ -8303,20 +9033,23 @@ export const sidequests = [
             t: "Put the tray under the monitor",
             next: "orgone_desk",
             m: 10, l: -5, a: -5, b: 0,
-            r: "The monitor now stands four centimetres higher, exactly at eye level. When the screensaver runs, the copper coil glints underneath."
+            r: "The monitor now stands four centimetres higher, exactly at eye level. When the screensaver runs, the copper coil glints underneath.",
+            d: ["Four centimetres higher", "The tray from the Orgonwerk is here, the one I had ordered {since}, 189 euros, resin with a copper coil. It is under the monitor. That is now exactly at eye level. My neck is better, and I am not telling anybody why."]
         },
         {
             t: "Pack it",
             loot: "orgone_accumulator",
             next: "orgone_kept",
             m: 5, l: 5, a: -5, b: 0,
-            r: "You slide the tray into your backpack. The card goes in too, in case anyone asks."
+            r: "You slide the tray into your backpack. The card goes in too, in case anyone asks.",
+            d: ["May it breathe freely", "A tray made of resin with a crystal has arrived, for me, from the Orgonwerk Sonnenhang. There was still room in the backpack. I put the card in with it, 'May your workplace breathe freely', in case somebody inspects it."]
         },
         {
             t: "Put it with the trays in the kitchenette and submit the invoice",
             next: "orgone_invoice",
             m: 15, l: 0, a: -10, b: 5,
-            r: "You put it with the twenty trays from the conference supplies. The invoice goes into Dr Wichtig's in-tray, cost centre Health Management."
+            r: "You put it with the twenty trays from the conference supplies. The invoice goes into Dr Wichtig's in-tray, cost centre Health Management.",
+            d: ["Cost centre Health", "Put the orgone tray with the twenty others in the kitchenette and submitted the invoice to Dr Wichtig, Health Management. An hour later Holger's cheese sandwich was on it. The crystal presses through the slice."]
         }
     ]
 },

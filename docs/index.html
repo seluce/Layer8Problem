@@ -22,8 +22,8 @@
 
 
     <style>.platform-desktop{display:none!important}.lang-opt{color:#94a3b8}.lang-opt:hover{color:#e2e8f0}html[lang=de] .lang-opt[data-lang=de],html[lang=en] .lang-opt[data-lang=en]{color:#60a5fa;cursor:default}</style>
-  <script type="module" crossorigin src="./build/index-DWpD-sL-.js"></script>
-  <link rel="stylesheet" crossorigin href="./build/index-C53BkMbe.css">
+  <script type="module" crossorigin src="./build/index-DNK-wflo.js"></script>
+  <link rel="stylesheet" crossorigin href="./build/index-e1Yk_rWN.css">
 </head>
 <body class="text-xs md:text-sm">
     <script>
@@ -111,11 +111,16 @@
                         </span>
                     </button>
 
-					<div class="grid grid-cols-2 gap-3 pt-2">
+					<!-- Three to a row once there is a diary: a row of its own for it
+					     pushed Export and Import out of the window at 1366 x 768. On
+					     a phone, which scrolls anyway, Options takes the second row. -->
+					<div class="grid grid-cols-2 sm:has-[#intro-diary>button]:grid-cols-3 max-sm:has-[#intro-diary>button]:[&>button:last-of-type]:col-span-2 gap-3 pt-2">
 						<button data-action="openArchive"
                             class="group bg-slate-800 hover:bg-slate-700 border border-slate-600 hover:border-purple-500 text-slate-300 hover:text-white py-3 rounded-xl font-bold uppercase transition-all text-[0.6875rem] tracking-widest flex items-center justify-center gap-2 shadow-xs">
                             <img src="assets/img/ui/ui_archive.webp" alt="" width="22" height="22" class="w-[22px] h-[22px] select-none" onerror="this.outerHTML='🏆'"> <span data-i18n="intro.archive">Archive</span>
                         </button>
+						<!-- Rendered by src/components/diary/DiaryDoor.svelte -->
+						<div id="intro-diary" class="contents"></div>
 						<button data-action="openSettings"
                             class="group bg-slate-800 hover:bg-slate-700 border border-slate-600 hover:border-amber-500 text-slate-300 hover:text-white py-3 rounded-xl font-bold uppercase transition-all text-[0.6875rem] tracking-widest flex items-center justify-center gap-2 shadow-xs">
                             <img src="assets/img/ui/ui_menu.webp" alt="" width="22" height="22" class="w-[22px] h-[22px] select-none" onerror="this.outerHTML='⚙️'"> <span data-i18n="intro.settings">Options</span>
@@ -374,6 +379,11 @@
         </div>
     </div>
 <!-- WISSEN MODAL END -->
+
+    <!-- Rendered by src/components/diary/DiaryBook.svelte -->
+    <div id="diary-modal" role="dialog" aria-modal="true" data-i18n-attr="aria-label=diary.title" class="fixed inset-0 bg-black/85 z-9999 hidden items-center justify-center p-2 md:p-4 fade-in">
+        <div id="diary-root" class="contents"></div>
+    </div>
 	
 <!-- E-MAIL MODAL START -->
 <!-- Contents rendered by src/components/EmailView.svelte -->

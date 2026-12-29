@@ -18,7 +18,7 @@
     import DayChart from './DayChart.svelte';
     import DayLog from './DayLog.svelte';
     import DayReport from './DayReport.svelte';
-    import DiaryEntry from './DiaryEntry.svelte';
+    import DiaryEntry from './diary/DiaryEntry.svelte';
     import EndFriends from './EndFriends.svelte';
     import NightCarry from './NightCarry.svelte';
     import PartyReport from './PartyReport.svelte';
@@ -81,6 +81,8 @@
     let looking = $state(false);
     const away = $derived(evening && looking);
 
+    const pages = $derived(game.archive.diary?.length ?? 0);
+
     // The page beside the card. In a week it has to say which day it is about.
     // i18n-uses: end.toggle.party, end.toggle.diary, end.toggle.chart, end.toggle.log
     const tabs = $derived([
@@ -95,6 +97,8 @@
     const tab = $derived((tabs.find(x => x.key === picked) ?? tabs[0])?.key);
     const of = $derived(modal.isWeek ? ` · ${dayName((isNight ? game.week.dayIndex : modal.weekDay ?? 1) - 1)}` : '');
 </script>
+
+{#snippet leaf()}<button type="button" class="link" onclick={() => engine.openDiary(modal.diary?.page?.no)}>{t('diary.browse')}</button>{/snippet}
 
 <!-- Keeps the id: engine.js finds the button of the confirm key through it. -->
 <div id="modal-content" class={['end', game.stageLive ? 'end-px' : 'end-classic', { alone: !tabs.length, away }]}>
@@ -144,7 +148,7 @@
             </div>
             <div class={['page', { ruled: tab === 'diary' }]}>
                 {#if tab === 'party'}<PartyReport report={modal.party} />
-                {:else if tab === 'diary'}<DiaryEntry diary={modal.diary} />
+                {:else if tab === 'diary'}<DiaryEntry diary={modal.diary} more={pages > 1 ? leaf : null} />
                 {:else if tab === 'chart'}<DayChart {of} />
                 {:else}<DayLog {of} />{/if}
             </div>

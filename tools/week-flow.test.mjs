@@ -54,6 +54,8 @@ const { events } = await import('../src/engine/engine_events.js');
 const { week } = await import('../src/engine/engine_week.js');
 const { scores } = await import('../src/engine/engine_scores.js');
 const { stage, stageRun, STAGE_FLOORS } = await import('../src/engine/engine_stage.js');
+const { book } = await import('../src/engine/engine_book.js');
+const { unfold } = await import('../src/engine/diary_page.js');
 const { film, filmCredits, filmPicks, weekPicks, FILM_MUSIC, FILM_AWAY_MS } = await import('../src/engine/engine_film.js');
 const { MUSIC_DIR, MUSIC_FILES } = await import('../src/engine/music_files.js');
 // The hooks travel with the engine in src/engine.js, so the bench composes the
@@ -67,7 +69,7 @@ const { voice } = await import('../src/engine/engine_voice.js');
 // inside their own scope, which is what they did before and is left alone.
 const { audio } = await import('../src/engine/engine_audio.js');
 const { voiceHash } = await import('../src/engine/sha1.js');
-const { renderRecipe } = await import('../src/engine/recipe.js');
+const { renderRecipe, resolveRef } = await import('../src/engine/recipe.js');
 const { useLanguage, language, t, tf } = await import('../src/i18n/i18n.svelte.js');
 // dayName() and the balance keys: the bench names what it expects through the
 // SAME dictionary the engine reads, never through the German words themselves.
@@ -98,6 +100,9 @@ const engine = {
     // The day's film over it, real as well: it runs only where the recording
     // stage has a playFilm, which its own test gives it.
     ...film,
+    // The diary as a book, real: the stub below writes no page, so nothing is
+    // kept but where a test writes one.
+    ...book,
     // The real narrator, not a stub. It builds no Audio element until it is
     // given something to say, and finishGame() calls it to stop the voice
     // reading the day's last result over the night screen - a stub there would
@@ -409,7 +414,7 @@ await ok('The diary records the draw, not the page', async () => {
     resetState();
     await ensure('diary');
     engine.startWeek('normal');
-    state.week.dayIndex = 3;
+    state.week.dayIndex = 3; state.tickets = 3;
     const entry = buildDiary(state, 'WIN');
 
     assert.ok(entry.paragraphs.length >= 3, 'too few paragraphs for the probe');
@@ -425,7 +430,11 @@ await ok('The diary records the draw, not the page', async () => {
         }
     }
     // The marks are figures and names - except the weekday, which is a recipe.
-    assert.deepEqual(entry.tokens.weekday, dayNameValue(2));
+    // Only the ones its lines carry: the page is kept in the book for years.
+    const carried = entry.paragraphs.flatMap(p => p.parts).filter(one => one.ref.p === 'diary')
+        .flatMap(one => [...resolveRef(one.ref).matchAll(/\{(\w+)\}/g)].map(m => m[1]));
+    assert.deepEqual(Object.keys(entry.tokens).sort(), [...new Set(carried)].sort());
+    if (entry.tokens.weekday) assert.deepEqual(entry.tokens.weekday, dayNameValue(2));
 
     // And rendered, it comes out as a page with no open marks.
     const diaryPage = renderDiary(entry);
@@ -450,9 +459,9 @@ await ok('A page from 5.x stays put, a reference into nothing is dropped', () =>
 
     // And a paragraph with a hole in it is not the paragraph.
     const gap = renderDiary({ dayIndex: 0, tokens: {}, paragraphs: [
-        { tone: 'body', parts: [{ ref: { p: 'diary', path: ['mood', 0, 'lines', 0] } }] },
+        { tone: 'body', parts: [{ ref: { p: 'diary', path: ['people', 0, 'lines', 0] } }] },
     ] });
-    for (const p of gap.paragraphs) assert.ok(!/\{\w+\}/.test(p.text), p.text);
+    assert.equal(gap.paragraphs.length, 0, 'a line with a hole in it is shown');
 });
 await ok('The display renders what the screen wrote down', () => {
     // Svelte components do not run here, so the source is read - as it is for
@@ -466,7 +475,7 @@ await ok('The display renders what the screen wrote down', () => {
     assert.match(modalSrc, /\.filter\(x => x\.there\)/);
     assert.match(modalSrc, /tabs\.find\(x => x\.key === picked\) \?\? tabs\[0\]/);
 
-    const entrySrc = readFileSync(new URL('../src/components/DiaryEntry.svelte', import.meta.url), 'utf-8');
+    const entrySrc = readFileSync(new URL('../src/components/diary/DiaryEntry.svelte', import.meta.url), 'utf-8');
     assert.ok(/renderDiary\(diary\)/.test(entrySrc), 'the diary page is taken over rather than rendered');
 
     // And the rule this very renderer would break quietly: it runs inside a
@@ -2248,9 +2257,17 @@ await ok("The knowledge book's notes sit on its ruled lines", () => {
     assert.ok(block.includes(`) var(--pitch, ${pitch}rem))`), `the ruled line does not end on the ${pitch}rem pitch`);
     // The diary sets a pitch of its own, narrower in a low window. Its lines
     // follow it only while the writing takes its height from the same number.
-    const diary = readFileSync(new URL('../src/components/DiaryEntry.svelte', import.meta.url), 'utf-8');
-    assert.match(diary, /\.hand \{ --pitch: [\d.]+rem;[^}]*line-height: var\(--pitch\); \}/);
-    assert.equal([...diary.matchAll(/line-height:/g)].length, 1, 'a second line height in the diary leaves the ruling');
+    const diary = readFileSync(new URL('../src/components/diary/DiaryEntry.svelte', import.meta.url), 'utf-8');
+    // Since 8.2 the page picks one of four sizes, each with a pitch of its own.
+    const sizes = [...diary.matchAll(/article[^{]*\{ --write: ([\d.]+)rem; --pitch: ([\d.]+)rem;/g)].map(m => [Number(m[1]), Number(m[2])]);
+    assert.equal(sizes.length, Number(diary.match(/const STEPS = (\d+)/)[1]), 'a size the page can pick has no pitch, or is never picked');
+    for (const [i, [write, pitch]] of sizes.entries()) {
+        assert.ok(pitch >= write * 1.4, `size ${i}: ${write}rem of writing on a ${pitch}rem line`);
+        if (i) assert.ok(write < sizes[i - 1][0] && pitch < sizes[i - 1][1], `size ${i} is no smaller than the one before`);
+    }
+    const writing = [...diary.matchAll(/^\s*(\.hand[^{]*)\{([^}]*)\}/gm)];
+    assert.ok(writing.some(m => /line-height: var\(--pitch\)/.test(m[2])), 'the writing does not take its height from the ruling');
+    for (const [, rule, body] of writing) assert.ok(!/line-height: (?!var\(--pitch\))|margin(-top|-bottom)?:|padding(-top|-bottom)?:|border/.test(body), `${rule.trim()} leaves the ruling: ${body}`);
 
     const view = readFileSync(new URL('../src/components/KnowledgeView.svelte', import.meta.url), 'utf-8');
     const ul = view.match(/<ul class="([^"]*\bnotebook-lines\b[^"]*)">/);
@@ -2916,7 +2933,7 @@ await ok('Diary: in a week {weekday} is the real calendar day', async () => {
     resetState();
     await ensure('diary');
     const origDiary = DB.diary;
-    DB.diary = { mood: [{ id: 't_mood', when: () => true, lines: ['Today is {weekday}, {restdays} days to go.'] }] };
+    DB.diary = { opening: [{ id: 't_open', when: () => true, lines: ['Today is {weekday}, {restdays} days to go.'] }] };
 
     engine.startWeek('easy');                                   // rested = easy
     state.week.dayIndex = 3;
@@ -2942,7 +2959,7 @@ await ok('Diary: the header names the same day as the prose', async () => {
     resetState();
     await ensure('diary');
     const origDiary = DB.diary;
-    DB.diary = { mood: [{ id: 't_kopf', when: () => true, lines: ['{weekday}.'] }] };
+    DB.diary = { opening: [{ id: 't_kopf', when: () => true, lines: ['{weekday}.'] }] };
 
     engine.startWeek('easy');                                   // easy = the Friday in day mode
     for (const tag of [1, 3, 5]) {
@@ -2995,14 +3012,22 @@ await ok("The diary fills in the gala's ending from the tree", async () => {
     await ensure('diary');
     await ensure('party');
     const origDiary = DB.diary;
-    DB.diary = { ending: [{ id: 't_gala', when: () => true, lines: ['Then came the gala. {party}'] }] };
+    DB.diary = { closing: [{ id: 't_gala', when: () => true, lines: ['Then came the gala. {party}'] }] };
     const argRef = { ref: { i: 'party_finale_rage', path: ['opts', 0, 'action', 'args', 1] } };
+    const finale = DB.party.find(ev => ev.id === 'party_finale_rage').opts[0], own = finale.d;
+    delete finale.d;                                            // a finale nobody wrote lines for
 
     const entry = buildDiary(state, 'PARTY', argRef);
     assert.deepEqual(entry.tokens.party, argRef, 'the mark does not hold the reference');
 
     const expected = DB.party.find(ev => ev.id === 'party_finale_rage').opts[0].action.args[1];
     assert.equal(renderDiary(entry).paragraphs[0].text, `Then came the gala. ${expected}`);
+
+    // and with lines of its own it closes with those, and heads the page
+    finale.d = ['A headline', 'What he wrote about it.'];
+    const page = renderDiary(buildDiary(state, 'PARTY', argRef));
+    assert.deepEqual([page.head, page.paragraphs.at(-1).text], finale.d);
+    if (own) finale.d = own; else delete finale.d;
 
     DB.diary = origDiary;
 });
@@ -3011,27 +3036,282 @@ await ok('The path names the fragment the line came from', async () => {
     // FITTING fragments, but the path has to point at the position in the whole
     // slot. Writing down the filtered index points at a different fragment as
     // soon as one before it does not fit - and that is the normal case, not the
-    // edge. Both kinds of slot are checked: choice and collection.
+    // edge.
     resetState();
     await ensure('diary');
     const origDiary = DB.diary;
     DB.diary = {
-        mood: [{ id: 'm_nein', when: () => false, lines: ['FALSCH-A'] },
-               { id: 'm_ja',   when: () => true,  lines: ['RICHTIG-A'] }],
-        encounters: [{ id: 'e_nein', when: () => false, lines: ['FALSCH-B'] },
-                     { id: 'e_ja',   when: () => true,  lines: ['RICHTIG-B'] }],
-        encountersIntro: [{ id: 'i_nein', when: () => false, lines: ['FALSCH-C {list}'] },
-                          { id: 'i_ja',   when: () => true,  lines: ['RICHTIG-C {list}'] }],
+        opening: [{ id: 'o_nein', when: () => false, lines: ['FALSCH-A'] },
+                  { id: 'o_ja',   when: () => true,  lines: ['RICHTIG-A'] }],
+        closing: [{ id: 'c_nein', when: () => false, lines: ['FALSCH-B'] },
+                  { id: 'c_ja',   when: () => true,  lines: ['RICHTIG-B'] }],
     };
 
     const diaryPage = renderDiary(buildDiary(state, 'WIN'));
     const pageTexts = diaryPage.paragraphs.map(p => p.text);
-    assert.deepEqual(pageTexts, ['RICHTIG-A', 'RICHTIG-C RICHTIG-B'], JSON.stringify(pageTexts));
+    assert.deepEqual(pageTexts, ['RICHTIG-A', 'RICHTIG-B'], JSON.stringify(pageTexts));
 
     DB.diary = origDiary;
 });
+await ok('A page tells the scenes of its day, in the order they came', async () => {
+    // Since 8.2: an answer carries its own lines for the diary in `d`, and the
+    // page takes them by event and answer (momentsOf(), pickMoments()).
+    await ensure('diary');
+    const { momentsOf } = await import('../src/engine/engine_diary.js');
+    const { sinceValue } = await import('../src/engine/diary_page.js');
+    const orig = { coffee: DB.coffee, emails: DB.emails, diary: DB.diary, party: DB.party };
+    const ev = (id, more = {}, answer = {}) => ({ id, title: id, text: 'x', opts: [{ t: 'a', r: 'b', d: [`Head ${id}`, `Entry ${id}.`], ...answer }], ...more });
+    const pages = (n, end = 'WIN') => Array.from({ length: n }, () => { localStorage.removeItem(KEYS.diaryRecent); return buildDiary(state, end); });
+    const told = (page) => page.paragraphs.flatMap(p => p.parts).filter(one => one.ref.i).map(one => one.ref.i);
+    try {
+        DB.diary = { opening: [], closing: [{ id: 'c', when: () => true, lines: ['Closing.'] }] };
+        DB.coffee = [ev('cof_one', {}, { next: 'path_one' }), ev('cof_two', { reqStory: 'path_one', opts: [{ t: 'a', r: 'b', d: ['Two', 'I met it {since} already.'] }] }),
+            ev('cof_mute', {}, { d: undefined }), ev('tut_lesson'), ev('srv_big', {}, { a: 40 }), ev('sq_a', { char: 'Egon' }), ev('call_a', { char: 'Egon' }),
+            { id: 'meet_x', title: 'x', nodes: {}, results: { good: { txt: 'x', d: ['Meeting', 'It went well.'] } } },
+            { id: 'boss_x', title: 'x', text: 'x', opts: [], fail: { r: 'x', d: ['Too late', 'It was over.'] } }];
+        DB.emails = [{ id: 'mail_x', sender: 's', subj: 's', body: 'b', opts: [{ t: 'a', r: 'b', d: ['Mail', 'I answered.'] }] }];
+        resetState(); engine.startWeek('normal');
+        state.week.dayIndex = 2;
+        state.answers = { cof_one: [1, 0, 500], cof_two: [2, 0, 700], cof_mute: [2, 0, 710], tut_lesson: [2, 0, 715], meet_x: [2, 'good', 600], boss_x: [2, 'fail', 800] };
+        state.mailAnswers = { mail_x: [0, 750] };
+        const moments = momentsOf(state), of = (id) => moments.find(m => m.id === id);
+        assert.deepEqual(moments.map(m => m.id).sort(), ['boss_x', 'cof_two', 'mail_x', 'meet_x'], 'today\'s answers with lines, and no others');
+        assert.deepEqual([of('meet_x').path, of('boss_x').path, of('mail_x').path], [['results', 'good'], ['fail'], ['opts', 0]]);
+        assert.ok(of('boss_x').weight > of('cof_two').weight && of('cof_two').weight > of('meet_x').weight, 'an emergency run out, then a story going on, weigh most');
+
+        // when the story began: yesterday, on a named day, earlier today, or nobody knows
+        const since = () => renderRecipe({ ref: { i: 'cof_two', path: ['opts', 0, 'd', 1] }, v: { since: sinceValue(momentsOf(state).find(m => m.id === 'cof_two').since) } });
+        assert.equal(since(), `I met it ${t('diary.since.yesterday')} already.`);
+        state.week.dayIndex = 4; state.answers.cof_two = [4, 0, 700];
+        assert.equal(since(), `I met it ${tf('diary.since.day', { day: dayName(0) })} already.`);
+        for (const [minute, key] of [[540, 'morning'], [700, 'noon'], [900, 'today']]) {
+            state.answers.cof_one = [4, 0, minute];
+            assert.equal(since(), `I met it ${t(`diary.since.${key}`)} already.`);
+        }
+        delete state.answers.cof_one;
+        assert.equal(since(), `I met it ${t('diary.since.lately')} already.`);
+
+        // two to four of them, in their order, headed by one of them
+        engine.endWeek();
+        state.answers = { srv_big: [0, 0, 900], sq_a: [0, 0, 500], call_a: [0, 0, 600], cof_one: [0, 0, 700], meet_x: [0, 'good', 800] };
+        state.mailAnswers = {};
+        for (const page of pages(60)) {
+            const ids = told(page), minutes = ids.map(id => state.answers[id][2]);
+            assert.ok(ids.length >= 2 && ids.length <= 4, `${ids.length} scenes`);
+            assert.deepEqual(minutes, [...minutes].sort((a, b) => a - b), 'the scenes stand out of order');
+            assert.ok(!(ids.includes('sq_a') && ids.includes('call_a')), 'the same colleague twice, with others left to tell');
+            assert.ok(ids.includes(page.head.ref.i), 'the headline is of a scene the page does not tell');
+            assert.equal(renderDiary(page).paragraphs.length, page.paragraphs.length);
+        }
+        // a day lost ends with the answer it was lost on, however small, and says so
+        state.answers.meet_x = [0, 'good', 950];
+        for (const page of pages(60, 'RAGE')) {
+            assert.equal(told(page).at(-1), 'meet_x');
+            assert.ok(told(page).includes(page.head.ref.i), 'the headline is of a scene the page does not tell');
+            assert.equal(renderDiary(page).paragraphs.at(-1).text, 'Closing.');
+        }
+        // an evening at the gala tells the evening, and one thing of the day at most
+        DB.party = ['a', 'b', 'c'].map(x => ev(`party_${x}`));
+        for (const [i, x] of ['a', 'b', 'c'].entries()) state.answers[`party_${x}`] = [0, 0, 1030 + i];
+        for (const page of pages(60, 'PARTY')) {
+            const ofDay = told(page).filter(id => !id.startsWith('party_')).length;
+            assert.ok(ofDay <= (told(page).length > 2 ? 1 : 0), 'the evening is told as the day before it');
+        }
+        // what was told lately waits until there is nothing else
+        localStorage.setItem(KEYS.diaryRecent, JSON.stringify(['s:srv_big']));
+        state.answers = { srv_big: [0, 0, 900], cof_one: [0, 0, 700], meet_x: [0, 'good', 800], sq_a: [0, 0, 500], boss_x: [0, 'fail', 850] };
+        assert.ok(!told(buildDiary(state, 'WIN')).includes('srv_big'), 'told again although four others are new');
+    } finally { Object.assign(DB, orig); localStorage.removeItem(KEYS.diaryRecent); }
+});
+await ok('A mail\'s answer is written down for the evening, and only for that one', () => {
+    const src = readFileSync(new URL('../src/engine/engine_events.js', import.meta.url), 'utf-8'), at = src.slice(src.indexOf('resolveEmail: function'));
+    assert.match(at.slice(0, at.indexOf('closeEmail: function')), /mailAnswers = \{ \.\.\.this\.state\.mailAnswers, \[/, 'an answered mail leaves no trace for the diary');
+    assert.deepEqual(freshDay(1.0).mailAnswers, {}, 'the next evening would tell yesterday\'s mail');
+});
+await ok('A warning belongs to the evening of its day', async () => {
+    const { factsOf } = await import('../src/engine/engine_diary.js');
+    resetState(); engine.startWeek('normal');
+    state.rageWarningReceived = true;
+    assert.deepEqual([factsOf(state, 'WIN').rageWarned, factsOf(state, 'WIN').chefWarned], [true, false]);
+    engine.advanceWeekNight();
+    state.chefWarningReceived = true;
+    assert.deepEqual([factsOf(state, 'WIN').rageWarned, factsOf(state, 'WIN').chefWarned], [false, true], 'Monday\'s outburst on Tuesday\'s page');
+});
+// --- the book (8.2) ---
+await ok('The evening\'s page goes into the book, once, and is what the evening shows', async () => {
+    resetState();
+    await ensure('diary', 'coffee', 'scraps');
+    const real = { generateDiaryEntry: engine.generateDiaryEntry, showNightScreen: engine.showNightScreen };
+    const nights = [], pages = () => state.archive.diary;
+    try {
+        engine.generateDiaryEntry = core.generateDiaryEntry;
+        engine.showNightScreen = (end) => { nights.push(end); };
+        state.archive.diary = [];
+        engine.startWeek('normal');
+        const evening = () => { state.time = 16 * 60 + 30; state.meetingDone = true; state.pendingEnd = null; engine.checkEndConditions(); engine.finishGame(); return nights.at(-1).diary; };
+        const [one, two] = DB.coffee.filter(ev => ev.opts?.[0]?.d);
+        state.answers = { [one.id]: [state.week.dayIndex, 0, 600] };
+        const shown = evening(), page = pages()[0];
+        assert.equal(pages().length, 1, 'the night keeps no page');
+        assert.deepEqual([page.no, page.run, page.d, page.wk], [1, state.runId, state.week.dayIndex - 1, state.archive.stats.weeksStarted]);
+        assert.equal(shown.page, page, 'tonight shows another page than the book holds');
+        assert.deepEqual(renderDiary(shown), renderDiary(unfold(JSON.parse(JSON.stringify(page)))), 'the save changes the page');
+
+        // Back on the same night from the save: the page he has written stands.
+        engine.foldCorner(1);
+        for (let i = 0; i < 5; i++) assert.equal(evening().page.at, page.at, 'the same evening is written twice');
+        assert.equal(pages().length, 1);
+        // Played on from an earlier save instead: the day went another way.
+        state.answers = { [two.id]: [state.week.dayIndex, 0, 700] };
+        const other = evening().page;
+        assert.ok(other.p.some(line => line[0] === two.id), 'the book tells the day that was taken back');
+        assert.deepEqual([pages().length, other.no, other.ear > 0], [1, 1, true], 'number or corner went with the page');
+
+        // the next day of the week, and a single day after it
+        state.week.dayIndex++;
+        evening();
+        engine.endWeek(); engine.setDifficulty?.call({ ...engine, reset() {}, start() {} }, 1.0);
+        state.week.active = false; state.runId = 77; state.pendingEnd = { isWin: true, diaryKey: 'WIN', outcome: 'survived' };
+        engine.finishGame();
+        assert.deepEqual(pages().map(p => [p.no, p.wk > 0]), [[1, true], [2, true], [3, false]]);
+        assert.equal(calls.end.diary.page, pages()[2], 'the end of a day keeps no page');
+    } finally { Object.assign(engine, real); state.archive.diary = []; }
+    // The gala ends a run too, on a road of its own.
+    const party = readFileSync(new URL('../src/engine/engine_events.js', import.meta.url), 'utf-8');
+    assert.match(party.slice(party.indexOf('finishParty: ')), /generateDiaryEntry\("PARTY", partyValue\);\s*diary = this\.keepPage\?\.\(diary\) \?\? diary;/, 'the evening at the gala keeps no page');
+});
+await ok('The book holds a career, and two machines\' books are one', async () => {
+    const { putPage, mergeBooks, chaptersOf, PAGES, EARS } = await import('../src/engine/diary_book.js');
+    const page = (run, d, more = {}) => ({ run, d, e: 'WIN', wk: run, at: run * 10 + d, ...more });
+    const write = (list) => list.reduce((pages, one) => putPage(pages, one), []);
+    const nos = (pages) => pages.map(p => p.no);
+
+    // more than it holds: the oldest go, dog-ears stay, numbers go on
+    let pages = write(Array.from({ length: 30 }, (_, i) => page(i, 0)));
+    pages = pages.map(p => (p.no === 3 ? { ...p, ear: 5 } : p.no === 4 ? { ...p, ear: -5 } : p));
+    for (let i = 30; i < PAGES + 10; i++) pages = putPage(pages, page(i, 0));
+    assert.equal(pages.length, PAGES + 1);
+    assert.deepEqual(nos(pages).slice(0, 3), [3, 11, 12], 'the folded page fell out, or the smoothed one stayed');
+    assert.equal(pages.at(-1).no, PAGES + 10);
+    let folded = [];
+    for (let i = 0; i < PAGES * 2; i++) folded = putPage(folded, page(i, 0)).map(p => ({ ...p, ear: 1 }));
+    assert.equal(folded.length, PAGES + EARS, 'a book folded all over has no end');
+
+    // merged either way round it is the same book
+    const mine = write([page(1, 0), page(1, 1, { at: 11, z: 'cup' }), page(3, 0)]), theirs = write([page(1, 0, { at: 10 }), page(1, 1, { at: 12, z: 'dog' }), page(2, 0)]);
+    mine[0] = { ...mine[0], ear: 50 }; theirs[0] = { ...theirs[0], ear: -60 };
+    const both = mergeBooks(mine, theirs);
+    assert.deepEqual(both.map(p => [p.no, p.run, p.d]), [[1, 1, 0], [2, 1, 1], [3, 2, 0], [4, 3, 0]]);
+    assert.equal(both[1].z, 'dog', 'the older of two pages won');
+    assert.equal(both[0].ear, -60, 'the corner smoothed out later is folded again');
+    assert.deepEqual(mergeBooks(theirs, mine).map(p => [p.run, p.d, p.z, p.ear]), both.map(p => [p.run, p.d, p.z, p.ear]));
+    assert.deepEqual(mergeBooks(both, both), both);
+    assert.deepEqual(mergeBooks(undefined, 'nonsense'), []);
+    assert.deepEqual(engine.mergeArchives({ diary: mine }, { diary: theirs }).diary, both, 'the archives are united without the diary');
+    assert.deepEqual(engine.mergeArchives({}, {}).diary, []);
+
+    // the contents: the newest week first, single days together
+    const all = write([page(1, 0, { wk: 0 }), page(2, 0), page(2, 1, { e: 'RAGE' }), page(3, 4), page(4, 4, { e: 'PARTY' }), page(5, 2, { wk: 0 }), page(6, 1)]);
+    assert.deepEqual(chaptersOf(all, 6).map(c => [c.wk, c.how, c.pages.map(p => p.no).join()]),
+        [[6, 'running', '7'], [0, 'days', '6,1'], [4, 'gala', '5'], [3, 'whole', '4'], [2, 'until', '2,3']]);
+    assert.equal(chaptersOf(all)[0].how, 'until', 'a week long over is still being played');
+});
+await ok('A page outlives what it was written from', async () => {
+    resetState();
+    await ensure('diary', 'coffee');
+    const orig = DB.diary, [ev] = DB.coffee.filter(one => one.opts?.[0]?.d);
+    try {
+        const fragment = (id, ...lines) => ({ id, when: () => true, lines });
+        DB.diary = { opening: [fragment('o', 'First.')], closing: [fragment('c', 'Last.', 'Very last.')] };
+        const page = { d: 1, e: 'WIN', h: [ev.id, 0], t: {}, p: ['o:0', [ev.id, 0], ['no_such_scene', 0], 'gone:0', 'c:1'] };
+        const texts = () => renderDiary(unfold(page)).paragraphs.map(p => p.text);
+        assert.deepEqual(texts(), ['First.', ev.opts[0].d[1], 'Very last.'], 'a page fails with one line of it');
+        // a later version writes a fragment ahead of it
+        DB.diary = { opening: [fragment('new', 'New.'), fragment('o', 'First.')], closing: [fragment('new2', 'New.'), fragment('c', 'Last.', 'Very last.')] };
+        assert.deepEqual(texts(), ['First.', ev.opts[0].d[1], 'Very last.'], 'an old page tells another sentence');
+        assert.equal(renderDiary(unfold({ ...page, h: ['no_such_scene', 0] })).head, null);
+    } finally { DB.diary = orig; }
+});
+await ok('Every paper there is can be glued in, and what cannot stays handwriting', async () => {
+    await ensure('diary', 'scraps', 'server', 'calls', 'lunch', 'coffee', 'phone');
+    const { sheetOf, renderSheet } = await import('../src/engine/diary_page.js');
+    const { LOGS } = await import('../src/engine/diary_sheets.js');
+    const { DOODLES } = await import('../src/components/diary/doodles.js');
+    const { DOODLE_NAMES, DOODLE_MOTIFS, DOODLE_OF } = await import('../src/engine/diary_page.js');
+    const { MOTIFS } = await import('../src/engine/motifs.js');
+    for (const [kind, pool] of [['letter', DB.scraps.letters], ['tel', DB.scraps.phone]]) for (const [id, it] of Object.entries(pool)) for (const key of it.on) {
+        assert.equal(sheetOf(id, key), kind, `${id}: another paper covers it`);
+        const sheet = renderSheet({ kind, id, key, minute: 615 }, 'Text.');
+        assert.ok(Object.values(sheet).every(Boolean), `${id}: ${JSON.stringify(sheet)}`);
+    }
+    for (const [id, keys] of Object.entries(LOGS)) for (const key of Object.keys(keys)) {
+        const lines = renderSheet({ kind: 'log', id, key, minute: 600 }, renderRecipe({ ref: { i: id, path: key === 'fail' ? ['fail', 'd', 1] : ['opts', Number(key), 'd', 1] } })).lines;
+        // the time server's does so on purpose: its entry is about that
+        assert.equal(lines.every((line, i) => !i || line.time >= lines[i - 1].time), id !== 'srv_ntp_1', `${id}: the printout runs backwards`);
+    }
+    // the prose changed since: the entry is written, not printed
+    const [id] = Object.keys(LOGS), [key] = Object.keys(LOGS[id]);
+    assert.equal(renderSheet({ kind: 'log', id, key, minute: 600 }, 'One. Two. Three. Four. Five. Six. Seven. Eight. Nine.'), null);
+    for (const [end, slips] of Object.entries(DB.scraps.slips)) for (const { id } of slips) assert.ok(renderSheet({ kind: end, id }).rows.length, `${end}/${id}`);
+    assert.equal(renderSheet({ kind: 'PARTY', id: 'gone' }), null);
+    // and a paper lies on its own entry, wherever the frame has moved it
+    const entry = unfold({ d: 0, e: 'WIN', p: ['opening_x:0', ['a', 0], ['b', 0]], k: ['napkin', 2, 700] });
+    assert.deepEqual(entry.paragraphs.map(p => p.sheet?.id), [undefined, 'b']);
+
+    // the drawings: one for every name, and every subject is one a scene has
+    assert.deepEqual(DOODLE_NAMES.filter(name => !DOODLES[name]), [], 'a drawing nobody has drawn');
+    assert.deepEqual(Object.keys(DOODLES).filter(name => !DOODLE_NAMES.includes(name)), ['cat'], 'a drawing on no page');
+    const subjects = new Set(Object.values(MOTIFS));
+    assert.deepEqual(DOODLE_MOTIFS.filter(motif => !subjects.has(motif)), [], 'a subject no scene has');
+    assert.ok(Object.keys(MOTIFS).filter(DOODLE_OF).length > Object.keys(MOTIFS).length / 2, 'most scenes leave no drawing');
+});
+await ok('A page carries one larger paper at most, and some evenings none', async () => {
+    await ensure('diary', 'scraps', 'coffee');
+    const { sheetOf } = await import('../src/engine/diary_page.js');
+    resetState(); engine.startWeek('normal');
+    const papers = ['letters', 'phone'].flatMap(p => Object.entries(DB.scraps[p]).slice(0, 4).map(([id, it]) => [id, it.on[0]]));
+    const others = DB.coffee.filter(ev => ev.opts?.[0]?.d && !DB.scraps.letters[ev.id]).slice(0, 5).map(ev => [ev.id, 0]);
+    const seen = { sheet: 0, bare: 0, note: 0, drawing: 0, ring: 0 };
+    state.coffeeConsumed = 5;
+    for (let i = 0; i < 300; i++) {
+        localStorage.removeItem(KEYS.diaryRecent);
+        const picks = [papers[i % papers.length], papers[(i * 3 + 1) % papers.length], ...others];
+        state.answers = Object.fromEntries(picks.map(([id, key], n) => [id, [state.week.dayIndex, key, 500 + n * 60]]));
+        const entry = buildDiary(state, 'WIN'), { page } = entry;
+        const glued = entry.paragraphs.filter(p => p.sheet);
+        assert.ok(glued.length <= 1);
+        if (page.k) {
+            assert.ok(glued.length, `${page.k} lies on no paragraph`);
+            assert.equal(sheetOf(...page.p[page.k[1]]), page.k[0], 'the paper lies on another scene\'s entry');
+        }
+        if (page.x) assert.ok(page.x.every(([id]) => !page.p.some(line => line[0] === id)), 'the note repeats what the page tells');
+        assert.ok(!(page.x && page.k?.[0] === 'letter'), 'a letter and the note on one page');
+        seen[page.k ? 'sheet' : 'bare']++; if (page.x) seen.note++; if (page.z) seen.drawing++; if (page.r) seen.ring++;
+    }
+    assert.ok(seen.bare > 45, `papers everywhere: ${JSON.stringify(seen)}`);
+    assert.ok(Object.values(seen).every(n => n > 15), JSON.stringify(seen));
+    // small enough to be kept for years
+    const size = JSON.stringify({ ...buildDiary(state, 'WIN').page, at: Date.now(), no: 100, run: Date.now(), wk: 20 }).length;
+    assert.ok(size < 600, `${size} characters a page`);
+});
+await ok('The book opens where it is asked to, and leaves with the day', async () => {
+    resetState();
+    const ways = { openDiary: engine.openDiary, playAudio() {}, showOverlay: engine.showOverlay, state };
+    state.archive.diary = [];
+    await book.openDiary.call(ways);
+    assert.equal(state.diaryOpen, false, 'an empty book opens');
+    state.archive.diary = [{ no: 4, at: 1, d: 0, e: 'WIN', p: [] }, { no: 7, at: 2, d: 1, e: 'WIN', p: [] }];
+    for (const [at, no] of [[undefined, 7], ['contents', 0], [4, 4]]) {
+        await book.openDiary.call(ways, at);
+        assert.deepEqual([state.diaryOpen, state.diaryAt, openOverlays.has('diary-modal')], [true, no, true]);
+        assert.ok(engine.windowOverTerminal(), 'a mail drops onto the book');
+        engine.closeDayWindows();
+        assert.deepEqual([state.diaryOpen, openOverlays.has('diary-modal')], [false, false], 'the book stays open over the next morning');
+    }
+    state.archive.diary = [];
+});
 await ok('The same page, told in both languages', async () => {
-    // The proof the whole rebuild exists for: recorded ONCE, told twice. All 217
+    // The proof the whole rebuild exists for: recorded ONCE, told twice. All
     // lines of the stock differ between the trees (measured), so a paragraph that
     // came out the same would be one that did not follow the switch.
     resetState();
@@ -10896,8 +11176,9 @@ console.log('The pixel stage:');
         // the notebook and the noticeboard are paper and cork, and the
         // colleagues hang on a board with a drawing for each look (TeamView),
         // as the archive's rack and sheets have (ArchiveView) and the backpack
-        // with the sheet beside it (InventoryView)
-        assert.deepEqual(bare.sort(), ['archive-modal', 'board-modal', 'email-modal', 'inventory-modal', 'item-confirm-modal', 'knowledge-modal', 'modal-overlay', 'team-modal']);
+        // with the sheet beside it (InventoryView); the diary is a book (DiaryBook)
+        assert.deepEqual(bare.sort(), ['archive-modal', 'board-modal', 'diary-modal', 'email-modal', 'inventory-modal', 'item-confirm-modal', 'knowledge-modal', 'modal-overlay', 'team-modal']);
+        assert.match(srcOf('src/components/diary/DiaryBook.svelte'), /game\.stageLive \? 'diary-px' : 'diary-classic'/);
         assert.match(srcOf('src/components/TeamView.svelte'), /game\.stageLive \? 'team-px' : 'team-classic'/);
         assert.match(srcOf('src/components/ArchiveView.svelte'), /game\.stageLive \? 'archive-px' : 'archive-classic'/);
         assert.match(srcOf('src/components/InventoryView.svelte'), /game\.stageLive \? 'bag-px' : 'bag-classic'/);
