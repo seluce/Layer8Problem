@@ -4,7 +4,7 @@ import { findEventById } from './recipe.js';
 import { EXCUSES, TAKES, RETURNS, ECHO_AFTER, listenerOf, takenBy, layOut, owedScene } from './excuses.js';
 
 /**
- * The excuse, from the card to its aftermath (8.5).
+ * The excuse, from the card to its aftermath (8.2).
  *
  * The rules are engine/excuses.js, shared with the simulators. The sentence he
  * says is data_excuses.js, forty recorded lines that stay as they are; what

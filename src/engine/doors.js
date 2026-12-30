@@ -19,7 +19,7 @@ export const DOORS = {
  *
  * Drawn like any other scene, half of all careers had the noticeboard by day
  * 14 and the intranet by day 25, one in ten not before day 26 and 57 - too
- * late for windows that tell every day anew (8.5). At this share it is day 2
+ * late for windows that tell every day anew (8.2). At this share it is day 2
  * and day 4 for a curious player (npm run sim:coverage); whoever passes the
  * answer by meets the scene again in the next run.
  */

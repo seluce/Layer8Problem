@@ -639,7 +639,7 @@ whether an app function or a physical one makes no difference:
 `System:` in front; the brackets already say everything, and in the narrow chat
 window every character counts.
 
-**What comes in stands in `msgs`, one message at a time (8.5).** A node of a chat
+**What comes in stands in `msgs`, one message at a time (8.2).** A node of a chat
 has no `text`; it lists its messages, and the phone shows them one after the
 other, each with the time it takes to type. A message is a small object, and one
 key says what it is:

@@ -4,7 +4,7 @@ import { nowOf } from './portal.js';
 import { LIST_GIVES, OWN_GIVES, SLIPS, SLIP_GIVES, dueKeys, listOf, ownOf, toreToday } from './board.js';
 
 /**
- * The noticeboard (8.5): opening it, and what Müller can do there - pin up a
+ * The noticeboard (8.2): opening it, and what Müller can do there - pin up a
  * note of his own, fill the empty line of a list, tear off a slip. Each once a
  * day, each with a small effect (board.js), and each is answered later on.
  *

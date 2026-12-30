@@ -1,5 +1,5 @@
 /**
- * The rules of the excuses (8.5): which sort each of the forty is, who believes
+ * The rules of the excuses (8.2): which sort each of the forty is, who believes
  * what, and what it costs when somebody does not.
  *
  * Imported by the game (engine_excuses.js), by both simulators and by lint-data,

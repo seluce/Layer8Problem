@@ -651,7 +651,7 @@ await ok('the rage valve and the written warning read their line', () => {
     }
 });
 
-// --- 8c. The excuse is read when he says it (7.1, the choice 8.5) -----------
+// --- 8c. The excuse is read when he says it (7.1, the choice 8.2) -----------
 //
 // Forty lines a language. Collected from the list as it stands, spoken from
 // the recipe the result card shows: the same string, or the file is bought and

@@ -141,26 +141,26 @@ What it finds — throughout, things that fail **quietly** at runtime:
 - **the favours** (8.1, section 12f): nothing in `data_favours.js` stands in
   braces, because the narrator reads it, except the item in Egon's own favour,
   which goes to the log; and every favour, account and peace has two versions
-- **what comes of an excuse** (8.5, section 12h): as many sentences as rows in
+- **what comes of an excuse** (8.2, section 12h): as many sentences as rows in
   `engine/excuses.js`, a text of every kind for every id, both lines of every
   colleague for every sort, and `{name}` only where a scene comes back
-- **what the house writes about the day** (8.5, section 12i): every article of
+- **what the house writes about the day** (8.2, section 12i): every article of
   `engine/portal.js` is written and every written one is named there; its scenes
   and answers exist, and whichever way he decided, somebody comments on it; every
   comment is by somebody of the house; three stories with five parts, three
   answers to each survey, no word of the search twice, no placeholder that nobody
   fills
-- **what hangs on the noticeboard** (8.5, section 12j): every note is on exactly one
+- **what hangs on the noticeboard** (8.2, section 12j): every note is on exactly one
   list of `engine/board.js` and every id there is written; the scenes and answers
   behind a note exist, and it warns where the portal tells the same one; every kind
   has its layout, every picture its file, and a list, a slip, a quarrel and a note
   of his own have the parts they need
-- **scenes that are a quiz** (8.5, section 12k): in the kitchen, the server room,
+- **scenes that are a quiz** (8.2, section 12k): in the kitchen, the server room,
   the calls, the errands, the lunch hour and the colleagues no answer open to
   everybody is best on every bar (minutes, laziness, aggro, radar). An answer that
   asks for an item is left out; a scene whose text allows no other numbers stands
   in `READ`, and comes off it again once it needs it no more
-- **what a chat is made of** (8.5, section 12l): every message is one kind and no
+- **what a chat is made of** (8.2, section 12l): every message is one kind and no
   two (`engine/chat.js`), a photo has its words and a drawing or a portrait that
   exists, a vote has a question and two choices at least with a number each, `who`
   stands where more than one writes and nowhere else, and nobody speaks in
@@ -330,12 +330,12 @@ Experiment switches (defaults = the current state):
 --nocarry         every day begins without what the last one left open
 ```
 
-**Excuses** follow `src/engine/excuses.js` itself (8.5), and what the engine does
+**Excuses** follow `src/engine/excuses.js` itself (8.2), and what the engine does
 around it is copied in `tools/excuse-bot.mjs`, which both simulators share: three
 cards of three sorts, the minutes, how it is taken, and the scene that comes back.
 Who thinks takes the card that harms least, the others any.
 
-**The company portal** follows `src/engine/portal.js` itself (8.5); its player is
+**The company portal** follows `src/engine/portal.js` itself (8.2); its player is
 `tools/portal-bot.mjs`, shared by both simulators: who thinks votes for what the
 fuller bar needs, books a room when the radar is high and writes himself a ticket
 when it is higher still, the others vote for anything every other day.

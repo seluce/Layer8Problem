@@ -658,7 +658,7 @@ export const events = {
     impactOf: function({ a, b }) {
         const diff = this.statMult(), lazy = 1 + this.state.fl / 200, { isPartyMode, favours, portal, time } = this.state;
         // and what a colleague is doing for him or to him just now (8.1), or
-        // the room he has booked himself (8.5)
+        // the room he has booked himself (8.2)
         const costs = pressed(isPartyMode ? null : favours, time, {
             a: a > 0 ? Math.ceil(a * diff) : a || 0,
             b: b > 0 ? Math.ceil(b * diff * lazy) : b || 0,
@@ -2518,7 +2518,7 @@ export const events = {
         }
         // -----------------------------------
         
-            // The outcome stays until the player goes on (8.5), as an answered
+            // The outcome stays until the player goes on (8.2), as an answered
             // mail does since 7.1. It shut itself after four and a half
             // seconds, whatever its length, and nobody had read it.
             // What the others say to it comes first (`msgs`).

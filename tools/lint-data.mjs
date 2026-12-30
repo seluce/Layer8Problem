@@ -1947,7 +1947,7 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
   for (const id of PEOPLE) for (const kind of ['use', 'bill', 'peace']) if (!Array.isArray(DB.favours[id]?.[kind]) || DB.favours[id][kind].length < 2) err(`[favours] ${id}.${kind} has one way to be told`);
 }
 
-/* ---------- 12h. What comes of an excuse (8.5) ---------- */
+/* ---------- 12h. What comes of an excuse (8.2) ---------- */
 // The forty sentences are found by their place in data_excuses.js, what comes
 // of them by the id at the same place in engine/excuses.js. A sentence more on
 // one side, and every card after it is about something else, at 0 errors.
@@ -1977,7 +1977,7 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
   info(`excuses: ${ids.size}, taken by ${Object.keys(BELIEFS).length} people`);
 }
 
-/* ---------- 12i. What the house writes about the day (8.5) ---------- */
+/* ---------- 12i. What the house writes about the day (8.2) ---------- */
 // An article hangs on a scene by its id, and what a colleague says beneath it
 // on the very answer. Rename the scene, or put an answer in ahead of another,
 // and the article never comes or tells about the wrong one - at 0 errors.
@@ -2048,7 +2048,7 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
   info(`portal: ${Object.keys(NEWS).length} articles, ${told} remarks on a single answer, ${DB.intranet.feed.length} posts, ${P.search.length} words of the search`);
 }
 
-/* ---------- 12j. What hangs on the noticeboard (8.5) ---------- */
+/* ---------- 12j. What hangs on the noticeboard (8.2) ---------- */
 // The rules know the notes by id and by the place of an answer (engine/board.js).
 // A note on none of its lists never hangs, and one hung on the wrong answer
 // tells what nobody did - both at 0 errors.
@@ -2086,11 +2086,11 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
   info(`noticeboard: ${notes.size} notes, ${Object.keys(HUNG).length} of them on ${new Set(Object.values(HUNG).flat()).size} answers`);
 }
 
-/* ---------- 12k) Scenes that are a quiz (8.5) ---------- */
+/* ---------- 12k) Scenes that are a quiz (8.2) ---------- */
 // One answer open to everybody that is no worse than every other one on all
 // four bars, and better on at least one against each: whoever has met such a
 // scene once never thinks about it again. 94 scenes of the stock were like
-// that until 8.5, and nothing but playing them twice showed it. An answer that
+// that until 8.2, and nothing but playing them twice showed it. An answer that
 // asks for an item is left out on both sides, because it is not everybody's.
 // A find or standing with a colleague does not count as a way out: a scene
 // needs a price on its bars. Mails and the gala are weighed the same way (30
@@ -2113,7 +2113,7 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
   info(`scenes weighed for an answer that is best on every bar: ${looked}, ${READ.size} read and left`);
 }
 
-/* ---------- 12l) What a chat is made of (8.5) ---------- */
+/* ---------- 12l) What a chat is made of (8.2) ---------- */
 // The phone shows a chat message by message (engine/chat.js). It takes what it
 // is given: a message of no kind is an empty bubble, one with two kinds shows
 // the first, a photo without its drawing is a grey box, and "Markus: 'Hallo'"
@@ -2157,7 +2157,7 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
 {
   // the openings; their follow-ups are found by the flags the answers set
   const STORIES = ['cof_satz_1', 'cof_schatten_1', 'srv_kapsel_1', 'srv_chor_1', 'sq_ideen_1', 'sq_gruppe_1', 'call_mutter_1', 'call_fehler_1', 'lunch_tipp_1', 'lunch_angebot_1',
-    // on the phone from the first message to the last (8.5)
+    // on the phone from the first message to the last (8.2)
     'sq_adria_1', 'sq_vertretung_1', 'sq_jubel_1', 'sq_egal_1', 'sq_fotos_1'];
   // a follow-up with two answers, because its question has two sides
   const TWO_SIDED = new Set([]);

@@ -175,7 +175,7 @@ check('what Müller feels in the table belongs to an answer that exists, and can
   assert.ok(Object.keys(FEELS).length > 100);
 });
 // The numbers alone would have him shout with a heart over his head: an
-// outburst takes aggro off him and costs radar (8.5). Read off the German text.
+// outburst takes aggro off him and costs radar (8.2). Read off the German text.
 check('nobody shouts with a glad face', () => {
   const LOUD = /wütend|wutentbrannt|brüll|anschrei|rabiat|Standpauke|RAUS HIER|Vor Wut/i, DOES = /\bDu (brüllst|tobst|schreist|wirst laut)\b/;
   const GLAD = ['heart', 'note', 'zzz', 'idea', 'money'], bad = [];

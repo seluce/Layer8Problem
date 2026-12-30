@@ -6103,7 +6103,7 @@ await ok('A chronicle line gets its figures filled in', () => {
     assert.ok(entries[0].text.includes('4'), 'the figure was not filled in');
     assert.ok(!entries[0].text.includes('{rage}'), 'the placeholder is still there');
 });
-// The noticeboard (8.5): what hangs there follows from the run, the day and the
+// The noticeboard (8.2): what hangs there follows from the run, the day and the
 // answers, and nothing he does at it moves a note.
 {
     const { HUNG, OWN, OWN_GIVES, LISTS, LIST_GIVES, SLIPS, SLIP_GIVES, SAGAS, EMPTY, PINNED_AFTER,
@@ -12112,7 +12112,7 @@ console.log('The room sound while looking around:');
     });
 }
 
-// --- The box of excuses (8.5): engine/excuses.js, engine_excuses.js -----------
+// --- The box of excuses (8.2): engine/excuses.js, engine_excuses.js -----------
 {
     const { EXCUSES, KINDS, BELIEFS, TAKES, RETURNS, ECHO_AFTER, takenBy, listenerOf } = await import('../src/engine/excuses.js');
     const { PEOPLE } = await import('../src/engine/favours.js');
@@ -13334,7 +13334,7 @@ console.log('The review before 8.1:');
     });
     resetState();
 }
-// ------------------------------------------------- the company portal (8.5)
+// ------------------------------------------------- the company portal (8.2)
 {
     console.log('Company portal:');
     const { newsOf, commentsBy, portalNews, feedOf, surveyOf, breakingOf, freshPortal, mergePortal, portalOvernight, softly, rivalOf,

@@ -217,7 +217,7 @@ const RUNTIME_PATTERNS = [
         candidates: () => Object.values(MOTIFS).filter(m => /^@|^party\//.test(m)).map(m => m.replace('@', 'chars/')),
         buildPath: (v) => `assets/img/${v}.webp`,
     },
-    // The company portal (8.5): the picture of an article, of a page, and
+    // The company portal (8.2): the picture of an article, of a page, and
     // whatever stands in for a face in the directory.
     {
         where: 'src/engine/portal.js',

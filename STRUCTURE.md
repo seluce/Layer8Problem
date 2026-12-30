@@ -58,7 +58,7 @@ src/
                         standing.js how a colleague stands with the player,
                         archive_news.js what in the archive is new,
                         excuses.js the rules of the excuses,
-                        engine_excuses.js the box and its aftermath (8.5),
+                        engine_excuses.js the box and its aftermath (8.2),
                         notes.js when the two yellow notes for a newcomer
                         hang, engine_notes.js their way (FirstNote.svelte),
                         doors.js the two windows a scene has to find
@@ -443,7 +443,7 @@ Up to 4.1 app functions additionally carried a `System:` in front of the text.
 That has gone — the brackets say the same thing, and eight characters are a lot
 in a narrow chat window.
 
-**A chat comes in message by message (8.5).** `src/engine/chat.js` says what a
+**A chat comes in message by message (8.2).** `src/engine/chat.js` says what a
 message can be (written, a photo, a vote, a voice message, a file, the app, the
 narrator, Miller himself), how long it is on its way and what is sent when an
 answer is taken: what stands in square brackets is done and not written. No
@@ -469,7 +469,7 @@ is deliberate: whoever is not in the address book has no photo either.
 the terminal as in the chat. In the stock, however, only the weekly meeting uses
 it: 48 nodes across eight meetings carry their own `char`, the 58 nodes of the
 calls and the nodes of the errands not one, and `char: null` appears nowhere. In a chat
-`who` on the message has taken its place (8.5).
+`who` on the message has taken its place (8.2).
 
 ## State and display
 
@@ -679,7 +679,7 @@ beside Müller's while he watches, Egon's stickers are on everything while he
 counts. The week's film names both in the credits and in the cast, the end
 screen in `EndFriends.svelte`.
 
-## The excuses (8.5)
+## The excuses (8.2)
 
 Whoever does not want to answer a scene opens a box with three cards
 (`ExcuseView.svelte`), three of three different sorts. The forty sentences are
@@ -710,7 +710,7 @@ and run him off, and after `FLIGHT` seconds the excuse's own scene opens
 (`stage/src/staging/acts-excuses.js`, one of each of the forty, under
 `excuse_<id>`).
 
-## The company portal (8.5)
+## The company portal (8.2)
 
 The browser on Müller's desk (`components/intranet/`, dressed by `portal.css` in
 two sets of values, one for each look). Up to 8.2 it was seven dark pages that
@@ -736,7 +736,7 @@ night keeps the votes and empties what is once a day. The personnel file, still
 behind its password, lists what he searched for, how he voted and what he pinned
 up without approval.
 
-## The noticeboard (8.5)
+## The noticeboard (8.2)
 
 Where the portal has the company's version, the board has everybody else's.
 `src/engine/board.js` is the rules without a word of text: which answer leads to

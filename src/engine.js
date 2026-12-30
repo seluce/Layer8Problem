@@ -420,7 +420,7 @@ document.addEventListener('keydown', (event) => {
         }
 
         // C2: the chat - what is still on its way, and going on after its
-        //     outcome (8.5). The replies stay with the number keys.
+        //     outcome (8.2). The replies stay with the number keys.
         const chat = document.querySelector('#app-actions button[data-continue], #app-actions button[data-hurry]');
         if (chat && chat.offsetParent !== null && !engine.windowOverTerminal()) { press(chat); return; }
 

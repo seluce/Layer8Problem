@@ -10,7 +10,7 @@
   wrong inbox.
 
   Müller's file reads the archive: reprimands, days left without notice,
-  survived workdays - and since 8.5 what he looked up on the portal and how he
+  survived workdays - and since 8.2 what he looked up on the portal and how he
   voted in its anonymous surveys.
 
   CAUTION: `state` would shadow the $state rune below, so nothing here imports it.

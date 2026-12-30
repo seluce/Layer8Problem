@@ -330,7 +330,7 @@ export const STAGE_SIDEQUESTS = {
   sq_ideen_2c: { at: 'elevWait', cast: ['wichtig', 'kevin'] },
   sq_gruppe_1: { at: 'muellerSeat', cast: [], medium: 'chat' },
   sq_gruppe_2b: { at: 'boardFront' },
-  // the five stories told on the phone (8.5): whoever writes is in the corner of the picture (acts-chats.js)
+  // the five stories told on the phone (8.2): whoever writes is in the corner of the picture (acts-chats.js)
   sq_adria_1: { at: 'muellerSeat', cast: [], far: { wichtig: [null, 'chat'] }, medium: 'chat' },
   sq_adria_2a: { at: 'muellerSeat', cast: [], far: { wichtig: [null, 'chat'] }, medium: 'chat' },
   sq_adria_2b: { at: 'muellerSeat', cast: [], far: { wichtig: [null, 'chat'] }, medium: 'chat' },

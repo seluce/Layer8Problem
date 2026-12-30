@@ -1,5 +1,5 @@
 /**
- * Where the house stands in what it has to tell (8.5).
+ * Where the house stands in what it has to tell (8.2).
  *
  * The posts, the headlines, the survey and the notes without a reason all come
  * out of one order each. Until now every run shuffled its own, and a day after

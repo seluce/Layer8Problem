@@ -1,5 +1,5 @@
 /**
- * The noticeboard (8.5): its rules, without a word of its texts.
+ * The noticeboard (8.2): its rules, without a word of its texts.
  *
  * The company portal writes about the day in the company's version; the board
  * is where everybody else does. Whoever was there pins something up an hour

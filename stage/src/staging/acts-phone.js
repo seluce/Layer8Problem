@@ -8,7 +8,7 @@ import { EGON_CABLE } from '../art/third-left.js';
 
 // The fifty short chats of the sidequests, played: Müller at his desk with the
 // phone, whoever writes in the corner of the picture, and what an answer sets
-// off wherever it happens. Each from its German text as it stands since 8.5
+// off wherever it happens. Each from its German text as it stands since 8.2
 // (src/staging/acts.js says how a line is read, words.js the short hand). The
 // stories told on the phone from beginning to end are in acts-chats.js.
 

@@ -1,5 +1,5 @@
 /**
- * The excuse as both simulators play it (8.5). The rules are the game's own
+ * The excuse as both simulators play it (8.2). The rules are the game's own
  * (src/engine/excuses.js); what stands here is how a player uses them, and the
  * hand copy of engine_excuses.takeExcuse().
  *

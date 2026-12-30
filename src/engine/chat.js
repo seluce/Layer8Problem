@@ -1,5 +1,5 @@
 /**
- * What a chat on the phone is made of (8.5).
+ * What a chat on the phone is made of (8.2).
  *
  * Up to 8.1 a node of a chat was one `text`, and one bubble on the phone:
  * "Markus: '...'" and "Steve_Hustle: '...'" stood in it one after the other,

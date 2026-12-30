@@ -119,7 +119,7 @@ export const SPOKEN_KEYS = [
  * every piece for one flourish.
  *
  * The excuses (7.1), forty a language. The player takes one of three cards
- * (8.5, engine_excuses.takeExcuse) and it is read as he says it. What comes of
+ * (8.2, engine_excuses.takeExcuse) and it is read as he says it. What comes of
  * it (data_alibis.js) stands on the screen alone.
  */
 export const SPOKEN_LISTS = [

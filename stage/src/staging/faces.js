@@ -2,7 +2,7 @@
 //
 // His face comes out of the answer's numbers (sim/reactions.js): aggro going
 // down is a heart, laziness going up a yawn. Since the numbers were weighed
-// anew (8.5) an outburst may well cost radar and take aggro off him, and he
+// anew (8.2) an outburst may well cost radar and take aggro off him, and he
 // would shout at Kevin with a heart over his head; a swindle that pays has him
 // yawn. So the face is named here, from the answer's TEXT: the event's id, the
 // answer's place in `opts` (or the name of a conversation's result), and the

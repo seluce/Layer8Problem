@@ -2,7 +2,7 @@
   The GlobalCorp portal: the browser on Müller's monitor and the page in it.
 
   Until v4.0.0 this was seven standalone HTML files in an iframe, until 8.1
-  seven dark components that said much the same on every visit. Since 8.5 it is
+  seven dark components that said much the same on every visit. Since 8.2 it is
   a company portal of the older kind, light, with pictures of its own, and it
   writes about the day: what Müller did stands there half an hour later in the
   company's version, and the colleagues comment on it (engine/portal.js).

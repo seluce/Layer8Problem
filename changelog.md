@@ -1,6 +1,6 @@
-[Unreleased]
+[8.2.0] - Unreleased
 
-Every day is told by more people now: the diary, the intranet, the noticeboard and the phone all know what you did.
+A note from the developer: 8.2 has grown bigger than planned. Ever since you can see the whole house, I keep noticing things that are missing: snow on the car park, wet shoes in the corridor, somebody to mop up after them. Little of it is brand new. Most of it was there before and simply joins in now: the diary, the excuses, the intranet, the noticeboard and the phone all know what happened on your day.
 
 New stories:
 * Ten new stories in the house and five on the phone. Every answer is told on in a scene of its own, and none of them is the right one.

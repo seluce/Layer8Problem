@@ -1,5 +1,5 @@
 /**
- * The company portal (8.5): its rules, without a word of its texts.
+ * The company portal (8.2): its rules, without a word of its texts.
  *
  * The house writes about what Müller did. Every article hangs on one scene of
  * the game, and `state.answers` says whether that scene was played, which way

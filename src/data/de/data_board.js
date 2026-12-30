@@ -1,5 +1,5 @@
 /**
- * The community board (8.5): its papers.
+ * The community board (8.2): its papers.
  *
  * Which note hangs when is decided in engine/board.js by id: `HUNG` ties the
  * reactions to a scene and its answer, `OWN` names Müller's own notes, `LISTS`

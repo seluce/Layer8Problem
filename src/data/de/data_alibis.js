@@ -1,5 +1,5 @@
 /**
- * What comes of an excuse (8.5). The sentence he says is data_excuses.js, which
+ * What comes of an excuse (8.2). The sentence he says is data_excuses.js, which
  * is recorded and never changed; everything in here is only read on the screen.
  *
  *   tales    by the id of the excuse (engine/excuses.js):

@@ -1,5 +1,5 @@
 /**
- * The company portal (8.5): what the house writes about Müller's day, and
+ * The company portal (8.2): what the house writes about Müller's day, and
  * everything on the pages one can do something with.
  *
  * The intranet is the OFFICIAL voice, as data_intranet.js says: an article is

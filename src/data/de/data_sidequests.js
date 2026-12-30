@@ -10132,7 +10132,7 @@ export const sidequests = [
         ]
     },
     // end of story "fehler"
-    // story of 8.5 "adria" (chats, no best answer, lint-data 12g)
+    // story of 8.2 "adria" (chats, no best answer, lint-data 12g)
     {
         id: "sq_adria_1",
         kind: "phone",
@@ -10318,7 +10318,7 @@ export const sidequests = [
         }
     },
     // end of story "adria"
-    // story of 8.5 "vertretung" (chats, no best answer, lint-data 12g)
+    // story of 8.2 "vertretung" (chats, no best answer, lint-data 12g)
     {
         id: "sq_vertretung_1",
         kind: "phone",
@@ -10513,7 +10513,7 @@ export const sidequests = [
         }
     },
     // end of story "vertretung"
-    // story of 8.5 "jubel" (chats, no best answer, lint-data 12g)
+    // story of 8.2 "jubel" (chats, no best answer, lint-data 12g)
     {
         id: "sq_jubel_1",
         char: "Chantal",
@@ -10712,7 +10712,7 @@ export const sidequests = [
         }
     },
     // end of story "jubel"
-    // story of 8.5 "egal" (chats, no best answer, lint-data 12g)
+    // story of 8.2 "egal" (chats, no best answer, lint-data 12g)
     {
         id: "sq_egal_1",
         char: "Chantal",
@@ -10910,7 +10910,7 @@ export const sidequests = [
         }
     },
     // end of story "egal"
-    // story of 8.5 "fotos" (chats, no best answer, lint-data 12g)
+    // story of 8.2 "fotos" (chats, no best answer, lint-data 12g)
     {
         id: "sq_fotos_1",
         char: "Egon",

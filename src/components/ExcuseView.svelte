@@ -1,5 +1,5 @@
 <!--
-  Müller's box of excuses (8.5): three index cards, and he pulls one.
+  Müller's box of excuses (8.2): three index cards, and he pulls one.
 
   What is on them is worked out by engine_excuses.js; taking one ends the
   scene. The cards are buttons with `data-excuse`, which the number keys look

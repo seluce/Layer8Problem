@@ -3,7 +3,7 @@ import { pic, ZOOM } from './errand-things.js';
 import { worded } from './words.js';
 
 // The five stories that are told on the phone from the first message to the
-// last (8.5), played: Müller at his desk with it, whoever writes in the corner
+// last (8.2), played: Müller at his desk with it, whoever writes in the corner
 // of the picture, and what an answer sets off wherever it happens. Each from
 // its German text (src/staging/acts.js says how a line is read, words.js the
 // short hand).

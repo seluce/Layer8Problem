@@ -1,5 +1,5 @@
 /**
- * The company portal and the noticeboard as both simulators play them (8.5).
+ * The company portal and the noticeboard as both simulators play them (8.2).
  * The rules are the game's own (src/engine/portal.js, board.js); what stands
  * here is the player.
  *

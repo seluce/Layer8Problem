@@ -9,7 +9,7 @@ import {
 } from './portal.js';
 
 /**
- * The company portal (8.5): opening it, and what Müller can do there.
+ * The company portal (8.2): opening it, and what Müller can do there.
  *
  * The rules stand in portal.js, the words in data_portal.js and
  * data_intranet.js, and intranet_pages.js puts the pages together while they

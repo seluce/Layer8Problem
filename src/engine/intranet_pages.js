@@ -121,7 +121,7 @@ export function intranetPages() {
     };
 }
 
-/* ---------- the portal's own pages (8.5) ---------- */
+/* ---------- the portal's own pages (8.2) ---------- */
 
 const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.replace(`{${k}}`, v), String(text ?? ''));
 

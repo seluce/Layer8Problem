@@ -88,7 +88,7 @@ export function freshDay(mult = 1.0) {
         // through the whole pool without ever spending an excuse.
         excuseOffer: null,
         excuseFor: null,
-        // What he has told so far in this run (8.5): { x: the excuse, w: who
+        // What he has told so far in this run (8.2): { x: the excuse, w: who
         // heard it, how they took it, v: which line, s: the scene, at: the
         // minute, d: the day }. And the scenes he ran from, by id. A week
         // carries both through its nights. See engine_excuses.js.
@@ -130,12 +130,12 @@ export function freshDay(mult = 1.0) {
         // going on today (8.1): engine/favours.js, engine_favours.js.
         favours: freshFavours(),
         // What he did on the company's portal, and which of its articles he has
-        // had before him (8.5): engine/portal.js, engine_portal.js.
+        // had before him (8.2): engine/portal.js, engine_portal.js.
         portal: freshPortal(),
         // What he pinned up, signed and tore off at the noticeboard, and which
-        // of its notes he has had before him (8.5): engine/board.js.
+        // of its notes he has had before him (8.2): engine/board.js.
         board: freshBoard(),
-        // Where in all the house has to tell this run begins (8.5): engine/turn.js.
+        // Where in all the house has to tell this run begins (8.2): engine/turn.js.
         turn: freshTurn(),
         // Was the last errand a chat? Then the next one is not (chat.js, notTwoChats).
         chatLast: false,
