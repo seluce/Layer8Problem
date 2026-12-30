@@ -109,13 +109,28 @@ export const portal = {
         "The escalator has been repaired. Please come forward if you have seen one.",
         "New ballpoint pens have arrived. Please fill in the requisition slip, in ballpoint pen.",
         "The lift is stopping by request today. Whose request is not known.",
-        "Works Council available. False alarm, it was the answering machine."
+        "Works Council available. False alarm, it was the answering machine.",
+        "The manual for the new telephone has arrived. The telephone will follow.",
+        "Visitors' parking closed. Reason: visitors.",
+        "The light is on in Conference Room B. Whoever it was may keep it.",
+        "The shredder on the first floor is empty again. Please do not all come at once.",
+        "Missing: one meeting. When last seen it had been going on for two hours.",
+        "No incidents today. A list is on display.",
+        "The water cooler is gurgling again. Experts speak of a relapse.",
+        "New record in the stairwell. In which direction is under investigation.",
+        "The printer on the ground floor reports a paper jam. The paper reports a printer jam.",
+        "All waste bins now have names. Please remain polite.",
+        "Invitations to last year's summer party have gone out. It is said to have been lovely.",
+        "As of today two colleagues are called Thomas. One of them already was.",
+        "Smoke alarm on the second floor tested. It passed, the birthday cake did not."
     ],
 
     /* ================================================================
-       THREE STORIES IN FIVE PARTS
-       One part of each on every weekday. Each part has to stand on its own:
-       a single day shows its weekday's part and nothing before it.
+       SIX STORIES IN FIVE PARTS
+       Five parts, told one a day: the six take turns, three at a time in a
+       week, and whoever plays single days gets the next part with the next
+       day. So each part has to stand on its own, and none names a weekday or
+       a week. The keys mon to fri are the order, not the day.
        ================================================================ */
     saga: {
         umbrella: {
@@ -143,7 +158,7 @@ export const portal = {
                    say: [["chantal", "Back to our ROOTS!! That was the idea all along 🌱"]] }
         },
         smiles: {
-            mon: { who: "wichtig", text: "I am counting the smiles in the lift this week. As of this morning: none. I rode alone.",
+            mon: { who: "wichtig", text: "I am counting the smiles in the lift. As of this morning: none. I rode alone.",
                    say: [["chantal", "The mirror counts too!! 🪞"]] },
             tue: { who: "wichtig", text: "My count in the lift: three smiles so far. Two of them were for a phone.",
                    say: [["kevin", "one was mine. it was a video with a goat"]] },
@@ -151,8 +166,44 @@ export const portal = {
                    say: [["gabi", "That was me. And that's how it stays."]] },
             thu: { who: "sabine", text: "Smiling in the lift is voluntary and will be recorded with immediate effect. Please state your staff number on entering.",
                    say: [["markus", "Does laughing count double?"], ["elster", "No."]] },
-            fri: { who: "wichtig", text: "This week's result from the lift: seventeen smiles, sixteen of them today and all on the way down.",
+            fri: { who: "wichtig", text: "The final count from the lift: seventeen smiles, sixteen of them today and all on the way down.",
                    say: [["egon", "There's stairs as well."]] }
+        },
+        parcel: {
+            mon: { who: "gabi", text: "I've got a parcel here for a Mr Pemberton. Do we have a Mr Pemberton?",
+                   say: [["sabine", "Not in the files."], ["egon", "Not in the basement."]] },
+            tue: { who: "sabine", text: "To clear up the Pemberton matter, a personnel file has been opened as a precaution. He has thirty days of leave remaining.",
+                   say: [["markus", "Congratulations, Pemberton."]] },
+            wed: { who: "markus", text: "Pemberton is a good man. Sent him three emails, got an answer to each within a second. Some people here could learn from that.",
+                   say: [["halgerd", "It is an out-of-office reply."], ["markus", "A friendly one, though."]] },
+            thu: { who: "wichtig", text: "Mr Pemberton is my employee of the week. I have been watching him for a long time. He does not push himself forward.",
+                   say: [["sabine", "We still need a photograph for the notice."], ["egon", "Use the parcel."]] },
+            fri: { who: "gabi", text: "The courier came back. Mr Pemberton works next door, and the parcel is over there now. It was a hole punch.",
+                   say: [["chantal", "He was always such a quiet person 😢"], ["sabine", "His remaining leave is forfeited."]] }
+        },
+        beep: {
+            mon: { who: "petzold", text: "Something is beeping on the second floor. Every eleven minutes, once.",
+                   say: [["kevin", "not where i am"], ["kevin", "now it is"]] },
+            tue: { who: "facility", text: "The beeping has been located. It is coming from the room next door.",
+                   say: [["gabi", "Which one?"], ["facility", "That depends on where you are standing."]] },
+            wed: { who: "chantal", text: "The beeping is a GIFT! At every beep we all breathe in together 🧘‍♀️",
+                   say: [["elster", "And when do we breathe out?"]] },
+            thu: { who: "egon", text: "Swapped the smoke alarm, the clock and a colleague. Still beeping.",
+                   say: [["oezdemir", "I am the colleague. It is beeping down here as well."]] },
+            fri: { who: "egon", text: "It was Facility Management's detector. It beeps for as long as it hasn't found anything.",
+                   say: [["petzold", "What was it looking for?"], ["facility", "The beeping."]] }
+        },
+        clock: {
+            mon: { who: "gabi", text: "The clock at reception is four minutes fast. Since this morning everybody has been late.",
+                   say: [["markus", "I was on time. On my phone."]] },
+            tue: { who: "elster", text: "Four minutes times 140 employees makes nine hours and twenty minutes a day. I would like to know where they are.",
+                   say: [["egon", "In the clock."]] },
+            wed: { who: "wichtig", text: "We are not putting the clock back. We are ahead of our time. Please bring all the other clocks into line.",
+                   say: [["kevin", "how many others"], ["egon", "31."]] },
+            thu: { who: "egon", text: "Put all 31 clocks forward. The one at reception as well.",
+                   say: [["gabi", "That one was already fast."], ["egon", "All of them, I was told."]] },
+            fri: { who: "gabi", text: "The clock at reception is away being repaired. There's a pale circle on the wall now. People look at it, nod and walk on.",
+                   say: [["markus", "Does it say three yet?"], ["gabi", "Nearly."]] }
         }
     },
 
@@ -197,7 +248,12 @@ export const portal = {
         { id: "future", q: "Where do you see yourself in five years?", opts: [
             ["At home.", "Working from home is not envisaged at present."],
             ["Right here.", "So do we. Your chair has been extended until then."],
-            ["Under the desk.", "Please clear that with fire safety."] ] }
+            ["Under the desk.", "Please clear that with fire safety."] ] },
+        { id: "lift", q: "Do you take the lift or the stairs?", opts: [
+            ["The lift.", "Your legs have been informed."],
+            ["The stairs, twice a day.", "Splendid! Then we can let your place in the lift to somebody else."],
+            ["I am still in it.", "Help is on its way. It is taking the stairs."]
+        ] }
     ],
 
     /* ================================================================

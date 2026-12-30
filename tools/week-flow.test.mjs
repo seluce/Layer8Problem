@@ -6103,7 +6103,8 @@ await ok('A chronicle line gets its figures filled in', () => {
     const { HUNG, OWN, OWN_GIVES, LISTS, LIST_GIVES, SLIPS, SLIP_GIVES, SAGAS, EMPTY, PINNED_AFTER,
             GENERAL, hungOf, wallOf, ownOf, listOf, sagaOf, freshBoard, mergeBoard, boardNews, dueKeys } = boardRules;
     await ensure('board');
-    const wall = (over = {}, key = 'wed') => wallOf(DB.board, { runId: 'r1', time: 600, answers: {}, board: freshBoard(), ...over }, key);
+    const T = (over = {}) => ({ seed: 1, day: 0, note: 0, story: 0, ...over });
+    const wall = (over = {}) => wallOf(DB.board, { turn: T(), time: 600, answers: {}, board: freshBoard(), ...over });
     const inWeek = (dayIndex) => ({ week: { active: true, dayIndex } });
 
     await ok('A note about an answer hangs an hour later, that day and the next, and on no other answer', () => {
@@ -6129,7 +6130,7 @@ await ok('A chronicle line gets its figures filled in', () => {
     await ok('The wall is the same whenever he looks, most of it is yesterday’s, and every note gets its turn', () => {
         const seen = new Set(), general = (w) => w.map(n => n.id).filter(id => GENERAL.includes(id));
         for (let r = 0; r < 60; r++) {
-            const run = `run-${r}`, at = (day, more) => wall({ runId: run, ...inWeek(day), ...more });
+            const at = (day, more) => wall({ turn: T({ seed: r + 1 }), ...inWeek(day), ...more });
             assert.deepEqual(at(2), at(2), 'two looks, two walls');
             for (let day = 1; day <= 5; day++) {
                 const w = at(day);
@@ -6145,26 +6146,26 @@ await ok('A chronicle line gets its figures filled in', () => {
         }
         assert.deepEqual(GENERAL.filter(id => !seen.has(id)), [], 'a general note never hangs');
         // the quarrel grows by an answer a day, in the day mode as well
-        ['mon', 'tue', 'wed', 'thu', 'fri'].forEach((key, i) => assert.equal(wall({}, key).find(n => SAGAS.includes(n.id)).answers, i));
-        assert.ok(new Set([...Array(40).keys()].map(r => sagaOf(`run-${r}`))).size === SAGAS.length, 'one of the quarrels never comes');
-        for (const [kind, ids] of Object.entries(OWN)) assert.deepEqual([1, 2, 3, 4, 5].map(d => ownOf('r9', d).find(o => o.kind === kind).id).sort(), [...ids].sort(), `${kind}: the same note twice in a week`);
-        assert.equal(new Set([1, 2, 3, 4, 5].map(d => listOf('r9', d))).size, 5, 'the same list twice in a week');
+        [0, 1, 2, 3, 4].forEach(story => assert.equal(wall({ turn: T({ story }) }).find(n => SAGAS.includes(n.id)).answers, story));
+        assert.equal(new Set(SAGAS.map((_, i) => sagaOf(T({ story: 5 * i }), 0).id)).size, SAGAS.length, 'one of the quarrels comes twice before the rest has been');
+        for (const [kind, ids] of Object.entries(OWN)) assert.deepEqual([1, 2, 3, 4, 5].map(d => ownOf(T({ seed: 9 }), d).find(o => o.kind === kind).id).sort(), [...ids].sort(), `${kind}: the same note twice in a week`);
+        assert.equal(new Set([1, 2, 3, 4, 5].map(d => listOf(T({ seed: 9 }), d))).size, 5, 'the same list twice in a week');
     });
 
     await ok('What he does at the board counts once a day, moves no note, and is never the last straw', async () => {
-        const start = () => { resetState(); engine.startWeek('normal'); state.runId = 'r1'; Object.assign(state, { al: 40, cr: 40, fl: 40, time: 600, answers: { sq_sad_manager: [1, 0, 490] } }); };
-        const now = () => wallOf(DB.board, state, 'mon');
+        const start = () => { resetState(); engine.startWeek('normal'); state.turn = T(); Object.assign(state, { al: 40, cr: 40, fl: 40, time: 600, answers: { sq_sad_manager: [1, 0, 490] } }); };
+        const now = () => wallOf(DB.board, state);
         const order = () => now().map(n => (n.own ? EMPTY : n.id));
         start();
         await engine.openBoard();
-        const before = order(), offered = ownOf('r1', 1);
+        const before = order(), offered = ownOf(state.turn, 1);
         assert.equal(engine.boardWrite(Object.values(OWN).flat().find(id => !offered.some(o => o.id === id))), false, 'a note the day does not offer');
         const { id, kind } = offered[0], bars = () => ({ a: state.al, b: state.cr, l: state.fl });
         const moved = (did, gives) => { const was = bars(); assert.equal(did(), true); for (const k of ['a', 'b', 'l']) assert.equal(bars()[k] - was[k], gives[k] ?? 0, k); assert.equal(did(), false, 'a second time on the same day'); };
         calls.logs = [];
         moved(() => engine.boardWrite(id), OWN_GIVES[kind]);
         moved(() => engine.boardSign(2), LIST_GIVES[2]);
-        assert.deepEqual(state.board.lists[1], [listOf('r1', 1), 2, 600]);
+        assert.deepEqual(state.board.lists[1], [listOf(state.turn, 1), 2, 600]);
         assert.equal(engine.boardTear('board_tango', 9), false, 'a slip that is not there');
         moved(() => engine.boardTear('board_tango', 1), SLIP_GIVES);
         assert.equal(engine.boardTears(SLIPS.find(x => x !== 'board_tango')), false, 'a second slip on the same day');
@@ -6183,7 +6184,7 @@ await ok('A chronicle line gets its figures filled in', () => {
         assert.ok(now().some(n => n.id === EMPTY) && now().some(n => n.list?.opt === null), 'the new day has no sheet or no list');
         // a slip torn yesterday, wherever its note would hang by itself: once, with its answer
         for (let r = 0; r < 30; r++) for (const slip of SLIPS) {
-            const w = wall({ runId: `run-${r}`, ...inWeek(2), board: { ...freshBoard(), slips: { [slip]: [3, 1, 600] } } }).filter(n => n.id === slip);
+            const w = wall({ turn: T({ seed: r + 1 }), ...inWeek(2), board: { ...freshBoard(), slips: { [slip]: [3, 1, 600] } } }).filter(n => n.id === slip);
             assert.deepEqual(w, [{ id: slip, torn: 3, answers: 1 }], `the slip torn from ${slip} yesterday`);
         }
         state.week.dayIndex = 3;
@@ -6193,7 +6194,7 @@ await ok('A chronicle line gets its figures filled in', () => {
             start(); set();
             assert.deepEqual([engine.boardWrite(id), engine.boardSign(0), engine.boardTear('board_tango', 0)], [false, false, false]);
         }
-        for (const o of ownOf('r1', 1)) for (const opt of [0, 1, 2]) {
+        for (const o of ownOf(state.turn, 1)) for (const opt of [0, 1, 2]) {
             start(); Object.assign(state, { al: 98, cr: 98 });
             engine.boardWrite(o.id); engine.boardSign(opt);
             assert.ok(state.al < 100 && state.cr < 100, 'a note was the last straw');
@@ -6202,20 +6203,20 @@ await ok('A chronicle line gets its figures filled in', () => {
     });
 
     await ok('The mark says what he has not read, and a look at the board takes it away', async () => {
-        resetState(); engine.startWeek('normal'); state.runId = 'r1';
+        resetState(); engine.startWeek('normal'); state.turn = T();
         Object.assign(state, { time: 600, answers: { cof_dance_1: [1, 1, 500] } });
         assert.equal(boardNews(state), true);
         await engine.openBoard();
         assert.deepEqual(state.boardVisit.fresh, ['board_dancer']);
         assert.equal(boardNews(state), false, 'the mark stays');
-        engine.boardWrite(ownOf('r1', 1)[0].id);
+        engine.boardWrite(ownOf(state.turn, 1)[0].id);
         assert.equal(boardNews(state), false, 'his own note is news to him');
         engine.closeBoard();
         assert.equal(state.boardVisit, null, 'the wall goes on being worked out behind a shut window');
         state.time = 640;
         assert.equal(boardNews(state), true, 'nobody tells him that he has an answer');
         await engine.openBoard();
-        assert.deepEqual(state.boardVisit.fresh, [`${ownOf('r1', 1)[0].id}#0`]);
+        assert.deepEqual(state.boardVisit.fresh, [`${ownOf(state.turn, 1)[0].id}#0`]);
         engine.closeBoard();
         engine.boardTear('board_fax', 0);
         assert.deepEqual([(state.time = 719, boardNews(state)), (state.time = 720, boardNews(state))], [false, true], 'the answer to his slip is not announced');
@@ -11233,6 +11234,35 @@ console.log('The pixel stage:');
         } finally { await useLanguage(before); fresh(); }
     });
 
+    await ok('No errand is a chat when the one before it was one', async () => {
+        // A third of the errands are chats; drawn freely they came two and
+        // three in a row. Without anything else left there is a chat all the same.
+        await ensure('sidequests');
+        const { notTwoChats } = await import('../src/engine/chat.js');
+        const chats = DB.sidequests.filter(e => e.kind === 'phone' && !e.reqStory).slice(0, 12);
+        const walks = DB.sidequests.filter(e => e.kind !== 'phone' && e.opts && !e.reqStory && !e.hours).slice(0, 3);
+        assert.deepEqual(notTwoChats([...chats, ...walks], true), walks);
+        assert.deepEqual(notTwoChats([...chats, ...walks], false), [...chats, ...walks]);
+        assert.deepEqual(notTwoChats(chats, true), chats, 'nothing but chats left, and no errand at all');
+        const rest = DB.sidequests.splice(0, DB.sidequests.length, ...chats, ...walks);
+        try {
+            for (let i = 0; i < 40; i++) {
+                fresh();
+                Object.assign(state, { time: 600, usedIDs: new Set(), chatLast: true, activeEvent: false, currentPhoneEvent: null });
+                engine.handleSideQuest();
+                assert.equal(state.currentPhoneEvent, null, 'a chat right after a chat');
+                assert.equal(state.chatLast, false, 'the errand did not note that it was no chat');
+            }
+            fresh();
+            Object.assign(state, { usedIDs: new Set(walks.map(e => e.id)), chatLast: false, activeEvent: false });
+            engine.handleSideQuest();
+            assert.equal(state.chatLast, true, 'the chat did not note that it was one');
+        } finally {
+            DB.sidequests.splice(0, DB.sidequests.length, ...rest);
+            Object.assign(state, { activeEvent: false, currentPhoneEvent: null, chatLast: false });
+        }
+    });
+
     await ok('A chat in the phone is a scene too, and is over with the chat', async () => {
         await ensure('sidequests');
         fresh();
@@ -13159,6 +13189,7 @@ console.log('The review before 8.1:');
             NEWS, SAGAS, WRITTEN_AFTER, ROOM_MINUTES, TICKETS_FULL, VOTE_GIVES, NOMINEE_GAIN, NOMINEE_COST } = portalRules;
     await ensure('intranet', 'portal');
     const ids = (answers, now) => newsOf(answers, now).map(n => n.id);
+    const T = (over = {}) => ({ seed: 1, day: 0, note: 0, story: 0, ...over });
 
     await ok('The house writes half an hour later, and over the night', () => {
         const at = 10 * 60, answers = { boss_fire: [2, 1, at] };
@@ -13210,24 +13241,100 @@ console.log('The review before 8.1:');
     });
 
     await ok('A week tells no post and asks no survey twice', () => {
-        const feed = DB.intranet.feed, general = feed.filter(p => !p.reqStory).length, days = ['mon', 'tue', 'wed', 'thu', 'fri'];
-        assert.ok(general >= 25, `${general} posts for five days of five`);
-        for (const run of ['a', 'b', 'c7', 'r-12']) {
-            const posts = days.flatMap((dayKey, d) => feedOf(feed, { run, now: { day: d + 1, time: 990 }, dayKey, flagAt: {} }));
+        const feed = DB.intranet.feed, days = [1, 2, 3, 4, 5];
+        for (const seed of [1, 2, 77, 1767000000000]) {
+            const turn = T({ seed }), run = seed;
+            const posts = days.flatMap(day => feedOf(feed, { turn, now: { day, time: 990 }, flagAt: {} }));
             const own = posts.filter(p => p.i != null).map(p => p.i);
             assert.equal(own.length, 25);
             assert.equal(new Set(own).size, 25, `run ${run} says something twice`);
-            assert.equal(posts.length - own.length, Object.keys(SAGAS).length * 5, 'a part of a story is missing');
-            assert.equal(new Set(days.map((_, d) => surveyOf(DB.portal.surveys.length, run, d + 1))).size, 5, `run ${run} asks the same twice`);
+            const told = posts.filter(p => p.saga).map(p => `${p.saga}/${p.part}`);
+            assert.deepEqual([told.length, new Set(told).size, new Set(posts.filter(p => p.saga).map(p => p.saga)).size], [15, 15, 3], 'not three stories from their first part to their last');
+            assert.equal(new Set(days.map(day => surveyOf(DB.portal.surveys.length, turn, day))).size, 5, `run ${run} asks the same twice`);
         }
         // the same page twice, the hours fill it, and another line over it each hour
-        const at = (time) => feedOf(feed, { run: 'x', now: { day: 0, time }, dayKey: 'wed', flagAt: { path_karton_kult: 600 } });
+        const at = (time) => feedOf(feed, { turn: T(), now: { day: 0, time }, flagAt: { path_karton_kult: 600 } });
         assert.deepEqual(at(990), at(990));
         assert.ok(at(480).length >= 2 && at(480).length < at(720).length && at(720).length < at(990).length, 'the feed does not fill over the day');
         const box = feed.findIndex(p => p.reqStory === 'path_karton_kult');
         assert.deepEqual([at(629), at(630)].map(l => l.some(p => p.i === box)), [false, true], 'the post about the box has no half an hour');
         assert.ok(at(990).every((p, n, l) => !n || l[n - 1].at >= p.at), 'the feed is out of order');
-        assert.equal(new Set([8, 9, 10, 11, 12].map(h => breakingOf(DB.portal.breaking.length, 'x', { day: 0, time: h * 60 }))).size, 5);
+        assert.equal(new Set([8, 9, 10, 11, 12].map(h => breakingOf(DB.portal.breaking.length, T(), { day: 0, time: h * 60 }))).size, 5);
+    });
+
+    await ok('No run says again what the one before it said, on the portal or on the board', async () => {
+        await ensure('board');
+        const { ownOf, listOf, sagaOf, wallOf, freshBoard, GENERAL, LISTS } = boardRules, { takeTurn, mergeTurn, freshTurn } = await import('../src/engine/turn.js');
+        const feed = DB.intranet.feed, notes = new Set(GENERAL);
+        // what a day of a run shows, by kind
+        const dayOfRun = (turn, day) => ({
+            posts: feedOf(feed, { turn, now: { day, time: 990 }, flagAt: {} }).map(p => p.i ?? `${p.saga}/${p.part}`),
+            headlines: [8, 9, 10, 11, 12, 13, 14, 15, 16].map(h => breakingOf(DB.portal.breaking.length, turn, { day, time: h * 60 })),
+            survey: [surveyOf(DB.portal.surveys.length, turn, day)],
+            notes: wallOf(DB.board, { turn, time: 600, answers: {}, board: freshBoard(), week: { active: day > 0, dayIndex: day } }).map(n => n.id).filter(id => notes.has(id)),
+            list: [listOf(turn, day)], own: ownOf(turn, day).map(o => o.id), quarrel: [`${sagaOf(turn, day).id}/${sagaOf(turn, day).answers}`]
+        });
+        const run = (at, week) => { const [mine, next] = takeTurn(at, week); return [(week ? [1, 2, 3, 4, 5] : [0]).map(d => dayOfRun(mine, d)), next, mine]; };
+        const twice = (a, b, kinds) => kinds.flatMap(k => { const had = new Set(a.flatMap(d => d[k])); return b.flatMap(d => d[k]).filter(x => had.has(x)).map(x => `${k}: ${x}`); });
+        const ALL = ['posts', 'headlines', 'survey', 'notes', 'list', 'own', 'quarrel'];
+        for (const seed of [1, 2, 3, 1767000000000]) {
+            // two single days in a row share nothing at all, twenty times over
+            let at = { ...freshTurn(), seed }, before = null;
+            for (let d = 0; d < 20; d++) {
+                const [today, next] = run(at, false);
+                if (before) assert.deepEqual(twice(before, today, ALL), [], `day ${d} after day ${d - 1}`);
+                [before, at] = [today, next];
+            }
+            // a second week tells no post, no survey, no note and no quarrel of the first, whatever days lie before it
+            for (const days of [0, 1, 3]) {
+                at = { ...freshTurn(), seed };
+                for (let d = 0; d < days; d++) at = run(at, false)[1];
+                const [one, next, mine] = run(at, true), [two] = run(next, true);
+                assert.equal(mine.story % 5, 0, 'a week begins in the middle of a story');
+                assert.deepEqual(twice(one, two, ['posts', 'survey', 'notes', 'quarrel']), [], `a second week after ${days} days`);
+                assert.deepEqual(twice([one.at(-1)], [two[0]], ALL), [], 'Monday says what Friday said');
+            }
+            // the single days tell the stories on, part by part
+            at = { ...freshTurn(), seed };
+            const parts = Array.from({ length: 5 }, () => { const [[d], next] = run(at, false); at = next; return d.posts.filter(p => typeof p === 'string'); });
+            assert.equal(new Set(parts.flat().map(p => p.split('/')[0])).size, 3, 'the next day begins other stories');
+            assert.deepEqual(parts.map(p => p[0].split('/')[1]), ['mon', 'tue', 'wed', 'thu', 'fri']);
+        }
+
+        // the engine hands them out: a day, another day, a week, and its nights keep to it
+        resetState();
+        state.archive.turn = freshTurn();
+        engine.setDifficulty('normal');
+        const first = { ...state.turn };
+        assert.ok(first.seed > 0, 'the order is nobody’s own');
+        assert.deepEqual([first.day, state.archive.turn.day, state.archive.turn.seed], [0, 1, first.seed]);
+        engine.softReset();
+        assert.deepEqual([state.turn.day, state.turn.seed, state.archive.turn.day], [1, first.seed, 2], 'the second day begins where the first did');
+        engine.startWeek('normal');
+        const mine = { ...state.turn };
+        assert.deepEqual([mine.day, mine.story, state.archive.turn.day], [2, 5, 7], 'the week does not go on behind the days');
+        const saved = JSON.parse(JSON.stringify(snapshotDay(state)));
+        assert.deepEqual(saved.turn, mine, 'the turn is not in the save');
+        engine.advanceWeekNight();
+        assert.deepEqual([state.week.dayIndex, state.turn], [2, mine], 'the night begins another stretch');
+        for (const broken of [undefined, null, 'x', { seed: -1, day: 'a', note: 1.5, story: null }]) assert.deepEqual(mergeTurn(broken), freshTurn());
+        // two machines: whichever has told more goes on
+        const a = { ...state.archive, turn: { seed: 5, day: 9, note: 60, story: 9 } }, b = { ...state.archive, turn: { seed: 6, day: 3, note: 20, story: 3 } };
+        assert.deepEqual([engine.mergeArchives(a, b).turn.day, engine.mergeArchives(b, a).turn.day], [9, 9]);
+        resetState();
+    });
+
+    await ok('Two visits in a row find other lines on the pages, and every one gets its turn', () => {
+        resetState();
+        const lines = () => { engine.buildIntranet(); const d = state.intranetData; return { v: [d.visionQuote], h: [d.canteen.hygieneIdx], s: d.status, o: d.chantal.olderIdx }; };
+        const sizes = { v: DB.intranet.visions.length, h: DB.intranet.hygiene.length, s: DB.intranet.status.length, o: DB.intranet.chantal.older.length };
+        const seen = { v: new Set(), h: new Set(), s: new Set(), o: new Set() };
+        for (let i = 0; i < 40; i++) {
+            const got = lines();
+            for (const k of Object.keys(got)) { assert.equal(new Set(got[k]).size, got[k].length, `${k}: twice on one page`); got[k].forEach(x => seen[k].add(x)); }
+        }
+        for (const [k, all] of Object.entries(seen)) assert.equal(all.size, sizes[k], `${k}: some of them never come`);
+        resetState();
     });
 
     await ok('The survey, the ticket and the nomination do what stands beside them, once', () => {

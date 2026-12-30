@@ -1,3 +1,29 @@
+[Unreleased]
+
+Every day is told by more people now: the diary, the intranet, the noticeboard and the phone all know what you did.
+
+New stories:
+* Ten new stories in the house and five on the phone. Every answer is told on in a scene of its own, and none of them is the right one.
+* The phone is a proper messenger: messages come in one by one, with photos, votes and voice messages. Fifty of the old chats are written anew, and two chats never come right after each other.
+* No scene, mail or evening at the gala has one answer that is best at everything any more. The day is as hard as it was.
+
+New at the desk:
+* The diary tells what you really did that day, scene by scene. Every evening stays in a book you can leaf through, and after a while your colleagues write in the margins.
+* Excuses: you pick one of three, Miller has to go through with it, and the others decide whether they believe it. Some lies come back.
+* The intranet is a company portal that writes about your week. Search it, book a room, answer the survey.
+* The noticeboard reacts to what you decide, and you can pin up a note of your own.
+* Intranet and noticeboard are open from the first day, and the next day has other things to say than the last.
+
+The house, in the pixel look:
+* Snow, thunderstorms, blossom and falling leaves, by the time of year. Whoever comes in from the rain leaves tracks, until Egon comes with the mop.
+* After work the house goes on behind the time card. Put the card away and watch.
+* People take things from somewhere, a picture over their heads says what they are talking about, and Miller has more than one way to sit through a call.
+* There is more to find while looking around: a thirsty ficus, a duck, a paper plane, a fly, and somebody with a cold.
+
+Bug fixes:
+* Reloading the page in the middle of a day no longer changes the weather.
+* Frau Elster no longer misses the birthday round at box K1.
+
 [8.1.0] - 2026-12-27
 
 The finishing touch for 8.0: one look for the whole game. And one thing that is new: favours.

@@ -3,6 +3,7 @@ import { SvelteSet } from 'svelte/reactivity';
 import { freshFavours } from './favours.js';
 import { freshPortal } from './portal.js';
 import { freshBoard } from './board.js';
+import { freshTurn } from './turn.js';
 
 /**
  * Everything that belongs to a single workday.
@@ -133,6 +134,10 @@ export function freshDay(mult = 1.0) {
         // What he pinned up, signed and tore off at the noticeboard, and which
         // of its notes he has had before him (8.5): engine/board.js.
         board: freshBoard(),
+        // Where in all the house has to tell this run begins (8.5): engine/turn.js.
+        turn: freshTurn(),
+        // Was the last errand a chat? Then the next one is not (chat.js, notTwoChats).
+        chatLast: false,
         achievements: [],
         // Ids of the achievements earned today. Resolved to words only when
         // the end screen renders, so a saved day carries no language.
@@ -456,6 +461,9 @@ export function freshArchive() {
         // Which sort of excuse he has seen whom believe or not, 'egon/house':
         // the cards say it from then on. See engine_excuses.excuseHint().
         believed: [],
+        // How far the house has got with its posts, notes and stories: where the
+        // next run begins (engine/turn.js).
+        turn: freshTurn(),
         // Whose favour this career has redeemed (ach_favours).
         favoursUsed: [],
         // How often each colleague's favour, account and peace has been told:

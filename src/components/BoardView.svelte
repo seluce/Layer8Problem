@@ -13,7 +13,6 @@
 <script>
     import { state as game } from '../engine/engine_state.svelte.js';
     import { t, tree } from '../i18n/i18n.svelte.js';
-    import { radioDayKey } from '../engine/engine_radio.js';
     import { wallOf } from '../engine/board.js';
     import { drawBoard, unitOf } from './team/board.js';
     import Paper from './board/Paper.svelte';
@@ -24,7 +23,7 @@
     // while it is open: the pool loads with the first visit.
     const wall = $derived.by(() => {
         const pool = game.boardVisit ? tree().board ?? [] : [];
-        return pool.length ? wallOf(pool, game, radioDayKey(game)).map(up => ({ up, note: pool.find(n => n.id === up.id) })) : [];
+        return pool.length ? wallOf(pool, game).map(up => ({ up, note: pool.find(n => n.id === up.id) })) : [];
     });
 
     // Shared out by hand, each to the shortest column: the browser's own

@@ -1,6 +1,6 @@
 <!--
   A sheet out of his own pad, still empty: three notes he could write today,
-  each with what it does. Which three it is follows from the run and the day
+  each with what it does. Which three it is follows from the career's turn and the day
   (ownOf, engine/board.js); the one he picks hangs there at once.
 -->
 <script>
@@ -13,7 +13,7 @@
 
     // i18n-uses: board.kind.honest, board.kind.polite, board.kind.odd
     const serves = $derived(engine.portalServes());
-    const choices = $derived(ownOf(game.runId, nowOf(game).day).map(o => ({ ...o, note: tree().board.find(n => n.id === o.id) })).filter(o => o.note));
+    const choices = $derived(ownOf(game.turn, nowOf(game).day).map(o => ({ ...o, note: tree().board.find(n => n.id === o.id) })).filter(o => o.note));
 </script>
 
 <article class="slip">

@@ -5,8 +5,8 @@ export const coffee = [
         title: "Fundstück am Automaten",
         text: "Jemand hat hier einen gelben Notizzettel liegen lassen. Darauf steht 'WLAN-PW: 1234abcd'. Das ist Schmidts Handschrift.",
         opts: [
-            { t: "Zettel einstecken", loot: "wifi_note", m: 5, l: 5, a: -5, b: 0, r: "Du steckst den Zettel ein. Schmidts WLAN-Passwort in Schmidts Handschrift - so etwas wirft man nicht weg, so etwas archiviert man. Für einen Regentag.", d: ["Schmidts WLAN", "Am Automaten klebte ein gelber Zettel mit Schmidts WLAN-Passwort, 1234abcd. Er liegt jetzt in meinem Rucksack, zwischen zwei Seiten, damit er glatt bleibt."] },
-            { t: "Wegwerfen", m: 5, l: -5, a: 0, b: 0, r: "Du zerreißt den Zettel in Konfetti-Größe und verteilst ihn auf zwei Mülleimer. Übertrieben? Vielleicht. Aber genau so steht es im IT-Grundschutz, und irgendwer muss ihn ja leben.", d: ["Konfetti aus Schmidts Passwort", "Ein Zettel am Automaten, WLAN-Passwort, Schmidts Handschrift. Ich habe ihn so klein gerissen, wie es ging, und auf zwei Mülleimer verteilt. Gabi hat gefragt, wer Geburtstag hatte."] }
+            { t: "Zettel einstecken", loot: "wifi_note", m: 5, l: 5, a: 0, b: 0, r: "Du steckst den Zettel ein. Schmidts WLAN-Passwort in Schmidts Handschrift - so etwas wirft man nicht weg, so etwas archiviert man. Für einen Regentag.", d: ["Schmidts WLAN", "Am Automaten klebte ein gelber Zettel mit Schmidts WLAN-Passwort, 1234abcd. Er liegt jetzt in meinem Rucksack, zwischen zwei Seiten, damit er glatt bleibt."] },
+            { t: "Wegwerfen", m: 5, l: -5, a: 5, b: 0, r: "Du zerreißt den Zettel in Konfetti-Größe und verteilst ihn auf zwei Mülleimer. Übertrieben? Vielleicht. Aber genau so steht es im IT-Grundschutz, und irgendwer muss ihn ja leben.", d: ["Konfetti aus Schmidts Passwort", "Ein Zettel am Automaten, WLAN-Passwort, Schmidts Handschrift. Ich habe ihn so klein gerissen, wie es ging, und auf zwei Mülleimer verteilt. Gabi hat gefragt, wer Geburtstag hatte."] }
         ]
     },
     {
@@ -287,7 +287,7 @@ export const coffee = [
             { 
                 t: "Seufzen und die Bohnen auffüllen", 
                 next: "path_empty_refill", 
-                m: 15, l: -5, a: 5, b: -5, 
+                m: 15, l: -5, a: 10, b: 0, 
                 r: "Du schleppst den schweren Sack aus dem Lager. Natürlich bist du hier der Depp für alles. Aber immerhin brühst du dir jetzt den frischesten Kaffee des Tages.",
                 d: ["Ein Sack Bohnen", "Den Bohnensack aus dem Lager geholt, weil die Maschine leer war und es wieder keiner gewesen ist. Unterwegs sind mir drei Kollegen begegnet, die alle fragten, ob es gleich Kaffee gibt."] 
             },
@@ -295,7 +295,7 @@ export const coffee = [
                 t: "Wütend gegen das Gehäuse treten", 
                 next: "path_empty_kick", 
 				rep: { "Dr. Wichtig": -2 },	
-                m: 5, l: 0, a: -10, b: 5, 
+                m: 5, l: 0, a: 5, b: 10, 
                 r: "KLONK! Das hat ordentlich gescheppert. Die Maschine bleibt leer, aber dein Fuß tut weh. Der Chef steckt den Kopf aus der Tür: 'Alles im Griff bei Ihnen, Müller?'",
                 d: ["Tritt gegen die Maschine", "Die Maschine war leer, also habe ich sie getreten. Sie ist immer noch leer. Dr. Wichtig fragte durch die Tür, ob alles im Griff ist, und ich stand auf einem Bein."] 
             }
@@ -793,7 +793,7 @@ export const coffee = [
             },
             { 
                 t: "'Glück gehört zum Können.'", 
-                m: 5, l: -5, a: 0, b: 0, 
+                m: 5, l: 0, a: 5, b: 0, 
                 r: "Du lässt ihn stehen. Bernd murmelt etwas von 'Angsthase', aber du weißt: Man soll aufhören, wenn man gewinnt.",
                 d: ["Angsthase, sagt Bernd", "Am Kopierer forderte Bernd eine Revanche für die Milch {since}. Ich habe ihn mit seiner Münze stehen lassen. Er hat sie noch geworfen, allein, ich hörte sie fallen."] 
             }
@@ -808,7 +808,7 @@ export const coffee = [
         opts: [
             { 
                 t: "'Pass auf deine Arterien auf.'", 
-                m: 5, l: -5, a: 5, b: -5, 
+                m: 5, l: 0, a: 5, b: 0, 
                 r: "Bernd lacht nur. 'Ich habe Knochen aus Stahl!' Deine Großzügigkeit wird hier eindeutig als Schwäche ausgelegt.",
                 d: ["Knochen aus Stahl", "Bernd hat sich für die Milch bedankt und sich dabei auf den Bauch geklopft. Ich habe seine Arterien erwähnt. Er habe Knochen aus Stahl, sagte er."] 
             },
@@ -878,13 +878,13 @@ export const coffee = [
         opts: [
             { 
                 t: "Einfach 'Daumen hoch' zeigen", 
-                m: 5, l: -10, a: 10, b: -5,
+                m: 5, l: -5, a: 10, b: 5,
                 r: "Du grinst und hebst den Daumen. Jürgen strahlt, klopft dir auf die Schulter und geht. 10 Min später kommt eine Mail: 'Danke, dass du am Samstag beim Umzug hilfst!'. Verdammt.",
                 d: ["Umzug am Samstag", "Unter den Kopfhörern nicht verstanden, was Jürgen wollte, und den Daumen gehoben. Zehn Minuten später kam seine Mail: Danke, dass ich am Samstag beim Umzug helfe."] 
             },
             { 
                 t: "Kopfhörer lüften: 'HÄ?!'", 
-                m: 5, l: 0, a: 5, b: -5, 
+                m: 5, l: 0, a: 5, b: 5, 
                 r: "Du hebst eine Muschel an. Jürgen: '...ob du mal meinen Drucker... ach egal, du bist beschäftigt.' Er zieht ab.",
                 d: ["Ach egal", "Jürgen stand mit einem Anliegen an meinem Platz. Ich habe eine Kopfhörermuschel angehoben und 'Hä?' gesagt. Es ging um seinen Drucker, und dann ging es ihm doch zu lange."] 
             },
@@ -982,7 +982,7 @@ export const coffee = [
             { 
                 t: "Tipp geben: 'Nimm Kaugummi.'",
                 rep: { "Egon": -5 }, 
-                m: 5, l: 5, a: -5, b: 0, 
+                m: 5, l: 10, a: 0, b: 0, 
                 r: "Egon hebt eine Braue. 'Kaugummi? Bin ich MacGyver?' Er schüttelt den Kopf über die 'Büro-Hengste' und geht.",
                 d: ["Nimm Kaugummi", "Egon suchte sein Gaffa für den Mülleimerdeckel. Ich habe ihm zu Kaugummi geraten, mit dem Tape in der Tasche. Er hat 'Büro-Hengste' gesagt."] 
             },
@@ -1028,7 +1028,7 @@ export const coffee = [
             { 
                 t: "'Hast du kein Tape?'",
                 rep: { "Egon": -5 }, 
-                m: 5, l: 5, a: -5, b: 0, 
+                m: 5, l: 15, a: -5, b: 0, 
                 r: "'Tape hält da nicht bei der Hitze, du Experte!' Er ist genervt. Du hast deinen Spaß und deine Kabelbinder.",
                 d: ["Tape hält da nicht", "Egon lag wegen fehlender Kabelbinder vor der Spülmaschine. Ich fragte, ob er kein Tape hat. Das halte die Hitze nicht aus, du Experte, sagte er. Die Binder waren in meiner Tasche."] 
             }
@@ -1096,7 +1096,7 @@ export const coffee = [
         opts: [
             { 
                 t: "Ihn fragen: 'Und wenn er wieder wackelt?'", 
-                m: 5, l: -5, a: 0, b: 0, 
+                m: 5, l: 0, a: 5, b: 0, 
                 r: "Kevin überlegt kurz. 'Dann säge ich weiter.' Du realisierst: In einer Woche essen wir vom Boden.",
                 d: ["Dann säge ich weiter", "Kevin hat dem Küchentisch die drei anderen Beine abgesägt, weil ihn mein Bierdeckel gestört hat. Der Tisch ist jetzt sechzig Zentimeter hoch. Ich habe gefragt, was er macht, wenn er wieder wackelt. Weitersägen."] 
             },
@@ -1281,7 +1281,7 @@ export const coffee = [
             },
             { 
                 t: "'Das ist ein Cyber-Angriff aus China!'", 
-                m: 5, l: 5, a: -20, b: 10, 
+                m: 5, l: 5, a: -5, b: 5, 
                 r: "Panik bricht aus. Der Chef will das Internetkabel ziehen. Du hast vielleicht etwas übertrieben, aber niemand verdächtigt dich.",
                 d: ["Angriff aus China", "Das Menü der Kaffeemaschine ist auf Mandarin, und ich habe 'Cyber-Angriff' gesagt. Dr. Wichtig wollte sofort das Internetkabel ziehen. Er hat es zum Glück nicht gefunden."] 
             }
@@ -1394,7 +1394,7 @@ export const coffee = [
                 t: "Ins Gespräch einsteigen", 
                 next: "path_gossip_caught", 
 				rep: { "Dr. Wichtig": -2 },	
-                m: 10, l: 5, a: -15, b: 10,
+                m: 10, l: 5, a: -5, b: 10,
                 r: "Du nickst eifrig und lästerst mit. Plötzlich räuspert sich jemand hinter dir. Der Chef starrt dich an, tippt auf seine Uhr und notiert sich deinen Namen. Die Gruppe löst sich panisch auf.",
                 d: ["Mitgelästert", "Am Wasserspender wurde über das Seminar von Dr. Wichtig geredet, und ich habe mitgeredet. Dann hat sich hinter mir jemand geräuspert. Er hat sich meinen Namen aufgeschrieben, obwohl er ihn kennt."] 
             },
@@ -1468,20 +1468,20 @@ export const coffee = [
         opts: [
             { 
                 t: "Wild Tasten drücken", 
-                m: 5, l: 5, a: 0, b: 0, 
+                m: 5, l: 0, a: 5, b: 0, 
                 r: "ERROR 404. Die Maschine sperrt sich für 5 Minuten. Du starrst auf den Ladebalken. Toll gemacht.",
                 d: ["Fünf Minuten gesperrt", "Den Vorstandskaffee gibt es nur mit Karte. Ich habe alle Tasten gleichzeitig gedrückt. Danach stand ich fünf Minuten vor einem Ladebalken, und hinter mir standen vier Leute."] 
             },
             { 
                 t: "Zähneknirschend 2,50€ bezahlen", 
-                m: 5, l: -5, a: 5, b: -5, 
+                m: 5, l: 0, a: 10, b: 0, 
                 r: "Du wirfst das Geld ein. Der Kaffee schmeckt nach verbrannten Reifen und Niederlage.",
                 d: ["2,50 Euro für braune Farbe", "Kaffee aus der neuen Maschine, der für das Fußvolk. Er kostet zwei Euro fünfzig und schmeckt nach Reifen."] 
             },
             { 
                 t: "Espresso + Sensor zuhalten",
                 next: "path_premium_audit",
-                m: 5, l: 10, a: -15, b: 5, 
+                m: 5, l: 10, a: -10, b: 5, 
                 r: "Die Maschine piept leise. Das Display zeigt: 'WELCOME MASTER'. Goldene Flüssigkeit fließt in deine Tasse. Es ist der beste Kaffee deines Lebens. Gratis.",
                 d: ["Welcome Master", "Wenn man Espresso drückt und dabei den Sensor zuhält, hält die Maschine einen für den Vorstand. Ich weiß jetzt, was die da oben trinken. Ich habe die Tasse mit dem Finger ausgewischt."] 
             },
@@ -1503,7 +1503,7 @@ export const coffee = [
         opts: [
             { 
                 t: "'Die Maschine hat geleckt!'", 
-                m: 5, l: 5, a: -5, b: 5, 
+                m: 5, l: 5, a: 0, b: 10, 
                 r: "Du antwortest 'Reply All'. 'Habe gesehen, wie Kaffeewasser ausgelaufen ist. Technik informieren!' Alle danken dir für deine Wachsamkeit. Genius.",
                 d: ["Die Maschine hat geleckt", "Dem Controlling fehlt eine Tasse Vorstandskaffee. Ich habe allen geantwortet, die Maschine sei undicht. Es kamen drei Dankesmails, eine davon mit Dr. Wichtig in Kopie."] 
             },
@@ -1545,7 +1545,7 @@ export const coffee = [
             { 
                 t: "Sofort den Stecker ziehen", 
                 next: "path_iot_sabotage", 
-                m: 10, l: -10, a: 10, b: 0, 
+                m: 10, l: -10, a: 30, b: 0, 
                 r: "ZACK! Funkenregen. Du hast das Gebäude gerettet. Da stürmt der Marketing-Chef mit knallrotem Kopf rein: 'MEIN PROTOTYP! Ich habe wochenlang an der Blockchain-basierten 'Coffee-Cloud' gearbeitet! Sie Maschinenstürmer!'",
                 d: ["Die Coffee-Cloud", "Zwischen Kaffeemaschine und Wand hing ein Smart Plug, der schon schmolz. Ich habe ihn herausgerissen. Es war der Prototyp des Marketing-Chefs, sechs Wochen Arbeit, irgendwas mit Blockchain. Er hat mich 'Maschinenstürmer' genannt."] 
             },
@@ -1607,21 +1607,21 @@ export const coffee = [
             { 
                 t: "Schild 'DEFEKT' drankleben & verschwinden", 
                 next: "path_descale_fake", 
-                m: 2, l: 10, a: -5, b: 0, 
+                m: 2, l: 5, a: -5, b: 0, 
                 r: "Du klebst einen Zettel über das Display und machst dich schnell aus dem Staub. Die Kollegen seufzen enttäuscht und schlurfen zurück an die Arbeit. Du hast das Problem zwar nicht gelöst, aber erfolgreich delegiert.",
                 d: ["Ein Schild, auf dem 'Defekt' steht", "Die Kaffeemaschine wollte entkalkt werden. Ich habe ein Schild über das Display geklebt und bin gegangen. Auf dem Flur kamen mir schon zwei mit leeren Tassen entgegen."] 
             },
             { 
                 t: "Den Reinigungsvorgang heldenhaft starten", 
                 next: "path_descale_hero", 
-                m: 10, l: -10, a: 20, b: -10, 
+                m: 10, l: -10, a: 40, b: 0, 
                 r: "Du drückst den Knopf. Ein fataler Fehler. Das Display zeigt: 'Reinigung läuft... Restzeit: 45 Minuten'. Hinter dir bildet sich sofort eine wütende Schlange. 'Toll, Müller! Jetzt kriegt keiner mehr was!' Du wirst ausgebuht.",
                 d: ["45 Minuten Restzeit", "Heute habe ich den Knopf zum Entkalken gedrückt. Er lässt sich nicht zurücknehmen. Ich stand eine Dreiviertelstunde vor der Schlange und wurde in Abständen ausgebuht."] 
             },
             { 
                 t: "Ignorieren & tröpfeln lassen", 
                 next: "path_descale_ignore", 
-                m: 5, l: 0, a: 5, b: 0, 
+                m: 5, l: 0, a: 10, b: 0, 
                 r: "Du starrst stoisch auf den Auslauf. Tropf... Tropf... Nach 5 Minuten hast du eine halbe Tasse lauwarme, kalkhaltige Brühe. Sie schmeckt nach Elend, aber sie enthält Koffein.",
                 d: ["Tropf", "Die Maschine ist verkalkt und gibt einen Tropfen pro Sekunde. Ich hatte Zeit. Nach fünf Minuten war die Tasse halb voll und lauwarm, und ich habe sie ausgetrunken."] 
             }
@@ -1657,14 +1657,14 @@ export const coffee = [
             { 
                 t: "Kevin beschuldigen", 
                 rep: { "Kevin": -5, "Egon": 5 },
-                m: 5, l: 0, a: -5, b: 0, 
+                m: 5, l: 0, a: -5, b: -5, 
                 r: "'Der Azubi war zuletzt in der Küche.' Egon nickt grimmig und stapft Richtung Azubi-Büro. Dein Gewissen ist schwarz, aber rein.",
                 d: ["Der Azubi war zuletzt da", "Egon ist mit meinem Defekt-Zettel durch den Flur gelaufen und hat den Schreiber gesucht. Ich habe Kevin gesagt. Die Handschrift hat Egon zum Glück nur von weitem verglichen."] 
             },
             { 
                 t: "Sich stellen: 'Ich wollte nichts kaputt machen'", 
                 rep: { "Egon": 2 },
-                m: 5, l: -5, a: 5, b: -5, 
+                m: 5, l: -5, a: 0, b: 0, 
                 r: "Egon schnaubt. 'Typisch Schreibtischtäter. Zwei linke Hände.' Aber er beruhigt sich. Du darfst weiterleben.",
                 d: ["Zwei linke Hände", "Ich habe Egon gestanden, dass das Defekt-Schild von mir war. 'Typisch Schreibtischtäter', sagte er und hat mir dann doch gezeigt, wie man entkalkt. Man muss danach spülen."] 
             }
@@ -1684,7 +1684,7 @@ export const coffee = [
             },
             { 
                 t: "Literweise Wasser trinken", 
-                m: 5, l: 15, a: 0, b: 0, 
+                m: 5, l: 10, a: 0, b: 0, 
                 r: "Du versuchst, das Sediment aus deinem Körper zu spülen. Du verbringst den Rest des Nachmittags auf der Toilette. Produktivität: 0.",
                 d: ["Drei Liter Wasser", "Den Kalk aus der Kaffeemaschine wollte ich wieder ausspülen, mit sehr viel Wasser. Ich kenne jetzt jede Fliese auf der Toilette. Zwei sitzen locker."] 
             }
@@ -1705,14 +1705,14 @@ export const coffee = [
                 t: "Heldenhaft zum Lappen greifen & wischen", 
                 next: "path_spill_clean", 
 				rep: { "Dr. Wichtig": -5 },	
-                m: 10, l: -10, a: 15, b: 10, 
+                m: 10, l: -5, a: 20, b: 20, 
                 r: "Du kniest am Boden und wischst. In dem Moment biegt der Chef um die Ecke. 'Herrgott, Müller! Können Sie nicht mal eine Tasse halten? Das ist ja peinlich!' Er steigt über deine Hand und geht kopfschüttelnd. Du kochst vor Wut.",
                 d: ["Auf den Knien", "Ich habe fremden Kaffee vom Boden gewischt, und genau da kam Dr. Wichtig. Ob ich nicht einmal eine Tasse halten könne. Er ist über meine Hand gestiegen."] 
             },
             { 
                 t: "Warnschild basteln & aufstellen", 
                 next: "path_spill_warn", 
-                m: 5, l: -5, a: 0, b: 0, 
+                m: 5, l: 5, a: 5, b: 0, 
                 r: "Du kritzelst 'VORSICHT: TÖDLICH' auf einen Zettel, stellst ihn auf und gehst. Kurz darauf hörst du hinter dir ein lautes Schlittern, gefolgt von Fluchen. Tja, wer lesen kann, ist klar im Vorteil.",
                 d: ["Vorsicht: tödlich", "Vor die Kaffeepfütze habe ich ein Schild gestellt, 'Vorsicht: tödlich'. Ich war noch nicht am Aufzug, da hörte ich jemanden rutschen. Es war ein langes Rutschen."] 
             }
@@ -1732,7 +1732,7 @@ export const coffee = [
             },
             { 
                 t: "Tasse aus Trotz benutzen", 
-                m: 5, l: -5, a: 10, b: -10, 
+                m: 5, l: 0, a: 10, b: 5, 
                 r: "Du trinkst demonstrativ aus der Schnabeltasse. Die Kollegen kichern hinter vorgehaltener Hand. Es ist extrem peinlich, aber hey: Der Kaffee bleibt heiß. Deine Wut wächst mit jedem Schluck.",
                 d: ["Aus der Schnabeltasse", "Die Kindertasse von Dr. Wichtig benutze ich jetzt, aus Trotz. Der Kaffee bleibt darin erstaunlich lange heiß. Beim Trinken gluckst sie, und dann ist es im ganzen Büro still."] 
             }
@@ -1748,14 +1748,14 @@ export const coffee = [
             { 
                 t: "Juristisch wehren: 'DIN-Norm erfüllt'",
                 rep: { "Chantal": -10 }, 
-                m: 5, l: -5, a: 5, b: -5, 
+                m: 5, l: 5, a: 10, b: 0, 
                 r: "Du musst ihr 10 Minuten lang erklären, dass die Schriftgröße lesbar war. Sie rauscht beleidigt ab.",
                 d: ["Schriftgröße nach DIN", "Chantal hat sich vor der Kaffeemaschine den Knöchel verstaucht und gibt meinem Schild die Schuld. Es sei zu klein gewesen. Ich habe zehn Minuten über Lesbarkeit gesprochen. Sie konnte nicht weglaufen."] 
             },
             { 
                 t: "Mitfühlen und die Schokolade opfern", 
                 rep: { "Chantal": 10 },
-                m: 5, l: 5, a: -5, b: 5, 
+                m: 5, l: 0, a: -5, b: 5, 
                 r: "Du gibst ihr einen Riegel aus deiner Schublade. Sie beruhigt sich sofort. 'Na gut. Aber nächstes Mal machst du Neon-Farbe dran, okay?' Problem gelöst.",
                 d: ["Nächstes Mal Neon", "Chantal humpelt, seit sie an meinem Warnschild vorbeigerutscht ist. Ich habe ihr einen Schokoriegel gegeben. Sie wünscht sich beim nächsten Mal Neonfarbe."] 
             }
@@ -1771,7 +1771,7 @@ export const coffee = [
                 t: "Klein beigeben", 
                 next: "path_elster_police",
                 rep: { "Frau Elster": 2 }, 
-                m: 5, l: 0, a: 10, b: -5, 
+                m: 5, l: 5, a: 10, b: 0, 
                 r: "Du entschuldigst dich kleinlaut. Sie rückt ihre Brille zurecht, schnaubt: 'Man muss eben an die Gemeinschaft denken!' und rauscht ab. Der Streit ist vorbei, dein Essen aber auch.",
                 d: ["An die Gemeinschaft denken", "Frau Elster hat mein Mittagessen weggeworfen, wegen Erdnüssen. Ich habe mich dafür entschuldigt. Es lag obenauf, noch in der Dose, und die Dose habe ich mir später geholt."] 
             },
@@ -1779,7 +1779,7 @@ export const coffee = [
                 t: "'DAS WAR MEIN MITTAG!'", 
                 next: "path_elster_allergy", 
                 rep: { "Frau Elster": -5 },
-                m: 10, l: 0, a: -10, b: 10, 
+                m: 10, l: 0, a: 20, b: 10, 
                 r: "Sie schreit zurück: 'Ich bin hochsensibel! Wenn ich nur Erdnüsse rieche, schwillt mein Hals zu! Nimm gefälligst Rücksicht!' Sie atmet schwer. Oha, wunde Stelle entdeckt.",
                 d: ["Das war mein Mittag", "Frau Elster warf mein Essen weg, und ich wurde laut, und sie wurde lauter. Von Erdnussgeruch schwillt ihr der Hals zu, hat sie gerufen. Ich habe es mir gemerkt."] 
             }
@@ -1893,14 +1893,14 @@ export const coffee = [
             { 
                 t: "Termin wahrnehmen & entschuldigen", 
                 rep: { "Chantal": 5 },
-                m: 5, l: -5, a: 15, b: -5, 
+                m: 5, l: -5, a: 10, b: 0, 
                 r: "Du musst 30 Minuten lang nicken und Besserung geloben. Es ist demütigend. Chantal grinst dich danach im Flur an. Dein Hass wächst.",
                 d: ["Dreißig Minuten Besserung", "HR wollte über meine soziale Kompetenz sprechen, wegen Chantal und Excel. Ich habe eine halbe Stunde genickt und Besserung gelobt. Auf dem Flur hat Chantal gegrinst."] 
             },
             { 
                 t: "Termin 'vergessen'", 
                 rep: { "Chantal": -10 },
-                m: 5, l: 0, a: -20, b: 15, 
+                m: 5, l: 0, a: -5, b: 20, 
                 r: "Du gehst einfach nicht hin. Rebellisch, aber dumm. Jetzt hast du eine offizielle Abmahnung in der Akte. Aber dein Stolz ist intakt.",
                 d: ["Termin vergessen", "Zum Gespräch über meine Aggressionen bin ich nicht gegangen. Jetzt liegt eine Abmahnung in der Akte, mit Betreff 'Vorfall in der Kaffeeküche'. Darunter ist noch Platz."] 
             }
@@ -2004,7 +2004,7 @@ export const coffee = [
             { 
                 t: "Wortlos den Kaffee holen", 
                 rep: { "Markus": 10 },
-                m: 10, l: 0, a: 15, b: -5, 
+                m: 10, l: 0, a: 25, b: -5, 
                 r: "Du bringst ihm den Kaffee. Er tätschelt dir den Kopf. 'Braver Junge.' Du stirbst innerlich tausend Tode.",
                 d: ["Braver Junge", "Markus hält mich für seinen Schüler und schickt mir um sechs Uhr früh Sprachnachrichten. Heute habe ich ihm Kaffee gebracht. Er hat mir den Kopf getätschelt."] 
             },
@@ -2084,7 +2084,7 @@ export const coffee = [
             { 
                 t: "'Effizient!'", 
                 rep: { "Gabi": -5, "Dr. Wichtig": -2 },
-                m: 5, l: -10, a: 10, b: 0, 
+                m: 5, l: 0, a: 10, b: 5, 
                 r: "Der Chef bekommt rote Flecken am Hals. 'Das ist kein Tetris, das sind wichtige Akten!' Du musst helfen, den Turm abzubauen, bevor er einstürzt. Nervige Strafarbeit.",
                 d: ["Kein Tetris", "Gabi hat auf meinem Energy-Drink die Pakete bis unter die Decke gestapelt. Ich fand es effizient und habe das auch gesagt. Den Rest des Vormittags habe ich Akten von einer Leiter gereicht."] 
             },
@@ -2107,13 +2107,13 @@ export const coffee = [
             { 
                 t: "'Nimm doch Plastikblumen.'", 
                 rep: { "Gabi": 2 },
-                m: 2, l: -5, a: 5, b: 0, 
+                m: 2, l: 0, a: 5, b: 0, 
                 r: "'Oh, gute Idee! Die sterben nicht!' Sie rennt los, um welche zu kaufen. Der Flur gehört wieder dir - nur das schlechte Gewissen läuft hinterher.",
                 d: ["Plastikblumen", "Gabi sprang hinter dem Kühlschrank hervor und wollte über Begonien reden. Ich habe zu Plastikblumen geraten. Sie ist sofort losgelaufen, um welche zu kaufen. Der Topf von Stachi steht noch da."] 
             },
             { 
                 t: "Sich hinter der Kaffeemaschine verstecken", 
-                m: 5, l: 5, a: 0, b: 0, 
+                m: 5, l: -5, a: 15, b: 0, 
                 r: "Du duckst dich weg. Gabi sucht dich kurz, seufzt laut ('Keiner versteht mich außer dir!') und geht. Das war knapp, aber extrem entwürdigend.",
                 d: ["Hinter der Kaffeemaschine", "Heute habe ich mich vor Gabi versteckt, in der Hocke, hinter der Kaffeemaschine. Sie hat geseufzt, keiner verstehe sie außer mir. Dann kam jemand und wollte einen Cappuccino."] 
             }
@@ -2266,7 +2266,7 @@ export const coffee = [
             { 
                 t: "Konstruktion abreißen",
                 rep: { "Kevin": -5 }, 
-                m: 5, l: -5, a: 5, b: -10, 
+                m: 5, l: 0, a: 10, b: 0, 
                 r: "Du reißt die Papp-Röhren weg. 'Brandschutz!' Kevin schaut traurig. Jetzt schwitzt du wieder und musst Klebereste entfernen. Eigentlich dumm gelaufen.",
                 d: ["Brandschutz", "Meine Erklärung mit der Rohrpost hat Kevin zu Klorollen an den Serverlüftern verarbeitet. Ich habe sie abgerissen. Erst danach merkte ich, woher der angenehme Wind gekommen war."] 
             }
@@ -2311,7 +2311,7 @@ export const coffee = [
             { 
                 t: "Kevin als Gunter erschrecken",
                 rep: { "Kevin": -5 }, 
-                m: 5, l: 10, a: -20, b: 5, 
+                m: 5, l: 15, a: -15, b: 5, 
                 r: "Du versteckst dich und machst Gruselgeräusche: *'MEHR SCHOKOLADE!'* Kevin rennt schreiend weg. Du lachst Tränen.",
                 d: ["Mehr Schokolade!", "Kevin hatte dem Kobold im Rack Pralinen hingestellt. Ich saß dahinter und habe mit tiefer Stimme mehr verlangt. Er ist schreiend hinausgerannt und zehn Minuten später mit Nougat zurückgekommen."] 
             }
@@ -2352,7 +2352,7 @@ export const coffee = [
         opts: [
             { 
                 t: "Versuchen, seriös zu wirken", 
-                m: 5, l: -5, a: 5, b: -5, 
+                m: 5, l: 0, a: 10, b: 0, 
                 r: "Du setzt dich kerzengerade hin und starrst auf deinen Monitor. Bloß nicht auffallen. Die Paranoia killt die gute Laune etwas.",
                 d: ["Kerzengerade", "In dem Kuchen war Rum, sehr viel. Ich habe mich gerade hingesetzt und den Monitor angesehen. Er war aus, das ist mir erst später aufgefallen."] 
             },
@@ -2382,7 +2382,7 @@ export const coffee = [
             { 
                 t: "'Qualitätskontrolle!'",
 				rep: { "Dr. Wichtig": -2 },
-                m: 5, l: 10, a: -10, b: 10, 
+                m: 5, l: 10, a: 5, b: 25, 
                 r: "Du stammelst mit vollem Mund etwas von 'Gift-Test'. Niemand glaubt dir. Es ist unfassbar peinlich. Die Japaner verbeugen sich höflich vor deiner Gier.",
                 d: ["Qualitätskontrolle", "Dr. Wichtig und drei Investoren kamen herein, als ich den Mund voll Kuchen hatte. Ihr Kuchen. 'Gift-Test', habe ich gesagt. Die Investoren haben sich vor mir verbeugt."] 
             }
@@ -2453,13 +2453,13 @@ export const coffee = [
             { 
                 t: "Ihm den 'Notfall-Donut' geben", 
                 rem: "donut", 
-                m: 20, l: 5, a: 0, b: -5, 
+                m: 20, l: 5, a: -10, b: 0, 
                 r: "Der Techniker zittert wegen Unterzuckerung. Du gibst ihm den Donut. Er beruhigt sich, tritt gegen die Tür und – ZACK – sie geht auf. 'Danke, Kumpel!' Manchmal hilft Zucker mehr als Technik.",
                 d: ["Zucker und ein Tritt", "Mit dem Mann, der den Aufzug reparieren sollte, im Aufzug gesteckt. Sein Werkzeug stand draußen. Ich habe ihm meinen Donut gegeben, er hat gegen die Tür getreten, und sie ging auf."] 
             },
             { 
                 t: "Gemeinsam auf Rettung warten", 
-                m: 45, l: 10, a: -10, b: 0, 
+                m: 45, l: 0, a: 20, b: 0, 
                 r: "Ihr sitzt beide auf dem Boden. Der Techniker weint leise. Nach 45 Minuten hört ihr Egon lachen, der die Tür von außen öffnet. 'Na, Kaffeekränzchen?'",
                 d: ["Kaffeekränzchen", "Der Aufzugtechniker saß neben mir auf dem Boden des Aufzugs und hat ein bisschen geweint. Nach einer Dreiviertelstunde machte Egon von außen auf. Er hat gelacht, bis er sich setzen musste."] 
             }
@@ -2527,7 +2527,7 @@ export const coffee = [
             },
             { 
                 t: "So tun, als wäre das eine Yoga-Übung", 
-                m: 5, l: 0, a: 10, b: 0, 
+                m: 5, l: 0, a: 15, b: 0, 
                 r: "Du dehnst dich langsam. 'Büro-Gymnastik! Wichtig für den Rücken!' Niemand kauft es dir ab. Der Vorstand geht kopfschüttelnd weiter. Du möchtest im Boden versinken.",
                 d: ["Büro-Gymnastik", "Ich stand für ein Foto auf dem Stuhl, als der Vorstand hereinkam. Gut für den Rücken, habe ich gesagt und mich gedehnt. Dabei hat es geknackt, das war echt."] 
             }
@@ -2543,7 +2543,7 @@ export const coffee = [
             { 
                 t: "'Das war ein Grand Cru!'", 
 				rep: { "Dr. Wichtig": -2 },
-                m: 5, l: 5, a: -10, b: 5, 
+                m: 5, l: 5, a: 5, b: 5, 
                 r: "Der Chef schaut nur müde. 'Das ist Kaffee, Müller. Keine Wissenschaft. Gehen Sie arbeiten.' Dein Opfer war umsonst.",
                 d: ["Grand Cru", "Dr. Wichtig hat in den besten Kaffee des Jahres drei Päckchen Süßstoff und H-Milch gekippt. Ich habe 'Grand Cru' gesagt. Es sei Kaffee, sagte er, und keine Wissenschaft."] 
             },
@@ -2653,7 +2653,7 @@ export const coffee = [
         opts: [
             { 
                 t: "Detektiv spielen", 
-                m: 5, l: -5, a: 5, b: -5, 
+                m: 5, l: 0, a: 5, b: 0, 
                 r: "Du untersuchst die Verpackung auf Fingerabdrücke. Nichts. Die Ungewissheit macht dich wahnsinnig. War das der Chef? Oder doch nur die Putzkraft?",
                 d: ["Fingerabdrücke", "Auf meiner Tastatur lag noch ein Keks, wieder Karamell. Ich habe die Verpackung mit Grafitstaub aus dem Bleistift untersucht. Jetzt sind meine Finger grau, und den Keks traue ich mich nicht anzufassen."] 
             },
@@ -2723,13 +2723,13 @@ export const coffee = [
         opts: [
             { 
                 t: "Den Stecker ziehen und den Krieg beenden", 
-                m: 5, l: 0, a: -10, b: 10, 
+                m: 5, l: 0, a: 5, b: 10, 
                 r: "Du ziehst den Stecker. Das rote Licht erlischt langsam wie das Auge von HAL 9000. Du hast gewonnen... vorerst.",
                 d: ["Stecker gezogen, vorerst", "Die Kaffeemaschine hat mich nach dem Tritt gesperrt, mit Laufschrift. Ich habe den Stecker gezogen. Das rote Licht ging sehr langsam aus. Ich bin noch stehen geblieben, bis es ganz weg war."] 
             },
             { 
                 t: "Vorsichtig nähern", 
-                m: 5, l: -5, a: 5, b: 0, 
+                m: 5, l: 0, a: 10, b: 0, 
                 r: "Die Maschine spuckt plötzlich kochenden Dampf aus. Als hätte sie nur auf dich gewartet! Du weichst zurück. Das Ding ist bösartig.",
                 d: ["Sie hat gewartet", "Seit ich die Maschine {since} getreten habe, steht 'Do not touch' auf dem Display. Ich bin näher herangegangen. Sie hat Dampf gespuckt, genau auf Höhe meiner Hand."] 
             }
@@ -2743,13 +2743,13 @@ export const coffee = [
         opts: [
             { 
                 t: "Gut zureden: 'Ganz ruhig, Brauner'", 
-                m: 5, l: 10, a: -5, b: 0, 
+                m: 5, l: 5, a: -10, b: 0, 
                 r: "Du streichelst das Gehäuse. Das Blinken wird langsamer. Sie braut dir einen 'Special Espresso' mit doppelter Crema. Schmeckt nach Zuneigung.",
                 d: ["Special Espresso", "Die Maschine blinkte in allen Farben, weil ich wiederkam. Ich habe ihr gut zugeredet. Es gab einen Espresso, der auf keiner Taste steht, und Gabi hat die ganze Zeit in der Tür gestanden."] 
             },
             { 
                 t: "Einmal fest draufhauen", 
-                m: 5, l: -5, a: 0, b: 0, 
+                m: 5, l: 0, a: 5, b: 0, 
                 r: "Alte Schule. Die Maschine ist beleidigt und geht zurück auf Standard-Einstellungen. Der Kaffee ist okay, aber die Magie ist weg.",
                 d: ["Werkseinstellungen", "Die reparierte Kaffeemaschine zeigte 'User is my hero' und stürzte ab. Ich habe draufgehauen. Jetzt macht sie normalen Kaffee und sagt 'Bitte warten'."] 
             }
@@ -2786,21 +2786,21 @@ export const coffee = [
                 t: "'Ich sags dem Chef.'", 
                 next: "path_sugar_embargo", 
 				rep: { "Dr. Wichtig": 2 },
-                m: 5, l: 0, a: 10, b: -10, 
+                m: 5, l: 0, a: 5, b: 5, 
                 r: "Bernds Augen verengen sich zu Schlitzen. 'Du wirst es bereuen. Wenn die Krise kommt, kommst du angekrochen!' Er verschwindet im Schatten des Kopierraums. Du hast dir einen mächtigen Feind gemacht.",
                 d: ["Du wirst angekrochen kommen", "Bernd hat den Vorratsschrank leer geräumt, wegen des Great Reset. Ich habe mit Dr. Wichtig gedroht. Er ist im Kopierraum verschwunden, rückwärts, mit raschelnden Taschen."] 
             },
             { 
                 t: "'Was kostet das Gramm?'", 
                 next: "path_sugar_dealer", 
-                m: 5, l: 5, a: -5, b: 0, 
+                m: 5, l: 5, a: 0, b: 0, 
                 r: "Bernd zieht einen Taschenrechner. 'Tagespreis schwankt. Aber für dich... Tausch gegen Tackerklammern?' Ihr verhandelt kurz. Du lässt ihn gewähren.",
                 d: ["Gegen Tackerklammern", "Bernd hortet den Zucker der Firma und nimmt Tauschware. Wir haben uns auf Tackerklammern geeinigt. Er hat den Tageskurs auf der Rückseite einer Reisekostenabrechnung stehen."] 
             },
             { 
                 t: "'Gib mir 20 Prozent!'", 
                 next: "path_sugar_junkie", 
-                m: 5, l: 10, a: -10, b: 0, 
+                m: 5, l: 5, a: -5, b: 0, 
                 r: "Bernd grinst breit (ein Goldzahn blitzt auf). 'Guter Mann. Diversifizierung ist alles.' Er schaufelt dir drei Handvoll Päckchen in die Tasche. Ihr nickt euch verschwörerisch zu. Das Kartell steht.",
                 d: ["Zwanzig Prozent", "Statt Bernd wegen des Zuckers zu melden, bin ich eingestiegen. Drei Handvoll Päckchen liegen in meiner Tasche. Beim Hinsetzen knirscht es."] 
             }
@@ -2815,7 +2815,7 @@ export const coffee = [
         opts: [
             { 
                 t: "Den Preis hochtreiben", 
-                m: 10, l: 10, a: -10, b: 0, 
+                m: 10, l: 5, a: -5, b: 0, 
                 r: "'Angebot und Nachfrage, Bernd.' Du verlangst seine Bürostuhl-Armlehnen im Tausch. Er wimmert, stimmt aber zu. Du bist jetzt der neue Baron.",
                 d: ["Der neue Baron", "Bernd hat seinen Zucker selbst gegessen und brauchte meinen. Ich habe seine Armlehnen dafür genommen. Er sitzt jetzt mit den Händen im Schoß, und mein Stuhl hat vier."] 
             },
@@ -2997,7 +2997,7 @@ export const coffee = [
             { 
                 t: "'Hier ist er, Chef.'", 
 				rep: { "Dr. Wichtig": -5 },
-                m: 5, l: -5, a: -5, b: 5, 
+                m: 5, l: 0, a: 5, b: 10, 
                 r: "Er reißt ihn dir aus der Hand. Statt Dankbarkeit siehst du Kälte. Er weiß jetzt, dass DU Bescheid weißt. 'Vergessen Sie das. Sofort.' Du stehst jetzt auf seiner Beobachtungsliste.",
                 d: ["Hier ist er, Chef", "Dr. Wichtig suchte seinen Zettel, und ich habe ihn ihm gegeben. Er weiß jetzt, dass ich die Namen kenne. Im Aufzug hat er mich danach angesehen wie ein Dokument."] 
             },
@@ -3020,14 +3020,14 @@ export const coffee = [
             { 
                 t: "'Habe mein Pausenbrot gegessen.'", 
                 rep: { "Dr. Wichtig": -2 },	      
-                m: 2, l: 5, a: 5, b: 0, 
+                m: 2, l: 5, a: 0, b: 0, 
                 r: "Du zeigst auf den Fleck. 'Leberwurst, Chef. Ganz übel.' Er rümpft die Nase und geht auf Abstand. 'Waschen Sie sich. Sie riechen nach Fisch.' Du bist entkommen.",
                 d: ["Leberwurst", "Dr. Wichtig sah den Fleck auf meinem Hemd und fragte nach dem Vorstandsbuffet. Leberwurst, habe ich gesagt. Er ist zurückgewichen, ich röche nach Fisch."] 
             },
             { 
                 t: "'Das muss weg, wird ja schlecht!'",
                 rep: { "Dr. Wichtig": -5 },				
-                m: 5, l: 0, a: -10, b: 10, 
+                m: 5, l: 0, a: 5, b: 20, 
                 r: "'Das ist 50€-Lachs, Müller! Das ist kein Hundefutter!' Er ist stinksauer über deine Respektlosigkeit. Das gibt eine Abmahnung wegen Mundraub.",
                 d: ["Fünfzig-Euro-Lachs", "'Das wird ja schlecht', habe ich zu Dr. Wichtig gesagt, mit Remoulade am Hemd. Er nennt es Mundraub. Es war der Lachs für fünfzig Euro, das wusste ich beim Essen nicht."] 
             }
@@ -3146,14 +3146,14 @@ export const coffee = [
         opts: [
             { 
                 t: "Trinken und leiden", 
-                m: 5, l: 0, a: 5, b: -5, 
+                m: 5, l: 0, a: 10, b: 0, 
                 r: "Es schmeckt nach Kompromiss und Traurigkeit. Dein Koffeinspiegel steigt kaum.",
                 d: ["Exakt 60 Grad", "Seit ich Kevin den Umbau verboten habe, läuft die Maschine im 'Safe Mode'. Der Kaffee ist lauwarm und sehr durchsichtig. Ich habe ihn ausgetrunken und dabei Kevin angesehen."] 
             },
             { 
                 t: "Kevin suchen", 
                 rep: { "Kevin": -2 },
-                m: 5, l: 5, a: -5, b: 0, 
+                m: 5, l: 5, a: 0, b: 0, 
                 r: "Du findest ihn nicht. Er versteckt sich wohl im Lager. Du bleibst müde.",
                 d: ["Kevin ist nicht da", "Der Kaffee kommt mit sechzig Grad, das war Kevin, aus Trotz. Ich habe ihn im Lager gesucht. Hinter den Kartons hat jemand geatmet, und dann hat er damit aufgehört."] 
             }
@@ -3173,7 +3173,7 @@ export const coffee = [
             },
             { 
                 t: "Davor wärmen", 
-                m: 5, l: 5, a: -10, b: 5, 
+                m: 5, l: 5, a: -5, b: 5, 
                 r: "Immerhin ist es warm. Du genießt die tropische Hitze, bis der Feuermelder piept.",
                 d: ["Tropen im zweiten Stock", "Die Maschine, an der ich {since} mitgebaut habe, heizt jetzt die ganze Küche. Ich habe mich davorgestellt und die Hände ausgestreckt, bis der Feuermelder kam."] 
             }
@@ -3243,13 +3243,13 @@ export const coffee = [
             { 
                 t: "In die Pflanze kippen", 
                 rep: { "Chantal": -2 },
-                m: 2, l: 5, a: -5, b: 0, 
+                m: 2, l: 5, a: 0, b: 0, 
                 r: "Der Ficus lässt sofort die Blätter hängen. Du hast das Büro vor einer Biowaffe bewahrt.",
                 d: ["Der Ficus hat getrunken", "Chantal schenkte mir einen Detox-Spinat-Matcha-Latte, weil ich {since} gefilmt habe. Ich habe ihn dem Ficus gegeben. Die Blätter hingen, bevor der Becher leer war."] 
             },
             { 
                 t: "Den Becher tapfer austrinken", 
-                m: 5, l: -5, a: 5, b: -5, 
+                m: 5, l: 0, a: 10, b: 0, 
                 r: "Es schmeckt nach Wiese und Erde. Du würgst es runter. Chantal strahlt. 'Spürst du den Glow?'",
                 d: ["Spürst du den Glow?", "Für mein Filmen gab es einen Becher Spinat-Matcha, selbst gemacht, mit Bodensatz. Ich habe ihn ausgetrunken. Chantal fragte, ob ich den Glow spüre. Irgendetwas spürte ich."] 
             }
@@ -3264,13 +3264,13 @@ export const coffee = [
             { 
                 t: "Abreißen", 
                 rep: { "Chantal": -5 },
-                m: 2, l: -5, a: 0, b: 0, 
+                m: 2, l: 0, a: 5, b: 0, 
                 r: "Du zerknüllst den Zettel. Es fühlt sich an wie ein kleiner Sieg, aber der Krieg hat erst begonnen.",
                 d: ["Achtung: Energievampir", "Über der Kaffeemaschine hing mein Gesicht, rot durchgestrichen. Ich habe es abgerissen und zerknüllt. Darunter hing das gleiche noch einmal."] 
             },
             { 
                 t: "Drüber lachen", 
-                m: 2, l: 10, a: -5, b: 0, 
+                m: 2, l: 5, a: -5, b: 0, 
                 r: "Du malst dir selbst einen Schnurrbart auf das Bild. Chantal sieht es später und ist verwirrt.",
                 d: ["Mit Schnurrbart", "Chantal hat mein Bild in der Küche aufgehängt, als Warnung. Ich habe mir einen Schnurrbart gemalt, gezwirbelt, an beiden Seiten. Sie stand später lange davor."] 
             }
@@ -3366,7 +3366,7 @@ export const coffee = [
             { 
                 t: "Markus auslachen", 
                 rep: { "Markus": -10 },
-                m: 5, l: 10, a: -15, b: 0, 
+                m: 5, l: 10, a: -10, b: 0, 
                 r: "Du gehst kurz hin, um Markus auszulachen. 'Anfängerfehler', flüsterst du.",
                 d: ["Anfängerfehler", "Markus stand schwitzend unter drei Archivkisten. Ich bin extra hingegangen und habe ihm 'Anfängerfehler' ins Ohr geflüstert. Er hatte keine Hand frei."] 
             }
@@ -3380,13 +3380,13 @@ export const coffee = [
         opts: [
             { 
                 t: "Panik", 
-                m: 10, l: -5, a: 15, b: -10, 
+                m: 10, l: 0, a: 10, b: 10, 
                 r: "Du löschst hektisch deinen Browserverlauf und versteckst deine privaten Snacks. Die Paranoia steigt.",
                 d: ["Browserverlauf gelöscht", "HR überprüft meine Loyalität, weil ich {since} einen Espresso angezweifelt habe. Ich habe den Verlauf gelöscht und die Kekse hinter den Aktenordner geräumt. Dann habe ich gesehen, dass es nur ein Fragebogen ist."] 
             },
             { 
                 t: "Cool bleiben", 
-                m: 5, l: 5, a: -5, b: 5, 
+                m: 5, l: 5, a: 0, b: 5, 
                 r: "Du füllst den Fragebogen mit Standard-Phrasen aus. 'Ich liebe diese Firma.' Hoffentlich reicht das.",
                 d: ["Ich liebe diese Firma", "Fragebogen von HR ausgefüllt, zwölf Fragen zur Loyalität. Bei allen zwölf dieselbe Antwort. Das Feld für Anmerkungen habe ich leer gelassen, das war schwer."] 
             }
@@ -3432,14 +3432,14 @@ export const coffee = [
         opts: [
             { 
                 t: "Mikrowelle nutzen", 
-                m: 5, l: 0, a: 5, b: 0, 
+                m: 5, l: 0, a: 10, b: 0, 
                 r: "Du machst den Kaffee in der Mikrowelle warm. Er schmeckt jetzt nach verbranntem Plastik und Kalk.",
                 d: ["Achtzehn Grad", "Egon hat aus Trotz die Heizspirale abgeklemmt. Ich habe den Kaffee in die Mikrowelle gestellt. Er schmeckt jetzt nach Bernds Fisch und Plastik."] 
             },
             { 
                 t: "Beschweren", 
                 rep: { "Egon": -5 },
-                m: 5, l: 5, a: 0, b: 0, 
+                m: 5, l: 5, a: 5, b: 0, 
                 r: "Du findest einen Zettel: 'Beschwerden bitte schriftlich an den Hausmeisterkeller, Ebene -3.' Er lacht irgendwo dreckig.",
                 d: ["Ebene minus drei", "Wegen des kalten Kaffees wollte ich mich bei Egon beschweren. An der Maschine hing ein Zettel: schriftlich, an den Hausmeisterkeller, Ebene -3. So tief geht unser Aufzug nicht."] 
             }
@@ -3497,7 +3497,7 @@ export const coffee = [
                 t: "Einen Euro in die Kasse werfen", 
                 next: "path_elster_audit_pay", 
                 rep: { "Frau Elster": 5 }, 
-                m: 2, l: -5, a: 5, b: -5, 
+                m: 2, l: -5, a: 5, b: 0, 
                 r: "Ihr Blick wird weicher. 'Eine Spende? Sehr löblich. Das verbuchen wir unter 'Sonstige Einnahmen'. Weitermachen.'",
                 d: ["Sonstige Einnahmen", "Frau Elster zählt jetzt die Tassen, mit Klemmbrett. Ich habe einen Euro in die Kasse geworfen. Sie hat ihn unter 'Sonstige Einnahmen' verbucht und fast gelächelt."] 
             },
@@ -3505,7 +3505,7 @@ export const coffee = [
                 t: "'Ich nehme nur heißes Wasser.'", 
                 next: "path_elster_audit_lie", 
                 rep: { "Frau Elster": 5 }, 
-                m: 2, l: 5, a: -5, b: 0, 
+                m: 2, l: 5, a: 0, b: 0, 
                 r: "Sie nickt zufrieden. 'Vorbildlich! Wasser ist gratis und gut für die Bilanz. Trinken Sie!'",
                 d: ["Nur heißes Wasser", "Frau Elster stand mit dem Klemmbrett an der Maschine und fragte nach dem Formular K-7. Ich nähme nur Wasser, habe ich gesagt. Dann musste ich es vor ihr trinken."] 
             },
@@ -3513,7 +3513,7 @@ export const coffee = [
                 t: "'Kaffee ist ein Grundrecht!'", 
                 next: "path_elster_audit_fight", 
                 rep: { "Frau Elster": -10 }, 
-                m: 5, l: 0, a: -10, b: 5, 
+                m: 5, l: 0, a: 10, b: 0, 
                 r: "Sie spitzt den Lippenstift. 'Grundrechte kosten Geld. Ich notiere: Unkooperatives Verhalten bezüglich Ressourcen-Allokation.'",
                 d: ["Ein Grundrecht", "Kaffee ist ein Grundrecht, habe ich zu Frau Elster gesagt. Sie hat es mitgeschrieben und dahinter notiert, was ein Grundrecht pro Tasse kostet."] 
             }
@@ -3628,13 +3628,13 @@ export const coffee = [
             { 
                 t: "Markus konfrontieren", 
                 rep: { "Markus": -5 },
-                m: 5, l: 5, a: 0, b: 0, 
+                m: 5, l: 5, a: 5, b: 0, 
                 r: "'Das ist Growth-Hacking!', verteidigt er sich. Deine Schläfen pochen im Takt seiner Buzzwords.",
                 d: ["Growth-Hacking", "Markus hat mich für einen Newsletter angemeldet, 'Porsche in 3 Wochen'. Ich habe ihn zur Rede gestellt. In seiner Antwort kamen elf Wörter vor, die es nicht gibt."] 
             },
             { 
                 t: "Löschen & Blockieren", 
-                m: 5, l: -5, a: 5, b: 0, 
+                m: 5, l: 0, a: 10, b: 0, 
                 r: "Du verbringst Zeit damit, Filter zu erstellen. Es kommen trotzdem noch WhatsApp-Nachrichten.",
                 d: ["Ein Filter und noch einer", "Zwanzig Mails von Markus' Newsletter, alle in Großbuchstaben. Ich habe Filter gebaut, einen nach dem anderen. Dann hat mein Telefon gebrummt, und es war WhatsApp."] 
             }
@@ -3672,13 +3672,13 @@ export const coffee = [
             { 
                 t: "Tatsächlich hineinlesen", 
                 rep: { "Markus": 5 },
-                m: 30, l: 15, a: -10, b: 0, 
+                m: 30, l: 15, a: -5, b: 0, 
                 r: "Du liest drei Seiten. Es geht nur darum, Arbeit an andere auszulagern. Du fühlst dich schmutzig.",
                 d: ["Drei Seiten Vier-Stunden-Woche", "Markus nennt mich Tiger und hat mir ein Buch hingelegt. Ich habe drei Seiten gelesen. Man soll die Arbeit anderen geben. Ich habe mich umgesehen, wem, und da saß nur Kevin."] 
             },
             { 
                 t: "Buch als Monitorständer nutzen", 
-                m: 2, l: -5, a: 0, b: 0, 
+                m: 2, l: 0, a: 0, b: 0, 
                 r: "Es hat die perfekte Höhe. Endlich Nackenschmerzen weg. Danke Markus.",
                 d: ["Die richtige Höhe", "Das Buch von Markus, 'Die 4-Stunden-Woche', liegt jetzt unter meinem Monitor. Der Nacken tut nicht mehr weh. Er hat es gesehen und gefragt, ob es mir geholfen hat."] 
             }
@@ -3749,7 +3749,7 @@ export const coffee = [
         opts: [
             { 
                 t: "Flüchten", 
-                m: 5, l: 10, a: -5, b: 0, 
+                m: 5, l: 5, a: 0, b: 0, 
                 r: "Du bist weg, bevor er da ist. Die Tür fällt zu, sein Schatten erscheint im Milchglas. Knapper geht es nicht.",
                 d: ["Code Rot", "Gabi hat einmal klingeln lassen, das heißt, Dr. Wichtig ist unterwegs. Ich war zur einen Tür hinaus, als sein Schatten im Milchglas der anderen stand. Mein Stuhl hat sich noch gedreht."] 
             },
@@ -3851,21 +3851,21 @@ export const coffee = [
         opts: [
             { 
                 t: "Schuldig fühlen & ihm neuen Kaffee am Bäcker holen", 
-                m: 20, l: -10, a: 5, b: -5, 
+                m: 20, l: -5, a: 10, b: 0, 
                 r: "Du gehst los und kaufst ihm einen anständigen Kaffee. Er ist besänftigt, aber du hast 20 Minuten und 3 Euro verloren.",
                 d: ["Zwanzig Minuten und drei Euro", "In Markus' Kaffee schwammen weiße Brocken, weil ich die Entkalkung überbrückt hatte. Ich bin zum Bäcker und habe ihm einen neuen geholt. Er wollte Hafermilch."] 
             },
             { 
                 t: "'Das ist Vanilla-Flavour-Crunch!'", 
                 rep: { "Markus": 5 },
-                m: 5, l: 5, a: -5, b: 0, 
+                m: 5, l: 0, a: 0, b: 0, 
                 r: "Markus starrt in den Becher. 'Crunch? Oh, premium!' Er trinkt ihn tatsächlich aus. Das Kalk-Problem hat sich erledigt.",
                 d: ["Vanilla-Flavour-Crunch", "Markus zeigte mir weiße Stücke in seinem Becher. Vanilla-Flavour-Crunch, habe ich gesagt. 'Oh, premium', sagte er und hat gekaut."] 
             },
             { 
                 t: "'Dann entkalk sie halt selbst!'", 
                 rep: { "Markus": -10 },
-                m: 5, l: 0, a: -10, b: 5, 
+                m: 5, l: 0, a: 10, b: 5, 
                 r: "Markus wirft den Kaffee wütend in deinen Mülleimer. 'Immer diese arrogante IT!' Du hast einen Freund verloren, aber Zeit gespart.",
                 d: ["Becher in meinem Mülleimer", "Wegen des Kalks im Kaffee stand Markus bei mir im Büro. Er soll sie doch selbst entkalken, habe ich gesagt. Der Becher flog in meinen Mülleimer, er war noch halb voll."] 
             }
@@ -3880,21 +3880,21 @@ export const coffee = [
         opts: [
             { 
                 t: "'Telefon klingelt, muss weg!'", 
-                m: 5, l: 5, a: -5, b: 10, 
+                m: 5, l: 5, a: 0, b: 10, 
                 r: "Du rennst panisch zurück in dein Büro und schließt die Tür ab. Der Chef brüllt weiter auf dem Flur herum, sucht sich aber ein anderes Opfer. Feige, aber effektiv.",
                 d: ["Tür abgeschlossen", "Dr. Wichtig hatte Espresso mit Essig im Mund und kam auf mich zu. Ich habe auf mein Telefon gezeigt und bin gerannt. Durch die abgeschlossene Tür hörte ich, wie er Bernd fand."] 
             },
             { 
                 t: "'Bestimmt ein Sabotage-Akt!'", 
 				rep: { "Dr. Wichtig": -5 },
-                m: 10, l: -10, a: 10, b: 0, 
+                m: 10, l: 0, a: 15, b: 15, 
                 r: "Der Chef glaubt dir halb, aber er verdonnert dich dazu, die Maschine 30 Minuten lang mit klarem Wasser zu spülen. Der Pfusch von vorhin hat dich jetzt eingeholt.",
                 d: ["Dreißig Minuten klares Wasser", "Der Essig aus der Maschine war bei Dr. Wichtig angekommen. Sabotage, habe ich gesagt. Er glaubte es halb und hat mich zum Spülen eingeteilt, eine halbe Stunde, unter Aufsicht."] 
             },
             { 
                 t: "'Das ist ein Lifehack aus dem Internet!'", 
 				rep: { "Dr. Wichtig": -15 },
-                m: 5, l: 0, a: -10, b: 15, 
+                m: 5, l: 0, a: 20, b: 30, 
                 r: "Der Chef läuft rot an. 'Lassen Sie Ihre Lifehacks aus meiner Maschine!' Er ist fuchsteufelswild und brüllt dich über den ganzen Flur an.",
                 d: ["Ein Lifehack", "Lauwarmer Gurkensalat, so beschrieb Dr. Wichtig seinen Espresso. Ich habe ihm erklärt, dass Essig ein Lifehack ist. Man hat ihn noch auf dem Parkplatz gehört."] 
             }
@@ -3946,7 +3946,7 @@ export const coffee = [
             { 
                 t: "Die Reinigungskraft beschuldigen", 
                 rep: { "Frau Elster": 5 },
-                m: 5, l: 5, a: -5, b: 5, 
+                m: 5, l: 5, a: 0, b: 5, 
                 r: "'Wahrscheinlich war das die Putzfirma', flüsterst du ihr zu. Sie nickt wütend. Abgründiges Karma, aber du bist fein raus.",
                 d: ["Wahrscheinlich die Putzfirma", "Frau Elster sucht ihre Schokolade. Ich habe ihr etwas von der Putzfirma zugeflüstert. Beim Flüstern musste ich den Kopf wegdrehen, wegen des Atems."] 
             }
@@ -4101,21 +4101,21 @@ export const coffee = [
             { 
                 t: "Einen beherzten Schlag verpassen", 
                 next: "path_grinder_hit", 
-                m: 5, l: 0, a: -10, b: 5, 
+                m: 5, l: 0, a: -5, b: 5, 
                 r: "BAM. Du haust mit der flachen Hand gegen die Seite. Das Kreischen stoppt sofort. Die Maschine schnurrt wieder. Gewalt ist doch eine Lösung.",
                 d: ["Mit der flachen Hand", "Das Mahlwerk hat geschrien wie ein Flugzeug. Ich habe einmal gegen die Seite gehauen, dann schnurrte es. Meine Hand kribbelt noch."] 
             },
             { 
                 t: "Maschine ausschalten & Ticket bei HR eröffnen", 
                 next: "path_grinder_ticket", 
-                m: 5, l: -5, a: 10, b: -5, 
+                m: 5, l: -5, a: 10, b: 5, 
                 r: "Du ziehst den Stecker und hängst ein 'DEFEKT'-Schild auf. Die halbe Abteilung mustert dich, als hättest du gerade Weihnachten abgesagt.",
                 d: ["Weihnachten abgesagt", "Die Kaffeemaschine kreischte, also habe ich den Stecker gezogen und ein Schild aufgehängt. Im Flur wurde es still. Einer hat seine leere Tasse an die Brust gedrückt."] 
             },
             { 
                 t: "Mit Ohren zuhalten durchziehen", 
                 next: "path_grinder_endure", 
-                m: 5, l: 0, a: 0, b: 0, 
+                m: 5, l: 0, a: -5, b: 0, 
                 r: "Du lässt sie schreien, bis dein Kaffee durch ist. Du hast einen leichten Tinnitus, aber du hast deinen Kaffee.",
                 d: ["Ohren zu und durch", "Das Mahlwerk kreischte so, dass die Tassen im Schrank klapperten. Ich habe mir die Ohren zugehalten, bis der Kaffee durch war. Den Rest des Tages hat es gepfiffen, in Fis."] 
             }
@@ -4170,7 +4170,7 @@ export const coffee = [
         opts: [
             { 
                 t: "Sich unauffällig vom Tatort entfernen", 
-                m: 5, l: 5, a: -5, b: 5, 
+                m: 5, l: 5, a: 0, b: 10, 
                 r: "Du machst kommentarlos kehrt. Wer das aufräumt, wird definitiv keinen Spaß haben.",
                 d: ["Pulver bis an die Decke", "Das Mahlwerk, das ich {since} habe schreien lassen, ist geplatzt. Kaffee an der Wand, Kaffee an der Lampe. Ich habe hineingesehen, auf dem Absatz kehrtgemacht und mir die Schultern abgeklopft."] 
             },
@@ -4193,13 +4193,13 @@ export const coffee = [
             { 
                 t: "Sie bitten, dir den Kaffee zu reichen", 
                 rep: { "Chantal": 10 },
-                m: 5, l: 5, a: 0, b: 0, 
+                m: 5, l: 5, a: -5, b: 0, 
                 r: "Chantal lacht. 'Haha, Anfänger! Aber du hast Potenzial.' Sie gibt dir den Becher. Du hast eine Freundin gewonnen, auch wenn du dich wie 80 Jahre alt fühlst.",
                 d: ["Anfänger", "Nach Chantals Pilates konnte ich den Arm nicht heben, die Tassen stehen im oberen Fach. Sie hat mir eine heruntergereicht. Ich hätte Potenzial. Beim Lachen tat es auch weh."] 
             },
             { 
                 t: "Unter Schmerzen selbst zapfen", 
-                m: 5, l: -5, a: 5, b: -5, 
+                m: 5, l: 0, a: 15, b: 0, 
                 r: "Du presst die Zähne zusammen und hebst zitternd den Arm. Jeder Muskel brennt. Der Kaffee ist verdient wie selten, aber deine Arme zittern noch eine Stunde nach.",
                 d: ["Aus eigener Kraft", "Muskelkater vom Pilates, und der Kaffee steht auf Schulterhöhe. Ich habe es allein geschafft, mit beiden Händen an der Tasse. Getrunken habe ich dann mit Strohhalm."] 
             }
@@ -4317,20 +4317,20 @@ export const coffee = [
     opts: [
         {
             t: "Ungeöffnet in doppelter Tüte entsorgen",
-            m: 5, l: -5, a: 5, b: -5,
+            m: 5, l: 5, a: 5, b: 0,
             r: "Manche Wahrheiten gehören in zwei Tüten und dann in die Restmülltonne auf dem Hof. Ihr tragt den Behälter gemeinsam hinaus, würdevoll wie bei einer Seebestattung. Was darin war, bleibt für immer Theorie.",
             d: ["In zwei Tüten", "Ganz unten im Kühlschrank stand ein Behälter ohne Namen, älter als Frau Elsters Vertrag. Wir haben ihn zusammen in die Tonne getragen, sie links, ich rechts. Sie hat kurz den Kopf gesenkt."]
         },
         {
             t: "Egon übergeben - der kennt sowas",
             rep: { "Egon": 3 },
-            m: 5, l: 5, a: -5, b: 0,
+            m: 5, l: 5, a: -10, b: 0,
             r: "Egon betrachtet den Behälter, schüttelt ihn kurz und nickt: 'Kenn ich. Der is von Krause. Der is 2016 gegangen.' Er nimmt ihn mit in den Keller. Du fragst nicht, ob in Raum K3 ein Fach für sowas existiert. Es existiert.",
             d: ["Der is von Krause", "Egon hat den alten Behälter aus dem Kühlschrank geschüttelt und erkannt. Der sei von Krause, und Krause sei 2016 gegangen. Er hat ihn mit in den Keller genommen, zu den anderen."]
         },
         {
             t: "Öffnen. Jemand muss es tun.",
-            m: 5, l: 5, a: -10, b: 5,
+            m: 5, l: 0, a: 15, b: 0,
             r: "Der Deckel löst sich mit einem Zischen, das nicht von dieser Welt ist. Der Geruch erreicht Ecken der Küche, die nie ein Geruch erreicht hat. Frau Elster reißt das Fenster auf. Ihr sprecht nie wieder darüber. Es gibt Dinge zwischen euch jetzt.",
             d: ["Es hat gezischt", "Frau Elster und ich haben den Behälter von ganz unten geöffnet. Sie war zuerst am Fenster. Danach haben wir uns die Hand gegeben, ich weiß nicht, warum."]
         }
@@ -4402,7 +4402,7 @@ export const coffee = [
             t: "Eine Barista-Show abziehen",
             rep: { "Dr. Wichtig": 5 },
             next: "path_ueblich_show",
-            m: 15, l: 10, a: -10, b: 0,
+            m: 15, l: 10, a: 5, b: 0,
             r: "Du schäumst Milch im Wasserkocher auf, klopfst fachmännisch gegen die Tasse und servierst 'einen Flat White nach Melbourne-Art'. Es ist Knopf 1 mit Schaum. Dr. Wichtig ist begeistert. Zu begeistert. Das wird er wieder wollen.",
             d: ["Melbourne-Art", "Dr. Wichtig wollte sein Übliches und wusste nicht, was das ist. Ich habe Milch im Wasserkocher aufgeschäumt und es 'Melbourne-Art' genannt. Er hat die Augen geschlossen. Es war Knopf 1."]
         },
@@ -4410,7 +4410,7 @@ export const coffee = [
             t: "Knopf 1 drücken und souverän servieren",
             rep: { "Dr. Wichtig": 3 },
             next: "path_ueblich_bluff",
-            m: 2, l: 0, a: 5, b: -10,
+            m: 2, l: 5, a: 0, b: -5,
             r: "Du drückst Knopf 1 und reichst die Tasse mit der Miene eines Sommeliers. Er nippt. 'Exakt richtig.' Es war Knopf 1. Es ist immer Knopf 1. Diese Information ist jetzt dein Kapital.",
             d: ["Exakt richtig", "Das, was Dr. Wichtig immer trinkt, weiß niemand. Ich habe Knopf 1 gedrückt und ihm die Tasse gereicht, mit einer kleinen Verbeugung. 'Exakt richtig', sagte er."]
         },
@@ -4418,7 +4418,7 @@ export const coffee = [
             t: "Ehrlich fragen, was er denn trinkt",
             rep: { "Dr. Wichtig": -3 },
             next: "path_ueblich_frage",
-            m: 5, l: -5, a: 0, b: 0,
+            m: 5, l: 0, a: 5, b: 5,
             r: "'Das... Übliche. Mit der Crema-Signatur.' Er wird sichtlich ungeduldig - Führungskräfte erklären nicht, sie erwarten. Du drückst irgendeinen Knopf. Er trinkt wortlos und geht. Das war kein Bestehen des Tests.",
             d: ["Die Crema-Signatur", "Dr. Wichtig wollte 'das Übliche', und ich habe gefragt, was das ist. 'Mit der Crema-Signatur.' Ich habe irgendeinen Knopf gedrückt. Er hat getrunken und nichts gesagt, und das sehr laut."]
         }
@@ -4754,14 +4754,14 @@ export const coffee = [
             t: "Gabi ausfragen - sie weiß alles",
             rep: { "Gabi": 3 },
             next: "path_kasse_spur",
-            m: 10, l: 5, a: -5, b: 0,
+            m: 10, l: 5, a: 0, b: 0,
             r: "Gabi erzählt in konzentrischen Kreisen: erst über das Wetter, dann über die Kantine, dann über 'jemanden, der es immer zurücklegt. Meistens.' Am Ende weißt du: Es ist kein Diebstahl. Es ist etwas Traurigeres. Und du weißt noch nicht, wer.",
             d: ["Jemand, der es zurücklegt", "34 Striche, im Schwein ein Knopf und eine Büroklammer. Gabi weiß, wer es war. Sie hat mir vom Wetter erzählt und von der Kantine und am Ende gesagt, es sei kein Dieb."]
         },
         {
             t: "Eine Kamera-Attrappe installieren",
             next: "path_kasse_kamera",
-            m: 10, l: 5, a: -10, b: 5,
+            m: 10, l: 5, a: -5, b: 10,
             r: "Eine alte Webcam ohne Kabel, mit rotem LED-Sticker, direkt über der Kasse. Abschreckung durch Theater. Noch am selben Tag liegen wieder Münzen im Schwein. Und noch am selben Tag fragt jemand nach der Datenschutz-Folgenabschätzung.",
             d: ["Kamera ohne Kabel", "Über der leeren Kaffeekasse hängt jetzt eine alte Webcam, ohne Kabel, mit einem roten Punkt. Zwei Stunden später klimperte es. Dann fragte jemand nach dem Datenschutz."]
         },
@@ -4812,19 +4812,19 @@ export const coffee = [
         {
             t: "Chantal zur 'Datenschutz-Botschafterin' machen",
             rep: { "Chantal": 5 },
-            m: 5, l: 5, a: 0, b: -5,
+            m: 5, l: 5, a: 0, b: 0,
             r: "'Chantal, das Thema braucht ein Gesicht. Deins.' Sie nimmt die Mission an, entwirft ein Badge und vergisst die Kamera darüber vollständig. Die Attrappe hängt weiter, jetzt quasi unter dem Schutz der Botschafterin selbst. Eleganter geht Ablenkung nicht.",
             d: ["Die Botschafterin", "Chantal hatte wegen meiner Kamera über der Kaffeekasse einen Termin einberufen. Das Thema brauche ein Gesicht, habe ich gesagt, ihres. Sie entwirft jetzt einen Anstecker. Die Kamera hängt noch."]
         },
         {
             t: "Die Kamera als Attrappe entlarven",
-            m: 10, l: -10, a: 5, b: -5,
+            m: 10, l: 0, a: 10, b: 0,
             r: "Du hältst die kabellose Kamera hoch wie ein Beweisstück. Erleichterung, Gelächter, ein einzelner Vorwurf ('Psychologische Überwachung ist AUCH Überwachung!'). Der Termin endet nach zehn Minuten. Die Kasse bleibt seither voll. Theater wirkt, auch enttarnt.",
             d: ["Ohne Kabel", "In der Runde über Überwachung habe ich die Kamera hochgehalten und das Ende gezeigt, an dem kein Kabel ist. Es wurde gelacht. Die Kaffeekasse stimmt trotzdem weiter, auf den Cent."]
         },
         {
             t: "Den Termin komplett aussitzen",
-            m: 15, l: 10, a: -10, b: 0,
+            m: 15, l: 10, a: 10, b: 0,
             r: "Fünfundvierzig Folien über Datenschutz-Grundverordnung, vorgetragen von jemandem, der PDFs nicht öffnen kann. Du sagst nichts. Die Attrappe bleibt hängen, ihr Geheimnis auch. Manchmal ist Schweigen die effizienteste Lüge.",
             d: ["45 Folien", "Chantal hat fünfundvierzig Folien über Überwachung gezeigt, wegen einer Kamera ohne Kabel. Ich habe zugehört und nichts gesagt. Bei Folie 30 hat der Betriebsrat mir zugenickt, ich weiß nicht, wozu."]
         }
@@ -5061,7 +5061,7 @@ export const coffee = [
             },
             {
                 t: "Sich bedienen, sie hat es angeboten",
-                m: 5, l: 0, a: -10, b: 0,
+                m: 5, l: 0, a: -5, b: 0,
                 loot: "chocolate",
                 rep: { "Gabi": 5 },
                 r: "Du nimmst einen Riegel. Sie nickt zufrieden, als hätte sie darauf gewartet, dass das Angebot angenommen wird. Ein Vorrat, den niemand anrührt, ist kein Vorrat, sondern ein Vorwurf.",
@@ -5069,7 +5069,7 @@ export const coffee = [
             },
             {
                 t: "Ablehnen und stattdessen Kaffee holen",
-                m: 10, l: 5, a: -15, b: 0,
+                m: 10, l: 5, a: -10, b: 0,
                 r: "Du bleibst beim Kaffee und lehnst freundlich ab. Ihr steht zehn Minuten in der Teeküche und redet über nichts Besonderes. Es sind die entspanntesten zehn Minuten des Tages.",
                 d: ["Zehn Minuten über nichts", "Mit Gabi in der Teeküche gestanden, neben ihrem neuen Notvorrat. Wir haben über Vorhänge gesprochen. Sie hat welche mit Zitronen im Auge."]
             }
@@ -5250,13 +5250,13 @@ export const coffee = [
             },
             {
                 t: "Die French Press vorsichtshalber abschaffen",
-                m: 10, l: -5, a: 5, b: -5,
+                m: 10, l: 5, a: 5, b: -5,
                 r: "Wer gelobt wird, wird beobachtet. Die Dose wandert in die Aktentasche, der Serverraum riecht wieder nach Serverraum. Ein Umzug, nur trauriger.",
                 d: ["Der Umzug der Dose", "Wir wurden schriftlich gelobt, für Leistung ohne Koffein. Da habe ich die French Press aus dem Serverraum geholt. Sie ist jetzt in meiner Aktentasche und klirrt auf der Treppe."]
             },
             {
                 t: "Kevin einweihen und die Dose teilen",
-                m: 10, l: 0, a: -10, b: 5,
+                m: 10, l: 0, a: -5, b: 5,
                 rep: { "Kevin": 5 },
                 r: "Kevin probiert, nickt, sagt nichts. Dann holt er sein kleines Buch heraus und notiert etwas. Die Verschwörung hat jetzt zwei Mitglieder und eine Akte, und du hoffst sehr, dass beides nie relevant wird.",
                 d: ["Zwei Mitglieder und eine Akte", "Kevin von der Dose im Serverraum erzählt, er hat probiert und genickt. Dann schrieb er etwas in sein kleines Buch. Ich hätte gern gesehen, unter welchem Buchstaben ich stehe."]
@@ -5386,13 +5386,13 @@ export const coffee = [
             },
             {
                 t: "Das Rooibos-Etikett aufheben. Als Beweisstück.",
-                m: 5, l: -5, a: -5, b: 0,
+                m: 5, l: 0, a: -5, b: 0,
                 r: "Du klemmst das Etikett an den Monitor, zu den anderen ungelösten Fällen. Irgendwer in diesem Haus trinkt Rooibos-Vanille aus fremden Tassen. Du wirst wachsam bleiben.",
                 d: ["Beweisstück Rooibos", "Die Tasse ist zurück, und am Henkel hing ein Etikett, Rooibos-Vanille. Es klemmt jetzt am Monitor. Ich sehe mir an, wer hier Tee trinkt, und es sind mehr, als man denkt."]
             },
             {
                 t: "Rooibos-Vanille kaufen und danebenstellen",
-                m: 10, l: 5, a: -10, b: 0,
+                m: 10, l: 0, a: -5, b: 0,
                 r: "Eine ganze Packung, gut sichtbar neben der Tasse. Wenn der Unbekannte wiederkommt, soll er ordentlich versorgt sein. Falle oder Gastgeschenk — das darf er selbst entscheiden.",
                 d: ["Köder", "Weil meine Tasse mit einem Rooibos-Etikett zurückkam, habe ich eine Packung gekauft und danebengestellt. Rooibos-Vanille. Am Abend fehlte ein Beutel."]
             }

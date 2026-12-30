@@ -127,7 +127,7 @@ const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.re
 
 /** What the portal has written today, what can be done on it, and what he has done. */
 function portalPages(words, src, data) {
-    const { page } = words, now = nowOf(state), run = state.runId, mine = state.portal;
+    const { page } = words, now = nowOf(state), { runId: run, turn } = state, mine = state.portal;
 
     // A colleague under the name the interface gives them, a department under
     // its own, everybody else as the directory has them.
@@ -153,14 +153,14 @@ function portalPages(words, src, data) {
     }).filter(Boolean);
 
     const today = radioDayKey(state);
-    const feed = feedOf(src.feed, { run, now, dayKey: today, flagAt: state.flagAt }).map(p => {
-        const post = p.saga ? words.saga[p.saga][today] : src.feed[p.i], key = p.saga ? `${p.saga}/${today}` : post.id;
+    const feed = feedOf(src.feed, { turn, now, flagAt: state.flagAt }).map(p => {
+        const post = p.saga ? words.saga[p.saga][p.part] : src.feed[p.i], key = p.saga ? `${p.saga}/${p.part}` : post.id;
         const liked = mine.likes.includes(key), n = 1 + pickOf(23, `${run}/${key}`) + (liked ? 1 : 0);
         return { key, ...voice(post.who), who: post.who, text: post.text, time: formatClock(p.at), liked,
                  likes: post.who === 'wichtig' ? page.likesAll : fill(page.likes, { n }), comments: comments(post.say ?? [], { day: now.day, at: p.at }) };
     });
 
-    const voted = mine.votes[now.day], survey = words.surveys[voted ? voted[0] : surveyOf(words.surveys.length, run, now.day)];
+    const voted = mine.votes[now.day], survey = words.surveys[voted ? voted[0] : surveyOf(words.surveys.length, turn, now.day)];
     // What the house shows as the result never had anything to do with the
     // votes: the answer it wants leads, whatever was asked.
     const shares = [6 + pickOf(8, `${run}/a`), 0, 1 + pickOf(4, `${run}/c`)];
@@ -169,7 +169,7 @@ function portalPages(words, src, data) {
     return {
         words, news, feed,
         header: fill(page.signedIn, { day: t(`week.day.${today}`), time: formatClock(now.time) }),
-        breaking: words.breaking[breakingOf(words.breaking.length, run, now)],
+        breaking: words.breaking[breakingOf(words.breaking.length, turn, now)],
         survey: { q: survey.q, opts: survey.opts.map(([text], i) => ({ text, share: shares[i], shown: fill(page.surveyShare, { n: shares[i] }) })), voted: voted ? voted[1] : null,
                   reply: voted ? survey.opts[voted[1]][1] : null, gives: voted ? VOTE_GIVES[voted[1]] : null },
         people: words.people.map(p => ({ ...p, img: portalFace(p.face) })),

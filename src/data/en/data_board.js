@@ -251,6 +251,60 @@ export const board = [
         torn: "You tear off a slip. It is printed on thermal paper and slowly turns black in your hand.",
         replies: [["Welcome! We have faxed you the date. Three times. Page 2 is still missing.", "- The Group"]]
     },
+    {
+        id: "board_lift_music", tone: "lilac", pic: "music",
+        title: "Music in the Lift",
+        body: "Who has switched off the music in the lift? Now you can hear what people are <strong>thinking</strong>.",
+        sign: "- 3rd Floor",
+        replies: [["There never was any music.", "- Egon"]]
+    },
+    {
+        id: "board_silent_lunch", tone: "yellow", pic: "sandwich",
+        title: "Lunch Group Seeks Members",
+        body: "We meet every day at twelve to be silent together. One seat is free, ever since somebody said <strong>'Enjoy your meal'</strong> last week.",
+        sign: "- The table by the window",
+        replies: [["How do I sign up?", "- Order Processing"], ["A nod will do.", "- The table by the window"]]
+    },
+    {
+        id: "board_stairs_light", kind: "official", tone: "white", pic: "bulb",
+        dept: "Facility Management",
+        title: "Lighting in the Stairwell",
+        body: "The light in the stairwell responds to movement. Whoever stops will be standing in the dark. This is <strong>not a fault</strong> but an incentive.",
+        foot: "If you have been standing there for some time: please wave."
+    },
+    {
+        id: "board_whiteboard", tone: "blue", pic: "chart",
+        title: "Whiteboard in Room 1.14",
+        body: "Who wrote on the whiteboard in Room 1.14 last week? We take it to be a <strong>strategy</strong> and have been working to it ever since.",
+        sign: "- Project Office",
+        replies: [["That is the shopping list for the barbecue.", "- Sales"], ["That explains phase 3 (charcoal).", "- Project Office"]]
+    },
+    {
+        id: "board_third_chair", kind: "alert", tone: "red", pic: "chair",
+        title: "Warning: Room 2.07", sub: "Re: third chair from the left",
+        body: "The chair makes a noise when you sit down. It sounds as if it had been <strong>you</strong>. Please seat clients elsewhere.",
+        sign: "- Customer Care"
+    },
+    {
+        id: "board_bicycle", tone: "green", pic: "key",
+        title: "To the Blue Lady's Bicycle",
+        body: "You have been standing in the bike cellar for seven years. We have pumped you up and oiled your chain. <strong>The next move is yours.</strong>",
+        sign: "- The Cycling Group"
+    },
+    {
+        id: "board_speech", tone: "cream", pic: "sheet",
+        title: "Found: a Speech",
+        body: "It was in the copier, nine pages. It begins with <strong>'I'll keep this brief'</strong>. Can be collected at reception.",
+        sign: "- Gabi (Reception)",
+        replies: [["I always speak without notes.", "- Dr. Wichtig"], ["Page 4: 'I always speak without notes.'", "- Gabi"]]
+    },
+    {
+        id: "board_the_data", tone: "pink", pic: "question",
+        title: "A Quick Question of Language",
+        body: "Is it 'the data is' or 'the data are'? We took a vote on the 1st floor. It stands at <strong>7 to 7</strong>, and two people are no longer speaking.",
+        sign: "- Accounts, 1st Floor",
+        replies: [["It is 'the figures are'.", "- Petzold (QA)"], ["That doesn't help any more.", "- Accounts"]]
+    },
 
     // ---------- Because of him: engine/board.js, HUNG ----------
     // The kitchen

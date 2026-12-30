@@ -15,13 +15,13 @@ export const lunch = [
 			opts: [
 				{ 
 					t: "Kopfhörer auf & ab in die Ecke",
-					m: 30, l: 10, a: -10, b: 0, 
+					m: 30, l: 5, a: -10, b: 0, 
 					r: "Du schirmst dich ab, scrollst durch Memes und ignorierst die Welt. Herrliche Ruhe.",
 					d: ["Jägerschnitzel Surprise", "Mittags mit Kopfhörern in der Ecke gegessen, Jägerschnitzel Surprise. Ich habe Bilder von Katzen in Kartons angesehen. Die Überraschung war eine Rosine."] 
 				},
 				{ 
 					t: "Zu den Kollegen setzen", 
-					m: 45, l: -5, a: 5, b: -5, 
+					m: 45, l: -5, a: 10, b: -5, 
 					r: "Du hörst dir Geschichten über Chantals Katze an. Langweilig, aber man hat dich gesehen. Gut für das 'Team-Gefühl'.",
 					d: ["Chantals Katze", "In der Kantine habe ich mich zu den anderen gesetzt. Chantals Katze hat jetzt eine eigene Heizdecke. Ich habe zweimal 'Ach was' gesagt und einmal wirklich gestaunt."] 
 				}
@@ -54,7 +54,7 @@ export const lunch = [
 			text: "Die Kantine serviert heute ausschließlich Tofu-Klumpen in Sauce nach Hausart. An den Tischen wird auffällig leise gegessen, und die Stimmung kippt Richtung aggressiv.",
 			opts: [
 				{ t: "Zum Döner-Mann rennen", m: 45, l: 10, a: -15, b: 5, r: "Du kommst mit Knoblauchfahne zurück. Du bist glücklich, die Kollegen rümpfen die Nase.", d: ["Knoblauch", "In der Kantine gab es nur Tofu, also war ich beim Döner-Mann. Mit allem. Auf dem Rückweg hatte ich den Aufzug für mich allein."] },
-				{ t: "Mitessen und meckern", m: 45, l: -5, a: 5, b: 0, r: "Du setzt dich dazu und schiebst den Tofu von einer Tellerseite auf die andere. Nach dem dritten Bissen wird am Tisch doch geredet, ausschließlich über das Essen. Gemeinsames Meckern verbindet das Team.", d: ["Tofu nach Hausart", "Alle haben Tofu gegessen und keiner hat gesprochen. Beim dritten Bissen fing jemand an, sich zu beschweren, und dann wurde es ein schöner Mittag. Meiner liegt unter dem Salatblatt."] }
+				{ t: "Mitessen und meckern", m: 45, l: 0, a: 15, b: 0, r: "Du setzt dich dazu und schiebst den Tofu von einer Tellerseite auf die andere. Nach dem dritten Bissen wird am Tisch doch geredet, ausschließlich über das Essen. Gemeinsames Meckern verbindet das Team.", d: ["Tofu nach Hausart", "Alle haben Tofu gegessen und keiner hat gesprochen. Beim dritten Bissen fing jemand an, sich zu beschweren, und dann wurde es ein schöner Mittag. Meiner liegt unter dem Salatblatt."] }
 			]
 		},
 		{
@@ -83,8 +83,8 @@ export const lunch = [
 			title: "MITTAG: PIZZA-DISKUSSION",
 			text: "Das Team will Pizza bestellen. Die Diskussion dauert schon 20 Minuten. 'Ananas gehört nicht drauf!' vs 'Ich bin laktoseintolerant!'. Deine Pause verrinnt.",
 			opts: [
-				{ t: "Aussteigen & Brot essen", m: 30, l: 10, a: -5, b: 0, r: "Du isst dein trockenes Brot, während die anderen noch streiten. Friedlich, aber traurig.", d: ["Ananas oder nicht", "Zwanzig Minuten lang haben sie über Pizza gestritten. Ich habe daneben mein Brot gegessen. Als ich fertig war, waren sie bei der Frage, ob Mais ein Gemüse ist."] },
-				{ t: "'SALAMI FÜR ALLE!'", m: 45, l: -5, a: 5, b: 0, r: "Du hast bestellt. Die Veganer hassen dich, aber du bist satt. Das Dauergemecker im Hintergrund nagt trotzdem an den Nerven.", d: ["Salami für alle", "Die Pizzadiskussion mit zwei Wörtern beendet. Es kam Salami, sechsmal. Hinter mir haben die Veganer gemeinsam den Belag gezählt."] }
+				{ t: "Aussteigen & Brot essen", m: 30, l: 10, a: -10, b: 0, r: "Du isst dein trockenes Brot, während die anderen noch streiten. Friedlich, aber traurig.", d: ["Ananas oder nicht", "Zwanzig Minuten lang haben sie über Pizza gestritten. Ich habe daneben mein Brot gegessen. Als ich fertig war, waren sie bei der Frage, ob Mais ein Gemüse ist."] },
+				{ t: "'SALAMI FÜR ALLE!'", m: 45, l: -5, a: 10, b: 0, r: "Du hast bestellt. Die Veganer hassen dich, aber du bist satt. Das Dauergemecker im Hintergrund nagt trotzdem an den Nerven.", d: ["Salami für alle", "Die Pizzadiskussion mit zwei Wörtern beendet. Es kam Salami, sechsmal. Hinter mir haben die Veganer gemeinsam den Belag gezählt."] }
 			]
 		},
 		{
@@ -103,13 +103,13 @@ export const lunch = [
 			opts: [
 				{ 
 					t: "Lieber zum Bäcker gehen", 
-					m: 20, l: -5, a: 10, b: 0, 
+					m: 20, l: 5, a: 5, b: 5, 
 					r: "Du holst dir ein trockenes Käsebrötchen. Es schmeckt nach Pappe und Verantwortung. Der Neid auf die Döner-Esser nagt an dir.",
 					d: ["Käsebrötchen der Verantwortung", "Döner für zwei Euro fünfzig, und die Schlange reichte bis auf die Straße. Ich bin zum Bäcker. An meinem Käsebrötchen vorbei haben sie dann alle ihren Döner hereingetragen."] 
 				},
 				{ 
 					t: "Anstellen! 2,50€ sind unschlagbar!", 
-					m: 50, l: 10, a: -10, b: 5, 
+					m: 50, l: 15, a: 0, b: 10, 
 					r: "Du hast 40 Minuten gewartet und alles in 5 Minuten runtergeschlungen. Du kommst zu spät und dünstest Knoblauch aus. Aber du hast gespart!",
 					d: ["Zwei Euro fünfzig", "Vierzig Minuten für einen Döner zum halben Preis angestanden und ihn in fünf gegessen, im Gehen. Der Pulli riecht noch. Gespart habe ich zwei Euro."] 
 				}
@@ -131,20 +131,20 @@ export const lunch = [
 			opts: [
 				{ 
 					t: "Im Büro bleiben & Reste essen",
-					m: 10, l: -5, a: 10, b: -5, 
+					m: 10, l: -5, a: 5, b: -5, 
 					r: "Du isst einen alten Riegel aus der Schublade, während die anderen draußen Spaß haben. Dem Hype widerstanden – hungrig bist du trotzdem.",
 					d: ["Ein alter Riegel", "Auf dem Parkplatz standen Food Trucks, und alle sind hinunter. Ich habe einen Riegel aus der Schublade gegessen. Durch das Fenster roch es nach Burger, ich habe es zugemacht und dann wieder auf."] 
 				},
 				{ 
 					t: "Den 'Bio-Burger' für 15€ holen",
 					rep: { "Dr. Wichtig": -2 },	
-					m: 75, l: 10, a: -20, b: 10, 
+					m: 75, l: 10, a: -10, b: 10, 
 					r: "Du hast 60 Minuten gewartet. Der Burger war winzig, aber lecker. Du kommst massiv zu spät zurück. Der Chef tippt auf seine Uhr: 'War der Burger aus Gold, Müller?'",
 					d: ["Fünfzehn Euro", "Eine Stunde für einen Bio-Burger angestanden, so groß wie ein Bierdeckel. Dr. Wichtig fragte, ob er aus Gold war. Fast, habe ich gesagt, fünfzehn Euro."] 
 				},
 				{ 
 					t: "Den billigen Hot-Dog-Stand nehmen",
-					m: 20, l: 10, a: -5, b: 0, 
+					m: 20, l: 0, a: 20, b: 0, 
 					r: "Keine Schlange, nur 2 Euro. Ein Schnäppchen! Aber nach dem ersten Bissen rumort dein Magen bedrohlich. Der Nachmittag wird... explosiv.",
 					d: ["Der Hot-Dog-Stand", "Zwei Euro, keine Schlange, ich hätte es wissen müssen. Den Rest des Tages habe ich in Etappen gearbeitet. Ich kenne jetzt die Fußmatte vor der Herrentoilette."] 
 				}
@@ -236,19 +236,19 @@ export const lunch = [
 			opts: [
 				{ 
 					t: "Essen zurückstellen", 
-					m: 15, l: 0, a: 15, b: 0, 
+					m: 15, l: 0, a: 20, b: 0, 
 					r: "Du musst das Schnitzel zurücktragen, während alle dich anstarren. 'Schande! Schande!' Du isst trockenes Brot am Platz.",
 					d: ["Das Schnitzel zurückgetragen", "An der Kasse war mein Portemonnaie nicht da, das Schnitzel aber schon. Ich habe es zurückgebracht, an der ganzen Schlange vorbei. Am Platz gab es Brot."] 
 				},
 				{ 
 					t: "'Ich hol's gleich!'", 
-					m: 20, l: -10, a: 10, b: 0, 
+					m: 20, l: -5, a: 10, b: 0, 
 					r: "Du rennst hoch, holst Geld, rennst runter. Dein Platz ist weg, das Schnitzel ist kalt. Stress pur.",
 					d: ["Rauf und runter", "Mit dem Schnitzel an der Kasse und ohne Geld. Ich bin hochgerannt und wieder hinunter. Der Platz war weg, das Schnitzel kalt, und die Kassiererin hat auf die Uhr gezeigt."] 
 				},
 				{ 
 					t: "Azubi Kevin anpumpen", 
-					m: 10, l: 10, a: -5, b: 0, 
+					m: 10, l: 5, a: -5, b: 0, 
 					r: "Kevin steht hinter dir. 'Kannst du mal...?' Er zahlt stolz für dich. Jetzt schuldest du dem Azubi was. Er wird dich dafür ausnutzen ('Kannst du mal meinen Drucker fixen?').",
 					d: ["Von Kevin geliehen", "Kevin hat mir das Mittagessen bezahlt, weil mein Portemonnaie oben lag. Er hat die Münzen einzeln hingelegt. Zehn Minuten später kam er mit seinem Drucker."] 
 				}
@@ -443,13 +443,13 @@ export const lunch = [
 				},
 				{ 
 					t: "Motor für die Klimaanlage laufen lassen", 
-					m: 45, l: 20, a: -15, b: 0, 
+					m: 45, l: 20, a: -10, b: 0, 
 					r: "Herrlich temperiert. Du hörst leise Radio und entspannst. Leider nuckelt das Licht an der Batterie. Hoffentlich startet die Karre heute Abend noch.",
 					d: ["Mit laufender Klimaanlage", "In der Tiefgarage im Auto gelegen, das Radio leise, die Lüftung an. Es war der schönste Teil des Tages. Die Batterie sieht es anders, das merke ich beim Anlassen."] 
 				},
 				{ 
 					t: "Wecker auf 20 Minuten stellen", 
-					m: 30, l: 5, a: -5, b: 0, 
+					m: 30, l: 15, a: -10, b: 0, 
 					r: "Der perfekte Power-Nap. Du wachst punktgenau auf, wischst den Sabber vom Mundwinkel und gehst erfrischt zurück an die Arbeit.",
 					d: ["Zwanzig Minuten, genau", "Im Auto geschlafen, mit Wecker. Als er klingelte, war ich schon wach und habe noch zugehört. Den Abdruck vom Gurt habe ich mir im Aufzug aus dem Gesicht gerieben."] 
 				}
@@ -713,7 +713,7 @@ export const lunch = [
 				}, 
 				{  
 					t: "Das Gebäude würgend verlassen",  
-					m: 45, l: 10, a: -5, b: 0,  
+					m: 45, l: 5, a: -5, b: 0,  
 					r: "Der Gestank triggert deinen Fluchtreflex. Du stürmst aus dem Gebäude und holst dir beim Imbiss um die Ecke einen viel zu teuren Döner. Das kostet Geld und Zeit, bewahrt dich aber vor einem handfesten Trauma.",
 					d: ["Weg vom Kabeljau", "Kevins Fisch hat mich aus dem Haus getrieben. Der Döner kostete sieben Euro neunzig. Ich habe ihn mit dem Gesicht zum Wind gegessen."]  
 				}, 
@@ -740,7 +740,7 @@ export const lunch = [
 				}, 
 				{  
 					t: "Den Deckel mutig öffnen",  
-					m: 30, l: 20, a: 0, b: 5,  
+					m: 30, l: 10, a: 0, b: 15,  
 					r: "PFFFFT! Ein übler, säuerlicher Überdruck entweicht zischend in den Raum. Dir wird sofort extrem schlecht, dein Magen dreht sich um und deine gesamte Mittagspause ist gelaufen. Du musst dich dringend am offenen Fenster setzen.",
 					d: ["Der Deckel ging leicht auf", "Eine Dose ohne Namen geöffnet, die sich schon gewölbt hatte. Danach saß ich lange am offenen Fenster. Egon ging unten vorbei und sah hoch, er roch es auch."]  
 				}, 
@@ -874,14 +874,14 @@ export const lunch = [
 				}, 
 				{  
 					t: "Verstecken und dem Dieb auflauern",  
-					m: 45, l: 10, a: 0, b: 0,  
+					m: 45, l: 10, a: 5, b: 0,  
 					r: "Du verbringst deine komplette Pause kniend und lauernd hinter der Tür neben dem Kühlschrank. Dir schlafen die Beine ein, aber der Dieb taucht einfach nicht auf. Du hast deine wertvolle Freizeit völlig umsonst geopfert.",
 					d: ["Hinter der Tür", "Eine Mittagspause lang hinter der Küchentür gekniet, um den Essensdieb zu fassen. Niemand kam. Als ich aufstehen wollte, waren die Beine nicht mehr da."]  
 				}, 
 				{  
 					t: "Mit Kabelbindern die Tupperdose sichern", 
 					req: "zip_ties", 
-					m: 30, l: -5, a: -5, b: 0,  
+					m: 30, l: -10, a: 0, b: 0,  
 					r: "Das ist jetzt ein Hochsicherheitstrakt. Du zurrst das Gefäß kreuz und quer zu. Der Dieb müsste schon eine Astschere mitbringen, um da ranzukommen. Dein Pudding ist absolut sicher und schmeckt danach umso besser.",
 					d: ["Hochsicherheitspudding", "Meinen Pudding mit Kabelbindern verschnürt, kreuz und quer, wegen des Diebs im Kühlschrank. Er war mittags noch da. Ich brauchte sieben Minuten, um selbst hineinzukommen."]  
 				} 
@@ -949,7 +949,7 @@ export const lunch = [
 			opts: [
 				{
 					t: "Demonstrativ am Buffet vorbeigehen",
-					m: 30, l: -5, a: 10, b: -10,
+					m: 30, l: 0, a: 20, b: -10,
 					r: "Du holst dir ein Brötchen aus dem Automaten und isst es sichtbar neben dem Aufsteller. Eine Geste, die niemand versteht außer dir - und dem Vertriebler, der sie sehr wohl versteht und dich fortan meidet. Hunger und Haltung sind selten dasselbe.",
 					d: ["Brötchen neben dem Aufsteller", "Der Dienstleister, der meine Stelle übernehmen möchte, hat ein Buffet spendiert. Ich habe ein Brötchen aus dem Automaten gegessen, direkt neben seinem Logo. Nur er hat es verstanden."]
 				},
@@ -967,7 +967,7 @@ export const lunch = [
 				},
 				{
 					t: "Kostenlos ist kostenlos - zugreifen",
-					m: 45, l: 10, a: -20, b: 15,
+					m: 45, l: 10, a: -15, b: 30,
 					r: "Das Filet ist hervorragend, und genau in dem Moment, in dem du dir nachnimmst, macht der Vertriebler des Dienstleisters ein Foto 'für die Doku'. Es taucht später in seiner Präsentation auf, Folie 12: 'Die IT-Abteilung freut sich bereits auf die Zusammenarbeit.' Dr. Wichtig hat diese Folie gesehen.",
 					d: ["Folie 12", "Beim Buffet des Dienstleisters zugegriffen, zweimal. Jemand hat ein Foto gemacht. Ich bin jetzt auf Folie 12 und freue mich dort auf die Zusammenarbeit, mit Filet im Mund."]
 				}

@@ -9,6 +9,7 @@ import { holdings, viewedOf } from './archive_news.js';
 import { mergeFavours } from './favours.js';
 import { mergePortal } from './portal.js';
 import { mergeBoard } from './board.js';
+import { mergeTurn, takeTurn } from './turn.js';
 import { freshDay, freshArchive, DAY_TIMERS, TUTORIAL_FIELDS, snapshotDay, formatClock } from './engine_state.svelte.js';
 import { PRESENCE_TYPES, PRESENCE_TOKEN } from './presence.js';
 import { MOTIFS, motifOf } from './motifs.js';
@@ -207,6 +208,8 @@ export const core = {
 
         // What is open between him and the colleagues moves both ways as well.
         if ((c.desk?.at ?? 0) > (out.desk?.at ?? 0)) out.desk = JSON.parse(JSON.stringify(c.desk));
+        // Whoever has heard more of the house goes on from there.
+        if ((c.turn?.day ?? 0) > (out.turn?.day ?? 0)) out.turn = mergeTurn(c.turn);
 
         // The gala needs a rule of its own, and the reason is the catch-all
         // below: it only fills keys that are MISSING, and `gala` is present
@@ -748,6 +751,7 @@ export const core = {
         this.state.favours = mergeFavours(day.favours);
         this.state.portal = mergePortal(day.portal);
         this.state.board = mergeBoard(day.board);
+        this.state.turn = mergeTurn(day.turn);
 
         // The log counter lives on the engine object, not in the day state:
         // after a reload it would start at zero again and hand out ids the
@@ -1386,6 +1390,17 @@ export const core = {
     },
 
     /**
+     * A run begins: its id, and its stretch of what the house has to tell. The
+     * next one goes on behind it (turn.js), so no two runs in a row show the
+     * same posts and notes.
+     */
+    newRun: function(week = false) {
+        const { state } = this, at = mergeTurn(state.archive.turn);
+        state.runId = Date.now();
+        [state.turn, state.archive.turn] = takeTurn({ ...at, seed: at.seed || state.runId }, week);
+    },
+
+    /**
      * Applies the difficulty, then starts the day (or the tutorial).
      *
      * REPLACES the day rather than adjusting fields on it, the same way
@@ -1433,7 +1448,7 @@ export const core = {
         // moved, and a fully blind day was not recorded as blind.
         this.state.repAtStart = { ...this.state.reputation };
         this.state.blindRun = this.state.blindStats && this.state.blindTickets;
-        this.state.runId = Date.now();
+        this.newRun();
         this.favoursForDay?.();
         this.startCurve?.();
 
@@ -1625,7 +1640,7 @@ export const core = {
         // After the day is replaced: reputation comes from the archive and
         // persists, so this records where it stood at the start of today.
         this.state.repAtStart = { ...this.state.reputation };
-        this.state.runId = Date.now();
+        this.newRun();
         this.favoursForDay?.();
         this.startCurve?.();
 

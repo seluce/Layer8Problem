@@ -113,7 +113,8 @@ ok('The report delivers before/after for the night screen', () => {
 
 // ------------------------------------------------------- lifecycle on real state
 console.log('Life cycle on a real $state:');
-const engine = { state, ...week, clearDayTimers() {}, log() {}, incrementStat() {} };
+// newRun() is engine_core's; that a week goes through it is held by week-flow
+const engine = { state, ...week, clearDayTimers() {}, log() {}, incrementStat() {}, newRun() { state.runId = 1; } };
 
 ok('startWeek sets the week + Monday starting condition (in need of leave: 2 tickets, aggro 10, 1 excuse)', () => {
     engine.startWeek('hard');

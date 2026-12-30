@@ -109,13 +109,28 @@ export const portal = {
         "Die Rolltreppe ist repariert. Bitte melden, wer eine gesehen hat.",
         "Neue Kugelschreiber eingetroffen. Bitte Bezugsschein ausfüllen, mit Kugelschreiber.",
         "Aufzug hält heute auf Wunsch. Auf wessen, ist nicht bekannt.",
-        "Betriebsrat erreichbar. Falscher Alarm, es war die Mailbox."
+        "Betriebsrat erreichbar. Falscher Alarm, es war die Mailbox.",
+        "Das Handbuch zum neuen Telefon ist da. Das Telefon folgt.",
+        "Besucherparkplatz gesperrt. Grund: Besuch.",
+        "In Konferenzraum B brennt Licht. Wer es war, darf es behalten.",
+        "Der Schredder im ersten Stock ist wieder leer. Bitte nicht alle auf einmal.",
+        "Vermisst wird ein Meeting. Es dauerte zuletzt zwei Stunden.",
+        "Heute keine Vorkommnisse. Eine Liste hängt aus.",
+        "Der Wasserspender gurgelt wieder. Fachleute sprechen von einem Rückfall.",
+        "Neuer Rekord im Treppenhaus. In welcher Richtung, wird untersucht.",
+        "Der Drucker im Erdgeschoss meldet Papierstau. Das Papier meldet Druckerstau.",
+        "Alle Mülleimer tragen jetzt Namen. Bitte bleiben Sie höflich.",
+        "Einladung zum letzten Sommerfest verschickt. Es soll schön gewesen sein.",
+        "Zwei Kollegen heißen ab heute Thomas. Einer hieß schon vorher so.",
+        "Rauchmelder im zweiten Stock getestet. Er hat bestanden, die Torte nicht."
     ],
 
     /* ================================================================
-       THREE STORIES IN FIVE PARTS
-       One part of each on every weekday. Each part has to stand on its own:
-       a single day shows its weekday's part and nothing before it.
+       SIX STORIES IN FIVE PARTS
+       Five parts, told one a day: the six take turns, three at a time in a
+       week, and whoever plays single days gets the next part with the next
+       day. So each part has to stand on its own, and none names a weekday or
+       a week. The keys mon to fri are the order, not the day.
        ================================================================ */
     saga: {
         umbrella: {
@@ -143,7 +158,7 @@ export const portal = {
                    say: [["chantal", "Zurück zu den WURZELN!! Das war von Anfang an die Idee 🌱"]] }
         },
         smiles: {
-            mon: { who: "wichtig", text: "Ich zähle diese Woche das Lächeln im Aufzug. Stand heute früh: null. Ich bin allein gefahren.",
+            mon: { who: "wichtig", text: "Ich zähle jetzt das Lächeln im Aufzug. Stand heute früh: null. Ich bin allein gefahren.",
                    say: [["chantal", "Der Spiegel zählt auch!! 🪞"]] },
             tue: { who: "wichtig", text: "Meine Zählung im Aufzug: bisher drei Lächeln. Zwei davon galten einem Handy.",
                    say: [["kevin", "eins war meins. war ein video mit einer ziege"]] },
@@ -151,8 +166,44 @@ export const portal = {
                    say: [["gabi", "Das war ich. Das bleibt auch so."]] },
             thu: { who: "sabine", text: "Das Lächeln im Aufzug ist freiwillig und wird ab sofort erfasst. Bitte nennen Sie beim Einsteigen Ihre Personalnummer.",
                    say: [["markus", "Zählt Lachen doppelt?"], ["elster", "Nein."]] },
-            fri: { who: "wichtig", text: "Das Wochenergebnis aus dem Aufzug: siebzehn Lächeln, sechzehn davon heute und alle abwärts.",
+            fri: { who: "wichtig", text: "Das Endergebnis aus dem Aufzug: siebzehn Lächeln, sechzehn davon heute und alle abwärts.",
                    say: [["egon", "Gibt auch eine Treppe."]] }
+        },
+        parcel: {
+            mon: { who: "gabi", text: "Hier steht ein Paket für Herrn Tiedemann. Haben wir einen Herrn Tiedemann?",
+                   say: [["sabine", "Nicht in den Unterlagen."], ["egon", "Nicht im Keller."]] },
+            tue: { who: "sabine", text: "Zur Klärung der Sache Tiedemann wurde vorsorglich eine Personalakte angelegt. Er hat noch dreißig Tage Urlaub.",
+                   say: [["markus", "Glückwunsch, Tiedemann."]] },
+            wed: { who: "markus", text: "Tiedemann ist ein guter Mann. Hab ihm drei Mails geschrieben, auf jede kam in einer Sekunde eine Antwort. Da können sich hier einige was abschauen.",
+                   say: [["halgerd", "Es ist eine Abwesenheitsnotiz."], ["markus", "Aber freundlich."]] },
+            thu: { who: "wichtig", text: "Herr Tiedemann ist mein Mitarbeiter der Woche. Ich beobachte ihn schon lange. Er drängt sich nicht auf.",
+                   say: [["sabine", "Für den Aushang fehlt uns noch ein Foto."], ["egon", "Nehmt das Paket."]] },
+            fri: { who: "gabi", text: "Der Bote war wieder da. Herr Tiedemann arbeitet nebenan, das Paket ist jetzt drüben. Es war ein Locher.",
+                   say: [["chantal", "Er war immer so ein ruhiger Mensch 😢"], ["sabine", "Der Resturlaub verfällt."]] }
+        },
+        beep: {
+            mon: { who: "petzold", text: "In der zweiten Etage piept etwas. Alle elf Minuten, ein Mal.",
+                   say: [["kevin", "bei mir nicht"], ["kevin", "jetzt doch"]] },
+            tue: { who: "facility", text: "Das Piepen wurde geortet. Es kommt aus dem Raum nebenan.",
+                   say: [["gabi", "Aus welchem?"], ["facility", "Das kommt darauf an, wo Sie stehen."]] },
+            wed: { who: "chantal", text: "Das Piepen ist ein GESCHENK! Bei jedem Ton atmen wir gemeinsam ein 🧘‍♀️",
+                   say: [["elster", "Und wann wieder aus?"]] },
+            thu: { who: "egon", text: "Hab den Rauchmelder getauscht, die Uhr und einen Kollegen. Piept noch.",
+                   say: [["oezdemir", "Der Kollege bin ich. Hier unten piept es auch."]] },
+            fri: { who: "egon", text: "Es war das Suchgerät von Facility Management. Das piept, solange es nichts findet.",
+                   say: [["petzold", "Wonach hat es gesucht?"], ["facility", "Nach dem Piepen."]] }
+        },
+        clock: {
+            mon: { who: "gabi", text: "Die Uhr am Empfang geht vier Minuten vor. Seit heute früh kommen alle zu spät.",
+                   say: [["markus", "Ich war pünktlich. Auf meinem Handy."]] },
+            tue: { who: "elster", text: "Vier Minuten mal 140 Mitarbeitende ergeben neun Stunden und zwanzig Minuten am Tag. Ich möchte wissen, wo die sind.",
+                   say: [["egon", "In der Uhr."]] },
+            wed: { who: "wichtig", text: "Wir stellen die Uhr nicht zurück. Wir sind unserer Zeit voraus. Bitte ziehen Sie alle anderen Uhren nach.",
+                   say: [["kevin", "wie viele andere"], ["egon", "31."]] },
+            thu: { who: "egon", text: "Alle 31 Uhren vorgestellt. Die am Empfang auch.",
+                   say: [["gabi", "Die ging doch schon vor."], ["egon", "Alle, hieß es."]] },
+            fri: { who: "gabi", text: "Die Uhr am Empfang ist in der Reparatur. An der Wand ist jetzt ein heller Kreis. Die Leute schauen hin, nicken und gehen weiter.",
+                   say: [["markus", "Ist es da schon drei?"], ["gabi", "Gleich."]] }
         }
     },
 
@@ -197,7 +248,12 @@ export const portal = {
         { id: "future", q: "Wo sehen Sie sich in fünf Jahren?", opts: [
             ["Zu Hause.", "Homeoffice ist derzeit nicht vorgesehen."],
             ["Genau hier.", "Wir auch. Ihr Stuhl wurde bis dahin verlängert."],
-            ["Unter dem Tisch.", "Bitte klären Sie das mit dem Brandschutz."] ] }
+            ["Unter dem Tisch.", "Bitte klären Sie das mit dem Brandschutz."] ] },
+        { id: "lift", q: "Nehmen Sie den Aufzug oder die Treppe?", opts: [
+            ["Den Aufzug.", "Ihre Beine wurden informiert."],
+            ["Die Treppe, zweimal täglich.", "Großartig! Dann können wir Ihren Platz im Aufzug weitervermieten."],
+            ["Ich bin noch drin.", "Hilfe ist unterwegs. Sie nimmt die Treppe."]
+        ] }
     ],
 
     /* ================================================================

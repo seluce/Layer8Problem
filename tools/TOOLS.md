@@ -326,6 +326,7 @@ Experiment switches (defaults = the current state):
 --noalong         no second colleague comes along
 --only=kevin,…    only these colleagues take part
 --strat=sensible,…  only these players
+--tension           how a day feels: answers the screen shakes at, the highest bar, how often it was close
 --nocarry         every day begins without what the last one left open
 ```
 

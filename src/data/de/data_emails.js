@@ -91,7 +91,7 @@ export const emails = [
 		subj: "Phishing-Test: Bitte hier klicken für Bonus!",
 		body: "Lieber Mitarbeiter. \n\nWir haben festgestellt, dass Ihr Gehalt zu niedrig ist. Um Ihren sofortigen Bonus von 5.000 EUR zu erhalten, geben Sie bitte Ihr Windows-Passwort und den Namen Ihres ersten Haustiers auf der folgenden Seite ein: \n[Change-MyPassword.ru]",
 		opts: [
-			{ t: "Als Phishing melden", r: "Vorbildlich. Die IT schickt dir einen Daumen-hoch-Smiley zurück.", d: ["Das erste Haustier", "5.000 Euro sollte ich bekommen, für mein Passwort und den Namen vom ersten Haustier. Ich habe es gemeldet, es war ein Test. Als Dank kam ein Daumen. Das Haustier war übrigens ein Hamster, und er hieß Modem."], m: 2, l: 0, a: 0, b: -5 },
+			{ t: "Als Phishing melden", r: "Vorbildlich. Die IT schickt dir einen Daumen-hoch-Smiley zurück.", d: ["Das erste Haustier", "5.000 Euro sollte ich bekommen, für mein Passwort und den Namen vom ersten Haustier. Ich habe es gemeldet, es war ein Test. Als Dank kam ein Daumen. Das Haustier war übrigens ein Hamster, und er hieß Modem."], m: 5, l: 0, a: 0, b: -10 },
 			{ t: "Sofort klicken!", r: "TEST NICHT BESTANDEN! Ein rotes Fenster poppt auf: 'SIEHST DU NICHT, DASS DAS FAKE IST?!' Meldung an Chef ging raus.", d: ["5.000 Euro", "Auf einen Bonus geklickt, man brauchte nur das Passwort und den Namen vom ersten Haustier. Es war ein Test, alles wurde rot. Dem Chef haben sie es auch gemeldet. Er hat mich im Flur gefragt, wie es dem Hamster geht."], m: 2, l: 0, a: 10, b: 20 },
 			{ t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
 		]
@@ -128,7 +128,7 @@ export const emails = [
 		body: "MÜLLER?! \n\nWie können Sie es wagen?! Das war ein Test! Um... die Loyalität zu prüfen! Kommen Sie SOFORT in mein Büro!\n\n(Das wird ein langes Gespräch...)",
 		opts: [
 			{ t: "Ups...", r: "Zwanzig Minuten Anschiss, in denen das Wort 'Loyalität' öfter fällt als in jedem Mafia-Film. Die Liste erwähnt er mit keinem Wort mehr. Du auch nicht. Ihr habt ein Gleichgewicht des Schweigens.", d: ["Siebzehnmal Loyalität", "Zwanzig Minuten beim Chef gestanden, die Liste mit den Kündigungen war angeblich ein Test, ob wir loyal sind. Das Wort fiel siebzehnmal. Auf seinem Schreibtisch lag ein Blatt, mit der Schrift nach unten, und er hatte die ganze Zeit die Hand darauf."], m: 20, l: 0, a: 20, b: 10 },
-			{ t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
+			{ t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 20, ignoreEmail: true }
 		]
 	},
 	{
@@ -139,7 +139,7 @@ export const emails = [
 		body: "Hey Hasi 🐰, der Chef nervt so hart. Treffen wir uns in 5 Min im Archiv? Ich habe Kaffee und diese geilen Schoko-Cookies geschmuggelt. Niemand findet uns zwischen den Akten von 1990. 😘",
 		opts: [
 			{ t: "'Ich weiß alles. Schweigegeld?'", r: "Du schickst genau einen Satz zurück und lässt ihn wirken. Drei Minuten lang zeigt Outlook 'Chantal schreibt...'. Dann nichts. Dann wieder 'schreibt...'. Du hast Zeit.", d: ["Chantal schreibt", "Nach Schweigegeld gefragt, Chantal hatte mir eine Mail geschickt, die für jemand anderen war, es ging um Kaffee und Kekse im Archiv. Drei Minuten lang stand da 'Chantal schreibt...'. Dann nichts. Dann wieder. Ich habe dabei einen Apfel gegessen."], m: 2, l: 5, a: 0, b: 0, nextEmail: "mail_chantal_panic" },
-			{ t: "Weiterleiten an: Dr. Wichtig", r: "Du klickst auf Weiterleiten, trägst den Chef ein und schickst die Mail ohne ein Wort auf die Reise. Manche Nachrichten sprechen am lautesten, wenn man ihnen nichts hinzufügt.", d: ["Ohne ein Wort", "Eine Mail an den Chef weitergeleitet, Chantal wollte sich mit jemandem im Archiv treffen, statt zu arbeiten. Dazugeschrieben habe ich nichts. Die Maus hat beim Klicken sehr laut geklungen."], m: 2, l: 0, a: -10, b: -20, nextEmail: "mail_chantal_boss_reply" },
+			{ t: "Weiterleiten an: Dr. Wichtig", r: "Du klickst auf Weiterleiten, trägst den Chef ein und schickst die Mail ohne ein Wort auf die Reise. Manche Nachrichten sprechen am lautesten, wenn man ihnen nichts hinzufügt.", d: ["Ohne ein Wort", "Eine Mail an den Chef weitergeleitet, Chantal wollte sich mit jemandem im Archiv treffen, statt zu arbeiten. Dazugeschrieben habe ich nichts. Die Maus hat beim Klicken sehr laut geklungen."], m: 2, l: 0, a: 5, b: -20, nextEmail: "mail_chantal_boss_reply" },
 			{ t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
 		]
 	},
@@ -151,7 +151,7 @@ export const emails = [
 		subj: "AW: WG: Re: Wochenende",
 		body: "Herr Müller,\n\nExzellente Wachsamkeit. Faulheit ist ein Geschwür in dieser Firma.\n\nIch habe Frau Chantal soeben 'zum Gespräch' gebeten. Nehmen Sie sich einen Keks aus ihrem Büro, solange sie weg ist.\n\nWeitermachen.",
 		opts: [
-			{ t: "Der Keks schmeckt nach Verrat.", r: "Du isst den Keks in Chantals leerem Büro, im Stehen, wie ein Einbrecher. Er schmeckt hervorragend, und genau das macht es schlimmer. Der Chef ist auf deiner Seite - zum ersten Mal beunruhigt dich das.", d: ["Ein Keks im Stehen", "Der Chef lobt meine Wachsamkeit und hat Chantal zum Gespräch geholt, ich durfte mir einen Keks aus ihrem Büro nehmen. Er war hervorragend. Ein Krümel ist auf den Boden gefallen, den habe ich lange gesucht, auf Knien, und dann die Tür leise zugemacht."], m: 2, l: 0, a: -5, b: -10 },
+			{ t: "Der Keks schmeckt nach Verrat.", r: "Du isst den Keks in Chantals leerem Büro, im Stehen, wie ein Einbrecher. Er schmeckt hervorragend, und genau das macht es schlimmer. Der Chef ist auf deiner Seite - zum ersten Mal beunruhigt dich das.", d: ["Ein Keks im Stehen", "Der Chef lobt meine Wachsamkeit und hat Chantal zum Gespräch geholt, ich durfte mir einen Keks aus ihrem Büro nehmen. Er war hervorragend. Ein Krümel ist auf den Boden gefallen, den habe ich lange gesucht, auf Knien, und dann die Tür leise zugemacht."], m: 2, l: 0, a: 5, b: -15 },
 			{ t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
 		]
 	},
@@ -257,8 +257,8 @@ export const emails = [
 		subj: "Dringend: Ihr Passwort läuft ab!",
 		body: "Hallo User,\n\nihr Passwort ist zu alt. Klicken Sie HIER um es zu ändern und erhalten Sie 500€ Amazon-Gutschein als Belohnung!\n\nLink: http://bit.ly/hacker-klaus",
 		opts: [
-			{ t: "Als Phishing melden", r: "Du meldest die Mail und bekommst eine automatische Dankesantwort mit drei Rechtschreibfehlern. Kurz prüfst du, ob auch die ein Phishing-Test ist. Man weiß es in diesem Haus nie.", d: ["Drei Rechtschreibfehler", "Eine Mail gemeldet, die mein Passwort wollte und dafür 500 Euro versprach. Zum Dank kam eine zweite, mit drei Rechtschreibfehlern. Die habe ich dann auch gemeldet. Das war die echte."], m: 2, l: 0, a: -5, b: 0 },
-			{ t: "Link anklicken", r: "Der Link öffnet eine Seite, die aussieht wie das Intranet nach drei Bier. Während du noch das Passwortfeld anstarrst, legt die IT dein Konto still. Zu deinem eigenen Schutz, heißt es.", d: ["Bei der IT war besetzt", "500 Euro hätte es gegeben, ich musste nur mein Passwort ändern, es sei zu alt, stand in der Mail. Die Seite sah aus wie das Intranet nach drei Bier. Dann war mein Konto gesperrt. Ich habe bei der IT angerufen, es war besetzt, ich hatte ja den Hörer in der Hand."], m: 2, l: 5, a: 0, b: 0, nextEmail: "mail_phish_2" },
+			{ t: "Als Phishing melden", r: "Du meldest die Mail und bekommst eine automatische Dankesantwort mit drei Rechtschreibfehlern. Kurz prüfst du, ob auch die ein Phishing-Test ist. Man weiß es in diesem Haus nie.", d: ["Drei Rechtschreibfehler", "Eine Mail gemeldet, die mein Passwort wollte und dafür 500 Euro versprach. Zum Dank kam eine zweite, mit drei Rechtschreibfehlern. Die habe ich dann auch gemeldet. Das war die echte."], m: 5, l: 0, a: 0, b: -5 },
+			{ t: "Link anklicken", r: "Der Link öffnet eine Seite, die aussieht wie das Intranet nach drei Bier. Während du noch das Passwortfeld anstarrst, legt die IT dein Konto still. Zu deinem eigenen Schutz, heißt es.", d: ["Bei der IT war besetzt", "500 Euro hätte es gegeben, ich musste nur mein Passwort ändern, es sei zu alt, stand in der Mail. Die Seite sah aus wie das Intranet nach drei Bier. Dann war mein Konto gesperrt. Ich habe bei der IT angerufen, es war besetzt, ich hatte ja den Hörer in der Hand."], m: 2, l: 10, a: -5, b: 5, nextEmail: "mail_phish_2" },
 			{ t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
 		]
 	},
@@ -293,7 +293,7 @@ export const emails = [
 		subj: "Ihr Paket konnte nicht zugestellt werden",
 		body: "Hallo Kunde. Ihr Paket liegt im Zoll. Bitte überweisen Sie 2,50€ Gebühr über diesen Link, sonst verbrennen wir ihr Paket. Link: www.totally-legit-dhl-scam.ru",
 		opts: [
-			{ t: "'Behaltet es.'", r: "Du antwortest 'Behaltet es, ich brauche nichts.' Die Zustellung schlägt fehl, die Absenderadresse existiert gar nicht. Irgendwo verbrennt jetzt vermutlich ein imaginäres Paket.", d: ["Behaltet es", "2,50 Euro soll ich zahlen, sonst wird mein Paket im Zoll verbrannt. 'Behaltet es.' Die Adresse gab es gar nicht. Ich warte aber wirklich auf eines. Bei jedem Klingeln habe ich danach zur Tür gesehen."], m: 2, l: 0, a: 5, b: 0 },
+			{ t: "'Behaltet es.'", r: "Du antwortest 'Behaltet es, ich brauche nichts.' Die Zustellung schlägt fehl, die Absenderadresse existiert gar nicht. Irgendwo verbrennt jetzt vermutlich ein imaginäres Paket.", d: ["Behaltet es", "2,50 Euro soll ich zahlen, sonst wird mein Paket im Zoll verbrannt. 'Behaltet es.' Die Adresse gab es gar nicht. Ich warte aber wirklich auf eines. Bei jedem Klingeln habe ich danach zur Tür gesehen."], m: 2, l: 5, a: -5, b: 0 },
 			{ t: "Webseite öffnen", r: "Phishing-Seite! Du hast fast deine Daten eingegeben. IT-Sec hat es gemerkt.", d: ["2,50 Euro", "Damit ein Paket im Zoll nicht verbrannt wird, sollte ich 2,50 Euro zahlen, und ich hatte die Karte schon in der Hand. Dann rief die IT-Sicherheit an. Was denn in dem Paket sei, haben sie gefragt. Ich habe die Karte sehr langsam eingesteckt."], m: 2, l: 0, a: 10, b: 15 },
 			{ t: "Als Spam markieren", r: "Gemeldet, gefiltert, erledigt. Der Zoll verlangt keine Gebühren über Links mit .ru-Endung - dieses Wissen trennt in dieser Firma die Überlebenden von den Schulungsteilnehmern.", d: ["In Raten", "Ein Paket im Zoll, 2,50 Euro Gebühr, der Link endet auf .ru, und ich habe es als Spam markiert. Kevin hatte dieselbe Mail. Er wollte wissen, ob man das auch in Raten zahlen kann."], m: 2, l: 0, a: 0, b: 0 },
 			{ t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
@@ -306,7 +306,7 @@ export const emails = [
 		subj: "(Kein Betreff)",
 		body: "Gulasch Rezept einfach schnell ohne Paprika",
 		opts: [
-			{ t: "Weiterleiten an: Dr. Wichtig", r: "Du leitest das Gulasch-Rezept kommentarlos nach oben weiter. Was der Chef daraus macht, liegt nicht mehr in deiner Hand. Ein kleiner, gemeiner Teil von dir freut sich auf die Antwort.", d: ["Gulasch ohne Paprika", "Wuttke aus der Buchhaltung hält Outlook für eine Suchmaschine, bei mir kam an: 'Gulasch Rezept einfach schnell ohne Paprika'. Ich habe es an den Chef weitergeleitet, ohne Kommentar. Danach habe ich dreimal nachgesehen, ob er schon geantwortet hat."], m: 2, l: 0, a: -5, b: -10, nextEmail: "mail_wuttke_boss" },
+			{ t: "Weiterleiten an: Dr. Wichtig", r: "Du leitest das Gulasch-Rezept kommentarlos nach oben weiter. Was der Chef daraus macht, liegt nicht mehr in deiner Hand. Ein kleiner, gemeiner Teil von dir freut sich auf die Antwort.", d: ["Gulasch ohne Paprika", "Wuttke aus der Buchhaltung hält Outlook für eine Suchmaschine, bei mir kam an: 'Gulasch Rezept einfach schnell ohne Paprika'. Ich habe es an den Chef weitergeleitet, ohne Kommentar. Danach habe ich dreimal nachgesehen, ob er schon geantwortet hat."], m: 2, l: 5, a: -10, b: 5, nextEmail: "mail_wuttke_boss" },
 			{ t: "'Horst, das ist Outlook.'", r: "Du erklärst Wuttke den Unterschied zwischen Outlook und einer Suchmaschine. Er bedankt sich höflich. An seiner nächsten Mail wirst du ablesen können, wie viel davon angekommen ist.", d: ["Horst, das ist Outlook", "Herr Wuttke hat in Outlook nach einem Gulasch-Rezept gesucht, die Suche landete bei mir. Ich habe ihm den Unterschied erklärt. Er dankt sehr höflich. Ein Rezept habe ich ihm dann auch noch herausgesucht, ohne Paprika, die verträgt er nicht."], m: 2, l: 0, a: 5, b: 0, nextEmail: "mail_wuttke_ai" },
 			{ t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
 		]
@@ -342,7 +342,7 @@ export const emails = [
 		subj: "WER HAT MEINE TUPPERDOSE?!",
 		body: "Das ist jetzt das dritte Mal! Meine rote Dose mit dem Aufkleber 'SABINE' ist weg! Ich durchsuche jetzt alle Schreibtische! Wenn ich sie finde, gnade euch Gott! Ich rufe die Polizei!",
 		opts: [
-			{ t: "Reply-All: 'Chill mal'", r: "Fehler! Sabine rastet aus. Sie wirft einen Tacker durchs Büro. Du musst dich unter dem Tisch verstecken.", d: ["Chill mal", "Sabine sucht ihre rote Tupperdose, sie will alle Schreibtische durchsuchen, und ich habe an alle geschrieben: 'Chill mal'. Da flog ein Tacker. Ich habe mich unter dem Tisch versteckt. Dort stand eine rote Dose."], m: 2, l: 0, a: 20, b: 10 },
+			{ t: "Reply-All: 'Chill mal'", r: "Fehler! Sabine rastet aus. Sie wirft einen Tacker durchs Büro. Du musst dich unter dem Tisch verstecken.", d: ["Chill mal", "Sabine sucht ihre rote Tupperdose, sie will alle Schreibtische durchsuchen, und ich habe an alle geschrieben: 'Chill mal'. Da flog ein Tacker. Ich habe mich unter dem Tisch versteckt. Dort stand eine rote Dose."], m: 2, l: 10, a: -5, b: 20 },
 			{ t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht. Nicht dein Problem. Sollen sie sich doch prügeln.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
 		]
 	},
@@ -425,7 +425,7 @@ export const emails = [
 		subj: "FWD: FWD: Unbedingt lesen sonst Unglück!!!",
 		body: "Das ist der Geist des toten Servers! 👻 Schicke diese Mail an 10 Kollegen, oder dein WLAN wird für immer langsam sein! Ignorier das nicht, meinem Cousin ist das passiert!!!",
 		opts: [
-			{ t: "Bernd sperren", r: "Du sperrst Bernds Weiterleitungen mit einer Filterregel, die du 'Geisteraustreibung' nennst. Sein Cousin mit dem langsamen WLAN wird als Warnung in Erinnerung bleiben. Als Warnung wovor, weiß niemand.", d: ["Geisteraustreibung", "Von Bernd aus dem Vertrieb kam wieder ein Kettenbrief, diesmal mit dem Geist eines toten Servers. Seine Weiterleitungen sind jetzt gesperrt. Die Regel heißt 'Geisteraustreibung'. Gleich darauf ging auf dem Flur das Licht aus. Es war Egon, mit einer Leiter."], m: 2, l: 0, a: -5, b: 0 },
+			{ t: "Bernd sperren", r: "Du sperrst Bernds Weiterleitungen mit einer Filterregel, die du 'Geisteraustreibung' nennst. Sein Cousin mit dem langsamen WLAN wird als Warnung in Erinnerung bleiben. Als Warnung wovor, weiß niemand.", d: ["Geisteraustreibung", "Von Bernd aus dem Vertrieb kam wieder ein Kettenbrief, diesmal mit dem Geist eines toten Servers. Seine Weiterleitungen sind jetzt gesperrt. Die Regel heißt 'Geisteraustreibung'. Gleich darauf ging auf dem Flur das Licht aus. Es war Egon, mit einer Leiter."], m: 5, l: 0, a: 0, b: 0 },
 			{ t: "An Alle weiterleiten", r: "Du leitest den Fluch pflichtschuldig an alle weiter. Fünfhundert Postfächer, ein ächzender Mailserver, drei Abwesenheitsnotizen, die einander in Endlosschleife antworten. Der Geist des toten Servers ist real geworden.", d: ["Der tote Server", "Den Kettenbrief von Bernd an alle weitergeleitet, sonst wird mein WLAN für immer langsam. Jetzt ist es langsam. Drei Abwesenheitsnotizen antworten einander, seit Stunden, und zwei davon klingen schon ganz vertraut miteinander."], m: 2, l: 0, a: 20, b: 20 },
 			{ t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
 		]
@@ -608,7 +608,7 @@ export const emails = [
         subj: "Re: WER WAR DAS?!",
         body: "Unterzucker?! Das war mein Mittagessen! Du schuldest mir einen Döner. Mit Schafskäse. Sofort.",
         opts: [
-            { t: "Einen Döner anbieten", r: "Du sagst den Döner zu, mit Schafskäse, wie gefordert. Sandra bestätigt den Deal schriftlich und setzt eine Frist. Die Buchhaltung vergisst nichts, am wenigsten offene Forderungen.", d: ["Mit Schafskäse", "Sandra bekommt von mir einen Döner, mit Schafskäse, weil ich ihren Joghurt gegessen habe. Es war ein Erdbeerjoghurt. Sie hat es schriftlich bestätigt, mit Frist. Unten auf dem Blatt ist ein Feld für meine Unterschrift und eines für die Soße."], m: 2, l: -5, a: -10, b: 0 },
+            { t: "Einen Döner anbieten", r: "Du sagst den Döner zu, mit Schafskäse, wie gefordert. Sandra bestätigt den Deal schriftlich und setzt eine Frist. Die Buchhaltung vergisst nichts, am wenigsten offene Forderungen.", d: ["Mit Schafskäse", "Sandra bekommt von mir einen Döner, mit Schafskäse, weil ich ihren Joghurt gegessen habe. Es war ein Erdbeerjoghurt. Sie hat es schriftlich bestätigt, mit Frist. Unten auf dem Blatt ist ein Feld für meine Unterschrift und eines für die Soße."], m: 2, l: 0, a: 5, b: -5 },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -620,7 +620,7 @@ export const emails = [
         subj: "Deine Musik...",
         body: "Moin, wir hören alle deinen 'Death Metal'-Mix durch die Kopfhörer. Könntest du das leiser machen? Meine Pflanzen gehen schon ein.",
         opts: [
-            { t: "Die Musik lauter drehen", r: "Du drehst auf. Wenn schon alle mithören müssen, dann wenigstens mit anständigem Bass. Bernds Pflanzen lassen sichtbar die Blätter hängen. Vielleicht ist es Respekt.", d: ["Mehr Bass", "Bernd hört meinen Death Metal durch die Kopfhörer mit, und seine Pflanzen auch, und er wollte es leiser. Ich habe aufgedreht. Die Blätter hängen jetzt. Eine nickt ein wenig, aber nur bei den langsamen Stücken."], m: 2, l: 5, a: 0, b: 5, nextEmail: "mail_noise_2" },
+            { t: "Die Musik lauter drehen", r: "Du drehst auf. Wenn schon alle mithören müssen, dann wenigstens mit anständigem Bass. Bernds Pflanzen lassen sichtbar die Blätter hängen. Vielleicht ist es Respekt.", d: ["Mehr Bass", "Bernd hört meinen Death Metal durch die Kopfhörer mit, und seine Pflanzen auch, und er wollte es leiser. Ich habe aufgedreht. Die Blätter hängen jetzt. Eine nickt ein wenig, aber nur bei den langsamen Stücken."], m: 2, l: 5, a: -10, b: 5, nextEmail: "mail_noise_2" },
             { t: "Die Musik leiser machen", r: "Du regelst runter und hörst ab jetzt in Zimmerlautstärke. Bernd bedankt sich mit einem Daumen über die Trennwand, seine Pflanzen erholen sich zusehends. Zufall, sicher.", d: ["Zimmerlautstärke", "Death Metal leiser gemacht, für Bernds Pflanzen, die sind davon eingegangen, sagt er. Es kam ein Daumen über die Trennwand. In Zimmerlautstärke klingt der Sänger wie jemand, der seinen Schlüssel sucht."], m: 2, l: 0, a: -5, b: 0 },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
@@ -647,7 +647,7 @@ export const emails = [
         body: "Hey Chef, wir wetten gerade, wann der neue Projektleiter seinen ersten Nervenzusammenbruch hat. Einsatz: 5€. Machst du mit?",
         opts: [
             { t: "Ich setze auf 'Niemals'", r: "Du setzt fünf Euro auf die seelische Stabilität eines Mannes, der Projektpläne nach Bauchgefühl einfärbt. Kevin antwortet nur mit einem einzelnen Fragezeichen. Notiert hat er den Einsatz trotzdem.", d: ["Fünf Euro auf Niemals", "Kevin nimmt Wetten an, wann der neue Projektleiter zusammenbricht, und ich habe fünf Euro auf 'Niemals' gesetzt. Von Kevin kam ein Fragezeichen. Der Mann färbt seine Pläne nach Gefühl ein, heute war alles lila."], m: 2, l: 0, a: 0, b: -5 },
-            { t: "Ich setze auf 'Heute'", r: "Fünf Euro auf 'heute'. Der Mann hatte um neun Uhr bereits zwei Eskalationsmeetings und ein Zucken unter dem linken Auge. Das ist keine Wette mehr, das ist Insiderhandel.", d: ["Fünf Euro auf Heute", "Bei Kevin fünf Euro darauf gesetzt, dass der neue Projektleiter noch heute zusammenbricht. Er hatte schon zwei Eskalationsmeetings hinter sich. Unter dem linken Auge zuckt es. Ich habe ihn auf dem Flur gegrüßt, da zuckte es rechts."], m: 2, l: 5, a: 0, b: 5, nextEmail: "mail_bet_win" },
+            { t: "Ich setze auf 'Heute'", r: "Fünf Euro auf 'heute'. Der Mann hatte um neun Uhr bereits zwei Eskalationsmeetings und ein Zucken unter dem linken Auge. Das ist keine Wette mehr, das ist Insiderhandel.", d: ["Fünf Euro auf Heute", "Bei Kevin fünf Euro darauf gesetzt, dass der neue Projektleiter noch heute zusammenbricht. Er hatte schon zwei Eskalationsmeetings hinter sich. Unter dem linken Auge zuckt es. Ich habe ihn auf dem Flur gegrüßt, da zuckte es rechts."], m: 2, l: 5, a: -10, b: 5, nextEmail: "mail_bet_win" },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -696,7 +696,7 @@ export const emails = [
         subj: "Q3 Strategie (Top Secret)",
         body: "Hallo Team, hier ist der Plan, wie wir die Kunden über den Tisch ziehen. Bitte NICHT weiterleiten!",
         opts: [
-            { t: "Reply All: 'Klingt illegal.'", r: "Du drückst auf 'Allen antworten'. Erst danach siehst du, wer alles in diesem Verteiler steckt: sämtliche Kunden, zwei Anwälte und eine Adresse, die mit 'presse@' beginnt. Markus ruft bereits an.", d: ["Streng geheim", "'Klingt illegal', an alle, Markus hatte seinen Plan verschickt, wie man die Kunden über den Tisch zieht. Im Verteiler waren die Kunden. Und zwei Anwälte. Und eine Adresse, die mit presse@ anfängt."], m: 2, l: 0, a: 20, b: 20, nextEmail: "mail_cc_fail_2" },
+            { t: "Reply All: 'Klingt illegal.'", r: "Du drückst auf 'Allen antworten'. Erst danach siehst du, wer alles in diesem Verteiler steckt: sämtliche Kunden, zwei Anwälte und eine Adresse, die mit 'presse@' beginnt. Markus ruft bereits an.", d: ["Streng geheim", "'Klingt illegal', an alle, Markus hatte seinen Plan verschickt, wie man die Kunden über den Tisch zieht. Im Verteiler waren die Kunden. Und zwei Anwälte. Und eine Adresse, die mit presse@ anfängt."], m: 2, l: 0, a: -5, b: 25, nextEmail: "mail_cc_fail_2" },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 5, ignoreEmail: true }
         ]
     },
@@ -758,7 +758,7 @@ export const emails = [
         subj: "DANKE!!",
         body: "Du bist unser Held! Der Kaffee fließt wieder! Wir würden dir ein Denkmal bauen, haben aber kein Budget.",
         opts: [
-            { t: "Gern geschehen.", r: "Du winkst bescheiden ab und nimmst den Dank mit einer Gelassenheit entgegen, die du nicht ganz empfindest. Für ungefähr eine Stunde bist du der beliebteste Mensch im Gebäude. Das Hoch hält bis zum nächsten Ticket.", d: ["Eine Stunde beliebt", "Weil die Kaffeemaschine keinen Käse mehr macht, bin ich ein Held, das stand in der Mail, an alle, für ein Denkmal fehlt das Geld. Ich habe abgewinkt. Das ging ungefähr eine Stunde. Dann war das Papier im Drucker aus."], m: 2, l: 0, a: -20, b: -10 },
+            { t: "Gern geschehen.", r: "Du winkst bescheiden ab und nimmst den Dank mit einer Gelassenheit entgegen, die du nicht ganz empfindest. Für ungefähr eine Stunde bist du der beliebteste Mensch im Gebäude. Das Hoch hält bis zum nächsten Ticket.", d: ["Eine Stunde beliebt", "Weil die Kaffeemaschine keinen Käse mehr macht, bin ich ein Held, das stand in der Mail, an alle, für ein Denkmal fehlt das Geld. Ich habe abgewinkt. Das ging ungefähr eine Stunde. Dann war das Papier im Drucker aus."], m: 2, l: 10, a: -20, b: 0 },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -843,9 +843,9 @@ export const emails = [
         subj: "Dringende Überweisung",
         body: "Hallo Herr Müller, ich sitze in einem geheimen Meeting. Bitte kaufen Sie sofort 10x 100€ Apple Gift Cards und schicken Sie mir die Codes. Sagen Sie niemandem etwas!",
         opts: [
-            { t: "'Netter Versuch.'", r: "Ein CEO, der im 'geheimen Meeting' sitzt, Geschenkkarten bestellt und dabei den eigenen Namen falsch schreibt. Du tippst zwei Wörter und drückst Senden. Manche Antworten schreiben sich von selbst.", d: ["Dr. Wlchtig", "Der Chef sitzt in einem geheimen Meeting und braucht Geschenkkarten für tausend Euro, schreibt er, unterschrieben mit 'Dr. Wlchtig'. Netter Versuch, habe ich geantwortet. Der echte ging gerade über den Flur und suchte die Toilette."], m: 2, l: 0, a: -5, b: 0, nextEmail: "mail_ceo_scam_win" },
+            { t: "'Netter Versuch.'", r: "Ein CEO, der im 'geheimen Meeting' sitzt, Geschenkkarten bestellt und dabei den eigenen Namen falsch schreibt. Du tippst zwei Wörter und drückst Senden. Manche Antworten schreiben sich von selbst.", d: ["Dr. Wlchtig", "Der Chef sitzt in einem geheimen Meeting und braucht Geschenkkarten für tausend Euro, schreibt er, unterschrieben mit 'Dr. Wlchtig'. Netter Versuch, habe ich geantwortet. Der echte ging gerade über den Flur und suchte die Toilette."], m: 2, l: 0, a: -5, b: 5, nextEmail: "mail_ceo_scam_win" },
             { t: "Alles klar, Chef! Die Codes kommen gleich", r: "Du stehst zwanzig Minuten an der Tankstelle und kaufst Geschenkkarten für tausend Euro. Der Verkäufer schaut dich an, als wolle er etwas sagen, sagt dann aber nichts. Hätte er mal.", d: ["An der Tankstelle", "Zehn Geschenkkarten an der Tankstelle gekauft, für tausend Euro, der Chef brauchte die Codes, streng geheim. Der Verkäufer wollte etwas sagen. Er hat es dann gelassen und mir einen Kaugummi dazugelegt."], m: 5, l: 0, a: 5, b: 5, nextEmail: "mail_ceo_scam_fail" },
-            { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
+            { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 0, ignoreEmail: true }
         ]
     },
     {
@@ -857,7 +857,7 @@ export const emails = [
         body: "Warum bucht die Buchhaltung 1000€ von Ihrer Kostenstelle ab?! Kommen Sie in mein Büro. Sofort.",
         opts: [
             { t: "Oh nein.", r: "Die Gutschein-Codes sind längst eingelöst, das Geld arbeitet jetzt in einem Callcenter am anderen Ende der Welt. Im Büro des Chefs liegt bereits ein Formular mit dem Titel 'Regressvereinbarung' bereit. Es wirkt beunruhigend gut vorbereitet.", d: ["Regressvereinbarung", "Die Mail mit den Geschenkkarten war gar nicht vom Chef, und die tausend Euro sind weg. Bei ihm lag schon ein Formular bereit, 'Regressvereinbarung'. Mein Name war gedruckt. Der Kugelschreiber lag auch schon da, mit der Spitze zu mir."], m: 2, l: 0, a: 20, b: 20 },
-            { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
+            { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 25, ignoreEmail: true }
         ]
     },
     {
@@ -919,7 +919,7 @@ export const emails = [
         subj: "Mein Account geht nicht?!",
         body: "Ich kann keine Mails mehr senden! Hast du was gemacht? Ich wollte nur Freude verbreiten!",
         opts: [
-            { t: "Freude ist verboten. Wie schreibst du mir überhaupt, wenn du geblockt bist?", r: "Du erklärst Bernd, dass sein Konto jetzt einen 'Freude-Filter' hat und nur noch dienstliche Gefühle durchlässt. Er glaubt es. Du notierst dir den Satz für künftige Fälle.", d: ["Der Freude-Filter", "Es gibt jetzt einen Freude-Filter, habe ich Bernd erzählt, sein Konto ist gesperrt, er hatte allen ein Katzenvideo geschickt. Er glaubt es. Nur dienstliche Gefühle kommen durch. Er hat gefragt, ob Hunger geht."], m: 2, l: 0, a: -5, b: -5 },
+            { t: "Freude ist verboten. Wie schreibst du mir überhaupt, wenn du geblockt bist?", r: "Du erklärst Bernd, dass sein Konto jetzt einen 'Freude-Filter' hat und nur noch dienstliche Gefühle durchlässt. Er glaubt es. Du notierst dir den Satz für künftige Fälle.", d: ["Der Freude-Filter", "Es gibt jetzt einen Freude-Filter, habe ich Bernd erzählt, sein Konto ist gesperrt, er hatte allen ein Katzenvideo geschickt. Er glaubt es. Nur dienstliche Gefühle kommen durch. Er hat gefragt, ob Hunger geht."], m: 2, l: 5, a: -10, b: 5 },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1069,7 +1069,7 @@ export const emails = [
         subj: "Bedrohungs-Abwehr",
         body: "145 Viren, 20 Trojaner und 1 Krypto-Miner entfernt. Horst hat Schreibverbot für 24 Stunden.",
         opts: [
-            { t: "Gut so.", r: "Du überfliegst den Bericht mit der Zufriedenheit eines Kammerjägers nach Großeinsatz. 145 Schädlinge, sauber dokumentiert. Horst wird die 24 Stunden nutzen, um telefonisch nach seinem Passwort zu fragen.", d: ["145 Viren", "Von Horst Wuttkes PC 145 Viren entfernt, 20 Trojaner und einen Krypto-Miner. Er darf 24 Stunden nicht schreiben. Er rief dann an, wie sein Passwort heißt, und buchstabierte es mir zur Sicherheit vor, auf dem Flur."], m: 2, l: 0, a: -5, b: -10 },
+            { t: "Gut so.", r: "Du überfliegst den Bericht mit der Zufriedenheit eines Kammerjägers nach Großeinsatz. 145 Schädlinge, sauber dokumentiert. Horst wird die 24 Stunden nutzen, um telefonisch nach seinem Passwort zu fragen.", d: ["145 Viren", "Von Horst Wuttkes PC 145 Viren entfernt, 20 Trojaner und einen Krypto-Miner. Er darf 24 Stunden nicht schreiben. Er rief dann an, wie sein Passwort heißt, und buchstabierte es mir zur Sicherheit vor, auf dem Flur."], m: 2, l: 5, a: -10, b: -5 },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1119,7 +1119,7 @@ export const emails = [
         body: "OMG! Dein 'Roboter-Tanz' hat 1 Million Views! Die Kommentare fragen, ob wir Hilfe brauchen. Aber: Fame ist Fame!",
         opts: [
             { t: "Ich will Tantiemen.", r: "Chantal erklärt dir, dass 'Exposure' die Währung der Zukunft ist. Bezahlt wird trotzdem in der alten. Dein Roboter-Tanz läuft jetzt in Endlosschleife auf dem Bildschirm am Empfang.", d: ["Eine Million", "Mein Tanz im Flur hat eine Million Aufrufe, die Leute fragen, ob wir Hilfe brauchen. Tantiemen gibt es keine. Er läuft jetzt am Empfang, in Schleife. Ein Besucher sah erst den Bildschirm an und dann mich und ging einen Schritt zurück."], m: 2, l: 0, a: -10, b: 10 },
-            { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
+            { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 0, ignoreEmail: true }
         ]
     },
 
@@ -1130,8 +1130,8 @@ export const emails = [
         subj: "Gehaltsabrechnung KORREKTUR",
         body: "Durch einen Fehler haben wir Ihnen diesen Monat 5.000€ zu viel überwiesen. Bitte nicht ausgeben!",
         opts: [
-            { t: "Sofort zurücküberweisen", r: "Du überweist zurück, bevor die Versuchung ein eigenes Konto eröffnet. Die Buchhaltung bestätigt den Eingang ohne ein Wort des Dankes. Anstand gilt hier als Bringschuld.", d: ["Zurücküberwiesen", "5.000 Euro zu viel auf dem Konto gehabt, ein Fehler, und ich habe sie sofort zurücküberwiesen. Bedankt hat sich keiner. Es waren ungefähr vier Minuten. Ich habe den Kontostand vorher ausgedruckt, nur für mich."], m: 2, l: 0, a: -5, b: -5, nextEmail: "mail_salary_honest" },
-            { t: "Geld behalten & schweigen", r: "Du öffnest ein Reiseportal, konfigurierst zwei Wochen Strand und schließt den Tab wieder. Das Geld bleibt auf dem Konto liegen und starrt dich an. Ihr wisst beide, dass das nicht gutgeht.", d: ["Zwei Wochen Strand", "Es sind 5.000 Euro zu viel auf meinem Konto, HR hat sich vertan, und ich habe nichts gesagt. Zwei Wochen Strand habe ich mir zusammengestellt, mit Meerblick, dann den Tab geschlossen. Jedes Mal, wenn das Telefon ging, war es wegen Druckern."], m: 2, l: 0, a: 0, b: 20, nextEmail: "mail_salary_fraud" },
+            { t: "Sofort zurücküberweisen", r: "Du überweist zurück, bevor die Versuchung ein eigenes Konto eröffnet. Die Buchhaltung bestätigt den Eingang ohne ein Wort des Dankes. Anstand gilt hier als Bringschuld.", d: ["Zurücküberwiesen", "5.000 Euro zu viel auf dem Konto gehabt, ein Fehler, und ich habe sie sofort zurücküberwiesen. Bedankt hat sich keiner. Es waren ungefähr vier Minuten. Ich habe den Kontostand vorher ausgedruckt, nur für mich."], m: 2, l: 0, a: 0, b: -5, nextEmail: "mail_salary_honest" },
+            { t: "Geld behalten & schweigen", r: "Du öffnest ein Reiseportal, konfigurierst zwei Wochen Strand und schließt den Tab wieder. Das Geld bleibt auf dem Konto liegen und starrt dich an. Ihr wisst beide, dass das nicht gutgeht.", d: ["Zwei Wochen Strand", "Es sind 5.000 Euro zu viel auf meinem Konto, HR hat sich vertan, und ich habe nichts gesagt. Zwei Wochen Strand habe ich mir zusammengestellt, mit Meerblick, dann den Tab geschlossen. Jedes Mal, wenn das Telefon ging, war es wegen Druckern."], m: 2, l: 10, a: -10, b: 20, nextEmail: "mail_salary_fraud" },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1143,7 +1143,7 @@ export const emails = [
         subj: "Vielen Dank für Ihre Meldung",
         body: "Danke für die Ehrlichkeit. Als Belohnung bekommen Sie einen Firmen-Kugelschreiber (sobald ausreichend Budget da ist).",
         opts: [
-            { t: "Juhu...", r: "Fünftausend Euro zurücküberwiesen, ein Kugelschreiber in Aussicht gestellt. Moral hat einen Wechselkurs, und er ist miserabel. Aber du kannst nachts ruhig schlafen, und das war einkalkuliert.", d: ["Ein Kugelschreiber", "Für die 5.000 Euro, die ich zurückgegeben habe, bekomme ich einen Kugelschreiber, sobald das Budget da ist. Holger wollte wissen, ob mit Farbwahl. Ich habe nachgefragt. Das wird geprüft."], m: 2, l: 0, a: 0, b: -5 },
+            { t: "Juhu...", r: "Fünftausend Euro zurücküberwiesen, ein Kugelschreiber in Aussicht gestellt. Moral hat einen Wechselkurs, und er ist miserabel. Aber du kannst nachts ruhig schlafen, und das war einkalkuliert.", d: ["Ein Kugelschreiber", "Für die 5.000 Euro, die ich zurückgegeben habe, bekomme ich einen Kugelschreiber, sobald das Budget da ist. Holger wollte wissen, ob mit Farbwahl. Ich habe nachgefragt. Das wird geprüft."], m: 2, l: 5, a: -5, b: 0 },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1304,7 +1304,7 @@ export const emails = [
         subj: "Re: DSGVO Verstoß",
         body: "Haben Sie den Zettel gerade... verschluckt? Ich bin beeindruckt von Ihrer Hingabe. Fall geschlossen.",
         opts: [
-            { t: "*Rülps*", r: "Der Datenschutzbeauftragte trägt den Fall als 'physisch unwiederbringlich vernichtet' ein und gibt dir ungefragt die Hand. Der Zettel liegt dir noch Stunden im Magen. Compliance schmeckt nach Tinte.", d: ["Schmeckt nach Tinte", "Fall geschlossen, schreibt der Datenschutzbeauftragte, er ist beeindruckt, dass ich den Zettel mit dem Passwort gegessen habe. Er gab mir die Hand. Ich musste aufstoßen. Es roch nach Kugelschreiber, und er hat kurz genickt."], m: 2, l: 0, a: -5, b: -5 },
+            { t: "*Rülps*", r: "Der Datenschutzbeauftragte trägt den Fall als 'physisch unwiederbringlich vernichtet' ein und gibt dir ungefragt die Hand. Der Zettel liegt dir noch Stunden im Magen. Compliance schmeckt nach Tinte.", d: ["Schmeckt nach Tinte", "Fall geschlossen, schreibt der Datenschutzbeauftragte, er ist beeindruckt, dass ich den Zettel mit dem Passwort gegessen habe. Er gab mir die Hand. Ich musste aufstoßen. Es roch nach Kugelschreiber, und er hat kurz genickt."], m: 2, l: 0, a: 5, b: -10 },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1328,8 +1328,8 @@ export const emails = [
         subj: "Re: Quick Sync",
         body: "Sehr witzig. Deine Attitude ist nicht gerade 'Customer Centric'. Wir sprechen uns im Jahresgespräch.",
         opts: [
-            { t: "Whatever.", r: "Du hakst die Drohung ab. Bis zum Jahresgespräch sind es Monate, bis zu seinem nächsten 'Alignment-Workshop' nur Tage - er wird dich vergessen haben, sobald das nächste Framework erscheint.", d: ["Nicht customer centric", "Meine Attitude ist nicht customer centric, schreibt der Projektleiter, wegen der Bingokarte, er spricht es im Jahresgespräch an. Bis dahin sind es Monate. Ich habe es mir trotzdem auf eine neue Karte geschrieben, in die Mitte."], m: 2, l: 0, a: 0, b: 5 },
-            { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
+            { t: "Whatever.", r: "Du hakst die Drohung ab. Bis zum Jahresgespräch sind es Monate, bis zu seinem nächsten 'Alignment-Workshop' nur Tage - er wird dich vergessen haben, sobald das nächste Framework erscheint.", d: ["Nicht customer centric", "Meine Attitude ist nicht customer centric, schreibt der Projektleiter, wegen der Bingokarte, er spricht es im Jahresgespräch an. Bis dahin sind es Monate. Ich habe es mir trotzdem auf eine neue Karte geschrieben, in die Mitte."], m: 2, l: 0, a: -5, b: 10 },
+            { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 5, ignoreEmail: true }
         ]
     },
     {
@@ -1424,7 +1424,7 @@ export const emails = [
         subj: "Taufe: The Beast",
         body: "Der Drucker heißt jetzt 'The Beast'. Er hat zur Feier des Tages sofort Toner auf den Teppich gespuckt.",
         opts: [
-            { t: "Passender Name.", r: "Du nickst dem Gerät im Vorbeigehen zu, wie man einem Raubtier im Gehege zunickt. Der Tonerfleck bleibt im Teppich. Niemand traut sich mit dem Reinigungsgerät in seine Reichweite.", d: ["Taufe mit Toner", "Den Drucker haben wir 'The Beast' genannt, und er hat Toner auf den Teppich gespuckt. Ich nicke ihm jetzt zu, wenn ich vorbeigehe. Der Fleck bleibt. Olga war mit dem Sauger da, sah ihn an und hat am anderen Ende angefangen."], m: 2, l: 0, a: 0, b: 0 },
+            { t: "Passender Name.", r: "Du nickst dem Gerät im Vorbeigehen zu, wie man einem Raubtier im Gehege zunickt. Der Tonerfleck bleibt im Teppich. Niemand traut sich mit dem Reinigungsgerät in seine Reichweite.", d: ["Taufe mit Toner", "Den Drucker haben wir 'The Beast' genannt, und er hat Toner auf den Teppich gespuckt. Ich nicke ihm jetzt zu, wenn ich vorbeigehe. Der Fleck bleibt. Olga war mit dem Sauger da, sah ihn an und hat am anderen Ende angefangen."], m: 2, l: 5, a: -5, b: 0 },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1473,7 +1473,7 @@ export const emails = [
         body: "Müller? War das eine Anspielung auf meine Arbeitsweise? Ich erwarte Sie in meinem Büro. Bringen Sie die Karte mit.",
         opts: [
             { t: "Ups.", r: "Auf dem Weg nach oben formulierst du drei Erklärungen und verwirfst alle. Die Karte liegt bereits auf seinem Schreibtisch, in einer Klarsichthülle. Wie ein Beweisstück. Es ist ein Beweisstück.", d: ["In einer Klarsichthülle", "Ob das eine Anspielung war, wollte der Chef wissen, es ging um das Klopapier vom Wichteln. Drei Erklärungen hatte ich mir auf der Treppe überlegt. Die Karte lag in einer Klarsichthülle vor ihm. Die Rolle stand im Regal, zwischen zwei Pokalen."], m: 5, l: 0, a: 20, b: 10 },
-            { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
+            { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 25, ignoreEmail: true }
         ]
     },
     {
@@ -1531,7 +1531,7 @@ export const emails = [
         body: "Diskussion: Sollen wir den 'Schnitzel-Donnerstag' durch den 'Tofu-Tornado-Tag' ersetzen?",
         opts: [
             { t: "Ja, Tofu ist super.", r: "Deine Zustimmung wird im Protokoll vermerkt. Am nächsten Schnitzel-Donnerstag setzt sich demonstrativ niemand zu dir, und auf deiner Kaffeetasse steht plötzlich 'Verräter'. In Edding. Wasserfest.", d: ["Für den Tofu", "Der Schnitzel-Donnerstag soll weg, dafür kommt Tofu, und ich habe zugestimmt. Es steht im Protokoll. Auf meiner Tasse steht jetzt etwas anderes, 'Verräter', in wasserfest. Ich habe zehn Minuten geschrubbt, sie ist sehr sauber."], m: 2, l: 0, a: 15, b: 0 },
-            { t: "'NIEMALS!' - für das Schnitzel kämpfen", r: "Du verfasst ein flammendes Plädoyer für den Schnitzel-Donnerstag. Die IT schließt sich geschlossen an, der Betriebsrat ebenfalls. Selten hat dieses Haus so schnell eine Mehrheit gefunden.", d: ["Für das Schnitzel", "Zwei Seiten für den Schnitzel-Donnerstag geschrieben, er soll durch einen Tag mit Tofu ersetzt werden. Der Betriebsrat ist auf meiner Seite. Egon hat es laut in der Kantine vorgelesen, und an einer Stelle wurde seine Stimme brüchig."], m: 2, l: 0, a: -5, b: 0, nextEmail: "mail_vegan_schnitzel" },
+            { t: "'NIEMALS!' - für das Schnitzel kämpfen", r: "Du verfasst ein flammendes Plädoyer für den Schnitzel-Donnerstag. Die IT schließt sich geschlossen an, der Betriebsrat ebenfalls. Selten hat dieses Haus so schnell eine Mehrheit gefunden.", d: ["Für das Schnitzel", "Zwei Seiten für den Schnitzel-Donnerstag geschrieben, er soll durch einen Tag mit Tofu ersetzt werden. Der Betriebsrat ist auf meiner Seite. Egon hat es laut in der Kantine vorgelesen, und an einer Stelle wurde seine Stimme brüchig."], m: 5, l: 5, a: -10, b: 5, nextEmail: "mail_vegan_schnitzel" },
             { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1591,8 +1591,8 @@ export const emails = [
         subj: "Manöverkritik",
         body: "Dank Herrn Müller sind 3 Kollegen in den Brunnen gesprungen. Die Übung war ein 'voller Erfolg'.",
         opts: [
-            { t: "Gern geschehen.", r: "Du antwortest mit einem Daumen-hoch. Die drei Brunnenspringer sind wohlauf und um eine Geschichte reicher, die auf jeder Weihnachtsfeier der nächsten zehn Jahre erzählt wird. Gelernt hat aus der Übung wie immer: niemand.", d: ["Ein voller Erfolg", "Drei Kollegen sind bei der Feuerübung in den Brunnen gesprungen, weil ich gerufen hatte, und in der Manöverkritik steht das nun mit meinem Namen. Ich habe einen Daumen geschickt. Auf der Heizung am Empfang trocknen sechs Schuhe."], m: 2, l: 0, a: -10, b: -5 },
-            { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
+            { t: "Gern geschehen.", r: "Du antwortest mit einem Daumen-hoch. Die drei Brunnenspringer sind wohlauf und um eine Geschichte reicher, die auf jeder Weihnachtsfeier der nächsten zehn Jahre erzählt wird. Gelernt hat aus der Übung wie immer: niemand.", d: ["Ein voller Erfolg", "Drei Kollegen sind bei der Feuerübung in den Brunnen gesprungen, weil ich gerufen hatte, und in der Manöverkritik steht das nun mit meinem Namen. Ich habe einen Daumen geschickt. Auf der Heizung am Empfang trocknen sechs Schuhe."], m: 2, l: 0, a: -10, b: 10 },
+            { t: "Löschen & Ignorieren", r: "E-Mail kommentarlos gelöscht.", m: 2, l: 0, a: 0, b: 5, ignoreEmail: true }
         ]
     },
     {
@@ -1749,7 +1749,7 @@ export const emails = [
         {
             t: "Gabi fragen - natürlich weiß sie es",
             rep: { "Gabi": 3 },
-            m: 5, l: 5, a: 0, b: 0,
+            m: 5, l: 0, a: 0, b: -5,
             r: "Gabi weiß es sofort: 'Die Rabattstaffel. Die ist seit März falsch verlinkt, das meint er.' Du schickst die korrigierte Datei. Zwei Menschen in diesem Haus verstehen den Vertrieb: Gabi und niemand sonst.",
             d: ["Seit März", "Welche Zahlen Markus meint, wusste Gabi sofort, es ist die Rabattstaffel, die ist seit März falsch verlinkt. Ich habe die Datei geschickt. Sie hat das neben einem Telefonat gesagt und dabei jemandem den Weg zur Toilette gezeigt."]
         }
@@ -1831,7 +1831,7 @@ export const emails = [
         },
         {
             t: "Kommentarlos abheften",
-            m: 2, l: 5, a: 0, b: 0,
+            m: 2, l: -5, a: 0, b: 0,
             r: "Vorgang geschlossen, Ablage, fertig. Die 12 Cent bleiben unkommentiert. Es war eine ausgestreckte Hand in Centbeträgen, und du hast sie übersehen. Buchhalterisch korrekt. Menschlich verbesserungsfähig.",
             d: ["Abgeheftet", "Der Beleg für das USB-Kabel ist verbucht, es gab 3,49 Euro und zwölf Cent dazu, um die ich nicht gebeten hatte. Ich habe es abgeheftet. Frau Elster sah kurz auf, als ich an ihrer Tür vorbeiging, und dann wieder auf ihr Blatt."]
         }
@@ -1879,7 +1879,7 @@ export const emails = [
         {
             t: "Still stolz sein",
             rep: { "Frau Elster": 3 },
-            m: 2, l: 5, a: 0, b: 0,
+            m: 2, l: 5, a: -10, b: 0,
             r: "Manche Auszeichnungen brauchen keine Antwort. Du bist jetzt prüfungssicher - ein Adelstitel, den es offiziell nicht gibt und der in diesem Haus trotzdem mehr wiegt als jede Beförderung.",
             d: ["Prüfungssicher", "Den Quantenrechner in der Inventur hatte Frau Elster erfunden, zur Kontrolle, seit 2011 ist es keinem aufgefallen. Mir schon. Ich stehe jetzt auf einer Liste mit zwei Namen. Ich bin danach etwas gerader über den Flur gegangen."]
         },

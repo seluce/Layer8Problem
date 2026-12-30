@@ -4,6 +4,7 @@ import { freshDay, snapshotDay } from './engine_state.svelte.js';
 import { freshFavours, overnight } from './favours.js';
 import { portalOvernight } from './portal.js';
 import { freshBoard } from './board.js';
+import { freshTurn } from './turn.js';
 import { platform } from '../platform.js';
 import { DB, ensure } from '../data.js';
 
@@ -157,6 +158,7 @@ export function computeNightCarry(prev, cfg, nightIndex) {
         lies: prev.lies ?? [], fled: prev.fled ?? {},  // what he said, and what he ran from
         portal: portalOvernight(prev.portal),          // and what he left on the portal
         board: prev.board ?? freshBoard(),             // and on the noticeboard
+        turn: prev.turn ?? freshTurn(),                // and the house goes on telling
         rageWarningReceived: prev.rageWarningReceived, // valve and warning are WEEKLY
         chefWarningReceived: prev.chefWarningReceived,
         lastMoodId: prev.lastMoodId,                   // no repeated morning mood
@@ -256,7 +258,7 @@ export const week = {
         // nobody named in its diary, and a Monday played blind did not count.
         this.state.repAtStart = { ...this.state.reputation };
         this.state.blindRun = this.state.blindStats && this.state.blindTickets;
-        this.state.runId = Date.now();
+        this.newRun(true);
 
         this.state.tickets = cfg.startTickets;
         this.state.al = cfg.startAl;
@@ -295,7 +297,7 @@ export const week = {
             excusesLeft: s.excusesLeft,
             inventory: s.inventory,
             usedIDs: s.usedIDs, usedEmails: s.usedEmails, storyFlags: s.storyFlags, answers: s.answers, favours: s.favours,
-            lies: s.lies, fled: s.fled, portal: s.portal, board: s.board,
+            lies: s.lies, fled: s.fled, portal: s.portal, board: s.board, turn: s.turn,
             rageWarningReceived: s.rageWarningReceived,
             chefWarningReceived: s.chefWarningReceived,
             lastMoodId: s.lastMoodId,
@@ -565,7 +567,7 @@ export const week = {
             excusesLeft: s.excusesLeft,
             inventory: s.inventory, usedIDs: s.usedIDs, usedEmails: s.usedEmails,
             storyFlags: s.storyFlags, answers: s.answers, favours: s.favours,
-            lies: s.lies, fled: s.fled, portal: s.portal, board: s.board,
+            lies: s.lies, fled: s.fled, portal: s.portal, board: s.board, turn: s.turn,
             rageWarningReceived: s.rageWarningReceived,
             chefWarningReceived: s.chefWarningReceived,
             lastMoodId: s.lastMoodId,

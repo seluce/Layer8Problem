@@ -31,7 +31,7 @@ export const noticeboard = {
 
     /** A note of his own, one of the three the day offers. */
     boardWrite: function(id) {
-        const s = this.state, now = nowOf(s), one = ownOf(s.runId, now.day).find(o => o.id === id);
+        const s = this.state, now = nowOf(s), one = ownOf(s.turn, now.day).find(o => o.id === id);
         if (!one || !this.portalServes() || s.board.own[now.day]) return false;
         this.playAudio('ui');
         s.board.own = { ...s.board.own, [now.day]: [id, now.time] };
@@ -44,7 +44,7 @@ export const noticeboard = {
         const s = this.state, now = nowOf(s);
         if (!LIST_GIVES[opt] || !this.portalServes() || s.board.lists[now.day]) return false;
         this.playAudio('ui');
-        s.board.lists = { ...s.board.lists, [now.day]: [listOf(s.runId, now.day), opt, now.time] };
+        s.board.lists = { ...s.board.lists, [now.day]: [listOf(s.turn, now.day), opt, now.time] };
         this._portalBook(LIST_GIVES[opt], { k: 'log.board.list' });
         return true;
     },

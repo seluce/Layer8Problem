@@ -173,14 +173,14 @@ export const server = [
             { 
                 t: "Nod modestly", 
 				rep: { "Dr. Wichtig": 5 },
-                m: 2, l: 0, a: 0, b: 0, 
+                m: 2, l: -5, a: -5, b: 10, 
                 r: "You say nothing and enjoy the rare moment of recognition. Your standing in the firm has risen.",
                 d: ["Some order at last", "The boss saw the empty aisle in the server room and called me exemplary. I nodded. He walked up and down it twice. The second time he ran his hand along the wall."] 
             },
             { 
                 t: "Ask for a pay rise", 
 				rep: { "Dr. Wichtig": -5 },
-                m: 5, l: 0, a: -10, b: 5, 
+                m: 5, l: 0, a: 5, b: 5, 
                 r: "'Over the boxes? Do not push it.' The mood turns again at once. Greed eats the brain.",
                 d: ["Over the boxes?", "Praise from the boss for the tidy aisle, and I asked for a pay rise. 'Over the boxes?' Then he looked again, properly, and picked up a paper clip that was lying there."] 
             }
@@ -492,7 +492,7 @@ export const server = [
             { 
                 t: "'I switched it off.'", 
 				rep: { "Dr. Wichtig": -5 },
-                m: 5, l: -5, a: 0, b: 20, 
+                m: 5, l: 0, a: 0, b: 30, 
                 r: "The boss stares at you. 'You took the backup system for an illegal power draw? Miller, I do not know whether you are too clever or too stupid for this job.'",
                 d: ["I switched it off", "The frame under the floor was no miner, it was the email archive from 1990 to 2005. I switched it off, I told the boss. He does not know yet if I am too clever or too stupid. He will let me know."] 
             },
@@ -690,7 +690,7 @@ export const server = [
         opts: [
             { 
                 t: "Carry on working and shake", 
-                m: 10, l: -10, a: 10, b: -10, 
+                m: 10, l: -5, a: 20, b: 5, 
                 r: "You try to type. Your hands vibrate so hard that you accidentally close three tickets at once. Efficiency through panic.",
                 d: ["Three tickets at once", "My hands are shaking from that old can of Cyber-Fuel. Typing, I closed three tickets at once. Nobody has complained. One of them now gives the solution as 'ggggg'."] 
             },
@@ -702,7 +702,7 @@ export const server = [
             },
             { 
                 t: "Hide in the toilet", 
-                m: 20, l: 15, a: -10, b: 0, 
+                m: 20, l: 10, a: 5, b: -5, 
                 r: "Thorough beats brave. You spend 20 minutes in the tiled department. Productivity: nil. Will to live: high.",
                 d: ["Twenty minutes of tiles", "The Cyber-Fuel did not agree with me, it was from 2012 or so. I spent twenty minutes in the toilet. There are 214 tiles, and one of them is the wrong way round. Next door somebody was on the phone, about me."] 
             }
@@ -981,21 +981,21 @@ export const server = [
             { 
                 t: "'Just buy something new.'", 
 				rep: { "Dr. Wichtig": -5 },
-                m: 5, l: 0, a: -10, b: 10, 
+                m: 5, l: 0, a: 5, b: 10, 
                 r: "'No budget!' he barks back. A chance to shine, wasted.",
                 d: ["No budget", "The old 486 in the basement wanted an IRQ, and the boss came to me with it. Buy something new, I said. 'No budget!' I had read that very chapter {since}. On the stairs it came back to me, word for word."] 
             },
             { 
                 t: "Give him the answer at once", 
 				rep: { "Dr. Wichtig": 10 },
-                m: 5, l: -5, a: 10, b: -10, 
+                m: 5, l: -5, a: 0, b: -10, 
                 r: "'IRQ 5, DMA 1, address 220.' You read it five minutes ago. The boss looks at you as though he had hired a prophet by accident. 'Miller, you are a genius.' You will live off that moment for months.",
                 d: ["IRQ 5, DMA 1, address 220", "The boss asked about an IRQ for the 486 in the basement, and I knew it. 5, 1, 220. He looked at me as though I had turned water into something. Then, down in the basement, something played 'ta-daa'."] 
             },
             { 
                 t: "Pretend you have to look it up", 
 				rep: { "Dr. Wichtig": 5 },
-                m: 60, l: 20, a: -20, b: -5, 
+                m: 60, l: 20, a: -5, b: 0, 
                 r: "You know the answer. What you say is: 'That is highly complex. Two hours.' You go for a leisurely coffee. The boss waits in reverence.",
                 d: ["Highly complex", "I knew at once which IRQ the old computer in the basement needs. That is highly complex, I told the boss, two hours. He held the kitchenette door open for me himself, and whispered."] 
             }
@@ -1573,7 +1573,7 @@ export const server = [
                 t: "Take the screwdriver", 
                 loot: "screw", 
                 next: "path_loot_screw", 
-                m: 5, l: 5, a: -5, b: 0, 
+                m: 5, l: 5, a: 0, b: 0, 
                 r: "A high-quality branded cross-head with a magnetic tip. It sits well in the hand. Now it sits in your bag.",
                 d: ["With a magnetic tip", "Took a cross-head screwdriver out of an engineer's open box beside Rack 3. It has a magnetic tip. Two paper clips and my pass are now hanging from it."] 
             },
@@ -1587,7 +1587,7 @@ export const server = [
                 t: "Pocket the cable ties", 
                 loot: "zip_ties", 
                 next: "path_loot_zip", 
-                m: 5, l: 5, a: -5, b: 0, 
+                m: 5, l: 10, a: -5, b: 0, 
                 r: "A pack of 100 black cable ties. Worth their weight in gold for the cable management at home! Into the bag with them, quickly.",
                 d: ["A hundred of them", "Took a pack of cable ties out of an engineer's box, a hundred, black. At home I have four cables. I have been wondering ever since what else one could tie."] 
             }
@@ -1602,7 +1602,7 @@ export const server = [
             { 
                 t: "Blame Kevin",
                 rep: { "Kevin": -10 }, 
-                m: 2, l: 5, a: -10, b: 0, 
+                m: 2, l: 5, a: -5, b: -10, 
                 r: "'I think the apprentice had a tidy-up earlier...' The engineer shakes his head. 'No time to argue.' He clears off. You still have the loot.",
                 d: ["The apprentice had a tidy-up", "The engineer was looking for his cable ties, and I said Kevin had been tidying up. Kevin never tidies up. The man had no time. A black end was sticking out of my pocket, and I put my hand over it."] 
             },
@@ -1615,7 +1615,7 @@ export const server = [
             { 
                 t: "'Find' the cable ties and hand them back", 
                 rem: "zip_ties",
-                m: 5, l: -5, a: -5, b: 0, 
+                m: 5, l: 0, a: -5, b: 10, 
                 r: "'Oh, these were on the floor here. I was just about to secure them.' He breathes out. 'Cheers, mate! You are saving my backside.' And he is gone.",
                 d: ["On the floor here", "Gave the engineer back the cable ties I had taken {since}. They were on the floor, I said. 'You are saving my backside.' As a thank-you he gave me five of them."] 
             }
@@ -1929,19 +1929,19 @@ export const server = [
         opts: [
             { 
                 t: "Blame it on 'metal fatigue'", 
-                m: 5, l: 0, a: 0, b: 5, 
+                m: 5, l: 0, a: 5, b: 10, 
                 r: "'The metal must have been brittle.' The engineer laughs drily. 'Of course. And the hammer print is art, is it?' The bill for the cylinder will be steep.",
                 d: ["Metal fatigue", "The engineer photographed the dent in the door I had hammered open {since}. The metal was brittle, I said. 'And the hammer print?' You can even read the make, back to front."] 
             },
             { 
                 t: "Distract him with coffee", 
-                m: 10, l: 10, a: -10, b: 0, 
+                m: 10, l: 5, a: -5, b: 5, 
                 r: "You distract him with coffee and small talk. He writes 'mechanical defect' in the report instead of 'wilful damage'. Lucky.",
                 d: ["Mechanical defect", "Brought an engineer a coffee so that he would not look too closely at the hammer mark on the server room door. He has twins. The report says 'mechanical defect'. There is a coffee stain under the full stop."] 
             },
             { 
                 t: "Just leave", 
-                m: 2, l: -5, a: 0, b: 0, 
+                m: 2, l: 0, a: 0, b: 0, 
                 r: "You let him work. Later you find an invoice on your desk for 'locking system replacement (emergency call-out)'.",
                 d: ["Emergency call-out", "Left the engineer alone with the dented door. Later there was an invoice on my desk, 'locking system replacement', emergency rate, with travel. He came from the building across the road."] 
             }
@@ -1975,19 +1975,19 @@ export const server = [
         opts: [
             { 
                 t: "Shout at him: 'Get a move on!'", 
-                m: 5, l: 0, a: -15, b: 10, 
+                m: 5, l: 0, a: 10, b: 20, 
                 r: "Your shoulder hurts and you are angry. He deliberately works more slowly. 'Good tools take time,' he grins. You seethe.",
                 d: ["Good tools take time", "Shouted at the engineer to get a move on, the alarm had been howling for half an hour, and {since} I had set it off myself. He got slower. He breathed on every screw, one at a time."] 
             },
             { 
                 t: "Fight the frustration with the chocolate bar", 
-                m: 5, l: 10, a: -5, b: 0, 
+                m: 5, l: 10, a: -10, b: 0, 
                 r: "You eat a snack while he works. Watching is remarkably relaxing, as long as you have not yet seen the invoice.",
                 d: ["A chocolate bar", "Ate a chocolate bar and watched somebody drill open the door I had not managed to kick in. The alarm was going as well. I offered him half, he had one hand free, and his mouth."] 
             },
             { 
                 t: "Watch him drill it out", 
-                m: 45, l: 15, a: 5, b: -10, 
+                m: 45, l: 20, a: 10, b: -5, 
                 r: "It takes him an eternity to drill the bolt out. You stand beside him, useless. That time is gone from your day.",
                 d: ["Stood beside him", "Watched an engineer drill out the bolt of the server room. My shoulder hurt, and he took for ever. Once he gave me the drill to hold. I held it very well."] 
             }
@@ -2085,19 +2085,19 @@ export const server = [
         opts: [
             { 
                 t: "Blame it on a roof leak", 
-                m: 5, l: 10, a: -10, b: 0, 
+                m: 5, l: 10, a: -10, b: -5, 
                 r: "You photograph the broken pipe. 'Building defect! Act of God!' The insurers pay. Nobody asks about the hammer.",
                 d: ["Building defect", "Took photos of the pipe I had broken off with the hammer {since}. Act of God, I wrote. The insurance pays. The hammer is lying there in the third picture, I decided not to send that one."] 
             },
             { 
                 t: "Bury it in rice", 
-                m: 15, l: 5, a: -15, b: 10, 
+                m: 15, l: 5, a: -5, b: 10, 
                 r: "You tip the canteen rice into the server. Technically it achieves nothing; it does look as though you have a plan. The switch dies anyway.",
                 d: ["Canteen rice", "The wet switch is lying in rice, from the canteen, two kilos. It was already cooked. The cook asked how many people it was for. The switch died all the same, it smells of curry now."] 
             },
             { 
                 t: "Dry it with a hairdryer", 
-                m: 20, l: -10, a: 5, b: -5, 
+                m: 20, l: -5, a: 5, b: 0, 
                 r: "You blow-dry the circuit boards. It takes forever. The lights actually come back on! A miracle (or luck). Corrosion is a problem for later.",
                 d: ["Hairdried", "Dried the wet core switch with the hairdryer, board by board. The lights came back on, one after another. I set the hairdryer to 'cold' and held it a little longer, to finish off."] 
             }
@@ -2133,21 +2133,21 @@ export const server = [
             { 
                 t: "Proceed logically and restart the router", 
 				rep: { "Dr. Wichtig": -2 },
-                m: 20, l: -10, a: 5, b: 0, 
+                m: 20, l: -5, a: 10, b: 10, 
                 r: "You ignore the occult advice and restart the Cisco router. It achieves... nothing. 20 minutes later it comes back by itself. The boss grumbles, dissatisfied: 'That took far too long.'",
                 d: ["Proceeded logically", "Google was down, the whole building was shouting, and I restarted the router instead of shaking the box the note talks about. It did not help. After twenty minutes it came back by itself. Down in the rack something was blinking."] 
             },
             { 
                 t: "Distrust the printer", 
 				rep: { "Dr. Wichtig": -10 },
-                m: 5, l: 10, a: -20, b: 10, 
+                m: 5, l: 10, a: -5, b: 10, 
                 r: "The note warned about the printer as well. You glare at the device while the firm loses money. The boss shouts: 'Miller! What are you doing?! Fix the Wi-Fi!' That meant trouble.",
                 d: ["Distrusted the printer", "When Google went down, I remembered the note behind Rack 5 and looked at the printer. For a long time. The boss shouted, what was I doing. Then the printer put out a blank page, unasked."] 
             },
             { 
                 t: "Shake the 'black box'", 
 				rep: { "Dr. Wichtig": 10 },
-                m: 5, l: -5, a: 15, b: -10, 
+                m: 5, l: -5, a: 0, b: -10, 
                 r: "You crawl down and shake the dusty black box. CLACK. The LEDs jump to green. The internet is back! The boss claps you on the shoulder, delighted: 'Witchcraft, Miller! Good work, though!'",
                 d: ["The black box", "Google was down, and I crawled under the rack and shook a black box. That was in the note I had read {since}. It clacked, and the internet was back. There is something loose in the box, about the size of a walnut."] 
             }
@@ -2160,13 +2160,13 @@ export const server = [
         opts: [
             { 
                 t: "Ignore the note", 
-                m: 2, l: 0, a: -5, b: 0, 
+                m: 2, l: 5, a: 0, b: 0, 
                 r: "You walk on. Colours are standardised, after all, are they not? What could possibly go wrong.",
                 d: ["Colours are standardised", "There is a note on the air conditioning, the electrician was colour-blind, blue heats and red cools. I walked on. Three steps later I no longer knew which was which."] 
             },
             { 
                 t: "Examine the system more closely", 
-                m: 5, l: -5, a: 5, b: -5, 
+                m: 5, l: 0, a: 5, b: 0, 
                 r: "Sure enough. The wires are swapped. Red goes to the compressor (Cold), blue to the heating coil (Warm). Completely absurd. Just as well you looked.",
                 d: ["BLUE heats", "Looked behind the air conditioning, because of the note. It is right. Blue goes to the heating and red to the cooling, the electrician was colour-blind. His name is in the corner, in green. Perhaps he thought it was black."] 
             }
@@ -2227,14 +2227,14 @@ export const server = [
             { 
                 t: "Install the update immediately", 
                 next: "path_update_patch", 
-                m: 20, l: -10, a: 20, b: -10, 
+                m: 20, l: -10, a: 30, b: 0, 
                 r: "The update goes through! But: the 'clock in' button is now green instead of blue. An hour later total panic breaks out. 'IT ALL LOOKS DIFFERENT!' The phone glows. You changed the layout, you monster.",
                 d: ["The button is green", "The time system had a hole, and I installed the update while everybody was queueing for kebabs. The button is green now instead of blue. 'IT ALL LOOKS DIFFERENT!' One of them asked if he still works here."] 
             },
             { 
                 t: "Click it away - never change a running system", 
                 next: "path_update_ignore", 
-                m: 2, l: 10, a: -10, b: 0, 
+                m: 2, l: 5, a: 0, b: 0, 
                 r: "You click the warning away. If Russian hackers turn up, that is a problem for your future self. Right now it is the break, and the Döner is going cold.",
                 d: ["The kebab is getting cold", "Clicked away a red warning, critical security hole in the time system. There were kebabs. Over lunch I thought of it for a moment, then came the garlic sauce. It is on my shirt, and the warning is gone."] 
             }
@@ -2337,7 +2337,7 @@ export const server = [
             },
             { 
                 t: "Deploy some technical waffle", 
-                m: 5, l: 5, a: -10, b: 0, 
+                m: 5, l: 5, a: -5, b: 5, 
 				rep: { "Dr. Wichtig": 2 },
                 r: "'That is the only model compatible with our legacy software, boss.' He sighs. 'Very well. Fit it.' He has no idea that a €50 part would have done.",
                 d: ["The only model", "Told the boss that only the Titan-Master 9000 works with our old software. He sighed and signed. There was one for fifty euros too, it was on the shelf. I put a book in front of it."] 
@@ -2345,7 +2345,7 @@ export const server = [
             { 
                 t: "Fit it with relish", 
 				rep: { "Dr. Wichtig": -2 },
-                m: 30, l: -5, a: -15, b: 5, 
+                m: 30, l: -10, a: -10, b: 0, 
                 r: "You bolt the monster into the rack. It glows in rainbow colours. It is wildly over-specified, but it is YOURS. Revenge is sweet (and expensive).",
                 d: ["All the colours of the rainbow", "Fitted the Titan-Master 9000, because {since} the consultant had done for the old power supply. It lights up in every colour. Rack 2 next to it looks grey now. Kevin asked if it does music as well."] 
             }
@@ -2750,21 +2750,21 @@ export const server = [
             { 
                 t: "'The backup never ran!'", 
 				rep: { "Dr. Wichtig": -2 },
-                m: 5, l: 5, a: -10, b: 10, 
+                m: 5, l: 5, a: -5, b: 20, 
                 r: "'Software fault, boss. The system failed.' He swears at the technology. 'Bloody computers!' You are in the clear. The trust in IT is not.",
                 d: ["Bloody computers", "A customer has deleted everything, and the backup was in my bin. That never ran, I said. The boss swore at technology and hit the drive. It opened when he did that and was very empty."] 
             },
             { 
                 t: "Fake a panic and cry", 
 				rep: { "Dr. Wichtig": 2 },
-                m: 5, l: 0, a: 10, b: 0, 
+                m: 5, l: 0, a: 10, b: 5, 
                 r: "You collapse theatrically. 'It is all so terrible!' The boss is so confused that he comforts you instead of sacking you. Pity always works.",
                 d: ["A comforting pat", "Broke down in tears when the boss wanted the tape I had torn up {since}. He patted me on the back. 'There, there.' He has a handkerchief with a monogram. After a while a little of it was real."] 
             },
             { 
                 t: "'The tape is... broken.'", 
 				rep: { "Dr. Wichtig": -15 },
-                m: 10, l: -5, a: 5, b: 30,
+                m: 10, l: 0, a: 5, b: 50,
                 r: "You fetch the tangle out of the bin. The boss goes chalk white. 'THAT WAS THE ONLY BACKUP?!' He shouts so loudly that the windows rattle in the building next door. That will mean a written warning.",
                 d: ["The tangle", "Took the backup tape out of the bin and showed the boss, it was the only one. He went as white as the wall. Then very loud. A bit of tape was still stuck to his sleeve as he went out, getting longer and longer."] 
             }
@@ -2809,14 +2809,14 @@ export const server = [
             { 
                 t: "Write a note: 'It was tasty, thanks.'",
                 rep: { "Egon": -10 }, 
-                m: 5, l: 5, a: -15, b: 5, 
+                m: 5, l: 5, a: 10, b: 5, 
                 r: "Pure provocation. Later you hear Egon swearing loudly in the corridor and kicking his cleaning trolley. There will be consequences.",
                 d: ["It was tasty, thanks", "Egon knows who had been at his Korn {since}, he left a note. He wants five marks. 'It was tasty, thanks,' I wrote underneath. An hour later you could hear the cleaning trolley running into something, several times."] 
             },
             { 
                 t: "Write a note: 'Prove it, then!'", 
                 rep: { "Egon": -2 },
-                m: 5, l: 0, a: -5, b: 0, 
+                m: 5, l: 0, a: 0, b: 5, 
                 r: "You put the note back. This is a war of nerves now. Who blinks first?",
                 d: ["Prove it, then", "Under the floor panel lay a note from Egon, I had drunk his spirits. I wrote 'Prove it, then!' underneath. Only afterwards did it strike me that he now has a sample of my handwriting."] 
             },
@@ -3166,14 +3166,14 @@ export const server = [
             { 
                 t: "Take the web shop offline immediately", 
 				rep: { "Dr. Wichtig": -2 },
-                m: 10, l: -5, a: 5, b: 5, 
+                m: 10, l: -5, a: 10, b: 20, 
                 r: "You cut the line. The shop is offline. The damage is contained, and the boss is shouting: 'We are losing thousands of euros a minute!' Well, then. Better than giving the goods away.",
                 d: ["Offline", "The web shop was selling everything for zero euros, and I pulled the line. 'We are losing thousands a minute!' The boss counted along on his fingers. It had been thousands before, only with postage."] 
             },
             { 
                 t: "Restore the backup", 
 				rep: { "Dr. Wichtig": -2 },
-                m: 60, l: -20, a: 10, b: 5, 
+                m: 60, l: -20, a: 10, b: 15, 
                 r: "You have to fetch yesterday's backup. The progress bar crawls. The boss stands behind you breathing heavily: 'Every second costs money, Miller!' You sweat.",
                 d: ["Every second costs money", "Restored the web shop's backup, the prices were at zero. The boss stood behind me and breathed. At 80 per cent he had ordered himself a printer, I saw it in the log."] 
             }
@@ -3187,14 +3187,14 @@ export const server = [
             { 
                 t: "Fetch ice cubes by the bucket", 
                 next: "path_ac_ice",
-                m: 10, l: -5, a: 5, b: 5, 
+                m: 10, l: -5, a: 10, b: 15, 
                 r: "You put bowls of ice from the kitchenette straight into the racks. It does cool them, and the condensation is collecting. A dance on a razor blade.",
                 d: ["Ice in the racks", "The air conditioning has failed, and I put bowls of ice in the racks. All of it from the kitchenette. It helped. One of the bowls was strawberry, I saw that too late."] 
             },
             { 
                 t: "Wedge the security door open with a chair", 
                 next: "path_ac_door",
-                m: 5, l: 5, a: -5, b: 10, 
+                m: 5, l: 5, a: 0, b: 10, 
                 r: "Fresh corridor air streams in. The temperature falls to a bearable 30 degrees. Except: a permanently open server room door is a massive security risk.",
                 d: ["With the chair", "50 degrees in the server room, so I wedged the door open with a chair. It went down to 30. Anyone can walk in now. So far there have been four, all of them looking for the toilet."] 
             },
@@ -3268,14 +3268,14 @@ export const server = [
         opts: [
             { 
                 t: "Rattle it",
-                m: 5, l: -5, a: 5, b: 0,
+                m: 5, l: 0, a: 10, b: 0,
                 r: "Locked. You will need a lever or a code. What you have got is a lungful of dust. *Cough*",
                 d: ["Only at the end of the world", "Behind a rack there is a hatch, only to be opened at the end of the world or a stock market crash, signed Baron von Greed. I rattled it. Shut. Dust came out of the gap, and I breathed it in, it is over a hundred years old."]
             },
             { 
                 t: "Open the ventilation hatch",
                 next: "path_legacy_open",
-                m: 5, l: 5, a: -10, b: 5,
+                m: 5, l: -10, a: -5, b: 5,
                 r: "The hatch gives with a grinding noise. That was loud! Let us hope nobody heard it. Behind it is a small, dark cavity.",
                 d: ["It creaked", "Opened a hatch behind the rack, the founder had stuck a note on it, only at the end of the world. It creaked through the whole floor. Behind it is a dark space, about as big as a fridge. I said hello into it."]
             }
@@ -3445,20 +3445,20 @@ export const server = [
             { 
                 t: "Bear the pain with a smile", 
                 rep: { "Dr. Wichtig": 15 },
-                m: 5, l: 0, a: 10, b: -10, 
+                m: 5, l: 0, a: 5, b: -15, 
                 r: "You grit your teeth. The boss is seriously impressed by your commitment. That wretched cranking has at least earned you a large amount of credit with him.",
                 d: ["That arm, of all arms", "The boss praised me for the hard disks and clapped me on the shoulder, the one with the crank. I smiled. Then he clapped it again, because I had looked so friendly."] 
             },
             { 
                 t: "'That is a case for the workplace safety board!'", 
                 rep: { "Dr. Wichtig": -5 },
-                m: 5, l: 5, a: -10, b: 5, 
+                m: 5, l: 5, a: 10, b: 10, 
                 r: "The boss rolls his eyes. 'Always this self-pity in IT.' The praise has evaporated and your arm still hurts.",
                 d: ["Self-pity in IT", "Held my arm and told the boss something about the workplace safety board, {since} I had cranked fifty disks. He rolled his eyes. Just before that he had said 'diligence'. He took the word away with him when he left."] 
             },
             { 
                 t: "Use the goodwill: demand a break", 
-                m: 30, l: 15, a: -15, b: 0, 
+                m: 30, l: 15, a: -10, b: 0, 
                 r: "You demand an ergonomic recovery break. The boss nods graciously. You do nothing for 30 minutes and massage your forearm.",
                 d: ["Ergonomic recovery", "Because the boss saw the clean hard disks, there was half an hour's break for the cranking arm. I massaged it, with the other one. Now they both hurt, but the left one started it."] 
             }
@@ -3560,13 +3560,13 @@ export const server = [
         opts: [
             { 
                 t: "'That is our new shell company.'", 
-                m: 10, l: 0, a: -5, b: 5, 
+                m: 10, l: 0, a: 5, b: 10, 
                 r: "The support agent clears his throat. 'Tax optimisation? I see. We shall not ask any further.' Phew. That went narrowly past a money-laundering investigation.",
                 d: ["An address in Lagos", "The vendor rang, why is our billing address in Lagos. Our new shell company, I said. He cleared his throat. Then he wanted to know what the weather is like there, and I said 'tax-free'."] 
             },
             { 
                 t: "Hang up without a word", 
-                m: 2, l: -5, a: 5, b: 0, 
+                m: 2, l: 5, a: 5, b: 0, 
                 r: "The licence is paid for. You do not have to talk to anybody about it. Click.",
                 d: ["Click", "A very friendly person wanted to know why {since} I had paid for the licence with a card from Nigeria. I hung up. He rang twice more. The third time it was Gabi, and I hung up on her as well."] 
             }
@@ -3601,13 +3601,13 @@ export const server = [
             { 
                 t: "Feign sympathy: 'The boss did not pay.'", 
                 rep: { "Dr. Wichtig": -10 },
-                m: 5, l: 0, a: -15, b: 15, 
+                m: 5, l: 0, a: 5, b: 20, 
                 r: "You throw the CEO under the bus. The head of logistics rings Management in a fury. You lean back. Not your budget, not your problem.",
                 d: ["The boss did not pay", "The head of Logistics cried in my office, the lorries are backed up to the main road. The boss did not pay, I said. He rang upstairs at once. Through the ceiling you could hear both halves of the conversation."] 
             },
             { 
                 t: "Give him a stapler", 
-                m: 2, l: 5, a: 5, b: 0, 
+                m: 2, l: 5, a: 10, b: 5, 
                 r: "'Here, staple the delivery notes on.' He stares at you in disbelief. 'You are a monster, Miller.'",
                 d: ["A stapler", "Gave the head of Logistics a stapler, his scanner is dead, because {since} I had let the server run out. One can staple delivery notes too. 'You are a monster, Miller.' He took it and asked about staples."] 
             }
@@ -3741,13 +3741,13 @@ export const server = [
         opts: [
             { 
                 t: "'Better than dominoes.'", 
-                m: 2, l: 5, a: -5, b: 5, 
+                m: 2, l: 5, a: 0, b: 5, 
                 r: "He has to agree through gritted teeth. Visually a nightmare, practically a masterstroke.",
                 d: ["Better than dominoes", "An auditor cried because Rack 2 is hanging from a LAN cable, {since} I had thrown it. Better than dominoes, I said. He looked and counted the racks behind it. There are seven."] 
             },
             { 
                 t: "'That is Cat7. It will hold.'", 
-                m: 5, l: -5, a: 0, b: 5, 
+                m: 5, l: 0, a: 5, b: 10, 
                 r: "The auditor takes notes, shaking. 'Load-bearing capacity of data cables... not standardised.' He fails you on the audit, and you did prevent a server crash.",
                 d: ["Cat 7, it will hold", "Explained to the auditor that a network cable carries half a rack, it is Cat 7 after all. The load is not standardised. Failed. As a goodbye he touched the cable very lightly, with one finger, and let go at once."] 
             }
@@ -3762,14 +3762,14 @@ export const server = [
         opts: [
             { 
                 t: "Try to recover the book, riskily", 
-                m: 10, l: -10, a: 5, b: 0, 
+                m: 10, l: 0, a: 15, b: 5, 
                 r: "You kick the book to free it. The rack wobbles ominously. Better left. The manual is now an eternal foundation of IT.",
                 d: ["An eternal foundation", "I wanted the Windows 95 manual back, {since} it had had to go under the rack, and I kicked it. The rack moved. I moved too. The book is staying there now, with one dog-ear sticking out."] 
             },
             { 
                 t: "Leave it to Kevin", 
                 rep: { "Kevin": 5 },
-                m: 2, l: 10, a: -5, b: 0, 
+                m: 2, l: 5, a: -5, b: 0, 
                 r: "Kevin is delighted by the destruction. He takes photographs for Reddit. You let him have his fun.",
                 d: ["Photos for Reddit", "Kevin has discovered the manual with 500 kilos of server on top. It is as flat as a tile. He photographed it from every side, on his stomach. One comment already asks if you can still buy it."] 
             }
@@ -3804,21 +3804,21 @@ export const server = [
             { 
                 t: "Punch the wall in rage", 
                 next: "path_cup_rage", 
-                m: 5, l: 0, a: -10, b: 5, 
+                m: 5, l: 0, a: 25, b: 0, 
                 r: "This is sabotage! You rage for minutes before you take the mug away to safety.",
                 d: ["Against the wall", "There was a full mug of coffee on the core router, steaming. I hit the wall. Then again. The mug trembled when I did it, and that is when I thought I had better take it away after all."] 
             },
             { 
                 t: "Just drink the mug dry", 
                 next: "path_cup_drink", 
-                m: 2, l: 5, a: -5, b: 0, 
+                m: 2, l: 5, a: 0, b: 0, 
                 r: "Coffee is coffee. You down it. It tastes of hazelnut, IT hazard and cowardice.",
                 d: ["Hazelnut", "A mug of coffee on the router, filled to the brim, who does a thing like that. I drank it. Hazelnut. There was lipstick on the rim, I only saw that afterwards."] 
             },
             { 
                 t: "Remove the mug in slow motion", 
                 next: "path_cup_slow", 
-                m: 10, l: -10, a: 10, b: -5, 
+                m: 10, l: 0, a: 15, b: 0, 
                 r: "Your hands are shaking, but you lift the thing carefully. The core router is saved from death by liquid.",
                 d: ["In slow motion", "Lifted a full mug of coffee off the core router. Very slowly. I did it from the knees. It is four steps to the table, and I took eleven."] 
             }
@@ -3834,14 +3834,14 @@ export const server = [
             { 
                 t: "Deliver a lecture on hardware prices", 
                 rep: { "Chantal": -3 },
-                m: 15, l: 5, a: -10, b: 0, 
+                m: 15, l: 5, a: 5, b: 0, 
                 r: "You spend 15 minutes going through what a core router costs. She scrolls Insta throughout, irritated.",
                 d: ["What a router costs", "Chantal puts her coffee on the router so that it stays warm. I spent a quarter of an hour working out for her what one costs. She scrolled. At the end she asked if it comes with a coaster too."] 
             },
             { 
                 t: "Press the mug into her hand without a word", 
                 rep: { "Chantal": -5 },
-                m: 5, l: 0, a: 5, b: 0, 
+                m: 5, l: 0, a: 10, b: 0, 
                 r: "Your look is lethal. She takes the coffee and flees.",
                 d: ["Without a word", "The mug on the core router was Chantal's, the router was keeping it warm. I pressed it into her hand and said nothing. She walked off backwards. From the corridor I heard: 'But it is cold.'"] 
             }
@@ -4290,14 +4290,14 @@ export const server = [
         {
             t: "Make one video, in exchange for a favour",
             rep: { "Chantal": 4 },
-            m: 20, l: 10, a: -10, b: 0,
+            m: 20, l: 10, a: 0, b: 5,
             r: "You edit the summer party video, and in return Marketing now officially owe you a favour. Chantal seals the deal with a handshake. In this firm that binds harder than any contract.",
             d: ["On a handshake", "Edited the summer party video for Chantal, and now Marketing owes me one. We shook hands. The footage shows Holger entering a bouncy castle. It does not show him coming out."]
         },
         {
             t: "Draw a clear line",
             rep: { "Chantal": -3 },
-            m: 5, l: -5, a: 5, b: -5,
+            m: 5, l: 0, a: 5, b: 0,
             r: "'One-off, Chantal.' She sighs theatrically, takes her memory cards and goes. At the door she turns round: 'If you change your mind: I have got material from the Christmas party as well.' That was a threat.",
             d: ["One-off", "Chantal came with four memory cards, because {since} I had edited that one video for her. One-off, I said. At the door she mentioned that she has material from the Christmas party as well. She smiled as she said it."]
         }
@@ -4843,20 +4843,20 @@ export const server = [
     opts: [
         {
             t: "Boot everything, keep quiet about the cause",
-            m: 20, l: 5, a: -10, b: 5,
+            m: 20, l: 10, a: 10, b: 5,
             r: "Forty minutes of boot order, checking services, crossing fingers. Running again. Official cause: 'mains fluctuation'. You take the cotton wool out again, unremarkably. It has done enough.",
             d: ["Mains fluctuation", "The power twitched, and the UPS lasted eleven seconds. Rack 5 was off. It was me who had stuffed its buzzer with cotton wool {since}. The report says 'mains fluctuation'. I put the cotton wool in my trouser pocket, it feels like an animal."]
         },
         {
             t: "Document the incident honestly",
-            m: 15, l: -10, a: 5, b: -5,
+            m: 15, l: -5, a: 5, b: 10,
             r: "You write a clean incident report, cotton wool included. Honesty is documented guilt, and Dr Wichtig has taken to reading incident reports personally. At the next audit that very sheet of paper will save you, though.",
             d: ["Including the cotton wool", "Wrote a report on why Rack 5 went off, with the cotton wool in it. Point 3: 'For acoustic reasons the warning tone could not be heard.' Dr Wichtig reads these reports himself now. He underlined 'cotton wool' and drew a question mark next to it."]
         },
         {
             t: "Ask Egon for a replacement battery",
             rep: { "Egon": 5 },
-            m: 10, l: 5, a: -5, b: 0,
+            m: 10, l: 5, a: 0, b: 0,
             r: "Egon disappears into the basement without a word and comes back with a battery that still reads 'VEB'. 'Will outlast the firm.' You take him at his word.",
             d: ["VEB", "After the power cut the UPS is empty, and Egon brought me a battery up from the cellar. It says 'VEB' on it. 'Will outlast the firm.' It weighs as much as a child, and it was fully charged."]
         }
@@ -5438,14 +5438,14 @@ export const server = [
     opts: [
         {
             t: "Change the password, as one should",
-            m: 20, l: -10, a: 15, b: -10,
+            m: 20, l: -10, a: 15, b: 10,
             r: "Technically correct, in practice an avalanche: four line-of-business applications, two interfaces and a printer on the third floor knew that password. Accounts get in touch after eleven minutes. The note was right.",
             d: ["Eleven minutes", "Under a keyboard lay the admin password, with a request not to change it. I changed it. Eleven minutes, then Accounts rang. Then a printer on the third floor, it can do that these days."]
         },
         {
             t: "Take a photograph and leave it lying",
             next: "path_zettel_foto",
-            m: 5, l: 10, a: -10, b: 0,
+            m: 5, l: 10, a: 0, b: 5,
             r: "You photograph the note for emergencies and leave it where it is. The password now exists in two places instead of one. In security terms that is the worst of all worlds, and you have it to hand.",
             d: ["In two places", "In the server room there is a note with the admin password under the keyboard, for four years now. I took a photo and left it there. My shadow is in the photo too. The phone buzzed briefly as I put it away."]
         },
@@ -5849,20 +5849,20 @@ export const server = [
             {
                 t: "Accept the cable with thanks",
                 loot: "cable",
-                m: 10, l: 5, a: 0, b: 0,
+                m: 10, l: 0, a: -5, b: 0,
                 next: "srv_egon_kabel",
                 r: "It smells of decades in a basement and works first time. 'I want it back,' says Egon. It does not sound like a request.",
                 d: ["I want it back", "Port 12 was dead, and Egon brought me a cable, inherited from my predecessor. It smells of cellar. It worked at once. 'I want it back.' He touched it once more before he went, on the plug."]
             },
             {
                 t: "Decline and crimp your own",
-                m: 30, l: -10, a: 5, b: -5,
+                m: 30, l: -10, a: 10, b: 0,
                 r: "Two half-dead cables make one three-quarters-dead one. The third connector seats only on the fifth attempt, and the crimping tool leaves a mark in your palm. Port 12 lives. Egon walks off shaking his head, the relic under his arm.",
                 d: ["At the fifth attempt", "Made one cable out of two broken ones, for Port 12. Egon had offered me his, double shielded. I wanted to crimp it myself. The name of the pliers is in the palm of my hand now, back to front."]
             },
             {
                 t: "Settle the terms first",
-                m: 10, l: -5, a: 5, b: 0,
+                m: 10, l: 0, a: 5, b: 0,
                 loot: "cable",
                 next: "srv_egon_kabel",
                 r: "'Return on demand. Condition: inherited.' Egon hands the cable over like a chain of office. The terms remain unclear, and you are bound all the same. Verbally. Before witnesses, says Egon. Which witnesses, he does not say.",

@@ -2,7 +2,7 @@ import { DB, ensure } from '../data.js';
 import { t } from '../i18n/i18n.svelte.js';
 import { platform } from '../platform.js';
 import { PLAYER_CHAR, charDisplayName } from './chars.js';
-import { isTheirs, kindOf, onItsWay } from './chat.js';
+import { isTheirs, kindOf, notTwoChats, onItsWay } from './chat.js';
 import { findEventById, itemNameValue, renderRecipe } from './recipe.js';
 import { drawIndex } from './draw_bag.js';
 import { GALA_HUB } from './engine_stage.js';
@@ -1191,7 +1191,8 @@ export const events = {
             return;
         }
 
-        const ev = this.pickFromPool(this.inTheHouse(pool));
+        const ev = this.pickFromPool(notTwoChats(this.inTheHouse(pool), this.state.chatLast));
+        this.state.chatLast = ev.kind === 'phone';
         this.spendContingent('sidequest');   // books today's week budget (no-op in day mode)
 
         if (ev.kind === 'phone') {

@@ -251,6 +251,60 @@ export const board = [
         torn: "Du reißt einen Streifen ab. Er ist auf Thermopapier gedruckt und wird in deiner Hand langsam schwarz.",
         replies: [["Willkommen! Wir haben Ihnen den Termin gefaxt. Dreimal. Seite 2 fehlt noch.", "- Die Gruppe"]]
     },
+    {
+        id: "board_lift_music", tone: "lilac", pic: "music",
+        title: "Musik im Aufzug",
+        body: "Wer hat die Musik im Aufzug ausgestellt? Jetzt hört man, was die Leute <strong>denken</strong>.",
+        sign: "- 3. OG",
+        replies: [["Da war nie Musik.", "- Egon"]]
+    },
+    {
+        id: "board_silent_lunch", tone: "yellow", pic: "sandwich",
+        title: "Mittagsrunde sucht Mitglieder",
+        body: "Wir treffen uns täglich um zwölf zum gemeinsamen Schweigen. Ein Platz ist frei, seit letzte Woche jemand <strong>'Mahlzeit'</strong> gesagt hat.",
+        sign: "- Der Tisch am Fenster",
+        replies: [["Wie meldet man sich an?", "- Auftragsabwicklung"], ["Nicken genügt.", "- Der Tisch am Fenster"]]
+    },
+    {
+        id: "board_stairs_light", kind: "official", tone: "white", pic: "bulb",
+        dept: "Facility Management",
+        title: "Licht im Treppenhaus",
+        body: "Das Licht im Treppenhaus reagiert auf Bewegung. Wer stehen bleibt, steht im Dunkeln. Das ist <strong>kein Defekt</strong>, sondern ein Anreiz.",
+        foot: "Wer schon länger dort steht: bitte winken."
+    },
+    {
+        id: "board_whiteboard", tone: "blue", pic: "chart",
+        title: "Whiteboard in Raum 1.14",
+        body: "Wer hat letzte Woche das Whiteboard in Raum 1.14 beschrieben? Wir halten es für eine <strong>Strategie</strong> und arbeiten seitdem danach.",
+        sign: "- Projektbüro",
+        replies: [["Das ist die Einkaufsliste für den Grillabend.", "- Vertrieb"], ["Das erklärt Phase 3 (Kohle).", "- Projektbüro"]]
+    },
+    {
+        id: "board_third_chair", kind: "alert", tone: "red", pic: "chair",
+        title: "Warnung: Raum 2.07", sub: "Betr: dritter Stuhl von links",
+        body: "Der Stuhl macht beim Hinsetzen ein Geräusch. Es klingt, als wäre man es <strong>selbst</strong> gewesen. Bitte setzen Sie Kunden woandershin.",
+        sign: "- Kundenbetreuung"
+    },
+    {
+        id: "board_bicycle", tone: "green", pic: "key",
+        title: "An das blaue Damenrad",
+        body: "Du stehst seit sieben Jahren im Fahrradkeller. Wir haben dich aufgepumpt und die Kette geölt. <strong>Es wäre jetzt an dir.</strong>",
+        sign: "- Die Fahrradgruppe"
+    },
+    {
+        id: "board_speech", tone: "cream", pic: "sheet",
+        title: "Gefunden: eine Rede",
+        body: "Lag im Kopierer, neun Seiten. Sie beginnt mit <strong>'Ich mache es kurz'</strong>. Abzuholen am Empfang.",
+        sign: "- Gabi (Empfang)",
+        replies: [["Ich spreche grundsätzlich frei.", "- Dr. Wichtig"], ["Seite 4: 'Ich spreche grundsätzlich frei.'", "- Gabi"]]
+    },
+    {
+        id: "board_the_data", tone: "pink", pic: "question",
+        title: "Kurze Sprachfrage",
+        body: "Heißt es 'das Excel' oder 'die Excel'? Wir haben im 1. OG abgestimmt. Es steht <strong>7 zu 7</strong>, und zwei reden nicht mehr miteinander.",
+        sign: "- Buchhaltung, 1. OG",
+        replies: [["Es heißt 'die Tabelle'.", "- Petzold (QS)"], ["Das hilft jetzt auch nicht mehr.", "- Buchhaltung"]]
+    },
 
     // ---------- Because of him: engine/board.js, HUNG ----------
     // The kitchen

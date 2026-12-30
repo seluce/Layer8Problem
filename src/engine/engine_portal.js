@@ -1,6 +1,7 @@
 import { ensure, DB } from '../data.js';
 import { state, formatClock } from './engine_state.svelte.js';
 import { NAME_OF } from './favours.js';
+import { drawIndex } from './draw_bag.js';
 import { tree } from '../i18n/i18n.svelte.js';
 import {
     NOMINEE_COST, NOMINEE_GAIN, ROOM_MINUTES, ROOM_TICKETS, TICKETS_FULL, TICKET_GIVES, VOTE_GIVES,
@@ -62,8 +63,12 @@ export const portal = {
         const src = DB.intranet;
         if (!src) return;
 
-        const pick = (n) => Math.floor(Math.random() * n);
-        const order = (n) => [...Array(n).keys()].sort(() => Math.random() - 0.5);
+        // out of a bag each, so two visits in a row do not say the same
+        const several = (what, n, count) => {
+            const got = new Set();
+            while (got.size < Math.min(n, count)) got.add(drawIndex(`portal-${what}`, n));
+            return [...got];
+        };
 
         const rep = this.state.reputation ?? {};
         const flags = this.state.storyFlags ?? {};
@@ -122,13 +127,13 @@ export const portal = {
         this.state.intranetData = {
             employee, fresh,
             incident: { days: streak, idx: incidentIdx },
-            visionQuote: pick(src.visions.length),
-            status: order(src.status.length).slice(0, 4),
+            visionQuote: drawIndex('portal-visions', src.visions.length),
+            status: several('status', src.status.length, 4),
             kpi,
 
             chantal: {
                 top: average >= 20 ? 'high' : average <= -20 ? 'low' : null,
-                olderIdx: order(src.chantal.older.length).slice(0, 2),
+                olderIdx: several('older', src.chantal.older.length, 2),
             },
 
             vision: {
@@ -146,7 +151,7 @@ export const portal = {
                 phoenix: !!flags['path_phoenix_storno'],
             },
 
-            canteen: { service, hygieneIdx: pick(src.hygiene.length), done: !!this.state.lunchDone },
+            canteen: { service, hygieneIdx: drawIndex('portal-hygiene', src.hygiene.length), done: !!this.state.lunchDone },
 
             impressum: {
                 version: src.impressum.baseVersion + (stats.daysStarted ?? 0),
@@ -182,7 +187,7 @@ export const portal = {
         const s = this.state, now = nowOf(s), count = DB.portal?.surveys?.length;
         if (!count || !this.portalServes() || s.portal.votes[now.day] || !VOTE_GIVES[opt]) return false;
         this.playAudio('ui');
-        s.portal.votes = { ...s.portal.votes, [now.day]: [surveyOf(count, s.runId, now.day), opt] };
+        s.portal.votes = { ...s.portal.votes, [now.day]: [surveyOf(count, s.turn, now.day), opt] };
         this._portalBook(VOTE_GIVES[opt], { k: 'log.portal.vote' });
         return true;
     },

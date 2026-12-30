@@ -36,6 +36,16 @@ export const lineWords = (line) => (kindOf(line) === 'pic' ? line.text ?? ''
     : [line[kindOf(line)] ?? '', ...(line.bars ?? []).map(([choice]) => choice)].join(' '));
 export const nodeWords = (node) => node?.text ?? (node?.msgs ?? []).map(lineWords).join('\n');
 
+/**
+ * No errand is a chat when the one before it was one: a third of them are, and
+ * drawn freely they came two and three in a row. What is owed waits for the
+ * next errand then. With nothing else left there are chats all the same.
+ */
+export function notTwoChats(pool, chatLast) {
+    const rest = chatLast ? pool.filter(ev => ev.kind !== 'phone') : pool;
+    return rest.length ? rest : pool;
+}
+
 /** How long a message is on its way: longer ones are typed longer, and what
  *  nobody types leaves room to read the one before. */
 export const onItsWay = (line, before) => (isTheirs(line)

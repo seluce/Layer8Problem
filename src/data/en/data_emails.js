@@ -143,7 +143,7 @@ export const emails = [
 		subj: "Phishing test: click here for your bonus!",
 		body: "Dear Employee. \n\nWe have determined that your salary is too low. To receive your immediate bonus of 5,000 EUR, please enter your Windows password and the name of your first pet on the following page: \n[Change-MyPassword.ru]",
 		opts: [
-			{ t: "Report as phishing", r: "Exemplary conduct. IT sends you back a thumbs-up smiley and nothing else.", d: ["The first pet", "I was to receive 5,000 euros, for my password and the name of my first pet. I reported it, it was a test. By way of thanks there was a thumb. The pet was a hamster, by the way, and his name was Modem."], m: 2, l: 0, a: 0, b: -5 },
+			{ t: "Report as phishing", r: "Exemplary conduct. IT sends you back a thumbs-up smiley and nothing else.", d: ["The first pet", "I was to receive 5,000 euros, for my password and the name of my first pet. I reported it, it was a test. By way of thanks there was a thumb. The pet was a hamster, by the way, and his name was Modem."], m: 5, l: 0, a: 0, b: -10 },
 			{ t: "Click at once!", r: "TEST FAILED! A red window pops up: 'CAN YOU NOT SEE THAT THIS IS FAKE?!' A report has already gone to the boss.", d: ["5,000 euros", "Clicked on a bonus, all they needed was the password and the name of my first pet. It was a test, everything went red. They reported it to the boss as well. He asked me in the corridor how the hamster is."], m: 2, l: 0, a: 10, b: 20 },
 			{ t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
 		]
@@ -180,7 +180,7 @@ export const emails = [
 		body: "MILLER?! \n\nHow dare you?! That was a test! To check... loyalty! Come to my office AT ONCE!\n\n(This will be a long conversation...)",
 		opts: [
 			{ t: "Oops...", r: "Twenty minutes of dressing-down in which the word 'loyalty' comes up more often than in any mafia film. He never mentions the list again. Neither do you. The two of you have a balance of silence.", d: ["Loyalty, seventeen times", "Stood in the boss's office for twenty minutes, the list of redundancies was supposedly a test, to see if we are loyal. The word came up seventeen times. There was a sheet of paper on his desk, face down, and he kept his hand on it the whole time."], m: 20, l: 0, a: 20, b: 10 },
-			{ t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
+			{ t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 20, ignoreEmail: true }
 		]
 	},
 	{
@@ -191,7 +191,7 @@ export const emails = [
 		body: "Hey bunny 🐰, the boss is doing my head in so badly. Meet me in the archive in 5 mins? I smuggled in coffee and those amazing chocolate cookies. Nobody finds us between the files from 1990. 😘",
 		opts: [
 			{ t: "'I know everything. Hush money?'", r: "You send back exactly one sentence and let it work. For three minutes Outlook shows 'Chantal is typing...'. Then nothing. Then 'is typing...' again. You have time.", d: ["Chantal is typing", "Asked for hush money, Chantal had sent me an email that was for somebody else, it was about coffee and cookies in the archive. For three minutes it said 'Chantal is typing...'. Then nothing. Then again. I ate an apple meanwhile."], m: 2, l: 5, a: 0, b: 0, nextEmail: "mail_chantal_panic" },
-			{ t: "Forward to: Dr. Wichtig", r: "You click forward, enter the boss and send the mail on its way without a word. Some messages speak loudest when nothing is added to them.", d: ["Without a word", "Forwarded an email to the boss, Chantal wanted to meet somebody in the archive instead of working. I added nothing. The mouse sounded very loud when I clicked."], m: 2, l: 0, a: -10, b: -20, nextEmail: "mail_chantal_boss_reply" },
+			{ t: "Forward to: Dr. Wichtig", r: "You click forward, enter the boss and send the mail on its way without a word. Some messages speak loudest when nothing is added to them.", d: ["Without a word", "Forwarded an email to the boss, Chantal wanted to meet somebody in the archive instead of working. I added nothing. The mouse sounded very loud when I clicked."], m: 2, l: 0, a: 5, b: -20, nextEmail: "mail_chantal_boss_reply" },
 			{ t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
 		]
 	},
@@ -203,7 +203,7 @@ export const emails = [
 		subj: "RE: FW: Re: Weekend",
 		body: "Mr Miller,\n\nExcellent vigilance. Laziness is a cancer in this company.\n\nI have just invited Ms Chantal in 'for a conversation'. Take a biscuit from her office while she is away.\n\nCarry on.",
 		opts: [
-			{ t: "The biscuit tastes of betrayal.", r: "You eat the biscuit in Chantal's empty office, standing up, like a burglar. It tastes excellent, and that is what makes it worse. The boss is on your side - for the first time that worries you.", d: ["A biscuit, standing up", "The boss praises my vigilance and has called Chantal in for a conversation, I was allowed to take a biscuit from her office. It was excellent. One crumb fell on the floor, I spent a long time looking for it, on my knees, and then closed the door quietly."], m: 2, l: 0, a: -5, b: -10 },
+			{ t: "The biscuit tastes of betrayal.", r: "You eat the biscuit in Chantal's empty office, standing up, like a burglar. It tastes excellent, and that is what makes it worse. The boss is on your side - for the first time that worries you.", d: ["A biscuit, standing up", "The boss praises my vigilance and has called Chantal in for a conversation, I was allowed to take a biscuit from her office. It was excellent. One crumb fell on the floor, I spent a long time looking for it, on my knees, and then closed the door quietly."], m: 2, l: 0, a: 5, b: -15 },
 			{ t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
 		]
 	},
@@ -309,8 +309,8 @@ export const emails = [
 		subj: "Urgent: your password is expiring!",
 		body: "Hello User,\n\nyour password is too old. Click HERE to change it and receive a €500 Amazon voucher as a reward!\n\nLink: http://bit.ly/hacker-klaus",
 		opts: [
-			{ t: "Report as phishing", r: "You report the mail and get an automated thank-you with three spelling mistakes in it. For a moment you check whether that one is a phishing test as well. In this building you never can tell.", d: ["Three spelling mistakes", "Reported an email that wanted my password and promised 500 euros for it. By way of thanks a second one came, with three spelling mistakes in it. So I reported that as well. It was the genuine one."], m: 2, l: 0, a: -5, b: 0 },
-			{ t: "Click the link", r: "The link opens a page that looks like the intranet after three pints. While you are still staring at the password field, IT quietly suspends your account. For your own protection, they say.", d: ["IT was engaged", "There would have been 500 euros, all I had to do was change my password, it was too old, the email said. The page looked like the intranet after three pints. Then my account was suspended. I rang IT, the line was engaged, well, I was holding the receiver."], m: 2, l: 5, a: 0, b: 0, nextEmail: "mail_phish_2" },
+			{ t: "Report as phishing", r: "You report the mail and get an automated thank-you with three spelling mistakes in it. For a moment you check whether that one is a phishing test as well. In this building you never can tell.", d: ["Three spelling mistakes", "Reported an email that wanted my password and promised 500 euros for it. By way of thanks a second one came, with three spelling mistakes in it. So I reported that as well. It was the genuine one."], m: 5, l: 0, a: 0, b: -5 },
+			{ t: "Click the link", r: "The link opens a page that looks like the intranet after three pints. While you are still staring at the password field, IT quietly suspends your account. For your own protection, they say.", d: ["IT was engaged", "There would have been 500 euros, all I had to do was change my password, it was too old, the email said. The page looked like the intranet after three pints. Then my account was suspended. I rang IT, the line was engaged, well, I was holding the receiver."], m: 2, l: 10, a: -5, b: 5, nextEmail: "mail_phish_2" },
 			{ t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
 		]
 	},
@@ -345,7 +345,7 @@ export const emails = [
 		subj: "Your parcel could not be delivered",
 		body: "Hello Customer. Your parcel is held at customs. Please transfer the €2.50 fee via this link, otherwise we burn your parcel. Link: www.totally-legit-dhl-scam.ru",
 		opts: [
-			{ t: "'Keep it.'", r: "You reply 'Keep it, I don't need anything.' Delivery fails; the sender address does not exist at all. Somewhere out there an imaginary parcel is presumably going up in flames.", d: ["Keep it", "I am to pay 2.50 euros, or else my parcel at customs will be burned. 'Keep it.' The address did not even exist. But I really am waiting for one. After that I looked at the door every time a bell rang."], m: 2, l: 0, a: 5, b: 0 },
+			{ t: "'Keep it.'", r: "You reply 'Keep it, I don't need anything.' Delivery fails; the sender address does not exist at all. Somewhere out there an imaginary parcel is presumably going up in flames.", d: ["Keep it", "I am to pay 2.50 euros, or else my parcel at customs will be burned. 'Keep it.' The address did not even exist. But I really am waiting for one. After that I looked at the door every time a bell rang."], m: 2, l: 5, a: -5, b: 0 },
 			{ t: "Open the website", r: "A phishing page! You almost entered your details. IT security noticed.", d: ["2.50 euros", "So that a parcel at customs would not be burned I was to pay 2.50 euros, and I already had the card in my hand. Then IT security rang. What was in this parcel, they asked. I put the card away very slowly."], m: 2, l: 0, a: 10, b: 15 },
 			{ t: "Mark as spam", r: "Reported, filtered, done. Customs do not charge fees through links ending in .ru - that knowledge is what separates the survivors in this firm from the course attendees.", d: ["In instalments", "A parcel at customs, a fee of 2.50 euros, the link ends in .ru, and I marked it as spam. Kevin had the same email. He wanted to know if that can be paid in instalments as well."], m: 2, l: 0, a: 0, b: 0 },
 			{ t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
@@ -358,7 +358,7 @@ export const emails = [
 		subj: "(No subject)",
 		body: "goulash recipe easy quick no peppers",
 		opts: [
-			{ t: "Forward to: Dr. Wichtig", r: "You forward the goulash recipe upstairs without comment. What the boss makes of it is out of your hands. A small, mean part of you is looking forward to the reply.", d: ["Goulash, no peppers", "Wuttke from Accounts takes Outlook for a search engine, what reached me was: 'goulash recipe easy quick no peppers'. I forwarded it to the boss, without comment. After that I looked three times to see if he had answered yet."], m: 2, l: 0, a: -5, b: -10, nextEmail: "mail_wuttke_boss" },
+			{ t: "Forward to: Dr. Wichtig", r: "You forward the goulash recipe upstairs without comment. What the boss makes of it is out of your hands. A small, mean part of you is looking forward to the reply.", d: ["Goulash, no peppers", "Wuttke from Accounts takes Outlook for a search engine, what reached me was: 'goulash recipe easy quick no peppers'. I forwarded it to the boss, without comment. After that I looked three times to see if he had answered yet."], m: 2, l: 5, a: -10, b: 5, nextEmail: "mail_wuttke_boss" },
 			{ t: "'Horst, this is Outlook.'", r: "You explain to Wuttke the difference between Outlook and a search engine. He thanks you politely. His next mail will tell you how much of it landed.", d: ["Horst, this is Outlook", "Mr Wuttke was searching for a goulash recipe in Outlook, the search ended up with me. I explained the difference to him. He thanks me very politely. Then I went and looked a recipe out for him after all, no peppers, they do not agree with him."], m: 2, l: 0, a: 5, b: 0, nextEmail: "mail_wuttke_ai" },
 			{ t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
 		]
@@ -394,7 +394,7 @@ export const emails = [
 		subj: "WHO HAS TAKEN MY TUB?!",
 		body: "That is the third time now! My red tub with the 'SABINE' sticker on it is gone! I am going to search every desk! If I find it, God help you! I am calling the police!",
 		opts: [
-			{ t: "Reply all: 'Calm down'", r: "Mistake! Sabine loses it completely. She throws a stapler across the office. You have to take cover under the desk.", d: ["Calm down", "Sabine is looking for her red tub, she wants to search every desk, and I wrote to everybody: 'Calm down'. At that a stapler came flying. I took cover under the desk. There was a red tub down there."], m: 2, l: 0, a: 20, b: 10 },
+			{ t: "Reply all: 'Calm down'", r: "Mistake! Sabine loses it completely. She throws a stapler across the office. You have to take cover under the desk.", d: ["Calm down", "Sabine is looking for her red tub, she wants to search every desk, and I wrote to everybody: 'Calm down'. At that a stapler came flying. I took cover under the desk. There was a red tub down there."], m: 2, l: 10, a: -5, b: 20 },
 			{ t: "Delete & ignore", r: "Email deleted without comment. Not your problem. Let them fight it out.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
 		]
 	},
@@ -477,7 +477,7 @@ export const emails = [
 		subj: "FWD: FWD: Read this or bad luck!!!",
 		body: "This is the ghost of the dead server! 👻 Send this mail to 10 colleagues or your Wi-Fi will be slow forever! Don't ignore it, it happened to my cousin!!!",
 		opts: [
-			{ t: "Block Bernd", r: "You block Bernd's forwards with a filter rule you name 'exorcism'. His cousin with the slow Wi-Fi will be remembered as a warning. A warning against what, nobody knows.", d: ["Exorcism", "There was another chain letter from Bernd in Sales, this time with the ghost of a dead server. His forwards are blocked now. The rule is called 'exorcism'. Right after that the light went out in the corridor. It was Egon, with a ladder."], m: 2, l: 0, a: -5, b: 0 },
+			{ t: "Block Bernd", r: "You block Bernd's forwards with a filter rule you name 'exorcism'. His cousin with the slow Wi-Fi will be remembered as a warning. A warning against what, nobody knows.", d: ["Exorcism", "There was another chain letter from Bernd in Sales, this time with the ghost of a dead server. His forwards are blocked now. The rule is called 'exorcism'. Right after that the light went out in the corridor. It was Egon, with a ladder."], m: 5, l: 0, a: 0, b: 0 },
 			{ t: "Forward it to everyone", r: "You dutifully pass the curse on to all. Five hundred mailboxes, one groaning mail server, three out-of-office replies answering each other in an endless loop. The ghost of the dead server has become real.", d: ["The dead server", "Forwarded Bernd's chain letter to everybody, otherwise my Wi-Fi will be slow for ever. Now it is slow. Three out-of-office replies have been answering each other for hours, and two of them sound quite familiar with each other by now."], m: 2, l: 0, a: 20, b: 20 },
 			{ t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
 		]
@@ -660,7 +660,7 @@ export const emails = [
         subj: "Re: WHO WAS THAT?!",
         body: "Low blood sugar?! That was my lunch! You owe me a Döner. With feta. Now.",
         opts: [
-            { t: "Offer a Döner", r: "You promise the Döner, with feta, as demanded. Sandra confirms the deal in writing and sets a deadline. Accounts forget nothing, least of all an outstanding item.", d: ["With feta", "Sandra is getting a Döner from me, with feta, because I ate her yoghurt. It was a strawberry one. She confirmed it in writing, with a deadline. At the bottom of the sheet there is a box for my signature and one for the sauce."], m: 2, l: -5, a: -10, b: 0 },
+            { t: "Offer a Döner", r: "You promise the Döner, with feta, as demanded. Sandra confirms the deal in writing and sets a deadline. Accounts forget nothing, least of all an outstanding item.", d: ["With feta", "Sandra is getting a Döner from me, with feta, because I ate her yoghurt. It was a strawberry one. She confirmed it in writing, with a deadline. At the bottom of the sheet there is a box for my signature and one for the sauce."], m: 2, l: 0, a: 5, b: -5 },
             { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -672,7 +672,7 @@ export const emails = [
         subj: "Your music...",
         body: "Morning, we can all hear your 'death metal' mix through the headphones. Could you turn it down? My plants are dying.",
         opts: [
-            { t: "Turn the music up", r: "You turn it up. If everyone has to listen in, they may as well get decent bass. Bernd's plants visibly let their leaves droop. Perhaps it is respect.", d: ["More bass", "Bernd can hear my death metal through the headphones, and so can his plants, and he wanted it turned down. I turned it up. The leaves are drooping now. One of them nods a little, but only to the slow pieces."], m: 2, l: 5, a: 0, b: 5, nextEmail: "mail_noise_2" },
+            { t: "Turn the music up", r: "You turn it up. If everyone has to listen in, they may as well get decent bass. Bernd's plants visibly let their leaves droop. Perhaps it is respect.", d: ["More bass", "Bernd can hear my death metal through the headphones, and so can his plants, and he wanted it turned down. I turned it up. The leaves are drooping now. One of them nods a little, but only to the slow pieces."], m: 2, l: 5, a: -10, b: 5, nextEmail: "mail_noise_2" },
             { t: "Turn the music down", r: "You bring it down to room volume from now on. Bernd thanks you with a thumb over the partition, and his plants perk up noticeably. Coincidence, obviously.", d: ["Room volume", "Turned the death metal down, for Bernd's plants, he says they were dying of it. A thumb came over the partition. At room volume the singer sounds like somebody looking for his keys."], m: 2, l: 0, a: -5, b: 0 },
             { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
@@ -699,7 +699,7 @@ export const emails = [
         body: "Hey boss, we're betting on when the new project manager has his first breakdown. Stake: 5€. You in?",
         opts: [
             { t: "I'm on 'never'", r: "You put five euros on the mental stability of a man who colours in project plans by instinct. Kevin replies with a single question mark. He noted the stake down all the same.", d: ["Five euros on never", "Kevin is taking bets on when the new project manager breaks down, and I put five euros on 'never'. A question mark came back from Kevin. The man colours in his plans by instinct, today everything was purple."], m: 2, l: 0, a: 0, b: -5 },
-            { t: "I'm on 'today'", r: "Five euros on 'today'. By nine the man had already had two escalation meetings and a twitch under his left eye. That is not a bet any more, that is insider dealing.", d: ["Five euros on today", "Put five euros with Kevin on the new project manager breaking down today. He already had two escalation meetings behind him. There is a twitch under his left eye. I said hello to him in the corridor, and it twitched on the right."], m: 2, l: 5, a: 0, b: 5, nextEmail: "mail_bet_win" },
+            { t: "I'm on 'today'", r: "Five euros on 'today'. By nine the man had already had two escalation meetings and a twitch under his left eye. That is not a bet any more, that is insider dealing.", d: ["Five euros on today", "Put five euros with Kevin on the new project manager breaking down today. He already had two escalation meetings behind him. There is a twitch under his left eye. I said hello to him in the corridor, and it twitched on the right."], m: 2, l: 5, a: -10, b: 5, nextEmail: "mail_bet_win" },
             { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -748,7 +748,7 @@ export const emails = [
         subj: "Q3 strategy (Top Secret)",
         body: "Hello team, here is the plan for how we take the customers to the cleaners. Please do NOT forward!",
         opts: [
-            { t: "Reply all: 'Sounds illegal.'", r: "You hit 'reply all'. Only afterwards do you see who is on this distribution list: every customer, two solicitors and an address beginning with 'press@'. Markus is already ringing.", d: ["Top secret", "'Sounds illegal', to everybody, Markus had sent round his plan for taking the customers to the cleaners. The customers were on the list. And two solicitors. And an address that begins with press@."], m: 2, l: 0, a: 20, b: 20, nextEmail: "mail_cc_fail_2" },
+            { t: "Reply all: 'Sounds illegal.'", r: "You hit 'reply all'. Only afterwards do you see who is on this distribution list: every customer, two solicitors and an address beginning with 'press@'. Markus is already ringing.", d: ["Top secret", "'Sounds illegal', to everybody, Markus had sent round his plan for taking the customers to the cleaners. The customers were on the list. And two solicitors. And an address that begins with press@."], m: 2, l: 0, a: -5, b: 25, nextEmail: "mail_cc_fail_2" },
             { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 5, ignoreEmail: true }
         ]
     },
@@ -810,7 +810,7 @@ export const emails = [
         subj: "THANK YOU!!",
         body: "You are our hero! The coffee is flowing again! We would build you a monument, but there is no budget.",
         opts: [
-            { t: "You're welcome.", r: "You wave the thanks away modestly and accept it with a composure you do not entirely feel. For roughly an hour you are the most popular person in the building. The high lasts until the next ticket.", d: ["Popular for an hour", "Because the coffee machine no longer makes cheese I am a hero, it said so in the email, to everybody, there is no budget for a monument. I waved it away. That lasted for about an hour. Then the printer was out of paper."], m: 2, l: 0, a: -20, b: -10 },
+            { t: "You're welcome.", r: "You wave the thanks away modestly and accept it with a composure you do not entirely feel. For roughly an hour you are the most popular person in the building. The high lasts until the next ticket.", d: ["Popular for an hour", "Because the coffee machine no longer makes cheese I am a hero, it said so in the email, to everybody, there is no budget for a monument. I waved it away. That lasted for about an hour. Then the printer was out of paper."], m: 2, l: 10, a: -20, b: 0 },
             { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -894,9 +894,9 @@ export const emails = [
         subj: "Urgent transfer",
         body: "Hello Mr Miller, I am sitting in a confidential meeting. Please buy 10x €100 Apple gift cards immediately and send me the codes. Do not tell anyone!",
         opts: [
-            { t: "'Nice try.'", r: "A CEO who sits in a 'confidential meeting', orders gift cards and misspells his own name while doing it. You type two words and hit send. Some replies write themselves.", d: ["Dr. Wlchtig", "The boss is sitting in a confidential meeting and needs gift cards for a thousand euros, he writes, signed 'Dr. Wlchtig'. Nice try, I replied. The real one was just walking along the corridor, looking for the toilet."], m: 2, l: 0, a: -5, b: 0, nextEmail: "mail_ceo_scam_win" },
+            { t: "'Nice try.'", r: "A CEO who sits in a 'confidential meeting', orders gift cards and misspells his own name while doing it. You type two words and hit send. Some replies write themselves.", d: ["Dr. Wlchtig", "The boss is sitting in a confidential meeting and needs gift cards for a thousand euros, he writes, signed 'Dr. Wlchtig'. Nice try, I replied. The real one was just walking along the corridor, looking for the toilet."], m: 2, l: 0, a: -5, b: 5, nextEmail: "mail_ceo_scam_win" },
             { t: "Right away, boss! Codes coming up", r: "You spend twenty minutes at the petrol station buying a thousand euros' worth of gift cards. The cashier looks at you as though about to say something, then says nothing. He should have.", d: ["At the petrol station", "Bought ten gift cards at the petrol station, for a thousand euros, the boss needed the codes, strictly confidential. The cashier wanted to say something. Then he let it be and put in a chewing gum for me."], m: 5, l: 0, a: 5, b: 5, nextEmail: "mail_ceo_scam_fail" },
-            { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
+            { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 0, ignoreEmail: true }
         ]
     },
     {
@@ -908,7 +908,7 @@ export const emails = [
         body: "Why is Accounts booking €1,000 against your cost centre?! Come to my office. Now.",
         opts: [
             { t: "Oh no.", r: "The voucher codes were redeemed long ago; the money is working in a call centre on the other side of the world. A form headed 'recovery agreement' is already waiting in the boss's office. It looks unsettlingly well prepared.", d: ["Recovery agreement", "The email about the gift cards was not from the boss at all, and the thousand euros are gone. He had a form waiting for me, 'recovery agreement'. My name was already printed on it. The pen was lying ready as well, with the tip pointing at me."], m: 2, l: 0, a: 20, b: 20 },
-            { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
+            { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 25, ignoreEmail: true }
         ]
     },
     {
@@ -970,7 +970,7 @@ export const emails = [
         subj: "My account isn't working?!",
         body: "I can't send mail any more! Have you done something? I only wanted to spread a bit of joy!",
         opts: [
-            { t: "Joy is forbidden. How are you writing to me at all if you're blocked?", r: "You explain to Bernd that his account now has a 'joy filter' and only lets business feelings through. He believes it. You make a note of the phrase for future cases.", d: ["The joy filter", "There is a joy filter now, I told Bernd, his account is blocked, he had sent everybody a cat video. He believes it. Only business feelings get through. He asked if hungry is all right."], m: 2, l: 0, a: -5, b: -5 },
+            { t: "Joy is forbidden. How are you writing to me at all if you're blocked?", r: "You explain to Bernd that his account now has a 'joy filter' and only lets business feelings through. He believes it. You make a note of the phrase for future cases.", d: ["The joy filter", "There is a joy filter now, I told Bernd, his account is blocked, he had sent everybody a cat video. He believes it. Only business feelings get through. He asked if hungry is all right."], m: 2, l: 5, a: -10, b: 5 },
             { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1120,7 +1120,7 @@ export const emails = [
         subj: "Threat defence",
         body: "145 viruses, 20 trojans and 1 crypto miner removed. Horst is barred from writing for 24 hours.",
         opts: [
-            { t: "Good.", r: "You skim the report with the satisfaction of a pest controller after a major job. 145 parasites, neatly documented. Horst will use the 24 hours to ring up and ask for his password.", d: ["145 viruses", "Removed 145 viruses from Horst Wuttke's PC, 20 trojans and a crypto miner. He is not allowed to write for 24 hours. Then he rang to ask what his password is, and to be on the safe side he spelt it out for me, in the corridor."], m: 2, l: 0, a: -5, b: -10 },
+            { t: "Good.", r: "You skim the report with the satisfaction of a pest controller after a major job. 145 parasites, neatly documented. Horst will use the 24 hours to ring up and ask for his password.", d: ["145 viruses", "Removed 145 viruses from Horst Wuttke's PC, 20 trojans and a crypto miner. He is not allowed to write for 24 hours. Then he rang to ask what his password is, and to be on the safe side he spelt it out for me, in the corridor."], m: 2, l: 5, a: -10, b: -5 },
             { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1170,7 +1170,7 @@ export const emails = [
         body: "OMG! Your 'robot dance' has 1 million views! The comments are asking whether we need help. But fame is fame!",
         opts: [
             { t: "I want royalties.", r: "Chantal explains that 'exposure' is the currency of the future. Payment is still made in the old one. Your robot dance now plays on a loop on the screen at reception.", d: ["One million", "My dance in the corridor has a million views, people are asking if we need help. There are no royalties. It plays at Reception now, on a loop. A visitor looked first at the screen and then at me and took a step back."], m: 2, l: 0, a: -10, b: 10 },
-            { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
+            { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 0, ignoreEmail: true }
         ]
     },
 
@@ -1181,8 +1181,8 @@ export const emails = [
         subj: "Payslip CORRECTION",
         body: "Owing to an error we have paid you €5,000 too much this month. Please do not spend it!",
         opts: [
-            { t: "Transfer it back at once", r: "You send it back before the temptation can open an account of its own. Accounts confirm receipt without a word of thanks. Decency counts as an obligation here, not an achievement.", d: ["Transferred back", "Had 5,000 euros too much in my account, an error, and I transferred them back at once. Nobody said thank you. It was about four minutes. I had printed out the balance first, just for myself."], m: 2, l: 0, a: -5, b: -5, nextEmail: "mail_salary_honest" },
-            { t: "Keep the money & say nothing", r: "You open a travel site, configure two weeks on a beach and close the tab again. The money sits in your account and stares at you. You both know this will not end well.", d: ["Two weeks on a beach", "There are 5,000 euros too much in my account, HR made a mistake, and I said nothing. I put together two weeks on a beach, with a sea view, then closed the tab. Every time the telephone rang it was about printers."], m: 2, l: 0, a: 0, b: 20, nextEmail: "mail_salary_fraud" },
+            { t: "Transfer it back at once", r: "You send it back before the temptation can open an account of its own. Accounts confirm receipt without a word of thanks. Decency counts as an obligation here, not an achievement.", d: ["Transferred back", "Had 5,000 euros too much in my account, an error, and I transferred them back at once. Nobody said thank you. It was about four minutes. I had printed out the balance first, just for myself."], m: 2, l: 0, a: 0, b: -5, nextEmail: "mail_salary_honest" },
+            { t: "Keep the money & say nothing", r: "You open a travel site, configure two weeks on a beach and close the tab again. The money sits in your account and stares at you. You both know this will not end well.", d: ["Two weeks on a beach", "There are 5,000 euros too much in my account, HR made a mistake, and I said nothing. I put together two weeks on a beach, with a sea view, then closed the tab. Every time the telephone rang it was about printers."], m: 2, l: 10, a: -10, b: 20, nextEmail: "mail_salary_fraud" },
             { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1194,7 +1194,7 @@ export const emails = [
         subj: "Thank you for reporting this",
         body: "Thank you for your honesty. As a reward you will receive a company pen (as soon as there is sufficient budget).",
         opts: [
-            { t: "Hooray...", r: "Five thousand euros transferred back, one pen held out in prospect. Morality has an exchange rate, and it is dreadful. But you can sleep at night, and that was priced in.", d: ["A pen", "For the 5,000 euros I gave back I am getting a pen, as soon as there is budget. Holger wanted to know if there is a choice of colours. I asked. It is being looked into."], m: 2, l: 0, a: 0, b: -5 },
+            { t: "Hooray...", r: "Five thousand euros transferred back, one pen held out in prospect. Morality has an exchange rate, and it is dreadful. But you can sleep at night, and that was priced in.", d: ["A pen", "For the 5,000 euros I gave back I am getting a pen, as soon as there is budget. Holger wanted to know if there is a choice of colours. I asked. It is being looked into."], m: 2, l: 5, a: -5, b: 0 },
             { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1354,7 +1354,7 @@ export const emails = [
         subj: "Re: GDPR breach",
         body: "Did you just... swallow that note? I am impressed by your dedication. Case closed.",
         opts: [
-            { t: "*Burp*", r: "The data protection officer records the case as 'physically destroyed beyond recovery' and shakes your hand unprompted. The note sits in your stomach for hours. Compliance tastes of ink.", d: ["Tastes of ink", "Case closed, writes the data protection officer, he is impressed that I ate the note with the password. He shook my hand. I had to burp. It smelled of ballpoint pen, and he gave a short nod."], m: 2, l: 0, a: -5, b: -5 },
+            { t: "*Burp*", r: "The data protection officer records the case as 'physically destroyed beyond recovery' and shakes your hand unprompted. The note sits in your stomach for hours. Compliance tastes of ink.", d: ["Tastes of ink", "Case closed, writes the data protection officer, he is impressed that I ate the note with the password. He shook my hand. I had to burp. It smelled of ballpoint pen, and he gave a short nod."], m: 2, l: 0, a: 5, b: -10 },
             { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1378,8 +1378,8 @@ export const emails = [
         subj: "Re: Quick sync",
         body: "Very funny. Your attitude is not exactly 'customer centric'. We will discuss this at your annual review.",
         opts: [
-            { t: "Whatever.", r: "You file the threat away. The annual review is months off, his next 'alignment workshop' only days - he will have forgotten you the moment the next framework comes out.", d: ["Not customer centric", "My attitude is not customer centric, writes the project manager, because of the bingo card, he will raise it at my annual review. That is months away. I put it on a new card all the same, in the middle."], m: 2, l: 0, a: 0, b: 5 },
-            { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
+            { t: "Whatever.", r: "You file the threat away. The annual review is months off, his next 'alignment workshop' only days - he will have forgotten you the moment the next framework comes out.", d: ["Not customer centric", "My attitude is not customer centric, writes the project manager, because of the bingo card, he will raise it at my annual review. That is months away. I put it on a new card all the same, in the middle."], m: 2, l: 0, a: -5, b: 10 },
+            { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 5, ignoreEmail: true }
         ]
     },
     {
@@ -1474,7 +1474,7 @@ export const emails = [
         subj: "Christening: The Beast",
         body: "The printer is now called 'The Beast'. To mark the occasion it immediately spat toner onto the carpet.",
         opts: [
-            { t: "Fitting name.", r: "You nod at the device as you pass, the way one nods at a predator in an enclosure. The toner stain stays in the carpet. Nobody dares go within its reach with a cleaning machine.", d: ["Christened with toner", "We have named the printer 'The Beast', and it spat toner on the carpet. I nod to it now when I walk past. The stain is staying. Olga came with the vacuum cleaner, looked at it and started at the other end."], m: 2, l: 0, a: 0, b: 0 },
+            { t: "Fitting name.", r: "You nod at the device as you pass, the way one nods at a predator in an enclosure. The toner stain stays in the carpet. Nobody dares go within its reach with a cleaning machine.", d: ["Christened with toner", "We have named the printer 'The Beast', and it spat toner on the carpet. I nod to it now when I walk past. The stain is staying. Olga came with the vacuum cleaner, looked at it and started at the other end."], m: 2, l: 5, a: -5, b: 0 },
             { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1523,7 +1523,7 @@ export const emails = [
         body: "Miller? Was that a remark about the way I work? I expect you in my office. Bring the card.",
         opts: [
             { t: "Oops.", r: "On the way up you draft three explanations and discard all of them. The card is already on his desk, in a clear plastic wallet. Like an exhibit. It is an exhibit.", d: ["In a clear plastic wallet", "Was that a remark, the boss wanted to know, it was about the loo paper from Secret Santa. I had thought up three explanations on the stairs. The card was lying in front of him in a clear plastic wallet. The roll was on the shelf, between two trophies."], m: 5, l: 0, a: 20, b: 10 },
-            { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
+            { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 25, ignoreEmail: true }
         ]
     },
     {
@@ -1581,7 +1581,7 @@ export const emails = [
         body: "Up for discussion: should we replace 'schnitzel Thursday' with 'Tofu Tornado Thursday'?",
         opts: [
             { t: "Yes, tofu is great.", r: "Your agreement is recorded in the minutes. On the next schnitzel Thursday nobody demonstratively sits with you, and your coffee mug suddenly reads 'traitor'. In permanent marker. Waterproof.", d: ["For the tofu", "Schnitzel Thursday is to go, there will be tofu instead, and I agreed. It is in the minutes. My mug now says something else, 'traitor', in waterproof ink. I scrubbed for ten minutes, it is very clean."], m: 2, l: 0, a: 15, b: 0 },
-            { t: "'NEVER!' - fight for the schnitzel", r: "You compose a blazing defence of schnitzel Thursday. IT falls in behind you as one, the works council likewise. Rarely has this building found a majority so fast.", d: ["For the schnitzel", "Wrote two pages in defence of schnitzel Thursday, it is to be replaced by a day of tofu. The Works Council is on my side. Egon read it out loud in the canteen, and at one point his voice went."], m: 2, l: 0, a: -5, b: 0, nextEmail: "mail_vegan_schnitzel" },
+            { t: "'NEVER!' - fight for the schnitzel", r: "You compose a blazing defence of schnitzel Thursday. IT falls in behind you as one, the works council likewise. Rarely has this building found a majority so fast.", d: ["For the schnitzel", "Wrote two pages in defence of schnitzel Thursday, it is to be replaced by a day of tofu. The Works Council is on my side. Egon read it out loud in the canteen, and at one point his voice went."], m: 5, l: 5, a: -10, b: 5, nextEmail: "mail_vegan_schnitzel" },
             { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
         ]
     },
@@ -1641,8 +1641,8 @@ export const emails = [
         subj: "Debrief",
         body: "Thanks to Mr Miller, 3 colleagues jumped into the fountain. The drill was a 'complete success'.",
         opts: [
-            { t: "You're welcome.", r: "You reply with a thumbs-up. The three fountain jumpers are unhurt and one story richer, a story that will be told at every Christmas party for the next ten years. As ever, nobody learned anything from the drill.", d: ["A complete success", "Three colleagues jumped into the fountain during the fire drill, because I had shouted, and now the debrief says so, with my name. I sent a thumbs-up. There are six shoes drying on the radiator at Reception."], m: 2, l: 0, a: -10, b: -5 },
-            { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 10, ignoreEmail: true }
+            { t: "You're welcome.", r: "You reply with a thumbs-up. The three fountain jumpers are unhurt and one story richer, a story that will be told at every Christmas party for the next ten years. As ever, nobody learned anything from the drill.", d: ["A complete success", "Three colleagues jumped into the fountain during the fire drill, because I had shouted, and now the debrief says so, with my name. I sent a thumbs-up. There are six shoes drying on the radiator at Reception."], m: 2, l: 0, a: -10, b: 10 },
+            { t: "Delete & ignore", r: "Email deleted without comment.", m: 2, l: 0, a: 0, b: 5, ignoreEmail: true }
         ]
     },
     {
@@ -1799,7 +1799,7 @@ export const emails = [
         {
             t: "Ask Gabi - of course she knows",
             rep: { "Gabi": 3 },
-            m: 5, l: 5, a: 0, b: 0,
+            m: 5, l: 0, a: 0, b: -5,
             r: "Gabi knows at once: 'The discount tiers. They have been linked wrongly since March, that is what he means.' You send the corrected file. Two people in this building understand sales: Gabi and nobody else.",
             d: ["Since March", "Gabi knew at once which figures Markus means, it is the discount tiers, they have been linked wrongly since March. I sent the file. She said it in the middle of a phone call, while showing somebody the way to the toilet."]
         }
@@ -1881,7 +1881,7 @@ export const emails = [
         },
         {
             t: "File it without comment",
-            m: 2, l: 5, a: 0, b: 0,
+            m: 2, l: -5, a: 0, b: 0,
             r: "Matter closed, filed, done. The 12 cents go unremarked. It was a hand held out in fractions of a euro, and you did not see it. Correct in accounting terms. Room for improvement as a human being.",
             d: ["Filed", "The receipt for the USB cable has been posted, I got 3.49 euros and twelve cents on top that I had not asked for. I filed it. Ms Elster looked up briefly as I walked past her door, and then down at her sheet again."]
         }
@@ -1929,7 +1929,7 @@ export const emails = [
         {
             t: "Be quietly proud",
             rep: { "Frau Elster": 3 },
-            m: 2, l: 5, a: 0, b: 0,
+            m: 2, l: 5, a: -10, b: 0,
             r: "Some honours need no reply. You are audit-proof from now on - a title of nobility that does not officially exist and that still counts for more in this building than any promotion.",
             d: ["Audit-proof", "Ms Elster had invented the quantum computer in the stocktake, as a control, nobody has noticed it since 2011. I did. I am now on a list with two names. After that I walked down the corridor a little straighter."]
         },

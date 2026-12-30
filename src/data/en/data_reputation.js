@@ -72,21 +72,21 @@ export const reputation = [
                 t: "Blind trust: 'Do it, Kevin!'", 
                 loot: "kevin_ram", 
                 rep: { "Kevin": 20, "Dr. Wichtig": 10 },
-                m: 5, l: 10, a: -25, b: 0, 
+                m: 5, l: 5, a: -25, b: 0, 
                 r: "Kevin types like a young god. Enter. Silence. The attack stops. He grins wide: 'Learnt that off you, bro.' He gives you his old stick of RAM as a lucky charm.",
                 d: ["Kevin types", "Let Kevin at the keyboard, it was an attack from overseas, the firewall could not keep up. One key, and it was quiet. He gave me his old stick of RAM, as a lucky charm, it was still warm from his trouser pocket."] 
             },
             { 
                 t: "'Fine, but I am watching!'", 
                 rep: { "Kevin": -5, "Dr. Wichtig": 5 },
-                m: 15, l: -10, a: 5, b: -15, 
+                m: 15, l: -10, a: 10, b: -10, 
                 r: "You stand behind him correcting every typo. 'Not so fast! Syntax!' The attack stops. Kevin is not grateful. 'I would have managed on my own, boss...'",
                 d: ["Syntax", "Kevin wanted to see off the attack on the firewall by himself, and I stood behind him calling out every semicolon. It worked. Afterwards he took a very long time to shut his laptop, millimetre by millimetre."] 
             },
             { 
                 t: "'Out of the way, too dangerous!'", 
                 rep: { "Kevin": -20, "Dr. Wichtig": -5 },
-                m: 60, l: -15, a: 20, b: 10, 
+                m: 60, l: -10, a: 20, b: 10, 
                 r: "You shove him aside and do it yourself. It takes an hour. The damage is done. Kevin looks at you, hurt. 'You do not trust me at all.' The chance of glory is gone.",
                 d: ["An hour", "Saw off the attack from overseas myself, I had pushed Kevin off the chair, he had a finished script with him. It took me an hour. He sat beside me with the laptop on his knees, and after ten minutes he switched it off."] 
             }
@@ -293,7 +293,7 @@ export const reputation = [
                 t: "Try to look cool - it comes out as a grimace", 
                 next: "path_kevin_viral",
                 rep: { "Kevin": -5 },
-                m: 2, l: 5, a: 0, b: 0, 
+                m: 2, l: 5, a: 5, b: 0, 
                 r: "You pull a 'funny' face and throw a peace sign. Kevin lowers the phone slowly. 'Cringe. Just cringe, mate.' He walks off shaking his head. Age arrives all at once.",
                 d: ["Cringe", "Pulled a face for Kevin's camera and put two fingers up in peace, he was filming me in the server room. He lowered the phone. Afterwards I did the face again in the toilet mirror. He is right."] 
             },
@@ -301,7 +301,7 @@ export const reputation = [
                 t: "'OUT! NOW!'", 
                 next: "path_kevin_war",
                 rep: { "Kevin": -10 },
-                m: 5, l: 0, a: -10, b: 5, 
+                m: 5, l: 0, a: 20, b: 0, 
                 r: "Kevin flinches, then rolls his eyes. 'God, chill out. You are ruining my vibe.' He shuffles out. There will be a sequel.",
                 d: ["The grumpy admin in the wild", "Kevin dances in front of the little lights in the server room and films it, and when he got me in the picture I threw him out. I am ruining his vibe. His music was still running on the speaker, and I did not know where one switches it off."] 
             },
@@ -309,7 +309,7 @@ export const reputation = [
                 t: "Take the phone and delete the video", 
                 next: "path_kevin_troll",
                 rep: { "Kevin": -15 },
-                m: 10, l: -5, a: 0, b: 5, 
+                m: 10, l: 0, a: 10, b: 5, 
                 r: "You rip the phone out of his hand. Kevin goes pale. 'Hey! That is my property! Data protection!' You delete the video. He stares at you with pure hatred. 'You will regret that.'",
                 d: ["His property", "Took Kevin's phone off him, he had filmed me in the server room, and deleted the video. 'You will regret that.' I gave it back to him, and there was my thumbprint on it, very large, right across his face."] 
             }
@@ -356,14 +356,14 @@ export const reputation = [
         opts: [
             { 
                 t: "Hard-reboot the PC and give up", 
-                m: 15, l: -10, a: 10, b: 0, 
+                m: 15, l: 0, a: 20, b: 0, 
                 r: "It takes you 15 minutes to undo all of it. Kevin types at you in the chat: 'Problem, officer? Thought you knew about tech?' You are boiling.",
                 d: ["Problem, officer?", "None of the icons on my screen could be clicked, it was a photo of them, that was Kevin. It took me a quarter of an hour. By then I had double-clicked the recycle bin forty-eight times and stroked it once."] 
             },
             { 
                 t: "Counter-attack by taping over his mouse", 
                 rep: { "Kevin": -5 },
-                m: 5, l: 10, a: -5, b: 0, 
+                m: 5, l: 5, a: -5, b: 0, 
                 r: "You stick a scrap of Post-it over his mouse sensor. Next time he moves the mouse, nothing happens. He hammers the desk in fury. A draw, for now.",
                 d: ["Under the sensor", "Kevin had replaced my desktop with a photo, and in return I stuck a note under his mouse. He banged on the desk. The note said 'A draw', he only found it when he had taken the mouse apart."] 
             },
@@ -449,21 +449,21 @@ export const reputation = [
             { 
                 t: "Sacrifice the trousers and chase Kevin", 
                 rep: { "Kevin": -15 },
-                m: 10, l: 5, a: -20, b: 5, 
+                m: 10, l: -10, a: 30, b: 0, 
                 r: "Rip. Your trousers tear open at the seat. You sprint after Kevin in your underwear. He escapes into the stairwell, laughing. The war goes on.",
                 d: ["Rip", "There was superglue on my chair, because of the sign of Kevin's that I had torn down {since}. I got up, the trousers did not. Then I ran after him, as far as the stairwell. Coming the other way was the Works Council, three of them."] 
             },
             { 
                 t: "Laugh and applaud: 'That was a good one!'",
                 rep: { "Kevin": 15 },
-                m: 5, l: 5, a: 5, b: 0, 
+                m: 5, l: 0, a: -15, b: 0, 
                 r: "You burst out laughing. '1-0 to you, kid. Respect.' Kevin lowers the phone. 'Seriously? You are not losing it?' He even helps you with the solvent. Ceasefire?",
                 d: ["1-0 to you", "Stuck to my chair, that was Kevin, he was filming. I laughed. He did not know what to do with that. Then he fetched some solvent, and we worked on me for half an hour, he used a scraper, very considerately."] 
             },
             { 
                 t: "Plan revenge: hide his phone", 
                 rep: { "Kevin": -10 },
-                m: 5, l: 5, a: -10, b: 5, 
+                m: 5, l: 0, a: -5, b: 5, 
                 r: "You stay put and wait until he leaves his phone lying about. Then it goes into the shredder bin. An eye for an eye.",
                 d: ["The shredder bin", "Stayed sitting on a chair full of superglue and waited for Kevin to leave his phone lying about. It is in the shredder bin now. It rang three more times in there, 'Gran', it said, and I looked away."] 
             }
@@ -488,13 +488,13 @@ export const reputation = [
             { 
                 t: "Cover for him: 'It is a virus, boss!'",
                 rep: { "Kevin": 25 },
-                m: 10, l: 0, a: -5, b: 10, 
+                m: 10, l: -5, a: 0, b: 10, 
                 r: "You lie to the boss and pin it on 'security'. Kevin stares at you open-mouthed. Later he whispers: 'Why did you do that? Thanks...' He deletes his tools.",
                 d: ["A virus, boss", "Thousands of clowns with my face, out of every printer in the building, and Kevin sitting beside one. A virus, I told the boss. Later Kevin asked why. Nothing came to mind. He then collected up all the clowns, even the ones under the radiator."] 
             },
             { 
                 t: "Surrender and pull the plugs", 
-                m: 10, l: -10, a: 10, b: 0, 
+                m: 10, l: -5, a: 20, b: 10, 
                 r: "You run around pulling plugs. The floor is carpeted in clown pictures. Kevin stands in the corridor and applauds slowly.",
                 d: ["Slow applause", "Ran through the whole building pulling the plugs on printers, they were printing me as a clown, by the page. Kevin stood in the corridor clapping. On my way back I slipped on myself, in the kitchenette, on about forty of me."] 
             }
@@ -511,13 +511,13 @@ export const reputation = [
             { 
                 t: "Confront Kevin: 'You little...'", 
                 rep: { "Kevin": -20 },
-                m: 10, l: 0, a: -20, b: 15, 
+                m: 10, l: 5, a: 30, b: 20, 
                 r: "It almost comes to blows. HR has to step between you. Both of you get a final written warning. The war has escalated.",
                 d: ["You little", "'Miller must go!' is up on the noticeboard, eighty per cent have signed, and I had Kevin by the collar. HR stepped in. Now we both have a final written warning. There was only one biro left, we passed it to each other."] 
             },
             { 
                 t: "Tear the sheet down in a rage", 
-                m: 5, l: 0, a: -10, b: 5, 
+                m: 5, l: 0, a: 15, b: 0, 
                 r: "You tear the paper to shreds. Your colleagues study the floor. You come across as a dictator days from the fall.",
                 d: ["To shreds", "Tore Kevin's petition against me off the board, in front of everybody. Nobody said anything, they looked at their shoes. One of the shreds stuck to my sleeve, it said 'Holger, for the free beer'."] 
             },
@@ -628,21 +628,21 @@ export const reputation = [
             { 
                 t: "Direct confrontation: shout at him", 
                 rep: { "Kevin": -5 },
-                m: 5, l: 0, a: -10, b: 5, 
+                m: 5, l: 0, a: 15, b: 5, 
                 r: "You throw the pot onto his desk. 'Is your bin broken?!' The boss hears it and pulls YOU up about raised voices in the office.",
                 d: ["About the tone", "There was a yoghurt pot on my desk and a banana skin, both of them Kevin's, and I gave them back to him loudly. I was the one who was told off. The boss spoke to me very quietly, to show me how it is done, I only understood half of it."] 
             },
             { 
                 t: "Clear it all away without a word", 
                 rep: { "Kevin": 5 },
-                m: 5, l: -5, a: 5, b: 0, 
+                m: 5, l: -5, a: 10, b: 0, 
                 r: "You bin it yourself. Kevin smirks in the background: 'Cheers for the room service!' Whatever respect was left went with it.",
                 d: ["Room service", "Cleared Kevin's yoghurt pot off my desk, without a word. He thanked me for the room service. My list was stuck to the underside of it, so I read today's jobs off the remains of a cherry."] 
             },
             { 
                 t: "Put it in his backpack, no comment", 
                 rep: { "Kevin": -10 },
-                m: 5, l: 5, a: 0, b: 0, 
+                m: 5, l: 0, a: -5, b: 0, 
                 r: "You let the rubbish disappear quietly into his bag. Unpacking tomorrow morning will be a very nasty surprise. Perfect revenge.",
                 d: ["Into his backpack", "Kevin's rubbish is in his backpack now, the pot and the skin, he had put it on my desk. He will only notice at home. I laid the skin at the bottom, under his sandwich, and then moved the sandwich to one side after all."] 
             }
@@ -701,14 +701,14 @@ export const reputation = [
             { 
                 t: "'It was a pleasure.'", 
                 rep: { "Chantal": 10 },
-                m: 5, l: -5, a: -5, b: 0, 
+                m: 5, l: 5, a: -10, b: 0, 
                 r: "Chantal nods. 'You are okay, Miller. Genuinely okay.' She keeps the stapler. What you get is her lasting respect.",
                 d: ["Genuinely okay", "Chantal and I have talked the boss out of the toilet seats. She had brought a golden stapler and then kept it after all. I am okay, she said, genuinely okay. You could still hear her stapling in the corridor, just into the air."] 
             },
             { 
                 t: "'I am telling the boss you lied.'", 
                 rep: { "Chantal": -40, "Dr. Wichtig": 20 },
-                m: 10, l: -5, a: 10, b: -25, 
+                m: 10, l: 0, a: 20, b: -30, 
                 r: "Chantal's face freezes. 'You would not dare.' You would. The boss loves you for it. You have also just made an enemy for life.",
                 d: ["You would not dare", "Told the boss that Chantal had lied, the toilet seats could have been built. He shook my hand. I had been lying along with her {since}, that did not occur to him. She took her parcel with the golden ribbon away again."] 
             }
@@ -725,14 +725,14 @@ export const reputation = [
             { 
                 t: "Push for more: 'I want the new office chair as well.'", 
                 rep: { "Chantal": -5 },
-                m: 5, l: 5, a: -10, b: 5, 
+                m: 5, l: 0, a: 5, b: 5, 
                 r: "Chantal rolls her eyes. 'Greedy. We will see.' She leaves, irritated. That may have been one step too far.",
                 d: ["Greedy", "Chantal got me my budget, as we had agreed {since}, and I wanted the new office chair on top. She rolled her eyes. On her way out she looked at my old one, turned it round once and said there was nothing wrong with it."] 
             },
             { 
                 t: "'I do not want dirty money.'", 
                 rep: { "Chantal": -10 },
-                m: 5, l: -5, a: 5, b: -5, 
+                m: 5, l: 0, a: -5, b: 5, 
                 r: "'Tough. I will buy shoes with it then.' She shrugs and goes. Your integrity is intact and the server cabinet stays empty.",
                 d: ["New shoes", "Took no dirty money, Chantal would have topped up my budget from the toilet seat campaign. She is buying shoes with it now. Four shelves in the server cabinet are empty. I put my lunch box on one of them, it stayed nice and cool."] 
             },
@@ -740,7 +740,7 @@ export const reputation = [
                 t: "'Pleasure doing business.'", 
                 loot: "energy",
                 rep: { "Chantal": 5 },
-                m: 5, l: 10, a: -5, b: 0, 
+                m: 5, l: 5, a: -5, b: -5, 
                 r: "She throws you an energy drink. 'On the company. We understand each other.' Not a friendship. A solid partnership.",
                 d: ["On the company", "Chantal is advertising toilet seats with blockchain, and in return there is money in the IT budget. We drank to that with an energy drink. We are not friends. Afterwards she wiped the can, because of the fingerprints, and mine as well while she was at it."] 
             }
@@ -915,7 +915,7 @@ export const reputation = [
                 t: "'Peace, everyone!'", 
                 next: "path_chantal_sellout",
                 rep: { "Chantal": 15, "Dr. Wichtig": -10 },
-                m: 5, l: 5, a: 10, b: 0, 
+                m: 5, l: 10, a: 15, b: 10, 
                 r: "You force a grin and throw the peace sign. Chantal squeals: 'OMG, the goblin is tame! #OfficePet'. Something in you dies.",
                 d: ["The goblin is tame", "Chantal was filming in my office, it smells of pizza in there, she tells her people, and I grinned and put up two fingers. Now I am a tame goblin. I smelled my jumper. It was salami."] 
             },
@@ -923,7 +923,7 @@ export const reputation = [
                 t: "Knock the phone away", 
                 next: "path_chantal_glitter",
                 rep: { "Chantal": -15 },
-                m: 5, l: 0, a: -15, b: 5, 
+                m: 5, l: -5, a: 20, b: 5, 
                 r: "You swat at the phone on reflex. She pulls it back. 'HELP! VIOLENCE!' The video cuts out. She glares at you. 'You will regret that, you freak.'",
                 d: ["Help, violence", "Swiped at Chantal's phone, she was holding it in my face, for her followers. What I hit was the lamp. The video stops in the middle, all you can see is my hand, it is very big and coming closer."] 
             },
@@ -931,7 +931,7 @@ export const reputation = [
                 t: "Block Wi-Fi for her phone", 
                 next: "path_chantal_offline",
                 rep: { "Chantal": -10 },
-                m: 5, l: 10, a: -10, b: 0, 
+                m: 5, l: 10, a: -5, b: 0, 
                 r: "You type a quick command. Her live stream freezes. 'Eh? No signal? MILLER?!' You just grin, satisfied, and turn away. The grin lasts until clocking-off time.",
                 d: ["No signal", "Took Chantal's Wi-Fi away, with one line, she was broadcasting live from my office. Her picture froze, mouth open. She called for me, and I was sitting right there. I turned to the monitor and grinned at my reflection."] 
             }
@@ -1008,14 +1008,14 @@ export const reputation = [
             { 
                 t: "'Only for a budget increase.'", 
                 rep: { "Chantal": 5, "Dr. Wichtig": 5 },
-                m: 10, l: 5, a: 5, b: 0, 
+                m: 10, l: 10, a: 0, b: 5, 
                 r: "You drive a hard bargain. One dance for one new monitor. Chantal pays out of her own budget. Your soul is sold. The new monitor is 4K.",
                 d: ["One dance, one monitor", "My peace sign has 500 likes, and Chantal wanted to dance. Only for a monitor, I said. She is paying. Now I have 4K and can see very precisely on it how I dance, it runs in a loop, 15 seconds."] 
             },
             { 
                 t: "Join in and dance, goodbye dignity", 
                 rep: { "Chantal": 20, "Dr. Wichtig": -15 },
-                m: 15, l: 15, a: -10, b: 10, 
+                m: 15, l: 10, a: 30, b: 20, 
                 r: "You dance as stiffly as a robot. Chantal cheers. The boss shakes his head in the background: 'I do not pay you to wiggle, Miller.' Your reputation as a serious admin is destroyed. Chantal adores you.",
                 d: ["For wiggling", "Did a TikTok dance with Chantal, on account of a goblin, which is me. She cheered. The boss was watching and said he does not pay me to wiggle. My hip has been clicking ever since, you can hear it on the video, she thinks it is the beat."] 
             },
@@ -1039,7 +1039,7 @@ export const reputation = [
                 t: "Tear the posters down in a fury", 
                 next: "path_chantal_war",
                 rep: { "Chantal": -15 },
-                m: 5, l: -5, a: 15, b: 5, 
+                m: 5, l: -5, a: 20, b: 5, 
                 r: "You rip the sheets off the wall. Chantal zooms in on your red face. 'Do you see the violence? The toxic masculinity?' She has content. You have rage.",
                 d: ["With my mouth open", "Tore down posters, in front of Chantal's camera, they were all over the building, I am eating a Döner on them. She wanted my red face. One was hanging over the counter in the canteen, somebody had written 'Today with sauce' underneath."] 
             },
@@ -1056,7 +1056,7 @@ export const reputation = [
                 t: "Stream a live apology", 
                 next: "path_chantal_makeover",
                 rep: { "Chantal": 15, "Dr. Wichtig": -5 }, 
-                m: 5, l: 5, a: 15, b: 0, 
+                m: 5, l: 5, a: 20, b: 0, 
                 r: "You look into her camera and say: 'I was a blocker. Chantal is right.' Chantal is thrown, then thrilled. 'Oh wow! Self-awareness! #CharacterArc'.",
                 d: ["I was a blocker", "Apologised live to Chantal's followers, behind me a poster of me eating a Döner. She was so surprised that she forgot to be nasty. Self-awareness, she said. I went on to wave, but the broadcast was over by then."] 
             }
@@ -1103,13 +1103,13 @@ export const reputation = [
             { 
                 t: "'My mistake, boss. Wrong config.'", 
                 rep: { "Chantal": 35, "Dr. Wichtig": -15 },
-                m: 5, l: -5, a: -5, b: 15, 
+                m: 5, l: -5, a: 10, b: 30, 
                 r: "You take the blame. The boss bellows: 'Incompetent!' You unlock her account. Chantal comes to you later, eyes red: 'Thank you. I thought I was out.' Peace.",
                 d: ["Wrong config", "Chantal could not post any more, because I had locked her account {since}, and stood crying outside the boss's office. My mistake, I said. He bellowed. Later she came to me and thanked me. I gave her a tissue, it was the cloth for my glasses."] 
             },
             { 
                 t: "Distract with technical waffle", 
-                m: 10, l: 5, a: -5, b: 5, 
+                m: 10, l: 0, a: 0, b: 10, 
                 r: "You talk about DNS propagation. Nobody understands a word. The account 'starts working again by itself'. The conflict carries on smouldering.",
                 d: ["DNS propagation", "Explained to the boss why nothing works in Marketing, it is the DNS servers, that sort of thing spreads. Under the table I was unlocking Chantal's account while I talked. Then it suddenly worked again. She was looking at my hand, not at my face."] 
             },
@@ -1323,7 +1323,7 @@ export const reputation = [
             { 
                 t: "'Is that even allowed?'", 
                 rep: { "Egon": -20, "Dr. Wichtig": 2 },
-                m: 5, l: -5, a: 5, b: -10, 
+                m: 5, l: 0, a: 5, b: -10, 
                 r: "Egon goes cold. 'Forget it. You are just one of them after all.' He throws you out. The trust has gone.",
                 d: ["One of them", "Asked if that is allowed, when Egon held out his old bunch of keys to me. He put them away again. And yet we had been lying under the sink together {since}. He sent me out and locked up from the inside, with three different keys."] 
             },
@@ -1568,7 +1568,7 @@ export const reputation = [
             { 
                 t: "Tip the rubbish into the corridor", 
                 rep: { "Egon": -10, "Dr. Wichtig": -5 },
-                m: 5, l: 5, a: -15, b: 5, 
+                m: 5, l: -5, a: 10, b: 10, 
                 r: "Escalation. Now the rubbish is in the corridor. 'Oops, fell over.' Egon goes red with rage. There will be trouble with the building management.",
                 d: ["Oops, fell over", "Egon will not empty my bin any more, it is two centimetres too far to the left, so I tipped it out in the corridor. Egon went red. The banana skin was lying where three offices could see it, and all three closed their doors."] 
             },
@@ -1580,7 +1580,7 @@ export const reputation = [
             },
             { 
                 t: "Take the rubbish out yourself", 
-                m: 15, l: -10, a: 10, b: 0, 
+                m: 15, l: -10, a: 10, b: 10, 
                 r: "You carry your rubbish past the boss to the skip, demonstratively. Egon waves you off cheerfully.",
                 d: ["To the skip", "My rubbish is not being collected any more, because I had walked across Egon's corridor {since}, so I took it down myself. Past the boss, slowly. He held the door open for me. I think he took it for a delivery."] 
             }
@@ -1812,14 +1812,14 @@ export const reputation = [
             { 
                 t: "Accept with thanks", 
                 rep: { "Egon": 10 },
-                m: 2, l: 10, a: -10, b: 0, 
+                m: 2, l: 5, a: -10, b: 0, 
                 r: "You hide the roll in your drawer sharpish. 'You are a true hero of the working class, Egon,' you whisper. He grins, proud.",
                 d: ["Three-ply", "Egon slipped me a roll of toilet paper, three-ply, from the board. It is in the drawer, behind the cables. I called him a hero. I opened the drawer once, only to run a finger over it."] 
             },
             { 
                 t: "'That is theft!'", 
                 rep: { "Egon": -15 },
-                m: 2, l: 0, a: 5, b: -5, 
+                m: 2, l: 0, a: 5, b: 5, 
                 r: "Egon snorts. 'Scratch your backside raw then, Mr Squeaky Clean.' He takes the roll away with him, annoyed.",
                 d: ["Mr Squeaky Clean", "A roll of the soft paper from the board's toilet, Egon wanted me to have it. Theft, I said. He took it away again. An hour later I was in the toilet. I thought about him in there for a very long time."] 
             },
@@ -2278,7 +2278,7 @@ export const reputation = [
                 t: "'I will do anything! Even the washing-up!'", 
                 next: "path_ceo_slave",
                 rep: { "Dr. Wichtig": 15 },
-                m: 5, l: -10, a: 20, b: -5,
+                m: 5, l: -10, a: 20, b: -20,
                 r: "You crawl. 'I will change!' The boss pauses. A cruel smile appears. 'Anything? I see. Well now, that is an offer.'",
                 d: ["Even the washing-up", "The dismissal was already on my desk, signed, only the date was missing, and I promised to do anything. Even the washing-up. At that the boss smiled. There were 19 cups in the kitchenette, so I made a start."] 
             },
@@ -2286,7 +2286,7 @@ export const reputation = [
                 t: "'I know your browser history.'", 
                 next: "path_ceo_blackmail",
                 rep: { "Dr. Wichtig": -5 },
-                m: 5, l: 5, a: -10, b: 0,
+                m: 5, l: 5, a: -5, b: 5,
                 r: "He freezes. The pen hovers over the paper. 'That... is a bluff.' You say nothing and smile meaningfully. He puts the pen away, slowly. 'We need to talk.'",
                 d: ["The pen in mid-air", "I know his browser history, I told Dr Wichtig, he wanted to throw me out on the spot. I do not know it. The pen stopped in mid-air. We need to talk, he says. There is a blot on the paper, exactly where the date belongs."] 
             },
@@ -2294,7 +2294,7 @@ export const reputation = [
                 t: "'Without me this place burns down.'", 
                 next: "path_ceo_sabotage",
                 rep: { "Dr. Wichtig": -10 },
-                m: 5, l: 0, a: -20, b: 10,
+                m: 5, l: 0, a: -10, b: 15,
                 r: "You laugh in his face. 'Who is going to fix the Wi-Fi? Kevin? Good luck.' The boss goes red. 'Are you threatening me?! We shall see about that!'",
                 d: ["Good luck", "Laughed in the boss's face, he wanted to dismiss me on the spot. Who would do the Wi-Fi then, I asked, Kevin perhaps? He went red. Kevin was standing in the door, he had heard it all, and said: 'He has a point.'"] 
             }
@@ -2379,14 +2379,14 @@ export const reputation = [
             { 
                 t: "'I want a new chair.'", 
                 rep: { "Dr. Wichtig": -5 },
-                m: 10, l: 5, a: -15, b: 5,
+                m: 10, l: 0, a: -5, b: 10,
                 r: "'You are greedy, Miller.' He writes it down. 'The chair is ordered. Heaven help you if you talk!'",
                 d: ["What colour", "The boss wanted to give me fifty euros to keep quiet, and I asked for a new chair. I am greedy. He wrote it down all the same. Then he asked what colour, and I was so surprised that I said 'any'."] 
             },
             { 
                 t: "Raise the bluff: 'That is not enough.'", 
                 rep: { "Dr. Wichtig": -15 },
-                m: 5, l: 0, a: -20, b: 20,
+                m: 5, l: 0, a: -5, b: 30,
                 r: "He slams his fist on the desk. 'Enough! I will not be blackmailed! I am having IT audited!' Oops. Overplayed.",
                 d: ["Not enough", "Told the boss that fifty euros is too little, and yet I know nothing at all about his browser history, I had only claimed that {since}. Fist on the desk. He is having IT audited now. He put the envelope back in his pocket."] 
             }
@@ -2402,14 +2402,14 @@ export const reputation = [
             { 
                 t: "'That makes no technical sense.'", 
                 rep: { "Dr. Wichtig": -5 },
-                m: 5, l: 0, a: -10, b: 5, 
+                m: 5, l: 0, a: 5, b: 5, 
                 r: "His smile disappears. 'You simply do not think visionarily enough, Miller. Always the naysayers.' He turns away.",
                 d: ["Hyper-agile", "The boss wanted to know if our servers are hyper-agile, he has that out of a magazine, and I said it makes no sense. I do not think visionarily. The magazine was in the waste paper later, it was the free one from a chemist's."] 
             },
             { 
                 t: "'Only if we use the blockchain.'", 
                 rep: { "Dr. Wichtig": 5 },
-                m: 10, l: 5, a: -10, b: 0, 
+                m: 10, l: 5, a: -5, b: 0, 
                 r: "His eyes widen. 'Blockchain! Brilliant! Take that down for the next all-hands meeting!' He is thrilled. You may have just bought yourself extra work.",
                 d: ["For the all-hands", "Advised the boss to do hyper-agile only with blockchain, it was a joke. 'Brilliant!' Now it is an item for the all-hands meeting, with my name after it. I then looked the word up, and the page wanted to sell me something."] 
             },
@@ -2556,7 +2556,7 @@ export const reputation = [
             { 
                 t: "'We need that money!'", 
                 rep: { "Frau Elster": -5 },
-                m: 10, l: -5, a: 10, b: -5, 
+                m: 10, l: 0, a: 10, b: 0, 
                 r: "She shrugs. 'Numbers do not lie. And your numbers are weak.' She cuts it by 20%. Well.",
                 d: ["Minus twenty per cent", "We need that money, I said in the budget meeting, Ms Elster had her red pen over IT. Minus twenty per cent. I did not ask after Rüdiger. As I got up a cat hair fell off my sleeve, right onto our line."] 
             },
@@ -2564,14 +2564,14 @@ export const reputation = [
                 t: "Ask after Rüdiger", 
                 loot: "cat_pic", 
                 rep: { "Frau Elster": 20, "Dr. Wichtig": 5 },
-                m: 5, l: 10, a: -10, b: 0, 
+                m: 5, l: 5, a: -10, b: 0, 
                 r: "You ask, loudly: 'Did Rüdiger cope with the diet?' She sighs theatrically. 'Oh, he suffers so!' She cuts the marketing budget instead. 'IT is essential.' She slides a photo of Rüdiger across to you, discreetly.",
                 d: ["He suffers so", "Asked out loud in the budget meeting if Rüdiger is coping with the diet. He suffers. Ms Elster then cut Marketing instead of us. A photo came across to me under the table, he is sitting in front of an empty bowl and looking at you."] 
             },
             { 
                 t: "'I know about your personal phone calls!'", 
                 rep: { "Frau Elster": -30, "Dr. Wichtig": -10 },
-                m: 10, l: 0, a: -15, b: 20, 
+                m: 10, l: 0, a: 30, b: 20, 
                 r: "Her look turns lethal. 'Insinuations? I am opening compliance proceedings immediately.' She cuts your budget entirely. The boss nods at her. That backfired.",
                 d: ["Insinuations", "Threatened Ms Elster with her personal phone calls in the budget meeting, it was supposed to help. She crossed out the whole IT line, with a ruler. The boss nodded. The new server was in that line too, you could still read it under the red."] 
             }
@@ -3110,21 +3110,21 @@ export const reputation = [
             { 
                 t: "'I WORK PAST 16:30 AS WELL!'", 
                 rep: { "Frau Elster": -10, "Dr. Wichtig": 5 },
-                m: 5, l: -5, a: -15, b: 10, 
+                m: 5, l: -5, a: 20, b: 5, 
                 r: "You get loud. She does not so much as blink. 'Unpaid overtime is a compliance risk. I am reporting that to HR.'",
                 d: ["7 minutes 43", "Bellowed that I work past half past four as well, Ms Elster was timing how long I take over a coffee. She is reporting that too now. The stopwatch went on running, she timed the bellowing along with the rest."] 
             },
             { 
                 t: "Down the coffee and get straight to work", 
                 rep: { "Frau Elster": 10 },
-                m: 2, l: -10, a: 15, b: 0, 
+                m: 2, l: -10, a: 15, b: -5, 
                 r: "You swallow the hot coffee in one. It burns your tongue. She is satisfied. 'Exemplary.'",
                 d: ["In one go", "I take seven minutes and 43 seconds over a coffee, Ms Elster has timed it, so I drank it in one go. It was hot. 'Exemplary.' I wanted to answer, but my tongue would not do an S."] 
             },
             { 
                 t: "'The machine had to heat up.'", 
                 rep: { "Frau Elster": 2 },
-                m: 5, l: 5, a: -5, b: 0, 
+                m: 5, l: 0, a: 10, b: 0, 
                 r: "She writes it down. 'Technical failure. Acceptable, if borderline.'",
                 d: ["The machine had to heat up", "Ms Elster was standing at my desk with the stopwatch, five minutes are allowed, I had taken nearly eight. The machine had to heat up, I said. Borderline. Later she was standing at the coffee machine, clicking the watch again."] 
             }
@@ -3175,14 +3175,14 @@ export const reputation = [
             { 
                 t: "Ask for a cut: 'I want 10%.'", 
                 rep: { "Markus": -10 },
-                m: 10, l: 0, a: 15, b: 5, 
+                m: 10, l: 0, a: 20, b: 10, 
                 r: "Markus laughs, cold. 'Do not push it, keyboard jockey. Be glad they let you work here.' He takes the bottle away with him. Greed is punished.",
                 d: ["Ten per cent", "Ten million, the client has signed, because of the web page I had built for Markus {since}. I wanted ten per cent. At that he took the bottle away again. He was wearing sunglasses indoors and walked into the door frame with them."] 
             },
             { 
                 t: "'I am only doing my job.'", 
                 rep: { "Markus": 5 },
-                m: 5, l: -5, a: 0, b: -5, 
+                m: 5, l: 0, a: 0, b: 0, 
                 r: "Markus shrugs. 'Your loss. More for me.' He walks off shaking his head. You have your integrity. You do not have whisky.",
                 d: ["More for him", "Markus has sold a loading bar of mine for ten million and wanted to give me a heavy bottle. I am only doing my job, I said. More for him. There is still a round mark from it on my desk."] 
             },
@@ -3190,7 +3190,7 @@ export const reputation = [
                 t: "Take the bottle", 
                 loot: "scotch_bottle", 
                 rep: { "Markus": 20 },
-                m: 5, l: 10, a: -30, b: 0, 
+                m: 5, l: 5, a: -30, b: 0, 
                 r: "It is a 30-year-old single malt. 'For the nerves,' Markus winks. 'We understand each other.' The 'inner circle' has a new member.",
                 d: ["For the nerves", "Got a bottle of whisky from Markus, thirty years old, the client took the loading bar for an AI. I am in the 'inner circle' now. As far as I can see that is Markus and me and the bottle, and it is behind the toner."] 
             }
@@ -3275,7 +3275,7 @@ export const reputation = [
             { 
                 t: "'Use the phone app.'", 
                 next: "path_markus_app",
-                m: 5, l: 5, a: -10, b: 0, 
+                m: 5, l: 5, a: -5, b: 0, 
                 r: "You show him the remote app. 'Modern and sustainable.' Markus stares at his phone. 'Wow. Tech voodoo. That will impress the old boys. Good call!'",
                 d: ["Tech voodoo", "Markus' laser pointer would not work, so I showed him that he can move his slides on with his phone. He practised straight away, on the screen in the corridor. The canteen menu ran back and forth on it until somebody shouted 'Stop!', at lasagne."] 
             },
@@ -3283,7 +3283,7 @@ export const reputation = [
                 t: "'That will be a €5 express fee.'", 
                 next: "path_markus_cash",
                 rep: { "Markus": 5 },
-                m: 2, l: 10, a: -10, b: 0,
+                m: 2, l: 5, a: -10, b: 0,
                 r: "Markus stops and grins. 'Ah! A capitalist! I like it.' He slaps a fiver on your desk. 'Batteries. Now.'",
                 d: ["Express fee", "Got five euros from Markus, for two batteries, he had to be with the board in five minutes. I am a capitalist, he likes that. The batteries were from the remote control in the meeting room, it only ever shows the one channel now."] 
             }
@@ -3822,21 +3822,21 @@ export const reputation = [
             { 
                 t: "'I was an idiot.'", 
                 rep: { "Gabi": 5 },
-                m: 5, l: 0, a: 10, b: 0, 
+                m: 5, l: 0, a: 5, b: 0, 
                 r: "Gabi sighs. 'Fine. Just this once.' She opens the barrier. 'But next week I want to see chocolate.'",
                 d: ["Just this once", "I only wanted to get a Döner, but Gabi would not let me out, because I had fobbed her off with a ticket {since}. I was an idiot, I said. The barrier went up. I brought her back a chilli, as a down payment."] 
             },
             { 
                 t: "Take the back entrance", 
                 rep: { "Gabi": -5 },
-                m: 10, l: 5, a: 0, b: 0, 
+                m: 10, l: -5, a: 10, b: 5, 
                 r: "You sneak through the basement. It is dark and it smells of Egon. You get out. Beaten, but out.",
                 d: ["Out the back", "Sneaked through the basement to get a Döner, Gabi is at the front and wants a ticket for leaving the building. It is dark down there. I came out by the skips, with cobwebs in my hair. On the way back I had to go past her after all."] 
             },
             { 
                 t: "Capitulate and raise a ticket", 
                 rep: { "Gabi": 5 },
-                m: 15, l: -10, a: 15, b: 0, 
+                m: 15, l: -10, a: 20, b: 0, 
                 r: "You type the ticket on your phone. Gabi reviews it, slowly. 'Typo on line 3. Rejected.' No Döner for you.",
                 d: ["Typo on line 3", "Gabi will not let me out of the building without a ticket any more, so I wrote one, on my phone, in front of her. Rejected. I had typed 'Dönre'. There was a courier standing behind me who had one with him, with everything, you could smell it."] 
             }
@@ -4067,20 +4067,20 @@ export const reputation = [
             { 
                 t: "Fill it all in obediently", 
                 rep: { "Gabi": 5 },
-                m: 20, l: -10, a: 10, b: 0, 
+                m: 20, l: -10, a: 15, b: 0, 
                 r: "You enter your shoe size. Gabi examines it critically. '43? Looks more like 44 to me. Very well.' She throws you the parcel.",
                 d: ["Size 43", "For my parcel Gabi wanted my mother's maiden name as well, and my shoe size. I filled it all in. Looks more like 44, she says. I measured afterwards, in the toilet, with a ruler. It is 44."] 
             },
             { 
                 t: "'This is harassment!'", 
                 rep: { "Gabi": -5 },
-                m: 5, l: 5, a: -5, b: 0, 
+                m: 5, l: 0, a: 10, b: 0, 
                 r: "'This is quality assurance.' She shreds the form. 'Fresh attempt. Here is a clean sheet.'",
                 d: ["A clean sheet", "This is harassment, I said, Gabi wants to know my shoe size for a parcel. It is called quality assurance. Then she shredded the form, very slowly. I could read myself once more, in strips, and was given a new one."] 
             },
             { 
                 t: "Enter made-up data", 
-                m: 5, l: 0, a: 0, b: 0, 
+                m: 5, l: 5, a: -5, b: 0, 
                 r: "Mother: 'Godzilla'. Shoe size: 'clown'. Gabi does not notice and stamps it. A small win against the system.",
                 d: ["Godzilla", "My mother is called 'Godzilla', and my shoe size is 'clown', that is what it says on the form, and Gabi has stamped it. I have my parcel. Right at the bottom it said, in small print: 'To be kept for ten years'."] 
             }
@@ -4251,7 +4251,7 @@ export const reputation = [
             { 
                 t: "'Let him in, I need friends.'", 
                 rep: { "Gabi": -2 },
-                m: 15, l: 10, a: -5, b: 0, 
+                m: 15, l: 0, a: 15, b: 0, 
                 r: "'Suit yourself, masochist.' The rep comes in and steals 15 minutes of your life with glossy brochures.",
                 d: ["Company", "Let the rep for printer leasing in, Gabi would have got rid of him, but I was bored. A quarter of an hour of glossy paper. After that I knew four tariffs and that his youngest is teething."] 
             },

@@ -64,6 +64,7 @@ import { DB, ensure, loadCore, currentLanguage } from '../src/data.js';
 import { OPEN_MAX, freshFavours, inTheHouse, overnight, pressed } from '../src/engine/favours.js';
 import { favourBot } from './favour-bot.mjs';
 import { flee, fledScene, fledSeen, freshLies } from './excuse-bot.mjs';
+import { notTwoChats } from '../src/engine/chat.js';
 import { portalBot } from './portal-bot.mjs';
 import { freshPortal, meeting, portalOvernight } from '../src/engine/portal.js';
 
@@ -393,6 +394,7 @@ function playWeekDay(s, cfg, strat, dayIndex) {
     s.mult = cfg.base + RAMP * (dayIndex - 1);
     s.time = 8 * 60;
     s.lunchDone = false;
+    s.chatLast = false;
     s.flagAt = new Map();                 // today's flags alone, as in the engine
     s.meetingDone = dayIndex !== 5 || MEET <= 0;
     s.lastMail = -999;
@@ -444,7 +446,8 @@ function playWeekDay(s, cfg, strat, dayIndex) {
                 (e.reqStoryAge == null || s.dayIndex - (s.flags.get(e.reqStory) ?? 99) >= e.reqStoryAge) &&
                 (e.reqWeekDayMin == null || s.dayIndex >= e.reqWeekDayMin);
             const open = DB[action].filter(e => !s.used.has(e.id) && gateOpen(e) && !e.webOnly);
-            const pool = action === 'calls' ? open : inTheHouse(s.f, s.time, open);
+            const here = action === 'calls' ? open : inTheHouse(s.f, s.time, open);
+            const pool = action === 'sidequests' ? notTwoChats(here, s.chatLast) : here;
             if (cont[action] <= 0 || !pool.length) {
                 // Contingent used up or pool dry: the week_idle fallback (time passes)
                 s.starveClicks++;
@@ -463,6 +466,7 @@ function playWeekDay(s, cfg, strat, dayIndex) {
             ev = dueFollowUp(pool, s) ?? fledScene(pool, s)
                ?? ((fu.length && Math.random() < FOLLOWUP_BY_DAY[s.dayIndex - 1]) ? rnd(fu)
                : (base.length ? rnd(base) : rnd(fu)));
+            if (action === 'sidequests') s.chatLast = ev.kind === 'phone';
         }
 
         s.used.add(ev.id);

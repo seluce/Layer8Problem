@@ -36,6 +36,7 @@ import { DB, ensure, loadCore, currentLanguage } from '../src/data.js';
 import { freshFavours, inTheHouse, overnight, pressed } from '../src/engine/favours.js';
 import { favourBot } from './favour-bot.mjs';
 import { flee, fledScene, fledSeen, freshLies } from './excuse-bot.mjs';
+import { notTwoChats } from '../src/engine/chat.js';
 import { portalBot } from './portal-bot.mjs';
 import { freshPortal, meeting } from '../src/engine/portal.js';
 import { nextMood, housePool, pressure, TENSE_ON, TENSE_OFF, PULL_FROM } from '../src/engine/music_cues.js';
@@ -127,6 +128,11 @@ const favours = favourBot({
 // the company portal (rules: src/engine/portal.js)
 const portal = portalBot({ answer: favours.answer, off: process.argv.includes('--noportal'), noBoard: process.argv.includes('--noboard'), tally: favours.tally });
 const NO_CARRY = process.argv.includes('--nocarry');
+// --tension: how a day FEELS, beside whether it is won. `hits` are answers the
+// screen shakes at (engine_ui.reportImpact, 30 and more on aggro or radar),
+// `felt` those of 15 and more, `peak` the highest either bar stood, `high` the
+// share of the scenes that began with a bar at 60 or more.
+const TENSION = process.argv.includes('--tension');
 
 /**
  * The engine clamps every stat to 0..100 where it is written
@@ -207,11 +213,14 @@ function apply(s, o, poolType) {
         a: a > 0 ? Math.ceil(a * statMult(s)) : a, b: b > 0 ? Math.ceil(b * statMult(s) * lazyMult(s)) : b
     }));
     s.time += m;
+    if (aEff >= 30 || bEff >= 30) s.feel.hits++;
+    if (aEff >= 15 || bEff >= 15) s.feel.felt++;
 
     s.fl += l;
     s.al += aEff;
     s.cr += bEff;
     clampStats(s);
+    s.feel.peak = Math.max(s.feel.peak, s.al, s.cr);
     favours.answer(s, o.rep, s.tier);
     s.radarPaid += Math.max(0, bEff);
     s.radarBase += Math.max(0, b);
@@ -270,7 +279,7 @@ function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
         excusesLeft: EXCUSES ? EXCUSES[DIFFS.indexOf(diffCfg)] : (diffCfg.mult < 1.0 ? 3 : (diffCfg.mult > 1.0 ? 1 : 2)),
         flags: new Set(), flagAt: new Map(), used: new Set(), usedMails: new Set(), ...freshLies(), portal: freshPortal(), board: portal.freshBoard(),
         inv: new Set(), lastMail: -999,
-        radarPaid: 0, radarBase: 0,
+        radarPaid: 0, radarBase: 0, feel: { hits: 0, felt: 0, peak: 0, high: 0, scenes: 0 },
         mails: 0, callsDone: 0, events: 0, currentPool: '',
         mood: 'calm', music: { scenes: 0, tense: 0, flips: 0, bands: [0, 0, 0], drivers: [0, 0, 0], pools: {} },
     };
@@ -347,13 +356,15 @@ function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
         }
 
         if (!ev) {
-            const pool = action === 'calls' ? poolFor(action) : inTheHouse(s.f, s.time, poolFor(action));
+            const open = action === 'calls' ? poolFor(action) : inTheHouse(s.f, s.time, poolFor(action));
+            const pool = action === 'sidequests' ? notTwoChats(open, s.chatLast) : open;
             if (!pool.length) { s.time += 5; if (checkEnd(s)) break; continue; }
             const fu = pool.filter(e => e.reqStory);
             const base = pool.filter(e => !e.reqStory);
             ev = dueFollowUp(pool, s) ?? fledScene(pool, s)
                ?? ((fu.length && Math.random() < 0.30) ? rnd(fu)
                : (base.length ? rnd(base) : rnd(fu)));
+            if (action === 'sidequests') s.chatLast = ev.kind === 'phone';
         }
 
         s.used.add(ev.id);
@@ -361,6 +372,8 @@ function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
         s.events++;
         s.currentPool = poolType;
         hearScene(poolType);
+        s.feel.scenes++;
+        if (s.al >= 60 || s.cr >= 60) s.feel.high++;
         if (poolType === 'calls') s.callsDone++;
 
         // Excuse: a thinking player escapes an event whose best answer is
@@ -458,6 +471,7 @@ for (const diff of DIFFS) {
         const mus = { scenes: 0, tense: 0, flips: 0, bands: [0, 0, 0], drivers: [0, 0, 0], pools: {} };
         let valveA = 0, valveC = 0, mails = 0, calls = 0, events = 0,
             endFl = 0, endAl = 0, endCr = 0, lossTime = [], lazyShare = 0;
+        const feel = { hits: 0, felt: 0, high: 0, scenes: 0, peak: 0, close: 0, dull: 0 };
         for (let i = 0; i < DAYS; i++) {
             let rep = {}, ledger = freshFavours();
             for (let k = 0; k < CAREER; k++) { const d = playDay(diff, strat, rep, ledger); rep = d.rep; ledger = NO_CARRY ? freshFavours() : d.f; }
@@ -465,6 +479,9 @@ for (const diff of DIFFS) {
             const s = playDay(diff, strat, rep, ledger);
             for (const [k, n] of Object.entries(favours.tally)) sum[k] = (sum[k] ?? 0) + n;
             R[s.end]++;
+            for (const k of ['hits', 'felt', 'high', 'scenes', 'peak']) feel[k] += s.feel[k];
+            if (s.end === 'WIN' && s.feel.peak >= 80) feel.close++;
+            if (s.feel.peak < 50) feel.dull++;
             if (s.rageUsed) valveA++;
             if (s.chefUsed) valveC++;
             mails += s.mails; calls += s.callsDone; events += s.events;
@@ -498,6 +515,7 @@ for (const diff of DIFFS) {
             `end values on a win L/A/B ${(endFl / wins).toFixed(0)}/${(endAl / wins).toFixed(0)}/${(endCr / wins).toFixed(0)} | ` +
             `radar surcharge x${(lazyShare / DAYS).toFixed(2)} | median loss ${fmt(medLoss)}`
         );
+        if (TENSION) console.log(`  ${''.padEnd(8)} tension: ${(feel.hits / DAYS).toFixed(2)} answers of 30+ a day, ${(feel.felt / DAYS).toFixed(1)} of 15+ | highest bar ${(feel.peak / DAYS).toFixed(0)} | scenes with a bar at 60+ ${(100 * feel.high / feel.scenes).toFixed(0)}% | won after 80+ ${(100 * feel.close / DAYS).toFixed(0)}%, never past 50 ${(100 * feel.dull / DAYS).toFixed(0)}%`);
         const per = (k) => ((sum[k] ?? 0) / DAYS).toFixed(2);
         console.log(`  ${''.padEnd(8)} favours earned ${per('owes')} used ${per('used')} | accounts opened ${per('sore')} averted ${per('averted')} suffered ${per('billed')} | portal votes ${per('vote')} rooms ${per('room')} tickets ${per('ticket')}`);
     }

@@ -13,10 +13,14 @@
  * simulators play with the same functions (tools/portal-bot.mjs), and
  * intranet_pages.js puts a page together while it is drawn.
  *
- * Nothing in here draws a die: what a day shows follows from the run and the
- * day (seedOf), so a page loaded again has the same surveys and the same post.
+ * Nothing in here draws a die: what a day shows follows from the career's turn
+ * and the day (turn.js), so a page loaded again has the same survey and the
+ * same posts, and the next run has others.
  */
 import { CLOSING, PEOPLE, RIVAL } from './favours.js';
+import { dayOf, inOrder, pickOf, storyOf } from './turn.js';
+
+export { pickOf };
 
 /** An answer's minutes until the house has written about it. */
 export const WRITTEN_AFTER = 35;
@@ -187,51 +191,48 @@ export const portalNews = (state) => newsOf(state.answers, nowOf(state)).some(n 
 
 /* ---------- what a day shows ---------- */
 
-/** A number out of a text, the same one every time (FNV-1a). */
-function hashOf(text) {
-    let h = 2166136261;
-    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
-    // the low bits of FNV repeat themselves, and a modulo reads just those
-    h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13;
-    return h >>> 0;
-}
-/** 0 to n - 1 in the run's own order. */
-export function shuffled(n, seed) {
-    return [...Array(n).keys()].map(i => [hashOf(`${seed}/${i}`), i]).sort((a, b) => a[0] - b[0]).map(e => e[1]);
-}
-export const pickOf = (n, seed) => (n ? hashOf(String(seed)) % n : 0);
-
-/** The three stories in five parts, and the minute each part is posted at. */
+/** The stories in five parts, and the minute each part is posted at. */
 export const SAGAS = {
-    umbrella: { mon: 490, tue: 560, wed: 520, thu: 675, fri: 500 },
-    kitchen:  { mon: 545, tue: 630, wed: 710, thu: 580, fri: 610 },
-    smiles:   { mon: 505, tue: 650, wed: 570, thu: 495, fri: 905 }
+    umbrella: [490, 560, 520, 675, 500],
+    kitchen:  [545, 630, 710, 580, 610],
+    smiles:   [505, 650, 570, 495, 905],
+    parcel:   [515, 585, 640, 505, 720],
+    beep:     [535, 495, 690, 615, 560],
+    clock:    [500, 665, 555, 635, 880]
 };
+/** So many of them are told side by side, for five days. */
+export const SAGAS_AT_ONCE = 3;
+/** A part's name in the pool: they were written for a week. */
+export const PARTS = ['mon', 'tue', 'wed', 'thu', 'fri'];
 /** The other posts of a day: two from before work, the rest over the hours. */
-const POST_TIMES = [434, 471, 598, 742, 838];
+const POST_TIMES = [434, 466, 598, 742, 838];
 /** A flag's minutes until somebody has posted about it. */
 const POSTED_AFTER = 30;
+/** The hours of a day that have a headline of their own, eight to four. */
+const HEADLINES = 9;
 
 /**
- * The day's posts so far, the newest first: { saga, at } or { i, at }, i the
- * place in the pool's feed. `feed` is that pool; `flagAt` holds the minute of
- * every flag raised today.
+ * The day's posts so far, the newest first: { saga, part, at } or { i, at }, i
+ * the place in the pool's feed. `feed` is that pool; `flagAt` holds the minute
+ * of every flag raised today. What comes when follows from the career's turn
+ * (turn.js): neither a week nor the run after it tells a post twice.
  */
-export function feedOf(feed, { run, now, dayKey, flagAt }) {
-    const out = Object.entries(SAGAS).map(([saga, at]) => ({ saga, at: at[dayKey] }));
+export function feedOf(feed, { turn, now, flagAt }) {
+    const { nth, part } = storyOf(turn, now.day), names = Object.keys(SAGAS), day = dayOf(turn, now.day);
+    const out = inOrder(turn, 'saga', names.length, nth * SAGAS_AT_ONCE, SAGAS_AT_ONCE)
+        .map(i => ({ saga: names[i], part: PARTS[part], at: SAGAS[names[i]][part] }));
     feed.forEach((p, i) => { if (p.reqStory && flagAt?.[p.reqStory] != null) out.push({ i, at: flagAt[p.reqStory] + POSTED_AFTER }); });
     const general = feed.map((p, i) => (p.reqStory ? -1 : i)).filter(i => i >= 0);
-    // The run has one order and each day its stretch of it, so a week does
-    // not tell the same thing twice.
-    const order = shuffled(general.length, `${run}/feed`), from = Math.max(0, now.day - 1) * POST_TIMES.length;
-    POST_TIMES.forEach((at, n) => out.push({ i: general[order[(from + n) % order.length]], at: at + pickOf(14, `${run}/${now.day}/${n}`) }));
+    const today = inOrder(turn, 'feed', general.length, day * POST_TIMES.length, POST_TIMES.length);
+    POST_TIMES.forEach((at, n) => out.push({ i: general[today[n]], at: at + pickOf(14, `${turn.seed}/${day}/${n}`) }));
     return out.filter(p => p.at <= now.time).sort((a, b) => b.at - a.at);
 }
 
 /** Which survey is asked today, as a place in the pool's list. */
-export const surveyOf = (count, run, day) => shuffled(count, `${run}/survey`)[Math.max(0, day - 1) % count];
-/** The line over the page: another one every hour. */
-export const breakingOf = (count, run, now) => shuffled(count, `${run}/${now.day}/news`)[Math.floor(now.time / 60) % count];
+export const surveyOf = (count, turn, day) => inOrder(turn, 'survey', count, dayOf(turn, day))[0];
+/** The line over the page: another one every hour, and the next day goes on behind the last. */
+export const breakingOf = (count, turn, now) =>
+    inOrder(turn, 'news', count, dayOf(turn, now.day) * HEADLINES + Math.max(0, Math.floor(now.time / 60) - 8))[0];
 
 /* ---------- what he can do there ---------- */
 

@@ -28,7 +28,7 @@ import { existsSync, readFileSync, readdirSync } from 'fs';
 import { DB, ensure, loadCore, POOL_NAMES } from '../src/data.js';
 import { PEOPLE } from '../src/engine/favours.js';
 import { EXCUSES, KINDS, BELIEFS } from '../src/engine/excuses.js';
-import { NEWS, SAGAS, VOTE_GIVES, PAGE_PICS } from '../src/engine/portal.js';
+import { NEWS, PARTS, SAGAS, VOTE_GIVES, PAGE_PICS } from '../src/engine/portal.js';
 import * as BOARD from '../src/engine/board.js';
 import { LINE_KINDS, isTheirs, kindOf, lineWords, nodeWords, sentForm } from '../src/engine/chat.js';
 import { LOGS, NO_NAPKIN, sentencesOf } from '../src/engine/diary_sheets.js';
@@ -2014,9 +2014,9 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
     // the point of the page: whichever way he decided, somebody says how it was
     for (const way of ways) if (!a.told?.[way] && !a.say?.length) err(`[portal] news.${id}: nobody says a word about "${way}"`);
   }
-  for (const saga of new Set([...Object.keys(SAGAS), ...Object.keys(P.saga)])) for (const day of ['mon', 'tue', 'wed', 'thu', 'fri']) {
+  for (const saga of new Set([...Object.keys(SAGAS), ...Object.keys(P.saga)])) for (const [n, day] of PARTS.entries()) {
     const part = P.saga[saga]?.[day];
-    if (!part || SAGAS[saga]?.[day] == null) { err(`[portal] saga.${saga}.${day}: ${part ? 'has no minute in engine/portal.js' : 'is missing'}`); continue; }
+    if (!part || SAGAS[saga]?.[n] == null) { err(`[portal] saga.${saga}.${day}: ${part ? 'has no minute in engine/portal.js' : 'is missing'}`); continue; }
     if (!staff.has(part.who)) err(`[portal] saga.${saga}.${day}: nobody in the house is called "${part.who}"`);
     words(part.text, `saga.${saga}.${day}.text`); says(part.say, `saga.${saga}.${day}.say`);
   }
@@ -2093,13 +2093,14 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
 // that until 8.5, and nothing but playing them twice showed it. An answer that
 // asks for an item is left out on both sides, because it is not everybody's.
 // A find or standing with a colleague does not count as a way out: a scene
-// needs a price on its bars. Mails, emergencies and the gala keep other rules
-// (a mail has its clock, an emergency its solution) and are not looked at.
+// needs a price on its bars. Mails and the gala are weighed the same way (30
+// letters and 11 evenings were quizzes too); an emergency has its solution and
+// is not looked at. At the gala no minute passes: laziness against aggro.
 {
   // 'pool id' of a scene read by hand whose text allows no other numbers
   const READ = new Set([]);
   let looked = 0;
-  for (const pool of ['coffee', 'server', 'calls', 'sidequests', 'lunch', 'reputation']) for (const ev of DB[pool] ?? []) {
+  for (const pool of ['coffee', 'server', 'calls', 'sidequests', 'lunch', 'reputation', 'emails', 'party']) for (const ev of DB[pool] ?? []) {
     const open = (ev.opts ? ev.opts.map((o, i) => [`opts[${i}]`, o]) : Object.entries(ev.results ?? {})).filter(([, o]) => !o.req && !o.rem);
     if (open.length < 2) continue;
     looked++;

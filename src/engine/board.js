@@ -8,14 +8,16 @@
  * holds the ids there and here together.
  *
  * As on the portal nothing draws a die: which notes hang on a day follows from
- * the run, the day and `state.answers`. A page loaded again shows the same
- * wall, and a later look finds it as it was, with what has come since.
+ * the career's turn (turn.js), the day and `state.answers`. A page loaded again
+ * shows the same wall, a later look finds it as it was, with what has come
+ * since, and the next run has other notes.
  *
  * engine_board.js books, components/BoardView.svelte draws, and both
  * simulators play it through tools/portal-bot.mjs.
  */
 import { CLOSING } from './favours.js';
-import { nowOf, shuffled } from './portal.js';
+import { nowOf } from './portal.js';
+import { NOTES_UP, dayOf, inOrder, noteOf, storyOf } from './turn.js';
 
 /** An answer's minutes until somebody has pinned a note about it. */
 export const PINNED_AFTER = 55;
@@ -131,21 +133,19 @@ export const SLIPS = ['board_shredder', 'board_chair', 'board_tango', 'board_eng
 export const SLIP_GIVES = { a: -1 };
 const SLIP_ANSWERED = 80;
 
-/** A quarrel in five parts, one of them a run: the note on Monday, an answer more every day. */
+/** A quarrel in five parts, one at a time: the note, then an answer more every day. */
 export const SAGAS = ['saga_ban', 'saga_heating', 'saga_spoons'];
-const WEEK = ['mon', 'tue', 'wed', 'thu', 'fri'];
 
 /** What hangs there without a reason of the day's. A note on none of these lists never hangs. */
 export const GENERAL = `
     gala_rumour yoghurt quantum sleep shredder paperless biohazard parking band plant printer_poem lost_mug
     ergonomics chair press_moor survey microwave carpool language found_key quiet cactus door_button
     guest_wifi collection silence_room back_course english desk fax
+    lift_music silent_lunch stairs_light whiteboard third_chair bicycle speech the_data
 `.trim().split(/\s+/).map(id => `board_${id}`);
 
-/** So many general notes hang at least, and so many when nothing has happened. */
-const GENERAL_LEAST = 4, GENERAL_MOST = 7;
-/** So many of the general ones are new each morning, and so many reactions fit on the wall. */
-const GENERAL_NEW = 3, HUNG_MOST = 6;
+/** So many general notes hang at least (NOTES_UP when nothing has happened), and so many reactions fit on the wall. */
+const GENERAL_LEAST = 4, HUNG_MOST = 6;
 /** From this minute on the colleagues have answered under each other's notes. */
 const ANSWERED_FROM = 10 * 60 + 40;
 
@@ -201,12 +201,15 @@ export function mergeBoard(saved) {
 }
 
 /** The three notes he could write today, one of each kind. */
-export const ownOf = (run, day) => Object.entries(OWN).map(([kind, ids]) =>
-    ({ kind, id: ids[shuffled(ids.length, `${run}/own/${kind}`)[Math.max(0, day - 1) % ids.length]] }));
+export const ownOf = (turn, day) => Object.entries(OWN).map(([kind, ids]) =>
+    ({ kind, id: ids[inOrder(turn, `own/${kind}`, ids.length, dayOf(turn, day))[0]] }));
 export const kindOfOwn = (id) => Object.keys(OWN).find(k => OWN[k].includes(id));
-/** Which list hangs there today, and which quarrel this week. */
-export const listOf = (run, day) => LISTS[shuffled(LISTS.length, `${run}/list`)[Math.max(0, day - 1) % LISTS.length]];
-export const sagaOf = (run) => SAGAS[shuffled(SAGAS.length, `${run}/saga`)[0]];
+/** Which list hangs there today, and which quarrel with how many answers under it. */
+export const listOf = (turn, day) => LISTS[inOrder(turn, 'list', LISTS.length, dayOf(turn, day))[0]];
+export const sagaOf = (turn, day) => {
+    const { nth, part } = storyOf(turn, day);
+    return { id: SAGAS[inOrder(turn, 'quarrel', SAGAS.length, nth)[0]], answers: part };
+};
 
 /** How many of the two answers stand under a note of his. */
 const ownAnswers = (day, minute, now) => OWN_ANSWERED.filter(after => past(dueAt(day, minute, after), now)).length;
@@ -229,8 +232,8 @@ export const EMPTY = 'empty';
  * sheet was, and a list or a slip stays where it is. A wall that rearranged
  * itself under the mouse would not be one.
  */
-export function wallOf(pool, state, dayKey) {
-    const now = nowOf(state), run = state.runId, mine = state.board ?? freshBoard();
+export function wallOf(pool, state) {
+    const now = nowOf(state), turn = state.turn, mine = state.board ?? freshBoard();
     const known = new Set([EMPTY, ...pool.map(n => n.id)]), yesterday = now.day - 1;
     const slip = (id) => {
         const t = mine.slips[id];
@@ -243,17 +246,17 @@ export function wallOf(pool, state, dayKey) {
     // What he wrote or signed hangs for the day after as well, or what was
     // answered overnight would never be read.
     if (own(yesterday)) out.push(own(yesterday));
-    const many = Math.max(GENERAL_LEAST, GENERAL_MOST - out.length);
+    const many = Math.max(GENERAL_LEAST, NOTES_UP - out.length);
     out.splice(Math.min(2, out.length), 0, own(now.day) ?? { id: EMPTY, answers: 0 });
-    out.push(list(now.day) ?? { id: listOf(run, now.day), list: { opt: null, answered: false }, answers: 0 });
+    out.push(list(now.day) ?? { id: listOf(turn, now.day), list: { opt: null, answered: false }, answers: 0 });
     if (list(yesterday)) out.push(list(yesterday));
-    out.push({ id: sagaOf(run), answers: Math.max(0, WEEK.indexOf(dayKey)) });
+    out.push(sagaOf(turn, now.day));
 
-    // One order for the run, and every day a few further along in it: most of
-    // the wall is yesterday's, as walls are.
-    const order = shuffled(GENERAL.length, `${run}/board`), from = Math.max(0, now.day - 1) * GENERAL_NEW;
-    for (let i = 0; i < many; i++) {
-        const id = GENERAL[order[(from + i) % order.length]];
+    // One order for the career. In a week every day is a few further along in
+    // it, and most of the wall is yesterday's, as walls are; the next run
+    // begins behind it.
+    for (const i of inOrder(turn, 'board', GENERAL.length, noteOf(turn, now.day), many)) {
+        const id = GENERAL[i];
         out.push({ id, ...(SLIPS.includes(id) ? slip(id) : { answers: now.time >= ANSWERED_FROM ? 9 : 0 }) });
     }
     for (const [id, [, day]] of Object.entries(mine.slips)) if (day === yesterday) out.push({ id, ...slip(id) });

@@ -82,7 +82,7 @@ export const sidequests = [
                 t: "Das letzte Stück demonstrativ vor dem Chef essen", 
                 next: "path_cake_boss", 
                 rep: { "Dr. Wichtig": -10 },
-                m: 5, l: 10, a: -15, b: 20, 
+                m: 5, l: 10, a: 5, b: 25, 
                 r: "Du schiebst dir das letzte Stück genüsslich in den Mund, genau als der Chef danach greift. Er greift ins Leere. Er starrt auf deine schokolierten Lippen, sein Gesicht läuft dunkelrot an. Er flüstert: 'Das war meins...'",
                 d: ["Das war meins", "Es gab Schokotorte, von wem, weiß keiner, und ich habe das letzte Stück gegessen. Der Chef hatte die Hand schon ausgestreckt. Er hat sie dann so gelassen. 'Das war meins', sagte er, sehr leise."] 
             },
@@ -90,7 +90,7 @@ export const sidequests = [
                 t: "Kuchen schnappen & flüchten", 
                 next: "path_cake_sugar", 
                 rep: { "Chantal": -5 },
-                m: 5, l: 10, a: -10, b: 0, 
+                m: 5, l: 5, a: -5, b: 0, 
                 r: "Zack! Während Chantal Luft holt, greifst du dir ein riesiges Stück mit der bloßen Hand und verschwindest im Serverraum. Die Sahne klebt überall, aber der Zucker-Rush setzt sofort ein.",
                 d: ["Mit der bloßen Hand", "Chantal stand vor der Geburtstagstorte und erklärte ihre Diät. Als sie Luft holte, habe ich zugegriffen, ohne Teller. Im Serverraum klebt jetzt Sahne an der Türklinke, innen und außen."] 
             },
@@ -98,7 +98,7 @@ export const sidequests = [
                 t: "Höflich warten & zuhören", 
                 next: "path_cake_crumb", 
                 rep: { "Chantal": 5 },
-                m: 30, l: -5, a: 10, b: -5, 
+                m: 30, l: -5, a: 20, b: 0, 
                 r: "Schwerer Fehler. Während Chantal über Kalorien referiert, fällt der Vertrieb wie ein Heuschreckenschwarm über das Blech her. Als sie fertig ist, ist das Blech blankgeputzt. Du stehst vor dem Nichts.",
                 d: ["Blankes Blech", "Chantal hat mir vor der Schokotorte von Kalorien erzählt, und ich habe zugehört, bis zum Ende. In der Zeit war der Vertrieb da. Auf dem Blech konnte man sich spiegeln. Ich sah aus wie jemand, der zuhört."] 
             }
@@ -310,13 +310,13 @@ export const sidequests = [
         opts: [
             { 
                 t: "Anschließen & Risikieren", 
-                m: 15, l: 5, a: -15, b: 5, 
+                m: 15, l: 5, a: -5, b: 10, 
                 r: "Die Neugier siegt. Du öffnest den Ordner. Es sind... 500 Seiten Fan-Fiction über Vampire, geschrieben von Dr. Wichtig?! 'Der Graf biss in den Hals der Buchhalterin.' Du hast jetzt mächtiges Erpressungsmaterial.",
                 d: ["Der Graf biss", "Auf dem Stick aus dem Flur sind fünfhundert Seiten über Vampire. Dr. Wichtig hat sie geschrieben. Der Graf beißt eine Buchhalterin. Ich bin auf Seite 80, es gibt jetzt auch einen Hausmeister mit einem Geheimnis."] 
             },
             { 
                 t: "Formatieren & Behalten", 
-                m: 5, l: -5, a: 0, b: 0, 
+                m: 5, l: 0, a: 0, b: 0, 
                 r: "Sicher ist sicher. Du löschst alles unwiederbringlich. Jetzt hast du einen leeren 64GB Stick für deine Urlaubsfotos. Langweilig, aber nützlich.",
                 d: ["Alles gelöscht", "Den Stick formatiert, den ich {since} eingesteckt habe, ohne hineinzusehen, 64 Gigabyte. Jetzt sind meine Urlaubsfotos drauf. Es sind elf. Er zeigt mir an, dass noch Platz für dreizehntausend wäre."] 
             }
@@ -333,14 +333,14 @@ export const sidequests = [
             { 
                 t: "Lachen & Weggehen", 
                 rep: { "Gabi": -10 },
-                m: 2, l: 5, a: -10, b: 0, 
+                m: 2, l: 5, a: -5, b: 0, 
                 r: "'Tja, IT-Sicherheitsschulung geschwänzt, Gabi?' Du lässt sie mit dem Techno-Problem allein. Sie wird dich dafür hassen, aber es sieht extrem lustig aus.",
                 d: ["Tja, Gabi", "Bei Gabi tanzten Skelette über den Bildschirm, mit Techno, wegen des Sticks, den ich ihr {since} gebracht habe. Ich habe gelacht und bin gegangen. Sie hat mir nachgerufen, aber genau da kam der Bass."] 
             },
             { 
                 t: "Helfen und den Stecker ziehen", 
                 rep: { "Gabi": 5 },
-                m: 5, l: -5, a: 5, b: -5, 
+                m: 5, l: -5, a: 10, b: 0, 
                 r: "Du kriechst unter den Tisch und reißt das Stromkabel raus. Die Musik stirbt. Gabi atmet schwer. 'Das bleibt unter uns, okay? Hier, nimm einen Keks.'",
                 d: ["Nimm einen Keks", "Gabis Rechner spielte russischen Techno, sie hatte die 'Rechnung.exe' geöffnet. Ich bin unter den Tisch gekrochen und habe den Stecker gezogen. Das bleibt unter uns. Sie wippte noch, als es schon still war."] 
             }
@@ -385,7 +385,7 @@ export const sidequests = [
         opts: [
             { 
                 t: "Ihn machen lassen - Stilllegung läuft", 
-                m: 20, l: 10, a: -15, b: 5, 
+                m: 20, l: 10, a: -5, b: 10, 
                 r: "Er rollt den Drucker auf einer Sackkarre weg. 'Ersatz kommt in 6-8 Wochen aus Übersee.' Die Blicke der Kollegen pendeln zwischen dir und der leeren Stelle. Du hast das Drucken abgeschafft. Eigentlich ein Sieg für die Umwelt.",
                 d: ["Stilllegung läuft", "Ein Mann im grauen Kittel hat den Drucker mitgenommen, wegen der fremden Tinte, die ich {since} hineingetan habe. Ersatz in sechs bis acht Wochen. Alle sahen mich an. An der Stelle ist der Teppich noch neu, in Rot, das wusste keiner."] 
             },
@@ -428,13 +428,13 @@ export const sidequests = [
             { 
                 t: "Das Abo auf die Firmenkarte abschließen", 
 				rep: { "Dr. Wichtig": -5 },
-                m: 10, l: -5, a: -5, b: 10, 
+                m: 10, l: 0, a: 10, b: 20, 
                 r: "Du buchst das 'Platinum-Enterprise-Paket'. Der Chef sieht die Abbuchung auf seinem Handy und bekommt Schnappatmung. Aber hey, er druckt jetzt (manchmal)!",
                 d: ["Platinum-Enterprise", "Statt des Druckers, den ich {since} geschlagen habe, steht dort ein Bildschirm, der 19,99 pro Seite will. Ich habe das Abo auf die Firmenkarte genommen. Der Chef bekam eine Nachricht auf das Handy und dann keine Luft."] 
             },
             { 
                 t: "Schild 'DEFEKT' drankleben", 
-                m: 2, l: 5, a: 0, b: 5, 
+                m: 2, l: 5, a: -5, b: 5, 
                 r: "Du gibst auf. Die Zukunft ist zu dumm. Du empfiehlst den Kollegen 'Stift und Papier' und gehst Mittagessen.",
                 d: ["DEFEKT", "Auf den neuen 'PrintHub 360 AI' ein Schild geklebt, 'DEFEKT'. Er will ein Abo, bevor er druckt. Das Schild habe ich mit der Hand geschrieben. Er hat es mit der Kamera gelesen und mir ein Angebot gemacht."] 
             }
@@ -478,14 +478,14 @@ export const sidequests = [
         opts: [
             { 
                 t: "Ihn mit dem Laserpointer weglocken", 
-                m: 10, l: 10, a: -5, b: 0, 
+                m: 10, l: 5, a: 0, b: 0, 
                 r: "Du lässt den roten Punkt durch den Flur tanzen. Bello dreht durch, rutscht auf dem Parkett aus und jagt den Punkt bis ins Marketing. Der Drucker gehört wieder dir.",
                 d: ["Der rote Punkt", "Bello lag auf dem Drucker und ließ keinen heran, weil ich ihm {since} die Maus weggenommen habe. Mit dem Laserpointer habe ich ihn bis ins Marketing gelockt. Dort jagte dann nicht nur er. Chantal war auch sehr schnell."] 
             },
             { 
                 t: "Chef rufen: 'Der Hund sabotiert die Arbeit!'", 
 			    rep: { "Dr. Wichtig": 2 },	
-                m: 15, l: 0, a: 15, b: -10, 
+                m: 15, l: 0, a: 20, b: 5, 
                 r: "Der Chef kommt, sieht den Hund und sagt mit Babystimme: 'Na wer ist denn da ein feiner Drucker-Wächter? Ja wer denn?' Er krault Bello 10 Minuten lang. Du kriegst deinen Ausdruck nicht.",
                 d: ["Feiner Drucker-Wächter", "Den Chef gerufen, weil der Hund auf dem Drucker lag. Er hat ihn zehn Minuten gekrault und mit einer Stimme geredet, die ich nicht kannte. Gedruckt habe ich nichts. Einmal hat er aus Versehen auch zu mir 'fein' gesagt."] 
             },
@@ -805,13 +805,13 @@ export const sidequests = [
         opts: [
             { 
                 t: "'Das war Gefahr im Verzug!'", 
-                m: 10, l: -5, a: 5, b: -5, 
+                m: 10, l: 0, a: 5, b: 0, 
                 r: "Du zitierst Arbeitsschutzgesetz §9. 'Ich habe Leben gerettet!' Der Facility-Typ wird unsicher. 'Na gut. Aber reichen Sie Formular 'Heldenmut im Amt' nach.' Puh.",
                 d: ["Gefahr im Verzug", "In der Brandschutzwand ist ein Loch, das habe ich {since} für das Regal gebohrt. Gefahr im Verzug, habe ich gesagt. Er ließ es gelten. Ich soll noch das Formular 'Heldenmut im Amt' einreichen, da ist ein Feld für das Pferd."] 
             },
             { 
                 t: "Dübel rausziehen & Kaugummi rein", 
-                m: 5, l: 5, a: -10, b: 5, 
+                m: 5, l: 5, a: -5, b: 0, 
                 r: "Du entfernst die Schraube. Das Regal wackelt wieder. Du stopfst Kaugummi ins Loch und malst mit Tipp-Ex drüber. 'Welches Loch? Ich sehe kein Loch.' Problem vertagt.",
                 d: ["Welches Loch?", "Den Dübel wieder aus der Wand gezogen und Kaugummi hineingestopft, die Hausverwaltung hatte das Bohrloch gefunden. Darüber Tipp-Ex. Das Regal wackelt wieder. Die Stelle riecht nach Erdbeere, da müsste einer aber schon sehr nah herangehen."] 
             }
@@ -884,14 +884,14 @@ export const sidequests = [
         opts: [
             { 
                 t: "Vorhang zu", 
-                m: 2, l: -5, a: 0, b: 0, 
+                m: 2, l: 5, a: 0, b: 0, 
                 r: "Was man nicht sieht, ist nicht passiert. Du machst die Jalousie runter und arbeitest im Dunkeln weiter.",
                 d: ["Jalousie runter", "Als ich die Kopfhörer abnahm, war draußen kein Schlagloch mehr, sondern ein Krater, und der Bagger steckte darin. Ich habe die Jalousie heruntergelassen. Dahinter hörte ich jemanden sagen: 'Ruf noch einen Bagger.'"] 
             },
             { 
                 t: "Foto machen", 
 				rep: { "Dr. Wichtig": -2 },	
-                m: 5, l: 10, a: -15, b: 5, 
+                m: 5, l: 10, a: -5, b: 5, 
                 r: "Das glaubt dir keiner. '#GermanEngineering'. Der Chef sieht dich am Fenster: 'Müller, dokumentieren Sie den Baufortschritt oder arbeiten Sie?'",
                 d: ["German Engineering", "Den Krater vor dem Haus fotografiert, {since} war das noch ein Schlagloch. Der Bagger steckt mittendrin. Ob ich dokumentiere oder arbeite, wollte der Chef wissen. Dann hat er selbst eins gemacht, von sich, mit Krater."] 
             }
@@ -1046,13 +1046,13 @@ export const sidequests = [
         opts: [
             { 
                 t: "Versuchen, die Sticker abzuknibbeln", 
-                m: 15, l: -5, a: 5, b: -5, 
+                m: 15, l: -5, a: 5, b: 0, 
                 r: "Du kratzt mit dem Fingernagel an den Stickern. Es bleiben hässliche weiße Papierfetzen und Klebereste zurück. Jetzt sieht es schlimmer aus als vorher. Mist.",
                 d: ["Mit dem Fingernagel", "Auf dem Sessel, den ich {since} vom Sperrmüll geholt habe, kleben Hunde mit Helmen. Ich habe daran gekratzt. Jetzt sind sie halb. Marshall hat noch ein Auge und eine Schaufel."] 
             },
             { 
                 t: "'Ich bin jetzt Teil der Paw Patrol.'", 
-                m: 10, l: 10, a: -15, b: 0, 
+                m: 10, l: 10, a: -20, b: 0, 
                 r: "Du drehst dich lachend im Kreis. 'Wuff wuff, Rettung naht!' Die Kollegen gucken komisch, aber du bist zu entspannt, um dich zu schämen. Das Leben ist gut.",
                 d: ["Wuff, Rettung naht", "Der alte Chefsessel ist voll mit Aufklebern von der Paw Patrol. Ich gehöre jetzt dazu. Ich habe mich gedreht und gebellt. Bei der dritten Runde stand Dr. Wichtig da, und er kannte das Lied."] 
             }
@@ -1243,7 +1243,7 @@ export const sidequests = [
             { 
                 t: "Das Fenster zum Lüften kippen", 
                 next: "path_wasp_chaos", 
-                m: 5, l: -5, a: -10, b: 10, 
+                m: 5, l: -5, a: -5, b: 20, 
                 r: "Frische Luft strömt rein! Und mit ihr eine riesige, aggressive Wespe. Sie sticht den Vertriebsleiter direkt in die Lippe. Er schreit: 'BÜLLER! ACHEN SIE DAS WEG!' Das Chaos beginnt.",
                 d: ["BÜLLER!", "Im 'Aquarium' war die Luft zum Schneiden, und ich habe das Fenster gekippt. Da kam eine Wespe. Sie hat den Vertriebsleiter in die Lippe gestochen. 'BÜLLER! ACHEN SIE DAS WEG!' Ich habe erst nach dem zweiten Mal gewusst, wer gemeint ist."] 
             }
@@ -1289,7 +1289,7 @@ export const sidequests = [
             { 
                 t: "Panik schüren: 'Rettet euch!'", 
 				rep: { "Dr. Wichtig": -2 },	
-                m: 10, l: 15, a: -20, b: 5, 
+                m: 10, l: 20, a: -10, b: 5, 
                 r: "Du rennst schreiend zum Ausgang. 'Der Mett-Tod kommt für uns alle!' Du hast früher Feierabend, weil das Gebäude geräumt wird. Clever.",
                 d: ["Der Mett-Tod", "Im Flur piepte ein Messgerät, und ich bin schreiend hinausgerannt, der Mett-Tod komme für uns alle. Das Haus wurde geräumt. Früher Feierabend. Auf dem Parkplatz hat jemand gefragt, ob noch Zwiebeln da sind."] 
             }
@@ -1359,7 +1359,7 @@ export const sidequests = [
             { 
                 t: "Entschuldigen & Wegrennen", 
                 next: "path_alarm_escalation", 
-                m: 5, l: 0, a: -10, b: 10, 
+                m: 5, l: 0, a: 10, b: 20, 
                 r: "Du rennst weg. Der Hausmeister brüllt dir nach: 'IDIOT! Jedes Mal muss ich 4-7-1-1 eingeben wegen solchen Deppen!' Du hast Ärger, aber den Code gehört.",
                 d: ["Vier, sieben, eins, eins", "Aus Versehen den Feueralarm ausgelöst und weggerannt. Egon hat mir den Code nachgebrüllt, jedes Mal müsse er den eingeben wegen solchen Deppen. 4711. Ich habe ihn mir gemerkt, das Wort davor auch."] 
             }
@@ -1511,7 +1511,7 @@ export const sidequests = [
             },
             { 
                 t: "'Ich habe Fotos!' - ein Bluff", 
-                m: 15, l: 0, a: -20, b: 15, 
+                m: 15, l: 0, a: -10, b: 20, 
                 r: "Du hörst ein scharfes Einatmen. 'Das würden Sie nicht wagen.' - 'Wollen wir es testen?', fragst du kühn. Er stampft wütend davon. Dein Herz rast vor Triumph.",
                 d: ["Vorsicht bei der Pilzsuppe", "Dem Finanzchef durch die Klotür gesagt, dass ich Fotos habe, von ihm und der Kantinen-Chefin. Ich habe keine. Er ist davongestampft. In der Kantine gab es Pilzsuppe, und die Frau an der Ausgabe hat mir persönlich nachgeschenkt."] 
             }
@@ -1655,14 +1655,14 @@ export const sidequests = [
         opts: [
             { 
                 t: "'Das Klo hat ihn!'", 
-                m: 5, l: 5, a: -5, b: 0, 
+                m: 5, l: 5, a: -10, b: 0, 
                 r: "Du zeigst mit zitterndem Finger weg von dir. Das Sondereinsatzkommando stürmt los. Du hörst Schreie und das Geräusch einer Kettensäge (vielleicht für die Rohre?). Du versteckst dich unter dem Schreibtisch. Überleben ist alles.",
                 d: ["Das Klo hat ihn!", "Ein Hubschrauber über dem Hof, Männer an Seilen, sie suchten den Stick, den ich {since} losgeworden bin. Ich habe zur Toilette gezeigt. Dann hörte man eine Säge. Ich lag unter dem Tisch und habe die Kabel sortiert, weil ich schon einmal dort war."] 
             },
             { 
                 t: "Den Helden spielen: 'Ich habe es zerstört!'", 
 				rep: { "Dr. Wichtig": 5 },
-                m: 10, l: -5, a: -10, b: 15, 
+                m: 10, l: -5, a: -10, b: 20, 
                 r: "Der Einsatzleiter starrt dich an. 'Zerstört? Das waren die einzigen Backups der schwarzen Kassen!' Er funkelt den Chef an. 'Abbruch! Wir müssen die Beweise verbrennen!' Das Team zieht ab. Der Chef sieht dich entsetzt an. Du hast die Firma gerettet... oder ruiniert.",
                 d: ["Das Artefakt ist zerstört", "Dem Einsatzleiter gesagt, dass ich den Stick vernichtet habe, der aussah wie Müll. Auf ihm waren die schwarzen Kassen. Die einzigen Kopien. Alle haben den Chef angesehen. Er hat auf seine Schuhe gesehen, und dann haben wir das alle getan."] 
             }
@@ -1975,7 +1975,7 @@ export const sidequests = [
             { 
                 t: "'Es war ein Hacker-Tool!'", 
 				rep: { "Dr. Wichtig": -2 },
-                m: 10, l: -5, a: -10, b: 10, 
+                m: 10, l: -5, a: 5, b: 10, 
                 r: "Der Security-Mann nimmt die Sonnenbrille ab. 'Keine Pornos, Sir. Nur Malware, die Daten nach China sendet.' Der Chef atmet erleichtert auf: 'Gott sei Dank! Nur Spionage! Ich dachte schon, mein Ruf wäre ruiniert.' Du bekommst nur eine Abmahnung.",
                 d: ["Nur Spionage", "Zwei Männer mit Sonnenbrillen haben meinen Rechner untersucht, weil ich {since} den Bildschirm ausgemacht habe. Schadsoftware, sie schickt Daten nach China. 'Gott sei Dank!', rief der Chef. Es gab nur eine Abmahnung, er hat mir dabei die Hand geschüttelt."] 
             },
@@ -1997,20 +1997,20 @@ export const sidequests = [
             { 
                 t: "Computer sperren & weitergehen",
                 rep: { "Gabi": 2 }, 
-                m: 2, l: 0, a: 0, b: 0, 
+                m: 2, l: 0, a: -5, b: 0, 
                 r: "Klick. Der PC ist gesperrt. Du hinterlässt einen Post-it 'Gern geschehen' auf dem Monitor. Ein guter Tag für die IT-Sicherheit.",
                 d: ["Gern geschehen", "Gabi war in der Pause, und ihr Rechner stand offen. Ich habe ihn gesperrt und einen Zettel an den Monitor geklebt. 'Gern geschehen.' Als sie wiederkam, hat sie ihn gelesen und mir quer durch die Halle einen Knicks gemacht."] 
             },
             { 
                 t: "Gabi suchen & belehren",
                 rep: { "Gabi": -5 },
-                m: 10, l: -5, a: 5, b: -5, 
+                m: 10, l: -5, a: 10, b: -5, 
                 r: "Du findest sie in der Küche und zitierst das Handbuch. Sie rollt mit den Augen.",
                 d: ["Richtlinie 404", "Gabi in der Küche belehrt, ihr PC war nicht gesperrt. Ich habe aus dem Handbuch zitiert. Sie hat mit den Augen gerollt, einmal ganz herum. Danach hielt sie mir einen Teller mit Keksen hin und zog ihn wieder weg."] 
             },
             { 
                 t: "Den offenen Kalender checken", 
-                m: 5, l: 5, a: -10, b: 5, 
+                m: 5, l: 5, a: 0, b: 0, 
                 r: "Ein schneller Blick: 'Lieferung Sessel'. Und direkt danach: 'Externes Meeting (Golfplatz) - Open End'. Aha! Das Büro ist also sturmfrei...",
                 d: ["Golfplatz, Open End", "In Gabis offenem Kalender steht, dass der Chef auf dem Golfplatz ist, ohne Ende. Und eine Lieferung: 'Sessel'. Ich habe die Maus genau dorthin zurückgelegt, wo sie war, der Abdruck auf dem Pad hat geholfen."] 
             }
@@ -2061,7 +2061,7 @@ export const sidequests = [
                 t: "'Dafür haben Sie mir die Erlaubnis gegeben!'", 
                 next: "path_dog_secret", 
 				rep: { "Dr. Wichtig": -15 },
-                m: 15, l: -5, a: -25, b: 25, 
+                m: 15, l: -5, a: -20, b: 40, 
                 r: "Der Chef läuft purpurrot an. Die Halsschlagader pocht. 'Ich?! EIN HUND IM BÜRO?? DA KANN ICH JA GLEICH MEINE EIGENE KÜNDIGUNG SCHREIBEN!!!' Er knallt die Tür so fest zu, dass der Putz rieselt. Er tobt, aber er ist weg.",
                 d: ["EIN HUND IM BÜRO??", "Ein kleiner Hund hat meinen Schuh angekaut, und ich habe dem Chef gesagt, er selbst habe das erlaubt. Er schrie, dann könne er ja gleich kündigen. Die Tür knallte. Putz fiel herunter, der Hund hat daran gerochen und geniest."] 
             }
@@ -2076,7 +2076,7 @@ export const sidequests = [
         opts: [
             { 
                 t: "Trotz Risiko im Archiv Gassi gehen", 
-                m: 20, l: -5, a: -15, b: 10, 
+                m: 20, l: -10, a: -10, b: 10, 
                 r: "Du schleichst mit ihm zu den alten Akten. Er hebt das Bein am Ordner 'Steuererklärung 2019'. 'Guter Junge', flüsterst du. Hochriskant, zugegeben. Aber es tat gut.",
                 d: ["Steuererklärung 2019", "Der Hund, von dem der Chef {since} nichts wissen wollte, wohnt unter meinem Schreibtisch und heißt Bernd. Ich war mit ihm im Archiv, Gassi. Er hat sich 2019 ausgesucht. Ich habe den Ordner zum Trocknen neben 2018 gestellt, jetzt sind es beide."] 
             },
@@ -2232,7 +2232,7 @@ export const sidequests = [
         opts: [
             { 
                 t: "Kapitulieren und Tee trinken", 
-                m: 10, l: 5, a: -15, b: 0, 
+                m: 10, l: 10, a: -10, b: 0, 
                 r: "Du machst dir tatsächlich einen Tee. Die KI hat gewonnen. Du hast dich dem System unterworfen.",
                 d: ["Kräutertee", "Der Support hat mein Ticket geschlossen, ich wirke gestresst, seit ich {since} geschrien habe. Empfohlen wird Kräutertee. Ich habe mir einen gemacht. Das Gerät soll ich auch streicheln, da habe ich mich vorher umgesehen."] 
             },
@@ -2498,7 +2498,7 @@ export const sidequests = [
             { 
                 t: "Formular ehrlich ausfüllen", 
                 next: "path_shred_form", 
-                m: 15, l: -10, a: 5, b: -5, 
+                m: 15, l: -10, a: 10, b: 0, 
                 r: "Du tippst dich durch 20 Untermenüs. 'Ist das Dokument radioaktiv?' - 'Nein'. 'Enthält es Staatsgeheimnisse?' - 'Nein'. Endlich öffnet sich der Schlitz. Du wirfst den Bon rein.",
                 d: ["Nicht radioaktiv", "Dem neuen Schredder zwanzig Fragen beantwortet, damit er einen Kassenbon nimmt. Nicht radioaktiv, keine Staatsgeheimnisse. Es waren zwei Brötchen und eine Zahnbürste. Bei der Zahnbürste hat er noch einmal nachgefragt."] 
             },
@@ -2577,7 +2577,7 @@ export const sidequests = [
         opts: [
             { 
                 t: "Sofort formatieren", 
-                m: 5, l: -5, a: 0, b: 0, 
+                m: 5, l: 0, a: 0, b: 0, 
                 r: "Zu heiß. Du löschst alles. Der 64GB-Stick gehört jetzt dir, jungfräulich leer. Kein Ruhm, keine Beweise.",
                 d: ["Zu heiß", "Auf dem Stick, den ich {since} im Schredder gefunden habe, waren die Passwörter von allen. Ich habe ihn formatiert. Sofort. Eins habe ich trotzdem noch gesehen, es war 'Sommerbluse7', und ich weiß nicht, von wem."] 
             },
@@ -2586,13 +2586,13 @@ export const sidequests = [
                 loot: "chocolate",
                 rem: "usb_stick",
                 rep: { "Gabi": 10 },
-                m: 5, l: 5, a: 5, b: 0, 
+                m: 5, l: 0, a: -5, b: 0, 
                 r: "Du bringst ihn Gabi. Sie wird rot. 'Oh! Äh... danke. Den habe ich... gesucht.' Sie schenkt dir eine Schokolade als Schweigegeld.",
                 d: ["Den habe ich gesucht", "Gabi einen Stick zurückgegeben, er lag im Schredder, mit allen Passwörtern des Hauses. Sie wurde rot. Es gab Schokolade. Sie hat sie mir in die Hand gedrückt und die Finger darum zugemacht, einen nach dem anderen."] 
             },
             { 
                 t: "Stick behalten", 
-                m: 5, l: 5, a: -20, b: 10, 
+                m: 5, l: 5, a: -10, b: 20, 
                 r: "Du hast jetzt Zugriff auf alles. Sogar auf das Netflix-Konto vom Chef. Du fühlst dich mächtig (und kriminell). Du steckst den Stick tief in deine Tasche.",
                 d: ["Tief in der Tasche", "Ich habe jetzt die Passwörter von allen, auf einem Stick, der im Schredder lag. Auch das Netflix-Konto vom Chef. Er schaut eine Serie über eine Tierärztin auf dem Land und ist bei Staffel neun."] 
             }
@@ -2656,14 +2656,14 @@ export const sidequests = [
         opts: [
             { 
                 t: "'Das war bestimmt ein Software-Bug.'", 
-                m: 5, l: 5, a: -5, b: 0, 
+                m: 5, l: 5, a: 0, b: 0, 
                 r: "'Diese billige China-Technik!', schluchzt sie. Du nickst eifrig und verziehst dich schnell. Du bist ein eiskaltes Monster.",
                 d: ["Diese China-Technik", "Rüdiger hat sich überfressen, weil ich {since} an seinem Futterautomaten gedreht habe. Frau Elster hat im Flur geweint. Bestimmt ein Software-Fehler, habe ich gesagt. Sie hat meinen Ärmel als Taschentuch genommen, und ich habe ihn ihr gelassen."] 
             },
             { 
                 t: "Schlechtes Gewissen: Tierarztkosten anonym spenden", 
                 rep: { "Frau Elster": 5 },
-                m: 5, l: -5, a: 5, b: 0, 
+                m: 5, l: 0, a: 15, b: 0, 
                 r: "Du legst heimlich 50 Euro in einen Umschlag auf ihren Platz. Das lindert deine Schuldgefühle ein bisschen, aber dein Blutdruck steigt vor Stress. Armer Rüdiger.",
                 d: ["Fünfzig Euro ohne Absender", "Frau Elsters Kater liegt auf dem Rücken, er hat zu viel bekommen, und das war ich. Fünfzig Euro in einem Umschlag, auf ihren Platz. Kein Name. Sie hat ihn gegen das Licht gehalten und die Scheine gebügelt, man roch es bis zu uns."] 
             }
@@ -2746,21 +2746,21 @@ export const sidequests = [
             { 
                 t: "Die Schuld auf die Bank schieben", 
                 rep: { "Frau Elster": 5 },
-                m: 10, l: 5, a: -5, b: 5, 
+                m: 10, l: 0, a: 10, b: 10, 
                 r: "'Deren Scanner sind einfach veraltet, Chef!' Er seufzt. 'Bürokraten.' Frau Elster atmet auf. Du hast euch beide elegant aus der Affäre geredet.",
                 d: ["Deren Scanner", "Die Bank hat unseren geklebten Vertrag abgelehnt, er sehe aus wie ein Erpresserbrief. Ihre Scanner sind veraltet, habe ich dem Chef erklärt. 'Bürokraten.' Frau Elster hat unter dem Tisch nach meiner Hand gesucht und erst einmal seine erwischt."] 
             },
             { 
                 t: "Frau Elster verpfeifen", 
                 rep: { "Frau Elster": -15, "Dr. Wichtig": 5 },
-                m: 5, l: 0, a: 5, b: -5, 
+                m: 5, l: 0, a: 15, b: -5, 
                 r: "'Sie hat ihn geschreddert, Chef.' Frau Elster bricht in Tränen aus. Du bist der absolute Verräter. Sie wird sich grausam rächen.",
                 d: ["Sie war es", "Dem Chef gesagt, wer den Vertrag geschreddert hat, den ich {since} geklebt habe. Frau Elster brach in Tränen aus. Sie weint sehr gerade. Beim Hinausgehen hat sie meinen Namen gesagt, sonst nichts, nur den Namen."] 
             },
             { 
                 t: "'Wir fälschen die Unterschrift einfach neu!'", 
                 rep: { "Dr. Wichtig": -10 },
-                m: 10, l: 0, a: -10, b: 20, 
+                m: 10, l: 0, a: 10, b: 30, 
                 r: "'Urkundenfälschung?! Sind Sie wahnsinnig?!' Der Chef schmeißt dich raus. Das war ein Schritt zu weit.",
                 d: ["Urkundenfälschung?!", "Vorgeschlagen, die Unterschrift einfach neu zu fälschen, die Bank mag unser Tape nicht. Der Chef hat mich hinausgeworfen. Frau Elster musste drinbleiben. Durch die Tür hörte ich, wie sie fragte, mit welchem Stift ich das denn machen würde."] 
             }
@@ -2864,7 +2864,7 @@ export const sidequests = [
             },
             { 
                 t: "'Sicherheit geht vor!'", 
-                m: 10, l: -5, a: 5, b: -5, 
+                m: 10, l: 0, a: 10, b: 5, 
                 r: "Du erklärst ihm die physikalischen Auswirkungen eines Headcrashes. Er versteht kein Wort, ist aber zu müde, um weiter zu streiten.",
                 d: ["Vortrag über Schreibköpfe", "Einem wütenden Projektleiter erklärt, was in einer Festplatte passiert, wenn man rennt, ich hatte seine zu langsam getragen. Er hat genickt. Dann ist ihm der Kopf an den Türrahmen gesunken, und er ist so stehen geblieben."] 
             }
@@ -2901,7 +2901,7 @@ export const sidequests = [
             { 
                 t: "Hinter der Kaffeemaschine verstecken", 
                 next: "path_investor_hide", 
-                m: 10, l: 5, a: -10, b: 10, 
+                m: 10, l: 5, a: 0, b: 15, 
                 r: "Investoren sind Chef-Sache. Du versteckst dich, bis das Geschrei auf dem Flur leiser wird und der Mann wütend abzieht.",
                 d: ["Hinter der Maschine", "Ein Investor schrie im Flur nach dem Internet, er sah mich an, da bin ich hinter die Kaffeemaschine. Dort ist es warm. Neben mir lag ein Löffel, und ich habe mich darin gesehen, auf dem Kopf."] 
             },
@@ -2917,7 +2917,7 @@ export const sidequests = [
             { 
                 t: "VIP-Router manuell neu starten", 
                 next: "path_investor_reboot", 
-                m: 15, l: -10, a: 10, b: 0, 
+                m: 15, l: -10, a: 20, b: 5, 
                 r: "Du sprintest zum Verteilerkasten und bootest den Router neu. Als du zurückkommst, hat der Investor in der Zwischenzeit den Chef rundgemacht. Das gibt Ärger.",
                 d: ["Bis ich zurück war", "Das VIP-WLAN war weg, der Investor brüllte, und ich bin zum Verteilerkasten gelaufen und habe neu gestartet. Als ich zurückkam, stand der Chef da. Der Investor hatte inzwischen ihn genommen."] 
             }
@@ -2948,14 +2948,14 @@ export const sidequests = [
         opts: [
             { 
                 t: "'Automatische Firmware-Aktualisierung.'", 
-                m: 5, l: 0, a: 5, b: 5, 
+                m: 5, l: 0, a: 5, b: 10, 
                 r: "Du schiebst es auf den Hersteller. Der Chef flucht über Cisco. Er lässt dich in Ruhe, aber das Vertrauen in die Technik sinkt.",
                 d: ["Der Hersteller", "Mein Neustart {since} hat dem Investor eine Order in Singapur abgebrochen. Eine automatische Aktualisierung, habe ich dem Chef gesagt. Er hat auf Cisco geflucht. Er spricht es Tschisko aus, das macht es lauter."] 
             },
             { 
                 t: "'Er hat mich angeschrien!'", 
                 rep: { "Dr. Wichtig": -10 },
-                m: 10, l: 0, a: -20, b: 15, 
+                m: 10, l: 0, a: 0, b: 20, 
                 r: "'Er ist Investor! Er DARF schreien!' Der Chef ist außer sich. Das VIP-WLAN fasst du so schnell nicht mehr an.",
                 d: ["Er DARF schreien", "Der Chef wollte wissen, warum ich den VIP-Router neu gestartet habe. Der Mann hatte mich angeschrien. Er sei Investor, er darf das! Der Chef schrie dabei selbst, und ich habe gefragt, ob er auch investiert hat."] 
             }
@@ -2970,13 +2970,13 @@ export const sidequests = [
         opts: [
             { 
                 t: "So tun, als würdest du putzen", 
-                m: 10, l: -10, a: 10, b: 0, 
+                m: 10, l: -5, a: 15, b: 5, 
                 r: "'Ja, sehr schmutzig hier unten!' Du reibst mit dem Ärmel über den Boden. Der Investor schüttelt den Kopf. 'Ein Tollhaus.' Er verlässt das Gebäude.",
                 d: ["Sehr schmutzig hier", "Ich saß noch hinter der Kaffeemaschine, da erschien der Kopf vom Investor über mir. Ich habe mit dem Ärmel den Boden gewischt. 'Ein Tollhaus.' Der Boden war wirklich schmutzig, ich habe dann noch ein Stück weitergemacht."] 
             },
             { 
                 t: "Flucht nach vorn: 'Ich meditiere.'", 
-                m: 5, l: 5, a: 0, b: 0, 
+                m: 5, l: 0, a: 10, b: 0, 
                 r: "'Innovative Unternehmenskultur', murmelt der Investor und geht sichtlich verwirrt. Peinlich, aber er hat das WLAN vergessen.",
                 d: ["Ich meditiere", "Der Investor, vor dem ich mich {since} versteckt habe, sah über den Tresen auf mich herunter. Ich habe gesagt, ich meditiere. Innovative Unternehmenskultur, murmelte er. An der Tür hat er sich noch einmal umgedreht und die Hände gefaltet."] 
             }
@@ -3027,7 +3027,7 @@ export const sidequests = [
             },
             { 
                 t: "Ihm raten, sich zu beruhigen", 
-                m: 5, l: -5, a: 5, b: -5, 
+                m: 5, l: 0, a: 10, b: 0, 
                 r: "'ICH BIN RUHIG!' brüllt er zurück. Okay, verstanden. Besser keinen Augenkontakt mehr aufbauen.",
                 d: ["ICH BIN RUHIG", "Dem Wachmann geraten, es langsamer anzugehen, er hat meinen Energydrink getrunken und prüft Ausweise im Laufschritt. 'ICH BIN RUHIG!' Ein Praktikant hat vor Schreck auch seinen Büchereiausweis gezeigt."] 
             }
@@ -3043,13 +3043,13 @@ export const sidequests = [
             { 
                 t: "Sich stellen: 'Ich wollte nur helfen!'", 
                 rep: { "Dr. Wichtig": 5 },
-                m: 20, l: -10, a: 5, b: 0, 
+                m: 20, l: -5, a: 5, b: 10, 
                 r: "Du klärst das Missverständnis auf. HR meckert wegen der falschen Unterschrift, aber der Chef ist froh, dass die teuren Geräte da sind.",
                 d: ["Es waren Handys", "HR sucht 'Mickey Mouse', das Paket {since} waren die neuen Firmenhandys. Ich habe mich gemeldet. Sie wollten eine Unterschriftsprobe. Der Chef freute sich über die Geräte und fragte, ob die Maus auch zeichnen kann."] 
             },
             { 
                 t: "Dem Wachmann die Schuld geben", 
-                m: 10, l: 5, a: -5, b: 0, 
+                m: 10, l: 0, a: 10, b: -10, 
                 r: "Du meldest anonym, dass der Wachmann im Dienst schlief. Er wird gefeuert, du behältst die Handys nicht, aber du bist sicher. Furchtbares Karma.",
                 d: ["Der Mann mit dem Rätsel", "Anonym gemeldet, dass der Wachmann geschlafen hat, sonst hätten sie mich wegen der Unterschrift gefunden. Er ist gefeuert. Er ging mit einer Tüte über den Hof. Sein Kreuzworträtsel liegt noch am Hintereingang, es fehlen drei Wörter."] 
             }
@@ -3211,7 +3211,7 @@ export const sidequests = [
             { 
                 t: "Ihm eiskalt die dreckige Hand geben", 
                 rep: { "Dr. Wichtig": -10 },
-                m: 5, l: 0, a: -15, b: 15, 
+                m: 5, l: 0, a: 0, b: 20, 
                 r: "Du schüttelst seine Hand. Er starrt entsetzt auf seine ruinierten Finger. Du hast soeben eine Beförderung beerdigt.",
                 d: ["Glückwunsch", "Meine Hände waren schwarz vom Toner, seit ich {since} im Drucker war, und der CEO wollte mir gratulieren. Ich habe ihm die Hand gegeben. Er sah danach seine an, von beiden Seiten. Er hat danach noch elf Leuten gratuliert."] 
             },
@@ -3347,13 +3347,13 @@ export const sidequests = [
         opts: [
             { 
                 t: "'Er war wohl überlastet.'", 
-                m: 5, l: 0, a: 10, b: 0, 
+                m: 5, l: 0, a: 5, b: 5, 
                 r: "Du erklärst es zum allgemeinen Leistungsdruck. Die Firma fragt sich, ob das Onboarding zu hart ist.",
                 d: ["Leistungsdruck", "Der Praktikant ist weg, er hat gepackt, nachdem ich {since} von der Kaffeetasse geredet habe. HR wollte wissen, warum. Überlastet, habe ich gesagt. Sie prüfen jetzt, ob das Onboarding zu hart ist, und fangen bei der Begrüßungsmappe an."] 
             },
             { 
                 t: "'Er hat Firmendaten gelöscht!'", 
-                m: 5, l: 0, a: -5, b: 10, 
+                m: 5, l: 0, a: 0, b: 15, 
                 r: "Du stellst ihn als inkompetentes Risiko dar. HR grummelt, aber kann dir fachlich nichts anhaben.",
                 d: ["Ein Risiko", "HR sucht einen neuen Praktikanten, der alte ist vor mir geflohen. Er habe Firmendaten gelöscht, habe ich gesagt. Das stimmt sogar. Auf der Treppe lag noch sein Namensschild, mit dem Smiley, den alle am ersten Tag bekommen."] 
             }
@@ -3368,14 +3368,14 @@ export const sidequests = [
             { 
                 t: "Im dritten Stock nach dem Besitzer suchen", 
                 next: "path_delivery_search", 
-                m: 15, l: -10, a: 5, b: -5, 
+                m: 15, l: -5, a: 10, b: 0, 
                 r: "Du läufst gutmütig durch alle Büros, aber niemand will ein Sandwich bestellt haben. Vom Admin zum Postboten, und keiner sagt Danke.",
                 d: ["Vom Admin zum Boten", "Ein Lieferfahrer hat mir ein Pastrami-Sandwich in die Hand gedrückt, für den dritten Stock. Ich habe in jedem Büro gefragt. Keiner wollte es. Einer hat gefragt, ob ich auch Pizza habe."] 
             },
             { 
                 t: "Die Tüte am Empfang abstellen", 
                 next: "path_delivery_leave", 
-                m: 5, l: 0, a: 0, b: 0, 
+                m: 5, l: 5, a: 0, b: 0, 
                 r: "Nicht dein Sandwich, nicht dein Problem. Du stellst es auf den Tresen und gehst.",
                 d: ["Auf dem Tresen", "Mir wurde im Vorbeigehen eine Tüte übergeben, ein Sandwich für irgendwen. Ich habe sie auf den Tresen am Empfang gestellt, in die Sonne, da sieht man sie gut."] 
             },
@@ -3383,7 +3383,7 @@ export const sidequests = [
                 t: "Selbst behalten", 
                 loot: "sandwich", 
                 next: "path_delivery_keep", 
-                m: 2, l: 5, a: -5, b: 5, 
+                m: 2, l: -5, a: -5, b: 5, 
                 r: "Du nimmst die Tüte mit ins Büro und schiebst sie in die unterste Schublade. Gratis-Lunch auf Firmenkosten! Es riecht schon jetzt bis in den Flur.",
                 d: ["Unterste Schublade", "Ein Bote gab mir ein fremdes Pastrami-Sandwich, und jetzt liegt es in meiner untersten Schublade, zwischen Garantiekarten. Man riecht es bis in den Flur. Ich habe die Schublade abgeschlossen, das hat dagegen nicht geholfen."]
             }
@@ -3401,13 +3401,13 @@ export const sidequests = [
                 t: "Das Sandwich zähneknirschend hochbringen", 
                 rem: "sandwich", 
                 rep: { "Frau Elster": 10 },
-                m: 10, l: -5, a: 10, b: -5, 
+                m: 10, l: -5, a: 15, b: 0, 
                 r: "Du opferst deinen Loot. Sie freut sich riesig, aber du hast jetzt massiven Hunger und bist wütend.",
                 d: ["Zähneknirschend", "Das Sandwich in meiner Schublade war das von Frau Elster. Sie rief an. Ich habe es ihr hochgebracht, ich hatte mich {since} schon darauf gefreut. Sie hat hineingebissen und dabei die Augen zugemacht, und mein Magen hat etwas gesagt."] 
             },
             { 
                 t: "'Nein, niemanden gesehen.'", 
-                m: 5, l: 5, a: 0, b: 0, 
+                m: 5, l: 0, a: 5, b: 0, 
                 r: "Du streichst dir einen Krümel vom Mund. Sie wird den Lieferdienst hassen, aber du bist satt und sicher.",
                 d: ["Nein, niemanden", "Frau Elster vermisst ein Pastrami-Sandwich, auf Firmenkosten bestellt. Ich habe niemanden gesehen, habe ich gesagt, mit einem Krümel am Kinn. Zum Glück war es am Telefon. Ich habe trotzdem die Hand vor den Mund gehalten."] 
             }
@@ -3444,13 +3444,13 @@ export const sidequests = [
             { 
                 t: "Egon rufen, damit er putzt", 
                 rep: { "Egon": -5 },
-                m: 10, l: 0, a: -5, b: 0, 
+                m: 10, l: 0, a: 5, b: 0, 
                 r: "Egon flucht minutenlang über die 'Schweinepriester' in dieser Firma. Du stimmst ihm heuchelnd zu.",
                 d: ["Schweinepriester", "Die Tüte, die ich {since} auf den Tresen gestellt habe, stand stundenlang in der Sonne. Der ganze Eingang riecht. Ich habe Egon geholt. Er hat geflucht, und ich habe nach jedem Satz 'Unglaublich' gesagt."] 
             },
             { 
                 t: "Schnell durch den Hintereingang gehen", 
-                m: 5, l: -5, a: 0, b: 0, 
+                m: 5, l: 5, a: 0, b: 0, 
                 r: "Du vermeidest die Lobby komplett. Was du nicht siehst, existiert nicht.",
                 d: ["Hinten herum", "Am Empfang riecht es nach altem Pastrami, das habe ich dort {since} abgestellt. Ich gehe jetzt durch den Hintereingang. Da kommen neuerdings alle durch, wir haben uns im Gang gegrüßt und nicht darüber gesprochen."] 
             }
@@ -3590,7 +3590,7 @@ export const sidequests = [
         opts: [
             { 
                 t: "'Dafür habe ich meine Seele verkauft.'", 
-                m: 5, l: 5, a: -15, b: 5, 
+                m: 5, l: -5, a: 10, b: 5, 
                 r: "Er winkt ab. 'Gesundheit geht vor, Müller.' Du verdrehst die Augen.",
                 d: ["Meine Seele", "Der Chef hat gehört, dass ich beim Video über das Sitzen {since} hundert Prozent hatte. Ich hätte dafür meine Seele verkauft, habe ich gesagt. Gesundheit geht vor. Er hat mir dann gezeigt, wie er sitzt."] 
             },
@@ -3635,7 +3635,7 @@ export const sidequests = [
             { 
                 t: "'Ich lösche deine Leads.'", 
                 rep: { "Markus": -10 },
-                m: 5, l: 0, a: -10, b: 5, 
+                m: 5, l: -5, a: 15, b: 10, 
                 r: "Du drohst zurück. Markus hebt die Hände. 'Wow, ganz ruhig, Tiger. War nur ein Witz.' Er geht, aber das Verhältnis ist vergiftet.",
                 d: ["Ganz ruhig, Tiger", "Markus hat mich beim Pflichtvideo schnarchen hören und wollte wissen, was mir sein Schweigen wert ist. Ich lösche seine Leads, habe ich gesagt. Er hob beide Hände. Später grüßte er mich, aus drei Metern Entfernung."] 
             },
@@ -3643,7 +3643,7 @@ export const sidequests = [
                 t: "Ihm einen alten Donut geben", 
                 rem: "donut",
                 rep: { "Markus": 5 },
-                m: 5, l: 5, a: 0, b: -5, 
+                m: 5, l: 5, a: -5, b: -5, 
                 r: "Markus nimmt den Donut. 'Bestechung? Akzeptiert.' Er beißt rein und geht.",
                 d: ["Ein alter Donut", "Markus hat gesehen, wie ich {since} beim Pflichtvideo geschlafen habe. Er wollte etwas für sein Schweigen, und ich hatte noch einen Donut. Er war von neulich. Er hat zweimal ansetzen müssen, bis er durch war."] 
             }
@@ -3758,7 +3758,7 @@ export const sidequests = [
             { 
                 t: "'Mach doch!'", 
                 rep: { "Kevin": -15, "Dr. Wichtig": -5 },
-                m: 10, l: 0, a: -20, b: 15, 
+                m: 10, l: 0, a: -5, b: 20, 
                 r: "'Versuch's, Kleiner!' Kevin rennt tatsächlich zum Chef. Du darfst das Foto behalten, kriegst aber später Ärger wegen 'Machtmissbrauch'.",
                 d: ["Mach doch", "Kevin will, dass ich das Foto lösche, das ich {since} von ihm gemacht habe, sonst geht er zum Chef. Mach doch, habe ich gesagt. Er ist wirklich gegangen. Ich habe seine Schritte gezählt, er lief, und die Tür vom Chef ging sofort auf."] 
             },
@@ -4600,7 +4600,7 @@ export const sidequests = [
                 ],
                 txt: "Du hattest das als Witz geschrieben. Zwei Minuten später bist du in einer Gruppe mit neun Leuten, und alle haben ein Bild mit Rucksack. Sie begrüßen dich mit Wanderstiefeln und Sonnenblumen. Werner fragt, ob du die Karte mitbringst. Eine Inge macht Eier, sie macht dir zwei mit.",
                 d: ["Feste Schuhe", "Ich wollte einen Witz machen, und jetzt gehe ich am Sonntag wandern, mit Gerd, Werner und sieben anderen. Vier Kilometer. Die Grafikkarte soll ich mitbringen, sie verlassen sich darauf. Inge fragt, ob ich die Eier hart mag. Das hat hier noch nie jemand wissen wollen."],
-                m: 10, l: 5, a: -5, b: 5
+                m: 10, l: 10, a: 5, b: 5
             }
         }
     },
@@ -4806,7 +4806,7 @@ export const sidequests = [
                 ],
                 txt: "Du liest deine Antwort noch einmal. Dann liest du sie Holger vor, und Holger muss sich setzen. Er holt Kevin. Kevin möchte, dass du es wiederholst, für die Kamera: 'Mir reicht, was ich habe.' Bis zum Feierabend grüßt dich das halbe Haus, sehr behutsam.",
                 d: ["Mir reicht es", "Ein Prinz wollte mir Millionen überweisen, und ich habe geschrieben, dass mir reicht, was ich habe. Ich habe es noch einmal gelesen. Dann habe ich es Holger vorgelesen, und er musste sich setzen. Frau Elster hat gefragt, ob sie das schriftlich haben kann."],
-                m: 5, l: 0, a: -5, b: 0
+                m: 5, l: 5, a: -5, b: 0
             },
             send_iban: {
                 msgs: [
@@ -5482,7 +5482,7 @@ export const sidequests = [
                 ],
                 txt: "Eine Stunde später ruft Dr. Wichtig durch den Flur nach Frau Gabi. Er weiß also, was eine Story ist. Er hat ein Konto ohne Bild, mit dem er nur guckt. Unter dem Cocktail war kurz ein Herz von ihm, aus Versehen, und schon wieder weg. Gabi hat den Screenshot.",
                 d: ["Der Chef hat Insta", "Gabi war krank am Baggersee, mit Cocktail, und wollte wissen, ob sie das Bild zeigen kann. Klar, habe ich geschrieben. Eine Stunde später rief der Chef durch den Flur nach ihr. Er hat auch ein Herz dagelassen, wohl aus Versehen."],
-                m: 5, l: 10, a: -15, b: 10
+                m: 5, l: 10, a: -5, b: 10
             },
             warn: {
                 msgs: [
@@ -5541,7 +5541,7 @@ export const sidequests = [
                 ],
                 txt: "Es klappt, und zwar im ganzen Stockwerk. Nebenan bricht eine Videokonferenz ab, jemand sagt 'Hallo?' in die Stille. Beim Hinausgehen bleibt einer der Investoren bei dir stehen und will wissen, welche Hacker sich denn für so etwas interessieren. Eine neue Gruppe, sagst du. Sie gehen unter die Haut. Er notiert es sich.",
                 d: ["Von Hackern attackiert", "Dr. Wichtigs Frau schrieb ihm Privates, und es stand auf der Leinwand vor den Investoren. Ich habe dem Raum das WLAN genommen. Es seien Hacker gewesen, hat er gesagt. Ein Investor wollte danach wissen, welche Hacker sich für so etwas interessieren."],
-                m: 5, l: 0, a: 5, b: -10,
+                m: 5, l: 0, a: 5, b: -5,
                 rep: { "Dr. Wichtig": 5 }
             },
             pull_cable: {
@@ -5551,7 +5551,7 @@ export const sidequests = [
                 ],
                 txt: "Durch die Glasscheibe siehst du nur sein Gesicht, das Handy beleuchtet es von unten, wie bei einer Gruselgeschichte. Um ihn herum sitzen vier Investoren im Dunkeln. Keiner geht. Einer räuspert sich und sagt, er habe das auch, am linken Fuß. Es werden sehr offene Gespräche.",
                 d: ["Alles dunkel", "Der Chef hatte Nachrichten von seiner Frau auf der Leinwand, vor Investoren, und ich habe ihm geschrieben, er soll das HDMI-Kabel ziehen. Er zog den Strom. Sie saßen im Dunkeln. 'Ich hasse Sie', schrieb er, das Handy hat ihn dabei von unten beleuchtet."],
-                m: 5, l: 0, a: -5, b: 15,
+                m: 5, l: 0, a: 0, b: 15,
                 rep: { "Dr. Wichtig": -10 }
             },
             mac_guess: {
@@ -5560,7 +5560,7 @@ export const sidequests = [
                 ],
                 txt: "Drei Räume weiter hörst du es auch. Es ist ein Kinderlied über einen Bagger, mit allen Strophen. Den Knopf zum Ausmachen findet er nicht. Beim zweiten Refrain singt einer der Investoren mit, leise, beim dritten alle. Du legst das Handy hin und deckst es mit einem Ordner zu.",
                 d: ["CMD und F1", "Dem Chef per Handy geraten, was er drücken soll, damit das Bild von der Salbe verschwindet. Ich war nicht sicher. Dann lief seine Musik, laut. Man hörte es drei Räume weiter, es war ein Kinderlied mit einem Bagger. Die Investoren konnten den Text."],
-                m: 5, l: 5, a: -20, b: 15,
+                m: 5, l: 5, a: 0, b: 15,
                 rep: { "Dr. Wichtig": -5 }
             }
         }
@@ -5939,7 +5939,7 @@ export const sidequests = [
                 ],
                 txt: "Dr. Wichtig war nur kurz draußen, du hattest vier Minuten. Mama ruft sofort Frau Behrens an, bei offenem Fenster. Wenig später meldet sich Torsten bei dir, zum ersten Mal seit der Grundschule. Er habe gehört, du seist jetzt ganz oben. Ob du etwas für ihn tun könntest.",
                 d: ["Ganz oben", "Für Mama habe ich mich in den Stuhl vom Chef gesetzt und ein Foto gemacht, sie wollte eins mit Fenster. Jetzt bin ich Vorstand, von hier bis zu Frau Behrens. Torsten hat sich bei mir beworben. Er ist Zahnarzt."],
-                m: 10, l: -5, a: -5, b: 10
+                m: 10, l: -5, a: 0, b: 5
             },
             res_mom_later: {
                 msgs: [
@@ -5949,7 +5949,7 @@ export const sidequests = [
                 ],
                 txt: "Das Kabel vom Hörer hängt lose herunter. Vor Papa liegt ein Blatt, darauf steht in Druckschrift 'SITZUNG'. Du schaust es dir länger an, als du wolltest, und stellst es als Hintergrund ein. Holger fragt, ob das die Leute von der Buchhaltung sind.",
                 d: ["Sitzung", "Mama wollte ein Foto von mir im Büro, und ich hatte keine Zeit. Da haben sie eins von sich geschickt, im guten Hemd, Papa mit dem alten Telefon. Damit ich Kollegen habe. Es ist jetzt mein Hintergrund. Holger hält Papa für den neuen Prüfer."],
-                m: 5, l: 10, a: 0, b: 0
+                m: 5, l: 5, a: 0, b: 0
             }
         }
     },
@@ -5991,7 +5991,7 @@ export const sidequests = [
                 ],
                 txt: "Krause schlägt im Mietvertrag nach. Tiere stehen auf Seite vier, Hertz stehen nirgends. Bis auf Weiteres gilt dein Server als Kleintier, und du bekommst eine Genehmigung mit Stempel. Unter 'Rasse' hat er 'grau' eingetragen, unter 'Auslauf': 'keiner'.",
                 d: ["Rasse: grau", "Mein Server zu Hause ist jetzt ein Haustier, amtlich, mit Stempel vom Vermieter. Es ging um das Brummen. Er wusste nicht, was Hertz sind. Ich darf genau eins halten und muss es melden, wenn es Junge bekommt."],
-                m: 5, l: 5, a: -10, b: 0
+                m: 5, l: 5, a: -5, b: 0
             },
             res_landlord_log: {
                 msgs: [
@@ -6282,7 +6282,7 @@ export const sidequests = [
                 ],
                 txt: "Es hat elf Minuten gedauert, und du hast in der Zeit nichts getan, als auf das Handy zu sehen. Ab dem Rosenweg stand Kevin hinter dir, ab der Ampel auch Holger. Beim Foto wird geklatscht. Dr. Wichtig ruft über den Flur, was es zu feiern gibt. Eine Zustellung, rufst du zurück.",
                 d: ["Angeschnallt", "Mein Mainboard lag in der Papiertonne, und dann kam die Müllabfuhr. Der Paketbote ist ihr nachgefahren. Er hat mir jede Straße geschrieben. Zu dritt haben wir zugesehen, auf einem Handy. Es ist gerettet, mit Sicherheitsgurt."],
-                m: 15, l: 5, a: -10, b: 5
+                m: 15, l: 5, a: -5, b: 5
             },
             res_amz_trash: {
                 msgs: [
@@ -6332,7 +6332,7 @@ export const sidequests = [
                 ],
                 txt: "Er heißt Petersen, arbeitet seit zwanzig Jahren in der Betrugsabteilung und trägt denselben Hut, in Silber. Ihr verabredet euch für heute Nacht am Stadttor. Seine Frau wisse von nichts, schreibt er. Dieses Gespräch werde übrigens zu Schulungszwecken aufgezeichnet.",
                 d: ["Am Stadttor", "Die Bank fragte nach 249 Euro für einen Hut, heute Nacht, in einem Spiel. Ich habe es zugegeben. Herr Petersen von der Betrugsabteilung hat ihn auch. Wir treffen uns nachher am Stadttor, er ist der mit dem Silber."],
-                m: 5, l: 10, a: -10, b: 0
+                m: 5, l: 10, a: -5, b: 0
             },
             res_bank_locked: {
                 msgs: [
@@ -6391,7 +6391,7 @@ export const sidequests = [
                 ],
                 txt: "Nach zwanzig Minuten habt ihr das ganze Haus umgesteckt. Die Schwester ist jetzt auf der 4, der Fernseher auf der 22, und über Port 17 klebt ein Kreuz aus Isolierband. Er bedankt sich herzlich. Ob du auch Waschmaschinen machst, möchte er noch wissen, die sei nämlich nicht von dir.",
                 d: ["Die Schwester ist auf der 4", "Mein alter Switch hat einen toten Port, und der Käufer wollte wissen, was ich vorschlage. Wir haben sein ganzes Haus umgesteckt, über das Handy. Ich kenne jetzt alle, die dort wohnen, nach Nummern."],
-                m: 10, l: 0, a: -5, b: 0
+                m: 10, l: 0, a: 5, b: 0
             },
             res_ebay_ignore: {
                 msgs: [
@@ -6399,7 +6399,7 @@ export const sidequests = [
                 ],
                 txt: "Er schickt ein Video, vier Minuten, ohne ein Wort. Eine Modelleisenbahn fährt durch drei Zimmer, und jede Weiche hat ihre eigene Adresse. Port 17 ist der Bahnhof Altenbeken. Seit gestern hält dort nichts mehr. Du siehst es dir zweimal an, packst einen Ersatzport ein und schreibst auf den Umschlag: 'An den Bahnhofsvorsteher.'",
                 d: ["Bahnhof Altenbeken", "An meinem alten Switch hängt bei einem Fremden eine Modelleisenbahn, durch drei Zimmer. Port 17 war Altenbeken. Ich habe ihm ein Ersatzteil geschickt. Er schrieb, dort halte bald wieder ein Zug, und der erste bekomme meinen Namen."],
-                m: 10, l: 10, a: -10, b: 0
+                m: 10, l: 5, a: -5, b: 0
             }
         }
     },
@@ -6426,7 +6426,7 @@ export const sidequests = [
             res_prop_happy: {
                 txt: "Zum ersten Mal ist das Büro der schönere Ort. Du gehst dreimal ans Waschbecken und lässt das Wasser laufen, nur um es zu sehen. Beim dritten Mal steht Frau Elster neben dir. Sie dreht den Hahn zu, sagt nichts und schreibt etwas auf.",
                 d: ["Sechs Stunden kein Wasser", "Zu Hause ist das Wasser abgestellt, und im Flur sprühen sie Gift. Ich saß im Büro. Es war schön hier. Ich habe dreimal den Hahn aufgedreht, nur so. Frau Elster hat mir dafür eine Kostenstelle gegeben."],
-                m: 5, l: 10, a: -10, b: 5
+                m: 5, l: 5, a: -10, b: 5
             },
             res_prop_mad: {
                 msgs: [
@@ -6688,7 +6688,7 @@ export const sidequests = [
             { 
                 t: "Kevin losschicken, um den Dieb zu finden", 
                 next: "path_chair_kevin", 
-                m: 5, l: 5, a: 0, b: 0, 
+                m: 5, l: 0, a: 5, b: 0, 
                 rep: { "Kevin": -5 },
                 r: "Du bezeichnest es als 'Sonder-Task zur Asset Recovery'. Kevin seufzt und zieht als Sündenbock los.",
                 d: ["Asset Recovery", "Jemand hat meinen Bürostuhl gestohlen, und ich habe Kevin losgeschickt, ihn zu finden. Er hat geseufzt. Dann hat er sich eine Lupe besorgt, ich weiß nicht, woher, und an der Tür angefangen."] 
@@ -6696,7 +6696,7 @@ export const sidequests = [
             { 
                 t: "Einen Stuhl aus dem Marketing klauen", 
                 next: "path_chair_steal", 
-                m: 10, l: 5, a: -10, b: 5, 
+                m: 10, l: 5, a: -5, b: 5, 
                 r: "Du ziehst dir einen fremden Luxus-Stuhl aus dem Großraumbüro. Das Problem ist nicht gelöst, aber verschoben.",
                 d: ["Aus dem Marketing", "Mein Stuhl ist verschwunden, also habe ich mir einen aus dem Marketing gerollt. Weiß, mit Kopfstütze. Auf dem Flur kam mir jemand entgegen, und ich habe mich schnell daraufgesetzt und bin mit den Füßen weitergelaufen."] 
             }
@@ -6783,7 +6783,7 @@ export const sidequests = [
                 t: "Gabi eine Standpauke halten", 
                 rep: { "Gabi": -10 },
                 next: "path_temp_lecture", 
-                m: 10, l: 0, a: -10, b: 5, 
+                m: 10, l: 0, a: -5, b: 5, 
                 r: "Du erklärst ihr lautstark den Unterschied zwischen 'Wohnzimmer' und 'IT-Hardware'. Sie verschränkt trotzig die Arme.",
                 d: ["Kein Wohnzimmer", "Gabi hatte das Thermostat vor dem Serverraum auf 26 Grad gestellt, und ich habe ihr einen Vortrag gehalten, über Hardware. Sie hat die Arme verschränkt. An ihrem Platz steht eine kleine Palme, aus Papier, sie zeigt jetzt in meine Richtung."] 
             },
@@ -6798,7 +6798,7 @@ export const sidequests = [
             { 
                 t: "Heimlich auf 16 Grad runterkühlen", 
                 next: "path_temp_freeze", 
-                m: 5, l: -5, a: 5, b: 0, 
+                m: 5, l: -5, a: 0, b: 0, 
                 r: "Du machst es zur Eishöhle. Die Server atmen leise auf, du wischst dir den Schweiß aus der Stirn.",
                 d: ["Eishöhle", "Vor dem Serverraum waren es 26 Grad, und ich habe heimlich auf 16 gedreht. Die Server wurden sofort leiser. Kurz darauf hörte man aus Gabis Richtung einen Reißverschluss, einen langen."] 
             }
@@ -6835,7 +6835,7 @@ export const sidequests = [
         opts: [
             { 
                 t: "Kabel einfach rausziehen", 
-                m: 10, l: 10, a: -15, b: 5, 
+                m: 10, l: 10, a: -5, b: 5, 
                 r: "Kein Telefon, keine Probleme. Die Kunden hängen im Nirvana. Später droht Ärger, aber jetzt hast du Ruhe.",
                 d: ["Im Nirwana", "Gabi hat mir alle schwierigen Kunden durchgestellt, weil ich ihr {since} einen Vortrag über das Thermostat gehalten habe. Beim siebten habe ich das Kabel gezogen. Die Lampe am Telefon ging aus. An ihrem leuchten jetzt acht."] 
             },
@@ -6913,7 +6913,7 @@ export const sidequests = [
                 t: "Ihm verächtlich das Ladekabel entreißen", 
                 loot: "cable",
                 rep: { "Markus": -10 },
-                m: 10, l: 0, a: 0, b: 0, 
+                m: 10, l: -5, a: 10, b: 0, 
                 r: "Du entreißt ihm sein Kabel als Pfand. Markus humpelt wütend davon.",
                 d: ["Ein Pfand", "Es war Markus, der {since} die Kabine blockiert hat, er kam mit tauben Beinen heraus. Ich habe ihm das Ladekabel weggenommen. Er wollte hinter mir her. Er ist dann an der Wand entlang gehumpelt, wie jemand auf einem Schiff."] 
             },
@@ -7157,7 +7157,7 @@ export const sidequests = [
             { 
                 t: "Zugeben, dass es Hygiene-Gründe hatte", 
                 rep: { "Dr. Wichtig": -10 },
-                m: 5, l: -5, a: -15, b: 10, 
+                m: 5, l: 0, a: 10, b: 10, 
                 r: "Zugeben ist bei Management-Themen gefährlich. Der Chef hasst dich inständig für deine Dreistigkeit.",
                 d: ["Hygiene", "Der Kuchen, den ich {since} weggeworfen habe, war vom Chef, zum Fünfzigsten, ohne Laktose. Ich habe es zugegeben. Hygienegründe. Er hat lange nichts gesagt und dann, sehr langsam, die Kerzen aus seiner Jackentasche genommen."] 
             },
@@ -7364,7 +7364,7 @@ export const sidequests = [
             { 
                 t: "'Mein Eigentum!'", 
                 rep: { "Frau Elster": -10 },
-                m: 5, l: 0, a: -10, b: 5, 
+                m: 5, l: 0, a: 5, b: 10, 
                 r: "Sie verfasst eine sehr wütende Aktennotiz über dich. Nicht gut.",
                 d: ["Mein Eigentum", "Frau Elster hat mich ermahnt, ich soll nicht unter fremden Tischen nach Paketen suchen. Es ist mein Eigentum, habe ich gerufen. Sie schrieb eine Aktennotiz. Sie hat dabei so fest gedrückt, dass man sie auf den nächsten vier Seiten auch lesen kann."] 
             },
@@ -7491,7 +7491,7 @@ export const sidequests = [
             { 
                 t: "Das Fenster rabiat zuknallen", 
                 next: "path_window_close", 
-                m: 5, l: 0, a: -10, b: 5, 
+                m: 5, l: 0, a: 0, b: 5, 
                 rep: { "Frau Elster": -5 },
                 r: "PENG! Das Glas klirrt. Frau Elster dreht sich empört um. Du hast das Fenster-Duell gewonnen.",
                 d: ["PENG", "Frau Elster hatte im Dezember das Flurfenster ganz offen, und meine Notizen flogen. Ich habe es zugeschlagen. Das Glas hat gezittert. Sie auch. Wir haben uns angesehen, zwischen uns kam noch ein Zettel herunter, 'Müller anrufen'."] 
@@ -7506,7 +7506,7 @@ export const sidequests = [
             { 
                 t: "Als Gegenmaßnahme die Heizung aufdrehen", 
                 next: "path_window_heat", 
-                m: 10, l: 10, a: -5, b: 0, 
+                m: 10, l: 5, a: 5, b: 5, 
                 r: "Du stellst das Heizungsventil auf 5. Klimawandel leicht gemacht im eigenen Büro.",
                 d: ["Stufe fünf", "Frau Elster reißt das Fenster auf, ich drehe die Heizung auf, bis zum Anschlag. In der Mitte des Raums trifft es sich, da steht jetzt Nebel. Holger sitzt genau darin und sagt, es sei wie an der Nordsee."] 
             }
@@ -7649,7 +7649,7 @@ export const sidequests = [
         {
             t: "Das Tape nehmen. Der sitzt hier eh nicht mehr.",
             loot: "tape",
-            m: 5, l: 0, a: 5, b: 0,
+            m: 5, l: 5, a: 0, b: 5,
             r: "Eingesteckt. In dem Moment kommt jemand mit einem Kaffeebecher um die Ecke, setzt sich an genau diesen Schreibtisch und fährt den Rechner hoch. Er war nur kurz weg. Ihr schaut euch an. Niemand sagt etwas.",
             d: ["Er war nur kurz weg", "Aus der Schublade eines leeren Schreibtischs eine Rolle Tape genommen, da saß doch keiner mehr. Dann kam er, mit Kaffee, und setzte sich. Wir haben uns angesehen. Ich habe ihm zugenickt, und er hat langsam zurückgenickt, und das Tape war in meiner Hand."]
         },
@@ -7870,21 +7870,21 @@ export const sidequests = [
     opts: [
         {
             t: "Die angefragte Schulung tatsächlich halten",
-            m: 25, l: 10, a: -10, b: 0,
+            m: 25, l: 10, a: 10, b: 0,
             r: "Du schulst zwölf Verwaltungskräfte darin, beeindruckend beschäftigt auszusehen. Getarnt als 'Fokus-Techniken' ist es die ehrlichste Fortbildung der Firmengeschichte, denn genau das üben hier ohnehin alle. Die Bewertungsbögen: hervorragend.",
             d: ["Das Terminal-Prinzip", "Zwölf Leuten aus der Verwaltung gezeigt, wie man beschäftigt aussieht, sie halten es für eine Fokus-Technik. Das kommt davon, dass ich dem Chef {since} etwas vorgespielt habe. Eine konnte es besser als ich. Sie runzelt dabei die Stirn, das habe ich mir notiert."]
         },
         {
             t: "Dr. Wichtig den Schwindel gestehen",
             rep: { "Dr. Wichtig": -5 },
-            m: 10, l: -5, a: -5, b: 5,
+            m: 10, l: 0, a: 5, b: 10,
             r: "'Das war... Theater?' Dr. Wichtig schaut betroffen auf sein Klemmbrett, auf dem das Musterbeispiel steht. 'Ich habe es dem BOARD gezeigt, Müller.' Ehrlichkeit hat ihren Preis, und der Wechselkurs zum Vorstand ist gerade schlecht.",
             d: ["Das war Theater", "Dem Chef gestanden, dass meine drei Fenster {since} nur Schau waren. Er sah auf sein Klemmbrett. Er hat es dem Board gezeigt, mit Foto. Er hat mich dann gefragt, ob wenigstens der Ostcluster echt ist."]
         },
         {
             t: "Chantal ein 'Deep-Work-Format' draus machen lassen",
             rep: { "Chantal": 5 },
-            m: 10, l: 10, a: 0, b: 0,
+            m: 10, l: 5, a: 0, b: 0,
             r: "Chantal verwandelt das Missverständnis in ein Produkt: 'Deep-Work-Sessions powered by IT', mit Anmeldeliste und Playlist. Die Leute sitzen jetzt freiwillig still vor Bildschirmen und nennen es Fortbildung. Alle sind zufrieden. Niemand arbeitet. Business as usual.",
             d: ["Powered by IT", "Chantal hat aus meinem Theater ein Format gemacht, 'Deep-Work-Sessions', mit Playlist. Elf Leute saßen still vor ihren Bildschirmen. Ich ging hinten vorbei. Auf keinem war etwas geöffnet, bei einem lief der Bildschirmschoner, er sah sehr konzentriert zu."]
         }
@@ -8260,13 +8260,13 @@ export const sidequests = [
     opts: [
         {
             t: "Den Wahnsinn komplett absitzen",
-            m: 30, l: 15, a: -5, b: 0,
+            m: 30, l: 10, a: 15, b: 0,
             r: "Du erlebst fünfundvierzig Minuten Verwaltungstheater in Reinkultur, inklusive einer Folie mit dem Titel 'Stakeholder-Landkarte Kopierer'. Am Ende weißt du nichts Neues, aber du warst dabei, und Dabeisein wird hier protokolliert. Anwesenheit ist die härteste Währung der Bürokratie.",
             d: ["Stakeholder-Landkarte", "45 Minuten Sitzung über einen Karton, in dem ein Kopierer ist. Es gab eine Folie mit einer Landkarte, ich bin darauf ein kleiner Fluss. Das Ergebnis ist ein zweiter Termin. Als wir hinausgingen, mussten wir alle um den Karton herum."]
         },
         {
             t: "Dr. Wichtig um eine Machtentscheidung bitten",
-            m: 10, l: -5, a: 5, b: 0,
+            m: 10, l: 0, a: 5, b: 10,
             r: "Du schilderst ihm den Fall in zwei Sätzen. Er entscheidet in zehn Sekunden: 'Der Admin baut auf. Erledigt.' Der Verteiler verstummt schlagartig - Entscheidungen von oben werden hier nicht diskutiert, nur erlitten. Der Admin bist übrigens du. Das war der Preis der Effizienz.",
             d: ["In zehn Sekunden", "Dem Chef vom Kopierer erzählt, über den wir {since} einen Vorgang haben. Er brauchte zehn Sekunden. Der Admin baut auf. Ich habe genickt und war schon im Flur, als mir einfiel, wer das ist."]
         },
@@ -8373,12 +8373,12 @@ export const sidequests = [
         end_mute: {
             txt: "Die eleganteste Lösung der Digitalmoderne: dabei sein, ohne dabei zu sein. Die Gruppe glaubt, du liest mit. Du glaubst, du hast Ruhe. Beide Seiten sind glücklich, und keine hat recht.",
             d: ["Lautlos Alpha", "Markus hat mich in den ALPHA CIRCLE geholt, die stehen um fünf auf. Ich habe die Gruppe stummgeschaltet. Nach einer Stunde waren es 47 Nachrichten. Ich habe die Zahl angesehen wie einen Wasserstand."],
-            m: 5, l: 10, a: -5, b: 0
+            m: 5, l: 5, a: -5, b: 0
         },
         end_exit: {
             txt: "Ein sauberer Abgang mit erhobenem Haupt. Markus respektiert Klartext mehr als Zustimmung - das ist das Paradox seines Berufs. Im Circle wird dein Austritt als 'Beta-Move' diskutiert. Von vier Leuten. Um fünf Uhr morgens.",
             d: ["Kein Ding, Bro", "Aus dem ALPHA CIRCLE von Markus ausgetreten, höflich, mit Begründung. Gruppen mit einer Flamme im Namen sind nichts für mich. Respekt, schrieb er. Im Flur hat er mir danach zugenickt, langsam, wie einem Kranken."],
-            m: 5, l: -5, a: 5, b: 0,
+            m: 5, l: 0, a: 5, b: 0,
             rep: { "Markus": 5 }
         },
         end_join: {
@@ -8406,13 +8406,13 @@ export const sidequests = [
         {
             t: "Um 4:30 ein Gegen-Signal senden",
             rep: { "Markus": 5 },
-            m: 10, l: 10, a: -15, b: 0,
+            m: 10, l: 10, a: -10, b: 0,
             r: "Du schickst ein Foto vom nächtlichen Server-Monitoring mit dem Spruch 'Während du trainierst, patcht deine IT'. Der Circle explodiert vor Ehrfurcht. Markus ernennt dich zum 'Tech-Alpha'. Du hast das Spiel nicht verlassen. Du hast es übernommen.",
             d: ["Tech-Alpha", "Dem Circle ein Bild von der Serverüberwachung geschickt, 'Während du trainierst, patcht deine IT'. Halb fünf morgens stand darunter. Sie sind außer sich. Markus hat mich befördert, zu was genau, muss ich noch nachlesen."]
         },
         {
             t: "Das Handy nachts komplett ausschalten",
-            m: 2, l: 5, a: -10, b: 5,
+            m: 2, l: 5, a: -5, b: 10,
             r: "Kein Signal, kein Vibrieren, endlich Schlaf. Allerdings ist dein Handy auch die Rufbereitschafts-Nummer - sollte nachts wirklich mal ein Server brennen, klingelt es jetzt bei niemandem. Du tauschst Markus gegen ein Restrisiko. Der Kurs wirkt fair. Noch.",
             d: ["Aus ist aus", "Mein Handy ist nachts jetzt aus, wegen der Fotos von Markus, eines pro Stunde. Es ist leider auch die Nummer für Notfälle. Ich habe Holger gefragt, ob er etwas hört, wenn bei uns etwas brennt. Er wohnt im Nachbarort."]
         }
@@ -8474,26 +8474,26 @@ export const sidequests = [
         end_listen: {
             txt: "Du gehst hin. Der Bildschirm ist 'komisch', weil die Helligkeit auf Minimum steht - vermutlich seit Tagen, vermutlich durch Kevin selbst. Zwei Tastendrücke. Kevin ist überwältigt: 'DU bist echt der Beste.' Viereinhalb Minuten Audio für zwei Sekunden Lösung. Die Bilanz des Azubi-Supports.",
             d: ["4 Minuten 32", "Viereinhalb Minuten Sprachnachrichten von Kevin angehört, über seinen Schulweg und seinen Nachbarn, und am Ende war der Bildschirm komisch. Die Helligkeit stand auf null. Zwei Tasten. Ich weiß jetzt sehr viel über den Nachbarn."],
-            m: 10, l: -5, a: 5, b: 0,
+            m: 10, l: -5, a: 10, b: 0,
             rep: { "Kevin": 5 },
             next: "path_kevin_tutorial"
         },
         end_kapit: {
             txt: "Du hörst also doch alles an. Das Problem: Bildschirmhelligkeit auf Minimum. Die Lösung dauert kürzer als die kürzeste seiner Sprachnachrichten. Du löst es per Fernwartung, ohne ein Wort. Manchmal ist Schweigen die letzte verbliebene Sprache.",
             d: ["Mit einer Sprachnachricht", "Kevin gebeten zu schreiben, statt zu reden, da hat er mit einer Sprachnachricht geantwortet. Dann noch einer. Ich habe alles angehört und seinen Bildschirm aus der Ferne heller gestellt. Er rief 'Wow', das hörte ich ohne Telefon."],
-            m: 10, l: 0, a: 5, b: 0,
+            m: 10, l: 0, a: 10, b: 0,
             rep: { "Kevin": -5 }
         },
         end_anruf: {
             txt: "Revolutionäre Technologie: der Anruf. Vierzig Sekunden Gespräch klären, was viereinhalb Minuten Audio nicht konnten. Bildschirmhelligkeit, Minimum, zwei Tasten, erledigt. Kevin ist beeindruckt: 'Krass, telefonieren ist ja voll effizient.' Eine Generation entdeckt das Rad.",
             d: ["Voll effizient", "Statt Kevins viereinhalb Minuten Sprachnachricht habe ich ihn angerufen. Nach vierzig Sekunden war sein Bildschirm wieder hell. Telefonieren sei ja krass, sagte er. Er hat mich danach noch zweimal angerufen, nur um zu üben."],
-            m: 5, l: 0, a: 0, b: 0
+            m: 5, l: 0, a: 5, b: 0
         },
         end_speed: {
             msgs: [{ voice: "1:07" }],
             txt: "Kevins Antwort kommt prompt, und wieder ist sie gesprochen. Du gibst auf, gehst hin und stellst die Bildschirmhelligkeit hoch, die er selbst runtergedreht hat. Auf dem Rückweg beschließt du, Sprachnachrichten in der IT-Richtlinie zu erwähnen. Gleich nach dem Verbot von Kaffee über Tastaturen.",
             d: ["Doppelte Geschwindigkeit", "Kevins Sprachnachrichten doppelt so schnell gehört, er klingt dann wie ein Eichhörnchen. Es ging um Energydrinks und um einen Bildschirm. Der war auf dunkel gestellt. Ich habe den Rest des Tages alle anderen als zu langsam empfunden."],
-            m: 10, l: 10, a: -5, b: 0
+            m: 10, l: 10, a: 0, b: 0
         }
     }
 },
@@ -9419,14 +9419,14 @@ export const sidequests = [
         },
         {
             t: "Die Ananas in Sicherheit bringen",
-            m: 10, l: 5, a: -10, b: 5,
+            m: 10, l: 5, a: -10, b: 10,
             next: "sq_obstkorb_steht",
             r: "Die Ananas wandert in dein Büro, als Trophäe und Raumschmuck. Was man mit einer Ananas ohne Messer und ohne Plan anfängt, wird sich zeigen. Der Korb sieht ohne sein Zentrum seltsam führungslos aus.",
             d: ["Die Ananas", "Aus dem neuen Obstkorb die Ananas mitgenommen, in mein Büro. Ich habe kein Messer. Sie steht neben dem Monitor. Holger hat gegrüßt, als er hereinkam, und ich glaube, nicht mich."]
         },
         {
             t: "Nicht anrühren. Gehört ja allen.",
-            m: 5, l: -5, a: 0, b: 0,
+            m: 5, l: -5, a: 5, b: 0,
             next: "sq_obstkorb_steht",
             r: "Du nimmst nichts. Alle nehmen nichts. Der Korb steht da wie ein Denkanstoß, den keiner bestellt hat, und die Bananen beginnen ihre stille Verwandlung.",
             d: ["Gehört ja allen", "Die Firma hat uns Obst hingestellt, und alle stehen davor und nehmen nichts. Ich habe auch nichts genommen. Es war wie im Museum. Jemand hat sich vorgebeugt, um das Kärtchen zu lesen, und die Hände auf dem Rücken gehalten."]
@@ -9583,13 +9583,13 @@ export const sidequests = [
     opts: [
         {
             t: "Den Termin durchstehen, mit Würde",
-            m: 35, l: -10, a: 10, b: -5,
+            m: 35, l: 0, a: 10, b: 0,
             r: "Vierzig Minuten Folien. Ganzheitlich, skalierbar, eine Roadmap mit drei Horizonten. Du unterschreibst nichts, nickst sparsam und begleitest ihn hinaus. An der Tür schüttelt er dir lange die Hand: 'Ein sehr gutes Erstgespräch.' Es wird ein Protokoll davon geben. Du wirst darin als 'interessiert' geführt.",
             d: ["Drei Horizonte", "Herr Brandt war da, mit einem Banner unter dem Arm, wie telefonisch vereinbart. Vierzig Minuten Folien. Ich habe nichts unterschrieben. Das Banner hat sich zwischendurch zweimal von allein eingerollt, und er hat jedes Mal gewartet, bis es fertig war."]
         },
         {
             t: "Nach oben durchreichen: 'Das ist Chefsache.'",
-            m: 10, l: 10, a: -10, b: 0,
+            m: 10, l: 5, a: -5, b: 5,
             rep: { "Dr. Wichtig": -5 },
             next: "sq_brandt_chefsache",
             r: "Du meldest Brandt bei Dr. Wichtig an und gehst. Eine Stunde später sind die beiden noch im Gespräch, und durch die Glastür siehst du das Schlimmste: Sie verstehen sich. Auf dem Flipchart steht bereits das Wort SYNERGIEPOTENZIAL. Was immer daraus wird — es trägt deine Anmeldung.",
@@ -9736,27 +9736,27 @@ export const sidequests = [
     opts: [
         {
             t: "Die Zutrittsprotokolle der Nachmittage abgleichen",
-            m: 20, l: -10, a: 5, b: 0,
+            m: 20, l: -10, a: 5, b: 5,
             next: "wc_fall_spur",
             r: "Drei Nachmittage, drei Protokolle. Zweiundvierzig Personen waren jedes Mal im Haus, einundvierzig davon jeden Tag. Bleibt eine Karte, die nur an genau diesen drei Nachmittagen benutzt wurde: die Besucherkarte der Geschäftsleitung. Ausgegeben an einen Gast ohne Namen.",
             d: ["Ein Gast ohne Namen", "Drei Vorfälle auf der Toilette, drei Nachmittage, und ich habe die Zutrittskarten verglichen. Eine war immer dabei: die Besucherkarte der Geschäftsleitung. Der Name fehlt. Ich habe den Ausdruck an die Wand gehängt und einen Faden daran, es fehlt nur noch ein zweites Bild."]
         },
         {
             t: "Gabi fragen, wer nachmittags kommt und geht",
-            m: 5, l: 5, a: 0, b: 0,
+            m: 5, l: 0, a: -5, b: 0,
             next: "wc_fall_spur",
             r: "Gabi überlegt keine drei Sekunden. 'Nachmittags? Da kommt der Kleine.' Sie sagt es, als sei es Wetter. Auf die Rückfrage folgt ein Blick, den man für die Frage nach dem Standort der Kaffeemaschine bekommt.",
             d: ["Der Kleine", "Gabi gefragt, wer nachmittags im Haus ist, wegen der verwüsteten Toilette, die ich {since} fotografiert habe. 'Da kommt der Kleine.' Als wüsste das jeder. Sie hat dabei weiter Briefe geöffnet und mir das Papiermesser gezeigt, wo die Treppe ist."]
         },
         {
             t: "Die Dose auf Herkunft prüfen",
-            m: 10, l: 0, a: 0, b: 0,
+            m: 10, l: -5, a: 5, b: 0,
             r: "Unbeschriftet, grün, mit einem Aufkleber in einer Sprache, die du nicht liest. Kevin identifiziert sie im Vorbeigehen: 'Nuclear Sludge, Bro. Gibts nur im Netz.' Auf die Frage, wer sowas trinkt, zuckt er mit den Schultern. 'Leute mit Taschengeld.'",
             d: ["Nuclear Sludge", "Die grüne Dose vom Tatort herumgezeigt, keiner kannte sie. Kevin schon. Nuclear Sludge, gibt es nur im Netz, für Leute mit Taschengeld. Er wollte daran riechen, und ich habe ihn gelassen, und dann musste er sich setzen."]
         },
         {
             t: "Den Fall zu den Akten legen",
-            m: 5, l: 15, a: -10, b: 0,
+            m: 5, l: 10, a: -5, b: 0,
             r: "Du löschst die Fotos. Es ist eine Toilette, kein Kapitalverbrechen, und du hast dreiundzwanzig offene Tickets. Der Gedanke hält bis zum nächsten Vorfall.",
             d: ["Zu den Akten", "Die Fotos von der Toilette im zweiten Stock gelöscht. Ich habe 23 offene Tickets. Bei einem ging es um einen klemmenden Spender für Papierhandtücher, zweiter Stock, und da habe ich doch noch einmal nachgesehen."]
         }
