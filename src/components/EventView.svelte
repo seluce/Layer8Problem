@@ -15,6 +15,7 @@
     import { engine } from '../engine.js';
     import ItemValues from './ItemValues.svelte';
     import ReadButton from './ReadButton.svelte';
+    import FirstNote from './FirstNote.svelte';
     import StageEvent from './stage/StageEvent.svelte';
     import { faceOf, motifOf } from '../engine/motifs.js';
 
@@ -22,6 +23,7 @@
     import { renderRecipe } from '../engine/recipe.js';
     import { personOf, catchOf } from '../engine/favour_view.js';
     import { GIVES } from '../engine/favours.js';
+    import { EXCUSE_TYPES } from '../engine/excuses.js';
     // i18n-uses: event.type.calls, event.type.boss, event.type.rep
     // i18n-uses: event.type.sidequest, event.type.server, event.type.coffee
     // i18n-uses: event.type.party, event.type.lunch, event.type.meeting
@@ -42,7 +44,6 @@
     };
     const FALLBACK = { name: 'event.type.system', color: 'text-amber-400', border: 'border-amber-500', icon: '⚡', img: 'act_system', bg: 'bg-slate-900' };
 
-    const EXCUSE_TYPES = ['coffee', 'server', 'sidequest', 'calls', 'rep'];
     // An option may require a cooling item; then it is locked until ready.
     const cooldownLeft = (id) => {
         const cd = tree().items[id]?.use?.cooldown ?? 0;
@@ -318,7 +319,9 @@
         {/each}
 
         {#if showExcuse || canRead}
-            <div class="mt-5 w-full flex justify-end items-center gap-2 border-t border-slate-800 pt-4">
+            <div class="mt-5 w-full flex flex-wrap justify-end items-start gap-2 border-t border-slate-800 pt-4">
+                <!-- Left of the button, and under it on a phone, where the row is full. -->
+                {#if showExcuse}<FirstNote which="excuse" class="order-last sm:order-first" />{/if}
                 {#if showExcuse}
                     <button onclick={() => engine.openExcuseModal()}
                             class="px-3 py-2 bg-slate-800/80 border border-slate-700 text-xs font-bold text-slate-300 rounded-lg hover:bg-slate-700 hover:text-white transition-all flex items-center gap-2">

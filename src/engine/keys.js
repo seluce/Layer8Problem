@@ -29,6 +29,8 @@ export const KEYS = {
     seenFirstMail: 'layer8_seen_first_mail',
     seenFirstBoss: 'layer8_seen_first_boss',
     seenFirstFavour: 'layer8_seen_first_favour',
+    // How often each of the two yellow notes has hung, see notes.js.
+    notes: 'layer8_notes',
     tutorialDone: 'sysadmin_tutorial_done',
     // The gala is one evening, seen once per career (6.2). Up to 6.1 there
     // were three flags, one per difficulty - see engine_core.partyInvitation()
@@ -135,6 +137,7 @@ export const PROGRESS_KEYS = [
     KEYS.seenFirstMail,
     KEYS.seenFirstBoss,
     KEYS.seenFirstFavour,
+    KEYS.notes,
     KEYS.tutorialDone,
     KEYS.partyPlayed,
     // Still cleared by a reset, or the migration below would resurrect a gala

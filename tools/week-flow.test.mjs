@@ -56,6 +56,9 @@ const { scores } = await import('../src/engine/engine_scores.js');
 const { stage, stageRun, STAGE_FLOORS } = await import('../src/engine/engine_stage.js');
 const { book } = await import('../src/engine/engine_book.js');
 const { excuses } = await import('../src/engine/engine_excuses.js');
+const { firstNotes } = await import('../src/engine/engine_notes.js');
+const { NOTE_SHOWS, readNotes, notesOf, noteHangs } = await import('../src/engine/notes.js');
+const { PROGRESS_KEYS } = await import('../src/engine/keys.js');
 const { DOORS, DOOR_CHANCE } = await import('../src/engine/doors.js');
 const { unfold } = await import('../src/engine/diary_page.js');
 const { film, filmCredits, filmPicks, weekPicks, FILM_MUSIC, FILM_AWAY_MS } = await import('../src/engine/engine_film.js');
@@ -111,6 +114,7 @@ const engine = {
     ...book,
     // The excuses, real: the end of the day closes their box.
     ...excuses,
+    ...firstNotes,
     // The company portal and the noticeboard, real: they touch the state and
     // the two trees.
     ...portal, ...noticeboard,
@@ -12128,6 +12132,59 @@ console.log('The room sound while looking around:');
         try { engine.takeExcuse(slot); } finally { engine.setTerminalResult = was; }
         return shown.at(-1);
     };
+
+    await ok('The yellow notes: for whoever is new, one at a time, and gone for good', () => {
+        const was = { notes: state.notes, live: state.stageLive, archive: state.archive, lesson: engine.lesson, party: state.isPartyMode, left: state.excusesLeft };
+        const fresh = () => { state.notes = null; store.delete(KEYS.notes); state.archive = { ...was.archive, stats: { ...was.archive.stats, daysStarted: 1 }, pokedFloors: [] }; };
+        const hangs = () => [noteHangs(state, 'excuse'), noteHangs(state, 'watch')];
+        const answer = (type) => engine.resolveTerminal.call({ ...engine, setTerminalResult() {}, checkEndConditions() {} }, { r: 'x', m: 1 }, type);
+        try {
+            Object.assign(state, { stageLive: true, isPartyMode: false, excusesLeft: 2 });
+            fresh();
+            assert.deepEqual(hangs(), [true, false], 'the two hang at once');
+            // the lesson's scenes cannot be left, so nothing there counts
+            engine.lesson = { isActive: true };
+            answer('coffee'); engine.noteDone('excuse');
+            assert.equal(state.notes, null, 'the lesson used the note up');
+            engine.lesson = null;
+            // an emergency has no excuse, and neither has whoever has none left
+            answer('boss'); state.excusesLeft = 0; answer('coffee'); state.excusesLeft = 2;
+            assert.equal(state.notes, null, 'it counts where it never hung');
+            for (let n = 1; n < NOTE_SHOWS; n++) { answer('coffee'); assert.deepEqual(hangs(), [true, false]); }
+            answer('calls');
+            assert.deepEqual(hangs(), [false, true], 'the second does not follow the first');
+            assert.deepEqual(readNotes(store.get(KEYS.notes)), { excuse: NOTE_SHOWS, watch: 0 }, 'it comes back after a reload');
+            state.stageLive = false;
+            assert.deepEqual(hangs(), [false, false], 'the classic look has nothing to look around in');
+            engine.noteSeen('watch');
+            assert.equal(state.notes.watch, 0, 'it counts where it never hung');
+            state.stageLive = true; state.isPartyMode = true;
+            assert.deepEqual(hangs(), [false, false], 'a note at the gala');
+            state.isPartyMode = false;
+            for (let n = 0; n < NOTE_SHOWS; n++) engine.noteSeen('watch');
+            assert.deepEqual(hangs(), [false, false], 'it never goes');
+            // the box opened once is enough
+            fresh(); engine.noteDone('excuse');
+            assert.deepEqual(hangs(), [false, true]);
+            // whoever played before there were notes
+            fresh(); state.archive.stats.daysStarted = 2;
+            assert.deepEqual(notesOf(state), { excuse: NOTE_SHOWS, watch: 0 }, 'an old player is told about excuses');
+            state.archive.pokedFloors = ['og2'];
+            assert.deepEqual(hangs(), [false, false], 'told to click on things by somebody who has');
+            for (const raw of [null, '', 'x', '3', '[1]']) assert.ok([null, 0].includes(readNotes(raw)?.excuse ?? null), `${raw} is read as something`);
+            assert.deepEqual(readNotes('{"excuse":99,"watch":-4}'), { excuse: NOTE_SHOWS, watch: 0 });
+        } finally {
+            Object.assign(state, { notes: was.notes, stageLive: was.live, archive: was.archive, isPartyMode: was.party, excusesLeft: was.left });
+            engine.lesson = was.lesson; store.delete(KEYS.notes);
+        }
+        assert.ok(PROGRESS_KEYS.includes(KEYS.notes), 'a full reset leaves a newcomer without the notes');
+        const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf-8');
+        assert.match(src('engine/engine_excuses.js'), /openExcuseModal[\s\S]{0,700}noteDone\?\.\('excuse'\)/);
+        assert.match(src('engine/engine_stage.js'), /stageWatch: function[\s\S]{0,500}if \(how\) this\.noteDone\?\.\('watch'\)/);
+        assert.match(src('engine/engine_events.js'), /markDayStarted\(\);\s+this\.noteSeen\?\.\('watch'\)/);
+        for (const f of ['components/EventView.svelte', 'components/stage/StageEvent.svelte']) assert.match(src(f), /\{#if showExcuse\}(<div class="[^"]+">)?<FirstNote which="excuse"/, `${f}: the note hangs without its button`);
+        assert.doesNotMatch(src('components/FirstNote.svelte').replace(/<!--[\s\S]*?-->/, ''), /data-option/);
+    });
 
     await ok('Three cards of three sorts, and the same three until he takes one', () => {
         assert.equal(EXCUSES.length, 40);

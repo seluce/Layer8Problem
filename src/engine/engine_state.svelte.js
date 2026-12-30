@@ -4,6 +4,7 @@ import { freshFavours } from './favours.js';
 import { freshPortal } from './portal.js';
 import { freshBoard } from './board.js';
 import { freshTurn } from './turn.js';
+import { readNotes } from './notes.js';
 
 /**
  * Everything that belongs to a single workday.
@@ -769,6 +770,8 @@ export const state = $state({
     narratingChapter: null,
     oneClickItem: localStorage.getItem(KEYS.oneClickItem) === 'true',
     fastChat: localStorage.getItem(KEYS.fastChat) === 'true',
+    // How often each yellow note has hung, null until one did (notes.js).
+    notes: readNotes(localStorage.getItem(KEYS.notes)),
     blindStats: localStorage.getItem(KEYS.blindStats) === 'true',
     blindTickets: localStorage.getItem(KEYS.blindTickets) === 'true',
     autoHidePhone: localStorage.getItem(KEYS.autoHidePhone) === 'true',

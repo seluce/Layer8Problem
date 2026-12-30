@@ -57,6 +57,8 @@ export const excuses = {
             s.excuseFor = s.currentEventId;
         }
         this.showOverlay(modal);
+        // The box says the rest itself.
+        this.noteDone?.('excuse');
     },
 
     closeExcuseModal: function() {

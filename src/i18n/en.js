@@ -867,6 +867,11 @@ export const en = {
 
     'event.missing':               'Missing: {item}',
     'event.notReady':              '{item}: {wait} min to go',
+    // The two yellow notes for whoever is new, in Miller's hand (engine/notes.js).
+    'note.excuse':                 'Not in the mood for this? Pull an excuse and off you go. It will be back, just not now.',
+    'note.watch':                  'See what the others are up to. Costs no time at all. Click on people and things!',
+    'note.off':                    'Take the note off',
+
     'event.useExcuse':             'Use an excuse ({left} left)',
 
     'email.delete':                'Delete',
@@ -1203,7 +1208,7 @@ export const en = {
     'intro.logoAlt':               'Layer8Problem logo',
     'intro.pitch':                 'Welcome to <strong class="text-white">GlobalCorp</strong>. You are the SysAdmin. '
                                  + 'Every morning you hope the server room has burnt down – but no, the lights are still blinking. '
-                                 + 'Your boss thinks IT is voodoo that must not cost anything. Your colleagues think the internet is "that blue E".'
+                                 + 'Your boss thinks IT is voodoo that must not cost anything. Your colleagues think the internet is "that blue E". '
                                  + '<br class="hidden sm:block">'
                                  + '<strong class="text-blue-400">Your goal:</strong> survive until <strong>16:30</strong>. '
                                  + 'Do not get fired, do not lose your temper, and do not let the <strong>ticket avalanche</strong> bury you.',

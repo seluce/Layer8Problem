@@ -832,6 +832,7 @@ export const stage = {
         if (!how && !this.state.stageWatching) return;
         this.state.stageWatching = how ? { ...how } : null;
         if (how) this.state.stageHome = null;
+        if (how) this.noteDone?.('watch');
         mod?.watchStage(how);
         // the room the camera is over is heard, and the band steps back
         this.syncAmbience?.();

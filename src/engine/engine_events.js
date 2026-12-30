@@ -9,6 +9,7 @@ import { GALA_HUB } from './engine_stage.js';
 import { idOf, inTheHouse, pressed } from './favours.js';
 import { meeting } from './portal.js';
 import { DOOR_CHANCE, doorScene } from './doors.js';
+import { EXCUSE_TYPES } from './excuses.js';
 
 /**
  * One coloured sentence for the morning screen's status line.
@@ -921,6 +922,7 @@ export const events = {
         }
 
         this.markDayStarted();
+        this.noteSeen?.('watch');
         
         // Make sure everything this function touches is in memory. Resolves
         // instantly once loaded, so calling it every time costs nothing.
@@ -1640,6 +1642,8 @@ export const events = {
         // An excuse is no answer to the scene, so nobody keeps it in their file.
         const said = opt.excuse ? null : this._said ?? (this.state.currentEventId ? { i: this.state.currentEventId, path: null } : null);
         this._said = null;
+        // The yellow note hung at a scene he could have left, and he did not.
+        if (EXCUSE_TYPES.includes(type) && this.state.excusesLeft > 0) this.noteSeen?.('excuse');
 
         // Numeric fallbacks: data files omit values that are zero.
         const m = typeof opt.m === 'number' ? opt.m : 0;

@@ -59,6 +59,8 @@ src/
                         archive_news.js what in the archive is new,
                         excuses.js the rules of the excuses,
                         engine_excuses.js the box and its aftermath (8.5),
+                        notes.js when the two yellow notes for a newcomer
+                        hang, engine_notes.js their way (FirstNote.svelte),
                         doors.js the two windows a scene has to find
   data/de/              30 data files, the German source
   data/en/              the same 30, in English

@@ -880,6 +880,11 @@ export const de = {
 
     'event.missing':               'Fehlt: {item}',
     'event.notReady':              '{item}: noch {wait} Min',
+    // The two yellow notes for whoever is new, in Müller's hand (engine/notes.js).
+    'note.excuse':                 'Keine Lust auf das hier? Ausrede ziehen und weg. Kommt zwar wieder, aber nicht jetzt.',
+    'note.watch':                  'Mal sehen, was die anderen so treiben. Kostet keine Minute. Leute und Dinge anklicken!',
+    'note.off':                    'Zettel abnehmen',
+
     'event.useExcuse':             'Ausrede nutzen ({left} übrig)',
 
     'email.delete':                'Löschen',
@@ -1215,7 +1220,7 @@ export const de = {
     'intro.logoAlt':               'Layer8Problem Logo',
     'intro.pitch':                 'Willkommen bei <strong class="text-white">GlobalCorp</strong>. Du bist der SysAdmin. '
                                  + 'Jeden Morgen hoffst du, dass der Serverraum abgebrannt ist – aber nein, die Lichter blinken noch. '
-                                 + 'Dein Chef hält IT für Voodoo-Zauber, der nichts kosten darf. Deine Kollegen denken, das Internet ist "dieses blaue E".'
+                                 + 'Dein Chef hält IT für Voodoo-Zauber, der nichts kosten darf. Deine Kollegen denken, das Internet ist "dieses blaue E". '
                                  + '<br class="hidden sm:block">'
                                  + '<strong class="text-blue-400">Dein Ziel:</strong> Überlebe bis <strong>16:30 Uhr</strong>. '
                                  + 'Lass dich nicht feuern, raste nicht aus und lass dich nicht von der <strong>Ticket-Lawine</strong> begraben.',

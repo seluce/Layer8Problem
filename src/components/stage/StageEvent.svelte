@@ -12,6 +12,7 @@
     import { t, tf } from '../../i18n/i18n.svelte.js';
     import ItemValues from '../ItemValues.svelte';
     import ReadButton from '../ReadButton.svelte';
+    import FirstNote from '../FirstNote.svelte';
     import StagePortrait from './StagePortrait.svelte';
     import { GALA_HUB } from '../../engine/engine_stage.js';
 
@@ -31,6 +32,8 @@
 </script>
 
 {#if !state.stageWatching}
+<!-- Along the card's upper edge, outside it: the card cuts off what stands over. -->
+{#if showExcuse}<div class="px-note-line"><FirstNote which="excuse" /></div>{/if}
 <div class="px-box px-card fade-in">
     {#if ev.type === 'boss'}
         <!-- The emergency's clock burns along the card's top edge. The width

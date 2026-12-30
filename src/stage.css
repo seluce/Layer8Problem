@@ -416,6 +416,12 @@ body.stage-live #tut-arrow { background: var(--px-box); border: 0; box-shadow: 0
     display: flex; align-items: center; gap: 0.625rem; height: 3rem; padding: 0 0.875rem; color: var(--px-cream); font: 700 1rem/1 var(--px-font);
 }
 .px-corner:hover { background: #2c3350; }
+/* The two yellow notes for whoever is new (FirstNote.svelte): one over the sign
+   that looks around, one on the card's upper edge over the excuse, which is the
+   prose column's right end. */
+.px-note-corner { position: absolute; left: var(--px-edge); bottom: calc(var(--px-edge) + 3.875rem); pointer-events: auto; }
+.px-note-line { position: relative; height: 0; pointer-events: auto; }
+.px-note-line > * { position: absolute; bottom: 0.375rem; right: calc(5.5rem + clamp(21rem, 35%, 34rem)); }
 body.stage-live #inventory-grid {
     position: fixed; right: var(--px-edge); bottom: var(--px-edge); z-index: 13; margin: 0;
     display: flex; gap: 0.375rem; padding: 0.5rem; background: var(--px-box);

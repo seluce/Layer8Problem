@@ -15,6 +15,7 @@ import { film } from './engine/engine_film.js';
 import { ambience } from './engine/engine_ambience.js';
 import { favour } from './engine/engine_favours.js';
 import { excuses } from './engine/engine_excuses.js';
+import { firstNotes } from './engine/engine_notes.js';
 import { portal } from './engine/engine_portal.js';
 import { noticeboard } from './engine/engine_board.js';
 import { book } from './engine/engine_book.js';
@@ -45,6 +46,7 @@ const engine = {
     ...ambience,
     ...favour,
     ...excuses,
+    ...firstNotes,
     ...portal,
     ...noticeboard,
     ...book,

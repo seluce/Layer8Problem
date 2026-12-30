@@ -9,6 +9,9 @@
  */
 import { idOf } from './favours.js';
 
+/** Where one can be used: in a scene he walked into or a call, never in an emergency. */
+export const EXCUSE_TYPES = ['coffee', 'server', 'sidequest', 'calls', 'rep'];
+
 /** The five sorts, eight excuses each. Three different ones are laid out. */
 export const KINDS = ['house', 'office', 'food', 'body', 'odd'];
 

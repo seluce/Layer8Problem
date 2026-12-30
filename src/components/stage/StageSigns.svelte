@@ -25,6 +25,7 @@
     import { t } from '../../i18n/i18n.svelte.js';
     import { portalNews } from '../../engine/portal.js';
     import { boardNews } from '../../engine/board.js';
+    import FirstNote from '../FirstNote.svelte';
 
     let { keyLabel } = $props();
 
@@ -89,5 +90,6 @@
             <img src="assets/img/ui/ui_eye.webp" alt="" class="px-hud-icon">
             {t('stage.watch')}
         </button>
+        <div class="px-note-corner"><FirstNote which="watch" /></div>
     {/if}
 {/if}
