@@ -397,6 +397,13 @@ export const alibis = {
         calls: ["Am anderen Ende ist es kurz still. Du legst auf, solange es so bleibt.", "'Wie bitte?', fragt der Hörer. Da liegt er schon.", "Du sagst es schnell und deutlich und legst auf."],
         sidequest: ["Die Sache bleibt liegen, wo sie ist. Du bist weg.", "Bevor jemand 'Moment mal' sagen kann, bist du um die Ecke.", "Niemand widerspricht. Du gehst, bevor sich das ändert."]
     },
+    // Nobody stood in front of him, but somebody was within earshot: this line
+    // comes ahead of what they say to it (`who`, never `call`).
+    earshot: [
+        "{who} kam gerade vorbei und hat jedes Wort gehört.",
+        "In der Tür steht {who}. Seit wann, ist nicht klar.",
+        "Du bist nicht allein. {who} hat zugehört."
+    ],
     back: [
         "Das hattest du schon einmal vor dir. Damals hieß es: {name}.",
         "Von allein hat sich nichts erledigt. Du hattest ja zu tun: {name}.",

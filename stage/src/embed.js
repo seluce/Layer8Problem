@@ -152,11 +152,12 @@ export const gameStage = {
   // answer asks for, Frau Elster to cancel what one did (sim/acts.js)
   help: landed((who, { item, ...how } = {}) => helpAct(who, { ...how, prop: ITEM_PROP[item] })),
   // he has an excuse: he is seen leaving, and then at what he said he had to do.
-  // With no scene to leave (a restart, a look switched on) he is there at once
-  flee: landed((id, { who = null, how = null, call = false } = {}) => {
+  // With no scene to leave (a restart, a look switched on) he is there at once.
+  // `ear`: whoever takes it was not in the scene, they come along and overhear it
+  flee: landed((id, { who = null, how = null, call = false, ear = false } = {}) => {
     finishHanding();
     const there = () => { if (SCENE.id) gameStage.event('close', SCENE.id); gameStage.event('open', id); };
-    if (!fleeAct(who, how, call, there)) there();
+    if (!fleeAct(who, how, call, there, ear)) there();
   }),
   // and one who does not like it
   cross: landed(id => crossAct(id)),

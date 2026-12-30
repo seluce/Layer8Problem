@@ -306,6 +306,285 @@ export const board = [
         replies: [["It is 'the figures are'.", "- Petzold (QA)"], ["That doesn't help any more.", "- Accounts"]]
     },
 
+    // ---------- More of everyday life ----------
+    {
+        id: "board_ladder", tone: "yellow", pic: "tools",
+        title: "To whoever has my ladder",
+        body: "The ladder's gone. I'm on the canopy. <br>I threw this note down, <strong>please pin it up</strong>.",
+        sign: "- Egon",
+        replies: [["Which canopy?", "- Gabi (Reception)"], ["Look up.", "- Egon"]]
+    },
+    {
+        id: "board_teeth", tone: "blue",
+        title: "Found: a set of dentures",
+        body: "In Conference Room B, next to the biscuits. Would the owner please come forward. <strong>There is no need to say anything.</strong>",
+        sign: "- Gabi (Reception)",
+        replies: [["Thothe are mine.", "- Fourth floor"]]
+    },
+    {
+        id: "board_pen_chain", tone: "white", pic: "pen",
+        title: "The pen on the chain",
+        body: "At Reception there used to be a pen on a chain, so that it wouldn't go missing. The pen is still there. <strong>The chain is gone.</strong>",
+        sign: "- Gabi",
+        replies: [["I needed a chain.", "- (no name)"]]
+    },
+    {
+        id: "board_headlights", tone: "yellow", pic: "car",
+        title: "Blue estate car, lights on",
+        body: "The lights have been on since yesterday on the blue estate car in space 31.",
+        sign: "- Security",
+        replies: [["Thanks, I've switched them off.", "- Ronny (Sales)"], ["That isn't my car.", "- also Ronny"], ["How did you get in?", "- Space 31"]]
+    },
+    {
+        id: "board_revolving", kind: "press", tone: "grey", pic: "door",
+        title: "Weser-Kurier (Archive 2003)",
+        sub: "'Modern revolving door ceremonially opened'",
+        body: "The mayor was the first to pass through GlobalCorp's new revolving door. According to the fire brigade, he was also the second to the ninth.",
+        stamp: "It's been sticking ever since. - Egon"
+    },
+    {
+        id: "board_cheesecake", tone: "cream", pic: "cake",
+        title: "Recipe: my cheesecake",
+        body: "Since so many of you have asked: four eggs, some sugar, 500 grams of quark. You will find the quark in the fridge, second shelf, <strong>where it says 'Meyer'</strong>.",
+        sign: "- R. Sonntag (Accounts)",
+        replies: [["So THAT'S where it went.", "- Ms Meyer"], ["Was it good?", "- R. Sonntag"], ["Yes.", "- Ms Meyer"]]
+    },
+    {
+        id: "board_haircut", kind: "tearoff", tone: "green", pic: "scissors",
+        title: "Haircuts in the lunch break", sub: "Behind the copier, third floor",
+        body: "I'm still learning, so it costs nothing. So far every customer has been <strong>speechless</strong>.",
+        note: "Please bring a hat. For afterwards.",
+        tabs: ["Just a trim", "Surprise me", "Shorter left", "Like before", "Beard?"],
+        torn: "You tear off a slip. It has been cut crooked.",
+        replies: [["Thank you for your trust! It takes ten minutes and grows back in eight weeks.", "- the barber"]]
+    },
+    {
+        id: "board_crossword", tone: "white", pic: "question",
+        title: "Crossword in the break room",
+        body: "Who is filling that in with a <strong>ballpoint pen</strong>? 7 across, 'tropical fruit, five letters'. It now says RONNY.",
+        sign: "- H. Wuttke (Accounts)",
+        replies: [["Fits, doesn't it.", "- Ronny (Sales)"]]
+    },
+    {
+        id: "board_same_to_you", tone: "pink", pic: "elevator",
+        title: "An apology",
+        body: "Dear colleague from the lift, you said: 'Fourth floor, please.' I said: '<strong>Thanks, you too.</strong>' <br>I have been thinking about it for eleven days.",
+        sign: "- J.",
+        replies: [["I thought it was nice.", "- Fourth floor"]]
+    },
+    {
+        id: "board_stools", kind: "official", tone: "white", pic: "chair",
+        dept: "Health and Safety",
+        title: "Swivel Chairs Are Not Ladders",
+        body: "Standing on swivel chairs is prohibited. For the avoidance of doubt:",
+        items: ["This also applies to 'just for a second'.", "This also applies if somebody is holding it.", "This also applies to Mr Petzold, who wanted to check whether it was dangerous."],
+        foot: "Mr Petzold is fine. It is dangerous. - Health and Safety"
+    },
+    {
+        id: "board_wet_paint", kind: "alert", tone: "red",
+        title: "Caution, wet paint",
+        sub: "Wall on the first floor, opposite the copier",
+        body: "Please <strong>do not touch</strong>.",
+        sign: "- Egon",
+        replies: [["True.", "- Ronny (Sales)"], ["True.", "- Björn (Marketing)"], ["Stop it.", "- Egon"]]
+    },
+    {
+        id: "board_bet", tone: "green", pic: "clock",
+        title: "A bet on the staff meeting",
+        body: "How long will the boss talk? Stake: one biscuit. The highest guess so far is <strong>three hours</strong>.",
+        sign: "- First floor",
+        replies: [["Two biscuits on three hours ten.", "- Dr Wichtig"], ["Does that count?", "- First floor"]]
+    },
+    {
+        id: "board_walkies", kind: "tearoff", tone: "cream", pic: "dog",
+        title: "Dog walk without a dog", sub: "Lunchtime, once round the block",
+        body: "My dachshund has retired and lives with my sister now. <strong>I still do the round.</strong> Anybody who likes may come along.",
+        note: "Lead available. Not compulsory.",
+        tabs: ["Count me in", "Only if sunny", "I'll throw", "I'll fetch", "Woof"],
+        torn: "You tear off a slip. There is a dog hair stuck to the back.",
+        replies: [["Lovely to have you with us! We stop briefly at every lamp post. You see so much more.", "- H. Bergmann (Financial Control)"]]
+    },
+    {
+        id: "board_typewriter", kind: "quote", tone: "grey",
+        title: "Typ writ r for sal ",
+        body: "Works p&nbsp;rf&nbsp;ctly, &nbsp;xc&nbsp;pt for on&nbsp; l&nbsp;tt&nbsp;r. <strong>Pric&nbsp; is n&nbsp;gotiabl&nbsp;.</strong>",
+        sign: "- P t r W b r, Archiv ",
+        replies: [["Which letter?", "- Third floor"], ["Th  fifth on .", "- P t r W b r"]]
+    },
+    {
+        id: "board_robot", tone: "yellow", pic: "robot",
+        title: "Lost: robot vacuum cleaner",
+        body: "Round, grey, answers to no name. Last seen at the lift, <strong>as the doors opened</strong>. It is friendly but bumps into things.",
+        sign: "- Second floor",
+        replies: [["It was with us. Looked under all the desks and moved on.", "- Fourth floor"], ["It's up here at the terrace door, looking out.", "- Fifth floor"]]
+    },
+    {
+        id: "board_manfred", tone: "lilac",
+        title: "My last day",
+        body: "Dear colleagues, after 22 years I am saying goodbye. There is sparkling wine in the break room.",
+        sign: "- Manfred (third floor)",
+        replies: [["Who is Manfred?", "- Third floor"], ["The one who always bought the milk.", "- Gabi"], ["Oh no.", "- Third floor"]]
+    },
+    {
+        id: "board_cleaning", tone: "white", pic: "note",
+        title: "To the cleaners",
+        body: "Please don't throw away the note on my desk. <strong>It is important.</strong>",
+        sign: "- Project Office, window seat",
+        replies: [["There were two. One is gone. It said: 'Please throw everything away.'", "- Your cleaners"]]
+    },
+    {
+        id: "board_accident", kind: "official", tone: "green", pic: "firstaid",
+        dept: "Health and Safety",
+        title: "Days Without an Accident: 41",
+        body: "We are proud of this number and have given it a sign of its own. It hangs over the door to the canteen.",
+        replies: [["It fell on my foot.", "- Petzold (Quality Assurance)"], ["Days without an accident: 0", "- Health and Safety"]]
+    },
+    {
+        id: "board_teabag", tone: "green", pic: "mug",
+        title: "Tea bags",
+        body: "Somebody here uses tea bags twice and then hangs them <strong>back in the box</strong>. I caught one today. It tasted of warm water and another life.",
+        sign: "- Ms Özdemir (Project Office)",
+        replies: [["Three times.", "- E. Elster (Accounts)"]]
+    },
+    {
+        id: "board_font", tone: "blue", pic: "printer",
+        title: "Who was that?",
+        body: "Since this morning our payment reminders have been going out in <strong>Comic Sans</strong>. Twelve have already reached customers.",
+        sign: "- R. Sonntag (Accounts)",
+        replies: [["Eleven paid at once.", "- E. Elster"], ["And the twelfth?", "- Fourth floor"], ["Drew us a picture.", "- E. Elster"]]
+    },
+    {
+        id: "board_quince", tone: "yellow", pic: "fruit",
+        title: "Free to a good home: quince jelly",
+        body: "64 jars. There are always some on the window sill, third floor. <strong>My mother-in-law has rung again.</strong> There will be more.",
+        sign: "- Ms Kirchner",
+        replies: [["What do you do with it?", "- First floor"], ["Give it to somebody else.", "- Ms Kirchner"]]
+    },
+    {
+        id: "board_finnish", tone: "blue", pic: "book",
+        title: "Looking for somebody who speaks Finnish",
+        body: "The manual for the new telephone is here. By now I can say 'receiver', 'please' and '<strong>caution, hot</strong>'.",
+        sign: "- Gabi (Reception)",
+        replies: [["Hot?", "- Egon"], ["Page 4. With a drawing.", "- Gabi"]]
+    },
+    {
+        id: "board_noon_person", kind: "quote", tone: "lilac",
+        title: "Quote of the week",
+        body: "'I'm not a morning person. I'm not an evening person either. <strong>There's a small window around noon.</strong>'",
+        sign: "- Björn (Marketing), asked when he has time"
+    },
+    {
+        id: "board_night_shift", tone: "grey", pic: "moon",
+        title: "To whoever sits at my desk at night",
+        body: "In the morning my chair is always adjusted <strong>better</strong> than it was the evening before. How do you do it?",
+        sign: "- Ms Plomp (Customer Care)",
+        replies: [["The wheel on the left under the seat, half a turn. Your chocolates have run out, by the way.", "- Security"]]
+    },
+    {
+        id: "board_inventor", tone: "white", pic: "bulb",
+        title: "Looking for partners",
+        body: "I have invented something that keeps cables tidy. Unfortunately it is itself <strong>a cable</strong>.",
+        sign: "- Torben (Financial Control)",
+        replies: [["invented that too. mine's longer", "- kevin"], ["Mine's made of wire and it's called wire.", "- Egon"]]
+    },
+    {
+        id: "board_compliments", kind: "tearoff", tone: "pink", pic: "heart",
+        title: "Compliments to take away", sub: "One per person, please",
+        body: "All of them are sincere. <strong>It just doesn't say who they are for.</strong>",
+        note: "Will be refilled as required.",
+        tabs: ["Nice writing", "Quiet on the phone", "Smells of cake", "Stands well", "Was missed"],
+        torn: "You tear one off, read it twice, fold it up small and put it in your shirt pocket.",
+        replies: [["Who took 'Stands well'? That was mine!", "- Bernd (Sales)"]]
+    },
+    {
+        id: "board_bell", tone: "yellow", pic: "shout",
+        title: "The bell at Reception",
+        body: "Please ring only <strong>once</strong>. I sit right behind it. I can see you.",
+        sign: "- Gabi",
+        replies: [["Ding.", "- Björn (Marketing)"]]
+    },
+    {
+        id: "board_time_course", kind: "official", tone: "white", pic: "calendar",
+        dept: "Staff Training",
+        title: "Lecture Series 'Time Management'",
+        body: "Please note the following changes:",
+        items: ["Part 1 is postponed, the speaker is running late.", "Part 2 will therefore take place before part 1.", "Part 3 was yesterday."],
+        foot: "Anybody who attended part 3 is asked to tell us how it was. - Staff Training"
+    },
+    {
+        id: "board_tie", tone: "blue", pic: "shredder",
+        title: "Found: half a tie",
+        body: "Was stuck in the shredder, first floor. Dark blue with stripes. <strong>The stripes were presumably wider before.</strong>",
+        sign: "- R. Sonntag",
+        replies: [["Mine! I had been wondering why everybody was looking at me like that.", "- Jürgen (Sales)"]]
+    },
+    {
+        id: "board_fractions", kind: "tearoff", tone: "white", pic: "chart",
+        title: "Fractions for adults", sub: "Discreet, in small groups",
+        body: "Three quarters of our participants are very satisfied. <strong>The other half are coming again.</strong>",
+        note: "Please tear off your share.",
+        tabs: ["1/5", "1/5", "1/5", "1/5", "2/5"],
+        torn: "You tear off a slip. On the back it says: 'If you noticed something, you don't need the course.'",
+        replies: [["I didn't notice anything. When do we start?", "- Markus (Sales)"]]
+    },
+    {
+        id: "board_open_door", tone: "cream", pic: "door",
+        title: "My door is always open",
+        body: "Just drop in.",
+        sign: "- Dr Wichtig",
+        replies: [["There's another door in front of it.", "- First floor"], ["And in front of that a lift that doesn't stop up there.", "- Second floor"], ["Precisely. Behind all that it is open.", "- Dr Wichtig"]]
+    },
+    {
+        id: "board_kind_soul", tone: "pink", pic: "mug",
+        title: "To the kind person with the coffee",
+        body: "For two years there has been a coffee on my desk every morning. <strong>I don't drink coffee.</strong> I water the plant with it. It no longer sleeps.",
+        sign: "- Petzold (Quality Assurance)",
+        replies: [["That was always for me.", "- Ms Özdemir, next desk along"]]
+    },
+    {
+        id: "board_computer", kind: "press", tone: "grey", pic: "screen",
+        title: "Weser-Kurier (Archive 1987)",
+        sub: "'Long-established firm buys computer'",
+        body: "'This is a one-off purchase,' the director explained. 'After that we'll have one and won't need another.'",
+        stamp: "It is still running. Nobody knows what it does. - IT"
+    },
+    {
+        id: "board_twins", tone: "lilac", pic: "heart",
+        title: "Congratulations!",
+        body: "We hear that Ms Kirchner is expecting <strong>two</strong>. All the best for this exciting time!",
+        sign: "- Your fourth floor",
+        replies: [["I am expecting two chairs.", "- Ms Kirchner"], ["Do they have names yet?", "- Fourth floor"]]
+    },
+    {
+        id: "board_canteen_hours", kind: "official", tone: "cream", pic: "pot",
+        dept: "Canteen",
+        title: "Our New Opening Hours",
+        items: ["11.30: hot food.", "13.00: food.", "14.00: you can try."],
+        body: "We have made the day easier to follow for you:",
+        foot: "The salad is open all day. - Canteen"
+    },
+    {
+        id: "board_fire_test", kind: "alert", tone: "red", pic: "fire",
+        title: "Test alarm",
+        sub: "Soon, unannounced",
+        body: "We are testing the siren. Please remain seated. <br>Should there be a <strong>real</strong> fire at the same time, we will shout that as well.",
+        sign: "- Fire Safety"
+    },
+    {
+        id: "board_password_dog", tone: "white", pic: "lock",
+        title: "Name wanted for a puppy",
+        body: "We have a little dog now! He needs a name with at least eight characters, a number and a special character. <strong>I want to use it everywhere afterwards.</strong>",
+        sign: "- Bernd (Sales)",
+        replies: [["'Rover123!' has already been taken four times in this building.", "- H.A.L.G.E.R.D."]]
+    },
+    {
+        id: "board_long_corridor", tone: "green", pic: "compass",
+        title: "The way to the archive",
+        body: "Left at the copier, past the plant, then straight on all the way. <strong>If you see this note a second time, something went wrong.</strong>",
+        sign: "- First floor",
+        replies: [["Fourth time.", "- Lena (intern)"], ["I'll take her there.", "- Egon"]]
+    },
+
     // ---------- Because of him: engine/board.js, HUNG ----------
     // The kitchen
     {
@@ -891,6 +1170,96 @@ export const board = [
         body: "The ficus on the second floor gets more encouragement than I do. People greet him. People water him. <strong>I request equal treatment.</strong>",
         replies: [["He listens better.", "- Chantal"], ["Greeted and watered Miller today. He took only one of the two well.", "- Gabi"]]
     },
+    {
+        id: "own_under_desk", kind: "own", t: "Something about cables",
+        title: "Under your desk",
+        body: "I was under fourteen desks today. There is life down there. <strong>If you are missing a biscuit: it belongs to somebody else now.</strong>",
+        replies: [["Was it still good?", "- Ronny (Sales)"], ["It has a family.", "- M."]]
+    },
+    {
+        id: "own_take_back", kind: "own", t: "A correction",
+        title: "Correction",
+        body: "The other day I said: 'We'll have that fixed in a minute.' <strong>I take back the 'in a minute'.</strong>",
+        replies: [["And the 'we'?", "- Ms Plomp"], ["That too.", "- M."]]
+    },
+    {
+        id: "own_update", kind: "own", t: "On the next update",
+        title: "The update",
+        body: "Yes, another one. No, I don't make them up. <strong>I find out from the same window as you.</strong>",
+        replies: [["I always click 'Later'.", "- Third floor"], ["I know. 411 times.", "- M."]]
+    },
+    {
+        id: "own_shared_screen", kind: "own", t: "What everybody can see",
+        title: "Sharing your screen",
+        body: "When you share your screen, we see it. All of it. Including the tab on the far left. <strong>Enjoy the camper van.</strong>",
+        replies: [["That's for a friend.", "- Markus"], ["We've taken a vote. Get the one with the awning.", "- Sales"]]
+    },
+    {
+        id: "own_lunch", kind: "own", t: "About the lunch break",
+        title: "Lunch break",
+        body: "I am eating. <strong>The sandwich is not a headset.</strong> You cannot reach me on it.",
+        replies: [["What if it's urgent?", "- Björn (Marketing)"], ["Then I'll chew faster.", "- M."]]
+    },
+    {
+        id: "own_walk_by", kind: "own", t: "A new service",
+        title: "New: advice in passing",
+        body: "As of now IT will advise you in passing. <strong>Please do not stop while this is happening.</strong>",
+        replies: [["Walked past three times. Very helpful.", "- Dr Wichtig"], ["I wasn't even there.", "- M."]]
+    },
+    {
+        id: "own_report", kind: "own", t: "The monthly report",
+        title: "IT monthly report",
+        body: "Requests received: 212.<br>Requests settled: 212.<br><strong>By us: some.</strong>",
+        replies: [["Clear figures. Keep it up.", "- Dr Wichtig"], ["How many is 'some'?", "- E. Elster"]]
+    },
+    {
+        id: "own_welcome", kind: "own", t: "A greeting to new staff",
+        title: "Welcome aboard!",
+        body: "Your access has been applied for, your computer has been ordered, and your chair is on its way. <strong>Make yourself at home.</strong>",
+        replies: [["I've been standing for eight days.", "- the new one"], ["That's our STANDING CONCEPT! 💕", "- Chantal"]]
+    },
+    {
+        id: "own_vision", kind: "own", t: "Our vision",
+        title: "The IT vision",
+        body: "To be invisible. <strong>On the way there we ask for fewer phone calls.</strong>",
+        replies: [["Strong. That belongs on a poster.", "- Dr Wichtig"], ["It's up already. You just can't see it.", "- M."]]
+    },
+    {
+        id: "own_praise", kind: "own", t: "Praise for everybody",
+        title: "Well done",
+        body: "For nine days nobody has poured a hot drink into a keyboard. <strong>That is a house record.</strong>",
+        replies: [["Does soup count?", "- First floor"], ["For zero days.", "- M."]]
+    },
+    {
+        id: "own_lonely_plug", kind: "own", t: "A lonely hearts ad",
+        title: "Lonely power supply seeks",
+        body: "19 volts, well kept, long cable, seeks matching device. <strong>Previous connections unknown.</strong>",
+        replies: [["I'd have a device without a power supply. It's a little shy.", "- Mr Kunz (Stores)"], ["They met today. Sparks flew. I put them out.", "- M."]]
+    },
+    {
+        id: "own_riddle", kind: "own", t: "A riddle",
+        title: "Riddle",
+        body: "I am on when I should be off. When the boss comes in, I go off. <strong>What am I?</strong>",
+        replies: [["The projector!", "- Ms Özdemir"], ["me", "- kevin"]]
+    },
+    {
+        id: "own_forecast", kind: "own", t: "A look into the future",
+        title: "The IT horoscope",
+        body: "<strong>Printer:</strong> avoid paper today.<br><strong>Router:</strong> an old connection gets back in touch.<br><strong>Miller:</strong> somebody is about to talk to you.",
+        replies: [["Hey, Miller, is that true?", "- Second floor"], ["Yes.", "- M."]]
+    },
+    {
+        id: "own_museum", kind: "own", t: "An exhibition",
+        title: "New in my drawer",
+        body: "Seven generations of charger cables, a ball out of a mouse and a plug for which there never was a socket. <strong>Admission: one biscuit.</strong>",
+        replies: [["Very moving. Especially the ball.", "- Ms Kirchner"], ["Eleven biscuits. The museum shop opens next week.", "- M."]]
+    },
+    {
+        id: "own_dictionary", kind: "own", t: "A small dictionary",
+        title: "IT for beginners",
+        body: "'Doesn't work': not plugged in.<br>'Worked yesterday': never worked.<br>'I didn't do anything': <strong>Kevin.</strong>",
+        replies: [["oi", "- kevin"], ["What does 'urgent' mean?", "- First floor"]]
+    },
 
     // ---------- The lists: engine/board.js, LISTS ----------
     {
@@ -959,6 +1328,160 @@ export const board = [
             { t: "Write 'without the boss'", line: "Anywhere, but without the boss", after: ["I quite understand. I voted for it too. Whom do you mean?", "- Dr Wichtig"] }
         ]
     },
+    {
+        id: "list_coffee_duty", kind: "list", tone: "cream", pic: "beans",
+        title: "Coffee duty",
+        body: "Who makes it when? Please sign up, don't just read.",
+        names: ["Early shift: Gabi", "Late shift: Gabi as well"],
+        opts: [
+            { t: "Put yourself down", line: "In between: Miller", after: ["It has come out very strong. Nobody on the third floor is blinking any more.", "- Gabi"] },
+            { t: "Put Egon down", line: "In between: Egon (by the bucket)", after: ["Holds more.", "- Egon"] },
+            { t: "Put the machine down", line: "In between: the machine", after: ["We asked it. It says: 'MAYBE'.", "- Second floor"] }
+        ]
+    },
+    {
+        id: "list_room_name", kind: "list", tone: "blue", pic: "door",
+        title: "Conference Room C needs a name",
+        body: "Your suggestions here, please. The nicest one wins.",
+        names: ["Synergia (Chantal)", "Room C (Petzold)", "Broom cupboard, it used to be one (Egon)"],
+        opts: [
+            { t: "Suggest 'The Miller Room'", line: "The Miller Room", after: ["Accepted. You are fully booked as of now.", "- Room Planning"] },
+            { t: "Suggest 'The Kevin Room'", line: "The Kevin Room", after: ["there's no reception in the kevin room. so it fits", "- kevin"] },
+            { t: "Suggest 'Room Without Meetings'", line: "Room Without Meetings", after: ["A wonderful thought. We shall discuss it there, all of us.", "- Dr Wichtig"] }
+        ]
+    },
+    {
+        id: "list_blood", kind: "list", tone: "white", pic: "drip",
+        title: "Blood donation in the foyer",
+        body: "It takes ten minutes, and there is a cheese roll afterwards.",
+        names: ["Ms Sonntag (twice)", "Ronny (roll only)", "Mr Petzold (keeping count)"],
+        opts: [
+            { t: "Put yourself down", line: "Miller", after: ["Your blood is fine. The entire laboratory has been wide awake ever since.", "- Your blood donor service"] },
+            { t: "Put the boss down", line: "Dr Wichtig (blue)", after: ["He would like to know whether he gets it back with interest.", "- Gabi"] },
+            { t: "Put rack 3 down", line: "Rack 3 (coolant)", after: ["Would the donor 'Rack 3' please contact us <strong>urgently</strong>.", "- Your blood donor service"] }
+        ]
+    },
+    {
+        id: "list_chess", kind: "list", tone: "grey", pic: "chart",
+        title: "Chess game, public",
+        body: "White to move. One turn each.",
+        names: ["1. e4 (Torben)", "1. ... e5 (Ms Elster)", "Knight missing (break room)"],
+        opts: [
+            { t: "Make a proper move", line: "2. Nf3 (Miller)", after: ["With which knight? It's gone.", "- Torben (Financial Control)"] },
+            { t: "Move for Kevin", line: "2. Rook to fridge (Kevin)", after: ["check", "- kevin"] },
+            { t: "Resign for White", line: "White resigns.", after: ["Noted. I am writing off the king.", "- E. Elster"] }
+        ]
+    },
+    {
+        id: "list_talent", kind: "list", tone: "lilac", pic: "mic",
+        title: "Talent night in the break room",
+        body: "Everybody can do something. Please write down what.",
+        names: ["Ms Sonntag: mental arithmetic", "Gabi: knows everyone by their sneeze", "Björn: himself"],
+        opts: [
+            { t: "Put yourself down", line: "Miller: repairs things by standing next to them", after: ["Encore! My printer has been working ever since too.", "- Ms Plomp"] },
+            { t: "Put Ms Elster down", line: "Ms Elster: reads payment reminders", after: ["After the second verse three members of the audience paid.", "- the audience"] },
+            { t: "Put the copier down", line: "Copier, third floor: drums", after: ["Standing ovation. It has been jammed with emotion ever since.", "- Third floor"] }
+        ]
+    },
+    {
+        id: "list_station", kind: "list", tone: "green", pic: "car",
+        title: "Lifts to the station",
+        body: "Please say how many seats are free.",
+        names: ["Markus: 3 seats, talks", "Ms Plomp: 2 seats, doesn't talk"],
+        opts: [
+            { t: "Put yourself down", line: "Miller: comes along, sleeps", after: ["He has done the round three times. We didn't want to wake him.", "- Ms Plomp"] },
+            { t: "Put the boss down", line: "Dr Wichtig: 1 seat", after: ["Gladly. It is for my briefcase.", "- Dr Wichtig"] },
+            { t: "Offer a wheelbarrow", line: "Wheelbarrow: 2 seats, open top", after: ["It left on time. I hadn't had that in years.", "- Ms Kirchner"] }
+        ]
+    },
+    {
+        id: "list_dish", kind: "list", tone: "yellow", pic: "pot",
+        title: "Requests for the canteen",
+        body: "We listen. Then we cook what there is.",
+        names: ["Schnitzel (27 votes)", "Less cucumber (41 votes)"],
+        opts: [
+            { t: "Put down your own wish", line: "Pizza (Miller)", after: ["It's on the menu! The base is made of cucumber.", "- Canteen"] },
+            { t: "Put one down for Markus", line: "Protein (Markus)", after: ["Somebody who thinks at last, bro.", "- Markus"] },
+            { t: "Wish for 'something warm'", line: "Something warm", after: ["Your note is now hanging over the stove. It's quite warm already.", "- Canteen"] }
+        ]
+    },
+    {
+        id: "list_bike", kind: "list", tone: "white", pic: "key",
+        title: "Company bicycle: loans",
+        body: "Please enter name and destination. It has two tyres again.",
+        names: ["Ronny: client meeting (pushed it)", "Mr Kunz: test ride in the stores (shelf 7)"],
+        opts: [
+            { t: "Put yourself down", line: "Miller: field service", after: ["Mileage: 0.4. In the basket: crumbs. Please specify the field.", "- E. Elster"] },
+            { t: "Put the boss down", line: "Dr Wichtig: official visit", after: ["He has sat down on the back and is waiting.", "- Gabi"] },
+            { t: "Give the bicycle a day off", line: "The bicycle is off today", after: ["We expressly support this.", "- Works Council"] }
+        ]
+    },
+    {
+        id: "list_film", kind: "list", tone: "grey", pic: "camera",
+        title: "Film night in the training room",
+        body: "What shall we watch? Everybody brings their own popcorn.",
+        names: ["Something with horses (Ms Kirchner)", "The safety briefing, extended cut (Petzold)"],
+        opts: [
+            { t: "Put down your own wish", line: "Something without computers (Miller)", after: ["Sorry, can't be done. The projector is attached to one.", "- Training room"] },
+            { t: "Put one down for Markus", line: "'The Closing', starring Markus", after: ["That actually exists. Four hours. Got it on my phone.", "- Markus"] },
+            { t: "Suggest the lift camera", line: "Lift camera, the best of one year", after: ["Full house. Many recognised themselves and left early.", "- Training room"] }
+        ]
+    },
+    {
+        id: "list_drill", kind: "list", tone: "pink", pic: "extinguisher",
+        title: "Cast wanted for the evacuation drill",
+        body: "We would like it to be true to life this time.",
+        names: ["Casualty: Ronny (so he needn't walk)", "Assembly point: Ms Elster (with list)"],
+        opts: [
+            { t: "Put yourself down", line: "Rescuer: Miller", after: ["The first thing he carried out was a server. We'll practise that again.", "- Fire Safety"] },
+            { t: "Put Kevin down", line: "Smoke: Kevin", after: ["been practising. you can shut the windows again", "- kevin"] },
+            { t: "Put the boss down", line: "Fire: Dr Wichtig", after: ["A role with radiance at last. I accept.", "- Dr Wichtig"] }
+        ]
+    },
+    {
+        id: "list_jubilee", kind: "list", tone: "cream", pic: "trophy",
+        title: "Present for Ms Sonntag (25 years)",
+        body: "Ideas here, please. She doesn't read this.",
+        names: ["Flowers", "A calculator", "No calculator, please. - R. Sonntag"],
+        opts: [
+            { t: "Suggest a card", line: "A card signed by everybody", after: ["That is sweet. There are 139. One is missing.", "- R. Sonntag"] },
+            { t: "Suggest something by Kevin", line: "A telephone, made by Kevin", after: ["it can already ring. it's still practising stopping", "- kevin"] },
+            { t: "Suggest a day off", line: "A day off", after: ["Oh. That would be nice.", "- R. Sonntag"] }
+        ]
+    },
+    {
+        id: "list_tools", kind: "list", tone: "yellow", pic: "tools",
+        title: "Who's got what of mine?",
+        body: "I'm only asking. Nobody's in trouble. Egon.",
+        names: ["Saw: canteen", "Spirit level: Petzold (daily)", "Crowbar: Sales (no comment)"],
+        opts: [
+            { t: "Put yourself down", line: "Side cutters: Miller", after: ["Been looking for those for three years. Keep them, lad. You're the first to own up.", "- Egon"] },
+            { t: "Put Ms Elster down", line: "Hammer: Ms Elster", after: ["It lies next to the hole punch. The hole punch has been making more of an effort since.", "- E. Elster"] },
+            { t: "Put Egon himself down", line: "Egon: needed by everybody", after: ["Aye.", "- Egon"] }
+        ]
+    },
+    {
+        id: "list_chair_race", kind: "list", tone: "blue", pic: "chair",
+        title: "Third Floor Grand Prix",
+        body: "Office chair race. Start at the copier, the finish is the wall.",
+        names: ["Lane 1: Björn", "Lane 2: Torben (with rear-view mirror)"],
+        opts: [
+            { t: "Put yourself down", line: "Lane 3: Miller", after: ["Second place. He took two tickets on the way.", "- Race control"] },
+            { t: "Put Ms Elster down", line: "Lane 3: Ms Elster", after: ["Disqualified, I'm afraid. She walked. And was faster.", "- Race control"] },
+            { t: "Put an empty chair down", line: "Lane 3: an empty chair", after: ["It won. We would rather not talk about it.", "- Race control"] }
+        ]
+    },
+    {
+        id: "list_first_names", kind: "list", tone: "pink", pic: "handshake",
+        title: "First names from now on!",
+        body: "If you're in, sign up. From then on it counts.",
+        names: ["Gabi", "Egon (never did it any other way)", "No. - E. Elster"],
+        opts: [
+            { t: "Put yourself down", line: "Miller", after: ["Lovely! What is your first name, actually?", "- Gabi"] },
+            { t: "Put the boss down", line: "Dr Wichtig", after: ["Agreed. My first name is Doctor.", "- Dr Wichtig"] },
+            { t: "Put H.A.L.G.E.R.D. down", line: "H.A.L.G.E.R.D.", after: ["Form of address changed. Hello, User 4. You have 31 windows open.", "- H.A.L.G.E.R.D."] }
+        ]
+    },
 
     // ---------- The quarrels of a week: engine/board.js, SAGAS ----------
     {
@@ -996,6 +1519,43 @@ export const board = [
             ["Today: five. One of them has a <strong>coat of arms</strong>. That one is not ours.", "- Gabi"],
             ["That is mine. An heirloom. Please handle this discreetly.", "- Fifth floor"],
             ["Today: none. But 31 forks. I am giving up counting.", "- Gabi"]
+        ]
+    },
+    {
+        id: "saga_chair", tone: "green", pic: "chair",
+        title: "My chair",
+        body: "Somebody has adjusted my chair. It was <strong>just right</strong>. Please put it back the way it was.",
+        sign: "- Ms Kirchner (third floor)",
+        replies: [
+            ["How was it?", "- Third floor, at the back"],
+            ["Just right.", "- Ms Kirchner"],
+            ["Had a look. The lever's got three positions: up, down and broken. It's on broken.", "- Egon"],
+            ["Then that was it. Please leave it like that.", "- Ms Kirchner"]
+        ]
+    },
+    {
+        id: "saga_biscuits", kind: "official", tone: "cream", pic: "cookie",
+        dept: "Room Planning",
+        title: "Biscuits in Conference Room B",
+        body: "The biscuits on the table are <strong>for visitors only</strong>.",
+        foot: "A visitor is anybody who signs in at Reception.",
+        replies: [
+            ["am visiting. from the second", "- kevin"],
+            ["64 entries in the visitors' book today. All of them work here. Purpose of visit: 'biscuit'.", "- Gabi (Reception)"],
+            ["As of now the biscuits are for customers only.", "- Room Planning"],
+            ["A customer actually wanted one today. The plate was empty, and next to it sat Kevin.", "- Markus"]
+        ]
+    },
+    {
+        id: "saga_quietly", tone: "white", pic: "door",
+        title: "Please!",
+        body: "Please shut the door <strong>gentley</strong>.",
+        sign: "- Third floor",
+        replies: [
+            ["gently.", "- Petzold (Quality Assurance)"],
+            ["Who is Gentley?", "- First floor"],
+            ["I am. And I always shut it.", "- Gentley (Archive)"],
+            ["Thank you, Gentley. So the note was right after all.", "- Third floor"]
         ]
     }
 ];

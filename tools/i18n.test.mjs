@@ -723,7 +723,7 @@ await ok('No recorded field holds a finished sentence any more', async () => {
                   `${key} holds text again instead of an identity`);
     }
     // The box of excuses holds places in the list, and what he has said is ids.
-    assert.deepEqual([day.excuseOffer, day.excuseFor, day.lies, day.fled], [null, null, [], {}]);
+    assert.deepEqual([day.excuseOffer, day.excuseFor, day.excuseEar, day.lies, day.fled], [null, null, null, [], {}]);
     assert.deepEqual(day.board, { own: {}, lists: {}, slips: {}, seen: [] }, 'the board holds notes instead of ids');
     assert.equal(state.boardVisit, null);
 

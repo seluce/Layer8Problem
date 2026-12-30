@@ -495,7 +495,7 @@ export const stage = {
      * (stage/src/staging/acts-excuses.js), in a scene of its own that lies in no
      * pool. Nothing goes into `answers`: the scene he ran from is not answered.
      */
-    stageExcuse: function({ x, w, how, call }) {
+    stageExcuse: function({ x, w, how, call, ear }) {
         const run = stageRun, id = `excuse_${EXCUSES[x].id}`;
         run.pick = null; run.answer = null;
         run.desk = { id, char: null, type: 'excuse' };
@@ -505,7 +505,7 @@ export const stage = {
             run.open = id;
             this.state.stageNames = false;
             this.state.stageScene = { char: null, type: 'excuse' };
-            run.mod.gameStage.flee(id, { who: w, how, call });
+            run.mod.gameStage.flee(id, { who: w, how, call, ear });
         } catch (err) { console.error('The stage missed an excuse:', err); }
     },
 

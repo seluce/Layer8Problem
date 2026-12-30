@@ -92,7 +92,7 @@ export const portal = {
 
     /* ================================================================
        BREAKING NEWS
-       One line over the page, another one each hour. No times of day and
+       One line over the page, three of them a day. No times of day and
        no weekdays in them: nobody knows when they are read.
        ================================================================ */
     breaking: [
@@ -122,7 +122,40 @@ export const portal = {
         "All waste bins now have names. Please remain polite.",
         "Invitations to last year's summer party have gone out. It is said to have been lovely.",
         "As of today two colleagues are called Thomas. One of them already was.",
-        "Smoke alarm on the second floor tested. It passed, the birthday cake did not."
+        "Smoke alarm on the second floor tested. It passed, the birthday cake did not.",
+        "The parking ticket machine is giving change again. Whose, is not clear.",
+        "The emergency exits have been counted. Please return the missing one.",
+        "The staff outing is back. Two are missing, three are new.",
+        "For the avoidance of doubt: the fire extinguisher is not a doorstop. The door is fond of it all the same.",
+        "The new telephone list is here. It is sorted by volume.",
+        "The stores report: found. Nobody had been looking.",
+        "The office grapevine is temporarily out of order. Please use the intranet in the meantime.",
+        "There is a boat in the bicycle cellar. Would the owner please repark it.",
+        "Management is in the building. Please behave as usual, only differently.",
+        "Weather for the fourth floor: stuffy, door opening later.",
+        "Headache tablets available at Reception again. The meeting from earlier will be continued.",
+        "The ballpoint pen from room 1.14 is back. It had been to Frankfurt.",
+        "Please stop replying to breaking news.",
+        "The napkin dispensers have been refilled. With minutes.",
+        "The company logo has moved by two millimetres. A search is under way.",
+        "Lift B has got faster. Lift A would rather not talk about it.",
+        "An echo has been noticed in the open-plan office. It disagreed.",
+        "New rule for the stairwell: walk on the right. Stand there too.",
+        "The defibrillator is charged. The atmosphere will follow.",
+        "There is a screw lying outside the lift. There is presumably no connection.",
+        "The canteen has been given a star. It was left over from Christmas.",
+        "The intern from the other day is now head of department. It all went very quickly.",
+        "Closed due to overcrowding: the Room of Silence.",
+        "All lost property has been collected. Lost Property would like to know by whom.",
+        "The fax machine has been in touch. It is doing well.",
+        "The dishwasher is finished. The Works Council is looking into who drove it that far.",
+        "Visitors in the foyer: please look busy. Thank you, that will do.",
+        "The bin lorry has been. If you are looking for something: no.",
+        "The windows have been cleaned. There is a tree outside.",
+        "A customer has lost his way and has been working in Accounts since today.",
+        "Mr Petzold has found nothing to object to. A doctor is on the way.",
+        "The stapler on the third floor is empty. The next of kin have been informed.",
+        "The light is on in the basement. The caretaker says it isn't one of his."
     ],
 
     /* ================================================================
@@ -204,6 +237,78 @@ export const portal = {
                    say: [["gabi", "That one was already fast."], ["egon", "All of them, I was told."]] },
             fri: { who: "gabi", text: "The clock at reception is away being repaired. There's a pale circle on the wall now. People look at it, nod and walk on.",
                    say: [["markus", "Does it say three yet?"], ["gabi", "Nearly."]] }
+        },
+        goose: {
+            mon: { who: "egon", text: "There's a goose sitting in the car park. Space 9. It's got no pass on it.",
+                   say: [["gabi", "Shall I make it one?"]] },
+            tue: { who: "facility", text: "On the goose in space 9: parking spaces are allocated by waiting time. The goose has been entered on the list.",
+                   say: [["juergen", "Where on the list?"], ["facility", "Above you."]] },
+            wed: { who: "markus", text: "The goose from the car park walked a customer all the way to the entrance today. He signed at once. He didn't want to go back out.",
+                   say: [["wichtig", "Hire it."]] },
+            thu: { who: "sabine", text: "The goose from the car park was presented with an employment contract. It ate it. We have been advised that this counts as acceptance.",
+                   say: [["council", "We are happy to represent it."]] },
+            fri: { who: "egon", text: "The goose from the car park has flown on. Heading south. There's an egg in space 9.",
+                   say: [["leuchter", "We have a goose at Reception down here. It says it has been transferred."]] }
+        },
+        bust: {
+            mon: { who: "purchasing", text: "The bust of the management has arrived. It weighs 90 kilos and looks to the left.",
+                   say: [["wichtig", "To the right would be more dynamic."]] },
+            tue: { who: "egon", text: "The boss's bust is in the foyer now. It's looking straight at the gents.",
+                   say: [["juergen", "I go up to the third these days."]] },
+            wed: { who: "gabi", text: "Four visitors had a chat with the bust in the foyer today. One of them said nobody here had ever listened to him that well.",
+                   say: [["wichtig", "It was my pleasure."]] },
+            thu: { who: "chantal", text: "I've knitted a hat for the bust in the foyer!! It's so much more approachable now 🧶",
+                   say: [["wichtig", "Who is the gentleman in the hat?"]] },
+            fri: { who: "wichtig", text: "Today I stood in the foyer before my bust for a long time. That bearing! That calm!",
+                   say: [["egon", "That was the coat stand. The bust's away being polished."]] }
+        },
+        holdmusic: {
+            mon: { who: "gabi", text: "The switchboard is getting new hold music. Suggestions to me, please. No recordings of your own.",
+                   say: [["markus", "Too late. Already sung it."]] },
+            tue: { who: "markus", text: "As of today the singing on hold is me! Two minutes forty, second verse with feeling.",
+                   say: [["plomp", "People have stopped hanging up. They're asking if he's all right."]] },
+            wed: { who: "plomp", text: "Because of the singing on hold, somebody rang today who isn't even a customer. He wanted to play it to his wife.",
+                   say: [["markus", "Number??"]] },
+            thu: { who: "elster", text: "I have received an invoice from the artist for the singing on hold. The artist is employed here and writes 'cash preferred'.",
+                   say: [["markus", "That's how it's done in the business."]] },
+            fri: { who: "gabi", text: "The old piano is back on hold. One gentleman wept with relief and then forgot why he was ringing.",
+                   say: [["markus", "Philistines."]] }
+        },
+        hole: {
+            mon: { who: "egon", text: "There's a hole in the wall between Accounts and Sales. Size of a fist. I'll fill it once somebody tells me which side it came from.",
+                   say: [["elster", "The other one."], ["markus", "The other one!"]] },
+            tue: { who: "markus", text: "You can push receipts through the hole in the wall to Accounts. Best idea this building has ever had!",
+                   say: [["elster", "They are all coming back."]] },
+            wed: { who: "elster", text: "The hole in the wall to Sales now has opening hours. They are posted next to it.",
+                   say: [["juergen", "It says 'No'."]] },
+            thu: { who: "sabine", text: "Because of the hole in the wall, building regulations regard Accounts and Sales as one room. Congratulations on the merger.",
+                   say: [["elster", "I am lodging an objection."], ["markus", "So am I! That's the first time we've ever agreed."]] },
+            fri: { who: "egon", text: "The hole between Accounts and Sales is filled. Then I thought I'd hang a picture over it. Now there's two.",
+                   say: [["elster", "Two pictures?"], ["egon", "Holes."]] }
+        },
+        step: {
+            mon: { who: "petzold", text: "The stairs from the second to the third floor have 21 steps. The stairs from the third to the second have 20. I am following this up.",
+                   say: [["egon", "Up or down?"]] },
+            tue: { who: "petzold", text: "Stairs between the second and third floors, recount with a witness: 21 steps up, 20 down.",
+                   say: [["kirchner", "I made it 22. But I was on the phone for part of it."]] },
+            wed: { who: "aluhut", text: "A stair that is only there on the way up. I have worked in Purchasing for years and I am telling you: you cannot order something like that.",
+                   say: [["purchasing", "You can. Six weeks' delivery."]] },
+            thu: { who: "elster", text: "Should the missing stair turn up: it was written off years ago and may be stepped on free of charge.",
+                   say: [["wichtig", "Could it be moved to the fifth floor?"]] },
+            fri: { who: "egon", text: "That business with the stair is settled. Walked down behind Mr Petzold. He jumps the last one.",
+                   say: [["petzold", "That is correct."], ["gabi", "He lands very elegantly."]] }
+        },
+        pens: {
+            mon: { who: "purchasing", text: "5,000 ballpoint pens with the company name have arrived. What was printed is 'GlobalCrop'. They cannot be exchanged.",
+                   say: [["kunz", "They write, though."]] },
+            tue: { who: "chantal", text: "'GlobalCrop' on the ballpoint pens is an OPPORTUNITY! Crop, as in harvest! We're something to do with nature now 🌾",
+                   say: [["wichtig", "I am looking into it as a line of business."]] },
+            wed: { who: "markus", text: "A farmer rang today because of the GlobalCrop pens. He'll take twelve tonnes!",
+                   say: [["elster", "Twelve tonnes of what?"], ["markus", "He didn't ask."]] },
+            thu: { who: "kunz", text: "There's a tractor at the loading ramp. The driver's got one of our pens and wants to know what we grow.",
+                   say: [["canteen", "We could do cucumbers."]] },
+            fri: { who: "sabine", text: "The replacements for the GlobalCrop pens are here. This time they say 'GobalCorp'. Please treat this as confidential.",
+                   say: [["egon", "I'll fetch the old ones back up."]] }
         }
     },
 
@@ -253,7 +358,47 @@ export const portal = {
             ["The lift.", "Your legs have been informed."],
             ["The stairs, twice a day.", "Splendid! Then we can let your place in the lift to somebody else."],
             ["I am still in it.", "Help is on its way. It is taking the stairs."]
-        ] }
+        ] },
+        { id: "desk", q: "How often do you tidy your desk?", opts: [
+            ["Never.", "Thank you. Your desk is now listed as an archive."],
+            ["Daily, gladly before an audience.", "Exemplary! The audience has been invited."],
+            ["It tidies me.", "We have looked into it. You were in the second drawer."] ] },
+        { id: "values", q: "Which of our company values means the most to you?", opts: [
+            ["Which ones are there?", "Four. They hang in the corridor you walk through every morning. In gold."],
+            ["All of them equally.", "Correct. The other answers were only there to test you."],
+            ["The residual value.", "Accounts would like to get to know you."] ] },
+        { id: "feedback", q: "How do you most like to give feedback?", opts: [
+            ["I don't. Nothing changes anyway.", "Thank you for this feedback."],
+            ["Appreciatively, and on slides.", "Wonderful. Forty at most, please. The hall is booked."],
+            ["Through the wall.", "The room next door confirms this. It asks for shorter sentences."] ] },
+        { id: "unread", q: "How many unread emails do you have at the moment?", opts: [
+            ["Too many.", "This answer has just been confirmed to you by email."],
+            ["None. I read everything.", "Then you will know the attachment from the other day. How did you like page 90?"],
+            ["The emails read me.", "True. In your case they fell asleep on page 4."] ] },
+        { id: "homeoffice", q: "How do you feel about working from home?", opts: [
+            ["As of now, please.", "Your application has been turned down. You may collect the letter in person at the office."],
+            ["I like it here best.", "We were moved. Your chair is being bolted down."],
+            ["I already live here.", "We know. The toothbrush in the archive was noticed."] ] },
+        { id: "event", q: "What would you like from the next team event?", opts: [
+            ["For it to be cancelled.", "This wish received the most votes. We are going to talk about it. On the high ropes course."],
+            ["Even more team.", "Great! You will be tied to eleven colleagues. The rope is at Reception."],
+            ["An event without a team.", "We offer that too. Please bring yourself and a sandwich."] ] },
+        { id: "health", q: "What do you do for your health at work?", opts: [
+            ["I leave on time.", "We have noticed."],
+            ["I breathe mindfully.", "Very good. Please go on breathing in meetings as well."],
+            ["I avoid the canteen.", "The canteen has read that. Today it is cooking just for you."] ] },
+        { id: "idea", q: "Where did you have your last good idea?", opts: [
+            ["In the shower.", "We are looking into whether this makes the shower part of the workplace."],
+            ["In a meeting.", "Do you remember which one? We are looking for it."],
+            ["Tomorrow.", "Noted. We will remind you in good time."] ] },
+        { id: "commute", q: "How do you get to work?", opts: [
+            ["Reluctantly.", "You are not alone in this. There is a car pool."],
+            ["With joy.", "Please report to Reception. We should like to see you for ourselves."],
+            ["Backwards.", "That explains the camera footage. It always looked like closing time."] ] },
+        { id: "esteem", q: "Do you feel sufficiently appreciated?", opts: [
+            ["No.", "Thank you for telling us. This was the appreciation."],
+            ["Yes, every day.", "How lovely. Then the programme for it can come to an end."],
+            ["By the coffee machine.", "It has been asking after you too."] ] }
     ],
 
     /* ================================================================

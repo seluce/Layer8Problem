@@ -1391,9 +1391,9 @@ export const core = {
     },
 
     /**
-     * A run begins: its id, and its stretch of what the house has to tell. The
-     * next one goes on behind it (turn.js), so no two runs in a row show the
-     * same posts and notes.
+     * A run begins: its id, and its first day of what the house has to tell. A
+     * week takes the next one every night, and the run after it goes on behind
+     * the last (turn.js), so no two in a row show the same posts and notes.
      */
     newRun: function(week = false) {
         const { state } = this, at = mergeTurn(state.archive.turn);

@@ -6154,7 +6154,7 @@ await ok('A chronicle line gets its figures filled in', () => {
         // the quarrel grows by an answer a day, in the day mode as well
         [0, 1, 2, 3, 4].forEach(story => assert.equal(wall({ turn: T({ story }) }).find(n => SAGAS.includes(n.id)).answers, story));
         assert.equal(new Set(SAGAS.map((_, i) => sagaOf(T({ story: 5 * i }), 0).id)).size, SAGAS.length, 'one of the quarrels comes twice before the rest has been');
-        for (const [kind, ids] of Object.entries(OWN)) assert.deepEqual([1, 2, 3, 4, 5].map(d => ownOf(T({ seed: 9 }), d).find(o => o.kind === kind).id).sort(), [...ids].sort(), `${kind}: the same note twice in a week`);
+        for (const [kind, ids] of Object.entries(OWN)) assert.deepEqual([0, 5].flatMap(day => [1, 2, 3, 4, 5].map(d => ownOf(T({ seed: 9, day }), d).find(o => o.kind === kind).id)).sort(), [...ids].sort(), `${kind}: the same note twice in two weeks`);
         assert.equal(new Set([1, 2, 3, 4, 5].map(d => listOf(T({ seed: 9 }), d))).size, 5, 'the same list twice in a week');
     });
 
@@ -12114,15 +12114,15 @@ console.log('The room sound while looking around:');
 
 // --- The box of excuses (8.2): engine/excuses.js, engine_excuses.js -----------
 {
-    const { EXCUSES, KINDS, BELIEFS, TAKES, RETURNS, ECHO_AFTER, takenBy, listenerOf } = await import('../src/engine/excuses.js');
-    const { PEOPLE } = await import('../src/engine/favours.js');
+    const { EXCUSES, KINDS, BELIEFS, TAKES, RETURNS, ECHO_AFTER, EARSHOT, takenBy, listenerOf, inEarshot } = await import('../src/engine/excuses.js');
+    const { PEOPLE, NAME_OF } = await import('../src/engine/favours.js');
     await ensure('excuses', 'alibis', 'coffee', 'calls', 'server', 'diary');
     const at = (kind, not = -1) => EXCUSES.findIndex((x, i) => x.kind === kind && i !== not);
     const scene = (who, pool = 'coffee') => DB[pool].find(ev => listenerOf(ev) === who && ev.opts && !ev.reqStory && ev.kind !== 'phone');
     const egon = scene('egon');
     /** He stands in `ev` with these three on the table. */
     const stand = (ev, type, offer) => {
-        Object.assign(state, { currentEventId: ev.id, currentEventType: type, activeEvent: true, buttonsDisabled: false, excuseOffer: offer, excuseFor: ev.id });
+        Object.assign(state, { currentEventId: ev.id, currentEventType: type, activeEvent: true, buttonsDisabled: false, excuseOffer: offer, excuseFor: ev.id, excuseEar: null });
         state.usedIDs.add(ev.id);
     };
     const shown = [];
@@ -12241,6 +12241,71 @@ console.log('The room sound while looking around:');
         const result = liked.args.at(-1).excuse;
         assert.equal(result.after.length, 2, 'the card does not say how it was taken and what he did');
         for (const line of [result.title, ...result.after]) assert.ok(renderRecipe(line)?.length > 3, 'a line of the card is empty');
+    });
+
+    await ok('Where nobody stands in front of him somebody may overhear it, and it counts with them', async () => {
+        const alone = DB.coffee.find(ev => !listenerOf(ev) && ev.opts && !ev.reqStory && inEarshot(ev).length === PEOPLE.length);
+        const phone = DB.calls.find(ev => !listenerOf(ev) && ev.opts && !ev.reqStory && inEarshot(ev).length === PEOPLE.length);
+        const open = (ev, type) => { state.excusesLeft = 2; stand(ev, type, null); state.excuseFor = null; engine.openExcuseModal(); engine.closeExcuseModal(); return state.excuseEar; };
+        // in about half of them, everybody in their turn; never beside a listener
+        resetState();
+        const ears = Array.from({ length: 400 }, () => open(alone, 'coffee')), heard = ears.filter(Boolean);
+        assert.ok(Math.abs(heard.length / 400 - EARSHOT) < 0.12, `${heard.length} of 400`);
+        assert.deepEqual([...new Set(heard)].sort(), [...PEOPLE].sort());
+        for (let i = 0; i + 7 <= heard.length; i += 7) assert.equal(new Set(heard.slice(i, i + 7)).size, 7, 'somebody twice before all have been');
+        assert.ok(Array.from({ length: 40 }, () => open(egon, 'coffee')).every(w => w === null), 'somebody listens in behind Egon');
+        // whoever plays golf hears nothing
+        state.time = 600; state.favours = { ...state.favours, calm: 700, along: 'elster' };
+        assert.ok(Array.from({ length: 80 }, () => open(alone, 'coffee')).every(w => w !== 'wichtig' && w !== 'elster'), 'the golf course is within earshot');
+        state.time = 700;
+        assert.ok(Array.from({ length: 80 }, () => open(alone, 'coffee')).includes('wichtig'));
+        // the same one while the box is opened and shut, and the cards know them
+        const dice = Math.random;
+        try { Math.random = () => 0; open(alone, 'coffee'); } finally { Math.random = dice; }
+        const who = state.excuseEar;
+        engine.openExcuseModal(); engine.closeExcuseModal();
+        assert.deepEqual([state.excuseEar, engine.excuseListener()], [who, who]);
+
+        for (const [ev, type] of [[alone, 'coffee'], [phone, 'calls']]) {
+            const liked = at(BELIEFS.gabi.likes), doubted = at(BELIEFS.gabi.doubts[0]), third = EXCUSES.findIndex(x => ![EXCUSES[liked].kind, EXCUSES[doubted].kind].includes(x.kind));
+            const take = (slot, ear) => {
+                resetState();
+                Object.assign(state, { time: 600, al: 40, cr: 20, fl: 0, excusesLeft: 2, difficultyMult: 1 });
+                state.reputation.Gabi = 10;
+                stand(ev, type, [liked, doubted, third]); state.excuseEar = ear;
+                const result = say(slot).at(-1).excuse;
+                return { al: state.al, cr: state.cr, rep: state.reputation.Gabi - 10, result, lines: result.after.map(l => renderRecipe(l)) };
+            };
+            const alike = take(0, 'gabi'), doubt = take(1, 'gabi'), nobody = take(1, null);
+            assert.equal(alike.rep, TAKES.likes.rep, `${type}: it does not count with her`);
+            assert.ok(alike.al < 40 && doubt.cr > nobody.cr, `${type}: she hears it and nothing follows`);
+            assert.deepEqual([nobody.lines.length, nobody.result.w], [2, null]);
+            // who it was, what they say to it - in the room, never on the telephone - and what he did
+            assert.equal(alike.lines.length, 3);
+            assert.ok(alike.lines[0].includes(DB.chars.find(c => c.name === NAME_OF.gabi).name) && !/[{}]/.test(alike.lines[0]), alike.lines[0]);
+            assert.ok([...DB.alibis.who.gabi[EXCUSES[liked].kind], ...Object.values(DB.alibis.who.gabi.own ?? {})].includes(alike.lines[1]), alike.lines[1]);
+            take(0, 'gabi');
+            assert.deepEqual([state.lies.at(-1).w, state.excuseEar, state.archive.believed.includes(`gabi/${EXCUSES[liked].kind}`)], ['gabi', null, true]);
+            // she has nothing to do with the scene that comes back
+            assert.equal(state.fled[ev.id].w, null);
+            assert.ok(renderRecipe(engine.fledLine(ev.id, type)));
+        }
+        resetState();
+        // nobody a scene speaks of, and the same ones in both trees
+        const trees = await Promise.all(['de', 'en'].map(async l => Object.assign({}, ...await Promise.all(['coffee', 'server', 'sidequests', 'calls', 'reputation'].map(p => import(`../src/data/${l}/data_${p}.js`))))));
+        let named = 0;
+        for (const pool of Object.keys(trees[0])) trees[0][pool].forEach((ev, i) => {
+            const [de, en] = [inEarshot(ev), inEarshot(trees[1][pool][i])];
+            assert.deepEqual(de, en, `${ev.id}: somebody is named in one tree only`);
+            if (!listenerOf(ev)) { named += de.length < PEOPLE.length; assert.ok(de.length, `${ev.id}: nobody is left`); }
+            if (!ev.char && /\bKevin\b/.test(ev.text ?? '')) assert.ok(!de.includes(PEOPLE.indexOf('kevin')), `${ev.id}: Kevin overhears a scene that is about him`);
+        });
+        assert.ok(named > 60, `only ${named} scenes name somebody`);
+        // the box says which of the two it is, and the house brings them in
+        const src = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf-8');
+        assert.match(src('src/components/ExcuseView.svelte'), /state\.excuseEar \? 'excuse\.earshot'/);
+        assert.match(src('src/engine/engine_stage.js'), /gameStage\.flee\(id, \{ who: w, how, call, ear \}\)/);
+        assert.match(src('tools/excuse-bot.mjs'), /inEarshot\(ev, outOfHouse\(/, 'the simulators play without them');
     });
 
     await ok('What he ran from is not solved: it remembers him, and some of it waits', () => {
@@ -13404,19 +13469,20 @@ console.log('The review before 8.1:');
             assert.deepEqual([told.length, new Set(told).size, new Set(posts.filter(p => p.saga).map(p => p.saga)).size], [15, 15, 3], 'not three stories from their first part to their last');
             assert.equal(new Set(days.map(day => surveyOf(DB.portal.surveys.length, turn, day))).size, 5, `run ${run} asks the same twice`);
         }
-        // the same page twice, the hours fill it, and another line over it each hour
+        // the same page twice, the hours fill it, and another line over it morning, noon and afternoon
         const at = (time) => feedOf(feed, { turn: T(), now: { day: 0, time }, flagAt: { path_karton_kult: 600 } });
         assert.deepEqual(at(990), at(990));
         assert.ok(at(480).length >= 2 && at(480).length < at(720).length && at(720).length < at(990).length, 'the feed does not fill over the day');
         const box = feed.findIndex(p => p.reqStory === 'path_karton_kult');
         assert.deepEqual([at(629), at(630)].map(l => l.some(p => p.i === box)), [false, true], 'the post about the box has no half an hour');
         assert.ok(at(990).every((p, n, l) => !n || l[n - 1].at >= p.at), 'the feed is out of order');
-        assert.equal(new Set([8, 9, 10, 11, 12].map(h => breakingOf(DB.portal.breaking.length, T(), { day: 0, time: h * 60 }))).size, 5);
+        const lines = [480, 659, 660, 839, 840, 990].map(time => breakingOf(DB.portal.breaking.length, T(), { day: 0, time }));
+        assert.deepEqual([lines[0] === lines[1], lines[2] === lines[3], lines[4] === lines[5], new Set(lines).size], [true, true, true, 3]);
     });
 
     await ok('No run says again what the one before it said, on the portal or on the board', async () => {
         await ensure('board');
-        const { ownOf, listOf, sagaOf, wallOf, freshBoard, GENERAL, LISTS } = boardRules, { takeTurn, mergeTurn, freshTurn } = await import('../src/engine/turn.js');
+        const { ownOf, listOf, sagaOf, wallOf, freshBoard, GENERAL, LISTS } = boardRules, { takeTurn, nextDay, mergeTurn, freshTurn } = await import('../src/engine/turn.js');
         const feed = DB.intranet.feed, notes = new Set(GENERAL);
         // what a day of a run shows, by kind
         const dayOfRun = (turn, day) => ({
@@ -13426,7 +13492,17 @@ console.log('The review before 8.1:');
             notes: wallOf(DB.board, { turn, time: 600, answers: {}, board: freshBoard(), week: { active: day > 0, dayIndex: day } }).map(n => n.id).filter(id => notes.has(id)),
             list: [listOf(turn, day)], own: ownOf(turn, day).map(o => o.id), quarrel: [`${sagaOf(turn, day).id}/${sagaOf(turn, day).answers}`]
         });
-        const run = (at, week) => { const [mine, next] = takeTurn(at, week); return [(week ? [1, 2, 3, 4, 5] : [0]).map(d => dayOfRun(mine, d)), next, mine]; };
+        // a single day, or a week that gets as far as `last`; `night` is played after its first day
+        const run = (at, week, last = 5, night = null) => {
+            let [mine, next] = takeTurn(at, week);
+            const first = mine, days = [dayOfRun(mine, week ? 1 : 0)];
+            for (let d = 2; week && d <= last; d++) {
+                if (d === 2 && night) next = night(next);
+                [mine, next] = nextDay(mine, next, d);
+                days.push(dayOfRun(mine, d));
+            }
+            return [days, next, first];
+        };
         const twice = (a, b, kinds) => kinds.flatMap(k => { const had = new Set(a.flatMap(d => d[k])); return b.flatMap(d => d[k]).filter(x => had.has(x)).map(x => `${k}: ${x}`); });
         const ALL = ['posts', 'headlines', 'survey', 'notes', 'list', 'own', 'quarrel'];
         for (const seed of [1, 2, 3, 1767000000000]) {
@@ -13446,6 +13522,24 @@ console.log('The review before 8.1:');
                 assert.deepEqual(twice(one, two, ['posts', 'survey', 'notes', 'quarrel']), [], `a second week after ${days} days`);
                 assert.deepEqual(twice([one.at(-1)], [two[0]], ALL), [], 'Monday says what Friday said');
             }
+            // four weeks to the end and nothing of them has been read before, nor of four lost on the Tuesday
+            for (const last of [5, 2]) {
+                at = { ...freshTurn(), seed };
+                const read = [];
+                for (let w = 1; w <= 4; w++) {
+                    const [days, next] = run(at, true, last);
+                    assert.deepEqual(twice(read, days, ['posts', 'headlines', 'survey', 'notes', 'list', 'quarrel']), [], `week ${w}, lost on day ${last}`);
+                    read.push(...days); at = next;
+                }
+                assert.equal(at.day, 4 * last, 'days nobody has played are counted');
+            }
+            // a day played between Monday and Tuesday is not told again on the Tuesday
+            let between = null;
+            const [week] = run({ ...freshTurn(), seed }, true, 5, at => { const [[d], next] = run(at, false); between = d; return next; });
+            assert.deepEqual(twice([between], week, ['posts', 'headlines', 'survey', 'list', 'own']), [], 'the week says what the day between said');
+            // of the wall he saw last four notes still hang the morning after, whichever run that was
+            assert.equal(twice([between], [week[1]], ['notes']).length, 4);
+            assert.deepEqual(twice([week[0]], [week[1]], ['survey', 'list', 'own']), []);
             // the single days tell the stories on, part by part
             at = { ...freshTurn(), seed };
             const parts = Array.from({ length: 5 }, () => { const [[d], next] = run(at, false); at = next; return d.posts.filter(p => typeof p === 'string'); });
@@ -13464,11 +13558,15 @@ console.log('The review before 8.1:');
         assert.deepEqual([state.turn.day, state.turn.seed, state.archive.turn.day], [1, first.seed, 2], 'the second day begins where the first did');
         engine.startWeek('normal');
         const mine = { ...state.turn };
-        assert.deepEqual([mine.day, mine.story, state.archive.turn.day], [2, 5, 7], 'the week does not go on behind the days');
+        assert.deepEqual([mine.day, mine.story, state.archive.turn.day], [2, 5, 3], 'the week does not go on behind the days, or counts days nobody has played');
         const saved = JSON.parse(JSON.stringify(snapshotDay(state)));
         assert.deepEqual(saved.turn, mine, 'the turn is not in the save');
         engine.advanceWeekNight();
-        assert.deepEqual([state.week.dayIndex, state.turn], [2, mine], 'the night begins another stretch');
+        assert.deepEqual([state.week.dayIndex, state.turn, state.archive.turn.day], [2, mine, 4], 'the night begins another stretch');
+        // a day of the day mode in between, on this machine or another: the week goes on behind it
+        state.archive.turn = takeTurn(state.archive.turn, false)[1];
+        engine.advanceWeekNight();
+        assert.deepEqual([state.turn.day + state.week.dayIndex - 1, state.archive.turn.day], [5, 6], 'Wednesday tells what the day between told');
         for (const broken of [undefined, null, 'x', { seed: -1, day: 'a', note: 1.5, story: null }]) assert.deepEqual(mergeTurn(broken), freshTurn());
         // two machines: whichever has told more goes on
         const a = { ...state.archive, turn: { seed: 5, day: 9, note: 60, story: 9 } }, b = { ...state.archive, turn: { seed: 6, day: 3, note: 20, story: 3 } };

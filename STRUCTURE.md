@@ -692,7 +692,10 @@ it in the evening.
 simulators (`tools/excuse-bot.mjs`) and by `lint-data`: which sort each excuse
 is, how many minutes it takes, and `BELIEFS`, who falls for what. Everybody has
 one sort they love, two they swallow and two they doubt; the same sort twice to
-the same person is known. `engine_excuses.js` is the way of one: the hand that
+the same person is known. In most scenes nobody of the seven stands in front of
+him; in half of those somebody is within earshot (`EARSHOT`, `inEarshot()`), named
+in the box, and it counts with them as it does with a listener. Never somebody the
+scene speaks of, nor somebody who is out. `engine_excuses.js` is the way of one: the hand that
 is dealt (`openExcuseModal()`, the same three until he takes one), the taking
 (`takeExcuse()`, which goes through `resolveTerminal()` like any answer) and what
 is left of it. `lies` and `fled` belong to the run and go through the nights of
@@ -706,7 +709,8 @@ evenings the diary owns up (`engine_diary.lieOf()`).
 
 **The house plays it.** `stageExcuse()` tells the stage, `fleeAct()`
 (`sim/acts.js`) lets him say it, has the listener take it by what they make of it
-and run him off, and after `FLIGHT` seconds the excuse's own scene opens
+and run him off, and after `FLIGHT` seconds the excuse's own scene opens. Whoever
+overhears it walks into the scene for that (`stage/tools/bench/flee.test.mjs`)
 (`stage/src/staging/acts-excuses.js`, one of each of the forty, under
 `excuse_<id>`).
 
@@ -725,7 +729,7 @@ puts a page together while it is drawn, so it follows a language switch.
 
 **The words** are two pools: `data_intranet.js` (the fixed pages, the personnel
 files, the feed) and `data_portal.js` (94 articles with a remark for every
-answer, six stories in five parts, ten surveys, the directory, the rooms, the
+answer, twelve stories in five parts, twenty surveys, sixty headlines, the directory, the rooms, the
 search's lexicon). Every article has two voices: the company's, and the
 colleagues' underneath, who say how it was.
 
@@ -744,13 +748,14 @@ which note, what hangs there in general, and in what order. Which notes hang
 follows from the day, `state.answers` and where the career stands in its orders,
 never from a die, so a page loaded again shows the same wall and the next run
 another one (`src/engine/turn.js`, which the portal's posts, headlines and survey
-go by as well). `engine_board.js` opens it and books, and
+go by as well). Only days that were begun are counted, and the stock is laid out so
+that four weeks played to the end say nothing twice; the week suite holds it. `engine_board.js` opens it and books, and
 `BoardView.svelte` lays the notes out in columns of its own; one component,
 `components/board/Paper.svelte`, draws every kind of note.
 
-**The words** are the pool `data_board.js`, 138 notes a language: 76 that follow an
-answer, 38 that simply hang there, three quarrels that grow by a reply a day, six
-lists with an empty line and fifteen notes Müller can write himself.
+**The words** are the pool `data_board.js`, 208 notes a language: 76 that follow an
+answer, 76 that simply hang there, six quarrels that grow by a reply a day, twenty
+lists with an empty line and thirty notes Müller can write himself.
 
 **What he can do there**, each once a day: pin up a note of his own (honest, polite
 or odd), fill the empty line of the list, tear off a slip. Each is answered later

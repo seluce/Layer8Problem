@@ -1,7 +1,8 @@
 import { DB } from '../data.js';
 import { drawAmong, returnToBag } from './draw_bag.js';
 import { findEventById } from './recipe.js';
-import { EXCUSES, TAKES, RETURNS, ECHO_AFTER, listenerOf, takenBy, layOut, owedScene } from './excuses.js';
+import { PEOPLE, NAME_OF, outOfHouse } from './favours.js';
+import { EXCUSES, TAKES, RETURNS, ECHO_AFTER, EARSHOT, inEarshot, listenerOf, takenBy, layOut, owedScene } from './excuses.js';
 
 /**
  * The excuse, from the card to its aftermath (8.2).
@@ -20,7 +21,9 @@ import { EXCUSES, TAKES, RETURNS, ECHO_AFTER, listenerOf, takenBy, layOut, owedS
  *
  * THE LISTENER. Whoever stands in the scene believes it or does not
  * (takenBy). How somebody took a sort is remembered for the career
- * (`archive.believed`), and the card says so the next time.
+ * (`archive.believed`), and the card says so the next time. Where nobody
+ * stands in front of him, somebody may be within earshot (`excuseEar`): drawn
+ * with the three cards and named in the box, so he can choose for them.
  *
  * THE AFTERMATH. `lies` holds what he has told in this run, `fled` the scenes
  * he ran from: a third of those wait for him (owedScene), every one of them
@@ -34,10 +37,10 @@ const roll = (n) => Math.floor(Math.random() * n);
 /** The pool a scene without a colleague is in, as data_alibis.js names it. */
 const nobodyOf = (type) => (DB.alibis?.nobody?.[type] ? type : 'sidequest');
 
-/** How somebody took it, as they say it. */
-function reactionOf({ x, w, how, v, type }) {
+/** Whoever only overheard it was not on the telephone: they stand there and say it. */
+function reactionOf({ x, w, how, v, ear, type }) {
     if (!w) return { ref: { p: 'alibis', i: 'nobody', path: [nobodyOf(type), v] } };
-    if (type === 'calls') return says(w, 'call', how);
+    if (type === 'calls' && ear === undefined) return says(w, 'call', how);
     if (how !== 'again' && DB.alibis?.who?.[w]?.own?.[EXCUSES[x].id]) return says(w, 'own', EXCUSES[x].id);
     return says(w, how === 'again' ? 'again' : EXCUSES[x].kind, v % 2);
 }
@@ -55,6 +58,8 @@ export const excuses = {
         if (!s.excuseOffer?.length || s.excuseFor !== s.currentEventId) {
             s.excuseOffer = layOut(free => drawAmong('excuses', EXCUSES.length, free));
             s.excuseFor = s.currentEventId;
+            const near = Math.random() < EARSHOT ? inEarshot(findEventById(DB, s.currentEventId), outOfHouse(s.favours, s.time)) : [];
+            s.excuseEar = near.length ? PEOPLE[drawAmong('ears', PEOPLE.length, near)] : null;
         }
         this.showOverlay(modal);
         // The box says the rest itself.
@@ -65,9 +70,14 @@ export const excuses = {
         this.hideOverlay('excuse-modal');
     },
 
-    /** What a card may say about whoever stands in front of him: how they took this sort, once he has seen it. */
+    /** Who hears it: whoever stands in front of him or is on the line, or somebody within earshot. */
+    excuseListener: function() {
+        return listenerOf(findEventById(DB, this.state.currentEventId)) ?? this.state.excuseEar ?? null;
+    },
+
+    /** What a card may say about whoever hears it: how they took this sort, once he has seen it. */
     excuseHint: function(x) {
-        const s = this.state, who = listenerOf(findEventById(DB, s.currentEventId)), kind = EXCUSES[x].kind;
+        const s = this.state, who = this.excuseListener(), kind = EXCUSES[x].kind;
         if (!who) return null;
         const how = takenBy(who, kind, s.lies);
         return how === 'again' || s.archive.believed?.includes(`${who}/${kind}`) ? { who, how } : null;
@@ -77,6 +87,7 @@ export const excuses = {
     /** He says it and goes. `slot` is the card's place. */
     takeExcuse: function(slot) {
         const s = this.state, offer = s.excuseOffer ?? [], x = offer[slot], id = s.currentEventId, type = s.currentEventType;
+        const w = this.excuseListener(), overheard = !!w && w === s.excuseEar;
         this.closeExcuseModal();
         if (x === undefined || s.excusesLeft <= 0 || !s.activeEvent || s.excuseFor !== id) return;
 
@@ -85,9 +96,10 @@ export const excuses = {
         for (const other of offer) if (other !== x) returnToBag('excuses', other);
         s.excuseOffer = null;
         s.excuseFor = null;
+        s.excuseEar = null;
 
-        const { m, l, kind } = EXCUSES[x], w = listenerOf(findEventById(DB, id)), how = takenBy(w, kind, s.lies);
-        const lie = { x, w, how, v: roll(w ? 2 : 3), s: id, at: s.time, d: this.dayOfRun() };
+        const { m, l, kind } = EXCUSES[x], how = takenBy(w, kind, s.lies);
+        const lie = { x, w, how, v: roll(w ? 2 : 3), ...(overheard && { ear: roll(DB.alibis?.earshot?.length || 1) }), s: id, at: s.time, d: this.dayOfRun() };
         s.lies = [...(s.lies ?? []), lie];
         if (w && how !== 'again') {
             const known = s.archive.believed ??= [];
@@ -95,13 +107,17 @@ export const excuses = {
         }
 
         // Not solved: it goes back into its pool, and some of them wait for him.
+        // Whoever overheard it has nothing to do with the scene.
         s.usedIDs.delete(id);
-        s.fled = { ...s.fled, [id]: { x, w, v: roll(DB.alibis?.back?.length || 1), at: s.time, d: lie.d, owed: Math.random() < RETURNS.share } };
+        s.fled = { ...s.fled, [id]: { x, w: overheard ? null : w, v: roll(DB.alibis?.back?.length || 1), at: s.time, d: lie.d, owed: Math.random() < RETURNS.share } };
 
         const { rep = 0, ...takes } = TAKES[how] ?? {};
         this.resolveTerminal({
-            r: DB.excuses[x], m, l, ...takes, ...(rep ? { rep: { [findEventById(DB, id).char]: rep } } : {}),
-            excuse: { x, w, how, call: type === 'calls', title: tale(x, 'name'), after: [reactionOf({ ...lie, type }), tale(x, 'done')] }
+            r: DB.excuses[x], m, l, ...takes, ...(rep ? { rep: { [NAME_OF[w]]: rep } } : {}),
+            excuse: {
+                x, w, how, call: type === 'calls', ear: overheard, title: tale(x, 'name'),
+                after: [...(overheard ? [{ ref: { p: 'alibis', path: ['earshot', lie.ear] }, v: { who: { k: `favour.name.${w}` } } }] : []), reactionOf({ ...lie, type }), tale(x, 'done')]
+            }
         }, 'excuse', { ref: { p: 'excuses', path: [x] } });
     },
 

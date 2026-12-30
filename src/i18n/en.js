@@ -64,6 +64,7 @@ export const en = {
     'excuse.left':                  '{left} left in the box',
     'excuse.before':                'In front of you: {name}',
     'excuse.phone':                 'On the line: {name}',
+    'excuse.earshot':               'Within earshot: {name}',
     'excuse.minutes':               '{m} min.',
     'excuse.kind.house':            'Building',
     'excuse.kind.office':           'Desk',

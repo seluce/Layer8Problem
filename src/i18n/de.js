@@ -71,6 +71,7 @@ export const de = {
     'excuse.left':                  'Noch {left} im Kasten',
     'excuse.before':                'Vor dir: {name}',
     'excuse.phone':                 'Am Apparat: {name}',
+    'excuse.earshot':               'Hört mit: {name}',
     'excuse.minutes':               '{m} Min.',
     'excuse.kind.house':            'Haustechnik',
     'excuse.kind.office':           'Arbeitsplatz',

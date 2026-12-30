@@ -7,7 +7,7 @@
  * he says is data_excuses.js, which is recorded and stays as it is; what comes of
  * it is data_alibis.js, by the ids below.
  */
-import { idOf } from './favours.js';
+import { PEOPLE, NAME_OF, idOf } from './favours.js';
 
 /** Where one can be used: in a scene he walked into or a call, never in an emergency. */
 export const EXCUSE_TYPES = ['coffee', 'server', 'sidequest', 'calls', 'rep'];
@@ -74,6 +74,26 @@ export function takenBy(who, kind, told = []) {
 
 /** The colleague a scene has standing in front of him, by id, or null. */
 export const listenerOf = (ev) => idOf(ev?.char) ?? null;
+
+/**
+ * In most scenes nobody of the seven stands in front of him. In this share of
+ * those somebody is within earshot, and believes it or does not, like a
+ * listener.
+ */
+export const EARSHOT = 0.5;
+// Their names as both trees write them: the title is another one in English,
+// and „Wichtig“ alone is a word.
+const CALLED = PEOPLE.map(id => (id === 'wichtig' ? /Dr\.? Wichtig/ : new RegExp(NAME_OF[id].split(' ').at(-1))));
+/**
+ * Who may be within earshot of `ev`, as indices into PEOPLE. Nobody the scene
+ * speaks of: it has its own idea of where they are. Nobody who is out of the
+ * house (`out`, by id), and nobody at all where a colleague is listening.
+ */
+export function inEarshot(ev, out = []) {
+    if (!ev || listenerOf(ev)) return [];
+    const said = [ev.text, ...(ev.opts ?? []).map(o => o.t), ...Object.values(ev.nodes ?? {}).flatMap(n => [n.text, ...(n.opts ?? []).map(o => o.t)])].join(' ');
+    return PEOPLE.flatMap((id, i) => (out.includes(id) || CALLED[i].test(said) ? [] : [i]));
+}
 
 /**
  * Three of three different sorts. `draw(eligible)` hands out one index of those

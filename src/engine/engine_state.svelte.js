@@ -85,9 +85,11 @@ export function freshDay(mult = 1.0) {
         // The three excuses laid out for this scene, as indices into
         // data_excuses.js, and the scene they were drawn for: closing and
         // reopening the box must not deal new ones, or a player can leaf
-        // through the whole pool without ever spending an excuse.
+        // through the whole pool without ever spending an excuse. And who is
+        // within earshot, by id, where nobody stands in front of him.
         excuseOffer: null,
         excuseFor: null,
+        excuseEar: null,
         // What he has told so far in this run (8.2): { x: the excuse, w: who
         // heard it, how they took it, v: which line, s: the scene, at: the
         // minute, d: the day }. And the scenes he ran from, by id. A week

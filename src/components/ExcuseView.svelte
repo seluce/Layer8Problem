@@ -14,8 +14,7 @@
     import { state } from '../engine/engine_state.svelte.js';
     import { engine } from '../engine.js';
     import { t, tf, tree } from '../i18n/i18n.svelte.js';
-    import { EXCUSES, excusePicture, listenerOf } from '../engine/excuses.js';
-    import { findEventById } from '../engine/recipe.js';
+    import { EXCUSES, excusePicture } from '../engine/excuses.js';
     import { personOf } from '../engine/favour_view.js';
 
     // i18n-uses: excuse.kind.house, excuse.kind.office, excuse.kind.food, excuse.kind.body, excuse.kind.odd
@@ -25,7 +24,9 @@
 
     const nameOf = (who) => t(`favour.name.${who}`);
 
-    const who  = $derived(state.excuseOffer ? listenerOf(findEventById(tree(), state.currentEventId)) : null);
+    const who  = $derived(state.excuseOffer ? engine.excuseListener() : null);
+    // i18n-uses: excuse.before, excuse.phone, excuse.earshot
+    const where = $derived(state.excuseEar ? 'excuse.earshot' : state.currentEventType === 'calls' ? 'excuse.phone' : 'excuse.before');
     const face = $derived(who ? personOf(who) : null);
     const key  = (slot) => {
         if (!state.showHotkeys) return '';
@@ -41,7 +42,7 @@
     <div class="head">
         <h3>{t('excuse.title')}</h3>
         {#if face}
-            <p class="before"><img src={face.img} alt="" />{tf(state.currentEventType === 'calls' ? 'excuse.phone' : 'excuse.before', { name: face.name })}</p>
+            <p class="before"><img src={face.img} alt="" />{tf(where, { name: face.name })}</p>
         {/if}
     </div>
 

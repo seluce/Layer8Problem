@@ -306,6 +306,285 @@ export const board = [
         replies: [["Es heißt 'die Tabelle'.", "- Petzold (QS)"], ["Das hilft jetzt auch nicht mehr.", "- Buchhaltung"]]
     },
 
+    // ---------- More of everyday life ----------
+    {
+        id: "board_ladder", tone: "yellow", pic: "tools",
+        title: "An den, der meine Leiter hat",
+        body: "Die Leiter ist weg. Ich steh auf dem Vordach. <br>Den Zettel hab ich runtergeworfen, <strong>bitte aufhängen</strong>.",
+        sign: "- Egon",
+        replies: [["Auf welchem Vordach?", "- Gabi (Empfang)"], ["Guck mal hoch.", "- Egon"]]
+    },
+    {
+        id: "board_teeth", tone: "blue",
+        title: "Gefunden: ein Gebiss",
+        body: "Lag in Konferenzraum B, neben den Keksen. Der Besitzer möge sich bitte melden. <strong>Er muss nichts sagen.</strong>",
+        sign: "- Gabi (Empfang)",
+        replies: [["Dath itht meinth.", "- 4. OG"]]
+    },
+    {
+        id: "board_pen_chain", tone: "white", pic: "pen",
+        title: "Der Stift an der Kette",
+        body: "Am Empfang hing ein Kugelschreiber an einer Kette, damit er nicht wegkommt. Der Kugelschreiber ist noch da. <strong>Die Kette ist weg.</strong>",
+        sign: "- Gabi",
+        replies: [["Ich brauchte eine Kette.", "- (kein Name)"]]
+    },
+    {
+        id: "board_headlights", tone: "yellow", pic: "car",
+        title: "Blauer Kombi, Licht an",
+        body: "Am blauen Kombi auf Platz 31 brennt seit gestern das Licht.",
+        sign: "- Wachdienst",
+        replies: [["Danke, hab es ausgemacht.", "- Ronny (Vertrieb)"], ["Das ist nicht mein Auto.", "- auch Ronny"], ["Wie sind Sie reingekommen?", "- Platz 31"]]
+    },
+    {
+        id: "board_revolving", kind: "press", tone: "grey", pic: "door",
+        title: "Weser-Kurier (Archiv 2003)",
+        sub: "'Moderne Drehtür feierlich eröffnet'",
+        body: "Der Bürgermeister durchschritt die neue Drehtür der GlobalCorp als Erster. Nach Angaben der Feuerwehr auch als Zweiter bis Neunter.",
+        stamp: "Seitdem klemmt sie. - Egon"
+    },
+    {
+        id: "board_cheesecake", tone: "cream", pic: "cake",
+        title: "Rezept: mein Käsekuchen",
+        body: "Weil so viele gefragt haben: vier Eier, etwas Zucker, 500 Gramm Quark. Den Quark finden Sie im Kühlschrank, zweites Fach, <strong>da, wo 'Meyer' draufsteht</strong>.",
+        sign: "- R. Sonntag (Buchhaltung)",
+        replies: [["DA ist er also.", "- Frau Meyer"], ["War er gut?", "- R. Sonntag"], ["Ja.", "- Frau Meyer"]]
+    },
+    {
+        id: "board_haircut", kind: "tearoff", tone: "green", pic: "scissors",
+        title: "Haarschnitt in der Mittagspause", sub: "Hinter dem Kopierer, 3. OG",
+        body: "Ich lerne noch, dafür kostet es nichts. Bisher waren alle Kunden <strong>sprachlos</strong>.",
+        note: "Bitte eine Mütze mitbringen. Für danach.",
+        tabs: ["Nur Spitzen", "Überrasch mich", "Links kürzer", "Wie früher", "Bart?"],
+        torn: "Du reißt einen Streifen ab. Er ist schief geschnitten.",
+        replies: [["Danke für Ihr Vertrauen! Es dauert zehn Minuten und wächst in acht Wochen wieder nach.", "- der Frisör"]]
+    },
+    {
+        id: "board_crossword", tone: "white", pic: "question",
+        title: "Kreuzworträtsel im Pausenraum",
+        body: "Wer trägt da mit <strong>Kugelschreiber</strong> ein? 7 waagerecht, 'Südfrucht mit fünf Buchstaben'. Da steht jetzt RONNY.",
+        sign: "- H. Wuttke (Buchhaltung)",
+        replies: [["Passt doch.", "- Ronny (Vertrieb)"]]
+    },
+    {
+        id: "board_same_to_you", tone: "pink", pic: "elevator",
+        title: "Entschuldigung",
+        body: "Liebe Kollegin aus dem Aufzug, Sie sagten: 'Vierter Stock, bitte.' Ich sagte: '<strong>Danke, gleichfalls.</strong>' <br>Ich denke seit elf Tagen daran.",
+        sign: "- J.",
+        replies: [["Ich fand es nett.", "- vierter Stock"]]
+    },
+    {
+        id: "board_stools", kind: "official", tone: "white", pic: "chair",
+        dept: "Arbeitssicherheit",
+        title: "Drehstühle sind keine Leitern",
+        body: "Das Stehen auf Drehstühlen ist untersagt. Zur Klarstellung:",
+        items: ["Das gilt auch für 'nur kurz'.", "Das gilt auch, wenn jemand festhält.", "Das gilt auch für Herrn Petzold, der überprüfen wollte, ob es gefährlich ist."],
+        foot: "Herrn Petzold geht es gut. Es ist gefährlich. - Arbeitssicherheit"
+    },
+    {
+        id: "board_wet_paint", kind: "alert", tone: "red",
+        title: "Vorsicht, frisch gestrichen",
+        sub: "Wand im 1. OG, gegenüber vom Kopierer",
+        body: "Bitte <strong>nicht anfassen</strong>.",
+        sign: "- Egon",
+        replies: [["Stimmt.", "- Ronny (Vertrieb)"], ["Stimmt.", "- Björn (Marketing)"], ["Aufhören.", "- Egon"]]
+    },
+    {
+        id: "board_bet", tone: "green", pic: "clock",
+        title: "Wette zur Betriebsversammlung",
+        body: "Wie lange redet der Chef? Einsatz: ein Keks. Der höchste Tipp liegt bisher bei <strong>drei Stunden</strong>.",
+        sign: "- 1. OG",
+        replies: [["Ich setze zwei Kekse auf drei Stunden zehn.", "- Dr. Wichtig"], ["Zählt das?", "- 1. OG"]]
+    },
+    {
+        id: "board_walkies", kind: "tearoff", tone: "cream", pic: "dog",
+        title: "Gassi-Runde ohne Hund", sub: "Mittags, einmal um den Block",
+        body: "Mein Dackel ist jetzt in Rente und wohnt bei meiner Schwester. <strong>Ich gehe die Runde trotzdem.</strong> Wer mag, kommt mit.",
+        note: "Leine vorhanden. Muss aber nicht.",
+        tabs: ["Komme mit", "Nur bei Sonne", "Werfe was", "Hole es auch", "Wuff"],
+        torn: "Du reißt einen Streifen ab. Hinten klebt ein Hundehaar dran.",
+        replies: [["Schön, dass Sie dabei sind! Wir bleiben an jeder Laterne kurz stehen. Man sieht viel mehr.", "- H. Bergmann (Controlling)"]]
+    },
+    {
+        id: "board_typewriter", kind: "quote", tone: "grey",
+        title: "Schr ibmaschin  zu v rkauf n",
+        body: "Funktioni&nbsp;rt tad&nbsp;llos, bis auf &nbsp;in&nbsp;n Buchstab&nbsp;n. <strong>Pr&nbsp;is ist V&nbsp;rhandlungssach&nbsp;.</strong>",
+        sign: "- P t r W b r, Archiv",
+        replies: [["Welcher Buchstabe?", "- 3. OG"], ["D r fünft .", "- P t r W b r"]]
+    },
+    {
+        id: "board_robot", tone: "yellow", pic: "robot",
+        title: "Entlaufen: Saugroboter",
+        body: "Rund, grau, hört auf keinen Namen. Zuletzt gesehen am Aufzug, <strong>als die Tür aufging</strong>. Er ist freundlich, stößt aber an.",
+        sign: "- 2. OG",
+        replies: [["War bei uns. Hat unter allen Tischen nachgesehen und ist weitergezogen.", "- 4. OG"], ["Bei uns hängt er vor der Terrassentür und sieht raus.", "- 5. OG"]]
+    },
+    {
+        id: "board_manfred", tone: "lilac",
+        title: "Mein letzter Tag",
+        body: "Liebe Kollegen, nach 22 Jahren sage ich auf Wiedersehen. Im Pausenraum steht Sekt.",
+        sign: "- Manfred (3. OG)",
+        replies: [["Wer ist Manfred?", "- 3. OG"], ["Der, der immer die Milch gekauft hat.", "- Gabi"], ["Oh nein.", "- 3. OG"]]
+    },
+    {
+        id: "board_cleaning", tone: "white", pic: "note",
+        title: "An die Reinigung",
+        body: "Bitte werfen Sie den Zettel auf meinem Schreibtisch nicht weg. <strong>Er ist wichtig.</strong>",
+        sign: "- Projektbüro, Fensterplatz",
+        replies: [["Es lagen zwei da. Einer ist weg. Auf dem stand: 'Bitte alles wegwerfen.'", "- Ihre Reinigung"]]
+    },
+    {
+        id: "board_accident", kind: "official", tone: "green", pic: "firstaid",
+        dept: "Arbeitssicherheit",
+        title: "Tage ohne Arbeitsunfall: 41",
+        body: "Wir sind stolz auf diese Zahl und haben ihr ein eigenes Schild gewidmet. Es hängt über der Tür zur Kantine.",
+        replies: [["Es ist mir auf den Fuß gefallen.", "- Petzold (QS)"], ["Tage ohne Arbeitsunfall: 0", "- Arbeitssicherheit"]]
+    },
+    {
+        id: "board_teabag", tone: "green", pic: "mug",
+        title: "Teebeutel",
+        body: "Jemand benutzt hier Teebeutel zweimal und hängt sie dann <strong>zurück in die Packung</strong>. Ich habe heute einen erwischt. Er schmeckte nach warmem Wasser und einem anderen Leben.",
+        sign: "- Frau Özdemir (Projektbüro)",
+        replies: [["Dreimal.", "- E. Elster (Buchhaltung)"]]
+    },
+    {
+        id: "board_font", tone: "blue", pic: "printer",
+        title: "Wer war das?",
+        body: "Unsere Mahnungen gehen seit heute früh in <strong>Comic Sans</strong> raus. Zwölf Stück sind schon beim Kunden.",
+        sign: "- R. Sonntag (Buchhaltung)",
+        replies: [["Elf haben sofort bezahlt.", "- E. Elster"], ["Und der zwölfte?", "- 4. OG"], ["Hat ein Bild gemalt.", "- E. Elster"]]
+    },
+    {
+        id: "board_quince", tone: "yellow", pic: "fruit",
+        title: "Zu verschenken: Quittengelee",
+        body: "64 Gläser. Es stehen immer welche auf der Fensterbank im 3. OG. <strong>Meine Schwiegermutter hat wieder angerufen.</strong> Es werden mehr.",
+        sign: "- Frau Kirchner",
+        replies: [["Was macht man damit?", "- 1. OG"], ["Weiterverschenken.", "- Frau Kirchner"]]
+    },
+    {
+        id: "board_finnish", tone: "blue", pic: "book",
+        title: "Suche jemanden, der Finnisch kann",
+        body: "Das Handbuch zum neuen Telefon ist da. Ich kann inzwischen 'Hörer', 'bitte' und '<strong>Vorsicht, heiß</strong>'.",
+        sign: "- Gabi (Empfang)",
+        replies: [["Heiß?", "- Egon"], ["Seite 4. Mit Zeichnung.", "- Gabi"]]
+    },
+    {
+        id: "board_noon_person", kind: "quote", tone: "lilac",
+        title: "Zitat der Woche",
+        body: "'Ich bin kein Morgenmensch. Ein Abendmensch bin ich auch nicht. <strong>Mittags hätte ich ein kleines Fenster.</strong>'",
+        sign: "- Björn (Marketing), auf die Frage, wann er Zeit hat"
+    },
+    {
+        id: "board_night_shift", tone: "grey", pic: "moon",
+        title: "An den, der nachts an meinem Platz sitzt",
+        body: "Mein Stuhl ist morgens immer <strong>besser</strong> eingestellt als am Abend davor. Wie machen Sie das?",
+        sign: "- Frau Plomp (Kundenbetreuung)",
+        replies: [["Das Rad links unter dem Sitz, eine halbe Umdrehung. Ihre Pralinen sind übrigens alle.", "- Wachdienst"]]
+    },
+    {
+        id: "board_inventor", tone: "white", pic: "bulb",
+        title: "Suche Mitstreiter",
+        body: "Ich habe etwas erfunden, das Kabel in Ordnung hält. Leider ist es selbst <strong>ein Kabel</strong>.",
+        sign: "- Torben (Controlling)",
+        replies: [["hab das auch erfunden. meins ist länger", "- kevin"], ["Meins ist aus Draht und heißt Draht.", "- Egon"]]
+    },
+    {
+        id: "board_compliments", kind: "tearoff", tone: "pink", pic: "heart",
+        title: "Komplimente zum Mitnehmen", sub: "Bitte nur eins pro Person",
+        body: "Es sind alle ernst gemeint. <strong>Es wurde nur nicht dazugeschrieben, für wen.</strong>",
+        note: "Bei Bedarf wird nachgefüllt.",
+        tabs: ["Schöne Schrift", "Leise am Telefon", "Riecht nach Kuchen", "Steht gut im Flur", "Fehlte gestern"],
+        torn: "Du reißt eins ab, liest es zweimal, faltest es klein und steckst es in die Hemdtasche.",
+        replies: [["Wer hat 'Steht gut im Flur' genommen? Das war meins!", "- Bernd (Vertrieb)"]]
+    },
+    {
+        id: "board_bell", tone: "yellow", pic: "shout",
+        title: "Die Klingel am Empfang",
+        body: "Bitte nur <strong>einmal</strong> klingeln. Ich sitze direkt dahinter. Ich sehe Sie.",
+        sign: "- Gabi",
+        replies: [["Ding.", "- Björn (Marketing)"]]
+    },
+    {
+        id: "board_time_course", kind: "official", tone: "white", pic: "calendar",
+        dept: "Weiterbildung",
+        title: "Vortragsreihe 'Zeitmanagement'",
+        body: "Bitte beachten Sie die folgenden Änderungen:",
+        items: ["Teil 1 verschiebt sich, der Referent ist spät dran.", "Teil 2 findet deshalb vor Teil 1 statt.", "Teil 3 war gestern."],
+        foot: "Teilnehmer von Teil 3 werden gebeten, uns zu sagen, wie es war. - Weiterbildung"
+    },
+    {
+        id: "board_tie", tone: "blue", pic: "shredder",
+        title: "Gefunden: eine halbe Krawatte",
+        body: "Steckte im Schredder, 1. OG. Dunkelblau mit Streifen. <strong>Die Streifen waren vorher vermutlich breiter.</strong>",
+        sign: "- R. Sonntag",
+        replies: [["Meine! Ich hatte mich schon gewundert, warum mich alle so ansehen.", "- Jürgen (Vertrieb)"]]
+    },
+    {
+        id: "board_fractions", kind: "tearoff", tone: "white", pic: "chart",
+        title: "Bruchrechnen für Erwachsene", sub: "Diskret, in kleinen Gruppen",
+        body: "Drei Viertel unserer Teilnehmer sind sehr zufrieden. <strong>Die andere Hälfte kommt noch mal.</strong>",
+        note: "Bitte Ihren Anteil abreißen.",
+        tabs: ["1/5", "1/5", "1/5", "1/5", "2/5"],
+        torn: "Du reißt einen Streifen ab. Auf der Rückseite steht: 'Falls Ihnen etwas aufgefallen ist, brauchen Sie den Kurs nicht.'",
+        replies: [["Mir ist nichts aufgefallen. Wann geht es los?", "- Markus (Vertriebsleitung)"]]
+    },
+    {
+        id: "board_open_door", tone: "cream", pic: "door",
+        title: "Meine Tür steht immer offen",
+        body: "Kommen Sie einfach vorbei.",
+        sign: "- Dr. Wichtig",
+        replies: [["Davor ist noch eine Tür.", "- 1. OG"], ["Und davor ein Aufzug, der da oben nicht hält.", "- 2. OG"], ["Eben. Dahinter steht sie offen.", "- Dr. Wichtig"]]
+    },
+    {
+        id: "board_kind_soul", tone: "pink", pic: "mug",
+        title: "An die nette Person mit dem Kaffee",
+        body: "Seit zwei Jahren steht jeden Morgen ein Kaffee auf meinem Tisch. <strong>Ich trinke keinen Kaffee.</strong> Ich gieße damit die Pflanze. Sie schläft nicht mehr.",
+        sign: "- Petzold (QS)",
+        replies: [["Der war immer für mich.", "- Frau Özdemir, Tisch daneben"]]
+    },
+    {
+        id: "board_computer", kind: "press", tone: "grey", pic: "screen",
+        title: "Weser-Kurier (Archiv 1987)",
+        sub: "'Traditionsbetrieb schafft Computer an'",
+        body: "'Das ist eine einmalige Anschaffung', erklärte der Direktor. 'Danach haben wir einen und brauchen keinen mehr.'",
+        stamp: "Er läuft noch. Keiner weiß, was er macht. - IT"
+    },
+    {
+        id: "board_twins", tone: "lilac", pic: "heart",
+        title: "Herzlichen Glückwunsch!",
+        body: "Wir haben gehört, Frau Kirchner erwartet <strong>zwei</strong>. Alles Gute für die aufregende Zeit!",
+        sign: "- Ihr 4. OG",
+        replies: [["Ich erwarte zwei Stühle.", "- Frau Kirchner"], ["Haben sie schon Namen?", "- 4. OG"]]
+    },
+    {
+        id: "board_canteen_hours", kind: "official", tone: "cream", pic: "pot",
+        dept: "Kantine",
+        title: "Unsere neuen Öffnungszeiten",
+        items: ["11:30 Uhr: warmes Essen.", "13:00 Uhr: Essen.", "14:00 Uhr: Sie können es versuchen."],
+        body: "Wir haben den Tag für Sie übersichtlicher gestaltet:",
+        foot: "Der Salat hat durchgehend geöffnet. - Kantine"
+    },
+    {
+        id: "board_fire_test", kind: "alert", tone: "red", pic: "fire",
+        title: "Probealarm",
+        sub: "Demnächst, unangekündigt",
+        body: "Wir testen die Sirene. Bitte bleiben Sie sitzen. <br>Sollte es zur selben Zeit <strong>wirklich</strong> brennen, rufen wir das dazu.",
+        sign: "- Brandschutz"
+    },
+    {
+        id: "board_password_dog", tone: "white", pic: "lock",
+        title: "Namen für einen Welpen gesucht",
+        body: "Wir haben jetzt einen kleinen Hund! Er braucht einen Namen mit mindestens acht Zeichen, einer Zahl und einem Sonderzeichen. <strong>Ich will ihn danach überall verwenden.</strong>",
+        sign: "- Bernd (Vertrieb)",
+        replies: [["'Bello123!' ist im Haus bereits viermal vergeben.", "- H.A.L.G.E.R.D."]]
+    },
+    {
+        id: "board_long_corridor", tone: "green", pic: "compass",
+        title: "Der Weg zum Archiv",
+        body: "Vom Kopierer aus links, an der Pflanze vorbei, dann immer geradeaus. <strong>Wenn Sie diesen Zettel ein zweites Mal sehen, war etwas falsch.</strong>",
+        sign: "- 1. OG",
+        replies: [["Viertes Mal.", "- Lena (Praktikum)"], ["Ich bringe sie hin.", "- Egon"]]
+    },
+
     // ---------- Because of him: engine/board.js, HUNG ----------
     // The kitchen
     {
@@ -891,6 +1170,96 @@ export const board = [
         body: "Der Ficus im 2. OG bekommt mehr Zuspruch als ich. Er wird gegrüßt. Er wird gegossen. <strong>Ich bitte um Gleichbehandlung.</strong>",
         replies: [["Er hört besser zu.", "- Chantal"], ["Habe Müller heute gegrüßt und gegossen. Er hat nur eins davon gut aufgenommen.", "- Gabi"]]
     },
+    {
+        id: "own_under_desk", kind: "own", t: "Etwas über Kabel",
+        title: "Unter Ihrem Tisch",
+        body: "Ich war heute unter vierzehn Schreibtischen. Da unten wird gelebt. <strong>Wer seinen Keks vermisst: Er gehört jetzt jemand anderem.</strong>",
+        replies: [["War er noch gut?", "- Ronny (Vertrieb)"], ["Er hat Familie.", "- M."]]
+    },
+    {
+        id: "own_take_back", kind: "own", t: "Eine Richtigstellung",
+        title: "Richtigstellung",
+        body: "Ich habe neulich gesagt: 'Das haben wir gleich.' <strong>Das 'gleich' nehme ich zurück.</strong>",
+        replies: [["Und das 'wir'?", "- Frau Plomp"], ["Das auch.", "- M."]]
+    },
+    {
+        id: "own_update", kind: "own", t: "Zum nächsten Update",
+        title: "Das Update",
+        body: "Ja, schon wieder eins. Nein, ich denke mir das nicht aus. <strong>Ich erfahre es aus demselben Fenster wie Sie.</strong>",
+        replies: [["Ich klicke immer auf 'Später'.", "- 3. OG"], ["Ich weiß. 411-mal.", "- M."]]
+    },
+    {
+        id: "own_shared_screen", kind: "own", t: "Was alle sehen können",
+        title: "Bildschirm teilen",
+        body: "Wenn Sie Ihren Bildschirm teilen, sehen wir ihn. Den ganzen. Auch den Reiter ganz links. <strong>Viel Freude mit dem Wohnmobil.</strong>",
+        replies: [["Das ist für einen Freund.", "- Markus"], ["Wir haben abgestimmt. Nimm das mit der Markise.", "- Vertrieb"]]
+    },
+    {
+        id: "own_lunch", kind: "own", t: "Über die Mittagspause",
+        title: "Mittagspause",
+        body: "Ich esse gerade. <strong>Das Brot ist kein Headset.</strong> Sie können mich darüber nicht erreichen.",
+        replies: [["Und wenn es dringend ist?", "- Björn (Marketing)"], ["Dann kaue ich schneller.", "- M."]]
+    },
+    {
+        id: "own_walk_by", kind: "own", t: "Einen neuen Service",
+        title: "Neu: Beratung im Vorbeigehen",
+        body: "Die IT berät Sie ab sofort im Vorbeigehen. <strong>Bitte bleiben Sie dabei nicht stehen.</strong>",
+        replies: [["Bin dreimal vorbeigegangen. Sehr hilfreich.", "- Dr. Wichtig"], ["Ich war gar nicht da.", "- M."]]
+    },
+    {
+        id: "own_report", kind: "own", t: "Den Monatsbericht",
+        title: "Monatsbericht der IT",
+        body: "Eingegangene Anfragen: 212.<br>Erledigte Anfragen: 212.<br><strong>Davon durch uns: einige.</strong>",
+        replies: [["Klare Zahlen. Weiter so.", "- Dr. Wichtig"], ["Was ist 'einige' in Stück?", "- E. Elster"]]
+    },
+    {
+        id: "own_welcome", kind: "own", t: "Einen Gruß an die Neuen",
+        title: "Willkommen im Haus!",
+        body: "Ihr Zugang ist beantragt, Ihr Rechner ist bestellt, und Ihr Stuhl ist unterwegs. <strong>Fühlen Sie sich wie zu Hause.</strong>",
+        replies: [["Ich stehe seit acht Tagen.", "- der Neue"], ["Das ist unser STEHKONZEPT! 💕", "- Chantal"]]
+    },
+    {
+        id: "own_vision", kind: "own", t: "Unsere Vision",
+        title: "Die Vision der IT",
+        body: "Unsichtbar sein. <strong>Auf dem Weg dorthin bitten wir um weniger Anrufe.</strong>",
+        replies: [["Stark. Das gehört auf ein Plakat.", "- Dr. Wichtig"], ["Hängt schon. Man sieht es nur nicht.", "- M."]]
+    },
+    {
+        id: "own_praise", kind: "own", t: "Ein Lob an alle",
+        title: "Ein Lob",
+        body: "Seit neun Tagen hat niemand ein Heißgetränk in eine Tastatur gegossen. <strong>Das ist Hausrekord.</strong>",
+        replies: [["Zählt Suppe?", "- 1. OG"], ["Seit null Tagen.", "- M."]]
+    },
+    {
+        id: "own_lonely_plug", kind: "own", t: "Eine Kontaktanzeige",
+        title: "Einsames Netzteil sucht",
+        body: "19 Volt, gepflegt, langes Kabel, sucht passendes Gerät. <strong>Frühere Verbindungen unbekannt.</strong>",
+        replies: [["Hätte ein Gerät ohne Netzteil. Es ist etwas schüchtern.", "- H. Kunz (Lager)"], ["Treffen war heute. Es hat gefunkt. Ich habe gelöscht.", "- M."]]
+    },
+    {
+        id: "own_riddle", kind: "own", t: "Ein Rätsel",
+        title: "Rätsel",
+        body: "Ich bin an, wenn ich aus sein soll. Kommt der Chef herein, gehe ich aus. <strong>Was bin ich?</strong>",
+        replies: [["Der Beamer!", "- Frau Özdemir"], ["ich", "- kevin"]]
+    },
+    {
+        id: "own_forecast", kind: "own", t: "Einen Blick in die Zukunft",
+        title: "Horoskop der IT",
+        body: "<strong>Drucker:</strong> Meiden Sie heute Papier.<br><strong>Router:</strong> Eine alte Verbindung meldet sich.<br><strong>Müller:</strong> Sie werden gleich angesprochen.",
+        replies: [["Du, Müller, stimmt das?", "- 2. OG"], ["Ja.", "- M."]]
+    },
+    {
+        id: "own_museum", kind: "own", t: "Eine Ausstellung",
+        title: "Neu in meiner Schublade",
+        body: "Sieben Generationen Ladekabel, eine Kugel aus einer Maus und ein Stecker, zu dem es nie eine Dose gab. <strong>Eintritt: ein Keks.</strong>",
+        replies: [["Sehr bewegend. Besonders die Kugel.", "- Frau Kirchner"], ["Elf Kekse. Nächste Woche öffnet der Museumsshop.", "- M."]]
+    },
+    {
+        id: "own_dictionary", kind: "own", t: "Ein kleines Wörterbuch",
+        title: "IT für Anfänger",
+        body: "'Geht nicht': nicht eingesteckt.<br>'Ging gestern noch': ging nie.<br>'Ich hab nichts gemacht': <strong>Kevin.</strong>",
+        replies: [["ey", "- kevin"], ["Was heißt 'dringend'?", "- 1. OG"]]
+    },
 
     // ---------- The lists: engine/board.js, LISTS ----------
     {
@@ -959,6 +1328,160 @@ export const board = [
             { t: "'Ohne den Chef' schreiben", line: "Egal wohin, aber ohne den Chef", after: ["Verstehe ich gut. Ich habe auch zugestimmt. Wen meinen Sie?", "- Dr. Wichtig"] }
         ]
     },
+    {
+        id: "list_coffee_duty", kind: "list", tone: "cream", pic: "beans",
+        title: "Kaffeedienst",
+        body: "Wer kocht wann? Bitte eintragen, nicht nur lesen.",
+        names: ["Frühschicht: Gabi", "Spätschicht: auch Gabi"],
+        opts: [
+            { t: "Dich eintragen", line: "Dazwischen: Müller", after: ["Er ist sehr stark geworden. Im dritten Stock blinzelt keiner mehr.", "- Gabi"] },
+            { t: "Egon eintragen", line: "Dazwischen: Egon (im Eimer)", after: ["Passt mehr rein.", "- Egon"] },
+            { t: "Den Automaten eintragen", line: "Dazwischen: der Automat", after: ["Wir haben ihn gefragt. Er zeigt: 'MAYBE'.", "- 2. OG"] }
+        ]
+    },
+    {
+        id: "list_room_name", kind: "list", tone: "blue", pic: "door",
+        title: "Konferenzraum C braucht einen Namen",
+        body: "Ihre Vorschläge bitte hier. Der schönste gewinnt.",
+        names: ["Synergia (Chantal)", "Raum C (Petzold)", "Besenkammer, war's ja mal (Egon)"],
+        opts: [
+            { t: "'Raum Müller' vorschlagen", line: "Raum Müller", after: ["Angenommen. Sie sind ab sofort ausgebucht.", "- Raumplanung"] },
+            { t: "'Raum Kevin' vorschlagen", line: "Raum Kevin", after: ["in raum kevin gibts keinen empfang. passt also", "- kevin"] },
+            { t: "'Raum ohne Meetings' vorschlagen", line: "Raum ohne Meetings", after: ["Ein wunderbarer Gedanke. Wir besprechen ihn dort in großer Runde.", "- Dr. Wichtig"] }
+        ]
+    },
+    {
+        id: "list_blood", kind: "list", tone: "white", pic: "drip",
+        title: "Blutspende im Foyer",
+        body: "Es dauert zehn Minuten, und es gibt danach ein Käsebrötchen.",
+        names: ["Frau Sonntag (zweimal)", "Ronny (nur Brötchen)", "Herr Petzold (zählt mit)"],
+        opts: [
+            { t: "Dich eintragen", line: "Müller", after: ["Ihr Blut ist in Ordnung. Das ganze Labor ist seitdem hellwach.", "- Ihr Blutspendedienst"] },
+            { t: "Den Chef eintragen", line: "Dr. Wichtig (blau)", after: ["Er möchte wissen, ob er es mit Zinsen zurückbekommt.", "- Gabi"] },
+            { t: "Rack 3 eintragen", line: "Rack 3 (Kühlflüssigkeit)", after: ["Der Spender 'Rack 3' möge sich bitte <strong>dringend</strong> bei uns melden.", "- Ihr Blutspendedienst"] }
+        ]
+    },
+    {
+        id: "list_chess", kind: "list", tone: "grey", pic: "chart",
+        title: "Schachpartie, öffentlich",
+        body: "Weiß ist am Zug. Jeder darf einmal.",
+        names: ["1. e4 (Torben)", "1. ... e5 (Frau Elster)", "Springer fehlt (Pausenraum)"],
+        opts: [
+            { t: "Einen ordentlichen Zug machen", line: "2. Sf3 (Müller)", after: ["Mit welchem Springer? Der ist doch weg.", "- Torben (Controlling)"] },
+            { t: "Für Kevin ziehen", line: "2. Turm auf Kühlschrank (Kevin)", after: ["schach", "- kevin"] },
+            { t: "Für Weiß aufgeben", line: "Weiß gibt auf.", after: ["Zur Kenntnis genommen. Ich buche den König aus.", "- E. Elster"] }
+        ]
+    },
+    {
+        id: "list_talent", kind: "list", tone: "lilac", pic: "mic",
+        title: "Talentabend im Pausenraum",
+        body: "Jeder kann etwas. Bitte eintragen, was.",
+        names: ["Frau Sonntag: Kopfrechnen", "Gabi: erkennt jeden am Niesen", "Björn: er selbst"],
+        opts: [
+            { t: "Dich eintragen", line: "Müller: repariert Dinge durch Danebenstehen", after: ["Zugabe! Mein Drucker geht seitdem auch.", "- Frau Plomp"] },
+            { t: "Frau Elster eintragen", line: "Frau Elster: liest Mahnungen vor", after: ["Nach der zweiten Strophe haben drei Zuschauer bezahlt.", "- das Publikum"] },
+            { t: "Den Kopierer eintragen", line: "Kopierer 3. OG: Schlagzeug", after: ["Stehender Applaus. Er klemmt seitdem vor Rührung.", "- 3. OG"] }
+        ]
+    },
+    {
+        id: "list_station", kind: "list", tone: "green", pic: "car",
+        title: "Wer nimmt wen mit zum Bahnhof?",
+        body: "Bitte dazuschreiben, wie viele Plätze frei sind.",
+        names: ["Markus: 3 Plätze, redet", "Frau Plomp: 2 Plätze, redet nicht"],
+        opts: [
+            { t: "Dich eintragen", line: "Müller: fährt mit, schläft", after: ["Er ist die Runde dreimal mitgefahren. Wir wollten ihn nicht wecken.", "- Frau Plomp"] },
+            { t: "Den Chef eintragen", line: "Dr. Wichtig: 1 Platz", after: ["Gern. Er ist für meine Tasche.", "- Dr. Wichtig"] },
+            { t: "Eine Schubkarre anbieten", line: "Schubkarre: 2 Plätze, offen", after: ["Abfahrt war pünktlich. Das hatte ich seit Jahren nicht.", "- Frau Kirchner"] }
+        ]
+    },
+    {
+        id: "list_dish", kind: "list", tone: "yellow", pic: "pot",
+        title: "Wunschgerichte für die Kantine",
+        body: "Wir hören zu. Wir kochen dann, was da ist.",
+        names: ["Schnitzel (27 Stimmen)", "Weniger Gurke (41 Stimmen)"],
+        opts: [
+            { t: "Deinen Wunsch eintragen", line: "Pizza (Müller)", after: ["Steht auf der Karte! Der Boden ist aus Gurke.", "- Kantine"] },
+            { t: "Für Markus eintragen", line: "Eiweiß (Markus)", after: ["Endlich denkt hier mal einer mit, Bro.", "- Markus"] },
+            { t: "'Etwas Warmes' wünschen", line: "Etwas Warmes", after: ["Ihr Zettel hängt jetzt über dem Herd. Er ist schon ganz warm.", "- Kantine"] }
+        ]
+    },
+    {
+        id: "list_bike", kind: "list", tone: "white", pic: "key",
+        title: "Dienstfahrrad: Ausleihe",
+        body: "Bitte Name und Ziel eintragen. Es hat wieder zwei Reifen.",
+        names: ["Ronny: Kundentermin (geschoben)", "Herr Kunz: Probefahrt im Lager (Regal 7)"],
+        opts: [
+            { t: "Dich eintragen", line: "Müller: Außendienst", after: ["Kilometerstand: 0,4. Im Korb: Krümel. Bitte benennen Sie den Außendienst.", "- E. Elster"] },
+            { t: "Den Chef eintragen", line: "Dr. Wichtig: repräsentativ", after: ["Er hat sich hinten draufgesetzt und wartet.", "- Gabi"] },
+            { t: "Dem Fahrrad freigeben", line: "Das Fahrrad hat heute frei", after: ["Das unterstützen wir ausdrücklich.", "- Betriebsrat"] }
+        ]
+    },
+    {
+        id: "list_film", kind: "list", tone: "grey", pic: "camera",
+        title: "Filmabend im Schulungsraum",
+        body: "Was wollen wir sehen? Popcorn bringt jeder selbst mit.",
+        names: ["Etwas mit Pferden (Frau Kirchner)", "Sicherheitsunterweisung, Langfassung (Petzold)"],
+        opts: [
+            { t: "Deinen Wunsch eintragen", line: "Etwas ohne Computer (Müller)", after: ["Geht leider nicht. Der Beamer hängt an einem.", "- Schulungsraum"] },
+            { t: "Für Markus eintragen", line: "'Der Abschluss', mit Markus in der Hauptrolle", after: ["Den gibt es wirklich. Vier Stunden. Hab ihn auf dem Handy.", "- Markus"] },
+            { t: "Die Aufzugskamera vorschlagen", line: "Aufzugskamera, das Beste aus einem Jahr", after: ["Volles Haus. Viele haben sich selbst erkannt und sind früher gegangen.", "- Schulungsraum"] }
+        ]
+    },
+    {
+        id: "list_drill", kind: "list", tone: "pink", pic: "extinguisher",
+        title: "Darsteller für die Räumungsübung",
+        body: "Wir möchten es diesmal lebensnah.",
+        names: ["Verletzter: Ronny (muss dann nicht laufen)", "Sammelstelle: Frau Elster (mit Liste)"],
+        opts: [
+            { t: "Dich eintragen", line: "Retter: Müller", after: ["Zuerst hat er einen Server rausgetragen. Wir üben das noch mal.", "- Brandschutz"] },
+            { t: "Kevin eintragen", line: "Rauch: Kevin", after: ["hab schon geübt. ihr könnt die fenster wieder zumachen", "- kevin"] },
+            { t: "Den Chef eintragen", line: "Feuer: Dr. Wichtig", after: ["Endlich eine Rolle mit Ausstrahlung. Ich sage zu.", "- Dr. Wichtig"] }
+        ]
+    },
+    {
+        id: "list_jubilee", kind: "list", tone: "cream", pic: "trophy",
+        title: "Geschenk für Frau Sonntag (25 Jahre)",
+        body: "Ideen bitte hier. Sie liest hier nicht mit.",
+        names: ["Blumen", "Ein Taschenrechner", "Bitte keinen Taschenrechner. - R. Sonntag"],
+        opts: [
+            { t: "Eine Karte vorschlagen", line: "Eine Karte mit allen Unterschriften", after: ["Das ist lieb. Es sind 139. Eine fehlt.", "- R. Sonntag"] },
+            { t: "Etwas von Kevin vorschlagen", line: "Ein Telefon, von Kevin selbst gebaut", after: ["es kann schon klingeln. aufhören übt es noch", "- kevin"] },
+            { t: "Einen freien Tag vorschlagen", line: "Einen freien Tag", after: ["Oh. Das wäre schön.", "- R. Sonntag"] }
+        ]
+    },
+    {
+        id: "list_tools", kind: "list", tone: "yellow", pic: "tools",
+        title: "Wer hat was von mir?",
+        body: "Ich frag nur. Es passiert keinem was. Egon.",
+        names: ["Säge: Kantine", "Wasserwaage: Petzold (täglich)", "Brecheisen: Vertrieb (kein Kommentar)"],
+        opts: [
+            { t: "Dich eintragen", line: "Seitenschneider: Müller", after: ["Den such ich seit drei Jahren. Behalt ihn, Jung. Bist der Erste, der es zugibt.", "- Egon"] },
+            { t: "Frau Elster eintragen", line: "Hammer: Frau Elster", after: ["Er liegt neben dem Locher. Der Locher gibt sich seitdem mehr Mühe.", "- E. Elster"] },
+            { t: "Egon selbst eintragen", line: "Egon: wird von allen gebraucht", after: ["Jo.", "- Egon"] }
+        ]
+    },
+    {
+        id: "list_chair_race", kind: "list", tone: "blue", pic: "chair",
+        title: "Großer Preis vom dritten Stock",
+        body: "Bürostuhlrennen. Start am Kopierer, Ziel ist die Wand.",
+        names: ["Bahn 1: Björn", "Bahn 2: Torben (mit Rückspiegel)"],
+        opts: [
+            { t: "Dich eintragen", line: "Bahn 3: Müller", after: ["Zweiter Platz. Er hat unterwegs zwei Tickets angenommen.", "- Rennleitung"] },
+            { t: "Frau Elster eintragen", line: "Bahn 3: Frau Elster", after: ["Leider disqualifiziert. Sie ist gegangen. Und war schneller.", "- Rennleitung"] },
+            { t: "Einen leeren Stuhl eintragen", line: "Bahn 3: ein leerer Stuhl", after: ["Er hat gewonnen. Wir möchten nicht darüber sprechen.", "- Rennleitung"] }
+        ]
+    },
+    {
+        id: "list_first_names", kind: "list", tone: "pink", pic: "handshake",
+        title: "Wir duzen uns!",
+        body: "Wer mitmacht, trägt sich ein. Ab dann gilt es.",
+        names: ["Gabi", "Egon (hab ich nie anders gemacht)", "Nein. - E. Elster"],
+        opts: [
+            { t: "Dich eintragen", line: "Müller", after: ["Schön! Wie heißt du eigentlich mit Vornamen?", "- Gabi"] },
+            { t: "Den Chef eintragen", line: "Dr. Wichtig", after: ["Einverstanden. Es heißt dann: Du, Herr Doktor.", "- Dr. Wichtig"] },
+            { t: "H.A.L.G.E.R.D. eintragen", line: "H.A.L.G.E.R.D.", after: ["Anrede geändert. Hallo, Nutzer 4. Du hast 31 offene Fenster.", "- H.A.L.G.E.R.D."] }
+        ]
+    },
 
     // ---------- The quarrels of a week: engine/board.js, SAGAS ----------
     {
@@ -996,6 +1519,43 @@ export const board = [
             ["Heute: fünf. Einer davon hat ein <strong>Wappen</strong>. Der gehört uns nicht.", "- Gabi"],
             ["Das ist meiner. Ein Erbstück. Bitte diskret behandeln.", "- 5. OG"],
             ["Heute: null. Dafür 31 Gabeln. Ich höre auf zu zählen.", "- Gabi"]
+        ]
+    },
+    {
+        id: "saga_chair", tone: "green", pic: "chair",
+        title: "Mein Stuhl",
+        body: "Jemand hat meinen Stuhl verstellt. Er war <strong>genau richtig</strong>. Bitte so zurückstellen, wie er war.",
+        sign: "- Frau Kirchner (3. OG)",
+        replies: [
+            ["Wie war er denn?", "- 3. OG, hinten"],
+            ["Genau richtig.", "- Frau Kirchner"],
+            ["Hab nachgeguckt. Der Hebel hat drei Stellungen: hoch, runter und kaputt. Er steht auf kaputt.", "- Egon"],
+            ["Dann war es das. Bitte so lassen.", "- Frau Kirchner"]
+        ]
+    },
+    {
+        id: "saga_biscuits", kind: "official", tone: "cream", pic: "cookie",
+        dept: "Raumplanung",
+        title: "Kekse in Konferenzraum B",
+        body: "Die Kekse auf dem Tisch sind <strong>nur für Besucher</strong>.",
+        foot: "Besucher ist, wer sich am Empfang einträgt.",
+        replies: [
+            ["bin zu besuch. aus dem zweiten", "- kevin"],
+            ["Heute 64 Einträge im Besucherbuch. Alle arbeiten hier. Grund des Besuchs: 'Keks'.", "- Gabi (Empfang)"],
+            ["Die Kekse sind ab sofort nur noch für Kunden.", "- Raumplanung"],
+            ["Heute wollte wirklich mal ein Kunde einen. Der Teller war leer, und daneben saß Kevin.", "- Markus"]
+        ]
+    },
+    {
+        id: "saga_quietly", tone: "white", pic: "door",
+        title: "Bitte!",
+        body: "Bitte die Tür <strong>liese</strong> schließen.",
+        sign: "- 3. OG",
+        replies: [
+            ["leise.", "- Petzold (QS)"],
+            ["Wer ist Liese?", "- 1. OG"],
+            ["Ich. Und ich schließe sie immer.", "- Liese (Archiv)"],
+            ["Danke, Liese. Dann war der Zettel ja richtig.", "- 3. OG"]
         ]
     }
 ];

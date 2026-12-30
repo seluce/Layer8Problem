@@ -15,6 +15,11 @@
  * `archive.turn` is where the next run begins. `state.turn` is where this one
  * does; it is a field of the day and lies in its save, so a page loaded again
  * finds the same wall. Nothing here draws a die.
+ *
+ * Only a day that has begun is counted: a week takes its first one at the start
+ * (takeTurn) and another every night (nextDay). Up to then it took all five on
+ * Monday, and whoever lost it on Tuesday never saw three days of posts and met
+ * the old ones again two weeks sooner.
  */
 /** A number out of a text, the same one every time (FNV-1a). */
 function hashOf(text) {
@@ -41,18 +46,30 @@ export const freshTurn = () => ({ seed: 0, day: 0, note: 0, story: 0 });
 export const mergeTurn = (saved) => Object.fromEntries(FIELDS.map(k =>
     [k, Number.isInteger(saved?.[k]) && saved[k] >= 0 ? saved[k] : 0]));
 
-/**
- * What a run gets, and where the one after it begins: [mine, next]. A week
- * begins its stories at the first part, whatever single days came before it.
- */
-export function takeTurn(at, week) {
-    const story = week ? Math.ceil(at.story / STORY_PARTS) * STORY_PARTS : at.story, days = week ? 5 : 1;
-    return [{ ...at, story },
-            { seed: at.seed, day: at.day + days, note: at.note + NOTES_UP + (days - 1) * NOTES_NEW, story: story + days }];
-}
-
 /** How many days into its run `day` is: 0 in the day mode and on Monday. */
 const into = (day) => Math.max(0, day - 1);
+
+/**
+ * What a run gets, and where the one after it begins: [mine, next]. A week
+ * begins its stories at the first part, whatever single days came before it,
+ * and keeps all five: one that was told halfway does not go on in another run.
+ */
+export function takeTurn(at, week) {
+    const story = week ? Math.ceil(at.story / STORY_PARTS) * STORY_PARTS : at.story;
+    return [{ ...at, story },
+            { seed: at.seed, day: at.day + 1, note: at.note + NOTES_UP, story: story + (week ? STORY_PARTS : 1) }];
+}
+/**
+ * The next morning of a week, `day` its weekday: [mine, next] once more. It
+ * takes the first day nobody has had, so a single day played while the week lay
+ * in its save is not told again in it; with none in between, `mine` stays.
+ */
+export function nextDay(mine, at, day) {
+    const note = at.note + NOTES_NEW;
+    return [{ ...mine, day: Math.max(0, at.day - into(day)), note: Math.max(0, note - NOTES_UP - into(day) * NOTES_NEW) },
+            { ...at, day: at.day + 1, note }];
+}
+
 /** The career's day, counted from 0. */
 export const dayOf = (turn, day) => turn.day + into(day);
 /** The first of the general notes that hang on this day, as a place in the order. */

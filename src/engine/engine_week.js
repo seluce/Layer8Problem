@@ -4,7 +4,7 @@ import { freshDay, snapshotDay } from './engine_state.svelte.js';
 import { freshFavours, overnight } from './favours.js';
 import { portalOvernight } from './portal.js';
 import { freshBoard } from './board.js';
-import { freshTurn } from './turn.js';
+import { freshTurn, mergeTurn, nextDay } from './turn.js';
 import { platform } from '../platform.js';
 import { DB, ensure } from '../data.js';
 
@@ -330,6 +330,7 @@ export const week = {
         this.clearDayTimers();
         Object.assign(s, freshDay(s.difficultyMult));
         Object.assign(s, carry.fields);
+        [s.turn, s.archive.turn] = nextDay(s.turn, mergeTurn(s.archive.turn), w.dayIndex);
         this.pickBill?.();
         s.repAtStart = { ...s.reputation };
         s.blindRun = s.blindStats && s.blindTickets;

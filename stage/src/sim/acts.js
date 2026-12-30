@@ -332,6 +332,14 @@ function enter(list, there, frames = true, { me = find('mueller'), pace = 46, fi
   if (frames && xs.length && !isSet(me.floor)) hooks.sceneView?.(me.floor, (lo + hi) / 2, Math.min(2.1, 320 / (hi - lo + 104)), 110);
   return xs;
 }
+/** `list` comes to where he is, whatever the scene has shown of them: whoever
+ *  it had on another floor (on the line, in the corner) has left that for
+ *  this. The names they have in the scene now, and in `came` where they stop. */
+function comeUp(me, list, how, came = []) {
+  for (const one of list) { const a = find(one.id); if (a && a.floor !== me.floor) { a.p.visible = false; if (a.e) a.e.hidden = true; if (SCENE.line?.floor === a.floor) SCENE.line = null; Object.assign(one, { id: `${one.id}In`, look: one.id }); } }
+  came.push(...enter(list, false, true, { me, ...how }));
+  return came.length ? list.map(one => one.id) : [];
+}
 /** A colleague who owes Müller a favour comes into the scene that is open
  *  (the game's engine_favours.js): Egon with what a locked answer asks for,
  *  Frau Elster to cancel what an answer did. `prop` is what Egon hands over,
@@ -344,9 +352,8 @@ export function helpAct(who, { prop = 'box', hook = false, pal = null, tell = 0 
   const me = [find('mueller'), ...ACT.players.filter(a => a.extra && a.p.id === 'mueller')].find(a => a?.p.visible);
   if (!me) return false;
   const hands = who === 'egon', list = [{ id: who, steps: HELPS[who][tell]({ prop, hook }) }, ...(pal && ALONG[pal] ? [{ id: pal, steps: ALONG[pal][tell]() }] : [])];
-  // whoever the scene shows on another floor (on the line, in the corner) has left it for this
-  for (const one of list) { const a = find(one.id); if (a && a.floor !== me.floor) { a.p.visible = false; if (a.e) a.e.hidden = true; if (SCENE.line?.floor === a.floor) SCENE.line = null; Object.assign(one, { id: `${one.id}In`, look: one.id }); } }
-  const came = enter(list, false, true, { me, pace: hands ? 78 : 60, first: 0.1 });
+  const came = [];
+  comeUp(me, list, { pace: hands ? 78 : 60, first: 0.1 }, came);
   if (!came.length) return false;
   const brought = LAID[who]?.[tell], by = find(list[0].id);
   if (brought) ACT.things.push({ ...brought, floor: me.floor, x: came[0] + (me.p.x < came[0] ? -brought.dx - 14 : brought.dx), y: by.home.y, depth: by.home.y + 1, born: ACT.t, late: Math.abs(by.p.x - came[0]) / 60 + 0.1 });
@@ -368,17 +375,31 @@ export function finishHanding() { const w = ACT.waits; ACT.waits = null; w?.then
 /** He has an excuse: he says it, `who` takes it their way (`how`), and he is
  *  off. The scene stays for a moment, then `then` shows what he has to do now
  *  (src/embed.js flee); whatever ends the scene sooner drops it, since the
- *  player has gone on. */
-export function fleeAct(who, how, call, then) {
+ *  player has gone on. With `ear`, `who` was not in it and only overhears it. */
+export function fleeAct(who, how, call, then, ear = false) {
   const me = [find('mueller'), ...ACT.players.filter(a => a.extra && a.p.id === 'mueller')].find(a => a?.p.visible);
   if (!ACT.id || !me) return false;
   if (ACT.shot) endShot();
+  if (ear) return overheard(me, who, how, call, then);
   Object.assign(ACT, { shots: [], talk: null, after: FLIGHT, flight: { at: ACT.t + FLIGHT, then } });
   const them = who && find(who), side = them && !them.away ? Math.sign(them.p.x - me.p.x) || 1 : me.p.dir;
   // away from whoever stands there, or to the corridor where there is more room
   const off = me.p.x - side * 130, to = off === clampX(off, me.floor) ? off : me.p.x + side * 130;
   Object.assign(me, { steps: [['face', side], ...FLEES[call ? 'call' : 'room'], ['stand'], ['speed', 74], ['to', clampX(to, me.floor), me.home.y], ['hide']], i: 0, wait: 0, glide: null });
   if (them) Object.assign(them, { steps: [['wait', 0.7], ...TOOK[how]], i: 0, wait: 0 });
+  return true;
+}
+/** Nobody stood in front of him, but `who` comes along just then: he says it
+ *  with them in the picture, and they stay where they are while he goes. */
+function overheard(me, who, how, call, then) {
+  const id = comeUp(me, [{ id: who, steps: [] }], { pace: 78, first: 0.1 })[0], them = id && find(id);
+  if (!them) return false;
+  const walk = Math.abs(them.p.x - them.goes) / 78 + 0.1, side = Math.sign(them.goes - me.p.x) || 1, lasts = walk + FLIGHT;
+  Object.assign(ACT, { shots: [], talk: null, after: lasts, flight: { at: ACT.t + lasts, then } });
+  Object.assign(them, { steps: [...them.steps, ...TOOK[how]], i: 0, wait: 0 });
+  // he goes the other way, and where a wall is, past them in front
+  const off = me.p.x - side * 130, free = off === clampX(off, me.floor), to = free ? off : me.p.x + side * 130;
+  Object.assign(me, { steps: [['wait', walk * 0.6], ['face', side], ...FLEES[call ? 'call' : 'room'], ['stand'], ['speed', 74], ...(free ? [] : [['to', me.p.x + side * 8, them.home.y + 7]]), ['to', clampX(to, me.floor), free ? me.home.y : them.home.y + 7], ['hide']], i: 0, wait: 0, glide: null });
   return true;
 }
 /** Whoever takes it badly that somebody else helped him: once the scene has

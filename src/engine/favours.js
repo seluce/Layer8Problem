@@ -186,8 +186,9 @@ export function cupboardOffer(have, rnd = Math.random, fits = () => true) {
  * along. He is out of reach for an hour, so he meets nobody in the corridor.
  * On the phone he can be had: calls, chats and mails stay.
  */
-const onTheCourse = (f, time, ev) => time < f.calm && ev.kind !== 'phone' && !!ev.char
-    && (ev.char === NAME_OF.wichtig || ev.char === NAME_OF[f.along]);
+const onTheCourse = (f, time, ev) => ev.kind !== 'phone' && !!ev.char && outOfHouse(f, time).some(id => ev.char === NAME_OF[id]);
+/** The ids of whoever is out of the house at this minute. */
+export const outOfHouse = (f, time) => (f && time < f.calm ? ['wichtig', ...(f.along ? [f.along] : [])] : []);
 /** The scenes of a pool whose people are in the house - all of them, before
  *  there would be none. */
 export function inTheHouse(f, time, pool) {

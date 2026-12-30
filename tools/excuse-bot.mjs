@@ -6,7 +6,8 @@
  * Whoever thinks takes the card that does the least harm to this listener,
  * and most others the one with the best sentence on it.
  */
-import { EXCUSES, TAKES, RETURNS, layOut, listenerOf, takenBy, owedScene } from '../src/engine/excuses.js';
+import { PEOPLE, NAME_OF, outOfHouse } from '../src/engine/favours.js';
+import { EXCUSES, TAKES, RETURNS, EARSHOT, inEarshot, layOut, listenerOf, takenBy, owedScene } from '../src/engine/excuses.js';
 
 const rnd = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -20,9 +21,10 @@ export const fledSeen = (s, id) => { if (s.fled[id]) s.fled[id].owed = false; };
 
 /** He runs from `ev`: the answer that is booked instead of one of its own. */
 export function flee(s, ev, thinks) {
-    const w = listenerOf(ev), cards = layOut(rnd).map(x => {
+    const near = !listenerOf(ev) && Math.random() < EARSHOT ? inEarshot(ev, outOfHouse(s.f, s.time)) : [];
+    const w = listenerOf(ev) ?? (near.length ? PEOPLE[rnd(near)] : null), cards = layOut(rnd).map(x => {
         const how = takenBy(w, EXCUSES[x].kind, s.lies), { rep = 0, a = 0, b = 0 } = TAKES[how] ?? {};
-        return { x, how, o: { m: EXCUSES[x].m, l: EXCUSES[x].l, a, b, ...(rep ? { rep: { [ev.char]: rep } } : {}) }, harm: a + 2 * b + EXCUSES[x].l * 0.6 };
+        return { x, how, o: { m: EXCUSES[x].m, l: EXCUSES[x].l, a, b, ...(rep ? { rep: { [NAME_OF[w]]: rep } } : {}) }, harm: a + 2 * b + EXCUSES[x].l * 0.6 };
     });
     const card = thinks ? cards.reduce((p, c) => (c.harm < p.harm ? c : p)) : rnd(cards);
     s.excusesLeft--;

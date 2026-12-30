@@ -332,7 +332,8 @@ Experiment switches (defaults = the current state):
 
 **Excuses** follow `src/engine/excuses.js` itself (8.2), and what the engine does
 around it is copied in `tools/excuse-bot.mjs`, which both simulators share: three
-cards of three sorts, the minutes, how it is taken, and the scene that comes back.
+cards of three sorts, who overhears it where nobody is listening, the minutes, how
+it is taken, and the scene that comes back.
 Who thinks takes the card that harms least, the others any.
 
 **The company portal** follows `src/engine/portal.js` itself (8.2); its player is

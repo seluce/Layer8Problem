@@ -9,10 +9,10 @@ New stories:
 
 New at the desk:
 * The diary tells what you really did that day, scene by scene. Every evening stays in a book you can leaf through, and after a while your colleagues write in the margins.
-* Excuses: you pick one of three, Miller has to go through with it, and the others decide whether they believe it. Some lies come back.
+* Excuses: you pick one of three, Miller has to go through with it, and the others decide whether they believe it. Sometimes somebody is listening in. Some lies come back.
 * The intranet is a company portal that writes about your week. Search it, book a room, answer the survey.
 * The noticeboard reacts to what you decide, and you can pin up a note of your own.
-* The intranet and the noticeboard still have to be found, but their scenes come sooner. Once found they stay open for good, and every day they have other things to say.
+* The intranet and the noticeboard still have to be found, but their scenes come sooner. Once found they stay open for good, and for weeks they never say the same thing twice.
 * Two small yellow notes help newcomers along: what an excuse is good for, and that the house can be looked around in. Each is gone once you have used its button.
 * The setting that opened the day curve at once is gone: the curve has a tab of its own beside the diary. Quick chats now stand with the quick items under General.
 

@@ -1966,10 +1966,11 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
     for (const id of Object.keys(has.own ?? {})) if (!ids.has(id)) err(`[alibis] who.${who}.own.${id}: no excuse of that name`);
   }
   for (const pool of ['coffee', 'server', 'calls', 'sidequest']) for (const i of [0, 1, 2]) line(A.nobody[pool]?.[i], `nobody.${pool}.${i}`);
-  // {name} is what he said, and only a scene that comes back quotes it; {who} is the diary's
+  if (!A.earshot?.length) err('[alibis] earshot is missing');
+  // {name} is what he said, and only a scene that comes back quotes it; {who} is the diary's and whoever overheard it
   const walk = (node, path) => {
     if (typeof node !== 'string') { for (const [k, v] of Object.entries(node ?? {})) walk(v, path ? `${path}.${k}` : k); return; }
-    const want = /(^|\.)back(\.|$)/.test(path) ? 'name' : path.startsWith('tells.') ? 'who' : '';
+    const want = /(^|\.)back(\.|$)/.test(path) ? 'name' : /^(tells|earshot)\./.test(path) ? 'who' : '';
     const has = [...node.matchAll(/\{(\w+)\}/g)].map(m => m[1]).join();
     if (has !== want) err(`[alibis] ${path}: ${want ? `needs {${want}} once` : `placeholder {${has}} is replaced by nobody`}`);
   };

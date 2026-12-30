@@ -114,9 +114,12 @@ export const HUNG = {
 
 /** The notes he can write himself, by what they are: honest, polite or odd. One a day. */
 export const OWN = {
-    honest: ['own_passwords', 'own_restart', 'own_printer', 'own_corridor', 'own_ticket'],
-    polite: ['own_window', 'own_figures', 'own_tip', 'own_green', 'own_patience'],
-    odd:    ['own_enter', 'own_evening', 'own_swap', 'own_haiku', 'own_hubert']
+    honest: ['own_passwords', 'own_restart', 'own_printer', 'own_corridor', 'own_ticket',
+             'own_under_desk', 'own_take_back', 'own_update', 'own_shared_screen', 'own_lunch'],
+    polite: ['own_window', 'own_figures', 'own_tip', 'own_green', 'own_patience',
+             'own_walk_by', 'own_report', 'own_welcome', 'own_vision', 'own_praise'],
+    odd:    ['own_enter', 'own_evening', 'own_swap', 'own_haiku', 'own_hubert',
+             'own_lonely_plug', 'own_riddle', 'own_forecast', 'own_museum', 'own_dictionary']
 };
 /** What a note of his own does: the honest one lets off steam, the polite one pleases, the odd one is fun. */
 export const OWN_GIVES = { honest: { a: -3, b: 3 }, polite: { a: 3, b: -3 }, odd: { a: -1, l: 2 } };
@@ -124,17 +127,20 @@ export const OWN_GIVES = { honest: { a: -3, b: 3 }, polite: { a: 3, b: -3 }, odd
 const OWN_ANSWERED = [35, 130];
 
 /** The lists with an empty line: one a day. His own name, somebody else's, and the third idea. */
-export const LISTS = ['list_cake', 'list_move', 'list_tennis', 'list_firstaid', 'list_lottery', 'list_outing'];
+export const LISTS = ['list_cake', 'list_move', 'list_tennis', 'list_firstaid', 'list_lottery', 'list_outing',
+    'list_coffee_duty', 'list_room_name', 'list_blood', 'list_chess', 'list_talent', 'list_station', 'list_dish', 'list_bike',
+    'list_film', 'list_drill', 'list_jubilee', 'list_tools', 'list_chair_race', 'list_first_names'];
 export const LIST_GIVES = [{ b: -1 }, { a: -1, l: 1 }, { a: -2, b: 2 }];
 const LIST_ANSWERED = 65;
 
 /** The notes with slips to tear off: one slip a day, whichever note it is on. */
-export const SLIPS = ['board_shredder', 'board_chair', 'board_tango', 'board_english', 'board_desk', 'board_fax'];
+export const SLIPS = ['board_shredder', 'board_chair', 'board_tango', 'board_english', 'board_desk', 'board_fax',
+    'board_haircut', 'board_walkies', 'board_compliments', 'board_fractions'];
 export const SLIP_GIVES = { a: -1 };
 const SLIP_ANSWERED = 80;
 
 /** A quarrel in five parts, one at a time: the note, then an answer more every day. */
-export const SAGAS = ['saga_ban', 'saga_heating', 'saga_spoons'];
+export const SAGAS = ['saga_ban', 'saga_heating', 'saga_spoons', 'saga_chair', 'saga_biscuits', 'saga_quietly'];
 
 /** What hangs there without a reason of the day's. A note on none of these lists never hangs. */
 export const GENERAL = `
@@ -142,6 +148,10 @@ export const GENERAL = `
     ergonomics chair press_moor survey microwave carpool language found_key quiet cactus door_button
     guest_wifi collection silence_room back_course english desk fax
     lift_music silent_lunch stairs_light whiteboard third_chair bicycle speech the_data
+    ladder teeth pen_chain headlights revolving cheesecake haircut crossword same_to_you stools
+    wet_paint bet walkies typewriter robot manfred cleaning accident teabag font quince finnish
+    noon_person night_shift inventor compliments bell time_course tie fractions open_door kind_soul
+    computer twins canteen_hours fire_test password_dog long_corridor
 `.trim().split(/\s+/).map(id => `board_${id}`);
 
 /** So many general notes hang at least (NOTES_UP when nothing has happened), and so many reactions fit on the wall. */

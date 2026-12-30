@@ -198,7 +198,13 @@ export const SAGAS = {
     smiles:   [505, 650, 570, 495, 905],
     parcel:   [515, 585, 640, 505, 720],
     beep:     [535, 495, 690, 615, 560],
-    clock:    [500, 665, 555, 635, 880]
+    clock:    [500, 665, 555, 635, 880],
+    goose:     [495, 570, 660, 530, 700],
+    bust:      [540, 505, 625, 690, 575],
+    holdmusic: [510, 600, 545, 670, 820],
+    hole:      [525, 645, 505, 560, 740],
+    step:      [555, 515, 680, 600, 850],
+    pens:      [500, 580, 650, 540, 765]
 };
 /** So many of them are told side by side, for five days. */
 export const SAGAS_AT_ONCE = 3;
@@ -208,8 +214,8 @@ export const PARTS = ['mon', 'tue', 'wed', 'thu', 'fri'];
 const POST_TIMES = [434, 466, 598, 742, 838];
 /** A flag's minutes until somebody has posted about it. */
 const POSTED_AFTER = 30;
-/** The hours of a day that have a headline of their own, eight to four. */
-const HEADLINES = 9;
+/** So many headlines a day has, each for as many hours: the morning's, the one around noon and the afternoon's. */
+const HEADLINES = 3, HEADLINE_HOURS = 3;
 
 /**
  * The day's posts so far, the newest first: { saga, part, at } or { i, at }, i
@@ -230,9 +236,11 @@ export function feedOf(feed, { turn, now, flagAt }) {
 
 /** Which survey is asked today, as a place in the pool's list. */
 export const surveyOf = (count, turn, day) => inOrder(turn, 'survey', count, dayOf(turn, day))[0];
-/** The line over the page: another one every hour, and the next day goes on behind the last. */
-export const breakingOf = (count, turn, now) =>
-    inOrder(turn, 'news', count, dayOf(turn, now.day) * HEADLINES + Math.max(0, Math.floor(now.time / 60) - 8))[0];
+/** The line over the page: a new one every few hours, and the next day goes on behind the last. */
+export const breakingOf = (count, turn, now) => {
+    const nth = Math.floor((now.time / 60 - 8) / HEADLINE_HOURS);
+    return inOrder(turn, 'news', count, dayOf(turn, now.day) * HEADLINES + Math.min(HEADLINES - 1, Math.max(0, nth)))[0];
+};
 
 /* ---------- what he can do there ---------- */
 
