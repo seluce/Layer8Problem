@@ -51,7 +51,7 @@ import GlobalStatsView from './components/GlobalStatsView.svelte';
 import LeaderboardView from './components/LeaderboardView.svelte';
 import EndModal from './components/EndModal.svelte';
 import TutorialPointer from './components/TutorialPointer.svelte';
-import ExcuseText from './components/ExcuseText.svelte';
+import ExcuseView from './components/ExcuseView.svelte';
 import InventoryView from './components/InventoryView.svelte';
 import ItemConfirm from './components/ItemConfirm.svelte';
 import SettingsView  from './components/SettingsView.svelte';
@@ -102,7 +102,7 @@ mount(LeaderboardView,{ target: document.getElementById('leaderboard-content') }
 mount(EndModal,       { target: document.getElementById('modal-overlay') });
 mount(TutorialPointer,{ target: document.getElementById('tut-pointer-root') });
 mount(FilmView,       { target: document.getElementById('film-root') });
-mount(ExcuseText,     { target: document.getElementById('excuse-text-root') });
+mount(ExcuseView,     { target: document.getElementById('excuse-root') });
 mount(InventoryView,  { target: document.getElementById('inventory-root') });
 mount(ItemConfirm,    { target: document.getElementById('item-confirm-root') });
 mount(SettingsView,   { target: document.getElementById('settings-list') });

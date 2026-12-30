@@ -1,128 +1,180 @@
 <!--
-  The intranet home page, formerly public/assets/intranet/index.html.
-
-  Three things here know how the day is going: the employee of the month
-  (highest reputation, only above the FRIENDLY threshold), the company feed
-  (posts whose story flag the player has tripped come first) and the counter
-  for days without an incident in the server room.
-
-  The selection happens in engine_ui.buildIntranet(); this renders it. Avatar
-  colours arrive as hex values and go into an inline style - class names built
-  from data are not reliably found by the Tailwind scanner.
-
-  The feed texts contain no markup and are authored in data_intranet.js.
+  The start page: the latest article, the house's post, and the boxes down both
+  sides. What it picks and what it follows from is engine/intranet_pages.js.
 -->
 <script>
     import { intranetPages } from '../../engine/intranet_pages.js';
+    import { engine } from '../../engine.js';
+    import ItemValues from '../ItemValues.svelte';
+    import Article from './Article.svelte';
+    import Comments from './Comments.svelte';
 
-    const data = $derived(intranetPages());
-    const page = $derived(data?.dashboard?.page ?? null);
+    let { go } = $props();
+
+    const data  = $derived(intranetPages());
+    const page  = $derived(data?.dashboard?.page ?? null);
+    const words = $derived(data?.words.page ?? null);
+    const lead  = $derived(data?.news[0] ?? null);
+    const headlines = $derived(data?.news.slice(1, 5) ?? []);
+
+    // The post of the last hours; the rest of the day behind a button.
+    const SHOWN = 4;
+    let all = $state(false);
+    const posts = $derived(all ? data?.feed ?? [] : data?.feed.slice(0, SHOWN) ?? []);
 
     // Whole class names, mapped from a key that comes out of the data file.
-    const STATUS_TONE = {
-        good:    'text-emerald-400 bg-emerald-900/20',
-        warn:    'text-amber-400 bg-amber-900/20',
-        bad:     'text-red-400 bg-red-900/20',
-        neutral: 'text-slate-400 bg-slate-700/40'
-    };
+    const STATUS_TONE = { good: 'gc-good', warn: 'gc-warn', bad: 'gc-bad', neutral: 'gc-neutral' };
+    const digits = (n) => String(n).padStart(3, '0').split('');
 </script>
 
-<div class="max-w-6xl mx-auto mt-8 px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
-
-    <div class="col-span-2 space-y-8">
-        <div class="bg-slate-800 p-8 rounded-xl border border-slate-700 shadow-md">
-            <h1 class="text-3xl font-black mb-3 text-white">{page?.welcomeTitle}</h1>
-            <p class="text-slate-300 leading-relaxed mb-6">{page?.welcomeText}</p>
-
-            <div class="bg-amber-900/20 border-l-4 border-amber-500 p-4 rounded-sm text-amber-200/90 text-sm">
-                <h3 class="font-bold text-amber-400 uppercase tracking-wide mb-1">{page?.facilityTitle}</h3>
-                {page?.facilityText}
+{#if data}
+<div class="gc-cols gc-three">
+    <div>
+        <section class="gc-box">
+            <h3>{words.quickTitle}</h3>
+            <div class="gc-in gc-links">
+                <button type="button" class="gc-link" onclick={() => go('people')}>{words.quick.people}</button>
+                <button type="button" class="gc-link" onclick={() => go('desk')}>{words.quick.room}</button>
+                <button type="button" class="gc-link" onclick={() => go('desk')}>{words.quick.ticket}</button>
+                <button type="button" class="gc-link" onclick={() => go('canteen')}>{words.quick.canteen}</button>
+                <button type="button" class="gc-link" onclick={() => go('impressum')}>{words.quick.impressum}</button>
             </div>
-        </div>
+        </section>
 
-        {#if data?.employee}
-            <div class="bg-slate-800 p-8 rounded-xl border border-slate-700 shadow-md">
-                <h2 class="text-xl font-bold mb-6 flex items-center gap-2 text-white">{page?.employeeTitle}</h2>
-
-                <div class="flex flex-col sm:flex-row gap-6 items-start">
-                    <div class="w-20 h-20 rounded-full bg-slate-700 border-4 border-slate-600 flex items-center justify-center text-4xl shrink-0 overflow-hidden">
-                        {#if data.employee.img}
-                            <img src={data.employee.img} alt="" width="80" height="80" class="w-full h-full object-cover object-[50%_15%]"
-                                 onerror={(e) => e.currentTarget.outerHTML = '👤'}>
-                        {:else}{data.employee.none ? '❓' : '👤'}{/if}
-                    </div>
-                    <div>
-                        <p class="font-black text-2xl text-white">{data.employee.name}</p>
-                        {#if data.employee.role}
-                            <p class="text-amber-400 font-bold text-sm mb-3">{data.employee.role}</p>
-                        {/if}
-                        <p class="text-slate-400 text-sm leading-relaxed">{data.employee.reason}</p>
-                    </div>
+        {#if data.canteen.dish}
+            <section class="gc-box gc-amber">
+                <h3>{words.lunchTitle}</h3>
+                <div class="gc-in">
+                    <p><b>{data.canteen.dish.classic.name}</b><br>{data.canteen.dish.classic.note}</p>
+                    <p><b>{data.canteen.dish.veggie.name}</b></p>
                 </div>
-            </div>
+            </section>
         {/if}
 
-        <div class="bg-slate-800 p-8 rounded-xl border border-slate-700 shadow-md">
-            <h2 class="text-xl font-bold mb-6 flex items-center gap-2 text-white">{page?.feedTitle}</h2>
-            <div class="space-y-6">
-                {#each data?.feed ?? [] as post (post.id)}
-                    <div class="flex gap-4">
-                        <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0"
-                             style="background-color: {post.tone}33; color: color-mix(in srgb, {post.tone} 55%, white)">{post.initials}</div>
-                        <div>
-                            <p class="font-bold text-sm text-slate-200">{post.author} <span class="text-slate-400 font-normal">{post.handle}</span></p>
-                            <p class="text-slate-400 text-sm mt-1">{post.text}</p>
-                        </div>
-                    </div>
-                {/each}
+        <section class="gc-box">
+            <h3>{page.incidentLabel.join(' ').replace(/:$/, '')}</h3>
+            <div class="gc-in" style="text-align: center">
+                <span class="gc-digits">{#each digits(data.incident.days) as d, i (i)}<i>{d}</i>{/each}</span>
+                <p class="gc-note">{data.incident.note}</p>
             </div>
-        </div>
+        </section>
+
+        <section class="gc-box">
+            <h3>{words.visitors}</h3>
+            <div class="gc-in" style="text-align: center">
+                <span class="gc-digits">{#each '1000000'.split('') as d, i (i)}<i>{d}</i>{/each}</span>
+                <p class="gc-note">{words.visitorsNote}</p>
+            </div>
+        </section>
     </div>
 
-    <div class="space-y-8">
-        <div class="bg-blue-900/30 border border-blue-800/50 p-6 rounded-xl shadow-lg relative overflow-hidden">
-            <h3 class="font-bold mb-4 text-blue-400 uppercase tracking-widest text-xs">{page?.visionTitle}</h3>
-            {#if data?.vision_quote}
-                <blockquote class="italic text-lg font-serif leading-relaxed mb-4 text-slate-300">"{data.vision_quote}"</blockquote>
-            {/if}
-            <p class="text-sm font-bold text-slate-400">{page?.visionAuthor}</p>
-        </div>
-
-        <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-md">
-            <h3 class="font-bold mb-4 text-white">{page?.statusTitle}</h3>
-            <ul class="space-y-3 text-sm">
-                {#each data?.status ?? [] as row (row.label)}
-                    <li class="flex justify-between items-center gap-3">
-                        <span class="text-slate-400">{row.label}:</span>
-                        <span class="{STATUS_TONE[row.tone]} font-bold px-2 py-1 rounded-sm shrink-0">{row.value}</span>
-                    </li>
-                {/each}
-            </ul>
-
-            {#if data?.incident}
-                <div class="mt-5 pt-4 border-t border-slate-700">
-                    <div class="flex justify-between items-center">
-                        <span class="text-slate-400 text-sm">{#each page?.incidentLabel ?? [] as line, i (i)}{line}<br>{/each}</span>
-                        <span class="font-black text-3xl {data.incident.days > 0 ? 'text-emerald-400' : 'text-red-400'}">{data.incident.days}</span>
-                    </div>
-                    <p class="text-xs text-slate-400 mt-2 italic">{data.incident.note}</p>
-                </div>
-            {/if}
-        </div>
-
-        {#if data?.kpi}
-            <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-md">
-                <h3 class="font-bold mb-4 text-white">{page?.kpiTitle}</h3>
-                <div class="flex items-baseline justify-between gap-3">
-                    <span class="text-slate-400 text-sm">{page?.kpiLabel}</span>
-                    <span class="font-black text-3xl text-blue-400">{data.kpi.value}</span>
-                </div>
-                <div class="flex items-baseline justify-between gap-3 mt-1">
-                    <span class="text-slate-400 text-xs uppercase tracking-wider">{page?.kpiTargetLabel}</span>
-                    <span class="font-bold text-slate-400">{page?.kpiTarget}</span>
-                </div>
-                <p class="text-xs text-slate-400 mt-3 italic leading-relaxed">{data.kpi.text}</p>
+    <div>
+        <section class="gc-box">
+            <h2>{lead ? words.leadTitle : page.welcomeTitle}</h2>
+            <div class="gc-in">
+                {#if lead}
+                    <Article article={lead} {words} />
+                    {#if headlines.length}
+                        <ul class="gc-links" style="padding-top: 0.5rem; border-top: 1px solid var(--hair)">
+                            {#each headlines as n (n.id)}
+                                <li><button type="button" class="gc-link" onclick={() => go('news', n.id)}>{n.head}</button>
+                                    <span class="gc-small gc-whole">{n.counted}</span>
+                                    {#if n.fresh}<span class="gc-new">{words.fresh}</span>{/if}</li>
+                            {/each}
+                        </ul>
+                    {/if}
+                    <button type="button" class="gc-btn" onclick={() => go('news')}>{words.moreNews}</button>
+                {:else}
+                    <p>{page.welcomeText}</p>
+                    <p class="gc-reply"><b>{page.facilityTitle}</b><br>{page.facilityText}</p>
+                {/if}
             </div>
+        </section>
+
+        <section class="gc-box">
+            <h2>{page.feedTitle}</h2>
+            <div class="gc-in">
+                <ul class="gc-posts">
+                    {#each posts as post (post.key)}
+                        <li class="gc-row">
+                            <img class="gc-face" src={post.face} alt="">
+                            <div>
+                                <p><span class="gc-who">{post.name}</span> <span class="gc-small">{post.time}</span></p>
+                                <p>{post.text}</p>
+                                <button type="button" class="gc-link gc-small" aria-pressed={post.liked} onclick={() => engine.portalLike(post.key)}>{post.liked ? words.liked : words.like}</button>
+                                <span class="gc-small">· {post.likes}</span>
+                                <Comments list={post.comments} />
+                            </div>
+                        </li>
+                    {/each}
+                </ul>
+                {#if !all && data.feed.length > SHOWN}
+                    <button type="button" class="gc-btn" onclick={() => (all = true)}>{words.older}</button>
+                {/if}
+            </div>
+        </section>
+    </div>
+
+    <div>
+        <section class="gc-box gc-amber">
+            <h3>{words.surveyTitle}</h3>
+            <div class="gc-in">
+                <p><b>{data.survey.q}</b></p>
+                {#if data.survey.voted == null}
+                    <div class="gc-answers">
+                        {#each data.survey.opts as opt, i (i)}
+                            <button type="button" class="gc-btn" disabled={!engine.portalServes()} onclick={() => engine.portalVote(i)}>{opt.text}</button>
+                        {/each}
+                    </div>
+                {:else}
+                    <p class="gc-reply">{data.survey.reply}</p>
+                    <div class="gc-gives"><ItemValues item={{ use: data.survey.gives }} small /></div>
+                    <p class="gc-small">{words.surveyResult}</p>
+                    <div class="gc-answers">
+                        {#each data.survey.opts as opt, i (i)}
+                            <div><p class={[{ 'gc-mine': i === data.survey.voted }]}>{opt.text} {opt.shown}</p>
+                                <div class="gc-bar" aria-hidden="true"><i style="width: {opt.share}%"></i></div></div>
+                        {/each}
+                    </div>
+                    <p class="gc-note">{words.surveyThanks}</p>
+                {/if}
+            </div>
+        </section>
+
+        <section class="gc-box gc-green">
+            <h3>{page.employeeTitle}</h3>
+            <div class="gc-in">
+                <div class="gc-row">
+                    <img class="gc-face gc-big" src={data.employee.img ?? 'assets/img/motifs/question.svg'} alt="">
+                    <div><p><b>{data.employee.name}</b></p>
+                        {#if data.employee.role}<p class="gc-small">{data.employee.role}</p>{/if}</div>
+                </div>
+                <p>{data.employee.reason}</p>
+            </div>
+        </section>
+
+        <section class="gc-box">
+            <h3>{page.statusTitle}</h3>
+            <div class="gc-in">
+                <table class="gc-table"><tbody>
+                    {#each data.status as row (row.label)}
+                        <tr><th scope="row" style="font-weight: 400">{row.label}</th><td class={STATUS_TONE[row.tone]}>{row.value}</td></tr>
+                    {/each}
+                    <tr><th scope="row" style="font-weight: 400">{page.kpiLabel}</th><td><b>{data.kpi.value}</b> <span class="gc-small">({page.kpiTargetLabel} {page.kpiTarget})</span></td></tr>
+                </tbody></table>
+                <p class="gc-note">{data.kpi.text}</p>
+            </div>
+        </section>
+
+        {#if data.vision_quote}
+            <section class="gc-box">
+                <h3>{page.visionTitle}</h3>
+                <div class="gc-in gc-row">
+                    <img class="gc-face" src="assets/img/chars/wichtig.webp" alt="">
+                    <div><p>"{data.vision_quote}"</p><p class="gc-small">{page.visionAuthor}</p></div>
+                </div>
+            </section>
         {/if}
     </div>
 </div>
+{/if}

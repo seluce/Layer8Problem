@@ -93,8 +93,6 @@ const ACTIONS = {
     openExternal:       (arg) => engine.openExternal(arg),
 
     // --- excuse, report, save file ---------------------------------------
-    closeExcuseModal:   () => engine.closeExcuseModal(),
-    confirmExcuse:      () => engine.confirmExcuse(),
     closeReportModal:   () => engine.closeReportModal(),
     sendReportMail:     () => engine.sendReportMail(),
     'ui.openExportModal': () => engine.ui.openExportModal(),

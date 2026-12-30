@@ -14,6 +14,7 @@ import { STAGE_ACTS } from '../staging/acts.js';
 import { DISPLAYS } from '../staging/displays.js';
 import { COMES, HOW, comers } from '../staging/comes.js';
 import { AT_DESK_ONLY, OFF_THE_EAR, PHONE_WAYS, waysOf } from '../staging/phone.js';
+import { FLEES, FLIGHT, TOOK } from '../staging/acts-excuses.js';
 import { ALONG, HANDED, HELPS, LAID, PEACE, STAGE_FAVOURS } from '../staging/acts-favours.js';
 
 // A scene that is played and not only set (the play test of 15.12.2026:
@@ -33,7 +34,7 @@ import { ALONG, HANDED, HELPS, LAID, PEACE, STAGE_FAVOURS } from '../staging/act
 // nor the house's plans ever see any of it.
 
 export const ACTS = { on: false };
-export const ACT = { id: null, t: 0, row: null, players: [], talk: null, things: [], extras: [], seats: [], dressed: [], shots: [], shot: null, shake: 0, after: 0, shows: {}, shown: 0, holds: 0, waits: null, cross: null, dark: null, darkAt: 0, outAt: 0 };
+export const ACT = { id: null, t: 0, row: null, players: [], talk: null, things: [], extras: [], seats: [], dressed: [], shots: [], shot: null, shake: 0, after: 0, shows: {}, shown: 0, waits: null, flight: null, cross: null, dark: null, darkAt: 0, outAt: 0 };
 let dice = rng(0xac75);
 const actSpell = (a, b) => a + dice() * (b - a);
 const actPick = a => a[Math.floor(dice() * a.length)];
@@ -212,7 +213,7 @@ function fidget(a) {
 export function clearActs() {
   for (const a of ACT.players) { offPhone(a.p); Object.assign(a.p, { talk: 0, prop: a.home.prop, shows: null, speed: a.home.speed, ground: false, donned: null }); if (a.up) a.p.lift = a.p.liftT = 0; if (a.e) { if (a.e.hidden) a.p.visible = true; a.e.walks = a.e.hidden = false; } }
   for (const w of Object.values(WALKERS)) if (w.talk === 0 && WALKONS[w.walkOn]?.talk) w.talk = WALKONS[w.walkOn].talk;
-  Object.assign(ACT, { id: null, t: 0, row: null, players: [], talk: null, things: [], extras: [], seats: [], dressed: [], shots: [], shot: null, shake: 0, after: 0, shows: {}, shown: 0, holds: 0, waits: null, cross: null, dark: null, darkAt: 0, outAt: 0 });
+  Object.assign(ACT, { id: null, t: 0, row: null, players: [], talk: null, things: [], extras: [], seats: [], dressed: [], shots: [], shot: null, shake: 0, after: 0, shows: {}, shown: 0, waits: null, flight: null, cross: null, dark: null, darkAt: 0, outAt: 0 });
 }
 /** Somebody who is in the scene already stays where they are, unless they are
  *  only on the line and the part has them somewhere else: the janitor rings
@@ -364,6 +365,22 @@ export function handing(then) {
   return false;
 }
 export function finishHanding() { const w = ACT.waits; ACT.waits = null; w?.then?.(); }
+/** He has an excuse: he says it, `who` takes it their way (`how`), and he is
+ *  off. The scene stays for a moment, then `then` shows what he has to do now
+ *  (src/embed.js flee); whatever ends the scene sooner drops it, since the
+ *  player has gone on. */
+export function fleeAct(who, how, call, then) {
+  const me = [find('mueller'), ...ACT.players.filter(a => a.extra && a.p.id === 'mueller')].find(a => a?.p.visible);
+  if (!ACT.id || !me) return false;
+  if (ACT.shot) endShot();
+  Object.assign(ACT, { shots: [], talk: null, after: FLIGHT, flight: { at: ACT.t + FLIGHT, then } });
+  const them = who && find(who), side = them && !them.away ? Math.sign(them.p.x - me.p.x) || 1 : me.p.dir;
+  // away from whoever stands there, or to the corridor where there is more room
+  const off = me.p.x - side * 130, to = off === clampX(off, me.floor) ? off : me.p.x + side * 130;
+  Object.assign(me, { steps: [['face', side], ...FLEES[call ? 'call' : 'room'], ['stand'], ['speed', 74], ['to', clampX(to, me.floor), me.home.y], ['hide']], i: 0, wait: 0, glide: null });
+  if (them) Object.assign(them, { steps: [['wait', 0.7], ...TOOK[how]], i: 0, wait: 0 });
+  return true;
+}
 /** Whoever takes it badly that somebody else helped him: once the scene has
  *  been seen the corner of the picture shows them for a moment, wherever in
  *  the house they are, with the face it leaves. */
@@ -415,7 +432,6 @@ export function answerAct(key) {
   ACT.shown = ACT.t;
   // the faces an answer puts on are seen first (sim/reactions.js)
   ACT.after = 1.6;
-  ACT.holds = part?.holds ?? 0;
   if (part?.silent) ACT.talk = null;
   // the guard an answer brings on (sim/scene.js showOut) has steps of his own
   for (const w of Object.values(WALKERS)) if (w.on && !ACT.players.some(a => a.p === w)) ACT.players.push(player(w.walkOn, w, null, w.floor));
@@ -470,6 +486,7 @@ export function stepActs(dt) {
   ACT.t += dt;
   ACT.after = Math.max(0, ACT.after - dt);
   if (ACT.waits && ACT.t >= ACT.waits.at) finishHanding();
+  if (ACT.flight && ACT.t >= ACT.flight.at) { const { then } = ACT.flight; ACT.flight = null; then(); return; }
   while (ACT.dressed.length && ACT.t >= ACT.dressed[0][0]) SCENE.dress = { ...SCENE.dress, ...ACT.dressed.shift()[1] };
   if (ACT.outAt && ACT.t >= ACT.outAt) { ACT.outAt = 0; HELD.power = true; }
   if (ACT.cross) stepCross();

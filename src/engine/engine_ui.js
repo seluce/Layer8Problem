@@ -89,26 +89,6 @@ function clearCodeLine(el) {
     el.style.opacity = '0';
 }
 
-/**
- * The two windows a scene finds and the side panel keeps (7.1).
- *
- * Until 7.1 each opened from one scene only, and the measured career met the
- * door late: the noticeboard around day 14 to 27, the intranet around day 22
- * to 60 - for windows built to be visited again, the intranet redrawing its
- * pages on every open. Now the first time a scene opens one, it goes into
- * archive.doors and the side panel offers it from then on. The scenes stay:
- * neither is about finding the window, and each has two more doors of its own.
- *
- * `option` and `count` are for backfillDoors() alone, which reads a find made
- * under 7.0 out of archive.seenOptions. They describe the scene as it stands;
- * week-flow.test holds them against both trees, so a rewrite of either scene
- * fails there instead of quietly losing the backfill.
- */
-export const DOORS = {
-    intranet: { event: 'sq_boss_snoop',      option: 0, count: 3 },
-    board:    { event: 'cof_bulletin_board', option: 2, count: 3 },
-};
-
 // The windows that can stand over the terminal while a result is on screen -
 // see windowOverTerminal(). The same ones the Escape key closes.
 const WINDOWS_OVER_TERMINAL = [
@@ -219,6 +199,15 @@ export const ui = {
         if (this.state.fmOnAir && this.state.fmCaptions) return;
         
         if (typeof DB === 'undefined' || !DB.newsTicker) return;
+
+        // What he has told somebody comes round as news, ahead of the draw.
+        const echo = this.lieEcho?.();
+        if (echo) {
+            this.state.activeNews = echo;
+            this.state.lastNewsTime = this.state.time;
+            this.renderHeader();
+            return;
+        }
 
         // Cooldown: 90 Ingame-Minuten
         if (this.state.time - this.state.lastNewsTime < 90) return;
@@ -580,13 +569,15 @@ export const ui = {
     // `followUp` is whether the scene follows from an earlier decision - the
     // event's reqStory, which is how the draw tells a continuation apart too -
     // and the card says so in its corner.
+    // `cause` is the line under the text: what he said when he ran from this
+    // scene the last time (engine_excuses.fledLine).
     // An emergency is read as its own kind: while that line runs its clock
     // waits (engine_events.triggerBossFight), and a player who would rather
     // read it under pressure switches the kind off.
-    setTerminalEvent: function(type, title, text, opts, isChain, charName, nodes, followUp = false) {
+    setTerminalEvent: function(type, title, text, opts, isChain, charName, nodes, followUp = false, cause = null) {
         this._setTerminal(this.EVENT_CLASS, {
             mode: 'event',
-            event: { type, title, text, opts: opts || [], isChain: !!isChain, charName: charName || null, nodes: nodes || null, followUp: !!followUp },
+            event: { type, title, text, opts: opts || [], isChain: !!isChain, charName: charName || null, nodes: nodes || null, followUp: !!followUp, ...(cause ? { cause } : {}) },
             speak: text,
             kind: type === 'boss' ? 'emergencies' : 'events'
         });
@@ -613,11 +604,13 @@ export const ui = {
     // Left out where the line comes from the dictionary rather than from the
     // tree: an interface string has no recording, and asking for one would be
     // a request for a file that was never made.
-    setTerminalResult: function(text, m, l, a, b, action, buttonKey, buttonColor, tickets = 0, speak = null, { moves = [], undo = null } = {}) {
+    setTerminalResult: function(text, m, l, a, b, action, buttonKey, buttonColor, tickets = 0, speak = null, { moves = [], undo = null, excuse = null } = {}) {
         this._setTerminal(this.EVENT_CLASS, {
             mode: 'result',
-            result: { text, m, l, a, b, action, buttonKey, buttonColor, tickets, moves, undo },
-            speak
+            // An excuse (engine_excuses) brings a title, how it was taken and
+            // what he then really does. Those are read on the screen alone.
+            result: { text, m, l, a, b, action, buttonKey, buttonColor, tickets, moves, undo, ...(excuse ?? {}), excuse },
+            speak, ...(excuse ? { kind: 'excuses' } : {})
         });
     },
 
@@ -1124,79 +1117,6 @@ export const ui = {
         if (line?.k && !line.v) this.narrateWindow(t(line.k), 'endings');
     },
     
-    // --- EXCUSE SYSTEM ---
-    // The text itself is components/ExcuseText.svelte.
-    openExcuseModal: function() {
-        if (this.state.excusesLeft <= 0) return;
-
-        const modal = document.getElementById('excuse-modal');
-        if (!modal) return;
-
-        // Drawn once per event, not once per opening. Whoever closes the dialog
-        // and opens it again gets the same excuse back - the texts are the
-        // reward for actually fleeing, not a gallery to leaf through.
-        if (!this.state.currentExcuse || this.state.excuseFor !== this.state.currentEventId) {
-            this.state.currentExcuse = DB.excuses?.length
-                ? { ref: { p: 'excuses', path: [drawIndex('excuses', DB.excuses.length)] } }
-                : { k: 'excuse.fallback' };
-            this.state.excuseFor = this.state.currentEventId;
-        }
-
-        this.showOverlay(modal);
-
-        // The excuse is the window's own text (7.1), so it goes through the
-        // window's door: showOverlay has just hushed the scene underneath, and
-        // narrate() would refuse it for standing over the terminal. Read from
-        // the recipe, as ExcuseText shows it, so the checksum is the one the
-        // collector took (SPOKEN_LISTS). The fallback is an interface string
-        // and has no recording.
-        const line = this.state.currentExcuse?.ref ? renderRecipe(this.state.currentExcuse) : null;
-        if (line) this.narrateWindow(line, 'excuses');
-    },
-
-    closeExcuseModal: function() {
-        const modal = document.getElementById('excuse-modal');
-        if (modal) {
-            // A window's own voice ends with its window. Nothing else would
-            // stop it: this window is not one that takes the line and gives it
-            // back (INTERRUPTS_TERMINAL), so hideOverlay leaves the voice alone.
-            if (this.lineOwner === 'window' && this.lineKind === 'excuses') this.hushNarration();
-            this.hideOverlay(modal);
-        }
-    },
-
-    confirmExcuse: function() {
-        if (this.state.excusesLeft <= 0) {
-            this.closeExcuseModal();
-            return;
-        }
-
-        this.state.excusesLeft--;
-        this.state.excusesUsed = (this.state.excusesUsed ?? 0) + 1;   // the diary counts lies told
-
-        // Spent: the next event deals a new one. Without this the same text
-        // would come back if the engine draws this event again later - fleeing
-        // it emptied usedIDs, after all.
-        this.state.excuseFor = null;
-        
-        if (this.state.currentEventId && this.state.usedIDs.has(this.state.currentEventId)) {
-            this.state.usedIDs.delete(this.state.currentEventId);
-        }
-        
-        this.closeExcuseModal();
-        this.log({ k: 'excuse.success' }, "text-blue-400 italic");
-        
-        // Back to idle
-        this.state.activeEvent = false;
-        this.disableButtons(false);
-        this.setTerminalIdle();
-        
-        // Was updateSteamStatus; the name is platform-neutral now because it
-        // goes through platform.presence.
-        this.updatePresence('system');
-        this.updateUI();
-    },
-    
     // --- ARCHIVE UI (collection) ---
     // Contents are rendered by components/ArchiveView.svelte from
     // state.archive; this only opens the window.
@@ -1265,276 +1185,15 @@ export const ui = {
         this.emit('closeTeam');
     },
 
-    // --- INTRANET SYSTEM ---
-    // Browser window and pages are components/intranet/IntranetView.svelte.
-    // Until v4.0.0 this was an iframe over public/assets/intranet/, which
-    // needed a hand-copied stylesheet to look like anything; inside the game
-    // document the pages share the one build and the text size works through
-    // rem like everywhere else.
-    openIntranet: async function() {
-        await ensure('intranet');
-        this.buildIntranet();
-        this.cutRadio?.();
-        this.hushNarration();
-        this.state.intranetOpen = true;
-        this.lockScroll('intranet');
-    },
-
     /**
      * A scene opened the intranet or the noticeboard (CMD:OPEN_INTRANET,
-     * CMD:OPEN_BOARD). The window is the same one the side panel opens; what
-     * only the scene does is the diary note and the find.
-     *
-     * @returns {boolean} whether this was the first find, for the log line
+     * CMD:OPEN_BOARD). The window is the one the panel opens at any hour
+     * (engine_portal.js, engine_board.js); what only the scene leaves is the diary
+     * note, because the lines there tell the scene.
      */
     openFromScene: function(door) {
-        if (door === 'intranet') this.state.intranetVisited = true;
-        if (door === 'board') this.state.boardVisited = true;
-        const first = this.findDoor(door);
-        if (door === 'intranet') this.openIntranet();
-        if (door === 'board') this.openBoard();
-        return first;
-    },
-
-    /** Puts a door into the archive. True if it was not there yet. */
-    findDoor: function(door) {
-        if (!DOORS[door]) return false;
-        const found = this.state.archive.doors ??= [];
-        if (found.includes(door)) return false;
-        found.push(door);
-        this.saveSystem();
-        return true;
-    },
-
-    /**
-     * A career that took a door under 7.0 has it in seenOptions already, and
-     * should not have to wait for the scene a second time. Runs on every load
-     * and writes nothing that is there, so it needs no version of its own.
-     *
-     * Older finds are not in there: seenOptions has been written since 7.0.0,
-     * so a door taken in 6.x waits for its scene once more.
-     */
-    backfillDoors: function() {
-        const taken = this.state.archive.seenOptions ?? {};
-        for (const [door, d] of Object.entries(DOORS)) {
-            const v = taken[d.event];
-            if (typeof v !== 'number' || (v >>> 16) !== d.count) continue;
-            if (v & (1 << d.option)) {
-                const found = this.state.archive.doors ??= [];
-                if (!found.includes(door)) found.push(door);
-            }
-        }
-    },
-
-    /**
-     * A personnel file opened behind the HR login, for tonight's diary.
-     * By record id, never by name: the account names differ by language.
-     */
-    noteHrRecord: function(record) {
-        const read = this.state.hrRecordsRead ??= [];
-        if (record && !read.includes(record)) read.push(record);
-    },
-
-    /**
-     * What the intranet writes about you today.
-     *
-     * Rebuilt on every open, unlike the bulletin board, which draws its notes
-     * once a day and keeps them. A wall is a place and should not reshuffle
-     * while you are standing in front of it; a company page is a page, and a
-     * page that ignores what happened an hour ago is just wrong.
-     *
-     * The engine picks, the components render - same split as everywhere else.
-     */
-    buildIntranet: function() {
-        const src = DB.intranet;
-        if (!src) return;
-
-        // Drawn fresh on every visit, so a second look at the same page is not
-        // the same page. What is drawn is an INDEX - the row itself is looked
-        // up while the page is painted, see engine/intranet_pages.js.
-        const pick = (n) => Math.floor(Math.random() * n);
-        const order = (n) => [...Array(n).keys()].sort(() => Math.random() - 0.5);
-
-        const rep = this.state.reputation ?? {};
-        const flags = this.state.storyFlags ?? {};
-        const stats = this.state.archive?.stats ?? {};
-        const done = this.state.archive?.achievements ?? [];
-
-        // Reputation of the seven colleagues. Müller is the player and has no
-        // entry of his own, so DB.chars is not the right list here.
-        const names = Object.keys(src.employee);
-        const values = names.map(n => rep[n] ?? 0);
-        const best = names.reduce((a, b) => ((rep[b] ?? 0) > (rep[a] ?? 0) ? b : a), names[0]);
-        const average = values.reduce((a, b) => a + b, 0) / (values.length || 1);
-
-        // Employee of the month. 20 is the FRIENDLY threshold the team view
-        // uses; below it the award is not given. If the whole house is on your
-        // side, the jury runs out of alternatives.
-        const employee = values.every(v => v >= 20) ? { kind: 'self' }
-                       : (rep[best] ?? 0) >= 20     ? { kind: 'best', name: best }
-                       : { kind: 'none' };
-
-        // Feed: everything you caused today first, filled up to four. Indices
-        // into src.feed, so the row is found again in either tree.
-        const reactiveIdx = src.feed.map((p, i) => [p, i])
-                                    .filter(([p]) => p.reqStory && flags[p.reqStory])
-                                    .map(([, i]) => i);
-        const generalIdx = src.feed.map((p, i) => [p, i]).filter(([p]) => !p.reqStory).map(([, i]) => i);
-        const feed = [...reactiveIdx,
-                      ...order(generalIdx.length)
-                          .slice(0, Math.max(2, 4 - reactiveIdx.length))
-                          .map(i => generalIdx[i])].slice(0, 4);
-
-        // Days without an incident in the server room. Zero on most days.
-        // The personnel file knows nothing about modes - see careerStats().
-        //
-        // `this`, not the window global: engine_ui does not import the engine,
-        // so this line reached for window.engine and made the whole function
-        // untestable outside a browser. Every module is spread into the one
-        // engine object, so `this` is the same thing - minus the global.
-        const career = this.careerStats();
-        const streak = career.streak;
-        const incidentIdx = Math.max(0, src.incident.findIndex(i => streak >= i.min));
-
-        // Key figure of the day. Anyone playing without a ticket counter must not
-        // get it back here - the company simply withholds the figure, which is
-        // exactly what it would do.
-        const tickets = this.state.tickets ?? 0;
-        const kpi = this.state.blindTickets
-            ? { blind: true }
-            : { blind: false, tickets,
-                levelIdx: Math.max(0, src.kpi.levels.findIndex(l => tickets >= l.min)) };
-
-        // The canteen plan hangs there all week; only the issue line knows the
-        // time of day.
-        const clock = this.state.time ?? 0;
-        const service = clock < 11 * 60 + 45 ? 'before' : clock <= 13 * 60 + 15 ? 'open' : 'after';
-
-        const dayKey = this.difficultyKey();
-        // An id, not a weekday name: the canteen highlights today by
-        // comparing this against the menu rows, and comparing display text
-        // would simply never match in the English tree - no error, no
-        // highlight, nothing to notice.
-        const today = dayKey === 'easy' ? 'fri' : dayKey === 'hard' ? 'mon' : 'wed';
-
-        // Human Capital: Müller's own file. Condition here, wording in
-        // data_intranet.js - so only the KEY and the number travel.
-        const notes = [];
-        if (career.warningsChef)    notes.push({ key: 'warningsChef', count: career.warningsChef });
-        if (career.rage)            notes.push({ key: 'rage', count: career.rage });
-        if (career.ventSaves)       notes.push({ key: 'ventSaves', count: career.ventSaves });
-        if (career.streakBest >= 3) notes.push({ key: 'streakBest', count: career.streakBest });
-        if (career.survived)        notes.push({ key: 'survived', count: career.survived });
-
-        // IDENTITIES ONLY - no prose past this point.
-        //
-        // Up to 6.1.1 this object held the finished rows out of the tree, and
-        // it was built on opening and never again: a language switch changed
-        // the browser frame and left three hundred lines of page text in the
-        // old language. Now it says WHICH row, and components/intranet/ looks
-        // the words up through tree() while it draws. A page added later is
-        // safe by construction, and week-flow.test refuses any prose that
-        // finds its way back in here.
-        this.state.intranetData = {
-            employee,
-            feed,
-            incident: { days: streak, idx: incidentIdx },
-            visionQuote: pick(src.visions.length),
-            status: order(src.status.length).slice(0, 3),
-            kpi,
-
-            chantal: {
-                top: average >= 20 ? 'high' : average <= -20 ? 'low' : null,
-                olderIdx: pick(src.chantal.older.length),
-            },
-
-            vision: {
-                extra: done.includes('ach_wolf') ? 'boss'
-                     : (rep['Dr. Wichtig'] ?? 0) >= 20 ? 'good'
-                     : (rep['Dr. Wichtig'] ?? 0) <= -20 ? 'bad'
-                     : null,
-                note: done.includes('ach_hacker'),
-            },
-
-            sales: {
-                extra: (rep['Markus'] ?? 0) >= 20 ? 'good'
-                     : (rep['Markus'] ?? 0) <= -20 ? 'bad'
-                     : null,
-                phoenix: !!flags['path_phoenix_storno'],
-            },
-
-            canteen: { today, service, hygieneIdx: pick(src.hygiene.length), done: !!this.state.lunchDone },
-
-            impressum: {
-                version: src.impressum.baseVersion + (stats.daysStarted ?? 0),
-                clauseIdx: (() => {
-                    const i = src.impressum.clauses.findIndex(c => (stats.daysRageQuit ?? 0) >= c.minRage);
-                    return i < 0 ? null : i;
-                })(),
-            },
-
-            hr: {
-                probation: Math.min(14, Math.max(1, stats.daysStarted ?? 1)),
-                loyaltyIdx: Math.max(0, src.hr.loyalty.findIndex(l => average >= l.min)),
-                notes,
-            },
-        };
-    },
-
-    closeIntranet: function() {
-        this.state.intranetOpen = false;
-        this.releaseScroll('intranet');
-    },
-
-    // --- BULLETIN BOARD ---
-    /**
-     * The community board.
-     *
-     * Draws today's notes on first open: a handful of general ones plus every
-     * reactive note whose story flag the player has actually tripped. Those
-     * come first - a wall that comments on this morning is worth more than one
-     * that repeats itself.
-     *
-     * A later visit pins up the reactive notes that became due since, in
-     * front, and takes down a general one for each, never below four - the
-     * wall a first draw would have given, without reshuffling it. Since the
-     * side panel opens the board at any hour (7.1), a look at nine o'clock
-     * would otherwise have fixed the wall before the day had happened.
-     */
-    openBoard: async function() {
-        await ensure('board');
-        const pool = DB.board ?? [];
-
-        if (pool.length) {
-            const flags = this.state.storyFlags ?? {};
-            const pinned = this.state.boardNotes ?? [];
-            const isReactive = new Set(pool.filter(n => n.reqStory).map(n => n.id));
-            const pinnedReactive = pinned.filter(id => isReactive.has(id));
-            // Story flags survive the night in week mode. Without shuffling
-            // and a cap, the same reactions stayed pinned for five days and
-            // crowded out the general notes along the way. Four reactive ones
-            // are plenty; the rest get their turn tomorrow.
-            const due = pool.filter(n => n.reqStory && flags[n.reqStory] && !pinned.includes(n.id))
-                            .sort(() => Math.random() - 0.5)
-                            .slice(0, 4 - pinnedReactive.length)
-                            .map(n => n.id);
-            if (!pinned.length || due.length) {
-                const reactive = [...due, ...pinnedReactive];
-                const general = pinned.length
-                    ? pinned.filter(id => !isReactive.has(id))
-                    : pool.filter(n => !n.reqStory).sort(() => Math.random() - 0.5).map(n => n.id);
-                // Ids only - components/BoardView.svelte reads the notes back
-                // out of the tree, so the wall follows a language switch.
-                this.state.boardNotes = [...reactive, ...general.slice(0, Math.max(4, 8 - reactive.length))];
-            }
-        }
-
-        this.showOverlay('board-modal', false);
-    },
-
-    closeBoard: function() {
-        const modal = document.getElementById('board-modal');
-        this.hideOverlay(modal);
+        if (door === 'intranet') { this.state.intranetVisited = true; this.openIntranet(); }
+        if (door === 'board') { this.state.boardVisited = true; this.openBoard(); }
     },
 
     // --- VISUAL FEEDBACK (floating text) ---

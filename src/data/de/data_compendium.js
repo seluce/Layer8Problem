@@ -773,7 +773,7 @@ export const compendium = [
             { seen: "sq_real_prince",    text: "Fünfundzwanzig Millionen im Treuhandfonds, dreißig Prozent für den Partner. Als Beweis ein Foto auf goldenem Thron, mit aktueller Tageszeitung in der Hand." },
             { flag: "prince_active",     text: "Wer die IBAN schickt, bekommt tatsächlich Geld. Sieben Komma fünf Millionen, binnen Sekunden. Die Frage ist nicht mehr, ob es echt war, sondern warum alle gewarnt haben." },
             { seen: "call_domain_2a",    text: "Belastungen auf seiner Karte lösen einen Anruf der Betrugsabteilung aus. 'Geldwäsche-Verschleierung' ist offenbar eine Begründung, die dort durchgeht." },
-            { seen: "sq_prince_return",  text: "Ein überlebender Onkel und eine Gegenrevolution später will er alles zurück. Wer nicht zahlt, bekommt Interpol angedroht — und einen schwarzen Van ohne Kennzeichen vors Fenster." },
+            { seen: "sq_prince_return",  text: "Eine Gegenrevolution später lebt der Onkel wieder und will alles zurück, sehr laut. Wer daraufhin das Handy ausschaltet, bekommt einen schwarzen Van ohne Kennzeichen vor die Tür." },
             { seen: "cof_kaffeekasse_2d", text: "Seine Karte in fremder Hand erzeugt Gerüchte, die sich nicht dementieren lassen. Ein Dementi bestätigt sie nur." }
         ]
     },

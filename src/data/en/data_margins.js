@@ -700,10 +700,19 @@ export const margins = {
         sq_fire_ext_2a: [{ on: [1], who: "kevin", text: "can i have the charger back" }],
         sq_fire_ext_2b: [{ on: [0], who: "egon", text: "Wasn't dandruff." }],
         sq_temp_1: [{ on: [1], who: "gabi", text: "Comes off with nail polish remover." }],
-        sq_salary_leak: [{ on: ["loot_it"], who: "kevin", text: "the danger money's because of YOU" }],
+        sq_salary_leak: [
+            { on: ["loot_it"], who: "kevin", text: "the danger money's because of YOU" },
+            { on: ["leak_who"], who: "elster", text: "Your enquiry has been received. Processing: no." }
+        ],
+        sq_phone_parking_taped: [{ on: ["end_egon"], who: "egon", text: "That was my tape." }],
+        sq_phone_parking_blocked: [{ on: ["end_key"], who: "chef", text: "Second gear sticks." }],
+        sq_food_bowl_delivery: [{ on: ["bowl_birds"], who: "egon", text: "The avocado is still lying there." }],
+        sq_chantal_help: [{ on: ["insta_model"], who: "chantal", text: "you're blinking in ALL of them" }],
+        sq_team_gossip_2: [{ on: ["gossip_tie"], who: "chef", text: "They are mallards." }],
         sq_phone_ceo_smarthome: [
             { on: ["res_fix"], who: "chef", text: "It is Wichtig1234 now." },
-            { on: ["res_refuse"], who: "chef", text: "From behind. Purely in theory." }
+            { on: ["res_refuse"], who: "chef", text: "From behind. Purely in theory." },
+            { on: ["robot_sofa"], who: "chef", text: "The trophy was for attendance." }
         ],
         sq_phone_kevin_crypto: [
             { on: ["res_blackmail"], who: "kevin", text: "six cents now, godfather" },

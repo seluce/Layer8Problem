@@ -66,6 +66,7 @@ import { dayNameValue } from './engine_week.js';
 import { resolveRef, renderRecipe } from './recipe.js';
 import { unfold, pathOf, sheetOf, renderNote, renderSheet, DOODLE_OF } from './diary_page.js';
 import { pageOf } from './diary_book.js';
+import { EXCUSES } from './excuses.js';
 import { tree, t, tf } from '../i18n/i18n.svelte.js';
 
 /**
@@ -260,6 +261,20 @@ function pickMoments(moments, end, recent, glues) {
     return chosen.sort((a, b) => a.minute - b.minute);
 }
 
+// On how many evenings one of the day's excuses is owned up to, when he had any.
+const OWNS_UP = 0.7;
+/**
+ * One of today's excuses among the scenes he tells (engine_excuses.js), or null:
+ * what he really did, and how it was taken. Not on a page that is full already,
+ * and an evening at the gala tells one thing from the day before it, no more.
+ */
+function lieOf(state, chosen, end) {
+    const today = state.week?.active ? state.week.dayIndex : 0, told = (state.lies ?? []).filter(lie => lie.d === today && EXCUSES[lie.x]);
+    if (!told.length || !DB.alibis || chosen.length > 3 || (end === 'PARTY' && chosen.some(m => m.kind !== 'party')) || Math.random() >= OWNS_UP) return null;
+    const { x, w, how, v, at } = pick(told);
+    return { id: null, weight: -1, minute: at, line: ['lie', EXCUSES[x].id, ...(w ? [w, how, v % 2] : [])] };
+}
+
 /** The gala's finale as a scene, from the reference its prose came in with; null when it has no lines of its own. */
 function finaleOf(partyValue) {
     const { i, path } = partyValue?.ref ?? {}, key = (path ?? []).slice(0, 2);
@@ -448,7 +463,9 @@ export function buildDiary(state, endReason, partyValue = '') {
 
     const moments = momentsOf(state), glues = Math.random() < GLUES;
     const chosen = pickMoments(moments, endReason, recent, glues);
-    const scenes = chosen.map(m => [m.id, m.key, ...(m.since === null ? [] : [m.since])]);
+    const lie = lieOf(state, chosen, endReason);
+    if (lie) chosen.splice(chosen.filter(m => m.minute <= lie.minute).length, 0, lie);
+    const scenes = chosen.map(m => m.line ?? [m.id, m.key, ...(m.since === null ? [] : [m.since])]);
 
     // The frame. What is special about a day - its rank says so - is written
     // down, the rest of it only now and then: a page that always opens, counts,
@@ -462,8 +479,9 @@ export function buildDiary(state, endReason, partyValue = '') {
     const lost = !day.survived, opens = rankOf('opening', day), closes = rankOf('closing', day), figure = rankOf('detail', day);
     const opening = slot('opening', chance(opens >= 2 ? 0.6 : 0.2));
     // one figure of the day or one colleague, never both
-    const counted = slot('detail', figure >= 3 || chance(0.3));
-    const aside = counted.length ? counted : slot('people', chance(0.3));
+    // - and neither beside an excuse he tells of
+    const counted = slot('detail', !lie && (figure >= 3 || chance(0.3)));
+    const aside = counted.length ? counted : slot('people', !lie && chance(0.3));
     const warning = slot('warnings', chance(0.6));
     const note = slot('postscript', rankOf('postscript', day) >= 2 || chance(0.3));
     // An evening at the gala closes with its finale, which has lines of its own.
@@ -474,7 +492,7 @@ export function buildDiary(state, endReason, partyValue = '') {
 
     // The figure stands somewhere between the scenes, never ahead of the first.
     const at = scenes.length ? 1 + Math.floor(Math.random() * scenes.length) : 0;
-    const top = chosen.reduce((a, b) => (a && a.weight >= b.weight ? a : b), null);
+    const top = chosen.filter(m => m.id).reduce((a, b) => (a && a.weight >= b.weight ? a : b), null);
     const lines = [...opening, ...scenes.slice(0, at), ...aside, ...scenes.slice(at), ...warning, ...note, ...closing];
     const things = dress(day, chosen, moments, glues, state.archive?.diary?.at(-1)?.k?.[0], opening.length, lines.length);
     // the figure slipped in ahead of the scene the sheet belongs to

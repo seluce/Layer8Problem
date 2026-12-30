@@ -22,8 +22,8 @@
 
 
     <style>.platform-desktop{display:none!important}.lang-opt{color:#94a3b8}.lang-opt:hover{color:#e2e8f0}html[lang=de] .lang-opt[data-lang=de],html[lang=en] .lang-opt[data-lang=en]{color:#60a5fa;cursor:default}</style>
-  <script type="module" crossorigin src="./build/index-BLzI7adO.js"></script>
-  <link rel="stylesheet" crossorigin href="./build/index-CRkhK9zR.css">
+  <script type="module" crossorigin src="./build/index-C4ww4DjW.js"></script>
+  <link rel="stylesheet" crossorigin href="./build/index-DtNBvIqh.css">
 </head>
 <body class="text-xs md:text-sm">
     <script>
@@ -277,7 +277,7 @@
                             <span class="text-[0.625rem] text-emerald-400 font-bold flex items-center gap-1 sm:gap-1.5 whitespace-nowrap overflow-hidden"><img src="assets/img/ui/ui_knowledge.webp" alt="" width="20" height="20" class="w-5 h-5 shrink-0 select-none" onerror="this.outerHTML='\u{1F4D6}'"><span data-i18n="nav.knowledge">KNOWLEDGE</span></span>
                         </div>
 
-                        <!-- Intranet and noticeboard, once found (7.1):
+                        <!-- Diary, intranet and noticeboard:
                              src/components/PanelDoors.svelte -->
                         <div id="panel-doors" class="contents"></div>
 
@@ -888,41 +888,10 @@
 <!-- EXPORT IMPORT MODAL END -->
 
 <!-- EXCUSE MODAL START -->
-<div id="excuse-modal" role="dialog" aria-modal="true" data-i18n-attr="aria-label=excuse.title" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-10000 p-4">
-    <div class="neon-box accent-cyan bg-slate-900 w-full max-w-lg shadow-2xl relative overflow-hidden">
-            <div class="bg-slate-950 p-5 border-b border-slate-800 flex justify-between items-center gap-3 shrink-0">
-                <div class="flex items-center gap-3 min-w-0">
-                    <img src="assets/img/ui/ui_excuse.webp" alt="" width="28" height="28" class="w-7 h-7 shrink-0 select-none drop-shadow-md" onerror="this.outerHTML='🃏'">
-                    <div class="flex flex-col min-w-0">
-                        <h2 class="text-lg font-black text-slate-100 tracking-widest uppercase mt-0.5 leading-tight" data-i18n="excuse.title">Invent an emergency excuse</h2>
-                        <span class="text-[0.625rem] text-cyan-300 font-mono" data-i18n="excuse.subtitle">The classic among the emergency exits</span>
-                    </div>
-                </div>
-                <button data-action="closeExcuseModal" aria-label="Close" title="Close" data-i18n-attr="aria-label=common.close;title=common.close" class="w-9 h-9 flex items-center justify-center shrink-0 rounded-md text-xl leading-none text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">✕</button>
-            </div>
-
-        <div class="p-5 space-y-4">
-            <div class="bg-slate-950/60 p-4 border border-cyan-500/25 rounded-lg">
-                <!-- Rendered by src/components/ExcuseText.svelte -->
-                <div id="excuse-text-root"></div>
-            </div>
-
-            <p class="text-sm text-slate-300 leading-relaxed" data-i18n="excuse.hint">
-                This only postpones the problem, which goes back into the pool unsolved. You have a limited number of excuses per shift.
-            </p>
-
-            <div class="flex justify-end gap-2 pt-1">
-                <button data-action="closeExcuseModal"
-                    class="px-4 py-2.5 rounded-lg border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500 text-[0.6875rem] font-bold uppercase tracking-widest transition-colors" data-i18n="common.cancel">
-                    Cancel
-                </button>
-                <button data-action="confirmExcuse"
-                    class="px-5 py-2.5 rounded-lg bg-cyan-700 hover:bg-cyan-600 border border-cyan-400/40 text-white text-[0.6875rem] font-bold uppercase tracking-widest shadow-lg transition-colors" data-i18n="excuse.confirm">
-                    Confirm and flee
-                </button>
-            </div>
-        </div>
-    </div>
+<!-- Rendered by src/components/ExcuseView.svelte. data-focus-self: Space meant
+     for the scene behind must not pull a card. -->
+<div id="excuse-modal" role="dialog" aria-modal="true" data-focus-self data-i18n-attr="aria-label=excuse.title" class="fixed inset-0 bg-slate-950/75 hidden items-center justify-center z-10000 p-3 md:p-6 overflow-y-auto outline-none">
+    <div id="excuse-root" class="w-full max-w-5xl m-auto"></div>
 </div>
 <!-- EXCUSE MODAL END -->
 

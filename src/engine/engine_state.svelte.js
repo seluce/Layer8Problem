@@ -1,6 +1,8 @@
 import { KEYS } from './keys.js';
 import { SvelteSet } from 'svelte/reactivity';
 import { freshFavours } from './favours.js';
+import { freshPortal } from './portal.js';
+import { freshBoard } from './board.js';
 
 /**
  * Everything that belongs to a single workday.
@@ -30,13 +32,6 @@ export function freshDay(mult = 1.0) {
         // nothing about whether you are getting it right just now.
         repAtStart: {},
 
-        // Which notes are pinned to the board today. Drawn on the first open
-        // by engine_ui.openBoard(); a later visit only pins up what became
-        // due since, and never reshuffles, or the wall stops feeling like a
-        // place.
-        // Note IDS, not the notes themselves. A note is prose and belongs in
-        // the tree; what the day decided is only WHICH ones are pinned up.
-        boardNotes: [],
         blindRun: false,
 
         // Has the 13:37 moment already been shown today? (see checkLeetMoment)
@@ -85,14 +80,18 @@ export function freshDay(mult = 1.0) {
         // mood): a lie actually told that day then reported as zero.
         excusesUsed: 0,
 
-        // The excuse currently on offer, and the event it was drawn for. One
-        // excuse per event: closing and reopening the dialog must not deal a
-        // new one, or a player can leaf through the whole pool without ever
-        // spending an excuse.
-        // A RECIPE, not the sentence - see engine/recipe.js. Which excuse was
-        // drawn is the day's decision; the wording belongs to the tree.
-        currentExcuse: null,
+        // The three excuses laid out for this scene, as indices into
+        // data_excuses.js, and the scene they were drawn for: closing and
+        // reopening the box must not deal new ones, or a player can leaf
+        // through the whole pool without ever spending an excuse.
+        excuseOffer: null,
         excuseFor: null,
+        // What he has told so far in this run (8.5): { x: the excuse, w: who
+        // heard it, how they took it, v: which line, s: the scene, at: the
+        // minute, d: the day }. And the scenes he ran from, by id. A week
+        // carries both through its nights. See engine_excuses.js.
+        lies: [],
+        fled: {},
 
         // What of the week was there already when this day began, for the
         // diary, which tells the day (engine_diary.factsOf): how many scenes,
@@ -128,6 +127,12 @@ export function freshDay(mult = 1.0) {
         // Who owes him a favour, who has an account open and what of it is
         // going on today (8.1): engine/favours.js, engine_favours.js.
         favours: freshFavours(),
+        // What he did on the company's portal, and which of its articles he has
+        // had before him (8.5): engine/portal.js, engine_portal.js.
+        portal: freshPortal(),
+        // What he pinned up, signed and tore off at the noticeboard, and which
+        // of its notes he has had before him (8.5): engine/board.js.
+        board: freshBoard(),
         achievements: [],
         // Ids of the achievements earned today. Resolved to words only when
         // the end screen renders, so a saved day carries no language.
@@ -193,7 +198,7 @@ export function freshDay(mult = 1.0) {
         // as the conversation runs, `options` holds the current replies.
         // `node` is the chat node on screen; relocaliseScene() repaints its
         // replies from it after a language switch.
-        phone: { open: false, notification: false, appName: '', messages: [], options: [], node: null },
+        phone: { open: false, notification: false, appName: '', title: null, messages: [], options: [], node: null, coming: false, outcome: null },
         currentChainEvent: null,
         currentChainType: null,
         // Which node of that chain is on screen. Only relocaliseScene() reads
@@ -256,7 +261,6 @@ export function freshDay(mult = 1.0) {
         emailChainTimer: null,
         emailCooldownTimer: null,
         phoneTypeTimer: null,
-        phoneReadTimer: null,
         newsTimer: null,
         // The boot line-printer chain and the week picker's delayed reset()
         // shared one property of every timer above - they fire into whatever
@@ -281,7 +285,7 @@ export function formatClock(minutes) {
 /** Timer fields cleared on every day restart. Kept next to the factory so the two stay in sync. */
 export const DAY_TIMERS = [
     'bossTimer', 'emailTimer', 'emailDelayTimer', 'emailChainTimer',
-    'emailCooldownTimer', 'phoneTypeTimer', 'phoneReadTimer', 'newsTimer',
+    'emailCooldownTimer', 'phoneTypeTimer', 'newsTimer',
     'bootTimer'
 ];
 
@@ -425,9 +429,6 @@ export function freshArchive() {
         // believed. A map and not a list of `id#i` strings: 33 KB against 80
         // when full, beside the 24 that seenEvents already takes.
         seenOptions: {},
-        // The windows a scene opened once and the side panel keeps since
-        // (7.1): 'intranet', 'board'. See engine_ui.DOORS.
-        doors: [],
         // The floors of the house on which the player poked something while
         // looking around, by the stage's ids (8.0): all eight earn
         // ach_department. See engine_stage.stagePoked().
@@ -452,6 +453,9 @@ export function freshArchive() {
         // colleagues, and the last entry in everybody's file; `at` is when it
         // was written. See engine_favours.keepFavours().
         desk: { at: 0, owed: [], sore: [], bill: null, book: {} },
+        // Which sort of excuse he has seen whom believe or not, 'egon/house':
+        // the cards say it from then on. See engine_excuses.excuseHint().
+        believed: [],
         // Whose favour this career has redeemed (ach_favours).
         favoursUsed: [],
         // How often each colleague's favour, account and peace has been told:
@@ -631,10 +635,12 @@ export const state = $state({
     vending: null,
 
     // What the company pages say about you right now. Filled by
-    // engine_ui.buildIntranet() on every open, so the feed can mention what
-    // happened an hour ago. Deliberately outside freshDay(): it is rebuilt
+    // engine_portal.buildIntranet() on every open. Deliberately outside freshDay(): it is rebuilt
     // before it is ever read, and it has no business in the day's save file.
     intranetData: null,
+    // The noticeboard while it stands open: { fresh: [keys] }, what he had not
+    // had before him until this visit. Null while it is shut.
+    boardVisit: null,
 
 
     // The big centre modal. components/EndModal.svelte renders it.

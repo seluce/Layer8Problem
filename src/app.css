@@ -577,6 +577,8 @@
 @media (min-width: 1024px) {
     #smartphone:has(#app-actions) { flex-grow: 10; }
     #smartphone:has(#app-actions) + #side-panel { flex: 0 0 auto; }
+    /* in pixels: 0% of a panel without a height of its own is the log's full one */
+    #smartphone:has(#app-actions) + #side-panel #log-feed { flex-basis: 0px; }
 }
 
 /* 4. KEYFRAMES (no layer, plain CSS) */

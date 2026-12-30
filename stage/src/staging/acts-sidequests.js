@@ -1,5 +1,5 @@
 import { officeAlarm, onEg, onIt, onOg1, runTo, thing } from './acts-kit.js';
-import { pic, ZOOM } from './errand-things.js';
+import { pic } from './errand-things.js';
 import { STAIR_DOOR } from '../art/it-left.js';
 
 // Sidequests that are played (src/staging/acts.js says how a line is read).
@@ -372,24 +372,4 @@ export const ACTS_SIDEQUESTS = {
     }
   },
   // seven and a half million, and it is true
-  sq_real_prince: {
-    play: { mueller: [['pose', 'look', 'phone'], ['emote', '?', 1.8], ['wait', 1.6], ['pose', 'scratch', 'phone'], ['wait', 1.2], ['pose', 'chat', 'phone'], ['wait', 1.6], ['again']] },
-    nodes: {
-      reply_joke: { play: { mueller: [['pose', 'chat', 'phone'], ['wait', 1], ['pose', 'cheer', 'phone'], ['wait', 0.8], ['pose', 'look', 'phone'], ['wait', 1.8], ['emote', '...', 1.6], ['wait', 1.2], ['again']] } },
-      photo: { things: [ZOOM('throne')], play: { mueller: [['pose', 'look', 'phone'], ['emote', '!', 1.8], ['wait', 2], ['pose', 'scratch', 'phone'], ['wait', 1.4], ['again']] } }
-    },
-    after: {
-      delete: { things: [ZOOM('deleted', { late: 0.5, lasts: 3 })], play: { mueller: [['pose', 'push', 'phone'], ['wait', 0.6], ['pose', 'shrug', null], ['wait', 1.4], ['pose', 'type']] } },
-      chicken: { things: [ZOOM('offline', { late: 0.5, lasts: 3 })], play: { mueller: [['pose', 'push', 'phone'], ['wait', 0.6], ['pose', 'look', 'phone'], ['wait', 1.4], ['pose', 'idle', null], ['emote', 'sad', 2], ['wait', 1.4], ['pose', 'type']] } },
-      send_iban: {
-        holds: 11,
-        view: { x: 634, z: 1.55, y: 104 }, things: [thing('banknotes', 'og2', 548, 134, { w: 178, late: 1.8, depth: 700 })],
-        people: { kevin: { floor: 'og2', x: 600, y: 130, dir: 1, sit: true, pose: 'type' } },
-        play: {
-          mueller: [['pose', 'look', 'phone'], ['emote', '!', 1.6], ['wait', 1.4], ['emote', 'money', 3], ['stand'], ['pose', 'cheer'], ['say', 2], ['speed', 74], ['pose', 'cheer'], ['to', 560, 140], ['face', 1], ['pose', 'yell'], ['say', 1.2], ['pose', 'cheer'], ['to', 712, 144], ['face', -1], ['speed', 22], ['pose', 'point'], ['glide', -70], ['pose', 'cheer'], ['say', 1.6], ['face', 1], ['wait', 0.3], ['face', -1], ['wait', 0.3], ['face', 1], ['emote', 'money', 3], ['pose', 'reach'], ['wait', 0.6], ['pose', 'cheer'], ['wait', 0.6], ['speed', 74], ['to', 580, 146], ['face', 1], ['wait', 0.4], ['to', 700, 142], ['face', -1], ['speed', 22], ['again']],
-          kevin: [['wait', 2.4], ['emote', '?', 2], ['stand'], ['go', -6, 4], ['face', 1], ['wait', 3], ['emote', '!', 2], ['pose', 'phoneup', 'phone'], ['wait', 4], ['pose', 'cheer', null], ['say', 1.6], ['pose', 'idle'], ['wait', 3], ['again']]
-        }
-      }
-    }
-  }
 };

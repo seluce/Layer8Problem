@@ -808,7 +808,7 @@ export const compendium = [
             { seen: "sq_real_prince",    text: "Twenty-five million in a trust fund, thirty per cent for the partner. As proof, a photograph on a golden throne, that day's newspaper in hand." },
             { flag: "prince_active",     text: "Send the IBAN and money really does arrive. Seven point five million, within seconds. The question is no longer whether it was real, but why everybody warned you." },
             { seen: "call_domain_2a",    text: "Charges on his card trigger a call from the fraud department. 'Money-laundering concealment' is apparently a reason that passes muster there." },
-            { seen: "sq_prince_return",  text: "One surviving uncle and a counter-revolution later he wants it all back. Refuse to pay and you are threatened with Interpol — and a black van with no plates outside your window." },
+            { seen: "sq_prince_return",  text: "One counter-revolution later the uncle is alive again and wants it all back, very loudly. Whoever switches the phone off at that point gets a black van with no plates outside the door." },
             { seen: "cof_kaffeekasse_2d", text: "His card in somebody else's hand produces rumours that cannot be denied. A denial only confirms them." }
         ]
     },

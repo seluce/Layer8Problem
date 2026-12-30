@@ -3,6 +3,7 @@ import { language } from '../i18n/i18n.svelte.js';
 import { DB } from '../data.js';
 import { findEventById } from './recipe.js';
 import { NAME_OF } from './favours.js';
+import { EXCUSES } from './excuses.js';
 import { MOTIFS } from './motifs.js';
 import { UNASKED_SOUNDS } from './engine_audio.js';
 
@@ -57,6 +58,7 @@ import { UNASKED_SOUNDS } from './engine_audio.js';
  *                      handlePhoneChoice once a chat is over)
  *   stageFavour()      a favour, an open account, or a colleague who comes
  *                      into the open scene          (engine_favours.js)
+ *   stageExcuse()      he has talked his way out         (resolveTerminal)
  *   stageMail()        a mail arrives, is answered, runs out, closes
  *   stageRadio()       GlobalCorp FM on air or off, and  (radioSync)
  *                      the spot's id
@@ -488,6 +490,26 @@ export const stage = {
     },
 
     /**
+     * He has an excuse (engine_excuses.js): the scene shows him say it, who
+     * believes it and how he leaves, and the house then plays what he has to do
+     * (stage/src/staging/acts-excuses.js), in a scene of its own that lies in no
+     * pool. Nothing goes into `answers`: the scene he ran from is not answered.
+     */
+    stageExcuse: function({ x, w, how, call }) {
+        const run = stageRun, id = `excuse_${EXCUSES[x].id}`;
+        run.pick = null; run.answer = null;
+        run.desk = { id, char: null, type: 'excuse' };
+        if (!run.day) return;
+        try {
+            this.state.stageWatching = null;
+            run.open = id;
+            this.state.stageNames = false;
+            this.state.stageScene = { char: null, type: 'excuse' };
+            run.mod.gameStage.flee(id, { who: w, how, call });
+        } catch (err) { console.error('The stage missed an excuse:', err); }
+    },
+
+    /**
      * A favour or an open account (stage/src/staging/acts-favours.js): a scene
      * of its own, 'favour' or 'bill' of `who`, with the friend who comes along,
      * and `key` once something has come of it. 'help' is Egon or Frau Elster
@@ -567,14 +589,13 @@ export const stage = {
 
     /**
      * Where the player stands, for Müller's face and the boss's walks: the
-     * three bars, the open tickets, which of the two doors are known, what is
+     * three bars, the open tickets, what is
      * in the backpack (the stage puts the quest items at his desk) and how
      * each colleague stands with him, by name (who greets him in passing).
      */
     stageValues: function() {
         const run = stageRun, s = this.state;
         if (!run.day) return;
-        const doors = s.archive?.doors ?? [];
         try {
             run.mod.gameStage.values({
                 l: s.fl, a: s.al, b: s.cr, tickets: s.tickets,
@@ -586,7 +607,7 @@ export const stage = {
                 // sway with it (the screen shake setting, for the seasick)
                 drunk: Math.min(1, this.drunkLevel?.() ?? 0),
                 shake: s.screenShake !== false,
-                found: { board: doors.includes('board'), intranet: doors.includes('intranet') },
+                found: { board: true, intranet: true },
                 items: (s.inventory ?? []).map(i => i.id),
                 rep: { ...s.reputation },
                 // until when the boss is on the golf course and who went
@@ -815,12 +836,6 @@ export const stage = {
         // the room the camera is over is heard, and the band steps back
         this.syncAmbience?.();
         setTimeout(() => this.stageMeasure(), 0);
-    },
-
-    /** How long the stage wants the answer it plays to be looked at, in
-     *  milliseconds: a chat shuts itself after its outcome. */
-    stageHolds: function() {
-        return this.state.stageLive ? (stageRun.mod?.stageHolds() ?? 0) * 1000 : 0;
     },
 
     /** The floors from the top down with their rooms, by id, and a name the

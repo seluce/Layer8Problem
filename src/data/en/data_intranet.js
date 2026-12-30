@@ -104,144 +104,121 @@ export const intranet = {
 
     /* ================================================================
        COMPANY FEED
-       Entries with reqStory only appear once the player has caused them
-       and go first; the rest fill up to four. The tone is the point:
-       every one of these events also reaches the bulletin board, where
-       it is told truthfully.
+       What the house posts, `who` an id of a colleague or of a voice of
+       data_portal.js, `say` who comments on it. An entry with reqStory only
+       comes once the player has caused it, half an hour later; of the rest
+       a day has five, at hours of its own (engine/portal.js, feedOf). The
+       tone is the point: every one of these events also reaches the
+       noticeboard, where it is told truthfully.
        ================================================================ */
     feed: [
 
         // ---------- Always available ----------
-        {
-            id: "feed_gala", author: "Human Capital", handle: "@HR_Compliance",
-            initials: "HR", tone: "#f9a8d4",
-            text: "Regarding the repeated enquiries about the Synergy Gala: invitations are issued to staff who have proven themselves across departments. Assessment is ongoing. We ask that you refrain from individual requests."
-        },
-        {
-            id: "feed_tasse", author: "Chantal", handle: "@HR_FeelGood",
-            initials: "CH", tone: "#f472b6",
-            text: "Who took my 'Good Vibes Only' mug out of the dishwasher without emptying the rest of it? The vibes are in the negative now!! 😭🧘‍♀️"
-        },
-        {
-            id: "feed_wasser", author: "Egon", handle: "@Facility",
-            initials: "EG", tone: "#94a3b8",
-            text: "The water in the kitchenette on the second floor is switched off. Reason: somebody tipped ground coffee straight into the sink."
-        },
-        {
-            id: "feed_kuehlschrank", author: "Frau Elster", handle: "@Accounts",
-            initials: "FE", tone: "#a78bfa",
-            text: "The fridge in the kitchenette will be emptied on Friday at 14:30. Anything without a name on it will be thrown away. Anything with a name on it will be noted."
-        },
-        {
-            id: "feed_fundbuero", author: "Gabi", handle: "@Reception",
-            initials: "GA", tone: "#38bdf8",
-            text: "Sitting at reception for three weeks now: two umbrellas, a charging cable and a pair of reading glasses. The one with the frogs on it still awaits a keeper."
-        },
-        {
-            id: "feed_drucker", author: "Markus", handle: "@Sales",
-            initials: "MA", tone: "#fbbf24",
-            text: "To whoever it was: the first-floor printer is back on double-sided. We negotiate contracts up here, not leaflets."
-        },
-        {
-            id: "feed_backup", author: "Dr. Wichtig", handle: "@CEO",
-            initials: "DW", tone: "#34d399",
-            text: "A brief thought from the lounge in Zurich: if we all had just ten per cent more courage, we would need half as many backups. Have a think about that."
-        },
-        {
-            id: "feed_rack5", author: "Kevin", handle: "@IT_NextGen",
-            initials: "KE", tone: "#4ade80",
-            text: "Quick one for the room: does anyone know what the server in Rack 5 is actually for? Asking for a friend. The friend is me. It's urgent."
-        },
-        {
-            id: "feed_abkuerzung", author: "Egon", handle: "@Facility",
-            initials: "EG", tone: "#94a3b8",
-            text: "The passage through to Store K3 is not a route to the canteen. It is not a short cut either. It is a store room."
-        },
-        {
-            id: "feed_obstkorb", author: "Chantal", handle: "@HR_FeelGood",
-            initials: "CH", tone: "#f472b6",
-            text: "Tiny reminder about our fruit basket scheme: whoever finds a pear may keep it, but has to log it here because it counts as a benefit in kind. Entries so far: none. Pears gone missing: eleven. 🍐"
-        },
-        {
-            id: "feed_telefon", author: "Gabi", handle: "@Reception",
-            initials: "GA", tone: "#38bdf8",
-            text: "Somebody rang the switchboard again today to ask whether their phone was working. We were able to settle that during the call."
-        },
-        {
-            id: "feed_belege", author: "Frau Elster", handle: "@Accounts",
-            initials: "FE", tone: "#a78bfa",
-            text: "I point this out once more: a receipt without a date is not a receipt. It is paper. Paper is not reimbursed."
-        },
-        {
-            id: "feed_adapter", author: "Markus", handle: "@Sales",
-            initials: "MA", tone: "#fbbf24",
-            text: "URGENTLY NEED an adapter, HDMI to anything. Client meeting in twenty minutes. Straight to my mobile please, I don't follow this feed."
-        },
-        {
-            id: "feed_aufzug", author: "Dr. Wichtig", handle: "@CEO",
-            initials: "DW", tone: "#34d399",
-            text: "I took the lift this morning and saw three members of staff who were not smiling. I set that down here without judgement. I am merely setting it down."
-        },
-        {
-            id: "feed_schild", author: "Facilities Management", handle: "@BuildingServices",
-            initials: "FM", tone: "#fb923c",
-            text: "The label 'DO NOT SWITCH OFF' on the units in the plant room is not a recommendation. It is a label."
-        },
-        {
-            id: "feed_halgerd", author: "H.A.L.G.E.R.D.", handle: "@SystemMonitoring",
-            initials: "HD", tone: "#22d3ee",
-            text: "Your average response time has improved by 12% over the current quarter. The target value has accordingly been adjusted by 15%. Congratulations."
-        },
+        { id: "feed_gala", who: "sabine",
+          text: "Regarding the repeated enquiries about the Synergy Gala: invitations are issued to staff who have proven themselves across departments. Assessment is ongoing. We ask that you refrain from individual requests.",
+          say: [["markus", "Is a whole table an individual request?"]] },
+        { id: "feed_tasse", who: "chantal",
+          text: "Who took my 'Good Vibes Only' mug out of the dishwasher without emptying the rest of it? The vibes are in the negative now!! 😭🧘‍♀️",
+          say: [["egon", "It's in the store. Had dirt in it."]] },
+        { id: "feed_wasser", who: "egon",
+          text: "The water in the kitchenette on the second floor is switched off. Reason: somebody tipped ground coffee straight into the sink.",
+          say: [["kevin", "i thought that was a short cut"]] },
+        { id: "feed_kuehlschrank", who: "elster",
+          text: "The fridge in the kitchenette will be emptied on Friday at 14:30. Anything without a name on it will be thrown away. Anything with a name on it will be noted.",
+          say: [["kevin", "the mustard says 'mustard'. does that count as a name"], ["elster", "No."]] },
+        { id: "feed_fundbuero", who: "gabi",
+          text: "Sitting at reception for three weeks now: a charging cable, a pair of reading glasses and a single roller skate. Please don't all come at once.",
+          say: [["egon", "The roller skate is for the cupboards."]] },
+        { id: "feed_drucker", who: "markus",
+          text: "To whoever it was: the first-floor printer is back on double-sided. We negotiate contracts up here, not leaflets.",
+          say: [["elster", "Double-sided saves 0.4 cents. It stays that way."]] },
+        { id: "feed_backup", who: "wichtig",
+          text: "A brief thought from the lounge in Zurich: if we all had just ten per cent more courage, we would need half as many backups. Have a think about that.",
+          say: [["halgerd", "I have thought about it. It took four milliseconds."]] },
+        { id: "feed_rack5", who: "kevin",
+          text: "Quick one for the room: does anyone know what the server in Rack 5 is actually for? Asking for a friend. The friend is me. It's urgent.",
+          say: [["halgerd", "The question was already asked in 2011. By your predecessor. Also urgently."]] },
+        { id: "feed_abkuerzung", who: "egon",
+          text: "The passage through to Store K3 is not a route to the canteen. It is not a short cut either. It is a store room." },
+        { id: "feed_obstkorb", who: "chantal",
+          text: "Tiny reminder about our fruit basket scheme: whoever finds a pear may keep it, but has to log it here because it counts as a benefit in kind. Entries so far: none. Pears gone missing: eleven. 🍐",
+          say: [["elster", "Twelve."]] },
+        { id: "feed_telefon", who: "gabi",
+          text: "Somebody rang the switchboard again today to ask whether their phone was working. We were able to settle that during the call." },
+        { id: "feed_belege", who: "elster",
+          text: "I point this out once more: a receipt without a date is not a receipt. It is paper. Paper is not reimbursed.",
+          say: [["markus", "What about a napkin with a date?"], ["elster", "Please come and see me."]] },
+        { id: "feed_adapter", who: "markus",
+          text: "URGENTLY NEED an adapter, HDMI to anything. Client meeting in twenty minutes. Straight to my mobile please, I don't follow this feed.",
+          say: [["egon", "Got one."], ["egon", "He doesn't follow this feed."]] },
+        { id: "feed_kilometer", who: "elster",
+          text: "In one travel expense claim the word 'far' has been entered under 'Distance'. Please enter kilometres.",
+          say: [["markus", "It was far, though."]] },
+        { id: "feed_schild", who: "facility",
+          text: "The label 'DO NOT SWITCH OFF' on the units in the plant room is not a recommendation. It is a label.",
+          say: [["kevin", "where exactly is that. just asking"]] },
+        { id: "feed_halgerd", who: "halgerd",
+          text: "Your average response time has improved by 12% over the current quarter. The target value has accordingly been adjusted by 15%. Congratulations." },
+        { id: "feed_paket", who: "gabi",
+          text: "I've got a parcel here 'for the bloke with the cables'. Four people have come forward. Please bring cables.",
+          say: [["egon", "Five."]] },
+        { id: "feed_aufzug_hoehe", who: "egon",
+          text: "Lift A stops level with the floors again. The step was not intended, even if some people had got used to it." },
+        { id: "feed_lizenzen", who: "markus",
+          text: "Big deal closed today! 40,000 licences to a company with twelve employees. They're hungry for growth, you can feel it.",
+          say: [["elster", "They are hungry for a credit note. I have it here."]] },
+        { id: "feed_rack5_warm", who: "kevin",
+          text: "Rack 5 gets warm when you talk to it. I tested it three times. The fourth time it went cold, but I was talking about the printer." },
+        { id: "feed_klammer", who: "elster",
+          text: "On the inventory: the stock of paper clips is correct except for one. I am waiting.",
+          say: [["gabi", "She's sitting here at reception, watching."]] },
+        { id: "feed_lachyoga", who: "chantal",
+          text: "Laughter yoga in the meeting room in a moment! Please only come if you're serious about it 🧘‍♀️😂",
+          say: [["egon", "I heard that through the door and rang the emergency number."]] },
+        { id: "feed_passwoerter", who: "halgerd",
+          text: "214 passwords have been changed, as required. 213 of them now end in 2. One has been forgotten.",
+          say: [["kevin", "yeah that was me"]] },
+        { id: "feed_montag", who: "wichtig",
+          text: "Vision: we abolish Monday. And Friday. What remains is a week of pure core. HR, please implement.",
+          say: [["sabine", "We have looked into it. Monday has protected status."]] },
+        { id: "feed_sprechstunde", who: "council",
+          text: "The Works Council's consultation hour is taking place. You will learn when at the consultation hour." },
+        { id: "feed_suppe", who: "canteen",
+          text: "For current reasons: the soup is not yesterday's. Yesterday's is the bake.",
+          say: [["gabi", "And the rissole?"], ["canteen", "No comment."]] },
+        { id: "feed_leitung4", who: "gabi",
+          text: "There's been somebody on hold on line 4 since yesterday, and by now he's humming the second part. If anybody wants him: he's nice.",
+          say: [["markus", "Put him through. Anybody who waits that long will buy."]] },
+        { id: "feed_handschuh", who: "egon",
+          text: "There's a glove on parking space 14. Left hand. I'll leave it there in case the man drives past again." },
+        { id: "feed_schoner", who: "facility",
+          text: "The screensaver in the foyer has been running for 2,110 days. It is hereby included in the house rules.",
+          say: [["kevin", "today it almost hit the corner. everybody clapped"]] },
 
         // ---------- Reacts to today ----------
-        {
-            id: "feed_kalk_essig", reqStory: "path_kalk_essig",
-            author: "Facilities Management", handle: "@BuildingServices",
-            initials: "FM", tone: "#fb923c",
-            text: "Notice regarding the coffee machine on the second floor: an employee today took it upon himself to apply a cleaning product from the cleaning cupboard. Management thanks him for the initiative and asks that the result not be drunk."
-        },
-        {
-            id: "feed_kalk_ignor", reqStory: "path_kalk_ignor",
-            author: "Central Purchasing", handle: "@Procurement",
-            initials: "CP", tone: "#60a5fa",
-            text: "Good news: the request for descaler has been taken into the procurement round after next. Until then, holding the button down counts as an officially signed-off interim solution. Many thanks to IT for the pragmatic attitude."
-        },
-        {
-            id: "feed_karton", reqStory: "path_karton_kult",
-            author: "Facilities Management", handle: "@BuildingServices",
-            initials: "FM", tone: "#fb923c",
-            text: "Meetingpoint K1 has been added to the room booking system. Capacity: three standing places, no socket. The copier wrapped up inside it remains part of the furnishings until responsibility has been clarified."
-        },
-        {
-            id: "feed_licht", reqStory: "path_licht_hart",
-            author: "Chantal", handle: "@HR_FeelGood",
-            initials: "CH", tone: "#f472b6",
-            text: "The mindfulness corner on the third floor was taken down today for 'infrastructural reasons'. I don't want to point the finger at anybody. I only want to put on record that the energy on this floor has been measurably different ever since. 🕯️"
-        },
-        {
-            id: "feed_phoenix", reqStory: "path_phoenix_storno",
-            author: "Internal Audit", handle: "@Compliance",
-            initials: "IA", tone: "#f87171",
-            text: "The recurring booking of room 'Creative 2' was released without sign-off. We ask whoever is responsible for Project Phoenix to reply, so that the matter can be allocated. Replies so far: none."
-        },
-        {
-            id: "feed_exting", reqStory: "path_exting_lager",
-            author: "Fire Safety Officer", handle: "@Safety",
-            initials: "FS", tone: "#f87171",
-            text: "The inspection found the inventory to be out by two fire extinguishers. As both units are tested and carry a valid label, the discrepancy was booked as positive and the matter closed."
-        },
-        {
-            id: "feed_gemba", reqStory: "path_gemba_show",
-            author: "Dr. Wichtig", handle: "@CEO",
-            initials: "DW", tone: "#34d399",
-            text: "I was down in IT today. What I saw there was world class: latency anomalies in the east cluster, in real time, on three screens at once. This is exactly the culture I mean. I have already put the east cluster team forward for the innovation prize."
-        },
-        {
-            id: "feed_wiki", reqStory: "path_kevin_tutorial",
-            author: "Kevin", handle: "@IT_NextGen",
-            initials: "KE", tone: "#4ade80",
-            text: "Fixed a fault in the field of display technology together with my supervisor today and wrote the solution up in the new IT wiki. Article 1 of many! 💪"
-        }
+        { id: "feed_kalk_essig", reqStory: "path_kalk_essig", who: "facility",
+          text: "Notice regarding the coffee machine on the second floor: an employee today took it upon himself to apply a cleaning product from the cleaning cupboard. Management thanks him for the initiative and asks that the result not be drunk.",
+          say: [["egon", "That was MY cleaning cupboard."]] },
+        { id: "feed_kalk_ignor", reqStory: "path_kalk_ignor", who: "purchasing",
+          text: "Good news: the request for descaler has been taken into the procurement round after next. Until then, holding the button down counts as an officially signed-off interim solution. Many thanks to IT for the pragmatic attitude.",
+          say: [["gabi", "My thumb is pragmatic too. It's blue."]] },
+        { id: "feed_karton", reqStory: "path_karton_kult", who: "facility",
+          text: "Meetingpoint K1 has been added to the room booking system. Capacity: three standing places, no socket. The copier wrapped up inside it remains part of the furnishings until responsibility has been clarified.",
+          say: [["markus", "Just held an appraisal there. Went well, there's something to lean on."]] },
+        { id: "feed_licht", reqStory: "path_licht_hart", who: "chantal",
+          text: "The mindfulness corner on the third floor was taken down today for 'infrastructural reasons'. I don't want to point the finger at anybody. I only want to put on record that the energy on this floor has been measurably different ever since. 🕯️",
+          say: [["halgerd", "It is 2.4 kilowatts lower."]] },
+        { id: "feed_phoenix", reqStory: "path_phoenix_storno", who: "audit",
+          text: "The recurring booking of room 'Creative 2' was released without sign-off. We ask whoever is responsible for Project Phoenix to reply, so that the matter can be allocated. Replies so far: none." },
+        { id: "feed_exting", reqStory: "path_exting_lager", who: "fire",
+          text: "The inspection found the inventory to be out by two fire extinguishers. As both units are tested and carry a valid label, the discrepancy was booked as positive and the matter closed.",
+          say: [["egon", "We've never had too many before."]] },
+        { id: "feed_gemba", reqStory: "path_gemba_show", who: "wichtig",
+          text: "I was down in IT today. What I saw there was world class: latency anomalies in the east cluster, in real time, on three screens at once. This is exactly the culture I mean. I have already put the east cluster team forward for the innovation prize.",
+          say: [["kevin", "are we the east cluster"]] },
+        { id: "feed_wiki", reqStory: "path_kevin_tutorial", who: "kevin",
+          text: "Fixed a fault in the field of display technology together with my supervisor today and wrote the solution up in the new IT wiki. Article 1 of many! 💪",
+          say: [["elster", "The solution reads 'plug in'. I have printed it out."]] }
     ],
 
     /* ================================================================
@@ -293,7 +270,7 @@ export const intranet = {
         { label: "Air con (server room)",    value: "Window open",       tone: "warn" },
         { label: "Ticket system",            value: "Available",         tone: "good" },
         { label: "Time system",              value: "Always available",  tone: "good" },
-        { label: "Intranet search",          value: "Disabled",          tone: "bad" },
+        { label: "Intranet search",          value: "Still searching",   tone: "warn" },
         { label: "Emergency power",          value: "Untested",          tone: "warn" },
         { label: "Door (server room)",       value: "Sticks",            tone: "warn" },
         { label: "Password policy",          value: "In force since 2019", tone: "neutral" }
@@ -340,20 +317,20 @@ export const intranet = {
     dashboard: {
         page: {
             kind: "panel",
-            welcomeTitle: "Welcome to Q4! 🚀",
+            welcomeTitle: "Welcome to Q4!",
             welcomeText: "Our pivot to the \"AI-powered blockchain solution\" was a complete success! Even though our product team is still working out what exactly that means for our core software, marketing has already collected three industry awards for it. Remember: we are agile. We promise the future and deliver it as soon as it arrives.",
-            facilityTitle: "Facility update",
+            facilityTitle: "Facility Update",
             facilityText: "The door to the main server room sticks from time to time. Egon the caretaker asks that people stop hitting it with the fire extinguisher. For now, please use the unsecured side entrance.",
-            employeeTitle: "🏅 Employee of the month",
-            feedTitle: "📌 Company feed",
-            visionTitle: "Vision of the day",
+            employeeTitle: "Employee of the Month",
+            feedTitle: "House Post",
+            visionTitle: "Vision of the Day",
             // Shown when the pool has not been drawn from yet.
             visionFallback: "We do not build software. We weave the digital garment of the future, in which the human being is merely a plugin.",
             visionAuthor: "— Dr. Wichtig, CEO",
-            statusTitle: "System status",
+            statusTitle: "System Status",
             // Two lines, because the label breaks in a narrow column.
-            incidentLabel: ["Days without an incident", "in the server room:"],
-            kpiTitle: "Metric of the day",
+            incidentLabel: ["Days Without an Incident", "in the Server Room:"],
+            kpiTitle: "Metric of the Day",
             kpiLabel: "Open tickets",
             kpiTargetLabel: "Target",
             kpiTarget: "0"
@@ -363,12 +340,12 @@ export const intranet = {
     canteen: {
         page: {
             kind: "menu",
-            title: "Cafeteria: \"The Agile Kitchen\" 🥗",
+            title: "Cafeteria: \"The Agile Kitchen\"",
             dayLabel: "Weekday",
             classicLabel: "Menu 1 (classic)",
             veggieLabel: "Menu 2 (vegetarian)",
             todayLabel: "Today",
-            hygieneTitle: "⚠️ HYGIENE NOTICE FROM EGON",
+            hygieneTitle: "Hygiene Notice from Egon",
             hygieneFallback: "The microwave in the east wing remains out of use until further notice.",
             menu: [
                 {
@@ -581,7 +558,7 @@ export const intranet = {
            -------------------------------------------------------------- */
         page: {
             kind: "deals",
-            title: "🏆 Wall of Deals",
+            title: "Wall of Deals",
             subtitle: "Successfully closed deals. What our sales team has secured for GlobalCorp.",
             leaderLabel: "Team leader",
             leader: "Markus (Senior VP of Synergies)",
@@ -589,7 +566,7 @@ export const intranet = {
             productLabel: "Product sold:",
             deals: [
                 {
-                    icon: "🤝",
+                    pic: "handshake",
                     customer: "MegaCorp Industries",
                     badge: "Contract signed",
                     tone: "signed",
@@ -600,7 +577,7 @@ export const intranet = {
                     ]
                 },
                 {
-                    icon: "📦",
+                    pic: "parcel",
                     customer: "Global Logistics",
                     badge: "Live",
                     tone: "good",
@@ -611,7 +588,7 @@ export const intranet = {
                     ]
                 },
                 {
-                    icon: "🛡️",
+                    pic: "safe",
                     customer: "Local Bank Ltd.",
                     badge: "SLA active",
                     tone: "signed",
@@ -622,7 +599,7 @@ export const intranet = {
                     ]
                 },
                 {
-                    icon: "📠",
+                    pic: "printer",
                     customer: "Bundesamt für Digitalisierung",
                     badge: "Pilot project",
                     tone: "pilot",
@@ -633,7 +610,7 @@ export const intranet = {
                     ]
                 },
                 {
-                    icon: "📉",
+                    pic: "floppy",
                     customer: "Startup XYZ",
                     badge: "Proof of concept",
                     tone: "dead",
@@ -647,7 +624,7 @@ export const intranet = {
             ]
         },
         good: {
-            icon: "🔥",
+            pic: "fire",
             customer: "Nordwind Handel KG",
             badge: "Secured at the last minute",
             tone: "good",
@@ -658,7 +635,7 @@ export const intranet = {
             ]
         },
         bad: {
-            icon: "🧯",
+            pic: "extinguisher",
             customer: "Bremer Zulieferer GmbH",
             badge: "Fallen through",
             tone: "bad",
@@ -669,7 +646,7 @@ export const intranet = {
             ]
         },
         phoenix: {
-            icon: "🕳️",
+            pic: "question",
             customer: "Project Phoenix",
             badge: "Cancelled",
             tone: "dead",
@@ -819,7 +796,7 @@ export const intranet = {
 
             schnoesel: {
                 recordId: "#8472-B",
-                avatar: "👤",
+                pic: "tears",
                 name: "J.-A. Schnösel",
                 role: "Junior Agile Synergy Facilitator",
                 status: "Status: probation (month 1/14)",
@@ -838,7 +815,7 @@ export const intranet = {
                 documents: [
                     {
                         id: "motivation",
-                        icon: "📄",
+                        pic: "sheet",
                         name: "CoveringLetter.pdf",
                         paragraphs: [
                             "\"Dear Human Capital Committee of GlobalCorp,",
@@ -849,7 +826,7 @@ export const intranet = {
                     },
                     {
                         id: "arbeitsanweisung",
-                        icon: "📑",
+                        pic: "folder",
                         name: "Official_WorkInstruction_v4.pdf",
                         intro: "Confidential: core duties (level 1)",
                         lead: "Until further notice, the duties of the 'Junior Agile Synergy Facilitator' comprise the following manual processes:",
@@ -875,7 +852,7 @@ export const intranet = {
 
             mueller: {
                 recordId: "#0404-A",
-                avatar: "💀",
+                pic: "skull",
                 name: "Miller",
                 role: "Systems administration",
                 // {month} is filled in by the component - the English
@@ -960,7 +937,7 @@ export const intranet = {
         documents: [
             {
                 id: "hr_doc_stelle",
-                icon: "📑",
+                pic: "folder",
                 name: "JobDescription_SystemsAdministration.pdf",
                 intro: "Confidential: core duties (level 3)",
                 // The lead deliberately repeats the boilerplate of Schnösel's
@@ -975,7 +952,7 @@ export const intranet = {
             },
             {
                 id: "hr_doc_entwurf",
-                icon: "📄",
+                pic: "sheet",
                 name: "ResignationLetter_DRAFT_final_v3.docx",
                 intro: "Last modified 14 months ago. Not sent.",
                 paragraphs: [

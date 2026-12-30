@@ -24,9 +24,13 @@
  *    that does not exist
  */
 
-import { readFileSync, readdirSync } from 'fs';
+import { existsSync, readFileSync, readdirSync } from 'fs';
 import { DB, ensure, loadCore, POOL_NAMES } from '../src/data.js';
 import { PEOPLE } from '../src/engine/favours.js';
+import { EXCUSES, KINDS, BELIEFS } from '../src/engine/excuses.js';
+import { NEWS, SAGAS, VOTE_GIVES, PAGE_PICS } from '../src/engine/portal.js';
+import * as BOARD from '../src/engine/board.js';
+import { LINE_KINDS, isTheirs, kindOf, lineWords, nodeWords, sentForm } from '../src/engine/chat.js';
 import { LOGS, NO_NAPKIN, sentencesOf } from '../src/engine/diary_sheets.js';
 /**
  * Language (6.0): the pools live under src/data/<lang>. Pass --lang=en to run
@@ -149,7 +153,7 @@ for (const p of POOLS) {
       const timeRef = /(vorgestern|gestern|letzte Woche|vor ein paar Tagen|seit Tagen|heute Morgen|seit heute)/i;
       const allTexts = [
         ['text', ev.text],
-        ...Object.entries(ev.nodes ?? {}).map(([k, n]) => [`nodes.${k}.text`, n.text]),
+        ...Object.entries(ev.nodes ?? {}).map(([k, n]) => [`nodes.${k}`, nodeWords(n)]),
         ...(ev.opts ?? []).map((o, i) => [`opts[${i}].r`, o.r]),
         ...Object.entries(ev.results ?? {}).map(([k, r]) => [`results.${k}.txt`, r.txt])
       ];
@@ -217,7 +221,7 @@ for (const p of POOLS) {
         const clockTexts = [
           ['text', ev.text],
           ...(ev.opts ?? []).map((o, i) => [`opts[${i}].r`, o.r]),
-          ...Object.entries(ev.nodes ?? {}).map(([k, n]) => [`nodes.${k}.text`, n.text]),
+          ...Object.entries(ev.nodes ?? {}).map(([k, n]) => [`nodes.${k}`, nodeWords(n)]),
           ...Object.entries(ev.results ?? {}).map(([k, r]) => [`results.${k}.txt`, r.txt])
         ];
         for (const [field, txt] of clockTexts) {
@@ -863,9 +867,13 @@ for (const p of POOLS) {
         });
         for (const [nid, n] of Object.entries(ev.nodes ?? {})) {
             checkText(ctx, `nodes.${nid}.text`, n.text);
+            (n.msgs ?? []).forEach((l, i) => checkText(ctx, `nodes.${nid}.msgs[${i}]`, lineWords(l)));
             (n.opts ?? []).forEach((o, i) => checkText(ctx, `nodes.${nid}.opts[${i}].t`, o.t));
         }
-        for (const [rid, r] of Object.entries(ev.results ?? {})) noteText(ctx, `results.${rid}.txt`, r.txt);
+        for (const [rid, r] of Object.entries(ev.results ?? {})) {
+            noteText(ctx, `results.${rid}.txt`, r.txt);
+            (r.msgs ?? []).forEach((l, i) => checkText(ctx, `results.${rid}.msgs[${i}]`, lineWords(l)));
+        }
     }
 }
 for (const e of DB.emails) {
@@ -1198,8 +1206,10 @@ const EVENT_KEYS = {
 // place in the stock, dropped with the rename.
 const OPT_KEYS      = ['t', 'r', 'd', 'm', 'l', 'a', 'b', 'rep', 'loot', 'req', 'rem', 'next', 'action'];
 const NODE_KEYS     = ['text', 'opts', 'char'];
+const CHAT_KEYS     = ['msgs', 'opts'];   // what the messages carry: 12l
 const NODE_OPT_KEYS = ['t', 'next', 'req', 'rem', 'action'];
 const RESULT_KEYS   = ['txt', 'd', 'm', 'l', 'a', 'b', 'rep', 'loot', 'rem', 'next'];
+const CHAT_RESULT_KEYS = [...RESULT_KEYS, 'msgs'];
 const FAIL_KEYS     = OPT_KEYS.filter(k => k !== 't');
 // `senderId` is the identifier behind the display name in `sender`: EmailView
 // keys the CC list off it. Before it existed the component matched the sender
@@ -1251,12 +1261,12 @@ for (const p of POOLS) {
         err(`${ctx}: loc "${ev.loc}" is not a station - the event is never drawn. Allowed: ${[...PARTY_LOCS].join(', ')}`);
     }
     for (const [nid, node] of Object.entries(ev.nodes ?? {})) {
-      checkKeys(node, NODE_KEYS, `${ctx}#${nid}`, 'on the node');
+      checkKeys(node, ev.kind === 'phone' ? CHAT_KEYS : NODE_KEYS, `${ctx}#${nid}`, 'on the node');
       (node.opts ?? []).forEach((o, i) =>
         checkKeys(o, NODE_OPT_KEYS, `${ctx}#${nid}[${i}]`, 'in the node option list (effects belong in the result)'));
     }
     for (const [rid, res] of Object.entries(ev.results ?? {}))
-      checkKeys(res, RESULT_KEYS, `${ctx}!${rid}`, 'in the result');
+      checkKeys(res, ev.kind === 'phone' ? CHAT_RESULT_KEYS : RESULT_KEYS, `${ctx}!${rid}`, 'in the result');
     if (ev.fail) checkKeys(ev.fail, FAIL_KEYS, `${ctx}.fail`, 'in the time-out branch');
   }
 }
@@ -1937,11 +1947,207 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
   for (const id of PEOPLE) for (const kind of ['use', 'bill', 'peace']) if (!Array.isArray(DB.favours[id]?.[kind]) || DB.favours[id][kind].length < 2) err(`[favours] ${id}.${kind} has one way to be told`);
 }
 
+/* ---------- 12h. What comes of an excuse (8.5) ---------- */
+// The forty sentences are found by their place in data_excuses.js, what comes
+// of them by the id at the same place in engine/excuses.js. A sentence more on
+// one side, and every card after it is about something else, at 0 errors.
+{
+  const A = DB.alibis, line = (v, path) => { if (typeof v !== 'string' || !v.trim()) err(`[alibis] ${path} is missing`); };
+  if (DB.excuses.length !== EXCUSES.length) err(`[excuses] ${DB.excuses.length} sentences for ${EXCUSES.length} rows in engine/excuses.js`);
+  const ids = new Set(EXCUSES.map(x => x.id));
+  if (ids.size !== EXCUSES.length) err('[excuses] an id stands twice in engine/excuses.js');
+  for (const id of Object.keys(A.tales)) if (!ids.has(id)) err(`[alibis] tales.${id}: no excuse of that name`);
+  for (const id of ids) for (const what of ['name', 'done', 'echo', 'd']) line(A.tales[id]?.[what], `tales.${id}.${what}`);
+  for (const who of Object.keys(BELIEFS)) {
+    const has = A.who[who] ?? {};
+    for (const kind of [...KINDS, 'again']) for (const i of [0, 1]) line(has[kind]?.[i], `who.${who}.${kind}.${i}`);
+    for (const how of ['likes', 'buys', 'doubts', 'again', 'back']) line(has.call?.[how], `who.${who}.call.${how}`);
+    line(has.back, `who.${who}.back`);
+    for (const id of Object.keys(has.own ?? {})) if (!ids.has(id)) err(`[alibis] who.${who}.own.${id}: no excuse of that name`);
+  }
+  for (const pool of ['coffee', 'server', 'calls', 'sidequest']) for (const i of [0, 1, 2]) line(A.nobody[pool]?.[i], `nobody.${pool}.${i}`);
+  // {name} is what he said, and only a scene that comes back quotes it; {who} is the diary's
+  const walk = (node, path) => {
+    if (typeof node !== 'string') { for (const [k, v] of Object.entries(node ?? {})) walk(v, path ? `${path}.${k}` : k); return; }
+    const want = /(^|\.)back(\.|$)/.test(path) ? 'name' : path.startsWith('tells.') ? 'who' : '';
+    const has = [...node.matchAll(/\{(\w+)\}/g)].map(m => m[1]).join();
+    if (has !== want) err(`[alibis] ${path}: ${want ? `needs {${want}} once` : `placeholder {${has}} is replaced by nobody`}`);
+  };
+  walk(A, '');
+  info(`excuses: ${ids.size}, taken by ${Object.keys(BELIEFS).length} people`);
+}
+
+/* ---------- 12i. What the house writes about the day (8.5) ---------- */
+// An article hangs on a scene by its id, and what a colleague says beneath it
+// on the very answer. Rename the scene, or put an answer in ahead of another,
+// and the article never comes or tells about the wrong one - at 0 errors.
+{
+  const P = DB.portal, scenes = new Map(), words = (v, path) => { if (typeof v !== 'string' || !v.trim()) err(`[portal] ${path} is missing`); };
+  for (const pool of POOLS) for (const ev of DB[pool] ?? []) scenes.set(ev.id, ev.opts ? ev.opts.map((_, i) => String(i)) : Object.keys(ev.results ?? {}));
+  const staff = new Set([...PEOPLE, ...Object.keys(P.voices), ...P.people.map(x => x.id)]);
+  const says = (list, path) => {
+    for (const [i, c] of (list ?? []).entries()) {
+      if (!Array.isArray(c) || c.length !== 2) { err(`[portal] ${path}[${i}]: a comment is [who, text]`); continue; }
+      if (!staff.has(c[0])) err(`[portal] ${path}[${i}]: nobody in the house is called "${c[0]}"`);
+      words(c[1], `${path}[${i}]`);
+    }
+  };
+  for (const id of Object.keys(P.news)) if (!NEWS[id]) err(`[portal] news.${id}: no scene leads to it (NEWS in engine/portal.js)`);
+  let told = 0;
+  for (const [id, [, ...from]] of Object.entries(NEWS)) {
+    const a = P.news[id];
+    if (!a) { err(`[portal] news.${id}: named in engine/portal.js and not written`); continue; }
+    for (const what of ['from', 'head', 'text']) words(a[what], `news.${id}.${what}`);
+    says(a.say, `news.${id}.say`);
+    // every answer that leads to the article, as the save writes it down
+    const ways = from.flatMap(s => {
+      const [ev, key] = s.split('/'), all = scenes.get(ev);
+      if (!all) { err(`[portal] news.${id}: there is no scene "${ev}"`); return []; }
+      if (key != null && !all.includes(key)) { err(`[portal] news.${id}: "${ev}" has no answer "${key}"`); return []; }
+      return (key != null ? [key] : all).map(k => `${ev}/${k}`);
+    });
+    for (const [way, c] of Object.entries(a.told ?? {})) {
+      told++;
+      if (!ways.includes(way)) err(`[portal] news.${id}.told: "${way}" is no answer that leads to this article`);
+      says([c], `news.${id}.told["${way}"]`);
+    }
+    // the point of the page: whichever way he decided, somebody says how it was
+    for (const way of ways) if (!a.told?.[way] && !a.say?.length) err(`[portal] news.${id}: nobody says a word about "${way}"`);
+  }
+  for (const saga of new Set([...Object.keys(SAGAS), ...Object.keys(P.saga)])) for (const day of ['mon', 'tue', 'wed', 'thu', 'fri']) {
+    const part = P.saga[saga]?.[day];
+    if (!part || SAGAS[saga]?.[day] == null) { err(`[portal] saga.${saga}.${day}: ${part ? 'has no minute in engine/portal.js' : 'is missing'}`); continue; }
+    if (!staff.has(part.who)) err(`[portal] saga.${saga}.${day}: nobody in the house is called "${part.who}"`);
+    words(part.text, `saga.${saga}.${day}.text`); says(part.say, `saga.${saga}.${day}.say`);
+  }
+  for (const [i, p] of DB.intranet.feed.entries()) {
+    if (!staff.has(p.who)) err(`[intranet/feed] ${p.id}: nobody in the house is called "${p.who}"`);
+    words(p.text, `feed[${i}].text`); says(p.say, `feed[${i}].say`);
+  }
+  // the three answers of a survey are known to the rules by their place
+  for (const q of P.surveys) if (q.opts.length !== VOTE_GIVES.length || q.opts.some(o => o.length !== 2)) err(`[portal] surveys.${q.id}: needs ${VOTE_GIVES.length} answers of [text, reply]`);
+  for (const r of P.rooms) if (!r.taken) words(r.done, `rooms.${r.id}.done`);
+  if (P.rating.length !== 5) err('[portal] rating: one line for each of the five stars');
+  for (const p of P.people) if (p.call?.length !== 2) err(`[portal] people.${p.id}: needs two lines for the telephone`);
+  uniqueBy(P.people, p => p.id, '[portal/people]', 'id');
+  uniqueBy(P.surveys, q => q.id, '[portal/surveys]', 'id');
+  uniqueBy(P.search, e => e.id, '[portal/search]', 'id');
+  uniqueBy(P.search.flatMap(e => e.words.map(w => w.trim().toLowerCase())), w => w, '[portal/search]', 'word');
+  for (const face of [...Object.values(P.voices), ...P.people].map(x => x.face))
+    if (!PEOPLE.includes(face) && !['mueller', 'halgerd'].includes(face) && !PAGE_PICS.includes(face)) err(`[portal] face "${face}" is on no list of pictures (PAGE_PICS in engine/portal.js)`);
+  // {holes} are filled by intranet_pages.js, and only on the frame's own lines
+  const holes = { today: 'time', earlier: 'day,time', yesterday: 'time', likes: 'n', surveyShare: 'n', nomineeDone: 'name', roomDone: 'time', signedIn: 'day,time' };
+  const nested = { 'comments.many': 'n', 'found.one': 'word', 'found.many': 'n,word' };
+  const walk = (node, path) => {
+    if (typeof node !== 'string') { for (const [k, v] of Object.entries(node ?? {})) walk(v, path ? `${path}.${k}` : k); return; }
+    const has = [...node.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(), key = path.startsWith('page.') ? path.slice(5) : null;
+    const want = (key && (holes[key] ?? nested[key])) || '';
+    if (has !== want) err(`[portal] ${path}: ${want ? `needs {${want}}` : `placeholder {${has}} is replaced by nobody`}`);
+  };
+  walk(P, '');
+  info(`portal: ${Object.keys(NEWS).length} articles, ${told} remarks on a single answer, ${DB.intranet.feed.length} posts, ${P.search.length} words of the search`);
+}
+
+/* ---------- 12j. What hangs on the noticeboard (8.5) ---------- */
+// The rules know the notes by id and by the place of an answer (engine/board.js).
+// A note on none of its lists never hangs, and one hung on the wrong answer
+// tells what nobody did - both at 0 errors.
+{
+  const notes = new Map((DB.board ?? []).map(n => [n.id, n])), scenes = new Map(), text = (v) => typeof v === 'string' && !!v.trim();
+  for (const pool of POOLS) for (const ev of DB[pool] ?? []) scenes.set(ev.id, ev);
+  const { HUNG, OWN, OWN_GIVES, LISTS, LIST_GIVES, SLIPS, SAGAS: QUARRELS, GENERAL } = BOARD;
+  const own = Object.values(OWN).flat(), roles = { HUNG: Object.keys(HUNG), OWN: own, LISTS, SAGAS: QUARRELS, GENERAL };
+  for (const [list, ids] of Object.entries({ ...roles, SLIPS })) for (const id of ids) if (!notes.has(id)) err(`[board] ${list} in engine/board.js names "${id}", and nobody has written it`);
+  // a prefix says what a note is, so one that is on no list is noticed
+  for (const [prefix, list] of [['own_', 'OWN'], ['list_', 'LISTS'], ['saga_', 'SAGAS']])
+    for (const id of notes.keys()) if (id.startsWith(prefix) !== roles[list].includes(id)) err(`[board/${id}] is ${id.startsWith(prefix) ? 'not ' : ''}in ${list} (engine/board.js), and its name says otherwise`);
+  for (const [id, from] of Object.entries(HUNG)) for (const s of from) {
+    const [ev, key] = s.split('/'), scene = scenes.get(ev);
+    if (!scene) { err(`[board/${id}] hangs on "${ev}", and there is no such scene`); continue; }
+    if (key != null && !scene.opts?.[key] && !scene.results?.[key]) err(`[board/${id}]: "${ev}" has no answer "${key}"`);
+    if (Object.values(NEWS).some(([, ...told]) => told.some(t => t === s || t === ev || (key == null && t.startsWith(`${ev}/`))))) warn(`[board/${id}]: the portal writes about "${s}" already - it would be told twice`);
+  }
+  const kinds = new Set(['note', 'quote', 'official', 'tearoff', 'press', 'alert', 'list', 'own']);
+  for (const [id, n] of notes) {
+    const ctx = `[board/${id}]`, on = Object.keys(roles).filter(list => roles[list].includes(id));
+    if (on.length !== 1) err(`${ctx}: is on ${on.length ? on.join(' and ') : 'none of the lists'} of engine/board.js, and has to be on one of them`);
+    if (n.kind && !kinds.has(n.kind)) err(`${ctx}: kind "${n.kind}" has no layout in components/board/Paper.svelte`);
+    if (!text(n.title)) err(`${ctx}: has no title`);
+    if (n.pic && !existsSync(new URL(`../public/assets/img/motifs/${n.pic}.svg`, import.meta.url))) err(`${ctx}: there is no picture "${n.pic}"`);
+    if (n.reqStory) err(`${ctx}: what a note answers stands in HUNG (engine/board.js), not in reqStory`);
+    for (const [i, r] of (n.replies ?? []).entries()) if (!Array.isArray(r) || r.length !== 2 || !text(r[0])) err(`${ctx} replies[${i}]: is [text, signature]`);
+    if (!!n.tabs !== SLIPS.includes(id)) err(`${ctx}: ${n.tabs ? 'has slips and is not in SLIPS' : 'is in SLIPS and has no slips'}`);
+    if (n.tabs && (n.tabs.length !== 5 || !text(n.torn) || n.replies?.length !== 1)) err(`${ctx}: needs five slips, what he reads on tearing one (torn) and one reply`);
+    if (own.includes(id) && (!text(n.t) || n.replies?.length !== 2 || n.kind !== 'own')) err(`${ctx}: a note of his own needs kind "own", a name for the choice (t) and two replies`);
+    if (QUARRELS.includes(id) && n.replies?.length !== 4) err(`${ctx}: a quarrel needs four replies, one for each day after Monday`);
+    if (LISTS.includes(id) && (n.kind !== 'list' || !n.names?.length || n.opts?.length !== LIST_GIVES.length || n.opts.some(o => !text(o.t) || !text(o.line) || o.after?.length !== 2))) err(`${ctx}: a list needs names and ${LIST_GIVES.length} entries of { t, line, after: [text, signature] }`);
+  }
+  for (const kind of Object.keys(OWN)) if (!OWN_GIVES[kind]) err(`[board] OWN.${kind} has no effect in OWN_GIVES`);
+  info(`noticeboard: ${notes.size} notes, ${Object.keys(HUNG).length} of them on ${new Set(Object.values(HUNG).flat()).size} answers`);
+}
+
+/* ---------- 12k) Scenes that are a quiz (8.5) ---------- */
+// One answer open to everybody that is no worse than every other one on all
+// four bars, and better on at least one against each: whoever has met such a
+// scene once never thinks about it again. 94 scenes of the stock were like
+// that until 8.5, and nothing but playing them twice showed it. An answer that
+// asks for an item is left out on both sides, because it is not everybody's.
+// A find or standing with a colleague does not count as a way out: a scene
+// needs a price on its bars. Mails, emergencies and the gala keep other rules
+// (a mail has its clock, an emergency its solution) and are not looked at.
+{
+  // 'pool id' of a scene read by hand whose text allows no other numbers
+  const READ = new Set([]);
+  let looked = 0;
+  for (const pool of ['coffee', 'server', 'calls', 'sidequests', 'lunch', 'reputation']) for (const ev of DB[pool] ?? []) {
+    const open = (ev.opts ? ev.opts.map((o, i) => [`opts[${i}]`, o]) : Object.entries(ev.results ?? {})).filter(([, o]) => !o.req && !o.rem);
+    if (open.length < 2) continue;
+    looked++;
+    const bars = o => [o.m ?? 0, o.l ?? 0, o.a ?? 0, o.b ?? 0];
+    const best = open.find(([name, o]) => open.every(([other, p]) => other === name
+      || (bars(o).every((v, i) => v <= bars(p)[i]) && bars(o).some((v, i) => v < bars(p)[i]))));
+    if (best && !READ.has(ev.id)) err(`[${pool}/${ev.id}] ${best[0]}: best of all answers on every bar (m ${bars(best[1])[0]}, l ${bars(best[1])[1]}, a ${bars(best[1])[2]}, b ${bars(best[1])[3]}) - give it a price the text shows, or another answer something it is better at`);
+    if (!best && READ.has(ev.id)) err(`[${pool}/${ev.id}]: stands in READ (12k) and has no best answer any more - take it off the list`);
+  }
+  info(`scenes weighed for an answer that is best on every bar: ${looked}, ${READ.size} read and left`);
+}
+
+/* ---------- 12l) What a chat is made of (8.5) ---------- */
+// The phone shows a chat message by message (engine/chat.js). It takes what it
+// is given: a message of no kind is an empty bubble, one with two kinds shows
+// the first, a photo without its drawing is a grey box, and "Markus: 'Hallo'"
+// written out as it was up to 8.1 puts the name and the quotes into the bubble.
+{
+  const ALLOWED = [...LINE_KINDS, 'who', 're', 'bars'];
+  const drawn = pic => existsSync(new URL(`../public/assets/img/${pic[0] === '@' ? `chars/${pic.slice(1)}.webp` : `motifs/${pic}.svg`}`, import.meta.url));
+  let lines = 0;
+  for (const ev of DB.sidequests) if (ev.kind === 'phone') for (const [nid, node] of [...Object.entries(ev.nodes ?? {}), ...Object.entries(ev.results ?? {}).filter(([, r]) => r.msgs)]) {
+    const ctx = `[sidequests/${ev.id}]#${nid}`;
+    if (node.txt && /^\[|^[^\s:]{2,20}: '/.test(node.txt)) err(`${ctx}: "${node.txt.slice(0, 40)}" - the last messages of a chat go into the result's \`msgs\``);
+    if (!Array.isArray(node.msgs) || !node.msgs.length) { err(`${ctx}: a chat without messages (msgs: [...])`); continue; }
+    node.msgs.forEach((l, i) => {
+      lines++;
+      const at = `${ctx} msgs[${i}]`, kind = kindOf(l);
+      checkKeys(l, ALLOWED, at, 'on the message');
+      if (!kind || !lineWords(l).trim()) { err(`${at}: a message that says nothing - one of ${LINE_KINDS.join(', ')}`); return; }
+      if (LINE_KINDS.filter(k => l[k] !== undefined && !(kind === 'pic' && k === 'text')).length > 1) err(`${at}: two kinds of message in one (${LINE_KINDS.filter(k => l[k] !== undefined).join(', ')}) - only the first is shown`);
+      if ((l.who || l.re) && !isTheirs(l)) err(`${at}: ${l.who ? 'who' : 're'} on something nobody else has sent`);
+      if (kind === 'pic' && !drawn(l.pic)) err(`${at}: there is no drawing "${l.pic}"`);
+      if ((kind === 'poll') !== !!l.bars || (l.bars && !(l.bars.length > 1 && l.bars.every(b => b?.length === 2 && typeof b[0] === 'string' && b[0].trim() && Number.isInteger(b[1]) && b[1] >= 0))))
+        err(`${at}: a vote is \`poll\` (the question) with \`bars\` ([[choice, votes], ...], two at least)`);
+      if (kind === 'voice' && !/^\d+:\d\d$/.test(l.voice)) err(`${at}: a voice message is given by its length ('0:47')`);
+      if (isTheirs(l) && /^\s*\[|^[^\s:]{2,20}: ['"]|^'.*'$/.test(lineWords(l))) err(`${at}: "${lineWords(l).slice(0, 40)}" - the name goes into \`who\`, what the app says into \`sys\`, and a bubble has no quotes`);
+      if (/\n/.test(lineWords(l))) err(`${at}: a line break - two messages are two bubbles`);
+    });
+    for (const o of node.opts ?? []) if (/^'.*'$/.test(sentForm(o.t).text) || !(sentForm(o.t).text || sentForm(o.t).deed)) err(`${ctx}: "${o.t}" - what he writes stands without quotes, what he does in [brackets]`);
+  }
+  if (lines < 200) err(`only ${lines} chat messages read - this check no longer looks at anything`);
+}
+
 /* ---------- 12g) Stories without a best answer (8.2) ---------- */
-// The stock has 247 openings with a follow-up, and in 203 of its scenes one
-// answer is the best on every bar and no slower than the others: read twice,
-// such a scene is a quiz with the solution known. A story named here is built
-// the other way round. Every answer of its opening is told on in a scene of
+// A scene with one answer that is best on every bar is a quiz with the
+// solution known (12k keeps the stock free of them). A story named here goes
+// further than that. Every answer of its opening is told on in a scene of
 // its own, that scene is owed to the player (`due`, engine_events.dueFollowUp)
 // and has three answers, and nowhere is one answer simply better than another:
 // each pays on one axis and costs on another, so which is right depends on
@@ -1949,7 +2155,9 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
 // a follow-up, or gains an answer nobody would not take, plays without a word.
 {
   // the openings; their follow-ups are found by the flags the answers set
-  const STORIES = ['cof_satz_1', 'cof_schatten_1', 'srv_kapsel_1', 'srv_chor_1', 'sq_ideen_1', 'sq_gruppe_1', 'call_mutter_1', 'call_fehler_1', 'lunch_tipp_1', 'lunch_angebot_1'];
+  const STORIES = ['cof_satz_1', 'cof_schatten_1', 'srv_kapsel_1', 'srv_chor_1', 'sq_ideen_1', 'sq_gruppe_1', 'call_mutter_1', 'call_fehler_1', 'lunch_tipp_1', 'lunch_angebot_1',
+    // on the phone from the first message to the last (8.5)
+    'sq_adria_1', 'sq_vertretung_1', 'sq_jubel_1', 'sq_egal_1', 'sq_fotos_1'];
   // a follow-up with two answers, because its question has two sides
   const TWO_SIDED = new Set([]);
   const POOLS = ['coffee', 'server', 'calls', 'sidequests', 'lunch'];

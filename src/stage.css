@@ -252,6 +252,7 @@ body.stage-live:has(#stats-header .px-hang) #terminal-header-right { top: calc(v
 .px-option-item img { width: 100%; height: 100%; object-fit: contain; }
 .px-cause { margin-top: 0.75rem; padding: 0.5rem 0.75rem; background: var(--px-ink); color: var(--px-mute); font-size: 0.9375rem; }
 .px-text-more { margin-top: 0.625rem; color: #ffcf9a; }
+.px-text-after { margin-top: 0.625rem; color: #d6ecef; }
 /* at a result: whom it moved, and Frau Elster with the stamp */
 .px-pills { align-items: center; }
 .px-pills > .move-pill { padding: 0.25rem 0.75rem 0.25rem 0.25rem; box-shadow: 0 0 0 3px var(--px-lo); }
@@ -372,14 +373,16 @@ body.stage-live #action-bar { position: fixed; inset: 0; z-index: 12; display: b
 .px-folded .px-arrow { display: block; }
 .px-thing:hover .px-arrow, .px-thing:focus-visible .px-arrow { display: none; }
 /* The two doors keep their names to themselves until somebody is there; a
-   small light on the thing says that there is something. */
+   small light on the thing says that there is something, a yellow one that
+   it is new. */
 .px-thing-quiet { z-index: 2; }
 .px-thing-quiet .px-thing-sign { opacity: 0; pointer-events: none; }
 .px-thing-quiet:hover .px-thing-sign, .px-thing-quiet:focus-visible .px-thing-sign { opacity: 1; }
 .px-thing-quiet::after {
-    content: ''; position: absolute; right: -2px; top: -2px; width: 8px; height: 8px; background: var(--px-gold);
+    content: ''; position: absolute; right: -2px; top: -2px; width: 8px; height: 8px; background: #9fb3d9;
     box-shadow: 0 -2px 0 0 var(--px-ink), 0 2px 0 0 var(--px-ink), -2px 0 0 0 var(--px-ink), 2px 0 0 0 var(--px-ink);
 }
+.px-thing-news::after { background: var(--px-gold); }
 #px-radio { z-index: 2; }
 .px-thing-urgent .px-thing-sign { background: #ffd7cf; color: #8c1d14; animation: px-nudge 1s steps(2, jump-none) infinite; }
 @keyframes px-nudge { 0% { margin-bottom: 0; } 100% { margin-bottom: 4px; } }
@@ -465,17 +468,26 @@ body.stage-live #smartphone:not(:has(#app-actions)):has(#phone-notification) { h
 /* and what stands on it: its own colours, our letters and edges */
 body.stage-live #smartphone * { border-radius: 0; }
 body.stage-live #smartphone :is(.bg-slate-800, .bg-slate-900) { background-color: var(--px-lo); }
-body.stage-live #smartphone .bg-indigo-600 { padding: 0.625rem 0.75rem; font: 700 1rem/1 var(--px-font); box-shadow: 0 4px 0 0 var(--px-ink); }
-body.stage-live #smartphone :is(.bg-slate-700, .bg-blue-600) { box-shadow: 0 -3px 0 0 var(--px-ink), 0 3px 0 0 var(--px-ink), -3px 0 0 0 var(--px-ink), 3px 0 0 0 var(--px-ink); }
-body.stage-live #smartphone .bg-slate-700 { background-color: var(--px-slot); }
-body.stage-live #smartphone .text-\[0\.625rem\] { font-size: 0.75rem; }
-body.stage-live #smartphone .rounded-full.overflow-hidden { width: 2.5rem; height: 2.5rem; box-shadow: 0 0 0 3px var(--px-ink); }
+body.stage-live #smartphone .phone-head { padding: 0.625rem 0.75rem; font-family: var(--px-font); box-shadow: 0 4px 0 0 var(--px-ink); z-index: 1; }
+body.stage-live #smartphone .phone-title { font-size: 1.0625rem; }
+body.stage-live #smartphone .phone-face { border: 0; box-shadow: 0 0 0 3px var(--px-ink); font-family: var(--px-font); }
+body.stage-live #smartphone .phone-head .phone-face { width: 2.25rem; height: 2.25rem; }
+body.stage-live #smartphone .phone-chat { padding: 0.75rem 0.75rem 1rem; }
+body.stage-live #smartphone :is(.phone-in, .phone-out, .phone-end) { box-shadow: 0 -3px 0 0 var(--px-ink), 0 3px 0 0 var(--px-ink), -3px 0 0 0 var(--px-ink), 3px 0 0 0 var(--px-ink); }
+body.stage-live #smartphone .phone-in { margin: 3px; background-color: var(--px-slot); }
+body.stage-live #smartphone .phone-out { margin: 3px; }
+body.stage-live #smartphone .phone-photo { background-color: #6b7690; box-shadow: 0 0 0 3px var(--px-ink); }
+body.stage-live #smartphone .phone-poll { height: 0.625rem; margin: 0.25rem 3px 0.625rem; background-color: var(--px-lo); box-shadow: 0 0 0 2px var(--px-ink); }
+body.stage-live #smartphone .phone-re { border: 0; background-color: var(--px-lo); box-shadow: 0 0 0 2px var(--px-ink); }
+body.stage-live #smartphone .phone-sys { background-color: rgb(12 16 24 / 0.6); font-family: var(--px-font); }
+body.stage-live #smartphone .phone-end { margin: 1.25rem 3px 3px; border: 0; background-color: var(--px-box); }
 body.stage-live #smartphone #app-actions { gap: 0.75rem; padding: 0.875rem 0.75rem 1rem; border-top: 4px solid var(--px-ink); }
-body.stage-live #smartphone #app-actions button {
+body.stage-live #smartphone #app-actions button:not(.phone-hurry) {
     border: 0; padding: 0.5rem 0.625rem; background: #2a3150; color: var(--px-cream); font-size: 0.875rem; font-weight: 700;
     box-shadow: 0 -3px 0 0 var(--px-ink), 0 3px 0 0 var(--px-ink), -3px 0 0 0 var(--px-ink), 3px 0 0 0 var(--px-ink), inset 0 3px 0 0 var(--px-hi);
 }
-body.stage-live #smartphone #app-actions button:is(:hover, :focus-visible):not(:disabled) { background: #4a3a22; box-shadow: 0 0 0 3px var(--px-gold); }
+body.stage-live #smartphone #app-actions button:not(.phone-hurry):is(:hover, :focus-visible):not(:disabled) { background: #4a3a22; box-shadow: 0 0 0 3px var(--px-gold); }
+body.stage-live #smartphone .phone-hurry { font: 700 0.8125rem/1 var(--px-font); }
 body.stage-live #smartphone .text-5xl { font: 700 3rem/1 var(--px-font); color: var(--px-led); }
 body.stage-live #smartphone #phone-notification { border: 0; background: var(--px-box); font-family: var(--px-font); box-shadow: 0 0 0 3px var(--px-ink), 0 0 0 6px #d94141; }
 @keyframes px-phone { 0% { transform: translateX(26rem); } 100% { transform: none; } }

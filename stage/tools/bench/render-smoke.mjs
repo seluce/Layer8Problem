@@ -249,7 +249,7 @@ must(CALLS.length === 186, `${CALLS.length} call scenes`);
 // and after them every scene of the other pools that has Müller hold or read
 // something, or shows somebody away from him
 const HELD = Object.entries(STAGING).filter(([pool]) => pool !== 'calls').flatMap(([pool, t]) => Object.entries(t).filter(([, l]) => l.medium || l.caller || l.far || l.inset).map(([id, l]) => [pool, id, l]));
-must(HELD.length === 141, `${HELD.length} scenes of the other pools with something in his hand or on his screen`);
+must(HELD.length === 161, `${HELD.length} scenes of the other pools with something in his hand or on his screen`);
 let callFrames = 0, insets = 0, twoShots = 0, clockT = 5000;
 {
   const { DESKS } = await import('../../src/sim/state.js');

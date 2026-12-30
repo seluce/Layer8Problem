@@ -1,15 +1,20 @@
-import { tree } from '../i18n/i18n.svelte.js';
-import { state } from './engine_state.svelte.js';
+import { t, tree } from '../i18n/i18n.svelte.js';
+import { formatClock, state } from './engine_state.svelte.js';
+import { PEOPLE } from './favours.js';
+import { lexiconWord } from './engine_portal.js';
+import { radioDayKey } from './engine_radio.js';
+import { WEEK_DAY_KEYS } from './engine_week.js';
+import { NEWS, VOTE_GIVES, breakingOf, commentsBy, feedOf, newsOf, nowOf, pickOf, portalFace, portalPicture, surveyOf } from './portal.js';
 
 /**
  * The company pages, composed WHILE THEY ARE DRAWN.
  *
- * The split this file exists for: engine_ui.buildIntranet() decides what the
- * pages are about - which colleague won, which four posts are in the feed,
- * which threshold row the loyalty line falls into - and writes that down as
- * indices and keys. Not one sentence of it travels. This function turns those
- * identities into rows, out of the tree that is loaded at the moment of the
- * call.
+ * The split this file exists for: engine_portal.buildIntranet() decides what
+ * the pages are about - which colleague won, which threshold row the loyalty
+ * line falls into - and writes that down as indices and keys; what the house
+ * has written about the day follows from the answers (engine/portal.js). Not
+ * one sentence of it travels. This function turns those identities into rows,
+ * out of the tree that is loaded at the moment of the call.
  *
  * Up to 6.1.1 the deciding step also did the composing, and it ran only when
  * the window opened: a language switch changed the browser frame around the
@@ -22,13 +27,13 @@ import { state } from './engine_state.svelte.js';
  * the language and redraws by itself. The same reason components never
  * import DB - see CLAUDE.md.
  *
- * Returns null while the pool is still loading; every component already
+ * Returns null while a pool is still loading; every component already
  * guards for that.
  */
 export function intranetPages() {
-    const src = tree()?.intranet;
+    const src = tree()?.intranet, words = tree()?.portal;
     const data = state.intranetData;
-    if (!src || !data) return null;
+    if (!src || !words || !data) return null;
 
     const row = (list, i) => (Array.isArray(list) && i != null ? list[i] ?? null : null);
 
@@ -50,16 +55,14 @@ export function intranetPages() {
         .filter(Boolean);
     const notes = careerNotes.length ? careerNotes
         : [{ tone: src.hr.traitsNone.tone, title: src.hr.traitsNone.title, text: src.hr.traitsNone.text }];
+    const today = radioDayKey(state);
 
     return {
         employee,
-        feed: (data.feed ?? []).map(i => row(src.feed, i)).filter(Boolean),
+        ...portalPages(words, src, data),
         incident: { days: data.incident?.days ?? 0, note: row(src.incident, data.incident?.idx)?.note ?? null },
 
-        // The fixed frame of each page. It never depended on anything and used
-        // to be copied through the state all the same, "so the component reads
-        // one object rather than two sources" - which is precisely how it came
-        // to be a snapshot.
+        // The fixed frame of each page.
         dashboard: { page: src.dashboard.page },
 
         vision_quote: row(src.visions, data.visionQuote),
@@ -72,7 +75,7 @@ export function intranetPages() {
 
         chantal: {
             top: data.chantal?.top ? src.chantal[data.chantal.top] : null,
-            older: row(src.chantal.older, data.chantal?.olderIdx),
+            older: (data.chantal?.olderIdx ?? []).map(i => row(src.chantal.older, i)).filter(Boolean),
             page: src.chantal.page,
         },
 
@@ -90,7 +93,8 @@ export function intranetPages() {
 
         canteen: {
             page: src.canteen.page,
-            today: data.canteen?.today,
+            today,
+            dish: src.canteen.page.menu.find(r => r.id === today) ?? null,
             service: { ...(src.service[data.canteen?.service] ?? src.service.before) },
             hygiene: row(src.hygiene, data.canteen?.hygieneIdx),
             done: data.canteen?.done ? src.service.done : null,
@@ -115,4 +119,90 @@ export function intranetPages() {
             documents: src.hr.documents,
         },
     };
+}
+
+/* ---------- the portal's own pages (8.5) ---------- */
+
+const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.replace(`{${k}}`, v), String(text ?? ''));
+
+/** What the portal has written today, what can be done on it, and what he has done. */
+function portalPages(words, src, data) {
+    const { page } = words, now = nowOf(state), run = state.runId, mine = state.portal;
+
+    // A colleague under the name the interface gives them, a department under
+    // its own, everybody else as the directory has them.
+    // i18n-uses: favour.name.kevin, favour.name.chantal, favour.name.egon, favour.name.wichtig
+    // i18n-uses: favour.name.elster, favour.name.markus, favour.name.gabi
+    const voice = (id) => {
+        if (PEOPLE.includes(id)) return { name: t(`favour.name.${id}`), face: portalFace(id) };
+        const v = words.voices[id] ?? words.people.find(p => p.id === id);
+        return { name: v?.name ?? id, face: portalFace(v?.face ?? 'question') };
+    };
+    const comments = (list, entry) => list.slice(0, commentsBy(entry, list.length, now)).map(([who, text]) => ({ ...voice(who), who, text }));
+    const counted = (n) => (n === 0 ? page.comments.none : n === 1 ? page.comments.one : fill(page.comments.many, { n }));
+    // i18n-uses: week.day.mon, week.day.tue, week.day.wed, week.day.thu, week.day.fri
+    const when = ({ day, at }) => fill(day === now.day ? page.today : day === now.day - 1 ? page.yesterday : page.earlier,
+        { time: formatClock(at), day: t(`week.day.${WEEK_DAY_KEYS[day - 1] ?? 'mon'}`) });
+
+    const news = newsOf(state.answers, now).map(n => {
+        const a = words.news[n.id], told = a?.told?.[`${n.ev}/${n.key}`];
+        if (!a) return null;
+        const said = comments([...(a.say ?? []), ...(told ? [told] : [])], n);
+        return { id: n.id, key: `news/${n.id}`, pic: portalPicture(NEWS[n.id][0]), from: a.from, head: a.head, text: a.text, when: when(n), at: n,
+                 fresh: data.fresh.includes(n.id), comments: said, counted: counted(said.length) };
+    }).filter(Boolean);
+
+    const today = radioDayKey(state);
+    const feed = feedOf(src.feed, { run, now, dayKey: today, flagAt: state.flagAt }).map(p => {
+        const post = p.saga ? words.saga[p.saga][today] : src.feed[p.i], key = p.saga ? `${p.saga}/${today}` : post.id;
+        const liked = mine.likes.includes(key), n = 1 + pickOf(23, `${run}/${key}`) + (liked ? 1 : 0);
+        return { key, ...voice(post.who), who: post.who, text: post.text, time: formatClock(p.at), liked,
+                 likes: post.who === 'wichtig' ? page.likesAll : fill(page.likes, { n }), comments: comments(post.say ?? [], { day: now.day, at: p.at }) };
+    });
+
+    const voted = mine.votes[now.day], survey = words.surveys[voted ? voted[0] : surveyOf(words.surveys.length, run, now.day)];
+    // What the house shows as the result never had anything to do with the
+    // votes: the answer it wants leads, whatever was asked.
+    const shares = [6 + pickOf(8, `${run}/a`), 0, 1 + pickOf(4, `${run}/c`)];
+    shares[1] = 100 - shares[0] - shares[2];
+
+    return {
+        words, news, feed,
+        header: fill(page.signedIn, { day: t(`week.day.${today}`), time: formatClock(now.time) }),
+        breaking: words.breaking[breakingOf(words.breaking.length, run, now)],
+        survey: { q: survey.q, opts: survey.opts.map(([text], i) => ({ text, share: shares[i], shown: fill(page.surveyShare, { n: shares[i] }) })), voted: voted ? voted[1] : null,
+                  reply: voted ? survey.opts[voted[1]][1] : null, gives: voted ? VOTE_GIVES[voted[1]] : null },
+        people: words.people.map(p => ({ ...p, img: portalFace(p.face) })),
+        nominees: PEOPLE.map(id => ({ id, ...voice(id) })),
+        nominee: mine.nominee ? voice(mine.nominee).name : null,
+        rooms: words.rooms,
+        room: mine.room ? { ...words.rooms.find(r => r.id === mine.room.id), until: formatClock(mine.room.until), over: now.time >= mine.room.until } : null,
+        tickets: words.ticket,
+        ticket: mine.ticket ? words.ticket.find(x => x.id === mine.ticket) : null,
+        rating: mine.rated ? { stars: mine.rated, text: words.rating[mine.rated - 1] } : null,
+        // What the personnel file knows of his visits.
+        traces: {
+            asked: mine.asked.map(id => words.search.find(e => e.id === id)?.words[0]).filter(Boolean),
+            votes: Object.values(mine.votes).map(([s, o]) => ({ q: words.surveys[s]?.q, a: words.surveys[s]?.opts[o]?.[0] })).filter(v => v.q),
+            pinned: Object.values(state.board.own).map(([id]) => tree().board?.find(n => n.id === id)?.title).filter(Boolean)
+        }
+    };
+}
+
+/**
+ * What a search finds: [{ kind, id, title, text, to }], `to` the page it leads
+ * to. The lexicon's own entry first; then whatever carries the word in a name
+ * or a headline, at least three letters of it.
+ */
+export function findIn(pages, text, tabs) {
+    const typed = String(text ?? '').trim().toLowerCase();
+    if (!pages || !typed) return [];
+    const word = lexiconWord(text), out = word ? [{ kind: 'word', id: word.id, title: word.title, text: word.text }] : [];
+    if (typed.length < 3) return out;
+    const has = (...parts) => parts.some(x => String(x ?? '').toLowerCase().includes(typed));
+    for (const p of tabs) if (has(p.label)) out.push({ kind: 'page', id: p.id, title: p.label, text: p.url, to: p.id });
+    for (const p of pages.people) if (has(p.name, p.role)) out.push({ kind: 'people', id: p.id, title: p.name, text: `${p.role} · ${p.where}`, to: 'people' });
+    for (const r of pages.rooms) if (has(r.name)) out.push({ kind: 'room', id: r.id, title: r.name, text: r.note, to: 'desk' });
+    for (const n of pages.news) if (has(n.head, n.from)) out.push({ kind: 'news', id: n.id, title: n.head, text: `${n.from}, ${n.when}`, to: 'news' });
+    return out;
 }

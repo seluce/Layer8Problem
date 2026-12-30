@@ -27,6 +27,7 @@
  */
 
 import { DB, ensure, loadCore, currentLanguage } from '../src/data.js';
+import { lineWords } from '../src/engine/chat.js';
 
 /* ---------- configuration ---------- */
 
@@ -40,18 +41,19 @@ import { DB, ensure, loadCore, currentLanguage } from '../src/data.js';
 const ALL_POOLS = ['server', 'coffee', 'calls', 'sidequests', 'emails', 'meetings',
                    'lunch', 'party', 'reputation', 'bossfights', 'special', 'board',
                    'diary', 'moods', 'achievements', 'excuses', 'newsTicker',
-                   'tutorial', 'chars', 'vending', 'favours'];
+                   'tutorial', 'chars', 'vending', 'favours', 'alibis', 'portal'];
 
 // Pools that are not arrays of events but trees of text: a plain list of
 // strings (excuses, newsTicker) or sections holding line lists (diary). They
 // are walked leaf by leaf, the way `special` always has been.
-const TREE_POOLS = new Set(['special', 'diary', 'excuses', 'newsTicker', 'vending', 'favours']);
+const TREE_POOLS = new Set(['special', 'diary', 'excuses', 'newsTicker', 'vending', 'favours', 'alibis', 'portal']);
 
 // Keys in a tree pool that hold no prose. The vending machine (6.3) is the
 // first tree with ids, picture paths and emoji between its sentences - walked
 // blind, the picture path that three compartments share would come out as a
 // repeated sentence. The type plate is the machine talking, not prose.
-const TREE_SKIP = { vending: new Set(['id', 'take', 'img', 'emoji', 'signoffEmoji', 'ms', 'lands', 'sound', 'plate']) };
+const TREE_SKIP = { vending: new Set(['id', 'take', 'img', 'emoji', 'signoffEmoji', 'ms', 'lands', 'sound', 'plate']),
+                    portal: new Set(['id', 'who', 'face', 'ext', 'role', 'name', 'words', 'from']) };
 
 // Sentences that repeat by design. Exact match after normalisation.
 //
@@ -212,7 +214,7 @@ await loadCore(lang);
 await ensure('board', 'bossfights', 'calls', 'coffee', 'emails', 'intranet',
              'lunch', 'meetings', 'party', 'reputation', 'server', 'sidequests',
              'diary', 'moods', 'achievements', 'excuses', 'newsTicker',
-             'tutorial', 'chars', 'vending');
+             'tutorial', 'chars', 'vending', 'favours', 'alibis', 'portal');
 
 // loadCore falls back to German when a tree cannot be read. Reporting the
 // language that actually loaded keeps a fallback from passing as an English run.
@@ -301,6 +303,13 @@ for (const pool of pools) {
     push(pool, id, 'foot',  'prose', ev.foot);
     push(pool, id, 'note',  'prose', ev.note);
     push(pool, id, 'stamp', 'prose', ev.stamp);
+    push(pool, id, 'scrawl', 'prose', ev.scrawl);
+    push(pool, id, 'torn',  'prose', ev.torn);
+    (ev.names ?? []).forEach((s, i) => push(pool, id, `names[${i}]`, 'prose', s));
+    if (pool === 'board') {
+      (ev.replies ?? []).forEach(([s, who], i) => { push(pool, id, `replies[${i}]`, 'prose', s); push(pool, id, `replies[${i}].sign`, 'label', who); });
+      (ev.opts ?? []).forEach((o, i) => { push(pool, id, `opts[${i}].line`, 'prose', o.line); push(pool, id, `opts[${i}].after`, 'prose', o.after?.[0]); });
+    }
     (ev.items ?? []).forEach((s, i) => push(pool, id, `items[${i}]`, 'prose', s));
     (ev.tabs  ?? []).forEach((s, i) => push(pool, id, `tabs[${i}]`,  'label', s));
     (ev.textByProgress ?? []).forEach((s, i) => push(pool, id, `textByProgress[${i}]`, 'prose', s));
@@ -310,6 +319,7 @@ for (const pool of pools) {
     });
     for (const [nid, node] of Object.entries(ev.nodes ?? {})) {
       push(pool, id, `#${nid}.text`, 'prose', node.text);
+      (node.msgs ?? []).forEach((l, i) => push(pool, id, `#${nid}.msgs[${i}]`, 'prose', lineWords(l)));
       (node.opts ?? []).forEach((o, i) => push(pool, id, `#${nid}[${i}].t`, 'label', o.t));
     }
     for (const [rid, res] of Object.entries(ev.results ?? {})) {

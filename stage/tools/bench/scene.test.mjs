@@ -103,8 +103,13 @@ check('a line\'s own face for the chosen option is put on', () => {
   const k = HOUSE.kevin.visible ? HOUSE.kevin : kevin;
   assert.equal(k.emote, 'money');
 });
-check('Müller reacts in a scene on another floor too', () => assert.equal(HOUSE.mueller.emote, 'anger'));
+check('and Müller\'s out of the table, whatever the numbers say (staging/faces.js)', () => assert.equal(HOUSE.mueller.emote, 'note'));
 stage.event('close', 'lunch_no_money');
+stage.event('open', 'lunch_canteen', { pool: 'lunch' });
+stage.event('answer', 'lunch_canteen', { pool: 'lunch', index: 1, a: 18 });
+run(1);
+check('Müller reacts in a scene on another floor too', () => assert.equal(HOUSE.mueller.emote, 'anger'));
+stage.event('close', 'lunch_canteen');
 stage.event('open', 'meet_audit_1', { pool: 'meetings' });
 stage.event('answer', 'meet_audit_1', { pool: 'meetings', result: 'res_fragezeichen', m: 45, a: 10 });
 run(1);

@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { fakeContext } from './canvas.mjs';
+import { excuseEvents } from './excuses.mjs';
 import { favourEvents } from './favours.mjs';
 
 const SHARE = process.argv.find(x => x.startsWith('--share='))?.slice(8).split('/').map(Number);
@@ -53,7 +54,7 @@ const GAME = new URL('../../../src/', import.meta.url);
 const { POOL_NAMES } = await import(new URL('data.js', GAME));
 const events = new Map();
 for (const pool of POOL_NAMES) for (const e of [(await import(new URL(`data/de/data_${pool}.js`, GAME)))[pool]].flat()) if (e?.id) events.set(e.id, { pool, e });
-for (const [id, row] of await favourEvents('de')) events.set(id, row);
+for (const [id, row] of [...await favourEvents('de'), ...await excuseEvents('de')]) events.set(id, row);
 
 // ---------- what carries a person ----------
 // A chair is drawn at its x with the seat from 7 before it to 4 after (mirrored

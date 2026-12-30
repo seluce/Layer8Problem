@@ -55,6 +55,7 @@ const { week } = await import('../src/engine/engine_week.js');
 const { scores } = await import('../src/engine/engine_scores.js');
 const { stage, stageRun, STAGE_FLOORS } = await import('../src/engine/engine_stage.js');
 const { book } = await import('../src/engine/engine_book.js');
+const { excuses } = await import('../src/engine/engine_excuses.js');
 const { unfold } = await import('../src/engine/diary_page.js');
 const { film, filmCredits, filmPicks, weekPicks, FILM_MUSIC, FILM_AWAY_MS } = await import('../src/engine/engine_film.js');
 const { MUSIC_DIR, MUSIC_FILES } = await import('../src/engine/music_files.js');
@@ -79,8 +80,12 @@ const { useLanguage, language, t, tf } = await import('../src/i18n/i18n.svelte.j
 const { dayName, dayNameValue } = await import('../src/engine/engine_week.js');
 // engine_ui is NOT spread into the harness engine (its functions need the DOM);
 // the boot lines are pure computation, so they are called on it directly.
-const { ui, DOORS } = await import('../src/engine/engine_ui.js');
-const { intranetPages } = await import('../src/engine/intranet_pages.js');
+const { ui } = await import('../src/engine/engine_ui.js');
+const { portal, lexiconWord } = await import('../src/engine/engine_portal.js');
+const portalRules = await import('../src/engine/portal.js');
+const { noticeboard } = await import('../src/engine/engine_board.js');
+const boardRules = await import('../src/engine/board.js');
+const { intranetPages, findIn } = await import('../src/engine/intranet_pages.js');
 const { state, freshDay, freshArchive, snapshotDay } = await import('../src/engine/engine_state.svelte.js');
 const { KEYS } = await import('../src/engine/keys.js');
 
@@ -103,6 +108,11 @@ const engine = {
     // The diary as a book, real: the stub below writes no page, so nothing is
     // kept but where a test writes one.
     ...book,
+    // The excuses, real: the end of the day closes their box.
+    ...excuses,
+    // The company portal and the noticeboard, real: they touch the state and
+    // the two trees.
+    ...portal, ...noticeboard,
     // The real narrator, not a stub. It builds no Audio element until it is
     // given something to say, and finishGame() calls it to stop the voice
     // reading the day's last result over the night screen - a stub there would
@@ -154,9 +164,9 @@ const engine = {
     // finishGame() closes the day's windows through engine_ui. These six touch
     // nothing but state, the stubbed overlay and the fake document, so the real
     // ones run here: a stub would make the day-end test pass whatever they do.
-    closeDayWindows: ui.closeDayWindows, closeIntranet: ui.closeIntranet,
-    closeLoreModal: ui.closeLoreModal, closeBoard: ui.closeBoard,
-    closeExcuseModal: ui.closeExcuseModal, closeTeam: ui.closeTeam,
+    closeDayWindows: ui.closeDayWindows,
+    closeLoreModal: ui.closeLoreModal,
+    closeTeam: ui.closeTeam,
     // The boss clock asks this before every tick (6.4), so the bench carries
     // the real one rather than a stub that would answer whatever suits. It
     // only answers honestly because isOverlayOpen above does.
@@ -167,12 +177,8 @@ const engine = {
     // stage is told: the real three, touching the state, the fake document
     // and the storage alone.
     drunkLevel: ui.drunkLevel, drunkBlur: ui.drunkBlur, toggleShake: ui.toggleShake,
-    // The two windows the side panel keeps once a scene has opened them
-    // (7.1). The real ones: they touch the state, the archive and the stubbed
-    // overlay. Only the intranet's page is left out - it needs the DOM - and
-    // the window flag it raises does not.
-    openFromScene: ui.openFromScene, findDoor: ui.findDoor, backfillDoors: ui.backfillDoors,
-    openBoard: ui.openBoard, openIntranet: ui.openIntranet, buildIntranet() {},
+    // The way from a scene to the noticeboard and the intranet, real as well.
+    openFromScene: ui.openFromScene,
 };
 
 const resetState = () => {
@@ -191,7 +197,6 @@ const resetState = () => {
     // Which doors a career has opened (6.5). Nothing else reads it, so
     // clearing it here cannot reach another test.
     state.archive.seenOptions = {};
-    state.archive.doors = [];
     state.achievements = [];
     state.pendingEnd = null;
     state.modal = { open: false };
@@ -819,7 +824,7 @@ await ok('Point at an hour of the day curve: the figures of that moment, and wha
     } finally { engine.log = real.log; globalThis.setTimeout = real.timeout; engine.clearDayTimers(); }
     // The chat and the favours write theirs the same way.
     const src = (file) => readFileSync(new URL(`../src/engine/${file}`, import.meta.url), 'utf-8');
-    assert.match(src('engine_events.js'), /path: \['results', nextId, 'txt'\] \} \} \} \}, '', true\);/, 'the outcome of a chat is not tied to its point');
+    assert.match(src('engine_events.js'), /path: \['results', id, 'txt'\] \} \} \} \}, '', true\);/, 'the outcome of a chat is not tied to its point');
     assert.match(src('engine_favours.js'), /this\.recordStatPoint\(\);\n\s*this\.log\(text, 'text-yellow-300', true\);/);
     assert.match(src('engine_favours.js'), /this\.recordStatPoint\(\);\n\s*said\.forEach\([^\n]*, !i\)\);/);
 
@@ -3851,9 +3856,10 @@ await ok('The intranet keeps no prose in the state', async () => {
     // that cannot follow a language switch - which is exactly how three
     // hundred lines of it came to stand still.
     resetState();
-    await ensure('intranet');
-    const pages = { ...engine, ...ui };     // engine_ui is not in the harness engine
-    pages.buildIntranet();
+    await ensure('intranet', 'portal');
+    state.time = 15 * 60;
+    state.answers = { boss_fire: [0, 1, 600], call_kevin_button_1: [0, 'res_panic', 700] };
+    engine.buildIntranet();
 
     const walk = (value, path) => {
         if (typeof value === 'string') {
@@ -3880,7 +3886,8 @@ await ok('The intranet keeps no prose in the state', async () => {
     // ...and the pages still come out whole on the other side.
     const drawn = intranetPages();
     assert.ok(drawn?.hr?.page && drawn?.dashboard?.page, 'the pages no longer compose');
-    assert.equal(drawn.feed.length, state.intranetData.feed.length, 'the feed lost rows on the way');
+    assert.equal(drawn.feed.length, 3 + 5, 'the feed has not the three stories and the five posts of the day');
+    assert.equal(drawn.news.length, 2, 'the house does not write about the two scenes played');
     assert.ok(drawn.hr.notes.length, 'the personnel file has no lines at all');
 });
 
@@ -5473,6 +5480,157 @@ await ok('An overlay is never hidden past its scroll lock', () => {
               'triggerMeeting sets its flag after the await again');
 });
 
+await ok('A chat comes in message by message, and its outcome stays until the player goes on', async () => {
+    const { kindOf, isTheirs, lineWords, nodeWords, onItsWay, sentForm } = await import('../src/engine/chat.js');
+    const { setLanguage: setTree } = await import('../src/data.js');
+    await ensure('sidequests');
+    const open = (id) => {
+        resetState();
+        state.time = 600;
+        state.activeEvent = true;
+        state.fastChat = false;
+        state.currentPhoneEvent = DB.sidequests.find(e => e.id === id);
+        engine.openPhone();
+        return state.currentPhoneEvent;
+    };
+    const said = () => state.phone.messages.filter(m => m.side !== 'typing');
+    const press = (n) => { const o = state.phone.options[n]; engine.handlePhoneChoice(o.t, o.next, o.rem, n); return o; };
+
+    // the first message is there at once, the next one is on its way
+    let ev = open('sq_phone_alpha');
+    const root = ev.nodes.root.msgs;
+    assert.ok(root.length > 2, 'the chat of the check has too few messages to show anything');
+    assert.deepEqual([said().length, state.phone.coming, state.phone.options.length], [1, true, 0]);
+    assert.equal(said()[0].side, 'sys');
+    assert.equal(state.phone.messages.at(-1).side, 'typing', 'nobody is typing although the next message is somebody else\'s');
+    engine.hurryPhone();
+    assert.deepEqual(said().map(m => renderRecipe(m.text)), root.map(lineWords));
+    assert.deepEqual([state.phone.coming, state.phone.options.length], [false, ev.nodes.root.opts.length], 'the answers do not come with the last message');
+    assert.equal(renderRecipe(said()[1].sender), 'Markus');
+    assert.ok(said()[1].img && !said()[2].img, 'the face belongs to whoever writes, not to the chat');
+
+    // what he writes himself stands on his side, whoever began the chat
+    press(1);
+    assert.equal(state.phone.options.length, 0, 'answers on the screen while a message is on its way');
+    engine.hurryPhone();
+    assert.ok(said().some(m => m.side === 'out' && m.kind === 'me'), 'his own message comes out of somebody else\'s mouth');
+
+    // the outcome is booked, stays, and costs its minutes when he goes on
+    const o = press(0), res = ev.results[o.next], before = state.time;
+    engine.hurryPhone();
+    assert.deepEqual([said().at(-1).side, renderRecipe(said().at(-1).text)], ['end', res.txt]);
+    assert.deepEqual([state.phone.outcome, state.phone.open, state.activeEvent, state.time], [o.next, true, true, before], 'the chat shuts itself');
+    const told = [], log = engine.log;
+    engine.log = (...line) => told.push(line);
+    try { engine.leaveChat(); } finally { engine.log = log; }
+    assert.deepEqual([state.phone.open, state.phone.outcome, state.activeEvent, state.time - before], [false, null, false, res.m]);
+    assert.ok(told.some(([line, , tells]) => tells && renderRecipe(line)?.includes(res.txt)), 'the log says nothing of it');
+    const at = state.time;
+    engine.leaveChat();
+    assert.equal(state.time, at, 'going on twice costs the minutes twice');
+    engine.clearDayTimers();
+
+    // what comes back before the outcome is told
+    ev = open('sq_moral_bernd');
+    engine.hurryPhone();
+    const wipe = Object.entries(ev.results).find(([, r]) => r.msgs);
+    state.phone.options = [{ t: 'x', next: wipe[0] }];
+    press(0);
+    engine.hurryPhone();
+    assert.deepEqual(said().slice(-1 - wipe[1].msgs.length).map(m => m.side), [...wipe[1].msgs.map(l => (isTheirs(l) ? 'in' : 'sys')), 'end']);
+    engine.clearDayTimers();
+
+    // quick chats wait for nothing
+    resetState(); state.fastChat = true; state.activeEvent = true;
+    state.currentPhoneEvent = DB.sidequests.find(e => e.id === 'sq_phone_alpha');
+    engine.openPhone();
+    assert.deepEqual([said().length, state.phone.coming], [root.length, false]);
+
+    // a message still on its way belongs to its chat: not to the next one
+    open('sq_phone_alpha');
+    const land = engine._phoneLand;
+    open('sq_moral_bernd');
+    const n = said().length;
+    land();
+    assert.equal(said().length, n, 'a message of the last chat lands in this one');
+    engine.clearDayTimers();
+
+    // a language switch in the middle: the rest of it comes in the new one
+    const was = currentLanguage();
+    open('sq_phone_alpha');
+    try {
+        await setTree(was === 'de' ? 'en' : 'de');
+        await ensure('sidequests');
+        engine.relocalisePhone();
+        engine.hurryPhone();
+        const now = DB.sidequests.find(e => e.id === 'sq_phone_alpha').nodes.root;
+        assert.deepEqual(said().map(m => renderRecipe(m.text)), now.msgs.map(lineWords));
+        assert.equal(state.phone.options[0].t, now.opts[0].t);
+    } finally {
+        await setTree(was);
+        await ensure('sidequests');
+    }
+    engine.clearDayTimers();
+
+    // a poll carries its choices as words of the tree and its votes as numbers
+    ev = open('sq_egal_1');
+    engine.hurryPhone();
+    const poll = ev.nodes.root.msgs.find(l => l.poll), shown = said().filter(m => m.kind === 'poll');
+    assert.equal(shown.length, ev.nodes.root.msgs.filter(l => l.poll).length);
+    assert.equal(renderRecipe(shown[0].text), poll.poll);
+    assert.deepEqual(shown[0].bars.map(b => [renderRecipe(b.choice), b.votes]), poll.bars);
+    assert.ok(poll.bars.every(([choice]) => lineWords(poll).includes(choice)), 'the choices are left out where the words of a line are read');
+    engine.clearDayTimers();
+    // and a photo of somebody is their portrait
+    const faces = DB.sidequests.flatMap(e => [...Object.values(e.nodes ?? {}), ...Object.values(e.results ?? {})]).flatMap(n => n.msgs ?? []).filter(l => l.pic?.[0] === '@');
+    assert.ok(faces.length, 'nobody sends a photo of anybody');
+    for (const l of faces) assert.ok(existsSync(new URL(`../public/assets/img/chars/${l.pic.slice(1)}.webp`, import.meta.url)), `${l.pic} has no portrait`);
+    assert.match(readFileSync(new URL('../src/components/PhoneView.svelte', import.meta.url), 'utf-8'), /\{#if msg\.pic\[0\] === '@'\}<img src="assets\/img\/chars\/\{msg\.pic\.slice\(1\)\}\.webp"/);
+
+    // the small rules
+    assert.deepEqual(['text', 'me', 'sys', 'told', 'voice', 'file'].map(k => kindOf({ [k]: 'x' })), ['text', 'me', 'sys', 'told', 'voice', 'file']);
+    assert.equal(kindOf({ pic: 'car', text: 'x' }), 'pic');
+    assert.equal(nodeWords({ msgs: [{ pic: 'car', text: 'Ein Auto' }, { text: 'Da' }] }), 'Ein Auto\nDa');
+    assert.deepEqual(sentForm('[Stummschalten]'), { text: '', deed: 'Stummschalten' });
+    assert.deepEqual(sentForm('Na gut. [System: Datei senden]'), { text: 'Na gut.', deed: 'Datei senden' });
+    assert.deepEqual(sentForm('Bin dabei'), { text: 'Bin dabei', deed: '' });
+    for (const e of DB.sidequests) for (const node of Object.values(e.nodes ?? {})) (node.msgs ?? []).forEach((l, i, all) => {
+        const ms = onItsWay(l, all[i - 1]);
+        assert.ok(ms >= 500 && ms <= 1900, `${e.id}: a message takes ${ms} ms`);
+    });
+
+    // the keys: answers by their number, everything else by the confirm key
+    const keys = readFileSync(new URL('../src/engine.js', import.meta.url), 'utf-8');
+    const view = readFileSync(new URL('../src/components/PhoneView.svelte', import.meta.url), 'utf-8');
+    assert.match(keys, /#app-actions button\[data-option\]'\)\);/, 'a number key presses "go on" or "show everything"');
+    assert.match(keys, /#app-actions button\[data-continue\], #app-actions button\[data-hurry\]'\);\s*if \(chat && chat\.offsetParent !== null && !engine\.windowOverTerminal\(\)\)/);
+    for (const mark of ['data-option', 'data-continue', 'data-hurry']) assert.equal(view.split(`<button ${mark} `).length, 2, `${mark} is on no button of the phone`);
+    resetState();
+});
+
+await ok('The five stories told on the phone go on whatever he answers, and in a chat of their own', async () => {
+    await ensure('sidequests');
+    const seen = new Set();
+    for (const story of ['adria', 'vertretung', 'jubel', 'egal', 'fotos']) {
+        const first = DB.sidequests.find(e => e.id === `sq_${story}_1`);
+        for (const [n, o] of first.nodes.root.opts.entries()) {
+            resetState();
+            Object.assign(state, { time: 540, dayActive: true, activeEvent: true, fastChat: true, currentPhoneEvent: first });
+            engine.openPhone();
+            engine.handlePhoneChoice(o.t, o.next, o.rem, n);
+            engine.leaveChat();
+            assert.equal(engine.dueFollowUp(DB.sidequests), null, `${first.id}/${o.next}: the next part comes on the very next click`);
+            state.time = 540 + 7 * 60;
+            const next = engine.dueFollowUp(DB.sidequests);
+            assert.ok(next?.id.startsWith(`sq_${story}_2`), `${first.id}/${o.next} leads to ${next?.id}`);
+            assert.deepEqual([next.kind, Object.keys(next.results).length], ['phone', 3]);
+            seen.add(next.id);
+        }
+    }
+    assert.equal(seen.size, 15, 'two answers lead to one and the same chat');
+    resetState();
+});
+
 await ok('An answer costs the same at the terminal, in a mail and in a chat', () => {
     // Three places book an answer, and each had the formula to itself: the
     // chat's was missing until 8.1, so it cost the same on every level.
@@ -5490,7 +5648,7 @@ await ok('An answer costs the same at the terminal, in a mail and in a chat', ()
         level();
         Object.assign(state, { fl: 60, al: 40, cr: 40 });
         doors[door](o);
-        clearTimeout(state.phoneTypeTimer); clearTimeout(state.phoneReadTimer); engine.clearDayTimers();
+        clearTimeout(state.phoneTypeTimer); engine.clearDayTimers();
         return [state.fl - 60, state.al - 40, state.cr - 40];
     };
     const friday = () => { engine.startWeek('hard'); state.week.dayIndex = 5; };
@@ -5939,121 +6097,181 @@ await ok('A chronicle line gets its figures filled in', () => {
     assert.ok(entries[0].text.includes('4'), 'the figure was not filled in');
     assert.ok(!entries[0].text.includes('{rage}'), 'the placeholder is still there');
 });
-// The board, opened for real. `reactive` are the notes a story flag pins up.
-const boardBench = async () => {
+// The noticeboard (8.5): what hangs there follows from the run, the day and the
+// answers, and nothing he does at it moves a note.
+{
+    const { HUNG, OWN, OWN_GIVES, LISTS, LIST_GIVES, SLIPS, SLIP_GIVES, SAGAS, EMPTY, PINNED_AFTER,
+            GENERAL, hungOf, wallOf, ownOf, listOf, sagaOf, freshBoard, mergeBoard, boardNews, dueKeys } = boardRules;
     await ensure('board');
-    const reactive = DB.board.filter(n => n.reqStory);
-    const isReactive = (id) => reactive.some(n => n.id === id);
-    return { reactive, isReactive };
-};
-await ok('The noticeboard caps reactive notes so it changes over the week', async () => {
-    const { reactive, isReactive } = await boardBench();
-    assert.ok(reactive.length > 4, 'too few reactive notes for the probe to mean anything');
-    const walls = new Set();
-    for (let i = 0; i < 30; i++) {
-        resetState();
-        for (const n of reactive) state.storyFlags[n.reqStory] = true;
+    const wall = (over = {}, key = 'wed') => wallOf(DB.board, { runId: 'r1', time: 600, answers: {}, board: freshBoard(), ...over }, key);
+    const inWeek = (dayIndex) => ({ week: { active: true, dayIndex } });
+
+    await ok('A note about an answer hangs an hour later, that day and the next, and on no other answer', () => {
+        for (const [id, from] of Object.entries(HUNG)) for (const way of from) {
+            const [ev, key] = way.split('/'), ids = (answers, day, time) => hungOf(answers, { day, time }).map(n => n.id);
+            const given = { [ev]: [2, key ?? 0, 600] };
+            assert.ok(!ids(given, 2, 600 + PINNED_AFTER - 1).includes(id), `${id} hangs before anybody can have written it`);
+            for (const [day, time] of [[2, 600 + PINNED_AFTER], [2, 980], [3, 480]]) assert.ok(ids(given, day, time).includes(id), `${way} does not bring ${id} (day ${day}, ${time})`);
+            assert.ok(!ids(given, 4, 480).includes(id), `${id} hangs there for ever`);
+            if (key != null) assert.ok(!ids({ [ev]: [2, 'x', 600] }, 3, 480).includes(id), `${id} hangs whatever he answered`);
+        }
+        // too late for today: the next morning, and then that whole day
+        const late = { cof_dance_1: [2, 1, 960] };
+        assert.deepEqual([hungOf(late, { day: 2, time: 989 }).length, hungOf(late, { day: 3, time: 480 }).length, hungOf(late, { day: 4, time: 700 }).length], [0, 1, 1]);
+        // the newest in front, and six at the most
+        const ways = Object.values(HUNG).map(([w]) => w.split('/')).filter(([ev], i, all) => all.findIndex(x => x[0] === ev) === i);
+        const many = Object.fromEntries(ways.slice(0, 9).map(([ev, key], i) => [ev, [1, key ?? 0, 480 + i]]));
+        const up = hungOf(many, { day: 1, time: 900 });
+        assert.equal(up.length, 6);
+        assert.deepEqual(up.map(n => n.at), up.map(n => n.at).sort((a, b) => b - a), 'the newest does not hang in front');
+    });
+
+    await ok('The wall is the same whenever he looks, most of it is yesterday’s, and every note gets its turn', () => {
+        const seen = new Set(), general = (w) => w.map(n => n.id).filter(id => GENERAL.includes(id));
+        for (let r = 0; r < 60; r++) {
+            const run = `run-${r}`, at = (day, more) => wall({ runId: run, ...inWeek(day), ...more });
+            assert.deepEqual(at(2), at(2), 'two looks, two walls');
+            for (let day = 1; day <= 5; day++) {
+                const w = at(day);
+                assert.equal(new Set(w.map(n => n.id)).size, w.length, 'a note hangs twice');
+                assert.equal(w[Math.min(2, w.length - 1)].id === EMPTY || w[0].id === EMPTY, true, 'his empty sheet is not among the first');
+                assert.equal(general(w).length, 7, 'a quiet day has seven general notes');
+                general(w).forEach(id => seen.add(id));
+                if (day > 1) assert.equal(general(w).filter(id => general(at(day - 1)).includes(id)).length, 4, 'the morning does not change three of them');
+                assert.ok(w.some(n => LISTS.includes(n.id)) && w.some(n => SAGAS.includes(n.id)), 'the list or the quarrel is missing');
+            }
+            const answers = Object.fromEntries(Object.values(HUNG).map(([way]) => way.split('/')).slice(r, r + 8).map(([ev, key]) => [ev, [1, key ?? 0, 480]]));
+            assert.equal(general(at(1, { answers, time: 900 })).length, 4, 'what happened leaves no room for the rest');
+        }
+        assert.deepEqual(GENERAL.filter(id => !seen.has(id)), [], 'a general note never hangs');
+        // the quarrel grows by an answer a day, in the day mode as well
+        ['mon', 'tue', 'wed', 'thu', 'fri'].forEach((key, i) => assert.equal(wall({}, key).find(n => SAGAS.includes(n.id)).answers, i));
+        assert.ok(new Set([...Array(40).keys()].map(r => sagaOf(`run-${r}`))).size === SAGAS.length, 'one of the quarrels never comes');
+        for (const [kind, ids] of Object.entries(OWN)) assert.deepEqual([1, 2, 3, 4, 5].map(d => ownOf('r9', d).find(o => o.kind === kind).id).sort(), [...ids].sort(), `${kind}: the same note twice in a week`);
+        assert.equal(new Set([1, 2, 3, 4, 5].map(d => listOf('r9', d))).size, 5, 'the same list twice in a week');
+    });
+
+    await ok('What he does at the board counts once a day, moves no note, and is never the last straw', async () => {
+        const start = () => { resetState(); engine.startWeek('normal'); state.runId = 'r1'; Object.assign(state, { al: 40, cr: 40, fl: 40, time: 600, answers: { sq_sad_manager: [1, 0, 490] } }); };
+        const now = () => wallOf(DB.board, state, 'mon');
+        const order = () => now().map(n => (n.own ? EMPTY : n.id));
+        start();
         await engine.openBoard();
-        const pinned = state.boardNotes.filter(isReactive);
-        assert.equal(pinned.length, 4, `${pinned.length} reactive notes pinned - the cap is four`);
-        assert.ok(state.boardNotes.slice(0, 4).every(isReactive), 'the reactive notes are not in front');
-        assert.equal(state.boardNotes.length, 8, 'four reactive notes leave four general ones');
-        walls.add([...pinned].sort().join());
-    }
-    assert.ok(walls.size > 1, 'the reactive notes are not shuffled - the same four every day');
-});
+        const before = order(), offered = ownOf('r1', 1);
+        assert.equal(engine.boardWrite(Object.values(OWN).flat().find(id => !offered.some(o => o.id === id))), false, 'a note the day does not offer');
+        const { id, kind } = offered[0], bars = () => ({ a: state.al, b: state.cr, l: state.fl });
+        const moved = (did, gives) => { const was = bars(); assert.equal(did(), true); for (const k of ['a', 'b', 'l']) assert.equal(bars()[k] - was[k], gives[k] ?? 0, k); assert.equal(did(), false, 'a second time on the same day'); };
+        calls.logs = [];
+        moved(() => engine.boardWrite(id), OWN_GIVES[kind]);
+        moved(() => engine.boardSign(2), LIST_GIVES[2]);
+        assert.deepEqual(state.board.lists[1], [listOf('r1', 1), 2, 600]);
+        assert.equal(engine.boardTear('board_tango', 9), false, 'a slip that is not there');
+        moved(() => engine.boardTear('board_tango', 1), SLIP_GIVES);
+        assert.equal(engine.boardTears(SLIPS.find(x => x !== 'board_tango')), false, 'a second slip on the same day');
+        assert.deepEqual(calls.logs.map(l => l.k), ['log.board.own', 'log.board.list', 'log.board.slip']);
+        assert.deepEqual(order(), before, 'the wall rearranged itself under the mouse');
+        assert.deepEqual(now().find(n => n.id === 'board_tango'), { id: 'board_tango', torn: 1, answers: 0 });
 
-await ok('A later look at the board pins up what happened since, and reshuffles nothing', async () => {
-    // Since 7.1 the side panel opens the board at any hour, and the wall was
-    // drawn ONCE: a look at nine o'clock fixed it before the day had
-    // happened, and every note about the day stayed in the drawer.
-    const { reactive, isReactive } = await boardBench();
-    resetState();
-    await engine.openBoard();
-    const morning = [...state.boardNotes];
-    assert.equal(morning.length, 8, 'a wall without reactions has eight general notes');
-    assert.ok(!morning.some(isReactive), 'a reactive note is up without its flag');
+        // the answers come later, the last of them overnight if need be, and hang the day after
+        const answers = (what) => { const n = now().find(x => (what === 'own' ? x.own : what === 'list' ? x.list?.opt === 2 : x.id === 'board_tango')); return n && (n.list ? +n.list.answered : n.answers); };
+        for (const [time, want] of [[634, [0, 0, 0]], [635, [1, 0, 0]], [665, [1, 1, 0]], [680, [1, 1, 1]], [730, [2, 1, 1]]]) {
+            state.time = time;
+            assert.deepEqual(['own', 'list', 'slip'].map(answers), want, `at ${time}`);
+        }
+        state.week.dayIndex = 2; state.time = 480;
+        assert.deepEqual(['own', 'list', 'slip'].map(answers), [2, 1, 1], 'what he did yesterday is gone in the morning');
+        assert.ok(now().some(n => n.id === EMPTY) && now().some(n => n.list?.opt === null), 'the new day has no sheet or no list');
+        // a slip torn yesterday, wherever its note would hang by itself: once, with its answer
+        for (let r = 0; r < 30; r++) for (const slip of SLIPS) {
+            const w = wall({ runId: `run-${r}`, ...inWeek(2), board: { ...freshBoard(), slips: { [slip]: [3, 1, 600] } } }).filter(n => n.id === slip);
+            assert.deepEqual(w, [{ id: slip, torn: 3, answers: 1 }], `the slip torn from ${slip} yesterday`);
+        }
+        state.week.dayIndex = 3;
+        assert.deepEqual(['own', 'list', 'slip'].map(answers), [undefined, undefined, undefined], 'and it hangs there for ever');
 
-    await engine.openBoard();
-    assert.deepEqual(state.boardNotes, morning, 'a second look with nothing new changed the wall');
+        for (const set of [() => { state.isPartyMode = true; }, () => { state.pendingEnd = { isWin: true }; }]) {
+            start(); set();
+            assert.deepEqual([engine.boardWrite(id), engine.boardSign(0), engine.boardTear('board_tango', 0)], [false, false, false]);
+        }
+        for (const o of ownOf('r1', 1)) for (const opt of [0, 1, 2]) {
+            start(); Object.assign(state, { al: 98, cr: 98 });
+            engine.boardWrite(o.id); engine.boardSign(opt);
+            assert.ok(state.al < 100 && state.cr < 100, 'a note was the last straw');
+        }
+        resetState();
+    });
 
-    for (const n of reactive.slice(0, 2)) state.storyFlags[n.reqStory] = true;
-    await engine.openBoard();
-    assert.deepEqual([...state.boardNotes.slice(0, 2)].sort(), reactive.slice(0, 2).map(n => n.id).sort(),
-        'what happened since is not pinned up in front');
-    assert.deepEqual(state.boardNotes.slice(2), morning.slice(0, 6),
-        'the general notes were reshuffled, or more than one came down per new note');
+    await ok('The mark says what he has not read, and a look at the board takes it away', async () => {
+        resetState(); engine.startWeek('normal'); state.runId = 'r1';
+        Object.assign(state, { time: 600, answers: { cof_dance_1: [1, 1, 500] } });
+        assert.equal(boardNews(state), true);
+        await engine.openBoard();
+        assert.deepEqual(state.boardVisit.fresh, ['board_dancer']);
+        assert.equal(boardNews(state), false, 'the mark stays');
+        engine.boardWrite(ownOf('r1', 1)[0].id);
+        assert.equal(boardNews(state), false, 'his own note is news to him');
+        engine.closeBoard();
+        assert.equal(state.boardVisit, null, 'the wall goes on being worked out behind a shut window');
+        state.time = 640;
+        assert.equal(boardNews(state), true, 'nobody tells him that he has an answer');
+        await engine.openBoard();
+        assert.deepEqual(state.boardVisit.fresh, [`${ownOf('r1', 1)[0].id}#0`]);
+        engine.closeBoard();
+        engine.boardTear('board_fax', 0);
+        assert.deepEqual([(state.time = 719, boardNews(state)), (state.time = 720, boardNews(state))], [false, true], 'the answer to his slip is not announced');
+        // unread and taken down: no mark for something that is not there
+        state.board.seen = []; state.week.dayIndex = 4;
+        assert.deepEqual(dueKeys(state), [], 'a mark for a note that no longer hangs');
+        // both looks and the panel ask the same question
+        for (const file of ['PanelDoors.svelte', 'stage/StageSigns.svelte']) assert.match(readFileSync(new URL(`../src/components/${file}`, import.meta.url), 'utf-8'), /boardNews\((state|game)\)/, file);
+        resetState();
+    });
 
-    for (const n of reactive) state.storyFlags[n.reqStory] = true;
-    await engine.openBoard();
-    assert.equal(state.boardNotes.filter(isReactive).length, 4, 'a later look got past the cap of four');
-    assert.deepEqual(state.boardNotes.slice(4), morning.slice(0, 4),
-        'the general notes went below four, or moved');
-});
-
-await ok('The door table describes both scenes as they are written', async () => {
-    // backfillDoors() reads a find made before 7.1 by option INDEX, so a
-    // rewritten scene would quietly hand the window to whoever took another
-    // answer, or to nobody.
-    const pools = ['coffee', 'server', 'calls', 'sidequests', 'reputation'];
-    await ensure(...pools);
-    for (const [door, d] of Object.entries(DOORS)) {
-        const scene = pools.flatMap(p => DB[p] ?? []).find(ev => ev.id === d.event);
-        assert.ok(scene, `${d.event} is gone - the ${door} has no scene left`);
-        assert.equal(scene.opts.length, d.count, `${d.event} has ${scene.opts.length} answers, DOORS says ${d.count}`);
-        assert.equal(scene.opts[d.option].r, `CMD:OPEN_${door.toUpperCase()}`,
-            `${d.event} answer ${d.option} no longer opens the ${door}`);
-    }
-});
-
-await ok('A scene finds its window once, and the side panel keeps it', async () => {
-    await ensure('coffee', 'sidequests', 'board', 'intranet');
-    const scenes = { intranet: ['sidequests', 'sidequest'], board: ['coffee', 'coffee'] };
-    for (const [door, [pool, type]] of Object.entries(scenes)) {
+    await ok('What he left at the board is saved, goes through the night, and stands in his file', async () => {
+        const mine = { own: { 1: ['own_haiku', 600] }, lists: { 1: ['list_move', 2, 610] }, slips: { board_tango: [3, 1, 620] }, seen: ['board_dancer', 'own_haiku#0'] };
+        assert.deepEqual(mergeBoard(JSON.parse(JSON.stringify(mine))), mine);
+        for (const broken of [undefined, null, 7, 'x', [], { own: [], lists: 3, slips: null, seen: 'x' }, { own: { 1: ['gone', 5], 2: 'x', 3: ['own_haiku', 'x'] }, lists: { 1: ['list_move', 7, 5] }, slips: { own_haiku: [1, 1, 5], board_tango: ['x'] }, seen: [4] }])
+            assert.deepEqual(mergeBoard(broken), freshBoard(), `a broken save: ${JSON.stringify(broken)}`);
         resetState();
         engine.startWeek('easy');
-        const opt = DB[pool].find(ev => ev.id === DOORS[door].event).opts[DOORS[door].option];
-        const find = { k: `log.door.${door}` };
+        Object.assign(state.board, mine);
+        const saved = JSON.parse(JSON.stringify(snapshotDay(state)));
+        assert.ok(!('boardVisit' in saved), 'an open window is saved');
+        state.board = freshBoard();
+        engine.applyRestoredDay(saved);
+        assert.deepEqual(JSON.parse(JSON.stringify(state.board)), mine, 'the day slot loses the board');
+        engine.applyRestoredDay({ time: 600 });
+        assert.deepEqual(JSON.parse(JSON.stringify(state.board)), freshBoard(), 'a day of 8.2 does not load');
+        const src = readFileSync(new URL('../src/engine/engine_week.js', import.meta.url), 'utf-8');
+        assert.match(src, /board: prev\.board \?\? freshBoard\(\)/, 'the night does not hand it on');
+        assert.equal(src.split('board: s.board').length - 1, src.split('lies: s.lies').length - 1, 'one of the ways into the night forgets the board');
+        Object.assign(state.board, mine);
+        await engine.openIntranet();
+        assert.deepEqual(intranetPages().traces.pinned, [DB.board.find(n => n.id === 'own_haiku').title], 'the personnel file knows nothing of it');
+        engine.closeIntranet();
+        // both simulators play it
+        for (const file of ['simulate-day.mjs', 'simulate-week.mjs']) assert.match(readFileSync(new URL(`../tools/${file}`, import.meta.url), 'utf-8'), /board: portal\.freshBoard\(\)/, file);
+        resetState();
+    });
+}
+
+await ok('The scenes still lead to their windows, and nobody has to find them first', async () => {
+    await ensure('coffee', 'sidequests', 'board', 'intranet', 'portal');
+    const scenes = { intranet: ['sidequests', 'sidequest', 'sq_boss_snoop'], board: ['coffee', 'coffee', 'cof_bulletin_board'] };
+    for (const [door, [pool, type, id]] of Object.entries(scenes)) {
+        resetState();
+        engine.startWeek('easy');
+        const opt = DB[pool].find(ev => ev.id === id).opts.find(o => o.r === `CMD:OPEN_${door.toUpperCase()}`);
+        assert.ok(opt, `${id} no longer opens the ${door}`);
         calls.logs = [];
         engine.resolveTerminal(opt, type);
         await new Promise(r => setTimeout(r, 0));     // the window opens after its pool
-        assert.deepEqual(state.archive.doors, [door], `the ${door} was not kept for the side panel`);
-        const at = calls.logs.findIndex(l => l.k === find.k);
-        assert.ok(at > 0, `nobody is told where the ${door} went`);
-        assert.equal(calls.logs[at - 1].k, `event.cmd.${door}`, 'the hint stands before the result it explains');
-        assert.ok(door === 'intranet' ? state.intranetOpen : openOverlays.has('board-modal'),
-            `the scene no longer opens the ${door}`);
-
-        calls.logs = [];
-        engine.resolveTerminal(opt, type);
-        assert.ok(!calls.logs.some(l => l.k === find.k), `the ${door} is announced a second time`);
-        assert.deepEqual(state.archive.doors, [door], 'a second find was written down twice');
+        assert.ok(calls.logs.some(l => l.k === `event.cmd.${door}`), `the log does not say what opened the ${door}`);
+        assert.ok(door === 'intranet' ? state.intranetOpen : openOverlays.has('board-modal'), `the scene no longer opens the ${door}`);
+        assert.equal(state[`${door}Visited`], true, 'the diary does not hear of the scene');
     }
-});
-
-await ok('A find from before 7.1 is read out of the answers taken', () => {
-    const mask = (d, bit) => (d.count << 16) | (1 << bit);
-    resetState();
-    state.archive.seenOptions = {
-        [DOORS.board.event]: mask(DOORS.board, DOORS.board.option),
-        [DOORS.intranet.event]: mask(DOORS.intranet, (DOORS.intranet.option + 1) % DOORS.intranet.count),
-    };
-    store.set(KEYS.archive, JSON.stringify(state.archive));
-    state.archive.doors = [];
-    engine.loadSystem();
-    assert.deepEqual(state.archive.doors, ['board'], 'loading the archive does not backfill the finds, or backfills the wrong answer');
-
-    // A mask written against another option count is a rewritten scene: its
-    // bits name other answers, so they prove nothing.
-    resetState();
-    state.archive.seenOptions = { [DOORS.board.event]: ((DOORS.board.count + 1) << 16) | (1 << DOORS.board.option) };
-    engine.backfillDoors();
-    assert.deepEqual(state.archive.doors, [], 'a mask from a rewritten scene was believed');
-});
-
-await ok('Two machines keep both finds', () => {
-    const out = engine.mergeArchives({ doors: ['board'] }, { doors: ['intranet', 'board'] });
-    assert.deepEqual(out.doors, ['board', 'intranet'], 'the merge loses a window one machine had found');
+    // the finds of 7.1 to 8.2 are no field of the archive any more
+    assert.ok(!('doors' in freshArchive()), 'the archive still keeps a list of doors');
 });
 
 await ok('A thing poked on every floor of the house earns Not My Department', () => {
@@ -6222,13 +6440,16 @@ await ok('Behind the time card the house plays its evening, and whoever has a co
     assert.match(srcAt('src/engine/engine_audio.js'), new RegExp(`^    ${said[1]}: \\(ctx, t, v\\)`, 'm'), `${said[1]} is no sound`);
 });
 
-await ok('The side panel offers what was found, and not at the gala', () => {
-    const src = readFileSync(new URL('../src/components/PanelDoors.svelte', import.meta.url), 'utf-8');
-    for (const door of Object.keys(DOORS)) {
-        assert.ok(src.includes(`doors.includes('${door}')`), `the side panel has no entry for the ${door}`);
+await ok('Both windows are offered from the first day, but not at the gala and not in the lesson', () => {
+    const panel = readFileSync(new URL('../src/components/PanelDoors.svelte', import.meta.url), 'utf-8');
+    const signs = readFileSync(new URL('../src/components/stage/StageSigns.svelte', import.meta.url), 'utf-8');
+    assert.match(panel, /const doors = \$derived\(!state\.isPartyMode && state\.tutorialStep === null\);/);
+    assert.match(signs, /const doors = !game\.isPartyMode && !lesson;/);
+    for (const [name, src] of [['the side panel', panel], ['the floor', signs]]) {
+        for (const open of ['openIntranet', 'openBoard']) assert.ok(src.includes(`engine.${open}()`), `${name} has no way to ${open}`);
+        assert.match(src, /portalNews\(/, `${name} does not say that the house has written something`);
+        assert.ok(!/openFromScene|Visited/.test(src), `${name} writes the scene's diary note`);
     }
-    assert.match(src, /state\.isPartyMode \? \[\]/, 'the entries stand in the side panel during the gala');
-    assert.ok(!/openFromScene|Visited/.test(src), 'the side panel writes the scene\'s diary note');
 });
 
 await ok('Discarding makes room and hits only that one item', async () => {
@@ -7449,7 +7670,7 @@ await ok('The other easter eggs leave their line in the diary too', async () => 
     // Noticeboard, intranet, the personnel files behind the HR login and the
     // chronicle (6.3). Each through its real opener, then the evening's detail
     // line. The day is set up so that no figure competes: 3 tickets, 2 cups.
-    await ensure('diary', 'board', 'intranet', 'lore');
+    await ensure('diary', 'board', 'intranet', 'portal', 'lore');
     const detailOf = (entry) => {
         for (const p of entry.paragraphs) for (const part of (p.parts ?? [])) {
             const ref = part.ref ?? part.intro?.ref;
@@ -7458,28 +7679,28 @@ await ok('The other easter eggs leave their line in the diary too', async () => 
         return null;
     };
     const day = () => { resetState(); engine.startWeek('easy'); state.tickets = 3; state.coffeeConsumed = 2; };
-    const asUi = { ...engine, buildIntranet() {} };   // the page itself needs the DOM
+    const asUi = engine;
 
     day();
     assert.equal(detailOf(buildDiary(state, 'WIN')), null, 'a plain day already has a detail line - the probe would prove nothing');
 
     day(); ui.openFromScene.call(asUi, 'board'); await new Promise(r => setTimeout(r, 0));
     assert.equal(detailOf(buildDiary(state, 'WIN')), 'detail_board', 'the noticeboard is not in the diary');
-    day(); ui.openFromScene.call(asUi, 'intranet'); await new Promise(r => setTimeout(r, 0)); ui.closeIntranet.call(asUi);
+    day(); ui.openFromScene.call(asUi, 'intranet'); await new Promise(r => setTimeout(r, 0)); asUi.closeIntranet();
     assert.equal(detailOf(buildDiary(state, 'WIN')), 'detail_intranet', 'the intranet is not in the diary');
     // From the side panel (7.1) neither: the lines tell the scene - Dr.
     // Wichtig in the doorway, the coffee machine dawdling.
-    day(); await ui.openBoard.call(asUi); await ui.openIntranet.call(asUi); ui.closeIntranet.call(asUi);
+    day(); await asUi.openBoard(); asUi.closeBoard(); await asUi.openIntranet(); asUi.closeIntranet();
     assert.equal(detailOf(buildDiary(state, 'WIN')), null, 'a visit from the side panel is told as the scene');
     day(); await ui.showLoreModal.call(asUi); ui.closeLoreModal.call(asUi);
     assert.equal(detailOf(buildDiary(state, 'WIN')), 'detail_lore', 'the chronicle is not in the diary');
-    day(); ui.noteHrRecord.call(asUi, 'mueller');
+    day(); asUi.noteHrRecord('mueller');
     assert.equal(detailOf(buildDiary(state, 'WIN')), 'detail_hr_own', 'his own file is not in the diary');
-    day(); ui.noteHrRecord.call(asUi, 'schnoesel');
+    day(); asUi.noteHrRecord('schnoesel');
     assert.equal(detailOf(buildDiary(state, 'WIN')), 'detail_hr_other', "Schnösel's file is not in the diary");
 
     // The intranet and a file on the same day: the file is the secret, it wins.
-    day(); ui.openFromScene.call(asUi, 'intranet'); await new Promise(r => setTimeout(r, 0)); ui.closeIntranet.call(asUi); ui.noteHrRecord.call(asUi, 'mueller');
+    day(); ui.openFromScene.call(asUi, 'intranet'); await new Promise(r => setTimeout(r, 0)); asUi.closeIntranet(); asUi.noteHrRecord('mueller');
     assert.equal(detailOf(buildDiary(state, 'WIN')), 'detail_hr_own', 'the plain intranet outranked the personnel file');
     // Closing the window keeps the note: the diary is written at night.
     for (const key of ['intranetVisited', 'boardVisited', 'hrRecordsRead', 'loreRead'])
@@ -7690,7 +7911,7 @@ await ok('Every part opens the next, and only the next', () => {
                     orgone_invoice: ['calls', 'call_orgone_invoice'], orgone_mocked: ['calls', 'call_orgone_callback'] };
     for (const [flag, [pool, id]] of Object.entries(after))
         assert.equal(orgone(pool, id)?.reqStory, flag, `${id} does not follow ${flag}`);
-    assert.ok(DB.board.some(n => n.reqStory === 'orgone_invoice'), 'the board does not notice the twenty-first tray');
+    assert.ok(boardRules.HUNG.board_orgone_tray.includes(`sq_orgone_parcel/${parcel.opts.findIndex(o => o.next === 'orgone_invoice')}`), 'the board does not notice the twenty-first tray');
 });
 
 await ok('The parcel waits a night; a single day ends at the order', () => {
@@ -9620,7 +9841,7 @@ console.log('GlobalCorp FM:');
             'showOverlay no longer ends a spot under every window it opens');
         const flags = ui.match(/if \(s\.(\w+) \|\| s\.(\w+) \|\| s\.(\w+)\) return true;/);
         assert.ok(flags, 'windowOverTerminal() no longer reads three state flags - update this test');
-        const all = ui + srcOf('engine/engine_vending.js');
+        const all = ui + srcOf('engine/engine_vending.js') + srcOf('engine/engine_portal.js');
         for (const f of flags.slice(1)) {
             assert.match(all, new RegExp(`this\\.cutRadio\\?\\.\\(\\);\\s*\\n\\s*this\\.hushNarration\\(\\);\\s*\\n\\s*this\\.state\\.${f} = true;`),
                 `${f} opens a window without ending the spot`);
@@ -10102,6 +10323,7 @@ console.log('The pixel stage:');
             radio: (on, spot) => told.push(['radio', on, spot]),
             item: (id) => told.push(['item', id]),
             help: (who, o) => told.push(['help', who, o]),
+            flee: (id, o) => told.push(['flee', id, o]),
             cross: (id) => told.push(['cross', id]),
         },
         playStage: (on) => told.push(['play', on]),
@@ -10116,7 +10338,6 @@ console.log('The pixel stage:');
         seatStage: () => told.push(['seat']),
         arriveStage: () => { told.push(['arrive']); coming = true; minute = 480; },
         stageArriving: () => coming,
-        stageHolds: () => 11,
         stageClockIn: (m, mood) => told.push(['clockIn', m, mood]),
     };
     const steps = (kind) => told.filter(c => c[0] === kind);
@@ -10793,7 +11014,7 @@ console.log('The pixel stage:');
             [ev, 'handlePhoneChoice', 'stageNode?.(nextId)'],
             [ev, 'handlePhoneChoice', 'stagePick?.({ result: nextId })'],
             [ev, 'handlePhoneChoice', 'stageAnswer?.(res)'],
-            [ev, 'handlePhoneChoice', "stageFollow?.('idle')"],
+            [ev, 'leaveChat', "stageFollow?.('idle')"],
             [ui, 'updateUI', 'stageValues?.()'],
             [ui, 'updateUI', 'this.drunkBlur()'],
             [core, 'init', 'stageBoot?.('],
@@ -10810,7 +11031,7 @@ console.log('The pixel stage:');
         const missing = WHERE.filter(([src, fn, call]) => !bodyOf(src, fn).includes(call)).map(([, fn, call]) => `${fn}: ${call}`);
         assert.deepEqual(missing, [], 'the stage is not told here');
         // A chat ends in two ways, and the terminal was idle behind it.
-        assert.equal(bodyOf(ev, 'handlePhoneChoice').split("stageFollow?.('idle')").length - 1, 2,
+        assert.equal([bodyOf(ev, 'handlePhoneChoice'), bodyOf(ev, 'leaveChat')].join().split("stageFollow?.('idle')").length - 1, 2,
             'one way out of a chat leaves its scene standing');
         assert.match(srcOf('src/engine.js'), /onLanguageChange\(\(\) => \{[^}]*engine\.stageLanguage\(\)/, 'a language switch does not reach the stage');
     });
@@ -11030,24 +11251,12 @@ console.log('The pixel stage:');
         engine.stageMail('close');
         state.email = null;
         assert.equal(steps('leap').length, before, 'the mail took the camera out of the chat');
-        // Over on a timer; the terminal was idle behind it all along, so
+        // Over at the player's word; the terminal was idle behind it all along, so
         // nothing else would tell the stage. The mail's minutes come with it.
         state.time += 10;
         engine.stageFollow('idle');
         assert.deepEqual(steps('leap').at(-1), ['leap', 12, ev.id]);
         state.activeEvent = false;
-    });
-
-    await ok('A chat waits for the outcome the stage plays', () => {
-        fresh();
-        state.stageLive = true;
-        assert.equal(engine.stageHolds(), 11000);
-        state.stageLive = false;
-        assert.equal(engine.stageHolds(), 0, 'the classic look waits for a picture it does not show');
-        const chat = bodyOf(srcOf('src/engine/engine_events.js'), 'handlePhoneChoice');
-        assert.match(chat, /let readTime = Math\.max\([^;]*this\.stageHolds\?\.\(\) \?\? 0\)/, 'the chat shuts in the middle of it');
-        assert.ok(chat.indexOf('this.stageAnswer?.(res)') < chat.indexOf('this.stageHolds?.()'), 'asked before the stage knows the answer');
-        assert.match(srcOf('stage/src/embed.js'), /export const stageHolds = \(\) => ACT\.holds;/);
     });
 
     await ok('Whoever is followed has a line for every door they can be behind', () => {
@@ -11093,18 +11302,16 @@ console.log('The pixel stage:');
         state.time = 480;
         engine.stageNewDay();
         Object.assign(state, { fl: 12, al: 88, cr: 40, tickets: 7 });
-        state.archive.doors = ['board'];
         state.inventory = [{ id: 'mixtape' }];
         const rep0 = state.reputation;
         state.reputation = { 'Kevin': 30, 'Dr. Wichtig': -45 };
         engine.stageValues();
         assert.deepEqual(steps('values').at(-1)[1], { l: 12, a: 88, b: 40, tickets: 7, time: 480, hideTickets: false, drunk: 0, shake: true,
-            found: { board: true, intranet: false }, items: ['mixtape'], rep: { 'Kevin': 30, 'Dr. Wichtig': -45 }, favours: { golf: 0, along: null, chair: 0, dots: 0 } });
-        state.archive.doors = ['intranet']; state.inventory = []; state.blindTickets = true;
+            found: { board: true, intranet: true }, items: ['mixtape'], rep: { 'Kevin': 30, 'Dr. Wichtig': -45 }, favours: { golf: 0, along: null, chair: 0, dots: 0 } });
+        state.inventory = []; state.blindTickets = true;
         engine.stageValues();
         state.blindTickets = false;
         assert.equal(steps('values').at(-1)[1].hideTickets, true, 'the board in the IT room tells what the setting hides');
-        assert.deepEqual(steps('values').at(-1)[1].found, { board: false, intranet: true });
         assert.deepEqual(steps('values').at(-1)[1].items, []);
         // The clocks in the house show the header's minute (the play test of
         // 15.12.2026: the one in the kitchen had stopped before the event).
@@ -11374,9 +11581,11 @@ console.log('The pixel stage:');
         // the notebook and the noticeboard are paper and cork, and the
         // colleagues hang on a board with a drawing for each look (TeamView),
         // as the archive's rack and sheets have (ArchiveView) and the backpack
-        // with the sheet beside it (InventoryView); the diary is a book (DiaryBook)
-        assert.deepEqual(bare.sort(), ['archive-modal', 'board-modal', 'diary-modal', 'email-modal', 'inventory-modal', 'item-confirm-modal', 'knowledge-modal', 'modal-overlay', 'team-modal']);
+        // with the sheet beside it (InventoryView); the diary is a book (DiaryBook),
+        // the excuses are a box of cards (ExcuseView)
+        assert.deepEqual(bare.sort(), ['archive-modal', 'board-modal', 'diary-modal', 'email-modal', 'excuse-modal', 'inventory-modal', 'item-confirm-modal', 'knowledge-modal', 'modal-overlay', 'team-modal']);
         assert.match(srcOf('src/components/diary/DiaryBook.svelte'), /game\.stageLive \? 'diary-px' : 'diary-classic'/);
+        assert.match(srcOf('src/components/ExcuseView.svelte'), /state\.stageLive \? 'box-px' : 'box-classic'/);
         assert.match(srcOf('src/components/TeamView.svelte'), /game\.stageLive \? 'team-px' : 'team-classic'/);
         assert.match(srcOf('src/components/ArchiveView.svelte'), /game\.stageLive \? 'archive-px' : 'archive-classic'/);
         assert.match(srcOf('src/components/InventoryView.svelte'), /game\.stageLive \? 'bag-px' : 'bag-classic'/);
@@ -11392,7 +11601,7 @@ console.log('The pixel stage:');
             ['intranet/IntranetView', ['browser']]]) {
             const part = srcOf(`src/components/${file}.svelte`) + page;   // the notebook's cover stands in the page
             for (const name of names) {
-                assert.match(part, new RegExp(`class="(?:[^"]*\\s)?${name}(?=[\\s"])`), `${file} has no .${name}`);
+                assert.match(part, new RegExp(`class=(?:"|\\{\\[')(?:[^"']*\\s)?${name}(?=[\\s"'])`), `${file} has no .${name}`);
                 assert.match(css, new RegExp(`body\\.stage-live [^{]*\\.${name}(?![\\w-])[^{]*\\{`), `the pixel look says nothing about .${name}`);
             }
         }
@@ -11442,7 +11651,7 @@ console.log('The pixel stage:');
         const signs = srcOf('src/components/stage/StageSigns.svelte');
         assert.match(signs, /'px-folded': [^}]*!\(lesson \? thing\.id === game\.tutorialUnlocked : game\.stageNames\) \}/);
         // folded, the name is gone from the picture but not from the button
-        assert.match(signs, /aria-label=\{t\(thing\.label\)\}/);
+        assert.match(signs, /aria-label=\{thing\.news \? .+ : t\(thing\.label\)\}/);
         // "reprimanded" and "valve used" stand in the headline's own row: hung
         // on the bars, they lay over it
         assert.doesNotMatch(srcOf('src/components/stage/StageHud.svelte'), /px-mark/);
@@ -11729,7 +11938,7 @@ console.log('The room sound while looking around:');
 
         await ok('Watching tells the room, the tab tells it, and the band has a level for it', () => {
             const stageSrc = srcOf('src/engine/engine_stage.js');
-            const watch = stageSrc.slice(stageSrc.indexOf('stageWatch: function('), stageSrc.indexOf('stageHolds: function('));
+            const watch = stageSrc.slice(stageSrc.indexOf('stageWatch: function('), stageSrc.indexOf('stageFloors: function('));
             assert.ok(watch.includes('this.syncAmbience?.()'), 'watching does not start the room');
             assert.ok(audio.DUCK.watching > 0 && audio.DUCK.watching < 1, 'the band has no level for looking around');
             assert.ok(/\.\.\.ambience,/.test(srcOf('src/engine.js')), 'the room is not part of the engine');
@@ -11774,17 +11983,157 @@ console.log('The room sound while looking around:');
     });
 }
 
+// --- The box of excuses (8.5): engine/excuses.js, engine_excuses.js -----------
+{
+    const { EXCUSES, KINDS, BELIEFS, TAKES, RETURNS, ECHO_AFTER, takenBy, listenerOf } = await import('../src/engine/excuses.js');
+    const { PEOPLE } = await import('../src/engine/favours.js');
+    await ensure('excuses', 'alibis', 'coffee', 'calls', 'server', 'diary');
+    const at = (kind, not = -1) => EXCUSES.findIndex((x, i) => x.kind === kind && i !== not);
+    const scene = (who, pool = 'coffee') => DB[pool].find(ev => listenerOf(ev) === who && ev.opts && !ev.reqStory && ev.kind !== 'phone');
+    const egon = scene('egon');
+    /** He stands in `ev` with these three on the table. */
+    const stand = (ev, type, offer) => {
+        Object.assign(state, { currentEventId: ev.id, currentEventType: type, activeEvent: true, buttonsDisabled: false, excuseOffer: offer, excuseFor: ev.id });
+        state.usedIDs.add(ev.id);
+    };
+    const shown = [];
+    const say = (slot) => {
+        const was = engine.setTerminalResult;
+        engine.setTerminalResult = function(...args) { shown.push(args); };
+        try { engine.takeExcuse(slot); } finally { engine.setTerminalResult = was; }
+        return shown.at(-1);
+    };
+
+    await ok('Three cards of three sorts, and the same three until he takes one', () => {
+        assert.equal(EXCUSES.length, 40);
+        for (const kind of KINDS) assert.equal(EXCUSES.filter(x => x.kind === kind).length, 8, `${kind} is not eight`);
+        assert.deepEqual(Object.keys(BELIEFS).sort(), [...PEOPLE].sort(), 'somebody believes nothing in particular');
+        for (const kind of KINDS) assert.ok(Object.values(BELIEFS).filter(b => b.doubts.includes(kind)).length >= 2, `${kind} is the safe card`);
+        const seen = new Set();
+        for (let i = 0; i < 40; i++) {
+            resetState();
+            state.excusesLeft = 2;
+            stand(egon, 'coffee', null);
+            state.excuseFor = null;
+            engine.openExcuseModal();
+            const three = [...state.excuseOffer];
+            assert.equal(three.length, 3);
+            assert.equal(new Set(three.map(x => EXCUSES[x].kind)).size, 3, 'two cards of one sort');
+            three.forEach(x => seen.add(x));
+            engine.closeExcuseModal(); engine.openExcuseModal();
+            assert.deepEqual([...state.excuseOffer], three, 'closing the box dealt him another hand');
+        }
+        assert.ok(seen.size > 30, `only ${seen.size} of the forty came up in forty hands`);
+        // without one left the box stays shut
+        openOverlays.clear(); resetState(); state.excusesLeft = 0; stand(egon, 'coffee', null);
+        engine.openExcuseModal();
+        assert.equal(engine.isOverlayOpen('excuse-modal'), false);
+    });
+
+    await ok('He does what he said: its minutes, its laziness, and what this listener makes of it', () => {
+        const house = at('house'), odd = at('odd'), food = at('food');
+        const take = (slot, before) => {
+            resetState(); before?.();
+            Object.assign(state, { time: 600, al: 40, cr: 20, fl: 0, excusesLeft: 2, difficultyMult: 1 });
+            state.reputation[egon.char] = 10;      // it is the career's, a fresh day keeps it
+            stand(egon, 'coffee', [house, odd, food]);
+            const args = say(slot);
+            return { al: state.al, cr: state.cr, fl: state.fl, time: state.time, rep: state.reputation[egon.char] - 10, args };
+        };
+        const liked = take(0), doubted = take(1), bought = take(2);
+        assert.equal(liked.time, 600 + EXCUSES[house].m, 'the excuse took no time');
+        assert.ok(liked.fl > 0);
+        assert.ok(liked.al < 40, 'what goes to the heart calmed nobody');
+        assert.equal(liked.rep, TAKES.likes.rep);
+        assert.ok(doubted.cr > bought.cr, 'a doubt is not seen');
+        assert.equal(bought.rep, 0);
+        assert.equal(state.excusesLeft, 1);
+        // the same sort to the same person: known, however much it was liked
+        const again = take(0, () => { state.lies = [{ x: at('house', house), w: 'egon', how: 'likes', v: 0, s: 'x', at: 500, d: 0 }]; });
+        assert.equal(state.lies.at(-1).how, 'again');
+        assert.ok(again.cr > doubted.cr && again.rep < 0, 'the second time is as good as the first');
+        assert.equal(takenBy('kevin', 'house', state.lies), 'buys', 'what one has heard, everybody has');
+        // nobody in the scene: nobody to believe it
+        assert.equal(takenBy(null, 'food'), null);
+        // An option of its own kind on the card: the sentence, how it was taken, what he did
+        const result = liked.args.at(-1).excuse;
+        assert.equal(result.after.length, 2, 'the card does not say how it was taken and what he did');
+        for (const line of [result.title, ...result.after]) assert.ok(renderRecipe(line)?.length > 3, 'a line of the card is empty');
+    });
+
+    await ok('What he ran from is not solved: it remembers him, and some of it waits', () => {
+        resetState();
+        Object.assign(state, { time: 600, excusesLeft: 2 });
+        const house = at('house');
+        stand(egon, 'coffee', [house, at('odd'), at('food')]);
+        const dice = Math.random;
+        try { Math.random = () => 0; say(0); } finally { Math.random = dice; }
+        assert.equal(state.usedIDs.has(egon.id), false, 'the scene counts as done');
+        assert.equal(state.fled[egon.id].owed, true);
+        const pool = DB.coffee.filter(ev => !ev.reqStory);
+        state.time = 600 + RETURNS.gap - 1;
+        assert.equal(engine.fledScene(pool), null, 'it is back while he is still at it');
+        state.time = 600 + RETURNS.gap;
+        assert.equal(engine.fledScene(pool)?.id, egon.id, 'it never comes back');
+        const line = renderRecipe(engine.fledLine(egon.id, 'coffee')), name = DB.alibis.tales[EXCUSES[house].id].name;
+        assert.ok(line.includes(name) && !/[{}]/.test(line), `the scene does not know what he said: ${line}`);
+        engine.fledSeen(egon.id);
+        assert.equal(engine.fledScene(pool), null, 'it owes him twice');
+        assert.ok(engine.fledLine(egon.id, 'coffee'), 'seen once more, it has forgotten him');
+        assert.equal(engine.fledLine('nowhere', 'coffee'), null);
+        // on the next day of a week it does not wait for the gap
+        state.fled = { [egon.id]: { x: house, w: 'egon', v: 0, at: 900, d: 0, owed: true } };
+        state.week = { ...(state.week ?? {}), active: true, dayIndex: 1 };
+        state.time = 485;
+        assert.equal(engine.fledScene(pool)?.id, egon.id);
+        resetState();
+    });
+
+    await ok('The house reports on it once, and the evening writes it down', () => {
+        resetState();
+        Object.assign(state, { time: 600, excusesLeft: 2 });
+        const house = at('house');
+        stand(egon, 'coffee', [house, at('odd'), at('food')]);
+        say(0);
+        state.time = 600 + ECHO_AFTER - 1;
+        assert.equal(engine.lieEcho(), null);
+        state.time = 600 + ECHO_AFTER;
+        assert.equal(renderRecipe(engine.lieEcho()), DB.alibis.tales[EXCUSES[house].id].echo);
+        assert.equal(engine.lieEcho(), null, 'the house reports it twice');
+        // He owns up on most evenings, not on every one.
+        const owned = Array.from({ length: 60 }, () => JSON.stringify(buildDiary(state, 'won'))).filter(p => p.includes(`"lie","${EXCUSES[house].id}"`)).length;
+        assert.ok(owned > 25 && owned < 60, `${owned} of 60 evenings mention it`);
+        // and it is in the save, as ids
+        const saved = JSON.stringify(snapshotDay(state));
+        assert.ok(/"lies":\[\{"x":\d+,"w":"egon"/.test(saved) && saved.includes('"fled":{'), 'a day taken up again has forgotten the lie');
+        resetState();
+    });
+
+    await ok('The box listens to 1, 2, 3, and the house plays the excuse', async () => {
+        const keys = readFileSync(new URL('../src/engine.js', import.meta.url), 'utf-8');
+        assert.ok(keys.indexOf("'#excuse-root button[data-excuse]'") > 0 && keys.indexOf("'#excuse-root button[data-excuse]'") < keys.indexOf('// 5. OPTION SHORTCUTS'),
+            'the keys go to the answers underneath the box');
+        const { STAGE_EXCUSES, ACTS_EXCUSES } = await import('../stage/src/staging/acts-excuses.js');
+        const ids = EXCUSES.map(x => `excuse_${x.id}`).sort();
+        assert.deepEqual(Object.keys(STAGE_EXCUSES).sort(), ids, 'an excuse without a place in the house');
+        assert.deepEqual(Object.keys(ACTS_EXCUSES).sort(), ids, 'an excuse nobody plays');
+        // Both simulators run away by the game's rules.
+        for (const file of ['simulate-day', 'simulate-week']) assert.match(readFileSync(new URL(`./${file}.mjs`, import.meta.url), 'utf-8'), /from '\.\/excuse-bot\.mjs'/, file);
+    });
+}
+
 // --- The picture beside a scene's text (engine/motifs.js) --------------------
 {
     const { MOTIFS, faceOf, motifOf } = await import('../src/engine/motifs.js');
+    const { EXCUSES } = await import('../src/engine/excuses.js');
     const { ART, svgOf } = await import('./make-motifs.mjs');
     const { POOL_NAMES } = await import('../src/data.js');
     await ensure(...POOL_NAMES);
     // Every scene that comes on a card: with answers of its own or a chain of
-    // them, no mail and no chat, which have windows of their own.
+    // them, no mail, no chat and no list on the noticeboard, which have windows of their own.
     const scenes = new Map();
     for (const [pool, list] of Object.entries(DB)) {
-        if (!Array.isArray(list) || pool === 'emails') continue;
+        if (!Array.isArray(list) || pool === 'emails' || pool === 'board') continue;
         for (const ev of list) if (ev?.id && (ev.opts || ev.nodes) && ev.kind !== 'phone') scenes.set(ev.id, ev);
     }
     // The scenes that keep the drawing of their kind: a call that is about
@@ -11816,9 +12165,10 @@ console.log('The room sound while looking around:');
     await ok('Every drawing is used, and its file is what its code draws', () => {
         const dir = new URL('../public/assets/img/motifs/', import.meta.url);
         assert.deepEqual(readdirSync(dir).sort(), Object.keys(ART).map(n => `${n}.svg`).sort(), 'run tools/make-motifs.mjs');
-        const used = new Set(Object.values(MOTIFS));
+        const photos = DB.sidequests.filter(ev => ev.kind === 'phone').flatMap(ev => [...Object.values(ev.nodes), ...Object.values(ev.results)]).flatMap(n => n.msgs ?? []).map(l => l.pic);
+        const used = new Set([...Object.values(MOTIFS), ...EXCUSES.map(x => x.motif), ...photos]);
         for (const [name, parts] of Object.entries(ART)) {
-            assert.ok(used.has(name), `${name} stands beside no scene`);
+            assert.ok(used.has(name), `${name} stands beside no scene and in no chat`);
             assert.equal(readFileSync(new URL(`${name}.svg`, dir), 'utf8'), svgOf(parts), `${name}: run tools/make-motifs.mjs`);
         }
     });
@@ -12801,5 +13151,208 @@ console.log('The review before 8.1:');
         assert.deepEqual([await drawn(1), await drawn(3), await drawn(4), await drawn(5), await drawn(0)], [false, false, true, false, true]);
     });
     resetState();
+}
+// ------------------------------------------------- the company portal (8.5)
+{
+    console.log('Company portal:');
+    const { newsOf, commentsBy, portalNews, feedOf, surveyOf, breakingOf, freshPortal, mergePortal, portalOvernight, softly, rivalOf,
+            NEWS, SAGAS, WRITTEN_AFTER, ROOM_MINUTES, TICKETS_FULL, VOTE_GIVES, NOMINEE_GAIN, NOMINEE_COST } = portalRules;
+    await ensure('intranet', 'portal');
+    const ids = (answers, now) => newsOf(answers, now).map(n => n.id);
+
+    await ok('The house writes half an hour later, and over the night', () => {
+        const at = 10 * 60, answers = { boss_fire: [2, 1, at] };
+        assert.deepEqual(ids(answers, { day: 2, time: at + WRITTEN_AFTER - 1 }), [], 'the article stands there before anybody can have written it');
+        assert.deepEqual(ids(answers, { day: 2, time: at + WRITTEN_AFTER }), ['fire']);
+        assert.deepEqual(ids(answers, { day: 1, time: 900 }), [], 'an article of tomorrow');
+        assert.deepEqual(ids(answers, { day: 4, time: 480 }), ['fire'], 'two days later it is gone');
+        // what is answered just before closing stands there the next morning
+        const late = { boss_fire: [2, 1, 16 * 60 + 20] };
+        assert.deepEqual(ids(late, { day: 2, time: 990 }), []);
+        assert.deepEqual(newsOf(late, { day: 3, time: 480 }).map(n => [n.id, n.day, n.at]), [['fire', 3, 480]]);
+        // an answer that leads nowhere, one article out of two scenes, and one that hangs on a single answer
+        assert.deepEqual(ids({ cof_nothing: [0, 0, 500] }, { day: 0, time: 900 }), []);
+        assert.deepEqual(ids({ boss_ddos: [0, 0, 500], boss_ddos_1: [0, 1, 600] }, { day: 0, time: 900 }), ['ddos']);
+        const [id, [, way]] = Object.entries(NEWS).find(([, [, ...from]]) => from.length === 1 && from[0].includes('/')), [ev, key] = way.split('/');
+        assert.deepEqual(ids({ [ev]: [0, Number(key), 500] }, { day: 0, time: 900 }), [id]);
+        assert.deepEqual(ids({ [ev]: [0, Number(key) + 1, 500] }, { day: 0, time: 900 }), [], `${id} is written whatever he answered`);
+        // the newest stands on top
+        assert.deepEqual(ids({ boss_fire: [1, 0, 700], boss_heat: [2, 0, 500], boss_koi: [2, 0, 1], boss_audit: [1, 0, 500] }, { day: 2, time: 900 }), ['heat', 'fire', 'privacy']);
+    });
+
+    await ok('The colleagues comment one after the other, and on the answer that was given', () => {
+        const entry = { day: 0, at: 600 }, count = (time) => commentsBy(entry, 3, { day: 0, time });
+        assert.deepEqual([600, 606, 607, 615, 616, 625, 700].map(count), [0, 0, 1, 1, 2, 3, 3]);
+        assert.equal(commentsBy(entry, 3, { day: 1, time: 480 }), 3, 'the night does not finish the comments');
+        for (const key of [0, 1]) {
+            resetState();
+            Object.assign(state, { time: 900, answers: { boss_fire: [0, key, 600] } });
+            engine.buildIntranet();
+            const [n] = intranetPages().news, [who, text] = DB.portal.news.fire.told[`boss_fire/${key}`];
+            assert.deepEqual([n.comments.at(-1).who, n.comments.at(-1).text], [who, text], 'the comment is about another answer');
+            assert.equal(n.comments.length, DB.portal.news.fire.say.length + 1);
+        }
+        resetState();
+    });
+
+    await ok('What has not been read is marked, and reading takes the mark away', () => {
+        resetState();
+        Object.assign(state, { time: 660, answers: { boss_fire: [0, 1, 600] } });
+        assert.equal(portalNews(state), true);
+        engine.buildIntranet();
+        assert.equal(portalNews(state), false, 'the mark stays after a visit');
+        assert.equal(intranetPages().news[0].fresh, true, 'the page no longer says what is new on this visit');
+        engine.buildIntranet();
+        assert.equal(intranetPages().news[0].fresh, false, 'an old article is announced as new again');
+        state.answers.boss_heat = [0, 0, 610];
+        assert.equal(portalNews(state), true, 'a second article raises no mark');
+        resetState();
+    });
+
+    await ok('A week tells no post and asks no survey twice', () => {
+        const feed = DB.intranet.feed, general = feed.filter(p => !p.reqStory).length, days = ['mon', 'tue', 'wed', 'thu', 'fri'];
+        assert.ok(general >= 25, `${general} posts for five days of five`);
+        for (const run of ['a', 'b', 'c7', 'r-12']) {
+            const posts = days.flatMap((dayKey, d) => feedOf(feed, { run, now: { day: d + 1, time: 990 }, dayKey, flagAt: {} }));
+            const own = posts.filter(p => p.i != null).map(p => p.i);
+            assert.equal(own.length, 25);
+            assert.equal(new Set(own).size, 25, `run ${run} says something twice`);
+            assert.equal(posts.length - own.length, Object.keys(SAGAS).length * 5, 'a part of a story is missing');
+            assert.equal(new Set(days.map((_, d) => surveyOf(DB.portal.surveys.length, run, d + 1))).size, 5, `run ${run} asks the same twice`);
+        }
+        // the same page twice, the hours fill it, and another line over it each hour
+        const at = (time) => feedOf(feed, { run: 'x', now: { day: 0, time }, dayKey: 'wed', flagAt: { path_karton_kult: 600 } });
+        assert.deepEqual(at(990), at(990));
+        assert.ok(at(480).length >= 2 && at(480).length < at(720).length && at(720).length < at(990).length, 'the feed does not fill over the day');
+        const box = feed.findIndex(p => p.reqStory === 'path_karton_kult');
+        assert.deepEqual([at(629), at(630)].map(l => l.some(p => p.i === box)), [false, true], 'the post about the box has no half an hour');
+        assert.ok(at(990).every((p, n, l) => !n || l[n - 1].at >= p.at), 'the feed is out of order');
+        assert.equal(new Set([8, 9, 10, 11, 12].map(h => breakingOf(DB.portal.breaking.length, 'x', { day: 0, time: h * 60 }))).size, 5);
+    });
+
+    await ok('The survey, the ticket and the nomination do what stands beside them, once', () => {
+        for (const [opt, gives] of VOTE_GIVES.entries()) {
+            resetState();
+            Object.assign(state, { fl: 40, al: 40, cr: 40, time: 600 });
+            assert.equal(engine.portalVote(opt), true);
+            assert.deepEqual([state.fl - 40, state.al - 40, state.cr - 40], [gives.l ?? 0, gives.a ?? 0, gives.b ?? 0], `answer ${opt}`);
+            assert.equal(engine.portalVote(opt), false, 'a second vote on the same day');
+            engine.buildIntranet();
+            const { survey } = intranetPages();
+            assert.equal(survey.voted, opt); assert.equal(survey.reply, DB.portal.surveys[state.portal.votes[0][0]].opts[opt][1]);
+        }
+        resetState();
+        Object.assign(state, { cr: 40, tickets: 2, time: 600 });
+        assert.equal(engine.portalTicket('nothing'), false);
+        assert.equal(engine.portalTicket('slow'), true);
+        assert.deepEqual([state.cr, state.tickets], [35, 3]);
+        assert.equal(engine.portalTicket('gone'), false, 'two tickets to himself on one day');
+        assert.equal(engine.portalNominate('nobody'), false);
+        const rep0 = { ...state.reputation }, name = DB.chars.find(c => c.name === 'Kevin').name;
+        assert.equal(engine.portalNominate('kevin'), true);
+        assert.equal(state.reputation[name] - (rep0[name] ?? 0), NOMINEE_GAIN);
+        assert.equal(Object.values(state.reputation).reduce((a, b) => a + b, 0) - Object.values(rep0).reduce((a, b) => a + b, 0), NOMINEE_GAIN - NOMINEE_COST, 'nobody takes it badly');
+        assert.ok(rivalOf('kevin') && rivalOf('kevin') !== 'kevin');
+        assert.equal(engine.portalNominate('egon'), false, 'two employees of the month');
+        resetState();
+    });
+
+    await ok('A booked room keeps the radar still for half an hour, and nothing else', () => {
+        resetState();
+        Object.assign(state, { time: 600, tickets: 2, al: 40, cr: 40 });
+        const busy = DB.portal.rooms.find(r => r.taken).id, free = DB.portal.rooms.find(r => !r.taken).id;
+        assert.equal(engine.portalRoom(busy), false, 'a room that is taken can be booked');
+        assert.equal(engine.portalRoom(free), true);
+        assert.deepEqual([state.tickets, state.portal.room.until], [3, 600 + ROOM_MINUTES]);
+        const cost = (o) => { const { a, b } = engine.impactOf(o); return [a, b]; };
+        const [a, b] = cost({ a: 10, b: 10 });
+        assert.ok(a > 0, 'the room takes the aggro as well'); assert.equal(b, 0, 'the radar rises in a meeting');
+        assert.equal(cost({ b: -10 })[1], -10, 'relief no longer counts in a meeting');
+        assert.equal(engine.portalRoom(free), false, 'a second room on the same day');
+        state.time = 600 + ROOM_MINUTES;
+        assert.ok(cost({ b: 10 })[1] > 0, 'the meeting never ends');
+        assert.equal(engine.portalMeeting(), false);
+        resetState();
+    });
+
+    await ok('No form ends a day, and none is taken outside the working day', () => {
+        for (const v of [0, 50, 97, 99, 100]) { assert.ok(v + softly(v, 5) <= Math.max(99, v)); assert.equal(softly(v, -5), -5); }
+        const refused = (why, set) => {
+            resetState();
+            Object.assign(state, { time: 600, tickets: 2 });
+            set();
+            assert.deepEqual([engine.portalRoom('arche'), engine.portalTicket('slow')], [false, false], why);
+        };
+        refused('with nine tickets the tenth is a form', () => { state.tickets = TICKETS_FULL; });
+        refused('at the gala', () => { state.isPartyMode = true; });
+        refused('behind the end of the day', () => { state.pendingEnd = { isWin: true }; });
+        for (const set of [() => { state.isPartyMode = true; }, () => { state.pendingEnd = { isWin: true }; }]) {
+            resetState(); set();
+            assert.deepEqual([engine.portalVote(0), engine.portalNominate('kevin')], [false, false]);
+        }
+        resetState();
+        Object.assign(state, { al: 98, time: 600 });
+        engine.portalVote(1);
+        assert.equal(state.al, 99, 'a survey can be the last straw');
+        resetState();
+    });
+
+    await ok('What he did there is saved, and the night clears what is once a day', () => {
+        const mine = { ...freshPortal(), votes: { 1: [3, 0] }, nominee: 'egon', room: { id: 'arche', until: 700 }, ticket: 'slow', rated: 4, asked: ['holiday'], likes: ['feed_suppe'], seen: ['fire'] };
+        assert.deepEqual(mergePortal(JSON.parse(JSON.stringify(mine))), mine);
+        assert.deepEqual(portalOvernight(mine), { ...mine, room: null, ticket: null, rated: 0 });
+        for (const broken of [undefined, null, 7, 'x', [], { votes: [], nominee: 'rm', room: { until: 'x' }, asked: 'x', seen: [1, 'fire'] }]) {
+            const got = mergePortal(broken);
+            assert.deepEqual({ ...got, seen: [] }, freshPortal(), `a broken save: ${JSON.stringify(broken)}`);
+        }
+        // through the real save, and through the real night
+        resetState();
+        engine.startWeek('easy');
+        Object.assign(state.portal, mine);
+        const saved = JSON.parse(JSON.stringify(snapshotDay(state)));
+        state.portal = freshPortal();
+        engine.applyRestoredDay(saved);
+        assert.deepEqual(JSON.parse(JSON.stringify(state.portal)), mine, 'the day slot loses the portal');
+        engine.applyRestoredDay({ time: 600 });
+        assert.deepEqual(JSON.parse(JSON.stringify(state.portal)), freshPortal(), 'a day of 8.2 does not load');
+        for (const file of ['engine_week.js']) {
+            const src = readFileSync(new URL(`../src/engine/${file}`, import.meta.url), 'utf-8');
+            assert.match(src, /portal: portalOvernight\(prev\.portal\)/, 'the night does not hand it on');
+            assert.equal(src.split('portal: s.portal').length - 1, src.split('lies: s.lies').length - 1, 'one of the ways into the night forgets the portal');
+        }
+        resetState();
+    });
+
+    await ok('The search finds the lexicon, people, rooms and articles, and keeps no word', () => {
+        resetState();
+        Object.assign(state, { time: 900, answers: { boss_fire: [0, 1, 600] } });
+        engine.buildIntranet();
+        const pages = intranetPages(), tabs = [{ id: 'desk', label: 'Desk', url: 'x' }], find = (text) => findIn(pages, text, tabs).map(h => `${h.kind}/${h.id}`);
+        for (const e of DB.portal.search) for (const w of e.words) {
+            assert.equal(lexiconWord(`  ${w.toUpperCase()} `)?.id, e.id, w);
+            assert.equal(find(w)[0], `word/${e.id}`);
+        }
+        assert.ok(find(DB.portal.people.find(p => p.id === 'kunz').name).includes('people/kunz'));
+        assert.ok(find(DB.portal.rooms[0].name).includes(`room/${DB.portal.rooms[0].id}`));
+        assert.ok(find(DB.portal.news.fire.head.slice(0, 12)).includes('news/fire'));
+        assert.deepEqual([find(''), find('zz'), find('qqqqq')], [[], [], []]);
+        engine.portalAsk(DB.portal.search[0].words[0]); engine.portalAsk('something of his own');
+        assert.deepEqual(JSON.parse(JSON.stringify(state.portal.asked)), [DB.portal.search[0].id], 'the save keeps what he typed');
+        engine.buildIntranet();
+        assert.deepEqual(intranetPages().traces.asked, [DB.portal.search[0].words[0]], 'the personnel file knows nothing of it');
+        resetState();
+    });
+
+    await ok('Both simulators play the portal by the same rules', () => {
+        for (const file of ['simulate-day', 'simulate-week']) {
+            const src = readFileSync(new URL(`../tools/${file}.mjs`, import.meta.url), 'utf-8');
+            assert.match(src, /meeting\(s\.portal, s\.time, pressed\(s\.f, s\.time, \{/, `${file}: an answer in a meeting still raises the radar`);
+            assert.match(src, /portal\.idle\(s, s\.tier, strat(?:Name)? === 'sensible'\);/);
+            assert.match(src, /portal: freshPortal\(\)/);
+        }
+        assert.match(readFileSync(new URL('../tools/simulate-week.mjs', import.meta.url), 'utf-8'), /s\.portal = portalOvernight\(s\.portal\)/);
+        // the engine's own order: the colleagues first, the room last
+        assert.match(readFileSync(new URL('../src/engine/engine_events.js', import.meta.url), 'utf-8'), /return isPartyMode \? costs : meeting\(portal, time, costs\);/);
+    });
 }
 console.log(`\n${passed} checks passed.`);

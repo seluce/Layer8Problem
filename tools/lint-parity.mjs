@@ -45,7 +45,7 @@ const LAZY = POOL_NAMES;
 const ID_KEYS = new Set([
     'id', 'next', 'reqStory', 'req', 'rem', 'loot', 'char', 'onChar', 'kind',
     'seen', 'flag', 'startNode', 'startNodeGala', 'img', 'nextEmail', 'cat',
-    'effect', 'fn', 'loc', 'checkPool', 'type', 'tone', 'icon', 'senderId'
+    'effect', 'fn', 'loc', 'checkPool', 'type', 'tone', 'icon', 'pic', 'senderId'
 ]);
 
 const wanted = process.argv.slice(2).filter(a => !a.startsWith('-'));

@@ -63,6 +63,9 @@
 import { DB, ensure, loadCore, currentLanguage } from '../src/data.js';
 import { OPEN_MAX, freshFavours, inTheHouse, overnight, pressed } from '../src/engine/favours.js';
 import { favourBot } from './favour-bot.mjs';
+import { flee, fledScene, fledSeen, freshLies } from './excuse-bot.mjs';
+import { portalBot } from './portal-bot.mjs';
+import { freshPortal, meeting, portalOvernight } from '../src/engine/portal.js';
 
 // The count is read from the arguments that are NOT flags. Straight
 // process.argv[2] would parse `--lang=en` as the week count and run NaN weeks.
@@ -226,6 +229,8 @@ const favours = favourBot({
     off: process.argv.includes('--nofavours'), rivals: !process.argv.includes('--norivals'),
     along: !process.argv.includes('--noalong'), only: ONLY, tally: {}
 });
+// the company portal (rules: src/engine/portal.js)
+const portal = portalBot({ answer: favours.answer, off: process.argv.includes('--noportal'), noBoard: process.argv.includes('--noboard'), tally: favours.tally });
 if (process.argv.includes('--open3')) Object.assign(OPEN_MAX, { 1: 3, 2: 3, 3: 3 });
 
 // ---------- danger score & strategies (same weights as the day simulator) ----------
@@ -289,9 +294,9 @@ function apply(s, o, poolType) {
         const capped = Math.min(s.time + m, SHIFT_END);
         s.tickets += Math.max(0, Math.floor(capped / 30) - oldChunk);
     }
-    const { a: aEff, b: bEff } = pressed(s.f, s.time, {
+    const { a: aEff, b: bEff } = meeting(s.portal, s.time, pressed(s.f, s.time, {
         a: a > 0 ? Math.ceil(a * s.mult) : a, b: b > 0 ? Math.ceil(b * s.mult * lazyMult(s)) : b
-    });
+    }));
     s.time += m;
 
     s.fl += l;
@@ -407,6 +412,7 @@ function playWeekDay(s, cfg, strat, dayIndex) {
 
     while (true) {
         favours.idle(s, s.tier, dayIndex === 5);
+        portal.idle(s, s.tier, strat === 'sensible');
         clampStats(s);
         const action = actionFor(strat, s);
 
@@ -423,7 +429,7 @@ function playWeekDay(s, cfg, strat, dayIndex) {
             const ok = inTheHouse(s.f, s.time, DB.reputation.filter(e => !s.used.has(e.id) && encounterOpen(e, s)));
             if (ok.length) {
                 const st = ok.filter(e => e.reqStory), ba = ok.filter(e => !e.reqStory);
-                ev = st.length && Math.random() < FOLLOWUP_BY_DAY[s.dayIndex - 1] ? rnd(st) : ba.length ? rnd(ba) : rnd(ok);
+                ev = fledScene(ok, s) ?? (st.length && Math.random() < FOLLOWUP_BY_DAY[s.dayIndex - 1] ? rnd(st) : ba.length ? rnd(ba) : rnd(ok));
                 poolType = 'rep'; s.met++;
             }
         }
@@ -454,25 +460,28 @@ function playWeekDay(s, cfg, strat, dayIndex) {
             // as it runs out of days. Unseen events are preferred too
             // (engine.preferUnseen), which a single week cannot model - the
             // archive is a career, and a week here starts from nothing.
-            ev = dueFollowUp(pool, s)
+            ev = dueFollowUp(pool, s) ?? fledScene(pool, s)
                ?? ((fu.length && Math.random() < FOLLOWUP_BY_DAY[s.dayIndex - 1]) ? rnd(fu)
                : (base.length ? rnd(base) : rnd(fu)));
         }
 
         s.used.add(ev.id);
+        fledSeen(s, ev.id);
         s.events++;
         s.currentPool = poolType;
 
         // Excuse: a thinking player escapes an event whose best answer is still bad
         const canExcuse = s.excusesLeft > 0 && poolType !== 'boss' && strat !== 'coffeeAddict';
+        let ran = null;
         if (canExcuse && ev.opts?.length) {
             const avX = unlocked(ev.opts, s);
             const best = Math.min(...(avX.length ? avX : ev.opts).map(o => danger(o, s)));
-            // free of charge, and the event may come again (engine_ui.confirmExcuse)
-            if (best >= 25) { s.excusesLeft--; s.excusesSpent++; s.used.delete(ev.id); s.events--; continue; }
+            // it costs the minutes of what he claimed, and the event may come again (tools/excuse-bot.mjs)
+            if (best >= 25) { ran = flee(s, ev, strat === 'sensible'); s.excusesSpent++; s.events--; }
         }
 
-        if (ev.nodes) playNodes(s, ev, pick);
+        if (ran) apply(s, ran, 'excuse');
+        else if (ev.nodes) playNodes(s, ev, pick);
         else if (ev.opts?.length) {
             const av = unlocked(ev.opts, s);
             let o = pick(av.length ? av : ev.opts, s);
@@ -563,7 +572,7 @@ function playWeek(cfg, strat, rep = {}) {
         rep: { ...rep }, f: freshFavours(), tier: cfg.tier, met: 0,
         valveReset: cfg.valveReset, exCap: cfg.exStart + 2,
         fl: 0, al: cfg.startAl, cr: 0, tickets: cfg.startTickets,
-        excusesLeft: cfg.exStart,
+        excusesLeft: cfg.exStart, ...freshLies(), portal: freshPortal(), board: portal.freshBoard(),
         rageUsed: false, chefUsed: false,
         flags: new Map(), used: new Set(), usedMails: new Set(),   // flag -> dayIndex, mirrors setStoryFlag
         inv: new Map(), mails: 0,
@@ -577,7 +586,7 @@ function playWeek(cfg, strat, rep = {}) {
         const end = playWeekDay(s, cfg, strat, day);
         if (end !== 'WIN') return { ...summarize(s), outcome: end, failDay: day };
         if (s.al >= 85) s.disasterEvening = true;
-        if (day < 5) { night(s, cfg, day); s.f = overnight(s.f); }
+        if (day < 5) { night(s, cfg, day); s.f = overnight(s.f); s.portal = portalOvernight(s.portal); }
     }
     return { ...summarize(s), outcome: 'WIN', failDay: 0 };
 }

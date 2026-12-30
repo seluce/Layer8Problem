@@ -2,6 +2,8 @@ import { KEYS } from './keys.js';
 import { t } from '../i18n/i18n.svelte.js';
 import { freshDay, snapshotDay } from './engine_state.svelte.js';
 import { freshFavours, overnight } from './favours.js';
+import { portalOvernight } from './portal.js';
+import { freshBoard } from './board.js';
 import { platform } from '../platform.js';
 import { DB, ensure } from '../data.js';
 
@@ -152,6 +154,9 @@ export function computeNightCarry(prev, cfg, nightIndex) {
         storyFlags: prev.storyFlags,                   // follow-ups fire on later days
         answers: prev.answers ?? {},                   // and the stage shows what came of them
         favours: overnight(prev.favours ?? freshFavours()),   // what is owed on both sides
+        lies: prev.lies ?? [], fled: prev.fled ?? {},  // what he said, and what he ran from
+        portal: portalOvernight(prev.portal),          // and what he left on the portal
+        board: prev.board ?? freshBoard(),             // and on the noticeboard
         rageWarningReceived: prev.rageWarningReceived, // valve and warning are WEEKLY
         chefWarningReceived: prev.chefWarningReceived,
         lastMoodId: prev.lastMoodId,                   // no repeated morning mood
@@ -290,6 +295,7 @@ export const week = {
             excusesLeft: s.excusesLeft,
             inventory: s.inventory,
             usedIDs: s.usedIDs, usedEmails: s.usedEmails, storyFlags: s.storyFlags, answers: s.answers, favours: s.favours,
+            lies: s.lies, fled: s.fled, portal: s.portal, board: s.board,
             rageWarningReceived: s.rageWarningReceived,
             chefWarningReceived: s.chefWarningReceived,
             lastMoodId: s.lastMoodId,
@@ -559,6 +565,7 @@ export const week = {
             excusesLeft: s.excusesLeft,
             inventory: s.inventory, usedIDs: s.usedIDs, usedEmails: s.usedEmails,
             storyFlags: s.storyFlags, answers: s.answers, favours: s.favours,
+            lies: s.lies, fled: s.fled, portal: s.portal, board: s.board,
             rageWarningReceived: s.rageWarningReceived,
             chefWarningReceived: s.chefWarningReceived,
             lastMoodId: s.lastMoodId,

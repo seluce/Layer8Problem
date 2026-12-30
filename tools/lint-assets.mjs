@@ -37,6 +37,13 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
 import { join, relative } from 'path';
 import { MOTIFS } from '../src/engine/motifs.js';
+import { PEOPLE } from '../src/engine/favours.js';
+import { NEWS, PAGE_PICS } from '../src/engine/portal.js';
+import { EXCUSES } from '../src/engine/excuses.js';
+import { DB, ensure, loadCore } from '../src/data.js';
+
+await loadCore();
+await ensure('sidequests');
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const PUBLIC = join(ROOT, 'public');
@@ -109,6 +116,11 @@ const PARTY_POOLS = await (async () => {
     }
     return [...s];
 })();
+
+// every photo somebody sends in a chat, before an answer and after it
+const CHAT_PICS = () => DB.sidequests.filter(e => e.kind === 'phone')
+    .flatMap(e => [...Object.values(e.nodes ?? {}), ...Object.values(e.results ?? {})])
+    .flatMap(n => n.msgs ?? []).map(l => l.pic).filter(Boolean);
 
 const RUNTIME_PATTERNS = [
     {
@@ -205,6 +217,40 @@ const RUNTIME_PATTERNS = [
         candidates: () => Object.values(MOTIFS).filter(m => /^@|^party\//.test(m)).map(m => m.replace('@', 'chars/')),
         buildPath: (v) => `assets/img/${v}.webp`,
     },
+    // The company portal (8.5): the picture of an article, of a page, and
+    // whatever stands in for a face in the directory.
+    {
+        where: 'src/engine/portal.js',
+        what: 'assets/img/motifs/{pic}.svg',
+        candidates: () => [...Object.values(NEWS).map(n => n[0]), ...PAGE_PICS],
+        buildPath: (v) => `assets/img/motifs/${v}.svg`,
+    },
+    {
+        where: 'src/engine/portal.js',
+        what: 'assets/img/chars/{face}.webp',
+        candidates: () => [...PEOPLE, 'mueller'],
+        buildPath: (v) => `assets/img/chars/${v}.webp`,
+    },
+    // a photo somebody sends in a chat (engine/chat.js)
+    {
+        where: 'src/components/PhoneView.svelte',
+        what: 'assets/img/motifs/{msg.pic}.svg',
+        candidates: () => CHAT_PICS().filter(v => v[0] !== '@'),
+        buildPath: (v) => `assets/img/motifs/${v}.svg`,
+    },
+    {
+        where: 'src/components/PhoneView.svelte',
+        what: 'assets/img/chars/{msg.pic.slice(1)}.webp',
+        candidates: () => CHAT_PICS().filter(v => v[0] === '@').map(v => v.slice(1)),
+        buildPath: (v) => `assets/img/chars/${v}.webp`,
+    },
+    // the cards of the excuses
+    {
+        where: 'src/engine/excuses.js',
+        what: 'assets/img/motifs/{motif}.svg',
+        candidates: () => EXCUSES.map(x => x.motif),
+        buildPath: (v) => `assets/img/motifs/${v}.svg`,
+    },
 ];
 
 let builtCount = 0;
@@ -212,6 +258,12 @@ for (const m of RUNTIME_PATTERNS) {
     const candidates = [...new Set(m.candidates())];
     if (!candidates.length) {
         err(`${m.where}: no values found for "${m.what}" - has the spelling changed?`);
+        continue;
+    }
+    // A component that builds the path itself spells it like that, word for word:
+    // changed there, the values below would be held against a path nobody asks for.
+    if (m.where.endsWith('.svelte') && !source(m.where).includes(m.what)) {
+        err(`${m.where}: "${m.what}" does not stand there any more - what does it load now?`);
         continue;
     }
     for (const v of candidates) {

@@ -35,6 +35,9 @@
 import { DB, ensure, loadCore, currentLanguage } from '../src/data.js';
 import { freshFavours, inTheHouse, overnight, pressed } from '../src/engine/favours.js';
 import { favourBot } from './favour-bot.mjs';
+import { flee, fledScene, fledSeen, freshLies } from './excuse-bot.mjs';
+import { portalBot } from './portal-bot.mjs';
+import { freshPortal, meeting } from '../src/engine/portal.js';
 import { nextMood, housePool, pressure, TENSE_ON, TENSE_OFF, PULL_FROM } from '../src/engine/music_cues.js';
 
 // The count is read from the arguments that are NOT flags. Straight
@@ -121,6 +124,8 @@ const favours = favourBot({
     off: process.argv.includes('--nofavours'), rivals: !process.argv.includes('--norivals'),
     along: !process.argv.includes('--noalong'), only: ONLY, tally: {}
 });
+// the company portal (rules: src/engine/portal.js)
+const portal = portalBot({ answer: favours.answer, off: process.argv.includes('--noportal'), noBoard: process.argv.includes('--noboard'), tally: favours.tally });
 const NO_CARRY = process.argv.includes('--nocarry');
 
 /**
@@ -198,9 +203,9 @@ function apply(s, o, poolType) {
     const chunks = Math.max(0, Math.floor(capped / 30) - oldChunk);
     s.tickets += chunks;
     if (DECAY > 0) s.cr = Math.max(0, s.cr - DECAY * chunks);
-    const { a: aEff, b: bEff } = pressed(s.f, s.time, {
+    const { a: aEff, b: bEff } = meeting(s.portal, s.time, pressed(s.f, s.time, {
         a: a > 0 ? Math.ceil(a * statMult(s)) : a, b: b > 0 ? Math.ceil(b * statMult(s) * lazyMult(s)) : b
-    });
+    }));
     s.time += m;
 
     s.fl += l;
@@ -263,7 +268,7 @@ function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
         tickets: diffCfg.startTickets,
         rageUsed: false, chefUsed: false, lunchDone: false,
         excusesLeft: EXCUSES ? EXCUSES[DIFFS.indexOf(diffCfg)] : (diffCfg.mult < 1.0 ? 3 : (diffCfg.mult > 1.0 ? 1 : 2)),
-        flags: new Set(), flagAt: new Map(), used: new Set(), usedMails: new Set(),
+        flags: new Set(), flagAt: new Map(), used: new Set(), usedMails: new Set(), ...freshLies(), portal: freshPortal(), board: portal.freshBoard(),
         inv: new Set(), lastMail: -999,
         radarPaid: 0, radarBase: 0,
         mails: 0, callsDone: 0, events: 0, currentPool: '',
@@ -316,6 +321,7 @@ function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
 
     while (true) {
         favours.idle(s, s.tier, NO_CARRY);
+        portal.idle(s, s.tier, stratName === 'sensible');
         clampStats(s);
         // Action choice per player type
         let action;
@@ -335,7 +341,7 @@ function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
             const ok = inTheHouse(s.f, s.time, DB.reputation.filter(e => !s.used.has(e.id) && encounterOpen(e, s)));
             if (ok.length) {
                 const st = ok.filter(e => e.reqStory), ba = ok.filter(e => !e.reqStory);
-                ev = st.length && Math.random() < 0.30 ? rnd(st) : ba.length ? rnd(ba) : rnd(ok);
+                ev = fledScene(ok, s) ?? (st.length && Math.random() < 0.30 ? rnd(st) : ba.length ? rnd(ba) : rnd(ok));
                 poolType = 'rep'; s.met++;
             }
         }
@@ -345,12 +351,13 @@ function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
             if (!pool.length) { s.time += 5; if (checkEnd(s)) break; continue; }
             const fu = pool.filter(e => e.reqStory);
             const base = pool.filter(e => !e.reqStory);
-            ev = dueFollowUp(pool, s)
+            ev = dueFollowUp(pool, s) ?? fledScene(pool, s)
                ?? ((fu.length && Math.random() < 0.30) ? rnd(fu)
                : (base.length ? rnd(base) : rnd(fu)));
         }
 
         s.used.add(ev.id);
+        fledSeen(s, ev.id);
         s.events++;
         s.currentPool = poolType;
         hearScene(poolType);
@@ -360,14 +367,16 @@ function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
         // still bad.
         const canExcuse = s.excusesLeft > 0 && poolType !== 'boss'
             && (stratName === 'sensible' || stratName === 'casual');
+        let ran = null;
         if (canExcuse && ev.opts?.length) {
             const avX = unlocked(ev.opts, s.inv, favours.shut(s));
             const best = Math.min(...(avX.length ? avX : ev.opts).map(o => danger(o, s)));
-            // free of charge, and the event may come again (engine_ui.confirmExcuse)
-            if (best >= 25) { s.excusesLeft--; s.used.delete(ev.id); s.events--; continue; }
+            // it costs the minutes of what he claimed, and the event may come again (tools/excuse-bot.mjs)
+            if (best >= 25) { ran = flee(s, ev, stratName === 'sensible'); s.events--; }
         }
 
-        if (ev.nodes) playNodes(s, ev, pick);
+        if (ran) apply(s, ran, 'excuse');
+        else if (ev.nodes) playNodes(s, ev, pick);
         else if (ev.opts?.length) {
             const av = unlocked(ev.opts, s.inv, favours.shut(s));
             let o = pick(av.length ? av : ev.opts, s);
@@ -490,7 +499,7 @@ for (const diff of DIFFS) {
             `radar surcharge x${(lazyShare / DAYS).toFixed(2)} | median loss ${fmt(medLoss)}`
         );
         const per = (k) => ((sum[k] ?? 0) / DAYS).toFixed(2);
-        console.log(`  ${''.padEnd(8)} favours earned ${per('owes')} used ${per('used')} | accounts opened ${per('sore')} averted ${per('averted')} suffered ${per('billed')}`);
+        console.log(`  ${''.padEnd(8)} favours earned ${per('owes')} used ${per('used')} | accounts opened ${per('sore')} averted ${per('averted')} suffered ${per('billed')} | portal votes ${per('vote')} rooms ${per('room')} tickets ${per('ticket')}`);
     }
     console.log('');
 }

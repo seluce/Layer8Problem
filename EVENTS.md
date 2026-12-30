@@ -96,8 +96,8 @@ missing or deliberately absent.
 | `hours` | coffee, server room, calls, errands | `[from, until]` in minutes of the day: the event only comes while the clock stands between the two. For a text that names an hour ("nine o'clock, and nobody is at their desk"); otherwise the text names none, and `lint-data` warns. 480 to 990, at least an hour apart. |
 | `blockStory` | coffee, server room, calls, errands, boss fights, mails | The other way round from `reqStory`: once this story flag is set, the event never comes again, in either mode. For a colleague who has left the building - Bernd's scenes, mails and chat carry `path_bernd_snitch`, the flag of his dismissal. A mail with it is held back in the draw **and** as a `nextEmail` reply to an answer given earlier. Not in the encounters or the lunch break: their draws ask only continuations about flags, so the block would be ignored there, and `lint-data` rejects it as an unknown field. |
 | `reqRep` | encounters, effectively compulsory there | Reputation threshold, see section 6. 139 of the 140 encounters carry one; the exception is a follow-up for which the `reqStory` suffices as a precondition. |
-| `kind` | errands, compulsory there | `"text"` (terminal) or `"phone"` (phone chat). All 309 carry it. |
-| `appName` | errand chat, compulsory there | Which app displays the chat, e.g. `"WhatsApp"`, `"Teams"`, `"Signal"`. All 57 chats carry it. **Display text, not an identifier** — generic words are translated (`"Anruf"` → `"Call"`), brand names are not. |
+| `kind` | errands, compulsory there | `"text"` (terminal) or `"phone"` (phone chat). All 338 carry it. |
+| `appName` | errand chat, compulsory there | Which app displays the chat, e.g. `"WhatsApp"`, `"Teams"`, `"Signal"`. All 78 chats carry it. **Display text, not an identifier** — generic words are translated (`"Anruf"` → `"Call"`), brand names are not. |
 | `startNode`, `nodes`, `results` | calls, errands, weekly meeting | A conversation with a course of its own instead of a single decision, see section 4. |
 | `startNodeGala` | weekly meeting | A second opening node: it applies when the gala is due that evening — the announcement comes in the meeting, see section 4. |
 | `loc` | party, compulsory for location events | The location of the party: `"bar"`, `"buffet"`, `"dance"`, `"lounge"`, `"outside"`, `"toilet"` — **six, and the list is closed**. The only ones without `loc` are `party_start`, `party_hub` and the five `party_finale_*`, which are hard-wired. |
@@ -165,11 +165,21 @@ idea: every decision should cost something.
   option is a fast-forward button without consequence.
 - **Magnitude for reputation:** ±5 is the normal case, ±10 a clear statement,
   ±20 reserved for events that genuinely turn a relationship around.
+- **No answer is the best on every bar.** Of the answers that ask for no item,
+  none may be at least as good as every other one in minutes, laziness, aggro
+  and radar: whoever has met such a scene once never thinks about it again. Let
+  the text say what it costs. Doing one's duty takes laziness and radar down and
+  aggro up; an outburst or a prank takes aggro down and costs radar or leaves
+  him lazier. `lint-data` 12k refuses the rest; a scene whose text allows no
+  other numbers is named there in `READ`.
 - **At least one option without an item.** If they all demand one, the event can
   lock itself out completely — the inventory starts empty every day.
 
 Anyone changing values runs `npm run sim` against them first: a day simulation
-with the real pools and the engine formulas.
+with the real pools and the engine formulas. And looks at Miller's face: in the
+pixel look it comes out of these numbers, aggro going down is a heart. Where the
+text says something else (he shouts, and it does him good), the face goes into
+`stage/src/staging/faces.js`, by the event's id and the answer's place.
 
 ## Rules for texts
 
@@ -629,45 +639,56 @@ whether an app function or a physical one makes no difference:
 `System:` in front; the brackets already say everything, and in the narrow chat
 window every character counts.
 
-In the **text** of a bubble, `[System: …]` is allowed — there it is the
-messenger's own notice (`[System: Chat stummgeschaltet] Du lässt das Handy
-vibrieren`) and not the label of a button.
+**What comes in stands in `msgs`, one message at a time (8.5).** A node of a chat
+has no `text`; it lists its messages, and the phone shows them one after the
+other, each with the time it takes to type. A message is a small object, and one
+key says what it is:
 
-The portrait comes from `char` here too and is resolved per message. So far the
-stock uses only the first case — all 57 chats carry their `char` on the event,
-none on a node. The remaining three are therefore documented and unused, not
-documented and taken:
+| Key | What arrives | Beside it |
+|---|---|---|
+| `text` | somebody writes | |
+| `pic` | a photo: the name of a drawing (`assets/img/motifs`), or `@` and a colleague's portrait (`"@elster"`) | `text`: what is on it, compulsory |
+| `poll` | a vote; the value is the question | `bars`: `[["Töpfern", 1], ["Egal", 9]]`, two at least |
+| `voice` | a voice message, by its length (`"0:47"`) | |
+| `file` | a file, by its name | |
+| `me` | Miller writes without being asked | |
+| `sys` | the app says something (`Kevin hat die Gruppe verlassen`) | |
+| `told` | the narrator, for what happens beside the phone | |
 
-- `char` **on the event** → a portrait for the whole chat; above the bubbles the
-  `title` still stands, that is the stored contact name.
-- `char` **on a node** → only this message shows the portrait **and the name** of
-  the character, like a named voice in a group. Without a `char` of its own, the
-  node inherits the event `char`.
-- **No** `char` on the event, `char` only on individual nodes → a group chat: all
-  the others stay with the anonymous initial.
-- `char: null` on a node forces the initial despite the event character.
+- `who` names whoever writes, and stands **only where there is more than one**.
+  Written the way `data_chars.js` writes the name, it brings the face along; a
+  stranger gets the initial. In a conversation of two, `title` and the event's
+  `char` say it.
+- `re` on somebody else's message is what the others stuck to it (`"❤️ 4"`).
+- A **result** may have `msgs` too: what comes back before its `txt` is told.
+- Nobody speaks in quotation marks and nobody is announced ("Markus: '...'"): the
+  bubble does both. `lint-data` (section 12l) refuses a message with two kinds, a
+  photo without its words, a drawing that does not exist, and the old spelling.
+
+The outcome stays on the phone until the player goes on. Chats are never read
+aloud, so a new one costs no recording. In the pixel house they are played like
+every other scene (`stage/src/staging/acts-chats.js`): Miller big, whoever writes
+in the corner of the picture.
 
 ```js
 {
     id: "sq_gruppe_deko_1",
     kind: "phone",
     appName: "WhatsApp",
-    title: "Gruppe 'Büro-Legenden'",
+    title: "Büro-Legenden",
     startNode: "root",
     nodes: {
         root: {
-            text: "47 ungelesene Nachrichten. Jemand plant eine Überraschung für Egons Dienstjubiläum, und die Planung ist bereits an dem Punkt, an dem über Wimpelketten abgestimmt wird.",
+            msgs: [
+                { sys: "47 ungelesene Nachrichten" },
+                { who: "Kevin", text: "wer macht die deko" },
+                { who: "Gabi", poll: "Wimpelkette?", bars: [["Ja", 6], ["Auf jeden Fall", 5]] },
+                { who: "Chantal", text: "Egon darf NICHTS merken!!", re: "🤫 4" },
+                { told: "Egon steht seit drei Minuten hinter dir." }
+            ],
             opts: [
-                { t: "Bin dabei. Was soll ich mitbringen?", next: "zusage" },
+                { t: "Ich mache die Deko.", next: "res_zugesagt" },
                 { t: "[Gruppe stummschalten]", next: "res_stumm" }
-            ]
-        },
-        zusage: {
-            char: "Kevin",        // only this message carries Kevin's name and face
-            text: "Du machst die Deko!! Egon darf NICHTS merken!!! 🎉🎉",
-            opts: [
-                { t: "Verlass dich auf mich.", next: "res_zugesagt" },
-                { t: "[Handy weglegen und so tun, als hätte man es nicht gelesen]", next: "res_ignoriert" }
             ]
         }
     },
@@ -677,15 +698,11 @@ documented and taken:
             m: 2, l: 5, a: 0, b: 0
         },
         res_zugesagt: {
+            msgs: [{ who: "Kevin", text: "ehre" }],
             txt: "Du hast dich soeben schriftlich zu Wimpelketten verpflichtet. Der Schreibwarenladen um die Ecke hat noch genau eine, und sie ist rosa.",
             rep: { "Kevin": 5 },
             m: 5, l: 0, a: 5, b: 0,
             next: "path_deko_zugesagt"
-        },
-        res_ignoriert: {
-            txt: "Du legst das Handy weg. Es vibriert weiter, jetzt einzeln, jetzt privat. Kevin hat gesehen, dass du online warst.",
-            rep: { "Kevin": -5 },
-            m: 2, l: 5, a: 5, b: 0
         }
     }
 }
@@ -1095,6 +1112,29 @@ off by the next thing that happens. The checker warns outside each kind's
 range (`RADIO_LENGTHS`).
 
 ---
+
+## 12. The excuses (`data_excuses.js`, `data_alibis.js`)
+
+The forty sentences of `data_excuses.js` are recorded: they are never changed,
+and their order is their address. What comes of them stands in `data_alibis.js`
+under the id the excuse has at the same place in `src/engine/excuses.js`, and is
+only read on the screen:
+
+| Field | What it is |
+|---|---|
+| `tales.<id>.name` | on the card, and where somebody quotes it back at him |
+| `tales.<id>.done` | what he really does then. The house plays exactly this |
+| `tales.<id>.echo` | what the house reports of it later, in the ticker |
+| `tales.<id>.d` | his line in the diary that evening |
+| `who.<colleague>` | two lines for every sort, for the second time, on the telephone, for the scene that comes back (`{name}`), and `own` for the excuses that are their business |
+| `nobody.<pool>` | the same where no colleague stands in the scene |
+
+He has to do what he said, and it has to be small, true to the sentence and
+shown in one picture. A forty-first excuse needs its sentence, its row, its
+texts, its picture (`tools/make-motifs.mjs`) and its scene
+(`stage/src/staging/acts-excuses.js`); `lint-data`, the week suite and the stage's
+benches each name what is missing. Which sort somebody falls for is in `BELIEFS`
+and wants a line in their manner, not a number.
 
 ## Checking before the pull request
 

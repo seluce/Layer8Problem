@@ -941,9 +941,9 @@ export const ACTS_RACKS = worded({
   srv_hdd_destroy_2c: {
     m: 'r look ! .0.8 shiver sweat .0.8 sleep sad .0.6 again', line: { floor: 'eg', x: 850, y: 140, w: 120 }, extras: { out: AWAY_FROM_BIN }, things: [thing('drives', 'eg', 846, 152, { n: 6, depth: 151 }), 'blackbin@eg:820,150,150', thing('raccoon', 'eg', 880, 148, { walks: true, depth: 149 })],
     after: {
-      0: { extras: { out: AWAY_FROM_BIN }, m: 'r ~show/paper say:0.8 type .0.8 ~thumbs .0.4 look ! .0.8 ... sad sweat' },
+      0: { m: 'r ~show/paper say:0.8 type .0.8 ~thumbs .0.4 look ! .0.8 ... sad sweat' },
       1: { line: { floor: 'og2', x: 590, y: 130, w: 110 }, things: [], people: { kevin: 'og2:600,132<' }, extras: { d: 'dpo@og2:574,136>' }, m: 'r type .0.8 push .0.4 lean ~shrug sad .1', kevin: 'l shiver sad .0.8 ? .0.6 shiver sad .1 again', d: 'yell anger say:1 ~point/clipboard .0.6 again' },
-      2: { view: { x: 846, z: 1.9 }, line: null, shots: ['eg:846,118,1.9+0.4-9'], things: [thing('drives', 'eg', 848, 152, { n: 2, depth: 151, lasts: 1.6 }), thing('drives', 'eg', 872, 152, { n: 2, depth: 151, lasts: 3 }), thing('drives', 'eg', 896, 152, { n: 2, depth: 151, lasts: 4.4 }), 'blackbin@eg:820,150,150'], extras: { me: 'mueller@eg:800,148> *90', out: AWAY_FROM_BIN }, m: 'hide', me: '@838,150 r crawl reach .0.6 idle/harddisk .0.4 =58 reach/harddisk .0.6 idle/harddisk .0.4 =82 sweat reach/harddisk .0.6 idle/harddisk .0.5 sad look/harddisk' }
+      2: { view: { x: 846, z: 1.9 }, line: null, shots: ['eg:846,118,1.9+0.4-9'], things: [thing('drives', 'eg', 848, 152, { n: 2, depth: 151, lasts: 1.6 }), thing('drives', 'eg', 872, 152, { n: 2, depth: 151, lasts: 3 }), thing('drives', 'eg', 896, 152, { n: 2, depth: 151, lasts: 4.4 }), 'blackbin@eg:820,150,150'], extras: { me: 'mueller@eg:800,148> *90' }, m: 'hide', me: '@838,150 r crawl reach .0.6 idle/harddisk .0.4 =58 reach/harddisk .0.6 idle/harddisk .0.4 =82 sweat reach/harddisk .0.6 idle/harddisk .0.5 sad look/harddisk' }
     }
   }
 });

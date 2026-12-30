@@ -393,6 +393,12 @@ export function yogJacket(hl, ht, x, U, t, c) { jacket(hl, ht, x, U); put(x + 4,
 // diagonalen Streifen - exakt das Modell, das Dr. Wichtig trägt', so it is his
 // blue (art/sprites.js PAL.wichtig T) over Müller's grey one, column for column
 export function tie(hl, ht, x, U) { put(x + 2, U - 20, 1, 5, '#1f3566'); put(x + 2, U - 19, 1, 1, '#4a6aa8'); put(x + 2, U - 17, 1, 1, '#4a6aa8'); }
+// the yellow helmet out of the cellar, for one picture (sq_chantal_help)
+export function helmet(hl, ht) { put(hl, ht - 2, 14, 7, INK); put(hl + 1, ht - 1, 12, 4, '#f2c230'); put(hl + 5, ht - 2, 4, 2, '#ffe07a'); put(hl - 1, ht + 3, 17, 2, INK); put(hl, ht + 3, 15, 1, '#d9a51c'); }
+// white to the knees: what an extinguisher leaves on whoever empties it (sq_phone_kevin_crypto)
+export function powder(hl, ht, x, U) { for (const [a, b, w, h] of [[-5, 0, 4, 2], [1, 0, 4, 2], [-5, -3, 4, 3], [1, -4, 4, 4], [-4, -6, 2, 2], [2, -7, 2, 2]]) put(x + a, U + b - 2, w, h, 'rgba(244,244,239,0.92)'); }
+// the boss's yellow silk tie with the ducks, which his son chose (sq_team_gossip_1)
+export function ducktie(hl, ht, x, U) { put(x + 2, U - 20, 1, 6, '#e8c33a'); put(x + 2, U - 19, 1, 1, '#ffffff'); put(x + 2, U - 17, 1, 1, '#ffffff'); put(x + 2, U - 15, 1, 1, '#c8452f'); }
 // Chantal's unicorn blanket round his shoulders (data_favours chantal): pink,
 // a lighter hem, and the unicorn on it with its yellow horn
 export function unicorn(hl, ht, x, U, t, c) {
@@ -437,11 +443,23 @@ export function goggles(hl, ht) {
 export function oxygen(hl, ht) { put(hl - 1, ht + 9, 6, 1, '#5c6474'); put(hl + 5, ht + 8, 7, 5, INK); put(hl + 6, ht + 9, 5, 3, '#bfe6e0'); put(hl + 7, ht + 9, 2, 1, '#f4f4ef'); put(hl + 7, ht + 13, 1, 4, '#8fc7c0'); }
 // they run down from both eyes (boss_db_purge, boss_cable_mess, boss_crypto_police_1)
 export function tears(hl, ht, x, U, t) { for (const [dx, ph] of [[8, 0], [11, 0.5]]) { put(hl + dx, ht + 8, 1, 2, '#bfe4fb'); put(hl + dx, ht + 8 + Math.round((t * 1.2 + ph) % 1 * 5), 1, 2, '#4fa8e0'); } }
+// the cushion of his chair under the shirt, on its way to be put straight (excuse_cushion)
+export function cushion(hl, ht, x, U, t, c) {
+  const p = PAL[c.id] ?? PAL.mueller, D = p.J ?? p.D, d = p.j ?? p.d ?? D;
+  put(x + 3, U - 21, 5, 10, INK); put(x + 8, U - 19, 1, 6, INK); put(x + 2, U - 20, 5, 8, D); put(x + 7, U - 19, 1, 6, D); put(x + 3, U - 13, 4, 1, d);
+  // a corner of it looks out below
+  put(x + 4, U - 11, 4, 2, '#e9eef2'); put(x + 8, U - 11, 1, 2, INK); put(x + 4, U - 9, 4, 1, INK);
+}
+// soap up to the elbows, eleven strokes of it (excuse_soap)
+export function suds(hl, ht, x, U, t, c) {
+  const pts = c?.nearArm; if (!pts) return;
+  for (const [i, [px, py]] of pts.slice(Math.floor(pts.length / 2)).entries()) { put(px - (i % 2), py - (i % 3 === 1 ? 1 : 0), 3, 3, i % 2 ? '#f7e3ee' : '#ffffff'); }
+}
 // nothing yet, where a script puts on for itself what the answer leaves on him
 export const bare = () => {};
 // 'An seinem Sakko klemmt ein Schild: Praktikant'
 export function badge(hl, ht, x, U) { put(x - 3, U - 18, 5, 4, INK); put(x - 2, U - 17, 4, 2, '#ffffff'); put(x - 2, U - 17, 4, 1, '#e0453a'); }
-export const WEARS = { golfer, deel, goggles, oxygen, tears, bare, clean, badge, unicorn, overcoat, tie, limp, swollen, headphones, plaster, stain, ketchup, coffeeStain, dusty, soaked, ink, tonerRims, scarf, polar, tonerFace, tonerhands, shirtsleeves, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin, sweaty, stiff, keyprint, armCut, armWrap, chocSleeve, fingerWrap, grease, torn, tornRambo, yogJacket, bent };
+export const WEARS = { cushion, suds, golfer, deel, goggles, oxygen, tears, bare, clean, badge, unicorn, overcoat, tie, ducktie, helmet, powder, limp, swollen, headphones, plaster, stain, ketchup, coffeeStain, dusty, soaked, ink, tonerRims, scarf, polar, tonerFace, tonerhands, shirtsleeves, cream, foam, choc, pinkpolo, greenpolo, hoodie, sack, red, shades, soot, rambo, smiley, jacket, vest, grin, sweaty, stiff, keyprint, armCut, armWrap, chocSleeve, fingerWrap, grease, torn, tornRambo, yogJacket, bent };
 /** What changes how a person walks rather than how they look (art/figures.js, sim/loop.js). */
 export const GAITS = { stiff: 'stiff', limp: 'stiff', bent: 'bent' };
 

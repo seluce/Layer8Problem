@@ -209,31 +209,44 @@ const SLIDES = {
   // Kevin's payslip: two hundred more, and danger money for the IT
   payslip(L, T) { L(0, 0, 68, 6, RED); T('PDF', 3, 0, '#ffffff'); T('KEVIN', 4, 9, DARK); T('+200 €', 38, 9, RED); L(4, 16, 60, 1, GREY); T(said(['GEFAHRENZUL.', 'HAZARD PAY']), 4, 20, DARK); T('+', 56, 20, RED); },
   // the campaign post, its heart, and a counter on its way to five hundred
-  likes(L, T, C, t, age) { L(0, 0, 68, 6, '#c0577a'); T('WELOVEIT', 3, 0, '#ffffff'); L(4, 9, 24, 21, '#f3c98f'); L(10, 12, 12, 10, '#f6d0b4'); L(10, 11, 12, 3, '#f3c98f'); L(13, 16, 1, 1, INK); L(18, 16, 1, 1, INK); L(14, 19, 4, 1, '#e0567a'); L(8, 22, 16, 8, '#f08fb8'); heart(L, 40, 9, RED, 2); T(String(Math.min(500, 412 + Math.floor(age * 40))), 40, 22, RED); },
+  likes(L, T, C, t, age) { L(0, 0, 68, 6, '#c0577a'); T('WELOVEIT', 3, 0, '#ffffff'); L(4, 9, 24, 21, '#f3c98f'); L(10, 12, 12, 10, '#f6d0b4'); L(10, 11, 12, 3, '#f3c98f'); L(13, 16, 1, 1, INK); L(18, 16, 1, 1, INK); L(14, 19, 4, 1, '#e0567a'); L(8, 22, 16, 8, '#f08fb8'); heart(L, 40, 9, RED, 2); T(String(age > 1.4 ? 39 : 38), 42, 22, RED); },
   // the file in exchange: the watch list of the third quarter
   watchlist(L, T) { L(0, 0, 68, 6, '#1d2028'); T('WATCHLIST Q3', 3, 0, '#ffffff'); for (let i = 0; i < 4; i++) { L(4, 10 + i * 6, 34, 1, GREY); L(44, 9 + i * 6, 3, 3, RED); L(50, 10 + i * 6, 12, 1, GREY); } },
   // all blue now, and the temperature down by a tenth
   temp(L, T, C, t) { L(0, 0, 68, 32, '#0f1a33'); L(9, 2, 6, 20, '#dce9fa'); L(10, 8, 4, 14, '#3b6ea8'); L(8, 21, 8, 6, '#3b6ea8'); T(said(['-0,1', '-0.1']), 26, 7, '#5aa9ff'); T(said(['GRAD', 'DEGREES']), 26, 15, '#dce9fa'); for (let i = 0; i < 8; i++) L(2 + i * 8, 29, 6, 1, Math.sin(t * 3 + i) > 0 ? '#5aa9ff' : '#2c5590'); },
   // the TAN went through: seven and a half million, back where they came from
   transfer(L, T, C) { bar(L, T, 'BANK', BLUE); C('TAN OK', 9, GREEN); C(said(['7.500.000,00', '7,500,000.00']), 17, DARK); C('USD', 25, GREY); },
-  // Chantal's meme: the tie that screams midlife, and the shoes
-  meme(L, T, C, t) { L(0, 0, 68, 32, '#2a2d33'); C(said(['DIESE KRAWATTE', 'THIS TIE']), 1, '#ffffff'); L(30, 7, 8, 2, '#c9cbcf'); L(30, 9, 8, 5, '#efc4a0'); L(32, 11, 1, 1, INK); L(35, 11, 1, 1, INK); L(28, 14, 12, 9, '#4a5160'); for (let i = 0; i < 4; i++) L(33, 14 + i * 2, 2, 2, [RED, AMBER, GREEN, '#f08fb8'][(i + Math.floor(t * 4)) % 4]); L(27, 23, 6, 2, '#e0a52f'); L(35, 23, 6, 2, '#e0a52f'); C('MIDLIFE CRISIS', 26, '#ffffff'); },
+  // the boss in a pond, up to his chin, and the tie with the ducks afloat beside him
+  meme(L, T, C, t) { L(0, 0, 68, 14, '#9fd3ef'); L(0, 14, 68, 18, '#3f8fb8'); for (let i = 0; i < 4; i++) L((i * 19 + Math.floor(t * 4)) % 64, 27 + (i % 2) * 3, 4, 1, '#bfe3ff'); L(18, 5, 9, 2, '#c9cbcf'); L(18, 7, 9, 7, '#efc4a0'); L(20, 9, 1, 1, INK); L(24, 9, 1, 1, INK); L(21, 12, 3, 1, '#7a2333'); L(14, 14, 17, 3, '#4a5160'); const b = Math.sin(t * 2) > 0 ? 1 : 0; L(28, 17 + b, 34, 6, AMBER); L(26, 18 + b, 3, 4, AMBER); for (let i = 0; i < 4; i++) { const x = 32 + i * 8; L(x, 19 + b, 4, 2, '#ffffff'); L(x + 3, 18 + b, 2, 2, '#ffffff'); L(x + 5, 19 + b, 1, 1, RED); } },
   // the live ticker, checked every five minutes
   ticker(L, T, C, t, age) { bar(L, T, 'LIVE', RED); if (Math.sin(t * 4) > 0) L(60, 1, 4, 4, '#ffffff'); T('BAYERN', 4, 10, DARK); T('DORTMUND', 4, 18, DARK); T('0', 56, 10, DARK); T('0', 56, 18, DARK); L(4, 27, 60, 2, '#dfe3e8'); L(4, 27, Math.min(60, 8 + Math.floor(age * 2)), 2, GREEN); },
   // the picture Gabi sent: a cocktail at the quarry lake
+  // the beach of somebody who has never been to the pizzeria, found on the net
+  strand(L, T, C, t) { L(0, 0, 68, 12, '#9fd3ef'); L(56, 2, 6, 6, AMBER); L(0, 12, 68, 7, '#3f8fb8'); for (let i = 0; i < 4; i++) L((i * 18 + Math.floor(t * 5)) % 64, 13 + (i % 3) * 2, 4, 1, '#bfe3ff'); L(0, 18 + (Math.floor(t * 0.8) % 2), 68, 1, '#eef6fa'); L(0, 20, 68, 12, '#e9d9a8'); [[8, RED], [28, '#2f7a45'], [48, RED]].forEach(([x, col]) => { for (let k = 0; k < 6; k++) L(x + k * 2, 14 - (k < 2 || k > 3 ? 0 : 1), 2, 2, k % 2 ? '#f4f4ef' : col); L(x + 5, 15, 1, 9, '#8a5a3a'); L(x + 8, 23, 7, 1, '#8a5a3a'); L(x + 8, 21, 2, 3, col); }); C('RIMINI', 26, '#8a5a3a'); },
+  // forty-eight pictures of one lamp, one after the other: the lamp, the cat, Kevin
+  // on his way backwards, the cat, and dark
+  cellarfilm(L, T, C, t, age) {
+    const k = Math.floor(age / 0.8) % 5, on = k < 4;
+    L(0, 0, 68, 32, on ? '#6d7480' : '#14161c'); L(0, 24, 68, 8, on ? '#4a5160' : '#0f1116');
+    if (on) { L(29, 3, 10, 3, '#ffe9a0'); L(27, 6, 14, 1, '#a9adb0'); L(33, 0, 2, 3, INK); L(6, 8, 10, 16, '#59606c'); L(14, 15, 1, 2, AMBER); }
+    if (k === 1 || k === 3) { const x = k === 1 ? 44 : 22; L(x, 21, 9, 4, '#c08a52'); L(x + (k === 1 ? 7 : -1), 18, 4, 4, '#c08a52'); L(x + (k === 1 ? 7 : -1), 17, 1, 1, '#c08a52'); L(x + (k === 1 ? 10 : 2), 17, 1, 1, '#c08a52'); L(x + (k === 1 ? -1 : 9), 17, 1, 5, '#c08a52'); }
+    if (k === 2) { const x = 46 - Math.floor((age / 0.8 % 1) * 14); L(x, 9, 8, 3, '#3b6ea8'); L(x + 6, 11, 4, 1, '#3b6ea8'); L(x + 1, 12, 6, 5, '#f0c39c'); L(x + 5, 13, 1, 1, INK); L(x, 17, 8, 6, RED); L(x + 1, 23, 2, 4, '#2f3b55'); L(x + 5, 23, 2, 4, '#2f3b55'); }
+    for (let i = 0; i < 9; i++) { L(3 + i * 7, 0, 3, 1, '#f4f4ef'); L(3 + i * 7, 31, 3, 1, '#f4f4ef'); }
+  },
   lake(L, T, C, t) { L(0, 0, 68, 14, '#9fd3ef'); L(54, 3, 6, 6, AMBER); L(0, 14, 68, 8, '#3f8fb8'); for (let i = 0; i < 4; i++) L((i * 17 + Math.floor(t * 6)) % 64, 16 + (i % 3) * 2, 4, 1, '#bfe3ff'); L(0, 22, 68, 10, '#e9d9a8'); L(21, 8, 10, 4, '#b8742f'); L(21, 11, 2, 6, '#b8742f'); L(23, 10, 8, 7, '#f0c39c'); L(23, 12, 6, 2, INK); L(21, 17, 10, 10, RED); L(31, 15, 3, 6, '#f0c39c'); L(33, 10, 6, 1, '#bfe3ff'); L(34, 11, 4, 2, '#f08fb8'); L(35, 13, 2, 1, '#f08fb8'); L(35, 14, 1, 2, '#dfe3e8'); L(36, 6, 5, 2, AMBER); L(38, 8, 1, 2, INK); },
-  // the picture is gone again
-  erased(L, T, C) { L(10, 3, 48, 21, '#eef1f4'); for (let i = 0; i < 8; i++) { L(26 + i * 2, 6 + i * 2, 2, 2, GREY); L(40 - i * 2, 6 + i * 2, 2, 2, GREY); } C(said(['GELÖSCHT', 'DELETED']), 26, GREY); },
-  // the price of silence: a big muffin, on Monday
-  muffin(L, T, C) { L(26, 4, 16, 9, '#7a4a2a'); L(24, 7, 20, 6, '#7a4a2a'); for (const [a, b] of [[29, 6], [36, 5], [32, 9], [39, 9]]) L(a, b, 2, 2, '#3a2414'); L(26, 13, 16, 9, AMBER); for (let i = 0; i < 4; i++) L(28 + i * 4, 13, 1, 9, '#c99a1c'); C(said(['MONTAG', 'MONDAY']), 25, DARK); },
+  // the price of silence: a blueberry muffin on a towel by the lake, beside the swan
+  muffin(L, T, C, t) { L(0, 0, 68, 9, '#9fd3ef'); L(56, 2, 6, 6, AMBER); L(0, 9, 68, 6, '#3f8fb8'); L((Math.floor(t * 3)) % 60, 11, 4, 1, '#bfe3ff'); L(50, 9, 7, 3, '#ffffff'); L(56, 5, 2, 5, '#ffffff'); L(58, 6, 2, 1, RED); L(0, 15, 68, 17, '#e9d9a8'); for (let i = 0; i < 6; i++) L(12 + i * 7, 25, 7, 5, i % 2 ? RED : '#ffffff'); L(26, 12, 16, 8, '#7a4a2a'); L(24, 15, 20, 5, '#7a4a2a'); for (const [a, b] of [[29, 14], [36, 13], [32, 17], [39, 17]]) L(a, b, 2, 2, '#3b4f8a'); L(27, 20, 14, 7, AMBER); for (let i = 0; i < 4; i++) L(28 + i * 4, 20, 1, 7, '#c99a1c'); },
   // the slide for the investors, and the wife's messages over it
   wifemsg(L, T, C, t, age) { T('Q4', 4, 2, DARK); for (const [x, h] of [[6, 8], [16, 12], [26, 15]]) L(x, 28 - h, 7, h, BLUE); const n = Math.min(3, Math.floor(age / 1.2)); for (let i = 0; i < n; i++) { const y = 3 + i * 9; L(36, y, 30, 8, '#dcf8c6'); L(38, y + 2, 18, 1, GREY); L(38, y + 5, 12, 1, GREY); heart(L, 59, y + 2, RED); } },
   // what she writes about: the foot cream, and a picture of it
   cream(L, T, C) { L(4, 3, 60, 26, '#dcf8c6'); L(12, 8, 32, 9, '#f4f4ef'); L(12, 8, 32, 1, GREY); L(12, 16, 32, 1, GREY); L(9, 9, 3, 7, '#9fa8b3'); L(44, 10, 6, 5, RED); L(18, 10, 18, 5, GREEN); C(said(['FUSSPILZ-CREME', 'FOOT CREAM']), 21, DARK); },
   // the boss's home network, its password in a chat
   wifipw(L, T, C) { L(6, 6, 56, 16, '#eef1f4'); C('WICHTIG123', 12, DARK); T(said(['WLAN', 'WIFI']), 8, 25, GREY); },
+  // his living room as his robot sees it, four centimetres up: a cupboard that
+  // comes nearer and stays, the sofa, and the dog on its back rest
+  vacview(L, T, C, t) { L(0, 0, 68, 20, '#d9cdb8'); L(0, 20, 68, 12, '#a9835a'); for (let i = 0; i < 5; i++) L(i * 16 - Math.floor(t * 6) % 16, 20, 1, 12, '#8f6c48'); L(4, 6, 34, 15, '#7a4f6a'); L(4, 3, 34, 5, '#8f6280'); L(6, 21, 3, 3, INK); L(33, 21, 3, 3, INK); const up = Math.sin(t * 2) > 0.6 ? 1 : 0; L(18, 0 - up, 9, 4, '#b8742f'); L(25, 0 - up, 4, 3, '#b8742f'); L(28, 1 - up, 1, 1, INK); const k = Math.min(1, (t % 4) / 2.4), w = 8 + Math.round(k * 14); L(68 - w, 8 - Math.round(k * 6), w, 26, '#6b4a2f'); L(68 - w + 2, 11 - Math.round(k * 6), Math.max(1, w - 4), 9, '#7d5838'); T('4 CM', 3, 26, '#ffffff'); if (Math.sin(t * 4) > 0) L(63, 1, 3, 3, RED); },
   // the prescription: ten hours of physiotherapy and a standing aid
-  physio(L, T) { L(0, 0, 68, 6, '#e05a5a'); T(said(['REZEPT', 'PRESCRIPTION']), 3, 0, '#ffffff'); T('10 H PHYSIO', 5, 11, DARK); T(said(['+ STEHHILFE', '+ STAND AID']), 5, 20, DARK); },
+  physio(L, T) { L(0, 0, 68, 6, '#e05a5a'); T(said(['REZEPT', 'PRESCRIPTION']), 3, 0, '#ffffff'); T('10 H PHYSIO', 5, 11, DARK); T(said(['ALLE 20 MIN AUF', 'UP EVERY 20 MIN']), 5, 20, DARK); },
   // the dentist's bill: the share the insurance will not pay
   invoice(L, T, C) { bar(L, T, said(['RECHNUNG', 'INVOICE'])); L(5, 9, 12, 10, GREY); L(6, 10, 10, 8, '#ffffff'); L(6, 18, 3, 4, GREY); L(13, 18, 3, 4, GREY); C('150 €', 12, RED); C(said(['EIGENANTEIL', 'YOUR SHARE']), 23, GREY); },
   // the text message: one parcel, two ninety-nine, and a link
@@ -247,7 +260,7 @@ const SLIDES = {
   // the gym app counts: four hundred and twelve days
   gym(L, T, C) { bar(L, T, 'GYM', '#e05a2a'); C('412', 10, RED); C(said(['TAGE', 'DAYS']), 17, DARK); L(18, 27, 32, 2, GREY); L(14, 24, 4, 8, DARK); L(50, 24, 4, 8, DARK); },
   // last night's charge: two hundred and fifty for skins
-  wallet(L, T, C) { bar(L, T, 'BANK', BLUE); C('-250 €', 10, RED); C('STEAM WALLET', 18, DARK); C('ANIME-SKINS', 25, GREY); },
+  wallet(L, T, C, t) { bar(L, T, 'BANK', BLUE); C('-249 €', 9, RED); const s = Math.sin(t * 3) > 0 ? 1 : 0; L(24, 26, 20, 3, '#5a3f7a'); L(28, 19, 12, 7, '#5a3f7a'); L(28, 24, 12, 2, AMBER); L(38 + s, 16, 2, 6, RED); L(40 + s, 15, 3, 3, RED); L(33, 24, 2, 2, '#ffffff'); },
   // the card blocked, the new one in two weeks
   locked(L, T, C) { L(6, 4, 30, 18, BLUE); L(6, 8, 30, 3, DARK); L(10, 15, 8, 4, AMBER); L(48, 4, 8, 2, RED); L(48, 4, 2, 8, RED); L(54, 4, 2, 8, RED); L(46, 11, 12, 10, RED); L(51, 14, 2, 4, '#ffffff'); C(said(['GESPERRT 14 TAGE', 'BLOCKED 14 DAYS']), 26, RED); },
   // the landlord's notice: no water from ten to four

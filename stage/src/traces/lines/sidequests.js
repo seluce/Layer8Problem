@@ -106,7 +106,7 @@ export const MARKS_SIDEQUESTS = {
   // to have it moved), or taped up (until the auditor finds it); its owner
   // drives off by the next morning
   sq_parking_2_blocked: { thing: 'suvBlocked', at: 'parking', days: 0, fate: { sq_phone_parking_blocked: { end_ignore: 'evening' } } },
-  sq_parking_2_taped: { thing: 'suvTaped', at: 'parking', days: 0, fate: { sq_phone_parking_taped: { end_respect: 'evening', end_fear: 'evening' } } },
+  sq_parking_2_taped: { thing: 'suvTaped', at: 'parking', days: 0, fate: { sq_phone_parking_taped: { end_respect: 'evening', end_egon: 'evening', end_fear: 'evening' } } },
 
   // ---- on people ----
   // the switch back in: Chantal carries the dead string of lights round for

@@ -11,7 +11,8 @@ const { EXTRA_IDS, HOUSE } = await import('../../src/sim/offstage.js');
 const { GALA_SPOTS, GALA_SEATED, GALA_DANCERS, GALA_MARKS } = await import('../../src/sim/gala.js');
 const { SEATS_AT, SEAT_OF, MEDIA } = await import('../../src/sim/scene.js');
 const { WALKONS } = await import('../../src/sim/walkons.js');
-const { REACT_KINDS, REP_NAMES } = await import('../../src/sim/reactions.js');
+const { REACT_KINDS, REP_NAMES, REACT_MILD, MUELLER_FACE, dominant } = await import('../../src/sim/reactions.js');
+const { FEELS } = await import('../../src/staging/faces.js');
 const { ROUNDS } = await import('../../src/sim/guests.js');
 const { STAGING, POOL_PLACE, POOL_MEDIUM, CHAR_HOME, CHAR_EXTRA, CHAR_OFFSTAGE, GALA_PLACE, elsewhere, stagingFor } = await import('../../src/staging/index.js');
 
@@ -156,6 +157,40 @@ check('every face belongs to an option that exists, and can be drawn', () => {
     }
   }
   assert.deepEqual(bad, []);
+});
+check('what Müller feels in the table belongs to an answer that exists, and can be drawn', () => {
+  const bad = [], pools = Object.keys(STAGING);
+  for (const [id, feels] of Object.entries(FEELS)) for (const lang of ['de', 'en']) {
+    const ev = pools.map(pool => events(pool, lang).find(e => e.id === id)).find(Boolean);
+    if (!ev) { bad.push(`${lang} ${id}: no such event`); continue; }
+    for (const [k, kind] of Object.entries(feels)) {
+      if (!(ev.results ? ev.results[k] : ev.opts?.[k])) bad.push(`${lang} ${id}: no answer ${k}`);
+      if (!REACT_KINDS.includes(kind)) bad.push(`${id} ${k}: no face ${kind}`);
+      const pool = pools.find(p => events(p, lang).some(e => e.id === id)), own = STAGING[pool][id]?.react?.[k];
+      if (typeof own === 'string' || own?.mueller) bad.push(`${id} ${k}: the scene names his face itself`);
+      if (stagingFor(pool, id).react[k].mueller !== kind) bad.push(`${id} ${k}: the face does not arrive`);
+    }
+  }
+  assert.deepEqual(bad, []);
+  assert.ok(Object.keys(FEELS).length > 100);
+});
+// The numbers alone would have him shout with a heart over his head: an
+// outburst takes aggro off him and costs radar (8.5). Read off the German text.
+check('nobody shouts with a glad face', () => {
+  const LOUD = /wütend|wutentbrannt|brüll|anschrei|rabiat|Standpauke|RAUS HIER|Vor Wut/i, DOES = /\bDu (brüllst|tobst|schreist|wirst laut)\b/;
+  const GLAD = ['heart', 'note', 'zzz', 'idea', 'money'], bad = [];
+  let loud = 0;
+  for (const pool of Object.keys(STAGING)) for (const ev of events(pool)) {
+    for (const [k, o] of ev.opts ? ev.opts.entries() : Object.entries(ev.results ?? {})) {
+      if (!LOUD.test(o.t ?? '') && !DOES.test(o.r ?? o.txt ?? '')) continue;
+      loud++;
+      const own = stagingFor(pool, ev.id).react?.[k], [what, size] = dominant(o);
+      const face = typeof own === 'string' ? own : own?.mueller ?? (size >= REACT_MILD ? MUELLER_FACE[what](size) : null);
+      if (GLAD.includes(face)) bad.push(`${pool}:${ev.id} ${k} (${face}): ${o.t ?? ''}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+  assert.ok(loud > 20, `only ${loud} outbursts read`);
 });
 // a mood on somebody the scene does not show is worn by nobody, and a face
 // the figures do not have draws nothing: both pass without a word

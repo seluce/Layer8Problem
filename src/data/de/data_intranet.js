@@ -76,144 +76,121 @@ export const intranet = {
 
     /* ================================================================
        COMPANY FEED
-       Entries with reqStory only appear once the player has caused them
-       and go first; the rest fill up to four. The tone is the point:
-       every one of these events also reaches the bulletin board, where
-       it is told truthfully.
+       What the house posts, `who` an id of a colleague or of a voice of
+       data_portal.js, `say` who comments on it. An entry with reqStory only
+       comes once the player has caused it, half an hour later; of the rest
+       a day has five, at hours of its own (engine/portal.js, feedOf). The
+       tone is the point: every one of these events also reaches the
+       noticeboard, where it is told truthfully.
        ================================================================ */
     feed: [
 
         // ---------- Always available ----------
-        {
-            id: "feed_gala", author: "Personalabteilung", handle: "@HR_Compliance",
-            initials: "HR", tone: "#f9a8d4",
-            text: "Zur wiederholten Nachfrage bezüglich der Synergy-Gala: Einladungen ergehen an Mitarbeitende, die sich abteilungsübergreifend bewährt haben. Die Prüfung erfolgt laufend. Von Einzelanfragen bitten wir abzusehen."
-        },
-        {
-            id: "feed_tasse", author: "Chantal", handle: "@HR_FeelGood",
-            initials: "CH", tone: "#f472b6",
-            text: "Wer hat meine 'Good Vibes Only' Tasse aus der Spülmaschine genommen, ohne sie auszuräumen? Die Vibes sind jetzt im Minusbereich!! 😭🧘‍♀️"
-        },
-        {
-            id: "feed_wasser", author: "Egon", handle: "@Facility",
-            initials: "EG", tone: "#94a3b8",
-            text: "Das Wasser in der Teeküche im 2. Stock ist abgestellt. Grund: Jemand hat Kaffeepulver direkt ins Waschbecken geschüttet."
-        },
-        {
-            id: "feed_kuehlschrank", author: "Frau Elster", handle: "@Buchhaltung",
-            initials: "FE", tone: "#a78bfa",
-            text: "Der Kühlschrank in der Teeküche wird Freitag um 14:30 Uhr geleert. Alles ohne Namen wird entsorgt. Alles mit Namen wird zur Kenntnis genommen."
-        },
-        {
-            id: "feed_fundbuero", author: "Gabi", handle: "@Empfang",
-            initials: "GA", tone: "#38bdf8",
-            text: "Am Empfang liegen seit drei Wochen: zwei Regenschirme, ein Ladekabel und eine Lesebrille. Der Schirm mit den Fröschen sucht weiterhin einen Halter."
-        },
-        {
-            id: "feed_drucker", author: "Markus", handle: "@Sales",
-            initials: "MA", tone: "#fbbf24",
-            text: "An wen auch immer: Der Drucker im 1. OG steht wieder auf beidseitig. Wir verhandeln hier Verträge und keine Faltblätter."
-        },
-        {
-            id: "feed_backup", author: "Dr. Wichtig", handle: "@CEO",
-            initials: "DW", tone: "#34d399",
-            text: "Kurzer Gedanke aus der Lounge in Zürich: Wenn wir alle nur zehn Prozent mehr Mut hätten, bräuchten wir halb so viele Backups. Denkt mal drüber nach."
-        },
-        {
-            id: "feed_rack5", author: "Kevin", handle: "@IT_Nachwuchs",
-            initials: "KE", tone: "#4ade80",
-            text: "Kurze Frage in die Runde: Weiß jemand, wofür der Server in Rack 5 zuständig ist? Ich frage für einen Freund. Der Freund bin ich. Es ist dringend."
-        },
-        {
-            id: "feed_abkuerzung", author: "Egon", handle: "@Facility",
-            initials: "EG", tone: "#94a3b8",
-            text: "Der Durchgang zum Lager K3 ist kein Weg zur Kantine. Er ist auch keine Abkürzung. Er ist ein Lager."
-        },
-        {
-            id: "feed_obstkorb", author: "Chantal", handle: "@HR_FeelGood",
-            initials: "CH", tone: "#f472b6",
-            text: "Kleine Erinnerung an unser Obstkorb-Konzept: Wer eine Birne findet, darf sie behalten, muss sie aber wegen des geldwerten Vorteils hier eintragen. Bisherige Einträge: keine. Verschwundene Birnen: elf. 🍐"
-        },
-        {
-            id: "feed_telefon", author: "Gabi", handle: "@Empfang",
-            initials: "GA", tone: "#38bdf8",
-            text: "Es hat heute erneut jemand die Zentrale angerufen, um zu fragen, ob das Telefon funktioniert. Wir konnten das im Gespräch klären."
-        },
-        {
-            id: "feed_belege", author: "Frau Elster", handle: "@Buchhaltung",
-            initials: "FE", tone: "#a78bfa",
-            text: "Ich weise erneut darauf hin: Ein Beleg ohne Datum ist kein Beleg. Er ist Papier. Papier wird nicht erstattet."
-        },
-        {
-            id: "feed_adapter", author: "Markus", handle: "@Sales",
-            initials: "MA", tone: "#fbbf24",
-            text: "SUCHE DRINGEND Adapter HDMI auf irgendwas. Kundentermin in zwanzig Minuten. Bitte direkt an mein Handy, ich lese hier nicht mit."
-        },
-        {
-            id: "feed_aufzug", author: "Dr. Wichtig", handle: "@CEO",
-            initials: "DW", tone: "#34d399",
-            text: "Ich bin heute Morgen mit dem Aufzug gefahren und habe dabei drei Mitarbeitende gesehen, die nicht gelächelt haben. Ich schreibe das hier ohne Wertung. Ich schreibe es nur auf."
-        },
-        {
-            id: "feed_schild", author: "Facility Management", handle: "@Betriebstechnik",
-            initials: "FM", tone: "#fb923c",
-            text: "Die Beschriftung 'BITTE NICHT ABSCHALTEN' an den Geräten im Technikraum ist keine Empfehlung. Sie ist eine Beschriftung."
-        },
-        {
-            id: "feed_halgerd", author: "H.A.L.G.E.R.D.", handle: "@Systemüberwachung",
-            initials: "HD", tone: "#22d3ee",
-            text: "Ihre durchschnittliche Reaktionszeit hat sich im laufenden Quartal um 12% verbessert. Der Zielwert wurde daraufhin um 15% angepasst. Herzlichen Glückwunsch."
-        },
+        { id: "feed_gala", who: "sabine",
+          text: "Zur wiederholten Nachfrage bezüglich der Synergy-Gala: Einladungen ergehen an Mitarbeitende, die sich abteilungsübergreifend bewährt haben. Die Prüfung erfolgt laufend. Von Einzelanfragen bitten wir abzusehen.",
+          say: [["markus", "Ist ein ganzer Tisch eine Einzelanfrage?"]] },
+        { id: "feed_tasse", who: "chantal",
+          text: "Wer hat meine 'Good Vibes Only' Tasse aus der Spülmaschine genommen, ohne sie auszuräumen? Die Vibes sind jetzt im Minusbereich!! 😭🧘‍♀️",
+          say: [["egon", "Steht im Lager. War Dreck drin."]] },
+        { id: "feed_wasser", who: "egon",
+          text: "Das Wasser in der Teeküche im 2. Stock ist abgestellt. Grund: Jemand hat Kaffeepulver direkt ins Waschbecken geschüttet.",
+          say: [["kevin", "ich dachte das ist eine abkürzung"]] },
+        { id: "feed_kuehlschrank", who: "elster",
+          text: "Der Kühlschrank in der Teeküche wird Freitag um 14:30 Uhr geleert. Alles ohne Namen wird entsorgt. Alles mit Namen wird zur Kenntnis genommen.",
+          say: [["kevin", "auf dem senf steht 'senf'. zählt das als name"], ["elster", "Nein."]] },
+        { id: "feed_fundbuero", who: "gabi",
+          text: "Am Empfang liegen seit drei Wochen: ein Ladekabel, eine Lesebrille und ein einzelner Rollschuh. Bitte nicht alle auf einmal kommen.",
+          say: [["egon", "Der Rollschuh ist für die Schränke."]] },
+        { id: "feed_drucker", who: "markus",
+          text: "An wen auch immer: Der Drucker im 1. OG steht wieder auf beidseitig. Wir verhandeln hier Verträge und keine Faltblätter.",
+          say: [["elster", "Beidseitig spart 0,4 Cent. Es bleibt so."]] },
+        { id: "feed_backup", who: "wichtig",
+          text: "Kurzer Gedanke aus der Lounge in Zürich: Wenn wir alle nur zehn Prozent mehr Mut hätten, bräuchten wir halb so viele Backups. Denkt mal drüber nach.",
+          say: [["halgerd", "Ich habe darüber nachgedacht. Es dauerte vier Millisekunden."]] },
+        { id: "feed_rack5", who: "kevin",
+          text: "Kurze Frage in die Runde: Weiß jemand, wofür der Server in Rack 5 zuständig ist? Ich frage für einen Freund. Der Freund bin ich. Es ist dringend.",
+          say: [["halgerd", "Die Frage wurde bereits 2011 gestellt. Von Ihrem Vorgänger. Ebenfalls dringend."]] },
+        { id: "feed_abkuerzung", who: "egon",
+          text: "Der Durchgang zum Lager K3 ist kein Weg zur Kantine. Er ist auch keine Abkürzung. Er ist ein Lager." },
+        { id: "feed_obstkorb", who: "chantal",
+          text: "Kleine Erinnerung an unser Obstkorb-Konzept: Wer eine Birne findet, darf sie behalten, muss sie aber wegen des geldwerten Vorteils hier eintragen. Bisherige Einträge: keine. Verschwundene Birnen: elf. 🍐",
+          say: [["elster", "Zwölf."]] },
+        { id: "feed_telefon", who: "gabi",
+          text: "Es hat heute erneut jemand die Zentrale angerufen, um zu fragen, ob das Telefon funktioniert. Wir konnten das im Gespräch klären." },
+        { id: "feed_belege", who: "elster",
+          text: "Ich weise erneut darauf hin: Ein Beleg ohne Datum ist kein Beleg. Er ist Papier. Papier wird nicht erstattet.",
+          say: [["markus", "Und eine Serviette mit Datum?"], ["elster", "Kommen Sie bitte vorbei."]] },
+        { id: "feed_adapter", who: "markus",
+          text: "SUCHE DRINGEND Adapter HDMI auf irgendwas. Kundentermin in zwanzig Minuten. Bitte direkt an mein Handy, ich lese hier nicht mit.",
+          say: [["egon", "Hab einen."], ["egon", "Er liest hier nicht mit."]] },
+        { id: "feed_kilometer", who: "elster",
+          text: "In einer Reisekostenabrechnung steht unter 'Strecke' das Wort 'weit'. Bitte Kilometer eintragen.",
+          say: [["markus", "Es war aber weit."]] },
+        { id: "feed_schild", who: "facility",
+          text: "Die Beschriftung 'BITTE NICHT ABSCHALTEN' an den Geräten im Technikraum ist keine Empfehlung. Sie ist eine Beschriftung.",
+          say: [["kevin", "wo genau hängt die. frage nur so"]] },
+        { id: "feed_halgerd", who: "halgerd",
+          text: "Ihre durchschnittliche Reaktionszeit hat sich im laufenden Quartal um 12% verbessert. Der Zielwert wurde daraufhin um 15% angepasst. Herzlichen Glückwunsch." },
+        { id: "feed_paket", who: "gabi",
+          text: "Bei mir steht ein Paket 'für den Typen mit den Kabeln'. Es haben sich vier gemeldet. Bitte Kabel mitbringen.",
+          say: [["egon", "Fünf."]] },
+        { id: "feed_aufzug_hoehe", who: "egon",
+          text: "Aufzug A hält wieder auf Höhe der Stockwerke. Die Stufe war nicht vorgesehen, auch wenn sich manche dran gewöhnt haben." },
+        { id: "feed_lizenzen", who: "markus",
+          text: "Großer Abschluss heute! 40.000 Lizenzen an einen Betrieb mit zwölf Mitarbeitern. Die haben Lust auf Wachstum, das spürt man.",
+          say: [["elster", "Die haben Lust auf eine Gutschrift. Sie liegt mir vor."]] },
+        { id: "feed_rack5_warm", who: "kevin",
+          text: "Rack 5 wird warm, wenn man mit ihm redet. Hab es dreimal getestet. Beim vierten Mal wurde es kalt, da hab ich über den Drucker geredet." },
+        { id: "feed_klammer", who: "elster",
+          text: "Zum Inventar: Der Bestand an Büroklammern stimmt bis auf eine. Ich warte.",
+          say: [["gabi", "Sie sitzt bei mir am Empfang und guckt."]] },
+        { id: "feed_lachyoga", who: "chantal",
+          text: "Gleich ist Lach-Yoga im Besprechungsraum! Bitte kommt nur, wenn ihr es ernst meint 🧘‍♀️😂",
+          say: [["egon", "Ich hab das durch die Tür gehört und den Notruf gewählt."]] },
+        { id: "feed_passwoerter", who: "halgerd",
+          text: "Es wurden 214 Passwörter geändert, wie vorgeschrieben. 213 davon enden jetzt auf 2. Eines wurde vergessen.",
+          say: [["kevin", "ja das war ich"]] },
+        { id: "feed_montag", who: "wichtig",
+          text: "Vision: Wir schaffen den Montag ab. Und den Freitag. Dann bleibt eine Woche aus reinem Kern. Personalabteilung, bitte umsetzen.",
+          say: [["sabine", "Wir haben das geprüft. Der Montag hat Bestandsschutz."]] },
+        { id: "feed_sprechstunde", who: "council",
+          text: "Die Sprechstunde des Betriebsrats findet statt. Wann, erfahren Sie in der Sprechstunde." },
+        { id: "feed_suppe", who: "canteen",
+          text: "Aus aktuellem Anlass: Die Suppe ist nicht die von gestern. Die von gestern ist der Auflauf.",
+          say: [["gabi", "Und die Frikadelle?"], ["canteen", "Kein Kommentar."]] },
+        { id: "feed_leitung4", who: "gabi",
+          text: "Auf Leitung 4 hängt jemand seit gestern in der Warteschleife und summt inzwischen die zweite Stimme. Wer ihn haben will: Er ist nett.",
+          say: [["markus", "Stell durch. Wer so lange wartet, der kauft auch."]] },
+        { id: "feed_handschuh", who: "egon",
+          text: "Auf Parkplatz 14 liegt ein Handschuh. Links. Ich lass ihn da, falls der Mann noch mal vorbeifährt." },
+        { id: "feed_schoner", who: "facility",
+          text: "Der Bildschirmschoner im Foyer läuft seit 2.110 Tagen. Er wird hiermit in die Hausordnung aufgenommen.",
+          say: [["kevin", "heute hat er fast die ecke getroffen. alle haben geklatscht"]] },
 
         // ---------- Reacts to today ----------
-        {
-            id: "feed_kalk_essig", reqStory: "path_kalk_essig",
-            author: "Facility Management", handle: "@Betriebstechnik",
-            initials: "FM", tone: "#fb923c",
-            text: "Hinweis zur Kaffeemaschine im 2. OG: Ein Mitarbeiter hat heute eigenverantwortlich ein Reinigungsmittel aus dem Putzschrank eingesetzt. Die Geschäftsleitung dankt für die Eigeninitiative und bittet darum, das Ergebnis nicht zu trinken."
-        },
-        {
-            id: "feed_kalk_ignor", reqStory: "path_kalk_ignor",
-            author: "Zentraler Einkauf", handle: "@Beschaffung",
-            initials: "ZE", tone: "#60a5fa",
-            text: "Gute Nachricht: Der Antrag auf Entkalker wurde in die übernächste Beschaffungsrunde aufgenommen. Bis dahin gilt das Gedrückthalten der Taste als offiziell freigegebene Übergangslösung. Vielen Dank an die IT für die pragmatische Haltung."
-        },
-        {
-            id: "feed_karton", reqStory: "path_karton_kult",
-            author: "Facility Management", handle: "@Betriebstechnik",
-            initials: "FM", tone: "#fb923c",
-            text: "Der Meetingpoint K1 wurde in das Raumbuchungssystem übernommen. Kapazität: drei Stehplätze, keine Steckdose. Der darin verpackte Kopierer bleibt bis zur Klärung der Zuständigkeit Bestandteil des Mobiliars."
-        },
-        {
-            id: "feed_licht", reqStory: "path_licht_hart",
-            author: "Chantal", handle: "@HR_FeelGood",
-            initials: "CH", tone: "#f472b6",
-            text: "Die Achtsamkeits-Ecke im 3. OG wurde heute aus 'infrastrukturellen Gründen' zurückgebaut. Ich möchte niemanden beschuldigen. Ich möchte nur festhalten, dass die Energie dieser Etage seitdem messbar anders ist. 🕯️"
-        },
-        {
-            id: "feed_phoenix", reqStory: "path_phoenix_storno",
-            author: "Konzernrevision", handle: "@Compliance",
-            initials: "KR", tone: "#f87171",
-            text: "Die Serientermin-Buchung des Raums 'Kreativ 2' wurde ohne Freigabe aufgelöst. Wir bitten die verantwortliche Stelle für Projekt Phoenix um Rückmeldung, damit der Vorgang zugeordnet werden kann. Bisherige Rückmeldungen: keine."
-        },
-        {
-            id: "feed_exting", reqStory: "path_exting_lager",
-            author: "Brandschutzbeauftragter", handle: "@Sicherheit",
-            initials: "BS", tone: "#f87171",
-            text: "Die Begehung hat im Bestand eine Abweichung von zwei Feuerlöschern ergeben. Da beide Geräte geprüft und plakettiert sind, wurde die Abweichung als positiv verbucht und der Vorgang geschlossen."
-        },
-        {
-            id: "feed_gemba", reqStory: "path_gemba_show",
-            author: "Dr. Wichtig", handle: "@CEO",
-            initials: "DW", tone: "#34d399",
-            text: "Ich war heute in der IT. Was ich dort gesehen habe, war Weltklasse: Latenz-Anomalien im Ostcluster, in Echtzeit, auf drei Bildschirmen gleichzeitig. Genau diese Kultur meine ich. Ich habe das Ostcluster-Team bereits für den Innovationspreis vorgeschlagen."
-        },
-        {
-            id: "feed_wiki", reqStory: "path_kevin_tutorial",
-            author: "Kevin", handle: "@IT_Nachwuchs",
-            initials: "KE", tone: "#4ade80",
-            text: "Habe heute gemeinsam mit meinem Ausbilder eine Störung im Bereich Anzeigetechnik behoben und den Lösungsweg im neuen IT-Wiki dokumentiert. Artikel 1 von vielen! 💪"
-        }
+        { id: "feed_kalk_essig", reqStory: "path_kalk_essig", who: "facility",
+          text: "Hinweis zur Kaffeemaschine im 2. OG: Ein Mitarbeiter hat heute eigenverantwortlich ein Reinigungsmittel aus dem Putzschrank eingesetzt. Die Geschäftsleitung dankt für die Eigeninitiative und bittet darum, das Ergebnis nicht zu trinken.",
+          say: [["egon", "Das war MEIN Putzschrank."]] },
+        { id: "feed_kalk_ignor", reqStory: "path_kalk_ignor", who: "purchasing",
+          text: "Gute Nachricht: Der Antrag auf Entkalker wurde in die übernächste Beschaffungsrunde aufgenommen. Bis dahin gilt das Gedrückthalten der Taste als offiziell freigegebene Übergangslösung. Vielen Dank an die IT für die pragmatische Haltung.",
+          say: [["gabi", "Mein Daumen ist auch pragmatisch. Er ist blau."]] },
+        { id: "feed_karton", reqStory: "path_karton_kult", who: "facility",
+          text: "Der Meetingpoint K1 wurde in das Raumbuchungssystem übernommen. Kapazität: drei Stehplätze, keine Steckdose. Der darin verpackte Kopierer bleibt bis zur Klärung der Zuständigkeit Bestandteil des Mobiliars.",
+          say: [["markus", "Hab da eben ein Jahresgespräch geführt. Ging gut, man kann sich anlehnen."]] },
+        { id: "feed_licht", reqStory: "path_licht_hart", who: "chantal",
+          text: "Die Achtsamkeits-Ecke im 3. OG wurde heute aus 'infrastrukturellen Gründen' zurückgebaut. Ich möchte niemanden beschuldigen. Ich möchte nur festhalten, dass die Energie dieser Etage seitdem messbar anders ist. 🕯️",
+          say: [["halgerd", "Sie ist um 2,4 Kilowatt niedriger."]] },
+        { id: "feed_phoenix", reqStory: "path_phoenix_storno", who: "audit",
+          text: "Die Serientermin-Buchung des Raums 'Kreativ 2' wurde ohne Freigabe aufgelöst. Wir bitten die verantwortliche Stelle für Projekt Phoenix um Rückmeldung, damit der Vorgang zugeordnet werden kann. Bisherige Rückmeldungen: keine." },
+        { id: "feed_exting", reqStory: "path_exting_lager", who: "fire",
+          text: "Die Begehung hat im Bestand eine Abweichung von zwei Feuerlöschern ergeben. Da beide Geräte geprüft und plakettiert sind, wurde die Abweichung als positiv verbucht und der Vorgang geschlossen.",
+          say: [["egon", "Zu viele hatten wir noch nie."]] },
+        { id: "feed_gemba", reqStory: "path_gemba_show", who: "wichtig",
+          text: "Ich war heute in der IT. Was ich dort gesehen habe, war Weltklasse: Latenz-Anomalien im Ostcluster, in Echtzeit, auf drei Bildschirmen gleichzeitig. Genau diese Kultur meine ich. Ich habe das Ostcluster-Team bereits für den Innovationspreis vorgeschlagen.",
+          say: [["kevin", "sind wir das ostcluster"]] },
+        { id: "feed_wiki", reqStory: "path_kevin_tutorial", who: "kevin",
+          text: "Habe heute gemeinsam mit meinem Ausbilder eine Störung im Bereich Anzeigetechnik behoben und den Lösungsweg im neuen IT-Wiki dokumentiert. Artikel 1 von vielen! 💪",
+          say: [["elster", "Der Lösungsweg lautet 'Stecker rein'. Ich habe ihn ausgedruckt."]] }
     ],
 
     /* ================================================================
@@ -262,7 +239,7 @@ export const intranet = {
         { label: "Klima (Serverraum)",       value: "Fenster offen",     tone: "warn" },
         { label: "Ticketsystem",             value: "Verfügbar",         tone: "good" },
         { label: "Zeiterfassung",            value: "Immer verfügbar",   tone: "good" },
-        { label: "Intranet-Suche",           value: "Deaktiviert",       tone: "bad" },
+        { label: "Intranet-Suche",           value: "Sucht noch",        tone: "warn" },
         { label: "Notstromversorgung",       value: "Ungetestet",        tone: "warn" },
         { label: "Tür (Serverraum)",         value: "Klemmt",            tone: "warn" },
         { label: "Passwortrichtlinie",       value: "Seit 2019 in Kraft", tone: "neutral" }
@@ -315,12 +292,12 @@ export const intranet = {
     dashboard: {
         page: {
             kind: "panel",
-            welcomeTitle: "Willkommen in Q4! 🚀",
+            welcomeTitle: "Willkommen in Q4!",
             welcomeText: "Unser Pivot zur \"AI-gestützten Blockchain-Lösung\" war ein voller Erfolg! Auch wenn unser Produktteam noch prüft, was genau das für unsere Kernsoftware bedeutet, hat das Marketing bereits drei Branchen-Awards dafür entgegengenommen. Denkt daran: Wir sind agil. Wir versprechen die Zukunft und liefern sie, sobald sie da ist.",
             facilityTitle: "Facility Update",
             facilityText: "Die Tür zum Hauptserverraum klemmt sporadisch. Hausmeister Egon bittet darum, NICHT mehr mit dem Feuerlöscher dagegen zu schlagen. Nutzt vorerst den ungesicherten Seiteneingang.",
-            employeeTitle: "🏅 Mitarbeiter des Monats",
-            feedTitle: "📌 Company Feed",
+            employeeTitle: "Mitarbeiter des Monats",
+            feedTitle: "Hauspost",
             visionTitle: "Vision des Tages",
             // Shown when the pool has not been drawn from yet.
             visionFallback: "Wir bauen keine Software. Wir weben das digitale Gewand der Zukunft, in dem der Mensch nur noch ein Plugin ist.",
@@ -343,12 +320,12 @@ export const intranet = {
     canteen: {
         page: {
             kind: "menu",
-            title: "Cafeteria: \"The Agile Kitchen\" 🥗",
+            title: "Cafeteria: \"The Agile Kitchen\"",
             dayLabel: "Wochentag",
             classicLabel: "Menü 1 (Classic)",
             veggieLabel: "Menü 2 (Vegetarisch)",
             todayLabel: "Heute",
-            hygieneTitle: "⚠️ HYGIENE-HINWEIS VON EGON",
+            hygieneTitle: "Hygiene-Hinweis von Egon",
             hygieneFallback: "Die Mikrowelle im Ostflügel bleibt bis auf Weiteres gesperrt.",
             menu: [
                 {
@@ -563,7 +540,7 @@ export const intranet = {
            -------------------------------------------------------------- */
         page: {
             kind: "deals",
-            title: "🏆 Wall of Deals",
+            title: "Wall of Deals",
             subtitle: "Erfolgreich abgeschlossene Deals. Was unser Sales-Team für GlobalCorp gesichert hat.",
             leaderLabel: "Team-Leader",
             leader: "Markus (Senior VP of Synergies)",
@@ -571,7 +548,7 @@ export const intranet = {
             productLabel: "Verkauftes Produkt:",
             deals: [
                 {
-                    icon: "🤝",
+                    pic: "handshake",
                     customer: "MegaCorp Industries",
                     badge: "Vertrag unterzeichnet",
                     tone: "signed",
@@ -582,7 +559,7 @@ export const intranet = {
                     ]
                 },
                 {
-                    icon: "📦",
+                    pic: "parcel",
                     customer: "Global Logistics",
                     badge: "Live",
                     tone: "good",
@@ -593,7 +570,7 @@ export const intranet = {
                     ]
                 },
                 {
-                    icon: "🛡️",
+                    pic: "safe",
                     customer: "Local Bank Ltd.",
                     badge: "SLA Aktiv",
                     tone: "signed",
@@ -604,7 +581,7 @@ export const intranet = {
                     ]
                 },
                 {
-                    icon: "📠",
+                    pic: "printer",
                     customer: "Bundesamt für Digitalisierung",
                     badge: "Pilotprojekt",
                     tone: "pilot",
@@ -615,7 +592,7 @@ export const intranet = {
                     ]
                 },
                 {
-                    icon: "📉",
+                    pic: "floppy",
                     customer: "Startup XYZ",
                     badge: "Proof of Concept",
                     tone: "dead",
@@ -629,7 +606,7 @@ export const intranet = {
             ]
         },
         good: {
-            icon: "🔥",
+            pic: "fire",
             customer: "Nordwind Handel KG",
             badge: "In letzter Minute gesichert",
             tone: "good",
@@ -640,7 +617,7 @@ export const intranet = {
             ]
         },
         bad: {
-            icon: "🧯",
+            pic: "extinguisher",
             customer: "Bremer Zulieferer GmbH",
             badge: "Geplatzt",
             tone: "bad",
@@ -651,7 +628,7 @@ export const intranet = {
             ]
         },
         phoenix: {
-            icon: "🕳️",
+            pic: "question",
             customer: "Projekt Phoenix",
             badge: "Storniert",
             tone: "dead",
@@ -820,7 +797,7 @@ export const intranet = {
 
             schnoesel: {
                 recordId: "#8472-B",
-                avatar: "👤",
+                pic: "tears",
                 name: "J.-A. Schnösel",
                 role: "Junior Agile Synergy Facilitator",
                 status: "Status: Probezeit (Monat 1/14)",
@@ -834,7 +811,7 @@ export const intranet = {
                 documents: [
                     {
                         id: "motivation",
-                        icon: "📄",
+                        pic: "sheet",
                         name: "Motivationsschreiben.pdf",
                         paragraphs: [
                             "\"Sehr geehrtes Human Capital Komitee der GlobalCorp,",
@@ -845,7 +822,7 @@ export const intranet = {
                     },
                     {
                         id: "arbeitsanweisung",
-                        icon: "📑",
+                        pic: "folder",
                         name: "Offizielle_Arbeitsanweisung_v4.pdf",
                         intro: "Vertraulich: Kernaufgabenbeschrieb (Level 1)",
                         lead: "Die Aufgaben des 'Junior Agile Synergy Facilitator' umfassen bis auf Widerruf folgende manuelle Prozesse:",
@@ -871,7 +848,7 @@ export const intranet = {
 
             mueller: {
                 recordId: "#0404-A",
-                avatar: "💀",
+                pic: "skull",
                 name: "Müller",
                 role: "Systemadministration",
                 // {month} is filled in by the component - the English
@@ -954,7 +931,7 @@ export const intranet = {
         documents: [
             {
                 id: "hr_doc_stelle",
-                icon: "📑",
+                pic: "folder",
                 name: "Stellenbeschreibung_Systemadministration.pdf",
                 intro: "Vertraulich: Kernaufgabenbeschrieb (Level 3)",
                 lead: "Die Aufgaben der Systemadministration umfassen bis auf Widerruf sämtliche Tätigkeiten, die im Haus anfallen und keiner anderen Stelle zugeordnet werden konnten. Insbesondere:",
@@ -967,7 +944,7 @@ export const intranet = {
             },
             {
                 id: "hr_doc_entwurf",
-                icon: "📄",
+                pic: "sheet",
                 name: "Kuendigungsschreiben_ENTWURF_final_v3.docx",
                 intro: "Zuletzt geändert vor 14 Monaten. Nicht abgesendet.",
                 paragraphs: [

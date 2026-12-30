@@ -2,10 +2,12 @@ import { DB, ensure } from '../data.js';
 import { t } from '../i18n/i18n.svelte.js';
 import { platform } from '../platform.js';
 import { PLAYER_CHAR, charDisplayName } from './chars.js';
+import { isTheirs, kindOf, onItsWay } from './chat.js';
 import { findEventById, itemNameValue, renderRecipe } from './recipe.js';
 import { drawIndex } from './draw_bag.js';
 import { GALA_HUB } from './engine_stage.js';
 import { idOf, inTheHouse, pressed } from './favours.js';
+import { meeting } from './portal.js';
 
 /**
  * One coloured sentence for the morning screen's status line.
@@ -316,7 +318,7 @@ export const events = {
      */
     pickFromPool: function(pool) {
         if (!pool?.length) return null;
-        const due = this.dueFollowUp(pool);
+        const due = this.dueFollowUp(pool) ?? this.fledScene?.(pool);
         if (due) return due;
         const followUps = pool.filter(ev => ev.reqStory);
         const base = pool.filter(ev => !ev.reqStory);
@@ -642,12 +644,14 @@ export const events = {
      * value instead (engine_week.js has the whole story).
      */
     impactOf: function({ a, b }) {
-        const diff = this.statMult(), lazy = 1 + this.state.fl / 200;
-        // and what a colleague is doing for him or to him just now (8.1)
-        return pressed(this.state.isPartyMode ? null : this.state.favours, this.state.time, {
+        const diff = this.statMult(), lazy = 1 + this.state.fl / 200, { isPartyMode, favours, portal, time } = this.state;
+        // and what a colleague is doing for him or to him just now (8.1), or
+        // the room he has booked himself (8.5)
+        const costs = pressed(isPartyMode ? null : favours, time, {
             a: a > 0 ? Math.ceil(a * diff) : a || 0,
             b: b > 0 ? Math.ceil(b * diff * lazy) : b || 0,
         });
+        return isPartyMode ? costs : meeting(portal, time, costs);
     },
 
     /**
@@ -974,11 +978,12 @@ export const events = {
                 let storyEvents = possibleInterventions.filter(e => e.reqStory);
                 let baseEvents = possibleInterventions.filter(e => !e.reqStory);
                 
-                let intervention = null;
+                let intervention = this.fledScene?.(possibleInterventions) ?? null;
 
-                // Same rule as the action pools: continuations first, then
-                // ordinary encounters.
-                if (storyEvents.length > 0 && Math.random() < this.followUpChance()) {
+                // Same rule as the action pools: whoever he ran from, then
+                // continuations, then ordinary encounters.
+                if (intervention) { /* waiting for him */ }
+                else if (storyEvents.length > 0 && Math.random() < this.followUpChance()) {
                     intervention = storyEvents[Math.floor(Math.random() * storyEvents.length)];
                 } 
                 else if (baseEvents.length > 0) {
@@ -1248,6 +1253,7 @@ export const events = {
         if(ev.id) this.state.usedIDs.add(ev.id);
         this.disableButtons(true);
         this.recordSeen('event', ev.id);
+        this.fledSeen?.(ev.id);
         this.applyPassiveItems(ev.char);
         // The pixel stage cuts to the scene's place (engine_stage.js).
         this.stageOpen?.(ev, type);
@@ -1284,14 +1290,15 @@ export const events = {
         const charName = charDisplayName(('char' in node) ? node.char : ev.char);
 
         // Build the shared HTML
-        this.setTerminalEvent(type, ev.title || t('event.title.call'), node.text, node.opts, true, charName, ev.nodes, !!ev.reqStory);
+        this.setTerminalEvent(type, ev.title || t('event.title.call'), node.text, node.opts, true, charName, ev.nodes, !!ev.reqStory,
+                              nodeId === ev.startNode ? renderRecipe(this.fledLine?.(ev.id, type)) : null);
         this.loadAhead?.((node.opts ?? []).map(o => ev.results?.[o.next]?.txt ?? ev.nodes?.[o.next]?.text));
     },
 
     // 2. OLD SYSTEM (simple events)
     // Hands the event to the terminal component, which renders it.
     renderEventHTML: function(ev, type) {
-        this.setTerminalEvent(type, ev.title, ev.text, ev.opts, false, charDisplayName(ev.char), null, !!ev.reqStory);
+        this.setTerminalEvent(type, ev.title, ev.text, ev.opts, false, charDisplayName(ev.char), null, !!ev.reqStory, renderRecipe(this.fledLine?.(ev.id, type)));
         // the emergency's own outcome too: its clock may choose it
         this.loadAhead?.([...(ev.opts ?? []).map(o => o.r), ev.fail?.r]);
     },
@@ -1385,8 +1392,8 @@ export const events = {
         if (term.mode === 'result') {
             // A favour's card says two things, and so does a result Frau
             // Elster has cancelled (engine_favours): both are read again.
-            const { text, more = [], favour } = term.result ?? {};
-            if (text?.ref) this.narrate(more.length ? [text, ...more].map(renderRecipe) : renderRecipe(text), favour ? 'favours' : 'events');
+            const { text, more = [], favour, excuse } = term.result ?? {};
+            if (text?.ref) this.narrate(more.length ? [text, ...more].map(renderRecipe) : renderRecipe(text), favour ? 'favours' : excuse ? 'excuses' : 'events');
             return;
         }
 
@@ -1618,7 +1625,8 @@ export const events = {
         const next = opt.next || null;
         const repData = opt.rep || null;
         // Without an option behind it an emergency's clock ran out.
-        const said = this._said ?? (this.state.currentEventId ? { i: this.state.currentEventId, path: null } : null);
+        // An excuse is no answer to the scene, so nobody keeps it in their file.
+        const said = opt.excuse ? null : this._said ?? (this.state.currentEventId ? { i: this.state.currentEventId, path: null } : null);
         this._said = null;
 
         // Numeric fallbacks: data files omit values that are zero.
@@ -1637,20 +1645,17 @@ export const events = {
         
 	
         // --- INTRANET TRIGGER  ---
-        // The first time, the window also goes into the side panel (7.1);
-        // the log says so below, after the result line.
-        let doorFound = null;
         if (res === "CMD:OPEN_INTRANET") {
             res = t('event.cmd.intranet');
             recipe = { k: 'event.cmd.intranet' };
-            if (this.openFromScene('intranet')) doorFound = { k: 'log.door.intranet' };
+            this.openFromScene('intranet');
         }
 
         // --- BOARD TRIGGER ---
         if (res === "CMD:OPEN_BOARD") {
             res = t('event.cmd.board');
             recipe = { k: 'event.cmd.board' };
-            if (this.openFromScene('board')) doorFound = { k: 'log.door.board' };
+            this.openFromScene('board');
         }
 
         // --- VENDING MACHINE TRIGGER (6.3) ---
@@ -1803,7 +1808,6 @@ export const events = {
         this.grantItem(loot);
         
         this.log(recipe ?? { msg: String(res ?? '') }, '', true);
-        if (doorFound) this.log(doorFound, "text-sky-400");
         const saves = `${this.state.rageWarningReceived}${this.state.chefWarningReceived}`;
         this.updateUI();
         // The last straw cannot be cancelled: a valve has gone off for it, or
@@ -1849,13 +1853,13 @@ export const events = {
             }
         }
 
-        this.stageAnswer?.(opt);
+        if (opt.excuse) this.stageExcuse?.(opt.excuse); else this.stageAnswer?.(opt);
 
         this.setTerminalResult(recipe ?? { msg: String(res ?? '') },
                                m, l, finalA, finalB, btnAction, btnKey, btnColor,
                                this.state.tickets - ticketsBefore,
                                recipe?.k ? null : res,
-                               { moves, undo: voidable ? undo : null });
+                               { moves, undo: voidable ? undo : null, excuse: opt.excuse ?? null });
     },
 
     // async: lunch is its own pool and loads on demand like the others.
@@ -2293,13 +2297,19 @@ export const events = {
         this.playAudio('phone');
 
         const ev = this.state.currentPhoneEvent;
+        this._phoneLand = null;
         this.state.phone = {
             open: true,
             notification: false,
             appName: ev.appName,
+            // Who is writing, at the head of the chat: a recipe, so it follows
+            // a language switch like the bubbles do.
+            title: ev.title ? { ref: { i: ev.id, path: ['title'] } } : { k: 'phone.unknownSender' },
             messages: [],
             options: [],
-            node: null          // set by renderPhoneNode, read by relocaliseScene
+            node: null,         // set by renderPhoneNode, read by relocaliseScene
+            coming: false,      // a message is on its way
+            outcome: null       // the id of the result on the screen
         };
 
         this.renderPhoneNode(ev.startNode);
@@ -2307,10 +2317,8 @@ export const events = {
 
     // --- PHONE CONVERSATION ---
     //
-    // Every bubble goes through here. `side` decides how PhoneView.svelte
-    // renders it: in, out, typing, system or error.
-    // The returned id is what removePhoneMessage() needs - the typing indicator
-    // is the only bubble that gets taken away again.
+    // The chat lives in state.phone.messages; PhoneView.svelte draws it. Each
+    // message has an id so the typing bubble can be taken out again.
     addPhoneMessage: function(msg) {
         const id = this._phoneMsgId = (this._phoneMsgId || 0) + 1;
         this.state.phone.messages.push({ id, ...msg });
@@ -2322,48 +2330,71 @@ export const events = {
         if (i > -1) this.state.phone.messages.splice(i, 1);
     },
 
-    // Appends the incoming message and offers the node's replies.
-    // components/PhoneView.svelte renders both.
+    // Something is on its way: after `ms` it is there, and `go` puts it on
+    // the screen. `_phoneLand` is the same step for whoever does not want to
+    // wait (hurryPhone).
+    _phoneWait: function(ms, typing, go) {
+        const phone = this.state.phone, chat = this.state.currentPhoneEvent?.id;
+        const bubble = ms > 0 && typing ? this.addPhoneMessage({ side: 'typing' }) : null;
+        const land = () => {
+            clearTimeout(this.state.phoneTypeTimer);
+            this._phoneLand = null;
+            // the chat is over, or another one has begun
+            if (this.state.phone !== phone || this.state.currentPhoneEvent?.id !== chat) return;
+            phone.coming = false;
+            if (bubble) this.removePhoneMessage(bubble);
+            go();
+        };
+        clearTimeout(this.state.phoneTypeTimer);
+        if (!(ms > 0)) return land();
+        phone.coming = true;
+        this._phoneLand = land;
+        this.state.phoneTypeTimer = setTimeout(land, ms);
+    },
+
+    /** Everything that is still coming, at once. */
+    hurryPhone: function() {
+        for (let n = 0; this._phoneLand && n < 60; n++) this._phoneLand();
+    },
+
+    // The messages of a node, one after the other (engine/chat.js), and then
+    // its replies. components/PhoneView.svelte draws both.
     //
     // Takes the node's ID rather than the node, the same way renderChainNode
     // does, so that the id can be written down: relocaliseScene() needs it to
     // put the replies back in the new language after a language switch.
     renderPhoneNode: function(nodeId) {
-        const ev = this.state.currentPhoneEvent;
-        const node = ev.nodes[nodeId];
-        if (!node) { console.error("Phone node not found:", nodeId); return; }
+        if (!this.state.currentPhoneEvent.nodes[nodeId]) { console.error("Phone node not found:", nodeId); return; }
         this.state.phone.node = nodeId;
+        // out of the tree as it stands when they are due: the language may
+        // have changed while the last message was on its way
+        this._phoneLines(['nodes', nodeId], 0, () => { this.state.phone.options = this.state.currentPhoneEvent.nodes[nodeId].opts || []; });
+    },
 
-        // Portrait resolution, per node: a node's own char wins, otherwise
-        // the node inherits the event's char. `char: null` on a node forces
-        // the initial even inside a character chat (an anonymous voice in a
-        // group); no char anywhere keeps the plain initial - like contacts
-        // without a picture in a real messenger.
-        const charName = charDisplayName(node.char !== undefined ? node.char : ev.char);
-        const contact = charName ? DB.chars?.find(c => c.name === charName) ?? null : null;
-
-        // The sender label follows the NODE char only: a 1:1 chat keeps the
-        // saved contact name (ev.title) even when the event has a char, so
-        // existing chats look exactly as before. Only a node marked with its
-        // own char writes that character's name above the bubble - like a
-        // named voice inside a group.
-        // Both the bubble and the name above it are RECIPES - see
-        // engine/recipe.js. A character's name is the same in both trees and
-        // stays a literal; the chat's own title comes out of the tree and needs
-        // a reference; an unknown sender is a dictionary entry. The initial is
-        // derived from whatever the name renders to, so it follows as well.
-        const senderRecipe = (node.char && contact?.name) ? { msg: contact.name }
-                           : ev.title                     ? { ref: { i: ev.id, path: ['title'] } }
-                           :                                { k: 'phone.unknownSender' };
-
+    // The messages of a node or of a result from the one at `from` on, and
+    // then whatever comes after the last.
+    _phoneLines: function([where, id], from, then) {
+        const ev = this.state.currentPhoneEvent;
+        const msgs = ev[where][id].msgs, line = msgs[from], kind = kindOf(line);
+        // Every word of a bubble is a RECIPE - see engine/recipe.js - and
+        // `who` with it: "Mama" is "Mum" in the other tree. The face comes
+        // with a name the house knows, and those are the same in both.
+        const at = (key) => ({ ref: { i: ev.id, path: [where, id, 'msgs', from, key] } });
+        const face = isTheirs(line) ? DB.chars?.find(c => c.name === (line.who ?? charDisplayName(ev.char))) : null;
         this.addPhoneMessage({
-            side: 'in',
-            text: { ref: { i: ev.id, path: ['nodes', nodeId, 'text'] } },
-            sender: senderRecipe,
-            img: contact?.img ?? null
+            side: isTheirs(line) ? 'in' : kind === 'me' ? 'out' : kind,
+            kind,
+            text: at(kind === 'pic' ? 'text' : kind),
+            ...(kind === 'pic' && { pic: line.pic }),
+            ...(line.bars && { bars: line.bars.map(([, votes], i) => ({ choice: { ref: { i: ev.id, path: [where, id, 'msgs', from, 'bars', i, 0] } }, votes })) }),
+            ...(line.who && { sender: at('who') }),
+            ...(line.re && { re: at('re') }),
+            img: face?.img ?? null
         });
 
-        this.state.phone.options = node.opts || [];
+        const next = msgs[from + 1];
+        if (!next) return then();
+        this._phoneWait(this.state.fastChat ? 0 : onItsWay(next, line), isTheirs(next), () => this._phoneLines([where, id], from + 1, then));
     },
 
     handlePhoneChoice: function(text, nextId, remId, index = -1) {
@@ -2466,77 +2497,60 @@ export const events = {
         }
         // -----------------------------------
         
-        // --- Fast chat handling, case A ---
-            let typingTime = this.state.fastChat ? 0 : 1500;
-            // Where the picture plays this outcome, the chat waits for it.
-            let readTime = Math.max(this.state.fastChat ? 3000 : 4500, this.stageHolds?.() ?? 0);
-            let loadingId = null;   // set when the typing bubble is shown
-
-            // Only render when fast chat is off
-            if (!this.state.fastChat) {
-                loadingId = this.addPhoneMessage({ side: 'typing' });
-            }
-
-            // Timer (either 0 or 1.5s)
-            if (this.state.phoneTypeTimer) clearTimeout(this.state.phoneTypeTimer);
-            this.state.phoneTypeTimer = setTimeout(() => {
-                if (loadingId) this.removePhoneMessage(loadingId);
-
-                // System message, centred and grey
-                this.addPhoneMessage({ side: 'system', moves,
+            // The outcome stays until the player goes on (8.5), as an answered
+            // mail does since 7.1. It shut itself after four and a half
+            // seconds, whatever its length, and nobody had read it.
+            // What the others say to it comes first (`msgs`).
+            const end = () => {
+                this.addPhoneMessage({ side: 'end', moves,
                                        text: { ref: { i: ev.id, path: ['results', nextId, 'txt'] } } });
-
-                if (this.state.phoneReadTimer) clearTimeout(this.state.phoneReadTimer);
-                this.state.phoneReadTimer = setTimeout(() => {
-                    this.closePhone();
-                    this.log({ k: 'log.phone',
-                               v: { text: { ref: { i: ev.id, path: ['results', nextId, 'txt'] } } } }, '', true);
-                    // The authored cost, through the shared clock (boundary
-                    // tickets included). Every phone result used to charge a
-                    // flat 15 minutes whatever the data said - m:2 and m:20
-                    // cost the same, and no ticket ever arrived during a
-                    // chat. 15 stays the fallback for a result without m.
-                    this.advanceClock(typeof res.m === 'number' ? res.m : 15);
-                    this.updateUI();
-                    
-                    if (this.state.pendingEnd) {
-                        this.finishGame();
-                    } else {
-                        this.state.activeEvent = false;
-                        this.disableButtons(false);
-                        // The terminal was idle behind the chat all along, so
-                        // nothing else tells the stage that this is over.
-                        this.stageFollow?.('idle');
-                        this.checkRandomEmail(); 
-                    }
-                }, readTime); 
-            }, typingTime);
-
+                this.state.phone.outcome = nextId;
+            };
+            const first = res.msgs?.[0], later = (ms) => (this.state.fastChat ? 0 : ms);
+            if (first) this._phoneWait(later(isTheirs(first) ? 1500 : 700), isTheirs(first),
+                                       () => this._phoneLines(['results', nextId], 0, () => this._phoneWait(later(900), false, end)));
+            else this._phoneWait(later(900), false, end);
         }
         // CASE B: the conversation continues
         else if (ev.nodes[nextId]) {
             this.stageNode?.(nextId);
-            let loadingId = null;   // set when the typing bubble is shown
-            
-            // --- Fast chat handling, case B ---
-            if (!this.state.fastChat) {
-                loadingId = this.addPhoneMessage({ side: 'typing' });
-            }
-
-            // Fast chat: no delay. Otherwise 1.5 to 2.5 seconds.
-            let typingDuration = this.state.fastChat ? 0 : (1500 + Math.random() * 1000);
-
-            if (this.state.phoneTypeTimer) clearTimeout(this.state.phoneTypeTimer);
-            this.state.phoneTypeTimer = setTimeout(() => {
-                if (loadingId) this.removePhoneMessage(loadingId);
-                this.renderPhoneNode(nextId);
-            }, typingDuration);
+            // Quick chats: no delay. Otherwise 1.5 to 2.5 seconds, with the
+            // dots only where somebody else writes next.
+            this._phoneWait(this.state.fastChat ? 0 : 1500 + Math.random() * 1000, isTheirs(ev.nodes[nextId].msgs[0]),
+                            () => this.renderPhoneNode(nextId));
         }
+    },
+
+    /** Going on after the outcome of a chat: its minutes pass, and the day
+     *  goes on. */
+    leaveChat: function() {
+        const ev = this.state.currentPhoneEvent, id = this.state.phone.outcome, res = ev?.results?.[id];
+        if (!res) return;
+        this.closePhone();
+        this.log({ k: 'log.phone',
+                   v: { text: { ref: { i: ev.id, path: ['results', id, 'txt'] } } } }, '', true);
+        // The authored cost, through the shared clock (boundary tickets
+        // included). Every phone result used to charge a flat 15 minutes
+        // whatever the data said - m:2 and m:20 cost the same, and no ticket
+        // ever arrived during a chat. 15 stays the fallback for a result
+        // without m.
+        this.advanceClock(typeof res.m === 'number' ? res.m : 15);
+        this.updateUI();
+
+        if (this.state.pendingEnd) { this.finishGame(); return; }
+        this.state.activeEvent = false;
+        this.disableButtons(false);
+        // The terminal was idle behind the chat all along, so nothing else
+        // tells the stage that this is over.
+        this.stageFollow?.('idle');
+        this.checkRandomEmail();
     },
 
     closePhone: function() {
         this.state.phone.open = false;
         this.state.phone.notification = false;
+        this.state.phone.outcome = null;
+        this._phoneLand = null;
         
         // --- Clear the event and re-check visibility ---
         this.state.currentPhoneEvent = null; 

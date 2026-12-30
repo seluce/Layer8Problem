@@ -8,6 +8,7 @@ import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fakeContext } from './canvas.mjs';
 import { fileURLToPath } from 'node:url';
+import { excuseEvents } from './excuses.mjs';
 import { favourEvents } from './favours.mjs';
 
 /** '3/5' in a process that plays its share and says what it found. */
@@ -52,7 +53,7 @@ const GAME = new URL('../../../src/', import.meta.url);
 const { POOL_NAMES } = await import(new URL('data.js', GAME));
 const events = new Map(), english = new Map();
 for (const [code, tree] of [['de', events], ['en', english]]) for (const pool of POOL_NAMES) for (const e of [(await import(new URL(`data/${code}/data_${pool}.js`, GAME)))[pool]].flat()) if (e?.id) tree.set(e.id, { pool, e });
-for (const [code, tree] of [['de', events], ['en', english]]) for (const [id, row] of await favourEvents(code)) tree.set(id, row);
+for (const [code, tree] of [['de', events], ['en', english]]) for (const [id, row] of [...await favourEvents(code), ...await excuseEvents(code)]) tree.set(id, row);
 
 mountStage(el());
 playStage(true);

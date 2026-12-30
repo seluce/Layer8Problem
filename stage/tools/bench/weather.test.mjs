@@ -27,7 +27,7 @@ const day = (d, more = {}) => { stage.startDay({ dayIndex: d + 1, storyFlags: {}
 // what the game says, by id, and nothing else: each scene was read in full
 const SAID = {
   rain: ['lunch_jogging', 'lunch_slow_delivery', 'sq_fire_1', 'sq_fire_2c', 'srv_wlp_4', 'party_outside_3'],
-  clear: ['lunch_rooftop', 'sq_wrong_delivery_2c', 'rep_egon_filler_bad_1'],
+  clear: ['lunch_rooftop', 'sq_wrong_delivery_2c', 'rep_egon_filler_bad_1', 'sq_fotos_2b'],
   snow: ['sq_window_2b']
 };
 const rows = Object.entries(STAGING).flatMap(([pool, t]) => Object.entries(t).map(([id, r]) => ({ pool, id, r })));

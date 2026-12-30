@@ -9,6 +9,7 @@ import { execFile } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { fakeContext } from './canvas.mjs';
+import { excuseEvents } from './excuses.mjs';
 import { favourEvents } from './favours.mjs';
 
 /** '3/8' in a process that plays its share and says what it found. */
@@ -66,7 +67,7 @@ const events = new Map();
 for (const pool of POOL_NAMES) for (const e of [(await import(new URL(`data/de/data_${pool}.js`, GAME)))[pool]].flat()) if (e?.id) events.set(e.id, { pool, e });
 // the tutorial's, which belong to no pool: each under the button it explains
 for (const e of (await import(new URL('data/de/data_tutorial.js', GAME))).tutorial) events.set(e.id, { pool: { sidequest: 'sidequests' }[e.type] ?? e.type, e });
-for (const [id, row] of await favourEvents('de')) events.set(id, row);
+for (const [id, row] of [...await favourEvents('de'), ...await excuseEvents('de')]) events.set(id, row);
 
 console.log('\nNobody plays until the game says so');
 check('without ACTS.on a scene is set and not played', () => { SCENE.id = 'sq_noise_1'; openAct('sq_noise_1'); assert.equal(ACT.id, null); SCENE.id = null; });
@@ -142,6 +143,12 @@ check('a list that starts over takes time on the way', () => {
   assert.deepEqual(bad, []);
 });
 
+// what the opening brought stays for the answer: named again, two of them stand
+// there under one name, and the steps go to the first
+check('nobody is brought twice under one name', () => {
+  const bad = lines.flatMap(([id, row]) => { const there = Object.keys(row.extras || {}); return ['nodes', 'after'].flatMap(w => Object.entries(row[w] || {}).flatMap(([k, p]) => Object.keys(p.extras || {}).filter(who => there.includes(who)).map(who => `${id}/${k} ${who}`))); });
+  assert.deepEqual(bad, []);
+});
 check('whoever walks in by a corner and sits down does so once, and not over and over', () => {
   const bad = parts.flatMap(([id, k, p]) => Object.entries(p.play || {}).filter(([, l]) => l.some(s => s[0] === 'again') && !l.some(s => s[0] === 'loop') && l.some(s => s[0] === 'sit') && new Set(l.filter(s => ['go', 'to'].includes(s[0])).map(String)).size > 1).map(([who]) => `${id}${k} ${who}`));
   assert.deepEqual(bad, []);
@@ -177,7 +184,7 @@ check('whoever a script sends out past the car park goes out of the picture and 
 
 console.log('\nPlayed from beginning to end');
 const open = id => { const { pool, e } = events.get(id); gameStage.event('open', id, { pool, char: e.char, loc: e.loc }); };
-const lost = [], jumps = [], errors = [], stuck = [], unseen = [], absent = [], same = [], flicker = [], lit = [];
+const lost = [], jumps = [], errors = [], stuck = [], unseen = [], behind = [], absent = [], same = [], flicker = [], lit = [];
 /** Looked for from one shot of a scene to the next: what stands on a floor
  *  the camera visits has to be in one of its pictures. */
 const TALL = { boxes: 40, pizzas: 24, rat: 4, puddle: 3, drip: 10, snippets: 20, wallhole: -18, beamed: -42 };
@@ -191,13 +198,18 @@ function picture(what, secs, part) {
     // somebody of the house a part puts somewhere: there, and not where they were
     ...Object.entries(part?.people || {}).filter(([id]) => !part.play?.[id]?.some(([k]) => k === 'hide')).map(([id, x]) => ({ n: id, floor: x.floor, at: () => { const a = ACT.players.find(a => a.id === id); return a?.p.visible && a.floor === x.floor ? a.p.x : -999; }, w: 0, y: () => ACT.players.find(a => a.id === id)?.p.y ?? x.y, tall: 26, wide: 0, r: 0 }))];
   for (const who of Object.keys(part?.play || {})) if (!ACT.players.some(a => a.id === who) && !AWAY.has(who)) absent.push(`${what} ${who}`);
-  const seen = new Set(), step = watch(what);
+  const seen = new Set(), step = watch(what), hid = new Map(), shown = new Map();
   run(secs, () => {
     step();
     const line = SCENE.line;
     for (const q of want) { const x = q.at(), half = 400 / 4.2 * 2.3 / cam.z * 0.5 * 1.9 + 4; if ((Math.abs(cam.x - x) < half || Math.abs(cam.x - x - q.w) < half || Math.abs(cam.x - x - q.w / 2) < half) && Math.abs(cam.y - worldY(q.floor, 110)) < 40) seen.add(q.n); if (line && line.floor === q.floor && inCorner(line, q, x)) seen.add(q.n); }
+    // what the phone shows hangs in the air beside the desk (ZOOM), over
+    // whoever has come to stand there: they are in the picture and not seen
+    const zoom = actThings('og2').some(th => th.k === 'slide' && th.zoom);
+    for (const id of new Set([...Object.keys(part?.extras || {}), ...Object.keys(part?.people || {})])) { const p = ACT.players.find(a => a.id === id); if (!p?.p.visible || p.floor !== 'og2' || p.p.sit || Math.abs(cam.y - worldY('og2', 110)) > 40) continue; shown.set(id, (shown.get(id) ?? 0) + 1); if (zoom && p.p.x > 603 && p.p.x < 686) hid.set(id, (hid.get(id) ?? 0) + 1); }
   });
   for (const q of want) if (!seen.has(q.n)) unseen.push(`${what} ${q.n}`);
+  for (const [id, n] of hid) if (n > shown.get(id) / 2) behind.push(`${what} ${id}`);
 }
 // whoever stands on a ladder may be as high up as it reaches, and nobody else
 const onRungs = (p, floor) => actThings(floor).some(th => th.k === 'rungs' && Math.abs(p.x - thingX(th) - 6) < 4 && p.y >= th.y - (th.high ?? 56));
@@ -207,9 +219,10 @@ function watch(what) {
   return () => {
     for (const [id, p, floor] of all()) {
       if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || p.x < 10 || p.x > (floor === 'eg' ? OUTSIDE.to + 2 : (SETS[floor]?.w ?? WW) - 10) || (p.y < (ACT.things.some(th => th.k === 'risingdesk') ? 60 : 100) && !onRungs(p, floor)) || p.y > 186) lost.push(`${what} ${id} ${Math.round(p.x)}/${Math.round(p.y)}`);
-      const q = last.get(id);
-      if (q && Math.abs(p.x - q) > p.speed * 0.05 + 1.5) jumps.push(`${what} ${id} ${Math.round(q)} -> ${Math.round(p.x)}`);
-      last.set(id, p.x);
+      // gone for a second or more they were somewhere else, and may come back there
+      const [q, then] = last.get(id) ?? [];
+      if (q && ACT.t - then < 1 && Math.abs(p.x - q) > p.speed * 0.05 + 1.5) jumps.push(`${what} ${id} ${Math.round(q)} -> ${Math.round(p.x)}`);
+      last.set(id, [p.x, ACT.t]);
     }
     // two beside each other who feel the same do not do the same (src/art/moods.js)
     const now = movesNow(), at = Math.max(...now.map(([, d]) => d.seen));
@@ -240,7 +253,7 @@ function ways(id, row) {
   walk(e.startNode ?? 'root', []);
   return out;
 }
-const played = new Set(), found = { lost, jumps, errors, stuck, unseen, absent, same, flicker, lit };
+const played = new Set(), found = { lost, jumps, errors, stuck, unseen, behind, absent, same, flicker, lit };
 const only = process.argv[2]?.startsWith('--') ? '' : process.argv[2] ?? '';
 function playShare([nr, of]) {
 for (const [i, [id, row]] of lines.filter(([n]) => new RegExp(`^(${only})`).test(n)).filter((l, i) => i % of === nr).entries()) {
@@ -273,6 +286,7 @@ check(`all ${lines.length} scripts and their ${parts.length - lines.length} answ
 check('nobody leaves the house, or the ground', () => assert.deepEqual([...new Set(lost.map(s => s.split(' ').slice(0, 2).join(' ')))], []));
 check('nobody jumps from one place to another in sight', () => assert.deepEqual([...new Set(jumps)].slice(0, 12), []));
 check('what is played is in the picture: every thing and everybody brought in, opening and answer', () => assert.deepEqual([...new Set(unseen)], []));
+check('whoever comes is not behind what the phone shows', () => assert.deepEqual([...new Set(behind)], []));
 check('whoever a part has steps for is there by then, on every way through a chain', () => assert.deepEqual([...new Set(absent)], []));
 check('two beside each other who feel the same show it in ways of their own', () => assert.deepEqual([...new Set(same)].slice(0, 20), []));
 check('and nobody begins theirs anew in every picture', () => assert.deepEqual([[...new Set(flicker)].length, [...new Set(flicker)].slice(0, 20)], [0, []]));

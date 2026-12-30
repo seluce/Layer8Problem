@@ -14,6 +14,9 @@ import { stage } from './engine/engine_stage.js';
 import { film } from './engine/engine_film.js';
 import { ambience } from './engine/engine_ambience.js';
 import { favour } from './engine/engine_favours.js';
+import { excuses } from './engine/engine_excuses.js';
+import { portal } from './engine/engine_portal.js';
+import { noticeboard } from './engine/engine_board.js';
 import { book } from './engine/engine_book.js';
 import { switchLanguage, language, onLanguageChange, t } from './i18n/i18n.svelte.js';
 
@@ -41,6 +44,9 @@ const engine = {
     ...film,
     ...ambience,
     ...favour,
+    ...excuses,
+    ...portal,
+    ...noticeboard,
     ...book,
 
     // 3. Language. Not a module of its own: these two are all the rest of the
@@ -411,6 +417,11 @@ document.addEventListener('keydown', (event) => {
             return;
         }
 
+        // C2: the chat - what is still on its way, and going on after its
+        //     outcome (8.5). The replies stay with the number keys.
+        const chat = document.querySelector('#app-actions button[data-continue], #app-actions button[data-hurry]');
+        if (chat && chat.offsetParent !== null && !engine.windowOverTerminal()) { press(chat); return; }
+
         // D: Terminal continue button (Weiter / Mittagspause / Feierabend /
         // morning start). ResultView and MorningView mark theirs with a
         // data-continue attribute — matching on the caption text broke as
@@ -482,6 +493,15 @@ document.addEventListener('keydown', (event) => {
         if (key === engine.state.keyBinds.actCall.toLowerCase()) { event.preventDefault(); engine.trigger('calls'); return; }
     }
 
+    // 5a. The box of excuses: 1, 2, 3 pull a card. It lies over the terminal,
+    // so the answers underneath are out of reach while it stands open.
+    if (engine.isOverlayOpen('excuse-modal') && !engine.state.isEmailOpen) {
+        const cards = document.querySelectorAll('#excuse-root button[data-excuse]');
+        const at = [engine.state.keyBinds.opt1, engine.state.keyBinds.opt2, engine.state.keyBinds.opt3].findIndex(k => k && k.toLowerCase() === key);
+        if (cards[at]) { event.preventDefault(); press(cards[at]); }
+        return;
+    }
+
     // 5. OPTION SHORTCUTS (1, 2, 3 - plus 4, 5, 6 during the party)
     // Mails set overflow-hidden, so that case needs an explicit exception
     // The noticeboard opens without the scroll lock, so it is asked for by name.
@@ -500,7 +520,7 @@ document.addEventListener('keydown', (event) => {
         }
         // B: the phone
         else if (document.getElementById('app-actions') && document.getElementById('app-actions').offsetParent !== null) {
-            visibleOptions = Array.from(document.querySelectorAll('#app-actions button'));
+            visibleOptions = Array.from(document.querySelectorAll('#app-actions button[data-option]'));
         } 
         // C: the terminal - the OPTIONS, by their mark, and nothing else.
         //

@@ -700,10 +700,19 @@ export const margins = {
         sq_fire_ext_2a: [{ on: [1], who: "kevin", text: "krieg ich das ladekabel wieder" }],
         sq_fire_ext_2b: [{ on: [0], who: "egon", text: "Waren keine Schuppen." }],
         sq_temp_1: [{ on: [1], who: "gabi", text: "Geht mit Nagellackentferner ab." }],
-        sq_salary_leak: [{ on: ["loot_it"], who: "kevin", text: "die gefahrenzulage ist wegen DIR" }],
+        sq_salary_leak: [
+            { on: ["loot_it"], who: "kevin", text: "die gefahrenzulage ist wegen DIR" },
+            { on: ["leak_who"], who: "elster", text: "Ihre Anfrage liegt vor. Bearbeitung: nein." }
+        ],
+        sq_phone_parking_taped: [{ on: ["end_egon"], who: "egon", text: "Band war meins." }],
+        sq_phone_parking_blocked: [{ on: ["end_key"], who: "chef", text: "Der zweite Gang klemmt." }],
+        sq_food_bowl_delivery: [{ on: ["bowl_birds"], who: "egon", text: "Die Avocado liegt da noch." }],
+        sq_chantal_help: [{ on: ["insta_model"], who: "chantal", text: "du blinzelst auf ALLEN" }],
+        sq_team_gossip_2: [{ on: ["gossip_tie"], who: "chef", text: "Es sind Stockenten." }],
         sq_phone_ceo_smarthome: [
             { on: ["res_fix"], who: "chef", text: "Es heißt jetzt Wichtig1234." },
-            { on: ["res_refuse"], who: "chef", text: "Von hinten. Rein theoretisch." }
+            { on: ["res_refuse"], who: "chef", text: "Von hinten. Rein theoretisch." },
+            { on: ["robot_sofa"], who: "chef", text: "Der Pokal war für Anwesenheit." }
         ],
         sq_phone_kevin_crypto: [
             { on: ["res_blackmail"], who: "kevin", text: "sechs cent jetzt, pate" },

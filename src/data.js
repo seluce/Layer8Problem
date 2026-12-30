@@ -42,8 +42,8 @@
  * listed.
  */
 export const POOL_NAMES = [
-    'board', 'bossfights', 'calls', 'coffee', 'compendium', 'credits', 'diary', 'emails',
-    'intranet', 'lore', 'lunch', 'margins', 'meetings', 'party', 'radio', 'reputation',
+    'alibis', 'board', 'bossfights', 'calls', 'coffee', 'compendium', 'credits', 'diary', 'emails',
+    'intranet', 'lore', 'lunch', 'margins', 'meetings', 'party', 'portal', 'radio', 'reputation',
     'scraps', 'server', 'sidequests', 'vending'
 ];
 

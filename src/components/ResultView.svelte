@@ -16,6 +16,7 @@
     import ResultPills from './ResultPills.svelte';
     import VoidButton from './VoidButton.svelte';
     import { personOf } from '../engine/favour_view.js';
+    import { excusePicture } from '../engine/excuses.js';
     import StageResult from './stage/StageResult.svelte';
 
     const view = $derived(state.terminal.result ?? {});
@@ -34,7 +35,10 @@
         favour: { border: 'border-yellow-500/60 shadow-[0_0_12px_rgba(234,179,8,0.2)]', edge: 'border-yellow-500/60', color: 'text-yellow-300' },
         bill:   { border: 'border-red-500/60 shadow-[0_0_12px_rgba(239,68,68,0.2)]',   edge: 'border-red-500/60',    color: 'text-red-400' }
     };
-    const look = $derived(view.favour ? DESK[view.kind] : RESULT);
+    // An excuse (engine_excuses): the sentence he said, then how it was taken
+    // and what he had to do.
+    const EXCUSE = { border: 'border-teal-500/60 shadow-[0_0_12px_rgba(45,212,191,0.18)]', edge: 'border-teal-500/60', color: 'text-teal-300' };
+    const look = $derived(view.favour ? DESK[view.kind] : view.excuse ? EXCUSE : RESULT);
 
     // Result texts are plain text, not HTML, so no data field can carry
     // markup into the document by accident. To keep links usable anyway, bare
@@ -61,6 +65,12 @@
                 <span class="block {look.color} font-black uppercase tracking-widest text-sm">{t(`event.type.${view.kind}`)}</span>
                 <h2 class="text-lg font-bold text-slate-100 wrap-break-word">{renderRecipe(view.title)}</h2>
             </div>
+        {:else if view.excuse}
+            <img src={excusePicture(view.excuse.x)} alt="" class="w-12 h-12 shrink-0 select-none">
+            <div class="min-w-0">
+                <span class="block {look.color} font-black uppercase tracking-widest text-sm">{t('event.type.excuse')}</span>
+                <h2 class="text-lg font-bold text-slate-100 wrap-break-word">{renderRecipe(view.title)}</h2>
+            </div>
         {:else}
             <img src="assets/img/ui/ui_result.webp" alt=""
                  width="28" height="28" class="w-7 h-7 shrink-0 select-none"
@@ -72,6 +82,7 @@
     <div class="bg-black/40 p-5 rounded-lg border-l-4 {look.edge} shadow-inner">
         <p class="italic text-slate-300 text-lg leading-relaxed font-serif break-words hyphens-auto">{#each parts as part}{#if part.href}<a href={part.href} target="_blank" rel="noopener noreferrer" class="text-blue-400 underline hover:text-blue-300 not-italic">{part.text}</a>{:else}{part.text}{/if}{/each}</p>
         {#each view.more ?? [] as line}<p class="mt-3 italic text-orange-200 text-lg leading-relaxed font-serif break-words hyphens-auto">{renderRecipe(line)}</p>{/each}
+        {#each view.after ?? [] as line}<p class="mt-3 text-slate-100 leading-relaxed break-words hyphens-auto">{renderRecipe(line)}</p>{/each}
         {#each view.facts ?? [] as fact}<p class="mt-3 text-sm text-slate-300">{renderRecipe(fact)}</p>{/each}
     </div>
 

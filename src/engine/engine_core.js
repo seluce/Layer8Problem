@@ -7,6 +7,8 @@ import { buildDiary } from './engine_diary.js';
 import { platform, applyPlatformVisibility } from '../platform.js';
 import { holdings, viewedOf } from './archive_news.js';
 import { mergeFavours } from './favours.js';
+import { mergePortal } from './portal.js';
+import { mergeBoard } from './board.js';
 import { freshDay, freshArchive, DAY_TIMERS, TUTORIAL_FIELDS, snapshotDay, formatClock } from './engine_state.svelte.js';
 import { PRESENCE_TYPES, PRESENCE_TOKEN } from './presence.js';
 import { MOTIFS, motifOf } from './motifs.js';
@@ -124,7 +126,7 @@ export const core = {
         out.viewed = { ...viewedOf(out) };
         const viewed = viewedOf(c);
 
-        for (const key of ['items', 'achievements', 'seenEvents', 'seenFlags', 'doors', 'pokedFloors', 'observed', 'favoursUsed', 'wateredDays', 'duckDays']) {
+        for (const key of ['items', 'achievements', 'seenEvents', 'seenFlags', 'pokedFloors', 'observed', 'believed', 'favoursUsed', 'wateredDays', 'duckDays']) {
             const list = Array.isArray(out[key]) ? out[key] : (out[key] = []);
             const seen = new Set(list.map(x => JSON.stringify(x)));
             for (const x of (Array.isArray(c[key]) ? c[key] : [])) {
@@ -602,7 +604,6 @@ export const core = {
                 }
 
                 this.state.archive.viewed = { ...viewedOf({ ...this.state.archive, viewed: loadedArchive.viewed }) };
-                this.backfillDoors();
 
             } catch(e) { console.error("Savegame Error", e); }
         }
@@ -745,6 +746,8 @@ export const core = {
         // A save from before 8.1 has no ledger, and the one of the run on
         // screen may not stay in its place.
         this.state.favours = mergeFavours(day.favours);
+        this.state.portal = mergePortal(day.portal);
+        this.state.board = mergeBoard(day.board);
 
         // The log counter lives on the engine object, not in the day state:
         // after a reload it would start at zero again and hand out ids the

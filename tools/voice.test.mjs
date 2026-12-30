@@ -108,7 +108,7 @@ await ok('a window over the terminal silences the narrator', () => {
     // The state-flag windows, each beside the line that opens it.
     const flags = ui.match(/if \(s\.(\w+) \|\| s\.(\w+) \|\| s\.(\w+)\) return true;/);
     assert.ok(flags, 'windowOverTerminal() no longer reads three state flags - update this test');
-    const all = src('engine/engine_ui.js') + src('engine/engine_vending.js');
+    const all = src('engine/engine_ui.js') + src('engine/engine_vending.js') + src('engine/engine_portal.js');
     for (const f of flags.slice(1)) {
         assert.match(all, new RegExp(`hushNarration\\(\\);\\s*\\n\\s*this\\.state\\.${f} = true;`),
             `${f} opens a window without hushing the narrator`);
@@ -130,7 +130,7 @@ await ok('every terminal screen decides what it speaks', () => {
     // An event speaks its own text; a result is handed the sentence separately,
     // because what it stores is a recipe.
     assert.match(ui, /mode: 'event',[\s\S]{0,400}?speak: text/, 'an event does not hand over its text');
-    assert.match(ui, /mode: 'result',[\s\S]{0,200}?speak\n/, 'a result does not hand over its sentence');
+    assert.match(ui, /mode: 'result',[\s\S]{0,400}?speak, \.\.\.\(excuse \? \{ kind: 'excuses' \} : \{\}\)\n/, 'a result does not hand over its sentence, or an excuse is read as an ordinary scene');
     // The morning mood is collected (TERMINAL holds `moods`), so it has to be
     // handed over too - or 118 recordings a language are bought and never
     // played, at 0 errors and 0 warnings.
@@ -651,34 +651,25 @@ await ok('the rage valve and the written warning read their line', () => {
     }
 });
 
-// --- 8c. The excuse window reads its excuse (7.1) ---------------------------
+// --- 8c. The excuse is read when he says it (7.1, the choice 8.5) -----------
 //
-// Forty lines a language, one drawn per scene. Collected from the list as it
-// stands, spoken from the recipe the window shows: the same string, or the
-// file is bought and never found.
-await ok('the excuse window reads its excuse and stops when it closes', async () => {
+// Forty lines a language. Collected from the list as it stands, spoken from
+// the recipe the result card shows: the same string, or the file is bought and
+// never found. The window with the three cards reads nothing: whoever has not
+// chosen has said nothing yet.
+await ok('an excuse is read when he says it, and the box of cards is silent', async () => {
     const { DB } = await import('../src/data.js');
     const got = entries.filter(e => e.key.startsWith('excuses/'));
     assert.ok(DB.excuses?.length, 'the excuse pool is not loaded');
     assert.deepEqual(got.map(e => e.src), DB.excuses,
         `the collected excuses are not the ${DB.excuses.length} lines as written`);
+    assert.deepEqual(entries.filter(e => e.key.startsWith('alibis')), [], 'what comes of an excuse was collected - it is only read on the screen');
 
-    const ui = code('engine/engine_ui.js');
-    const body = (fn) => {
-        const start = ui.indexOf(`${fn}: function`);
-        assert.ok(start >= 0, `${fn} is gone`);
-        return ui.slice(start, ui.indexOf('\n    },', start));
-    };
-    const open = body('openExcuseModal');
-    // As an excuse, after its window is up: narrateWindow hushes what is
-    // running, and before showOverlay the hush there would cut its own line.
-    assert.match(open, /this\.showOverlay\(modal\);[\s\S]*?renderRecipe\(this\.state\.currentExcuse\)[\s\S]*?this\.narrateWindow\(line, 'excuses'\)/,
-        'the excuse is not spoken as an excuse, or before its window is up');
-    // narrate() refuses anything while a window stands over the terminal, and
-    // this window is one of them.
-    assert.ok(!/this\.narrate\(/.test(open), 'the excuse goes through the terminal door and is never heard');
-    assert.match(body('closeExcuseModal'), /this\.lineKind === 'excuses'\) this\.hushNarration\(\);\s*this\.hideOverlay\(modal\);/,
-        'closing the excuse window leaves its voice running');
+    const own = code('engine/engine_excuses.js');
+    assert.ok(!/narrate/.test(own), 'the box of cards speaks for itself');
+    // The sentence is the result's text, and its recipe the way into the list.
+    assert.match(own, /r: DB\.excuses\[x\][\s\S]*?'excuse', \{ ref: \{ p: 'excuses', path: \[x\] \} \}\)/,
+        'the recorded sentence is not what the result is about');
 });
 
 // --- 8d. The chronicle reads a chapter on its button (7.1) -------------------

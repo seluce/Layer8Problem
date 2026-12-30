@@ -1,7 +1,7 @@
 <!--
   What can be pressed on the floor between two scenes: the coffee machine, the
-  lift, the stairs, Müller's phone, and once found the noticeboard and his
-  screen, with the radio beside it.
+  lift, the stairs, Müller's phone, the noticeboard and his screen, with the
+  radio beside it.
 
   Each is one real button lying over the thing itself - so Tab reaches it, a
   screen reader names it, and the whole thing reacts to the mouse. Above it
@@ -23,6 +23,8 @@
     import { state as game, TICKET_WARNING } from '../../engine/engine_state.svelte.js';
     import { engine } from '../../engine.js';
     import { t } from '../../i18n/i18n.svelte.js';
+    import { portalNews } from '../../engine/portal.js';
+    import { boardNews } from '../../engine/board.js';
 
     let { keyLabel } = $props();
 
@@ -31,11 +33,11 @@
                           && game.terminal.mode === 'idle' && !game.stageWatching);
 
     // i18n-uses: action.coffee, action.sidequest, action.server, action.calls
-    // i18n-uses: nav.board, nav.intranet, fm.ready, fm.asked, fm.onAir
+    // i18n-uses: nav.board, nav.intranet, board.news, intranet.news, fm.ready, fm.asked, fm.onAir
     const FM_TAG = { ready: 'fm.ready', asked: 'fm.asked', onair: 'fm.onAir' };
     const things = $derived.by(() => {
         const key = (bind) => game.showHotkeys ? keyLabel(bind) : '';
-        const doors = game.isPartyMode || lesson ? [] : game.archive.doors ?? [];
+        const doors = !game.isPartyMode && !lesson;
         return [
             { id: 'btn-coffee',    at: 'coffee',    label: 'action.coffee',    key: key('actCoffee'), press: () => engine.trigger('coffee') },
             { id: 'btn-sidequest', at: 'sidequest', label: 'action.sidequest', key: key('actQuest'),  press: () => engine.trigger('sidequest') },
@@ -43,9 +45,10 @@
             { id: 'btn-calls',     at: 'calls',     label: 'action.calls',     key: key('actCall'),   press: () => engine.trigger('calls'),
               urgent: game.tickets >= TICKET_WARNING, open: game.tickets >= TICKET_WARNING },
             // Two more windows, behind the things they belong to; their signs
-            // show once the mouse or the focus is there.
-            doors.includes('board')    && { id: 'px-board',    at: 'board',    label: 'nav.board',    quiet: true, press: () => engine.openBoard() },
-            doors.includes('intranet') && { id: 'px-intranet', at: 'intranet', label: 'nav.intranet', quiet: true, press: () => engine.openIntranet() },
+            // show once the mouse or the focus is there. The light on the
+            // thing is yellow while something new stands in it.
+            doors && { id: 'px-board',    at: 'board',    label: 'nav.board',    quiet: true, news: boardNews(game) && 'board.news', press: () => engine.openBoard() },
+            doors && { id: 'px-intranet', at: 'intranet', label: 'nav.intranet', quiet: true, news: portalNews(game) && 'intranet.news', press: () => engine.openIntranet() },
             FM_TAG[game.fmStation] && { id: 'px-radio', at: 'radio', label: FM_TAG[game.fmStation], key: key('radio'), below: true, fm: true, open: game.fmStation !== 'ready', press: () => engine.askRadio() },
         ].filter(Boolean);
     });
@@ -66,10 +69,10 @@
 {#if open}
     {#each things as thing (thing.id)}
         {const place = $derived(game.stageHome[thing.at])}
-        <button type="button" id={thing.id} class={['px-thing', { 'px-thing-quiet': thing.quiet, 'px-thing-below': thing.below, 'px-thing-urgent': thing.urgent,
+        <button type="button" id={thing.id} class={['px-thing', { 'px-thing-quiet': thing.quiet, 'px-thing-news': thing.news, 'px-thing-below': thing.below, 'px-thing-urgent': thing.urgent,
                     'px-thing-lesson': lesson && thing.id === game.tutorialUnlocked, 'px-thing-off': lesson && thing.id !== game.tutorialUnlocked }]}
                 disabled={lesson && thing.id !== game.tutorialUnlocked}
-                data-fm-station={thing.fm ? '' : undefined} aria-label={t(thing.label)}
+                data-fm-station={thing.fm ? '' : undefined} aria-label={thing.news ? `${t(thing.label)}, ${t(thing.news)}` : t(thing.label)}
                 style="left: {place.x}px; top: {place.y}px; width: {place.w}px; height: {place.h}px"
                 onclick={(e) => { thing.press(); if (thing.fm) e.currentTarget.blur(); }}>
             <span class={['px-sign px-thing-sign', { 'px-folded': !thing.quiet && !thing.open && !(lesson ? thing.id === game.tutorialUnlocked : game.stageNames) }]} bind:offsetWidth={sizes[thing.id]}

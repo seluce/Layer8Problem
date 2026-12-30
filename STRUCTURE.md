@@ -25,9 +25,9 @@ src/
   platform.js           platform interface, web version
   platform_steam.js     Steam bridge over window.desktopBridge, only under Electron
 
-  components/           67 Svelte components, 8 of them for the intranet
+  components/           85 Svelte components, 14 of them for the intranet
                         and 10 for the pixel look
-  engine/               40 modules; engine_state.svelte.js holds the state,
+  engine/               53 modules; engine_state.svelte.js holds the state,
                         engine_week.js the week mode, engine_hooks.js the
                         observer list the tutorial listens on,
                         engine_vending.js the machine on the third floor,
@@ -56,9 +56,11 @@ src/
                         accounts, engine_favours.js the booking of them,
                         favour_view.js the faces at the displays,
                         standing.js how a colleague stands with the player,
-                        archive_news.js what in the archive is new
-  data/de/              27 data files, the German source
-  data/en/              the same 27, in English
+                        archive_news.js what in the archive is new,
+                        excuses.js the rules of the excuses,
+                        engine_excuses.js the box and its aftermath (8.5)
+  data/de/              30 data files, the German source
+  data/en/              the same 30, in English
   i18n/                 language selection and interface strings
   assets/               processed by Vite, see below
 
@@ -436,9 +438,20 @@ both.
 
 Up to 4.1 app functions additionally carried a `System:` in front of the text.
 That has gone — the brackets say the same thing, and eight characters are a lot
-in a narrow chat window. Inside the chat bubbles `[System: …]` does remain:
-there it is the messenger's own notice, not the label of a button. The data
-checker keeps the distinction open.
+in a narrow chat window.
+
+**A chat comes in message by message (8.5).** `src/engine/chat.js` says what a
+message can be (written, a photo, a vote, a voice message, a file, the app, the
+narrator, Miller himself), how long it is on its way and what is sent when an
+answer is taken: what stands in square brackets is done and not written. No
+runes, no imports, so the linter and the tests read the same file.
+`openPhone()`, `renderPhoneNode()` and `handlePhoneChoice()` in
+`engine_events.js` put the messages up one by one (`_phoneWait`); the confirm key
+or the button brings all of them at once (`hurryPhone()`), and the setting
+"quick chats" does without the waiting. The outcome is booked with the answer
+and stays on the phone until the player goes on (`leaveChat()`), which is when
+its minutes pass. Up to 8.1 a node was one bubble with everybody's lines in it,
+and the chat shut itself after a few seconds.
 
 **Portraits in chains** resolve per node: a `char` on the node wins, otherwise
 the node inherits the event's `char`, and without either the initial remains. So
@@ -452,9 +465,8 @@ is deliberate: whoever is not in the address book has no photo either.
 `renderChainNode` in `engine_events.js` evaluates this for **every** chain, in
 the terminal as in the chat. In the stock, however, only the weekly meeting uses
 it: 48 nodes across eight meetings carry their own `char`, the 58 nodes of the
-calls and the 153 of the errands not one, and `char: null` appears nowhere. The
-capability is therefore older than its use — whoever employs it in a chat will be
-the first.
+calls and the nodes of the errands not one, and `char: null` appears nowhere. In a chat
+`who` on the message has taken its place (8.5).
 
 ## State and display
 
@@ -663,6 +675,82 @@ in `sim/favours.js`: the boss's red car is gone while he golfs, his chair stands
 beside Müller's while he watches, Egon's stickers are on everything while he
 counts. The week's film names both in the credits and in the cast, the end
 screen in `EndFriends.svelte`.
+
+## The excuses (8.5)
+
+Whoever does not want to answer a scene opens a box with three cards
+(`ExcuseView.svelte`), three of three different sorts. The forty sentences are
+the recorded ones of `data_excuses.js` and stay word for word; the rest is new
+and only stands on the screen (`data_alibis.js`): what the card is called, what
+he then really does, what the house reports of it later and what he writes about
+it in the evening.
+
+`src/engine/excuses.js` is the rules alone, imported by the game, by both
+simulators (`tools/excuse-bot.mjs`) and by `lint-data`: which sort each excuse
+is, how many minutes it takes, and `BELIEFS`, who falls for what. Everybody has
+one sort they love, two they swallow and two they doubt; the same sort twice to
+the same person is known. `engine_excuses.js` is the way of one: the hand that
+is dealt (`openExcuseModal()`, the same three until he takes one), the taking
+(`takeExcuse()`, which goes through `resolveTerminal()` like any answer) and what
+is left of it. `lies` and `fled` belong to the run and go through the nights of
+a week; what he has learnt about a colleague is the career's
+(`archive.believed`) and stands on the card in pencil.
+
+**The scene is not solved.** It goes back into its pool, a third of those wait
+for him (`owedScene()`), and every one of them has a line under its text the next
+time (`fledLine()`). Later the ticker reports on it (`lieEcho()`), and most
+evenings the diary owns up (`engine_diary.lieOf()`).
+
+**The house plays it.** `stageExcuse()` tells the stage, `fleeAct()`
+(`sim/acts.js`) lets him say it, has the listener take it by what they make of it
+and run him off, and after `FLIGHT` seconds the excuse's own scene opens
+(`stage/src/staging/acts-excuses.js`, one of each of the forty, under
+`excuse_<id>`).
+
+## The company portal (8.5)
+
+The browser on Müller's desk (`components/intranet/`, dressed by `portal.css` in
+two sets of values, one for each look). Up to 8.2 it was seven dark pages that
+said much the same on every visit; now it writes about the day.
+
+Three files share the work. `src/engine/portal.js` is the rules without a word of
+text, imported by the game, the linters and both simulators: which scene leads to
+which article, when it stands there, how the comments arrive one after the
+other, what a day's posts and its survey are, and what the forms are worth.
+`src/engine/engine_portal.js` is the window and the booking. `intranet_pages.js`
+puts a page together while it is drawn, so it follows a language switch.
+
+**The words** are two pools: `data_intranet.js` (the fixed pages, the personnel
+files, the feed) and `data_portal.js` (94 articles with a remark for every
+answer, three stories in five parts, nine surveys, the directory, the rooms, the
+search's lexicon). Every article has two voices: the company's, and the
+colleagues' underneath, who say how it was.
+
+**What he can do there:** one survey a day, one employee of the month a run, a room
+for half an hour in which nobody looks for him, a ticket to himself, stars for the
+meal, a search. All of it is `state.portal`, a field of the day; in a week the
+night keeps the votes and empties what is once a day. The personnel file, still
+behind its password, lists what he searched for, how he voted and what he pinned
+up without approval.
+
+## The noticeboard (8.5)
+
+Where the portal has the company's version, the board has everybody else's.
+`src/engine/board.js` is the rules without a word of text: which answer leads to
+which note, what hangs there in general, and in what order. Which notes hang
+follows from the run, the day and `state.answers`, never from a die, so a page
+loaded again shows the same wall. `engine_board.js` opens it and books, and
+`BoardView.svelte` lays the notes out in columns of its own; one component,
+`components/board/Paper.svelte`, draws every kind of note.
+
+**The words** are the pool `data_board.js`, 130 notes a language: 76 that follow an
+answer, 30 that simply hang there, three quarrels that grow by a reply a day, six
+lists with an empty line and fifteen notes Müller can write himself.
+
+**What he can do there**, each once a day: pin up a note of his own (honest, polite
+or odd), fill the empty line of the list, tear off a slip. Each is answered later
+in the day or overnight, on paper taped underneath. All of it is `state.board`, a
+field of the day that the night hands on.
 
 ## The archive
 
@@ -873,6 +961,8 @@ read by `stage/src/sim/acts.js`: `staging/acts-*.js` (a script of its own),
 `staging/comes.js` (who comes in with an answer, or stands there from the start
 without being of the cast) and `staging/displays.js` (what the coffee machine,
 the racks, Müller's monitor and, by `desks`, everybody else's show meanwhile).
+Müller's face at an answer comes out of its numbers (`sim/reactions.js`);
+`staging/faces.js` names it where the text says something else.
 Where no event has a say, the
 monitors of the house run programs of `art/screens.js`, worked out from the
 desk, the day and the minute alone. `acts.test.mjs` and `comes.test.mjs` in

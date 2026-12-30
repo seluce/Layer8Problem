@@ -118,10 +118,9 @@ export const SPOKEN_KEYS = [
  * those has a recording - the first carries a number, the second would double
  * every piece for one flourish.
  *
- * The excuses (7.1), forty a language, one drawn when the player opens the
- * excuse window (engine_ui.openExcuseModal). The window puts quotation marks
- * around the line; those are markup in the component, not part of the string,
- * so the line is spoken and hashed as it stands here.
+ * The excuses (7.1), forty a language. The player takes one of three cards
+ * (8.5, engine_excuses.takeExcuse) and it is read as he says it. What comes of
+ * it (data_alibis.js) stands on the screen alone.
  */
 export const SPOKEN_LISTS = [
     ['special', 'valveTexts', 'rage'],

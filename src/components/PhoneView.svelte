@@ -3,7 +3,8 @@
 
   Covers the standby screen with its clock and notification as well as the chat
   app. The engine only appends to state.phone.messages and sets the current
-  options; everything else follows from that.
+  options; everything else follows from that. What a message can be stands in
+  engine/chat.js.
 
   The container #smartphone keeps its own classes, because engine.updatePhone-
   Visibility() hides the whole phone when the "auto-hide" setting is on.
@@ -14,6 +15,7 @@
 
     import { t, tf, tree } from '../i18n/i18n.svelte.js';
     import { renderRecipe } from '../engine/recipe.js';
+    import { sentForm } from '../engine/chat.js';
     import ResultPills from './ResultPills.svelte';
     const phone = $derived(state.phone);
 
@@ -29,7 +31,31 @@
      */
     const text    = (msg) => renderRecipe(msg?.text) ?? '';
     const sender  = (msg) => renderRecipe(msg?.sender) ?? '';
-    const initial = (msg) => (sender(msg).charAt(0) || '?').toUpperCase();
+    const title   = $derived(renderRecipe(phone.title) ?? '');
+    const initial = (name) => (name.replace(/^\P{L}+/u, '').charAt(0) || '?').toUpperCase();
+
+    // Everybody in a group has a colour, by the order they turn up in.
+    // Whole class names: Tailwind cannot see a composed one.
+    const VOICES = ['text-emerald-300', 'text-amber-300', 'text-sky-300', 'text-pink-300', 'text-violet-300', 'text-lime-300'];
+    const people = $derived([...new Map((phone.messages ?? []).filter(m => m.side === 'in' && m.sender)
+        .map(m => [sender(m), { name: sender(m), img: m.img }])).values()]);
+    const colour = (msg) => VOICES[Math.max(0, people.findIndex(p => p.name === sender(msg))) % VOICES.length];
+
+    // Bubbles of one person stand close together: only the first carries the
+    // name, and only a group shows the faces, a chat of two has it at its head.
+    const rows = $derived((phone.messages ?? []).map((msg, i, all) => ({
+        msg,
+        first: all[i - 1]?.side !== msg.side || (msg.side === 'in' && sender(all[i - 1]) !== sender(msg)),
+        read: msg.side === 'out' && !all.slice(i + 1).some(m => m.side === 'out')
+    })));
+    const heads = $derived(people.length ? people.slice(0, 3)
+        : [{ name: title, img: (phone.messages ?? []).find(m => m.img)?.img ?? null }]);
+
+    /** A choice of a vote, against the one with the most. */
+    const share = (bar, all) => Math.round(100 * bar.votes / Math.max(1, ...all.map(b => b.votes)));
+
+    /** The bars of a voice message: always the same for the same length. */
+    const bars = (length) => Array.from({ length: 18 }, (_, i) => 3 + (length.charCodeAt(i % length.length) * (i + 3) * 7) % 13);
 
     const clock = $derived(formatClock(state.time));
 
@@ -87,80 +113,128 @@
         }, 100);
         return () => clearTimeout(id);
     };
+
+    const continueKey = $derived(state.showHotkeys ? (state.keyBinds.confirm ?? '').replace(/^Arrow/, '').trim().toUpperCase() : '');
 </script>
 
 <div class="phone-notch shrink-0"><div class="w-12 h-1 bg-slate-600 rounded-full"></div></div>
 
 {#if phone.open}
     <div class="flex-1 bg-slate-800 flex flex-col h-full overflow-hidden">
-        <div class="bg-indigo-600 p-2 text-xs font-bold text-white flex justify-between shrink-0">
-            <span>{phone.appName}</span>
-            {#if isTyping}
-                <span class="font-normal text-indigo-200 animate-pulse">{t('phone.typing')}</span>
-            {/if}
+        <div class="phone-head bg-indigo-600 px-2.5 py-2 text-white flex items-center gap-2.5 shrink-0">
+            <div class="flex -space-x-2.5 shrink-0">
+                {#each heads as h (h.name)}
+                    <div class="phone-face w-8 h-8 rounded-full bg-slate-600 border-2 border-indigo-600 flex items-center justify-center text-xs font-bold text-slate-200 overflow-hidden">
+                        <!-- alt stays empty: the name stands beside it -->
+                        {#if h.img}<img src={h.img} alt="" class="w-full h-full object-cover" />{:else}{initial(h.name)}{/if}
+                    </div>
+                {/each}
+            </div>
+            <div class="min-w-0 flex-1 leading-tight">
+                <div class="phone-title text-sm font-bold truncate">{title}</div>
+                <div class="text-[0.6875rem] text-indigo-100 {isTyping ? 'animate-pulse' : ''}">{isTyping ? t('phone.typing') : phone.appName}</div>
+            </div>
         </div>
 
-        <div {@attach autoScroll} class="flex-1 p-2 overflow-y-auto flex flex-col gap-2 min-h-0">
-            {#each phone.messages as msg (msg.id)}
+        <div {@attach autoScroll} class="phone-chat flex-1 px-2 py-3 overflow-y-auto flex flex-col min-h-0" role="log">
+            {#each rows as { msg, first, read } (msg.id)}
                 {#if msg.side === 'in'}
-                    <div class="w-full flex justify-start mb-4 chat-in-left">
-                        <div class="flex items-end gap-2 min-w-0 max-w-[85%]">
-                            <div class="w-8 h-8 rounded-full bg-slate-600 flex items-center justify-center text-xs font-bold text-slate-300 shrink-0 overflow-hidden">
-                                {#if msg.img}
-                                    <!-- Contact photo. alt stays empty on purpose: the
-                                         sender name is printed right above the bubble,
-                                         repeating it would only double screen-reader
-                                         output for a decorative image. -->
-                                    <img src={msg.img} alt="" class="w-full h-full object-cover" />
-                                {:else}
-                                    {initial(msg)}
-                                {/if}
-                            </div>
-                            <div class="flex flex-col min-w-0">
-                                <span class="text-[0.625rem] text-slate-400 ml-1 mb-0.5">{sender(msg)}</span>
-                                <div class="bg-slate-700 text-slate-100 px-4 py-2 rounded-2xl rounded-bl-none shadow-md text-sm leading-relaxed wrap-break-word">
-                                    {text(msg)}
+                    <div class="w-full flex justify-start {first ? 'mt-3' : 'mt-1'} chat-in-left">
+                        <div class="flex gap-2 min-w-0 max-w-[88%]">
+                            {#if people.length > 1}
+                                <div class="w-7 shrink-0">
+                                    {#if first}
+                                        <div class="phone-face w-7 h-7 rounded-full bg-slate-600 flex items-center justify-center text-xs font-bold text-slate-200 overflow-hidden">
+                                            {#if msg.img}<img src={msg.img} alt="" class="w-full h-full object-cover" />{:else}{initial(sender(msg))}{/if}
+                                        </div>
+                                    {/if}
                                 </div>
+                            {/if}
+                            <div class="flex flex-col items-start min-w-0">
+                                {#if first && msg.sender}<span class="text-xs font-bold ml-1 mb-1 {colour(msg)}">{sender(msg)}</span>{/if}
+                                <div class="phone-in bg-slate-700 text-slate-100 px-3 py-2 rounded-2xl {first ? 'rounded-tl-none' : ''} shadow-md text-sm leading-relaxed wrap-break-word min-w-0 max-w-full">
+                                    {#if msg.kind === 'pic'}
+                                        <div class="phone-photo bg-slate-500 rounded-lg flex items-center justify-center h-28 w-44 max-w-full mb-1.5">
+                                            {#if msg.pic[0] === '@'}<img src="assets/img/chars/{msg.pic.slice(1)}.webp" alt="" class="w-28 h-28 object-cover select-none" />
+                                            {:else}<img src="assets/img/motifs/{msg.pic}.svg" alt="" class="w-20 h-20 select-none" />{/if}
+                                        </div>
+                                        <span class="block text-[0.8125rem] leading-snug text-slate-300 max-w-44">{text(msg)}</span>
+                                    {:else if msg.kind === 'poll'}
+                                        <span class="block font-bold mb-1.5">{text(msg)}</span>
+                                        {#each msg.bars as b, i (i)}
+                                            <span class="flex justify-between gap-4 text-[0.8125rem] leading-snug"><span class="min-w-0 wrap-break-word">{renderRecipe(b.choice)}</span><span class="tabular-nums text-slate-300 shrink-0">{b.votes}</span></span>
+                                            <span class="phone-poll block h-1.5 w-44 max-w-full bg-slate-900/60 rounded-full overflow-hidden mt-0.5 mb-2 last:mb-0.5" aria-hidden="true"><span class="block h-full bg-emerald-400" style:width="{share(b, msg.bars)}%"></span></span>
+                                        {/each}
+                                    {:else if msg.kind === 'voice'}
+                                        <span class="flex items-center gap-2.5 py-0.5">
+                                            <span aria-hidden="true" class="text-emerald-300">▶</span>
+                                            <span aria-hidden="true" class="flex items-center gap-[2px] h-4">
+                                                {#each bars(text(msg)) as h, i (i)}<span class="w-[3px] bg-slate-400" style:height="{h}px"></span>{/each}
+                                            </span>
+                                            <span class="sr-only">{t('phone.voice')}</span>
+                                            <span class="text-xs text-slate-300 tabular-nums">{text(msg)}</span>
+                                        </span>
+                                    {:else if msg.kind === 'file'}
+                                        <span class="flex items-center gap-2 min-w-0"><span aria-hidden="true">📄</span><span class="underline underline-offset-2 wrap-anywhere min-w-0">{text(msg)}</span></span>
+                                    {:else}
+                                        {text(msg)}
+                                    {/if}
+                                </div>
+                                {#if msg.re}<span class="phone-re relative z-10 -mt-1.5 ml-2 bg-slate-900 border border-slate-600 rounded-full px-2 py-0.5 text-xs text-slate-200">{renderRecipe(msg.re)}</span>{/if}
                             </div>
                         </div>
                     </div>
                 {:else if msg.side === 'typing'}
                     <!-- Three bouncing dots while the other side "types". -->
-                    <div class="w-full flex justify-start mb-2 chat-in-left">
-                        <div class="bg-slate-700 px-4 py-3 rounded-2xl rounded-bl-none ml-10 flex items-center gap-1 h-10 w-16">
+                    <div class="w-full flex justify-start mt-2 chat-in-left" aria-hidden="true">
+                        <div class="phone-in bg-slate-700 px-3 rounded-2xl rounded-tl-none flex items-center justify-center gap-1 h-8 w-14 {people.length > 1 ? 'ml-9' : ''}">
                             <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"></div>
                             <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
                             <div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
                         </div>
                     </div>
-                {:else if msg.side === 'system'}
-                    <div class="w-full flex flex-col items-center gap-2 my-4 fade-in">
-                        <div class="bg-slate-800/80 text-slate-400 px-3 py-1 rounded-full text-xs border border-slate-700 shadow-inner text-center max-w-[90%]">
-                            {text(msg)}
-                        </div>
-                        {#if msg.moves?.length}<div class="flex flex-wrap justify-center gap-1.5"><ResultPills moves={msg.moves} /></div>{/if}
+                {:else if msg.side === 'sys'}
+                    <div class="phone-sys self-center mt-3 bg-slate-900/70 text-slate-300 px-3 py-1 rounded-full text-xs text-center max-w-[92%] fade-in">{text(msg)}</div>
+                {:else if msg.side === 'told'}
+                    <p class="phone-told self-center mt-3 px-3 text-[0.8125rem] leading-relaxed italic text-slate-300 text-center fade-in">{text(msg)}</p>
+                {:else if msg.side === 'end'}
+                    <div class="phone-end mt-4 bg-slate-900/80 border border-slate-600 rounded-lg px-3.5 py-3 fade-in">
+                        <p class="text-sm leading-relaxed text-slate-100 wrap-break-word">{text(msg)}</p>
+                        {#if msg.moves?.length}<div class="flex flex-wrap gap-1.5 mt-2.5"><ResultPills moves={msg.moves} /></div>{/if}
                     </div>
                 {:else if msg.side === 'error'}
-                    <div class="text-center text-xs text-red-500 my-2">{text(msg)}</div>
+                    <div class="text-center text-xs text-red-400 my-2">{text(msg)}</div>
                 {:else}
-                    <div class="w-full flex justify-end mb-4 chat-in-right">
-                        <div class="max-w-[85%] min-w-0 flex flex-col items-end">
-                            <div class="bg-blue-600 text-white px-4 py-2 rounded-2xl rounded-br-none shadow-md text-sm leading-relaxed wrap-break-word max-w-full">
-                                {text(msg)}
+                    {const sent = $derived(sentForm(text(msg)))}
+                    {#if sent.deed}<div class="phone-deed self-end mt-3 mr-1 text-xs italic text-slate-300 text-right max-w-[85%]">{sent.deed}</div>{/if}
+                    {#if sent.text}
+                        <div class="w-full flex justify-end {first && !sent.deed ? 'mt-3' : 'mt-1'} chat-in-right">
+                            <div class="max-w-[85%] min-w-0 flex flex-col items-end">
+                                <div class="phone-out bg-blue-600 text-white px-3 py-2 rounded-2xl rounded-br-none shadow-md text-sm leading-relaxed wrap-break-word max-w-full">{sent.text}</div>
+                                {#if read}<span class="text-[0.6875rem] text-slate-400 mr-1 mt-1">{t('phone.read')}</span>{/if}
                             </div>
-                            <span class="text-[0.625rem] text-slate-400 mr-1 mt-0.5">{t('phone.read')}</span>
                         </div>
-                    </div>
+                    {/if}
                 {/if}
             {/each}
         </div>
 
-        <!-- Keeps the id: the keyboard shortcuts in engine.js find the reply
-             buttons through it, and they also check its offsetParent to see
-             whether the phone is on screen at all. -->
+        <!-- Keeps the id: the keyboard shortcuts in engine.js find the replies
+             through it, and they also check its offsetParent to see whether
+             the phone is on screen at all. A reply carries data-option; going
+             on and not waiting are the confirm key's. -->
         <div id="app-actions" class="p-2 bg-slate-900 border-t border-slate-700 flex flex-col gap-2 shrink-0">
+            {#if phone.outcome}
+                <button data-continue class="phone-on w-full bg-slate-800 hover:bg-blue-600 text-slate-100 border border-slate-500 hover:border-blue-500 rounded-lg px-3 py-2.5 text-sm font-bold transition-colors flex justify-center items-center gap-2"
+                        onclick={() => engine.leaveChat()}>
+                    {t('terminal.btn.continue')}{#if continueKey}<kbd class="key-hint shrink-0">{continueKey}</kbd>{/if}
+                </button>
+            {:else if phone.coming}
+                <button data-hurry class="phone-hurry self-center text-xs text-slate-300 hover:text-white px-3 py-1.5 transition-colors"
+                        onclick={() => engine.hurryPhone()}>{t('phone.hurry')}</button>
+            {/if}
             {#each options as o (o.index)}
-                <button class="w-full bg-slate-800 hover:bg-blue-600 text-blue-400 hover:text-white border border-slate-600 hover:border-blue-500 rounded-lg px-3 py-2 text-xs text-left transition-colors flex justify-between items-center group
+                <button data-option class="w-full bg-slate-800 hover:bg-blue-600 text-blue-300 hover:text-white border border-slate-600 hover:border-blue-500 rounded-lg px-3 py-1.5 text-[0.8125rem] text-left transition-colors flex justify-between items-center group
                                {o.missing ? 'opacity-50 cursor-not-allowed' : ''}"
                         disabled={!!o.missing}
                         onclick={() => engine.handlePhoneChoice(o.opt.t, o.opt.next, o.opt.rem, o.index)}>

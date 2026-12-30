@@ -675,25 +675,28 @@ await ok('The company pages follow a language switch', async () => {
     // indices and keys. The words are looked up while the page is drawn - so
     // the switch below rebuilds nothing at all, and the pages come out in the
     // other language anyway. That is the whole point of the split.
-    const { ui } = await import('../src/engine/engine_ui.js');
+    const { portal } = await import('../src/engine/engine_portal.js');
     const { state } = await import('../src/engine/engine_state.svelte.js');
     const { intranetPages } = await import('../src/engine/intranet_pages.js');
     const shell = {
-        state, ...ui,
+        state, ...portal,
         careerStats: () => ({ streak: 0, streakBest: 0, survived: 0, rage: 0, warningsChef: 0, ventSaves: 0 }),
         difficultyKey: () => 'normal',
     };
 
     await i18n.useLanguage('de');
     await loadCore('de');
-    await ensure('intranet');
+    await ensure('intranet', 'portal');
+    // a day with something to write about, one thing booked and one vote cast
+    Object.assign(state, { time: 15 * 60, answers: { boss_fire: [0, 1, 600] } });
+    Object.assign(state.portal, { votes: { 0: [0, 1] }, room: { id: 'arche', until: 900 }, ticket: 'slow', asked: ['holiday'] });
     shell.buildIntranet();
     const decided = JSON.stringify(state.intranetData);
     const de = JSON.parse(JSON.stringify(intranetPages()));
 
     await i18n.useLanguage('en');
     await loadCore('en');
-    await ensure('intranet');
+    await ensure('intranet', 'portal');
     const en = JSON.parse(JSON.stringify(intranetPages()));   // NOT rebuilt
 
     assert.equal(JSON.stringify(state.intranetData), decided,
@@ -704,6 +707,9 @@ await ok('The company pages follow a language switch', async () => {
     }
     assert.notEqual(JSON.stringify(de.kpi), JSON.stringify(en.kpi), 'the key figure did not switch along');
     assert.equal(de.feed.length, en.feed.length, 'the feed changed size');
+    assert.equal(de.news.length, 1, 'the house wrote nothing');
+    for (const part of ['news', 'feed', 'survey', 'people', 'room', 'ticket', 'breaking', 'header', 'traces'])
+        assert.notEqual(JSON.stringify(de[part]), JSON.stringify(en[part]), `the portal's ${part} did not switch along`);
     assert.equal(de.hr.notes.length, en.hr.notes.length, 'the personnel file changed size');
 });
 
@@ -712,11 +718,14 @@ await ok('No recorded field holds a finished sentence any more', async () => {
     // renders. A field that stores prose again breaks it quietly.
     const { freshDay, state } = await import('../src/engine/engine_state.svelte.js');
     const day = freshDay();
-    for (const key of ['currentExcuse', 'activeNews']) {
+    for (const key of ['activeNews']) {
         assert.ok(!(typeof day[key] === 'string' && day[key].length),
                   `${key} holds text again instead of an identity`);
     }
-    assert.deepEqual(day.boardNotes, [], 'boardNotes holds notes again instead of ids');
+    // The box of excuses holds places in the list, and what he has said is ids.
+    assert.deepEqual([day.excuseOffer, day.excuseFor, day.lies, day.fled], [null, null, [], {}]);
+    assert.deepEqual(day.board, { own: {}, lists: {}, slips: {}, seen: [] }, 'the board holds notes instead of ids');
+    assert.equal(state.boardVisit, null);
 
     // And the end screen, the last one to hold prose until 6.1: the two blocks
     // that used to arrive as HTML are snapshot fields now. A state that does not

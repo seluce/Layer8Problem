@@ -17,7 +17,7 @@ import { MET, asks, hear, setCareer } from './sim/unlock.js';
 import { LIVES } from './lives/index.js';
 import { GUEST_LIVES } from './lives/guests.js';
 import { ARRIVAL, CLOCK_IN, COMES_AT, arrivalFloor, beginArrival, clockIn, resetArrival, settleArrival, stepArrival } from './sim/arrival.js';
-import { ACT, ACTS, actCast, actDark, actExtras, actPlays, actReplaces, actScripted, actSeats, actThings, answerAct, crossAct, finishHanding, handing, helpAct, thingX, nodeAct, clearActs, openAct, stepActs } from './sim/acts.js';
+import { ACT, ACTS, actCast, actDark, actExtras, actPlays, actReplaces, actScripted, actSeats, actThings, answerAct, crossAct, finishHanding, handing, fleeAct, helpAct, thingX, nodeAct, clearActs, openAct, stepActs } from './sim/acts.js';
 import { actItems, actLights, dressActs } from './art/site.js';
 import { PROGRAMS_LIVE } from './art/screens.js';
 import { WC } from './art/rooms.js';
@@ -132,6 +132,8 @@ export const gameStage = {
   startDay: landed((...a) => { DRUNK.v = 0; resetTopics(); resetEvening(); stageItemShot = false; director.staged = false; if (!FILM.on) resetFilm(); endLives(); hooks.everyday = dt => { stepEveryday(dt); stepGoings(dt); stepArrival(); stepActs(dt); hangNotes(dt); stepFavours(); stepStorm(); stepSnow(); stepLeaves(); stepFans(); stepDesk(); stepHubert(); stepPlane(); stepTracks(); stepPrints(); stepEvening(dt); }; resetArrival(); resetShelter(); resetTracks(); resetPokes(); resetMoves(); knownFrom(a[0]?.seen, a[0]?.storyFlags, a[0]?.answers); setCareer(a[0]?.career, a[0]?.seen); startDay(...a); setMonth(a[0]?.month); beginHubert(a[0]?.career); beginPlane(); beginDuck(a[0]?.career); planComing(DAY, a[0]?.mood ?? null); layEarly(); const seed = resetEveryday(); resetItems(itemSeed(seed)); resetGoings(goingSeed(seed)); resetNoticing(noticeSeed(seed)); resetLives(lifeSeed(seed), a[0]?.career?.observed); resetLasting(); resetBars(); hooks.berth = berth; hooks.onAir = heardOnAir; Object.assign(hooks, { heard: hear, lifeDeed, lifeVisits, daytime: id => eveningDaytime(id) ?? lifeDaytime(id), lifeRefuses, cupOf, guestRound, petWants: () => petWants() ?? dogHides(), routineFor: lifeRoutine, routineHeld: c => routineHeld(c) || golfsAlong(c) || eveningHolds(c.id), nextSummons, callUp, mayComeUp, skipsLunch: lifeSkipsLunch, atCounter: lifeAtCounter, noCall: (id, at) => noCall(id, at) || (at > 1000 && eveningHolds(id)), upForNothing, keptAt, lifeHolds, lifeKeeps, appointment: lifeAppointment, tripOf, outOfOrder: true }); lifeMorning(); stageWatching = null; stageGoHome(); }),
   event: landed((step, id, info = {}) => {
     // Egon hands over what the answer asks for first; whoever goes on sooner still gave it
+    // gone on before he was out of the door: it is the scene he was leaving that ends
+    if (step === 'close' && ACT.flight) id = SCENE.id;
     if (step === 'open' || step === 'close') finishHanding(); else if (handing(() => gameStage.event(step, id, info))) return;
     // the leap's minutes are played (landed): its dark no longer refuses the scene's cut
     if (step === 'open') { fade.keep = false; stageWatching = null; settleArrival(stepFrame); stageComing = null; director.home = null; endItems(); stageItemShot = false; tieFor(id, info.char); }
@@ -149,6 +151,13 @@ export const gameStage = {
   // a colleague who comes into the scene that is open: Egon with what a locked
   // answer asks for, Frau Elster to cancel what one did (sim/acts.js)
   help: landed((who, { item, ...how } = {}) => helpAct(who, { ...how, prop: ITEM_PROP[item] })),
+  // he has an excuse: he is seen leaving, and then at what he said he had to do.
+  // With no scene to leave (a restart, a look switched on) he is there at once
+  flee: landed((id, { who = null, how = null, call = false } = {}) => {
+    finishHanding();
+    const there = () => { if (SCENE.id) gameStage.event('close', SCENE.id); gameStage.event('open', id); };
+    if (!fleeAct(who, how, call, there)) there();
+  }),
   // and one who does not like it
   cross: landed(id => crossAct(id)),
   endDay: landed(() => { finishHanding(); hangNotes(); stageWatching = null; director.home = null; director.hold = 0; resetItems(); stageItemShot = false; resetPokes(); endGoings(); endNoticing(); endLives(); endBars(); endDay(); return stageEvening(); }),
@@ -737,8 +746,5 @@ export function pokeStageThing(id) { return pokeThing(id); }
 /** A name the stage already has in both languages (`label.kevin`, `room.it`,
  *  `floor.og2`, `where.og2`), so the game's watching bar keeps no second copy. */
 export const stageWord = key => tx(key);
-/** How many seconds the answer being played wants to be looked at (`holds`,
- *  src/staging/acts-*.js): a chat shuts itself, and would cut it short. */
-export const stageHolds = () => ACT.holds;
 /** The game's language: signs, names and the stage's own lines follow it. */
 export function stageLanguage(code) { if (code !== lang()) setLang(code); }

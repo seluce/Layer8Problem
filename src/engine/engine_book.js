@@ -10,12 +10,14 @@ import { unfold } from './diary_page.js';
 import { putPage, pageOf } from './diary_book.js';
 import { annotate, hasNews, newsAt } from './diary_notes.js';
 import { originsOf } from './engine_diary.js';
+import { EXCUSES } from './excuses.js';
 
 // The scene in which Müller makes Gunter up for Kevin, and the answer that does it.
 const GOBLIN = ['cof_kevin_learn_1', 1];
 
 /** Whether everything a page tells is still what this day holds. */
 const stillToday = (state, page) => (page.p ?? []).every(line => typeof line === 'string' || Array.isArray(line[1])
+    || (line[0] === 'lie' && (state.lies ?? []).some(lie => EXCUSES[lie.x]?.id === line[1]))
     || state.answers?.[line[0]]?.[1] === line[1] || state.mailAnswers?.[line[0]]?.[0] === line[1]);
 
 export const book = {

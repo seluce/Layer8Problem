@@ -30,7 +30,7 @@ export const calls = [
 			res_fire: { 
 				txt: "Sie hat Kaffee in die Steckdosenleiste gekippt. Stromausfall in der Buchhaltung.",
 				d: ["Es riecht verbrannt", "Frau Meyer unter den Tisch geschickt, das Kabel prüfen, und sie hat dabei ihren Kaffee in die Steckdosenleiste gekippt. Jetzt ist die Buchhaltung dunkel. Durchs Telefon hörte man noch, wie jemand nach einer Kerze fragte."], 
-				m: 20, l: -10, a: 10, b: 10,
+				m: 20, l: 5, a: -5, b: 15,
 				next: "meyer_blackout" 
 			}
 		}
@@ -382,8 +382,8 @@ export const calls = [
 			}
 		},
 		results: {
-			lie_hacker: { txt: "Egon glaubt an Cyber-Krieg. Er bewaffnet sich mit einem Besen.", d: ["Egon hat einen Besen", "Eine alte Frau war im Keller an der Sicherung, und Egon wollte wissen, warum. Ein Hacker-Angriff, habe ich gesagt. Er bewacht den Kasten jetzt mit einem Besen. Ich sollte Oma sagen, dass sie vorn klingeln muss."], m: 10, l: 0, a: -5, b: 5 },
-			truth_oma: { txt: "Egon lacht. 'Grüß sie schön.' Er macht den Strom wieder an.", d: ["Grüß sie schön", "Es war wirklich Oma, die {since} unten im Keller die Sicherung herausgedreht hat. Ich habe es Egon gesagt. Er hat gelacht und den Strom wieder angemacht. Ich soll sie grüßen, und die Kekse seien gut gewesen."], rep: { "Egon": 5 }, m: 10, l: 5, a: -15, b: 0 }
+			lie_hacker: { txt: "Egon glaubt an Cyber-Krieg. Er bewaffnet sich mit einem Besen.", d: ["Egon hat einen Besen", "Eine alte Frau war im Keller an der Sicherung, und Egon wollte wissen, warum. Ein Hacker-Angriff, habe ich gesagt. Er bewacht den Kasten jetzt mit einem Besen. Ich sollte Oma sagen, dass sie vorn klingeln muss."], m: 10, l: 0, a: -15, b: 5 },
+			truth_oma: { txt: "Egon lacht. 'Grüß sie schön.' Er macht den Strom wieder an.", d: ["Grüß sie schön", "Es war wirklich Oma, die {since} unten im Keller die Sicherung herausgedreht hat. Ich habe es Egon gesagt. Er hat gelacht und den Strom wieder angemacht. Ich soll sie grüßen, und die Kekse seien gut gewesen."], rep: { "Egon": 5 }, m: 10, l: 5, a: -5, b: 0 }
 		}
 	},
 	{
@@ -517,7 +517,7 @@ export const calls = [
 		opts: [
 			{ 
 				t: "'Kalender drüberhängen.'", 
-				m: 5, l: -5, a: 0, b: 20,
+				m: 5, l: 5, a: -10, b: 10,
 				r: "'Meinen Sie? Okay, ich habe noch den Katzen-Kalender von 2018.' Du hörst Rascheln. 'Sieht man kaum.' Das Problem ist gelöst, aber der Facility Manager wird dich töten.",
 				d: ["Katzenkalender 2018", "Das Tape an der Netzwerkdose hat gehalten, die Wand nicht. Der andere Müller hat ein Loch, so groß wie ein Kalender. Darüber hängt jetzt einer, mit Katzen, von 2018. Er steht auf August, da ist die Katze am breitesten."] 
 			},
@@ -530,7 +530,7 @@ export const calls = [
 			},
 			{ 
 				t: "'Nicht anfassen! Einsturzgefahr!'", 
-				m: 5, l: 5, a: 10, b: 5, 
+				m: 5, l: 0, a: -5, b: 5, 
 				r: "'Was?!' Müller lässt den Hörer fallen und rennt wohl aus dem Büro. Du hast Ruhe, aber vielleicht hast du etwas übertrieben.",
 				d: ["Einsturzgefahr", "Der andere Müller hat ein Stück Wand abgerissen, am Tape. 'Nicht anfassen! Einsturzgefahr!', habe ich gerufen. Der Hörer fiel hin, und ich hörte ihn rennen und dann noch andere rennen. Sein Büro ist seitdem leer."] 
 			}
@@ -696,8 +696,8 @@ export const calls = [
             }
         },
         results: {
-            res_weird: { txt: "Du legst auf und starrst den Hörer noch eine Weile an. Keine Nummer, kein Wort, nur Atmen. Du entscheidest dich, an ein defektes Faxgerät zu glauben. Mit dieser Version lässt sich weiterarbeiten.", d: ["Zurückgeatmet", "Jemand rief an und atmete nur. Ich habe zurückgeatmet, eine ganze Weile. Dann habe ich aufgelegt, weil ich nicht wusste, wer anfangen soll. Vermutlich ein Faxgerät."], m: 3, l: 0, a: 10, b: 0 },
-            hello: { txt: "Auf dein 'Hallo?!' folgt ein Klicken, dann das Freizeichen. Wer immer das war, wollte nur hören, wer abnimmt. Du sagst dir, dass das nichts zu bedeuten hat.", d: ["Wer war das?", "Ein Anruf ohne Nummer, nur Atem. 'Hallo?!', habe ich gesagt, dann klickte es. Ich habe danach bei zwei Kollegen angerufen und nichts gesagt, um zu hören, ob es einer von ihnen war."], m: 2, l: 0, a: 0, b: 0 }
+            res_weird: { txt: "Du legst auf und starrst den Hörer noch eine Weile an. Keine Nummer, kein Wort, nur Atmen. Du entscheidest dich, an ein defektes Faxgerät zu glauben. Mit dieser Version lässt sich weiterarbeiten.", d: ["Zurückgeatmet", "Jemand rief an und atmete nur. Ich habe zurückgeatmet, eine ganze Weile. Dann habe ich aufgelegt, weil ich nicht wusste, wer anfangen soll. Vermutlich ein Faxgerät."], m: 3, l: 5, a: 0, b: 0 },
+            hello: { txt: "Auf dein 'Hallo?!' folgt ein Klicken, dann das Freizeichen. Wer immer das war, wollte nur hören, wer abnimmt. Du sagst dir, dass das nichts zu bedeuten hat.", d: ["Wer war das?", "Ein Anruf ohne Nummer, nur Atem. 'Hallo?!', habe ich gesagt, dann klickte es. Ich habe danach bei zwei Kollegen angerufen und nichts gesagt, um zu hören, ob es einer von ihnen war."], m: 2, l: -5, a: 5, b: 0 }
         }
     },
 	{
@@ -709,20 +709,20 @@ export const calls = [
 			{ 
 				t: "Eine spannende Herausforderung!",
 				rep: { "Dr. Wichtig": 5 },
-				m: 5, l: 5, a: -5, b: -10, 
+				m: 5, l: 5, a: 10, b: -10, 
 				r: "Der Chef atmet erleichtert aus. 'Exakt! Das ist der Spirit! Lösen Sie diese Herausforderung!' Er ist glücklich.",
 				d: ["Eine spannende Herausforderung", "Der Drucker im Flur qualmte, und der Chef wollte von mir hören, was das ist. Eine spannende Herausforderung, habe ich gesagt. Man konnte ihn aufatmen hören. Er hat dabei wohl etwas Rauch erwischt."] 
 			},
 			{ 
 				t: "Ein Fall für die Feuerwehr", 
-				m: 5, l: 0, a: 0, b: 5, 
+				m: 5, l: 0, a: -10, b: 5, 
 				r: "Er ignoriert dich und murmelt 'Agiles Mindset...' vor sich hin.",
 				d: ["Ein Fall für die Feuerwehr", "Dem Chef gesagt, der brennende Drucker sei ein Fall für die Feuerwehr. Er hat es nicht gehört. 'Agiles Mindset', murmelte er am Telefon, und im Hintergrund knisterte es."] 
 			},
 			{ 
 				t: "Ein riesiges Problem!",
 				rep: { "Dr. Wichtig": -10 },
-				m: 10, l: 0, a: 10, b: 25, 
+				m: 10, l: 0, a: -20, b: 20, 
 				r: "Der Chef schreit: 'WIR HABEN KEINE PROBLEME! WIR HABEN HERAUSFORDERUNGEN! Sie haben die falsche Einstellung, Müller!' Er legt wütend auf.",
 				d: ["WIR HABEN KEINE PROBLEME", "Der Drucker im Flur ist explodiert. Ein riesiges Problem, habe ich zum Chef gesagt. Wir haben keine Probleme, brüllte er, wir haben Herausforderungen. Ich habe das Fenster aufgemacht. Sie zog nur langsam ab."] 
 			}
@@ -816,14 +816,14 @@ export const calls = [
                 txt: "Eine Sekunde Stille, dann heulen die Sirenen durchs ganze Haus. Kevins Ellbogen hat den Feueralarm gefunden. Durch den Hörer sagt er das Einzige, was die Lage noch schlimmer machen kann: 'Soll ich nochmal drücken?'",
                 d: ["Der Ellbogen", "Kevin stand vor dem roten Knopf im Serverraum. FASS NICHTS AN, habe ich gerufen. Er hat nichts angefasst, es war der Ellbogen. Durch die Sirenen hörte ich ihn fragen, ob er noch einmal drücken soll."], 
                 rep: { "Kevin": -5 },
-                m: 5, l: -10, a: 20, b: 10,
+                m: 5, l: -10, a: 15, b: 5,
                 next: "kevin_alarm"
             },
             res_disaster: { 
                 txt: "Durch den Hörer: ein Klick, ein Zischen, dann Kevins andächtiges 'Woah'. Das Löschgas flutet den Serverraum, und du lernst in Echtzeit, dass Sarkasmus ein Feature ist, das Kevin nicht unterstützt.",
                 d: ["Na los, drück ihn", "Kevin fragte, was der rote Knopf macht, auf dem DO NOT TOUCH steht. 'Na los, drück ihn', habe ich gesagt, und das war nicht so gemeint. Erst ein Klick, dann ein Zischen. 'Woah', sagte Kevin."], 
                 rep: { "Kevin": 5 },
-                m: 5, l: -20, a: 30, b: 20,
+                m: 5, l: -10, a: 0, b: 30,
                 next: "kevin_gas"
             }
         }
@@ -897,7 +897,7 @@ export const calls = [
 			{ 
 				t: "Guck mal in den Ordner 'Steuer 1990'...",
 				rep: { "Gabi": 5 },
-				m: 5, l: 10, a: -10, b: -5, 
+				m: 5, l: 10, a: -5, b: 0, 
 				r: "Stille. Dann ein Rascheln und Schmatzen. 'Oh Gott, Sie sind ein Lebensretter! Woher wussten Sie...? Egal! Danke!'",
 				d: ["Ordner 'Steuer 1990'", "Gabi hatte Unterzucker, und der Automat war leer. Im Ordner 'Steuer 1990' liegt Schokolade, das weiß außer mir niemand. Jetzt weiß es Gabi. Ich hörte es rascheln, ziemlich lange."] 
 			},
@@ -905,7 +905,7 @@ export const calls = [
 				t: "Ich hab hier einen halben Donut", 
 				rem: "donut", 
 				rep: { "Gabi": 5 },
-				m: 5, l: 0, a: -5, b: 0, 
+				m: 5, l: 0, a: -10, b: 0, 
 				r: "Du bringst ihr deinen Donut. Nett, aber du bist dein Essen los.",
 				d: ["Ein halber Donut", "Gabi war schwindelig, sie brauchte Zucker. Ich habe ihr meinen halben Donut hinuntergebracht. Sie hat ihn in zwei Bissen gegessen und dann erst gefragt, wer die andere Hälfte hatte."] 
 			},
@@ -1040,7 +1040,7 @@ export const calls = [
 			},
 			{ 
 				t: "Laut lachen", 
-				m: 5, l: 0, a: 10, b: 0, 
+				m: 5, l: 0, a: -10, b: 5, 
 				r: "Er erschrickt und legt auf. 'Haben Sie gelauscht?!' Er ist rot wie eine Tomate und rennt weg.",
 				d: ["Rot wie eine Tomate", "Der Praktikant hat seiner Mutter am offenen Telefon gesagt, dass sein Passwort jetzt wie der Hamster heißt. Ich musste laut lachen. Er kam herüber, rot bis zum Kragen, und ging ohne ein Wort wieder."] 
 			}
@@ -1194,14 +1194,14 @@ export const calls = [
 		opts: [
 			{ 
 				t: "'Probieren Sie es bitte noch einmal...'", 
-				m: 25, l: 15, a: 5, b: 5, 
+				m: 25, l: 15, a: -15, b: 5, 
 				r: "Du lässt ihn das Passwort noch 20 Mal eingeben. 'Ganz ruhig tippen.' Du nippst am Kaffee und genießt sein Leiden in aller Ruhe. Entspannter wird dein Vormittag dadurch sehr - aber Menschen wie er schreiben hinterher gerne Beschwerdemails mit dem Chef im CC.",
 				d: ["Ganz ruhig tippen", "Einer hat sein Passwort immer wieder falsch eingegeben, zwanzigmal, und ich habe jedes Mal gesagt: ganz ruhig. Mein Kaffee war genau richtig. Bei fünfzehn hat er angefangen, die Buchstaben zu beschimpfen, einzeln."] 
 			},
 			{ 
 				t: "'Leuchtet da zufällig ein Lämpchen?'", 
 				next: "caps_solved",
-				m: 5, l: -5, a: -5, b: 0, 
+				m: 5, l: -5, a: 5, b: -5, 
 				r: "Am anderen Ende wird es totenstill. 'Oh... äh... ja. Jetzt geht's.' Ein klassischer Layer-8-Fehler. Du notierst dir den Namen für später.",
 				d: ["Ein Lämpchen", "Sein Passwort ging nicht, er tippte es GENAU ein. Ob da zufällig ein Lämpchen leuchtet, habe ich gefragt. Lange nichts. 'Jetzt geht's', sagte er, und es klang, als hätte ich es angemacht."] 
 			},
@@ -1351,13 +1351,13 @@ export const calls = [
         opts: [
             { 
                 t: "'Sie spinnen.'",
-                m: 5, l: 0, a: 25, b: 0,
+                m: 5, l: -5, a: 10, b: -5,
                 r: "'Sie gehören auch zu DENEN?!' Er brüllt ins Telefon. Dein Ohr klingelt.",
                 d: ["Einer von denen", "Eule rief an, der Drucker drucke unsichtbare Zeichen. Sie spinnen, habe ich gesagt. Also gehörte ich auch zu DENEN. Mein Ohr hat noch gepfiffen, als er längst weg war, und er hätte bestimmt gewusst, warum."]
             },
             { 
                 t: "'Alufolie um den Kopf.'",
-                m: 5, l: 20, a: -10, b: 0,
+                m: 5, l: 15, a: -10, b: 0,
                 r: "'Genial! Faradayscher Käfig für den Cortex! Danke, Eule Ende.' Problem kreativ gelöst.",
                 d: ["Für den Cortex", "Eule hat im Schwarzlicht Wasserzeichen gefunden, die seine Gedanken scannen. Alufolie um den Kopf, habe ich gesagt. Mittags kam er durch die Kantine. Sie war sehr ordentlich gefaltet, mit einer Krempe."]
             }
@@ -1481,15 +1481,15 @@ export const calls = [
             }
         },
         results: {
-            res_money: { txt: "Er schickt dir ein Angebot. Du nutzt es für die nächste Gehaltsverhandlung.", d: ["John aus London", "Ein Personalvermittler aus London rief an und fragte, ob ich mehr Geld will. Er spricht auch Deutsch. Ja, habe ich gesagt. Das Angebot liegt jetzt in meiner Schublade, und ich habe die Schublade offen gelassen, falls der Chef vorbeikommt."], m: 15, l: 5, a: -5, b: 5 },
+            res_money: { txt: "Er schickt dir ein Angebot. Du nutzt es für die nächste Gehaltsverhandlung.", d: ["John aus London", "Ein Personalvermittler aus London rief an und fragte, ob ich mehr Geld will. Er spricht auch Deutsch. Ja, habe ich gesagt. Das Angebot liegt jetzt in meiner Schublade, und ich habe die Schublade offen gelassen, falls der Chef vorbeikommt."], m: 15, l: 5, a: -10, b: 5 },
             res_hacker: { 
                 txt: "'Wow. Confidence. We like that.' Er verspricht, sich zu melden. Du legst auf und fragst dich einen Moment lang, wer solche Gespräche eigentlich noch mithört. Bestimmt niemand.",
                 d: ["Sure, easy", "John aus London wollte wissen, ob ich das Pentagon hacken kann. 'Sure, easy', habe ich gesagt. Er fand das gut. Beim Auflegen knackte es zweimal, sonst knackt es einmal."], 
-                m: 10, l: 0, a: 10, b: 20,
+                m: 10, l: 0, a: -10, b: 15,
                 next: "fbi_watch" 
             },
-            res_printer: { txt: "Die Leitung ist tot, bevor du den Satz beendet hast. Das Silicon Valley sucht Visionäre, keine Leute, die wissen, wo im Kopierer der Papierstau sitzt. Ihre Server möchte man trotzdem nicht sehen.", d: ["I fix printers", "Beinahe wäre ich ins Silicon Valley gegangen. Der Mann am Telefon fragte, ob ich das Pentagon hacken kann, und ich habe gesagt, ich repariere Drucker. Danach kam das Besetztzeichen. Ich bin dann hinübergegangen, der im Flur hatte Papierstau."], m: 5, l: -5, a: 5, b: 0 },
-            res_nothing: { txt: "'Okay, bye' war das ganze Abschiedsgespräch. Du bleibst, wo du bist: unterbezahlt, aber du weißt hier wenigstens, wo die Kaffeemaschine steht. Loyalität hat ihren Preis, und du zahlst ihn monatlich.", d: ["Stockholmsyndrom?", "Einem Headhunter aus London gesagt, dass ich meinen Chef liebe. 'Stockholmsyndrom?', fragte er, und dann war er weg. Ich hatte es eigentlich als Scherz gemeint. Der Chef ging gerade vorbei und hat mir zugenickt."], rep: { "Dr. Wichtig": 2 }, m: 5, l: 0, a: -5, b: -5 }
+            res_printer: { txt: "Die Leitung ist tot, bevor du den Satz beendet hast. Das Silicon Valley sucht Visionäre, keine Leute, die wissen, wo im Kopierer der Papierstau sitzt. Ihre Server möchte man trotzdem nicht sehen.", d: ["I fix printers", "Beinahe wäre ich ins Silicon Valley gegangen. Der Mann am Telefon fragte, ob ich das Pentagon hacken kann, und ich habe gesagt, ich repariere Drucker. Danach kam das Besetztzeichen. Ich bin dann hinübergegangen, der im Flur hatte Papierstau."], m: 5, l: 0, a: 0, b: 0 },
+            res_nothing: { txt: "'Okay, bye' war das ganze Abschiedsgespräch. Du bleibst, wo du bist: unterbezahlt, aber du weißt hier wenigstens, wo die Kaffeemaschine steht. Loyalität hat ihren Preis, und du zahlst ihn monatlich.", d: ["Stockholmsyndrom?", "Einem Headhunter aus London gesagt, dass ich meinen Chef liebe. 'Stockholmsyndrom?', fragte er, und dann war er weg. Ich hatte es eigentlich als Scherz gemeint. Der Chef ging gerade vorbei und hat mir zugenickt."], rep: { "Dr. Wichtig": 2 }, m: 5, l: -5, a: 5, b: -5 }
         }
     },
     {
@@ -1671,8 +1671,8 @@ export const calls = [
         },
         results: {
             "res_remote_fix": { txt: "Du klickst die 50 offenen Browser-Fenster per Fernwartung zu. PC läuft wieder. Du hast dir eine furchtbar dumme Konversation erspart und das Ticket professionell geschlossen.", d: ["Fünfzig Fenster", "Frau Schulzes Rechner war langsam, sie hatte fünfzig Fenster offen. Ich habe sie von hier aus geschlossen, eins nach dem anderen. Beim letzten stand 'Stickige Luft im Büro was tun'."], m: 5, l: -5, a: 5, b: -5 },
-            "res_facepalm": { txt: "Du musst ihr mühsam den Unterschied zwischen Glasfenstern und digitalen Fenstern erklären. Deine Gehirnzellen sterben ab, aber der Support war vorbildlich.", d: ["Alle Fenster", "Schließen Sie bitte alle Fenster, habe ich zu Frau Schulze gesagt, und dann hörte ich es quietschen und knallen. Ich meinte die am Computer. Wir haben es besprochen. Zum Schluss fragte sie, ob sie die anderen jetzt wieder aufmachen darf."], m: 15, l: 0, a: 20, b: -5 },
-            "res_troll_window": { txt: "Frau Schulze schwitzt jetzt in ihrem Büro. Der PC ist zwar immer noch langsam, aber sie beschwert sich nicht mehr. Unprofessionell, aber du hast Ruhe.", d: ["Gegen Viren", "Frau Schulze hat für mich alle Fenster geschlossen, die aus Glas. Ob das gegen Viren hilft. Ja, habe ich gesagt. Der Rechner ist immer noch langsam. Als ich an ihrer Tür vorbeikam, war die Scheibe beschlagen."], m: 5, l: 10, a: -5, b: 5 }
+            "res_facepalm": { txt: "Du musst ihr mühsam den Unterschied zwischen Glasfenstern und digitalen Fenstern erklären. Deine Gehirnzellen sterben ab, aber der Support war vorbildlich.", d: ["Alle Fenster", "Schließen Sie bitte alle Fenster, habe ich zu Frau Schulze gesagt, und dann hörte ich es quietschen und knallen. Ich meinte die am Computer. Wir haben es besprochen. Zum Schluss fragte sie, ob sie die anderen jetzt wieder aufmachen darf."], m: 15, l: -5, a: 10, b: -10 },
+            "res_troll_window": { txt: "Frau Schulze schwitzt jetzt in ihrem Büro. Der PC ist zwar immer noch langsam, aber sie beschwert sich nicht mehr. Unprofessionell, aber du hast Ruhe.", d: ["Gegen Viren", "Frau Schulze hat für mich alle Fenster geschlossen, die aus Glas. Ob das gegen Viren hilft. Ja, habe ich gesagt. Der Rechner ist immer noch langsam. Als ich an ihrer Tür vorbeikam, war die Scheibe beschlagen."], m: 5, l: 10, a: -10, b: 5 }
         }
     },
     {
@@ -1721,14 +1721,14 @@ export const calls = [
             { 
                 t: "'Dein Seelentier ist ein Faultier. Viel Spaß.'", 
                 rep: { "Chantal": -10 },
-                m: 5, l: 5, a: -10, b: 0, 
+                m: 5, l: 10, a: -10, b: 0, 
                 r: "Du legst grinsend auf. Chantal ist gefangen. Deine Schadenfreude ist grenzenlos, aber erwarte morgen früh auf keinen Fall ein Lächeln von ihr.",
                 d: ["Das Seelentier", "Dein Seelentier ist ein Faultier, habe ich zu Chantal gesagt und aufgelegt. Sie saß beim Agilen Coach fest und hatte gehofft, dass ich sie heraushole. Durch die Glasscheibe hat sie mich später angesehen. Er zeichnete gerade etwas in die Luft."] 
             },
             { 
                 t: "Fake-Anruf starten", 
                 rep: { "Chantal": 5 },
-                m: 10, l: 0, a: 5, b: 0, 
+                m: 10, l: -5, a: 5, b: 0, 
                 r: "Du rufst sie auf dem Handy an und brüllst dramatisch: 'Totalausfall! Wir brauchen dich!'. Chantal stürmt mit einem lauten 'Sorry, Notfall!' aus dem Raum. Sie schuldet dir einen massiven Gefallen.",
                 d: ["Sorry, Notfall", "Bei Chantal auf dem Handy angerufen und 'Totalausfall!' gebrüllt, damit sie vom Agilen Coach wegkommt. Sie rannte hinaus. Er kam hinterher und fragte, ob er mit Atemübungen helfen kann."] 
             }
@@ -1908,13 +1908,13 @@ export const calls = [
         opts: [
             { 
                 t: "Zustimmen", 
-                m: 5, l: 0, a: 5, b: 5, 
+                m: 5, l: 0, a: 10, b: 0, 
                 r: "Die 50 Euro tun weh, aber die Firma bleibt online. Du hast dir Zeit gekauft.",
                 d: ["Fünfzig Euro Gebühr", "Der Aufschub für unsere Domain kostet fünfzig Euro Bearbeitung. Ich habe zugestimmt. Die Rechnung geht an Frau Elster, und ich habe ihr einen Zettel dazugelegt, auf dem steht, was eine Domain ist."] 
             },
             { 
                 t: "Ablehnen & Brüllen", 
-                m: 5, l: 0, a: 15, b: 10, 
+                m: 5, l: 0, a: -10, b: 15, 
                 r: "Du legst dich mit ihr an. Sie storniert den Aufschub. Domain weg. Das war sehr dumm.",
                 d: ["Storniert", "Fünfzig Euro Gebühr, und ich habe die Frau vom Provider angebrüllt. Sie hat den Aufschub storniert und mir dabei erklärt, wo sie klickt. Unsere Webseite war weg, ehe ich fertig war."] 
             }
@@ -2003,7 +2003,7 @@ export const calls = [
             { 
                 t: "'Das sah aus wie Schimmel!'", 
                 rep: { "Frau Elster": -5 },
-                m: 5, l: 0, a: 5, b: 0, 
+                m: 5, l: 5, a: -5, b: 0, 
                 r: "'Banause! Das war Edelschimmel!' Sie ist beleidigt und legt auf.",
                 d: ["Edelschimmel", "Beim Putzen habe ich Frau Elsters Soja-Geschnetzeltes weggeworfen, es fermentierte noch. Es sah aus wie Schimmel, habe ich gesagt. 'Edelschimmel!' Der Teller war sauber, das hatte ich extra gemacht."] 
             },
@@ -2103,7 +2103,7 @@ export const calls = [
         opts: [
             { 
                 t: "Sich dem Drama widmen - alles besser als Arbeit", 
-                m: 120, l: 40, a: 10, b: 20, 
+                m: 120, l: 30, a: -25, b: 10, 
                 r: "Zwei Stunden lang hörst du dir Marketing-Dramen an, die Füße auf dem Tisch. Es wäre beinahe erholsam, wüsstest du nicht, dass der Chef dich bereits im ganzen Haus sucht.",
                 d: ["Emotional Sync", "Weil ich {since} so gut zugehört habe, bin ich jetzt gebucht, jede Woche, zwei Stunden. Die erste Sitzung war heute. Ich hatte die Füße auf dem Tisch. Der Chef suchte mich derweil im ganzen Haus, auch auf dem Dach."] 
             },
@@ -2468,13 +2468,13 @@ export const calls = [
     opts: [
         {
             t: "Ein Lob-Fax an Denis' Firma senden",
-            m: 10, l: 5, a: -5, b: 0,
+            m: 10, l: 10, a: -15, b: 0,
             r: "Du schreibst eine förmliche Belobigung. Drei Wochen später hat Denis eine Beförderung - zum Teamleiter, weg von der Hotline. Seine Durchwahl führt jetzt auf eine Mailbox. Du hast das einzig Gute an diesem Provider wegbefördert. Mit einem Fax.",
             d: ["Weggelobt", "Denis vom Provider hat in vier Minuten geholfen, und ich habe seiner Firma ein Lob gefaxt. Jetzt ist er Teamleiter. Unter seiner Durchwahl meldet sich eine Maschine und sagt, wie wichtig ich bin."]
         },
         {
             t: "Skeptisch bleiben, Ticketnummer verlangen",
-            m: 5, l: 5, a: 0, b: 0,
+            m: 5, l: -5, a: 0, b: -5,
             r: "Vertrauen ist gut, Ticketnummern sind besser. Denis diktiert sie dir mit hörbarem Bedauern - du hast gerade das Du-Angebot der Provider-Welt ausgeschlagen. Die Nummer wird funktionieren. Die Durchwahl hätte Wunder gewirkt.",
             d: ["Die Ticketnummer", "Denis von der Störungsstelle wollte mir seine Durchwahl geben, und ich habe nach der Ticketnummer gefragt. Kurz war es still. Er hat sie diktiert, zwölf Stellen, sehr korrekt. Bei der letzten seufzte er."]
         },
@@ -2494,20 +2494,20 @@ export const calls = [
     opts: [
         {
             t: "Wegdrücken, der Chef geht vor",
-            m: 10, l: 10, a: 10, b: -5,
+            m: 10, l: 10, a: 0, b: -5,
             r: "Du drückst den Rückruf weg und lauschst fünfzehn strategischen Minuten über 'Synergien im Digitalraum'. Danach rufst du die Hotline erneut an: 'Sie sind Anrufer Nummer... EINUNDVIERZIG.' Die Warteschleife kennt keine Gnade und kein Gestern.",
             d: ["Nummer einundvierzig", "Der Rückruf vom Provider kam, als Dr. Wichtig neben mir stand. Ich habe ihn weggedrückt. Fünfzehn Minuten Synergien im Digitalraum, mit Handbewegungen. Danach war ich in der Schleife wieder Nummer einundvierzig."]
         },
         {
             t: "Den Chef einbeziehen: 'Live-Eskalation!'",
             rep: { "Dr. Wichtig": 3 },
-            m: 10, l: 5, a: 0, b: -5,
+            m: 10, l: 0, a: 10, b: -10,
             r: "'Sehen Sie, Herr Doktor - ich eskaliere die Störung gerade PERSÖNLICH beim Anbieter.' Du stellst auf laut. Dr. Wichtig beobachtet fasziniert, wie du einen Techniker dirigierst, und flüstert: 'DAS ist Hands-on-Mentalität.' Die Leitung läuft, der Eindruck sitzt.",
             d: ["Live-Eskalation", "Der Provider rief zurück, mitten in einem Gespräch mit Dr. Wichtig. Ich eskaliere gerade persönlich, habe ich gesagt und auf laut gestellt. Er hat zugesehen und den Techniker gegrüßt. Der hieß Uwe und hat zurückgegrüßt."]
         },
         {
             t: "Rangehen, den Chef warten lassen",
-            m: 15, l: -5, a: 5, b: 10,
+            m: 15, l: -5, a: -5, b: 5,
             r: "'Entschuldigung, Störungsstelle, das MUSS ich nehmen.' Dr. Wichtig wartet mit der Miene eines Mannes, der noch nie gewartet hat. Aber die Leitung wird im Gespräch repariert. Du hast Internet gegen Chef-Wohlwollen getauscht. Vermutlich ein fairer Kurs.",
             d: ["Das muss ich nehmen", "Den Chef stehen lassen, weil der Provider zurückrief. Die Leitung geht wieder. Er stand die ganze Zeit neben dem Schreibtisch und hat meinen Tacker auf- und zugeklappt. Mir war nicht klar, wie laut der ist."]
         }
@@ -2834,7 +2834,7 @@ export const calls = [
     opts: [
         {
             t: "Erst Gabi anrufen: Worum geht es?",
-            m: 5, l: 5, a: 5, b: 5,
+            m: 5, l: 5, a: 0, b: 5,
             r: "Gabi weiß es natürlich: 'Beamer für Raum 1, der flackert. Und sag nicht, dass du es von mir hast.' Der Rückruf verläuft dann souverän - aber die fünf Minuten Aufklärungsarbeit über zwei Ecken für einen Beamer sind auch eine Aussage über dieses Haus. Und über dich. Und über Beamer.",
             d: ["Raum 1 flackert", "Ein verpasster Anruf vom Vorstand, und ich habe zuerst Gabi gefragt. Es war ein Beamer. 'Und sag nicht, dass du es von mir hast.' Beim Rückruf habe ich mich sehr gewundert, dass er flackert."]
         },
@@ -2846,7 +2846,7 @@ export const calls = [
         },
         {
             t: "Abwarten, bis die sich wieder melden",
-            m: 5, l: 5, a: 10, b: 5,
+            m: 5, l: 5, a: 10, b: 0,
             r: "Strategische Geduld - nur arbeitet dein Kopf nicht mit: Zwei Stunden lang komponierst du innerlich Szenarien von Kündigung bis Beförderung. Als das Sekretariat zwei Stunden später erneut anruft, geht es um einen Beamer. Der Puls der zwei Stunden steht in keiner Statistik. Er war trotzdem da.",
             d: ["Zwei Stunden", "Der Vorstand hatte mich angerufen, und ich habe abgewartet. In der ersten Stunde war ich entlassen, in der zweiten befördert. Dann klingelte es. Ob ich mir einmal den Beamer ansehen könne."]
         }
@@ -3013,10 +3013,10 @@ export const calls = [
 		},
 		results: {
 			res_handy: { txt: "Er verlässt das Meeting am Handy, das Echo ist weg, und er erklärt der Runde, du hättest 'am Server was umgestellt'. Widersprechen bringt an dieser Stelle nichts mehr.", d: ["Das zweite Gerät", "Herr Doblinger hörte sich selbst, zweimal. Er saß mit dem Rechner und mit dem Handy im selben Meeting, eins neben dem anderen. Danach hat er der Runde erzählt, ich hätte am Server etwas umgestellt. Jemand hat sich dafür bei mir bedankt."], m: 10, l: -5, a: 5, b: -5 },
-			res_zuhoeren: { txt: "Du bleibst stumm. Er redet elf Minuten mit seinem eigenen Echo und kommt zu dem Schluss, dass die Leitung überlastet ist. Du hast in der Zeit nichts getan und dich sehr dabei entspannt.", d: ["Elf Minuten Echo", "Herr Doblinger hat elf Minuten mit seinem eigenen Echo gesprochen, und ich habe zugehört. Sein Handy war mit im Meeting, das hatte er mir gerade gesagt. Er hat sich einmal selbst unterbrochen und sich dann entschuldigt."], m: 15, l: 15, a: -10, b: 5 },
+			res_zuhoeren: { txt: "Du bleibst stumm. Er redet elf Minuten mit seinem eigenen Echo und kommt zu dem Schluss, dass die Leitung überlastet ist. Du hast in der Zeit nichts getan und dich sehr dabei entspannt.", d: ["Elf Minuten Echo", "Herr Doblinger hat elf Minuten mit seinem eigenen Echo gesprochen, und ich habe zugehört. Sein Handy war mit im Meeting, das hatte er mir gerade gesagt. Er hat sich einmal selbst unterbrochen und sich dann entschuldigt."], m: 15, l: 15, a: -15, b: 5 },
 			res_bestellung: { txt: "Du legst ein Ticket an, das im Einkauf landet, also bei ihm. Er wird es in zwei Wochen ablehnen, weil kein Budget da ist, und dich anrufen, um sich darüber zu beschweren.", d: ["Ein Headset mit Kabel", "Für Herrn Doblinger aus dem Einkauf ein Headset beantragt, mit Kabel. Der Antrag geht an den Einkauf. Er wird ihn prüfen. Ich habe unter 'Dringlichkeit' lange überlegt und dann 'hallt' geschrieben."], m: 10, l: 0, a: 5, b: 0 },
 			res_einkauf: { txt: "'Ich soll mir das selbst bestellen?' Er sagt es, als hättest du ihn gebeten, den Kopierer zu reparieren. Aber er tut es, und es kommt sogar an.", d: ["Bestellen Sie es doch selbst", "Herr Doblinger wollte ein neues Headset, und ich habe ihn an den Einkauf verwiesen. Er ist der Einkauf. 'Ich soll mir das selbst bestellen?' Es kam nach drei Tagen, mit Lieferschein, unterschrieben von ihm, an ihn."], m: 5, l: 0, a: 10, b: 5 },
-			res_ruhig: { txt: "Er löst sein Problem selbst, während du schweigst. Er bedankt sich überschwänglich für deine Hilfe. Du hast keine geleistet, und das ist heute das beste Ergebnis.", d: ["Moment, mein Handy", "Die Kopfhörer aufgesetzt und geschwiegen, während Herr Doblinger sein Echo beschrieb. Nach zwanzig Sekunden fand er selbst heraus, dass sein Handy mit im Meeting ist. Er hat mir überschwänglich gedankt. Ich habe 'gern' gesagt, mehr war es wirklich nicht."], m: 5, l: 0, a: -10, b: -5 }
+			res_ruhig: { txt: "Er löst sein Problem selbst, während du schweigst. Er bedankt sich überschwänglich für deine Hilfe. Du hast keine geleistet, und das ist heute das beste Ergebnis.", d: ["Moment, mein Handy", "Die Kopfhörer aufgesetzt und geschwiegen, während Herr Doblinger sein Echo beschrieb. Nach zwanzig Sekunden fand er selbst heraus, dass sein Handy mit im Meeting ist. Er hat mir überschwänglich gedankt. Ich habe 'gern' gesagt, mehr war es wirklich nicht."], m: 5, l: 5, a: -5, b: 0 }
 		}
 	},
 	{
@@ -4166,21 +4166,21 @@ export const calls = [
 		opts: [
 			{
 				t: "Sagen, dass Erpressung im Haus nichts zu suchen hat",
-				m: 15, l: -5, a: 10, b: -10,
+				m: 15, l: -5, a: 5, b: -10,
 				rep: { "Chantal": -10 },
 				r: "Du sagst es ruhig und ohne Drohung. Sie schweigt lange und antwortet dann: 'Sie haben ja recht.' Sie meint es sogar. Trotzdem ist zwischen euch etwas, das sich nicht mehr auflöst.",
 				d: ["Sie haben ja recht", "Chantal rief an, wegen der Spesen, die ich {since} erwähnt hatte. Drohungen haben hier nichts zu suchen, habe ich gesagt. 'Sie haben ja recht.' Hinterher habe ich überlegt, welche von uns beiden ich gemeint habe."]
 			},
 			{
 				t: "Anbieten, die Sache zu vergessen",
-				m: 10, l: 0, a: -10, b: -5,
+				m: 10, l: 5, a: -5, b: 0,
 				rep: { "Chantal": 10 },
 				r: "Du sagst, du hättest ohnehin ein schlechtes Gedächtnis. Sie lacht erleichtert. Ab sofort bekommst du von ihr Termine im Kalender, bevor sie andere fragt, und in der Teeküche steht manchmal ein Kaffee für dich bereit.",
 				d: ["Ein schlechtes Gedächtnis", "Zu Chantal gesagt, ich hätte ein schlechtes Gedächtnis, es ging um ihre Spesen. Sie hat gelacht, richtig erleichtert. Eine Stunde später stand ein Kaffee auf meinem Tisch, mit einem Herz im Schaum. Es sah aus wie ein Komma."]
 			},
 			{
 				t: "Um eine Gegenleistung bitten",
-				m: 10, l: 0, a: -5, b: 15,
+				m: 10, l: 0, a: -15, b: 5,
 				rep: { "Chantal": -5 },
 				r: "Du schlägst vor, dass die IT künftig in ihren Rundmails nicht mehr vorkommt. Sie sagt sofort zu. Der Handel funktioniert, aber ihr behandelt euch ab jetzt wie zwei Leute, die etwas voneinander haben.",
 				d: ["Ein Handel", "Mit Chantal ausgemacht, dass die IT in ihren Rundmails nicht mehr vorkommt. Dafür habe ich die Spesen vergessen. Sie hat mir am Telefon die Hand darauf gegeben, sie hat es wirklich gesagt: 'Hand drauf.'"]
@@ -4398,19 +4398,19 @@ export const calls = [
 		opts: [
 			{
 				t: "'Wir arbeiten mit Hochdruck daran.'",
-				m: 5, l: 0, a: 0, b: 5,
+				m: 5, l: -5, a: 0, b: 0,
 				r: "'Und woran genau?' — 'An der Ursache.' Sie notiert hörbar mit.",
 				d: ["An der Ursache", "Frau Sonntag riecht seit heute früh eine Imbissbude in der Lüftung. Wir arbeiten daran, habe ich gesagt. Woran genau. An der Ursache. Sie schrieb mit, und ich habe das Fenster gekippt, mit dem Ketchup an den Fingern."]
 			},
 			{
 				t: "'Das ist die neue Kühlflüssigkeit.'",
-				m: 5, l: 0, a: 0, b: 10,
+				m: 5, l: 0, a: -10, b: 5,
 				r: "Pause. 'Die riecht nach Currywurst?' — 'Bio-basiert.' Klick.",
 				d: ["Bio-basiert", "Es riecht in der Buchhaltung nach Currywurst, das kommt aus dem Serverraum, vom Ketchup. Das ist die neue Kühlflüssigkeit, habe ich zu Frau Sonntag gesagt. Bio-basiert. Mittags gab es in der Kantine keine Currywurst mehr."]
 			},
 			{
 				t: "'Wir lassen das durch einen Fachbetrieb prüfen.'",
-				m: 5, l: 5, a: 0, b: -5,
+				m: 5, l: 5, a: 5, b: -5,
 				r: "'Ein Fachbetrieb. Sehr gut.' Frau Sonntag klingt hörbar besänftigt — das Wort ordnet ihre Welt. Es gibt keinen Fachbetrieb, aber es gibt jetzt einen Vorgang, und das ist in der Buchhaltung fast dasselbe.",
 				d: ["Ein Fachbetrieb", "Frau Sonntag rief an, die Lüftung rieche nach Imbiss. Wir lassen das prüfen, habe ich gesagt, durch einen Fachbetrieb. Das hat sie beruhigt. Kevin fragte, wer das ist, und ich habe ihm einen Lappen gegeben."]
 			}
@@ -4429,7 +4429,7 @@ export const calls = [
 		opts: [
 			{
 				t: "'Das ist der Koffein-Pilot. Wir sterben alle.'",
-				m: 5, l: 0, a: -5, b: 0,
+				m: 5, l: 0, a: -10, b: 5,
 				r: "Gabi schweigt kurz. 'DAS ist das Projekt mit dem Aushang?' Sie legt auf. Zwei Minuten später hörst du es durchs Treppenhaus: Der Empfang hat eine eigene Maschine, und Gabi hat eine Durchsage-Stimme.",
 				d: ["Gabis Durchsage", "Gabi fragte, warum heute alle so langsam sind. Der Koffein-Pilot, habe ich gesagt. Zwei Minuten später hat sie es durchs Treppenhaus gerufen, am Empfang steht eine eigene Maschine. Ich habe selten so viele Leute so schnell die Treppe hinuntergehen sehen."]
 			},
@@ -4441,7 +4441,7 @@ export const calls = [
 			},
 			{
 				t: "'Führ Protokoll. Für die Nachwelt.'",
-				m: 5, l: 5, a: -5, b: 0,
+				m: 5, l: -5, a: 0, b: 0,
 				r: "Gabi nimmt es ernster als gedacht. Im Laufe des Tages entsteht am Empfang eine Liste: 'Chronik der langsamen Tage', mit Uhrzeitspalte und Beobachtungen. Sie wird sie aufheben. Solche Dokumente überleben Firmen.",
 				d: ["Chronik der langsamen Tage", "Gabi führt jetzt Protokoll darüber, wie ein Haus ohne Koffein aussieht. 10:40 Uhr, steht da, jemand grüßt die Drehtür. 11:15 Uhr, Holger noch auf der Treppe. Ich komme auch vor, dreimal, immer sitzend."]
 			}
@@ -4548,20 +4548,20 @@ export const calls = [
 		opts: [
 			{
 				t: "'Kein Interesse. Wirklich nicht.'",
-				m: 5, l: 0, a: 5, b: 0,
+				m: 5, l: -5, a: 0, b: 0,
 				r: "'Verstehe ich VOLL', sagt er und redet weiter. Du legst mitten in 'skalierbar' auf. Es fühlt sich unhöflich an und richtig.",
 				d: ["Mitten in 'skalierbar'", "Ein Herr Brandt wollte mir seine Digitalisierungslösung vorstellen. Kein Interesse. 'Verstehe ich VOLL', sagte er und redete weiter. Ich habe mitten in 'skalierbar' aufgelegt, irgendwo beim L."]
 			},
 			{
 				t: "'Kommen Sie doch einfach mal persönlich vorbei.'",
-				m: 5, l: 0, a: -5, b: 0,
+				m: 5, l: 5, a: -5, b: 0,
 				next: "call_brandt_kommt",
 				r: "Es ist der älteste Trick der Abwimmel-Kunst: eine Einladung, die keine ist. Brandt ist kurz still. 'Das... ja! Das machen wir!' Du legst zufrieden auf. Der Satz hat noch nie Konsequenzen gehabt.",
 				d: ["Kommen Sie doch vorbei", "Um einen Herrn Brandt loszuwerden, habe ich gesagt, er soll einfach mal vorbeikommen. Das sagt man so. Er war kurz still. 'Das machen wir!' Ich habe beim Auflegen gehört, wie er nach einem Stift suchte."]
 			},
 			{
 				t: "'Schicken Sie mir Unterlagen.'",
-				m: 5, l: 5, a: 0, b: 0,
+				m: 5, l: 0, a: 0, b: 0,
 				r: "Die Mail kommt binnen Minuten: vierzig Megabyte, ein PDF namens 'Journey_final_v7_NEU'. Es wird ungeöffnet alt werden.",
 				d: ["Journey_final_v7_NEU", "Schicken Sie mir Unterlagen, habe ich zu Herrn Brandt gesagt, er verkauft Digitalisierung. Vierzig Megabyte kamen. Das PDF heißt 'Journey_final_v7_NEU'. Es liegt jetzt neben dem von seinem Vorgänger, das hieß 'v6'."]
 			}
@@ -4777,21 +4777,21 @@ export const calls = [
 			{
 				t: "'Es geht um die Gesundheit der Belegschaft.'",
 				rep: { "Frau Elster": -5 },
-				m: 10, l: 0, a: 5, b: 5,
+				m: 10, l: 0, a: 0, b: 5,
 				r: "'Dann hätte ich gern den Nachweis der Wirksamkeit. In Kopie.' Sie wartet. Später liegt die Rechnung wieder auf deinem Platz, mit einem gelben Klebezettel: 'Nachweis fehlt. F. Elster'",
 				d: ["Nachweis fehlt", "Frau Elster hat die Rechnung für das Orgon-Tablett gelesen, 189 Euro. Es geht um die Gesundheit der Belegschaft, habe ich gesagt. Dann hätte sie gern den Nachweis. Der Zettel klebt jetzt auf dem Tablett, darunter liegt ein Apfel."]
 			},
 			{
 				t: "'Ziehen Sie es von meinem Gehalt ab.'",
 				rep: { "Frau Elster": 5 },
-				m: 5, l: 0, a: 10, b: -5,
+				m: 5, l: 0, a: 15, b: -5,
 				r: "Sie schweigt einen Moment. 'Das ist ungewöhnlich korrekt, Herr Müller.' Du hörst, wie sie es einträgt, mit Lineal.",
 				d: ["Von meinem Gehalt", "Das Orgon-Tablett hat 189 Euro gekostet, und ich habe Frau Elster gesagt, sie soll es von meinem Gehalt abziehen. 'Ungewöhnlich korrekt, Herr Müller.' Sie hat es eingetragen, mit Lineal, und hinter die Zahl einen Punkt gemacht, zweimal."]
 			},
 			{
 				t: "'Welche Rechnung?'",
 				rep: { "Frau Elster": -5 },
-				m: 5, l: 5, a: -5, b: 15,
+				m: 5, l: 5, a: -10, b: 10,
 				r: "'Diese hier.' Du hörst Papier rascheln. 'Ich lege sie zur Innenrevision. Der Stapel ist nicht hoch. Sie wird auffallen.'",
 				d: ["Welche Rechnung?", "Frau Elster fragte nach einer Rechnung vom Orgonwerk, 189 Euro. Welche Rechnung, habe ich gesagt. 'Diese hier.' Man hörte sie damit rascheln. Sie liegt jetzt bei der Innenrevision, obenauf, darunter ist nichts."]
 			}
@@ -4805,7 +4805,7 @@ export const calls = [
 		opts: [
 			{
 				t: "'Woher haben Sie meinen Namen?'",
-				m: 10, l: 0, a: 15, b: 0,
+				m: 10, l: -5, a: 5, b: 0,
 				r: "'Die Energie findet ihren Weg', sagt sie freundlich. Du fragst noch zweimal. Sie antwortet zweimal genauso.",
 				d: ["Die Energie findet ihren Weg", "Frau Sanftleben vom Orgonwerk rief mich an und kannte meinen Namen. Den habe ich ihr {since} nicht gesagt. Die Energie finde ihren Weg. Ich habe dreimal gefragt. Danach habe ich mein Türschild angesehen, als wäre es das gewesen."]
 			},
@@ -4817,7 +4817,7 @@ export const calls = [
 			},
 			{
 				t: "'Ich bin leider schon versorgt.'",
-				m: 5, l: 0, a: -5, b: 0,
+				m: 5, l: 0, a: 0, b: 0,
 				r: "'Dann wünsche ich Ihnen weiterhin ein freies Feld.' Sie legt auf, ohne Abschied.",
 				d: ["Ein freies Feld", "Frau Sanftleben vom Orgonwerk wollte mir zwei Akkumulatoren verkaufen, einen davon für einen Kollegen. Ich bin versorgt, habe ich gesagt. Sie wünschte mir ein freies Feld. Mein Tablett in der Teeküche war danach warm."]
 			}
@@ -4932,21 +4932,21 @@ rep: { "Dr. Wichtig": 5 },
             {
                 t: "'Nummer dreißig war ich.'",
                 rep: { "Frau Elster": 10 },
-                m: 5, l: 0, a: -5, b: 15,
+                m: 5, l: 0, a: -10, b: 10,
                 r: "Es stimmt nicht, aber es ist heraus. Am anderen Ende wird es sehr still. 'Sie', sagt Dr. Wichtig. Dann, nach einer Weile: 'Das hat Mut gebraucht.' Er will darüber reden, in Ruhe, bei einem Mittagessen, das er bezahlt. Frau Elster stellt dir später wortlos einen Joghurt auf den Tisch. Der Löffel liegt schon dabei.",
                 d: ["Ein Joghurt mit Löffel", "Der Chef wollte wissen, wer geschrieben hat, er solle weniger Ideen haben. Ich habe gesagt, das war ich. Es war Frau Elster, ich kenne ihr E. Er will mit mir essen gehen. Sie hat mir einen Joghurt hingestellt und den Löffel gerade daneben gelegt."]
             },
             {
                 t: "'Der Kasten ist anonym. Sonst wirft keiner mehr etwas ein.'",
                 rep: { "Markus": 5 },
-                m: 5, l: 0, a: 0, b: 5,
+                m: 5, l: 0, a: 5, b: 0,
                 r: "Man hört ihn denken. 'Das ist richtig', sagt Dr. Wichtig schließlich, und es klingt schon, als hätte er es selbst gesagt. Morgen steht es im Intranet, unter seinem Namen. Den Luftballon lässt er von Chantal 'grafisch einordnen'. Sie kommt zu dem Ergebnis, er wirke 'leicht und nahbar'. Markus hat seitdem ein Lächeln, das er nicht erklären kann.",
                 d: ["Leicht und nahbar", "Der Chef wollte Namen zu zwei Zetteln aus dem Ideenkasten. Ich habe gesagt, der Kasten sei anonym. Das fand er richtig und hält es jetzt für seinen Satz. Den Luftballon hat Chantal begutachtet: leicht und nahbar. Markus hat mir im Flur zugenickt."]
             },
             {
                 t: "Markus nennen",
                 rep: { "Markus": -10 },
-                m: 2, l: 5, a: 0, b: -10,
+                m: 2, l: 5, a: 0, b: -5,
                 r: "'Der Luftballon ist Vertrieb', sagst du. Mehr braucht es nicht. Dr. Wichtig bedankt sich mit der Wärme eines Mannes, der jetzt etwas vorhat. Bald hängt die Zeichnung gerahmt in Markus' Büro, mit einer Widmung des Chefs: 'Für Ihre Kreativität.' Markus weiß nicht, ob das eine Auszeichnung ist. Wer ihn verraten hat, weiß er dagegen genau.",
                 d: ["Für Ihre Kreativität", "Der Chef wollte wissen, wer ihn im Ideenkasten als Luftballon gezeichnet hat. Ich habe Markus genannt. Die Zeichnung hängt jetzt gerahmt in seinem Büro, mit Widmung vom Chef. Markus hat mich durch die Glaswand angesehen und den Rahmen gerade gerückt."]
             }
@@ -5140,7 +5140,7 @@ rep: { "Dr. Wichtig": 5 },
             {
                 t: "Es Markus stecken",
                 rep: { "Markus": 5, "Chantal": -5 },
-                m: 5, l: 0, a: -10, b: -5,
+                m: 5, l: 0, a: -5, b: 0,
                 r: "Markus hört zu und wird ernst. Ein Wettbüro lebt vom Vertrauen. Er streicht Chantal von der Liste, vor allen, mit Lineal. Ihr Einsatz bleibt im Topf, als 'Bearbeitungsgebühr'. Chantal nennt das total toxisch und setzt sich an einen anderen Tisch. Dich ernennt Markus zum 'Integritätsbeauftragten' des Tipp-Topfs. Tippen darfst du damit nicht mehr.",
                 d: ["Mit Lineal", "Chantal wollte, dass ich den Server für ihre Wette ausfallen lasse, gegen die Hälfte vom Topf. Ich habe es Markus gesteckt. Er hat sie von der Liste gestrichen, mit Lineal, vor allen. Ich bin jetzt Integritätsbeauftragter des Tipp-Topfs und darf nicht mehr tippen."]
             }

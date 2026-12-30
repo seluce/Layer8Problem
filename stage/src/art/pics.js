@@ -211,6 +211,14 @@ export const PICS = {
   ballot: ['.OOOOOOOOO.', 'OwwwOOOwwwO', 'OOOOOOOOOOO', 'OWWWWWWWWWO', 'OWWRRRRRWWO', 'OWWWWWWWWWO', 'OWWWWWWWWWO', 'OOOOOOOOOOO'],
   // two packs of copying paper, wrapped (rep_elster_nemesis_2b)
   copypaper: ['OOOOOOOOOOOOO', 'OWWWBBBBBWWWO', 'OwwwbbbbbwwwO', 'OOOOOOOOOOOOO', 'OWWWBBBBBWWWO', 'OwwwbbbbbwwwO', 'OOOOOOOOOOOOO'],
+  // the excuses (staging/acts-excuses.js): a socket and one that is painted on the
+  // wall, a pen standing upright, and the paper hung over and under
+  wallsocket: ['ggggggg', 'gWWWWWg', 'gWOWOWg', 'gWWWWWg', 'ggggggg'],
+  drawnsocket: ['k.kkk.k', '.......', 'k.k.k.k', '.......', 'k.kkk.k'],
+  penup: ['kk', 'BB', 'BB', 'BB', 'BB', 'BB', 'WW', '.k'],
+  loneshoe: ['.OOO.....', '.OgOO....', '.OddOOOO.', '.OdddddkO', 'OOOOOOOOO'],
+  rollover: ['.OOOO..', 'OWWWWO.', 'OWggWWO', 'OWggWWO', 'OWWWWWO', '.OOOOWO', '....OWO', '....OWO', '....OOO'],
+  rollunder: ['..OOOO.', '.OWWWWO', 'OWWggWO', 'OWWggWO', 'OWWWWWO', 'OWOOOO.', 'OWO....', 'OWO....', 'OOO....'],
   // a cloth thrown down (rep_ceo_nemesis_2b)
   rag: ['..OOOOOO...', '.OeeepeeOO.', 'OepeeeepeeO', '.OOOOOOOOO.'],
   // a mug knocked over, and the receipt lying in it (rep_elster_simple_bad_2b)
@@ -373,6 +381,24 @@ export const PICS = {
   clipflat: ['...OgO....', 'OOOOOOOOOO', 'OMWWWWWWMO', 'OOOOOOOOOO'],
   // Chantal's message, enlarged, and a ticket on two legs drawn under it
   ticketman: ['OOOOOOOOOOO', 'OWWWWWWWWWO', 'OWkkkkkkkWO', 'OWWWWWWWWWO', 'OWWOOOOOWWO', 'OWWOYYYOWWO', 'OWWOOOOOWWO', 'OWWWOWOWWWO', 'OWWWOWOWWWO', 'OWWWWWWWWWO', 'OOOOOOOOOOO'],
+
+  // ---------- the stories told on the phone (staging/acts-chats.js) ----------
+  // the bowl from the canteen, and the thumb that comes back on the boss's door
+  salad: ['...OOO.OOO...', '.OOGGGOGRGOO.', 'OGGnGGGGGnGGO', 'OGRGGnGGGGGnO', 'OOOOOOOOOOOOO', 'OCCCCCCCCCCcO', '.OcCCCCCCCcO.', '..OOOOOOOOO..'],
+  greasethumb: ['.yyy.', 'yYyYy', 'yyYyy', 'yYyYy', 'yyYyy', '.yyy.'],
+  // Chantal's: a head with two ears for handles, a lid that fits nothing, and what dries it
+  clayhead: ['.OOOOOOO.', 'OdddddddO', 'OgkggkggOOO', 'OgkggkggO.O', 'OggggggwOOO', 'OgOggOgwO..', 'OggOOggwO..', '.OggggwO...', '..OOOOO....'],
+  claylid: ['...OO...', '..OggO..', 'OOOOOOOO', 'OgggggwO', '.OOOOOO.'],
+  hairdryer: ['OOOOOOO.', 'ORRRRRRO', 'ORRRRRRO', 'OOOORROO', '...ORRO.', '...ORRO.', '...OOO..'],
+  // the calculator that plays, with all its keys lit
+  rgbcalc: ['OOOOOOOOO', 'OLLLLLLLO', 'OkkkkkkkO', 'OPkCkYkGO', 'OkkkkkkkO', 'OCkYkGkPO', 'OOOOOOOOO'],
+  // two shoulders, shrugging, and nobody's face
+  shrugposter: ['OOOOOOOOOOO', 'OWWWWWWWWWO', 'OWWWOOOWWWO', 'OWWWOSOWWWO', 'OSWWOOOWWSO', 'OBWWWBWWWBO', 'OBBWBBBWBBO', 'OWBBBBBBBWO', 'OWWWBBBWWWO', 'OWWWBBBWWWO', 'OOOOOOOOOOO'],
+  // picture 32 of 48, printed: a sleeve at a switch
+  photoprint: ['OOOOOOOOOOO', 'OWWWWWWWWWO', 'OWkkkkkkkWO', 'OWkkkkwwkWO', 'OWbbbSwwkWO', 'OWwbwSkkkWO', 'OWkkkkkkkWO', 'OWWWWWWWWWO', 'OOOOOOOOOOO'],
+  wrappedbread: ['.OOOOOOOO.', 'OeeWeeeWeO', 'OekkekkkeO', 'OekkeekeeO', 'OeeeeeeeeO', '.OOOOOOOO.'],
+  // for the animal in the basement
+  hay: ['....Y...y..Y....', '..Y.yYyYYyY.y...', '.yYYyYYyYyYYYy..', 'YYyYYYyYYYyYyYY.', 'yYYyYyYYyYYYyYyY', 'YyYYYyYyYYyYYyYy'],
 };
 /** How wide and how tall a picture is. */
 export const picSize = p => [Math.max(...PICS[p].map(r => r.length)), PICS[p].length];

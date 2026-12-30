@@ -107,6 +107,11 @@ export const IN_HAND = {
   cakeslice(hx, hy) { grid(SLICE, CAKE, hx - 2, hy - 7); },
   cakebite(hx, hy) { grid(SLICE_LEFT, CAKE, hx - 2, hy - 7); },
   markers(hx, hy) { ['#f2c230', '#f08fb8', '#5fd35f'].forEach((col, i) => { put(hx - 1 + i * 3, hy - 8 + i % 2, 4, 9, INK); put(hx + i * 3, hy - 7 + i % 2, 2, 2, '#23262d'); put(hx + i * 3, hy - 5 + i % 2, 2, 5, col); }); },
+  // the stories told on the phone (staging/acts-chats.js): one box and not four, a
+  // bulb, and Müller's head in clay, which holds a quarter of a litre
+  pizzabox(hx, hy) { put(hx - 3, hy, 17, 5, INK); put(hx - 2, hy + 1, 15, 3, '#e9dcc0'); put(hx + 3, hy + 1, 5, 2, '#c0392b'); },
+  bulb(hx, hy) { put(hx, hy - 8, 7, 8, INK); put(hx + 1, hy - 7, 5, 6, '#f2e27a'); put(hx + 2, hy - 6, 1, 2, '#ffffff'); put(hx + 1, hy, 5, 3, INK); put(hx + 2, hy, 3, 2, '#aab3bc'); },
+  clayhead(hx, hy) { put(hx, hy - 7, 8, 10, INK); put(hx + 1, hy - 6, 6, 8, '#8a929c'); put(hx + 1, hy - 6, 6, 1, '#4a5160'); put(hx + 2, hy - 4, 1, 1, INK); put(hx + 5, hy - 4, 1, 1, INK); put(hx + 3, hy - 1, 3, 1, INK); put(hx + 8, hy - 5, 3, 1, INK); put(hx + 10, hy - 4, 1, 3, INK); put(hx + 8, hy - 1, 3, 1, INK); },
   // the stories of 8.2 (staging/acts-stories.js): a carrier pigeon, carried like a
   // folder, and what the boss's mother has knitted (both as art/pics.js has them)
   pigeon(hx, hy) { grid(PICS.pigeon, INKS, hx - 1, hy - 6); },
@@ -164,6 +169,14 @@ export const IN_HAND = {
   oldcable(hx, hy) { plug(hx, hy, '#c08a52'); },
   // Bernd's Swingline, red as the text has it (`stapler` is the golden one)
   redstapler(hx, hy) { put(hx - 1, hy - 4, 9, 6, INK); put(hx, hy - 3, 7, 2, '#e0453a'); put(hx, hy - 1, 7, 2, '#c9cfd6'); put(hx, hy - 3, 2, 1, '#ffb3a8'); },
+  // the canteen's, boiled: a striker offside until somebody ate it (sq_betting_pool)
+  egg(hx, hy) { put(hx, hy - 5, 6, 7, INK); put(hx + 1, hy - 6, 4, 9, INK); put(hx + 1, hy - 4, 4, 5, '#f7efe0'); put(hx + 2, hy - 5, 2, 7, '#f7efe0'); put(hx + 1, hy - 3, 1, 2, '#ffffff'); },
+  // the boss's golf trophy, years under his sofa (sq_phone_ceo_smarthome)
+  golfcup(hx, hy) { put(hx, hy - 9, 8, 6, INK); put(hx - 2, hy - 8, 12, 3, INK); put(hx + 1, hy - 8, 6, 4, '#f2c230'); put(hx + 2, hy - 7, 1, 2, '#fff2c0'); put(hx + 3, hy - 3, 2, 3, INK); put(hx + 1, hy, 6, 2, INK); put(hx + 2, hy, 4, 1, '#c99a1c'); },
+  // the chair Kai brings along (sq_crypto_kai)
+  stool(hx, hy) { put(hx - 1, hy - 14, 3, 20, INK); put(hx, hy - 13, 1, 18, '#8a94a2'); put(hx - 1, hy - 4, 13, 4, INK); put(hx, hy - 3, 11, 2, '#3b6ea8'); put(hx + 9, hy, 3, 6, INK); put(hx + 10, hy, 1, 5, '#8a94a2'); },
+  // what one hands in at a party's door (sq_kevin_origin_2)
+  jacket(hx, hy) { put(hx - 1, hy - 3, 11, 13, INK); put(hx, hy - 2, 9, 11, '#5f7f6a'); put(hx + 4, hy - 2, 1, 11, '#3f5a4a'); put(hx + 1, hy - 2, 2, 2, '#7a9a84'); },
   // Frau Elster's own, folded
   spectacles(hx, hy) { put(hx + 1, hy - 4, 4, 4, INK); put(hx + 2, hy - 3, 2, 2, '#cfe9f7'); put(hx + 6, hy - 4, 4, 4, INK); put(hx + 7, hy - 3, 2, 2, '#cfe9f7'); put(hx + 5, hy - 3, 1, 1, INK); },
   cactus(hx, hy) { put(hx + 1, hy - 1, 6, 4, INK); put(hx + 2, hy, 4, 2, '#b5633a'); put(hx + 2, hy - 9, 4, 8, INK); put(hx + 3, hy - 8, 2, 7, '#5fb85a'); put(hx, hy - 6, 3, 3, INK); put(hx + 1, hy - 5, 2, 1, '#5fb85a'); put(hx + 3, hy - 9, 1, 1, '#f49ac8'); }

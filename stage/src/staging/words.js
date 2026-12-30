@@ -91,7 +91,7 @@ const shotOf = w => { if (typeof w !== 'string') return w; const [floor, x, y, z
 
 // Whatever a part has under another name than these is somebody's steps, `m`
 // Müller's; a part that is a line itself is his alone.
-const PARTS = new Set(['play', 'people', 'extras', 'things', 'shots', 'view', 'line', 'blackout', 'shake', 'silent', 'dress', 'dressed', 'dark', 'holds', 'after', 'nodes']);
+const PARTS = new Set(['play', 'people', 'extras', 'things', 'shots', 'view', 'line', 'blackout', 'shake', 'silent', 'dress', 'dressed', 'dark', 'after', 'nodes']);
 function part(p) {
   if (typeof p === 'string') return { play: { mueller: words(p) } };
   const out = {}, play = { ...p.play };

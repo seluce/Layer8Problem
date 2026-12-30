@@ -704,6 +704,8 @@ export const EFFECTS = {
   shards(th, x, t, since) { const age = since + (th.aged ?? 0); const [a, b] = th.inks ?? ['#cfe6f5', '#9fc6e0']; for (let i = 0; i < 16; i++) { const vx = (i * 29 % 17 - 8) * (th.spread ?? 5), vy = -20 - (i * 13 % 11) * 5, land = (th.floorY ?? 130) + i % (th.rows ?? 5), py = Math.min(land, th.y - (i * 7 % 20) + vy * age + 130 * age * age), fell = py >= land, k = fell ? Math.min(age, 0.9) : age; lrect(Math.round(x + vx * k), Math.round(py), i % 3 ? 2 : 3, i % 2 ? 2 : 1, i % 2 ? a : b); } },
   // the window on to the next room, and its blind: pulled down once the thing
   // is there, slat by slat (rep_elster_story_2b)
+  // the same one after he has pulled at it: neither up nor down but askew (excuse_blind)
+  blindaskew(th, x) { for (let c = 0; c < 10; c++) { const dy = Math.round(c * 1.5); for (let i = 0; i < 6; i++) { lrect(x + c * 4, th.y - 16 + i * 2 + dy, 4, 1, '#dfe4e7'); lrect(x + c * 4, th.y - 15 + i * 2 + dy, 4, 1, '#aab4bb'); } lrect(x + c * 4, th.y - 4 + dy, 4, 1, '#8b969e'); } lrect(x + 36, th.y + 11, 1, 10, '#c9cfd6'); },
   blinds(th, x, t, age) {
     const { y, w = 46, h = 28 } = th, down = Math.round(Math.min(1, age / 1.1) * (h - 4) / 3);
     lrect(x, y, w, h, INK); lrect(x + 1, y + 1, w - 2, h - 2, '#d6dbe0'); lrect(x + 2, y + 2, w - 4, h - 4, '#8fb4cc'); lrect(x + Math.round(w / 2), y + 2, 1, h - 4, '#d6dbe0');

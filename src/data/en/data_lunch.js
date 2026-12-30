@@ -31,13 +31,13 @@ export const lunch = [
 		opts: [
 			{
 				t: "Headphones on, corner table",
-				m: 30, l: 5, a: -10, b: 0,
+				m: 30, l: 10, a: -10, b: 0,
 				r: "You shut the room out, scroll through memes and ignore the world. Glorious quiet.",
 				d: ["Jägerschnitzel Surprise", "Had lunch in the corner with my headphones on, Jägerschnitzel Surprise. I looked at pictures of cats in boxes. The surprise was a raisin."]
 			},
 			{
 				t: "Sit with the others",
-				m: 45, l: -5, a: 10, b: -5,
+				m: 45, l: -5, a: 5, b: -5,
 				r: "You listen to stories about Chantal's cat. Dull, but you were seen. Good for the 'team spirit'.",
 				d: ["Chantal's cat", "Sat with the others in the canteen. Chantal's cat has its own heated blanket now. I said 'you don't say' twice, and once I was genuinely amazed."]
 			}
@@ -69,8 +69,8 @@ export const lunch = [
 		title: "LUNCH: VEGAN DAY",
 		text: "The canteen is serving nothing but lumps of tofu in house sauce. There is a conspicuous quiet at the tables, and the mood is tipping towards hostile.",
 		opts: [
-			{ t: "Run to the Döner place", m: 45, l: 5, a: -20, b: 5, r: "You come back reeking of garlic. You are happy; your colleagues wrinkle their noses.", d: ["Garlic", "There was only tofu in the canteen, so I went to the Döner place. With everything. On the way back I had the lift to myself."] },
-			{ t: "Eat it and complain", m: 45, l: 0, a: 15, b: 0, r: "You sit down with them and push the tofu from one side of the plate to the other. After the third bite the table does start talking, exclusively about the food. Nothing bonds a team like complaining together.", d: ["Tofu in house sauce", "Everybody ate tofu and nobody spoke. At the third bite somebody began to complain, and then it turned into a nice lunch. Mine is under the lettuce leaf."] }
+			{ t: "Run to the Döner place", m: 45, l: 10, a: -15, b: 5, r: "You come back reeking of garlic. You are happy; your colleagues wrinkle their noses.", d: ["Garlic", "There was only tofu in the canteen, so I went to the Döner place. With everything. On the way back I had the lift to myself."] },
+			{ t: "Eat it and complain", m: 45, l: -5, a: 5, b: 0, r: "You sit down with them and push the tofu from one side of the plate to the other. After the third bite the table does start talking, exclusively about the food. Nothing bonds a team like complaining together.", d: ["Tofu in house sauce", "Everybody ate tofu and nobody spoke. At the third bite somebody began to complain, and then it turned into a nice lunch. Mine is under the lettuce leaf."] }
 		]
 	},
 	{
@@ -99,8 +99,8 @@ export const lunch = [
 		title: "LUNCH: THE PIZZA DEBATE",
 		text: "The team wants to order pizza. The debate has been running for 20 minutes. 'Pineapple does not belong on it!' versus 'I am lactose intolerant!'. Your break drains away.",
 		opts: [
-			{ t: "Drop out and eat your sandwich", m: 30, l: 10, a: -10, b: 0, r: "You eat your dry sandwich while the others are still arguing. Peaceful, and a little sad.", d: ["Pineapple or not", "They argued about pizza for twenty minutes. I ate my sandwich next to them. When I had finished they had got to whether sweetcorn is a vegetable."] },
-			{ t: "'SALAMI FOR EVERYONE!'", m: 45, l: -5, a: 10, b: 0, r: "You have ordered. The vegans hate you and you are full. The steady grumbling in the background gets to you anyway.", d: ["Salami for everyone", "Ended the pizza debate with three words. What came was salami, six times. Behind me the vegans were counting the topping together."] }
+			{ t: "Drop out and eat your sandwich", m: 30, l: 10, a: -5, b: 0, r: "You eat your dry sandwich while the others are still arguing. Peaceful, and a little sad.", d: ["Pineapple or not", "They argued about pizza for twenty minutes. I ate my sandwich next to them. When I had finished they had got to whether sweetcorn is a vegetable."] },
+			{ t: "'SALAMI FOR EVERYONE!'", m: 45, l: -5, a: 5, b: 0, r: "You have ordered. The vegans hate you and you are full. The steady grumbling in the background gets to you anyway.", d: ["Salami for everyone", "Ended the pizza debate with three words. What came was salami, six times. Behind me the vegans were counting the topping together."] }
 		]
 	},
 	{
@@ -119,13 +119,13 @@ export const lunch = [
 		opts: [
 			{
 				t: "Go to the bakery instead",
-				m: 20, l: 5, a: 5, b: 5,
+				m: 20, l: -5, a: 10, b: 0,
 				r: "You fetch a dry cheese roll. It tastes of cardboard and responsibility. Envy of the Döner eaters gnaws at you.",
 				d: ["A cheese roll of responsibility", "Döner for two euros fifty, and the queue went out into the street. I went to the bakery. Then they all carried their Döner in past my cheese roll."]
 			},
 			{
 				t: "Join the queue! €2.50 is unbeatable!",
-				m: 50, l: 10, a: 15, b: 5,
+				m: 50, l: 10, a: -10, b: 5,
 				r: "You waited 40 minutes and inhaled the lot in 5. You come back late, breathing garlic. But you saved money!",
 				d: ["Two euros fifty", "Queued forty minutes for a half-price Döner and ate it in five, walking. My jumper still smells. I saved two euros."]
 			}
@@ -147,20 +147,20 @@ export const lunch = [
 		opts: [
 			{
 				t: "Stay in and eat leftovers",
-				m: 10, l: -5, a: 5, b: -5,
+				m: 10, l: -5, a: 10, b: -5,
 				r: "You eat an old cereal bar from your drawer while the others enjoy themselves outside. You resisted the hype. You are still hungry.",
 				d: ["An old cereal bar", "There were food trucks in the car park and everybody went down. I ate a cereal bar out of my drawer. The smell of burgers came through the window, so I shut it, and then opened it again."]
 			},
 			{
 				t: "Get the 'organic burger' for €15",
 				rep: { "Dr. Wichtig": -2 },
-				m: 75, l: 10, a: -10, b: 10,
+				m: 75, l: 10, a: -20, b: 10,
 				r: "You waited 60 minutes. The burger was tiny and delicious. You come back massively late. The boss taps his watch: 'Was the burger made of gold, Miller?'",
 				d: ["Fifteen euros", "Queued an hour for an organic burger the size of a beer mat. Dr Wichtig asked whether it was made of gold. Nearly, I said, fifteen euros."]
 			},
 			{
 				t: "Take the cheap hot dog stand",
-				m: 20, l: 0, a: 20, b: 0,
+				m: 20, l: 10, a: -5, b: 0,
 				r: "No queue, only €2. A bargain! After the first bite your stomach starts making threats. The afternoon is going to be... explosive.",
 				d: ["The hot dog stand", "Two euros, no queue, I should have known. I worked the rest of the day in stages. I am now familiar with the doormat outside the gents."]
 			}
@@ -252,19 +252,19 @@ export const lunch = [
 		opts: [
 			{
 				t: "Put the food back",
-				m: 15, l: 0, a: 20, b: 0,
+				m: 15, l: 0, a: 15, b: 0,
 				r: "You have to carry the schnitzel back while everybody stares. 'Shame! Shame!' You eat dry bread at your desk.",
 				d: ["Carried the schnitzel back", "At the till my wallet was not there and the schnitzel was. I took it back, past the whole queue. There was bread at my desk."]
 			},
 			{
 				t: "'I'll fetch it right now!'",
-				m: 20, l: -5, a: 10, b: 0,
+				m: 20, l: -10, a: 10, b: 0,
 				r: "You run up, get money, run down. Your seat is gone, the schnitzel is cold. Pure stress.",
 				d: ["Up and down", "At the till with a schnitzel and no money. I ran up and down again. The seat was gone, the schnitzel cold, and the cashier pointed at the clock."]
 			},
 			{
 				t: "Tap Kevin the apprentice for cash",
-				m: 10, l: 5, a: -5, b: 0,
+				m: 10, l: 10, a: -5, b: 0,
 				r: "Kevin is standing behind you. 'Could you just...?' He pays for you, proudly. Now you owe the apprentice one. He will make it count ('Could you just fix my printer?').",
 				d: ["Borrowed from Kevin", "Kevin paid for my lunch because my wallet was upstairs. He put the coins down one by one. Ten minutes later he turned up with his printer."]
 			}
@@ -459,13 +459,13 @@ export const lunch = [
 			},
 			{
 				t: "Leave the engine running for the air conditioning",
-				m: 45, l: 20, a: -10, b: 0,
+				m: 45, l: 20, a: -15, b: 0,
 				r: "Beautifully cool. You listen to the radio quietly and relax. Unfortunately the lights are sucking at the battery. Here's hoping the thing still starts this evening.",
 				d: ["With the air conditioning on", "Lay in the car in the underground car park with the radio low and the air on. It was the nicest part of the day. The battery sees it differently, I shall find out when I start her up."]
 			},
 			{
 				t: "Set an alarm for 20 minutes",
-				m: 30, l: 15, a: -10, b: 0,
+				m: 30, l: 5, a: -5, b: 0,
 				r: "The perfect power nap. You wake up exactly on time, wipe the drool from the corner of your mouth and go back to work refreshed.",
 				d: ["Twenty minutes exactly", "Slept in the car, with an alarm. I was awake before it rang and listened to it for a bit. I rubbed the seat belt mark off my face in the lift."]
 			}
@@ -729,7 +729,7 @@ export const lunch = [
 			},
 			{
 				t: "Leave the building, retching",
-				m: 45, l: 0, a: 10, b: 0,
+				m: 45, l: 10, a: -5, b: 0,
 				r: "The stench triggers your escape reflex. You storm out of the building and buy a wildly overpriced Döner from the place round the corner. It costs money and time and saves you from genuine trauma.",
 				d: ["Away from the cod", "Kevin's fish drove me out of the building. The Döner cost seven euros ninety. I ate it facing into the wind."]
 			},
@@ -756,14 +756,14 @@ export const lunch = [
 			},
 			{
 				t: "Open the lid, bravely",
-				m: 30, l: 10, a: 15, b: 10,
+				m: 30, l: 20, a: 0, b: 5,
 				r: "PFFFFT! A foul, sour overpressure hisses out into the room. You are immediately and violently unwell, your stomach turns and your entire lunch break is finished. You need to sit by an open window, urgently.",
 				d: ["The lid came off easily", "Opened a tub with no name that had already begun to bulge. After that I sat at the open window for a long time. Egon walked past below and looked up, he could smell it too."]
 			},
 			{
 				t: "Summon Egon with a priority ticket",
 				rep: { "Egon": 5 },
-				m: 30, l: -10, a: -5, b: 0,
+				m: 30, l: -10, a: 5, b: 0,
 				r: "This is a case for facility management. Egon arrives in heavy work gloves. He seizes the cursed thing and disposes of it in the hazardous waste, swearing throughout. A genuine team effort that saves the department.",
 				d: ["Hazardous waste", "Called Egon about a tub that was moving. He came in the thick gloves and carried it out like a nest. He was talking to it on the stairs."]
 			}
@@ -884,20 +884,20 @@ export const lunch = [
 		opts: [
 			{
 				t: "Stick a false label on it",
-				m: 30, l: -10, a: -5, b: 0,
+				m: 30, l: 5, a: -10, b: 5,
 				r: "You take a Post-it and write 'Medical stool sample - Dr Wichtig' on it in spidery handwriting. Nobody in the entire building dares so much as look at the thing. Pure psychological warfare.",
 				d: ["Medical sample", "Somebody is stealing food from the fridge. My chocolate pudding now says 'Medical stool sample' on it. It has the entire shelf to itself."]
 			},
 			{
 				t: "Hide and lie in wait for the thief",
-				m: 45, l: 10, a: 10, b: 5,
+				m: 45, l: 10, a: 0, b: 0,
 				r: "You spend your entire break kneeling behind the door next to the fridge. Your legs go numb and the thief simply does not appear. You sacrificed your precious free time for absolutely nothing.",
 				d: ["Behind the door", "Spent a whole lunch break kneeling behind the kitchen door to catch the food thief. Nobody came. When I wanted to stand up my legs were no longer there."]
 			},
 			{
 				t: "Secure the tub with cable ties",
 				req: "zip_ties",
-				m: 30, l: -10, a: 0, b: 0,
+				m: 30, l: -5, a: -5, b: 0,
 				r: "It is a maximum security wing now. You lash the container shut in every direction. The thief would have to bring loppers to get at it. Your pudding is entirely safe and tastes all the better for it.",
 				d: ["Maximum security pudding", "Lashed my pudding shut with cable ties, in every direction, because of the thief in the fridge. It was still there at noon. It took me seven minutes to get in myself."]
 			}
@@ -965,7 +965,7 @@ export const lunch = [
 		opts: [
 			{
 				t: "Walk past the buffet, pointedly",
-				m: 30, l: 0, a: 20, b: -10,
+				m: 30, l: -5, a: 10, b: -10,
 				r: "You get a roll from the vending machine and eat it visibly next to the display stand. A gesture nobody understands except you - and the sales rep, who understands it perfectly well and avoids you from then on. Hunger and principle are rarely the same thing.",
 				d: ["A roll beside the display stand", "The provider that would like to take over my job laid on a buffet. I ate a roll from the vending machine, right next to their logo. Only their rep understood."]
 			},
@@ -977,13 +977,13 @@ export const lunch = [
 			},
 			{
 				t: "Photograph everything and send it to Ms Elster",
-				m: 20, l: 0, a: -5, b: -20,
+				m: 20, l: 0, a: 0, b: -10,
 				r: "You document the buffet like a loss adjuster and send the pictures to Accounts with a question about the hospitality threshold. Ms Elster's reply arrives within minutes: 'I will take it from here.' By the afternoon the buffet is being dismantled 'for formal reasons'. The provider has not sold anything yet and already has an enemy.",
 				d: ["I shall take it from here", "Photographed the provider's buffet and asked Ms Elster about the hospitality threshold. 'I shall take it from here', she wrote. An hour later the fillet of beef was wheeled out."]
 			},
 			{
 				t: "Free is free - dig in",
-				m: 45, l: 10, a: -15, b: 30,
+				m: 45, l: 10, a: -20, b: 15,
 				r: "The fillet is outstanding, and at the precise moment you go back for seconds, the provider's sales rep takes a photograph 'for the record'. It surfaces later in his presentation, slide 12: 'The IT department is already looking forward to working with us.' Dr Wichtig has seen that slide.",
 				d: ["Slide 12", "Helped myself to the provider's buffet, twice. Somebody took a photograph. I am on slide 12 now, looking forward to working together, with fillet in my mouth."]
 			}
@@ -1161,7 +1161,7 @@ export const lunch = [
                 t: "'Take it.'",
                 next: "path_angebot_geh",
                 rep: { "Kevin": 5 },
-                m: 30, l: 5, a: -10, b: 0,
+                m: 30, l: 5, a: 0, b: 0,
                 r: "Kevin looks at you as if you had given him something and taken something away in the same breath. 'Really?' 'With a work phone,' you say. He nods slowly. Then he eats the pudding, for the first time with a straight back, and asks how one actually resigns and whether a voice message will do. You explain to him what an envelope is.",
                 d: ["By voice message", "Kevin has an offer from the competition and wanted to know whether he should take it. I said yes. He ate his pudding with a straight back and asked whether one can resign by voice message. I explained an envelope to him."]
             },
@@ -1169,7 +1169,7 @@ export const lunch = [
                 t: "'Stay.'",
                 next: "path_angebot_bleib",
                 rep: { "Kevin": 5 },
-                m: 30, l: 0, a: 0, b: 0,
+                m: 30, l: 5, a: -10, b: 5,
                 r: "It slips out, faster than you thought. Kevin beams. 'Really? You need me?' At the next table Gabi turns round. She has heard the word 'need', and she needs no more than that. Before the pudding is finished, the building knows that IT is fighting for its apprentice. Kevin eats more slowly than usual. He is taking his time over it.",
                 d: ["You need me", "Kevin has an offer from the competition. 'Stay,' I said, before I had thought. Gabi was sitting at the next table and heard it. Now the building knows that IT is fighting for its apprentice. Kevin took a quarter of an hour over the pudding."]
             }

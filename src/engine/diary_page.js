@@ -11,7 +11,9 @@
  *   e   how the day ended: WIN, RAGE, TICKETS, FIRED, PARTY
  *   h   the headline: a scene as [id, answer]
  *   p   the paragraphs: a line of the frame as 'fragment:line', a scene as
- *       [id, answer] or [id, answer, since] (sinceValue)
+ *       [id, answer] or [id, answer, since] (sinceValue), an excuse as
+ *       ['lie', id, who, how, line] - without the last three when nobody
+ *       in particular heard it (engine_excuses.js, data_alibis.js)
  *   t   the marks these lines carry, {tickets} and the like
  *   k   what is glued in: [kind, paragraph, minute], or [ending, id of a slip]
  *   x   the yellow note: other scenes of the day
@@ -56,6 +58,13 @@ function frameLine(line) {
     return null;
 }
 
+/** An excuse he owns up to: what he really did, and how somebody took it. */
+const lieLine = ([, id, who, how, v]) => ({
+    parts: [{ ref: { p: 'alibis', i: 'tales', path: [id, 'd'] } },
+            ...(who ? [{ ref: { p: 'alibis', i: 'tells', path: [how, v] }, v: { who: { k: `favour.name.${who}` } } }] : [])],
+    tone: 'body'
+});
+
 /** The sheets that stand for the paragraph they belong to, or under it. */
 const SHEETS = ['tel', 'log', 'napkin', 'letter'];
 
@@ -69,7 +78,7 @@ const SHEETS = ['tel', 'log', 'napkin', 'letter'];
  */
 export function unfold(page, pages = []) {
     const paragraphs = (page.p ?? []).map((line, i) => {
-        const written = typeof line === 'string' ? frameLine(line) : {
+        const written = typeof line === 'string' ? frameLine(line) : line[0] === 'lie' ? lieLine(line) : {
             parts: [{ ref: { i: line[0], path: [...pathOf(line[1]), 'd', 1] }, ...(line[2] === undefined ? {} : { v: { since: sinceValue(line[2]) } }) }],
             tone: Array.isArray(line[1]) ? 'final' : 'body'
         };

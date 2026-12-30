@@ -92,7 +92,7 @@ and you lose the whole week.
 
 ## What to expect
 
-- **Over 1,300 events** in the server room, the coffee kitchen, on the phone, out
+- **Over 1,400 events** in the server room, the coffee kitchen, on the phone, out
   on errands and in your inbox — plus boss fights, lunch breaks and a company
   gala that only the most stubborn ever get to see.
 - **German and English**, in full — not just the menus, but every single event.
