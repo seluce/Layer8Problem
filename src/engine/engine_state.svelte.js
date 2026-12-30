@@ -775,7 +775,6 @@ export const state = $state({
     compactMode: localStorage.getItem(KEYS.compactMode) === 'true',
     textSize: localStorage.getItem(KEYS.textSize) || 'normal',
     scanlines: localStorage.getItem(KEYS.scanlines) !== 'false',
-    autoChart: localStorage.getItem(KEYS.autoChart) === 'true',
     screenShake: localStorage.getItem(KEYS.screenShake) !== 'false',
     dayFilm: localStorage.getItem(KEYS.dayFilm) !== 'false',
     film: null,       // while the day's film runs: what it shows (engine_film.js)

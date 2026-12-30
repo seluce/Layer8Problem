@@ -94,9 +94,8 @@
         { key: 'chart', there: (game.statHistory?.length ?? 0) > 2 },
         { key: 'log',   there: (game.logEntries?.length ?? 0) > 0 }
     ].filter(x => x.there));
-    // Whoever always wants the curve can say so in the settings. An evening at
-    // the gala comes first all the same.
-    let picked = $state(game.autoChart && !game.modal.party ? 'chart' : null);
+    // Opens on the first there is: the evening at the gala, or the diary.
+    let picked = $state(null);
     const tab = $derived((tabs.find(x => x.key === picked) ?? tabs[0])?.key);
     const of = $derived(modal.isWeek ? ` · ${dayName((isNight ? game.week.dayIndex : modal.weekDay ?? 1) - 1)}` : '');
 </script>

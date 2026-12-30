@@ -2025,7 +2025,6 @@ export const ui = {
         this.saveDefaultDifficulty('ask');
         this.saveDefaultWeekDifficulty('ask');
         this.toggleOneClick(false);
-        this.toggleAutoChart(false);
 
         // Challenge
         this.toggleBlindStats(false);
@@ -2087,15 +2086,6 @@ export const ui = {
         this.state.scanlines = isOn;
         localStorage.setItem(KEYS.scanlines, isOn);
         document.body.classList.toggle('no-scanlines', !isOn);
-    },
-
-    /**
-     * Opens the day curve on the end screen straight away instead of leaving
-     * it behind a button. For everyone who looks every time anyway.
-     */
-    toggleAutoChart: function(isOn) {
-        this.state.autoChart = isOn;
-        localStorage.setItem(KEYS.autoChart, isOn);
     },
 
     toggleCompactMode: function(isOn) {

@@ -157,8 +157,6 @@ export const en = {
     'set.defaultWeek.desc':      'A working week starts straight in this condition, without the chooser first.',
     'set.oneClick.title':        'Quick items',
     'set.oneClick.desc':         'Items from the inventory are used without asking. One click, and the doughnut is gone.',
-    'set.autoChart.title':       'Show the day curve at once',
-    'set.autoChart.desc':        'The day report opens on the curve of how laziness, aggro and the boss radar went over the day.',
     'set.section.challenge':     'Challenge',
     'set.blindStats.title':      'Hide the numbers',
     'set.blindStats.desc':       'Laziness, aggro and the boss radar only show "?%". The bars stay, the numbers go.',

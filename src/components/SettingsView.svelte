@@ -166,9 +166,9 @@
                     { kind: 'toggle', icon: '⚡', img: 'set_fastitems', title: t('set.oneClick.title'),
                       desc: t('set.oneClick.desc'),
                       get: () => game.oneClickItem, set: (v) => engine.toggleOneClick(v) },
-                    { kind: 'toggle', icon: '📈', img: 'set_chart', title: t('set.autoChart.title'),
-                      desc: t('set.autoChart.desc'),
-                      get: () => !!game.autoChart, set: (v) => engine.toggleAutoChart(v) }
+                    { kind: 'toggle', icon: '💬', img: 'set_chatanim', title: t('set.fastChat.title'),
+                      desc: t('set.fastChat.desc'),
+                      get: () => game.fastChat, set: (v) => engine.toggleFastChat(v) }
                 ] },
                 { title: t('set.section.challenge'), accent: 'text-red-400', grid: true, rows: [
                     { kind: 'toggle', icon: '❓', img: 'set_hidestats', title: t('set.blindStats.title'),
@@ -288,10 +288,7 @@
                     ...(classic ? [] : [
                     { kind: 'toggle', icon: '🎬', img: 'ui_clock', title: t('set.dayFilm.title'),
                       desc: t('set.dayFilm.desc'),
-                      get: () => game.dayFilm, set: (v) => engine.toggleDayFilm(v) }]),
-                    { kind: 'toggle', icon: '💬', img: 'set_chatanim', title: t('set.fastChat.title'),
-                      desc: t('set.fastChat.desc'),
-                      get: () => game.fastChat, set: (v) => engine.toggleFastChat(v) }
+                      get: () => game.dayFilm, set: (v) => engine.toggleDayFilm(v) }])
                 ] }
             ]
         },

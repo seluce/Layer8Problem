@@ -165,8 +165,6 @@ export const de = {
     'set.defaultWeek.desc':      'Eine Arbeitswoche startet gleich in diesem Zustand, ohne die Auswahl davor.',
     'set.oneClick.title':        'Schnelle Items',
     'set.oneClick.desc':         'Items aus dem Inventar werden ohne Rückfrage benutzt. Ein Klick, und der Donut ist weg.',
-    'set.autoChart.title':       'Tageskurve sofort zeigen',
-    'set.autoChart.desc':        'Der Tagesbericht öffnet gleich mit der Kurve, wie sich Faulheit, Aggro und Chef-Radar über den Tag entwickelt haben.',
     'set.section.challenge':     'Herausforderung',
     'set.blindStats.title':      'Werte verbergen',
     'set.blindStats.desc':       'Faulheit, Aggro und Chef-Radar zeigen nur noch „?%“. Die Balken bleiben, die Zahlen nicht.',

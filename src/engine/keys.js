@@ -61,7 +61,6 @@ export const KEYS = {
     compactMode:   'layer8_compact',
     textSize:      'layer8_textsize',
     scanlines:     'layer8_scanlines',
-    autoChart:     'layer8_autochart',
     // The pixel stage behind the terminal (engine_stage.js). Written only
     // once the player chooses; until then the default decides, so the day
     // the stage is released reaches players who never touched the switch.
@@ -93,6 +92,9 @@ export const RETIRED_KEYS = [
     // The music style of 7.1.1 and earlier ('radio', 'lofi', ...). The house
     // band has none; a choice that comes back later gets a key of its own.
     'layer8_music_style',
+    // Whether the end screen opened on the day curve, up to 8.1. The curve is
+    // a tab beside the diary since, one click away.
+    'layer8_autochart',
 ];
 
 /**
