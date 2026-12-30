@@ -389,6 +389,7 @@ export const de = {
     'favour.fact.gone':             'Weg ist: {items}',
     'favour.fact.notToday':         'So kurz vor Feierabend kommt heute kein Ticket mehr zurück.',
 
+    'door.found':                  'ab jetzt offen',
     'favour.came.owes':             'schuldet dir was',
     'favour.came.sore':             'merkt sich das',
     'favour.came.lost':             'schuldet dir nichts mehr',
@@ -1260,6 +1261,8 @@ export const de = {
     'log.encounter':               'Begegnung: {title}',
     'log.phone':                   'Handy: {text}',
     'log.nothingUp':               'Gerade nichts los.',
+    'log.door.intranet':           'Das Intranet kannst du ab jetzt jederzeit öffnen. Es steht bei Inventar und Team.',
+    'log.door.board':              'Das Schwarze Brett kannst du ab jetzt jederzeit ansehen. Es steht bei Inventar und Team.',
     'log.portal.vote':             'Umfrage im Intranet beantwortet. Das Ergebnis stand schon fest.',
     'log.portal.room':             'Raum gebucht: bis {at} in einer Besprechung, die es nicht gibt.',
     'log.portal.ticket':           'Ticket an dich selbst geschrieben. Es sieht nach Arbeit aus.',

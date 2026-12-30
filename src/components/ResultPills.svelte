@@ -9,12 +9,13 @@
   `moves` is what the answer did to the colleagues (8.1): one pill each, with
   the face, and with it what came of that - somebody owes him one, or will
   remember it. `voided`: Frau Elster has cancelled the aggro and the radar.
+  `door` is the window this answer has found for good (engine/doors.js).
 -->
 <script>
     import { state } from '../engine/engine_state.svelte.js';
     import { t, tree } from '../i18n/i18n.svelte.js';
 
-    let { m = 0, tickets = 0, l = 0, a = 0, b = 0, moves = [], voided = false } = $props();
+    let { m = 0, tickets = 0, l = 0, a = 0, b = 0, moves = [], voided = false, door = null } = $props();
 
     // A pill is a change, so a value that did not move has none. The three
     // bars used to show "Aggro +0" beside the two that did move, and the eye
@@ -39,6 +40,8 @@
     const CAME = { owes: 'bg-amber-400 text-slate-950', sore: 'bg-red-900 text-red-50', lost: 'bg-red-900 text-red-50', settled: 'bg-emerald-900 text-emerald-50' };
     const faces = $derived((moves ?? []).map(move => ({ ...move, img: tree().chars?.find(c => c.name === move.name)?.img ?? null })));
     const crowd = $derived(faces.length > 2);
+    // i18n-uses: nav.intranet, nav.board
+    const DOOR = { intranet: 'assets/img/ui/ui_globe.webp', board: 'assets/img/ui/ui_board.webp' };
 </script>
 
 {#each pills as pill (pill.label)}
@@ -60,3 +63,10 @@
         {#if face.came}<span class="move-came px-1.5 py-0.5 rounded-sm text-xs {CAME[face.came]}">{t(`favour.came.${face.came}`)}</span>{/if}
     </span>
 {/each}
+{#if DOOR[door]}
+    <span class="move-pill inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-sm text-sm font-bold bg-slate-950/70 border border-sky-600">
+        <img src={DOOR[door]} alt="" class="w-7 h-7 shrink-0 select-none">
+        <span class="text-slate-100">{t(`nav.${door}`)}</span>
+        <span class="move-came px-1.5 py-0.5 rounded-sm text-xs bg-sky-900 text-sky-50">{t('door.found')}</span>
+    </span>
+{/if}

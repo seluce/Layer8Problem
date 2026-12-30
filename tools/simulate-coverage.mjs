@@ -21,6 +21,8 @@
  *   open repeats     draws on a KNOWN scene that still has a door left
  *                    - the good kind of repeat, a decision worth redoing
  *   most drawn       how often the single most repeated scene came up
+ * and below them on which day the two windows a scene opens are found
+ * (src/engine/doors.js).
  *
  * Usage: node tools/simulate-coverage.mjs [days, default 25] [--runs=200]
  *                                         [--lang=de|en] [--compare]
@@ -36,6 +38,7 @@
  */
 import { DB, ensure, loadCore, currentLanguage } from '../src/data.js';
 import { events } from '../src/engine/engine_events.js';
+import { DOORS, DOOR_CHANCE, doorScene } from '../src/engine/doors.js';
 
 const args = process.argv.slice(2);
 const positional = args.filter(a => !a.startsWith('-'));
@@ -107,6 +110,7 @@ function career(rule) {
     const e = harness();
     const seen = new Set();                 // mirrors archive.seenEvents
     const flags = new Set(), shows = new Map();
+    const found = {};                       // window -> day, mirrors archive.doors
     let draws = 0, spent = 0, open = 0;
 
     for (let d = 0; d < DAYS; d++) {
@@ -122,7 +126,8 @@ function career(rule) {
             const from = (fu.length && Math.random() < events.FOLLOWUP_CHANCE) ? fu
                        : (base.length ? base : fu);
 
-            const ev = rnd(RULES[rule](e, from));
+            const finder = doorScene(pool, Object.keys(found));
+            const ev = finder && Math.random() < DOOR_CHANCE ? finder : rnd(RULES[rule](e, from));
             draws++;
             used.add(ev.id);
             shows.set(ev.id, (shows.get(ev.id) ?? 0) + 1);
@@ -140,6 +145,7 @@ function career(rule) {
                 const i = left.length ? rnd(left) : Math.floor(Math.random() * os.length);
                 e.recordOption(ev.id, null, i, os.length);
                 if (os[i]?.next) flags.add(os[i].next);
+                for (const [door, way] of Object.entries(DOORS)) if (way.event === ev.id && way.option === i) found[door] ??= d + 1;
             }
         }
     }
@@ -148,7 +154,7 @@ function career(rule) {
         doors: Object.values(e.state.archive.seenOptions)
             .reduce((n, v) => n + bits(v & ((1 << events.OPTION_COUNT_SHIFT) - 1)), 0),
         spent: spent / draws, open: open / draws,
-        top: Math.max(...shows.values()),
+        top: Math.max(...shows.values()), found,
     };
 }
 
@@ -169,9 +175,11 @@ console.log('rule          events seen    doors taken   spent repeats   open rep
 
 for (const rule of (COMPARE ? ['flat', 'unseen-only', 'open-only', 'current'] : ['current'])) {
     let ev = 0, dr = 0, sp = 0, op = 0, top = 0;
+    const days = Object.fromEntries(Object.keys(DOORS).map(door => [door, []]));
     for (let r = 0; r < RUNS; r++) {
         const c = career(rule);
         ev += c.events; dr += c.doors; sp += c.spent; op += c.open; top += c.top;
+        for (const door in days) days[door].push(c.found[door] ?? Infinity);
     }
     console.log(
         rule.padEnd(13),
@@ -180,5 +188,10 @@ for (const rule of (COMPARE ? ['flat', 'unseen-only', 'open-only', 'current'] : 
         `${(sp / RUNS * 100).toFixed(1)}%`.padStart(14),
         `${(op / RUNS * 100).toFixed(1)}%`.padStart(14),
         `${(top / RUNS).toFixed(1)}`.padStart(12));
+    for (const [door, list] of Object.entries(days)) {
+        list.sort((a, b) => a - b);
+        const by = (share) => { const day = list[Math.floor(RUNS * share)]; return day === Infinity ? `not within ${DAYS} days` : `day ${day}`; };
+        console.log(`  ${door.padEnd(9)} found by half of the careers: ${by(0.5)}, by nine in ten: ${by(0.9)}`);
+    }
 }
 console.log();

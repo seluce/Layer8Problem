@@ -57,7 +57,7 @@
         {#each view.after ?? [] as line}<p class="px-text px-text-after">{renderRecipe(line)}</p>{/each}
         {#each view.facts ?? [] as fact}<p class="px-cause">{renderRecipe(fact)}</p>{/each}
         <div class="px-pills">
-            <ResultPills m={view.m} tickets={view.tickets} l={view.l} a={view.a} b={view.b} moves={view.moves} voided={view.voided} />
+            <ResultPills m={view.m} tickets={view.tickets} l={view.l} a={view.a} b={view.b} moves={view.moves} voided={view.voided} door={view.door} />
             <VoidButton />
         </div>
     </div>

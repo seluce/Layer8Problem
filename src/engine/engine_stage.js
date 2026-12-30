@@ -607,7 +607,7 @@ export const stage = {
                 // sway with it (the screen shake setting, for the seasick)
                 drunk: Math.min(1, this.drunkLevel?.() ?? 0),
                 shake: s.screenShake !== false,
-                found: { board: true, intranet: true },
+                found: { board: !!s.archive?.doors?.includes('board'), intranet: !!s.archive?.doors?.includes('intranet') },
                 items: (s.inventory ?? []).map(i => i.id),
                 rep: { ...s.reputation },
                 // until when the boss is on the golf course and who went

@@ -8,6 +8,7 @@ import { drawIndex } from './draw_bag.js';
 import { GALA_HUB } from './engine_stage.js';
 import { idOf, inTheHouse, pressed } from './favours.js';
 import { meeting } from './portal.js';
+import { DOOR_CHANCE, doorScene } from './doors.js';
 
 /**
  * One coloured sentence for the morning screen's status line.
@@ -318,7 +319,7 @@ export const events = {
      */
     pickFromPool: function(pool) {
         if (!pool?.length) return null;
-        const due = this.dueFollowUp(pool) ?? this.fledScene?.(pool);
+        const due = this.dueFollowUp(pool) ?? this.fledScene?.(pool) ?? this.finderScene(pool);
         if (due) return due;
         const followUps = pool.filter(ev => ev.reqStory);
         const base = pool.filter(ev => !ev.reqStory);
@@ -327,6 +328,16 @@ export const events = {
         if (followUps.length && Math.random() < this.followUpChance()) return draw(followUps);
         if (base.length) return draw(base);
         return followUps.length ? draw(followUps) : null;   // only follow-ups left
+    },
+
+    /**
+     * The scene that finds a window this career has not opened yet, on a roll
+     * (doors.js). Not one he has just run from: that has its own way back. The
+     * simulators play a career that has found both, so they need no copy.
+     */
+    finderScene: function(pool) {
+        const scene = doorScene(pool, this.state.archive.doors);
+        return scene && !this.state.fled?.[scene.id] && Math.random() < DOOR_CHANCE ? scene : null;
     },
 
     /** While the boss plays golf nobody meets him (favours.inTheHouse). */
@@ -1646,17 +1657,20 @@ export const events = {
         
 	
         // --- INTRANET TRIGGER  ---
+        // The first time, the career keeps the window (doors.js): the card of
+        // the result says so, and the log below, after the result line.
+        let doorFound = null;
         if (res === "CMD:OPEN_INTRANET") {
             res = t('event.cmd.intranet');
             recipe = { k: 'event.cmd.intranet' };
-            this.openFromScene('intranet');
+            if (this.openFromScene('intranet')) doorFound = 'intranet';
         }
 
         // --- BOARD TRIGGER ---
         if (res === "CMD:OPEN_BOARD") {
             res = t('event.cmd.board');
             recipe = { k: 'event.cmd.board' };
-            this.openFromScene('board');
+            if (this.openFromScene('board')) doorFound = 'board';
         }
 
         // --- VENDING MACHINE TRIGGER (6.3) ---
@@ -1809,6 +1823,8 @@ export const events = {
         this.grantItem(loot);
         
         this.log(recipe ?? { msg: String(res ?? '') }, '', true);
+        // i18n-uses: log.door.intranet, log.door.board
+        if (doorFound) this.log({ k: `log.door.${doorFound}` }, "text-sky-400");
         const saves = `${this.state.rageWarningReceived}${this.state.chefWarningReceived}`;
         this.updateUI();
         // The last straw cannot be cancelled: a valve has gone off for it, or
@@ -1860,7 +1876,7 @@ export const events = {
                                m, l, finalA, finalB, btnAction, btnKey, btnColor,
                                this.state.tickets - ticketsBefore,
                                recipe?.k ? null : res,
-                               { moves, undo: voidable ? undo : null, excuse: opt.excuse ?? null });
+                               { moves, undo: voidable ? undo : null, excuse: opt.excuse ?? null, door: doorFound });
     },
 
     // async: lunch is its own pool and loads on demand like the others.

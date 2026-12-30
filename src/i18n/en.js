@@ -380,6 +380,7 @@ export const en = {
     'favour.fact.gone':             'Gone: {items}',
     'favour.fact.notToday':         'This close to closing time, no ticket comes back today.',
 
+    'door.found':                  'open from now on',
     'favour.came.owes':             'owes you one',
     'favour.came.sore':             'will remember that',
     'favour.came.lost':             'owes you nothing now',
@@ -1247,6 +1248,8 @@ export const en = {
     'log.encounter':               'Encounter: {title}',
     'log.phone':                   'Phone: {text}',
     'log.nothingUp':               'Nothing going on right now.',
+    'log.door.intranet':           'You can open the intranet any time from now on. It sits with Inventory and Team.',
+    'log.door.board':              'You can look at the noticeboard any time from now on. It sits with Inventory and Team.',
     'log.portal.vote':             'Answered a survey on the intranet. The result had already been decided.',
     'log.portal.room':             'Room booked: in a meeting that does not exist until {at}.',
     'log.portal.ticket':           'Wrote a ticket to yourself. It looks like work.',

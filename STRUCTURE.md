@@ -58,7 +58,8 @@ src/
                         standing.js how a colleague stands with the player,
                         archive_news.js what in the archive is new,
                         excuses.js the rules of the excuses,
-                        engine_excuses.js the box and its aftermath (8.5)
+                        engine_excuses.js the box and its aftermath (8.5),
+                        doors.js the two windows a scene has to find
   data/de/              30 data files, the German source
   data/en/              the same 30, in English
   i18n/                 language selection and interface strings

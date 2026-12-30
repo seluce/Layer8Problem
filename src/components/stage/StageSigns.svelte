@@ -37,18 +37,19 @@
     const FM_TAG = { ready: 'fm.ready', asked: 'fm.asked', onair: 'fm.onAir' };
     const things = $derived.by(() => {
         const key = (bind) => game.showHotkeys ? keyLabel(bind) : '';
-        const doors = !game.isPartyMode && !lesson;
+        const doors = game.isPartyMode || lesson ? [] : game.archive.doors ?? [];
         return [
             { id: 'btn-coffee',    at: 'coffee',    label: 'action.coffee',    key: key('actCoffee'), press: () => engine.trigger('coffee') },
             { id: 'btn-sidequest', at: 'sidequest', label: 'action.sidequest', key: key('actQuest'),  press: () => engine.trigger('sidequest') },
             { id: 'btn-server',    at: 'server',    label: 'action.server',    key: key('actServer'), press: () => engine.trigger('server') },
             { id: 'btn-calls',     at: 'calls',     label: 'action.calls',     key: key('actCall'),   press: () => engine.trigger('calls'),
               urgent: game.tickets >= TICKET_WARNING, open: game.tickets >= TICKET_WARNING },
-            // Two more windows, behind the things they belong to; their signs
-            // show once the mouse or the focus is there. The light on the
-            // thing is yellow while something new stands in it.
-            doors && { id: 'px-board',    at: 'board',    label: 'nav.board',    quiet: true, news: boardNews(game) && 'board.news', press: () => engine.openBoard() },
-            doors && { id: 'px-intranet', at: 'intranet', label: 'nav.intranet', quiet: true, news: portalNews(game) && 'intranet.news', press: () => engine.openIntranet() },
+            // Two more windows, behind the things they belong to, once a scene
+            // has found them (engine/doors.js). Their signs show under the
+            // mouse or the focus, and the light on the thing is yellow while
+            // something new stands in it.
+            doors.includes('board') && { id: 'px-board',    at: 'board',    label: 'nav.board',    quiet: true, news: boardNews(game) && 'board.news', press: () => engine.openBoard() },
+            doors.includes('intranet') && { id: 'px-intranet', at: 'intranet', label: 'nav.intranet', quiet: true, news: portalNews(game) && 'intranet.news', press: () => engine.openIntranet() },
             FM_TAG[game.fmStation] && { id: 'px-radio', at: 'radio', label: FM_TAG[game.fmStation], key: key('radio'), below: true, fm: true, open: game.fmStation !== 'ready', press: () => engine.askRadio() },
         ].filter(Boolean);
     });

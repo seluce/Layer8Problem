@@ -12,7 +12,7 @@ New at the desk:
 * Excuses: you pick one of three, Miller has to go through with it, and the others decide whether they believe it. Some lies come back.
 * The intranet is a company portal that writes about your week. Search it, book a room, answer the survey.
 * The noticeboard reacts to what you decide, and you can pin up a note of your own.
-* Intranet and noticeboard are open from the first day, and the next day has other things to say than the last.
+* The intranet and the noticeboard still have to be found, but their scenes come sooner. Once found they stay open for good, and every day they have other things to say.
 
 The house, in the pixel look:
 * Snow, thunderstorms, blossom and falling leaves, by the time of year. Whoever comes in from the rain leaves tracks, until Egon comes with the mop.

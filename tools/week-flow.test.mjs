@@ -56,6 +56,7 @@ const { scores } = await import('../src/engine/engine_scores.js');
 const { stage, stageRun, STAGE_FLOORS } = await import('../src/engine/engine_stage.js');
 const { book } = await import('../src/engine/engine_book.js');
 const { excuses } = await import('../src/engine/engine_excuses.js');
+const { DOORS, DOOR_CHANCE } = await import('../src/engine/doors.js');
 const { unfold } = await import('../src/engine/diary_page.js');
 const { film, filmCredits, filmPicks, weekPicks, FILM_MUSIC, FILM_AWAY_MS } = await import('../src/engine/engine_film.js');
 const { MUSIC_DIR, MUSIC_FILES } = await import('../src/engine/music_files.js');
@@ -153,7 +154,7 @@ const engine = {
     closeSettings() {}, updatePhoneVisibility() {}, checkForNews() {},
     renderTerminal(ev, type) { calls.terminal = [ev, type]; },
     setTerminalEvent(type, title, text, opts, isChain, charName, nodes, followUp) { calls.termEvent = { type, title, charName, followUp }; },
-    setTerminalResult(text, m, l, a, b, action, buttonKey, buttonColor, tickets) { calls.termResult = { m, l, a, b, action, buttonKey, tickets }; },
+    setTerminalResult(text, m, l, a, b, action, buttonKey, buttonColor, tickets, speak, extra) { calls.termResult = { m, l, a, b, action, buttonKey, tickets, door: extra?.door }; },
     // Since 6.0 log() is handed a RECIPE, not a sentence. The stub keeps it as
     // it arrives: a test that asserts on the rendered German would be asserting
     // on the display, and the whole point of the recipe is that the display is
@@ -178,7 +179,7 @@ const engine = {
     // and the storage alone.
     drunkLevel: ui.drunkLevel, drunkBlur: ui.drunkBlur, toggleShake: ui.toggleShake,
     // The way from a scene to the noticeboard and the intranet, real as well.
-    openFromScene: ui.openFromScene,
+    openFromScene: ui.openFromScene, findDoor: ui.findDoor, backfillDoors: ui.backfillDoors,
 };
 
 const resetState = () => {
@@ -197,6 +198,7 @@ const resetState = () => {
     // Which doors a career has opened (6.5). Nothing else reads it, so
     // clearing it here cannot reach another test.
     state.archive.seenOptions = {};
+    state.archive.doors = [];
     state.achievements = [];
     state.pendingEnd = null;
     state.modal = { open: false };
@@ -6256,23 +6258,107 @@ await ok('A chronicle line gets its figures filled in', () => {
     });
 }
 
-await ok('The scenes still lead to their windows, and nobody has to find them first', async () => {
+await ok('The door table describes both scenes as they are written', async () => {
+    // backfillDoors() reads a find by option INDEX, so a
+    // rewritten scene would quietly hand the window to whoever took another
+    // answer, or to nobody.
+    const pools = ['coffee', 'server', 'calls', 'sidequests', 'reputation'];
+    await ensure(...pools);
+    for (const [door, d] of Object.entries(DOORS)) {
+        const scene = pools.flatMap(p => DB[p] ?? []).find(ev => ev.id === d.event);
+        assert.ok(scene, `${d.event} is gone - the ${door} has no scene left`);
+        assert.equal(scene.opts.length, d.count, `${d.event} has ${scene.opts.length} answers, DOORS says ${d.count}`);
+        assert.equal(scene.opts[d.option].r, `CMD:OPEN_${door.toUpperCase()}`,
+            `${d.event} answer ${d.option} no longer opens the ${door}`);
+    }
+});
+
+await ok('A scene finds its window once, and the side panel keeps it', async () => {
     await ensure('coffee', 'sidequests', 'board', 'intranet', 'portal');
-    const scenes = { intranet: ['sidequests', 'sidequest', 'sq_boss_snoop'], board: ['coffee', 'coffee', 'cof_bulletin_board'] };
-    for (const [door, [pool, type, id]] of Object.entries(scenes)) {
+    const scenes = { intranet: ['sidequests', 'sidequest'], board: ['coffee', 'coffee'] };
+    for (const [door, [pool, type]] of Object.entries(scenes)) {
         resetState();
         engine.startWeek('easy');
-        const opt = DB[pool].find(ev => ev.id === id).opts.find(o => o.r === `CMD:OPEN_${door.toUpperCase()}`);
-        assert.ok(opt, `${id} no longer opens the ${door}`);
+        const opt = DB[pool].find(ev => ev.id === DOORS[door].event).opts[DOORS[door].option];
+        const find = { k: `log.door.${door}` };
         calls.logs = [];
         engine.resolveTerminal(opt, type);
         await new Promise(r => setTimeout(r, 0));     // the window opens after its pool
-        assert.ok(calls.logs.some(l => l.k === `event.cmd.${door}`), `the log does not say what opened the ${door}`);
-        assert.ok(door === 'intranet' ? state.intranetOpen : openOverlays.has('board-modal'), `the scene no longer opens the ${door}`);
+        assert.deepEqual(state.archive.doors, [door], `the ${door} was not kept for the side panel`);
+        const at = calls.logs.findIndex(l => l.k === find.k);
+        assert.ok(at > 0, `nobody is told where the ${door} went`);
+        assert.equal(calls.logs[at - 1].k, `event.cmd.${door}`, 'the hint stands before the result it explains');
+        assert.equal(calls.termResult.door, door, `the card does not say that the ${door} is open from now on`);
+        assert.ok(door === 'intranet' ? state.intranetOpen : openOverlays.has('board-modal'),
+            `the scene no longer opens the ${door}`);
         assert.equal(state[`${door}Visited`], true, 'the diary does not hear of the scene');
+
+        calls.logs = [];
+        engine.resolveTerminal(opt, type);
+        assert.ok(!calls.logs.some(l => l.k === find.k) && !calls.termResult.door, `the ${door} is announced a second time`);
+        assert.deepEqual(state.archive.doors, [door], 'a second find was written down twice');
     }
-    // the finds of 7.1 to 8.2 are no field of the archive any more
-    assert.ok(!('doors' in freshArchive()), 'the archive still keeps a list of doors');
+});
+
+await ok('A find is read out of the answers taken as well', () => {
+    const mask = (d, bit) => (d.count << 16) | (1 << bit);
+    resetState();
+    state.archive.seenOptions = {
+        [DOORS.board.event]: mask(DOORS.board, DOORS.board.option),
+        [DOORS.intranet.event]: mask(DOORS.intranet, (DOORS.intranet.option + 1) % DOORS.intranet.count),
+    };
+    store.set(KEYS.archive, JSON.stringify(state.archive));
+    state.archive.doors = [];
+    engine.loadSystem();
+    assert.deepEqual(state.archive.doors, ['board'], 'loading the archive does not backfill the finds, or backfills the wrong answer');
+
+    // A mask written against another option count is a rewritten scene: its
+    // bits name other answers, so they prove nothing.
+    resetState();
+    state.archive.seenOptions = { [DOORS.board.event]: ((DOORS.board.count + 1) << 16) | (1 << DOORS.board.option) };
+    engine.backfillDoors();
+    assert.deepEqual(state.archive.doors, [], 'a mask from a rewritten scene was believed');
+});
+
+await ok('Two machines keep both finds', () => {
+    const out = engine.mergeArchives({ doors: ['board'] }, { doors: ['intranet', 'board'] });
+    assert.deepEqual(out.doors, ['board', 'intranet'], 'the merge loses a window one machine had found');
+});
+
+await ok('A find outlives the day, the week and the run', async () => {
+    resetState();
+    engine.startWeek('easy');
+    engine.openFromScene('board');
+    engine.startWeek('hard');
+    assert.deepEqual(state.archive.doors, ['board'], 'a new week shuts the noticeboard');
+    const kept = JSON.parse(store.get(KEYS.archive)).doors;
+    state.archive.doors = [];
+    engine.loadSystem();
+    assert.deepEqual([kept, state.archive.doors], [['board'], ['board']], 'the page loaded again has forgotten the find');
+    assert.deepEqual(freshArchive().doors, [], 'a new career starts with a window open');
+});
+
+await ok('While a window is shut its scene comes sooner, and not once it is open', async () => {
+    await ensure('coffee', 'sidequests');
+    const dice = Math.random;
+    try {
+        for (const [door, d] of Object.entries(DOORS)) {
+            const pool = DB[door === 'board' ? 'coffee' : 'sidequests'].filter(ev => !ev.reqStory);
+            resetState();
+            state.archive.doors = [];
+            Math.random = () => DOOR_CHANCE - 0.001;
+            assert.equal(engine.pickFromPool(pool).id, d.event, `nothing brings the scene of the ${door}`);
+            assert.notEqual(engine.pickFromPool(pool.filter(ev => ev.id !== d.event)).id, d.event, 'a scene of this run is brought again');
+            state.fled = { [d.event]: { x: 0, w: 0, v: 0, at: 0, d: 0, owed: false } };
+            assert.equal(engine.finderScene(pool), null, 'he has just run from it, and there it is again');
+            state.fled = {};
+            Math.random = () => DOOR_CHANCE;
+            assert.equal(engine.finderScene(pool), null, 'it comes whatever the die says');
+            Math.random = () => 0;
+            state.archive.doors = [door];
+            assert.equal(engine.finderScene(pool), null, `the ${door} is open, and its scene still pushes in`);
+        }
+    } finally { Math.random = dice; resetState(); }
 });
 
 await ok('A thing poked on every floor of the house earns Not My Department', () => {
@@ -6441,13 +6527,20 @@ await ok('Behind the time card the house plays its evening, and whoever has a co
     assert.match(srcAt('src/engine/engine_audio.js'), new RegExp(`^    ${said[1]}: \\(ctx, t, v\\)`, 'm'), `${said[1]} is no sound`);
 });
 
-await ok('Both windows are offered from the first day, but not at the gala and not in the lesson', () => {
+await ok('Both windows are offered once found, but not at the gala and not in the lesson', () => {
+    // the card says so in both looks: in the pixel look the log is folded away
+    for (const card of ['ResultView', 'stage/StageResult']) assert.match(readFileSync(new URL(`../src/components/${card}.svelte`, import.meta.url), 'utf-8'), /<ResultPills [^\n]*door=\{view\.door\}/, card);
     const panel = readFileSync(new URL('../src/components/PanelDoors.svelte', import.meta.url), 'utf-8');
     const signs = readFileSync(new URL('../src/components/stage/StageSigns.svelte', import.meta.url), 'utf-8');
-    assert.match(panel, /const doors = \$derived\(!state\.isPartyMode && state\.tutorialStep === null\);/);
-    assert.match(signs, /const doors = !game\.isPartyMode && !lesson;/);
+    assert.match(panel, /const doors = \$derived\(state\.isPartyMode \|\| state\.tutorialStep !== null \? \[\] : state\.archive\.doors \?\? \[\]\);/);
+    assert.match(signs, /const doors = game\.isPartyMode \|\| lesson \? \[\] : game\.archive\.doors \?\? \[\];/);
     for (const [name, src] of [['the side panel', panel], ['the floor', signs]]) {
-        for (const open of ['openIntranet', 'openBoard']) assert.ok(src.includes(`engine.${open}()`), `${name} has no way to ${open}`);
+        for (const [door, open] of [['intranet', 'openIntranet'], ['board', 'openBoard']]) {
+            const way = name === 'the floor' ? `doors\\.includes\\('${door}'\\) && \\{[^\\n]*engine\\.${open}\\(\\)`
+                : `\\{#if doors\\.includes\\('${door}'\\)\\}\\s*<button type="button" onclick=\\{\\(\\) => engine\\.${open}\\(\\)\\}`;
+            assert.match(src, new RegExp(way), `${name} does not wait for the ${door} to be found`);
+            assert.equal(src.split(`engine.${open}()`).length, 2, `${name} has a second way to the ${door}`);
+        }
         assert.match(src, /portalNews\(/, `${name} does not say that the house has written something`);
         assert.ok(!/openFromScene|Visited/.test(src), `${name} writes the scene's diary note`);
     }
@@ -11332,16 +11425,18 @@ console.log('The pixel stage:');
         state.time = 480;
         engine.stageNewDay();
         Object.assign(state, { fl: 12, al: 88, cr: 40, tickets: 7 });
+        state.archive.doors = ['board'];
         state.inventory = [{ id: 'mixtape' }];
         const rep0 = state.reputation;
         state.reputation = { 'Kevin': 30, 'Dr. Wichtig': -45 };
         engine.stageValues();
         assert.deepEqual(steps('values').at(-1)[1], { l: 12, a: 88, b: 40, tickets: 7, time: 480, hideTickets: false, drunk: 0, shake: true,
-            found: { board: true, intranet: true }, items: ['mixtape'], rep: { 'Kevin': 30, 'Dr. Wichtig': -45 }, favours: { golf: 0, along: null, chair: 0, dots: 0 } });
-        state.inventory = []; state.blindTickets = true;
+            found: { board: true, intranet: false }, items: ['mixtape'], rep: { 'Kevin': 30, 'Dr. Wichtig': -45 }, favours: { golf: 0, along: null, chair: 0, dots: 0 } });
+        state.archive.doors = ['intranet']; state.inventory = []; state.blindTickets = true;
         engine.stageValues();
         state.blindTickets = false;
         assert.equal(steps('values').at(-1)[1].hideTickets, true, 'the board in the IT room tells what the setting hides');
+        assert.deepEqual(steps('values').at(-1)[1].found, { board: false, intranet: true });
         assert.deepEqual(steps('values').at(-1)[1].items, []);
         // The clocks in the house show the header's minute (the play test of
         // 15.12.2026: the one in the kitchen had stopped before the event).

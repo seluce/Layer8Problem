@@ -441,6 +441,10 @@ there is no reason to pay it.
 | open repeats | draws on a KNOWN scene with a door left - the good repeat |
 | most drawn | how often the single most repeated scene came up |
 
+Below each rule it says by which day the intranet and the noticeboard are found
+(`src/engine/doors.js`): both stay shut until their scene has opened them, and
+`DOOR_CHANCE` is what brings that scene early.
+
 `--compare` puts the live two-stage rule beside `flat` (no preference, as
 before 6.4), `unseen-only` (6.4's first stage alone) and `open-only`. It is
 how the current rule was chosen, and `open-only` is the warning: preferring

@@ -127,7 +127,7 @@ export const core = {
         out.viewed = { ...viewedOf(out) };
         const viewed = viewedOf(c);
 
-        for (const key of ['items', 'achievements', 'seenEvents', 'seenFlags', 'pokedFloors', 'observed', 'believed', 'favoursUsed', 'wateredDays', 'duckDays']) {
+        for (const key of ['items', 'achievements', 'seenEvents', 'seenFlags', 'doors', 'pokedFloors', 'observed', 'believed', 'favoursUsed', 'wateredDays', 'duckDays']) {
             const list = Array.isArray(out[key]) ? out[key] : (out[key] = []);
             const seen = new Set(list.map(x => JSON.stringify(x)));
             for (const x of (Array.isArray(c[key]) ? c[key] : [])) {
@@ -607,6 +607,7 @@ export const core = {
                 }
 
                 this.state.archive.viewed = { ...viewedOf({ ...this.state.archive, viewed: loadedArchive.viewed }) };
+                this.backfillDoors();
 
             } catch(e) { console.error("Savegame Error", e); }
         }

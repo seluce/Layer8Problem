@@ -11,6 +11,7 @@ import { recipeKey, renderRecipe } from './recipe.js';
 import { drawIndex } from './draw_bag.js';
 import { NEWS_MAX_MS } from './ticker.js';
 import { REPORT_FORM } from './report_form.js';
+import { DOORS } from './doors.js';
 
 // Maximum number of lines kept in the activity log. A whole day, since the end
 // screen shows the day's log (7.1): 50 used to cut off the morning by the
@@ -604,12 +605,12 @@ export const ui = {
     // Left out where the line comes from the dictionary rather than from the
     // tree: an interface string has no recording, and asking for one would be
     // a request for a file that was never made.
-    setTerminalResult: function(text, m, l, a, b, action, buttonKey, buttonColor, tickets = 0, speak = null, { moves = [], undo = null, excuse = null } = {}) {
+    setTerminalResult: function(text, m, l, a, b, action, buttonKey, buttonColor, tickets = 0, speak = null, { moves = [], undo = null, excuse = null, door = null } = {}) {
         this._setTerminal(this.EVENT_CLASS, {
             mode: 'result',
             // An excuse (engine_excuses) brings a title, how it was taken and
             // what he then really does. Those are read on the screen alone.
-            result: { text, m, l, a, b, action, buttonKey, buttonColor, tickets, moves, undo, ...(excuse ?? {}), excuse },
+            result: { text, m, l, a, b, action, buttonKey, buttonColor, tickets, moves, undo, door, ...(excuse ?? {}), excuse },
             speak, ...(excuse ? { kind: 'excuses' } : {})
         });
     },
@@ -1187,13 +1188,41 @@ export const ui = {
 
     /**
      * A scene opened the intranet or the noticeboard (CMD:OPEN_INTRANET,
-     * CMD:OPEN_BOARD). The window is the one the panel opens at any hour
-     * (engine_portal.js, engine_board.js); what only the scene leaves is the diary
-     * note, because the lines there tell the scene.
+     * CMD:OPEN_BOARD). The window is the one the panel opens from then on
+     * (engine_portal.js, engine_board.js); what only the scene does is the
+     * find, and the diary note, because the lines there tell the scene.
+     *
+     * @returns {boolean} whether this was the first find, for the log line
      */
     openFromScene: function(door) {
+        const first = this.findDoor(door);
         if (door === 'intranet') { this.state.intranetVisited = true; this.openIntranet(); }
         if (door === 'board') { this.state.boardVisited = true; this.openBoard(); }
+        return first;
+    },
+
+    /** Puts a window into the archive (doors.js). True if it was not there yet. */
+    findDoor: function(door) {
+        const found = this.state.archive.doors ??= [];
+        if (!DOORS[door] || found.includes(door)) return false;
+        found.push(door);
+        this.saveSystem();
+        return true;
+    },
+
+    /**
+     * A career that took the answer has it in seenOptions already, and should
+     * not have to wait for the scene a second time. Runs on every load and
+     * writes nothing that is there, so it needs no version of its own.
+     */
+    backfillDoors: function() {
+        const taken = this.state.archive.seenOptions ?? {};
+        const found = this.state.archive.doors ??= [];
+        for (const [door, d] of Object.entries(DOORS)) {
+            const v = taken[d.event];
+            if (typeof v !== 'number' || (v >>> 16) !== d.count) continue;
+            if (v & (1 << d.option) && !found.includes(door)) found.push(door);
+        }
     },
 
     // --- VISUAL FEEDBACK (floating text) ---

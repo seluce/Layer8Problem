@@ -89,7 +89,7 @@
     <!-- items-center: the button is a little taller than a pill, and the
          default stretch would have grown every pill to its height. -->
     <div class="flex flex-wrap items-center gap-2 mt-4">
-        <ResultPills m={view.m} tickets={view.tickets} l={view.l} a={view.a} b={view.b} moves={view.moves} voided={view.voided} />
+        <ResultPills m={view.m} tickets={view.tickets} l={view.l} a={view.a} b={view.b} moves={view.moves} voided={view.voided} door={view.door} />
         <VoidButton />
         {#if canRead}<span class="ml-auto"><ReadButton /></span>{/if}
     </div>

@@ -434,6 +434,9 @@ export function freshArchive() {
         // believed. A map and not a list of `id#i` strings: 33 KB against 80
         // when full, beside the 24 that seenEvents already takes.
         seenOptions: {},
+        // The windows a scene opened once and the career keeps since:
+        // 'intranet', 'board'. See doors.js.
+        doors: [],
         // The floors of the house on which the player poked something while
         // looking around, by the stage's ids (8.0): all eight earn
         // ach_department. See engine_stage.stagePoked().
