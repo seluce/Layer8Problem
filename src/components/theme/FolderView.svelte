@@ -3,14 +3,14 @@
   every morning so far, on the right what the week is about, case by case.
 
   Everything on it is worked out while it is open, from the theme and the
-  answers (engine/theme_folder.js); nothing is kept but whether it has been
-  opened. Each theme has a cardboard of its own.
+  answers (engine/theme_folder.js); nothing is kept but which sheet has been
+  seen. Each theme has a cardboard of its own.
 -->
 <script>
     import { state as game } from '../../engine/engine_state.svelte.js';
     import { dayName } from '../../engine/engine_week.js';
     import { renderRecipe } from '../../engine/recipe.js';
-    import { casesOf, euros, knownOf, ledgerOf, settled } from '../../engine/theme_folder.js';
+    import { casesOf, euros, knownOf, ledgerOf, LAST_SHEET, topSheet } from '../../engine/theme_folder.js';
     import { t, tf, tree } from '../../i18n/i18n.svelte.js';
     import ClosingSheet from './ClosingSheet.svelte';
     import WeekSheet from './WeekSheet.svelte';
@@ -18,7 +18,8 @@
     const theme = $derived(game.folderOpen ? game.week.theme : null);
     const words = $derived(theme ? tree().weeks?.[theme.id] : null);
     const today = $derived(game.week.dayIndex);
-    const over = $derived(!!theme && today === 5 && settled(theme, game.answers));
+    const newest = $derived(theme ? topSheet(theme, today, game.answers) : 0);
+    const over = $derived(newest === LAST_SHEET);
     const rows = $derived(theme ? casesOf(theme, today, game.answers) : []);
     const known = $derived(theme ? knownOf(theme, today) : []);
     const ledger = $derived(theme ? ledgerOf(theme, today, game.answers) : null);
@@ -27,8 +28,8 @@
     // last one as soon as there is one.
     let picked = $state(0);
     $effect(() => { if (game.folderOpen) picked = 0; });
-    const tabs = $derived([...Array.from({ length: today }, (_, i) => ({ no: i + 1, name: t(SHORT[i]) })), ...(over ? [{ no: 6, name: t('folder.closing') }] : [])]);
-    const top = $derived(picked || (over ? 6 : today));
+    const tabs = $derived([...Array.from({ length: today }, (_, i) => ({ no: i + 1, name: t(SHORT[i]) })), ...(over ? [{ no: LAST_SHEET, name: t('folder.closing') }] : [])]);
+    const top = $derived(picked || newest);
 
     // i18n-uses: week.short.mon, week.short.tue, week.short.wed, week.short.thu, week.short.fri
     const SHORT = ['week.short.mon', 'week.short.tue', 'week.short.wed', 'week.short.thu', 'week.short.fri'];
@@ -45,7 +46,7 @@
             <div class="tabs">
                 {#each tabs as tab (tab.no)}<button type="button" class={{ on: top === tab.no }} aria-pressed={top === tab.no} onclick={() => { picked = tab.no; }}>{tab.name}</button>{/each}
             </div>
-            {#if top === 6}<ClosingSheet {theme} day={today} />{:else}<WeekSheet {theme} day={top} />{/if}
+            {#if top === LAST_SHEET}<ClosingSheet {theme} day={today} />{:else}<WeekSheet {theme} day={top} />{/if}
         </section>
         <section class="right" aria-label={words.name}>
             <p class="rule">{words.rule}</p>

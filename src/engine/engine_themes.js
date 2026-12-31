@@ -1,13 +1,14 @@
 import { DB, ensure } from '../data.js';
 import { NEWS_FROM, THEME_IDS, mergeThemes, newsOfDay, settledTheme, takeTheme, nextCase, waitingChat } from './themes.js';
+import { topSheet } from './theme_folder.js';
 
 /**
  * The theme weeks (8.3): giving a week its theme, handing out the day's case,
  * and the folder with the company's sheets. The rules are in themes.js.
  *
  * What the folder shows is worked out while it is drawn, from the theme and
- * the answers (theme_folder.js); the state keeps only whether it has been
- * opened this week, and the sheets themselves wait for their pool: a component
+ * the answers (theme_folder.js); the state keeps only which sheet lay on top
+ * when he last opened it, and the sheets themselves wait for their pool: a component
  * reads them once `weeksThere` is up, or it would keep the empty first look.
  */
 export const themeWeeks = {
@@ -53,7 +54,9 @@ export const themeWeeks = {
     openFolder: async function() {
         if (!this.state.week.theme) return;
         await ensure('weeks');
-        this.state.weeksThere = this.state.folderOpen = this.state.week.theme.opened = true;
+        const { week, answers } = this.state;
+        week.theme.opened = topSheet(week.theme, week.dayIndex, answers);
+        this.state.weeksThere = this.state.folderOpen = true;
         this.showOverlay('folder-modal', false);
     },
 

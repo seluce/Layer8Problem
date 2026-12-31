@@ -109,7 +109,7 @@ export const themeAt = (seed, nth) => {
 export function takeTheme(at, seed, run) {
     if (at.rest) return [null, { ...at, rest: 0 }];
     const id = themeAt(seed, at.nth);
-    return [{ id, nth: at.nth, from: at[id], career: seed, seed: run, opened: false, told: 0 }, { ...at, nth: at.nth + 1, [id]: at[id] + 1 }];
+    return [{ id, nth: at.nth, from: at[id], career: seed, seed: run, opened: 0, told: 0 }, { ...at, nth: at.nth + 1, [id]: at[id] + 1 }];
 }
 /**
  * The next morning of a week with a theme: its case is handed out, and from
@@ -121,7 +121,7 @@ export const nextCase = (at, theme, day) => ({ ...at, ...(day <= CASES && { [the
 export function mergeWeekTheme(saved) {
     if (!saved || !Object.hasOwn(THEMES, saved.id)) return null;
     const whole = (v) => (Number.isFinite(v) && v >= 0 ? v : 0);
-    return { id: saved.id, nth: whole(saved.nth), from: whole(saved.from), career: whole(saved.career), seed: whole(saved.seed), opened: !!saved.opened, told: whole(saved.told) };
+    return { id: saved.id, nth: whole(saved.nth), from: whole(saved.from), career: whole(saved.career), seed: whole(saved.seed), opened: whole(saved.opened), told: whole(saved.told) };
 }
 
 // --- what it holds ---

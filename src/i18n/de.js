@@ -1013,6 +1013,7 @@ export const de = {
     'folder.waits':                'Das Thema der Woche wartet',
     'folder.sheet':                'Hausmitteilung',
     'folder.sheets':               'Hausmitteilungen',
+    'folder.read':                 'Lesen',
     'folder.after':                'Seit gestern',
     'folder.box':                  'Karton 17',
     'folder.hint':                 'Hinweis',

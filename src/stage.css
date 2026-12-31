@@ -288,10 +288,9 @@ body.stage-live #terminal-content:empty { padding: 0; }
     max-height: calc(100vh - 8rem); overflow-y: auto;
 }
 .px-card-result { grid-template-columns: auto minmax(0, 1fr) auto; }
-/* a morning of a theme week: the company's sheet lies beside the mood */
-.px-card-sheet { grid-template: auto 1fr / auto minmax(0, 1fr) minmax(0, clamp(24rem, 48%, 42rem)); row-gap: 0.75rem; }
-.px-card-sheet .px-go { grid-column: 2; justify-self: start; }
-.px-sheet { grid-area: 1 / 3 / 3 / 4; padding: 3px; }
+/* the morning: a theme week's slip on top of the column, the button at its foot */
+.px-side { display: flex; flex-direction: column; align-self: stretch; gap: 0.75rem; min-width: 0; max-width: calc(28rem + 6px); }
+.px-side .px-go { align-self: stretch; margin-top: auto; }
 /* the gala's foyer: six stations, two in a row */
 .px-card:has(.px-options-many) { grid-template-columns: auto minmax(0, 1fr) minmax(0, 48%); }
 .px-portrait { display: flex; flex-direction: column; align-items: center; padding: 4px; }

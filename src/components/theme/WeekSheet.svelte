@@ -1,7 +1,7 @@
 <!--
-  The company's sheet of one morning in a theme week (8.3): on the morning
-  screen, and kept in the folder. What stands on it is worked out in
-  engine/theme_folder.js; here is only the paper.
+  The company's sheet of one morning in a theme week (8.3), in the folder; the
+  morning itself has one line about it (SheetSlip.svelte). What stands on it is
+  worked out in engine/theme_folder.js; here is only the paper.
 -->
 <script>
     import { state as game } from '../../engine/engine_state.svelte.js';

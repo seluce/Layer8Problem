@@ -1000,6 +1000,7 @@ export const en = {
     'folder.waits':                'This week\'s theme is waiting',
     'folder.sheet':                'Staff notice',
     'folder.sheets':               'Staff notices',
+    'folder.read':                 'Read',
     'folder.after':                'Since yesterday',
     'folder.box':                  'Box 17',
     'folder.hint':                 'Hint',

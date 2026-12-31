@@ -13,14 +13,14 @@
     import { renderRecipe } from '../engine/recipe.js';
     import ReadButton from './ReadButton.svelte';
     import StageMorning from './stage/StageMorning.svelte';
-    import WeekSheet from './theme/WeekSheet.svelte';
+    import SheetSlip from './theme/SheetSlip.svelte';
 
     const view = $derived(state.terminal.morning ?? {});
 
     // Beside the conditions, above the start button - the same corner of the
     // card as on a result.
     const canRead = $derived(engine.canReplayNarration());
-    // In a theme week the company's sheet lies beside the mood (8.3).
+    // In a theme week a new sheet of the company's lies in the folder (8.3).
     const theme = $derived(state.week.active ? state.week.theme : null);
     // Dr. Wichtig has asked him in for this afternoon (engine_talk.js).
     const talk = $derived(engine.talkToday());
@@ -53,7 +53,7 @@
     </div>
 
     {#if talk}<p class="mb-6 -mt-4 text-center text-sm text-slate-200 bg-slate-950 border border-slate-800 p-3 rounded-sm">{t('talk.invite')}</p>{/if}
-    {#if theme}<div class="mb-6"><WeekSheet {theme} day={state.week.dayIndex} /></div>{/if}
+    {#if theme}<div class="-mt-4 mb-6"><SheetSlip {theme} day={state.week.dayIndex} /></div>{/if}
 
     <button data-continue onclick={() => engine.reset()}
             class="w-full text-center p-4 rounded-xl border border-slate-500 bg-slate-800 hover:bg-slate-700 hover:border-white transition-all font-bold uppercase tracking-wider">

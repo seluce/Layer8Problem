@@ -55,7 +55,7 @@ const weekOf = (id, over = {}) => {
     open.clear(); state.modal = { open: false }; state.isPartyMode = false;
     state.archive.themes = T.freshThemes(1); state.fastChat = true;
     engine.startWeek('normal');
-    state.week.theme = { id, nth: 0, from: 0, career: 11, seed: 5, opened: false, told: 0, ...over };
+    state.week.theme = { id, nth: 0, from: 0, career: 11, seed: 5, opened: 0, told: 0, ...over };
 };
 /** Today's chat, answered with the n-th button. */
 const errand = async (n = 0) => {
@@ -113,7 +113,7 @@ await ok('A career from before 8.3 begins with a theme, a new one does not, and 
     assert.deepEqual(T.mergeThemes({ rest: 0, done: ['cuts', 'x', 'visit', 'cuts'] }).done, ['visit', 'cuts']);
     assert.equal(T.mergeWeekTheme({ id: 'toString' }), null);
     assert.equal(T.mergeWeekTheme(null), null);
-    const saved = { id: 'move', nth: 5, from: 4, career: 3, seed: 8, opened: true, told: 2 };
+    const saved = { id: 'move', nth: 5, from: 4, career: 3, seed: 8, opened: 4, told: 2 };
     assert.deepEqual(T.mergeWeekTheme(JSON.parse(JSON.stringify(saved))), saved);
     const a = { ...T.freshThemes(), nth: 3 }, b = { ...T.freshThemes(), nth: 2 };
     assert.equal(T.furtherThemes(a, b), a); assert.equal(T.furtherThemes(b, a), a);
@@ -247,6 +247,40 @@ await ok('A sheet a morning, and it tells what became of the day before', () => 
     }
 });
 
+await ok('Every new sheet marks the folder, and looking in takes the mark off until the next one', async () => {
+    weekOf('audit');
+    const news = () => state.week.theme.opened !== F.topSheet(state.week.theme, state.week.dayIndex, state.answers);
+    for (let day = 1; day <= 5; day++) {
+        state.week.dayIndex = day;
+        assert.ok(news(), `day ${day}: a new sheet and no mark`);
+        await engine.openFolder(); engine.closeFolder();
+        assert.ok(!news(), `day ${day}: read, and the mark still stands`);
+    }
+    // Friday's answer writes one more, the last
+    state.answers = { ...state.answers, [T.chatOfDay(state.week.theme, 5)]: [5, 0, 600] };
+    assert.equal(F.topSheet(state.week.theme, 5, state.answers), F.LAST_SHEET);
+    assert.ok(news(), 'the closing sheet comes without a mark');
+    assert.match(srcOf('src/components/PanelDoors.svelte'), /folder\.opened !== topSheet\(folder, state\.week\.dayIndex, state\.answers\)/);
+});
+
+await ok('A morning has one line about its sheet, in both looks, and nothing to scroll past', () => {
+    for (const f of ['MorningView', 'stage/StageMorning']) {
+        const src = srcOf(`src/components/${f}.svelte`);
+        assert.match(src, /\{#if theme\}[^\n]*<SheetSlip \{theme\} day=\{state\.week\.dayIndex\} \/>/, `${f} says nothing of the sheet`);
+        assert.ok(!/<(WeekSheet|FolderView)/.test(src), `${f} has the whole sheet on it again`);
+    }
+    const slip = srcOf('src/components/theme/SheetSlip.svelte');
+    // Space on it is its own, and the next one begins the day again
+    assert.match(slip, /data-folder[\s\S]*onclick=\{read\}/);
+    assert.match(slip, /currentTarget\.blur\(\); engine\.openFolder\(\)/);
+    assert.match(srcOf('src/engine.js'), /closest\?\.\('[^']*\[data-folder\]'\)/);
+    // what it is headed says something on every day of every theme
+    for (const id of T.THEME_IDS) for (let day = 1; day <= 5; day++) {
+        weekOf(id);
+        assert.ok(renderRecipe(F.sheetOf(state.week.theme, day, {}).head)?.length > 3, `${id}, day ${day}`);
+    }
+});
+
 await ok('The folder knows no more than the day does', () => {
     const theme = { id: 'visit', nth: 0, from: 0, career: 11, seed: 5 }, cast = T.castOf(theme);
     assert.deepEqual(F.casesOf(theme, 1, {}).map(r => !!r.come), [false, false, false, false]);
@@ -299,7 +333,7 @@ await ok('The end of the week carries its theme to the time card, lost on a Wedn
 });
 
 await ok('The theme lies in the week\'s save, and the folder in the windows that stop a mail', () => {
-    weekOf('audit', { nth: 6, opened: true });
+    weekOf('audit', { nth: 6, opened: 3 });
     engine.saveWeek();
     const theme = { ...state.week.theme };
     state.week = { active: false, level: null, dayIndex: 1, weekLog: [], repAtWeekStart: {}, theme: null };

@@ -351,9 +351,10 @@ document.addEventListener('keydown', (event) => {
         // needs its own line. The button lets go of the focus after a press
         // (TerminalHeader.svelte), so the next Space is the terminal's again.
         // So do the colleagues' faces and Frau Elster's "Have it cancelled"
-        // (8.1): Space went on past the one chance to cancel that answer. The
+        // (8.1): Space went on past the one chance to cancel that answer. And
+        // the morning's line about the folder of a theme week (8.3). The
         // read-aloud button does not, on purpose (ReadButton.svelte).
-        if (here?.closest?.('[data-fm-station], [data-favour], [data-favour-void]')
+        if (here?.closest?.('[data-fm-station], [data-favour], [data-favour-void], [data-folder]')
             && !engine.topmostDialog() && !engine.windowOverTerminal()) {
             if (key !== 'space' && key !== 'enter') press(here);
             return;

@@ -71,6 +71,11 @@ export const ledgerOf = (theme, day, answers) => (theme.id !== 'cuts' ? null : {
 /** Whether Friday's question has been answered. */
 export const settled = (theme, answers) => !!answers?.[chatOfDay(theme, 5)];
 
+/** The sheet on top: today's, and on Friday the last one, once it is written.
+ *  `theme.opened` keeps which one it was when he last looked in. */
+export const LAST_SHEET = 6;
+export const topSheet = (theme, day, answers) => (day === 5 && settled(theme, answers) ? LAST_SHEET : day);
+
 /**
  * The last sheet: what the week came to. `day` is the one it ended on; before
  * Friday nobody has asked, and on Friday they may have asked in vain.

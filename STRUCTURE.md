@@ -761,6 +761,9 @@ theme comes, which four of its eight cases it hands out from Monday to Thursday,
 the one rule it adds (`themed()`), and what becomes of each answer.
 `theme_folder.js` puts the folder's sheets together as recipes,
 `engine_themes.js` is the window and the wiring, `components/theme/` draws it.
+A morning has one line about its new sheet (`SheetSlip.svelte`, both looks), which
+opens the folder; the whole sheet lies there alone. `theme.opened` is the sheet that
+lay on top when the folder was last open, so each new one brings the yellow mark back.
 
 **A case is a chat** (`sq_visit_*`, `sq_audit_*`, `sq_move_*`, `sq_cuts_*` in
 `data_sidequests.js`, marked with `theme`), so nothing of it needs a recording. The

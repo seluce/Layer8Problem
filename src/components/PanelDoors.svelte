@@ -20,13 +20,15 @@
     import { newsAt } from '../engine/diary_notes.js';
     import { portalNews } from '../engine/portal.js';
     import { boardNews } from '../engine/board.js';
+    import { topSheet } from '../engine/theme_folder.js';
 
     // The diary lies there from the first page he has written (8.2).
     const diary = $derived(!state.isPartyMode && state.archive.diary?.length > 0);
     const doors = $derived(state.isPartyMode || state.tutorialStep !== null ? [] : state.archive.doors ?? []);
     const news  = $derived(doors.includes('intranet') && portalNews(state));
     const notes = $derived(doors.includes('board') && boardNews(state));
-    // The folder of a theme week (8.3), while the week lasts.
+    // The folder of a theme week (8.3), while the week lasts. Its mark comes
+    // with every new sheet.
     const folder = $derived(!state.isPartyMode && state.week.active && state.week.theme);
 </script>
 
@@ -46,5 +48,5 @@
 {/if}
 
 {#snippet folderDoor()}
-    {@render door('text-yellow-300', 'motifs/folder.svg', t('nav.folder'), () => engine.openFolder(), !folder.opened, t('folder.news'))}
+    {@render door('text-yellow-300', 'motifs/folder.svg', t('nav.folder'), () => engine.openFolder(), folder.opened !== topSheet(folder, state.week.dayIndex, state.answers), t('folder.news'))}
 {/snippet}

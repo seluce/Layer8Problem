@@ -13330,7 +13330,7 @@ console.log('The review before 8.1:');
     await ok('A key presses what the player sees', () => {
         const keys = srcOf('src/engine.js');
         // Space on Frau Elster's button and on a face
-        assert.match(keys, /closest\?\.\('\[data-fm-station\], \[data-favour\], \[data-favour-void\]'\)/);
+        assert.match(keys, /closest\?\.\('\[data-fm-station\], \[data-favour\], \[data-favour-void\], \[data-folder\]'\)/);
         assert.equal(srcOf('src/components/FavourFace.svelte').match(/onclick=\{press\}/g).length, 2);
         // Space with a window above the end screen, 1 to 3 behind the noticeboard
         assert.match(keys, /okBtn\.offsetParent !== null && \(!top \|\| top\.contains\(okBtn\)\)/);
