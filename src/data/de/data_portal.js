@@ -159,6 +159,96 @@ export const portal = {
     },
     /* end of the theme weeks */
 
+    /* What a theme week does to the pages, in two tellings: a line over each of
+       five of them (engine/intranet_pages.js). */
+    themePages: {
+        visit: [
+            {
+                canteen: "Während des Besuchs heißt die Kantine 'Restaurant'. Zu diesem Zweck steht jeder Teller auf einem zweiten Teller.",
+                sales: "Während des Besuchs gelten alle Abschlüsse als Erfolge. Die geplatzten gelten als große Erfolge.",
+                people: "Melden Sie sich diese Woche bitte mit vollem Namen und einem Lächeln. Das Lächeln wird stichprobenartig angerufen.",
+                hr: "Die Zentrale möchte eventuell Personalakten einsehen. Bitte seien Sie rückwirkend nett gewesen.",
+                desk: "Störungen werden während des Besuchs nicht gemeldet, sondern beiläufig erwähnt."
+            },
+            {
+                canteen: "Der Besuch isst möglicherweise mit. Loben Sie das Essen bitte in Hörweite, aber so, dass man es Ihnen glaubt.",
+                sales: "Markus führt den Besuch persönlich an dieser Wand entlang. Zwei Quadratmeter davon sind schon verkauft.",
+                people: "Bitte verbinden Sie Anrufe aus der Zentrale nicht weiter. Der letzte wurde mit sich selbst verbunden und dauert noch an.",
+                hr: "Falls Sie gefragt werden, ob Sie gern hier arbeiten: Die Antwort hängt auf jedem Stockwerk neben dem Feuerlöscher.",
+                desk: "Räume können weiterhin gebucht werden. Bitte sehen Sie darin beschäftigt aus. Ordner zum Tragen gibt es am Empfang."
+            }
+        ],
+        audit: [
+            {
+                canteen: "Die Prüfer haben nach dem Rezept der Soße gefragt. Die Küche verweigert die Aussage.",
+                sales: "Für die Betriebsprüfung geschwärzt. Bitte die Balken nicht mit der Maus markieren, das wäre Akteneinsicht.",
+                people: "Fragen der Prüfer beantwortet nur Frau Elster. Wenn Sie nicht Frau Elster sind, sind Sie gerade in einem Termin.",
+                hr: "Herr Weich hat mehr Personalakten gezählt, als wir Mitarbeiter haben. Eine davon gehört einem Stein.",
+                desk: "Belege können nicht mehr nachgereicht werden. Bitte reichen Sie sie vor."
+            },
+            {
+                canteen: "Frau Nagel hat die Fischstäbchen nachgezählt. Es sind jetzt wieder vier.",
+                sales: "Nach der letzten Prüfung blieb von dieser Seite ein Komma übrig. Wir haben diesmal gleich selbst geschwärzt. Markieren verboten.",
+                people: "Bitte rufen Sie die Prüfer nicht an, um dann aufzulegen. Sie heften das ab.",
+                hr: "Für die Nachprüfung wurden alle Akten geordnet, und zwar nach Farbe. Es sieht sehr schön aus.",
+                desk: "Anträge bitte dreifach: einmal für uns, einmal für die Prüfer, einmal zum Verlegen."
+            }
+        ],
+        move: [
+            {
+                canteen: "Die Kantine zieht nicht um. Die Schlange schon, sie beginnt jetzt im Treppenhaus.",
+                sales: "Die Wand der Abschlüsse ist eingepackt. Sie sehen ein Foto der Wand.",
+                people: "Die Raumangaben werden jede Nacht berichtigt und stimmen dann bis zum Morgen.",
+                hr: "Ihre Personalakte ist umgezogen. Wohin, steht in Ihrer Personalakte.",
+                desk: "Gebuchte Räume finden statt. Wo, erfahren Sie dort."
+            },
+            {
+                canteen: "Das Besteck liegt in Karton 8. Der liegt in Karton 9.",
+                sales: "Der Vertrieb ist zurück auf seiner alten Etage. Er hatte sie in der Zwischenzeit vermietet.",
+                people: "Nach dem Rückumzug sind alle Raumangaben wieder so falsch wie vorher, nur bei anderen Kollegen.",
+                hr: "Human Capital sitzt vorübergehend im Aufzug. Sprechzeit ist, wenn er hält.",
+                desk: "Wer in einem Karton arbeitet, bucht ihn bitte vorher. Gestern saßen zwei Kollegen im selben."
+            }
+        ],
+        cuts: [
+            {
+                canteen: "In der Sparwoche wird der Speiseplan jeden Tag etwas leichter. Der Preis bleibt stabil.",
+                sales: "Verträge werden ab sofort nur noch einseitig bedruckt. Die Rückseite hatte ohnehin nie jemand gelesen.",
+                people: "Telefonate sind auf neunzig Sekunden begrenzt. Bitte legen Sie Begrüßung und Verabschiedung zusammen: 'Tschallo'.",
+                hr: "Lob wird in dieser Woche gesammelt und am Freitag einmal für alle ausgesprochen.",
+                desk: "Dieses Formular spart Papier, indem es abends gelöscht wird."
+            },
+            {
+                canteen: "Der Nachtisch wird eingespart. Es gab zwar keinen, er stand aber in der Kalkulation.",
+                sales: "Markus fährt diese Woche mit dem Bus zum Kunden. Der Busfahrer hat schon unterschrieben.",
+                people: "Jede zweite Durchwahl ist abgeschaltet. Bitte wählen Sie immer beide.",
+                hr: "Stellen werden in dieser Woche nicht ausgeschrieben, sondern nur ausgesprochen, und zwar leise.",
+                desk: "Räume werden nicht mehr geheizt, sondern voll besetzt."
+            }
+        ]
+    },
+
+    /* What the week of savings takes off the plan, day by day, in two tellings. */
+    themeMenu: {
+        cuts: [
+            ["Ohne Parmesan. Er wird aber herumgezeigt.", "Die Pommes werden einzeln ausgegeben.", "Statt Ananas gibt es heute deren Saft, in Scheiben.", "Das Schnitzel ist jetzt beidseitig verwendbar.", "Zwei Stäbchen je Person. Die anderen beiden sind Rücklagen."],
+            ["Nudeln werden nach Länge berechnet.", "Curry oder Wurst.", "Ein Huhn für alle. Bitte denken Sie an die, die nach Ihnen kommen.", "Die Panade wird gestellt, das Schnitzel bringen Sie mit.", "Der Spinat ist Dekoration und bleibt auf dem Teller."]
+        ]
+    },
+
+    /* While headquarters is in the house, the systems are all well. */
+    friendly: [
+        { label: "Kaffeemaschine (IT)", value: "Freut sich auf Sie", tone: "good" },
+        { label: "Main Server", value: "Duftet leicht", tone: "good" },
+        { label: "Drucker (3. OG)", value: "Ruht in sich", tone: "good" },
+        { label: "Datensicherung", value: "Aber natürlich", tone: "good" },
+        { label: "Telefonanlage", value: "Lächelt hörbar", tone: "good" },
+        { label: "Klima (Serverraum)", value: "Familiär", tone: "good" },
+        { label: "Notstromversorgung", value: "Voller Tatendrang", tone: "good" },
+        { label: "Tür (Serverraum)", value: "Sehr anhänglich", tone: "good" }
+    ],
+    friendlyKpi: { value: "0", text: "Offene Tickets werden für die Dauer des Besuchs als 'Gäste' geführt." },
+
     /* ================================================================
        BREAKING NEWS
        One line over the page, three of them a day. No times of day and

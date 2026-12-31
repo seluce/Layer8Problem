@@ -4,11 +4,14 @@ import { PEOPLE } from './favours.js';
 import { lexiconWord } from './engine_portal.js';
 import { radioDayKey } from './engine_radio.js';
 import { WEEK_DAY_KEYS } from './engine_week.js';
-import { NEWS, VOTE_GIVES, breakingOf, commentsBy, feedOf, newsOf, nowOf, pickOf, portalFace, portalPicture, surveyOf, themeLine } from './portal.js';
+import { NEWS, VOTE_GIVES, breakingOf, commentsBy, feedOf, newsOf, nowOf, pickOf, portalFace, portalPicture, roomsMixed, surveyOf, themeLine, themeWords } from './portal.js';
+import { clearedDeals, wallOn } from './sales.js';
+import { mergeTalks } from './talk.js';
+import { dayOf, inOrder, storyOf } from './turn.js';
 
-/** The issue of the CEO interview that lies out today, with what only some players get to read. */
-const visionOf = (page, mine) => page && {
-    page,
+/** The interview that lies out today, with what only some players get to read. */
+const visionOf = (page, mine, people) => page && {
+    page, face: portalFace(PEOPLE.includes(page.who) ? page.who : people.find(p => p.id === page.who)?.face ?? 'question'),
     extra: mine?.extra ? page[mine.extra] : null,
     note: mine?.note ? page.editorNote : null,
 };
@@ -64,18 +67,28 @@ export function intranetPages() {
         : [{ tone: src.hr.traitsNone.tone, title: src.hr.traitsNone.title, text: src.hr.traitsNone.text }];
     const today = radioDayKey(state);
 
+    // What a theme week does to the pages (8.3): a line over each of them, and
+    // here and there more than a line. Everything else goes by the career's day.
+    const { turn, week, archive } = state, { day } = nowOf(state), career = dayOf(turn, day);
+    const visited = !!themeWords(words.themes, week) && week.theme.id === 'visit';
+    const once = (what, list) => list[inOrder(turn, what, list.length, career)[0]];
+
     return {
         employee,
+        notice: themeWords(words.themePages, week) ?? {},
         ...portalPages(words, src, data),
         incident: { days: data.incident?.days ?? 0, note: row(src.incident, data.incident?.idx)?.note ?? null },
 
         // The fixed frame of each page.
-        dashboard: { page: src.dashboard.page },
+        dashboard: { page: src.dashboard.page, welcome: once('welcome', src.dashboard.welcome), facility: once('facility', src.dashboard.facility) },
 
         vision_quote: row(src.visions, data.visionQuote),
-        status: (data.status ?? []).map(i => row(src.status, i)).filter(Boolean),
+        // while headquarters is in the house, everything is well
+        status: visited ? inOrder(turn, 'friendly', words.friendly.length, career, 4).map(i => words.friendly[i])
+                        : (data.status ?? []).map(i => row(src.status, i)).filter(Boolean),
 
-        kpi: data.kpi?.blind
+        kpi: visited ? words.friendlyKpi
+            : data.kpi?.blind
             ? { value: src.kpi.blind.value, text: src.kpi.blind.text }
             : { value: String(data.kpi?.tickets ?? 0),
                 text: row(src.kpi.levels, data.kpi?.levelIdx)?.text ?? null },
@@ -86,18 +99,19 @@ export function intranetPages() {
             page: src.chantal.page,
         },
 
-        vision: visionOf(row(src.vision.page.issues, data.vision?.issue ?? 0), data.vision),
+        vision: visionOf(row(src.vision.page.issues, data.vision?.issue ?? 0), data.vision, words.people),
 
         sales: {
             extra: data.sales?.extra ? src.sales[data.sales.extra] : null,
             phoenix: data.sales?.phoenix ? src.sales.phoenix : null,
             page: src.sales.page,
+            ...wallPage(src.sales, wallOn(src.sales.pool.length, src.sales.page.deals.length, { turn, day: career, deals: archive.deals })),
+            blots: week.active && week.theme?.id === 'audit',
         },
 
         canteen: {
-            page: src.canteen.page,
+            ...menuPage(src.canteen.page, { motto: storyOf(turn, day).nth, today, saved: themeWords(words.themeMenu, week) }),
             today,
-            dish: src.canteen.page.menu.find(r => r.id === today) ?? null,
             service: { ...(src.service[data.canteen?.service] ?? src.service.before) },
             hygiene: row(src.hygiene, data.canteen?.hygieneIdx),
             done: data.canteen?.done ? src.service.done : null,
@@ -119,9 +133,51 @@ export function intranetPages() {
             salaryNote: src.hr.salaryNote,
             loyalty: row(src.hr.loyalty, data.hr?.loyaltyIdx),
             notes,
-            documents: src.hr.documents,
+            documents: [...formsOf(src.hr.page.forms, mergeTalks(archive.talks)), ...src.hr.documents],
+            titles: mergeTalks(archive.talks).log.map(f => tree().talk?.titles[f[3]][f[4]]).filter(Boolean).reverse(),
+            job: once('jobs', src.hr.jobs),
+            applied: state.portal.applied.map(id => src.hr.jobs.find(j => j.id === id)?.title).filter(Boolean),
+            cleared: clearedDeals(src.sales.pool.length, turn, archive.deals).map(({ i, said }) => `${src.sales.pool[i].product} (${src.sales.page.said[said]})`),
         },
     };
+}
+
+/** The wall of deals: the one that wants a word today, those of the days before as cards, and the old successes. */
+function wallPage({ page, pool }, { today, running, printed }) {
+    const card = ({ i, said, over }) => {
+        const d = pool[i], how = over ? d.out[said ?? 'yes'] : { tone: 'pilot', badge: page.pilot, text: d.pilot };
+        return { key: d.id, pic: d.pic, customer: d.customer, product: d.product, tone: how.tone, badge: how.badge,
+                 rows: [{ label: page.promiseLabel, text: d.promise, secret: true }, { label: page.saidLabel, text: page.saidLong[said ?? 'none'] }, { label: page.standLabel, text: how.text }] };
+    };
+    const d = pool[today.i];
+    return {
+        today: { ...d, said: today.said, reply: today.said ? d.re[today.said] : null },
+        wall: [...running.map(card), ...printed.map(i => ({ key: page.deals[i].customer, ...page.deals[i], rows: page.deals[i].rows.map((r, n) => ({ ...r, secret: n === 0 })) }))]
+    };
+}
+
+/**
+ * The plan of the week. The dishes never change, GlobalCorp FM reads them out
+ * by the weekday; the kitchen changes its motto, and with it what it says of
+ * them. In the week of savings every day up to today has lost something.
+ */
+function menuPage(page, { motto, today, saved }) {
+    const week = [null, ...page.mottos][motto % (page.mottos.length + 1)], upTo = page.menu.findIndex(r => r.id === today);
+    const menu = page.menu.map((r, n) => {
+        const [classic, veggie] = week?.notes[r.id] ?? [r.classic.note, r.veggie.note];
+        return { ...r, classic: { ...r.classic, note: classic }, veggie: { ...r.veggie, note: veggie }, saved: n <= upTo ? saved?.[n] ?? null : null };
+    });
+    return { page, menu, motto: week?.lead ?? null, dish: menu[upTo] ?? null };
+}
+
+/** The signed forms of the development talks as papers for his file, the newest first. */
+function formsOf(form, { n: held, log }) {
+    const { talk } = tree();
+    if (!talk) return [];
+    return log.map(([day, key, verdict, lean, title, pay, goal], n) => ({
+        id: `talk-${day}-${n}`, pic: 'form', name: fill(form.name, { n: held - log.length + n + 1 }), intro: fill(form.intro, { day }),
+        paragraphs: [(talk.verdicts[key] ?? talk.verdicts.mixed)[verdict], `${form.title} ${talk.titles[lean][title]}`, `${form.pay} ${talk.pay[pay]}`, `${form.goal} ${talk.goals[goal].name}`]
+    })).reverse();
 }
 
 /* ---------- the portal's own pages (8.2) ---------- */
@@ -164,6 +220,7 @@ function portalPages(words, src, data) {
     });
 
     const voted = mine.votes[now.day], survey = words.surveys[voted ? voted[0] : surveyOf(words.surveys.length, turn, now.day)];
+    const rooms = roomsMixed(words.people.length, state.week);
     // What the house shows as the result never had anything to do with the
     // votes: the answer it wants leads, whatever was asked.
     const shares = [6 + pickOf(8, `${run}/a`), 0, 1 + pickOf(4, `${run}/c`)];
@@ -175,7 +232,7 @@ function portalPages(words, src, data) {
         breaking: themeLine(words.themes, state.week, now.time) ?? words.breaking[breakingOf(words.breaking.length, turn, now)],
         survey: { q: survey.q, opts: survey.opts.map(([text], i) => ({ text, share: shares[i], shown: fill(page.surveyShare, { n: shares[i] }) })), voted: voted ? voted[1] : null,
                   reply: voted ? survey.opts[voted[1]][1] : null, gives: voted ? VOTE_GIVES[voted[1]] : null },
-        people: words.people.map(p => ({ ...p, img: portalFace(p.face) })),
+        people: words.people.map((p, i) => ({ ...p, img: portalFace(p.face), where: words.people[rooms?.[i] ?? i].where })),
         nominees: PEOPLE.map(id => ({ id, ...voice(id) })),
         nominee: mine.nominee ? voice(mine.nominee).name : null,
         rooms: words.rooms,

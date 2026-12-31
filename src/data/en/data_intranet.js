@@ -522,12 +522,31 @@ export const intranet = {
        team view (+20 / -20) the ordinary post stays in place.
        ================================================================ */
     dashboard: {
+        // What stands on the start page before the first article, another one
+        // every day of the career (intranet_pages.js). A new one goes on the end.
+        welcome: [
+            { title: "Welcome to Q4!", text: "Our pivot to the \"AI-powered blockchain solution\" was a complete success! Even though our product team is still working out what exactly that means for our core software, marketing has already collected three industry awards for it. Remember: we are agile. We promise the future and deliver it as soon as it arrives." },
+            { title: "We are growing!", text: "Three departments joined us in the last quarter. We have since met two of them. The third asks people to stop turning off its lights in the evening." },
+            { title: "Our new mission statement is here", text: "Eighteen months, four agencies, one sentence: 'Together, more.' More of what will be added in the next financial year, funds permitting." },
+            { title: "Thank you for your feedback", text: "We asked what we could do better, and 84 per cent of you replied. We have improved the question accordingly." },
+            { title: "We are now paperless", text: "The changeover is complete. The leaflet about it (36 pages, please read both sides) is available at every printer." },
+            { title: "A new culture of error, starting today", text: "Anyone who makes a mistake may be proud of it and reports it in writing by twelve o'clock. Anyone who makes none reports that too. We will then help." },
+            { title: "Award-winning!", text: "GlobalCorp is 'Employer of the Year' in the category 'Took Part'. The certificate hangs in the foyer. The frame goes back on Friday." },
+            { title: "Management's door is open", text: "With immediate effect, all colleagues may speak to Dr Wichtig in person, every Thursday from 12:00 to 12:01. Please form a queue and be brief as a group." }
+        ],
+        facility: [
+            "The door to the main server room sticks from time to time. Egon the caretaker asks that people stop hitting it with the fire extinguisher. For now, please use the unsecured side entrance.",
+            "The lift is currently stopping between the floors as well. According to the manufacturer this is not a fault but part of the comfort package.",
+            "The light in the stairwell goes out after forty seconds. Egon recommends hurrying or singing, so that people can hear you.",
+            "The smell on the second floor has been found. It was in the drawer of a colleague who has been on holiday since April. Egon has sent the drawer on holiday too.",
+            "The heating can be adjusted again. From where is still being investigated.",
+            "The car park has new markings. There are now two more spaces. On the other hand, no car fits into any of them.",
+            "The drilling noises in the wall have stopped. Nobody had been drilling. Egon is getting to the bottom of it, with a drill.",
+            "The revolving door in the foyer turns in both directions again, though not at the same time. Please agree among yourselves."
+        ],
         page: {
             kind: "panel",
-            welcomeTitle: "Welcome to Q4!",
-            welcomeText: "Our pivot to the \"AI-powered blockchain solution\" was a complete success! Even though our product team is still working out what exactly that means for our core software, marketing has already collected three industry awards for it. Remember: we are agile. We promise the future and deliver it as soon as it arrives.",
             facilityTitle: "Facility Update",
-            facilityText: "The door to the main server room sticks from time to time. Egon the caretaker asks that people stop hitting it with the fire extinguisher. For now, please use the unsecured side entrance.",
             employeeTitle: "Employee of the Month",
             feedTitle: "House Post",
             visionTitle: "Vision of the Day",
@@ -554,6 +573,41 @@ export const intranet = {
             todayLabel: "Today",
             hygieneTitle: "Hygiene Notice from Egon",
             hygieneFallback: "The microwave in the east wing remains out of use until further notice.",
+            // Every week another motto, the first without one. The dishes stay
+            // what they are: GlobalCorp FM reads them out by the weekday, and
+            // those spots are recorded. [Menu 1, menu 2] of each day.
+            mottos: [
+                {
+                    id: "italy", lead: "This week's motto: Bella Italia. The dishes stay the same, the napkins are green, white and red.",
+                    notes: {
+                        mon: ["The right dish for once, by coincidence.", "Lentils al dente. So is the roll."],
+                        tue: ["With a basil leaf. Please pass the leaf on.", "Practically a risotto, only separate."],
+                        wed: ["The kitchen formally apologises to Italy.", "With a memory of balsamic vinegar."],
+                        thu: ["'Milanese' today. It is the same schnitzel, we just pronounce it differently.", "Minestrone, as far as that is possible with one ingredient."],
+                        fri: ["Frutti di mare, in finger form.", "Cold pizza, rolled up."]
+                    }
+                },
+                {
+                    id: "region", lead: "This week's motto: Short Distances. All ingredients come from within forty metres.",
+                    notes: {
+                        mon: ["The pasta comes from the left-hand shelf, the sauce from the right.", "Some of you will know the roll from last week."],
+                        tue: ["The potatoes come from the freezer in the basement, vineyard: compartment 3.", "Defrosted in-house, stirred by hand."],
+                        wed: ["The pineapple has come furthest: basement, right at the back.", "Freshly picked out of the bag."],
+                        thu: ["Breaded by hand, within sight of the counter.", "The water comes from our own tap."],
+                        fri: ["Caught in the freezer.", "Rolled where you are standing."]
+                    }
+                },
+                {
+                    id: "stars", lead: "This week's motto: Fine Dining. There is less of it, but the plates are bigger.",
+                    notes: {
+                        mon: ["Eleven strands of spaghetti with their sauce.", "The lentils have been counted. The roll will be explained to you."],
+                        tue: ["Deconstructed: the curry follows later.", "One floret on a bed of rice. Please keep your voices down."],
+                        wed: ["The chicken is introduced at the table.", "Three grains of sweetcorn, hand-picked. There have always been three."],
+                        thu: ["Schnitzel, scent of schnitzel, schnitzel foam. The foam was an accident.", "Essence of potato, formerly potato soup."],
+                        fri: ["Four fingers of fish, served one after the other.", "Open wrap. It came open by itself."]
+                    }
+                }
+            ],
             menu: [
                 {
                     id: "mon",
@@ -687,7 +741,7 @@ export const intranet = {
                 time: "Posted 9 weeks ago",
                 paragraphs: [
                     "Lovely people,",
-                    "we have a mascot! Stefan is a stone, he lies in the corridor on the first floor, and he embodies everything we stand for: he is stable, he listens, and he has no overtime owing.",
+                    "we have a mascot! Stefan is a stone, he lies in the corridor on the first floor, and he embodies everything we stand for: he is stable, he listens, and he has no overtime owing. He even has a mailbox of his own by now: s_stone@globalcorp.internal.",
                     "In his first week eleven colleagues poured their hearts out to him. Four tripped over him. That, too, is an encounter."
                 ]
             }
@@ -716,8 +770,8 @@ export const intranet = {
     },
 
     /* ================================================================
-       CEO-INTERVIEW
-       Four issues, one a working day, in the career's own order
+       THE INTERVIEWS
+       Eight issues, the CEO and somebody else in turn, one a working day, in the career's own order
        (engine_portal). Each puts one extra question before the closing one
        if there is something to ask about, and carries an editorial note for
        anyone who has taken root on the network.
@@ -725,9 +779,10 @@ export const intranet = {
     vision: {
         /* --------------------------------------------------------------
            Every issue is whole: who asks (`interviewer`), who answers
-           (`ceo`), the pairs, and what only some players get to read -
+           (`speaker`, the person `who`), the pairs, and what only some players get to read -
            `boss` after a negotiation he lost, `good` and `bad` by how he
-           takes to Müller, `editorNote` for anyone with root. The extra
+           takes to Müller, `talk` once a development talk has been held (ASKED_TOO in
+           portal.js says who has which), `editorNote` for anyone with root. The extra
            question is put BEFORE the last pair: it is an interview, and
            nothing follows the last question.
 
@@ -739,12 +794,12 @@ export const intranet = {
             kind: "interview",
             issues: [
                 {
-                    id: "visionary",
+                    id: "visionary", who: "wichtig",
                     badge: "Exclusive interview",
                     headline: "\"If the ocean is a cloud, we are the windsurfing instructor.\"",
                     standfirst: "An extended conversation with our CEO, Dr Wichtig, from the current issue of 'Tech Visionary Quarterly'.",
                     interviewer: "Interviewer",
-                    ceo: "Dr. Wichtig",
+                    speaker: "Dr Wichtig",
                     turns: [
                         {
                             q: "Dr Wichtig, your company is growing enormously. But many people are wondering: what exactly is your product? What does GlobalCorp actually make?",
@@ -789,15 +844,34 @@ export const intranet = {
                     },
                     editorNote: "Editor's note: this interview was altered in one place after being signed off. The access came from an account with full rights. The editors could not establish which one — everybody has them."
                 },
-
+                {
+                    id: "closing", who: "markus",
+                    badge: "From the trade press",
+                    headline: "\"A no is a yes that's still stuck in traffic.\"",
+                    standfirst: "Markus, Head of Sales, in conversation with 'Closed!', the magazine for people with headsets. Conducted in the car, because the reception is best there.",
+                    interviewer: "Closed!",
+                    speaker: "Markus",
+                    turns: [
+                        { q: "What is your secret?", a: "Listening. I listen to the client until he draws breath. Then it's my turn." },
+                        { q: "What do you actually sell?", a: "What do you need?" },
+                        { q: "We only wanted to know what your company makes.", a: "Exactly that. That's what we make. When do you need it by?" },
+                        { q: "It is said that you sell products that don't exist yet.", a: "I like the 'yet', I'm putting that in. Look, the future doesn't exist yet either, and everybody still has a calendar." },
+                        { q: "And if IT says it can't be done?", a: "I've never heard that one. I hang up first. <em>(The phone rings. He hangs up.)</em>" },
+                        { q: "You have just driven past our exit.", a: "That wasn't an exit. That was an opening offer." },
+                        { q: "One last question: what would you never sell?", a: "This car. <em>(pause)</em> What are you paying?" }
+                    ],
+                    good: { question: "Whom in the building do you rely on?", answer: "Miller, IT. On Monday I tell him what we can do, and on Wednesday we can do it. What he does on Tuesday, I've never asked." },
+                    bad: { question: "Is there anybody in the building who holds you back?", answer: "One. He says: 'We haven't got a server for that.' I say: 'Then take two.' He hasn't said hello since." },
+                    editorNote: "Editor's note: on the way back our reporter signed a subscription to our own magazine, arranged by Markus. An account with full access cancelled it during the night. The reporter says thank you."
+                },
                 /* A golf magazine that has looked up his handicap. */
                 {
-                    id: "golf",
+                    id: "golf", who: "wichtig",
                     badge: "From the trade press",
                     headline: "\"I do not lose balls. I release them.\"",
                     standfirst: "Dr Wichtig in conversation with 'Fairway & Leadership', the magazine for decision-makers with a club card. Recorded over a round of eighteen holes.",
                     interviewer: "Fairway & Leadership",
-                    ceo: "Dr. Wichtig",
+                    speaker: "Dr Wichtig",
                     turns: [
                         {
                             q: "Dr Wichtig, you signed up with us as a 4 handicap. The association has you down as 41.",
@@ -838,15 +912,34 @@ export const intranet = {
                     },
                     editorNote: "Editor's note: the printed issue still said a handicap of 4. The figure in the portal was put right afterwards, through an account with full rights. The association sends its thanks."
                 },
-
+                {
+                    id: "form", who: "sabine",
+                    badge: "The Questionnaire",
+                    headline: "\"I can close a door in such a way that people say thank you afterwards.\"",
+                    standfirst: "In every issue somebody from the company fills in our questionnaire. This time it is Sabine from Human Resources. She designed it herself years ago and finds it too long.",
+                    interviewer: "Question 1",
+                    speaker: "Sabine",
+                    turns: [
+                        { q: "Name and department?", a: "Sabine, Human Capital. It used to be called 'Personnel', and before that 'the people'." },
+                        { q: "What do you value most in your colleagues?", a: "Complete paperwork." },
+                        { q: "Your greatest strength?", a: "I can close a door in such a way that people say thank you afterwards." },
+                        { q: "Your greatest weakness?", a: "We put that question to applicants. I know what we do with the answers." },
+                        { q: "How many people have you dismissed?", a: "None. We speak of farewells. There is a candle for that, and two forms." },
+                        { q: "How do you bring joy to others?", a: "With courgettes. <em>(Editor's query: 'In a cake?')</em> That too." },
+                        { q: "What does your own personnel file say?", a: "That I am not allowed to see it. Page 3, at the bottom." },
+                        { q: "What else would you like to say to the staff?", a: "My door is always open. It is jammed. The ticket has been with IT since March." }
+                    ],
+                    talk: { question: "What makes a good development talk?", answer: "That both sides survive it. Mr Miller had one recently. He came out with a new title and asked at Reception whether it could be exchanged." },
+                    editorNote: "Editor's note: question 9 was 'How secure are our personnel files?'. Sabine had entered 'very'. An account with full access has turned that into 'very kind of you to ask'."
+                },
                 /* Two nine-year-olds. Short questions, and he has nothing to hide behind. */
                 {
-                    id: "school",
+                    id: "school", who: "wichtig",
                     badge: "From the school paper",
                     headline: "\"I am the one who says that the others are doing it.\"",
                     standfirst: "Class 4b came to see us on careers day. Mia and Jonas interviewed our CEO for their school paper, 'The Pencil Case'. The press office could not be there, it had gone to fetch ice cream.",
                     interviewer: "Mia and Jonas",
-                    ceo: "Dr. Wichtig",
+                    speaker: "Dr Wichtig",
                     turns: [
                         { q: "What do you do all day?", a: "I lead." },
                         { q: "Where to?", a: "Forward. <em>(points forward)</em>" },
@@ -861,6 +954,7 @@ export const intranet = {
                             q: "Have you got a computer?",
                             a: "Naturally. Here, it is very thin. <em>(opens it)</em> You can switch it on as well. I have somebody for that."
                         },
+                        { q: "The note on your screen says 'ceo_wichtig'. What does that mean?", a: "That is me, in short. <em>(turns the screen to the wall)</em> Copying counts as teamwork here, by the way." },
                         {
                             q: "Last question: what did you want to be when you were our age?",
                             a: "A digger driver. <em>(pause)</em> Are you writing that down?"
@@ -880,15 +974,35 @@ export const intranet = {
                     },
                     editorNote: "Note from the school paper: our photo of Dr Wichtig had a moustache in the portal for an hour. That was not us, you need an account with full rights for it. We would have drawn glasses as well."
                 },
-
+                {
+                    id: "people", who: "egon",
+                    badge: "People in the Building",
+                    headline: "\"Nope.\"",
+                    standfirst: "In our series 'People in the Building' Chantal talks to colleagues about what drives them. Today: Egon the caretaker. Ninety minutes had been set aside.",
+                    interviewer: "Chantal",
+                    speaker: "Egon",
+                    turns: [
+                        { q: "Egon, to me you are the root this whole building grows out of. How does that feel?", a: "Back hurts." },
+                        { q: "Fascinating! And when you walk into this energy in the morning, what is your very first thought?", a: "Who did that." },
+                        { q: "I'm hearing so much mindfulness there. What gives you something to hold on to?", a: "Wall plugs. Eight mil." },
+                        { q: "And what happens when you simply let go?", a: "Falls down." },
+                        { q: "Wow. I'm just going to let that sink in for a moment.", a: "<em>(He goes and changes a light bulb and comes back.)</em> Done?" },
+                        { q: "Is there anything you have never told anybody?", a: "Yes." },
+                        { q: "Would you like to share it with us?", a: "Nope." },
+                        { q: "Then to finish, quite spontaneously: what is happiness to you?", a: "When it doesn't leak." }
+                    ],
+                    good: { question: "Whom in the building would you trust with your bunch of keys?", answer: "Miller. Five minutes." },
+                    bad: { question: "Is there anybody you would still like to say something to?", answer: "Miller. He knows what." },
+                    editorNote: "Editor's note: the conversation took four minutes, light bulb included. The draft, which can only be reached with full access, still contains the question about Egon's favourite colour. Answer: 'Primer'."
+                },
                 /* The reporter was stuck in traffic. */
                 {
-                    id: "himself",
+                    id: "himself", who: "wichtig",
                     badge: "On our own behalf",
                     headline: "\"I did not go easy on myself.\"",
                     standfirst: "The reporter from 'Boardroom Today' was stuck in traffic. Dr Wichtig had already kept the hour free, so he did the interview himself. Both sides speak of an open atmosphere.",
                     interviewer: "Dr. Wichtig (asking)",
-                    ceo: "Dr. Wichtig (answering)",
+                    speaker: "Dr Wichtig (answering)",
                     turns: [
                         {
                             q: "Dr Wichtig, thank you for taking the time.",
@@ -928,6 +1042,27 @@ export const intranet = {
                         answer: "Miller from IT switched the recorder on for me earlier, and he sighed as he did it. Did you hear that too? Good. Then I have a witness."
                     },
                     editorNote: "Editor's note: the first version had one more question. It read 'And where is Miller, by the way?' and has been missing from the portal since early this morning. It was deleted by an account with full rights."
+                },
+                {
+                    id: "receipts", who: "chantal",
+                    badge: "Minutes of the Accounts Department",
+                    headline: "\"That isn't glitter. That's infrastructure.\"",
+                    standfirst: "Ms Elster had questions about the Feel-Good department's expenses claim. Chantal took the appointment for an interview and cleared it for publication.",
+                    interviewer: "Ms Elster",
+                    speaker: "Chantal",
+                    turns: [
+                        { q: "Item 4: 'Crystals, 312 euros'.", a: "Oh, we're going really deep right away, I like that! They stand in the corners and hold the mood in the room." },
+                        { q: "Where was the mood before?", a: "<em>(long pause)</em> Those are exactly the questions we need here." },
+                        { q: "Item 9: 'Glitter, organic, six kilos'.", a: "That isn't glitter. That's infrastructure." },
+                        { q: "It is in my keyboard.", a: "You see, it chooses its people." },
+                        { q: "Item 12: 'Breathing together, two hours, 180 euros'. Breathing is free of charge.", a: "Breathing in, yes." },
+                        { q: "I am striking out item 12.", a: "I'm sensing some resistance. Shall we have a look where in the body it sits?" },
+                        { q: "In the folder marked 'Rejected', second shelf from the left.", a: "So strong of you to be able to name that." },
+                        { q: "Please sign here that you have taken note of this.", a: "With a heart or without? <em>(She signed with a heart. The form had to be issued again.)</em>" }
+                    ],
+                    good: { question: "Under 'Witnesses' it says here: 'Miller, IT'.", answer: "He was there for the breathing! Well, he was standing in the room and he breathed. I think that counts." },
+                    bad: { question: "Item 15: 'Karma cleansing after contact with Miller, IT, 40 euros'.", answer: "That was a friendly rate. It was really three chakras and a carpet." },
+                    editorNote: "Editor's note: item 17 ('Laptop, colour holo pink, 2,899 euros') is missing from the published version. It was removed by an account with full access that evidently felt sorry for Ms Elster."
                 }
             ]
         }
@@ -940,6 +1075,274 @@ export const intranet = {
        `tone` is a key, not a class name.
        ================================================================ */
     sales: {
+        // The deals that travel (8.3): one a day, in the career's own order
+        // (engine/sales.js). Today Markus wants a sign-off, tomorrow it is a
+        // pilot, and from the day after the wall says what became of it - by the
+        // answer Miller gave. No answer counts as a yes, so `out.yes` must not
+        // say that he agreed. Not one of the three is always the good one.
+        // A new deal goes on the end: twenty are four weeks without a repeat.
+        pool: [
+            {
+                id: "dentist", pic: "cloud", customer: "Dr Bohrmann, Dental Practice", product: "Silent Cloud",
+                promise: "The cloud operates without any noise whatsoever and may be left running during treatment.",
+                note: "They asked whether it hums. I kept perfectly still for ten seconds. Signed!",
+                ask: "Can we get the cloud quiet?",
+                pilot: "The practice is testing. Two patients have fallen asleep in the waiting room, one in the chair.",
+                re: { yes: "Knew it! I'll put 'whisper-quiet'.", ask: "Where the cloud is? Good question. I thought at your place.", no: "Fine. Then I'll sell the humming as relaxation." },
+                out: {
+                    yes: { tone: "good", badge: "Running", text: "The server now stands in the waiting room behind the aquarium. It hums. The patients think it is the fish." },
+                    ask: { tone: "pilot", badge: "Ordered twice", text: "On enquiry it turned out that the practice had wanted a new compressor. It is now getting both. The compressor is louder." },
+                    no: { tone: "bad", badge: "Fell through", text: "The client has gone to a competitor. Their cloud whistles." }
+                }
+            },
+            {
+                id: "weather", pic: "bulb", customer: "Nordstadt Lido", product: "Weather as a Service",
+                promise: "Sunshine on at least forty opening days, otherwise a credit note.",
+                note: "The sky carries the risk. I haven't listed it as a party to the contract.",
+                ask: "Can we do weather?",
+                pilot: "First day of testing: cloudy. The lido has raised a ticket.",
+                re: { yes: "You've just promised weather. I have that in writing!", ask: "'What sort of weather?' That's how a professional talks. I'll check.", no: "Then I'll sell just the forecast and leave out the 'fore'." },
+                out: {
+                    yes: { tone: "good", badge: "Running, amazingly", text: "The sun has been shining on the lido for three days. The ice cream parlour across the road would like to buy in. The market garden next door is suing." },
+                    ask: { tone: "good", badge: "Renegotiated", text: "The contract now simply says 'weather'. We have delivered without interruption ever since." },
+                    no: { tone: "dead", badge: "Cancelled", text: "The lido cancelled and closed on the same day because of rain. Markus calls that proof." }
+                }
+            },
+            {
+                id: "seniors", pic: "key", customer: "Sunset Glow Retirement Home", product: "Passwordless Password",
+                promise: "Signing in requires no password. The password for this will be sent by post.",
+                note: "They loved it. Three of them wrote it down straight away.",
+                ask: "Can it work without a password, but securely?",
+                pilot: "The post with the passwords has arrived. It was raffled off at bingo.",
+                re: { yes: "Brilliant! I'll say it's so secure there isn't even a password in it.", ask: "What it is they're signing in to? Hang on, I'll ring them again.", no: "Understood. Then without the 'less'." },
+                out: {
+                    yes: { tone: "pilot", badge: "Room to grow", text: "347 sign-ins on the first day, all of them by Mr Pohl. He thinks it is nice that somebody greets him by name." },
+                    ask: { tone: "dead", badge: "Void", text: "The home does not have any computers. It was simply pleased that somebody had come to visit." },
+                    no: { tone: "bad", badge: "Lost", text: "The home has introduced a system of its own. It is a key. It hangs on a hook." }
+                }
+            },
+            {
+                id: "funeral", pic: "calendar", customer: "Hush & Son, Funeral Directors", product: "Lifetime Licence",
+                promise: "The licence is valid for life. It can be extended.",
+                note: "I said 'returning customers'. After that it went very quiet.",
+                ask: "Do we have anything that lasts for ever?",
+                pilot: "The client is enquiring about the end of the term. He is asking professionally.",
+                re: { yes: "For ever! I'm printing that on the invoice.", ask: "Whose life is meant? I did in fact leave that open.", no: "Then I'll sell them a licence on demand." },
+                out: {
+                    yes: { tone: "good", badge: "Running", text: "The firm mostly uses the appointments calendar. So far no client has cancelled." },
+                    ask: { tone: "pilot", badge: "Clarified", text: "The licence now ends with the contracting party. Hush & Son call that standard practice in the trade." },
+                    no: { tone: "dead", badge: "Laid to rest", text: "The client sent condolences, with a card. It hangs in Sales and is in very good taste." }
+                }
+            },
+            {
+                id: "railway", pic: "clock", customer: "Platform 9 Model Railway Club", product: "Real-Time Logistics for Rail Traffic",
+                promise: "All of the client's trains are tracked worldwide, around the clock.",
+                note: "Huge client! 212 locomotives! We didn't discuss the size.",
+                ask: "Can we handle 212 trains at once?",
+                pilot: "The client reports a delay of four seconds. There was an announcement.",
+                re: { yes: "212 trains! I can already see us at the central station!", ask: "Scale? What do you mean, scale?", no: "212 trains, Miller. You're breaking my heart." },
+                out: {
+                    yes: { tone: "good", badge: "Running", text: "The system is working perfectly. The real railway has rung up and would like to know how we do it." },
+                    ask: { tone: "pilot", badge: "Converted", text: "Markus now knows what 1:87 means. The price has been divided by 87." },
+                    no: { tone: "good", badge: "Honorary", text: "The club was touched that somebody was honest for once. It has named an engine after Miller and is paying for the nameplate. The engine is mostly stationary." }
+                }
+            },
+            {
+                id: "bowling", pic: "robot", customer: "The All Nine Skittles Club", product: "AI-Powered Throw Analysis",
+                promise: "The AI knows before every throw how many skittles will fall.",
+                note: "The AI always says nine. It does wonders for morale.",
+                ask: "Can the AI do other numbers as well?",
+                pilot: "Accuracy: four per cent. Mood in the club: better than ever.",
+                re: { yes: "All the others too? Then I'm charging extra!", ask: "How it can tell? From the name of the club, I thought.", no: "Then it stays at nine. Nine is a strong number." },
+                out: {
+                    yes: { tone: "good", badge: "Running", text: "The club is now called 'All Nine, According to AI' and would like a second licence for the lane next door. It is meant to discourage the neighbours." },
+                    ask: { tone: "good", badge: "Improved", text: "The AI now predicts 'nought to nine'. It has not been wrong once." },
+                    no: { tone: "bad", badge: "Fell through", text: "The club played without AI and got all nine eleven times. It asks us never to ring again." }
+                }
+            },
+            {
+                id: "archive", pic: "drive", customer: "City Archive", product: "Lossless Deletion",
+                promise: "Deleted data is preserved in full.",
+                note: "The director had tears in his eyes. I passed him the pen quickly.",
+                ask: "Delete it, but keep everything. No big deal, right?",
+                pilot: "The archive deleted everything as a test and has been looking for it ever since.",
+                re: { yes: "You see! Everybody says it can't be done. And you simply say yes.", ask: "Then why delete it? Miller, you don't ask a client that.", no: "Then we'll call it 'keeping' and leave the price as it is." },
+                out: {
+                    yes: { tone: "bad", badge: "Complaint", text: "Everything is indeed still there. The archive had been hoping to get rid of some of it." },
+                    ask: { tone: "pilot", badge: "Two stages", text: "Things are now copied first, then deleted, then the copy is deleted. The archive has taken on two people to do it." },
+                    no: { tone: "good", badge: "Filed", text: "The archive has filed the contract. Nobody has been able to find it since, and everyone simply goes on paying." }
+                }
+            },
+            {
+                id: "gym", pic: "heart", customer: "Ironheart Gym", product: "Muscle Backup",
+                promise: "Training progress is backed up daily and can be restored after the holidays.",
+                note: "I demonstrated it on myself. I was asked to put my shirt back on.",
+                ask: "A backup is a backup, right?",
+                pilot: "One member would like the version from before Christmas back. He is waiting in the changing room.",
+                re: { yes: "I knew you worked out as well!", ask: "How you restore it? Orally?", no: "Pity. I'd have liked to back up my version from 2009." },
+                out: {
+                    yes: { tone: "bad", badge: "Rolled back", text: "After a power cut all the members were back to their version of 2 January. The gym asks us never to back anything up again." },
+                    ask: { tone: "pilot", badge: "Restricted", text: "Only the weight is backed up now. There was more of it than expected, and the storage is full." },
+                    no: { tone: "good", badge: "Running without us", text: "At the entrance the gym now shows everybody a photo of how they used to look. New memberships have doubled. We get a commission, and nobody dares to ask what for." }
+                }
+            },
+            {
+                id: "waterworks", pic: "drip", customer: "South City Waterworks", product: "Wi-Fi on Tap",
+                promise: "Internet in every room with a tap.",
+                note: "Water conducts. I still know that from school.",
+                ask: "Water does conduct, doesn't it?",
+                pilot: "The connection is up. So is the water, to the ankles, in the test household's kitchen.",
+                re: { yes: "Physics! I love it when you agree with me.", ask: "Whether we mean the water or the pipe? Isn't that the same thing?", no: "Then I'll say the Wi-Fi isn't quite watertight yet." },
+                out: {
+                    yes: { tone: "bad", badge: "It's running", text: "Markus means the internet. The waterworks mean down the stairs." },
+                    ask: { tone: "good", badge: "Running", text: "Officially we now mean the line. It already existed, it is called a telephone cable. The client is astounded." },
+                    no: { tone: "dead", badge: "Turned off", text: "The waterworks turned it off. First the water, then the conversation." }
+                }
+            },
+            {
+                id: "orchestra", pic: "music", customer: "City Orchestra", product: "Mute Function for Brass Instruments",
+                promise: "Every musician can be muted individually from outside.",
+                note: "The conductor signed at once. With the baton.",
+                ask: "A mute button for a tuba. Doable?",
+                pilot: "At the first rehearsal everybody was mute. There was applause from the violas.",
+                re: { yes: "I can't hear a thing already!", ask: "Who presses it? Well, everybody wants to press it.", no: "Then I'll just offer them some very good doors." },
+                out: {
+                    yes: { tone: "good", badge: "Running", text: "First concert with a mute button. The paper praises the bold rests, above all the one lasting forty minutes." },
+                    ask: { tone: "bad", badge: "Escalated", text: "The button is now with the musicians. They pressed it once, and the conductor has not said anything since." },
+                    no: { tone: "bad", badge: "Called off", text: "The orchestra called it off by telephone. What with the tuba, we only caught half of it." }
+                }
+            },
+            {
+                id: "shipping", pic: "parking", customer: "Hansen Shipping", product: "Parking Assist for Container Ships",
+                promise: "The ship parks itself at the touch of a button, in reverse as well.",
+                note: "My car can do that too. The ship is just longer.",
+                ask: "It's just like a car, isn't it?",
+                pilot: "The ship is parked. It is parked in two harbours.",
+                re: { yes: "And does it beep? Please tell me it beeps.", ask: "How long? I wrote down 'long'.", no: "The captain said the same. You two would get on." },
+                out: {
+                    yes: { tone: "bad", badge: "Run aground", text: "The ship now stops of its own accord, mostly in front of islands. The company is selling it as a cruise." },
+                    ask: { tone: "pilot", badge: "Being measured", text: "The ship is 366 metres long. The system is still looking for a space." },
+                    no: { tone: "dead", badge: "Cast off", text: "The captain goes on parking by hand. He says to tell us that this is the job." }
+                }
+            },
+            {
+                id: "sheep", pic: "crowd", customer: "Woolweaver Sheep Farm", product: "Herd Management 4.0",
+                promise: "Every sheep is given a personal user account.",
+                note: "340 new users in one go! The quarter is saved!",
+                ask: "340 accounts by tomorrow, yes?",
+                pilot: "All accounts have been created. 338 sheep have forgotten their password.",
+                re: { yes: "You're the best! Nearly all of them are called Bertha, by the way.", ask: "Who types? Miller, they've got hooves.", no: "340 licences, and you're thinking of the sheep." },
+                out: {
+                    yes: { tone: "good", badge: "Running", text: "The herd is our most active client. The administrator is the dog, and he takes it very seriously." },
+                    ask: { tone: "bad", badge: "Overloaded", text: "The shepherd now signs in all 340 one by one in the morning. When he has finished, he signs them out again." },
+                    no: { tone: "dead", badge: "Strayed", text: "The client has gone. There is now a gap in Markus' growth curve, and it is shaped like a sheep." }
+                }
+            },
+            {
+                id: "escape", pic: "door", customer: "Cellar 13 Escape Room", product: "One-Click Exit",
+                promise: "Every user gets out again with a single click.",
+                note: "A quick exit is THE selling point. They gave me a very odd look.",
+                ask: "One click and you're out. Can we manage that?",
+                pilot: "The first group had finished after eleven seconds. Four of those were the button.",
+                re: { yes: "Out with one click! I'm as good as in.", ask: "What they do for a living? Something with rooms.", no: "You mean they don't want to get out? Miller, everybody wants to get out." },
+                out: {
+                    yes: { tone: "bad", badge: "Too quick", text: "All the guests are out at once. By now so is the owner, of business." },
+                    ask: { tone: "good", badge: "Booked out", text: "The button was hidden in the third room. Nobody has come out since. Two colleagues from Sales are still in there." },
+                    no: { tone: "good", badge: "Rebuilt", text: "The client bought our old login window instead. Nobody has ever got into that." }
+                }
+            },
+            {
+                id: "bees", pic: "bolt", customer: "Buzzbrook Apiary", product: "Swarm Intelligence",
+                promise: "The client is given access to genuine swarm intelligence.",
+                note: "He says he already has a swarm. Perfect, that makes him a returning customer!",
+                ask: "Do we have a swarm?",
+                pilot: "We delivered Kevin and two interns. The bees are training them up at the moment.",
+                re: { yes: "Very good. How many of you are there down there, actually?", ask: "What the man does for a living? Something with honey, why?", no: "Then I'll send him the department meeting. That drones on too." },
+                out: {
+                    yes: { tone: "bad", badge: "Sent back", text: "The bees put our people out of the door after an hour. Professionally it had been all right, we were told, but as people." },
+                    ask: { tone: "good", badge: "Reversed", text: "We now rent the client's swarm. It attended the last department meeting and was the only one with a result." },
+                    no: { tone: "pilot", badge: "Bartered", text: "No contract, but the beekeeper now supplies the kitchenette. The honey is in the cupboard, the client in the statistics." }
+                }
+            },
+            {
+                id: "notary", pic: "pen", customer: "Seal & Partners, Notaries", product: "The Signature of the Future",
+                promise: "Documents sign themselves.",
+                note: "I put the contract down and waited. After ten minutes I helped it along.",
+                ask: "Can documents do that by themselves?",
+                pilot: "Three documents have signed one another. One of them would like to withdraw.",
+                re: { yes: "Then sign that for me, please. Or no, wait, it's supposed to do it itself.", ask: "In whose name? In the nicest one.", no: "Pity. I'd hoped my expenses would do it too." },
+                out: {
+                    yes: { tone: "bad", badge: "Contested", text: "Overnight the system married two files to each other. The notaries send their congratulations and are suing." },
+                    ask: { tone: "pilot", badge: "By proxy", text: "The documents now sign 'p.p.'. On whose behalf is still being established." },
+                    no: { tone: "good", badge: "Relieved", text: "The notaries are glad we refused. They had only signed to be polite and now pay out of gratitude." }
+                }
+            },
+            {
+                id: "disco", pic: "moon", customer: "Delirium Nightclub", product: "Dark Mode",
+                promise: "From the start of the contract all rooms are equipped with a dark mode.",
+                note: "Easy. Lights off. Twelve thousand a month.",
+                ask: "We do have dark mode, don't we?",
+                pilot: "Dark mode is active. Two guests have been looking for the exit since yesterday, dancing as they go.",
+                re: { yes: "And next quarter I'll sell them light mode!", ask: "Whether they already have a light switch? Please don't ask that out loud.", no: "Then it's a power cut with an invoice." },
+                out: {
+                    yes: { tone: "good", badge: "Running", text: "It is now so dark that nobody can see how empty the place is. It has been full ever since." },
+                    ask: { tone: "bad", badge: "Seen through", text: "The question about the switch gave the client the idea of the switch." },
+                    no: { tone: "bad", badge: "Fell through", text: "The nightclub took advice at a DIY store. €4.99, one-off." }
+                }
+            },
+            {
+                id: "dogs", pic: "paw", customer: "Sit & Stay Dog School", product: "Voice Control",
+                promise: "The system responds reliably to 'sit', 'down' and 'off'.",
+                note: "The trainer said 'off', and the projector went off. Coincidence, but what a coincidence!",
+                ask: "Does the system obey commands?",
+                pilot: "The system goes down on command. It does not respond to 'here', it is in the data centre.",
+                re: { yes: "Good boy, Miller! Sorry. I was still in the meeting.", ask: "Who it obeys? It ought to obey everybody. Is that a problem?", no: "Off? Just like that, off? All right then. Off." },
+                out: {
+                    yes: { tone: "bad", badge: "Off", text: "At the first 'off' the entire system went off. So did 23 dogs, in all directions." },
+                    ask: { tone: "good", badge: "Running", text: "The system now obeys only whoever has the treats. The trainer says it is no different with people." },
+                    no: { tone: "good", badge: "Retrained", text: "The school goes on working with dogs, and as of late with our sales department. Markus can now stay seated for almost a minute." }
+                }
+            },
+            {
+                id: "monastery", pic: "mic", customer: "St Hush's Monastery", product: "Digital Assistant with a Vow of Silence",
+                promise: "The assistant does not reply, around the clock.",
+                note: "At last a client we can supply with exactly what we've got!",
+                ask: "Not replying. We can do that, can't we?",
+                pilot: "The assistant is reliably silent. First feedback from the monastery: none.",
+                re: { yes: "You replied! That is exactly what it isn't allowed to do.", ask: "A question to a silent order. Well, have fun.", no: "Please tell them that yourself. Oh, I see. Yes. Tricky." },
+                out: {
+                    yes: { tone: "good", badge: "Total success", text: "The monastery is very satisfied. Presumably." },
+                    ask: { tone: "pilot", badge: "Silent", text: "Our question was answered with silence. It is still going on and seems friendly." },
+                    no: { tone: "bad", badge: "Gone quiet", text: "The monastery is silent without a contract again. Sales listens in every day all the same." }
+                }
+            },
+            {
+                id: "movers", pic: "trolley", customer: "Heave Removals", product: "Cloud to Go",
+                promise: "The cloud is delivered to your door, fourth floor included.",
+                note: "It doesn't weigh anything, I said. Everybody laughed. So did I.",
+                ask: "A cloud on the fourth floor, that works?",
+                pilot: "The cloud is on its way. It took a vase with it on the stairs.",
+                re: { yes: "And who's carrying? Oh, the lads will sort that out on site.", ask: "What it weighs? Miller. It's a cloud.", no: "Third floor? Second? Miller, I'm negotiating here!" },
+                out: {
+                    yes: { tone: "bad", badge: "Delivered", text: "Two server cabinets were delivered, 640 kilos. Parts of the fourth floor are now the third." },
+                    ask: { tone: "good", badge: "Installed", text: "What was delivered was a note with the cloud's address. The client praises the weight and the easy assembly." },
+                    no: { tone: "pilot", badge: "Self-collection", text: "Heave came and collected our cloud themselves. Egon has been looking for his drinks machine ever since." }
+                }
+            },
+            {
+                id: "fortune", pic: "eye", customer: "Madame Zora, Life Guidance", product: "Predictive Maintenance",
+                promise: "Faults are reported before they occur.",
+                note: "She knew I was coming. I doubled the price. She knew that too.",
+                ask: "Do we predict faults?",
+                pilot: "Madame Zora reported a fault for Thursday. Thursday was the fault.",
+                re: { yes: "She said you'd say yes!", ask: "She says the answer to your question is seventeen.", no: "She already knew that as well. She sends her regards." },
+                out: {
+                    yes: { tone: "bad", badge: "Reversed", text: "We now pay Madame Zora. Her accuracy is considerably better than that of our monitoring." },
+                    ask: { tone: "good", badge: "Running", text: "It was seventeen licences. How she knew that before we did is being looked into by Controlling." },
+                    no: { tone: "dead", badge: "Foreseen", text: "Madame Zora had already filed our refusal the week before." }
+                }
+            }
+        ],
         /* --------------------------------------------------------------
            The five printed deals. Lived in IntranetSales.svelte until 6.0,
            where the file comment already said this was the next step.
@@ -957,6 +1360,24 @@ export const intranet = {
             leader: "Markus (Senior VP of Synergies)",
             customerLabel: "Client:",
             productLabel: "Product sold:",
+            // the deals that travel (engine/sales.js)
+            signTitle: "Technical sign-off",
+            signText: "Markus sold something last night. For it to count as feasible he needs a word from IT.",
+            signNone: "No reply counts as enthusiasm.",
+            promiseLabel: "Contractually guaranteed:",
+            noteLabel: "Markus writes:",
+            replyLabel: "Markus replies:",
+            standLabel: "Status:",
+            saidLabel: "Technical sign-off:",
+            pilot: "Pilot phase",
+            clear: { yes: "We can do that", ask: "Ask a question", no: "Can't be done" },
+            said: { yes: "agreed", ask: "queried", no: "refused" },
+            saidLong: {
+                yes: "given by Miller, IT",
+                ask: "queried by Miller, IT",
+                no: "refused by Miller, IT. Sales is taking this as a suggestion.",
+                none: "no reply, which counts as enthusiasm"
+            },
             deals: [
                 {
                     pic: "handshake",
@@ -1164,6 +1585,31 @@ export const intranet = {
        is in the support line at the bottom of Schnösel's file.
        ================================================================ */
     hr: {
+        // The jobs in the house (8.3), one a day beside the login, in the
+        // career's own order: twenty are four weeks. `r` is what comes back when
+        // he puts himself down for it. A new one goes on the end.
+        jobs: [
+            { id: "silence", title: "Head of the Silent Room", dept: "Feel-Good", text: "You make sure that nothing happens in the silent room. Experience with nothing is an advantage.", r: "Your application was received with silence. We take that as a good sign." },
+            { id: "nodder", title: "Full-Time Nodder", dept: "Management", text: "Attendance at up to eleven meetings a day. You nod when the boss draws breath. Please use up any opinions of your own before you start.", r: "Dr Wichtig saw your application and nodded. We are now checking whether the post has already been filled." },
+            { id: "cable", title: "Cable Officer, Third Floor", dept: "Facility Management", text: "There is something lying under the desks. You find out what it is and where it leads.", r: "Rejected. You are already responsible for that. We didn't know either." },
+            { id: "plant", title: "Holiday Cover for a Pot Plant", dept: "Reception", text: "Two weeks of standing at the window and looking healthy. The company will see to the watering.", r: "Many thanks. We have decided in favour of somebody with more leaves." },
+            { id: "button", title: "Button Presser (temporary)", dept: "IT", text: "The button is red. The post is temporary, until somebody presses it.", r: "The post no longer exists. Kevin was in the room for a moment." },
+            { id: "minutes", title: "Minute-Taker for Meetings Without a Result", dept: "Project Office", text: "You write down what nobody said. Please enclose three blank pages as a sample of your work.", r: "Your samples convinced us. Unfortunately somebody used them as printer paper." },
+            { id: "sorry", title: "Apology Specialist", dept: "Customer Care", text: "Ms Plomp needs support on the telephone. We are sorry that we have to advertise this post.", r: "We are truly sorry. You see? That is how it's done. You should have started with that." },
+            { id: "shadow", title: "Shadow to the Management", dept: "Management", text: "Dr Wichtig wishes to be followed. Two paces behind, six when the sun is low.", r: "You are on the shortlist. Please come for interview at twelve noon, when the conversation is shortest." },
+            { id: "fridge", title: "Fridge Guard", dept: "Accounts", text: "On duty over lunch, torch provided. Being hungry is grounds for exclusion.", r: "Ms Elster has checked your name against a list. It was not the list of applicants." },
+            { id: "interpreter", title: "Interpreter Sales – IT", dept: "Sales", text: "Languages: fluent Markus, written and spoken reality. You translate 'practically running already' in both directions.", r: "Markus has read your application and already assured the client that you exist." },
+            { id: "lift", title: "Voice of the Lift", dept: "Facility Management", text: "You announce the floors. We are looking for somebody who also sounds reassuring in between.", r: "The interview will be held in the lift. Bring something to drink." },
+            { id: "applause", title: "Applause on Call", dept: "Marketing", text: "You start clapping. It has to be exactly the right moment, or Dr Wichtig claps himself.", r: "Chantal applauded your application. Too early, unfortunately." },
+            { id: "forecast", title: "Futurologist, Retrospective", dept: "Strategy", text: "You predict what should have happened last quarter. We need the results by yesterday.", r: "We already turned you down last month. Please have another look there." },
+            { id: "stamps", title: "Keeper of the Stamps", dept: "Accounts", text: "You look after 34 rubber stamps, two of which jam. Access to the ink pad is a matter of trust.", r: "RECEIVED. URGENT. COPY. PAID. The new colleague is still practising." },
+            { id: "watchman", title: "Night Watchman (daytime)", dept: "Facility Management", text: "Nothing happens here at night. We are looking for somebody who can manage that during the day as well.", r: "Egon says he knows you. He said nothing for a very long time while doing so. We are still evaluating that." },
+            { id: "printer", title: "Attachment Figure for a Printer", dept: "Central Purchasing", text: "The printer on the third floor is shy of strangers. You speak calmly and stay even when it flashes.", r: "The printer has pulled in your application. We can't get it out." },
+            { id: "spare", title: "Spare for All Eventualities", dept: "Human Capital", text: "You sit on a chair in the corridor. If somebody drops out, you move over. Please bring a chair.", r: "We like your chair very much. May we keep it?" },
+            { id: "gossip", title: "Office Grapevine, Early Shift", dept: "Reception", text: "You know beforehand what is going to happen and act surprised afterwards. Training by Gabi.", r: "Gabi already knew that you would apply. She also knows how it will turn out, and has put a biscuit there for you." },
+            { id: "taster", title: "Food Taster", dept: "Canteen", text: "You eat first. The others watch for ten minutes. No qualification required, insurance is.", r: "You're hired! One moment. Your predecessor has been in touch. He can stand again." },
+            { id: "successor", title: "Systems Administration (successor)", dept: "IT", text: "As soon as possible. The post is still filled, and the holder knows nothing about this. We ask for discretion.", r: "Many thanks, Mr Miller, for your application for your job. Your documents are good. What we still need is somebody to say something nice about you." }
+        ],
         page: {
             kind: "records",
             // Which user name opens which record. See the German file for
@@ -1171,7 +1617,9 @@ export const intranet = {
             // off the support line, so the two have to move together.
             accounts: [
                 { user: "j_schnoesel", record: "schnoesel" },
-                { user: "miller",      record: "mueller" }
+                { user: "miller", record: "mueller" },
+                { user: "s_stone", record: "stefan" },
+                { user: "ceo_wichtig", record: "wichtig" }
             ],
             login: {
                 title: "Restricted Access",
@@ -1187,6 +1635,102 @@ export const intranet = {
             sectionDocuments: "Personal documents",
             sectionBehaviour: "Behaviour & working practice",
 
+            // The signed forms of the development talks (talk.js), put together
+            // while the file is drawn, and what else the file remembers (8.3).
+            forms: { name: "DevelopmentTalk_{n}.pdf", intro: "Held on working day {day}. Signed by both, read by neither.", title: "New title:", pay: "Remuneration:", goal: "Agreed target:" },
+            titlesLabel: "Titles so far",
+            jobTitle: "Internal Vacancies",
+            jobApply: "Apply",
+            jobLog: "Internal applications",
+            dealLog: "Technical sign-offs",
+            // Two more behind the same password (8.3). Stefan's user name is in
+            // Chantal's post about him, Dr. Wichtig's in Stefan's file and in
+            // the interview of the school paper.
+            stefan: {
+                recordId: "#0001-S",
+                pic: "stone",
+                name: "Stefan",
+                role: "Mascot, first-floor corridor",
+                status: "Status: permanent (probation passed)",
+                master: [
+                    { label: "Agreed salary", value: "€0.00 gross / month", tone: "amber", note: "(Doubled after probation.)" },
+                    { label: "Home address", lines: ["First-floor corridor, left", "between copier and emergency exit"] },
+                    { label: "Working hours", value: "168 hours / week", tone: "red", note: "(No complaint has been received.)" },
+                    { label: "Holiday entitlement", value: "30 days / year", note: "(Not claimed so far.)" },
+                    { label: "Reports to", value: "ceo_wichtig", note: "(There ought to be a name here. The system only knows user names. Ticket open.)" }
+                ],
+                documents: [
+                    {
+                        id: "zwischenzeugnis", pic: "sheet", name: "InterimReference_Stefan.pdf",
+                        paragraphs: [
+                            "Stefan has been with our company for nine weeks. He has been in his place punctually at all times.",
+                            "Even in difficult conversations he has never interrupted anybody. He has reacted calmly to change. His resilience has been tested several times, most recently with a filing cabinet.",
+                            "We would take him on again at any time, though half a metre further to the left."
+                        ]
+                    },
+                    {
+                        id: "gefaehrdung", pic: "folder", name: "RiskAssessment_Corridor.pdf",
+                        intro: "Occasion: four falls in one week",
+                        lead: "The following measures have been examined:",
+                        items: [
+                            "<strong>Relocation:</strong> Stefan was given a hearing and said nothing. The works council regards this as an objection.",
+                            "<strong>High-visibility vest:</strong> Is being worn. Two colleagues picked it up because they thought somebody had dropped it. One back has been signed off sick.",
+                            "<strong>Training course 'Lifting Your Feet':</strong> 34 participants, two injured.",
+                            "<strong>Lighting:</strong> Stefan now has a lamp. People have been tripping over the cable ever since."
+                        ]
+                    }
+                ],
+                notes: [
+                    { tone: "good", title: "Person of trust", text: "Eleven colleagues confided in him in the first week. Nothing has leaked out. Human Resources has enquired several times." },
+                    { tone: "bad", title: "Lack of openness to change", text: "Was registered for three workshops and attended none of them." },
+                    { tone: "neutral", title: "Staff survey", text: "Form returned blank. Counted as 'completely satisfied'." },
+                    { tone: "good", title: "Days off sick: 0", text: "Best figure in the building. At the staff meeting Dr Wichtig held him up as an example and pointed at Mr Petzold." }
+                ]
+            },
+            wichtig: {
+                recordId: "#0000-A",
+                pic: "throne",
+                name: "Dr Wichtig",
+                role: "Management",
+                status: "Status: probation (extended for the 31st time)",
+                master: [
+                    { label: "Agreed salary", value: "##########", tone: "amber", note: "(The column is too narrow. A wider screen is on order.)" },
+                    { label: "First name", value: "Dr", note: "(According to the birth certificate. His father had the same one.)" },
+                    { label: "Home address", lines: ["not given", "post to his mother, please"] },
+                    { label: "Working hours", value: "by feel", tone: "red" },
+                    { label: "Holiday entitlement", value: "unlimited", note: "(Of which taken: yes.)" }
+                ],
+                documents: [
+                    {
+                        id: "bewerbung", pic: "sheet", name: "Application_Management.pdf",
+                        intro: "Received by post, with a bar of chocolate.",
+                        paragraphs: [
+                            "'Dear Sir or Madam,",
+                            "my son is a sweet boy and even at nursery school he liked telling the others what to build. He built less himself. He eats everything except Brussels sprouts. Please see to it that he puts on a jacket when he goes up on the roof.",
+                            "I am not enclosing any certificates. He says they are still on their way.",
+                            "Yours faithfully, his mother'",
+                            "<em>Note by Human Resources: only application received. Invite him.</em>"
+                        ]
+                    },
+                    {
+                        id: "stellenbeschreibung", pic: "folder", name: "JobDescription_Management.pdf",
+                        intro: "Confidential: core duties (level 99)",
+                        lead: "The duties of management comprise:",
+                        items: [
+                            "<strong>Vision:</strong> One a day. Repeats are permitted as long as the gesture is a different one.",
+                            "<strong>Presence:</strong> Is seen without being available. Glass doors have proved useful.",
+                            "<strong>Decisions:</strong> Takes them as soon as they have resolved themselves.",
+                            "<strong>Technology:</strong> Opens the device. For everything else see the job description for systems administration."
+                        ]
+                    }
+                ],
+                notes: [
+                    { tone: "bad", title: "Complaints: 112", text: "All duly forwarded to the line manager. He is the line manager. He found them unobjective." },
+                    { tone: "neutral", title: "Password reset: 11 times this quarter", text: "To the same one every time." },
+                    { tone: "good", title: "Self-assessment", text: "Ticked 'exceeds expectations' in all forty boxes, 'date of birth' included." },
+                    { tone: "neutral", title: "Latest searches in the personnel system", text: "'Miller'. 'Miller IT'. 'Miller, is he one of ours'." }
+                ]
+            },
             schnoesel: {
                 recordId: "#8472-B",
                 pic: "tears",

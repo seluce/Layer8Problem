@@ -77,6 +77,10 @@ export const achievements = [
 	{ id: "ach_trio", icon: "🫂", img: "assets/img/achievements/ach_trio.svg", title: "Three's a Meeting", desc: "Two colleagues turned up at the same time to help you. The rest of the building took it for a strike.", hint: "Call in a favour that somebody else comes along for.", toast: "The works council would like to know who approved this." },
 	{ id: "ach_hated", icon: "🎯", img: "assets/img/achievements/ach_hated.svg", title: "Persona Non Grata", desc: "Closing time, and not one of the seven can stand you. Somebody held the lift for you anyway. They didn't know you.", hint: "Get through a day on which all seven of them dislike you.", toast: "There's a photo of you in the kitchen. With darts in it." },
 
+	// THE PORTAL AND THE THEME WEEKS (8.3) - earned through engine_themes.themeSettled() and engine_portal.noteHrRecord()
+	{ id: "ach_themes", icon: "🗂️", img: "assets/img/achievements/ach_themes.svg", title: "Theme Park", desc: "Distinguished visitors, the audit, the move and the week of savings, each of them as far as Friday. For the fifth theme you would like to be on holiday.", hint: "See each of the four theme weeks through to its Friday.", toast: "Four folders, four stickers. The company is already looking for a fifth theme." },
+	{ id: "ach_files", icon: "🪨", img: "assets/img/achievements/ach_files.svg", title: "For the Record", desc: "All four personnel files read. The stone has the best appraisal.", hint: "Four files lie behind the login of the HR department. One password will do for all of them, the user names are scattered about the house.", toast: "The fact that you have read this is now in a file as well." },
+
 	// GALA PARTY
 	{ id: "ach_party", once: true, icon: "🎉", img: "assets/img/achievements/ach_party.svg", title: "Synergy Veteran", desc: "You survived the legendary company party and passed into history.", hint: "Win over everyone in the house - and find out what the company is not saying." }
 

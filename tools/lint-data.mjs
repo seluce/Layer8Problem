@@ -29,10 +29,11 @@ import { DB, ensure, loadCore, POOL_NAMES } from '../src/data.js';
 import { NAME_OF, PEOPLE } from '../src/engine/favours.js';
 import { GOALS, LEANS, NAMED, STANCES } from '../src/engine/talk.js';
 import { EXCUSES, KINDS, BELIEFS } from '../src/engine/excuses.js';
-import { NEWS, PARTS, SAGAS, VOTE_GIVES, PAGE_PICS } from '../src/engine/portal.js';
+import { ASKED_TOO, HR_FILES, NEWS, PARTS, SAGAS, VOTE_GIVES, PAGE_PICS } from '../src/engine/portal.js';
 import * as BOARD from '../src/engine/board.js';
 import { LINE_KINDS, isTheirs, kindOf, lineWords, nodeWords, sentForm } from '../src/engine/chat.js';
 import { LOGS, NO_NAPKIN, sentencesOf } from '../src/engine/diary_sheets.js';
+import { CLEARANCES } from '../src/engine/sales.js';
 import { CASES, THEMES, THEME_IDS, caseChat, castOf, freshThemes, guestOf, newsOfDay, offeredIn, outcomeOf } from '../src/engine/themes.js';
 import { casesOf, closingOf, knownOf, sheetOf } from '../src/engine/theme_folder.js';
 /**
@@ -523,10 +524,10 @@ const PAGE_SHAPES = {
   interview: ['issues'],
   deals:     ['title', 'customerLabel', 'productLabel', 'deals'],
   header:    ['title'],
-  panel:     ['welcomeTitle', 'statusTitle', 'kpiTitle'],
+  panel:     ['facilityTitle', 'statusTitle', 'kpiTitle'],
   menu:      ['title', 'dayLabel', 'classicLabel', 'veggieLabel', 'menu', 'saturday'],
   records:   ['login', 'fileTitle', 'logout', 'sectionMaster', 'sectionDocuments',
-              'sectionBehaviour', 'schnoesel', 'mueller', 'accounts']
+              'sectionBehaviour', 'forms', 'titlesLabel', 'jobTitle', 'jobApply', 'jobLog', 'dealLog', ...HR_FILES, 'accounts']
 };
 
 /** Reports duplicates in a list of keys the view uses for {#each}. */
@@ -577,10 +578,14 @@ for (const [pageName, src] of Object.entries(DB.intranet ?? {})) {
     uniqueBy(page.issues, x => x.id, `${ctx} issues`, 'id');
     for (const issue of page.issues ?? []) {
       const ictx = `${ctx} "${issue.id}"`;
-      for (const key of ['badge', 'headline', 'standfirst', 'interviewer', 'ceo', 'turns', 'editorNote'])
+      for (const key of ['badge', 'headline', 'standfirst', 'interviewer', 'who', 'speaker', 'turns', 'editorNote'])
         if (!issue[key]) err(`${ictx}: ${key} is missing`);
+      // Who is asked decides what may be asked beside the printed questions.
+      const asked = ASKED_TOO[issue.who];
+      if (!asked) { err(`${ictx}: nobody asks "${issue.who}" (ASKED_TOO in engine/portal.js)`); continue; }
+      for (const key of new Set(Object.values(ASKED_TOO).flat())) if (issue[key] && !asked.includes(key)) err(`${ictx}: ${key} is written and never asked (ASKED_TOO)`);
       // The extra question stands between the printed ones, under the same key.
-      const extras = ['boss', 'good', 'bad'].map(k => ({ q: issue[k]?.question, a: issue[k]?.answer, k }));
+      const extras = asked.map(k => ({ q: issue[k]?.question, a: issue[k]?.answer, k }));
       for (const extra of extras) uniqueBy([...(issue.turns ?? []), extra], t => t.q, `${ictx} turns with ${extra.k}`, 'Frage');
       for (const turn of [...(issue.turns ?? []), ...extras]) {
         if (!turn.a) err(`${ictx} "${turn.q}": the answer is missing`);
@@ -604,7 +609,28 @@ for (const [pageName, src] of Object.entries(DB.intranet ?? {})) {
         err(`${dctx}: tone "${deal.tone}" is unknown - the view falls back on grey without a word`);
       if (!deal.rows?.length) err(`${dctx}: no rows`);
       uniqueBy(deal.rows, r => r.label, `${dctx} rows`, 'Zeilentitel');
+      if (!PAGE_PICS.includes(deal.pic)) err(`${dctx}: picture "${deal.pic}" is not in PAGE_PICS`);
     }
+    // The deals that travel (8.3): a word of his for each of the three answers,
+    // and what each of them leads to. A tone missing here is a grey badge.
+    uniqueBy(src.pool, d => d.id, `[intranet/${pageName}] pool`, 'id');
+    for (const deal of src.pool ?? []) {
+      const dctx = `[intranet/${pageName}] pool "${deal.id}"`;
+      for (const key of ['customer', 'product', 'promise', 'note', 'ask', 'pilot']) if (!deal[key]) err(`${dctx}: ${key} is missing`);
+      if (!PAGE_PICS.includes(deal.pic)) err(`${dctx}: picture "${deal.pic}" is not in PAGE_PICS`);
+      for (const answer of CLEARANCES) {
+        const out = deal.out?.[answer];
+        if (!deal.re?.[answer]) err(`${dctx}: Markus has no reply to "${answer}"`);
+        if (!out?.badge || !out.text) err(`${dctx}: "${answer}" leads nowhere`);
+        else if (!DEAL_TONES.has(out.tone)) err(`${dctx}: tone "${out.tone}" is unknown - the view falls back on grey without a word`);
+      }
+      // one of the three always being the good one would be a rule to learn once
+      if (CLEARANCES.every(answer => deal.out?.[answer]?.tone === 'good')) warn(`${dctx}: ends well whatever he says`);
+    }
+    for (const answer of CLEARANCES) for (const key of ['clear', 'said', 'saidLong']) if (!page[key]?.[answer]) err(`${ctx}: ${key}.${answer} is missing`);
+    if (!page.saidLong?.none) err(`${ctx}: saidLong.none is missing - it stands on every deal he said nothing to`);
+    const best = Object.fromEntries(CLEARANCES.map(a => [a, (src.pool ?? []).filter(d => d.out?.[a]?.tone === 'good').length]));
+    for (const answer of CLEARANCES) if (best[answer] * 2 > (src.pool ?? []).length) warn(`${ctx}: "${answer}" ends well in ${best[answer]} of ${src.pool.length} deals - that is an answer to learn once`);
 
   } else if (page.kind === 'header') {
     if (page.signoff && !Array.isArray(page.signoff))
@@ -613,48 +639,67 @@ for (const [pageName, src] of Object.entries(DB.intranet ?? {})) {
   } else if (page.kind === 'panel') {
     if (page.incidentLabel && !Array.isArray(page.incidentLabel))
       err(`${ctx}: incidentLabel has to be a list - one entry per line`);
+    uniqueBy(src.welcome, w => w.title, `[intranet/${pageName}] welcome`, 'title');
+    for (const w of src.welcome ?? [{}]) if (!w.text) err(`[intranet/${pageName}] welcome "${w.title}": no text`);
+    uniqueBy(src.facility, f => f, `[intranet/${pageName}] facility`, 'text');
+    if (!src.welcome?.length || !src.facility?.length) err(`[intranet/${pageName}]: the start page has nothing to say before the first article`);
 
   } else if (page.kind === 'records') {
     for (const key of ['title', 'subtitle', 'userLabel', 'passLabel', 'denied', 'submit'])
       if (!page.login?.[key]) err(`${ctx}: login.${key} is missing`);
 
-    // Schnösel's record is fixed here; Müller's is assembled in the component
+    // Three records are fixed here; Müller's is assembled in the component
     // from the archive and only contributes labels.
-    const rec = page.schnoesel ?? {};
-    for (const key of ['recordId', 'name', 'role', 'status'])
-      if (!rec[key]) err(`${ctx} schnoesel: ${key} is missing`);
-    uniqueBy(rec.master, r => r.label, `${ctx} schnoesel.master`, 'Feldname');
-    uniqueBy(rec.documents, d => d.id, `${ctx} schnoesel.documents`, 'id');
-    uniqueBy(rec.notes, n => n.title, `${ctx} schnoesel.notes`, 'Titel');
-    for (const [i, row] of (rec.master ?? []).entries())
-      if (!row.value && !row.lines?.length)
-        err(`${ctx} schnoesel.master[${i}] "${row.label}": neither value nor lines - it would stay empty`);
-    for (const [i, note] of (rec.notes ?? []).entries())
-      if (note.tone && !['good', 'bad', 'neutral'].includes(note.tone))
-        err(`${ctx} schnoesel.notes[${i}]: tone "${note.tone}" unbekannt`);
+    for (const who of HR_FILES.filter(id => id !== 'mueller')) {
+      const rec = page[who] ?? {};
+      for (const key of ['recordId', 'pic', 'name', 'role', 'status'])
+        if (!rec[key]) err(`${ctx} ${who}: ${key} is missing`);
+      for (const pic of [rec.pic, ...(rec.documents ?? []).map(d => d.pic)])
+        if (!existsSync(new URL(`../public/assets/img/motifs/${pic}.svg`, import.meta.url))) err(`${ctx} ${who}: there is no drawing "${pic}"`);
+      uniqueBy(rec.master, r => r.label, `${ctx} ${who}.master`, 'Feldname');
+      uniqueBy(rec.documents, d => d.id, `${ctx} ${who}.documents`, 'id');
+      uniqueBy(rec.notes, n => n.title, `${ctx} ${who}.notes`, 'Titel');
+      for (const [i, row] of (rec.master ?? []).entries())
+        if (!row.value && !row.lines?.length)
+          err(`${ctx} ${who}.master[${i}] "${row.label}": neither value nor lines - it would stay empty`);
+      for (const [i, note] of (rec.notes ?? []).entries())
+        if (note.tone && !['good', 'bad', 'neutral'].includes(note.tone))
+          err(`${ctx} ${who}.notes[${i}]: tone "${note.tone}" unbekannt`);
+    }
+    // The jobs in the house: another one every day, and his application answered.
+    uniqueBy(src.jobs, j => j.id, `[intranet/${pageName}] jobs`, 'id');
+    uniqueBy(src.jobs, j => j.title, `[intranet/${pageName}] jobs`, 'title');
+    for (const job of src.jobs ?? []) for (const key of ['dept', 'text', 'r']) if (!job[key]) err(`[intranet/${pageName}] jobs "${job.id}": ${key} is missing`);
+    // {n} and {day} are filled in by intranet_pages.formsOf().
+    for (const [key, ph] of [['name', '{n}'], ['intro', '{day}']]) if (!page.forms?.[key]?.includes(ph)) err(`${ctx}: forms.${key} needs ${ph}`);
 
-    /* Both user names are DISCOVERED, never handed out by the interface, and
+    /* The user names are DISCOVERED, never handed out by the interface, and
        neither the linter for one tree nor the parity check between the two
        would notice if a name stopped matching where the player reads it:
          - j_schnoesel comes over the news ticker and in the onboarding mail
          - the second name is read off the support line under Schnösel's record
+         - Stefan's address stands in Chantal's post about him (8.3)
+         - Dr. Wichtig's stands in Stefan's file and in his own interview
        Rename the player, translate one of those texts, and the record simply
        stops opening. No error, no crash, a page that says "Zugriff verweigert"
        forever. This is the one thing in here that is worth a hard failure. */
-    const findable = (name) => {
+    const findable = (name, own) => {
       const inTicker = (DB.newsTicker ?? []).some(line => String(line).includes(name));
       const inMails  = (DB.emails ?? []).some(m => `${m.body ?? ''}${m.subj ?? ''}`.includes(name));
       const inRecord = `${page.support ?? ''}${src.support ?? ''}`.includes(name);
-      return inTicker || inMails || inRecord;
+      const inPosts  = JSON.stringify([DB.intranet.chantal, DB.intranet.vision]).includes(name);
+      const inFiles  = HR_FILES.some(who => who !== own && JSON.stringify(page[who] ?? '').includes(name));
+      return inTicker || inMails || inRecord || inPosts || inFiles;
     };
+    if (HR_FILES.some(who => !(page.accounts ?? []).some(a => a.record === who))) err(`${ctx}: a file without an account - ach_files can never be had`);
     for (const [i, acc] of (page.accounts ?? []).entries()) {
       if (!acc.user || !acc.record) { err(`${ctx} accounts[${i}]: user and record are required`); continue; }
       if (acc.user !== acc.user.toLowerCase())
         err(`${ctx} accounts[${i}]: "${acc.user}" - the login compares in lower case`);
       if (!page[acc.record])
         err(`${ctx} accounts[${i}]: record "${acc.record}" does not exist on this page`);
-      if (!findable(acc.user))
-        err(`${ctx} accounts[${i}]: "${acc.user}" appears neither in the ticker, nor in a mail, nor in the support line - the player can read the name off nowhere`);
+      if (!findable(acc.user, acc.record))
+        err(`${ctx} accounts[${i}]: "${acc.user}" appears neither in the ticker, a mail, the support line, a post, an interview nor another file - the player can read the name off nowhere`);
     }
 
     // The career notes: {count} is replaced by the engine, nothing else is.
@@ -679,6 +724,14 @@ for (const [pageName, src] of Object.entries(DB.intranet ?? {})) {
       for (const slot of ['classic', 'veggie']) {
         if (!row[slot]?.name) err(`${ctx} "${row.day ?? '?'}": ${slot}.name is missing - the row would stay empty`);
       }
+    }
+    // The mottos change what is said about the dishes, never the dishes:
+    // GlobalCorp FM reads those out by the weekday, and the spots are recorded.
+    uniqueBy(page.mottos, m => m.id, `${ctx} mottos`, 'id');
+    for (const motto of page.mottos ?? []) {
+      if (!motto.lead) err(`${ctx} motto "${motto.id}": no lead`);
+      if (Object.keys(motto.notes ?? {}).join() !== page.menu.map(r => r.id).join()) err(`${ctx} motto "${motto.id}": needs a line for each of the five days, in their order`);
+      for (const [day, notes] of Object.entries(motto.notes ?? {})) if (notes?.length !== 2 || !notes.every(Boolean)) err(`${ctx} motto "${motto.id}" ${day}: needs a line for each of the two dishes`);
     }
   }
 }
@@ -1486,13 +1539,13 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
   // makes every condition on it false, and the check would report perfectly
   // good fragments as unreachable.
   const FIGURES = [
-    { events: 4,  boss: 0, lunch: false, leet: false, vending: false, board: false, intranet: false, hrOwn: false, hrOther: false, lore: false, coffee: 0, mailsIgnored: 0,
+    { events: 4,  boss: 0, lunch: false, leet: false, vending: false, board: false, intranet: false, hrOwn: false, hrOther: false, hrStone: false, hrBoss: false, lore: false, coffee: 0, mailsIgnored: 0,
       tickets: 0,  excusesUsed: 0, items: 0,  endHour: 9,  peakHour: 9,  peakValue: 10,
       upBy: 0,  downBy: 0,  streak: 0 },
-    { events: 18, boss: 1, lunch: true,  leet: false, vending: false, board: true,  intranet: false, hrOwn: false, hrOther: true,  lore: false, coffee: 2, mailsIgnored: 1,
+    { events: 18, boss: 1, lunch: true,  leet: false, vending: false, board: true,  intranet: false, hrOwn: false, hrOther: true, hrStone: true, hrBoss: true,  lore: false, coffee: 2, mailsIgnored: 1,
       tickets: 3,  excusesUsed: 1, items: 3,  endHour: 13, peakHour: 15, peakValue: 65,
       upBy: 7,  downBy: 6,  streak: 3 },
-    { events: 34, boss: 2, lunch: true,  leet: true,  vending: true,  board: true,  intranet: true,  hrOwn: true,  hrOther: true,  lore: true,  coffee: 6, mailsIgnored: 5,
+    { events: 34, boss: 2, lunch: true,  leet: true,  vending: true,  board: true,  intranet: true,  hrOwn: true,  hrOther: true, hrStone: true, hrBoss: true,  lore: true,  coffee: 6, mailsIgnored: 5,
       tickets: 9,  excusesUsed: 2, items: 7,  endHour: 16, peakHour: 10, peakValue: 92,
       upBy: 20, downBy: 25, streak: 7 }
   ];
@@ -1532,7 +1585,7 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
       // Hence the easter eggs of 6.3 come from the day's number instead.
       vending: i % 7 === 0,
       board: i % 6 === 1, intranet: i % 6 === 2, lore: i % 5 === 3,
-      hrOwn: i % 9 === 4, hrOther: i % 9 === 5,
+      hrOwn: i % 9 === 4, hrOther: i % 9 === 5, hrStone: i % 9 === 6, hrBoss: i % 9 === 7,
       coffee: between(0, 8), mailsIgnored: between(0, 6),
       tickets: between(0, 10), excusesUsed: between(0, 3), items: between(0, 8),
       // A day that was survived always ends at half past four; only a day
@@ -2052,6 +2105,16 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
   uniqueBy(P.search.flatMap(e => e.words.map(w => w.trim().toLowerCase())), w => w, '[portal/search]', 'word');
   for (const face of [...Object.values(P.voices), ...P.people].map(x => x.face))
     if (!PEOPLE.includes(face) && !['mueller', 'halgerd'].includes(face) && !PAGE_PICS.includes(face)) err(`[portal] face "${face}" is on no list of pictures (PAGE_PICS in engine/portal.js)`);
+  // What a theme week does to the pages (8.3): a line over each of five, in both
+  // tellings; and in the week of savings something less to eat every day.
+  for (const id of THEME_IDS) {
+    if (P.themePages?.[id]?.length !== 2) err(`[portal] themePages.${id}: needs two tellings`);
+    for (const [n, lines] of (P.themePages?.[id] ?? []).entries())
+      if (Object.keys(lines).sort().join() !== 'canteen,desk,hr,people,sales') err(`[portal] themePages.${id}[${n}]: needs a line for the canteen, the desk, HR, the directory and sales`);
+  }
+  for (const [n, days] of (P.themeMenu?.cuts ?? [[]]).entries()) if (days.length !== 5) err(`[portal] themeMenu.cuts[${n}]: needs a line for each of the five days`);
+  if ((P.friendly?.length ?? 0) < 4 || !P.friendlyKpi?.value) err('[portal] friendly: needs at least four systems, and a figure');
+  uniqueBy(P.friendly, r => r.label, '[portal/friendly]', 'label');
   // {holes} are filled by intranet_pages.js, and only on the frame's own lines
   const holes = { today: 'time', earlier: 'day,time', yesterday: 'time', likes: 'n', surveyShare: 'n', nomineeDone: 'name', roomDone: 'time', signedIn: 'day,time' };
   const nested = { 'comments.many': 'n', 'found.one': 'word', 'found.many': 'n,word' };

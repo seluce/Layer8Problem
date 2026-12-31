@@ -1,5 +1,5 @@
 import { DB, ensure } from '../data.js';
-import { NEWS_FROM, mergeThemes, newsOfDay, takeTheme, nextCase, waitingChat } from './themes.js';
+import { NEWS_FROM, THEME_IDS, mergeThemes, newsOfDay, settledTheme, takeTheme, nextCase, waitingChat } from './themes.js';
 
 /**
  * The theme weeks (8.3): giving a week its theme, handing out the day's case,
@@ -41,6 +41,13 @@ export const themeWeeks = {
         if (!theme || !weeksThere || isPartyMode || time < NEWS_FROM || theme.told === week.dayIndex) return null;
         theme.told = week.dayIndex;
         return newsOfDay(theme, week.dayIndex);
+    },
+
+    /** Friday's chat has been answered: this theme has been seen through. */
+    themeSettled: function() {
+        const s = this.state;
+        s.archive.themes = settledTheme(s.archive.themes, s.week.theme.id);
+        if (THEME_IDS.every(id => s.archive.themes.done.includes(id))) this.unlockAchievement('ach_themes');
     },
 
     openFolder: async function() {

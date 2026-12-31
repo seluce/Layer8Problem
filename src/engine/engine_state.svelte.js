@@ -476,6 +476,11 @@ export function freshArchive() {
         // The development talks held so far and what was agreed in the last one
         // (engine/talk.js); null before the first.
         talks: null,
+        // What he said to the deals sales wanted signed off, by the day of the
+        // career (engine/sales.js), and which personnel files he has read
+        // behind the HR login (ach_files).
+        deals: [],
+        files: [],
         // Whose favour this career has redeemed (ach_favours).
         favoursUsed: [],
         // How often each colleague's favour, account and peace has been told:

@@ -57,9 +57,13 @@ const whole = (v) => (Number.isFinite(v) && v >= 0 ? v : 0);
  * What the career keeps: `n` talks held, `at` when the last one was (the time
  * on the diary's last page), `seen` the articles talked about, `named` whom he
  * named last time, `goal` the target agreed on, `title` what he has been since
- * as [lean, place], `said` how often each list of the prose has been drawn from.
+ * as [lean, place], `said` how often each list of the prose has been drawn from,
+ * `log` the signed forms for his personnel file, the oldest first: [day of the
+ * career, verdict's list, its place, title's list, its place, pay, target].
  */
-export const freshTalks = () => ({ n: 0, at: 0, seen: [], named: [], goal: null, title: null, said: {} });
+export const freshTalks = () => ({ n: 0, at: 0, seen: [], named: [], goal: null, title: null, said: {}, log: [] });
+/** So many forms the file holds. */
+const FORMS_KEPT = 12;
 /** A stored one made safe. */
 export function mergeTalks(saved) {
     const out = freshTalks();
@@ -71,6 +75,7 @@ export function mergeTalks(saved) {
     if (Object.hasOwn(GOALS, saved.goal ?? '')) out.goal = saved.goal;
     if (Array.isArray(saved.title) && LEANS.includes(saved.title[0])) out.title = [saved.title[0], whole(saved.title[1])];
     for (const [k, v] of Object.entries(saved.said ?? {})) out.said[k] = whole(v);
+    out.log = (Array.isArray(saved.log) ? saved.log : []).filter(f => Array.isArray(f) && f.length === 7 && LEANS.includes(f[3]) && Object.hasOwn(GOALS, f[6] ?? '')).slice(-FORMS_KEPT);
     return out;
 }
 /** Two careers made one: whoever has sat there more often. */
@@ -213,8 +218,8 @@ export function closingOf(talk, saved, seed, counts) {
     };
 }
 
-/** Signed: what the career knows from now on. `at` is the time on the diary's last page. */
-export function signed(saved, talk, closing, at) {
+/** Signed: what the career knows from now on. `at` is the time on the diary's last page, `day` the career's. */
+export function signed(saved, talk, closing, at, day = 0) {
     const talks = mergeTalks(saved), { word } = talk, said = { ...talks.said };
     const drawn = (list, by = 1) => { said[list] = (said[list] ?? 0) + by; };
     if (talks.n) drawn('open');
@@ -227,5 +232,6 @@ export function signed(saved, talk, closing, at) {
         // one talked about again goes to the end: the oldest come back first
         seen: [...talks.seen.filter(id => !now.includes(id)), ...now],
         named: [...new Set(talk.cases.filter((_, i) => talk.answers[i] === 'other').map(one => one.who))],
+        log: [...talks.log, [day, closing.key, closing.verdict, closing.lean, closing.title, closing.pay, talk.goal]].slice(-FORMS_KEPT),
     };
 }

@@ -203,6 +203,8 @@ const resetState = () => {
     // clearing it here cannot reach another test.
     state.archive.seenOptions = {};
     state.archive.doors = [];
+    // What the portal keeps for the career (8.3).
+    Object.assign(state.archive, { deals: [], files: [], talks: null });
     state.achievements = [];
     state.pendingEnd = null;
     state.modal = { open: false };
@@ -12416,9 +12418,10 @@ console.log('The room sound while looking around:');
         const dir = new URL('../public/assets/img/motifs/', import.meta.url);
         assert.deepEqual(readdirSync(dir).sort(), Object.keys(ART).map(n => `${n}.svg`).sort(), 'run tools/make-motifs.mjs');
         const photos = DB.sidequests.filter(ev => ev.kind === 'phone').flatMap(ev => [...Object.values(ev.nodes), ...Object.values(ev.results)]).flatMap(n => n.msgs ?? []).map(l => l.pic);
-        const used = new Set([...Object.values(MOTIFS), ...EXCUSES.map(x => x.motif), ...photos]);
+        const files = Object.values(DB.intranet.hr.page).map(rec => rec?.recordId && rec.pic);
+        const used = new Set([...Object.values(MOTIFS), ...EXCUSES.map(x => x.motif), ...photos, ...files]);
         for (const [name, parts] of Object.entries(ART)) {
-            assert.ok(used.has(name), `${name} stands beside no scene and in no chat`);
+            assert.ok(used.has(name), `${name} stands beside no scene, in no chat and on no file`);
             assert.equal(readFileSync(new URL(`${name}.svg`, dir), 'utf8'), svgOf(parts), `${name}: run tools/make-motifs.mjs`);
         }
     });
@@ -13405,7 +13408,8 @@ console.log('The review before 8.1:');
 // ------------------------------------------------- the company portal (8.2)
 {
     console.log('Company portal:');
-    const { newsOf, commentsBy, portalNews, feedOf, surveyOf, breakingOf, freshPortal, mergePortal, portalOvernight, softly, rivalOf,
+    const { CARDS, CLEARANCES, CLEAR_GIVES, cleared, dealOn, mergeDeals } = await import('../src/engine/sales.js'), { THEME_IDS } = await import('../src/engine/themes.js'), { NAME_OF } = await import('../src/engine/favours.js');
+    const { ASKED_TOO, HR_FILES, newsOf, commentsBy, portalNews, feedOf, surveyOf, breakingOf, freshPortal, mergePortal, portalOvernight, softly, rivalOf,
             NEWS, SAGAS, WRITTEN_AFTER, ROOM_MINUTES, TICKETS_FULL, VOTE_GIVES, NOMINEE_GAIN, NOMINEE_COST } = portalRules;
     await ensure('intranet', 'portal');
     const ids = (answers, now) => newsOf(answers, now).map(n => n.id);
@@ -13485,13 +13489,14 @@ console.log('The review before 8.1:');
 
     await ok('No run says again what the one before it said, on the portal or on the board', async () => {
         await ensure('board');
-        const { ownOf, listOf, sagaOf, wallOf, freshBoard, GENERAL, LISTS } = boardRules, { takeTurn, nextDay, mergeTurn, freshTurn } = await import('../src/engine/turn.js');
+        const { ownOf, listOf, sagaOf, wallOf, freshBoard, GENERAL, LISTS } = boardRules, { dayOf, inOrder, takeTurn, nextDay, mergeTurn, freshTurn } = await import('../src/engine/turn.js'), { dealOn } = await import('../src/engine/sales.js');
         const feed = DB.intranet.feed, notes = new Set(GENERAL);
         // what a day of a run shows, by kind
         const dayOfRun = (turn, day) => ({
             posts: feedOf(feed, { turn, now: { day, time: 990 }, flagAt: {} }).map(p => p.i ?? `${p.saga}/${p.part}`),
             headlines: [8, 9, 10, 11, 12, 13, 14, 15, 16].map(h => breakingOf(DB.portal.breaking.length, turn, { day, time: h * 60 })),
             survey: [surveyOf(DB.portal.surveys.length, turn, day)],
+            deals: [dealOn(DB.intranet.sales.pool.length, turn, dayOf(turn, day))], jobs: inOrder(turn, 'jobs', DB.intranet.hr.jobs.length, dayOf(turn, day)),
             notes: wallOf(DB.board, { turn, time: 600, answers: {}, board: freshBoard(), week: { active: day > 0, dayIndex: day } }).map(n => n.id).filter(id => notes.has(id)),
             list: [listOf(turn, day)], own: ownOf(turn, day).map(o => o.id), quarrel: [`${sagaOf(turn, day).id}/${sagaOf(turn, day).answers}`]
         });
@@ -13507,7 +13512,7 @@ console.log('The review before 8.1:');
             return [days, next, first];
         };
         const twice = (a, b, kinds) => kinds.flatMap(k => { const had = new Set(a.flatMap(d => d[k])); return b.flatMap(d => d[k]).filter(x => had.has(x)).map(x => `${k}: ${x}`); });
-        const ALL = ['posts', 'headlines', 'survey', 'notes', 'list', 'own', 'quarrel'];
+        const ALL = ['posts', 'headlines', 'survey', 'deals', 'jobs', 'notes', 'list', 'own', 'quarrel'];
         for (const seed of [1, 2, 3, 1767000000000]) {
             // two single days in a row share nothing at all, twenty times over
             let at = { ...freshTurn(), seed }, before = null;
@@ -13531,7 +13536,7 @@ console.log('The review before 8.1:');
                 const read = [];
                 for (let w = 1; w <= 4; w++) {
                     const [days, next] = run(at, true, last);
-                    assert.deepEqual(twice(read, days, ['posts', 'headlines', 'survey', 'notes', 'list', 'quarrel']), [], `week ${w}, lost on day ${last}`);
+                    assert.deepEqual(twice(read, days, ['posts', 'headlines', 'survey', 'deals', 'jobs', 'notes', 'list', 'quarrel']), [], `week ${w}, lost on day ${last}`);
                     read.push(...days); at = next;
                 }
                 assert.equal(at.day, 4 * last, 'days nobody has played are counted');
@@ -13590,7 +13595,7 @@ console.log('The review before 8.1:');
         resetState();
     });
 
-    await ok('The CEO gives another interview every day, and the same one all day long', async () => {
+    await ok('Another interview every day, the CEO in every second one, and the same one all day long', async () => {
         const { intranetPages } = await import('../src/engine/intranet_pages.js');
         const { issues } = DB.intranet.vision.page;
         resetState();
@@ -13598,8 +13603,10 @@ console.log('The review before 8.1:');
         const read = [];
         for (let day = 0; day < issues.length * 2; day++) {
             state.turn = { ...state.turn, day };
-            const { page } = paper();
+            const { page, face } = paper();
             assert.equal(paper().page.id, page.id, 'a second visit finds another issue');
+            assert.equal(page.who === 'wichtig', day % 2 === 0, `${page.id}: the CEO speaks twice in a row, or not at all`);
+            assert.ok(existsSync(new URL(`../public/${face}`, import.meta.url)), `${page.id}: ${face}`);
             read.push(page.id);
         }
         assert.equal(new Set(read.slice(0, issues.length)).size, issues.length, 'one of them comes again before the rest has been');
@@ -13607,15 +13614,157 @@ console.log('The review before 8.1:');
         // in a week every weekday has its own, without the week's own stretch moving
         state.week = { ...state.week, active: true, dayIndex: 1 }; const monday = paper().page.id;
         state.week.dayIndex = 2; assert.notEqual(paper().page.id, monday, 'Tuesday reads what Monday read');
-        // every issue has its own word on a lost negotiation, on Müller and on whoever has root
-        const said = issues.flatMap(x => [x.boss.answer, x.good.answer, x.bad.answer, x.editorNote]);
-        assert.equal(new Set(said).size, issues.length * 4, 'two issues share a line');
-        resetState();
-        for (const [rep, key] of [[30, 'good'], [-30, 'bad'], [0, null]]) {
-            state.reputation['Dr. Wichtig'] = rep;
-            const got = paper();
-            assert.equal(got.extra, key && got.page[key], `at ${rep}`);
+        // every issue has its own word on what may be asked beside the printed questions, and on whoever has root
+        const said = issues.flatMap(x => [...ASKED_TOO[x.who].map(key => x[key].answer), x.editorNote]);
+        assert.equal(new Set(said).size, said.length, 'two issues share a line');
+        for (const [day, { who }] of issues.entries()) {
+            const extra = (set) => { resetState(); state.turn = { ...state.turn, day }; set(); const got = paper(); return got.extra && Object.keys(got.page).find(key => got.page[key] === got.extra); };
+            const likes = (rep) => extra(() => { if (NAME_OF[who]) state.reputation[NAME_OF[who]] = rep; });
+            assert.deepEqual([likes(30), likes(-30), likes(0)], NAME_OF[who] ? ['good', 'bad', null] : [null, null, null], who);
+            assert.equal(extra(() => { state.archive.achievements = ['ach_wolf']; }), who === 'wichtig' ? 'boss' : null);
+            assert.equal(extra(() => { state.archive.talks = { n: 1 }; }), who === 'sabine' ? 'talk' : null);
         }
+        resetState();
+    });
+
+    await ok('Markus wants one word a day, and the wall says later what it led to', async () => {
+        const { intranetPages } = await import('../src/engine/intranet_pages.js'), { pool, page } = DB.intranet.sales;
+        const wall = (day) => { state.turn = { ...state.turn, day }; engine.buildIntranet(); return intranetPages().sales; };
+        const bars = () => [state.fl - 40, state.al - 40, state.cr - 40, state.tickets - 2];
+        // each answer does what stands beside it, once
+        for (const answer of CLEARANCES) {
+            resetState();
+            Object.assign(state, { fl: 40, al: 40, cr: 40, tickets: 2, time: 600 }); state.reputation.Markus = 0;
+            assert.equal(wall(3).today.said, null);
+            const { rep = 0, l = 0, a = 0, b = 0, tickets = 0 } = CLEAR_GIVES[answer];
+            assert.equal(engine.portalClear(answer), true);
+            assert.deepEqual([...bars(), state.reputation.Markus], [l, a, b, tickets, rep], answer);
+            assert.equal(engine.portalClear('no'), false, 'a second word on the same deal');
+            assert.equal(wall(3).today.reply, pool[dealOn(pool.length, state.turn, 3)].re[answer]);
+        }
+        resetState();
+        assert.equal(engine.portalClear('maybe'), false); assert.deepEqual(state.archive.deals, []);
+        Object.assign(state, { time: 600, tickets: TICKETS_FULL });
+        assert.deepEqual([engine.portalClear('yes'), engine.portalClear('no')], [false, true], 'the tenth ticket is a promise');
+        for (const set of [() => { state.isPartyMode = true; }, () => { state.pendingEnd = { isWin: true }; }]) {
+            resetState(); set();
+            assert.equal(engine.portalClear('ask'), false);
+        }
+        // the deal goes from day to day: a word, a pilot, and what became of it
+        resetState();
+        state.archive.deals = [[0, 'no'], [1, 'ask'], [3, 'yes']];
+        const shown = (day) => wall(day).wall, name = (day) => pool[dealOn(pool.length, state.turn, day)];
+        assert.equal(shown(0).length, CARDS - 1); assert.ok(shown(0).every(c => page.deals.some(d => d.customer === c.key)), 'a career begins with deals nobody has seen');
+        assert.deepEqual([shown(1)[0].badge, shown(1)[0].rows.at(-1).text], [page.pilot, name(0).pilot]);
+        for (let day = 0; day < 30; day++) {
+            const cards = shown(day), keys = [wall(day).today.id, ...cards.map(c => c.key)];
+            assert.equal(new Set(keys).size, CARDS, `day ${day}: ${keys}`);
+        }
+        const four = shown(4).slice(0, 4), ends = (n, day, answer) => { const { tone, badge, text } = name(day).out[answer]; assert.deepEqual([four[n].tone, four[n].badge, four[n].rows.at(-1).text], [tone, badge, text]); };
+        assert.equal(four[0].badge, page.pilot); assert.equal(four[0].rows[1].text, page.saidLong.yes);
+        ends(1, 2, 'yes'); assert.equal(four[1].rows[1].text, page.saidLong.none, 'silence is no enthusiasm');
+        ends(2, 1, 'ask'); ends(3, 0, 'no');
+        // the answers are the career's: another run carries them on, two machines keep the further one's
+        assert.deepEqual(mergeDeals([[1, 'yes'], [2, 'x'], 'x', [-1, 'no'], [3, 'no', 9]]), [[1, 'yes'], [3, 'no']]);
+        assert.deepEqual([null, 7, {}, 'x'].map(mergeDeals), [[], [], [], []]);
+        const mine = { turn: { seed: 1, day: 4, note: 0, story: 0 }, deals: [[3, 'yes']] }, theirs = { turn: { seed: 2, day: 9, note: 0, story: 0 }, deals: [[8, 'no']] };
+        for (const [a, b] of [[mine, theirs], [theirs, mine]]) assert.deepEqual(engine.mergeArchives(a, b).deals, [[8, 'no']]);
+        assert.ok(cleared(Array.from({ length: 30 }, (_, d) => [d, 'yes']), 30, 'no').length < 12, 'the save grows for good');
+        resetState();
+    });
+
+    await ok('Four files behind one password, each user name to be found, and all four are an achievement', async () => {
+        const { intranetPages } = await import('../src/engine/intranet_pages.js'), { hr } = DB.intranet, got = [], unlock = engine.unlockAchievement;
+        engine.unlockAchievement = (id) => got.push(id);
+        try {
+            resetState();
+            assert.deepEqual(hr.page.accounts.map(a => a.record).sort(), [...HR_FILES].sort());
+            engine.noteHrRecord('rm -rf'); engine.noteHrRecord(undefined);
+            assert.deepEqual([state.archive.files, state.hrRecordsRead ?? []], [[], []]);
+            for (const [n, id] of HR_FILES.entries()) {
+                // each on another day: the diary's list is the day's, the other one the career's
+                state.hrRecordsRead = [];
+                engine.noteHrRecord(id); engine.noteHrRecord(id);
+                assert.deepEqual([state.hrRecordsRead, state.archive.files], [[id], HR_FILES.slice(0, n + 1)]);
+                assert.deepEqual(got, n === HR_FILES.length - 1 ? ['ach_files'] : []);
+            }
+            assert.deepEqual(engine.mergeArchives({ files: ['mueller'] }, { files: ['stefan', 'mueller'] }).files.sort(), ['mueller', 'stefan']);
+        } finally { engine.unlockAchievement = unlock; }
+        // the jobs: one a day, twenty before one comes again, and an application stays in his file
+        resetState();
+        const job = (day) => { state.turn = { ...state.turn, day }; engine.buildIntranet(); return intranetPages().hr; };
+        assert.equal(new Set(Array.from({ length: 20 }, (_, day) => job(day).job.id)).size, 20);
+        const first = job(0).job; engine.portalApply(first.id); engine.portalApply(first.id); engine.portalApply('ceo');
+        assert.deepEqual([state.portal.applied, job(0).applied], [[first.id], [first.title]]);
+        state.archive.deals = [[0, 'no']];
+        assert.ok(job(2).cleared[0].includes(DB.intranet.sales.page.said.no));
+        resetState();
+    });
+
+    await ok('The signed talks lie in his file, the newest on top, with every title he has had', async () => {
+        await ensure('talk');
+        const { intranetPages } = await import('../src/engine/intranet_pages.js'), { freshTalks, mergeTalks, LEANS, GOALS } = await import('../src/engine/talk.js');
+        const hr = () => { engine.buildIntranet(); return intranetPages().hr; }, plain = DB.intranet.hr.documents.length;
+        resetState();
+        assert.deepEqual([hr().documents.length, hr().titles], [plain, []]);
+        const forms = [[4, 'mixed', 0, LEANS[0], 0, 0, Object.keys(GOALS)[0]], [12, 'nonsense', 1, LEANS[1], 1, 1, Object.keys(GOALS)[1]]];
+        state.archive.talks = { ...freshTalks(), n: 2, log: forms };
+        const { documents, titles } = hr();
+        assert.equal(documents.length, plain + 2);
+        assert.ok(documents[0].name.includes('2') && documents[1].name.includes('1') && documents[0].intro.includes('12'), documents[0].name);
+        // the file holds twelve, and the fifteenth talk is still the fifteenth
+        state.archive.talks = { ...freshTalks(), n: 15, log: Array(12).fill(forms[0]) };
+        assert.ok(hr().documents[0].name.includes('15') && hr().documents[11].name.includes('4'));
+        assert.deepEqual(titles, [DB.talk.titles[LEANS[1]][1], DB.talk.titles[LEANS[0]][0]]);
+        for (const d of documents.slice(0, 2)) assert.ok(d.paragraphs.length === 4 && d.paragraphs.every(text => text.length > 8 && !/undefined|\{/.test(text)), d.paragraphs.join('|'));
+        assert.deepEqual(mergeTalks({ n: 1, log: [forms[0], [1, 2], 'x', forms[0].with(3, 'toString'), forms[0].with(6, 'toString')] }).log, [forms[0]]);
+        resetState();
+    });
+
+    await ok('A theme week reaches the pages: a line over five of them, and what it does beside that ends with it', async () => {
+        const { intranetPages } = await import('../src/engine/intranet_pages.js'), P = DB.portal, C = DB.intranet.canteen.page;
+        const on = (id, nth = 0, day = 1) => {
+            resetState();
+            state.week = { ...state.week, active: !!id, dayIndex: day, theme: id && { id, nth, from: 0, career: 1, seed: 7, opened: [], told: [] } };
+            state.time = 600; engine.buildIntranet();
+            return intranetPages();
+        };
+        const plain = on(null), told = [], where = (d) => d.people.map(p => p.where);
+        assert.deepEqual([plain.notice, plain.sales.blots, plain.canteen.menu.some(r => r.saved)], [{}, false, false]);
+        for (const id of THEME_IDS) for (const nth of [0, 4]) {
+            const d = on(id, nth);
+            assert.deepEqual(Object.keys(d.notice).sort(), ['canteen', 'desk', 'hr', 'people', 'sales'], id);
+            told.push(...Object.values(d.notice));
+            assert.equal(d.sales.blots, id === 'audit');
+            assert.equal(d.status.every(r => r.tone === 'good'), id === 'visit' ? true : d.status.every(r => r.tone === 'good'));
+            assert.equal(d.kpi.value === P.friendlyKpi.value && d.kpi.text === P.friendlyKpi.text, id === 'visit');
+            if (id !== 'move') assert.deepEqual(where(d), where(plain));
+        }
+        assert.equal(new Set(told).size, 40, 'the second telling says what the first one said');
+        // four systems, all of them well, others the next day
+        const well = [1, 2].map(day => on('visit', 0, day).status.map(r => r.label));
+        assert.ok(well.every(list => new Set(list).size === 4 && list.every(l => P.friendly.some(f => f.label === l)))); assert.notDeepEqual(...well);
+        // the rooms are all still there, only with the wrong people, and with other ones tomorrow
+        const rooms = [1, 2, 3].map(day => where(on('move', 0, day)));
+        for (const list of rooms) { assert.deepEqual([...list].sort(), [...where(plain)].sort()); assert.ok(list.filter((w, i) => w !== where(plain)[i]).length > 15); }
+        assert.notDeepEqual(rooms[0], rooms[1]); assert.notDeepEqual(rooms[1], rooms[2]);
+        // a little less every day, up to today
+        for (const nth of [0, 4]) for (let day = 1; day <= 5; day++) {
+            const { menu, dish } = on('cuts', nth, day).canteen;
+            assert.deepEqual(menu.map(r => !!r.saved), [1, 2, 3, 4, 5].map(d => d <= day)); assert.equal(dish.id, C.menu[day - 1].id);
+        }
+        resetState();
+    });
+
+    await ok('The kitchen changes its motto with the week and never a dish, and the start page greets eight mornings', async () => {
+        const { intranetPages } = await import('../src/engine/intranet_pages.js'), C = DB.intranet.canteen.page;
+        const at = (over) => { resetState(); state.turn = { ...state.turn, day: 0, story: 0, ...over }; engine.buildIntranet(); return intranetPages(); };
+        const weeks = [0, 5, 10, 15, 20].map(story => at({ story }).canteen);
+        assert.equal(weeks[0].motto, null); assert.equal(new Set(weeks.slice(0, 4).map(w => w.motto)).size, 4); assert.equal(weeks[4].motto, null);
+        for (const w of weeks) assert.deepEqual(w.menu.map(r => [r.id, r.classic.name, r.veggie.name]), C.menu.map(r => [r.id, r.classic.name, r.veggie.name]), 'the radio reads out another dish');
+        assert.equal(new Set(weeks.slice(0, 4).flatMap(w => w.menu.flatMap(r => [r.classic.note, r.veggie.note]))).size, 40);
+        const hello = Array.from({ length: 8 }, (_, day) => at({ day }).dashboard);
+        assert.deepEqual([new Set(hello.map(d => d.welcome.title)).size, new Set(hello.map(d => d.facility)).size], [8, 8]);
         resetState();
     });
 
@@ -13687,7 +13836,7 @@ console.log('The review before 8.1:');
     });
 
     await ok('What he did there is saved, and the night clears what is once a day', () => {
-        const mine = { ...freshPortal(), votes: { 1: [3, 0] }, nominee: 'egon', room: { id: 'arche', until: 700 }, ticket: 'slow', rated: 4, asked: ['holiday'], likes: ['feed_suppe'], seen: ['fire'] };
+        const mine = { ...freshPortal(), votes: { 1: [3, 0] }, nominee: 'egon', room: { id: 'arche', until: 700 }, ticket: 'slow', rated: 4, asked: ['holiday'], applied: ['nodder'], likes: ['feed_suppe'], seen: ['fire'] };
         assert.deepEqual(mergePortal(JSON.parse(JSON.stringify(mine))), mine);
         assert.deepEqual(portalOvernight(mine), { ...mine, room: null, ticket: null, rated: 0 });
         for (const broken of [undefined, null, 7, 'x', [], { votes: [], nominee: 'rm', room: { until: 'x' }, asked: 'x', seen: [1, 'fire'] }]) {

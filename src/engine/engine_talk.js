@@ -110,7 +110,7 @@ export const talks = {
         const s = this.state, { talk } = s;
         if (!talk?.closing) return;
         const { closing } = talk, { a, b, rep } = sumUp(talk);
-        s.archive.talks = signed(s.archive.talks, talk, closing, s.archive.diary?.at(-1)?.at ?? 0);
+        s.archive.talks = signed(s.archive.talks, talk, closing, s.archive.diary?.at(-1)?.at ?? 0, this.chronicleDayNo?.() ?? 0);
         this.closeTalk();
 
         this.stagePick?.({ result: `${closing.key}_${closing.verdict}` });

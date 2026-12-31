@@ -195,6 +195,14 @@ const ACHIEVEMENTS = {
     // the photograph from his badge
     ach_hated: ['team', () => [at(128, 122, 1, -5, () => [r(-84, -104, 168, 208, 7, C.white), within('M-66 -86 H66 V50 H-66Z', box(-66, -86, 132, 136, 0, C.sky), at(0, -8, .900, 0, () => who.mueller('M-14 38 C-6 28 6 28 14 38'))), p('M-66 -86 H66 V50 H-66Z', 'none', 8)]),
         [[70, 36, -146, C.gold], [186, 40, -34, C.red], [182, 164, 30, C.lime]].map(([x, y, a, tone]) => at(x, y, .860, a, () => [l('M0 0 H26', C.pale, 5), r(20, -9, 34, 18, 5, C.steel), p('M52 0 L66 -24 H98 L86 0 L98 24 H66Z', tone), m('M58 0 H86', INK, 6)]))]],
+    // the folder of a theme week, a tab for each of the four
+    ach_themes: ['week', () => [[[C.red, 58], [C.gold, 98], [C.green, 138], [C.sky, 178]].map(([tone, y]) => r(176, y, 50, 32, 7, tone)),
+        body('M40 40 H178 a12 12 0 0 1 12 12 V216 a12 12 0 0 1 -12 12 H40 a12 12 0 0 1 -12 -12 V52 a12 12 0 0 1 12 -12Z', C.tan, box(28, 40, 32, 190, 0, C.wood)),
+        c(44, 78, 8, C.pale, 5), c(44, 190, 8, C.pale, 5), p(star(124, 136, 50), C.white)]],
+    // his photograph is the only one in the house without a filter
+    ach_files: ['team', () => [at(128, 128, 1, 6, () => p('M-92 -84 H-30 L-14 -64 H92 V92 H-92Z', C.wood)), at(128, 132, 1, -4, () => [r(-84, -70, 168, 160, 6, C.white), m('M-62 66 H62', C.steel, 9)]),
+        at(130, 118, 1, -4, () => [r(-62, -58, 124, 104, 5, C.sky), p('M-46 38 C-60 6 -38 -30 -4 -34 C34 -36 56 0 46 38 C30 46 -30 46 -46 38Z', C.steel), c(-14, -2, 13, C.white, 6), c(22, -4, 13, C.white, 6), dot(-10, 1, 6, INK), dot(18, -7, 6, INK), m('M-6 24 C2 30 12 30 18 23', INK, 6)]),
+        at(196, 52, .8, 24, () => m('M-8 -30 V26 a14 14 0 0 0 28 0 V-22 a9 9 0 0 0 -18 0 V20', C.pale, 9))]],
     // he was there; he remembers most of it
     ach_party: ['gala', () => [m('M20 96 L6 84 M236 96 L250 84 M34 190 L18 202 M222 190 L238 202', C.gold, 10), c(128, 146, 86, C.gold), within('M42 146 a86 86 0 0 0 172 0 a86 86 0 0 0 -172 0Z', f('M150 50 C250 80 240 240 110 240 C190 210 200 110 150 50Z', C.dullgold), m('M128 50 V240 M90 54 C56 110 56 182 90 238 M166 54 C200 110 200 182 166 238 M36 112 H220 M36 146 H220 M36 180 H220', C.brown, 6), box(98, 118, 24, 22, 2, '#fef9c3'), box(70, 152, 20, 22, 2, '#fef9c3'), box(136, 186, 22, 18, 2, '#fef9c3')), c(128, 146, 86, 'none'),
         at(118, 60, 1, -12, () => [body('M-46 18 L0 -88 L46 18 C20 30 -20 30 -46 18Z', C.pink, m('M-60 -8 L40 -46 M-60 30 L60 -14', C.white, 13)), c(0, -88, 15, C.sky)]), box(34, 40, 17, 11, 2, C.sky), box(196, 34, 17, 11, 2, C.lime), box(214, 62, 11, 17, 2, C.pink), box(22, 64, 11, 17, 2, C.gold)]]

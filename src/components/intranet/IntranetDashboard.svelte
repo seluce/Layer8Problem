@@ -70,7 +70,7 @@
 
     <div>
         <section class="gc-box">
-            <h2>{lead ? words.leadTitle : page.welcomeTitle}</h2>
+            <h2>{lead ? words.leadTitle : data.dashboard.welcome.title}</h2>
             <div class="gc-in">
                 {#if lead}
                     <Article article={lead} {words} />
@@ -85,8 +85,8 @@
                     {/if}
                     <button type="button" class="gc-btn" onclick={() => go('news')}>{words.moreNews}</button>
                 {:else}
-                    <p>{page.welcomeText}</p>
-                    <p class="gc-reply"><b>{page.facilityTitle}</b><br>{page.facilityText}</p>
+                    <p>{data.dashboard.welcome.text}</p>
+                    <p class="gc-reply"><b>{page.facilityTitle}</b><br>{data.dashboard.facility}</p>
                 {/if}
             </div>
         </section>

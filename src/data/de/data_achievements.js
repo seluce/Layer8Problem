@@ -46,6 +46,10 @@ export const achievements = [
 	{ id: "ach_trio", icon: "🫂", img: "assets/img/achievements/ach_trio.svg", title: "Rudelbildung", desc: "Zwei Kollegen sind gleichzeitig aufgetaucht, um dir zu helfen. Im Haus hielt man es für eine Betriebsversammlung.", hint: "Löse einen Gefallen ein, zu dem noch jemand mitkommt.", toast: "Der Betriebsrat fragt, wer das genehmigt hat." },
 	{ id: "ach_hated", icon: "🎯", img: "assets/img/achievements/ach_hated.svg", title: "Persona non grata", desc: "Feierabend, und keiner von den sieben kann dich leiden. Am Aufzug hat trotzdem einer gewartet. Er kannte dich nicht.", hint: "Übersteh einen Tag, an dem dich alle sieben nicht leiden können.", toast: "In der Teeküche hängt ein Foto von dir. Mit Pfeilen." },
 
+	// THE PORTAL AND THE THEME WEEKS (8.3) - earned through engine_themes.themeSettled() and engine_portal.noteHrRecord()
+	{ id: "ach_themes", icon: "🗂️", img: "assets/img/achievements/ach_themes.svg", title: "Themenpark", desc: "Hoher Besuch, Betriebsprüfung, Umzug und Sparwoche, jeweils bis Freitag. Beim fünften Thema wärst du gern im Urlaub.", hint: "Bring jede der vier Themenwochen bis zum Freitag durch.", toast: "Vier Mappen, vier Aufkleber. Die Firma sucht schon ein fünftes Thema." },
+	{ id: "ach_files", icon: "🪨", img: "assets/img/achievements/ach_files.svg", title: "Aktenkundig", desc: "Alle vier Personalakten gelesen. Die beste Beurteilung hat der Stein.", hint: "Hinter der Anmeldung der Personalabteilung liegen vier Akten. Ein Kennwort reicht für alle, die Benutzernamen stehen im Haus verstreut.", toast: "Dass du das gelesen hast, steht jetzt auch in einer Akte." },
+
 	// GALA PARTY
 	{ id: "ach_party", once: true, icon: "🎉", img: "assets/img/achievements/ach_party.svg", title: "Synergy-Veteran", desc: "Du hast die legendäre Firmenfeier überlebt und bist in die Geschichte eingegangen.", hint: "Gewinne jeden im Haus für dich - und finde heraus, was die Firma verschweigt." }
 

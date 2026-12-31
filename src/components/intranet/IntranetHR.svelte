@@ -1,17 +1,21 @@
 <!--
   Human Capital.
 
-  Two files sit behind one password. The credentials are broadcast over the
+  Four files sit behind one password (two of them since 8.3), and the user name
+  of each has to be found somewhere in the house. The credentials are broadcast over the
   news ticker for Schnösel, but GlobalCorp hands out the same initial password
   for every account and has never changed it - the policy note on the login
   card says so outright, and the IT is to blame for it, which is to say: you
   are. The account name for the second file is in the support line at the
   bottom of Schnösel's record - and in the onboarding mail that reaches the
-  wrong inbox.
+  wrong inbox. Stefan the stone has his address in Chantal's post about him,
+  and whom he reports to stands in his own file. Whoever has read all four has
+  earned ach_files.
 
   Müller's file reads the archive: reprimands, days left without notice,
   survived workdays - and since 8.2 what he looked up on the portal and how he
-  voted in its anonymous surveys.
+  voted in its anonymous surveys, since 8.3 the forms and titles of his
+  development talks, the jobs he applied for and what he signed off for sales.
 
   CAUTION: `state` would shadow the $state rune below, so nothing here imports it.
 -->
@@ -25,6 +29,8 @@
     const page   = $derived(data?.page ?? null);
     const words  = $derived(pages?.words.page ?? null);
     const traces = $derived(pages?.traces ?? { asked: [], votes: [], pinned: [] });
+    const applied = $derived(data?.applied ?? []), cleared = $derived(data?.cleared ?? []);
+    const job     = $derived(data?.job ?? null);
 
     // Both records render through the same blocks below. Schnösel's is fixed
     // and comes from the data file, Müller's is assembled from the archive -
@@ -34,13 +40,14 @@
         status: page.mueller.statusTemplate.replace('{month}', data.probation),
         master: [
             { label: page.mueller.salaryLabel,  value: data.salary, tone: 'amber', note: data.salaryNote },
+            ...(data.titles.length ? [{ label: page.titlesLabel, lines: data.titles }] : []),
             { label: page.mueller.standbyLabel, value: page.mueller.standbyValue, tone: 'red' },
             { label: page.mueller.holidayLabel, value: page.mueller.holidayValue, note: page.mueller.holidayNote },
             { label: page.mueller.loyaltyLabel, value: data.loyalty.label, strong: true, note: data.loyalty.text }
         ],
         documents: data.documents,
         notes: data.notes,
-        traces: traces.asked.length || traces.votes.length || traces.pinned.length ? traces : null
+        traces: [traces.asked, traces.votes, traces.pinned, applied, cleared].some(list => list.length) ? traces : null
     } : null);
 
     // One password for everyone. That is the joke, and it is also the policy.
@@ -148,6 +155,8 @@
                         {#if rec.traces.asked.length}<p><b>{words.searchLog}:</b> {rec.traces.asked.join(', ')}</p>{/if}
                         {#each rec.traces.votes as v, i (i)}<p><b>{words.voteLog}:</b> {v.q} – {v.a}</p>{/each}
                         {#each rec.traces.pinned as title (title)}<p><b>{words.pinLog}:</b> {title}</p>{/each}
+                        {#if applied.length}<p><b>{page.jobLog}:</b> {applied.join(', ')}</p>{/if}
+                        {#if cleared.length}<p><b>{page.dealLog}:</b> {cleared.join(', ')}</p>{/if}
                     </div>
                 </section>
             {/if}
@@ -158,7 +167,8 @@
 
 {#if page}
     {#if !file}
-        <section class="gc-box" style="max-width: 26rem; margin: 1.5rem auto">
+        <div class="gc-cards gc-narrow" style="align-items: start; margin-block: 0.75rem">
+        <section class="gc-box">
             <h2>{page.login.title}</h2>
             <div class="gc-in">
                 <p>{page.login.subtitle}</p>
@@ -171,9 +181,20 @@
                 {#if data.policy}<p class="gc-note">{data.policy}</p>{/if}
             </div>
         </section>
-    {:else if file === 'schnoesel'}
-        {@render record(page.schnoesel)}
-    {:else if mueller}
+        <section class="gc-box gc-green">
+            <h2>{page.jobTitle}</h2>
+            <div class="gc-in">
+                <h3>{job.title}</h3>
+                <p class="gc-small">{job.dept}</p>
+                <p>{job.text}</p>
+                {#if applied.includes(job.title)}<p class="gc-reply">{job.r}</p>
+                {:else}<button type="button" class="gc-btn" onclick={() => engine.portalApply(job.id)}>{page.jobApply}</button>{/if}
+            </div>
+        </section>
+        </div>
+    {:else if file === 'mueller'}
         {@render record(mueller)}
+    {:else}
+        {@render record(page[file])}
     {/if}
 {/if}

@@ -2578,6 +2578,7 @@ export const events = {
         this.advanceClock(typeof res.m === 'number' ? res.m : 15);
         this.updateUI();
 
+        if (settled) this.themeSettled?.();
         if (this.state.pendingEnd) { this.finishGame(); return; }
         this.state.activeEvent = false;
         this.disableButtons(false);
@@ -2585,7 +2586,7 @@ export const events = {
         // tells the stage that this is over.
         this.stageFollow?.('idle');
         this.checkRandomEmail();
-        // Friday's settles the week: what became of it lies in the folder.
+        // What became of the week lies in the folder.
         if (settled) this.openFolder?.();
     },
 

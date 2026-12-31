@@ -147,6 +147,9 @@ await ok('The same talk lies on the desk after the page was loaded again, and it
     engine.closeTalk(); await hold(['own', 'own', 'house']);
     assert.equal(state.archive.talks.n, 1); assert.ok(!engine.talkToday() && !open.has('talk-modal') && !state.talk);
     engine.talkSign(); assert.equal(state.archive.talks.n, 1, 'signed without a sheet');
+    // the form stays in his file, with what was on it
+    const [form, ...more] = state.archive.talks.log;
+    assert.deepEqual([more.length, form.length, form[3], form[4], form[6]], [0, 7, ...state.archive.talks.title, state.archive.talks.goal?.id ?? form[6]]);
 });
 
 await ok('No step is skipped: an article wants its answer, a target its offer, the signature both', async () => {
@@ -260,7 +263,7 @@ await ok('Nothing broken comes out of a save, and of two careers the one with mo
     assert.deepEqual(T.mergeTalks(null), T.freshTalks()); assert.deepEqual(T.mergeTalks('x'), T.freshTalks());
     assert.deepEqual(T.mergeTalks({ n: -1, at: 'x', seen: ['fire', 'nope', 7], named: ['kevin', 'toString'], goal: 'constructor', title: ['nobody', 2], said: { open: -4, pay: 3 } }),
         { ...T.freshTalks(), seen: ['fire'], named: ['kevin'], said: { open: 0, pay: 3 } });
-    const saved = { n: 4, at: 99, seen: ['fire'], named: ['elster'], goal: 'finds', title: ['own', 5], said: { open: 3 } };
+    const saved = { n: 4, at: 99, seen: ['fire'], named: ['elster'], goal: 'finds', title: ['own', 5], said: { open: 3 }, log: [[8, 'mixed', 1, 'own', 5, 2, 'finds']] };
     assert.deepEqual(T.mergeTalks(JSON.parse(JSON.stringify(saved))), saved);
     const a = { n: 3 }, b = { n: 2 }; assert.equal(T.furtherTalks(a, b), a); assert.equal(T.furtherTalks(b, a), a); assert.equal(T.furtherTalks(null, null), null); assert.equal(T.furtherTalks(null, b), b);
 });

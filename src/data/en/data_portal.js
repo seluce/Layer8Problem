@@ -159,6 +159,96 @@ export const portal = {
     },
     /* end of the theme weeks */
 
+    /* What a theme week does to the pages, in two tellings: a line over each of
+       five of them (engine/intranet_pages.js). */
+    themePages: {
+        visit: [
+            {
+                canteen: "For the duration of the visit the canteen is called 'the restaurant'. To this end every plate stands on a second plate.",
+                sales: "For the duration of the visit all deals count as successes. Those that fell through count as great successes.",
+                people: "This week please answer the telephone with your full name and a smile. Random calls will be made to check the smile.",
+                hr: "Headquarters may wish to look at personnel files. Please have been nice, with retrospective effect.",
+                desk: "During the visit faults are not reported but mentioned in passing."
+            },
+            {
+                canteen: "The visitors may be eating with us. Please praise the food within earshot, but in such a way that you are believed.",
+                sales: "Markus is showing the visitors along this wall in person. Two square metres of it have already been sold.",
+                people: "Please do not transfer calls from headquarters. The last one was put through to itself and is still going on.",
+                hr: "Should you be asked whether you like working here: the answer is posted on every floor beside the fire extinguisher.",
+                desk: "Rooms can still be booked. Please look busy in them. Folders for carrying are available at Reception."
+            }
+        ],
+        audit: [
+            {
+                canteen: "The auditors have asked for the recipe of the sauce. The kitchen is refusing to give evidence.",
+                sales: "Blacked out for the audit. Please do not select the bars with the mouse, that would constitute access to the files.",
+                people: "Questions from the auditors are answered by Ms Elster only. If you are not Ms Elster, you are in a meeting.",
+                hr: "Mr Weich has counted more personnel files than we have staff. One of them belongs to a stone.",
+                desk: "Receipts can no longer be handed in late. Please hand them in early."
+            },
+            {
+                canteen: "Ms Nagel has recounted the fish fingers. There are four again.",
+                sales: "After the last audit all that was left of this page was a comma. This time we have blacked it out ourselves. Do not select.",
+                people: "Please do not ring the auditors and then hang up. They file it.",
+                hr: "All files have been put in order for the follow-up audit, by colour. It looks very nice.",
+                desk: "Applications in triplicate, please: one for us, one for the auditors, one to mislay."
+            }
+        ],
+        move: [
+            {
+                canteen: "The canteen is not moving. The queue is, it now starts in the stairwell.",
+                sales: "The wall of deals has been packed. You are looking at a photograph of the wall.",
+                people: "Room details are corrected every night and are then right until morning.",
+                hr: "Your personnel file has moved. Where to is stated in your personnel file.",
+                desk: "Booked rooms will take place. You will find out where when you get there."
+            },
+            {
+                canteen: "The cutlery is in box 8. That one is in box 9.",
+                sales: "Sales is back on its old floor. It had let it out in the meantime.",
+                people: "After the move back all room details are as wrong as before, only for different colleagues.",
+                hr: "Human Capital is temporarily based in the lift. Office hours are whenever it stops.",
+                desk: "Anyone working in a box is asked to book it in advance. Yesterday two colleagues were sitting in the same one."
+            }
+        ],
+        cuts: [
+            {
+                canteen: "In the week of savings the menu gets a little lighter every day. The price remains stable.",
+                sales: "With immediate effect contracts are printed on one side only. Nobody had ever read the back anyway.",
+                people: "Telephone calls are limited to ninety seconds. Please combine hello and goodbye: 'Hellbye'.",
+                hr: "This week praise is being collected and will be given once on Friday, for everybody.",
+                desk: "This form saves paper by being deleted in the evening."
+            },
+            {
+                canteen: "Dessert has been cut. There wasn't any, but it was in the budget.",
+                sales: "This week Markus is taking the bus to the client. The bus driver has already signed.",
+                people: "Every other extension has been switched off. Please always dial both.",
+                hr: "This week posts are not being advertised, only mentioned, and quietly.",
+                desk: "Rooms are no longer heated but filled."
+            }
+        ]
+    },
+
+    /* What the week of savings takes off the plan, day by day, in two tellings. */
+    themeMenu: {
+        cuts: [
+            ["Without parmesan. It will be shown round, though.", "The chips are handed out one at a time.", "Instead of pineapple there is pineapple juice today, sliced.", "The schnitzel can now be used on both sides.", "Two fish fingers each. The other two are reserves."],
+            ["Spaghetti is charged by length.", "Curry or wurst.", "One chicken for everybody. Please think of those behind you.", "We provide the breadcrumbs, you bring the schnitzel.", "The spinach is decoration and stays on the plate."]
+        ]
+    },
+
+    /* While headquarters is in the house, the systems are all well. */
+    friendly: [
+        { label: "Coffee machine (IT)", value: "Looks forward to you", tone: "good" },
+        { label: "Main Server", value: "Faintly fragrant", tone: "good" },
+        { label: "Printer (3rd floor)", value: "At peace with itself", tone: "good" },
+        { label: "Backup", value: "But of course", tone: "good" },
+        { label: "Phone system", value: "Audibly smiling", tone: "good" },
+        { label: "Air con (server room)", value: "Like family", tone: "good" },
+        { label: "Emergency power", value: "Raring to go", tone: "good" },
+        { label: "Door (server room)", value: "Very attached", tone: "good" }
+    ],
+    friendlyKpi: { value: "0", text: "For the duration of the visit open tickets are listed as 'guests'." },
+
     /* ================================================================
        BREAKING NEWS
        One line over the page, three of them a day. No times of day and

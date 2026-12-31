@@ -240,6 +240,21 @@ export const diary = {
             ]
         },
         {
+            // Two more files behind the same login (8.3).
+            id: "detail_hr_stone", rank: 4, when: d => d.hrStone,
+            lines: [
+                "Read Stefan's personnel file. He is a stone, and he is permanent.",
+                "Stefan has no days off sick and thirty days of holiday. I read the file twice and then looked out of the window."
+            ]
+        },
+        {
+            id: "detail_hr_boss", rank: 4, when: d => d.hrBoss,
+            lines: [
+                "Dr Wichtig's personnel file contains his application. His mother has very beautiful handwriting.",
+                "Dr Wichtig is still on probation too. For the 31st time. I won't tell anybody, but I shall walk past him differently tomorrow."
+            ]
+        },
+        {
             id: "detail_lore", rank: 1, when: d => d.lore,
             lines: [
                 "Read in the company chronicle. The Baron would have hired me, I fear.",

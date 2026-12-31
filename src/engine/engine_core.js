@@ -11,6 +11,7 @@ import { mergePortal } from './portal.js';
 import { mergeBoard } from './board.js';
 import { mergeTurn, takeTurn } from './turn.js';
 import { furtherTalks } from './talk.js';
+import { mergeDeals } from './sales.js';
 import { furtherThemes } from './themes.js';
 import { freshDay, freshArchive, DAY_TIMERS, TUTORIAL_FIELDS, snapshotDay, formatClock } from './engine_state.svelte.js';
 import { PRESENCE_TYPES, PRESENCE_TOKEN } from './presence.js';
@@ -129,7 +130,7 @@ export const core = {
         out.viewed = { ...viewedOf(out) };
         const viewed = viewedOf(c);
 
-        for (const key of ['items', 'achievements', 'seenEvents', 'seenFlags', 'doors', 'pokedFloors', 'observed', 'believed', 'favoursUsed', 'wateredDays', 'duckDays']) {
+        for (const key of ['items', 'achievements', 'seenEvents', 'seenFlags', 'doors', 'pokedFloors', 'observed', 'believed', 'favoursUsed', 'wateredDays', 'duckDays', 'files']) {
             const list = Array.isArray(out[key]) ? out[key] : (out[key] = []);
             const seen = new Set(list.map(x => JSON.stringify(x)));
             for (const x of (Array.isArray(c[key]) ? c[key] : [])) {
@@ -213,7 +214,8 @@ export const core = {
         out.themes = furtherThemes(out.themes, c.themes);
         out.talks = furtherTalks(out.talks, c.talks);
         // Whoever has heard more of the house goes on from there.
-        if ((c.turn?.day ?? 0) > (out.turn?.day ?? 0)) out.turn = mergeTurn(c.turn);
+        // The answers to the deals are counted in its days, so they go along.
+        if ((c.turn?.day ?? 0) > (out.turn?.day ?? 0)) { out.turn = mergeTurn(c.turn); out.deals = mergeDeals(c.deals); }
 
         // The gala needs a rule of its own, and the reason is the catch-all
         // below: it only fills keys that are MISSING, and `gala` is present

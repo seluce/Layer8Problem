@@ -741,6 +741,17 @@ night keeps the votes and empties what is once a day. The personnel file, still
 behind its password, lists what he searched for, how he voted and what he pinned
 up without approval.
 
+**What goes on from day to day (8.3)** follows from where the career stands in its
+turn, never from a die. `src/engine/sales.js` is the rules of the sales wall: a deal
+a day that wants a word from Müller (`archive.deals`), a pilot on the next, and from
+the third what his answer led to. Eight interviews take turns, the CEO in every
+second one (`ASKED_TOO` in `portal.js` says who may be asked what beside the printed
+questions), and so do twenty vacancies, four mottos of the canteen and eight
+greetings of the start page. Behind the login lie four files (`HR_FILES`); Müller's
+keeps the signed forms of the development talks (`archive.talks.log`). In a theme
+week `themePages` puts a line over five of the pages, and `intranet_pages.js` does
+the rest: wrong rooms, blacked-out deals, smaller portions, a status that is well.
+
 ## The theme weeks (8.3)
 
 Every second week of the week mode is about something: a visit from headquarters,

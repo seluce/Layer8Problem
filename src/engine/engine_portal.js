@@ -3,9 +3,10 @@ import { state, formatClock } from './engine_state.svelte.js';
 import { NAME_OF } from './favours.js';
 import { drawIndex } from './draw_bag.js';
 import { dayOf } from './turn.js';
+import { CLEAR_GIVES, cleared, saidOn } from './sales.js';
 import { tree } from '../i18n/i18n.svelte.js';
 import {
-    NOMINEE_COST, NOMINEE_GAIN, ROOM_MINUTES, ROOM_TICKETS, TICKETS_FULL, TICKET_GIVES, VOTE_GIVES,
+    ASKED_TOO, HR_FILES, NOMINEE_COST, NOMINEE_GAIN, ROOM_MINUTES, ROOM_TICKETS, TICKETS_FULL, TICKET_GIVES, VOTE_GIVES,
     inMeeting, newsOf, nowOf, rivalOf, softly, surveyOf
 } from './portal.js';
 
@@ -15,9 +16,9 @@ import {
  * The rules stand in portal.js, the words in data_portal.js and
  * data_intranet.js, and intranet_pages.js puts the pages together while they
  * are drawn. What is left for this file is the window, the choices that are
- * made once per visit (buildIntranet) and the booking of the five things a
- * form can do.
+ * made once per visit (buildIntranet) and the booking of what a form can do.
  */
+
 export const portal = {
     /** Do the forms take anything? In the working day only: not at the gala, not in the lesson. */
     portalServes: function() {
@@ -42,11 +43,17 @@ export const portal = {
 
     /**
      * A personnel file opened behind the HR login, for tonight's diary.
-     * By record id, never by name: the account names differ by language.
+     * By record id, never by name: the account names differ by language. The
+     * career keeps it as well, until all of them have been read.
      */
     noteHrRecord: function(record) {
-        const read = this.state.hrRecordsRead ??= [];
-        if (record && !read.includes(record)) read.push(record);
+        if (!HR_FILES.includes(record)) return;
+        const read = this.state.hrRecordsRead ??= [], ever = this.state.archive.files ??= [];
+        if (!read.includes(record)) read.push(record);
+        if (ever.includes(record)) return;
+        ever.push(record);
+        if (HR_FILES.every(id => ever.includes(id))) this.unlockAchievement('ach_files');
+        this.saveSystem();
     },
 
     /**
@@ -137,15 +144,7 @@ export const portal = {
                 olderIdx: several('older', src.chantal.older.length, 2),
             },
 
-            // another issue every day of the career, the same one all day long
-            vision: {
-                issue: dayOf(this.state.turn, nowOf(this.state).day) % src.vision.page.issues.length,
-                extra: done.includes('ach_wolf') ? 'boss'
-                     : (rep['Dr. Wichtig'] ?? 0) >= 20 ? 'good'
-                     : (rep['Dr. Wichtig'] ?? 0) <= -20 ? 'bad'
-                     : null,
-                note: done.includes('ach_hacker'),
-            },
+            vision: this.interviewToday(src.vision.page.issues),
 
             sales: {
                 extra: (rep['Markus'] ?? 0) >= 20 ? 'good'
@@ -170,6 +169,18 @@ export const portal = {
                 notes,
             },
         };
+    },
+
+    /**
+     * Whom the house has interviewed today: another one every day of the career,
+     * the same one all day long. What is asked beside the printed questions goes
+     * by what that person thinks of Müller, and by what has happened.
+     */
+    interviewToday: function(issues) {
+        const s = this.state, { achievements = [], talks } = s.archive ?? {};
+        const issue = dayOf(s.turn, nowOf(s).day) % issues.length, { who } = issues[issue], rep = s.reputation?.[NAME_OF[who]] ?? 0;
+        const holds = { boss: achievements.includes('ach_wolf'), good: rep >= 20, bad: rep <= -20, talk: (talks?.n ?? 0) > 0 };
+        return { issue, extra: ASKED_TOO[who].find(key => holds[key]) ?? null, note: achievements.includes('ach_hacker') };
     },
 
     /* ---------- the forms ---------- */
@@ -233,6 +244,32 @@ export const portal = {
         s.portal.ticket = id;
         this._portalBook(TICKET_GIVES, { k: 'log.portal.ticket' });
         return true;
+    },
+
+    /** Can he still say something to the deal of the day? A yes costs a ticket. */
+    portalClears: function(answer) {
+        const s = this.state, { yes } = CLEAR_GIVES;
+        return this.portalServes() && !saidOn(s.archive.deals, dayOf(s.turn, nowOf(s).day)) && (CLEAR_GIVES[answer] !== yes || this.portalTakes());
+    },
+
+    /** The sign-off Markus wants for what he has sold, once a day (sales.js). */
+    portalClear: function(answer) {
+        const s = this.state, { rep, ...gives } = CLEAR_GIVES[answer] ?? {};
+        if (!CLEAR_GIVES[answer] || !DB.intranet?.sales?.pool || !this.portalClears(answer)) return false;
+        this.playAudio('ui');
+        s.archive.deals = cleared(s.archive.deals, dayOf(s.turn, nowOf(s).day), answer);
+        if (rep) this.applyReputation({ [NAME_OF.markus]: rep });
+        this._portalBook(gives, { k: 'log.portal.deal' });
+        return true;
+    },
+
+    /** He puts himself down for a job in the house. Nothing comes of it but a line in his file. */
+    portalApply: function(id) {
+        const p = this.state.portal;
+        if (p.applied.includes(id) || !DB.intranet?.hr?.jobs?.some(j => j.id === id)) return;
+        this.playAudio('ui');
+        p.applied = [...p.applied, id].slice(-6);
+        this.saveDay();
     },
 
     /** Stars for the meal. Nothing comes of them. */

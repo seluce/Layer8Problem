@@ -109,7 +109,8 @@ await ok('A week lost early leaves its cases for the next time, and the week aft
 await ok('A career from before 8.3 begins with a theme, a new one does not, and nothing broken comes out of a save', () => {
     assert.equal(T.mergeThemes(null, true).rest, 0);
     assert.equal(T.mergeThemes(null, false).rest, 1);
-    assert.deepEqual(T.mergeThemes({ rest: 'x', nth: -3, visit: 2.5, audit: 4 }), { rest: 1, nth: 0, visit: 0, audit: 4, move: 0, cuts: 0 });
+    assert.deepEqual(T.mergeThemes({ rest: 'x', nth: -3, visit: 2.5, audit: 4 }), { rest: 1, nth: 0, visit: 0, audit: 4, move: 0, cuts: 0, done: [] });
+    assert.deepEqual(T.mergeThemes({ rest: 0, done: ['cuts', 'x', 'visit', 'cuts'] }).done, ['visit', 'cuts']);
     assert.equal(T.mergeWeekTheme({ id: 'toString' }), null);
     assert.equal(T.mergeWeekTheme(null), null);
     const saved = { id: 'move', nth: 5, from: 4, career: 3, seed: 8, opened: true, told: 2 };
@@ -117,6 +118,9 @@ await ok('A career from before 8.3 begins with a theme, a new one does not, and 
     const a = { ...T.freshThemes(), nth: 3 }, b = { ...T.freshThemes(), nth: 2 };
     assert.equal(T.furtherThemes(a, b), a); assert.equal(T.furtherThemes(b, a), a);
     assert.equal(T.furtherThemes(null, null), null); assert.equal(T.furtherThemes(null, b), b);
+    // the further one goes on, and what either has seen through stays seen through
+    const done = T.furtherThemes({ ...a, done: ['move'] }, { ...b, done: ['visit', 'move'] });
+    assert.deepEqual([done.nth, done.done], [3, ['visit', 'move']]);
 });
 
 await ok('Three hints name one of the eight, and no two mornings give the same one', () => {
@@ -206,11 +210,28 @@ await ok('Friday asks after the four who came, whoever is right gets the right e
         engine.handlePhoneChoice(o.t, o.next, o.rem, o.at); engine.hurryPhone();
         assert.equal(state.phone.outcome, `${pick}_${pick === guest ? 'right' : 'wrong'}`);
         assert.ok(!open.has('folder-modal'));
+        assert.deepEqual(state.archive.themes.done, [], 'settled before the chat is over');
         engine.leaveChat(); await new Promise(r => setTimeout(r, 5));
+        assert.deepEqual(state.archive.themes.done, ['visit'], 'right or wrong, the week has been seen through');
         assert.ok(open.has('folder-modal') && state.folderOpen, 'the last sheet lies in a folder nobody opened');
         engine.closeFolder();
         assert.ok(!open.has('folder-modal') && !state.folderOpen);
     }
+});
+
+await ok('All four themes as far as Friday are an achievement, in any order and over any time', () => {
+    const got = [], unlock = engine.unlockAchievement;
+    engine.unlockAchievement = id => got.push(id);
+    try {
+        const at = T.freshThemes(1);
+        for (const [n, id] of ['cuts', 'visit', 'cuts', 'move', 'audit'].entries()) {
+            const before = state.archive.themes; weekOf(id); state.archive.themes = n ? before : at;
+            engine.themeSettled();
+            assert.deepEqual(got, n === 4 ? ['ach_themes'] : [], `after ${n + 1} weeks`);
+        }
+        // the next week that begins hands the list on
+        const [, next] = T.takeTheme(state.archive.themes, 9, 1); assert.equal(next.done.length, 4);
+    } finally { engine.unlockAchievement = unlock; }
 });
 
 await ok('A sheet a morning, and it tells what became of the day before', () => {

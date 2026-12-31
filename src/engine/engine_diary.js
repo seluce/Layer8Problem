@@ -33,9 +33,9 @@
  *   board / intranet / lore
  *                the noticeboard, the intranet, the company chronicle was
  *                opened today (6.3)
- *   hrOwn / hrOther
- *                Mueller's own personnel file, or Schnösel's, was read behind
- *                the HR login (6.3)
+ *   hrOwn / hrOther / hrStone / hrBoss
+ *                Mueller's own personnel file, Schnösel's, Stefan the stone's
+ *                or Dr. Wichtig's was read behind the HR login (6.3, 8.3)
  *   coffee       cups drunk
  *   mailsIgnored mails deleted or run out on
  *   tickets      still open at the end
@@ -368,6 +368,8 @@ export function factsOf(state, endReason) {
         intranet: !!state.intranetVisited,
         hrOwn: (state.hrRecordsRead ?? []).includes('mueller'),
         hrOther: (state.hrRecordsRead ?? []).includes('schnoesel'),
+        hrStone: (state.hrRecordsRead ?? []).includes('stefan'),
+        hrBoss: (state.hrRecordsRead ?? []).includes('wichtig'),
         lore: !!state.loreRead,
         coffee: state.coffeeConsumed ?? 0,
         mailsIgnored: state.emailsIgnored ?? 0,

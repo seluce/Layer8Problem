@@ -239,6 +239,21 @@ export const diary = {
             ]
         },
         {
+            // Two more files behind the same login (8.3).
+            id: "detail_hr_stone", rank: 4, when: d => d.hrStone,
+            lines: [
+                "Die Personalakte von Stefan gelesen. Er ist ein Stein, und er ist unbefristet.",
+                "Stefan hat null Krankentage und dreißig Tage Urlaub. Ich habe mir die Akte zweimal durchgelesen und dann aus dem Fenster gesehen."
+            ]
+        },
+        {
+            id: "detail_hr_boss", rank: 4, when: d => d.hrBoss,
+            lines: [
+                "In Dr. Wichtigs Personalakte liegt seine Bewerbung. Seine Mutter hat eine sehr schöne Handschrift.",
+                "Dr. Wichtig ist auch noch in der Probezeit. Zum 31. Mal. Ich werde es niemandem sagen, aber ich gehe morgen anders an ihm vorbei."
+            ]
+        },
+        {
             id: "detail_lore", rank: 1, when: d => d.lore,
             lines: [
                 "In der Firmenchronik gelesen. Der Baron hätte mich eingestellt, fürchte ich.",

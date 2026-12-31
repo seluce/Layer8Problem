@@ -19,7 +19,7 @@
  */
 import { CLOSING, PEOPLE, RIVAL } from './favours.js';
 import { tellingOf } from './themes.js';
-import { dayOf, inOrder, pickOf, storyOf } from './turn.js';
+import { dayOf, inOrder, pickOf, shuffled, storyOf } from './turn.js';
 
 export { pickOf };
 
@@ -142,7 +142,8 @@ export const NEWS = {
 export const PAGE_PICS = ['form', 'folder', 'sheet', 'chart', 'headset', 'badge', 'calendar', 'clock', 'mail', 'play', 'bulb', 'wifi',
                           'tray', 'trolley', 'paw', 'question', 'parcel', 'tools', 'binder', 'extinguisher', 'warning', 'heart', 'handshake',
                           'pen', 'fire', 'cloud', 'skull', 'plant', 'trophy', 'eye', 'stage', 'lock', 'password', 'globe', 'coin', 'moon',
-                          'cookie', 'phone', 'door', 'bolt', 'burger', 'fish', 'note'];
+                          'cookie', 'phone', 'door', 'bolt', 'burger', 'fish', 'note', 'stone', 'throne', 'key', 'mic',
+                          'robot', 'drive', 'drip', 'music', 'parking', 'crowd', 'safe', 'printer', 'floppy'];
 
 /** Somebody's face, or what stands in for one: id of a colleague, or a drawing. */
 export const portalFace = (face) => (PEOPLE.includes(face) || face === 'mueller' ? `assets/img/chars/${face}.webp`
@@ -246,9 +247,21 @@ export const breakingOf = (count, turn, now) => {
     const nth = Math.floor((now.time / 60 - 8) / HEADLINE_HOURS);
     return inOrder(turn, 'news', count, dayOf(turn, now.day) * HEADLINES + Math.min(HEADLINES - 1, Math.max(0, nth)))[0];
 };
+/** What a list that is kept by theme and telling says in this week, or null. */
+export const themeWords = (list, week) => (week?.active && week.theme ? list?.[week.theme.id]?.[tellingOf(week.theme)] ?? null : null);
 /** In a theme week the morning's line is about that: its words, or null. `themes` out of the portal's pool. */
-export const themeLine = (themes, week, time) => (week?.active && week.theme && time < (8 + HEADLINE_HOURS) * 60
-    ? themes?.[week.theme.id]?.[tellingOf(week.theme)]?.[week.dayIndex - 1] ?? null : null);
+export const themeLine = (themes, week, time) => (time < (8 + HEADLINE_HOURS) * 60 ? themeWords(themes, week)?.[week.dayIndex - 1] ?? null : null);
+/**
+ * While everybody moves, the directory has the wrong rooms, other ones every
+ * morning: the place of the person whose room stands there, or null.
+ */
+export const roomsMixed = (count, week) => (week?.active && week.theme?.id === 'move'
+    ? shuffled(count, `${week.theme.seed}/rooms/${week.dayIndex}`) : null);
+
+/** The files behind the HR login: whoever has read all four has earned ach_files. */
+export const HR_FILES = ['schnoesel', 'mueller', 'stefan', 'wichtig'];
+/** Whom the house has interviewed, and what each may be asked beside the printed questions. */
+export const ASKED_TOO = { wichtig: ['boss', 'good', 'bad'], markus: ['good', 'bad'], egon: ['good', 'bad'], chantal: ['good', 'bad'], sabine: ['talk'] };
 
 /* ---------- what he can do there ---------- */
 
@@ -271,10 +284,11 @@ export const TICKETS_FULL = 9;
  *   ticket    which ticket he wrote himself today
  *   rated     how many stars the meal got today
  *   asked     the special words he searched for, by id; never what he typed
+ *   applied   the jobs in the house he put himself down for, by id
  *   likes     the posts he liked, by their key
  *   seen      the articles he has had before him
  */
-export const freshPortal = () => ({ votes: {}, nominee: null, room: null, ticket: null, rated: 0, asked: [], likes: [], seen: [] });
+export const freshPortal = () => ({ votes: {}, nominee: null, room: null, ticket: null, rated: 0, asked: [], applied: [], likes: [], seen: [] });
 
 /** A stored one made safe: what is missing or broken comes from a fresh one. */
 export function mergePortal(saved) {
@@ -285,7 +299,7 @@ export function mergePortal(saved) {
     if (saved.room && Number.isFinite(saved.room.until)) out.room = saved.room;
     if (typeof saved.ticket === 'string') out.ticket = saved.ticket;
     if (Number.isFinite(saved.rated)) out.rated = saved.rated;
-    for (const key of ['asked', 'likes', 'seen']) if (Array.isArray(saved[key])) out[key] = saved[key].filter(x => typeof x === 'string');
+    for (const key of ['asked', 'applied', 'likes', 'seen']) if (Array.isArray(saved[key])) out[key] = saved[key].filter(x => typeof x === 'string');
     return out;
 }
 /** Over a night in the week: what is once a day is new, the rest stays. */

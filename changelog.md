@@ -13,7 +13,15 @@ The development talk:
 * The narrator reads what he asks and how he sums you up. There is a switch for it under Audio.
 
 The company portal:
-* The CEO gives a different interview every day: to a technology magazine, to a golf magazine, to two nine-year-olds, and to himself.
+* Markus sells something every day that does not exist, and wants your word that it will work. Promise it, ask back or refuse: the wall of deals shows over the next days what became of it.
+* The CEO is no longer the only one being interviewed. Markus, Sabine, Egon and Chantal have their say too, and it is another conversation every day.
+* Behind the login of Human Capital lie two more files. Whose, you find out by reading. Your own now keeps every signed appraisal and every title you have had.
+* There is a job going in the house every day. You can apply.
+* A theme week reaches every page, from the canteen's menu to the room numbers.
+* The canteen has a motto and the start page more to say.
+
+Achievements:
+* Two new ones: for seeing all four themes through, and for reading every file.
 
 [8.2.0] - Unreleased
 

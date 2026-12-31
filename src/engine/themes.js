@@ -75,20 +75,25 @@ const COUNTS = ['nth', ...THEME_IDS];
  * What the career knows of the theme weeks: `nth`, how many have begun, and
  * for each theme how many of its cases have been handed out - only days that
  * have begun count, so a week lost on Tuesday leaves its other two for the
- * next time. `rest` is 1 while the next week is an ordinary one.
+ * next time. `rest` is 1 while the next week is an ordinary one, and `done`
+ * lists the themes settled on a Friday (ach_themes).
  */
-export const freshThemes = (rest = 1) => ({ rest, nth: 0, visit: 0, audit: 0, move: 0, cuts: 0 });
+export const freshThemes = (rest = 1) => ({ rest, nth: 0, visit: 0, audit: 0, move: 0, cuts: 0, done: [] });
 /** A stored one made safe. A career from before 8.3 has none: its next week has a theme. */
 export function mergeThemes(saved, played = false) {
     if (!saved || typeof saved !== 'object') return freshThemes(played ? 0 : 1);
     const out = freshThemes(saved.rest === 0 ? 0 : 1);
     for (const k of COUNTS) out[k] = Number.isInteger(saved[k]) && saved[k] >= 0 ? saved[k] : 0;
+    out.done = THEME_IDS.filter(id => Array.isArray(saved.done) && saved.done.includes(id));
     return out;
 }
-/** Two careers made one: the further of the two, whole. */
+/** A Friday's chat answered: the theme has been seen through. */
+export const settledTheme = (at, id) => mergeThemes({ ...at, done: [...(at?.done ?? []), id] });
+/** Two careers made one: the further of the two, whole, and every theme either has seen through. */
 export const furtherThemes = (a, b) => {
     const sum = (t) => COUNTS.reduce((n, k) => n + (t?.[k] ?? 0), 0);
-    return !a || sum(b) > sum(a) ? b ?? null : a;
+    const further = !a || sum(b) > sum(a) ? b ?? null : a, done = [...(a?.done ?? []), ...(b?.done ?? [])];
+    return further && done.length ? { ...further, done: THEME_IDS.filter(id => done.includes(id)) } : further;
 };
 
 /** The order the themes come in: the visit first, the rest in the career's own. */

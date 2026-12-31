@@ -84,6 +84,12 @@
 .gc-small { color: var(--soft); font-size: 0.75rem; }
 .gc-whole { white-space: nowrap; }
 .gc-note { color: var(--soft); font-style: italic; font-size: 0.75rem; }
+/* a line from the theme week over a page, and what the audit is not to read */
+.gc-week { margin-bottom: 0.75rem; padding: 0.375rem 0.625rem; background: #fff6cf; border: 2px dashed #8a6d1f; }
+.gc-blot { background: #1c1f2b; color: #1c1f2b; box-decoration-break: clone; }
+.gc-blot::selection { background: #ffd84d; color: #1c1f2b; }
+.gc-saved { color: var(--bad); font-weight: 700; }
+.gc-lines > * + * { margin-top: 0.25rem; }
 .gc-reply { padding: 0.375rem 0.5625rem; background: #eaf2fd; border-left: 4px solid var(--blue-lit); }
 /* what a form moved: the numbers' own colours want a dark plate */
 .gc-gives { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; width: fit-content; padding: 0.25rem 0.5625rem; background: #232a3d; color: #dfe5f0; border-radius: var(--round); }
@@ -160,6 +166,7 @@
 .gc-menu { display: grid; gap: 0.5rem; }
 .gc-menu > li { display: grid; gap: 0.25rem 0.75rem; padding: 0.5rem 0.625rem; background: var(--paper); border: var(--line); border-radius: var(--round); }
 .gc-menu > .gc-today { background: #fff6cf; }
+.gc-menu .gc-saved { grid-column: 1 / -1; }
 .gc-menu h3 { color: var(--blue); font-size: 0.9375rem; }
 
 @media (min-width: 48rem) {

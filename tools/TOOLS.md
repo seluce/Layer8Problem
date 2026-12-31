@@ -340,7 +340,8 @@ Who thinks takes the card that harms least, the others any.
 `tools/portal-bot.mjs`, shared by both simulators: who thinks votes for what the
 fuller bar needs, books a room when the radar is high and writes himself a ticket
 when it is higher still, the others vote for anything every other day.
-`--noportal` plays without it.
+`--noportal` plays without it. Of Markus' deals (8.3) whoever thinks refuses when he is
+angry and promises when the radar is the problem; `--nodeals` leaves them out.
 
 **The theme weeks** follow `src/engine/themes.js` itself (8.3), in the week simulator
 alone: every second week has one, in turns. `--theme=visit` (`audit`, `move`, `cuts`)

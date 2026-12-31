@@ -66,7 +66,8 @@
     // Capitalised, because Svelte 5 renders any component-valued variable
     // directly - <svelte:component> is gone.
     const CurrentPage = $derived(current.view);
-    const fresh = $derived(pages?.news.some(n => n.fresh) ?? false);
+    // What waits for him: an article he has not opened, a deal nobody has said a word about.
+    const dots = $derived({ news: pages?.news.some(n => n.fresh), sales: pages && !pages.sales.today.said && engine.portalServes() });
 
     function go(id, what = null) {
         pageId = id;
@@ -129,7 +130,7 @@
                 <nav class="gc-tabs" bind:this={row} aria-label={t('intranet.tab')}>
                     {#each PAGES.filter(p => p.nav) as p (p.id)}
                         <button type="button" onclick={() => go(p.id)} aria-current={pageId === p.id ? 'page' : undefined}>
-                            {p.label}{#if p.id === 'news' && fresh}<i class="gc-dot" title={words.fresh}></i>{/if}
+                            {p.label}{#if dots[p.id]}<i class="gc-dot" title={words.fresh}></i>{/if}
                         </button>
                     {/each}
                 </nav>
@@ -137,6 +138,7 @@
                 <p class="gc-run"><b>{words.breaking}:</b> {pages.breaking}</p>
 
                 <div class="gc-body">
+                    {#if pages.notice[current.id]}<p class="gc-week">{pages.notice[current.id]}</p>{/if}
                     <CurrentPage {go} {about} tabs={PAGES.filter(p => p.id !== 'search')} />
                 </div>
 
