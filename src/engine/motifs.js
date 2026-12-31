@@ -27,22 +27,22 @@ milk: cof_milk_1 cof_milk_2a cof_milk_2b
 fridge: cof_silence_1 lunch_fridge_thief call_fridge_1 boss_ddos
 mould: cof_mold_1 cof_mold_2a cof_mold_2b cof_mold_2c cof_elster_razzia_2c lunch_tupperware
 cake: cof_birthday_cake_1 cof_sonntag_2 lunch_boring_cake sq_cake_1 sq_cake_2a sq_bday_1 sq_bday_2a sq_falle_kuchen sq_kopierer_karton_2c call_elster_excel_2b
-cookie: cof_cookie_luck_1 cof_cookie_2a cof_cookie_2b cof_machine_broke_2c cof_kevin_learn_2c sq_cake_2b sq_fire_2b srv_kapsel_1
+cookie: cof_cookie_luck_1 cof_cookie_2a cof_cookie_2b cof_machine_broke_2c cof_kevin_learn_2c sq_cake_2b sq_fire_2b srv_kapsel_1 sq_cuts_biscuits
 donut: tut_sq_1 cof_donut_1
 chocolate: cof_swiss_choc_1 cof_swiss_choc_2b cof_swiss_choc_2c sq_crying_intern_2a
 sandwich: cof_stolen_sandwich_1 lunch_desk lunch_leftovers sq_wrong_delivery_1 sq_wrong_delivery_2b sq_wrong_delivery_2c
 sugar: cof_sugar_1 cof_sugar_2a
 mug: cof_tasse_1 cof_tasse_2 cof_tasse_3 cof_juergen_2c
 fruit: cof_chewing_1 cof_chewing_2c cof_orgone_1 cof_orgone_barcodes sq_obstkorb_1
-piggy: cof_kaffeekasse cof_kaffeekasse_2a
+piggy: cof_kaffeekasse cof_kaffeekasse_2a sq_cuts_end_2
 ball: cof_ball_1 cof_chewing_2b
 glass: srv_bernd_1 srv_bernd_2a cof_birthday_cake_2a party_bar_7
 can: srv_bernd_2c srv_drink_1 srv_drink_2a srv_drink_2b sq_sleeping_guard_2a
 
 note: cof_note cof_empty_2c cof_chantal_tiktok_2c srv_pw_list_1 srv_folder_2009_2c srv_doku_todo srv_praktikant_zettel srv_praktikant_zettel_2a sq_raum_phoenix_2a sq_zettel_monitor call_tennis_1 call_tennis_2 sq_ideen_1
 notice: cof_milk_2c cof_sticky_2b cof_sugar_2b cof_elster_razzia_2b cof_deka_1 cof_deka_3 srv_tool_desk sq_elster_blockade_2 sq_window_2a sq_gruppe_2b
-form: call_awkward_2c cof_newbie_2b cof_ceo_trap_2a cof_elster_audit_2b srv_cable_2a srv_manual_2b srv_consultant_fail_2c srv_rack_slip_2a srv_egon_deal_2b sq_shelf_2a sq_shelf_2c sq_obstkorb_2 sq_printer_2a call_auditor call_lena_bewerbung call_audit_testserver call_grabowski_1 boss_audit sq_schatten_2c sq_fehler_2b
-folder: srv_lore_1 call_brandt_screenshare
+form: call_awkward_2c cof_newbie_2b cof_ceo_trap_2a cof_elster_audit_2b srv_cable_2a srv_manual_2b srv_consultant_fail_2c srv_rack_slip_2a srv_egon_deal_2b sq_shelf_2a sq_shelf_2c sq_obstkorb_2 sq_printer_2a call_auditor call_lena_bewerbung call_audit_testserver call_grabowski_1 boss_audit sq_schatten_2c sq_fehler_2b sq_audit_end_2 talk_day
+folder: srv_lore_1 call_brandt_screenshare sq_audit_end_1
 binder: meet_audit_1 srv_folder_2009 sq_archive_find
 book: srv_manual_1 srv_manual_2a srv_ac_failure_2a sq_desk_rise_2c call_petzold_handbuch
 mail: cof_premium_hack_2a cof_markus_pitch_2a cof_ceo_trap_2c srv_night_shift_2c srv_crypto_miner_2b srv_ceo_visit_2c srv_hdd_destroy_2c sq_smile_gate_2c sq_brandtuer_2 call_scanner_riesig call_signatur_weg
@@ -65,9 +65,9 @@ extinguisher: srv_extinguisher_1 srv_extinguisher_2b srv_egon_deal_2a sq_fire_ex
 warning: cof_descaling_2a cof_disaster_1 cof_sonntag_1 srv_red_1 srv_raccoon_2a srv_loose_rack_2b srv_acid_2b srv_rack_slip_1 sq_package_open_2a sq_shelf_1 sq_fresh_air_bio call_sec call_markus_demo_2a boss_cert_expired
 smartplug: cof_iot_fail_1 srv_consultant_fail_1 srv_consultant_fail_2b sq_lichterkette_2b boss_recall
 battery: srv_acid_1 srv_usv_beep srv_usv_beep_2a srv_usv_beep_2b boss_ups_battery
-bulb: call_orgone_callback
+bulb: call_orgone_callback sq_move_warm
 
-tangle: srv_cable_1 srv_cable_spaghetti_1 srv_cable_spaghetti_2c sq_loose_cable sq_manual_read_2a sq_cable_1 call_loose_contact_2b call_cable_chaos boss_cable_mess
+tangle: srv_cable_1 srv_cable_spaghetti_1 srv_cable_spaghetti_2c sq_loose_cable sq_manual_read_2a sq_cable_1 call_loose_contact_2b call_cable_chaos boss_cable_mess sq_move_heavy
 port: srv_port_warning srv_patch23 srv_patch23_2c call_loose_contact_1 boss_broadcast_storm srv_schatten_2a
 wifi: sq_alufolie_einkauf call_schmidt call_vpn_privat call_aluhut_folie
 ram: srv_puppe_1 call_drno
@@ -76,7 +76,7 @@ floppy: srv_floppy_1 srv_floppy_2b call_cnc
 tape: srv_legacy_tape_1 srv_dat_archiv
 disc: call_cd_stuck call_cup_holder call_plomp_tape
 usb: cof_hack_1 srv_mining_2c srv_fremder_stick srv_fremder_stick_2c sq_usb_1 sq_usb_2a sq_lost_stick_1 call_cnc_emulator
-coin: cof_iot_fail_2a srv_mining_1
+coin: cof_iot_fail_2a srv_mining_1 sq_cuts_end_1
 update: cof_descale_absurd_1 srv_update_fail_1 srv_falle_update srv_nachtjob_1 srv_nach_update call_time_2 call_update_mittag call_grabowski_2 boss_selbstlernend
 screen: meet_tool_1 call_meyer_1 cof_revolte_2c cof_disaster_2a cof_disaster_2b srv_ghost_2 lunch_canteen_crash sq_manual_read_2b sq_lost_stick_2a sq_gabi_pc call_monitor_arm call_bildschirm_gedreht boss_demo_fail
 skull: sq_lost_stick_2b sq_fire_drill_2b sq_security_audit_2a boss_ransomware boss_ransomware_2
@@ -102,29 +102,29 @@ paw: srv_marder_1 srv_marder_4 sq_investigation_2c
 bug: srv_red_2a sq_plant_2a
 wasp: sq_fresh_air_wasp
 dog: sq_investigation_2a sq_investigation_2b sq_dog_found_1 sq_dog_found_2a
-fish: srv_nach_kois lunch_fish_microwave
+fish: srv_nach_kois lunch_fish_microwave sq_move_singing
 aquarium: boss_flood
 
 tools: cof_worker_1 cof_worker_2a cof_worker_2b cof_loot_1 srv_tool_1 srv_tool_2a srv_tool_2b srv_tool_2c srv_loot_box_1 srv_loot_box_2a srv_loot_box_2b srv_found_stuff_2b sq_loose_cable_2a sq_shelf_2b sq_handwerker_wagen
 screws: cof_grinder_2a srv_loose_rack_1 srv_spilled_screws_1 srv_spilled_screws_2b
 dust: srv_loose_rack_2a srv_dust_disaster_1 srv_dust_disaster_2b srv_spilled_screws_2a srv_marder_2 call_fridge_2b
 parcel: cof_spill_2a cof_automat_2 srv_sleep_1 srv_sleep_2c srv_paywall_2c srv_wlp_4 sq_package_open_1 sq_loot_crate_1 sq_package_help sq_package_return sq_cable_hunt_2c sq_boss_fight_hallway_2c sq_delivery_2c sq_moving_box sq_kopierer_karton sq_orgone_parcel boss_phishing_ceo_1 boss_delivery_block srv_satz_2a sq_mutter_2b
-printer: cof_catering_2c sq_printer_1 sq_printer_2b sq_printer_jam_1 sq_service_cloud_1 sq_kopierer_karton_2a call_printer_noise call_canteen_fix call_aluhut_2 call_erna_2 boss_printer_rage
+printer: cof_catering_2c sq_printer_1 sq_printer_2b sq_printer_jam_1 sq_service_cloud_1 sq_kopierer_karton_2a call_printer_noise call_canteen_fix call_aluhut_2 call_erna_2 boss_printer_rage sq_cuts_vowels
 toner: sq_package_open_2b sq_toner_1 sq_toner_2a sq_toner_2b
 shredder: sq_shredder_1 sq_shredder_2a sq_shredder_2b
-chair: sq_chair_2 sq_boss_chair sq_furniture_1 sq_chair_2a
-desk: srv_bernd_2b sq_desk_rise_1 sq_desk_rise_2a sq_empty_desk sq_bernd_schreibtisch call_loose_contact_2a
-plant: lunch_vegan sq_plant_1 sq_plant_2b sq_plant_2c sq_falle_pflanze
-elevator: cof_elevator_2b cof_elevator_2c
+chair: sq_chair_2 sq_boss_chair sq_furniture_1 sq_chair_2a sq_cuts_chairs
+desk: srv_bernd_2b sq_desk_rise_1 sq_desk_rise_2a sq_empty_desk sq_bernd_schreibtisch call_loose_contact_2a sq_audit_niemann
+plant: lunch_vegan sq_plant_1 sq_plant_2b sq_plant_2c sq_falle_pflanze sq_cuts_plants
+elevator: cof_elevator_2b cof_elevator_2c sq_cuts_lift
 party/toilet: sq_toilet_1 sq_wc_1 sq_wc_2a sq_secret_meeting_2b sq_wc_fall_1
-badge: meet_neuling_1 cof_praktikant_verlegen sq_dog_found_2b sq_sleeping_guard_2c sq_crying_intern_2c sq_raum_phoenix_2c sq_handwerker_wagen_2a sq_berater_1 call_neuer_kollege boss_audit_surprise_1 cof_schatten_1
+badge: meet_neuling_1 cof_praktikant_verlegen sq_dog_found_2b sq_sleeping_guard_2c sq_crying_intern_2c sq_raum_phoenix_2c sq_handwerker_wagen_2a sq_berater_1 call_neuer_kollege boss_audit_surprise_1 cof_schatten_1 sq_visit_end_1
 digger: sq_noise_1 sq_noise_2a sq_noise_2b sq_noise_2c boss_excavator_1
 car: lunch_sleep_car sq_starthilfe_2a party_outside_2 party_outside_6
 parking: sq_parking_1 call_diskret_3
 
 phone: cof_chantal_tiktok_2b lunch_slow_delivery sq_perfect_script_2a sq_service_cloud_2b sq_alpha_2a call_werner_tablet call_boss_tunnel_2b call_falle_vorstand party_lounge_6 call_mutter_1 call_mutter_2c call_angebot_2c
 mouse: call_ergonomic_mouse_1
-headset: call_headset_echo srv_crypto_miner_2c srv_paywall_2a sq_temp_2b sq_delivery_2b call_waiting_hell call_hotline_queue
+headset: call_headset_echo srv_crypto_miner_2c srv_paywall_2a sq_temp_2b sq_delivery_2b call_waiting_hell call_hotline_queue sq_visit_interpreter
 webcam: meet_video_1 sq_smile_gate_1 call_aluhut call_kamera_schwarz
 camera: call_dance_2c cof_miracle_2a lunch_gruppenfoto boss_tiktok
 play: srv_illegal_2c srv_disco_led_2b srv_reel_2a srv_reel_2b srv_nach_influencer sq_elearning_1
@@ -157,7 +157,7 @@ tupper: cof_elster_razzia_2a lunch_tupper_gamble
 mettigel: lunch_mettigel
 kicker: lunch_kicker_bros
 sofa: lunch_nap_attack
-shoe: cof_falle_spende lunch_jogging sq_markus_schritte_2
+shoe: cof_falle_spende lunch_jogging sq_markus_schritte_2 sq_move_damp
 walk: lunch_mandatory_walk
 dumbbell: lunch_gym sq_workout_1
 
@@ -175,6 +175,28 @@ party/toilet: party_toilet_1 party_toilet_2 party_toilet_4 party_toilet_5 party_
 @elster: srv_gabi_tipp_2a srv_folder_2009_2b srv_patch23_2b sq_wc_2b
 @egon: sq_schacht_2
 @gabi: cof_empfang_2 srv_usv_beep_2c srv_nach_anruf sq_kopfhoerer_fund_2b
+thermos: sq_visit_thermos
+suitcase: sq_visit_hotel
+clipboard: sq_visit_clipboard
+knitting: sq_visit_knitting
+ladder: sq_visit_ladder
+rule: sq_visit_rule
+cuff: sq_visit_cuff
+hen: sq_audit_hens
+beachchair: sq_audit_beach
+tub: sq_audit_powder
+envelope: sq_audit_cents
+pinball: sq_audit_pinball
+pool: sq_audit_pool
+gnome: sq_audit_gnomes
+clip: sq_move_rattle
+alarm: sq_move_ticking
+mirror: sq_move_mirror
+cushion: sq_move_mine
+box: sq_move_end_1 sq_move_end_2
+roll: sq_cuts_paper
+cooler: sq_cuts_water
+broom: sq_cuts_clean
 `;
 
 /** scene id -> picture */

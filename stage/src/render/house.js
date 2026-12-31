@@ -15,7 +15,7 @@ import { shownInScene } from '../sim/scene.js';
 import { racksShow } from '../sim/acts.js';
 import { INK, drawInto, faintly, lo, lx } from '../art/sprites.js';
 import { depthOf, drawChar, drawEmote, inFront } from '../art/figures.js';
-import { dressExtras, dressGalaStaff, dressWalkOns } from '../art/cast.js';
+import { dressExtras, dressGalaStaff, dressThemes, dressWalkOns } from '../art/cast.js';
 import { behindPane, text3 } from '../art/rooms.js';
 import { WALL_CLOCKS, drawItem, layerPlate, lrect, tellScreens } from '../art/furniture.js';
 import { STAFF, drawGalaOver, drawGalaUnder, galaItems, galaLampOn, galaLights } from '../art/gala.js';
@@ -38,7 +38,7 @@ import { animalItems } from './animals.js';
 // camera sees is drawn; the IT floor itself is drawn by drawLive as before
 // and copied in unchanged, so the identity check on lo still holds.
 
-dressExtras(); dressGalaStaff(); dressWalkOns(); tellScreens(houseScreen);
+dressExtras(); dressGalaStaff(); dressWalkOns(); dressThemes(); tellScreens(houseScreen);
 export const wo = document.createElement('canvas');
 wo.width = X_RIGHT - X_LEFT; wo.height = Y_BOTTOM - Y_TOP;
 export const wctx = wo.getContext('2d');
@@ -194,6 +194,8 @@ export function drawFloorLive(f, t) {
   items.push(...(hooks.deskItems?.(f, t) ?? []));
   // the rubber duck, and the paper plane on its way to the car park (render/finds.js)
   items.push(...(hooks.findItems?.(f, t) ?? []));
+  // what a theme week leaves standing, and who waits about in it (render/theme-left.js)
+  items.push(...(hooks.themeItems?.(f, t) ?? []));
   // the floor the cleaner mopped this morning, and Müller's prints across it (sim/mopping.js)
   if (f === 'eg' && !GALA.on) items.push(...mopItems(mopView(env.time)));
   // the mud and the water off everybody's shoes, in the game (render/tracks.js)

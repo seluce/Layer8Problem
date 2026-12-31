@@ -57,7 +57,7 @@ function gather() {
   return all;
 }
 /** An extra a line brings in for itself: the men with the drills. */
-const extra = ([id, x]) => ({ id: x.look || id, name: id, floor: x.floor, x: x.x, y: x.y, dir: x.dir ?? 1, pose: x.pose || 'idle', prop: x.prop ?? null, path: [], plan: [], walkT: 0, blink: 0, blinkAt: 2, red: 0, bob: 0, lift: 0, sit: !!(x.sit || x.ground), ground: x.ground || false, visible: !x.hidden, shades: x.look === 'dj',
+const extra = ([id, x]) => ({ id: x.look || id, name: id, floor: x.floor, x: x.x, y: x.y, dir: x.dir ?? 1, pose: x.pose || 'idle', prop: x.prop ?? null, path: [], plan: [], walkT: 0, blink: 0, blinkAt: 2, red: 0, bob: 0, lift: 0, sit: !!(x.sit || x.ground), ground: x.ground || false, visible: !x.hidden, shades: x.look === 'dj' || x.look === 'hotelguest',
   emote: null, emoteT: 0, emoteAge: 1, emoteReal: false, talk: 0, wait: 0, speed: x.speed ?? 26, state: 'scene', inCab: false, claims: x.rings || x.owns || x.sit ? { x: x.x, y: x.y } : null });
 
 // ---------- the steps of a line ----------

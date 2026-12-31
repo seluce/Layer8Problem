@@ -18,8 +18,9 @@ import { PLANTS } from '../art/building.js';
 import { replacedPieces, shownThings } from './marks.js';
 import { fixturesOn } from './fixtures.js';
 import { MAST } from './roof.js';
-import { blink, displaySays, lerp, letterAt, lookRound, playing, powerOut } from './poke-help.js';
+import { POKED, blink, displaySays, lerp, letterAt, lookRound, playing, pokedNow, powerOut } from './poke-help.js';
 import { ROOM_KINDS, resetRooms, roomThings } from './pokes-rooms.js';
+import { THEME_KINDS, themePokes } from './pokes-theme.js';
 import { CAR_TWO } from '../art/ground-left.js';
 import { MAN, snowLies } from '../sim/snow.js';
 import { manShown } from './snow.js';
@@ -162,6 +163,8 @@ export function pokeables(f) {
   if (on('og2') && notesShown().length) list.push({ id: 'postits', kind: 'postits', floor: 'og2', box: MONITOR_BOX, x: MONITOR_BOX[0] });
   // Hubert, the paper plane and the rubber duck (render/finds.js)
   list.push(...findThings(on, list.find(t => t.id === 'bossCar')), ...flyThing(on));
+  // what a theme week has left standing (render/pokes-theme.js)
+  list.push(...themePokes(on));
   if (on('roof')) {
     list.push({ id: 'mast', kind: 'mast', floor: 'roof', box: [MAST.x - 6, MAST.tip, MAST.x + 6, 121], x: MAST.x });
     for (const x of ROOF.hvac) list.push({ id: `hvac${x}`, kind: 'hvac', floor: 'roof', box: [x, 84, x + 40, 121], x });
@@ -183,9 +186,7 @@ export function thingAt(f, x, y) {
   return pokeables(f).filter(({ box: [x0, y0, x1, y1] }) => x >= x0 - 1 && x <= x1 + 1 && y >= y0 - 1 && y <= y1 + 1).sort((a, b) => area(a) - area(b))[0] ?? null;
 }
 
-// what has been poked today: id -> { at, n, streak, sound, lights }
-const POKED = new Map();
-export const pokedNow = id => POKED.get(id) ?? null;
+export { pokedNow };
 export function resetPokes() { POKED.clear(); resetRooms(); }
 
 /** Poke the thing `id`: its picture starts, and the name of the sound to play
@@ -917,4 +918,5 @@ export const KINDS = {
   // the corridors, the anteroom, Torben's room, the IT office and marketing
   // (render/pokes-rooms.js)
   ...ROOM_KINDS,
+  ...THEME_KINDS,
 };

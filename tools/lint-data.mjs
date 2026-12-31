@@ -26,12 +26,15 @@
 
 import { existsSync, readFileSync, readdirSync } from 'fs';
 import { DB, ensure, loadCore, POOL_NAMES } from '../src/data.js';
-import { PEOPLE } from '../src/engine/favours.js';
+import { NAME_OF, PEOPLE } from '../src/engine/favours.js';
+import { GOALS, LEANS, NAMED, STANCES } from '../src/engine/talk.js';
 import { EXCUSES, KINDS, BELIEFS } from '../src/engine/excuses.js';
 import { NEWS, PARTS, SAGAS, VOTE_GIVES, PAGE_PICS } from '../src/engine/portal.js';
 import * as BOARD from '../src/engine/board.js';
 import { LINE_KINDS, isTheirs, kindOf, lineWords, nodeWords, sentForm } from '../src/engine/chat.js';
 import { LOGS, NO_NAPKIN, sentencesOf } from '../src/engine/diary_sheets.js';
+import { CASES, THEMES, THEME_IDS, caseChat, castOf, freshThemes, guestOf, newsOfDay, offeredIn, outcomeOf } from '../src/engine/themes.js';
+import { casesOf, closingOf, knownOf, sheetOf } from '../src/engine/theme_folder.js';
 /**
  * Language (6.0): the pools live under src/data/<lang>. Pass --lang=en to run
  * against the English tree; without it the German source is checked. The core
@@ -212,6 +215,7 @@ for (const p of POOLS) {
         'srv_falle_gruen',            // hung since 6:42 - always past
         'srv_nachtjob_2',             // 14:52 - the date of a file's previous version
         'sq_phone_alpha',             // five in the morning - habitual
+        'sq_visit_thermos',           // 10:14 is the train the parcel van has to be - a timetable's, not the scene's
         'sq_phone_landlord',          // 22:00 - the house rules
         'sq_zettel_monitor'           // a client "heute Nachmittag" - true at any hour of the day
       ]);
@@ -281,6 +285,9 @@ for (const p of POOLS) {
       for (const nid of [...reached]) {
         for (const o of ev.nodes[nid]?.opts ?? []) {
           if (o.next && !reached.has(o.next)) { reached.add(o.next); changed = true; }
+          // Friday's question of the visit has two ends to an answer (themes.outcomeOf)
+          const wrong = ev.theme && o.next?.replace(/_right$/, '_wrong');
+          if (wrong && !reached.has(wrong)) { reached.add(wrong); changed = true; }
         }
       }
     }
@@ -1187,7 +1194,7 @@ const EVENT_KEYS = {
   calls:      ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory', 'hours', 'due'],
   coffee:     ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory', 'hours', 'due'],
   server:     ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'blockStory', 'hours', 'due'],
-  sidequests: ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'kind', 'appName', 'blockStory', 'hours', 'due'],
+  sidequests: ['reqStory', 'reqStoryAge', 'reqWeekDayMin', 'webOnly', 'kind', 'appName', 'blockStory', 'hours', 'due', 'theme'],
   // Deliberately WITHOUT reqStoryAge/reqWeekDayMin: the encounter pool is
   // reserved for the quest items, and those have to stay reachable. Every
   // filler chain added here lowers the chance of the item events being drawn
@@ -1310,6 +1317,7 @@ for (const ev of DB.emails) {
     check(`${ctx}.fail`, ev, ev.fail);
   }
   for (const ev of DB.emails) (ev.opts ?? []).forEach((o, i) => check(`[emails/${ev.id}] opts[${i}]`, ev, o, o.ignoreEmail));
+  for (const ev of DB.talk.evening) for (const [rid, res] of Object.entries(ev.results)) check(`[talk/${ev.id}]!${rid}`, ev, res);
 }
 
 /* ---------- 9c) The papers in the diary (8.2) ---------- */
@@ -1319,7 +1327,7 @@ for (const ev of DB.emails) {
 // time per sentence of the entry; one sentence more, and it is not printed.
 {
   const { phone = {}, letters = {}, slips = {} } = DB.scraps ?? {};
-  const where = new Map(POOLS.concat('emails').flatMap(p => (DB[p] ?? []).map(ev => [ev.id, ev])));
+  const where = new Map([...POOLS.concat('emails').flatMap(p => DB[p] ?? []), ...DB.talk.evening].map(ev => [ev.id, ev]));
   const entryOf = (id, key) => { const ev = where.get(id); return (key === 'fail' ? ev?.fail : typeof key === 'number' ? ev?.opts?.[key] : ev?.results?.[key])?.d?.[1]; };
   const prose = (ctx, texts) => {
     for (const text of texts) {
@@ -1371,7 +1379,7 @@ for (const ev of DB.emails) {
 const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi', 'gunter', 'bello'];
 {
   const { scenes = {}, pages = [], gunter = [], later = [] } = DB.margins ?? {};
-  const where = new Map(POOLS.concat('emails').flatMap(p => (DB[p] ?? []).map(ev => [ev.id, ev])));
+  const where = new Map([...POOLS.concat('emails').flatMap(p => DB[p] ?? []), ...DB.talk.evening].map(ev => [ev.id, ev]));
   const entryOf = (id, key) => { const ev = where.get(id); return (key === 'fail' ? ev?.fail : typeof key === 'number' ? ev?.opts?.[key] : ev?.results?.[key])?.d?.[1]; };
   const note = (ctx, one, who) => {
     if (!WRITERS.includes(who)) err(`${ctx}: nobody writes as "${who}" (${WRITERS.join(', ')})`);
@@ -2056,11 +2064,11 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
 {
   const notes = new Map((DB.board ?? []).map(n => [n.id, n])), scenes = new Map(), text = (v) => typeof v === 'string' && !!v.trim();
   for (const pool of POOLS) for (const ev of DB[pool] ?? []) scenes.set(ev.id, ev);
-  const { HUNG, OWN, OWN_GIVES, LISTS, LIST_GIVES, SLIPS, SAGAS: QUARRELS, GENERAL } = BOARD;
-  const own = Object.values(OWN).flat(), roles = { HUNG: Object.keys(HUNG), OWN: own, LISTS, SAGAS: QUARRELS, GENERAL };
+  const { HUNG, OWN, OWN_GIVES, LISTS, LIST_GIVES, SLIPS, SAGAS: QUARRELS, GENERAL, THEMED } = BOARD;
+  const own = Object.values(OWN).flat(), roles = { HUNG: Object.keys(HUNG), OWN: own, LISTS, SAGAS: QUARRELS, THEMED: Object.values(THEMED).flat(), GENERAL };
   for (const [list, ids] of Object.entries({ ...roles, SLIPS })) for (const id of ids) if (!notes.has(id)) err(`[board] ${list} in engine/board.js names "${id}", and nobody has written it`);
   // a prefix says what a note is, so one that is on no list is noticed
-  for (const [prefix, list] of [['own_', 'OWN'], ['list_', 'LISTS'], ['saga_', 'SAGAS']])
+  for (const [prefix, list] of [['own_', 'OWN'], ['list_', 'LISTS'], ['saga_', 'SAGAS'], ['theme_', 'THEMED']])
     for (const id of notes.keys()) if (id.startsWith(prefix) !== roles[list].includes(id)) err(`[board/${id}] is ${id.startsWith(prefix) ? 'not ' : ''}in ${list} (engine/board.js), and its name says otherwise`);
   for (const [id, from] of Object.entries(HUNG)) for (const s of from) {
     const [ev, key] = s.split('/'), scene = scenes.get(ev);
@@ -2228,6 +2236,131 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
   }
   if (scenes >= 9 && bestOnTop * 3 > scenes)
     warn(`[stories] in ${bestOnTop} of ${scenes} scenes the answer with the lowest sum stands on top - a third at most, or the first button is the solution again`);
+}
+
+/* ---------- 12m) The theme weeks (8.3) ---------- */
+// themes.js knows the cases and their answers, the chats are errands with a
+// `theme`, and the sheets around them lie in data_weeks.js under the same
+// names. Nothing at runtime holds the three together: a case without its chat
+// is an errand like any other, an answer spelt differently saves no euro, and
+// a sheet without its line is an empty box. So every week there can be is
+// played through here, and whatever a sheet asks for has to be there - and
+// whatever is there has to be asked for.
+{
+  const chats = new Map(DB.sidequests.filter(ev => ev.theme).map(ev => [ev.id, ev]));
+  const axes = o => [o.m ?? 0, o.l ?? 0, o.a ?? 0, o.b ?? 0,
+    -Object.values(o.rep ?? {}).reduce((sum, v) => sum + v, 0), (o.loot ? -1 : 0) + (o.req || o.rem ? 1 : 0)];
+  const known = new Set();
+  for (const id of THEME_IDS) {
+    const theme = THEMES[id], cases = Object.entries(theme.cases);
+    if (cases.length !== 2 * CASES) err(`[themes/${id}]: ${cases.length} cases - a theme that comes round has to bring four new ones, so eight`);
+    for (const [name, about] of cases) {
+      const chat = caseChat(id, name), ev = chats.get(chat), ctx = `[sidequests/${chat}]`;
+      known.add(chat);
+      if (!ev) { err(`[themes/${id}]: the case "${name}" has no chat "${chat}" with \`theme\``); continue; }
+      const answers = Object.keys(ev.results ?? {}), whose = id === 'move' ? about[0] : null;
+      const want = theme.answers ?? (id === 'cuts' ? Object.keys(about) : null);
+      if (want && (want.length !== answers.length || want.some(a => !answers.includes(a)))) err(`${ctx}: answers ${answers.join(', ')} - themes.js knows ${want.join(', ')}`);
+      if (whose && !answers.includes(whose)) err(`${ctx}: the box is ${whose}'s, and no answer says so`);
+      if (answers.length < 3) err(`${ctx}: ${answers.length} answers - a case has three`);
+    }
+    for (const chat of theme.ends) { known.add(chat); if (!chats.has(chat)) err(`[themes/${id}]: Friday's chat "${chat}" is missing`); }
+  }
+  for (const [chat, ev] of chats) {
+    const ctx = `[sidequests/${chat}]`;
+    if (!known.has(chat) || !THEMES[ev.theme]) err(`${ctx}: \`theme: "${ev.theme}"\` and no case of it in themes.js - it is never drawn`);
+    if (ev.kind !== 'phone') err(`${ctx}: a case is a chat - anything else is read aloud, and is not recorded`);
+    for (const k of ['reqStory', 'due', 'reqStoryAge', 'reqWeekDayMin', 'hours', 'blockStory']) if (ev[k] !== undefined) err(`${ctx}: \`${k}\` has no effect, the day hands the case out itself`);
+    // No answer better than another on every axis. Friday's question about the
+    // visitor is left out: there one answer is right, and he has to know which.
+    if (THEMES.visit.ends.includes(chat)) continue;
+    const list = Object.entries(ev.results ?? {});
+    for (const [name, o] of list) {
+      const by = list.find(([other, p]) => other !== name && axes(p).every((v, i) => v <= axes(o)[i]) && axes(p).some((v, i) => v < axes(o)[i]));
+      if (by) err(`${ctx} ${name}: beaten by "${by[0]}" on every axis (minutes, laziness, aggro, radar, standing, backpack)`);
+      if (o.next) err(`${ctx} ${name}: \`next\` - what comes of a case is told on the next morning's sheet`);
+    }
+  }
+
+  // the sheets, over every week there can be
+  const asked = new Set(), leaf = path => path.reduce((o, k) => o?.[k], DB.weeks);
+  const ask = (line, where) => {
+    if (!line || typeof line !== 'object') return;
+    if (Array.isArray(line)) return line.forEach(l => ask(l, where));
+    if (!line.ref) return Object.values(line).forEach(l => ask(l, where));
+    const path = line.ref.path.join('.'), text = leaf(line.ref.path);
+    if (typeof text !== 'string' || !text.trim()) { if (!asked.has(path)) err(`[weeks] ${path}: ${where} asks for a line that is not there`); }
+    else for (const [hole] of text.matchAll(/\{(\w+)\}/g)) if (!(hole.slice(1, -1) in (line.v ?? {}))) err(`[weeks] ${path}: ${hole} is filled by nobody`);
+    asked.add(path);
+    ask(line.v, where);
+  };
+  for (const id of THEME_IDS) {
+    const at = freshThemes(0);
+    for (let nth = 0; nth < 8; nth++) for (let seed = 1; seed <= 12; seed++) {
+      const theme = { id, nth, from: (at[id] + nth * CASES) % 8, career: seed, seed: seed * 7 + nth, opened: false }, cast = castOf(theme);
+      const answersOf = name => [...Object.keys(chats.get(caseChat(id, name))?.results ?? {}), null];
+      // twelve of the 256 ways through a week, others for every run
+      for (let k = seed % 4; k < 256; k += 4 * 5 + 1) {
+        const answers = {};
+        cast.forEach((name, i) => { const given = answersOf(name)[(k >> (2 * i)) % 4]; if (given) answers[caseChat(id, name)] = [i + 1, given, 480]; });
+        for (let day = 1; day <= 5; day++) {
+          ask(sheetOf(theme, day, answers), `the sheet of day ${day}`);
+          ask(newsOfDay(theme, day), `the news of day ${day}`);
+          ask(casesOf(theme, day, answers, day === 5), 'the folder'); ask(knownOf(theme, day), 'the folder');
+          ask(closingOf(theme, day, answers), 'the last sheet');
+        }
+        const friday = THEMES[id].ends[nth % THEMES[id].ends.length];
+        ask(closingOf(theme, 5, { ...answers, [friday]: [5, 'x', 480] }), 'the last sheet');
+      }
+      // the four who came are the four asked after, and one of them is right
+      if (id === 'visit') {
+        const ev = chats.get(THEMES.visit.ends[0]), offered = Object.values(ev?.nodes ?? {}).flatMap(n => n.opts ?? []).filter(o => o.next in ev.results && offeredIn(theme, ev, o)), right = offered.filter(o => outcomeOf(theme, ev, o.next).endsWith('_right'));
+        if (offered.length !== CASES || right.length !== 1 || right[0].next !== `${guestOf(theme)}_right`) err(`[sidequests/${ev?.id}]: ${offered.length} of the week's four are offered, ${right.length} of them right`);
+      }
+    }
+  }
+  // said by the folder itself, or only while something is missing
+  for (const id of THEME_IDS) { asked.add(`${id}.name`); asked.add(`${id}.rule`); }
+  asked.add('cuts.sum'); asked.add('cuts.cost');
+  const walk = (o, path) => { for (const [k, v] of Object.entries(o)) { const here = [...path, k]; if (typeof v === 'string') { if (!asked.has(here.join('.'))) warn(`[weeks] ${here.join('.')}: no sheet ever asks for it`); } else walk(v, here); } };
+  walk(DB.weeks, []);
+  // the portal's line of the morning, five in either telling
+  if (Object.keys(DB.portal.themes ?? {}).sort().join() !== [...THEME_IDS].sort().join()) err(`[portal/themes]: ${Object.keys(DB.portal.themes ?? {}).join(', ')} - themes.js has ${THEME_IDS.join(', ')}`);
+  for (const [id, tellings] of Object.entries(DB.portal.themes ?? {})) if (tellings.length !== 2 || tellings.some(t => t.length !== 5 || t.some(line => !line?.trim()))) err(`[portal/themes/${id}]: a line for each of five days, in two tellings`);
+  info(`theme weeks: ${chats.size} chats, ${asked.size} lines of the sheets`);
+}
+
+/* ---------- 12n) The development talk (8.3) ---------- */
+// talk.js draws by place and by id out of data_talk.js, and nothing at runtime
+// notices a gap: an article without a case is a blank sheet on the desk, a
+// remark about another colleague than the one on the button accuses the wrong
+// one, and a verdict without its evening is a page nobody wrote.
+{
+  const { talk } = DB, full = (v, where) => { if (typeof v !== 'string' || !v.trim()) err(`[talk] ${where}: no text`); else return v; return ''; };
+  const list = (v, n, where) => { if (!Array.isArray(v) || v.length !== n) err(`[talk] ${where}: ${v?.length ?? 0} lines, and talk.js counts on ${n}`); (v ?? []).forEach((x, i) => full(x, `${where}/${i}`)); };
+  const same = (have, want, where) => { const a = [...have].sort().join(', '), b = [...want].sort().join(', '); if (a !== b) err(`[talk] ${where}: ${a} - expected ${b}`); };
+  same(Object.keys(NAMED), Object.keys(NEWS), 'whom he can name (talk.js CAN_NAME) against the articles of the portal');
+  same(Object.keys(talk.cases), Object.keys(NEWS), 'cases');
+  const NAMES = { elster: /Frau Elster|Ms Elster/, wichtig: /\b(ich|mich|mir|mein\w*|I|me|my|mine)\b/i };
+  for (const [id, one] of Object.entries(talk.cases)) {
+    for (const k of ['skill', 'ask', 'own', 'house', 'other']) if (full(one[k], `cases/${id}/${k}`).length > 130) err(`[talk] cases/${id}/${k}: ${one[k].length} characters - the form has room for 130`);
+    const who = NAMED[id];
+    if (who && !(NAMES[who] ?? new RegExp(`\\b${who}`, 'i')).test(one.other ?? '')) err(`[talk] cases/${id}/other: the button says ${who}, the remark does not`);
+  }
+  same(Object.keys(talk.goals), Object.keys(GOALS), 'goals');
+  for (const [id, goal] of Object.entries(talk.goals)) {
+    for (const k of ['name', 'why', 'done', 'missed']) full(goal[k], `goals/${id}/${k}`);
+    for (const k of ['done', 'missed']) if (([...(goal[k] ?? '').matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join()) !== 'd,n') err(`[talk] goals/${id}/${k}: says {n} and {d} once each, how much it was and over how many days`);
+  }
+  const keys = [...STANCES.flatMap(stance => [`${stance}3`, `${stance}2`]), 'mixed'], people = Object.keys(NAME_OF);
+  same(Object.keys(talk.verdicts), keys, 'verdicts'); for (const k of keys) list(talk.verdicts[k], 3, `verdicts/${k}`);
+  same(Object.keys(talk.titles), LEANS, 'titles'); for (const k of LEANS) list(talk.titles[k], talk.titles.mixed.length, `titles/${k}`);
+  for (const k of ['back', 'praise']) { same(Object.keys(talk[k]), people, k); for (const id of people) list(talk[k][id], 2, `${k}/${id}`); }
+  full(talk.first, 'first');
+  for (const k of ['open', 'aims', 'after', 'pay']) list(talk[k], talk[k]?.length, k);
+  same(Object.keys(talk.evening?.[0]?.results ?? {}), keys.flatMap(k => [0, 1, 2].map(i => `${k}_${i}`)), 'the evening of a talk');
+  for (const [k, r] of Object.entries(talk.evening?.[0]?.results ?? {})) list(r.d, 2, `evening/${k}/d`);
+  info(`development talk: ${Object.keys(talk.cases).length} articles, ${Object.keys(talk.goals).length} targets, ${LEANS.length * talk.titles.mixed.length} positions`);
 }
 
 /* ---------- 13) Years the calendar can overtake ---------- */

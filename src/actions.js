@@ -55,6 +55,7 @@ const ACTIONS = {
     openArchive:        () => engine.openArchive(),
     closeArchive:       () => engine.closeArchive(),
     closeBoard:         () => engine.closeBoard(),
+    closeFolder:        () => engine.closeFolder(),
     toggleLog:          () => engine.toggleLog(),
 
     // --- items ---------------------------------------------------------

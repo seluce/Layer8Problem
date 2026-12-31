@@ -733,7 +733,7 @@ await ok('a result screen speaks again in the new language', () => {
     // A reference and nothing else. A dictionary line is not recorded, and a
     // frozen sentence keeps its old language - asking for either would be a
     // request that can only 404.
-    assert.match(ev, /if \(text\?\.ref\)/,
+    assert.match(ev, /if \(text\?\.ref && !talk\)/,
         'a line that cannot follow the language would be looked up anyway');
 
     // And the lesson's own bubble, which is the same question one window up.

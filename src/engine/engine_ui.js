@@ -95,7 +95,7 @@ function clearCodeLine(el) {
 const WINDOWS_OVER_TERMINAL = [
     'item-confirm-modal', 'save-export-modal', 'save-import-modal',
     'report-modal', 'global-stats-modal', 'leaderboard-modal', 'inventory-modal', 'team-modal',
-    'archive-modal', 'knowledge-modal', 'diary-modal', 'board-modal', 'excuse-modal', 'settings-modal'
+    'archive-modal', 'knowledge-modal', 'diary-modal', 'board-modal', 'folder-modal', 'talk-modal', 'excuse-modal', 'settings-modal'
 ];
 
 /**
@@ -201,8 +201,9 @@ export const ui = {
         
         if (typeof DB === 'undefined' || !DB.newsTicker) return;
 
-        // What he has told somebody comes round as news, ahead of the draw.
-        const echo = this.lieEcho?.();
+        // What he has told somebody comes round as news, ahead of the draw, and
+        // so does what a theme week is about (engine_themes.js).
+        const echo = this.lieEcho?.() ?? this.themeNews?.();
         if (echo) {
             this.state.activeNews = echo;
             this.state.lastNewsTime = this.state.time;
@@ -605,12 +606,13 @@ export const ui = {
     // Left out where the line comes from the dictionary rather than from the
     // tree: an interface string has no recording, and asking for one would be
     // a request for a file that was never made.
-    setTerminalResult: function(text, m, l, a, b, action, buttonKey, buttonColor, tickets = 0, speak = null, { moves = [], undo = null, excuse = null, door = null } = {}) {
+    setTerminalResult: function(text, m, l, a, b, action, buttonKey, buttonColor, tickets = 0, speak = null, { moves = [], undo = null, excuse = null, door = null, talk = null } = {}) {
         this._setTerminal(this.EVENT_CLASS, {
             mode: 'result',
             // An excuse (engine_excuses) brings a title, how it was taken and
-            // what he then really does. Those are read on the screen alone.
-            result: { text, m, l, a, b, action, buttonKey, buttonColor, tickets, moves, undo, door, ...(excuse ?? {}), excuse },
+            // what he then really does, the development talk (engine_talk) its
+            // own. Those are read on the screen alone.
+            result: { text, m, l, a, b, action, buttonKey, buttonColor, tickets, moves, undo, door, ...(excuse ?? talk ?? {}), excuse, talk },
             speak, ...(excuse ? { kind: 'excuses' } : {})
         });
     },
@@ -966,6 +968,8 @@ export const ui = {
         if (this.state.loreOpen) this.closeLoreModal();
         if (this.state.vendingOpen) this.closeVending();
         if (this.isOverlayOpen('board-modal')) this.closeBoard();
+        if (this.isOverlayOpen('folder-modal')) this.closeFolder?.();
+        if (this.isOverlayOpen('talk-modal')) this.closeTalk?.();
         // The excuse belongs to the scene, and the scene ends with the day.
         // It stands ABOVE the end screen (10000 over 1500), and its button
         // then spent an excuse and saved the finished day (audit after 7.1).
@@ -1096,6 +1100,7 @@ export const ui = {
             // follows a language switch like everything else.
             weekMode: end.weekMode ?? null,
             weekDay: end.weekDay ?? null,
+            theme: end.theme ?? null,       // what the week was about: its last sheet
             // The two blocks that used to arrive as finished HTML. Both are
             // snapshots of NUMBERS and IDS now, so the components draw them in
             // whatever language is running - and neither depends on state the

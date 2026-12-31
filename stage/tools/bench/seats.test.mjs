@@ -54,6 +54,8 @@ const GAME = new URL('../../../src/', import.meta.url);
 const { POOL_NAMES } = await import(new URL('data.js', GAME));
 const events = new Map();
 for (const pool of POOL_NAMES) for (const e of [(await import(new URL(`data/de/data_${pool}.js`, GAME)))[pool]].flat()) if (e?.id) events.set(e.id, { pool, e });
+// the development talk, in no pool either (src/engine/engine_talk.js)
+for (const e of (await import(new URL('data/de/data_talk.js', GAME))).talk.evening) events.set(e.id, { pool: 'talk', e: { char: 'Dr. Wichtig', ...e } });
 for (const [id, row] of [...await favourEvents('de'), ...await excuseEvents('de')]) events.set(id, row);
 
 // ---------- what carries a person ----------
@@ -82,7 +84,7 @@ export function seatsOn(f) {
   return out;
 }
 // what a scene brings that a person may sit on, by its picture or effect
-export const SIT_ON = new Set(['box', 'boxes', 'carton', 'cartons', 'couch', 'stool', 'seat', 'crate', 'risingdesk', 'bucketup', 'serverpile', 'pallet', 'sofa', 'massage', 'woodchair', 'leatherchair']);
+export const SIT_ON = new Set(['box', 'boxes', 'carton', 'cartons', 'couch', 'stool', 'seat', 'crate', 'risingdesk', 'bucketup', 'serverpile', 'pallet', 'sofa', 'massage', 'woodchair', 'leatherchair', 'foldchair', 'beachchair']);
 // a sitting figure's thighs begin this far above its feet (sim/places.js BENCH)
 const THIGHS = 11;
 /** Where a pile of `boxes` (art/effects.js) has its top: 17 a box, `high` at most. */

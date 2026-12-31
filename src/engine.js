@@ -19,6 +19,8 @@ import { firstNotes } from './engine/engine_notes.js';
 import { portal } from './engine/engine_portal.js';
 import { noticeboard } from './engine/engine_board.js';
 import { book } from './engine/engine_book.js';
+import { talks } from './engine/engine_talk.js';
+import { themeWeeks } from './engine/engine_themes.js';
 import { switchLanguage, language, onLanguageChange, t } from './i18n/i18n.svelte.js';
 
 const engine = {
@@ -50,6 +52,8 @@ const engine = {
     ...portal,
     ...noticeboard,
     ...book,
+    ...talks,
+    ...themeWeeks,
 
     // 3. Language. Not a module of its own: these two are all the rest of the
     //    game needs, and the shell reaches them through src/actions.js.
@@ -273,6 +277,9 @@ document.addEventListener('keydown', (event) => {
         if (engine.state.intranetOpen) { engine.closeIntranet(); return; }
         if (engine.state.vendingOpen) { engine.closeVending(); return; }
         if (isVisible('board-modal')) { engine.closeBoard(); return; }
+        if (isVisible('folder-modal')) { engine.closeFolder(); return; }
+        // The development talk is an open decision like a mail: it ends signed.
+        if (isVisible('talk-modal')) return;
         
         if (isVisible('excuse-modal')) { engine.closeExcuseModal(); return; }
 
@@ -388,6 +395,15 @@ document.addEventListener('keydown', (event) => {
         //      continue that read closing time ended the day from there.
         if (engine.state.isEmailOpen) { event.preventDefault(); return; }
 
+        // A3: the development talk: on to the next sheet, or the signature.
+        //     An article without an answer has no such button, and the key
+        //     goes no further than the desk.
+        if (engine.state.talk && engine.isOverlayOpen('talk-modal')) {
+            const on = document.querySelector('#talk-content button[data-talk-go]');
+            if (on) press(on); else event.preventDefault();
+            return;
+        }
+
         // B: modals (warning letter, ending, item confirm)
         // The continue button carries data-modal-continue (EndModal.svelte).
         // "First button in the modal" stopped being it in 6.1, when the
@@ -501,6 +517,14 @@ document.addEventListener('keydown', (event) => {
         const cards = document.querySelectorAll('#excuse-root button[data-excuse]');
         const at = [engine.state.keyBinds.opt1, engine.state.keyBinds.opt2, engine.state.keyBinds.opt3].findIndex(k => k && k.toLowerCase() === key);
         if (cards[at]) { event.preventDefault(); press(cards[at]); }
+        return;
+    }
+
+    // 5b. The development talk: 1, 2, 3 answer the sheet on the desk.
+    if (engine.state.talk && engine.isOverlayOpen('talk-modal')) {
+        const answers = document.querySelectorAll('#talk-content button[data-talk-option]');
+        const at = [engine.state.keyBinds.opt1, engine.state.keyBinds.opt2, engine.state.keyBinds.opt3].findIndex(k => k && k.toLowerCase() === key);
+        if (answers[at]) { event.preventDefault(); press(answers[at]); }
         return;
     }
 

@@ -99,6 +99,33 @@ export function dressWalkOns() {
   look('moeller', { hair: 'mueller', torso: 'mueller', pal: { ...PAL.mueller } });
 }
 
+// the theme weeks' people (staging/acts-visit.js, acts-audit.js), each to be
+// told from the others at the size of a thumb. The eight who may be
+// headquarters: the man with the flask and the folding chair in olive under a
+// railway cap; the lady with the case in a cream coat (and sunglasses); the
+// young man with the clipboard in a green jumper; the old lady who knits,
+// white-haired, in raspberry; the man with the ladder in white overalls and a
+// blue cap; the gentleman who is translated in a black three-piece, and his
+// interpreter in light blue; the woman with the folding rule in mustard; the
+// man with the case at his wrist in black. The two auditors: Frau Nagel in
+// plum, everything about her pinned back, Herr Weich in a cardigan the colour
+// of porridge.
+export function dressThemes() {
+  if (PAL.trainspotter) return;
+  const suit = (J, j, W, T, o = {}) => ({ J, j, W, T, P: J, p: j, arm: J, armF: j, ...o });
+  look('trainspotter', { hair: 'kevin', torso: 'elster', pal: { ...PAL.kevin, H: '#b8b8b0', h: '#8f8f88', C: '#23305a', c: '#182244', B: '#c9a227', ...suit('#6b7046', '#535734', '#e9e2d0', '#c0392b'), P: '#8a7a5a', p: '#6e6046', K: '#4a3524', k: '#33241a' } });
+  look('hotelguest', { hair: 'gabi', torso: 'elster', pal: { ...PAL.gabi, H: '#ece3c8', h: '#cbbf9c', ...suit('#efe6d2', '#d3c8ae', '#c0392b', '#c0392b'), P: '#23262d', p: '#15171c', K: '#c0392b', k: '#8e2a20' } });
+  look('asker', { hair: 'markus', torso: 'kevin', pal: { ...PAL.kevin, H: '#c98a4a', h: '#a56d35', R: '#3f8a5a', r: '#2f6b45', W: '#f4f4ef', P: '#41557a', p: '#33435f', K: '#eef2f7', k: '#c2c8d2', arm: '#3f8a5a', armF: '#2f6b45' } });
+  look('knitter', { hair: BUN, torso: 'elster', pal: { ...PAL.elster, H: '#f1f1ea', h: '#cfd4d9', ...suit('#b03a64', '#8a2a4e', '#f4f4ef', '#f4f4ef'), P: '#5c564c', p: '#48433b', K: '#6b4a2f', k: '#4a311d' } });
+  look('ladderman', { hair: 'kevin', torso: 'egon', pal: { ...PAL.egon, H: '#3a2a1e', h: '#2a1e14', C: '#2f6db5', c: '#245594', B: '#1a3f70', W: '#5aa9ff', J: '#eef1f3', j: '#cdd4da', P: '#eef1f3', p: '#cdd4da', K: '#6b4a2f', k: '#4a311d', arm: '#5aa9ff', armF: '#3f86d6' } });
+  look('quietman', { hair: 'wichtig', torso: 'wichtig', pal: { ...PAL.wichtig, H: '#23262d', h: '#15171c', ...suit('#1d2028', '#121419', '#f4f4ef', '#8a929c'), I: '#3a3f48', K: '#0e0b09', k: '#000000' } });
+  look('interpreter', { hair: 'mueller', torso: 'mueller', pal: { ...PAL.mueller, H: '#8a3a1c', h: '#6b2a12', ...suit('#8fb3d9', '#6f94bb', '#ffffff', '#2f5fa8'), K: '#6b4a2f', k: '#4a311d' } });
+  look('measurer', { hair: 'chantal', back: 'chantal', torso: 'mueller', pal: { ...PAL.mueller, H: '#3a1e14', h: '#28130c', Q: '#3a1e14', q: '#28130c', ...suit('#d9a01c', '#b58212', '#23262d', '#23262d'), P: '#2f3540', p: '#22272f' } });
+  look('cuffman', { hair: 'markus', torso: 'mueller', pal: { ...PAL.mueller, H: '#4a4f58', h: '#373b43', ...suit('#23262d', '#15171c', '#f4f4ef', '#23262d'), K: '#0e0b09', k: '#000000' } });
+  look('nagel', { hair: 'elster', torso: 'mueller', pal: { ...PAL.elster, H: '#2a2024', h: '#1a1216', ...suit('#6a2f5a', '#4e2042', '#f4f4ef', '#6a2f5a'), K: '#1a1512', k: '#0e0b09' } });
+  look('weich', { hair: 'wichtig', torso: 'elster', pal: { ...PAL.egon, H: '#d9b98a', h: '#b8986a', ...suit('#cdbf9f', '#ae9f7e', '#a8c4e0', '#a8c4e0'), P: '#6b7f94', p: '#546577', K: '#8a5a2c', k: '#5e3c1c' } });
+}
+
 export function dressExtras() {
   if (PAL.lena) return;
   look('lena', { hair: 'chantal', back: 'chantal', torso: 'gabi', pal: { ...PAL.gabi, H: '#4a2f1e', h: '#33200f', Q: '#4a2f1e', q: '#33200f', D: '#7c4dbd', d: '#5f3a94', T: '#f4f4ef', Y: '#f4f4ef', P: '#3a404d', p: '#2c313b', K: '#2a2420', k: '#1a1512', arm: '#7c4dbd', armF: '#5f3a94' } });

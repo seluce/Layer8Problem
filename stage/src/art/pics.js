@@ -397,6 +397,37 @@ export const PICS = {
   // picture 32 of 48, printed: a sleeve at a switch
   photoprint: ['OOOOOOOOOOO', 'OWWWWWWWWWO', 'OWkkkkkkkWO', 'OWkkkkwwkWO', 'OWbbbSwwkWO', 'OWwbwSkkkWO', 'OWkkkkkkkWO', 'OWWWWWWWWWO', 'OOOOOOOOOOO'],
   wrappedbread: ['.OOOOOOOO.', 'OeeWeeeWeO', 'OekkekkkeO', 'OekkeekeeO', 'OeeeeeeeeO', '.OOOOOOOO.'],
+
+  // ---------- the theme weeks (staging/acts-visit.js and its three sisters) ----------
+  // brought along: his own chair, her case, his with the chain to the wrist, a bathrobe nobody owns
+  foldchair: ['OO.........', 'OnO........', 'OnO........', 'OGO........', 'OnO........', 'OnOOOOOOOO.', 'OOnGnGnGnnO', '.OOOOOOOOO.', '..Od...dO..', '...Od.dO...', '....OdO....', '...Od.dO...', '..Od...dO..', '.OO.....OO.'],
+  trolley: ['.OOOO...', '.O..O...', '.O..O...', '.O..O...', '.O..O...', 'OOOOOOOO', 'OrRrrRrO', 'OrRrrRrO', 'OrRrrRrO', 'OrRrrRrO', 'OrRrrRrO', 'OrRrrRrO', 'OOOOOOOO', '.O....O.'],
+  cuffcase: ['.gOgO.....', '.O..Og....', '....O.g...', 'OOOOOOOOOO', 'OddddddddO', 'OdYddddYdO', 'OddddddddO', 'OddddddddO', 'OddddddddO', 'OOOOOOOOOO', '.O......O.'],
+  bathrobe: ['..OOOOOOOO..', '.OWWBWWBWWO.', 'OWWWBWWBWWWO', 'OBBBBBBBBBBO', 'OWWWBWWBWWWO', '.OOOOOOOOOO.'],
+  mugorder: ['..............OOOO.OOOO..', '........OOOO..OWWOOORROO.', 'OOOO.OOOOYYOO.OWWOOORROO.', 'OBBOOOGGOYYOO.OWWOOORROO.', 'OBBOOOGGOYYOO.OWWOOORROO.', 'OOOO.OOOOOOO..OOOO.OOOO..'],
+  // two metres long, in company blue, with button eyes: against the draught
+  draughtsnake: ['..OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO...', '.ObbBBbbBBbbBBbbBBbbBBbbBBbbBBbbBBbbbWWbbO..', 'ObbBBbbBBbbBBbbBBbbBBbbBBbbBBbbBBbbbbWkbbbO.', 'ObbBBbbBBbbBBbbBBbbBBbbBBbbBBbbBBbbbbbbbbRRR', '.OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO..'],
+  // what the auditors must not see
+  beachchair: ['...OOOOOOOOOOOOOOOO...', '..OWWBBWWBBWWBBWWBBO..', '.OWWBBWWBBWWBBWWBBWWO.', '.OmMmMmMmMmMmMmMmMmMO.', '.OmOOOOOOOOOOOOOOOOmO.', '.OMOWWBBWWBBWWBBWWOMO.', '.OmOWWBBWWBBWWBBWWOmO.', '.OMOWWBBWWBBWWBBWWOMO.', '.OmOWWBBWWBBWWBBWWOmO.', '.OMOWWBBWWBBWWBBWWOMO.', '.OmOWWBBWWBBWWBBWWOmO.', 'OOOOOOOOOOOOOOOOOOOOOO', 'OWWBBWWBBWWBBWWBBWWBBO', 'OOOOOOOOOOOOOOOOOOOOOO', 'OmMmMmMmMmMmMmMmMmMmMO', 'OMmMmMmMmMmMmMmMmMmMmO', 'OmMmMmMmMmMmMmMmMmMmMO', 'OOOOOOOOOOOOOOOOOOOOOO'],
+  powdertub: ['..OOOOO..', '.OkkkkkO.', 'OOOOOOOOO', 'OYYYYYYYO', 'OYWWWWWYO', 'OYWkWkWYO', 'OYWWWWWYO', 'OYYYYYYYO', 'OYYYYYYYO', 'OOOOOOOOO'],
+  parentcard: ['OOOOOOOOO', 'OPPPPPPPO', 'OPWWPWWPO', 'OPWWWWWPO', 'OPPWWWPPO', 'OPPPWPPPO', 'OPPPPPPPO', 'OOOOOOOOO'],
+  desklamp: ['..OOOO...', '.OGGGGO..', 'OGGGGGGO.', 'OOOOOOOO.', '..YY.Og..', '.....Og..', '.....Og..', '...OOOOO.'],
+  // out of the cartons
+  cablebox: ['..OO..OO.OO...OO..', '.OkkOOggOkkOOOkkO.', 'OkOOkgOOgkOkkOOOkO', 'OkkOOkkgOOkOOkkOkO', '.OOkkOOOkkOkkOOOO.'],
+  clipchain: ['OwwO.OwwO.OwwO.OwwO.OwwO.OwwO.OwwO.O', 'w.OwwO.OwwO.OwwO.OwwO.OwwO.OwwO.OwwO', 'OwwO.OwwO.OwwO.OwwO.OwwO.OwwO.OwwO.O'],
+  sneakers: ['...OOO..OOO...', '.OORRO.OORRO..', 'ORRWRROORWRRO.', 'OWWWWWOOWWWWWO', '.OOOOO..OOOOO.'],
+  bluetowel: ['.OOOOOOOO.', 'ObbBbbBbbO', 'ObbBbbBbbO', 'ObbBbbBbbO', '.OOOOOOOO.'],
+  aquarium: ['OOOOOOOOOOOOOOOOOOOO', 'OCCCCCCCCCCCCCCCCCCO', 'OcccGccccccccccGcccO', 'OcccGGccccccccGGcccO', 'OcccGccccccccccGcccO', 'OeemeeemeeeemeeeemeO', 'OOOOOOOOOOOOOOOOOOOO'],
+  catfish: ['....OOOOOO..O', '..OOddddddOOd', '.OdkdddddddO.', 'OWddggggddOOd', '.g.OOOOOOO..O'],
+  cushion: ['.OO......OO.', 'OvVOOOOOOVvO', '.OVVVVVVVVO.', '.OVVvVVvVVO.', '.OVVVVVVVVO.', 'OvVOOOOOOVvO', '.OO......OO.'],
+  handleless: ['OOOOO', 'OYYYO', 'OYyYO', 'OYYYO', '.OOO.'],
+  worksheet: ['OOOOOOOOO', 'OeeeeeeeO', 'OekkkkkeO', 'OeeeeeeeO', 'OekkkeeeO', 'OeeeeeeeO', 'OekkkkkeO', 'OeeeerreO', 'OOOOOOOOO'],
+  // what was to be saved
+  giantroll: ['.....OOOOOOOOO.....', '..OOOWWWWWWWWWOOO..', '.OWWWWWOOOOOWWWWWO.', 'OWWWWWOmmmmmOWWWWWO', 'OWWWWWWOOOOOWWWWWWO', 'OwWWWWWWWWWWWWWWWwO', 'OwwwWWWWWWWWWWWwwwO', 'OWWwwwwwwwwwwwwwWWO', 'OWWWWWwWWWWWwWWWWWO', 'OWwWWWWWWwWWWWWWwWO', 'OWWWWwWWWWWWWwWWWWO', 'OWWWWWWWWwWWWWWWWWO', 'OWwWWWwWWWWWwWWWwWO', 'OwWWWWWWWWWWWWWOOOO', '.OwwWWWWWWWWWWWOWWWO', '..OOOwwwwwwwwwwOWWWO', '.....OOOOOOOOOOOwwwO', '...............OOOO.'],
+  plasticpalm: ['..GG...GG..', '.GnnG.GnnG.', 'Gn..GOG..nG', '..GG.O.GG..', '.Gn..O..nG.', '.G...O...G.', '.....O.....', '...OOOOO...', '...OwwwO...', '...OwwwO...', '....OOO....'],
+  raintub: ['.OOOOOOOOOOOO.', 'OBBCCBBBCCBBBO', 'OOOOOOOOOOOOOO', 'OnGnnnnnnnnGnO', 'OnGnnnnnnnnGnO', 'OggggggggggggO', 'OnGnnnnnnnnGnO', 'OnGnnnnnnnnGnO', 'OggggggggggggO', 'OnGnnnnnnnnGnO', '.OOOOOOOOOOOO.'],
+  halfcookies: ['.OOO...OOO..', 'OmNmO.OmmNO.', 'OmmNO.ONmmO.', 'OOOOO.OOOOO.', 'OWWWWWWWWWWO', '.OOOOOOOOOO.'],
+  finecookies: ['..OOO..OOO..', '.ONNNOONNNO.', '.ONmNOONmNO.', '..OOO..OOO..', 'OWWWWWWWWWWO', '.OOOOOOOOOO.'],
   // for the animal in the basement
   hay: ['....Y...y..Y....', '..Y.yYyYYyY.y...', '.yYYyYYyYyYYYy..', 'YYyYYYyYYYyYyYY.', 'yYYyYyYYyYYYyYyY', 'YyYYYyYyYYyYYyYy'],
 };

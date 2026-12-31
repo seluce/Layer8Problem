@@ -342,6 +342,15 @@ fuller bar needs, books a room when the radar is high and writes himself a ticke
 when it is higher still, the others vote for anything every other day.
 `--noportal` plays without it.
 
+**The theme weeks** follow `src/engine/themes.js` itself (8.3), in the week simulator
+alone: every second week has one, in turns. `--theme=visit` (`audit`, `move`, `cuts`)
+plays that one every week, `--theme=none` leaves them out.
+
+**The development talk** follows `src/engine/talk.js` itself (8.3); its player is
+`tools/talk-bot.mjs`, shared by both simulators. Without a switch it comes as often as in
+a career, `--talk=1` has one every day (or week), `--talk=0` none. Change what an answer
+brings, and hold the two against each other: a day with a talk must not be the easier one.
+
 **The noticeboard** is played by the same file: a note, a line on the list and a
 slip a day, chosen by the fuller bar by whoever thinks. `--noboard` leaves it out.
 
@@ -899,10 +908,10 @@ renders every bed and every kind of car at level 1, K-weighted as the music
 is measured, and gives the trim that brings it to `BED_LUFS`. A changed bed
 needs its trim measured again.
 
-## 8. `npm test` — the five test suites, in both languages
+## 8. `npm test` — the seven test suites, in both languages
 
 ```
-npm test        # 17 / 346 / 20 / 50 / 30, then the same five again with --lang=en
+npm test        # seven suites, then the same seven again with --lang=en
 npm run test:de # one language only, while working
 npm run test:en
 ```
@@ -934,6 +943,8 @@ engine modules, not against dummies.
 | `week-foundation.test.mjs` | the foundation of the week module (state, transitions) |
 | `week-flow.test.mjs` | the wired week loop on the real core/events/week; UI and audio stubbed. Also the Steam leaderboards: the score for a day and a week, the detail values in both read shapes, the merged list, both week endings and both day endings submitting, and the main process's allow-list with each board's ceiling. And an emergency's clock waiting for the narrator |
 | `dev-script.test.mjs` | every scenario of `dev-week.js` against the real engine |
+| `themes.test.mjs` | the theme weeks: which one comes, no case twice in two rounds, each week's rule, the folder over every week there can be, the save |
+| `talk.test.mjs` | the development talk: when it is due, that nothing in it comes back early, that it is booked once, how a target is judged |
 | `i18n.test.mjs` | the language layer: default and detection, the switch without a reload, the fallback for a missing key, the Steam presence and the achievement order against `STEAM_ORDER`; plus four checks on the markup itself: no type size in px, small print readable on the dark panels (slate-400 or lighter, nothing under 10px), mount targets empty in the markup, and flex items that can shrink |
 
 Sections in `week-flow` (sorted by topic): entering the mode, clocking off, the
@@ -1074,6 +1085,9 @@ SCENARIOS
   dev.morningDeath(4)                          death during the morning mood
   dev.gala()                                   unlock the gala, then dev.meeting()
   dev.idle('server')                           empty the quota
+  dev.theme('audit', 3)                        a theme week on any of its days: visit, audit, move, cuts
+  dev.theme('cuts', 5, 4)                      the second time round, with its other cases
+  dev.talk() / dev.talk(6)                     the development talk, right now; the sixth
 
 SAVES
   dev.counters() / dev.clearCounters()

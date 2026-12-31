@@ -1557,5 +1557,179 @@ export const board = [
             ["Ich. Und ich schließe sie immer.", "- Liese (Archiv)"],
             ["Danke, Liese. Dann war der Zettel ja richtig.", "- 3. OG"]
         ]
+    },
+
+    // ---------- The theme weeks: three of six a week (engine/board.js THEMED) ----------
+    {
+        id: "theme_visit_greeting", tone: "yellow",
+        title: "Statistik",
+        body: "Ich habe heute <strong>47 Personen</strong> gegrüßt. Zurückgegrüßt haben neun. Eine davon war ein Aufsteller.",
+        sign: "- Frau Kirchner, 3. OG",
+        replies: [["Der Aufsteller war ich. Ich stand nur still.", "- Vertrieb"]]
+    },
+    {
+        id: "theme_visit_bet", tone: "green", pic: "coin",
+        title: "Wer ist die Zentrale?",
+        body: "Einsatz ein Euro, die Kasse steht am Empfang. Bitte nicht auf Dr. Wichtig setzen. Er hat schon <strong>auf sich selbst</strong> gesetzt.",
+        sign: "- Kevin (IT)",
+        replies: [["Ich setze auf den Briefträger. Er kommt jeden Tag und sagt nie, warum.", "- 2. OG"], ["Zwei Euro auf die Zimmerpflanze. Die ist neu.", "- Egon"]]
+    },
+    {
+        id: "theme_visit_card", tone: "pink",
+        title: "Die Karte",
+        body: "Wer hat die <strong>Karte</strong> aus dem Blumenstrauß genommen? Da stand drauf, für wen er ist.",
+        sign: "- Gabi (Empfang)",
+        replies: [["Da stand 'Für'. Mehr nicht. Ich habe sie geschrieben.", "- Vorzimmer, 5. OG"]]
+    },
+    {
+        id: "theme_visit_wording", kind: "official", tone: "white",
+        dept: "Büro der Geschäftsleitung",
+        title: "Sprachregelung",
+        body: "Auf die Frage, was GlobalCorp herstellt, antworten Sie bitte:",
+        items: ["'Eine ganze Menge.'", "'Das würde jetzt zu weit führen.'", "'Fragen Sie gern im dritten Stock.'"],
+        foot: "Der dritte Stock antwortet bitte: 'Fragen Sie gern im Vertrieb.'"
+    },
+    {
+        id: "theme_visit_badge", tone: "blue", pic: "badge",
+        title: "Besucherschild",
+        body: "Ich habe versehentlich zwei Stunden lang ein <strong>Besucherschild</strong> getragen. Kaffee am Platz, Tür aufgehalten, dreimal 'Schön, dass Sie da sind'. Ich arbeite hier seit vierzehn Jahren. Ich behalte das Schild.",
+        sign: "- 1. OG",
+        replies: [["Welche Farbe?", "- Die gesamte 2. Etage"]]
+    },
+    {
+        id: "theme_visit_handshake", tone: "yellow", pic: "handshake",
+        title: "Händeschütteln",
+        body: "Dr. Wichtig hat heute früh beim Üben auch dem Kleiderständer die Hand gegeben. Sie haben sich <strong>gut verstanden</strong>.",
+        sign: "- Vorzimmer, 5. OG",
+        replies: [["Auf der Weihnachtsfeier haben die zwei auch schon getanzt.", "- Gabi"]]
+    },
+    {
+        id: "theme_audit_punch", tone: "white", pic: "punch",
+        title: "Locher",
+        body: "An die Prüfer: Der Locher ist <strong>privat</strong>. Die Löcher gehören der Firma.",
+        sign: "- Buchhaltung, 1. OG",
+        replies: [["Vermerkt.", "- N. (Bleistift, sehr gerade)"]]
+    },
+    {
+        id: "theme_audit_weich", tone: "yellow",
+        title: "Frage zu Herrn Weich",
+        body: "Herr Weich hat sich gestern bei mir <strong>entschuldigt</strong>, bevor er die Schublade aufgemacht hat. Da habe ich ihm gesagt, wo der Rest liegt. Ist das seine Methode?",
+        sign: "- Frau Kirchner, 3. OG",
+        replies: [["Ja.", "- 3. OG"], ["Nein, ich bin so. Es tut mir leid.", "- W."]]
+    },
+    {
+        id: "theme_audit_gift", tone: "green", pic: "piggy",
+        title: "Abschiedsgeschenk",
+        body: "Wir sammeln für ein Geschenk an die Prüfer. Obergrenze <strong>fünf Euro</strong>, sonst ist es Bestechung. Untergrenze auch fünf Euro, sonst ist es beleidigend.",
+        sign: "- Gabi (Empfang)",
+        replies: [["Bitte mit Quittung.", "- N."]]
+    },
+    {
+        id: "theme_audit_leaflet", kind: "official", tone: "white",
+        dept: "Büro der Geschäftsleitung",
+        title: "Merkblatt: Prüfer im Haus",
+        body: "Im Gespräch bitte vermeiden:",
+        items: ["'Eigentlich.'", "'Das machen wir schon immer so.'", "'Das war vor meiner Zeit', sofern Sie Dr. Wichtig sind."],
+        foot: "Nach dem Lesen hängen lassen. Herr Weich hat es schon gelesen."
+    },
+    {
+        id: "theme_audit_pencil", tone: "blue", pic: "pen",
+        title: "Mein Bleistift",
+        body: "Frau Nagel hat sich meinen Bleistift geliehen und ihn <strong>gespitzt</strong> zurückgegeben. Dazu ein Zettel: 'Geht doch.' Seitdem räume ich auf.",
+        sign: "- Projektbüro",
+        replies: [["Meinen hat sie behalten. Er war kürzer als angegeben.", "- Vertrieb"]]
+    },
+    {
+        id: "theme_audit_wanted", tone: "pink",
+        title: "Suche",
+        body: "Suche jemanden, der sich <strong>an nichts erinnert</strong>. Gern auch halbtags. Nur heute.",
+        sign: "- 5. OG",
+        replies: [["Worum ging es?", "- Egon"], ["Sie haben die Stelle.", "- 5. OG"]]
+    },
+    {
+        id: "theme_move_kitchen", tone: "yellow", pic: "desk",
+        title: "Mein Schreibtisch",
+        body: "Mein Schreibtisch steht seit heute in der <strong>Teeküche</strong>. Ich beschwere mich nicht. Ich bitte nur, vor dem Abwasch anzuklopfen.",
+        sign: "- Frau Kirchner, 3. OG",
+        replies: [["Hätten Sie noch Milch?", "- Elf Leute, seit acht"]]
+    },
+    {
+        id: "theme_move_found", tone: "white", pic: "door",
+        title: "Gefunden",
+        body: "Hinter dem Schrank, der seit <strong>1997</strong> da stand, war eine Tür. Dahinter ein Kollege mit Kaffee. Er fragt, ob die Besprechung schon vorbei ist.",
+        sign: "- Egon",
+        replies: [["Welche Besprechung?", "- 5. OG"], ["Das haben wir ihn auch gefragt. Er sagt, wir sollen das ins Protokoll nehmen.", "- Egon"]]
+    },
+    {
+        id: "theme_move_swap", tone: "green",
+        title: "Tausch",
+        body: "Biete: Fensterplatz mit Blick auf einen anderen Fensterplatz. Suche: <strong>meine Abteilung</strong>.",
+        sign: "- Einkauf",
+        replies: [["Wir sind im Keller. Bring Lampen mit.", "- Einkauf (der Rest)"]]
+    },
+    {
+        id: "theme_move_labels", tone: "blue", pic: "box",
+        title: "Beschriftung",
+        body: "Bitte schreiben Sie auf die Kartons, was <strong>drin</strong> ist. Nicht, wie es Ihnen damit geht.",
+        sign: "- Umzugsteam",
+        replies: [["'Vorsicht, alte Hoffnungen' war mein Taschenrechner.", "- Buchhaltung, 1. OG"]]
+    },
+    {
+        id: "theme_move_man", tone: "pink", pic: "chair",
+        title: "Auf meinem Stuhl",
+        body: "Auf meinem Stuhl sitzt seit gestern ein <strong>anderer Herr</strong>. Er ist freundlich und hat meine Mails schon beantwortet. Muss ich etwas unternehmen?",
+        sign: "- Auftragsabwicklung, 3. OG",
+        replies: [["Nein. Ihre Mails waren noch nie so nett.", "- Vertrieb"]]
+    },
+    {
+        id: "theme_move_clock", tone: "yellow", pic: "clock",
+        title: "Die Uhr",
+        body: "Alles ist wieder an seinem Platz, nur die <strong>Uhr</strong> im Flur hängt jetzt richtig herum. Ich bin seitdem unpünktlich.",
+        sign: "- 1. OG",
+        replies: [["Kann ich wieder ändern.", "- Egon"]]
+    },
+    {
+        id: "theme_cuts_light", tone: "yellow", pic: "bulb",
+        title: "Licht",
+        body: "Es brennt nur noch <strong>jede zweite Lampe</strong>. Ich sitze unter der ersten. Wer Licht braucht: Ich vermiete.",
+        sign: "- Kevin (IT)",
+        replies: [["Was kostet ein Vormittag?", "- Frau Kirchner, 3. OG"]]
+    },
+    {
+        id: "theme_cuts_coffee", tone: "white", pic: "mug",
+        title: "Der Kaffee",
+        body: "Der Kaffee wird jetzt aus dem <strong>Satz von gestern</strong> gemacht. Ich habe durch die Tasse hindurch eine Mail gelesen. Sie war über Kaffee.",
+        sign: "- Vertrieb",
+        replies: [["Das ist Tee.", "- 1. OG"], ["Das ist Wasser mit Erinnerungen.", "- Egon"]]
+    },
+    {
+        id: "theme_cuts_piggy", tone: "pink", pic: "piggy",
+        title: "Sparschwein",
+        body: "Das Sparschwein vom Empfang ist weg. Es war <strong>leer</strong>, aber es hat immer so freundlich geguckt.",
+        sign: "- Gabi (Empfang)",
+        replies: [["Es wurde verkauft. Der Erlös liegt im neuen Sparschwein.", "- Buchhaltung, 1. OG"]]
+    },
+    {
+        id: "theme_cuts_leaflet", kind: "official", tone: "white",
+        dept: "Büro der Geschäftsleitung",
+        title: "Merkblatt: Sparen am Platz",
+        body: "Jeder kann etwas beitragen:",
+        items: ["Gedanken zu Ende denken, bevor ein neuer begonnen wird.", "Seufzer gleichmäßig auf die Pausen verteilen.", "Stempel nur halb aufdrücken. Die andere Hälfte glaubt man uns."],
+        foot: "Dieses Merkblatt ist beidseitig. Auf der Rückseite steht die Gehaltsabrechnung von Herrn Olschewski."
+    },
+    {
+        id: "theme_cuts_mouse", tone: "blue", pic: "mouse",
+        title: "Beitrag",
+        body: "Ich habe heute <strong>meine Maus</strong> zurückgegeben, ohne dass mich jemand darum gebeten hat. Kriege ich etwas dafür?",
+        sign: "- Auftragsabwicklung, 3. OG",
+        replies: [["Eine Urkunde. Sie wird im Dunkeln überreicht.", "- Kevin (IT)"]]
+    },
+    {
+        id: "theme_cuts_answer", tone: "green",
+        title: "Meine Woche",
+        body: "Ich habe gespart: zwei Stifte, ein Frühstück und <strong>eine Antwort</strong>.",
+        sign: "- Frau Kirchner, 3. OG",
+        replies: [["Auf welche Frage?", "- 5. OG"], ["Eben.", "- Frau Kirchner"]]
     }
+    // ---------- end of the theme weeks ----------
 ];

@@ -104,7 +104,7 @@ tools/
   make-steam-achievements.mjs  achievement strings for Steamworks
   dev-week.js          console tool for the week mode, see below
   TOOLS.md              manual for everything in this folder
-  *.test.mjs            five test suites, npm test (de and en)
+  *.test.mjs            seven test suites, npm test (de and en)
   register.mjs          loader hook for the tests
   svelte-loader.mjs     compiles .svelte.js for the tests
 ```
@@ -213,7 +213,7 @@ npm run lint:i18n      interface strings
 npm run lint:parity    parity of both trees, file inventory included
 npm run lint:assets    every image reference against the stock
 npm run lint:all       all five in sequence — the gate
-npm test               four suites × two languages: week mode, console tool, i18n
+npm test               seven suites × two languages: week mode, console tool, i18n, voice, themes, talk
 npm run sim            day simulation for balance
 npm run sim:week       week simulation for balance
 npm start              builds and starts Electron
@@ -318,8 +318,9 @@ A complete manual for every tool is in `tools/TOOLS.md`.
 
 ## Tests
 
-`npm test` runs four suites in sequence: the foundation and the flow of the week
-mode, the console tool, and the language layer. They run against the **real**
+`npm test` runs seven suites in sequence: the foundation and the flow of the week
+mode, the console tool, the language layer, the narration, the theme weeks and the
+development talk. They run against the **real**
 modules, not against replicas — only display and audio are substituted.
 
 **And it runs them twice, once per language** (`--lang=en`, since 6.1). Both
@@ -739,6 +740,42 @@ meal, a search. All of it is `state.portal`, a field of the day; in a week the
 night keeps the votes and empties what is once a day. The personnel file, still
 behind its password, lists what he searched for, how he voted and what he pinned
 up without approval.
+
+## The theme weeks (8.3)
+
+Every second week of the week mode is about something: a visit from headquarters,
+an audit, a move, a savings week. `src/engine/themes.js` is the rules without a
+word of text, imported by the game, the linters and the week simulator: which
+theme comes, which four of its eight cases it hands out from Monday to Thursday,
+the one rule it adds (`themed()`), and what becomes of each answer.
+`theme_folder.js` puts the folder's sheets together as recipes,
+`engine_themes.js` is the window and the wiring, `components/theme/` draws it.
+
+**A case is a chat** (`sq_visit_*`, `sq_audit_*`, `sq_move_*`, `sq_cuts_*` in
+`data_sidequests.js`, marked with `theme`), so nothing of it needs a recording. The
+first errand of the day is the case. The sheets, the news and the closing lines are the
+pool `data_weeks.js`; the portal and the board each have lines of their own for a
+theme. `week.theme` lies in the week's save, `archive.themes` says how far the career
+has got, and the end of the week carries the theme to the end screen.
+
+## The development talk (8.3)
+
+Every eight evenings or so Dr. Wichtig asks Müller in and goes through three of the
+portal's articles with him. `src/engine/talk.js` is the rules without a word of
+text: when it is due, which articles lie on the desk, what the three stances bring,
+the nine targets and how one is judged. `engine_talk.js` is the window and the booking,
+`components/talk/` the desk and the form 12/B, `data_talk.js` the words.
+
+**It is made of the diary's pages.** `buildDiary()` writes two things onto each page for
+it: `s`, the articles that day brought, and `f`, the day in figures. So a talk is always
+about what happened, a career from before 8.3 is asked in once it has written a few
+new pages, and `archive.talks` only keeps what has been said already.
+
+It comes the way Friday's meeting does, by the button of the first result past two
+o'clock, and is booked in one go when it is signed, as the scene `talk_day`. What
+follows from it: the job title on the time card and in the portal, the target on the
+portal's self-service page, an entry in the diary, and an open account with whoever
+was named.
 
 ## The noticeboard (8.2)
 
@@ -1177,6 +1214,12 @@ snack machine against its place in `RENO` (`art/floors.js`) and the plants
 against the floors' pots. The machine's coils stand in `SNACK`
 (`art/furniture.js`), which the paint and the poke both read; what lies on them
 follows the window of `src/components/VendingView.svelte`.
+
+What a theme week leaves standing answers as well while it stands
+(`stage/src/render/pokes-theme.js`): a hen flutters up and lays an egg, the
+cock crows, the fish sings, the pinball machine tilts, the pool goes over, one
+of sixty gnomes hops, the robot is sorry. What hops or sings is drawn by the
+thing itself, which asks `themeLook()`; `theme.test.mjs` holds them.
 
 The rooms that had nothing but a plant have theirs in
 `stage/src/render/pokes-rooms.js`: the anteroom's landscape hangs crooked and

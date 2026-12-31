@@ -65,6 +65,8 @@ const GAME = new URL('../../../src/', import.meta.url);
 const { POOL_NAMES } = await import(new URL('data.js', GAME));
 const events = new Map();
 for (const pool of POOL_NAMES) for (const e of [(await import(new URL(`data/de/data_${pool}.js`, GAME)))[pool]].flat()) if (e?.id) events.set(e.id, { pool, e });
+// the development talk, in no pool either (src/engine/engine_talk.js)
+for (const e of (await import(new URL('data/de/data_talk.js', GAME))).talk.evening) events.set(e.id, { pool: 'talk', e: { char: 'Dr. Wichtig', ...e } });
 // the tutorial's, which belong to no pool: each under the button it explains
 for (const e of (await import(new URL('data/de/data_tutorial.js', GAME))).tutorial) events.set(e.id, { pool: { sidequest: 'sidequests' }[e.type] ?? e.type, e });
 for (const [id, row] of [...await favourEvents('de'), ...await excuseEvents('de')]) events.set(id, row);

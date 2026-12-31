@@ -90,6 +90,75 @@ export const portal = {
         fire:       { name: "Brandschutzbeauftragter", face: "extinguisher" }
     },
 
+    /* The first line of a day in a theme week, in two tellings (engine/portal.js). */
+    themes: {
+        visit: [
+            [
+                "Hoher Besuch erwartet. Wie hoch, ist noch unklar.",
+                "Zentrale bestätigt: Es gibt eine Zentrale.",
+                "Roter Teppich ausgerollt, ein Kollege noch darin.",
+                "Vier Gäste, drei Farben, ein Verdacht.",
+                "Dr. Wichtig verbeugt sich vorsorglich vor allen."
+            ],
+            [
+                "Die Zentrale schickt jemanden, der schon einmal da war. Oder jemand anderen.",
+                "Foyer frisch gestrichen. Bitte nicht anlehnen, auch nicht, wenn Sie wichtig sind.",
+                "Gerücht: Der Besuch ist längst wieder weg. Gerücht wird geprüft, Besuch auch.",
+                "Blumen für den Besuch eingetroffen. Kantine meldet Salat.",
+                "Heute Begrüßung. Rechts stehen, links hoffen."
+            ]
+        ],
+        audit: [
+            [
+                "Betriebsprüfung im Haus. Wir haben nichts zu verbergen und zeigen es nicht.",
+                "Prüfer halten unsere Kaffeemaschine für unerklärlich.",
+                "Herr Weich verlangt Belege. Er bekommt belegte Brötchen.",
+                "Frau Nagel zählt nach. Das Haus zählt mit.",
+                "Prüfung endet heute. Aufatmen bitte erst nach Dienstschluss."
+            ],
+            [
+                "Nachprüfung: Frau Nagel erkennt uns wieder.",
+                "Inventur ergibt einen Kollegen zu viel. Er wird gebeten, sich zu melden.",
+                "Ordner 23 ist aufgetaucht. Darin: Ordner 22.",
+                "Prüfer loben die Ablage. Wir prüfen, was sie meinen.",
+                "Ergebnis heute. Dr. Wichtig ist auf einer Fortbildung im Nebenraum."
+            ]
+        ],
+        move: [
+            [
+                "Wir bewegen uns. Bitte mit geradem Rücken.",
+                "Dritter Stock vorübergehend im zweiten.",
+                "Klebeband wird knapp. Kantine empfiehlt Karamell.",
+                "Suchmeldung: Abteilung Einkauf, zuletzt am Aufzug gesehen.",
+                "Umzug beendet. Wer das in einem Karton liest: bitte klopfen."
+            ],
+            [
+                "Kommando zurück. Wörtlich.",
+                "Aufzug verweigert Kartons und zwei Kollegen.",
+                "Neue Raumnummern gelten rückwirkend.",
+                "Karton im Flur hat jetzt eine eigene Durchwahl.",
+                "Alles wieder an seinem Platz. Platz wird gesucht."
+            ]
+        ],
+        cuts: [
+            [
+                "Wir sparen. Diese Meldung endet daher h",
+                "Jede zweite Lampe aus. Jeder zweite Kollege gestolpert.",
+                "Sparvorschlag des Tages: morgen.",
+                "Dünner Kaffee spart 40 Prozent Geschmack.",
+                "Sparziel erreicht. Welches, wird nachgereicht."
+            ],
+            [
+                "Sparwoche II: diesmal mit weniger Woche.",
+                "Heftklammern bitte zurückbiegen und einreichen.",
+                "Dr. Wichtig spart sich eine Bemerkung. Sie erscheint morgen als Rundschreiben.",
+                "Frau Elster lächelt. Buchhaltung bittet um Ruhe.",
+                "Endabrechnung heute. Bitte keine plötzlichen Ausgaben."
+            ]
+        ]
+    },
+    /* end of the theme weeks */
+
     /* ================================================================
        BREAKING NEWS
        One line over the page, three of them a day. No times of day and

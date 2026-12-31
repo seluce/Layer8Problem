@@ -59,6 +59,10 @@
  *   --meeting=50    Friday meeting time cost in minutes (0 = off)
  *   --contscale=1.0 scales the contingent MAX values
  *   --nocontingent  disable daily pool contingents (starvation experiment)
+ *   --theme=visit   every week that theme (visit, audit, move, cuts), or `none`.
+ *                   Without it as a career has them: every second week, in turns.
+ *   --talk=1        a development talk in every week without a theme (0: none).
+ *                   Without it in two of three of them.
  */
 import { DB, ensure, loadCore, currentLanguage } from '../src/data.js';
 import { OPEN_MAX, freshFavours, inTheHouse, overnight, pressed } from '../src/engine/favours.js';
@@ -66,7 +70,9 @@ import { favourBot } from './favour-bot.mjs';
 import { flee, fledScene, fledSeen, freshLies } from './excuse-bot.mjs';
 import { notTwoChats } from '../src/engine/chat.js';
 import { portalBot } from './portal-bot.mjs';
+import { talkAnswer, talkCalls } from './talk-bot.mjs';
 import { freshPortal, meeting, portalOvernight } from '../src/engine/portal.js';
+import { CASES, THEMES, THEME_IDS, chatOfDay, guestOf, offeredIn, outcomeOf, themed } from '../src/engine/themes.js';
 
 // The count is read from the arguments that are NOT flags. Straight
 // process.argv[2] would parse `--lang=en` as the week count and run NaN weeks.
@@ -107,6 +113,9 @@ const MEET      = ARG('meeting', 50);
 const CONTSCALE = ARG('contscale', 1.0);
 const NO_CONT   = process.argv.includes('--nocontingent');
 const CAREER    = ARG('career', 0);
+const TALKS     = ARG('talk', 2 / 3);
+const THEME     = process.argv.find(a => a.startsWith('--theme='))?.slice(8) ?? null;
+if (THEME && THEME !== 'none' && !THEMES[THEME]) { console.error(`Unknown theme "${THEME}". Available: none, ${THEME_IDS.join(', ')}`); process.exit(1); }
 const ONLY      = process.argv.find(a => a.startsWith('--only='))?.slice(7).split(',') ?? null;
 const LEVEL     = ARG('level', 0), STRAT = process.argv.find(a => a.startsWith('--strat='))?.slice(8).split(',') ?? null;
 // Overnight ticket relief. Finding from the first runs: the ticket economy
@@ -290,14 +299,15 @@ function apply(s, o, poolType) {
     // length nobody can read off the screen. Mirrors the exemption in
     // engine_events.resolveTerminal(); the two formulas are a copy of each
     // other on purpose, so a change here has to be made there as well.
-    if (poolType !== 'meeting') {
+    // And neither does the development talk (talk-bot.mjs).
+    if (poolType !== 'meeting' && poolType !== 'talk') {
         const oldChunk = Math.floor(s.time / 30);
         const capped = Math.min(s.time + m, SHIFT_END);
         s.tickets += Math.max(0, Math.floor(capped / 30) - oldChunk);
     }
-    const { a: aEff, b: bEff } = meeting(s.portal, s.time, pressed(s.f, s.time, {
+    const { a: aEff, b: bEff } = meeting(s.portal, s.time, themed(s.theme, poolType, s.time, pressed(s.f, s.time, {
         a: a > 0 ? Math.ceil(a * s.mult) : a, b: b > 0 ? Math.ceil(b * s.mult * lazyMult(s)) : b
-    }));
+    })));
     s.time += m;
 
     s.fl += l;
@@ -314,10 +324,12 @@ function apply(s, o, poolType) {
 function playNodes(s, ev, pick) {
     let node = ev.nodes[ev.startNode];
     for (let depth = 0; depth < 8 && node; depth++) {
-        const av = unlocked(node.opts ?? [], s);
-        const opt = pick(av.length ? av : node.opts, s);
+        const av = unlocked(node.opts ?? [], s).filter(o => !ev.theme || offeredIn(s.theme, ev, o));
+        let opt = pick(av.length ? av : node.opts, s);
         if (!opt) return;
-        const res = ev.results?.[opt.next];
+        // whoever has read the hints knows who the visitor was
+        if (ev.theme === 'visit' && s.sensible) opt = av.find(o => o.next === `${guestOf(s.theme)}_right`) ?? opt;
+        const res = ev.results?.[ev.theme ? outcomeOf(s.theme, ev, opt.next) : opt.next];
         if (res) { apply(s, res, s.currentPool); return; }
         node = ev.nodes[opt.next];
     }
@@ -397,12 +409,13 @@ function playWeekDay(s, cfg, strat, dayIndex) {
     s.chatLast = false;
     s.flagAt = new Map();                 // today's flags alone, as in the engine
     s.meetingDone = dayIndex !== 5 || MEET <= 0;
+    s.talkDay = dayIndex === 2 && s.talkWeek;
     s.lastMail = -999;
 
     // Daily contingents from the remaining pool depth
     const cont = {};
     for (const p of ACTION_POOLS) {
-        const rest = DB[p].filter(e => !s.used.has(e.id) && !e.webOnly).length;
+        const rest = DB[p].filter(e => !s.used.has(e.id) && !e.webOnly && !e.theme).length;
         if (rest === 0) s.poolEmptySeen = true;
         cont[p] = NO_CONT ? Infinity
             : clamp(MINC, Math.ceil(rest / (6 - dayIndex) * 1.3), Math.round(MAXC[p] * CONTSCALE));
@@ -439,7 +452,7 @@ function playWeekDay(s, cfg, strat, dayIndex) {
         if (!ev) {
             // Mirrors engine_events.storyGateOpen: flag set, old enough,
             // late enough in the week (Dreiteiler predicates), not ended.
-            const gateOpen = (e) =>
+            const gateOpen = (e) => !e.theme &&
                 (!e.hours || (s.time >= e.hours[0] && s.time < e.hours[1])) &&
                 !(e.blockStory && s.flags.has(e.blockStory)) &&
                 (!e.reqStory || s.flags.has(e.reqStory)) &&
@@ -448,7 +461,10 @@ function playWeekDay(s, cfg, strat, dayIndex) {
             const open = DB[action].filter(e => !s.used.has(e.id) && gateOpen(e) && !e.webOnly);
             const here = action === 'calls' ? open : inTheHouse(s.f, s.time, open);
             const pool = action === 'sidequests' ? notTwoChats(here, s.chatLast) : here;
-            if (cont[action] <= 0 || !pool.length) {
+            // what the week is about comes on the day's first errand (engine_themes.themeChat)
+            const due = s.theme && action === 'sidequests' ? chatOfDay(s.theme, dayIndex) : null;
+            const chat = due && !s.used.has(due) ? DB.sidequests.find(e => e.id === due) : null;
+            if (cont[action] <= 0 || (!pool.length && !chat)) {
                 // Contingent used up or pool dry: the week_idle fallback (time passes)
                 s.starveClicks++;
                 apply(s, { m: IDLE_M, l: IDLE_L, a: IDLE_A }, 'fallback');
@@ -463,7 +479,7 @@ function playWeekDay(s, cfg, strat, dayIndex) {
             // as it runs out of days. Unseen events are preferred too
             // (engine.preferUnseen), which a single week cannot model - the
             // archive is a career, and a week here starts from nothing.
-            ev = dueFollowUp(pool, s) ?? fledScene(pool, s)
+            ev = chat ?? dueFollowUp(pool, s) ?? fledScene(pool, s)
                ?? ((fu.length && Math.random() < FOLLOWUP_BY_DAY[s.dayIndex - 1]) ? rnd(fu)
                : (base.length ? rnd(base) : rnd(fu)));
             if (action === 'sidequests') s.chatLast = ev.kind === 'phone';
@@ -530,6 +546,14 @@ function playWeekDay(s, cfg, strat, dayIndex) {
             if (end) return end;
         }
 
+        // Dr. Wichtig has asked him in (engine_talk.js)
+        if (talkCalls(s)) {
+            quiet = true;
+            apply(s, talkAnswer(s, pick), 'talk');
+            end = checkEnd(s);
+            if (end) return end;
+        }
+
         // Friday meeting when passing 15:00 (content placeholder: time cost only)
         if (!s.meetingDone && s.time >= 15 * 60) {
             quiet = true;
@@ -571,8 +595,15 @@ function playWeekDay(s, cfg, strat, dayIndex) {
 }
 
 // ---------- one full week ----------
-function playWeek(cfg, strat, rep = {}) {
+/** The theme of the n-th week: every second one has one, in turns, from anywhere in its cases. */
+const any = (n) => Math.floor(Math.random() * n);
+function themeOf(n) {
+    const id = THEME ?? (n % 2 ? THEME_IDS[(n >> 1) % THEME_IDS.length] : 'none');
+    return id === 'none' ? null : { id, nth: any(8), from: any(2 * CASES), career: any(1e9), seed: any(1e9) };
+}
+function playWeek(cfg, strat, rep = {}, n = 0) {
     const s = {
+        theme: themeOf(n), sensible: strat === 'sensible', talkWeek: false,
         rep: { ...rep }, f: freshFavours(), tier: cfg.tier, met: 0,
         valveReset: cfg.valveReset, exCap: cfg.exStart + 2,
         fl: 0, al: cfg.startAl, cr: 0, tickets: cfg.startTickets,
@@ -585,6 +616,7 @@ function playWeek(cfg, strat, rep = {}) {
         disasterEvening: false, mult: cfg.base, dayIndex: 1,
         time: 8 * 60, currentPool: '',
     };
+    s.talkWeek = !s.theme && Math.random() < TALKS;
 
     for (let day = 1; day <= 5; day++) {
         const end = playWeekDay(s, cfg, strat, day);
@@ -610,7 +642,7 @@ function summarize(s) {
 // ---------- evaluation ----------
 if (BASES) WDIFFS.forEach((d, i) => d.base = BASES[i]);
 console.log(`Week simulation (${lang}): ${WEEKS} weeks per cell | wear=${WEAR}pp cap=${CAP} ramp=${RAMP} rscale=${RSCALE} meeting=${MEET}min` +
-    (NO_CONT ? " | QUOTAS OFF" : ` | contscale=${CONTSCALE}`) + (NIGHT_HALF ? " | night=halved" : NIGHT_T_SET ? ` | nighttickets=${NIGHT_T}` : ` | nightkeep=${NIGHT_KEEP}`) + '\n');
+    (THEME ? ` | theme=${THEME}` : '') + (NO_CONT ? " | QUOTAS OFF" : ` | contscale=${CONTSCALE}`) + (NIGHT_HALF ? " | night=halved" : NIGHT_T_SET ? ` | nighttickets=${NIGHT_T}` : ` | nightkeep=${NIGHT_KEEP}`) + '\n');
 
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 for (const cfg of WDIFFS) {
@@ -629,7 +661,7 @@ for (const cfg of WDIFFS) {
             for (let k = 0; k < CAREER; k++) rep = playWeek(cfg, strat, rep).rep;
             if (i === 0) for (const k of Object.keys(favours.tally)) delete favours.tally[k];
             const before = CAREER ? { ...favours.tally } : null;
-            const w = playWeek(cfg, strat, rep);
+            const w = playWeek(cfg, strat, rep, i);
             for (const k of Object.keys(favours.tally)) sum[k] = (sum[k] ?? 0) + favours.tally[k] - (before?.[k] ?? 0);
             if (!CAREER) for (const k of Object.keys(favours.tally)) delete favours.tally[k];
             met += w.met;

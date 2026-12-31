@@ -14,6 +14,7 @@ import { PROGRAMS } from './screens.js';
 import { RACK_THINGS } from './racks.js';
 import { ERRAND_THINGS } from './errands.js';
 import { FAVOUR_THINGS } from './favour-things.js';
+import { THEME_THINGS } from './theme-things.js';
 import { armchair, armchairLights, cellarSky, deskPhone, deskScreen, lrect, mindCandle, mindSign, netCabinetOpen, openFridge, rollTube, sitStandDesk, wreckedTable } from './furniture.js';
 import { ROOF_SNOW, cityOf, skyOf } from './rooms.js';
 import { snowLevel } from '../sim/snow.js';
@@ -51,7 +52,7 @@ export function softly(x, y, w, h, col, a) {
 }
 
 export const EFFECTS = {
-  ...SLIDE_THINGS, ...RACK_THINGS, ...ERRAND_THINGS, ...FAVOUR_THINGS,
+  ...SLIDE_THINGS, ...RACK_THINGS, ...ERRAND_THINGS, ...FAVOUR_THINGS, ...THEME_THINGS,
   // a small thing out of the table in art/pics.js, its lowest row on `y`;
   // `flip` has it face the other way, `hop` bounce, `big` doubles its pixels
   pic(th, x, t) {

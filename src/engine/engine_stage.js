@@ -6,6 +6,7 @@ import { NAME_OF } from './favours.js';
 import { EXCUSES } from './excuses.js';
 import { MOTIFS } from './motifs.js';
 import { UNASKED_SOUNDS } from './engine_audio.js';
+import { stagedTheme } from './themes.js';
 
 /**
  * The pixel look: the stage (stage/ in the repository) fills the window and
@@ -358,6 +359,7 @@ export const stage = {
             seen: [...this.state.usedIDs],
             answers: this.stageAnswers(),
             career: this.stageCareer(),
+            theme: stagedTheme(week),
             // the real one: the tree stands in December alone
             month: new Date().getMonth() + 1,
         };

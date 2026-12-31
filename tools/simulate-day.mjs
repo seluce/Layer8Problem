@@ -20,6 +20,7 @@
  *
  * Usage: node tools/simulate-day.mjs [days per cell, default 1500] [--lang=de|en]
  *        node tools/simulate-day.mjs 3000 --lang=en
+ *        node tools/simulate-day.mjs --talk=1    every day with a development talk (0: none)
  *        node tools/simulate-day.mjs --music [--tenseon=65 --tenseoff=50]
  *
  * --music adds what the house band would hear: at every scene the terminal
@@ -38,6 +39,7 @@ import { favourBot } from './favour-bot.mjs';
 import { flee, fledScene, fledSeen, freshLies } from './excuse-bot.mjs';
 import { notTwoChats } from '../src/engine/chat.js';
 import { portalBot } from './portal-bot.mjs';
+import { talkAnswer, talkCalls } from './talk-bot.mjs';
 import { freshPortal, meeting } from '../src/engine/portal.js';
 import { nextMood, housePool, pressure, TENSE_ON, TENSE_OFF, PULL_FROM } from '../src/engine/music_cues.js';
 
@@ -128,6 +130,8 @@ const favours = favourBot({
 // the company portal (rules: src/engine/portal.js)
 const portal = portalBot({ answer: favours.answer, off: process.argv.includes('--noportal'), noBoard: process.argv.includes('--noboard'), tally: favours.tally });
 const NO_CARRY = process.argv.includes('--nocarry');
+// The development talk comes about every ninth day; --talk=1 is a day with one, --talk=0 none.
+const TALKS = ARG('talk', 1 / 9);
 // --tension: how a day FEELS, beside whether it is won. `hits` are answers the
 // screen shakes at (engine_ui.reportImpact, 30 and more on aggro or radar),
 // `felt` those of 15 and more, `peak` the highest either bar stood, `high` the
@@ -206,7 +210,8 @@ function apply(s, o, poolType) {
 
     const oldChunk = Math.floor(s.time / 30);
     const capped = Math.min(s.time + m, SHIFT_END);
-    const chunks = Math.max(0, Math.floor(capped / 30) - oldChunk);
+    // nobody can decide against the development talk: its minutes bring no ticket
+    const chunks = poolType === 'talk' ? 0 : Math.max(0, Math.floor(capped / 30) - oldChunk);
     s.tickets += chunks;
     if (DECAY > 0) s.cr = Math.max(0, s.cr - DECAY * chunks);
     const { a: aEff, b: bEff } = meeting(s.portal, s.time, pressed(s.f, s.time, {
@@ -278,7 +283,7 @@ function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
         rageUsed: false, chefUsed: false, lunchDone: false,
         excusesLeft: EXCUSES ? EXCUSES[DIFFS.indexOf(diffCfg)] : (diffCfg.mult < 1.0 ? 3 : (diffCfg.mult > 1.0 ? 1 : 2)),
         flags: new Set(), flagAt: new Map(), used: new Set(), usedMails: new Set(), ...freshLies(), portal: freshPortal(), board: portal.freshBoard(),
-        inv: new Set(), lastMail: -999,
+        inv: new Set(), lastMail: -999, talkDay: Math.random() < TALKS,
         radarPaid: 0, radarBase: 0, feel: { hits: 0, felt: 0, peak: 0, high: 0, scenes: 0 },
         mails: 0, callsDone: 0, events: 0, currentPool: '',
         mood: 'calm', music: { scenes: 0, tense: 0, flips: 0, bands: [0, 0, 0], drivers: [0, 0, 0], pools: {} },
@@ -320,7 +325,8 @@ function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
     clampStats(s);
 
     // engine_events.storyGateOpen: the flag it needs, not the flag that ends it
-    const gateOpen = (ev) => (!ev.hours || (s.time >= ev.hours[0] && s.time < ev.hours[1])) && (!ev.reqStory || s.flags.has(ev.reqStory)) && !(ev.blockStory && s.flags.has(ev.blockStory));
+    // (a theme week's chat is no errand of a day: `theme`, themes.js)
+    const gateOpen = (ev) => !ev.theme && (!ev.hours || (s.time >= ev.hours[0] && s.time < ev.hours[1])) && (!ev.reqStory || s.flags.has(ev.reqStory)) && !(ev.blockStory && s.flags.has(ev.blockStory));
     const poolFor = (type) => DB[type].filter(ev =>
         !s.used.has(ev.id) && gateOpen(ev) && !ev.webOnly);
 
@@ -425,6 +431,14 @@ function playDay(diffCfg, stratName, rep = {}, ledger = freshFavours()) {
             s.used.add(lunch.id);
             hearScene('lunch');
             if (lunch.opts?.length) apply(s, pick(unlocked(lunch.opts, s.inv), s) ?? lunch.opts[0], 'lunch');
+            end = checkEnd(s);
+            if (end) { s.end = end; break; }
+        }
+
+        // Dr. Wichtig has asked him in (engine_talk.js)
+        if (talkCalls(s)) {
+            quiet = true;
+            apply(s, talkAnswer(s, pick), 'talk');
             end = checkEnd(s);
             if (end) { s.end = end; break; }
         }

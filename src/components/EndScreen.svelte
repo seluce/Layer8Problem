@@ -13,6 +13,7 @@
     import { state as game, formatClock } from '../engine/engine_state.svelte.js';
     import { engine } from '../engine.js';
     import { newsAt } from '../engine/diary_notes.js';
+    import { settled } from '../engine/theme_folder.js';
     import { dayName } from '../engine/engine_week.js';
     import { renderRecipe } from '../engine/recipe.js';
     import { t, tf, language } from '../i18n/i18n.svelte.js';
@@ -24,6 +25,7 @@
     import NightCarry from './NightCarry.svelte';
     import PartyReport from './PartyReport.svelte';
     import WeekBalance from './WeekBalance.svelte';
+    import ClosingSheet from './theme/ClosingSheet.svelte';
 
     const modal = $derived(game.modal);
     const say = (value) => (typeof value === 'string' ? value : renderRecipe(value) ?? '');
@@ -60,6 +62,9 @@
         : modal.isWeek ? tf('end.tally.week', { no: stats.weeksStarted || 1, survived: stats.weeksSurvived ?? 0 })
         : tf('end.tally.day', { no: stats.daysStarted || 1, survived: engine.careerStats().survived }));
 
+    // What he has been since the last development talk (engine_talk.js).
+    const role = $derived(renderRecipe(engine.talkTitle()));
+
     // The five rows of a week: from the balance sheet at its end, from the
     // running ledger on the nights before, which lacks the day just over.
     const week = $derived(modal.balance ?? (isNight && modal.night ? { rows: [
@@ -86,11 +91,17 @@
     const pages = $derived(game.archive.diary?.length ?? 0);
     const news = $derived(newsAt(game.archive.diary));
 
+    // What a theme week came to (8.3). Whoever has read it on Friday, when it was
+    // settled, finds the diary on top.
+    const letter = $derived(!!modal.theme && game.weeksThere), read = $derived(letter && settled(modal.theme, game.answers));
+
     // The page beside the card. In a week it has to say which day it is about.
-    // i18n-uses: end.toggle.party, end.toggle.diary, end.toggle.chart, end.toggle.log
+    // i18n-uses: end.toggle.party, end.toggle.theme, end.toggle.diary, end.toggle.chart, end.toggle.log
     const tabs = $derived([
         { key: 'party', there: !!modal.party },
+        { key: 'theme', there: letter && !read },
         { key: 'diary', there: !!modal.diary },
+        { key: 'theme', there: letter && read },
         { key: 'chart', there: (game.statHistory?.length ?? 0) > 2 },
         { key: 'log',   there: (game.logEntries?.length ?? 0) > 0 }
     ].filter(x => x.there));
@@ -107,7 +118,7 @@
     <section class="card">
         <div class="paper">
             <header>
-                <div class="whose"><p class="kick">{tally}</p><h2>{day}</h2></div>
+                <div class="whose"><p class="kick">{tally}</p><h2>{day}</h2>{#if role}<p class="role">{tf('talk.card', { title: role })}</p>{/if}</div>
                 <dl><dt>{t('end.card.in')}</dt><dd>{formatClock(8 * 60)}</dd><dt>{t('end.card.out')}</dt><dd>{formatClock(game.time)}</dd></dl>
             </header>
             <div class={['body', { roomy: !week }]}>
@@ -150,6 +161,7 @@
             </div>
             <div class={['page', { ruled: tab === 'diary' }]}>
                 {#if tab === 'party'}<PartyReport report={modal.party} />
+                {:else if tab === 'theme'}<ClosingSheet theme={modal.theme} day={modal.weekDay} />
                 {:else if tab === 'diary'}<DiaryEntry diary={modal.diary} more={pages > 1 ? leaf : null} />
                 {:else if tab === 'chart'}<DayChart {of} />
                 {:else}<DayLog {of} />{/if}
@@ -182,6 +194,7 @@
     .end-classic header { border-bottom-width: 1px; }
     .whose { min-width: 0; }
     .kick { color: #5f5560; font-size: 0.875rem; line-height: 1.25; }
+    .role { color: #3c3441; font-size: 0.875rem; font-weight: 700; line-height: 1.3; }
     h2 { margin-top: 0.25rem; color: #2b2430; font-weight: 700; font-size: 1.25rem; line-height: 1.1; }
     .end-px h2 { font-size: 1.5rem; }
     dl { flex: none; display: grid; grid-template-columns: auto auto; gap: 0 0.5rem; align-items: baseline; color: #5f5560; font-size: 0.8125rem; line-height: 1.05; text-align: right; }
@@ -225,6 +238,7 @@
     .end-classic .flag { border-radius: 4px 4px 0 0; }
     .flag.party { background: #f9a8d4; }
     .flag.diary { background: #5eead4; }
+    .flag.theme { background: #93c5fd; }
     .flag.chart { background: #fbbf24; }
     .flag.log { background: #c4b5fd; }
     .page { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: #b9a97c transparent; padding: 1.25rem 1.875rem 1rem; background: #fbf7ee; color: #2b2430; }

@@ -18,6 +18,7 @@
  * same posts, and the next run has others.
  */
 import { CLOSING, PEOPLE, RIVAL } from './favours.js';
+import { tellingOf } from './themes.js';
 import { dayOf, inOrder, pickOf, storyOf } from './turn.js';
 
 export { pickOf };
@@ -179,6 +180,10 @@ export function newsOf(answers, now) {
     return out.sort((x, y) => y.day - x.day || y.at - x.at || (x.id < y.id ? -1 : 1)).filter(n => !seen.has(n.id) && seen.add(n.id));
 }
 
+/** The articles one day brought, whenever they were printed: [article, scene, answer]. For the diary's page (talk.js). */
+export const articlesOn = (answers, day) => Object.entries(answers ?? {}).filter(([, a]) => a[0] === day)
+    .flatMap(([ev, a]) => (FROM_SCENE[ev] ?? []).filter(({ key }) => key == null || key === String(a[1])).map(({ id }) => [id, ev, a[1]]));
+
 /** How many of an entry's comments stand there: one after the other. */
 export function commentsBy(entry, count, now) {
     if (entry.day < now.day) return count;
@@ -241,6 +246,9 @@ export const breakingOf = (count, turn, now) => {
     const nth = Math.floor((now.time / 60 - 8) / HEADLINE_HOURS);
     return inOrder(turn, 'news', count, dayOf(turn, now.day) * HEADLINES + Math.min(HEADLINES - 1, Math.max(0, nth)))[0];
 };
+/** In a theme week the morning's line is about that: its words, or null. `themes` out of the portal's pool. */
+export const themeLine = (themes, week, time) => (week?.active && week.theme && time < (8 + HEADLINE_HOURS) * 60
+    ? themes?.[week.theme.id]?.[tellingOf(week.theme)]?.[week.dayIndex - 1] ?? null : null);
 
 /* ---------- what he can do there ---------- */
 

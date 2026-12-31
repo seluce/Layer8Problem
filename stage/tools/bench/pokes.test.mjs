@@ -51,6 +51,7 @@ const PR = await import('../../src/render/pokes-rooms.js');
 const CAL = await import('../../src/week/calendar.js');
 const { drawFloorLive, houseLights } = await import('../../src/render/house.js');
 const { G } = await import('../../src/art/rooms.js');
+const { ICONS } = await import('../../src/art/figures.js');
 const { de } = await import('../../src/text/de.js');
 const { en } = await import('../../src/text/en.js');
 const { view } = await import('../../src/render/live.js');
@@ -80,8 +81,8 @@ ALL.push(...HALL);
 const inHall = th => HALL.includes(th);
 // and what has its time of the year (src/sim/snow.js, src/sim/season.js): the
 // kinds are held here, the pokes themselves in snow.test.mjs, season.test.mjs
-// and fly.test.mjs
-const SEASONAL = ['snowman', 'tree', 'leafheap', 'fan', 'fly'];
+// and fly.test.mjs; and what only a theme week has, in theme.test.mjs
+const SEASONAL = ['snowman', 'tree', 'leafheap', 'fan', 'fly', 'hens', 'singfish', 'pinball', 'whirlpool', 'gnomes', 'norbert'];
 // what a person answers with, not a thing: whoever has a cold (cold.test.mjs)
 const FROM_PEOPLE = ['sneeze'];
 // the day as it stands before anything is poked: nothing below may change it
@@ -100,6 +101,13 @@ check('every sound a thing can answer with is one the game plays, and the game h
   const game = new Set([...VENDING_SOUNDS, ...STAGE_SOUNDS]), named = new Set();
   for (const [kind, k] of Object.entries(KINDS)) for (const s of k.sounds) { assert.ok(game.has(s), `${kind} answers with "${s}", which src/engine/engine_audio.js does not play`); named.add(s); }
   assert.deepEqual(STAGE_SOUNDS.filter(s => !named.has(s) && !FROM_PEOPLE.includes(s)), [], 'a sound of STAGE_VOICES no thing answers with');
+});
+
+check('whoever looks round at a poke does so with a bubble there is', () => {
+  const bad = [];
+  let n = 0;
+  for (const f of ['pokes', 'pokes-rooms', 'pokes-theme']) for (const [, call, kind] of readFileSync(new URL(`../../src/render/${f}.js`, import.meta.url), 'utf8').matchAll(/\b(lookRound|lookAll|emote)\((?:[^()]|\([^()]*\))*?'([^']+)'(?:, [\d.]+)?\)/g)) { if (kind === 'og2' || kind === 'eg') continue; n++; if (!ICONS[kind]) bad.push(`${f} ${call} ${kind}`); }
+  assert.ok(n > 8, `${n} bubbles found`); assert.deepEqual(bad, []);
 });
 
 // every thing poked in every state it knows, many times over

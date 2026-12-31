@@ -23,6 +23,7 @@
     import { engine } from '../engine.js';
     import { t } from '../i18n/i18n.svelte.js';
     import { GLOW_CLASSES } from '../tutorial.js';
+    import { waitingChat } from '../engine/themes.js';
     import StageSigns from './stage/StageSigns.svelte';
     import StageWatch from './stage/StageWatch.svelte';
 
@@ -42,6 +43,9 @@
     // threshold the counter starts pulsing at. Then it says something true and
     // actionable instead of just "this one is important".
     const urgent = $derived(state.tickets >= TICKET_WARNING);
+
+    // In a theme week the day's first errand is what the week is about (8.3).
+    const waits = $derived(!!waitingChat(state));
 
     // The ring is the same look the DOM-side highlights wear, so it comes from
     // the same list rather than from a second copy that has to be kept in step.
@@ -80,6 +84,10 @@
                  lie over the base background from .action-btn, and a bg-* class
                  would replace that background instead of tinting it. -->
             <span class="absolute inset-0 bg-blue-900/30 border border-blue-800 pointer-events-none" style="border-radius: inherit"></span>
+        {/if}
+
+        {#if waits && action.type === 'sidequest'}
+            <i class="absolute top-1.5 left-1.5 w-2 h-2 bg-yellow-300" title={t('folder.waits')}></i><span class="sr-only">{t('folder.waits')}</span>
         {/if}
 
         <img src="assets/img/actions/act_{action.type}.webp" alt=""

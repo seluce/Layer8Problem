@@ -82,8 +82,9 @@
     const consumes = (opt) => (opt.rem ? itemName(opt.rem) : null);
 
     const options = $derived(
+        // `at` is its place in the tree: not every reply is offered every time
         (phone.options ?? []).map((opt, index) => ({
-            opt, index,
+            opt, index: opt.at ?? index,
             missing: missingItem(opt),
             consumes: missingItem(opt) ? null : consumes(opt),
             key: hotkey(index)

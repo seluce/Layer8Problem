@@ -7,6 +7,7 @@
     import { intranetPages } from '../../engine/intranet_pages.js';
     import { TICKET_GIVES } from '../../engine/portal.js';
     import { engine } from '../../engine.js';
+    import { t, tf, tree, language } from '../../i18n/i18n.svelte.js';
     import ItemValues from '../ItemValues.svelte';
 
     let { about } = $props();
@@ -15,6 +16,13 @@
     const words = $derived(data?.words.page ?? null);
     const serves = $derived(!!data && engine.portalServes());
     const takes  = $derived(!!data && engine.portalTakes());
+    // What he agreed to in the last development talk, and how it stands.
+    const goal   = $derived.by(() => {
+        const stand = engine.talkGoal();
+        if (!stand) return null;
+        const mean = stand.of === 'mean', v = (mean ? stand.a : stand.n).toLocaleString(language(), { maximumFractionDigits: 1 });
+        return { ...stand, name: tree().talk?.goals[stand.id].name, said: tf(mean ? 'talk.desk.mean' : 'talk.desk.sum', { n: v, d: stand.d }) };
+    });
     const shut   = $derived(!serves ? words?.locked : !takes ? words?.full : null);
 </script>
 
@@ -46,6 +54,7 @@
         </div>
     </section>
 
+    <div>
     <section class="gc-box gc-amber">
         <h2>{words.ticketTitle}</h2>
         <div class="gc-in">
@@ -64,6 +73,21 @@
             {/if}
         </div>
     </section>
+
+    {#if goal}
+    <section class="gc-box">
+        <h2>{t('talk.desk.title')}</h2>
+        <div class="gc-in">
+            <p><b>{goal.name}</b></p>
+            {#if goal.d}
+                <p class="gc-reply">{t(goal.met ? 'talk.desk.on' : 'talk.desk.off')}</p>
+                <p>{goal.said}</p>
+            {:else}<p>{t('talk.desk.none')}</p>{/if}
+            <p class="gc-small">{t('talk.desk.next')}</p>
+        </div>
+    </section>
+    {/if}
+    </div>
 
     <section class="gc-box gc-green">
         <h2>{words.nomineeTitle}</h2>

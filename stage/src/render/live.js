@@ -409,6 +409,8 @@ export function drawLive(t) {
   items.push(...(hooks.deskItems?.('og2', t) ?? []));
   // the paper plane in the lamp, the rubber duck, water on its way (render/finds.js)
   items.push(...(hooks.findItems?.('og2', t) ?? []));
+  // what a theme week leaves standing (render/theme-left.js)
+  items.push(...(hooks.themeItems?.('og2', t) ?? []));
   // the secret dog looking out from under Müller's desk (render/animals.js)
   items.push(...dogPeekItems(t));
   items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]());

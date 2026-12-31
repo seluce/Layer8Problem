@@ -858,7 +858,24 @@ export const margins = {
         ],
         meet_ki_1: [{ on: ["res_haftung"], who: "chef", text: "The wall is not liable. I asked." }],
         meet_kultur_1: [{ on: ["res_warum"], who: "chef", text: "I can read it that way up too." }],
-        meet_umfrage_1: [{ on: ["res_app"], who: "chantal", text: "WHAT is it called??" }]
+        meet_umfrage_1: [{ on: ["res_app"], who: "chantal", text: "WHAT is it called??" }],
+        talk_day: [
+            { on: ["own3_0"], who: "chef", text: "The pen had run dry." },
+            { on: ["own3_1"], who: "chef", text: "The question was meant seriously.", back: "One. This book." },
+            { on: ["own3_2"], who: "chef", text: "And then you went on talking." },
+            { on: ["own2_1"], who: "elster", text: "Margins are not archived." },
+            { on: ["house3_0"], who: "kevin", text: "i was there too. it was worse" },
+            { on: ["house3_1"], who: "chef", text: "It was nine." },
+            { on: ["house3_2"], who: "elster", text: "Nods are not filed." },
+            { on: ["house2_2"], who: "chef", text: "'Applies?' We ask ourselves that up here as well." },
+            { on: ["other3_0"], who: "gabi", text: "We had arranged it." },
+            { on: ["other3_1"], who: "chantal", text: "we were all in the meeting room. it was about you" },
+            { on: ["other2_0"], who: "gabi", text: "Your spoon is at reception." },
+            { on: ["other2_1"], who: "elster", text: "That was my ruler." },
+            { on: ["other2_2"], who: "kevin", text: "there really were no biscuits", back: "I know." },
+            { on: ["mixed_1"], who: "kevin", text: "which one of them has my charging cable" },
+            { on: ["mixed_2"], who: "elster", text: "The sample has been circulated. With the name." }
+        ]
     },
 
     pages: [

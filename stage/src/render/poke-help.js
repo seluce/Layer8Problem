@@ -10,6 +10,9 @@ import { signWidth, text3 } from '../art/rooms.js';
 // render/pokes-rooms.js): who looks round, what a display says, a letter
 // taken off a sign.
 
+// what has been poked today: id -> { at, n, streak, sound, lights }
+export const POKED = new Map();
+export const pokedNow = id => POKED.get(id) ?? null;
 export const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
 export const blink = (a, hz) => Math.floor(a * hz * 2) % 2 === 0;
 export const powerOut = () => W.power > 0;

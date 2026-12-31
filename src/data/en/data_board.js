@@ -1557,5 +1557,179 @@ export const board = [
             ["I am. And I always shut it.", "- Gentley (Archive)"],
             ["Thank you, Gentley. So the note was right after all.", "- Third floor"]
         ]
+    },
+
+    // ---------- The theme weeks: three of six a week (engine/board.js THEMED) ----------
+    {
+        id: "theme_visit_greeting", tone: "yellow",
+        title: "Statistics",
+        body: "I greeted <strong>47 people</strong> today. Nine greeted me back. One of them was a cardboard cut-out.",
+        sign: "- Ms Kirchner, third floor",
+        replies: [["The cut-out was me. I was just standing still.", "- Sales"]]
+    },
+    {
+        id: "theme_visit_bet", tone: "green", pic: "coin",
+        title: "Who is headquarters?",
+        body: "One euro a bet, the box is at reception. Please do not bet on Dr Wichtig. He has already bet <strong>on himself</strong>.",
+        sign: "- Kevin (IT)",
+        replies: [["My money is on the postman. He comes every day and never says why.", "- Second floor"], ["Two euros on the potted plant. It's new.", "- Egon"]]
+    },
+    {
+        id: "theme_visit_card", tone: "pink",
+        title: "The card",
+        body: "Who took the <strong>card</strong> out of the bouquet? It said who the flowers are for.",
+        sign: "- Gabi (Reception)",
+        replies: [["It said 'For'. Nothing else. I wrote it.", "- Front office, fifth floor"]]
+    },
+    {
+        id: "theme_visit_wording", kind: "official", tone: "white",
+        dept: "Office of the management",
+        title: "Agreed wording",
+        body: "When asked what GlobalCorp makes, please answer:",
+        items: ["'Quite a lot.'", "'That would take us too far.'", "'Do ask on the third floor.'"],
+        foot: "The third floor will please answer: 'Do ask in Sales.'"
+    },
+    {
+        id: "theme_visit_badge", tone: "blue", pic: "badge",
+        title: "Visitor's badge",
+        body: "I wore a <strong>visitor's badge</strong> for two hours by mistake. Coffee at my desk, doors held open, three times 'How nice to have you here'. I have worked here for fourteen years. I am keeping the badge.",
+        sign: "- First floor",
+        replies: [["Which colour?", "- The entire second floor"]]
+    },
+    {
+        id: "theme_visit_handshake", tone: "yellow", pic: "handshake",
+        title: "Shaking hands",
+        body: "While practising this morning Dr Wichtig also shook hands with the coat stand. They <strong>got on well</strong>.",
+        sign: "- Front office, fifth floor",
+        replies: [["Those two danced at the Christmas party as well.", "- Gabi"]]
+    },
+    {
+        id: "theme_audit_punch", tone: "white", pic: "punch",
+        title: "Hole punch",
+        body: "To the auditors: the hole punch is <strong>private</strong>. The holes belong to the company.",
+        sign: "- Accounts, first floor",
+        replies: [["Noted.", "- N. (pencil, very straight)"]]
+    },
+    {
+        id: "theme_audit_weich", tone: "yellow",
+        title: "Question about Mr Weich",
+        body: "Yesterday Mr Weich <strong>apologised</strong> to me before he opened the drawer. So I told him where the rest is. Is that his method?",
+        sign: "- Ms Kirchner, third floor",
+        replies: [["Yes.", "- Third floor"], ["No, I am like that. I'm sorry.", "- W."]]
+    },
+    {
+        id: "theme_audit_gift", tone: "green", pic: "piggy",
+        title: "Leaving present",
+        body: "We are collecting for a present for the auditors. Upper limit <strong>five euros</strong>, or it is a bribe. Lower limit also five euros, or it is an insult.",
+        sign: "- Gabi (Reception)",
+        replies: [["With a receipt, please.", "- N."]]
+    },
+    {
+        id: "theme_audit_leaflet", kind: "official", tone: "white",
+        dept: "Office of the management",
+        title: "Leaflet: auditors in the building",
+        body: "In conversation please avoid:",
+        items: ["'Actually.'", "'We have always done it like that.'", "'That was before my time', if you are Dr Wichtig."],
+        foot: "Leave hanging after reading. Mr Weich has read it already."
+    },
+    {
+        id: "theme_audit_pencil", tone: "blue", pic: "pen",
+        title: "My pencil",
+        body: "Ms Nagel borrowed my pencil and gave it back <strong>sharpened</strong>. With a note: 'There you are.' I have been tidying up ever since.",
+        sign: "- Project office",
+        replies: [["She kept mine. It was shorter than declared.", "- Sales"]]
+    },
+    {
+        id: "theme_audit_wanted", tone: "pink",
+        title: "Wanted",
+        body: "Looking for somebody who <strong>remembers nothing</strong>. Part-time welcome. Today only.",
+        sign: "- Fifth floor",
+        replies: [["What was this about?", "- Egon"], ["You've got the job.", "- Fifth floor"]]
+    },
+    {
+        id: "theme_move_kitchen", tone: "yellow", pic: "desk",
+        title: "My desk",
+        body: "Since today my desk has been in the <strong>kitchenette</strong>. I am not complaining. I only ask you to knock before you do the washing-up.",
+        sign: "- Ms Kirchner, third floor",
+        replies: [["Would you have any milk left?", "- Eleven people, since eight"]]
+    },
+    {
+        id: "theme_move_found", tone: "white", pic: "door",
+        title: "Found",
+        body: "Behind the cupboard that had stood there since <strong>1997</strong> was a door. Behind it, a colleague with coffee. He asks whether the meeting is over.",
+        sign: "- Egon",
+        replies: [["What meeting?", "- Fifth floor"], ["That's what we asked him. He says we should put it in the minutes.", "- Egon"]]
+    },
+    {
+        id: "theme_move_swap", tone: "green",
+        title: "Swap",
+        body: "Offering: a window seat with a view of another window seat. Looking for: <strong>my department</strong>.",
+        sign: "- Purchasing",
+        replies: [["We're in the cellar. Bring lamps.", "- Purchasing (the rest)"]]
+    },
+    {
+        id: "theme_move_labels", tone: "blue", pic: "box",
+        title: "Labels",
+        body: "Please write on the boxes what is <strong>in</strong> them. Not how you feel about it.",
+        sign: "- Removal team",
+        replies: [["'Careful, old hopes' was my calculator.", "- Accounts, first floor"]]
+    },
+    {
+        id: "theme_move_man", tone: "pink", pic: "chair",
+        title: "On my chair",
+        body: "Since yesterday a <strong>different gentleman</strong> has been sitting on my chair. He is friendly and has already answered my mails. Do I have to do anything?",
+        sign: "- Order Processing, third floor",
+        replies: [["No. Your mails have never been so nice.", "- Sales"]]
+    },
+    {
+        id: "theme_move_clock", tone: "yellow", pic: "clock",
+        title: "The clock",
+        body: "Everything is back in its place, only the <strong>clock</strong> in the corridor now hangs the right way up. I have been late ever since.",
+        sign: "- First floor",
+        replies: [["I can change that back.", "- Egon"]]
+    },
+    {
+        id: "theme_cuts_light", tone: "yellow", pic: "bulb",
+        title: "Light",
+        body: "Only <strong>every other lamp</strong> is on. I sit under the first one. If you need light: I'm renting it out.",
+        sign: "- Kevin (IT)",
+        replies: [["How much is a morning?", "- Ms Kirchner, third floor"]]
+    },
+    {
+        id: "theme_cuts_coffee", tone: "white", pic: "mug",
+        title: "The coffee",
+        body: "The coffee is now made from <strong>yesterday's grounds</strong>. I read a mail through the cup. It was about coffee.",
+        sign: "- Sales",
+        replies: [["That's tea.", "- First floor"], ["That's water with memories.", "- Egon"]]
+    },
+    {
+        id: "theme_cuts_piggy", tone: "pink", pic: "piggy",
+        title: "Piggy bank",
+        body: "The piggy bank from reception is gone. It was <strong>empty</strong>, but it always had such a friendly look.",
+        sign: "- Gabi (Reception)",
+        replies: [["It was sold. The proceeds are in the new piggy bank.", "- Accounts, first floor"]]
+    },
+    {
+        id: "theme_cuts_leaflet", kind: "official", tone: "white",
+        dept: "Office of the management",
+        title: "Leaflet: saving at your desk",
+        body: "Everybody can contribute:",
+        items: ["Finish a thought before starting a new one.", "Spread sighs evenly over the breaks.", "Press stamps down only halfway. People will take our word for the other half."],
+        foot: "This leaflet is printed on both sides. On the back is Mr Olschewski's payslip."
+    },
+    {
+        id: "theme_cuts_mouse", tone: "blue", pic: "mouse",
+        title: "Contribution",
+        body: "Today I handed back <strong>my mouse</strong> without anybody asking me to. Do I get anything for it?",
+        sign: "- Order Processing, third floor",
+        replies: [["A certificate. It will be presented in the dark.", "- Kevin (IT)"]]
+    },
+    {
+        id: "theme_cuts_answer", tone: "green",
+        title: "My week",
+        body: "I have saved: two pens, one breakfast and <strong>one answer</strong>.",
+        sign: "- Ms Kirchner, third floor",
+        replies: [["To which question?", "- Fifth floor"], ["Exactly.", "- Ms Kirchner"]]
     }
+    // ---------- end of the theme weeks ----------
 ];

@@ -22,6 +22,7 @@
     import { state as game } from '../../engine/engine_state.svelte.js';
     import { intranetPages } from '../../engine/intranet_pages.js';
     import { engine } from '../../engine.js';
+    import { renderRecipe } from '../../engine/recipe.js';
     import { t } from '../../i18n/i18n.svelte.js';
 
     import IntranetDashboard from './IntranetDashboard.svelte';
@@ -85,6 +86,9 @@
         if (tab) row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2 });
     });
 
+    // What he has been since the last development talk (engine_talk.js).
+    const title = $derived(game.intranetOpen ? renderRecipe(engine.talkTitle()) : null);
+
     // Every visit starts on the first page.
     $effect(() => {
         if (game.intranetOpen) { pageId = 'dashboard'; about = null; typed = ''; }
@@ -113,6 +117,7 @@
                 <header class="gc-top">
                     <span class="gc-logo" aria-hidden="true">G</span>
                     <div class="gc-name"><b>GlobalCorp Portal</b><small>{pages.header}</small></div>
+                    {#if title}<p class="gc-me"><small>{t('talk.portal.me')}</small><b>{title}</b></p>{/if}
                     <div class="gc-find" role="search">
                         <!-- No <form>: the game runs in one document and a stray submit would reload it. -->
                         <input type="text" bind:value={typed} placeholder={words.search.hint} aria-label={words.search.title} autocomplete="off"

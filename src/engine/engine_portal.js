@@ -26,7 +26,7 @@ export const portal = {
 
     openIntranet: async function() {
         // the board as well: the personnel file quotes the notes he pinned up
-        await ensure('intranet', 'portal', 'board');
+        await ensure('intranet', 'portal', 'board', 'talk');
         this.buildIntranet();
         this.cutRadio?.();
         this.hushNarration();

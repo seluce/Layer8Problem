@@ -470,6 +470,12 @@ export function freshArchive() {
         // How far the house has got with its posts, notes and stories: where the
         // next run begins (engine/turn.js).
         turn: freshTurn(),
+        // Which theme weeks the career has had (engine/themes.js); null in one
+        // from before 8.3, whose next week has a theme at once.
+        themes: null,
+        // The development talks held so far and what was agreed in the last one
+        // (engine/talk.js); null before the first.
+        talks: null,
         // Whose favour this career has redeemed (ach_favours).
         favoursUsed: [],
         // How often each colleague's favour, account and peace has been told:
@@ -621,7 +627,14 @@ export const state = $state({
         dayIndex: 1,        // 1 = Montag ... 5 = Freitag
         weekLog: [],        // one summary line per finished day, for the balance sheet
         repAtWeekStart: {}, // reputation snapshot from Monday morning
+        theme: null,        // what the week is about, or null (engine/themes.js)
     },
+    // The sheets of the theme weeks are loaded, and their folder is open
+    // (engine_themes.js).
+    weeksThere: false,
+    folderOpen: false,
+    // The development talk on the desk, or null (engine_talk.js).
+    talk: null,
 
     // Whether the archive modal is on screen. components/ArchiveView.svelte
     // only renders while this is true, so its images load on first open.

@@ -13,16 +13,21 @@
     import { renderRecipe } from '../engine/recipe.js';
     import ReadButton from './ReadButton.svelte';
     import StageMorning from './stage/StageMorning.svelte';
+    import WeekSheet from './theme/WeekSheet.svelte';
 
     const view = $derived(state.terminal.morning ?? {});
 
     // Beside the conditions, above the start button - the same corner of the
     // card as on a result.
     const canRead = $derived(engine.canReplayNarration());
+    // In a theme week the company's sheet lies beside the mood (8.3).
+    const theme = $derived(state.week.active ? state.week.theme : null);
+    // Dr. Wichtig has asked him in for this afternoon (engine_talk.js).
+    const talk = $derived(engine.talkToday());
 </script>
 
 {#if state.stageLive}
-<StageMorning {view} {canRead} />
+<StageMorning {view} {canRead} {theme} {talk} />
 {:else}
 <div class="w-full max-w-2xl text-left fade-in bg-slate-900 border border-slate-400 p-4 md:p-6 rounded-xl shadow-2xl mx-auto my-auto shrink-0 relative">
     <div class="flex items-center gap-3 mb-4 md:mb-6 border-b border-slate-600 pb-3 md:pb-4">
@@ -46,6 +51,9 @@
         </div>
         {#if canRead}<ReadButton />{/if}
     </div>
+
+    {#if talk}<p class="mb-6 -mt-4 text-center text-sm text-slate-200 bg-slate-950 border border-slate-800 p-3 rounded-sm">{t('talk.invite')}</p>{/if}
+    {#if theme}<div class="mb-6"><WeekSheet {theme} day={state.week.dayIndex} /></div>{/if}
 
     <button data-continue onclick={() => engine.reset()}
             class="w-full text-center p-4 rounded-xl border border-slate-500 bg-slate-800 hover:bg-slate-700 hover:border-white transition-all font-bold uppercase tracking-wider">

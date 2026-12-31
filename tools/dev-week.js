@@ -98,6 +98,59 @@
             return dev;
         },
 
+        /**
+         * A theme week on any of its days. The days before it are answered at
+         * random, so the folder has something in it and the house shows what
+         * those answers left standing.
+         * dev.theme('audit')       Monday, the auditors have just come
+         * dev.theme('visit', 5)    Friday: who was it?
+         * dev.theme('cuts', 3, 4)  the second time round, with its other cases
+         */
+        theme(id = 'visit', number = 1, nth = 0) {
+            if (!['visit', 'audit', 'move', 'cuts'].includes(id)) { console.warn('visit, audit, move or cuts'); return dev; }
+            if (!s.week.active) e.startWeek(s.week.level ?? 'normal');
+            for (const k of Object.keys(s.answers)) if (/^sq_(visit|audit|move|cuts)_/.test(k)) { delete s.answers[k]; s.usedIDs.delete(k); }
+            s.week.theme = { id, nth, from: nth >= 4 ? 4 : 0, career: s.archive.turn.seed, seed: Math.floor(Math.random() * 1e6), opened: false, told: 0 };
+            e.themeLoads();
+            for (let d = 1; d < number; d++) {
+                s.week.dayIndex = d;
+                const ev = e.themeChat(), names = Object.keys(ev?.results ?? {});
+                if (ev) s.answers[ev.id] = [d, names[Math.floor(Math.random() * names.length)], 490];
+            }
+            dev.day(number, s.week.level ?? 'normal', { time: 8 * 60 + 5 });
+            e.stageNewDay?.();
+            e.setTerminalIdle();
+            console.log('The first errand of the day is the case. The folder is in the header.');
+            return dev;
+        },
+
+        /**
+         * The development talk, right now. A career too young for one gets a
+         * fortnight of pages with scenes the portal has written about.
+         * dev.talk()        whichever is next
+         * dev.talk(6)       as if five had been held already
+         */
+        async talk(nth = 0) {
+            if (nth) s.archive.talks = { ...(s.archive.talks ?? {}), n: nth - 1, at: 0, goal: s.archive.talks?.goal ?? 'coffee' };
+            // A diary with ten evenings the portal has written about.
+            if ((s.archive.diary ?? []).filter(page => page.s?.length && page.at > (s.archive.talks?.at ?? 0)).length < 8) {
+                const scenes = [['purge', 'boss_db_purge'], ['fire', 'boss_fire'], ['heat', 'boss_heat'], ['solitaire', 'boss_demo_fail'], ['decaf', 'cof_deka_1'],
+                    ['xmas', 'cof_advent_july'], ['koi', 'boss_flood'], ['doors', 'boss_skynet_lock'], ['stream', 'boss_stream'], ['battery', 'boss_ups_battery'], ['loop', 'boss_broadcast_storm']];
+                let at = Math.max(s.archive.talks?.at ?? 0, s.archive.diary?.at(-1)?.at ?? 0), no = s.archive.diary?.at(-1)?.no ?? 0;
+                s.archive.diary = [...(s.archive.diary ?? []), ...scenes.map(([article, scene], i) => ({
+                    d: i % 5, e: 'WIN', h: [scene, i % 2], t: {}, p: i % 3 ? [[scene, i % 2, 'noon']] : [], at: ++at, no: ++no, run: 1000 + i, wk: 0,
+                    s: [[article, scene, i % 2]], f: [i % 4, 2, 3, 3, i % 2, 4, i % 3, 1]
+                }))];
+            }
+            s.week.active = false;
+            s.isPartyMode = false;
+            s.pendingEnd = null;
+            s.time = 14 * 60 + 5;
+            refresh();
+            await e.triggerTalk();
+            return dev;
+        },
+
         // ---------------------------------------------------------------
         // Scenario 1: end of day Mon-Thu -> night screen
         // ---------------------------------------------------------------
@@ -432,6 +485,8 @@ SETUP
   dev.day(3, 'normal', {tickets: 5, al: 60})   any weekday
   dev.quotas()                                 draws per pool today
   dev.preview()                                what the night leaves behind
+  dev.theme('audit', 3)                        a theme week: visit, audit, move, cuts
+  dev.talk()                                   the development talk with Dr. Wichtig
 
 SCENARIOS
   dev.clockOff(2)         Tuesday 16:20 - one action, then the night

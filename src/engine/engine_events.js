@@ -10,6 +10,7 @@ import { idOf, inTheHouse, pressed } from './favours.js';
 import { meeting } from './portal.js';
 import { DOOR_CHANCE, doorScene } from './doors.js';
 import { EXCUSE_TYPES } from './excuses.js';
+import { offeredIn, outcomeOf, themed } from './themes.js';
 
 /**
  * One coloured sentence for the morning screen's status line.
@@ -466,6 +467,8 @@ export const events = {
      * it, and it is not taken down at half past nine.
      */
     storyGateOpen: function(ev) {
+        // The chats of a theme week are handed out by the day (engine_themes.js).
+        if (ev.theme) return false;
         if (ev.hours && !(this.state.time >= ev.hours[0] && this.state.time < ev.hours[1])) return false;
         if (ev.blockStory && this.state.storyFlags[ev.blockStory]) return false;
         if (ev.reqStory && !this.state.storyFlags[ev.reqStory]) return false;
@@ -655,15 +658,15 @@ export const events = {
      * an identity check. In week mode statMult() returns the honest ramped
      * value instead (engine_week.js has the whole story).
      */
-    impactOf: function({ a, b }) {
-        const diff = this.statMult(), lazy = 1 + this.state.fl / 200, { isPartyMode, favours, portal, time } = this.state;
-        // and what a colleague is doing for him or to him just now (8.1), or
-        // the room he has booked himself (8.2)
+    impactOf: function({ a, b }, type = this.state.currentEventType) {
+        const diff = this.statMult(), lazy = 1 + this.state.fl / 200, { isPartyMode, favours, portal, time, week } = this.state;
+        // and what a colleague is doing for him or to him just now (8.1), what
+        // the week is about (8.3), or the room he has booked himself (8.2)
         const costs = pressed(isPartyMode ? null : favours, time, {
             a: a > 0 ? Math.ceil(a * diff) : a || 0,
             b: b > 0 ? Math.ceil(b * diff * lazy) : b || 0,
         });
-        return isPartyMode ? costs : meeting(portal, time, costs);
+        return isPartyMode ? costs : meeting(portal, time, themed(week.active ? week.theme : null, type, time, costs));
     },
 
     /**
@@ -742,7 +745,7 @@ export const events = {
             color = "text-red-500 font-bold";
         } else if(opt) {
             // Cache the final values for the animation
-            const addedL = opt.l || 0, { a: addedA, b: addedB } = this.impactOf(opt);
+            const addedL = opt.l || 0, { a: addedA, b: addedB } = this.impactOf(opt, 'mail');
 
             // Computed BEFORE the sentence, because the sentence quotes it.
             // When the application moved onto the terminal formula in 6.1.1
@@ -1193,7 +1196,9 @@ export const events = {
             return true;
         });
 
-        if (pool.length === 0) {
+        // What the week is about comes on the day's first errand.
+        const due = this.themeChat?.();
+        if (!due && pool.length === 0) {
             // In a week even "nothing going on" costs time (design 6.3) -
             // a free click would turn the dry pool into a stalling exploit.
             if (this.state.week.active) {
@@ -1204,7 +1209,7 @@ export const events = {
             return;
         }
 
-        const ev = this.pickFromPool(notTwoChats(this.inTheHouse(pool), this.state.chatLast));
+        const ev = due ?? this.pickFromPool(notTwoChats(this.inTheHouse(pool), this.state.chatLast));
         this.state.chatLast = ev.kind === 'phone';
         this.spendContingent('sidequest');   // books today's week budget (no-op in day mode)
 
@@ -1406,8 +1411,9 @@ export const events = {
         if (term.mode === 'result') {
             // A favour's card says two things, and so does a result Frau
             // Elster has cancelled (engine_favours): both are read again.
-            const { text, more = [], favour, excuse } = term.result ?? {};
-            if (text?.ref) this.narrate(more.length ? [text, ...more].map(renderRecipe) : renderRecipe(text), favour ? 'favours' : excuse ? 'excuses' : 'events');
+            // What follows the development talk was never recorded.
+            const { text, more = [], favour, excuse, talk } = term.result ?? {};
+            if (text?.ref && !talk) this.narrate(more.length ? [text, ...more].map(renderRecipe) : renderRecipe(text), favour ? 'favours' : excuse ? 'excuses' : 'events');
             return;
         }
 
@@ -1492,7 +1498,7 @@ export const events = {
 
         const node = phone.node ? ev.nodes?.[phone.node] : null;
         if (node && phone.options?.length) {
-            phone.options = node.opts || [];
+            phone.options = this._phoneOffers(phone.node);
         }
     },
 
@@ -1747,7 +1753,8 @@ export const events = {
         // colleague's hour begins and ends by it (engine/favours.js pressed).
         const { a: finalA, b: finalB } = this.impactOf({ a, b });
 
-        this.advanceClock(m, type !== 'meeting');
+        // The development talk is the other thing nobody can decide against.
+        this.advanceClock(m, type !== 'meeting' && type !== 'talk');
 
         // Lunch check, with a window rather than an open-ended threshold.
         // A single option can cost up to four hours (the boss fights), so one
@@ -1777,6 +1784,8 @@ export const events = {
             && this.state.time >= 15 * 60) {
             triggerMeeting = true;
         }
+        // The development talk the same way, past two o'clock (engine_talk.js).
+        const triggerTalk = !triggerLunch && !triggerMeeting && !this.state.isPartyMode && !!this.talkCalls?.();
 
         // --- DIFFICULTY AND LAZINESS LOGIC ---
         const was = { al: this.state.al, cr: this.state.cr };
@@ -1840,10 +1849,10 @@ export const events = {
         // The key travels, not the word - see setTerminalResult. Which also
         // means lint-i18n can no longer see these five as used, so they are
         // declared here by hand.
-        // i18n-uses: terminal.btn.lunch, terminal.btn.meeting, terminal.btn.continue
+        // i18n-uses: terminal.btn.lunch, terminal.btn.meeting, terminal.btn.talk, terminal.btn.continue
         // i18n-uses: terminal.btn.clockOff, terminal.btn.gameOver
-        let btnAction = triggerLunch ? "triggerLunch" : triggerMeeting ? "triggerMeeting" : "reset";
-        let btnKey = triggerLunch ? 'terminal.btn.lunch' : triggerMeeting ? 'terminal.btn.meeting' : 'terminal.btn.continue';
+        let btnAction = triggerLunch ? "triggerLunch" : triggerMeeting ? "triggerMeeting" : triggerTalk ? "triggerTalk" : "reset";
+        let btnKey = triggerLunch ? 'terminal.btn.lunch' : triggerMeeting ? 'terminal.btn.meeting' : triggerTalk ? 'terminal.btn.talk' : 'terminal.btn.continue';
         let btnColor = "bg-blue-600 hover:bg-blue-500";
 
         if (this.state.pendingEnd) {
@@ -1880,7 +1889,7 @@ export const events = {
                                m, l, finalA, finalB, btnAction, btnKey, btnColor,
                                this.state.tickets - ticketsBefore,
                                recipe?.k ? null : res,
-                               { moves, undo: voidable ? undo : null, excuse: opt.excuse ?? null, door: doorFound });
+                               { moves, undo: voidable ? undo : null, excuse: opt.excuse ?? null, door: doorFound, talk: opt.talk ?? null });
     },
 
     // async: lunch is its own pool and loads on demand like the others.
@@ -2271,12 +2280,13 @@ export const events = {
         // balance sheet below the party report, save slot. Level and day are
         // read BEFORE endWeek(), which empties the week - finishWeek() takes the
         // same two along, and the gala must not be the poorer of the two paths.
-        let balance = null, isWeek = false, weekMode = null, weekDay = null;
+        let balance = null, isWeek = false, weekMode = null, weekDay = null, theme = null;
         const friends = this.keepFavours?.() ?? null;
         if (this.state.week.active) {
             isWeek = true;
             weekMode = this.WEEK_DIFFS[this.state.week.level].key;
             weekDay = this.state.week.dayIndex;
+            theme = this.state.week.theme;
             this.recordWeekResult('survived', 5);
             balance = this.buildWeekBalance({ isWin: true });
             this.submitWeekScore(true, 'gala');
@@ -2304,6 +2314,7 @@ export const events = {
             isWeek,
             weekMode,
             weekDay,
+            theme,
             friends
         };
         // The week's film (8.1), whose cast stands in the hall. The band of the
@@ -2389,7 +2400,15 @@ export const events = {
         this.state.phone.node = nodeId;
         // out of the tree as it stands when they are due: the language may
         // have changed while the last message was on its way
-        this._phoneLines(['nodes', nodeId], 0, () => { this.state.phone.options = this.state.currentPhoneEvent.nodes[nodeId].opts || []; });
+        this._phoneLines(['nodes', nodeId], 0, () => { this.state.phone.options = this._phoneOffers(nodeId); });
+    },
+
+    // The replies of a node, each with its place there: Friday's chat of a
+    // theme week asks only after the four who were there.
+    _phoneOffers: function(nodeId) {
+        const ev = this.state.currentPhoneEvent, { theme } = this.state.week;
+        return (ev.nodes[nodeId].opts ?? []).map((opt, at) => ({ ...opt, at }))
+            .filter(opt => !ev.theme || offeredIn(theme, ev, opt));
     },
 
     // The messages of a node or of a result from the one at `from` on, and
@@ -2426,6 +2445,7 @@ export const events = {
         if (remId && this.itemsShut?.()) return;      // Egon is taking stock
         const fromNode = this.state.phone.node;
         this.state.phone.options = [];
+        nextId = outcomeOf(this.state.week.theme, this.state.currentPhoneEvent, nextId);
 
         // What Miller sent is the caption of the option he pressed, so the node
         // and its index are the identity. `text` stays as the fallback for the
@@ -2548,6 +2568,7 @@ export const events = {
         const ev = this.state.currentPhoneEvent, id = this.state.phone.outcome, res = ev?.results?.[id];
         if (!res) return;
         this.closePhone();
+        const settled = ev.theme && this.state.week.dayIndex === 5;
         this.log({ k: 'log.phone',
                    v: { text: { ref: { i: ev.id, path: ['results', id, 'txt'] } } } }, '', true);
         // The authored cost, through the shared clock (boundary tickets
@@ -2565,6 +2586,8 @@ export const events = {
         // tells the stage that this is over.
         this.stageFollow?.('idle');
         this.checkRandomEmail();
+        // Friday's settles the week: what became of it lies in the folder.
+        if (settled) this.openFolder?.();
     },
 
     closePhone: function() {

@@ -90,6 +90,75 @@ export const portal = {
         fire:       { name: "Fire Safety Officer", face: "extinguisher" }
     },
 
+    /* The first line of a day in a theme week, in two tellings (engine/portal.js). */
+    themes: {
+        visit: [
+            [
+                "Distinguished visitor expected. How distinguished is still unclear.",
+                "Headquarters confirms: there is a headquarters.",
+                "Red carpet rolled out, one colleague still inside.",
+                "Four guests, three colours, one suspicion.",
+                "Dr Wichtig is bowing to everybody as a precaution."
+            ],
+            [
+                "Headquarters is sending somebody who has been here before. Or somebody else.",
+                "Foyer freshly painted. Please do not lean, not even if you are important.",
+                "Rumour: the visitor left long ago. The rumour is being checked, and so is the visitor.",
+                "Flowers for the visitor have arrived. Canteen announces salad.",
+                "Welcome today. Stand on the right, hope on the left."
+            ]
+        ],
+        audit: [
+            [
+                "Auditors in the building. We have nothing to hide and are not showing it.",
+                "Auditors consider our coffee machine inexplicable.",
+                "Mr Weich asks for receipts. He is given recipes.",
+                "Ms Nagel is counting again. The building is counting along.",
+                "Audit ends today. Sighs of relief after closing time only, please."
+            ],
+            [
+                "Follow-up audit: Ms Nagel recognises us.",
+                "Stocktaking finds one colleague too many. He is asked to come forward.",
+                "Folder 23 has turned up. Inside: folder 22.",
+                "Auditors praise our filing. We are auditing what they mean.",
+                "Result today. Dr Wichtig is on a training course in the next room."
+            ]
+        ],
+        move: [
+            [
+                "We are moving. Please keep your back straight.",
+                "Third floor temporarily on the second.",
+                "Tape running low. Canteen recommends caramel.",
+                "Missing: the purchasing department, last seen at the lift.",
+                "Move completed. If you are reading this in a box, please knock."
+            ],
+            [
+                "About turn. Literally.",
+                "Lift refuses boxes and two colleagues.",
+                "New room numbers apply retroactively.",
+                "Box in the corridor now has its own extension.",
+                "Everything back in its place. Place is being looked for."
+            ]
+        ],
+        cuts: [
+            [
+                "We are saving. This headline therefore ends h",
+                "Every other lamp off. Every other colleague has tripped.",
+                "Savings tip of the day: tomorrow.",
+                "Thin coffee saves 40 per cent of the taste.",
+                "Savings target reached. Which one will follow."
+            ],
+            [
+                "Savings week II: now with less week.",
+                "Please straighten used staples and hand them in.",
+                "Dr Wichtig is saving himself a remark. It appears tomorrow as a circular.",
+                "Ms Elster is smiling. Accounts asks for quiet.",
+                "Final reckoning today. No sudden expenses, please."
+            ]
+        ]
+    },
+    /* end of the theme weeks */
+
     /* ================================================================
        BREAKING NEWS
        One line over the page, three of them a day. No times of day and

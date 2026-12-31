@@ -5,6 +5,7 @@ import { freshFavours, overnight } from './favours.js';
 import { portalOvernight } from './portal.js';
 import { freshBoard } from './board.js';
 import { freshTurn, mergeTurn, nextDay } from './turn.js';
+import { mergeWeekTheme } from './themes.js';
 import { platform } from '../platform.js';
 import { DB, ensure } from '../data.js';
 
@@ -259,6 +260,7 @@ export const week = {
         this.state.repAtStart = { ...this.state.reputation };
         this.state.blindRun = this.state.blindStats && this.state.blindTickets;
         this.newRun(true);
+        this.themeStarts?.();                          // what the week is about (themes.js)
 
         this.state.tickets = cfg.startTickets;
         this.state.al = cfg.startAl;
@@ -275,7 +277,7 @@ export const week = {
 
     /** Back to plain day mode. Does not touch the running day. */
     endWeek: function() {
-        this.state.week = { active: false, level: null, dayIndex: 1, weekLog: [], repAtWeekStart: {} };
+        this.state.week = { active: false, level: null, dayIndex: 1, weekLog: [], repAtWeekStart: {}, theme: null };
         this.clearWeek();
     },
 
@@ -331,6 +333,7 @@ export const week = {
         Object.assign(s, freshDay(s.difficultyMult));
         Object.assign(s, carry.fields);
         [s.turn, s.archive.turn] = nextDay(s.turn, mergeTurn(s.archive.turn), w.dayIndex);
+        this.themeGoesOn?.();
         this.pickBill?.();
         s.repAtStart = { ...s.reputation };
         s.blindRun = s.blindStats && s.blindTickets;
@@ -372,7 +375,7 @@ export const week = {
         if (c[key] == null) {
             const pool = DB[key] ?? [];
             const rest = pool.filter(ev =>
-                !this.state.usedIDs.has(ev.id) && !(ev.webOnly && platform.isDesktop)).length;
+                !this.state.usedIDs.has(ev.id) && !ev.theme && !(ev.webOnly && platform.isDesktop)).length;
             const days = 6 - this.state.week.dayIndex;         // remaining incl. today
             c[key] = Math.max(WEEK_CONTINGENTS.min,
                      Math.min(Math.ceil(rest / days * 1.3), WEEK_CONTINGENTS.max[key]));
@@ -710,6 +713,7 @@ export const week = {
         end.isWeek = true;
         end.weekMode = this.WEEK_DIFFS[w.level].key;
         end.weekDay = w.dayIndex;
+        end.theme = w.theme;                             // its last sheet (EndScreen)
 
         this.keepFavours?.(end);                         // reads week.active -> before endWeek
         // A single day parked beside the week stays where it is.
@@ -836,7 +840,8 @@ export const week = {
 
         // migrateWeekLog for the same reason applyRestoredDay migrates the
         // curve: a week row from 5.0 spells its three values differently.
-        this.state.week = { ...p.week, weekLog: this.migrateWeekLog([...(p.week.weekLog ?? [])]) };
+        this.state.week = { ...p.week, weekLog: this.migrateWeekLog([...(p.week.weekLog ?? [])]), theme: mergeWeekTheme(p.week.theme) };
+        this.themeLoads?.();
         this.applyRestoredDay(p.day);
         this.restoreReputation(p.reputation, p.savedAt, p.runId);
 

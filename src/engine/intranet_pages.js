@@ -4,7 +4,7 @@ import { PEOPLE } from './favours.js';
 import { lexiconWord } from './engine_portal.js';
 import { radioDayKey } from './engine_radio.js';
 import { WEEK_DAY_KEYS } from './engine_week.js';
-import { NEWS, VOTE_GIVES, breakingOf, commentsBy, feedOf, newsOf, nowOf, pickOf, portalFace, portalPicture, surveyOf } from './portal.js';
+import { NEWS, VOTE_GIVES, breakingOf, commentsBy, feedOf, newsOf, nowOf, pickOf, portalFace, portalPicture, surveyOf, themeLine } from './portal.js';
 
 /**
  * The company pages, composed WHILE THEY ARE DRAWN.
@@ -169,7 +169,7 @@ function portalPages(words, src, data) {
     return {
         words, news, feed,
         header: fill(page.signedIn, { day: t(`week.day.${today}`), time: formatClock(now.time) }),
-        breaking: words.breaking[breakingOf(words.breaking.length, turn, now)],
+        breaking: themeLine(words.themes, state.week, now.time) ?? words.breaking[breakingOf(words.breaking.length, turn, now)],
         survey: { q: survey.q, opts: survey.opts.map(([text], i) => ({ text, share: shares[i], shown: fill(page.surveyShare, { n: shares[i] }) })), voted: voted ? voted[1] : null,
                   reply: voted ? survey.opts[voted[1]][1] : null, gives: voted ? VOTE_GIVES[voted[1]] : null },
         people: words.people.map(p => ({ ...p, img: portalFace(p.face) })),

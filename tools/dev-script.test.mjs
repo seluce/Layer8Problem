@@ -20,7 +20,7 @@ globalThis.document = {
     documentElement: { lang: '' },
 };
 
-const { DB, ensure, loadCore } = await import('../src/data.js');
+const { DB, ensure, loadCore, POOL_NAMES } = await import('../src/data.js');
 
 // The engine no longer boots itself (6.0): main.js decides the language, then
 // loads the core data, and only then calls engine.init(). A test that skips
@@ -44,12 +44,14 @@ const { events } = await import('../src/engine/engine_events.js');
 const { week } = await import('../src/engine/engine_week.js');
 const { scores } = await import('../src/engine/engine_scores.js');
 const { hooks } = await import('../src/engine/engine_hooks.js');
+const { themeWeeks } = await import('../src/engine/engine_themes.js');
+const { talks } = await import('../src/engine/engine_talk.js');
 const { state, freshDay } = await import('../src/engine/engine_state.svelte.js');
 
 const calls = { end: null, terminal: null, modal: null };
 const engine = {
     state,
-    ...core, ...events, ...week, ...scores, ...hooks,
+    ...core, ...events, ...week, ...scores, ...hooks, ...themeWeeks, ...talks,
     showOverlay() {}, hideOverlay() {}, renderHeader() {}, updateUI() {}, disableButtons() {},
     setTerminalIdle() {}, setTerminalMorning() {}, setTerminalResult() {}, setTerminalEvent() {},
     showModal(t, x) { calls.modal = t; },
@@ -284,6 +286,27 @@ await ok('dev.counters() and dev.clearCounters() tidy the test state up', () => 
     assert.equal(state.archive.stats.weekVentSaves ?? 0, 0);    // week keys are run counters too
     assert.equal(state.archive.stats.daysStarted, 0);
 });
+await ok('dev.theme() begins any day of any theme with the days before it answered', async () => {
+    await ensure(...POOL_NAMES);
+    for (const [id, day, nth] of [['visit', 5, 0], ['audit', 1, 0], ['move', 3, 4], ['cuts', 4, 0]]) {
+        reset(); dev.theme(id, day, nth);
+        assert.deepEqual([state.week.theme?.id, state.week.dayIndex, state.week.theme.nth], [id, day, nth]);
+        assert.equal(Object.keys(state.answers).filter(k => k.startsWith(`sq_${id}_`)).length, day - 1);
+    }
+});
+
+await ok('dev.talk() asks him in at once, with scenes the articles really belong to', async () => {
+    const { NEWS } = await import('../src/engine/portal.js'), { momentsOf } = await import('../src/engine/engine_diary.js');
+    reset(); state.archive.diary = []; state.archive.talks = null;
+    await dev.talk(6);
+    assert.equal(state.talk?.nth, 6); assert.equal(state.talk.cases.length, 3);
+    for (const { s: [[article, scene, key]] } of state.archive.diary) {
+        assert.ok(NEWS[article].slice(1).some(from => from === scene || from === `${scene}/${key}`), `${article} does not come of ${scene}`);
+        assert.equal(momentsOf({ ...state, answers: { [scene]: [0, key, 600] } }).length, 1, `${scene}/${key} is not in the diary`);
+    }
+    state.talk = null;
+});
+
 await ok('dev.help() runs', () => { dev.help(); });
 
 console.log(`\n${passed} checks passed.`);

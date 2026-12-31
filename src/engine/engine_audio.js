@@ -263,6 +263,21 @@ const STAGE_VOICES = {
     cheep: (ctx, t, v) => {
         for (const [dt, f] of [[0, 2300], [0.12, 2650], [0.24, 2450]]) held(ctx, t + dt, { wave: 'triangle', freq: f, to: f * 1.4, dur: 0.06, peak: 0.03 * v, release: 0.02 });
     },
+    // The hens of the auditors' week: two short ones and a long one that ends
+    // higher; and the cock among them, thin and far too proud of it.
+    cluck: (ctx, t, v) => {
+        for (const [dt, f, d] of [[0, 520, 0.06], [0.13, 500, 0.06], [0.27, 560, 0.2]]) held(ctx, t + dt, { wave: 'sawtooth', freq: f, to: f * (d > 0.1 ? 1.9 : 0.8), dur: d, peak: 0.03 * v, release: 0.03 });
+        burst(ctx, t + 0.27, { dur: 0.16, freq: 1500, q: 1.2, peak: 0.03 * v });
+    },
+    crow: (ctx, t, v) => {
+        for (const [dt, f, to, d] of [[0, 620, 780, 0.12], [0.16, 760, 900, 0.1], [0.29, 860, 1180, 0.22], [0.53, 1160, 640, 0.5]]) held(ctx, t + dt, { wave: 'sawtooth', freq: f, to, dur: d, peak: 0.028 * v, release: 0.05 });
+    },
+    // The fish on his board, out of the move's singing carton: a tune nobody
+    // has written, through a speaker the size of a coin.
+    fishsong: (ctx, t, v) => {
+        [392, 392, 494, 587, 0, 587, 494, 440, 0, 440, 440, 523, 494, 0, 392].forEach((f, i) => { if (f) held(ctx, t + i * 0.21, { freq: f, to: f * 1.02, dur: 0.17, peak: 0.018 * v, release: 0.05 }); });
+        burst(ctx, t, { dur: 3.1, freq: 1900, q: 0.8, peak: 0.016 * v, attack: 0.1 });
+    },
     // The ladle against the glass of the bowl that is only for management.
     clink: (ctx, t, v) => {
         ring(ctx, t, { freq: 2900, dur: 0.25, peak: 0.08 * v });

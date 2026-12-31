@@ -858,7 +858,24 @@ export const margins = {
         ],
         meet_ki_1: [{ on: ["res_haftung"], who: "chef", text: "Die Wand haftet nicht. Ich habe gefragt." }],
         meet_kultur_1: [{ on: ["res_warum"], who: "chef", text: "Ich kann auch so herum lesen." }],
-        meet_umfrage_1: [{ on: ["res_app"], who: "chantal", text: "WIE heißt sie??" }]
+        meet_umfrage_1: [{ on: ["res_app"], who: "chantal", text: "WIE heißt sie??" }],
+        talk_day: [
+            { on: ["own3_0"], who: "chef", text: "Der Kugelschreiber war leer." },
+            { on: ["own3_1"], who: "chef", text: "Die Frage war ernst gemeint.", back: "Eins. Dieses Buch." },
+            { on: ["own3_2"], who: "chef", text: "Und dann haben Sie weitergeredet." },
+            { on: ["own2_1"], who: "elster", text: "Ränder werden nicht archiviert." },
+            { on: ["house3_0"], who: "kevin", text: "ich war auch dabei. es war schlimmer" },
+            { on: ["house3_1"], who: "chef", text: "Es waren neun." },
+            { on: ["house3_2"], who: "elster", text: "Genickt wird nicht abgelegt." },
+            { on: ["house2_2"], who: "chef", text: "'Trifft zu?' Das fragen wir uns hier oben auch." },
+            { on: ["other3_0"], who: "gabi", text: "Wir hatten uns abgesprochen." },
+            { on: ["other3_1"], who: "chantal", text: "wir waren alle im Besprechungsraum. es ging um dich" },
+            { on: ["other2_0"], who: "gabi", text: "Dein Löffel liegt am Empfang." },
+            { on: ["other2_1"], who: "elster", text: "Das war mein Lineal." },
+            { on: ["other2_2"], who: "kevin", text: "es gab wirklich keine kekse", back: "Ich weiß." },
+            { on: ["mixed_1"], who: "kevin", text: "welcher von denen hat mein ladekabel" },
+            { on: ["mixed_2"], who: "elster", text: "Das Muster wurde verteilt. Mit Namen." }
+        ]
     },
 
     pages: [

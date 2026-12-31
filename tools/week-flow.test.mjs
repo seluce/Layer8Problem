@@ -11711,8 +11711,9 @@ console.log('The pixel stage:');
         // colleagues hang on a board with a drawing for each look (TeamView),
         // as the archive's rack and sheets have (ArchiveView) and the backpack
         // with the sheet beside it (InventoryView); the diary is a book (DiaryBook),
-        // the excuses are a box of cards (ExcuseView)
-        assert.deepEqual(bare.sort(), ['archive-modal', 'board-modal', 'diary-modal', 'email-modal', 'excuse-modal', 'inventory-modal', 'item-confirm-modal', 'knowledge-modal', 'modal-overlay', 'team-modal']);
+        // the excuses are a box of cards (ExcuseView), the development talk the boss's desk (TalkView)
+        assert.deepEqual(bare.sort(), ['archive-modal', 'board-modal', 'diary-modal', 'email-modal', 'excuse-modal', 'folder-modal', 'inventory-modal', 'item-confirm-modal', 'knowledge-modal', 'modal-overlay', 'talk-modal', 'team-modal']);
+        assert.match(srcOf('src/components/talk/TalkView.svelte'), /game\.stageLive \? 'talk-px' : 'talk-classic'/);
         assert.match(srcOf('src/components/diary/DiaryBook.svelte'), /game\.stageLive \? 'diary-px' : 'diary-classic'/);
         assert.match(srcOf('src/components/ExcuseView.svelte'), /state\.stageLive \? 'box-px' : 'box-classic'/);
         assert.match(srcOf('src/components/TeamView.svelte'), /game\.stageLive \? 'team-px' : 'team-classic'/);
@@ -12378,11 +12379,13 @@ console.log('The room sound while looking around:');
     await ensure(...POOL_NAMES);
     // Every scene that comes on a card: with answers of its own or a chain of
     // them, no mail, no chat and no list on the noticeboard, which have windows of their own.
+    // A chat of a theme week has its picture on a card of the folder (8.3).
     const scenes = new Map();
     for (const [pool, list] of Object.entries(DB)) {
         if (!Array.isArray(list) || pool === 'emails' || pool === 'board') continue;
-        for (const ev of list) if (ev?.id && (ev.opts || ev.nodes) && ev.kind !== 'phone') scenes.set(ev.id, ev);
+        for (const ev of list) if (ev?.id && (ev.opts || ev.nodes) && (ev.kind !== 'phone' || ev.theme)) scenes.set(ev.id, ev);
     }
+    for (const ev of DB.talk.evening) scenes.set(ev.id, { char: 'Dr. Wichtig', ...ev });      // in no pool
     // The scenes that keep the drawing of their kind: a call that is about
     // nothing but who is on the line, the quiet of the server room, the gala's
     // plain ending. A new scene goes into motifs.js, or in here on purpose.
@@ -13703,13 +13706,13 @@ console.log('The review before 8.1:');
     await ok('Both simulators play the portal by the same rules', () => {
         for (const file of ['simulate-day', 'simulate-week']) {
             const src = readFileSync(new URL(`../tools/${file}.mjs`, import.meta.url), 'utf-8');
-            assert.match(src, /meeting\(s\.portal, s\.time, pressed\(s\.f, s\.time, \{/, `${file}: an answer in a meeting still raises the radar`);
+            assert.match(src, file.endsWith('week') ? /meeting\(s\.portal, s\.time, themed\(s\.theme, poolType, s\.time, pressed\(s\.f, s\.time, \{/ : /meeting\(s\.portal, s\.time, pressed\(s\.f, s\.time, \{/, `${file}: an answer in a meeting still raises the radar`);
             assert.match(src, /portal\.idle\(s, s\.tier, strat(?:Name)? === 'sensible'\);/);
             assert.match(src, /portal: freshPortal\(\)/);
         }
         assert.match(readFileSync(new URL('../tools/simulate-week.mjs', import.meta.url), 'utf-8'), /s\.portal = portalOvernight\(s\.portal\)/);
         // the engine's own order: the colleagues first, the room last
-        assert.match(readFileSync(new URL('../src/engine/engine_events.js', import.meta.url), 'utf-8'), /return isPartyMode \? costs : meeting\(portal, time, costs\);/);
+        assert.match(readFileSync(new URL('../src/engine/engine_events.js', import.meta.url), 'utf-8'), /return isPartyMode \? costs : meeting\(portal, time, themed\(week\.active \? week\.theme : null, type, time, costs\)\);/);
     });
 }
 console.log(`\n${passed} checks passed.`);

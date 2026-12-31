@@ -39,10 +39,10 @@ export const FROM = {
 };
 const words = s => s.trim().split(/\s+/);
 export const COMES_FROM = Object.fromEntries(Object.entries({
-  pocket: 'phone key keyring usb pen redpen coin coins watch battery cigarette cigar candy clip ram headphones driver screwdriver torch magnifier crystal card bluecard blackcard salmoncard nailfile ball doll chocolate hanky tweezers boxcutter scissors tealabel beermat collar toycar ties tape cutters lights markers cassette stamp straw battery cotton orgone ruler multimeter tube',
+  pocket: 'matchbox calculator notebook foldingrule phone key keyring usb pen redpen coin coins watch battery cigarette cigar candy clip ram headphones driver screwdriver torch magnifier crystal card bluecard blackcard salmoncard nailfile ball doll chocolate hanky tweezers boxcutter scissors tealabel beermat collar toycar ties tape cutters lights markers cassette stamp straw battery cotton orgone ruler multimeter tube',
   jacket: 'paper papers letter money photo yellownote pinksheet mail burning foil',
-  floor: 'box goldbox pinkbox parcel bag squarebag binbag pot beansack pc bucket smokebin carjack mopbucket extinguisher suitcase toolbox rucksack golfbag vacuum wetsign fan dysonfan pizzaboxes crowbar jack drill plunger biscuittin',
-  behind: 'folder file clipboard binder laptop tapedlaptop tablet book blackbook manual magazine poster roll hammer saw towel hat hoodie pinkshirt greenshirt vest flowers umbrella frame disk stapler bowl knit suitjacket coolpack cable'
+  floor: 'bosschair potplant brick shovel tongs cuffcase trolley movebox gnome hen box goldbox pinkbox parcel bag squarebag binbag pot beansack pc bucket smokebin carjack mopbucket extinguisher suitcase toolbox rucksack golfbag vacuum wetsign fan dysonfan pizzaboxes crowbar jack drill plunger biscuittin',
+  behind: 'knitting singfish alarmclock halfroll folder file clipboard binder laptop tapedlaptop tablet book blackbook manual magazine poster roll hammer saw towel hat hoodie pinkshirt greenshirt vest flowers umbrella frame disk stapler bowl knit suitjacket coolpack cable'
 }).flatMap(([place, list]) => words(list).map(k => [k, place])));
 /** Everything else, a cup, a plate, a tool, is taken off what is before them, and
  *  whatever has a long handle, a broom or a ladder, leans there. */

@@ -122,6 +122,29 @@ export const IN_HAND = {
   pinkmug(hx, hy) { put(hx + 1, hy - 3, 5, 5, INK); put(hx + 2, hy - 2, 3, 3, '#f49ac8'); put(hx + 3, hy - 1, 1, 1, '#f0c39c'); put(hx, hy - 2, 1, 2, INK); },
   // the one Kevin has leant against the desk (art/pics.js), carried upright and clear of the face
   longladder(hx, hy) { for (const x of [hx + 2, hx + 9]) { put(x, hy - 37, 3, 48, INK); put(x + 1, hy - 36, 1, 46, '#c08a52'); } for (let i = 0; i < 8; i++) { put(hx + 4, hy - 35 + i * 6, 6, 1, '#c08a52'); put(hx + 4, hy - 34 + i * 6, 6, 1, '#9a6a3a'); } },
+  // the theme weeks: the folding rule half open, knitting on two needles, the
+  // case and the chain to the wrist, Arnold's shaker, a tally of strokes, the
+  // alarm clock, the fish on his board, a carton with the number 17
+  foldingrule(hx, hy) { for (const [dx, dy] of [[0, 0], [2, -3], [4, -6], [6, -3], [8, 0], [10, -3], [12, -6]]) { put(hx + dx - 1, hy + dy - 1, 3, 5, INK); put(hx + dx, hy + dy, 1, 3, '#f2c230'); } },
+  notebook(hx, hy) { put(hx, hy - 6, 7, 8, INK); put(hx + 1, hy - 5, 5, 6, '#f4f4ef'); put(hx + 1, hy - 5, 1, 6, '#c0392b'); for (const d of [4, 2]) put(hx + 3, hy - d, 3, 1, '#8a8f99'); },
+  knitting(hx, hy) { put(hx - 1, hy - 5, 1, 7, '#c9cfd6'); put(hx + 6, hy - 5, 1, 7, '#c9cfd6'); put(hx, hy - 2, 6, 3, INK); for (let i = 0; i < 4; i++) { put(hx, hy + 1 + i * 2, 5, 2, i % 2 ? '#2f5fa8' : '#5aa9ff'); } },
+  cuffcase(hx, hy) { put(hx, hy - 1, 3, 1, '#c9cfd6'); put(hx + 2, hy, 1, 2, '#8a929c'); put(hx - 3, hy + 2, 13, 10, INK); put(hx - 2, hy + 3, 11, 8, '#3a414c'); put(hx - 2, hy + 6, 11, 1, '#23262d'); put(hx, hy + 5, 2, 2, '#f2c230'); put(hx + 6, hy + 5, 2, 2, '#f2c230'); },
+  trolley(hx, hy) { put(hx + 1, hy, 1, 5, '#8a929c'); put(hx + 5, hy, 1, 5, '#8a929c'); put(hx, hy - 1, 7, 2, INK); put(hx - 1, hy + 5, 9, 11, INK); put(hx, hy + 6, 7, 9, '#a8322a'); put(hx + 1, hy + 6, 1, 9, '#e0453a'); put(hx + 5, hy + 6, 1, 9, '#e0453a'); },
+  alarmclock(hx, hy) { grid(['.y..y.', 'OOOOOO', 'ORRRRO', 'ORWkRO', 'ORWWRO', 'OOOOOO'], INKS, hx, hy - 5); },
+  singfish(hx, hy) { put(hx - 4, hy - 7, 17, 9, INK); put(hx - 3, hy - 6, 15, 7, '#8a5a36'); put(hx, hy - 5, 9, 4, '#4f8a6a'); put(hx, hy - 2, 9, 1, '#c9d6b0'); put(hx + 9, hy - 6, 2, 2, '#4f8a6a'); put(hx + 9, hy - 2, 2, 2, '#4f8a6a'); put(hx + 1, hy - 4, 1, 1, '#ffffff'); },
+  movebox(hx, hy) { put(hx - 5, hy - 10, 17, 13, INK); put(hx - 4, hy - 9, 15, 11, '#c08a52'); put(hx - 4, hy - 9, 15, 1, '#d9a25f'); put(hx + 2, hy - 9, 3, 4, '#e9dcc0'); put(hx, hy - 4, 7, 4, '#f4f4ef'); put(hx + 1, hy - 3, 5, 1, '#8a272e'); },
+  hen(hx, hy) { grid(['......RR..', '.....OWWO.', 'O...OWkWYY', 'OOOOOWWWR.', 'OWWwWWWWO.', 'OWwwwWWWO.', '.OWWWWWO..', '..OOOOO...'], INKS, hx - 2, hy - 6); },
+  // the coal tongs, at arm's length; the shovel, a brick, and carton 1, as big as a matchbox
+  tongs(hx, hy) { for (let i = 0; i < 9; i++) { put(hx + i, hy - 1 - (i > 5 ? 9 - i : i >> 1), 1, 2, INK); put(hx + i, hy + 1 + (i > 5 ? 9 - i : i >> 1), 1, 2, INK); } put(hx + 8, hy - 2, 7, 6, INK); put(hx + 9, hy - 1, 5, 4, '#8f6236'); },
+  shovel(hx, hy) { for (let i = 0; i < 14; i++) put(hx - 2 + (i >> 1), hy - 6 + i, 1, 1, i % 7 ? '#a5774a' : '#c9995f'); put(hx + 3, hy + 7, 7, 7, INK); put(hx + 4, hy + 8, 5, 5, '#8a929c'); put(hx + 4, hy + 8, 5, 1, '#c9cfd6'); },
+  brick(hx, hy) { put(hx - 1, hy - 3, 11, 6, INK); put(hx, hy - 2, 9, 4, '#a8553a'); put(hx, hy - 2, 9, 1, '#c97a5a'); },
+  matchbox(hx, hy) { put(hx, hy - 3, 6, 4, INK); put(hx + 1, hy - 2, 4, 2, '#c08a52'); put(hx + 2, hy - 2, 1, 1, '#e9dcc0'); },
+  // the week of the savings: a chair of the boss's, a plant, a calculator
+  bosschair(hx, hy) { put(hx - 1, hy - 16, 11, 15, INK); put(hx, hy - 15, 9, 13, '#3a2a22'); put(hx + 1, hy - 14, 7, 1, '#5e4636'); put(hx + 4, hy - 11, 1, 1, '#5e4636'); put(hx + 4, hy - 7, 1, 1, '#5e4636'); put(hx - 2, hy - 2, 15, 5, INK); put(hx - 1, hy - 1, 13, 3, '#4a3428'); put(hx + 4, hy + 3, 3, 4, INK); put(hx, hy + 7, 11, 2, INK); },
+  potplant(hx, hy) { grid(['..GG.GG..', '.GnGGnGG.', 'GGnGGGnG.', '.GGnnGG..', '...GG....', '..OOOOO..', '..OTTTO..', '...OOO...'], { ...INKS, T: '#b5572e' }, hx - 2, hy - 7); },
+  calculator(hx, hy) { put(hx, hy - 6, 8, 11, INK); put(hx + 1, hy - 5, 6, 9, '#5c6474'); put(hx + 2, hy - 4, 4, 2, '#b9d6a0'); for (let i = 0; i < 6; i++) put(hx + 2 + i % 3 * 2 - (i % 3 ? 0 : 0), hy - 1 + Math.floor(i / 3) * 2, 1, 1, '#f4f4ef'); },
+  gnome(hx, hy) { grid(['..OO..', '.ORRO.', 'ORRRRO', '.SkSk.', 'OSSSSO', 'OddddO', 'OYYYYO', 'ObbbbO', '.OOOO.'], INKS, hx, hy - 7); },
+  halfroll(hx, hy) { put(hx, hy - 5, 7, 7, INK); put(hx + 1, hy - 4, 5, 5, '#f4f4ef'); put(hx + 2, hy - 3, 2, 3, '#8a6a4a'); for (const d of [5, 8]) { put(hx + d, hy + 2, 2, 7, d === 5 ? '#f4f4ef' : '#dfe3e8'); } },
   bubbles(hx, hy) { put(hx - 3, hy - 8, 15, 13, INK); put(hx - 2, hy - 7, 13, 11, '#bfe0f2'); for (let i = 0; i < 20; i++) put(hx - 1 + i % 5 * 2 + (Math.floor(i / 5) % 2), hy - 6 + Math.floor(i / 5) * 3, 1, 1, '#ffffff'); },
   photo(hx, hy) { put(hx, hy - 6, 9, 8, INK); put(hx + 1, hy - 5, 7, 6, '#fbfbf6'); put(hx + 2, hy - 4, 5, 2, '#8fc7ee'); put(hx + 2, hy - 2, 5, 2, '#5fb85a'); },
   // the caterer's platter carried off (sq_falle_kuchen)

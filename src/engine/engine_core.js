@@ -10,6 +10,8 @@ import { mergeFavours } from './favours.js';
 import { mergePortal } from './portal.js';
 import { mergeBoard } from './board.js';
 import { mergeTurn, takeTurn } from './turn.js';
+import { furtherTalks } from './talk.js';
+import { furtherThemes } from './themes.js';
 import { freshDay, freshArchive, DAY_TIMERS, TUTORIAL_FIELDS, snapshotDay, formatClock } from './engine_state.svelte.js';
 import { PRESENCE_TYPES, PRESENCE_TOKEN } from './presence.js';
 import { MOTIFS, motifOf } from './motifs.js';
@@ -208,6 +210,8 @@ export const core = {
 
         // What is open between him and the colleagues moves both ways as well.
         if ((c.desk?.at ?? 0) > (out.desk?.at ?? 0)) out.desk = JSON.parse(JSON.stringify(c.desk));
+        out.themes = furtherThemes(out.themes, c.themes);
+        out.talks = furtherTalks(out.talks, c.talks);
         // Whoever has heard more of the house goes on from there.
         if ((c.turn?.day ?? 0) > (out.turn?.day ?? 0)) out.turn = mergeTurn(c.turn);
 

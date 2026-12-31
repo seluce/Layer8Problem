@@ -1,6 +1,10 @@
 import { ACTS_BOSSFIGHTS } from './acts-bossfights.js';
 import { ACTS_CALLS } from './acts-calls.js';
 import { ACTS_CHATS } from './acts-chats.js';
+import { ACTS_AUDIT } from './acts-audit.js';
+import { ACTS_CUTS } from './acts-cuts.js';
+import { ACTS_MOVE } from './acts-move.js';
+import { ACTS_VISIT } from './acts-visit.js';
 import { ACTS_COFFEE } from './acts-coffee.js';
 import { ACTS_ERRANDS } from './acts-errands.js';
 import { ACTS_ERRANDS_MORE } from './acts-errands-more.js';
@@ -19,6 +23,7 @@ import { ACTS_PHONE } from './acts-phone.js';
 import { ACTS_SERVER } from './acts-server.js';
 import { ACTS_SIDEQUESTS } from './acts-sidequests.js';
 import { ACTS_STORIES } from './acts-stories.js';
+import { ACTS_TALK } from './acts-talk.js';
 
 // What happens in a scene while the player reads it, event by event: what
 // the text says somebody does, they do (sim/acts.js plays it). Every line was
@@ -52,7 +57,7 @@ import { ACTS_STORIES } from './acts-stories.js';
 //   dark    the gala's power: true, or, false, it is back. Elsewhere a number,
 //           how dark its floor gets (0.35 is a mood, 0 the light again), or
 //           { floor: [at, secs, how] }, the lamps there out for a while
-const TABLES = [ACTS_BOSSFIGHTS, ACTS_CALLS, ACTS_CHATS, ACTS_COFFEE, ACTS_ERRANDS, ACTS_ERRANDS_MORE, ACTS_EXCUSES, ACTS_FAVOURS, ACTS_KITCHEN, ACTS_LESSON, ACTS_LUNCH, ACTS_MEETINGS, ACTS_PARTY, ACTS_PHONE, ACTS_RACKS, ACTS_RACKS_MORE, ACTS_REPUTATION, ACTS_SERVER, ACTS_SIDEQUESTS, ACTS_STORIES, ACTS_REST];
+const TABLES = [ACTS_BOSSFIGHTS, ACTS_CALLS, ACTS_CHATS, ACTS_COFFEE, ACTS_ERRANDS, ACTS_ERRANDS_MORE, ACTS_EXCUSES, ACTS_FAVOURS, ACTS_KITCHEN, ACTS_LESSON, ACTS_LUNCH, ACTS_MEETINGS, ACTS_PARTY, ACTS_PHONE, ACTS_RACKS, ACTS_RACKS_MORE, ACTS_REPUTATION, ACTS_SERVER, ACTS_SIDEQUESTS, ACTS_STORIES, ACTS_VISIT, ACTS_AUDIT, ACTS_MOVE, ACTS_CUTS, ACTS_TALK, ACTS_REST];
 export const STAGE_ACTS = {};
 // a row that stands in two of them is one script, its answers from both
 for (const rows of TABLES) for (const [id, row] of Object.entries(rows)) { const had = STAGE_ACTS[id]; STAGE_ACTS[id] = had ? { ...had, ...row, ...(had.nodes || row.nodes ? { nodes: { ...had.nodes, ...row.nodes } } : {}), after: { ...had.after, ...row.after } } : row; }

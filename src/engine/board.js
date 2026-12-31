@@ -17,6 +17,7 @@
  */
 import { CLOSING } from './favours.js';
 import { nowOf } from './portal.js';
+import { tellingOf } from './themes.js';
 import { NOTES_UP, dayOf, inOrder, noteOf, storyOf } from './turn.js';
 
 /** An answer's minutes until somebody has pinned a note about it. */
@@ -142,6 +143,19 @@ const SLIP_ANSWERED = 80;
 /** A quarrel in five parts, one at a time: the note, then an answer more every day. */
 export const SAGAS = ['saga_ban', 'saga_heating', 'saga_spoons', 'saga_chair', 'saga_biscuits', 'saga_quietly'];
 
+/**
+ * A theme week (themes.js) has a note of its own every other day: three in one
+ * telling, three in the other. By theme, in the order of their days.
+ */
+export const THEMED = {
+    visit: ['theme_visit_greeting', 'theme_visit_bet', 'theme_visit_card', 'theme_visit_wording', 'theme_visit_badge', 'theme_visit_handshake'],
+    audit: ['theme_audit_punch', 'theme_audit_weich', 'theme_audit_gift', 'theme_audit_leaflet', 'theme_audit_pencil', 'theme_audit_wanted'],
+    move:  ['theme_move_kitchen', 'theme_move_found', 'theme_move_swap', 'theme_move_labels', 'theme_move_man', 'theme_move_clock'],
+    cuts:  ['theme_cuts_light', 'theme_cuts_coffee', 'theme_cuts_piggy', 'theme_cuts_leaflet', 'theme_cuts_mouse', 'theme_cuts_answer'],
+};
+/** The one of today, or null. */
+export const themedNote = (week) => (week?.active && week.theme ? THEMED[week.theme.id]?.[tellingOf(week.theme) * 3 + Math.floor((week.dayIndex - 1) / 2)] ?? null : null);
+
 /** What hangs there without a reason of the day's. A note on none of these lists never hangs. */
 export const GENERAL = `
     gala_rumour yoghurt quantum sleep shredder paperless biohazard parking band plant printer_poem lost_mug
@@ -256,6 +270,8 @@ export function wallOf(pool, state) {
     // What he wrote or signed hangs for the day after as well, or what was
     // answered overnight would never be read.
     if (own(yesterday)) out.push(own(yesterday));
+    const themed = themedNote(state.week);
+    if (themed) out.push({ id: themed, answers: now.time >= ANSWERED_FROM ? 9 : 0 });
     const many = Math.max(GENERAL_LEAST, NOTES_UP - out.length);
     out.splice(Math.min(2, out.length), 0, own(now.day) ?? { id: EMPTY, answers: 0 });
     out.push(list(now.day) ?? { id: listOf(turn, now.day), list: { opt: null, answered: false }, answers: 0 });

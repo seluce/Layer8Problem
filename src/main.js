@@ -38,6 +38,8 @@ import ActionBar from './components/ActionBar.svelte';
 import InventorySlots from './components/InventorySlots.svelte';
 import InventoryBadge from './components/InventoryBadge.svelte';
 import PanelDoors from './components/PanelDoors.svelte';
+import FolderView from './components/theme/FolderView.svelte';
+import TalkView from './components/talk/TalkView.svelte';
 import Terminal from './components/Terminal.svelte';
 import EmailView from './components/EmailView.svelte';
 import PhoneView from './components/PhoneView.svelte';
@@ -113,6 +115,8 @@ mount(FavourFaces,    { target: document.getElementById('favour-row') });
 mount(FavourPanel,    { target: document.getElementById('panel-favours') });
 mount(FavourTip,      { target: document.getElementById('favour-tip-root') });
 mount(BoardView,      { target: document.getElementById('board-notes') });
+mount(FolderView,     { target: document.getElementById('folder-content') });
+mount(TalkView,       { target: document.getElementById('talk-content') });
 mount(IntranetView,   { target: document.getElementById('intranet-root') });
 mount(VendingView,    { target: document.getElementById('vending-root') });
 

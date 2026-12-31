@@ -1,3 +1,16 @@
+[8.3.0] - Unreleased
+
+Theme weeks:
+* Every second week in the week mode is about something. Somebody from headquarters is in the building and nobody knows who. Two auditors look into every drawer. The house moves, and every box belongs to somebody. Or there is saving to be done.
+* Each theme has its own rule, a new case every day on the phone, and a folder in the header that fills up over the week. What you do is in the house the same day, and on Friday it is settled.
+* When a theme comes round again, it brings other cases.
+* In the pixel look, some of what a week leaves in the house answers when you click it while looking around.
+
+The development talk:
+* Every few weeks Dr. Wichtig asks you in. On his desk lie three articles from the company portal about things you really did, and next to them what your diary says.
+* Stand by it, confirm the company's version, or name a colleague. They hear about it.
+* You leave with a target, which he remembers next time, and with a new job title instead of more money.
+
 [8.2.0] - Unreleased
 
 A note from the developer: 8.2 has grown bigger than planned. Ever since you can see the whole house, I keep noticing things that are missing: snow on the car park, wet shoes in the corridor, somebody to mop up after them. Little of it is brand new. Most of it was there before and simply joins in now: the diary, the excuses, the intranet, the noticeboard and the phone all know what happened on your day.

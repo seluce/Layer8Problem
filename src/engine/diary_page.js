@@ -19,6 +19,8 @@
  *   x   the yellow note: other scenes of the day
  *   z   the drawing (components/diary/doodles.js)
  *   r   1 for the ring of a cup
+ *   s   the portal's articles this day brought, and f its figures: neither is
+ *       shown, the development talk is made of them (talk.js)
  *
  * and, once it is in the book, `at` `no` `run` `wk` `ear` (diary_book.js) and
  * what has been written on it since, `n` `rd` `g` (diary_notes.js).

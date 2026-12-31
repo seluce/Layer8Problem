@@ -41,6 +41,7 @@
  *   tickets      still open at the end
  *   excusesUsed  excuses spent
  *   items        things carried home
+ *   found        and how many of them turned up today
  *   endHour      clock hour the day ended on
  *   peakHour     hour the highest bar was reached
  *   peakValue    that bar, 0-100
@@ -67,6 +68,8 @@ import { resolveRef, renderRecipe } from './recipe.js';
 import { unfold, pathOf, sheetOf, renderNote, renderSheet, DOODLE_OF } from './diary_page.js';
 import { pageOf } from './diary_book.js';
 import { EXCUSES } from './excuses.js';
+import { articlesOn } from './portal.js';
+import { FIGURES } from './talk.js';
 import { tree, t, tf } from '../i18n/i18n.svelte.js';
 
 /**
@@ -147,7 +150,7 @@ const rankOf = (slot, day) => Math.max(-1, ...(DB.diary?.[slot] ?? []).filter(f 
 
 // Which end of the house a scene comes from: the front of its id. The lesson
 // and the rare ones that belong to no pool are not in the diary.
-const KINDS = new Set(['srv', 'call', 'cof', 'sq', 'rep', 'boss', 'lunch', 'meet', 'party', 'mail']);
+const KINDS = new Set(['srv', 'call', 'cof', 'sq', 'rep', 'boss', 'lunch', 'meet', 'party', 'mail', 'talk']);
 const kindOf = (id) => id.slice(0, id.indexOf('_'));
 
 /** The answer a key names: an option's index, a chain's result, or 'fail'. */
@@ -162,7 +165,7 @@ const answerOf = (ev, key) => {
  */
 function scenesOf(ids) {
     const found = new Map();
-    for (const pool of Object.values(DB)) if (Array.isArray(pool)) for (const ev of pool) if (ids.has(ev?.id) && !found.has(ev.id)) found.set(ev.id, ev);
+    for (const pool of [...Object.values(DB), DB.talk?.evening]) if (Array.isArray(pool)) for (const ev of pool) if (ids.has(ev?.id) && !found.has(ev.id)) found.set(ev.id, ev);
     return found;
 }
 
@@ -222,7 +225,7 @@ export function momentsOf(state) {
             since: ev.reqStory ? sinceOf(origin, today) : null,
             // what it moved, that it goes on with a story, that it was an emergency
             weight: Math.min(40, Math.abs(answer.a ?? 0) + Math.abs(answer.b ?? 0) + Math.abs(answer.l ?? 0) / 2) + Math.min(15, rep)
-                + (ev.reqStory ? 14 : 0) + (begun ? 24 : 0) + (kindOf(id) === 'boss' ? 18 : 0) + (key === 'fail' ? 25 : 0) - (kindOf(id) === 'mail' ? 6 : 0)
+                + (ev.reqStory ? 14 : 0) + (begun ? 24 : 0) + (kindOf(id) === 'boss' ? 18 : 0) + (kindOf(id) === 'talk' ? 60 : 0) + (key === 'fail' ? 25 : 0) - (kindOf(id) === 'mail' ? 6 : 0)
         });
     }
     return moments;
@@ -257,7 +260,8 @@ function pickMoments(moments, end, recent, glues) {
     for (const rule of [(m) => fresh(m) && evening(m), evening]) {
         for (const m of rest) if (chosen.length < wanted && !chosen.includes(m) && rule(m)) chosen.push(m);
     }
-    for (const m of chosen) recent.push(`s:${m.id}`);
+    // the development talk is another one every time, under one id (talk.js)
+    for (const m of chosen) if (m.kind !== 'talk') recent.push(`s:${m.id}`);
     return chosen.sort((a, b) => a.minute - b.minute);
 }
 
@@ -374,6 +378,7 @@ export function factsOf(state, endReason) {
         // had actually been told that day.
         excusesUsed: state.excusesUsed ?? 0,
         items: (state.inventory ?? []).length,
+        found: (state.inventory ?? []).filter(i => !(state.dawnItems ?? []).includes(i.id)).length,
         endHour: Math.floor((state.time ?? 8 * 60) / 60),
         peakHour: Math.floor(peak.t / 60),
         peakValue: peak.v,
@@ -503,7 +508,8 @@ export function buildDiary(state, endReason, partyValue = '') {
     return unfold({
         d: dayIndexOf(state), e: day.end,
         h: finale ?? (top ? [top.id, top.key] : null),
-        t: usedMarks(lines, tokens), p: lines, ...things
+        t: usedMarks(lines, tokens), p: lines, ...things,
+        s: articlesOn(state.answers, state.week?.active ? state.week.dayIndex : 0), f: FIGURES.map(name => day[name])
     });
 }
 

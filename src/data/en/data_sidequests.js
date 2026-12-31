@@ -11148,4 +11148,1754 @@ export const sidequests = [
         }
     },
     // end of story "fotos"
+    // the theme weeks of 8.3 (engine/themes.js): never drawn, handed out by the day
+    {
+        id: "sq_visit_thermos",
+        char: "Gabi",
+        kind: "phone",
+        theme: "visit",
+        appName: "GlobalChat",
+        title: "Gabi",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { pic: "thermos", text: "He has been sitting in the foyer since this morning. On a folding chair of his own." },
+                    { text: "He drinks tea out of the flask and writes down every car that comes into the yard. With the time." },
+                    { me: "Has he said anything?" },
+                    { text: "He says: 'The red one is early today.'" },
+                    { text: "That is the boss's car. Which badge does he get?" }
+                ],
+                opts: [
+                    { t: "[Gold: a tour with the boss]", next: "gold" },
+                    { t: "[Blue: a seat by the window]", next: "blue" },
+                    { t: "[Yellow: let him run the barrier]", next: "yellow" }
+                ]
+            }
+        },
+        results: {
+            gold: {
+                msgs: [
+                    { who: "Dr. Wichtig", text: "MILLER. I showed him our vision. He wanted to know when it departs." }
+                ],
+                txt: "For two hours Dr Wichtig takes the gentleman through every floor. Afterwards there is a single line in his notebook: the number of the lift, and beside it '9 minutes late'.",
+                d: ["Nine minutes late", "A gentleman with a thermos flask sat in the foyer writing down cars. I gave him the gold badge, and the boss showed him the company for two hours. All he noted of it was the lift."],
+                m: 5, l: 0, a: 5, b: -10
+            },
+            blue: {
+                txt: "He puts his folding chair at the window on the first floor. An hour later four people from accounts are sitting beside him, guessing what will come next. Ms Elster wins twice. Nobody had reckoned with the delivery van.",
+                d: ["The delivery van", "The gentleman with the thermos flask now sits at the window upstairs counting cars, and half of accounts is counting with him. There is betting. Ms Elster has won nine euros and entered them in the books at once."],
+                rep: { "Frau Elster": 5 },
+                m: 10, l: 10, a: -10, b: 5
+            },
+            yellow: {
+                msgs: [
+                    { text: "He has written a timetable for it. In ten minutes. With footnotes." }
+                ],
+                txt: "The parcel van may come in at 10:14 and not a minute before. Dr Wichtig has been waiting in front of it with the engine running for a while. He has stopped hooting and is leafing through the manual of his car.",
+                d: ["Platform 1", "Left the barrier to a strange gentleman. He opens and shuts it by timetable. The boss stood in front of it and could not get in, because he is not in the plan. From tomorrow he is to be listed, as a special train."],
+                m: 5, l: 5, a: -10, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_visit_hotel",
+        char: "Gabi",
+        kind: "phone",
+        theme: "visit",
+        appName: "GlobalChat",
+        title: "Gabi",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { pic: "suitcase", text: "Wheeled suitcase, sunglasses, a very straight back." },
+                    { text: "She is asking whether her room is ready." },
+                    { me: "What room?" },
+                    { text: "The one overlooking the yard. Not next to the lift. And a coffee while she waits." },
+                    { text: "She gave me two euros. I said 'very good, madam'. I do not know why." }
+                ],
+                opts: [
+                    { t: "[Gold: a tour with the boss]", next: "gold" },
+                    { t: "[Blue: the meeting room, overlooking the yard]", next: "blue" },
+                    { t: "[Yellow: ask whether she will take on the kitchen]", next: "yellow" }
+                ]
+            }
+        },
+        results: {
+            gold: {
+                msgs: [
+                    { who: "Dr. Wichtig", text: "She has taken my office." }
+                ],
+                txt: "He only wanted to show her the view. Now there is a 'Do not disturb' sign on his door handle, and Dr Wichtig is working in the anteroom on a stool. He calls it agile.",
+                d: ["Do not disturb", "A lady with a wheeled suitcase took us for a hotel. The boss showed her round, and now she is living in his office. He sits outside it on a stool. Around four he did the room service, by accident, he says."],
+                m: 10, l: 5, a: -10, b: 5
+            },
+            blue: {
+                txt: "She is satisfied, only the bed is a little hard. Around noon there is a folded bathrobe on the conference table, and nobody knows where it came from. The quarterly review takes place beside it, in a whisper.",
+                d: ["The bathrobe", "The meeting room is a room with a view of the yard until further notice. The lady in it has no complaints. The quarterly review was whispered and for the first time was over in twenty minutes."],
+                m: 5, l: 5, a: -5, b: 0
+            },
+            yellow: {
+                msgs: [
+                    { text: "She laughed and rolled up her sleeves. I am afraid." }
+                ],
+                txt: "Forty minutes later the kitchen is a different room. The mugs stand by size, handles to the right. Nothing in the fridge bears a name any more. Markus is looking for his quark and does not dare to ask.",
+                d: ["Handles to the right", "Let a strange lady do the kitchen. It took her forty minutes and the whole of Markus' supplies. There is now a small piece of chocolate on every keyboard on the second floor."],
+                rep: { "Markus": -5 },
+                m: 10, l: 0, a: -15, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_visit_clipboard",
+        char: "Gabi",
+        kind: "phone",
+        theme: "visit",
+        appName: "GlobalChat",
+        title: "Gabi",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { pic: "clipboard", text: "Young, clipboard, no bag. He asks everybody the same thing." },
+                    { text: "He asks: 'And what exactly do you do here?'" },
+                    { text: "Kevin said he was only visiting. Markus has been talking for twenty minutes." },
+                    { me: "And you?" },
+                    { text: "I had to step outside for a moment. He is on his third coffee and writes everything down. Which colour?" }
+                ],
+                opts: [
+                    { t: "[Gold: a tour with the boss]", next: "gold" },
+                    { t: "[Blue: put him with Ms Elster]", next: "blue" },
+                    { t: "[Yellow: give him a ticket]", next: "yellow" }
+                ]
+            }
+        },
+        results: {
+            gold: {
+                txt: "Dr Wichtig answers the question in person. It takes until after lunch. Afterwards there is a question mark on the clipboard, carefully gone over, with shading.",
+                d: ["A question mark with shading", "A young man is asking everybody what exactly they do here. I sent him to the boss, who answered for three hours. What was left was a question mark, but a very handsome one."],
+                m: 5, l: 5, a: -5, b: 0
+            },
+            blue: {
+                txt: "Ms Elster tells him in one sentence, with a figure at the end. He asks her to say it again. She is the only one in the building whose name gets a tick.",
+                d: ["The tick", "'And what exactly do you do here?' Ms Elster could say it in one sentence. I then worked on mine for an hour. It has four subordinate clauses now and ends in 'in a manner of speaking'."],
+                rep: { "Frau Elster": 10 },
+                m: 10, l: 0, a: 5, b: -10
+            },
+            yellow: {
+                txt: "He solves it. Then he asks why the building has twelve printers and everybody uses only the one, and you notice that you have to sit down. You both drink something in silence. For once he writes nothing down.",
+                d: ["Twelve printers", "Gave the young man with the clipboard a ticket. He solved it and then asked what we have twelve printers for. There is no answer to that. I have written it down so that tomorrow I still know why I was so tired."],
+                m: 5, l: 10, a: 5, b: -5
+            }
+        }
+    },
+    {
+        id: "sq_visit_knitting",
+        char: "Gabi",
+        kind: "phone",
+        theme: "visit",
+        appName: "GlobalChat",
+        title: "Gabi",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { pic: "knitting", text: "She is sitting there knitting. Something very long." },
+                    { me: "Who is she here for?" },
+                    { text: "She says: 'I will know when I see it.'" },
+                    { text: "No bag, just the wool. She brought tea. She made me one as well." },
+                    { text: "I have just told her everything. EVERYTHING. Which colour?" }
+                ],
+                opts: [
+                    { t: "[Gold: a tour with the boss]", next: "gold" },
+                    { t: "[Blue: a chair in the open-plan office]", next: "blue" },
+                    { t: "[Yellow: the server room needs a draught excluder]", next: "yellow" }
+                ]
+            }
+        },
+        results: {
+            gold: {
+                txt: "Dr Wichtig explains the vision to her. She listens, nods and asks whether he eats enough. He stops in the middle of a sentence. For the first time since you started here he simply says: 'No.'",
+                d: ["Whether he eats enough", "The old lady with the knitting asked the boss whether he eats enough. He said no. Then it was so quiet on the third floor for a while that you could hear the needles."],
+                m: 5, l: 0, a: 5, b: -15
+            },
+            blue: {
+                txt: "She knits, and one by one people drop by who only wanted to tell her something quickly. By noon she has prevented two resignations and recommended one.",
+                d: ["Two prevented, one recommended", "An old lady is sitting in the open-plan office knitting, and people are queueing up for her. I only wanted to complain that nobody was at their desk. Then I sat there for half an hour as well."],
+                m: 15, l: 5, a: -20, b: 5
+            },
+            yellow: {
+                msgs: [
+                    { text: "She said 'at last' and measured the door with two fingers." }
+                ],
+                txt: "By three it is lying there, two metres long, in company blue, with button eyes. In the server room the temperature drops by four degrees. The maintenance contract for the air conditioning has existed for seven years.",
+                d: ["With button eyes", "An old lady knitted us a draught excluder. Two metres, blue, with eyes. It does more than the maintenance contract. Kevin says good morning to it, and I do not mind."],
+                m: 5, l: 5, a: -10, b: 0
+            }
+        }
+    },
+    {
+        id: "sq_visit_ladder",
+        char: "Gabi",
+        kind: "phone",
+        theme: "visit",
+        appName: "GlobalChat",
+        title: "Gabi",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { pic: "ladder", text: "Man with ladder. He has nothing else with him." },
+                    { text: "He says he is from upstairs." },
+                    { me: "From the roof?" },
+                    { text: "That is what I asked. He laughed and helped himself to a coffee." },
+                    { text: "He will not sign, he never carries a pen. And he will not let go of the ladder." }
+                ],
+                opts: [
+                    { t: "[Gold: a tour with the boss]", next: "gold" },
+                    { t: "[Blue: he can wait in the corridor]", next: "blue" },
+                    { t: "[Yellow: off you go, then]", next: "yellow" }
+                ]
+            }
+        },
+        results: {
+            gold: {
+                txt: "He brings the ladder along on the tour. Dr Wichtig takes it for a metaphor and climbs up. At the top he makes a speech about height. For the way down they send for Egon.",
+                d: ["A speech about height", "The boss climbed a stranger's ladder and spoke from the top. It was about perspective. Then he could not get down again, and that made the speech forty minutes longer."],
+                rep: { "Egon": -5 },
+                m: 10, l: 5, a: -10, b: 0
+            },
+            blue: {
+                txt: "He leans the ladder against the wall, sits down under it and waits. All day nobody walks through that corridor any more. Markus twice takes the way across the yard, in the rain.",
+                d: ["Under the ladder", "There was a man sitting under his ladder in the corridor. Nobody is superstitious, six people told me so today. They were all standing on the other side of the door at the time."],
+                m: 5, l: 10, a: -5, b: -5
+            },
+            yellow: {
+                msgs: [
+                    { text: "He said 'about time'. Then he asked for a bucket." }
+                ],
+                txt: "He cleans the windows on the second floor. It turns out that you can see a church tower from your desk. The clock on it is seven minutes off from every clock in the building.",
+                d: ["The church tower", "As of today I can see a church tower from my desk. It was probably there all along. Its clock is seven minutes fast, or we have been slow for years. I have decided to tell nobody."],
+                m: 10, l: 5, a: -15, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_visit_interpreter",
+        char: "Gabi",
+        kind: "phone",
+        theme: "visit",
+        appName: "GlobalChat",
+        title: "Gabi",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { pic: "headset", text: "Two gentlemen, one wheeled suitcase. One speaks, the other interprets." },
+                    { me: "Which language?" },
+                    { text: "English." },
+                    { me: "And what does he translate it into?" },
+                    { text: "English. The gentleman says: 'A lovely building.' The interpreter says: 'He is worried about the structure.'" },
+                    { text: "They both wanted coffee. Notes are being taken, too. Which colour, and one badge or two?" }
+                ],
+                opts: [
+                    { t: "[Gold: a tour with the boss]", next: "gold" },
+                    { t: "[Blue: the meeting room, the quarterly review is on]", next: "blue" },
+                    { t: "[Yellow: I will borrow the interpreter for the hotline]", next: "yellow" }
+                ]
+            }
+        },
+        results: {
+            gold: {
+                txt: "For the first time Dr Wichtig is being interpreted. 'We are radically rethinking synergy.' - 'He does not know either.' They get on at once. The tour ends after twenty minutes with an embrace.",
+                d: ["He does not know either", "The boss had an interpreter today who translated him from English into English. It was the first conversation on the third floor that I have understood from beginning to end."],
+                m: 5, l: 0, a: -5, b: 5
+            },
+            blue: {
+                txt: "The interpreter simply goes on translating whatever is said. Half an hour later two projects are over, one never existed, and Chantal is hugging Ms Elster. The minutes are four lines long.",
+                d: ["Four lines of minutes", "There was an interpreter in the quarterly review today, saying what people mean. Two projects fewer. It was also said what they think of the IT. I asked for a copy and then did not read it."],
+                rep: { "Chantal": 5, "Frau Elster": 5 },
+                m: 10, l: 0, a: 5, b: -10
+            },
+            yellow: {
+                txt: "'My internet is broken,' says the caller. 'He pulled the plug out and is ashamed,' says the interpreter. And so it goes on, fourteen calls in half an hour. The other gentleman sits beside him and says nothing at all any more.",
+                d: ["He is ashamed", "Borrowed an interpreter for the hotline. He tells me what the callers mean. It was nearly always the plug. Once it was loneliness, and I listened for longer."],
+                m: 15, l: -5, a: -15, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_visit_rule",
+        char: "Gabi",
+        kind: "phone",
+        theme: "visit",
+        appName: "GlobalChat",
+        title: "Gabi",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { pic: "rule", text: "She measures everything. The counter, the palm, me." },
+                    { me: "You?" },
+                    { text: "One metre sixty-eight. But I had shoes on." },
+                    { text: "She writes nothing down. She says: 'I will remember.' And where her tea has got to." },
+                    { text: "Her wheeled suitcase is 55 by 40. SHE said that. Which colour?" }
+                ],
+                opts: [
+                    { t: "[Gold: a tour with the boss]", next: "gold" },
+                    { t: "[Blue: she can wait in the open-plan office]", next: "blue" },
+                    { t: "[Yellow: I have a rack that needs measuring]", next: "yellow" }
+                ]
+            }
+        },
+        results: {
+            gold: {
+                txt: "In Dr Wichtig's office she measures for a long time and then says quietly: 'Thirteen.' He asks what is thirteen. She looks at him as though that were a difficult question. He spends the rest of the day in the middle of the room.",
+                d: ["Thirteen", "The woman with the folding rule said 'thirteen' in the boss's office and left. He rang me three times to ask whether I know what thirteen is. I said it needs to sink in first."],
+                m: 5, l: 5, a: -10, b: 5
+            },
+            blue: {
+                txt: "She measures the open-plan office. Kevin's desk is four centimetres shorter than Markus'. Until then nobody had known. Now there is a box of copier paper between the two of them, as a border.",
+                d: ["Four centimetres", "Kevin's desk is four centimetres shorter than Markus'. A visitor measured it. I am supposed to mediate. My own desk is shorter still, and I am keeping that to myself."],
+                rep: { "Kevin": -5 },
+                m: 5, l: 0, a: 5, b: -5
+            },
+            yellow: {
+                txt: "She measures Rack 3, then the door, then Rack 3 again. It does not fit through. But it has been in there for nine years. 'Then they built the wall around it,' she says. Egon looks at the floor.",
+                d: ["Rack 3 and the door", "Rack 3 does not fit through the door of the server room. A woman with a folding rule has proved it. Egon knew. He says that in those days things were still put in to last for ever."],
+                rep: { "Egon": -5 },
+                m: 10, l: 0, a: -5, b: -5
+            }
+        }
+    },
+    {
+        id: "sq_visit_cuff",
+        char: "Gabi",
+        kind: "phone",
+        theme: "visit",
+        appName: "GlobalChat",
+        title: "Gabi",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { pic: "cuff", text: "Wheeled suitcase. On his wrist. With a HANDCUFF." },
+                    { me: "What is in it?" },
+                    { text: "He is not allowed to say. He did write down that I asked." },
+                    { text: "He drinks his tea with his left hand. The suitcase always rolls along a little." },
+                    { text: "He wanted to know whether we have bolt cutters. Purely out of interest. Which colour?" }
+                ],
+                opts: [
+                    { t: "[Gold: a tour with the boss]", next: "gold" },
+                    { t: "[Blue: send him to the canteen]", next: "blue" },
+                    { t: "[Yellow: Egon has bolt cutters]", next: "yellow" }
+                ]
+            }
+        },
+        results: {
+            gold: {
+                txt: "Dr Wichtig shakes his hand and the suitcase along with it. The tour gives every staircase a wide berth, because of the wheels. In the anteroom the gentleman asks whether a key was ever handed in here. Small, silver, eleven years ago.",
+                d: ["Small, silver", "A gentleman is walking a suitcase through the building on a handcuff. The boss was impressed. They have been looking for the key for eleven years. I checked my drawer and found nine, and none of them fits anything."],
+                m: 5, l: 0, a: 5, b: -10
+            },
+            blue: {
+                txt: "He sits down, the suitcase on the chair beside him. They put a plate in front of the suitcase, too. The gentleman eats both. After that he is a little talkative for the first time and praises the sauce.",
+                d: ["Two plates", "There was a suitcase at a table in the canteen, and it was served lunch. The gentleman on its handle ate it for him. The pudding as well. Nobody said anything, and I think that was right."],
+                m: 10, l: 10, a: -10, b: 0
+            },
+            yellow: {
+                txt: "A crack, then it is very quiet. The gentleman rubs his wrist, looks at the suitcase and asks: 'And where am I to go now?' He stays with Egon in the workshop until closing time. There is tea.",
+                d: ["The bolt cutters", "Egon parted a man from his suitcase. The two had been together for eleven years. Afterwards he did not know what to do with his hand. Egon gave him a screwdriver to hold."],
+                rep: { "Egon": 5 },
+                m: 15, l: 0, a: -10, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_visit_end_1",
+        char: "Dr. Wichtig",
+        kind: "phone",
+        theme: "visit",
+        appName: "GlobalChat",
+        title: "Dr Wichtig",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "MILLER. I am standing in the foyer. I am holding flowers." },
+                    { text: "Four guests. ONE of them is headquarters." },
+                    { me: "Why not just ask?" },
+                    { text: "That would be a SIGN OF WEAKNESS. You handed out the badges. Who do I give the flowers to?" }
+                ],
+                opts: [
+                    { t: "The gentleman with the thermos flask", next: "thermos_right" },
+                    { t: "The lady with the wheeled suitcase", next: "hotel_right" },
+                    { t: "The young man with the clipboard", next: "clipboard_right" },
+                    { t: "The old lady with the knitting", next: "knitting_right" },
+                    { t: "The man with the ladder", next: "ladder_right" },
+                    { t: "The gentleman with the interpreter", next: "interpreter_right" },
+                    { t: "The woman with the folding rule", next: "rule_right" },
+                    { t: "The gentleman with the suitcase", next: "cuff_right" }
+                ]
+            }
+        },
+        results: {
+            thermos_right: {
+                txt: "The gentleman puts the bouquet into the thermos flask and folds up his chair. 'Departure,' he says. Dr Wichtig salutes. Afterwards he wants to know from you how you could tell, and you say: by the tea.",
+                d: ["Departure", "The gentleman with the thermos flask was headquarters. I guessed right. He nodded, looked at his watch and left to the minute."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            thermos_wrong: {
+                txt: "The gentleman with the thermos flask is given the bouquet and enters it as 'delayed luggage'. Behind Dr Wichtig somebody else clears their throat, and in the way throats are cleared at headquarters.",
+                d: ["Delayed luggage", "I guessed the gentleman with the thermos flask. He took the flowers and entered them in his list. The actual visitor stood next to him and watched."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            hotel_right: {
+                txt: "The lady takes the flowers, gives Dr Wichtig two euros and asks for the bill. He thanks her three times. The two euros are now framed in his office, which he has been allowed to enter again as of today.",
+                d: ["Two euros, framed", "The lady with the wheeled suitcase was headquarters, and I knew it. As a goodbye she gave the boss a tip. I have never seen him so happy."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            hotel_wrong: {
+                txt: "The lady with the wheeled suitcase takes the bouquet and asks for a vase for her room. Dr Wichtig fetches one. When he comes back, somebody else is standing there and has already begun to read out the report.",
+                d: ["A vase for the room", "Guessed wrong. The lady with the wheeled suitcase took the flowers all the same and rang for a vase. We do not have a bell. But it did ring."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            clipboard_right: {
+                txt: "The young man takes the flowers and asks Dr Wichtig what exactly he wishes to express with them. Dr Wichtig answers. Towards evening somebody goes to see whether the two of them are still in the foyer.",
+                d: ["What exactly", "It was the one with the clipboard, and I was right. The boss gave him flowers, and he wanted to know why. They were still standing there at five."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            clipboard_wrong: {
+                txt: "The young man with the clipboard notes down that strangers are given flowers here and asks whether this happens every week. Somebody behind him answers: 'Not so far.' Dr Wichtig slowly turns round.",
+                d: ["Not so far", "Guessed the young man with the clipboard, and missed. He has noted our presentation of flowers as a custom. We will probably have to do it every year now."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            knitting_right: {
+                txt: "The old lady puts the flowers aside, pulls Dr Wichtig down towards her and puts a woolly hat on his head. It fits. 'Carry on,' she says. It is the shortest order headquarters has ever given.",
+                d: ["Carry on", "The old lady was headquarters. I could tell by how calm she was. Since then the boss has been wearing a hat with a bobble, indoors as well, and nobody dares to mention it."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            knitting_wrong: {
+                txt: "The old lady takes the bouquet, turns pale and asks who has died. Dr Wichtig does not know. He offers his condolences all the same, at length, while somebody beside him keeps looking at the clock.",
+                d: ["Who has died", "I took the old lady for headquarters. The flowers made her think of a funeral. The boss offered her his condolences, and by then it was too late to clear anything up."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            ladder_right: {
+                txt: "The man puts the ladder down. For the first time this week. He takes the flowers and says: 'You see more from below, you know.' Dr Wichtig has the sentence engraved in marble that same afternoon, with the comma in the wrong place.",
+                d: ["You see more from below", "The man with the ladder was headquarters, and I was right. He contradicted nobody all week. But then nobody asked him."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            ladder_wrong: {
+                txt: "The man with the ladder is given the flowers and asks which window they are for. He carries them up to the second floor. He waves from the top. Meanwhile somebody else is introducing themselves below.",
+                d: ["Which window", "Guessed the man with the ladder. He delivered the flowers to the second floor, through the window, onto my desk. The real visitor was standing below. So at least I have flowers."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            interpreter_right: {
+                txt: "The gentleman says: 'Thank you very much.' The interpreter says: 'He was expecting tulips.' Dr Wichtig asks what happens next. The gentleman says nothing. The interpreter thinks for a very long time about how to translate that.",
+                d: ["He was expecting tulips", "The gentleman with the interpreter was headquarters. I was right. Fortunately nobody asked whether I meant the right one of the two."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            interpreter_wrong: {
+                txt: "The gentleman says: 'For me?' The interpreter says: 'This is a misunderstanding.' It is the first sentence of the week that he has translated word for word. Somebody else steps forward.",
+                d: ["A misunderstanding", "Guessed wrong, and two gentlemen at once. The interpreter broke it to the boss gently. Gently means, in English: loudly and twice."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            rule_right: {
+                txt: "She measures the bouquet, the distance to Dr Wichtig and finally his smile. 'That will do,' she says. He asks her to tell him at least now what thirteen was. She snaps the folding rule shut.",
+                d: ["That will do", "The woman with the folding rule was headquarters. Guessed right. The building will do, she said. What for, she did not say, and nobody asked."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            rule_wrong: {
+                txt: "She holds the bouquet against the wall, then the counter, then Dr Wichtig. 'Too long,' she says and hands it back. The bouquet goes to the person next to her, whose hand has been stretched out the whole time.",
+                d: ["Too long", "It was not the woman with the folding rule. She measured the flowers and found them too long. The boss thinks that may have been about the speech."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            cuff_right: {
+                txt: "The gentleman tucks the bouquet under his arm and taps the suitcase. 'Headquarters is grateful,' he says. Something rings inside the suitcase. He does not answer it. Dr Wichtig bows to both of them.",
+                d: ["Something rings in the suitcase", "It was the gentleman with the suitcase, and I said so. At the end the suitcase rang. I think I know now where headquarters is. It has wheels."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            cuff_wrong: {
+                txt: "The gentleman has no hand free for the flowers. Dr Wichtig puts them in his jacket, then in the handle of the suitcase, and then holds them himself. That is how the person finds him whom he should actually have been greeting.",
+                d: ["No hand free", "Guessed the gentleman with the suitcase. It was not him, and he could not hold the flowers either. In the end the boss stood there alone with the bouquet, and that is the moment that was photographed."],
+                m: 10, l: 5, a: -10, b: 10
+            }
+        }
+    },
+    {
+        id: "sq_audit_hens",
+        char: "Egon",
+        kind: "phone",
+        theme: "audit",
+        appName: "GlobalChat",
+        title: "Egon",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "Miller. The hens." },
+                    { me: "What hens?" },
+                    { pic: "hen", text: "Seven. In the workshop. For the eggs in the canteen." },
+                    { text: "The auditors asked what is clucking. I said the ventilation." },
+                    { text: "Have to go. Where?" }
+                ],
+                opts: [
+                    { t: "[Cellar: into the archive, behind the files]", next: "cellar" },
+                    { t: "[Roof: they can stretch their legs there]", next: "roof" },
+                    { t: "[Into the books: as temporary staff]", next: "books" }
+                ]
+            }
+        },
+        results: {
+            cellar: {
+                txt: "The archive is warm, dark and full of paper. The hens take it for a nest. As you leave, one is sitting on 'Taxes, current year', looking at you as though you had not knocked.",
+                d: ["Taxes, current year", "Egon keeps seven hens, and I took them to the archive ahead of the audit. They are now brooding on the files. It is the first time that anything has come of our taxes."],
+                rep: { "Egon": 5 },
+                m: 10, l: 0, a: -5, b: 0
+            },
+            roof: {
+                txt: "Egon carries them up the stairs one by one, under his jacket. From the street they look like pigeons who have made it. One of the seven hens turns out to be a cockerel. Dr Wichtig takes it for a notification.",
+                d: ["Pigeons who have made it", "Took seven hens up to the roof. One of them is a cockerel. The boss spent all day looking at his phone and asking who kept writing to him."],
+                m: 15, l: 5, a: -10, b: 0
+            },
+            books: {
+                txt: "Ms Elster opens seven personnel files without batting an eyelid. The hens are now all called Ms Henn, work part-time and have the lowest sickness rate in the building.",
+                d: ["Seven personnel files", "We now employ seven hens part-time. Ms Elster has put them on the books, with a tax code. One of the Ms Henns earns more than Kevin. That stays between us."],
+                m: 5, l: 5, a: 0, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_audit_beach",
+        char: "Chantal",
+        kind: "phone",
+        theme: "audit",
+        appName: "GlobalChat",
+        title: "Chantal",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "Millerkins! ✨ Quick question, purely hypothetical." },
+                    { pic: "beachchair", text: "How much beach chair may one have in an office?" },
+                    { me: "None." },
+                    { text: "Okay. Then we have one too many. And 400 kilos of sand. 🏖️" },
+                    { text: "It was CONTENT! And the auditors are about to look behind the curtain!" }
+                ],
+                opts: [
+                    { t: "[Cellar: sand and all]", next: "cellar" },
+                    { t: "[Roof: that is where it belongs]", next: "roof" },
+                    { t: "[Into the books: meeting room 4]", next: "books" }
+                ]
+            }
+        },
+        results: {
+            cellar: {
+                txt: "You get the chair down there. The sand as well, or most of it. There is now a beach path from the lift to the archive. Egon found a shell in it and pocketed it without a word.",
+                d: ["The beach path", "Chantal had a beach chair behind the curtain, with 400 kilos of sand. It is in the cellar now. It is the only beach I have been to this year, and there was no light."],
+                m: 15, l: 0, a: 5, b: -5
+            },
+            roof: {
+                txt: "Up there the chair finally has a view. An hour later it has customers, too: Markus is lying in it with two slices of cucumber on his eyes, telling somebody on the phone that he is in a workshop.",
+                d: ["Two slices of cucumber", "A beach chair on the roof, to keep it safe from the auditors. Markus found it at once. I only sat down beside him for a moment to check whether it is stable. It is. I checked for a long time."],
+                m: 10, l: 15, a: -15, b: 5
+            },
+            books: {
+                txt: "'Meeting room 4, sheltered from the wind, seats two.' Ms Elster writes it down without looking up. By the afternoon it is booked out for the next three weeks.",
+                d: ["Meeting room 4", "Chantal's beach chair is now officially a meeting room. Two seats, sheltered from the wind. The first meetings in it were very short and had a result."],
+                rep: { "Chantal": 5 },
+                m: 5, l: 5, a: -5, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_audit_powder",
+        char: "Markus",
+        kind: "phone",
+        theme: "audit",
+        appName: "GlobalChat",
+        title: "Markus",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "Bro. BRO." },
+                    { pic: "tub", text: "40 boxes of protein powder. Vanilla. On the company card." },
+                    { me: "What for?" },
+                    { text: "Gifts for customers." },
+                    { me: "Which customers?" },
+                    { text: "Bro, that is EXACTLY what they are going to ask. 😰" }
+                ],
+                opts: [
+                    { t: "[Cellar: next to the road salt]", next: "cellar" },
+                    { t: "[Roof: carry them up, there is your workout]", next: "roof" },
+                    { t: "[Into the books: building material, powdered]", next: "books" }
+                ]
+            }
+        },
+        results: {
+            cellar: {
+                txt: "You stack the boxes next to the road salt. In the afternoon Egon grits the yard, as a precaution, out of the wrong sack. It smells of vanilla. When it starts to drizzle, the yard begins to rise.",
+                d: ["The yard is rising", "40 boxes of protein powder are standing next to the road salt. Egon mixed them up. The yard is now four centimetres higher, has a spring to it and smells of custard."],
+                m: 10, l: 5, a: -10, b: 5
+            },
+            roof: {
+                txt: "Forty boxes, one at a time, on foot. Markus calls it a record and afterwards cannot lift his arm to enter it. Up there one of them is leaking. The pigeons have been strikingly broad since today.",
+                d: ["Broad pigeons", "Markus carried 40 boxes of protein up to the roof. One has a hole in it. The pigeons now sit further apart than before, they need the room."],
+                rep: { "Markus": -5 },
+                m: 5, l: 10, a: -15, b: 5
+            },
+            books: {
+                txt: "Ms Elster books it as building material. Two hours later Egon has filled the hole in the corridor with it. It holds better than anything that was in there before. Just do not lick it, he says, two people already have.",
+                d: ["Building material, vanilla", "Markus' protein powder is in the books as building material now, and Egon is building with it. The wall in the corridor is smooth and pale and has 24 grams of protein per serving."],
+                rep: { "Egon": 5 },
+                m: 5, l: 0, a: 0, b: 0
+            }
+        }
+    },
+    {
+        id: "sq_audit_cents",
+        char: "Frau Elster",
+        kind: "phone",
+        theme: "audit",
+        appName: "GlobalChat",
+        title: "Ms Elster",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "Mr Miller. I have a confession to make." },
+                    { text: "The cash box does not balance." },
+                    { me: "How much is missing?" },
+                    { text: "Nothing is missing. There are three cents TOO MANY. For eleven years now." },
+                    { pic: "envelope", text: "I keep them in this envelope. I sleep badly." }
+                ],
+                opts: [
+                    { t: "[Cellar: in the oldest folder]", next: "cellar" },
+                    { t: "[Roof: taped under the aerial]", next: "roof" },
+                    { t: "[Into the books: just say so]", next: "books" }
+                ]
+            }
+        },
+        results: {
+            cellar: {
+                txt: "The envelope is in the archive, in the oldest folder. Ms Elster goes to check every half hour whether it is still there. She keeps a list of it. Towards evening she asks you where one might hide the list.",
+                d: ["A list about the envelope", "Ms Elster has had three cents too many in the cash box for eleven years. I hid them in the archive. Now we have to hide the list as well that says how often she checked."],
+                rep: { "Frau Elster": 5 },
+                m: 5, l: 5, a: 5, b: 0
+            },
+            roof: {
+                txt: "Three cents, eleven years, and now a little wind. Ms Elster stands at the window and does not look up. Nobody in the building has ever not looked up so conspicuously.",
+                d: ["Not looking up", "Taped three cents under the aerial. Ms Elster was not to let anything show. She did that all day long, and by four the whole building knew."],
+                m: 10, l: 0, a: -10, b: 5
+            },
+            books: {
+                txt: "'Extraordinary income, 0.03 euros.' It takes her four attempts to sign. Then she breathes out, and you realise that she has not done that for eleven years.",
+                d: ["Extraordinary income", "Ms Elster confessed to her three cents and booked them. Then she opened the window and gave one short laugh. Gabi asked whether everything was all right, she did not know that sound."],
+                rep: { "Frau Elster": 10 },
+                m: 10, l: 0, a: -5, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_audit_niemann",
+        char: "Dr. Wichtig",
+        kind: "phone",
+        theme: "audit",
+        appName: "GlobalChat",
+        title: "Dr Wichtig",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "MILLER. Confidential." },
+                    { text: "We have a member of staff who does not exist. Herr Niemann, strategy." },
+                    { me: "Since when?" },
+                    { text: "Since there was a grant for firms of fifty. We were forty-nine." },
+                    { file: "Niemann_personnel_file.pdf" },
+                    { text: "He has been promoted twice in the meantime. MAKE HIM DISAPPEAR." }
+                ],
+                opts: [
+                    { t: "[Cellar: he gets an office down there]", next: "cellar" },
+                    { t: "[Roof: 'Niemann is just having a smoke']", next: "roof" },
+                    { t: "[Into the books: parental leave]", next: "books" }
+                ]
+            }
+        },
+        results: {
+            cellar: {
+                txt: "Desk, lamp, a half-full mug. An hour later there are already three notes from people who missed him. One asks him to call back. One complains that Niemann never calls back.",
+                d: ["Missed him", "Herr Niemann, who does not exist, now has an office in the cellar. There are more messages for him than for me. I put a plant in there so that it looks more real."],
+                m: 15, l: 0, a: 5, b: -10
+            },
+            roof: {
+                txt: "You say it to everybody who asks for him. It is enough. In the afternoon two colleagues claim to have met him up there. He is very nice, they say, and worried about the company.",
+                d: ["Niemann is smoking", "We have a Herr Niemann who does not exist. I said he was smoking on the roof. Two people met him there. He is on first-name terms with one of them now."],
+                m: 5, l: 10, a: -10, b: 0
+            },
+            books: {
+                txt: "Ms Elster sends him on parental leave. A collection starts at once. Nineteen people sign the card, and Gabi writes: 'We miss you already.' Dr Wichtig gives twenty euros and has tears in his eyes.",
+                d: ["We miss you already", "Collected for a colleague who does not exist. It came to 84 euros. For my anniversary it was eleven and a button."],
+                rep: { "Dr. Wichtig": 5 },
+                m: 5, l: 0, a: 10, b: -5
+            }
+        }
+    },
+    {
+        id: "sq_audit_pinball",
+        char: "Gabi",
+        kind: "phone",
+        theme: "audit",
+        appName: "GlobalChat",
+        title: "Gabi",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "Say, Miller. There is something behind reception." },
+                    { pic: "pinball", text: "A pinball machine." },
+                    { me: "Since when?" },
+                    { text: "Since my second week. What do you think I do when nobody rings?" },
+                    { text: "I have 14 million points. It must NOT be unplugged!!" }
+                ],
+                opts: [
+                    { t: "[Cellar: Egon will run a cable]", next: "cellar" },
+                    { t: "[Roof: under a tarpaulin]", next: "roof" },
+                    { t: "[Into the books: telephone system, illuminated]", next: "books" }
+                ]
+            }
+        },
+        results: {
+            cellar: {
+                txt: "The pinball machine now stands between the boiler and the Christmas decorations, blinking. Kevin goes 'to read the meter'. An hour later he comes back with 900,000 points and one wrist held in the other hand.",
+                d: ["Reading the meter", "Gabi's pinball machine is in the cellar. Somebody is forever going to read the meter. I was down there, too. The meter stands at 312,000."],
+                m: 10, l: 10, a: -15, b: 0
+            },
+            roof: {
+                txt: "Four people, a pulley, not a word. Up there it stands under a tarpaulin and plays by itself when the wind blows. Gabi can hear it down on the ground floor. She keeps count and tells callers to be quiet for a moment.",
+                d: ["It plays when it is windy", "Hauled a pinball machine onto the roof. It plays up there by itself when there is a breeze. Gabi says the wind is not bad at all, just too hectic in multiball."],
+                rep: { "Gabi": 5 },
+                m: 15, l: 0, a: -5, b: 0
+            },
+            books: {
+                txt: "Ms Elster enters it as a telephone system and asks no questions. Shortly afterwards Mr Weich from the audit rings it as a check. Gabi answers by pressing both buttons.",
+                d: ["Telephone system, illuminated", "The pinball machine at reception is a telephone system now. An auditor rang it and was put through to 40,000 points. He said thank you."],
+                m: 5, l: 0, a: -5, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_audit_pool",
+        char: "Kevin",
+        kind: "phone",
+        theme: "audit",
+        appName: "GlobalChat",
+        title: "Kevin",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "Bro. You know the hot tub in the server room." },
+                    { me: "The WHAT?" },
+                    { pic: "pool", text: "Inflatable. Seats four. Runs on the waste heat of Rack 5, so it is basically environmental protection." },
+                    { text: "38 degrees. 🫧" },
+                    { text: "Shall I let the water out? Takes six hours, though." }
+                ],
+                opts: [
+                    { t: "[Cellar: as it is]", next: "cellar" },
+                    { t: "[Roof: without the water, please]", next: "roof" },
+                    { t: "[Into the books: fire-fighting water, heated]", next: "books" }
+                ]
+            }
+        },
+        results: {
+            cellar: {
+                txt: "Four of you carry it down, full, because letting the water out takes too long. On the stairs it briefly gets very heavy. Now it stands in front of the boiler, and Egon has put a bath thermometer in the shape of a whale in it.",
+                d: ["The whale", "Kevin had a hot tub in the server room. It is in the cellar now. I told him off, as one should. Then Egon put the whale in, and I stopped."],
+                rep: { "Kevin": 5 },
+                m: 15, l: 5, a: -10, b: 0
+            },
+            roof: {
+                txt: "The water stays downstairs. It is everywhere downstairs. Up there Kevin fills it again, with the fire hose. Before long there is steam over the building, and two neighbours ring to ask whether we have finally started producing something.",
+                d: ["There is steam", "A hot tub on the roof. From the street it looks as though the company suddenly had a factory. The boss looked at the steam for a long time and said this was how he had always imagined it."],
+                m: 5, l: 10, a: 5, b: -5
+            },
+            books: {
+                txt: "'Fire-fighting reserve, heated, 900 litres.' Egon puts a red sign on it. The man from fire safety happens to come by and is moved. Other companies, he says, do not even warm theirs.",
+                d: ["Fire-fighting water, 38 degrees", "Kevin's hot tub is our fire-fighting reserve now. Fire safety commended us. In an emergency we will put it out warm, and whoever likes can have a quick dip first."],
+                m: 10, l: 0, a: -10, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_audit_gnomes",
+        kind: "phone",
+        theme: "audit",
+        appName: "GlobalChat",
+        title: "Jürgen (Sales)",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "Morning, Miller! How many garden gnomes are normal in a company?" },
+                    { me: "None." },
+                    { text: "Then we have sixty too many." },
+                    { pic: "gnome", text: "They were meant as gifts for customers. They all have the boss's face." },
+                    { text: "With a shovel. The auditors are one door down right now!" }
+                ],
+                opts: [
+                    { t: "[Cellar: lined up in rows]", next: "cellar" },
+                    { t: "[Roof: along the edge, overlooking the yard]", next: "roof" },
+                    { t: "[Into the books: executives, fixed-term]", next: "books" }
+                ]
+            }
+        },
+        results: {
+            cellar: {
+                txt: "Sixty times Dr Wichtig, forty centimetres tall, in the dark. Egon comes in, switches the light on, switches it off again and goes for a walk round the building. Then he asks whether they are there at night as well.",
+                d: ["Sixty times the boss", "There are now sixty garden gnomes with the boss's face in the cellar. Egon only ever leaves it backwards. I said good afternoon to one by mistake."],
+                m: 10, l: 0, a: 5, b: -5
+            },
+            roof: {
+                txt: "They look good up there. Sixty times over the boss now looks down into the yard, with a shovel. Down there people have been parking strikingly neatly ever since. Markus has washed his car twice and does not know why himself.",
+                d: ["Overlooking the yard", "Sixty gnomes with the boss's face are standing along the edge of the roof. The real one looked up, raised his hand and waited to see who would wave first."],
+                m: 10, l: 5, a: -15, b: 10
+            },
+            books: {
+                txt: "Ms Elster lists them as executives. That works out at more than one boss per employee. 'Nobody will notice,' she says. 'That is the industry average.'",
+                d: ["Sixty executives", "We have sixty new executives, all made of clay. Ms Elster says that decisions have since become neither better nor worse, just quieter."],
+                m: 5, l: 5, a: -5, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_audit_end_1",
+        kind: "phone",
+        theme: "audit",
+        appName: "GlobalChat",
+        title: "Ms Nagel",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "Mr Miller, we are packing up." },
+                    { text: "One last question has to go in the record." },
+                    { text: "Is there anything in the building that we should have found?" },
+                    { told: "Three dots appear, vanish and appear again. That is Mr Weich. Then he leaves the chat." }
+                ],
+                opts: [
+                    { t: "No.", next: "no" },
+                    { t: "Have you looked in the boss's drawer yet?", next: "drawer" },
+                    { t: "[Write an honest list]", next: "list" }
+                ]
+            }
+        },
+        results: {
+            no: {
+                txt: "Ms Nagel writes down 'No' and underlines it twice. Mr Weich asks whether she heard it the way he did. She heard it exactly that way. They leave all the same. It is Friday.",
+                d: ["Underlined twice", "In the end the auditors wanted to know whether there was anything they should have found. I wrote no. Apparently you can give a no a look even through a telephone."],
+                m: 5, l: 5, a: 0, b: 0
+            },
+            drawer: {
+                txt: "In Dr Wichtig's drawer there are nine visions, half a cheese sandwich and a note: 'Auditors?? ASK THE IT!!' The sandwich is seized. Dr Wichtig demands a receipt and gets it.",
+                d: ["Half a cheese sandwich", "I referred the auditors to the boss's drawer. A cheese sandwich was seized. He has a receipt for it now and is asking everybody who did this."],
+                rep: { "Dr. Wichtig": -5 },
+                m: 10, l: 5, a: -20, b: 10
+            },
+            list: {
+                txt: "It comes to two pages, and while writing you notice that you are a little proud of it. Mr Weich reads it standing up. 'Nobody at the office will believe this,' he says and hands it back to you.",
+                d: ["Two pages of truth", "Wrote down for the auditors everything that is not right in this building. They gave it back to me because it is too improbable. The list is in this book now."],
+                m: 15, l: 0, a: 5, b: -10
+            }
+        }
+    },
+    {
+        id: "sq_audit_end_2",
+        kind: "phone",
+        theme: "audit",
+        appName: "GlobalChat",
+        title: "Mr Weich",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "Weich here, from the audit. Ms Nagel does not know that I am writing." },
+                    { text: "There is a field in the report called 'Person responsible'. It is mandatory." },
+                    { text: "I do not like this sort of thing. Who shall I put?" }
+                ],
+                opts: [
+                    { t: "Me.", next: "me" },
+                    { t: "The printer on the second floor.", next: "printer" },
+                    { t: "My predecessor. He is in the cellar with Egon on Fridays.", next: "predecessor" }
+                ]
+            }
+        },
+        results: {
+            me: {
+                txt: "'Miller, IT,' he writes. Then he asks whether you would mind if he made the line illegible. He has a nice method for that. Nobody ever takes such a thing off his hands, he says.",
+                d: ["Illegible", "According to the audit report I am now responsible for everything. Mr Weich poured coffee over it, out of gratitude. You can still make out the M."],
+                m: 5, l: 0, a: 5, b: -5
+            },
+            printer: {
+                txt: "The printer is summoned. It is to print the summons itself. Since then the display has been reporting 'Paper jam', and for the first time nobody believes it.",
+                d: ["The summons", "The printer is now officially to blame. It has to testify. Gabi wants to find it a lawyer, and I do not know whether that was a joke."],
+                m: 5, l: 10, a: -10, b: 5
+            },
+            predecessor: {
+                txt: "Mr Weich goes down. Two hours later he comes back up smelling of solder. He has closed the case, has a circuit diagram under his arm and would like to know whether it is on again next Friday.",
+                d: ["Of solder", "Sent the auditor down to my predecessor in the cellar. He stayed for two hours and then closed the whole case. There are four of them on Fridays now."],
+                rep: { "Egon": 5 },
+                m: 10, l: 10, a: -15, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_move_rattle",
+        kind: "phone",
+        theme: "move",
+        appName: "GlobalChat",
+        title: "Move, 2nd floor (group)",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { who: "Egon", pic: "box", text: "Box without a name. Rattles." },
+                    { who: "Egon", text: "Inside: 300 paper clips, by size. A ruler. A second ruler, to check the first." },
+                    { who: "Kevin", text: "Mine! For a magnet project." },
+                    { who: "Markus", text: "Bro, those are my dumbbells." },
+                    { who: "Frau Elster", text: "I am missing something. I would rather not say what." }
+                ],
+                opts: [
+                    { t: "[It goes to Ms Elster]", next: "elster" },
+                    { t: "[It goes to Kevin]", next: "kevin" },
+                    { t: "[It goes to Markus]", next: "markus" }
+                ]
+            }
+        },
+        results: {
+            elster: {
+                txt: "She counts. 300. She checks the ruler with the ruler. Then she gives you a paper clip, size 2, and says she has never done that before.",
+                d: ["A paper clip, size 2", "Ms Elster has her box back. As a thank-you I got a single paper clip. There are now 299 in her box, and I know what that costs her."],
+                rep: { "Frau Elster": 5 },
+                m: 10, l: 0, a: 0, b: -5
+            },
+            kevin: {
+                txt: "Kevin builds a chain out of them, all the way to the server room. It conducts, he says. He does not say what. All afternoon Ms Elster walks up and down the corridor with empty hands, counting something that is not there.",
+                d: ["It conducts", "Kevin built a chain out of 300 paper clips, as far as Rack 4. Ms Elster walked past it murmuring the sizes. That was when I knew whose box it had been."],
+                m: 5, l: 5, a: -10, b: 5
+            },
+            markus: {
+                txt: "Markus lifts the box and is disappointed. He trains with it all the same, 'finger strength'. Then he hurts himself on a ruler and demands an accident report. Only Ms Elster has the form.",
+                d: ["Finger strength", "Markus hurt himself on a ruler that is not his. Ms Elster took down the accident and pressed very hard when writing the date."],
+                m: 5, l: 10, a: -15, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_move_warm",
+        kind: "phone",
+        theme: "move",
+        appName: "GlobalChat",
+        title: "Move, 2nd floor (group)",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { who: "Gabi", pic: "box", text: "Everybody, there is a box here, and it is WARM." },
+                    { who: "Gabi", text: "Straw, a light bulb, a thermometer. 37.5 degrees." },
+                    { who: "Chantal", text: "My heat lamp!! For my complexion! ✨" },
+                    { who: "Kevin", text: "That is my second computer. Do not switch it off!" },
+                    { who: "Egon", text: "Leave it where it is." }
+                ],
+                opts: [
+                    { t: "[It goes to Egon]", next: "egon" },
+                    { t: "[It goes to Chantal]", next: "chantal" },
+                    { t: "[It goes to Kevin]", next: "kevin" }
+                ]
+            }
+        },
+        results: {
+            egon: {
+                txt: "Egon carries the box down to the cellar in both arms, very slowly, talking to it on the way. Soon there is a note on the workshop door: 'Please do not slam.' There is nothing more to be got out of him.",
+                d: ["Please do not slam", "The warm box was Egon's. He carried it as though it were made of glass. I think something is being born in there, and I think he already has names."],
+                rep: { "Egon": 10 },
+                m: 10, l: 0, a: 5, b: 0
+            },
+            chantal: {
+                txt: "Chantal holds her face under the bulb. 'Smells of farmyard,' she says. Then something in the straw goes 'cheep'. By closing time the video has 90,000 views and is called 'We are expecting'.",
+                d: ["Cheep", "A chick came out of Chantal's heat lamp. It now has more followers than the company. Egon was standing behind the door and saw everything. He only wanted to hold it for a moment."],
+                rep: { "Chantal": 5, "Egon": -5 },
+                m: 5, l: 10, a: -15, b: 10
+            },
+            kevin: {
+                txt: "Kevin plugs a network cable into it and waits. 'Does not answer to ping,' he says. An hour later it does answer: 'Cheep.' He takes it for a protocol he does not know yet and takes notes.",
+                d: ["Answers to ping", "Kevin has connected a chick to the network. It answers, if only in one syllable. That makes it easier to reach than half of our devices."],
+                m: 5, l: 5, a: -10, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_move_heavy",
+        kind: "phone",
+        theme: "move",
+        appName: "GlobalChat",
+        title: "Move, 2nd floor (group)",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { who: "Egon", pic: "box", text: "Box, 48 kilos. Two-man job." },
+                    { who: "Egon", text: "Nothing but cables. None of them fits into anything." },
+                    { who: "Dr. Wichtig", text: "That is the NERVOUS SYSTEM of this company. To ME." },
+                    { who: "Markus", text: "48 kilos?? Bro, it is back day." },
+                    { who: "Kevin", text: "They could all still come in handy." }
+                ],
+                opts: [
+                    { t: "[It goes to Kevin]", next: "kevin" },
+                    { t: "[It goes to Dr Wichtig]", next: "boss" },
+                    { t: "[It goes to Markus]", next: "markus" }
+                ]
+            }
+        },
+        results: {
+            kevin: {
+                txt: "Kevin opens it and goes quiet. 'That is SCART,' he says softly. He puts the cable back, closes the box and slides it under his desk to the others. There are seven of them now.",
+                d: ["Seven boxes of cables", "48 kilos of cables went to Kevin. None of them fits into anything any more. He stroked one. I wanted to say something, but I have a box like that at home as well."],
+                rep: { "Kevin": 5 },
+                m: 10, l: 5, a: -5, b: 0
+            },
+            boss: {
+                txt: "Dr Wichtig has the contents hung on the wall of his office and calls it 'Connectivity'. Visitors stop in front of it. One asked where you plug it in. He was allowed to leave.",
+                d: ["Connectivity", "The boss now has 48 kilos of cables on his wall, as art. He asked me what it says to me. It says to me that Kevin will come and fetch them one day."],
+                m: 10, l: 0, a: 5, b: -15
+            },
+            markus: {
+                txt: "Markus does squats with it, four of them. On the fifth something gives, fortunately the bottom of the box. He spends the afternoon in 48 kilos of cables. He only gets free when Kevin unplugs him.",
+                d: ["Unplugged", "Markus wanted to work out with a box of cables and then spent three hours inside them. Kevin unplugged him. I stood by and, to be on the safe side, did not call anybody."],
+                m: 5, l: 10, a: -20, b: 10
+            }
+        }
+    },
+    {
+        id: "sq_move_ticking",
+        kind: "phone",
+        theme: "move",
+        appName: "GlobalChat",
+        title: "Move, 2nd floor (group)",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { who: "Egon", pic: "box", text: "Box is ticking. Held my ear to it." },
+                    { who: "Egon", text: "Fourteen alarm clocks. Each set differently. Each has one of our names on it." },
+                    { who: "Dr. Wichtig", text: "My TIME MANAGEMENT." },
+                    { who: "Frau Elster", text: "Working-time records. That belongs with me." },
+                    { who: "Gabi", text: "Do not touch the settings!! I mean, if it is mine. Is Markus' still on?" }
+                ],
+                opts: [
+                    { t: "[It goes to Gabi]", next: "gabi" },
+                    { t: "[It goes to Dr Wichtig]", next: "boss" },
+                    { t: "[It goes to Ms Elster]", next: "elster" }
+                ]
+            }
+        },
+        results: {
+            gabi: {
+                txt: "The box has hardly reached reception when one goes off. Gabi picks up the receiver and says: 'Accounts? He is coming over now.' Seconds later Markus walks past. You ask which of the clocks is yours. She moves it out of sight.",
+                d: ["Fourteen alarm clocks", "Gabi has an alarm clock for each of us, and it goes off shortly before we do something. She would not show me mine. It looked well used."],
+                rep: { "Gabi": 10 },
+                m: 5, l: 5, a: 5, b: 0
+            },
+            boss: {
+                txt: "Dr Wichtig hands the clocks out to the departments. Everybody now carries one with somebody else's name on it, and it goes off at times nobody can explain. The boss calls it transparency.",
+                d: ["Holger's alarm clock", "Since today I have been carrying an alarm clock that says 'Holger'. It goes off every ninety minutes. I now know something about Holger that I did not want to know."],
+                m: 10, l: 5, a: -5, b: -10
+            },
+            elster: {
+                txt: "She compares the clocks with the time cards. They are right to the minute, just not with what was clocked. She shuts the box. 'I have not seen this,' she says and makes herself a copy.",
+                d: ["A copy", "Ms Elster now knows when we really come and go. She says she has seen nothing. Since then everybody has been greeting her, even the ones who normally have to use the back door."],
+                rep: { "Frau Elster": 5, "Gabi": -5 },
+                m: 5, l: 0, a: -10, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_move_singing",
+        kind: "phone",
+        theme: "move",
+        appName: "GlobalChat",
+        title: "Move, 2nd floor (group)",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { who: "Kevin", pic: "box", text: "Guys, the box is SINGING." },
+                    { who: "Kevin", text: "There is a fish on a board inside. Every time you walk past, it starts up. On the back it says 'For Daddy'." },
+                    { who: "Markus", text: "Bro, my motivational coach!" },
+                    { who: "Chantal", text: "I need that for a reel!! 🐟" },
+                    { who: "Dr. Wichtig", text: "That is NOT mine. Is it in one piece?" }
+                ],
+                opts: [
+                    { t: "[Carry it up to the third floor yourself]", next: "boss" },
+                    { t: "[It goes to Markus]", next: "markus" },
+                    { t: "[It goes to Chantal]", next: "chantal" }
+                ]
+            }
+        },
+        results: {
+            boss: {
+                txt: "Dr Wichtig shuts the door. You hear the fish. Then you hear somebody singing along, the second part. After a while the boss comes out and has no more questions for today.",
+                d: ["The second part", "The singing fish was the boss's. He did not ask for it, he only asked whether it was in one piece. Then he sang along behind the door. He can, by the way."],
+                rep: { "Dr. Wichtig": 5 },
+                m: 15, l: 0, a: 5, b: -15
+            },
+            markus: {
+                txt: "Markus hangs it on the door to the open-plan office. It sings for everybody who comes by. After the fortieth time there is a vote, after the fiftieth an intervention. All the while somebody is standing at the banister upstairs, listening.",
+                d: ["Forty times", "The fish hung on the door to the open-plan office and sang forty times. Then Lena took the battery out. Upstairs somebody very quietly went back into his office."],
+                m: 5, l: 5, a: 10, b: 0
+            },
+            chantal: {
+                txt: "Chantal films it in front of the company wall. The video gets 400 hearts. One of them arrives after nine seconds, from an account without a picture called 'DrW_private'.",
+                d: ["DrW_private", "Chantal filmed the singing fish. Among the first who liked it was an account called 'DrW_private'. I gave it a heart, too. The fish, I mean."],
+                rep: { "Chantal": 5 },
+                m: 5, l: 10, a: -10, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_move_mirror",
+        kind: "phone",
+        theme: "move",
+        appName: "GlobalChat",
+        title: "Move, 2nd floor (group)",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { who: "Egon", pic: "box", text: "Box. Light. Inside is a mirror with little lamps. Nothing else." },
+                    { who: "Kevin", text: "There is somebody in there looking at me." },
+                    { who: "Dr. Wichtig", text: "I see a LEADER in it. Mine." },
+                    { who: "Chantal", text: "Has anybody seen my best conversation of the week? 🥺" }
+                ],
+                opts: [
+                    { t: "[It goes to Chantal]", next: "chantal" },
+                    { t: "[It goes to Dr Wichtig]", next: "boss" },
+                    { t: "[It goes to Kevin]", next: "kevin" }
+                ]
+            }
+        },
+        results: {
+            chantal: {
+                txt: "Chantal unpacks it and says: 'There you are.' It is not quite clear to whom. In passing she straightens your collar. Twice during the rest of the day you are taken for somebody with an appointment.",
+                d: ["The collar", "Chantal has her mirror back and straightened my collar. People have been holding doors open for me since. I tried to keep it that way and did not move for an hour."],
+                rep: { "Chantal": 10 },
+                m: 5, l: 5, a: 0, b: -5
+            },
+            boss: {
+                txt: "Dr Wichtig holds an appraisal with the mirror. It takes forty minutes. They agreed on every point, including the salary.",
+                d: ["Agreed on every point", "The boss held an appraisal with a mirror. It is said to have been the most harmonious of the year. Only at the question about weaknesses was there a long silence, on both sides."],
+                m: 5, l: 5, a: -5, b: 5
+            },
+            kevin: {
+                txt: "Kevin puts it behind his monitor to see who is coming. What he mostly sees now is himself, at work. In the afternoon he asks for a different chair, then for a different lamp and finally for a different job.",
+                d: ["Himself, at work", "Kevin had a mirror in front of him for a day. He says that he looks like his uncle when he types. I told him it passes after ten years, then you are the uncle."],
+                m: 10, l: 10, a: -15, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_move_damp",
+        kind: "phone",
+        theme: "move",
+        appName: "GlobalChat",
+        title: "Move, 2nd floor (group)",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { who: "Gabi", pic: "box", text: "WHO left this box here? It is damp. And it SMELLS." },
+                    { who: "Gabi", text: "Trainers, a blue towel, an opened tin of tuna." },
+                    { who: "Egon", text: "That is biology. Belongs in the cellar." },
+                    { who: "Kevin", text: "Could be my aquarium." },
+                    { who: "Markus", text: "Not mine, bro. But IF there is a blue towel in it, I could do with that." }
+                ],
+                opts: [
+                    { t: "[It goes to Markus]", next: "markus" },
+                    { t: "[It goes to Kevin]", next: "kevin" },
+                    { t: "[It goes to Egon]", next: "egon" }
+                ]
+            }
+        },
+        results: {
+            markus: {
+                txt: "He thanks you and puts the box next to the radiator, 'to air it'. Half an hour later the open-plan office is empty. The day is productive all the same, only in the stairwell.",
+                d: ["To air it", "Markus has his sports box back and is airing it by the radiator. The second floor has been working on the stairs ever since. Sales are better than usual, says Lena, because of the echo."],
+                rep: { "Markus": 5 },
+                m: 5, l: 10, a: 5, b: 0
+            },
+            kevin: {
+                txt: "Kevin really does own an aquarium. He tips the contents in before he looks. The towel floats on top. The catfish, which has not moved for months, does a lap and lies down in the left trainer.",
+                d: ["The left trainer", "Kevin's catfish now lives in one of Markus' trainers. For the first time it seems to have arrived. Markus must not find out, he has been looking for the left one since noon."],
+                m: 10, l: 5, a: -15, b: 5
+            },
+            egon: {
+                txt: "Egon carries it down with the coal tongs and buries it behind the building. Then he stamps the earth flat. 'Something will come up there next year,' he says. He does not mean it as a threat.",
+                d: ["Something will come up there", "Egon buried a box of sports kit. Markus stood at the window watching, without knowing why his heart grew heavy."],
+                m: 5, l: 0, a: -10, b: 0
+            }
+        }
+    },
+    {
+        id: "sq_move_mine",
+        kind: "phone",
+        theme: "move",
+        appName: "GlobalChat",
+        title: "Move, 2nd floor (group)",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { who: "Egon", pic: "box", text: "Box. Covered in dust. Was behind the cupboard in the IT." },
+                    { who: "Egon", text: "A puzzle book, a cushion, a mug without a handle. And a note: 'Just for two weeks.'" },
+                    { who: "Kevin", text: "I will take the mug!" },
+                    { who: "Gabi", text: "A CUSHION. If it does not belong to anybody ..." },
+                    { who: "Egon", text: "I know that handwriting." }
+                ],
+                opts: [
+                    { t: "[It is yours]", next: "me" },
+                    { t: "[Kevin gets the mug]", next: "kevin" },
+                    { t: "[Gabi gets the cushion]", next: "gabi" }
+                ]
+            }
+        },
+        results: {
+            me: {
+                txt: "At the very bottom is your first contract, limited to two weeks. You put it back, with the cushion on top. Egon holds the door open for you and says nothing. He says it very kindly.",
+                d: ["Just for two weeks", "My box from the first day turned up during the move. I never unpacked it because I did not mean to stay. I put it back behind the cupboard. You never know."],
+                m: 10, l: 5, a: -5, b: 0
+            },
+            kevin: {
+                txt: "Kevin now drinks out of your mug without a handle. He holds it in both hands, the way you have to. You once sat there like that yourself. You say nothing, and he says: 'Kind of cosy.'",
+                d: ["In both hands", "Kevin is drinking out of my first mug, and he does not know it. The handle broke off back in the second week, on the day I was going to leave."],
+                rep: { "Kevin": 5 },
+                m: 5, l: 10, a: 0, b: 5
+            },
+            gabi: {
+                txt: "Gabi puts the cushion on her chair and reads the note out loud. 'Just for two weeks. How sweet,' she says. 'I wonder who that was?' She does not look at you. She conspicuously does not look at you.",
+                d: ["How sweet", "Gabi is sitting on my cushion from the first day. She kept the note and said nothing about it. I have been waiting for everybody to know ever since. So far nobody does. It gives me the creeps."],
+                rep: { "Gabi": 5 },
+                m: 5, l: 0, a: 5, b: -5
+            }
+        }
+    },
+    {
+        id: "sq_move_end_1",
+        kind: "phone",
+        theme: "move",
+        appName: "GlobalChat",
+        title: "Move, 2nd floor (group)",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { who: "Egon", pic: "box", text: "Miller. Box 17. Outside your door." },
+                    { who: "Egon", text: "It was not me." },
+                    { who: "Kevin", text: "Do not open it." },
+                    { who: "Gabi", text: "OPEN IT!!" },
+                    { who: "Dr. Wichtig", text: "It is on no list. Therefore it does not exist. It is to be gone by tonight." }
+                ],
+                opts: [
+                    { t: "[Open it]", next: "open" },
+                    { t: "[New label: 'Accounts']", next: "relabel" },
+                    { t: "[Leave it]", next: "leave" }
+                ]
+            }
+        },
+        results: {
+            open: {
+                txt: "Inside is a box. It says 16. Inside that is another one. Shortly before closing time you are holding number 1, the size of a matchbox. Egon shakes it. There is something inside. You agree that this will do.",
+                d: ["Number 1", "Inside box 17 was box 16, and so on. We opened all of them but the last. It is in my drawer now. Sometimes it rattles when I shut it."],
+                m: 15, l: 10, a: -20, b: 5
+            },
+            relabel: {
+                txt: "An hour later 'Sales' is stuck over it, then 'Management', then something in Dutch. By closing time it is standing in front of you again. All the labels have visibly made it grow. On the very top it says: 'IT'.",
+                d: ["Something in Dutch", "Sent box 17 on. In one day it was in every department and, judging by the stickers, briefly in Rotterdam. Now it is back here. It seems rested."],
+                m: 5, l: 5, a: 5, b: -5
+            },
+            leave: {
+                txt: "In the afternoon there is a plant on it, then a mug, then Kevin is sitting at it. It is a table now. Ms Elster has given it an inventory number. It is not 17, and that makes some people nervous.",
+                d: ["It is a table now", "Nobody opened box 17, and now we eat off it. That is how everything begins here. I think the copy room was once a box as well."],
+                m: 5, l: 10, a: -10, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_move_end_2",
+        kind: "phone",
+        theme: "move",
+        appName: "GlobalChat",
+        title: "Move, 2nd floor (group)",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { who: "Gabi", pic: "box", text: "Everybody. Box 17 is BACK." },
+                    { who: "Markus", text: "Bro, it looked at me." },
+                    { who: "Gabi", text: "There is a note on it. It says 'Miller?' With a question mark!" },
+                    { who: "Egon", text: "Could wall it in. Got some bricks left." }
+                ],
+                opts: [
+                    { t: "[Open it]", next: "open" },
+                    { t: "[Out with it: 'Free to a good home']", next: "giveaway" },
+                    { t: "Egon, get the bricks.", next: "wall" }
+                ]
+            }
+        },
+        results: {
+            open: {
+                txt: "Inside is a single sheet: 'Thank you for looking. Please close again. The next person should get something out of it as well.' Below are thirty-two signatures. Ms Elster is on there three times. You sign.",
+                d: ["The thirty-third", "I know now what is in box 17. I must not tell anybody, and everybody before me kept to that. Somebody I do not even know nodded to me in the corridor today."],
+                m: 10, l: 5, a: -10, b: 0
+            },
+            giveaway: {
+                txt: "Ten minutes later it is gone. In the afternoon a lady brings it back. She looked inside, she says. No, thank you, and she wishes you all a lot of strength.",
+                d: ["A lot of strength", "Put box 17 out on the street. A strange woman took it and brought it back. She held my hand for a long time. I did not ask."],
+                m: 5, l: 10, a: -10, b: 5
+            },
+            wall: {
+                txt: "Egon walls it in behind the drinks store. He whistles as he does so. When he has finished, he stands there for a while with his ear to the wall. 'Now I miss it,' he says.",
+                d: ["Behind the drinks store", "Box 17 is part of the building now. Egon left a small gap, for ventilation, he says. I looked in. It looked back, or it was a button."],
+                rep: { "Egon": 5 },
+                m: 10, l: 0, a: 5, b: -5
+            }
+        }
+    },
+    {
+        id: "sq_cuts_paper",
+        char: "Frau Elster",
+        kind: "phone",
+        theme: "cuts",
+        appName: "GlobalChat",
+        title: "Ms Elster",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "Mr Miller, it is about the toilet paper." },
+                    { pic: "roll", text: "Two-ply costs us 2,140 euros a year. Single-ply half of that." },
+                    { me: "And what does the boss say?" },
+                    { text: "He suggests separating the two-ply by hand." },
+                    { text: "I need a signature. I would prefer it not to be mine." }
+                ],
+                opts: [
+                    { t: "Single-ply.", next: "single" },
+                    { t: "Kevin can separate it.", next: "split" },
+                    { t: "I am not signing that.", next: "keep" }
+                ]
+            }
+        },
+        results: {
+            single: {
+                txt: "It comes in rolls the size of a car tyre. You can read the newspaper through it, and at noon somebody does. Gabi has been carrying a roll of her own in her handbag ever since and shares it with nobody.",
+                d: ["Through the newspaper", "Signed for single-ply paper from now on. Since then people in the corridor have been looking at me who normally never do. Markus put a roll on my desk without a word."],
+                m: 5, l: 0, a: 10, b: -10
+            },
+            split: {
+                txt: "Kevin manages four rolls an hour and says there is something meditative about it. After deducting his working hours, 310 euros remain. On the second ply, he tells everybody, the pattern is nicer.",
+                d: ["The second ply", "Kevin is separating toilet paper, ply by ply. By now he has a technique and a stool. I wanted to have him relieved. He said, just this one more."],
+                rep: { "Kevin": -5 },
+                m: 10, l: 10, a: -10, b: 0
+            },
+            keep: {
+                txt: "Ms Elster looks at you for a long time. 'Thank goodness,' she says and books the sum under human dignity. The account has existed since the company was founded. It had been empty until now.",
+                d: ["Account: human dignity", "I did not sign when it came to the toilet paper. It stays two-ply. Ms Elster found an account for it that nobody had ever used."],
+                rep: { "Frau Elster": 10 },
+                m: 5, l: 5, a: -10, b: 10
+            }
+        }
+    },
+    {
+        id: "sq_cuts_chairs",
+        char: "Dr. Wichtig",
+        kind: "phone",
+        theme: "cuts",
+        appName: "GlobalChat",
+        title: "Dr Wichtig",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "MILLER. Standing is the new sitting." },
+                    { pic: "chair", text: "We are SELLING the chairs." },
+                    { me: "All of them?" },
+                    { text: "The consultant says a chair is just an employee who does nothing." },
+                    { text: "You are the savings sponsor. Sign." }
+                ],
+                opts: [
+                    { t: "All of them.", next: "all" },
+                    { t: "Every other one.", next: "half" },
+                    { t: "Let us start with yours.", next: "his" }
+                ]
+            }
+        },
+        results: {
+            all: {
+                txt: "An hour later the chairs are gone, and another hour later everybody is sitting on the floor. Dr Wichtig speaks of a flat hierarchy. Only from down there do you see everything that is stuck under the desks.",
+                d: ["Flat hierarchy", "The chairs have been sold. The whole second floor is working sitting on the floor. At closing time the buyer brought them back. He says they squeak. We were allowed to keep the money."],
+                m: 10, l: 0, a: 15, b: -15
+            },
+            half: {
+                txt: "There is one chair for every two people. Music is playing in the open-plan office, and when it stops, things get serious. Ms Elster has been sitting since this morning. Since this morning she has not got up, either.",
+                d: ["When the music stops", "Every other chair has been sold. We have been playing musical chairs since, with customer calls in between. I won twice and sat on Markus once."],
+                m: 10, l: 5, a: 5, b: -5
+            },
+            his: {
+                txt: "His chair fetches 650 euros. It had a massage function that nobody knew about. Dr Wichtig is now standing, as announced. He stands at the window and looks like somebody who is thinking. It works.",
+                d: ["A massage function", "Sold the boss's chair, because standing is the new sitting. An appraisal with him now takes four minutes. I think that was this company's first real reform."],
+                rep: { "Dr. Wichtig": -5 },
+                m: 5, l: 5, a: -15, b: 10
+            }
+        }
+    },
+    {
+        id: "sq_cuts_plants",
+        char: "Chantal",
+        kind: "phone",
+        theme: "cuts",
+        appName: "GlobalChat",
+        title: "Chantal",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "Millerkins! ✨ The plants cost 780 euros a year. For WATER." },
+                    { pic: "plant", text: "And Arnold is giving me that look." },
+                    { me: "Who is Arnold?" },
+                    { text: "The palm. I have three ideas and none of them is cruel. Okay, one is. 🪴" }
+                ],
+                opts: [
+                    { t: "Sponsors.", next: "sponsors" },
+                    { t: "Sell them.", next: "sold" },
+                    { t: "Buy plastic ones.", next: "plastic" }
+                ]
+            }
+        },
+        results: {
+            sponsors: {
+                txt: "Every plant gets a sponsor and a name plate. Arnold belongs to Markus now and is given protein. He is standing in the doorway by now because there is no further up. People squeeze past him sideways and say hello.",
+                d: ["Arnold", "We have sponsors for the plants. Mine is a cactus called Miller. Gabi chose the name, and the plate says: 'Needs little. Please do not touch.'"],
+                m: 15, l: 0, a: 5, b: -5
+            },
+            sold: {
+                txt: "The buyer takes them all. Now you can see the walls, and on the walls you can see how long the plants had been standing there. Egon has to paint. Of the 430 euros, ninety are left.",
+                d: ["Pale patches", "The plants have been sold. There are now pale patches on the walls in the shape of plants. Chantal stood in front of Arnold's and for a moment filmed nothing."],
+                rep: { "Chantal": -5 },
+                m: 5, l: 5, a: 0, b: -10
+            },
+            plastic: {
+                txt: "They are deceptively lifelike. Three of them are still being watered. By closing time the corridor is under water, and one has died. Nobody can explain how.",
+                d: ["One has died", "We have plastic plants now. One of them has withered. Egon took it to the compost and said that one never wanted to in the first place."],
+                m: 5, l: 10, a: -10, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_cuts_lift",
+        char: "Egon",
+        kind: "phone",
+        theme: "cuts",
+        appName: "GlobalChat",
+        title: "Egon",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "Miller. Lift." },
+                    { text: "Electricity: 1,480 euros a year." },
+                    { pic: "elevator", text: "The boss wants to switch it off. As a trial, today, for one hour." },
+                    { me: "Does he know that he sits on the third floor?" },
+                    { text: "Did not mention it." }
+                ],
+                opts: [
+                    { t: "Switch it off.", next: "off" },
+                    { t: "It only goes down from now on.", next: "down" },
+                    { t: "Coin slot. Ten cents a floor.", next: "coins" }
+                ]
+            }
+        },
+        results: {
+            off: {
+                txt: "The lift stands still. After forty minutes Dr Wichtig, on his way to the third floor, arrives on the second and asks for a chair. Accounts works on the ground floor for the rest of the hour, since that is where it happens to be.",
+                d: ["Halfway", "The lift was off for an hour. The boss sat with me all that time and looked around. He had never been on the second floor for so long. He asked whether it is always like this here."],
+                m: 10, l: 0, a: 10, b: 5
+            },
+            down: {
+                txt: "It goes down but not up. Before long everybody is at the bottom. Upstairs the building is very empty and downstairs very sociable. Egon carries Ms Elster's bag up, then her calculator and finally, at her request, nobody.",
+                d: ["Only going down", "For one hour the lift only went down. In the end the whole company was standing in the foyer. There were conversations. Two people introduced themselves who have been sitting next to each other for years."],
+                m: 15, l: 10, a: -15, b: 5
+            },
+            coins: {
+                txt: "Markus rides on credit. Gabi rides for pleasure. After one hour the lift has a higher turnover than sales and asks, through Egon, for an account of its own.",
+                d: ["The lift is earning", "The lift now costs ten cents a floor. In one hour it took in more than Jürgen all week. Jürgen congratulated it. He meant it."],
+                rep: { "Egon": 5 },
+                m: 10, l: 5, a: -5, b: 0
+            }
+        }
+    },
+    {
+        id: "sq_cuts_water",
+        char: "Kevin",
+        kind: "phone",
+        theme: "cuts",
+        appName: "GlobalChat",
+        title: "Kevin",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "Bro. The water cooler costs 55 euros a month. For WATER." },
+                    { pic: "cooler", text: "It falls from the sky!" },
+                    { text: "And in the cellar it even runs down the wall." },
+                    { me: "That is a leak." },
+                    { text: "That is a SPRING." }
+                ],
+                opts: [
+                    { t: "Then we will take the spring.", next: "spring" },
+                    { t: "Then from the sky.", next: "rain" },
+                    { t: "One glass per person.", next: "ration" }
+                ]
+            }
+        },
+        results: {
+            spring: {
+                txt: "The water from the cellar is clear, cold and tastes of history. Three colleagues swear by it. Ms Elster drinks a glass and suddenly knows what she ate on a Tuesday six years ago.",
+                d: ["Cellar spring", "We now drink from the wall in the cellar. It tastes of chalk and courage. Kevin has designed a label. It says 'Still', and that is right, everything goes very still when somebody drinks."],
+                m: 10, l: 5, a: 5, b: -5
+            },
+            rain: {
+                txt: "Egon puts a barrel on the roof and runs a hose down the stairwell. It tastes of pigeon, but of a healthy one. Chantal calls it 'Sky Water' and charges four euros a glass. It is flowing.",
+                d: ["Of a healthy pigeon", "Our water comes from the roof now. Chantal sells it by the glass, with cucumber. I paid for one although I had seen the hose."],
+                rep: { "Chantal": 5 },
+                m: 5, l: 10, a: -10, b: 5
+            },
+            ration: {
+                txt: "There is a tally sheet on the cooler. By noon Markus has fourteen strokes and three names that are not his. In the afternoon water is being traded in the corridor. A cup costs one biscuit, and rising.",
+                d: ["A cup, a biscuit", "Water is rationed, one glass a day. Kevin is sitting on four full cups, waiting for the right price. I sold him mine. You have to know when to get out."],
+                m: 5, l: 0, a: 10, b: -10
+            }
+        }
+    },
+    {
+        id: "sq_cuts_biscuits",
+        char: "Gabi",
+        kind: "phone",
+        theme: "cuts",
+        appName: "GlobalChat",
+        title: "Gabi",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "Miller, they want to cut the BISCUITS." },
+                    { pic: "cookie", text: "The ones in the meetings. 920 euros a year." },
+                    { me: "They eat that much?" },
+                    { text: "They do not. But somebody has to take the leftovers." },
+                    { text: "Think CAREFULLY about what you sign there." }
+                ],
+                opts: [
+                    { t: "Sorry. Cut.", next: "cut" },
+                    { t: "Half biscuits.", next: "half" },
+                    { t: "We are ordering MORE. The good ones.", next: "more" }
+                ]
+            }
+        },
+        results: {
+            cut: {
+                txt: "Without biscuits, meetings take nine minutes. In all these years nobody had ever tried. At the end everybody looks at each other and does not know what to do with their hands. For a while Gabi does not put your calls through.",
+                d: ["Nine minutes", "Cut the biscuits. Meetings have been short and sad ever since. Gabi now says 'good morning' in a way that lets you hear what is missing from it."],
+                rep: { "Gabi": -10 },
+                m: 5, l: 0, a: 5, b: -15
+            },
+            half: {
+                txt: "Egon saws them, with the fine saw, on the mitre. There are now arguments about who gets the side with the chocolate, and a list. Ms Elster weighs the crumbs and credits them back.",
+                d: ["On the mitre", "There are only half biscuits now. Egon saws them so neatly that two halves make a whole again. Kevin found that out and considers it a security hole."],
+                m: 10, l: 5, a: -5, b: 0
+            },
+            more: {
+                txt: "The ones with the thick chocolate. Turnover rises slightly that afternoon. Nobody wants to look into whether the two are connected, for fear it might stop. Gabi puts two on your desk while looking out of the window.",
+                d: ["The good ones", "As savings sponsor I ordered biscuits for 300 euros today. There was no box for that on the form. Ms Elster drew one and put a crumb beside it, as a receipt."],
+                rep: { "Gabi": 10 },
+                m: 5, l: 10, a: -20, b: 15
+            }
+        }
+    },
+    {
+        id: "sq_cuts_clean",
+        char: "Frau Elster",
+        kind: "phone",
+        theme: "cuts",
+        appName: "GlobalChat",
+        title: "Ms Elster",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "The cleaning, Mr Miller. 1,310 euros a month." },
+                    { text: "Dr Wichtig asks whether dirt is not also a form of stock." },
+                    { me: "And? Is it?" },
+                    { pic: "broom", text: "I looked it up. It would have to be written off, over ten years." }
+                ],
+                opts: [
+                    { t: "Every department cleans up after itself.", next: "ourselves" },
+                    { t: "Only what you can see.", next: "visible" },
+                    { t: "A robot vacuum cleaner.", next: "robot" }
+                ]
+            }
+        },
+        results: {
+            ourselves: {
+                txt: "Sales wipes once down the middle and makes a presentation of it. Accounts mops from left to right, in rows. On the third floor Dr Wichtig is standing in front of a broom asking where you switch it on.",
+                d: ["In rows", "We do our own cleaning now. You can tell by the floor which department you are entering. The IT had three cloths, and one of them was a jumper of Kevin's. He is wearing it again."],
+                m: 20, l: 0, a: 5, b: -10
+            },
+            visible: {
+                txt: "Only what you can see gets cleaned. Before long somebody has switched off the light in the corridor so that it goes faster. It is now softer under the carpet than on it.",
+                d: ["What you can see", "Only visible dirt is removed now. I had a look behind the cupboard. Something lives there that, as of today, I have not seen."],
+                m: 5, l: 10, a: -5, b: 5
+            },
+            robot: {
+                txt: "To begin with it costs 350 euros, and after an hour its name is Norbert. It drives into every door, including open ones. Kevin holds doors open for it that it did not want to go through. Two people have apologised to it.",
+                d: ["Norbert", "We have a robot vacuum cleaner. It has been here for an hour, is called Norbert and already gets more greetings than I do. It got stuck under Rack 2. Kevin sat with it until help came."],
+                rep: { "Kevin": 5 },
+                m: 10, l: 5, a: -15, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_cuts_vowels",
+        char: "Dr. Wichtig",
+        kind: "phone",
+        theme: "cuts",
+        appName: "GlobalChat",
+        title: "Dr Wichtig",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "MILLER. I have done the MATHS." },
+                    { text: "38 per cent of all letters are VOWELS." },
+                    { pic: "printer", text: "Without them we save 1,240 euros' worth of toner." },
+                    { text: "Y cn rd ths jst s wll." }
+                ],
+                opts: [
+                    { t: "grd.", next: "all" },
+                    { t: "Only the E. It is the most common one.", next: "only_e" },
+                    { t: "Let us test it on your circulars.", next: "his" }
+                ]
+            }
+        },
+        results: {
+            all: {
+                txt: "With immediate effect everybody prints without vowels. 'Yrs sncrly' reads sternly but honestly. An invoice goes out as an 'nvc' and is paid at once, presumably out of fear.",
+                d: ["Yrs sncrly", "The printer no longer prints vowels. You get used to it. It is only bad with 'Aioue', which was a project name, and now there is nothing left of it at all."],
+                m: 5, l: 0, a: 10, b: -15
+            },
+            only_e: {
+                txt: "Only the E goes. Th staff gt usd to it quickly. Aftr lunch Markus is alrady spaking lik that. Ms Elstr dos not find it funny and is right.",
+                d: ["The E", "The letter E has been cut. I am writing this by hand, where it is still allowed. Eeeeeeee. It does me good. I had not known that I would ever miss a letter."],
+                m: 5, l: 10, a: -10, b: 0
+            },
+            his: {
+                txt: "Only his circulars now appear without vowels. Nobody notices a difference. Ms Elster does say, however, that for the first time she has read one to the end.",
+                d: ["No difference", "The boss's circulars have no vowels any more. There was one query. Somebody wanted to know whether they have an editor now, they are so much clearer."],
+                m: 10, l: 5, a: -15, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_cuts_end_1",
+        char: "Dr. Wichtig",
+        kind: "phone",
+        theme: "cuts",
+        appName: "GlobalChat",
+        title: "Dr Wichtig",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "MILLER. The press is waiting." },
+                    { me: "What press?" },
+                    { text: "Chantal with her phone." },
+                    { text: "How much have we SAVED? I need a NUMBER." }
+                ],
+                opts: [
+                    { t: "[Give the real number]", next: "real" },
+                    { t: "Roughly a million.", next: "million" },
+                    { t: "Ask Ms Elster.", next: "elster" }
+                ]
+            }
+        },
+        results: {
+            real: {
+                txt: "It goes quiet. 'And what did the savings week cost?' he asks. You tell him. Chantal keeps filming. For the first time a company video shows somebody doing sums.",
+                d: ["Somebody doing sums", "Told the boss the real number on camera. He checked it on his fingers. The video was not published. Chantal sometimes watches it alone, she says."],
+                m: 10, l: 0, a: 5, b: -5
+            },
+            million: {
+                txt: "'A MILLION,' Dr Wichtig shouts into the camera. By the evening three consultants, a shipbroker and his mother have been in touch. Ms Elster puts a calculator on your desk without a word.",
+                d: ["The shipbroker", "I rounded the savings, to a million. Since then the boss has been getting brochures for ships. He has ticked one. It is a small one."],
+                rep: { "Frau Elster": -5 },
+                m: 5, l: 10, a: -15, b: 0
+            },
+            elster: {
+                txt: "Ms Elster steps into the picture, gives the number to the cent and leaves again. The video lasts nine seconds. It is the company's first that anybody has watched to the end.",
+                d: ["Nine seconds", "Ms Elster has made our most successful video. In it she stands in front of a wall for nine seconds and gives a number. Among the comments it says 'queen' four times."],
+                rep: { "Frau Elster": 5 },
+                m: 5, l: 5, a: -5, b: 5
+            }
+        }
+    },
+    {
+        id: "sq_cuts_end_2",
+        char: "Frau Elster",
+        kind: "phone",
+        theme: "cuts",
+        appName: "GlobalChat",
+        title: "Ms Elster",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "Mr Miller, the savings week needs to be closed." },
+                    { file: "Savings_week_II_final.xlsx" },
+                    { text: "Which account shall I book this to?" }
+                ],
+                opts: [
+                    { t: "Successes.", next: "success" },
+                    { t: "Lessons learned the hard way.", next: "lessons" },
+                    { t: "The cake was good. Entertainment.", next: "cake" }
+                ]
+            }
+        },
+        results: {
+            success: {
+                txt: "'Successes,' she writes. The account does not exist yet. She will have to open one first, she says, and you sit down with her because nobody should have to do that alone. It gets a nice number.",
+                d: ["Account 7777", "Opened an account for successes with Ms Elster. There had not been one so far, it was just that nobody had ever asked. We looked at it until the lights went out."],
+                rep: { "Frau Elster": 5 },
+                m: 15, l: 0, a: -5, b: -5
+            },
+            lessons: {
+                txt: "It is the largest account in the building. She opens it, and the two of you leaf through it for a while. Some of the entries are yours. One of them makes her laugh.",
+                d: ["Some of them are mine", "Ms Elster keeps an account for lessons learned the hard way. It goes back a long way. My first entry is the printer in the aquarium. I had thought nobody knew."],
+                m: 10, l: 10, a: -20, b: 10
+            },
+            cake: {
+                txt: "She still has a slice of it in her desk, she says, for the auditor. The two of you eat it, with a ruler. Now it is missing from the books, and she lets it be missing.",
+                d: ["A slice is missing", "Ate a piece of evidence with Ms Elster. It was Black Forest gateau. Afterwards she dabbed her mouth and said it never happened, account number to follow."],
+                m: 5, l: 5, a: -10, b: 5
+            }
+        }
+    },
+    // end of the theme weeks
 ];

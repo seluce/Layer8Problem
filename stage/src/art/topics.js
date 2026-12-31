@@ -89,7 +89,25 @@ const OWN = Object.fromEntries(Object.entries({
   handshake: 'OO.......OO/OBOOOOOOORO/OBBSSSSSRRO/OBBSSSSSRRO/OBOSSSSSORO/OO.OSOSO.OO/....O.O....',
   crowd: '....OOO..../...OSSSO.../.OOOSSSOOO./OSSOOOOOSSO/OSSOBBBOSSO/OOOBBBBBOOO/ORROBBBOGGO/ORROBBBOGGO/OOOOOOOOOOO',
   mug: 'OOOOOOO../OWNNNWO../OWWWWWOOO/OWWWWWOWO/OWWWWWOWO/OWWWWWOOO/.OWWWO.../..OOO....',
-  'party/toilet': 'OOO......./OwO......./OwO......./OwOOOOOOO./OwOWWWWWWO/OOOOOOOOO./.OWWWWWO../..OOWOO.../...OWO..../..OWWWO.../..OOOOO...'
+  'party/toilet': 'OOO......./OwO......./OwO......./OwOOOOOOO./OwOWWWWWWO/OOOOOOOOO./.OWWWWWO../..OOWOO.../...OWO..../..OWWWO.../..OOOOO...',
+  // the theme weeks'
+  clipboard: '...OOO.../.OOwwwOO./OmmOOOmmO/OmWWWWWmO/OmWnggWmO/OmWWWWWmO/OmWnggWmO/OmWWWWWmO/OmWRggWmO/OmWWWWWmO/OmmmmmmmO/OOOOOOOOO',
+  knitting: '...........W/W.........y./.y.......y../..yOOOOOy.../..ObbBbbO.../.ObBbbBbbO../.OBbbBbbBO../.ObbBbbBbO../.ObBbbBbbO../..ObbBbbOOOO/...OOOOO...B/.......BBBB.',
+  ladder: 'O......O/OmmmmmmO/O......O/O......O/OmmmmmmO/O......O/O......O/OmmmmmmO/O......O/O......O/OmmmmmmO/O......O',
+  rule: 'OO............/OYO.........../.OYO......OOO./.OYkO....OYYO./..OYO...OkYO../..OYYO.OYYO.../...OkYOYkO..../...OYYYYO...../....OYYO....../.....OO.......',
+  cuff: '.OOOO.....OOOO./OwwwwO...OwwwwO/OwO.OwO.OwO.OwO/Ow...wOgOw...wO/Ow...wgOgw...wO/OwO.OwO.OwO.OwO/OwwwwO...OwwwwO/.OOOO.....OOOO.',
+  hen: '......RR../.....OWWO./O...OWkWYY/OOOOOWWWR./OWWwWWWWO./OWwwwWWWO./.OWWWWWO../..OOOOO.../...Y..Y.../...YY.YY..',
+  beachchair: '..OOOOOOOOO./.OWWBBWWBBWO/OWWBBWWBBWWO/OmOOOOOOOOmO/OMOBBWWBBOMO/OmOBBWWBBOmO/OMOBBWWBBOMO/OOOOOOOOOOOO/OMmMmMmMmMmO/OmMmMmMmMmMO/OOOOOOOOOOOO',
+  pinball: '.OOOOOOOO./.OvYvRvBvO/.OvvvvvvvO/.OOOOOOOOO/OOOOOOOOO./ObBbYbbWbO/ObbRbbYbbO/OwwwwwwwwO/.OOOOOOOO./.O......O./.O......O./.O......O.',
+  pool: '....OOOOOO..../..OOWCCCCWOO../.OCCCWCCCCCCO./OBCCCCCCWCCCBO/OBBCCCCCCCCBBO/ObBBBBBBBBBBbO/ObbbbbbbbbbbbO/.OObbbbbbbbOO./...OOOOOOOO...',
+  gnome: '...OO.../..ORRO../.ORRRRO./ORRRRRRO/OSkSSkSO/OSSppSSO/OWWWWWWO/.OWWWWO./ObOWWObO/ObbOObbO/OYYYYYYO/ObbOObbO/ONNOONNO',
+  clip: '..OOO../.O...O./.O.O.O./.O.O.O./.O.O.O./.O.O.O./.O.O.O./.O.O.O./.O.OO../.O...../..OOO..',
+  alarm: '.OO...OO./OrROOORrO/OOOWWWOOO/.OWWkWWO./OWWWkWWWO/OWWWkkkWO/OWWWWWWWO/.OWWWWWO./..OOOOO../.O.....O.',
+  mirror: '..OOOOO../.OyYYYyO./OyOCCCOyO/OYCCCWCYO/OYCCWCCYO/OYCWCCCYO/OYCCCCCYO/OYCCCWCYO/OYCCWCCYO/OyOCCCOyO/.OyYYYyO./..OOOOO..',
+  box: 'OOOOOOOOOOOOO/OmmmmmeemmmmO/OmmmmmeemmmmO/OOOOOOOOOOOOO/OmmmmmeemmmmO/OmmmmmmmmmmmO/OmWWWWmmmmmmO/OmWggWmmmmmmO/OmWWWWmmmmmmO/OMMMMMMMMMMMO/OOOOOOOOOOOOO',
+  cooler: '..OOOOO../.OCCWCCO./.OCWCCCO./.OCCCCCO./..OOOOO../.OwwwwwO./.OwBwRwO./.OwwwwwO./.OwOOOwO./.OwwwwwO./.OwwwwwO./.OOOOOOO.',
+  broom: '.........OO/........OMO/.......OMO./......OMO../.....OMO.../...OOMO..../..OYYOO..../.OYyYYyO.../OYYyYyYO.../OyYYyYO..../OYyYYO...../.OOOO......',
+  roll: '..OOOOOOO../.OWWOWWWWO./OWWOeOWWWwO/OWWOmOWWWwO/OWWOeOWWWwO/.OWWOWWWWwO/.OOOOOOWWwO/......OWWwO/......OWWwO/.......O.O.'
 }).map(([k, s]) => [k, s.split('/')]));
 
 /** The scenes' pictures (src/engine/motifs.js) that are things of the house,
@@ -99,7 +117,8 @@ const SAME = {
   beans: 'beans', spill: 'spill', milk: 'milk', mould: 'mould', cake: 'cake', cookie: 'cookies', donut: 'donut1', chocolate: 'chocolate', sandwich: 'pastrami', sugar: 'sugartin', fruit: 'fruit', piggy: 'piggy',
   glass: 'wine', can: 'warmcan', notice: 'petition', folder: 'oldfolder', book: 'book', mail: 'envelope', clock: 'clockface', smartplug: 'smartplug', battery: 'battery', wifi: 'router', usb: 'usbstick',
   skull: 'skull', robot: 'robot', safe: 'safe', fish: 'fish', parcel: 'parcel', mouse: 'mouse', headset: 'headset', camera: 'camera', headphones: 'overears', firstaid: 'firstaid', trophy: 'trophy', money: 'money', tray: 'tray',
-  pizza: 'pizza', sushi: 'sushi', doener: 'doener', burger: 'burger', pot: 'pot', tupper: 'tupper', mettigel: 'igel', shoe: 'shoes', dumbbell: 'dumbbell', heart: 'heart', ball: 'ballbox', 'party/bar': 'mojito', 'party/buffet': 'canapes'
+  pizza: 'pizza', sushi: 'sushi', doener: 'doener', burger: 'burger', pot: 'pot', tupper: 'tupper', mettigel: 'igel', shoe: 'shoes', dumbbell: 'dumbbell', heart: 'heart', ball: 'ballbox', 'party/bar': 'mojito', 'party/buffet': 'canapes',
+  thermos: 'thermos', suitcase: 'suitcase', tub: 'powdertub', envelope: 'envelope', cushion: 'cushion'
 };
 export const NO_PICTURE = ['question', 'gossip', 'shout', 'tears', 'sleep', 'stage', 'party/dance', 'party/lounge', 'party/outside'];
 /** The drawing of `motif`: a grid, or whose head it is, or null. */
