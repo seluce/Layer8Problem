@@ -17,6 +17,7 @@
     import { renderRecipe } from '../engine/recipe.js';
     import { sentForm } from '../engine/chat.js';
     import ResultPills from './ResultPills.svelte';
+    import LockScreen from './LockScreen.svelte';
     const phone = $derived(state.phone);
 
     /*
@@ -286,5 +287,6 @@
                 </span>
             </button>
         {/if}
+        <LockScreen />
     </div>
 {/if}

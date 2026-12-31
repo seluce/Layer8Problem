@@ -2434,6 +2434,30 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
   info(`development talk: ${Object.keys(talk.cases).length} articles, ${Object.keys(talk.goals).length} targets, ${LEANS.length * talk.titles.mixed.length} positions`);
 }
 
+/* ---------- 12o) The desk at rest (8.3) ---------- */
+// The lock screen and the evenings (data_standby.js). Short lines in a narrow
+// window, and noticeOf() counts on enough of them: with fewer, a fortnight shows
+// one twice, at 0 errors. A notice never speaks of tickets or calls, or the phone
+// tells him which of the four actions to take.
+{
+  const { standby } = DB, text = (v, most, where) => { if (typeof v !== 'string' || !v.trim()) err(`[standby] ${where}: no text`); else if (v.length > most) err(`[standby] ${where}: ${v.length} characters, ${most} fit`); };
+  const once = (list, where) => { const seen = new Set(); for (const v of list) { if (seen.has(v)) err(`[standby] ${where}: twice - ${v}`); seen.add(v); } };
+  standby.phone.forEach(({ a, s }, i) => {
+    text(a, 22, `phone/${i}/a`); text(s, 78, `phone/${i}/s`);
+    if (/ticket|anruf|mailbox|\bcalls?\b|voicemail/i.test(`${a} ${s}`)) err(`[standby] phone/${i}: speaks of tickets or calls - a notice asks for nothing: ${s}`);
+  });
+  once(standby.phone.map(n => n.s), 'phone');
+  if (standby.phone.length < 42) err(`[standby] ${standby.phone.length} notices, and a fortnight takes 42`);
+  const kinds = ['tickets', 'clean', 'aggro', 'radar', 'lazy', 'plain'];
+  if (Object.keys(standby.night).join() !== kinds.join()) err(`[standby] night: ${Object.keys(standby.night)} - nightLead() knows ${kinds}`);
+  for (const [kind, lines] of Object.entries(standby.night)) {
+    if (lines.length !== 5) err(`[standby] night/${kind}: ${lines.length} lines, five are one for each day of a week`);
+    lines.forEach((v, i) => { text(v, 120, `night/${kind}/${i}`); if (/[{}]/.test(v)) err(`[standby] night/${kind}/${i}: a hole nobody fills`); });
+    once(lines, `night/${kind}`);
+  }
+  info(`the desk at rest: ${standby.phone.length} notices, ${kinds.length * 5} evenings`);
+}
+
 /* ---------- 13) Years the calendar can overtake ---------- */
 // The game is played for years after a line is written. Three kinds of year
 // go wrong on their own, at 0 errors and 0 warnings:

@@ -36,7 +36,7 @@ export const de = {
     'nav.board':                   'BRETT',
     'nav.folder':                  'MAPPE',
     'nav.archive':                 'ARCHIV',
-    'nav.settings':                'EINSTELLUNGEN',
+    'nav.settings':                'OPTIONEN',
     'nav.log':                     'LOG',
 
     'diff.hard.alt':               'Zerknittertes Kalenderblatt mit Kaffeefleck: Montag',
@@ -774,6 +774,9 @@ export const de = {
     'phone.voice':                 'Sprachnachricht',
     'phone.newMessage':            'NEUE NACHRICHT',
     'phone.readNow':               'Jetzt lesen...',
+    'phone.home':                  'Feierabend in {h} Std. {m} Min.',
+    'phone.home.soon':             'Feierabend in {m} Min.',
+    'phone.steps':                 '{n} Schritte',
 
     'keybind.actCoffee':           'Kaffee holen',
     'keybind.actQuest':            'Dienstgang',
@@ -1231,12 +1234,7 @@ export const de = {
     'week.night.title':            '{day} GESCHAFFT',
     'week.night.lastDay':          'Nur noch der Freitag.',
     'week.night.remaining':        'Noch {days} Tage.',
-    'week.night.tickets':          'Drei Tickets nimmst du mit ins Bett. {rest}',
-    'week.night.clean':            'Keine offenen Tickets. Das gab es lange nicht. {rest}',
-    'week.night.aggro':            'Der Puls ist immer noch oben. {rest}',
-    'week.night.radar':            'Der Chef hat sich deinen Namen notiert. {rest}',
-    'week.night.lazy':             'Du hast heute wenig bewegt und viel überstanden. {rest}',
-    'week.night.plain':            '16:30 Uhr. {rest}',
+    'week.night.lead':             '{line} {rest}',
 
     'week.morning.2':              'Dienstag. Der Montag hat sich nicht von selbst erledigt.',
     'week.morning.3':              'Mittwoch. Bergfest, sagen Leute, die nicht in der IT arbeiten.',

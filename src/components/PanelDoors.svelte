@@ -7,11 +7,13 @@
   the desk nor the kitchen is, and not in the lesson. A yellow mark says that
   something new stands in one.
 
-  The mount target is a `contents` box inside the panel's grid, so these sit
-  in the grid like the entries written into index.html beside them, and the
-  classes are theirs.
+  Mounted at two places of the panel, and each draws in its own look: in the
+  classic one behind the five that are always there (8.3), in the pixel one among
+  them, where the archive and the settings close the row. Both targets are
+  `contents` boxes, so these sit in the row like the entries in index.html.
 -->
 <script>
+    let { pixel = false } = $props();
     import { state } from '../engine/engine_state.svelte.js';
     import { t } from '../i18n/i18n.svelte.js';
     import { engine } from '../engine.js';
@@ -28,30 +30,21 @@
     const folder = $derived(!state.isPartyMode && state.week.active && state.week.theme);
 </script>
 
-{#if diary}
-    <button type="button" onclick={() => engine.openDiary()}
-            class="cursor-pointer hover:bg-slate-800 rounded-sm px-1 transition-colors flex items-center gap-2 text-left">
-        <span class="text-[0.625rem] text-rose-300 font-bold flex items-center gap-1 sm:gap-1.5 whitespace-nowrap overflow-hidden"><img src="assets/img/ui/ui_diary.webp" alt="" width="20" height="20" class="w-5 h-5 shrink-0 select-none"><span>{t('nav.diary')}</span>{#if newsAt(state.archive.diary)}<i class="w-1.5 h-1.5 shrink-0 bg-yellow-300" title={t('diary.news')}></i><span class="sr-only">{t('diary.news')}</span>{/if}</span>
+{#snippet door(tone, img, label, open, fresh, news)}
+    <button type="button" onclick={open} class="panel-tile {tone}">
+        <img src="assets/img/{img}" alt="" width="20" height="20"><span>{label}</span>{#if fresh}<i class="panel-news" title={news}></i><span class="sr-only">{news}</span>{/if}
     </button>
+{/snippet}
+
+{#if state.stageLive === pixel}
+    {#if diary}{@render door('text-rose-300', 'ui/ui_diary.webp', t('nav.diary'), () => engine.openDiary(), newsAt(state.archive.diary), t('diary.news'))}{/if}
+    {#if pixel && folder}{@render folderDoor()}{/if}
+    {#if doors.includes('intranet')}{@render door('text-sky-400', 'ui/ui_globe.webp', t('nav.intranet'), () => engine.openIntranet(), news, t('intranet.news'))}{/if}
+    {#if doors.includes('board')}{@render door('text-orange-300', 'ui/ui_board.webp', t('nav.board'), () => engine.openBoard(), notes, t('board.news'))}{/if}
+    <!-- it goes with its week, so in the classic look it stands last -->
+    {#if !pixel && folder}{@render folderDoor()}{/if}
 {/if}
 
-{#if folder}
-    <button type="button" onclick={() => engine.openFolder()}
-            class="cursor-pointer hover:bg-slate-800 rounded-sm px-1 transition-colors flex items-center gap-2 text-left">
-        <span class="text-[0.625rem] text-yellow-300 font-bold flex items-center gap-1 sm:gap-1.5 whitespace-nowrap overflow-hidden"><img src="assets/img/motifs/folder.svg" alt="" width="20" height="20" class="w-5 h-5 shrink-0 select-none"><span>{t('nav.folder')}</span>{#if !folder.opened}<i class="w-1.5 h-1.5 shrink-0 bg-yellow-300" title={t('folder.news')}></i><span class="sr-only">{t('folder.news')}</span>{/if}</span>
-    </button>
-{/if}
-
-{#if doors.includes('intranet')}
-    <button type="button" onclick={() => engine.openIntranet()}
-            class="cursor-pointer hover:bg-slate-800 rounded-sm px-1 transition-colors flex items-center gap-2 text-left">
-        <span class="text-[0.625rem] text-sky-400 font-bold flex items-center gap-1 sm:gap-1.5 whitespace-nowrap overflow-hidden"><img src="assets/img/ui/ui_globe.webp" alt="" width="20" height="20" class="w-5 h-5 shrink-0 select-none"><span>{t('nav.intranet')}</span>{#if news}<i class="w-1.5 h-1.5 shrink-0 bg-yellow-300" title={t('intranet.news')}></i><span class="sr-only">{t('intranet.news')}</span>{/if}</span>
-    </button>
-{/if}
-
-{#if doors.includes('board')}
-    <button type="button" onclick={() => engine.openBoard()}
-            class="cursor-pointer hover:bg-slate-800 rounded-sm px-1 transition-colors flex items-center gap-2 text-left">
-        <span class="text-[0.625rem] text-orange-300 font-bold flex items-center gap-1 sm:gap-1.5 whitespace-nowrap overflow-hidden"><img src="assets/img/ui/ui_board.webp" alt="" width="20" height="20" class="w-5 h-5 shrink-0 select-none"><span>{t('nav.board')}</span>{#if notes}<i class="w-1.5 h-1.5 shrink-0 bg-yellow-300" title={t('board.news')}></i><span class="sr-only">{t('board.news')}</span>{/if}</span>
-    </button>
-{/if}
+{#snippet folderDoor()}
+    {@render door('text-yellow-300', 'motifs/folder.svg', t('nav.folder'), () => engine.openFolder(), !folder.opened, t('folder.news'))}
+{/snippet}

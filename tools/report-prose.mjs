@@ -41,12 +41,12 @@ import { lineWords } from '../src/engine/chat.js';
 const ALL_POOLS = ['server', 'coffee', 'calls', 'sidequests', 'emails', 'meetings',
                    'lunch', 'party', 'reputation', 'bossfights', 'special', 'board',
                    'diary', 'moods', 'achievements', 'excuses', 'newsTicker',
-                   'tutorial', 'chars', 'vending', 'favours', 'alibis', 'portal'];
+                   'tutorial', 'chars', 'vending', 'favours', 'alibis', 'portal', 'standby'];
 
 // Pools that are not arrays of events but trees of text: a plain list of
 // strings (excuses, newsTicker) or sections holding line lists (diary). They
 // are walked leaf by leaf, the way `special` always has been.
-const TREE_POOLS = new Set(['special', 'diary', 'excuses', 'newsTicker', 'vending', 'favours', 'alibis', 'portal']);
+const TREE_POOLS = new Set(['special', 'diary', 'excuses', 'newsTicker', 'vending', 'favours', 'alibis', 'portal', 'standby']);
 
 // Keys in a tree pool that hold no prose. The vending machine (6.3) is the
 // first tree with ids, picture paths and emoji between its sentences - walked
@@ -214,7 +214,7 @@ await loadCore(lang);
 await ensure('board', 'bossfights', 'calls', 'coffee', 'emails', 'intranet',
              'lunch', 'meetings', 'party', 'reputation', 'server', 'sidequests',
              'diary', 'moods', 'achievements', 'excuses', 'newsTicker',
-             'tutorial', 'chars', 'vending', 'favours', 'alibis', 'portal');
+             'tutorial', 'chars', 'vending', 'favours', 'alibis', 'portal', 'standby');
 
 // loadCore falls back to German when a tree cannot be read. Reporting the
 // language that actually loaded keeps a fallback from passing as an English run.

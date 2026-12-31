@@ -2566,6 +2566,10 @@ export const events = {
     leaveChat: function() {
         const ev = this.state.currentPhoneEvent, id = this.state.phone.outcome, res = ev?.results?.[id];
         if (!res) return;
+        // What the lock screen shows of it: the last thing anybody wrote.
+        const { messages, title } = this.state.phone;
+        const last = messages.findLast(m => m.side === 'in' && m.text && (m.kind ?? 'text') === 'text');
+        if (last) this.state.lastChat = { who: last.sender ?? title, said: last.text, at: this.state.time };
         this.closePhone();
         const settled = ev.theme && this.state.week.dayIndex === 5;
         this.log({ k: 'log.phone',

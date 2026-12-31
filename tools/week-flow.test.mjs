@@ -6543,7 +6543,7 @@ await ok('Both windows are offered once found, but not at the gala and not in th
     for (const [name, src] of [['the side panel', panel], ['the floor', signs]]) {
         for (const [door, open] of [['intranet', 'openIntranet'], ['board', 'openBoard']]) {
             const way = name === 'the floor' ? `doors\\.includes\\('${door}'\\) && \\{[^\\n]*engine\\.${open}\\(\\)`
-                : `\\{#if doors\\.includes\\('${door}'\\)\\}\\s*<button type="button" onclick=\\{\\(\\) => engine\\.${open}\\(\\)\\}`;
+                : `\\{#if doors\\.includes\\('${door}'\\)\\}\\{@render door\\([^\\n]*\\(\\) => engine\\.${open}\\(\\)`;
             assert.match(src, new RegExp(way), `${name} does not wait for the ${door} to be found`);
             assert.equal(src.split(`engine.${open}()`).length, 2, `${name} has a second way to the ${door}`);
         }
@@ -8446,15 +8446,15 @@ await ok('The lead-in picks up how the day went', async () => {
         engine.queueNightEnd();
         return state.pendingEnd.lead;
     };
-    // Six keys, not six German phrases. The patterns stood here up to 6.1 and
-    // only held because the English run carried on in German from line 721 on;
-    // the lead is a recipe now and names its identity.
-    assert.equal(lead(9, 20, 20, 20).k, 'week.night.tickets');
-    assert.equal(lead(0, 20, 20, 20).k, 'week.night.clean');
-    assert.equal(lead(2, 100, 20, 20).k, 'week.night.aggro');
-    assert.equal(lead(2, 20, 100, 20).k, 'week.night.radar');
-    assert.equal(lead(2, 20, 20, 80).k, 'week.night.lazy');
-    assert.equal(lead(2, 25, 25, 30).k, 'week.night.plain');
+    // Six kinds, never a phrase: the lead is a recipe that names the list in
+    // data_standby.js its line comes from.
+    const kindOf = (...args) => { const l = lead(...args); assert.equal(l.k, 'week.night.lead'); return l.v.line.ref.path[1]; };
+    assert.equal(kindOf(9, 20, 20, 20), 'tickets');
+    assert.equal(kindOf(0, 20, 20, 20), 'clean');
+    assert.equal(kindOf(2, 100, 20, 20), 'aggro');
+    assert.equal(kindOf(2, 20, 100, 20), 'radar');
+    assert.equal(kindOf(2, 20, 20, 80), 'lazy');
+    assert.equal(kindOf(2, 25, 25, 30), 'plain');
     // And the sentence inside the sentence: the countdown sits in it as a recipe.
     assert.deepEqual(lead(2, 25, 25, 30).v.rest, { k: 'week.night.remaining', v: { days: 3 } });
 });
@@ -13891,6 +13891,76 @@ console.log('The review before 8.1:');
         assert.match(readFileSync(new URL('../tools/simulate-week.mjs', import.meta.url), 'utf-8'), /s\.portal = portalOvernight\(s\.portal\)/);
         // the engine's own order: the colleagues first, the room last
         assert.match(readFileSync(new URL('../src/engine/engine_events.js', import.meta.url), 'utf-8'), /return isPartyMode \? costs : meeting\(portal, time, themed\(week\.active \? week\.theme : null, type, time, costs\)\);/);
+    });
+
+    // ------------------------------------------------------------ 8.3: the desk at rest
+    console.log('The lock screen, the evenings and the panel (8.3):');
+    const { untilHome, stepsOf, noticeOf } = await import('../src/engine/lockscreen.js');
+
+    await ok('Nothing at rest tells him which of the four actions to take', () => {
+        const file = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf-8');
+        for (const f of ['engine/lockscreen.js', 'components/LockScreen.svelte']) assert.ok(!/state\.(tickets|blindTickets|ticketWarning)/.test(file(f)), `${f} reads the open tickets`);
+        const terminal = file('components/Terminal.svelte'), from = terminal.indexOf("{:else if state.terminal.mode === 'idle'}");
+        assert.ok(from > 0, 'the idle screen is written otherwise now');
+        assert.ok(!/ticket/i.test(terminal.slice(from).split(/\{:else|\{\/if/)[1]) && !/state\.(pile|tickets)/.test(terminal), 'the idle terminal speaks of the tickets');
+        for (const n of DB.standby.phone) assert.ok(!/ticket|anruf|\bcalls?\b/i.test(`${n.a} ${n.s}`), n.s);
+    });
+
+    await ok('The lock screen counts to closing time, and only what he has walked today', () => {
+        assert.deepEqual([untilHome(480), untilHome(985), untilHome(990), untilHome(1020)], [{ h: 8, m: 30 }, { h: 0, m: 5 }, null, null]);
+        const none = stepsOf({}, 1);
+        assert.ok(none > 0, 'he has not even come in from the car park');
+        assert.ok(stepsOf({ srv_x: [1, 0, 500] }, 1) > stepsOf({ cof_x: [1, 0, 500] }, 1));
+        assert.equal(stepsOf({ call_x: [1, 0, 500], srv_x: [2, 0, 500] }, 1), none, 'a call or yesterday counts');
+    });
+
+    await ok('Three notices a day, the same ones after a reload, and none twice in a fortnight', () => {
+        const size = DB.standby.phone.length;
+        for (const seed of [2, 90, 1234]) {
+            const seen = [];
+            for (let day = 0; day < Math.floor(size / 3); day++) {
+                const turn = { day, seed }, today = new Map();
+                for (let time = 480; time <= 990; time++) { const n = noticeOf(turn, 0, time, size); if (n) { assert.ok(n.at <= time); today.set(n.at, n.entry); } }
+                assert.equal(today.size, 3, 'a day has another number of notices');
+                seen.push(...today.values());
+            }
+            assert.ok(size >= 42); assert.equal(new Set(seen).size, seen.length, 'a notice has come twice');
+        }
+        assert.equal(noticeOf({ day: 0, seed: 2 }, 0, 480, size), null);
+        assert.equal(noticeOf({ day: 0, seed: 2 }, 0, 900, 0), null, 'without the data there is a notice');
+    });
+
+    await ok('What a chat ended on stands on the lock screen, as a recipe', () => {
+        const src = readFileSync(new URL('../src/engine/engine_events.js', import.meta.url), 'utf-8');
+        const leave = src.slice(src.indexOf('leaveChat: function'), src.indexOf('leaveChat: function') + 900);
+        assert.ok(leave.indexOf('this.state.lastChat =') > 0 && leave.indexOf('this.state.lastChat =') < leave.indexOf('this.closePhone()'), 'the phone has been emptied before it is read');
+        const lock = readFileSync(new URL('../src/components/LockScreen.svelte', import.meta.url), 'utf-8');
+        assert.match(lock, /const quiet = [^;]*stageLive[^;]*isPartyMode[^;]*tutorialStep[^;]*morningMoodShown/);
+    });
+
+    await ok('An evening has five ways of being told, none twice in a week, and keeps its own', () => {
+        resetState();
+        engine.startWeek('hard');
+        const line = (day, report) => { state.week.dayIndex = day; return engine.nightLead(5 - day, { ticketsAfter: 1, alAfter: 0, crAfter: 0, fl: 0, ...report }); };
+        for (const [kind, report] of Object.entries({ tickets: { ticketsAfter: 3 }, clean: { ticketsAfter: 0 }, aggro: { alAfter: 60 }, radar: { crAfter: 60 }, lazy: { fl: 70 }, plain: {} })) {
+            const week = [1, 2, 3, 4].map(day => line(day, report));
+            assert.deepEqual(week.map(l => l.v.line.ref.path[1]), Array(4).fill(kind));
+            assert.equal(new Set(week.map(l => l.v.line.ref.path[2])).size, 4, `${kind}: two evenings share a line`);
+            assert.deepEqual(line(2, report), week[1], 'worked out again it is another one');
+            for (const l of week) { const said = renderRecipe(l); assert.ok(said && !/[{}]|undefined/.test(said), said); }
+        }
+        resetState();
+    });
+
+    await ok('The panel shows five places first and what he finds behind them, the pixel look its one row', () => {
+        const html = readFileSync(new URL('../index.html', import.meta.url), 'utf-8'), main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf-8');
+        const bar = html.slice(html.indexOf('id="panel-tools"'), html.indexOf('id="inventory-grid"'));
+        const order = ['openInventory', 'openTeam', 'openKnowledge', 'id="panel-doors"', 'openArchive', 'openSettings', 'id="panel-found"', 'id="panel-radio"', 'toggleLog'].map(w => bar.indexOf(w));
+        assert.ok(order.every(i => i > 0), `one is missing: ${order}`);
+        assert.deepEqual([...order].sort((a, b) => a - b), order, 'the places are in another order');
+        assert.match(main, /panel-doors'\), props: \{ pixel: true \}/);
+        assert.match(main, /panel-found'\) ?\}/);
+        assert.match(readFileSync(new URL('../src/components/PanelDoors.svelte', import.meta.url), 'utf-8'), /\{#if state\.stageLive === pixel\}/, 'both rows stand in both looks');
     });
 }
 console.log(`\n${passed} checks passed.`);

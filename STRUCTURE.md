@@ -790,6 +790,21 @@ follows from it: the job title on the time card and in the portal, the target on
 portal's self-service page, an entry in the diary, and an open account with whoever
 was named.
 
+## The desk at rest (8.3)
+
+What the classic look shows while nothing happens. The words are the pool
+`data_standby.js`: 42 notices of apps, and five lines for each way a day can end in
+the week.
+
+**The phone has a lock screen** (`src/engine/lockscreen.js`, `LockScreen.svelte`): the
+time until he can go home, his steps, the last chat of the day and one notice of an app.
+It works everything out from the day and draws no die. Nothing in it hints at what to do
+next: which of the four actions comes is the player's whim.
+
+**The panel's bar** has five places that are always there, and what he has found stands
+behind them, mounted from `PanelDoors.svelte` at two places: `#panel-found` in the
+classic look, `#panel-doors` in the middle of the pixel look's single row.
+
 ## The noticeboard (8.2)
 
 Where the portal has the company's version, the board has everybody else's.

@@ -29,7 +29,7 @@ export const en = {
     'nav.board':                   'BOARD',
     'nav.folder':                  'FOLDER',
     'nav.archive':                 'ARCHIVE',
-    'nav.settings':                'SETTINGS',
+    'nav.settings':                'OPTIONS',
     'nav.log':                     'LOG',
 
     'diff.hard.alt':               'Crumpled calendar page with a coffee stain: Monday',
@@ -761,6 +761,9 @@ export const en = {
     'phone.voice':                 'Voice message',
     'phone.newMessage':            'NEW MESSAGE',
     'phone.readNow':               'Read it now...',
+    'phone.home':                  'Off work in {h} h {m} min',
+    'phone.home.soon':             'Off work in {m} min',
+    'phone.steps':                 '{n} steps',
 
     'keybind.actCoffee':           'Fetch coffee',
     'keybind.actQuest':            'Errand',
@@ -1219,12 +1222,7 @@ export const en = {
     'week.night.title':            '{day} SURVIVED',
     'week.night.lastDay':          'Only Friday left.',
     'week.night.remaining':        '{days} days to go.',
-    'week.night.tickets':          'You are taking three tickets to bed. {rest}',
-    'week.night.clean':            'No open tickets. That has not happened in a while. {rest}',
-    'week.night.aggro':            'Your pulse is still up. {rest}',
-    'week.night.radar':            'The boss has made a note of your name. {rest}',
-    'week.night.lazy':             'You moved little today and endured a lot. {rest}',
-    'week.night.plain':            '16:30. {rest}',
+    'week.night.lead':             '{line} {rest}',
 
     'week.morning.2':              'Tuesday. Monday did not sort itself out.',
     'week.morning.3':              'Wednesday. Halfway there, say people who do not work in IT.',

@@ -4,7 +4,7 @@ import { freshDay, snapshotDay } from './engine_state.svelte.js';
 import { freshFavours, overnight } from './favours.js';
 import { portalOvernight } from './portal.js';
 import { freshBoard } from './board.js';
-import { freshTurn, mergeTurn, nextDay } from './turn.js';
+import { dayOf, freshTurn, mergeTurn, nextDay, shuffled } from './turn.js';
 import { mergeWeekTheme } from './themes.js';
 import { platform } from '../platform.js';
 import { DB, ensure } from '../data.js';
@@ -550,17 +550,19 @@ export const week = {
                                      : { k: 'week.night.remaining', v: { days: remaining } };
 
         // Ceiling: the day ends at ten tickets, and a quarter of nine is
-        // three - anything above that can never occur.
-        //
-        // Written out six times rather than through a little helper on purpose:
-        // lint-i18n reads the key off the line it stands on, and a key handed
-        // to a function is as invisible to it as a computed one.
-        if (report.ticketsAfter >= 3)  return { k: 'week.night.tickets', v: { rest } };
-        if (report.ticketsAfter === 0) return { k: 'week.night.clean', v: { rest } };
-        if (report.alAfter >= 55)      return { k: 'week.night.aggro', v: { rest } };
-        if (report.crAfter >= 55)      return { k: 'week.night.radar', v: { rest } };
-        if (report.fl >= 60)           return { k: 'week.night.lazy', v: { rest } };
-        return { k: 'week.night.plain', v: { rest } };
+        // three - anything above that can never occur, and the lines say three.
+        const kind = report.ticketsAfter >= 3 ? 'tickets'
+            : report.ticketsAfter === 0 ? 'clean'
+            : report.alAfter >= 55 ? 'aggro'
+            : report.crAfter >= 55 ? 'radar'
+            : report.fl >= 60 ? 'lazy' : 'plain';
+
+        // Five ways of saying each of them (8.3), in the career's own order and
+        // without a die: a night worked out anew (refreshNightEnd) keeps its
+        // line, and no two nights of a week share one.
+        const { turn, week } = this.state, lines = DB.standby?.night[kind] ?? [];
+        const line = shuffled(lines.length, `${turn.seed}/night/${kind}`)[dayOf(turn, week.dayIndex) % lines.length];
+        return { k: 'week.night.lead', v: { line: { ref: { p: 'standby', path: ['night', kind, line] } }, rest } };
     },
 
     /** What tonight would leave of the figures as they stand. */

@@ -141,6 +141,9 @@ export function freshDay(mult = 1.0) {
         turn: freshTurn(),
         // Was the last errand a chat? Then the next one is not (chat.js, notTwoChats).
         chatLast: false,
+        // The last chat he answered today, for the lock screen: { who, said, at },
+        // the first two as recipes. Written by leaveChat().
+        lastChat: null,
         achievements: [],
         // Ids of the achievements earned today. Resolved to words only when
         // the end screen renders, so a saved day carries no language.

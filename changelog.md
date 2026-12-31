@@ -20,6 +20,11 @@ The company portal:
 * A theme week reaches every page, from the canteen's menu to the room numbers.
 * The canteen has a motto and the start page more to say.
 
+At the desk, in the classic look:
+* The phone has a lock screen: how long until closing time, how far you have walked, the last message.
+* The menu bar is tidier. Everything has its place, and on a phone it takes two rows instead of four.
+* The evenings of a week are told in five times as many ways.
+
 Achievements:
 * Two new ones: for seeing all four themes through, and for reading every file.
 
