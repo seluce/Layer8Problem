@@ -1,12 +1,12 @@
 <!--
   The CEO interview.
 
-  The printed interview is fixed. What changes is one additional question,
-  and it sits BEFORE the closing one - nothing follows "letzte Frage". It only
-  exists if there is something to ask about: a negotiation that did not go his
-  way, or the question of whether GlobalCorp uses its own technology in-house,
-  which leads to an IT department Dr. Wichtig either praises or has to think
-  about first. Anyone with root on the network also finds an editorial note.
+  Four issues take turns, another one every day (engine_portal): a technology
+  magazine, a golf magazine, a school paper, and Dr. Wichtig with himself. Each
+  carries one additional question, and it sits BEFORE the closing one - nothing
+  follows "letzte Frage". It only exists if there is something to ask about: a
+  negotiation that did not go his way, or what he thinks of Müller by now.
+  Anyone with root on the network also finds an editorial note.
 -->
 <script>
     import { intranetPages } from '../../engine/intranet_pages.js';

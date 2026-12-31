@@ -611,9 +611,9 @@ export const ui = {
             mode: 'result',
             // An excuse (engine_excuses) brings a title, how it was taken and
             // what he then really does, the development talk (engine_talk) its
-            // own. Those are read on the screen alone.
+            // own title and what he is called now. Those stand on the screen alone.
             result: { text, m, l, a, b, action, buttonKey, buttonColor, tickets, moves, undo, door, ...(excuse ?? talk ?? {}), excuse, talk },
-            speak, ...(excuse ? { kind: 'excuses' } : {})
+            speak, ...(excuse ? { kind: 'excuses' } : talk ? { kind: 'talk' } : {})
         });
     },
 

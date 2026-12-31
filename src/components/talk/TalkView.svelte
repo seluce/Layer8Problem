@@ -14,6 +14,7 @@
     import { pathOf, sinceValue } from '../../engine/diary_page.js';
     import { NEWS, portalFace, portalPicture } from '../../engine/portal.js';
     import { renderRecipe } from '../../engine/recipe.js';
+    import { talkLines } from '../../engine/spoken.js';
     import { STANCES } from '../../engine/talk.js';
     import { t, tf, tree } from '../../i18n/i18n.svelte.js';
     import ItemValues from '../ItemValues.svelte';
@@ -30,8 +31,8 @@
     const mine = $derived(one ? [0, 1].map(i => renderRecipe({ ref: { i: one.ev, path: [...pathOf(one.key), 'd', i] }, v: { since: sinceValue(one.since) } })) : []);
     const given = $derived(one ? talk.answers[talk.step - 1] ?? null : null);
 
-    const speech = $derived(!talk ? '' : talk.step === 0 ? words.open[talk.open] : one ? words.cases[one.id].ask : words.aims[talk.aims]);
-    const heard = $derived(!talk ? null : talk.word.who ? words[talk.word.list][talk.word.who][talk.word.i] : words.first);
+    // What he says, and on the first sheet what he has heard: the lines that are read aloud.
+    const [speech, heard] = $derived(talkLines(talk, words));
 
     // i18n-uses: talk.say.own, talk.say.house, talk.say.other, talk.say.you
     const sayOf = (stance) => (stance !== 'other' ? t(`talk.say.${stance}`) : one.who === 'wichtig' ? t('talk.say.you') : tf('talk.say.other', { name: nameOf(one.who) }));

@@ -691,68 +691,218 @@ export const intranet = {
 
     /* ================================================================
        CEO-INTERVIEW
-       One extra question at the end, plus an editorial note for anyone
-       who has taken root on the network.
+       Four issues, one a working day, in the career's own order
+       (engine_portal). Each puts one extra question before the closing one
+       if there is something to ask about, and carries an editorial note for
+       anyone who has taken root on the network.
        ================================================================ */
     vision: {
         /* --------------------------------------------------------------
-           The printed interview. Lived in IntranetVision.svelte until
-           6.0; see the note at the top of that file for why the extra
-           question is inserted before the LAST pair and not after it.
+           Every issue is whole: who asks (`interviewer`), who answers
+           (`ceo`), the pairs, and what only some players get to read -
+           `boss` after a negotiation he lost, `good` and `bad` by how he
+           takes to Müller, `editorNote` for anyone with root. The extra
+           question is put BEFORE the last pair: it is an interview, and
+           nothing follows the last question.
 
-           `a` is rendered through {@html} because the answers carry
-           inline emphasis - the laugh, the editorial aside about the
-           yacht. `q` is plain text and must stay that way.
+           `a` is rendered through {@html} because the answers carry inline
+           emphasis - the laugh, the editorial aside about the yacht. `q` is
+           plain text and must stay that way. A new issue goes on the end.
            -------------------------------------------------------------- */
         page: {
             kind: "interview",
-            badge: "Exklusiv-Interview",
-            headline: "\"Wenn der Ozean eine Cloud ist, sind wir der Windsurf-Lehrer.\"",
-            standfirst: "Ein ausführliches Gespräch mit unserem CEO, Dr. Wichtig, aus der aktuellen Ausgabe von 'Tech Visionary Quarterly'.",
-            interviewer: "Interviewer",
-            ceo: "Dr. Wichtig",
-            turns: [
+            issues: [
                 {
-                    q: "Herr Dr. Wichtig, Ihre Firma wächst enorm. Aber viele fragen sich: Was genau ist Ihr Produkt? Was stellt GlobalCorp eigentlich her?",
-                    a: "Wissen Sie, als ich neulich beim Heli-Skiing in den Anden stand und auf die unberührten Schneemassen blickte, dachte ich mir: Fallgeschwindigkeit ist im Grunde auch nur eine Metapher für Q3-Umsätze. Wir stellen keine 'Produkte' her. Das ist ein analoges Denkmuster aus dem 19. Jahrhundert! Wir orchestrieren holistische Daten-Paradigmen. Wir nehmen die Synergie der Blockchain, paaren sie mit agiler KI-Infrastruktur und gießen das Ganze in ein skalierbares Mindset-Framework."
+                    id: "visionary",
+                    badge: "Exklusiv-Interview",
+                    headline: "\"Wenn der Ozean eine Cloud ist, sind wir der Windsurf-Lehrer.\"",
+                    standfirst: "Ein ausführliches Gespräch mit unserem CEO, Dr. Wichtig, aus der aktuellen Ausgabe von 'Tech Visionary Quarterly'.",
+                    interviewer: "Interviewer",
+                    ceo: "Dr. Wichtig",
+                    turns: [
+                        {
+                            q: "Herr Dr. Wichtig, Ihre Firma wächst enorm. Aber viele fragen sich: Was genau ist Ihr Produkt? Was stellt GlobalCorp eigentlich her?",
+                            a: "Wissen Sie, als ich neulich beim Heli-Skiing in den Anden stand und auf die unberührten Schneemassen blickte, dachte ich mir: Fallgeschwindigkeit ist im Grunde auch nur eine Metapher für Q3-Umsätze. Wir stellen keine 'Produkte' her. Das ist ein analoges Denkmuster aus dem 19. Jahrhundert! Wir orchestrieren holistische Daten-Paradigmen. Wir nehmen die Synergie der Blockchain, paaren sie mit agiler KI-Infrastruktur und gießen das Ganze in ein skalierbares Mindset-Framework."
+                        },
+                        {
+                            q: "Ehrlich gesagt... ich verstehe es nicht. Verkaufen Sie Software? Speicherplatz?",
+                            a: "Speicherplatz? <em>(lacht laut)</em> Wir speichern keine Daten, wir befreien sie! Wir haben ein Ökosystem kreiert, in dem der User nicht mehr konsumiert, sondern transzendiert. Stellen Sie sich einen Donut vor. Die Mitte ist leer. Diese Leere ist unser USP. Wir füllen das Nichts mit unendlichen Potenzialen durch maschinelles Lernen. Das ist es, was unsere Investoren so lieben."
+                        },
+                        {
+                            q: "Apropos maschinelles Lernen. Jeder spricht über Künstliche Intelligenz. Wie integriert GlobalCorp KI in den Alltag?",
+                            a: "KI ist für uns kein Werkzeug, es ist ein Kollege. Wir haben unsere KI nicht programmiert, wir haben sie gecoacht. Letzte Woche hat unsere Algorithmus-Matrix beschlossen, sich selbst eine Auszeit zu nehmen, um sich auf ihr Core-Business zu fokussieren. Der Server war zwei Tage down. Das nenne ich echtes Machine-Empowerment! Die Konkurrenz zwingt ihre KI zur Arbeit. Wir geben unserer KI den Freiraum, sich selbst zu disruptieren."
+                        },
+                        {
+                            q: "Es gab Berichte über einen massiven Datenverlust im letzten Monat. Tausende Kundendaten tauchten im Darknet auf.",
+                            a: "Datenverlust? Bitte. Das framing der traditionellen Medien ist so ermüdend. Das war kein Verlust, das war ein 'Open-Source Data Synergy Event'. Wir haben die Daten unserer Kunden aus ihren Silos befreit und sie dem globalen Informations-Ökosystem zurückgegeben. Transparenz ist das neue Gold! Die Kunden sollten uns eigentlich danken, dass ihre Daten jetzt agil und dezentral über die ganze Welt verteilt sind."
+                        },
+                        {
+                            q: "Und Ihre Mitarbeiter? Es gab Berichte über 80-Stunden-Wochen und defekte Kaffeemaschinen.",
+                            a: "Meine Tür steht immer offen. Jederzeit. <em>(Anmerkung der Redaktion: Dr. Wichtig arbeitet derzeit von seiner Yacht auf den Bahamas aus)</em>. Wir sind hier keine Firma. Wir sind ein Organismus. Wenn eine Zelle im Organismus 80 Stunden arbeiten muss, dann tut sie das, weil die DNA der Disruption es verlangt! Und zur Kaffeemaschine: Wir evaluieren gerade ein Liquid-Food-Startup, das Nährstoffe direkt über die Klimaanlage vernebelt. Das spart den Weg in die Küche."
+                        },
+                        {
+                            q: "Letzte Frage: Wo sehen Sie GlobalCorp in fünf Jahren?",
+                            a: "Physische Standorte sind sowas von 2019. In fünf Jahren werden wir unser Headquarter als NFT auf der Ethereum-Blockchain minten. Die Mitarbeiter loggen sich dann direkt über ihre Zirbeldrüse ein. Wir werden den Begriff 'Arbeit' so lange neu definieren, bis niemand mehr weiß, wofür er eigentlich bezahlt wird. Das ist die absolute Synergie."
+                        }
+                    ],
+                    // Placed BEFORE the closing question about the next five years - it is
+                    // an interview, and nothing follows "letzte Frage".
+                    boss: {
+                        question: "Sie gelten als harter Verhandler. Gibt es Verhandlungen, die anders ausgegangen sind, als Sie es geplant hatten?",
+                        answer: "Anders ausgegangen? Verhandlungen gehen nicht aus, sie reifen. Es gab kürzlich intern ein Gespräch, in dem ich bewusst nachgegeben habe, um meinem Gegenüber ein Erfolgserlebnis zu ermöglichen. Das nennt man Empowerment. Dass ich dabei etwas unterschrieben habe, dessen Bedingungen mir mein Justiziar später vorgelesen hat, ändert daran nichts. Ein guter Anführer verliert nie. Er delegiert den Sieg."
+                    },
+                    good: {
+                        question: "GlobalCorp verkauft hochmoderne Infrastruktur. Setzen Sie diese Technologien eigentlich auch für Ihre eigenen internen Abläufe ein?",
+                        answer: "Selbstverständlich, wir sind unser eigener Referenzkunde! Wobei ich ehrlich sein muss: Das meiste läuft bei uns nicht wegen der Technologie, sondern wegen eines einzelnen Mitarbeiters im Untergeschoss. Neulich habe ich ihn gefragt, wie lange er schon bei uns ist. Er hat nur gelacht. Diese Verbundenheit können Sie nicht kaufen. Wir versuchen es auch gar nicht erst."
+                    },
+                    bad: {
+                        question: "GlobalCorp verkauft hochmoderne Infrastruktur. Setzen Sie diese Technologien eigentlich auch für Ihre eigenen internen Abläufe ein?",
+                        answer: "Intern? <em>(Pause)</em> Sehen Sie, in einer wirklich agilen Organisation ist Technik kein Ort, sondern eine Haltung. Wir haben im Untergeschoss einen Bereich dafür, ich glaube, das sind zwei Leute. Einer? Gut. Wir prüfen ohnehin gerade, ob sich diese Haltung nicht kostengünstiger extern einkaufen ließe. Rein strategisch. Da liegen keine Namen auf dem Tisch. Da liegen Zahlen."
+                    },
+                    editorNote: "Anmerkung der Redaktion: Dieses Interview wurde nach der Freigabe an einer Stelle verändert. Der Zugriff erfolgte über ein Konto mit vollen Rechten. Die Redaktion konnte nicht ermitteln, welches — es besitzen alle."
                 },
+
+                /* A golf magazine that has looked up his handicap. */
                 {
-                    q: "Ehrlich gesagt... ich verstehe es nicht. Verkaufen Sie Software? Speicherplatz?",
-                    a: "Speicherplatz? <em>(lacht laut)</em> Wir speichern keine Daten, wir befreien sie! Wir haben ein Ökosystem kreiert, in dem der User nicht mehr konsumiert, sondern transzendiert. Stellen Sie sich einen Donut vor. Die Mitte ist leer. Diese Leere ist unser USP. Wir füllen das Nichts mit unendlichen Potenzialen durch maschinelles Lernen. Das ist es, was unsere Investoren so lieben."
+                    id: "golf",
+                    badge: "Aus der Fachpresse",
+                    headline: "\"Ich verliere keine Bälle. Ich gebe sie frei.\"",
+                    standfirst: "Dr. Wichtig im Gespräch mit 'Fairway & Führung', dem Magazin für Entscheider mit Platzreife. Aufgezeichnet auf einer Runde über achtzehn Löcher.",
+                    interviewer: "Fairway & Führung",
+                    ceo: "Dr. Wichtig",
+                    turns: [
+                        {
+                            q: "Herr Dr. Wichtig, Sie haben sich bei uns mit Handicap 4 angemeldet. Der Verband führt Sie mit 41.",
+                            a: "Der Verband zählt Schläge. Das ist eine sehr schlichte Sicht auf einen komplexen Vorgang. Ich zähle Treffer. Pro Loch gibt es genau einen Treffer, den letzten, und den habe ich bisher jedes Mal geschafft."
+                        },
+                        {
+                            q: "Was kann ein Unternehmen vom Golf lernen?",
+                            a: "Demut. Geduld. Und dass man jemanden braucht, der die Tasche trägt. Bei uns tragen inzwischen alle, und die wenigsten wissen, dass es meine ist."
+                        },
+                        {
+                            q: "Ihr Ball liegt gerade in einem Teich.",
+                            a: "Er liegt nicht im Teich, er hat den Markt gewechselt. <em>(winkt dem Caddie)</em> Andere würden jetzt hinterhersteigen. Ich nehme einen neuen. So haben wir auch unser Intranet erneuert. Das alte liegt noch irgendwo da unten."
+                        },
+                        {
+                            q: "Stimmt es, dass Sie im Büro üben?",
+                            a: "Ich führe dort Gespräche und habe dabei einen Schläger in der Hand. Die Gespräche sind seitdem deutlich kürzer. Der Boden fällt zum Fenster hin um vier Millimeter ab, das hat mir die IT ausgemessen. Sie hatten an dem Vormittag nur einen Serverausfall."
+                        },
+                        {
+                            q: "Ihr Mitspieler hat eben laut mitgezählt. Er kam auf elf.",
+                            a: "Das ist mein Steuerberater, der zählt aus Gewohnheit. Er weiß aber auch, dass man eine Zahl ins nächste Jahr legen kann. Schreiben Sie vier."
+                        },
+                        {
+                            q: "Zum Schluss: Welchen Traum möchten Sie sich auf dem Platz noch erfüllen?",
+                            a: "Ein Hole-in-one vor Zeugen. Ohne Zeugen hatte ich schon neun. <em>(Anmerkung der Redaktion: Hier endete das Gespräch, weil der Platz um 19 Uhr schließt. Wir standen an Loch 3.)</em>"
+                        }
+                    ],
+                    boss: {
+                        question: "Im Clubhaus erzählt man, Sie hätten neulich eine Verhandlung verloren. Gegen einen Angestellten.",
+                        answer: "Verloren hat man erst, wenn man die Karte unterschreibt. <em>(Pause)</em> Ich habe unterschrieben, das ist richtig. Aber mit einem Stift vom Club, und der schreibt sehr blass."
+                    },
+                    good: {
+                        question: "Wen aus Ihrer Firma würden Sie gern einmal mit auf die Runde nehmen?",
+                        answer: "Meinen Herrn Müller aus der IT. Der steht den ganzen Tag neben lauten Geräten und sagt nichts, so jemanden brauchen Sie am Abschlag. Er hat abgelehnt. Er habe Bereitschaft, hat er gesagt, an allen Tagen, die ich vorgeschlagen habe."
+                    },
+                    bad: {
+                        question: "Wen aus Ihrer Firma würden Sie nicht mit auf die Runde nehmen?",
+                        answer: "Da gibt es jemanden in der IT. Der Name tut nichts zur Sache, er fängt mit M an. Er würde am ersten Abschlag fragen, wofür wir das brauchen, und dann einen Ausdruck verlangen."
+                    },
+                    editorNote: "Anmerkung der Redaktion: In der gedruckten Ausgabe stand hier noch Handicap 4. Die Zahl wurde im Portal nachträglich berichtigt, über ein Konto mit vollen Rechten. Der Verband lässt danken."
                 },
+
+                /* Two nine-year-olds. Short questions, and he has nothing to hide behind. */
                 {
-                    q: "Apropos maschinelles Lernen. Jeder spricht über Künstliche Intelligenz. Wie integriert GlobalCorp KI in den Alltag?",
-                    a: "KI ist für uns kein Werkzeug, es ist ein Kollege. Wir haben unsere KI nicht programmiert, wir haben sie gecoacht. Letzte Woche hat unsere Algorithmus-Matrix beschlossen, sich selbst eine Auszeit zu nehmen, um sich auf ihr Core-Business zu fokussieren. Der Server war zwei Tage down. Das nenne ich echtes Machine-Empowerment! Die Konkurrenz zwingt ihre KI zur Arbeit. Wir geben unserer KI den Freiraum, sich selbst zu disruptieren."
+                    id: "school",
+                    badge: "Aus der Schülerzeitung",
+                    headline: "\"Ich bin der, der sagt, dass die anderen es machen.\"",
+                    standfirst: "Zum Zukunftstag war die Klasse 4b bei uns im Haus. Mia und Jonas haben unseren CEO für ihre Schülerzeitung 'Der Radiergummi' befragt. Die Pressestelle konnte nicht dabei sein, sie war Eis holen.",
+                    interviewer: "Mia und Jonas",
+                    ceo: "Dr. Wichtig",
+                    turns: [
+                        { q: "Was machen Sie den ganzen Tag?", a: "Ich führe." },
+                        { q: "Wohin?", a: "Nach vorn. <em>(zeigt nach vorn)</em>" },
+                        { q: "Da ist das Klo.", a: "Das ist im übertragenen Sinn gemeint. Man nennt so etwas eine Vision." },
+                        { q: "Meine Oma hat das auch, die hat Tropfen dafür. Was baut die Firma denn?", a: "Wir bauen Lösungen." },
+                        { q: "Wofür?", a: "Das ist eine sehr gute Frage. Sie ist im Haus schon öfter gestellt worden, auch von mir." },
+                        {
+                            q: "Der Mann mit dem Mopp hat gesagt, er weiß es auch nicht, aber er wischt es weg.",
+                            a: "Egon hat einen eigenen Humor. Ich glaube, der steht bei ihm im Vertrag."
+                        },
+                        {
+                            q: "Haben Sie einen Computer?",
+                            a: "Selbstverständlich. Hier, er ist ganz flach. <em>(klappt ihn auf)</em> Man kann ihn auch anmachen. Dafür habe ich jemanden."
+                        },
+                        {
+                            q: "Letzte Frage: Was wollten Sie werden, als Sie so alt waren wie wir?",
+                            a: "Baggerfahrer. <em>(Pause)</em> Schreibst du das gerade auf?"
+                        }
+                    ],
+                    boss: {
+                        question: "Die Frau am Empfang sagt, Sie haben mal gegen einen verloren, der hier arbeitet. Stimmt das?",
+                        answer: "Wir haben verhandelt, und danach war einer von uns sehr zufrieden. Ist das Eis eigentlich schon da?"
+                    },
+                    good: {
+                        question: "Wer ist hier der Netteste?",
+                        answer: "Der Herr Müller aus der IT. Der hat mir neulich mein Kennwort wiedergefunden. Es klebte unter der Tastatur. Da hatte ich schon nachgesehen, aber bei der falschen Tastatur."
+                    },
+                    bad: {
+                        question: "Wer muss hier nachsitzen?",
+                        answer: "Bei uns muss niemand nachsitzen. Wir haben aber jemanden in der IT, der sitzt jeden Abend von allein sehr lange da. Ich habe noch nicht herausgefunden, was er angestellt hat."
+                    },
+                    editorNote: "Anmerkung der Schülerzeitung: Unser Foto von Dr. Wichtig hatte im Portal eine Stunde lang einen Schnurrbart. Das waren wir nicht, dafür braucht man ein Konto mit vollen Rechten. Wir hätten auch noch eine Brille gemalt."
                 },
+
+                /* The reporter was stuck in traffic. */
                 {
-                    q: "Es gab Berichte über einen massiven Datenverlust im letzten Monat. Tausende Kundendaten tauchten im Darknet auf.",
-                    a: "Datenverlust? Bitte. Das framing der traditionellen Medien ist so ermüdend. Das war kein Verlust, das war ein 'Open-Source Data Synergy Event'. Wir haben die Daten unserer Kunden aus ihren Silos befreit und sie dem globalen Informations-Ökosystem zurückgegeben. Transparenz ist das neue Gold! Die Kunden sollten uns eigentlich danken, dass ihre Daten jetzt agil und dezentral über die ganze Welt verteilt sind."
-                },
-                {
-                    q: "Und Ihre Mitarbeiter? Es gab Berichte über 80-Stunden-Wochen und defekte Kaffeemaschinen.",
-                    a: "Meine Tür steht immer offen. Jederzeit. <em>(Anmerkung der Redaktion: Dr. Wichtig arbeitet derzeit von seiner Yacht auf den Bahamas aus)</em>. Wir sind hier keine Firma. Wir sind ein Organismus. Wenn eine Zelle im Organismus 80 Stunden arbeiten muss, dann tut sie das, weil die DNA der Disruption es verlangt! Und zur Kaffeemaschine: Wir evaluieren gerade ein Liquid-Food-Startup, das Nährstoffe direkt über die Klimaanlage vernebelt. Das spart den Weg in die Küche."
-                },
-                {
-                    q: "Letzte Frage: Wo sehen Sie GlobalCorp in fünf Jahren?",
-                    a: "Physische Standorte sind sowas von 2019. In fünf Jahren werden wir unser Headquarter als NFT auf der Ethereum-Blockchain minten. Die Mitarbeiter loggen sich dann direkt über ihre Zirbeldrüse ein. Wir werden den Begriff 'Arbeit' so lange neu definieren, bis niemand mehr weiß, wofür er eigentlich bezahlt wird. Das ist die absolute Synergie."
+                    id: "himself",
+                    badge: "In eigener Sache",
+                    headline: "\"Ich habe mir nichts geschenkt.\"",
+                    standfirst: "Der Reporter von 'Vorstand Heute' stand im Stau. Dr. Wichtig hatte sich die Stunde aber schon freigehalten und das Interview selbst geführt. Beide Seiten sprechen von einer offenen Atmosphäre.",
+                    interviewer: "Dr. Wichtig (fragt)",
+                    ceo: "Dr. Wichtig (antwortet)",
+                    turns: [
+                        {
+                            q: "Herr Dr. Wichtig, danke, dass Sie sich die Zeit nehmen.",
+                            a: "Sehr gern. Ich verfolge Ihre Arbeit seit Langem."
+                        },
+                        {
+                            q: "Sie gelten als bescheiden. Woher kommt das?",
+                            a: "Das höre ich heute zum ersten Mal, aber ich widerspreche Ihnen ungern. Ich würde sagen: Talent."
+                        },
+                        {
+                            q: "Kritiker sagen, man sehe Sie im Haus nur selten.",
+                            a: "Welche Kritiker?"
+                        },
+                        {
+                            q: "Dazu möchte ich hier nichts sagen.",
+                            a: "Dann möchte ich darauf auch nicht antworten. <em>(beide schweigen eine Weile)</em>"
+                        },
+                        {
+                            q: "Ich muss trotzdem nachhaken. Was war Ihr größter Fehler?",
+                            a: "Jetzt werden Sie unsachlich. Man hatte mir ein angenehmes Gespräch zugesagt. Das war ich, ich weiß. Umso mehr trifft es mich."
+                        },
+                        {
+                            q: "Letzte Frage: Würden Sie sich noch einmal einstellen?",
+                            a: "Nach diesem Gespräch? Da müsste ich erst mit mir reden. <em>(Anmerkung der Redaktion: Dr. Wichtig hat das Interview zur Freigabe bekommen. Er hat zwei Fragen gestrichen und sich über den Ton beschwert.)</em>"
+                        }
+                    ],
+                    boss: {
+                        question: "Reden wir über die Verhandlung, die Sie im Haus verloren haben.",
+                        answer: "Woher wissen Sie davon? Das wissen nur drei Leute, und zwei davon sitzen hier."
+                    },
+                    good: {
+                        question: "Auf wen im Haus könnten Sie nicht verzichten? Sie dürfen nicht sich selbst nennen.",
+                        answer: "Dann den Müller aus der IT. Der hat mir vorhin das Aufnahmegerät eingeschaltet. Ohne ihn hätten wir beide jetzt zwanzig Minuten umsonst geredet."
+                    },
+                    bad: {
+                        question: "Von wem im Haus könnten Sie sich trennen? Sie dürfen nicht sich selbst nennen.",
+                        answer: "Der Müller aus der IT hat mir vorhin das Aufnahmegerät eingeschaltet und dabei geseufzt. Haben Sie das auch gehört? Gut. Dann habe ich einen Zeugen."
+                    },
+                    editorNote: "Anmerkung der Redaktion: In der ersten Fassung gab es eine Frage mehr. Sie lautete 'Und wo ist eigentlich der Müller?' und fehlt im Portal seit heute früh. Gelöscht hat sie ein Konto mit vollen Rechten."
                 }
             ]
-        },
-        // Placed BEFORE the closing question about the next five years - it is
-        // an interview, and nothing follows "letzte Frage".
-        boss: {
-            question: "Sie gelten als harter Verhandler. Gibt es Verhandlungen, die anders ausgegangen sind, als Sie es geplant hatten?",
-            answer: "Anders ausgegangen? Verhandlungen gehen nicht aus, sie reifen. Es gab kürzlich intern ein Gespräch, in dem ich bewusst nachgegeben habe, um meinem Gegenüber ein Erfolgserlebnis zu ermöglichen. Das nennt man Empowerment. Dass ich dabei etwas unterschrieben habe, dessen Bedingungen mir mein Justiziar später vorgelesen hat, ändert daran nichts. Ein guter Anführer verliert nie. Er delegiert den Sieg."
-        },
-        good: {
-            question: "GlobalCorp verkauft hochmoderne Infrastruktur. Setzen Sie diese Technologien eigentlich auch für Ihre eigenen internen Abläufe ein?",
-            answer: "Selbstverständlich, wir sind unser eigener Referenzkunde! Wobei ich ehrlich sein muss: Das meiste läuft bei uns nicht wegen der Technologie, sondern wegen eines einzelnen Mitarbeiters im Untergeschoss. Neulich habe ich ihn gefragt, wie lange er schon bei uns ist. Er hat nur gelacht. Diese Verbundenheit können Sie nicht kaufen. Wir versuchen es auch gar nicht erst."
-        },
-        bad: {
-            question: "GlobalCorp verkauft hochmoderne Infrastruktur. Setzen Sie diese Technologien eigentlich auch für Ihre eigenen internen Abläufe ein?",
-            answer: "Intern? <em>(Pause)</em> Sehen Sie, in einer wirklich agilen Organisation ist Technik kein Ort, sondern eine Haltung. Wir haben im Untergeschoss einen Bereich dafür, ich glaube, das sind zwei Leute. Einer? Gut. Wir prüfen ohnehin gerade, ob sich diese Haltung nicht kostengünstiger extern einkaufen ließe. Rein strategisch. Da liegen keine Namen auf dem Tisch. Da liegen Zahlen."
-        },
-        editorNote: "Anmerkung der Redaktion: Dieses Interview wurde nach der Freigabe an einer Stelle verändert. Der Zugriff erfolgte über ein Konto mit vollen Rechten. Die Redaktion konnte nicht ermitteln, welches — es besitzen alle."
+        }
     },
 
     /* ================================================================

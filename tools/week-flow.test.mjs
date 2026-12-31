@@ -13590,6 +13590,35 @@ console.log('The review before 8.1:');
         resetState();
     });
 
+    await ok('The CEO gives another interview every day, and the same one all day long', async () => {
+        const { intranetPages } = await import('../src/engine/intranet_pages.js');
+        const { issues } = DB.intranet.vision.page;
+        resetState();
+        const paper = () => { engine.buildIntranet(); return intranetPages().vision; };
+        const read = [];
+        for (let day = 0; day < issues.length * 2; day++) {
+            state.turn = { ...state.turn, day };
+            const { page } = paper();
+            assert.equal(paper().page.id, page.id, 'a second visit finds another issue');
+            read.push(page.id);
+        }
+        assert.equal(new Set(read.slice(0, issues.length)).size, issues.length, 'one of them comes again before the rest has been');
+        assert.deepEqual(read.slice(issues.length), read.slice(0, issues.length), 'an issue never comes back');
+        // in a week every weekday has its own, without the week's own stretch moving
+        state.week = { ...state.week, active: true, dayIndex: 1 }; const monday = paper().page.id;
+        state.week.dayIndex = 2; assert.notEqual(paper().page.id, monday, 'Tuesday reads what Monday read');
+        // every issue has its own word on a lost negotiation, on Müller and on whoever has root
+        const said = issues.flatMap(x => [x.boss.answer, x.good.answer, x.bad.answer, x.editorNote]);
+        assert.equal(new Set(said).size, issues.length * 4, 'two issues share a line');
+        resetState();
+        for (const [rep, key] of [[30, 'good'], [-30, 'bad'], [0, null]]) {
+            state.reputation['Dr. Wichtig'] = rep;
+            const got = paper();
+            assert.equal(got.extra, key && got.page[key], `at ${rep}`);
+        }
+        resetState();
+    });
+
     await ok('The survey, the ticket and the nomination do what stands beside them, once', () => {
         for (const [opt, gives] of VOTE_GIVES.entries()) {
             resetState();

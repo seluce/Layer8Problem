@@ -172,6 +172,26 @@ export function favourLines(favours) {
     return out;
 }
 
+/**
+ * The development talk (8.3): what Dr. Wichtig says in it, sheet by sheet, the
+ * way talkLines() in engine/spoken.js puts it on the desk, and what the
+ * terminal says after it.
+ *
+ * NOT HERE: what he notes down about an answer (`own`, `house`, `other`), a hand
+ * on paper; the skills, the titles and the targets, which are labels; and how a
+ * target went, whose sentences carry numbers.
+ */
+export const TALK_POOL = 'talk';
+export function talkPieces(talk) {
+    const out = [], put = (path, text) => out.push([[TALK_POOL, ...path].join('/'), text]);
+    const list = (path, lines) => lines.forEach((text, i) => put([...path, i], text));
+    for (const name of ['open', 'aims', 'pay', 'after']) list([name], talk[name]);
+    put(['first'], talk.first);
+    for (const name of ['back', 'praise', 'verdicts']) for (const [key, lines] of Object.entries(talk[name])) list([name, key], lines);
+    for (const [id, one] of Object.entries(talk.cases)) put(['cases', id, 'ask'], one.ask);
+    return out;
+}
+
 const DICTS = { de, en };
 
 /**
@@ -530,6 +550,12 @@ export async function collectEntries(lang) {
     if (!favours.length) throw new Error(`Pool "${FAVOUR_POOL}" is not loaded.`);
     for (const [key, v] of favours) {
         if (!v.trim() || /[{<]/.test(v)) throw new Error(`${key} cannot be read: ${v}`);
+        entries.push({ key, src: v });
+    }
+
+    if (!DB[TALK_POOL]) throw new Error(`Pool "${TALK_POOL}" is not loaded.`);
+    for (const [key, v] of talkPieces(DB[TALK_POOL])) {
+        if (!v?.trim() || /[{<]/.test(v)) throw new Error(`${key} cannot be read: ${v}`);
         entries.push({ key, src: v });
     }
 

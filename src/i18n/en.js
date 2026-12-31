@@ -197,6 +197,8 @@ export const en = {
     'set.narration.kind.emergencies.desc': 'The clock starts once it has finished reading.',
     'set.narration.kind.favours.title': 'Favours and scores',
     'set.narration.kind.favours.desc': 'When somebody helps you, and when somebody pays you back.',
+    'set.narration.kind.talk.title': 'Development talk',
+    'set.narration.kind.talk.desc': 'What Dr Wichtig asks you, and how he sums you up at the end.',
     'set.narration.kind.mails.title': 'Mails',
     'set.narration.kind.mails.desc': 'What follows from your reply, not the mail itself.',
     'set.narration.kind.excuses.title': 'Excuses',

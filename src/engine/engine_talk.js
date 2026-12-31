@@ -1,5 +1,6 @@
 import { DB, ensure, POOL_NAMES } from '../data.js';
 import { NAME_OF } from './favours.js';
+import { talkLines } from './spoken.js';
 import { STANCES, TALK_FROM, TALK_MINUTES, TALK_UNTIL, closingOf, givesFor, goalStand, mergeTalks, signed, sumUp, talkDue, talkOf } from './talk.js';
 
 /** How long the lists of the prose are (data_talk.js). */
@@ -22,6 +23,9 @@ const countsOf = (words) => ({
  * `state.talk` is the talk on the desk: what talkOf() laid out, and how far he
  * has got. Everything it brings is booked at the end and in one go, through
  * resolveTerminal like any answer, as the scene 'talk_day'.
+ *
+ * What Dr. Wichtig says is read aloud, sheet by sheet (talkRead), as the
+ * window's own voice: a kind of its own, 'talk', in the settings.
  */
 export const talks = {
     /** He is asked in today: for the morning screen. */
@@ -51,7 +55,25 @@ export const talks = {
         s.currentEventType = 'talk';
         s.talk = talkOf(s, countsOf(DB.talk), NAME_OF);
         this.stageOpen?.({ id: 'talk_day', char: 'Dr. Wichtig' }, 'talk');
-        this.showOverlay('talk-modal');
+        this.showOverlay('talk-modal');     // it ends the scene's voice, so his comes after it
+        this.talkRead();
+    },
+
+    /**
+     * Reads the sheet on the desk, and fetches the next one's lines meanwhile.
+     * How it ends hangs on the three answers alone, so on the last question the
+     * form can be asked for as well.
+     */
+    talkRead: function() {
+        const { talk } = this.state;
+        this.narrateWindow(talkLines(talk, DB.talk), 'talk');
+        const closing = talk.closing ?? (talk.step === talk.cases.length + 1 ? this.talkClosing() : null);
+        this.loadAhead?.(talkLines({ ...talk, step: talk.step + 1, closing }, DB.talk), 'talk');
+    },
+
+    talkClosing: function() {
+        const { talk, archive } = this.state;
+        return closingOf(talk, archive.talks, archive.turn?.seed ?? 0, countsOf(DB.talk));
     },
 
     /** What he says about the article on the desk. */
@@ -59,6 +81,7 @@ export const talks = {
         const { talk } = this.state;
         if (!talk?.cases[talk.step - 1] || talk.answers.length >= talk.step || !STANCES.includes(stance)) return;
         this.playAudio('ui');
+        this.hushNarration();       // he has been answered, and writes now
         talk.answers = [...talk.answers, stance];
     },
 
@@ -68,6 +91,7 @@ export const talks = {
         if (!talk || talk.step > talk.cases.length || talk.answers.length < talk.step) return;
         this.playAudio('ui');
         talk.step++;
+        this.talkRead();
     },
 
     /** The target he takes, and with it the end of the form. */
@@ -76,8 +100,9 @@ export const talks = {
         if (!talk || talk.step !== talk.cases.length + 1 || !talk.offers.includes(id)) return;
         this.playAudio('ui');
         talk.goal = id;
-        talk.closing = closingOf(talk, s.archive.talks, s.archive.turn?.seed ?? 0, countsOf(DB.talk));
+        talk.closing = this.talkClosing();
         talk.step++;
+        this.talkRead();
     },
 
     /** Signed: now it counts. */
@@ -91,7 +116,7 @@ export const talks = {
         this.stagePick?.({ result: `${closing.key}_${closing.verdict}` });
         this._said = { i: 'talk_day', path: ['t'] };
         this.resolveTerminal({
-            m: TALK_MINUTES, a, b, rep: Object.fromEntries(Object.entries(rep).map(([id, by]) => [NAME_OF[id], by])),
+            r: DB.talk.after[closing.after], m: TALK_MINUTES, a, b, rep: Object.fromEntries(Object.entries(rep).map(([id, by]) => [NAME_OF[id], by])),
             talk: { title: { k: 'talk.title' }, after: [{ k: 'talk.newTitle', v: { title: this.talkTitle() } }] }
         }, 'talk', { ref: { p: 'talk', path: ['after', closing.after] } });
         this.saveSystem();

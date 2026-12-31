@@ -9,8 +9,11 @@
  * of the scene, because nobody knows which one was given. The remarks are his,
  * so 'I' is Dr Wichtig.
  *
- * Nothing of it is read aloud: the talk is held in writing. {n} and {d} are
- * the count and the days since the last talk.
+ * What he SAYS is read aloud, and what the terminal says after it: `ask`,
+ * `open`, `aims`, `first`, `back`, `praise`, `verdicts`, `pay` and `after`
+ * (talkPieces in tools/voice-text.mjs). Rewrite one, and it is silent until it
+ * is recorded again. His notes are read on the form, and so are the targets.
+ * {n} and {d} are the count and the days since the last talk.
  */
 export const talk = {
     cases: {

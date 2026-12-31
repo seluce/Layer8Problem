@@ -22,7 +22,8 @@
 //
 // Three pairs have to stay word for word identical or they drift apart in
 // silence: visions[0] = dashboard.page.visionFallback, hygiene[0] starts with
-// canteen.page.hygieneFallback, and vision.good.question = vision.bad.question.
+// canteen.page.hygieneFallback, and in the interview 'visionary'
+// good.question = bad.question.
 /**
  * What the intranet knows about you.
  *
@@ -716,61 +717,220 @@ export const intranet = {
 
     /* ================================================================
        CEO-INTERVIEW
-       One extra question at the end, plus an editorial note for anyone
-       who has taken root on the network.
+       Four issues, one a working day, in the career's own order
+       (engine_portal). Each puts one extra question before the closing one
+       if there is something to ask about, and carries an editorial note for
+       anyone who has taken root on the network.
        ================================================================ */
     vision: {
+        /* --------------------------------------------------------------
+           Every issue is whole: who asks (`interviewer`), who answers
+           (`ceo`), the pairs, and what only some players get to read -
+           `boss` after a negotiation he lost, `good` and `bad` by how he
+           takes to Müller, `editorNote` for anyone with root. The extra
+           question is put BEFORE the last pair: it is an interview, and
+           nothing follows the last question.
+
+           `a` is rendered through {@html} because the answers carry inline
+           emphasis - the laugh, the editorial aside about the yacht. `q` is
+           plain text and must stay that way. A new issue goes on the end.
+           -------------------------------------------------------------- */
         page: {
             kind: "interview",
-            badge: "Exclusive interview",
-            headline: "\"If the ocean is a cloud, we are the windsurfing instructor.\"",
-            standfirst: "An extended conversation with our CEO, Dr Wichtig, from the current issue of 'Tech Visionary Quarterly'.",
-            interviewer: "Interviewer",
-            ceo: "Dr. Wichtig",
-            turns: [
+            issues: [
                 {
-                    q: "Dr Wichtig, your company is growing enormously. But many people are wondering: what exactly is your product? What does GlobalCorp actually make?",
-                    a: "You know, when I was heli-skiing in the Andes the other day, standing there looking out over all that untouched snow, I thought to myself: rate of descent is really just a metaphor for Q3 revenue. We do not make 'products'. That is an analogue thought pattern from the nineteenth century! We orchestrate holistic data paradigms. We take the synergy of the blockchain, pair it with agile AI infrastructure and pour the whole thing into a scalable mindset framework."
+                    id: "visionary",
+                    badge: "Exclusive interview",
+                    headline: "\"If the ocean is a cloud, we are the windsurfing instructor.\"",
+                    standfirst: "An extended conversation with our CEO, Dr Wichtig, from the current issue of 'Tech Visionary Quarterly'.",
+                    interviewer: "Interviewer",
+                    ceo: "Dr. Wichtig",
+                    turns: [
+                        {
+                            q: "Dr Wichtig, your company is growing enormously. But many people are wondering: what exactly is your product? What does GlobalCorp actually make?",
+                            a: "You know, when I was heli-skiing in the Andes the other day, standing there looking out over all that untouched snow, I thought to myself: rate of descent is really just a metaphor for Q3 revenue. We do not make 'products'. That is an analogue thought pattern from the nineteenth century! We orchestrate holistic data paradigms. We take the synergy of the blockchain, pair it with agile AI infrastructure and pour the whole thing into a scalable mindset framework."
+                        },
+                        {
+                            q: "Honestly... I do not follow. Are you selling software? Storage?",
+                            a: "Storage? <em>(laughs loudly)</em> We do not store data, we liberate it! We have created an ecosystem in which the user no longer consumes but transcends. Picture a doughnut. The middle is empty. That emptiness is our USP. We fill the nothing with infinite potential through machine learning. That is what our investors love so much."
+                        },
+                        {
+                            q: "Speaking of machine learning. Everybody is talking about artificial intelligence. How does GlobalCorp integrate AI into everyday work?",
+                            a: "For us AI is not a tool, it is a colleague. We did not programme our AI, we coached it. Last week our algorithm matrix decided to take some time out in order to focus on its core business. The server was down for two days. Now that is real machine empowerment! The competition forces its AI to work. We give ours the space to disrupt itself."
+                        },
+                        {
+                            q: "There were reports of a massive data loss last month. Thousands of customer records turned up on the dark web.",
+                            a: "Data loss? Please. The framing from legacy media is so exhausting. That was not a loss, that was an 'open-source data synergy event'. We freed our customers' data from its silos and gave it back to the global information ecosystem. Transparency is the new gold! Our customers ought to be thanking us that their data is now agile and decentralised across the entire world."
+                        },
+                        {
+                            q: "And your employees? There were reports of 80-hour weeks and broken coffee machines.",
+                            a: "My door is always open. Always. <em>(Editor's note: Dr Wichtig currently works from his yacht in the Bahamas)</em>. We are not a company here. We are an organism. If a cell in the organism has to work 80 hours, then it does so because the DNA of disruption demands it! And as for the coffee machine: we are currently evaluating a liquid-food start-up that atomises nutrients directly through the air conditioning. It saves the walk to the kitchen."
+                        },
+                        {
+                            q: "Final question: where do you see GlobalCorp in five years?",
+                            a: "Physical locations are so 2019. In five years we will mint our headquarters as an NFT on the Ethereum blockchain. Employees will then log in directly through their pineal gland. We will keep redefining the word 'work' until nobody knows what they are actually being paid for any more. That is absolute synergy."
+                        }
+                    ],
+                    // Placed BEFORE the closing question about the next five years - it is
+                    // an interview, and nothing follows "letzte Frage".
+                    boss: {
+                        question: "You have a reputation as a hard negotiator. Have there been negotiations that turned out other than you had planned?",
+                        answer: "Turned out other than planned? Negotiations do not turn out, they ripen. There was an internal conversation recently in which I gave ground on purpose, so that the person across from me could have a sense of achievement. That is what empowerment means. The fact that I signed something in the process, the terms of which my in-house solicitor read out to me afterwards, changes none of that. A good leader never loses. He delegates the victory."
+                    },
+                    good: {
+                        // Same question as `bad`, word for word, in both trees - the
+                        // interview asks it once and the answer depends on reputation.
+                        question: "GlobalCorp sells state-of-the-art infrastructure. Do you actually run these technologies for your own internal processes as well?",
+                        answer: "Naturally, we are our own reference client! Although I have to be honest: most of what runs here runs not because of the technology but because of a single member of staff in the basement. I asked him the other day how long he had been with us. He simply laughed. That kind of attachment cannot be bought. We do not even try."
+                    },
+                    bad: {
+                        question: "GlobalCorp sells state-of-the-art infrastructure. Do you actually run these technologies for your own internal processes as well?",
+                        answer: "Internally? <em>(pause)</em> Look, in a genuinely agile organisation technology is not a place, it is an attitude. We have an area for it in the basement, two people I believe. One? Fine. We are looking into whether that attitude could not be bought in externally at lower cost in any case. Purely strategically. There are no names on the table. There are figures."
+                    },
+                    editorNote: "Editor's note: this interview was altered in one place after being signed off. The access came from an account with full rights. The editors could not establish which one — everybody has them."
                 },
+
+                /* A golf magazine that has looked up his handicap. */
                 {
-                    q: "Honestly... I do not follow. Are you selling software? Storage?",
-                    a: "Storage? <em>(laughs loudly)</em> We do not store data, we liberate it! We have created an ecosystem in which the user no longer consumes but transcends. Picture a doughnut. The middle is empty. That emptiness is our USP. We fill the nothing with infinite potential through machine learning. That is what our investors love so much."
+                    id: "golf",
+                    badge: "From the trade press",
+                    headline: "\"I do not lose balls. I release them.\"",
+                    standfirst: "Dr Wichtig in conversation with 'Fairway & Leadership', the magazine for decision-makers with a club card. Recorded over a round of eighteen holes.",
+                    interviewer: "Fairway & Leadership",
+                    ceo: "Dr. Wichtig",
+                    turns: [
+                        {
+                            q: "Dr Wichtig, you signed up with us as a 4 handicap. The association has you down as 41.",
+                            a: "The association counts strokes. That is a very simple view of a complex process. I count hits. There is exactly one hit per hole, the last one, and so far I have managed it every time."
+                        },
+                        {
+                            q: "What can a company learn from golf?",
+                            a: "Humility. Patience. And that you need somebody to carry the bag. At our place everybody carries by now, and hardly any of them know that it is mine."
+                        },
+                        {
+                            q: "Your ball is in a pond at the moment.",
+                            a: "It is not in a pond, it has changed markets. <em>(waves to the caddie)</em> Others would climb in after it. I take a new one. That is how we renewed our intranet as well. The old one is still down there somewhere."
+                        },
+                        {
+                            q: "Is it true that you practise in the office?",
+                            a: "I hold conversations there, and I have a club in my hand while I do. The conversations have been considerably shorter since. The floor drops four millimetres towards the window, IT measured that for me. They only had the one server outage that morning."
+                        },
+                        {
+                            q: "The gentleman playing with you has just been counting out loud. He got to eleven.",
+                            a: "That is my tax adviser, he counts out of habit. But he also knows that a number can be moved into next year. Put down four."
+                        },
+                        {
+                            q: "To finish: is there a dream you would still like to fulfil on the course?",
+                            a: "A hole-in-one with witnesses. Without witnesses I have had nine. <em>(Editor's note: the conversation ended here because the course closes at 7 pm. We were on the third hole.)</em>"
+                        }
+                    ],
+                    boss: {
+                        question: "They say in the clubhouse that you lost a negotiation the other day. To an employee.",
+                        answer: "You have only lost once you sign the card. <em>(pause)</em> I did sign, that is correct. But with a pen from the club, and those write very faintly."
+                    },
+                    good: {
+                        question: "Who from your company would you like to take round the course one day?",
+                        answer: "My Mr Miller from IT. He stands next to loud machines all day and says nothing, and that is just who you need on the tee. He declined. He said he was on call, on every one of the days I suggested."
+                    },
+                    bad: {
+                        question: "Who from your company would you not take round the course?",
+                        answer: "There is somebody in IT. The name is neither here nor there, it begins with an M. He would stand on the first tee and ask what we need this for, and then he would want it in writing."
+                    },
+                    editorNote: "Editor's note: the printed issue still said a handicap of 4. The figure in the portal was put right afterwards, through an account with full rights. The association sends its thanks."
                 },
+
+                /* Two nine-year-olds. Short questions, and he has nothing to hide behind. */
                 {
-                    q: "Speaking of machine learning. Everybody is talking about artificial intelligence. How does GlobalCorp integrate AI into everyday work?",
-                    a: "For us AI is not a tool, it is a colleague. We did not programme our AI, we coached it. Last week our algorithm matrix decided to take some time out in order to focus on its core business. The server was down for two days. Now that is real machine empowerment! The competition forces its AI to work. We give ours the space to disrupt itself."
+                    id: "school",
+                    badge: "From the school paper",
+                    headline: "\"I am the one who says that the others are doing it.\"",
+                    standfirst: "Class 4b came to see us on careers day. Mia and Jonas interviewed our CEO for their school paper, 'The Pencil Case'. The press office could not be there, it had gone to fetch ice cream.",
+                    interviewer: "Mia and Jonas",
+                    ceo: "Dr. Wichtig",
+                    turns: [
+                        { q: "What do you do all day?", a: "I lead." },
+                        { q: "Where to?", a: "Forward. <em>(points forward)</em>" },
+                        { q: "That's the loo.", a: "I meant it in a figurative sense. That sort of thing is called a vision." },
+                        { q: "My gran gets those too, she has drops for them. So what does the company make?", a: "We make solutions." },
+                        { q: "What for?", a: "That is a very good question. It has come up in the building before, and not only from others." },
+                        {
+                            q: "The man with the mop said he doesn't know either, but he wipes it up.",
+                            a: "Egon has a sense of humour of his own. I believe it is in his contract."
+                        },
+                        {
+                            q: "Have you got a computer?",
+                            a: "Naturally. Here, it is very thin. <em>(opens it)</em> You can switch it on as well. I have somebody for that."
+                        },
+                        {
+                            q: "Last question: what did you want to be when you were our age?",
+                            a: "A digger driver. <em>(pause)</em> Are you writing that down?"
+                        }
+                    ],
+                    boss: {
+                        question: "The lady at reception says you once lost to somebody who works here. Is that true?",
+                        answer: "We negotiated, and afterwards one of us was very pleased. Is the ice cream here yet, by the way?"
+                    },
+                    good: {
+                        question: "Who is the nicest person here?",
+                        answer: "Mr Miller from IT. He found my password for me the other day. It was stuck underneath the keyboard. I had already looked there, but under the wrong keyboard."
+                    },
+                    bad: {
+                        question: "Who gets detention here?",
+                        answer: "Nobody gets detention here. We do have somebody in IT, though, who stays behind every evening for a very long time all by himself. I have not found out yet what he did."
+                    },
+                    editorNote: "Note from the school paper: our photo of Dr Wichtig had a moustache in the portal for an hour. That was not us, you need an account with full rights for it. We would have drawn glasses as well."
                 },
+
+                /* The reporter was stuck in traffic. */
                 {
-                    q: "There were reports of a massive data loss last month. Thousands of customer records turned up on the dark web.",
-                    a: "Data loss? Please. The framing from legacy media is so exhausting. That was not a loss, that was an 'open-source data synergy event'. We freed our customers' data from its silos and gave it back to the global information ecosystem. Transparency is the new gold! Our customers ought to be thanking us that their data is now agile and decentralised across the entire world."
-                },
-                {
-                    q: "And your employees? There were reports of 80-hour weeks and broken coffee machines.",
-                    a: "My door is always open. Always. <em>(Editor's note: Dr Wichtig currently works from his yacht in the Bahamas)</em>. We are not a company here. We are an organism. If a cell in the organism has to work 80 hours, then it does so because the DNA of disruption demands it! And as for the coffee machine: we are currently evaluating a liquid-food start-up that atomises nutrients directly through the air conditioning. It saves the walk to the kitchen."
-                },
-                {
-                    q: "Final question: where do you see GlobalCorp in five years?",
-                    a: "Physical locations are so 2019. In five years we will mint our headquarters as an NFT on the Ethereum blockchain. Employees will then log in directly through their pineal gland. We will keep redefining the word 'work' until nobody knows what they are actually being paid for any more. That is absolute synergy."
+                    id: "himself",
+                    badge: "On our own behalf",
+                    headline: "\"I did not go easy on myself.\"",
+                    standfirst: "The reporter from 'Boardroom Today' was stuck in traffic. Dr Wichtig had already kept the hour free, so he did the interview himself. Both sides speak of an open atmosphere.",
+                    interviewer: "Dr. Wichtig (asking)",
+                    ceo: "Dr. Wichtig (answering)",
+                    turns: [
+                        {
+                            q: "Dr Wichtig, thank you for taking the time.",
+                            a: "My pleasure. I have been following your work for years."
+                        },
+                        {
+                            q: "You are known for your modesty. Where does that come from?",
+                            a: "This is the first I have heard of it, but I do not like to contradict you. I would say: talent."
+                        },
+                        {
+                            q: "Critics say that you are rarely seen in the building.",
+                            a: "Which critics?"
+                        },
+                        {
+                            q: "I would rather not comment on that here.",
+                            a: "Then I would rather not answer it either. <em>(both are silent for a while)</em>"
+                        },
+                        {
+                            q: "I have to press you all the same. What was your biggest mistake?",
+                            a: "Now you are getting personal. I had been promised a pleasant conversation. By me, I know. That is what makes it hurt."
+                        },
+                        {
+                            q: "Final question: would you hire yourself again?",
+                            a: "After this conversation? I would have to have a word with myself first. <em>(Editor's note: Dr Wichtig was sent the interview for approval. He struck out two questions and complained about the tone.)</em>"
+                        }
+                    ],
+                    boss: {
+                        question: "Let us talk about the negotiation you lost in this building.",
+                        answer: "How do you know about that? Only three people know, and two of them are sitting here."
+                    },
+                    good: {
+                        question: "Who in the building could you not do without? You may not name yourself.",
+                        answer: "Miller from IT, in that case. He switched the recorder on for me earlier. Without him the two of us would have been talking for twenty minutes for nothing."
+                    },
+                    bad: {
+                        question: "Who in the building could you part with? You may not name yourself.",
+                        answer: "Miller from IT switched the recorder on for me earlier, and he sighed as he did it. Did you hear that too? Good. Then I have a witness."
+                    },
+                    editorNote: "Editor's note: the first version had one more question. It read 'And where is Miller, by the way?' and has been missing from the portal since early this morning. It was deleted by an account with full rights."
                 }
             ]
-        },
-        // Placed BEFORE the closing question about the next five years - it is
-        // an interview, and nothing follows "letzte Frage".
-        boss: {
-            question: "You have a reputation as a hard negotiator. Have there been negotiations that turned out other than you had planned?",
-            answer: "Turned out other than planned? Negotiations do not turn out, they ripen. There was an internal conversation recently in which I gave ground on purpose, so that the person across from me could have a sense of achievement. That is what empowerment means. The fact that I signed something in the process, the terms of which my in-house solicitor read out to me afterwards, changes none of that. A good leader never loses. He delegates the victory."
-        },
-        good: {
-            // Same question as `bad`, word for word, in both trees - the
-            // interview asks it once and the answer depends on reputation.
-            question: "GlobalCorp sells state-of-the-art infrastructure. Do you actually run these technologies for your own internal processes as well?",
-            answer: "Naturally, we are our own reference client! Although I have to be honest: most of what runs here runs not because of the technology but because of a single member of staff in the basement. I asked him the other day how long he had been with us. He simply laughed. That kind of attachment cannot be bought. We do not even try."
-        },
-        bad: {
-            question: "GlobalCorp sells state-of-the-art infrastructure. Do you actually run these technologies for your own internal processes as well?",
-            answer: "Internally? <em>(pause)</em> Look, in a genuinely agile organisation technology is not a place, it is an attitude. We have an area for it in the basement, two people I believe. One? Fine. We are looking into whether that attitude could not be bought in externally at lower cost in any case. Purely strategically. There are no names on the table. There are figures."
-        },
-        editorNote: "Editor's note: this interview was altered in one place after being signed off. The access came from an account with full rights. The editors could not establish which one — everybody has them."
+        }
     },
 
     /* ================================================================

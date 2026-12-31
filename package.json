@@ -87,11 +87,11 @@
     "acorn": "^8.19.2",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
-    "svelte": "^5.63.0",
+    "svelte": "^5.64.0",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.5"
   },
   "dependencies": {
-    "steamworks-ffi-node": "0.13.0"
+    "steamworks-ffi-node": "0.13.1"
   }
 }

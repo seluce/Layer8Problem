@@ -1411,9 +1411,8 @@ export const events = {
         if (term.mode === 'result') {
             // A favour's card says two things, and so does a result Frau
             // Elster has cancelled (engine_favours): both are read again.
-            // What follows the development talk was never recorded.
             const { text, more = [], favour, excuse, talk } = term.result ?? {};
-            if (text?.ref && !talk) this.narrate(more.length ? [text, ...more].map(renderRecipe) : renderRecipe(text), favour ? 'favours' : excuse ? 'excuses' : 'events');
+            if (text?.ref) this.narrate(more.length ? [text, ...more].map(renderRecipe) : renderRecipe(text), favour ? 'favours' : excuse ? 'excuses' : talk ? 'talk' : 'events');
             return;
         }
 

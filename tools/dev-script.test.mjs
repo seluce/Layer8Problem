@@ -66,7 +66,7 @@ const engine = {
     // finishGame() closes the day's windows (engine_ui); none is open here, and
     // week-flow.test.mjs runs the real one. The same goes for the voice it
     // silences on the way out.
-    closeDayWindows() {}, hushNarration() {},
+    closeDayWindows() {}, hushNarration() {}, narrateWindow() {},
 };
 window.engine = engine;
 

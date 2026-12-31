@@ -10,6 +10,10 @@ The development talk:
 * Every few weeks Dr. Wichtig asks you in. On his desk lie three articles from the company portal about things you really did, and next to them what your diary says.
 * Stand by it, confirm the company's version, or name a colleague. They hear about it.
 * You leave with a target, which he remembers next time, and with a new job title instead of more money.
+* The narrator reads what he asks and how he sums you up. There is a switch for it under Audio.
+
+The company portal:
+* The CEO gives a different interview every day: to a technology magazine, to a golf magazine, to two nine-year-olds, and to himself.
 
 [8.2.0] - Unreleased
 

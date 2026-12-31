@@ -19,7 +19,7 @@ const flag = (n, d) => { const h = args.find(a => a.startsWith(`--${n}=`)); retu
 const LANG = flag('lang', 'de');
 
 const { sha1Hex, voiceHash } = await import('../src/engine/sha1.js');
-const { collectEntries, collectRadio, TERMINAL, MAIL_POOL, FAVOUR_POOL, SPOKEN_KEYS, SPOKEN_LISTS, CHRONICLE, fileFor, spokenForm, trialSpelling, oneCallPerText } = await import('./voice-text.mjs');
+const { collectEntries, collectRadio, TERMINAL, MAIL_POOL, FAVOUR_POOL, TALK_POOL, SPOKEN_KEYS, SPOKEN_LISTS, CHRONICLE, fileFor, spokenForm, trialSpelling, oneCallPerText } = await import('./voice-text.mjs');
 
 let passed = 0;
 const ok = async (name, fn) => {
@@ -130,7 +130,7 @@ await ok('every terminal screen decides what it speaks', () => {
     // An event speaks its own text; a result is handed the sentence separately,
     // because what it stores is a recipe.
     assert.match(ui, /mode: 'event',[\s\S]{0,400}?speak: text/, 'an event does not hand over its text');
-    assert.match(ui, /mode: 'result',[\s\S]{0,400}?speak, \.\.\.\(excuse \? \{ kind: 'excuses' \} : \{\}\)\n/, 'a result does not hand over its sentence, or an excuse is read as an ordinary scene');
+    assert.match(ui, /mode: 'result',[\s\S]{0,400}?speak, \.\.\.\(excuse \? \{ kind: 'excuses' \} : talk \? \{ kind: 'talk' \} : \{\}\)\n/, 'a result does not hand over its sentence, or an excuse or the talk is read as an ordinary scene');
     // The morning mood is collected (TERMINAL holds `moods`), so it has to be
     // handed over too - or 118 recordings a language are bought and never
     // played, at 0 errors and 0 warnings.
@@ -154,7 +154,7 @@ await ok('only the terminal pools, the mail outcomes and the named keys are coll
     // the terminal never shows - the excuses (7.1) - and then that list is
     // all that is taken from it.
     const listed = [...SPOKEN_LISTS, CHRONICLE].map(path => path.join('/'));
-    const allowed = [...TERMINAL, MAIL_POOL, FAVOUR_POOL, 'i18n'];
+    const allowed = [...TERMINAL, MAIL_POOL, FAVOUR_POOL, TALK_POOL, 'i18n'];
     const stray = [...new Set(entries
         .filter(e => !listed.some(l => e.key.startsWith(`${l}/`)))
         .map(e => e.key.split('/')[0]))].filter(p => !allowed.includes(p));
@@ -174,6 +174,14 @@ await ok('only the terminal pools, the mail outcomes and the named keys are coll
     const wrong = fav.filter(e => e.key.startsWith('favours/egon/use') || !/^favours\/[a-z]+\/(use\/\d+\/(text|hook|free|r|duo\/[a-z]+)|bill\/\d+\/r?0?(text)?|peace\/\d+)$/.test(e.key)).map(e => e.key);
     assert.deepEqual(wrong, [], 'something nobody reads out was collected from the favours');
     assert.ok(fav.length > 90, `expected both versions of all seven, found ${fav.length} pieces`);
+
+    // Of the development talk what Dr. Wichtig says and the line after it:
+    // never his notes, a title or a target. The talk suite holds what is read
+    // against these pieces, sheet by sheet.
+    const talk = entries.filter(e => e.key.startsWith(`${TALK_POOL}/`));
+    const noted = talk.filter(e => !/^talk\/(first|(open|aims|pay|after)\/\d+|(back|praise|verdicts)\/\w+\/\d+|cases\/\w+\/ask)$/.test(e.key)).map(e => e.key);
+    assert.deepEqual(noted, [], 'something nobody reads out was collected from the talk');
+    assert.ok(talk.length > 150, `expected all he says, found ${talk.length} pieces`);
 });
 
 // --- 5b. One text, one call ---------------------------------------------------
@@ -733,7 +741,7 @@ await ok('a result screen speaks again in the new language', () => {
     // A reference and nothing else. A dictionary line is not recorded, and a
     // frozen sentence keeps its old language - asking for either would be a
     // request that can only 404.
-    assert.match(ev, /if \(text\?\.ref && !talk\)/,
+    assert.match(ev, /if \(text\?\.ref\) this\.narrate\(/,
         'a line that cannot follow the language would be looked up anyway');
 
     // And the lesson's own bubble, which is the same question one window up.

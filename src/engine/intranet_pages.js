@@ -6,6 +6,13 @@ import { radioDayKey } from './engine_radio.js';
 import { WEEK_DAY_KEYS } from './engine_week.js';
 import { NEWS, VOTE_GIVES, breakingOf, commentsBy, feedOf, newsOf, nowOf, pickOf, portalFace, portalPicture, surveyOf, themeLine } from './portal.js';
 
+/** The issue of the CEO interview that lies out today, with what only some players get to read. */
+const visionOf = (page, mine) => page && {
+    page,
+    extra: mine?.extra ? page[mine.extra] : null,
+    note: mine?.note ? page.editorNote : null,
+};
+
 /**
  * The company pages, composed WHILE THEY ARE DRAWN.
  *
@@ -79,11 +86,7 @@ export function intranetPages() {
             page: src.chantal.page,
         },
 
-        vision: {
-            extra: data.vision?.extra ? src.vision[data.vision.extra] : null,
-            note: data.vision?.note ? src.vision.editorNote : null,
-            page: src.vision.page,
-        },
+        vision: visionOf(row(src.vision.page.issues, data.vision?.issue ?? 0), data.vision),
 
         sales: {
             extra: data.sales?.extra ? src.sales[data.sales.extra] : null,

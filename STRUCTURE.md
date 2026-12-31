@@ -764,7 +764,9 @@ Every eight evenings or so Dr. Wichtig asks Müller in and goes through three of
 portal's articles with him. `src/engine/talk.js` is the rules without a word of
 text: when it is due, which articles lie on the desk, what the three stances bring,
 the nine targets and how one is judged. `engine_talk.js` is the window and the booking,
-`components/talk/` the desk and the form 12/B, `data_talk.js` the words.
+`components/talk/` the desk and the form 12/B, `data_talk.js` the words. What Dr. Wichtig
+says is read aloud sheet by sheet: `talkLines()` in `spoken.js` says which lines, for the
+window, the engine and the recording alike.
 
 **It is made of the diary's pages.** `buildDiary()` writes two things onto each page for
 it: `s`, the articles that day brought, and `f`, the day in figures. So a talk is always
@@ -854,7 +856,8 @@ new field goes on the end, with a new `FORMAT`, and `decodeDetails()` keeps
 reading the old one. `encodeDetails()` writes one value more than the layout
 needs, because steamworks-ffi-node (up to 0.13.0) reads the details back with a koffi
 call whose last argument is a length rather than an index and loses the final
-value; `normalizeDetails()` reads both that shape and a corrected one.
+value (corrected in 0.13.1); `normalizeDetails()` reads either shape, and the
+padding stays for the older versions of the game that still read these rows.
 
 **Two paths end a week** - `finishWeek()` and the Friday gala in
 `engine_events` - and both call `submitWeekScore()` before `endWeek()`

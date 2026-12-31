@@ -2,6 +2,7 @@ import { ensure, DB } from '../data.js';
 import { state, formatClock } from './engine_state.svelte.js';
 import { NAME_OF } from './favours.js';
 import { drawIndex } from './draw_bag.js';
+import { dayOf } from './turn.js';
 import { tree } from '../i18n/i18n.svelte.js';
 import {
     NOMINEE_COST, NOMINEE_GAIN, ROOM_MINUTES, ROOM_TICKETS, TICKETS_FULL, TICKET_GIVES, VOTE_GIVES,
@@ -136,7 +137,9 @@ export const portal = {
                 olderIdx: several('older', src.chantal.older.length, 2),
             },
 
+            // another issue every day of the career, the same one all day long
             vision: {
+                issue: dayOf(this.state.turn, nowOf(this.state).day) % src.vision.page.issues.length,
                 extra: done.includes('ach_wolf') ? 'boss'
                      : (rep['Dr. Wichtig'] ?? 0) >= 20 ? 'good'
                      : (rep['Dr. Wichtig'] ?? 0) <= -20 ? 'bad'

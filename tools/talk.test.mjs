@@ -30,6 +30,7 @@ const { talks } = await import('../src/engine/engine_talk.js');
 const { buildDiary, momentsOf } = await import('../src/engine/engine_diary.js');
 const { ui } = await import('../src/engine/engine_ui.js');
 const { renderRecipe } = await import('../src/engine/recipe.js');
+const { talkPieces } = await import('./voice-text.mjs');
 const { useLanguage } = await import('../src/i18n/i18n.svelte.js');
 await useLanguage(LANG);
 const srcOf = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf-8');
@@ -37,17 +38,18 @@ const srcOf = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf-8');
 let passed = 0;
 const ok = async (name, fn) => { await fn(); passed++; console.log('  ✓ ' + name); };
 
-const open = new Set(), read = [];
+const open = new Set(), read = [], aloud = [], ahead = [], late = [];
 const engine = {
     state, ...core, ...events, ...week, ...scores, ...inventory, ...hooks, ...stage, ...themeWeeks, ...talks,
     showOverlay: t => open.add(t), hideOverlay: t => open.delete(t), isOverlayOpen: t => open.has(t),
     showModal: ui.showModal, dismissModal: ui.dismissModal, windowOverTerminal: ui.windowOverTerminal, closeDayWindows() {},
     showEnd: ui.showEnd, setTerminalResult: ui.setTerminalResult, _setTerminal(view, over) { Object.assign(state.terminal, { view, ...over }); if (over?.speak) read.push(over.speak); }, inTheHouse: pool => pool, playBootSequence: cb => cb(), generateDiaryEntry: () => null,
     narrate: line => read.push(line),
+    narrateWindow: (lines, kind) => { if (aloud.length) late.push(...lines.filter(line => !ahead.includes(line))); aloud.push([kind, ...lines]); }, loadAhead: lines => ahead.push(...lines),
 };
 for (const name of ['renderHeader', 'updateUI', 'disableButtons', 'setTerminalIdle', 'setTerminalMorning', 'showFloatingText', 'reportImpact', 'animateItemToBackpack',
     'playMusic', 'stopMusic', 'duckMusic', 'playAudio', 'updatePresence', 'closeSettings', 'updatePhoneVisibility', 'checkForNews', 'renderTerminal', 'setTerminalEvent',
-    'log', 'unlockAchievement', 'hushNarration', 'narrateWindow', 'loadAhead', 'pauseNarration', 'resumeNarration', 'followPhone', 'syncRun', 'submitWeekScore', 'submitDayScore'])
+    'log', 'unlockAchievement', 'hushNarration', 'pauseNarration', 'resumeNarration', 'followPhone', 'syncRun', 'submitWeekScore', 'submitDayScore'])
     engine[name] = () => {};
 
 // every article there is, in one long row
@@ -63,7 +65,7 @@ let nextArticle = 0;
 const evenings = (n, f, e) => [...Array(n)].map(() => page([0, 1].map(() => SCENES[nextArticle++ % SCENES.length]), f, e));
 const career = (n = 0, talked = null) => {
     Object.assign(state, freshDay(1.0));
-    open.clear(); read.length = 0; state.modal = { open: false }; state.isPartyMode = false; state.pendingEnd = null; state.talk = null;
+    open.clear(); read.length = aloud.length = ahead.length = late.length = 0; state.modal = { open: false }; state.isPartyMode = false; state.pendingEnd = null; state.talk = null;
     state.week = { active: false, level: null, dayIndex: 1, weekLog: [], repAtWeekStart: {}, theme: null };
     state.reputation = {};
     state.archive.turn = { ...(state.archive.turn ?? {}), seed: 11 };
@@ -170,9 +172,36 @@ await ok('It costs its minutes and no ticket, moves the bars once, and whoever w
     for (const [id, by] of Object.entries(sum.rep)) { assert.equal(state.reputation[NAME_OF[id]], by); if (id !== 'wichtig') assert.ok(-by >= SORE_FROM); }
     assert.deepEqual(state.answers.talk_day.slice(0, 2), [0, `${held.closing.key}_${held.closing.verdict}`]);
     assert.deepEqual(state.archive.talks.named, [...new Set(held.cases.slice(1).map(c => c.who))]);
-    // read on the screen alone: nobody recorded it
-    assert.deepEqual(read, []); assert.ok(state.terminal.result.talk && state.terminal.result.title);
+    // the terminal reads its own line, as part of the talk
+    assert.deepEqual(read, [DB.talk.after[held.closing.after]]); assert.equal(state.terminal.kind, 'talk'); assert.ok(state.terminal.result.talk && state.terminal.result.title);
     const named = renderRecipe(state.terminal.result.after[0]); assert.ok(named.includes(DB.talk.titles[held.closing.lean][held.closing.title]), named);
+});
+
+await ok('What he says is read sheet by sheet, fetched one sheet ahead, and all of it is recorded text', async () => {
+    const pieces = new Map(talkPieces(DB.talk).map(([key, text]) => [text, key])), heard = new Set();
+    const answers = [['own', 'house', 'other'], ['own', 'own', 'own'], ['house', 'house', 'house'], ['other', 'other', 'other'], ['own', 'own', 'house'], ['house', 'house', 'own'], ['other', 'other', 'own']];
+    career(5);
+    for (let n = 0; n < 60; n++) {
+        read.length = aloud.length = ahead.length = late.length = 0; state.time = 14 * 60 + 10; state.activeEvent = false; state.pendingEnd = null; state.modal = { open: false };
+        // the word on him comes from whom he named, or from whoever likes him best
+        state.reputation = { [NAME_OF[Object.keys(NAME_OF)[n % 7]]]: 40 };
+        if (n % 2) state.archive.talks = { ...state.archive.talks, named: [] };
+        const held = await hold(answers[n % answers.length], n % 3), w = DB.talk;
+        assert.equal(aloud.length, 6, 'a sheet is not read, or read twice'); assert.ok(aloud.every(([kind]) => kind === 'talk'));
+        const [, opening, word] = aloud[0]; assert.equal(opening, w.open[held.open]); assert.equal(pieces.get(word)?.split('/')[1], held.word.list);
+        assert.deepEqual(aloud.slice(1, 4).map(a => a.slice(1)), held.cases.map(c => [w.cases[c.id].ask]));
+        assert.deepEqual(aloud[4].slice(1), [w.aims[held.aims]]);
+        assert.deepEqual(aloud[5].slice(1), [w.verdicts[held.closing.key][held.closing.verdict], w.pay[held.closing.pay]]);
+        const said = [...aloud.flatMap(a => a.slice(1)), ...read];
+        assert.deepEqual(said.filter(line => !pieces.has(line)), [], 'a line is read that nobody records');
+        assert.deepEqual([late, read.filter(line => !ahead.includes(line))], [[], []], 'a line was not fetched ahead of its turn');
+        said.forEach(line => heard.add(pieces.get(line)));
+        state.archive.diary.push(...evenings(8));
+    }
+    // and nothing is recorded that nobody can hear
+    const kinds = [...new Set([...pieces.values()].map(key => key.split('/').slice(1, key.includes('/verdicts/') ? 3 : 2).join('/')))];
+    assert.deepEqual(kinds.filter(kind => ![...heard].some(key => key.startsWith(`talk/${kind}`))), [], 'recorded and never read');
+    assert.ok([...pieces.keys()].every(text => !/[{<]/.test(text)), 'a piece with a hole in it');
 });
 
 await ok('What the button says is what it does', async () => {
@@ -241,7 +270,7 @@ await ok('The window holds the terminal, the mail and the keys, and Escape does 
     assert.match(uiSrc, /const WINDOWS_OVER_TERMINAL = \[[^\]]*'talk-modal'/, 'a mail drops onto the desk');
     assert.match(uiSrc, /isOverlayOpen\('talk-modal'\)\) this\.closeTalk/, 'the talk stands open into the evening');
     assert.match(keys, /if \(isVisible\('talk-modal'\)\) return;/);
-    assert.match(srcOf('src/engine/engine_events.js'), /if \(text\?\.ref && !talk\) this\.narrate/, 'a change of language asks for a recording nobody made');
+    assert.match(srcOf('src/engine/engine_events.js'), /talk \? 'talk' : 'events'\);/, 'a change of language reads the talk as an ordinary scene');
     for (const mark of ['data-talk-go', 'data-talk-option']) assert.ok(keys.includes(`button[${mark}]`) && view.includes(mark), `${mark}: the keys and the window disagree`);
     assert.match(srcOf('src/components/MorningView.svelte'), /engine\.talkToday\(\)/);
     for (const f of ['MorningView', 'stage/StageMorning']) assert.match(srcOf(`src/components/${f}.svelte`), /talk\}[\s\S]{0,220}?talk\.invite/, `${f} does not say that he is asked in`);

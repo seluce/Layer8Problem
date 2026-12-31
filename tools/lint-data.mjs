@@ -520,7 +520,7 @@ const LISTS = ['block', 'paragraphs', 'items'];
 /** Which keys a page of each kind cannot do without. */
 const PAGE_SHAPES = {
   sections:  ['title', 'sections'],
-  interview: ['headline', 'interviewer', 'ceo', 'turns'],
+  interview: ['issues'],
   deals:     ['title', 'customerLabel', 'productLabel', 'deals'],
   header:    ['title'],
   panel:     ['welcomeTitle', 'statusTitle', 'kpiTitle'],
@@ -574,18 +574,26 @@ for (const [pageName, src] of Object.entries(DB.intranet ?? {})) {
     }
 
   } else if (page.kind === 'interview') {
-    uniqueBy(page.turns, t => t.q, `${ctx} turns`, 'Frage');
-    for (const [i, turn] of (page.turns ?? []).entries()) {
-      if (!turn.a) err(`${ctx} turns[${i}]: the answer is missing`);
-      // q is plain text, a goes through {@html}. Markup in the question would
-      // be readable on screen instead of rendered.
-      if (turn.q && /<[a-z][^>]*>/i.test(turn.q))
-        err(`${ctx} turns[${i}]: markup in the question - it is printed as text`);
+    uniqueBy(page.issues, x => x.id, `${ctx} issues`, 'id');
+    for (const issue of page.issues ?? []) {
+      const ictx = `${ctx} "${issue.id}"`;
+      for (const key of ['badge', 'headline', 'standfirst', 'interviewer', 'ceo', 'turns', 'editorNote'])
+        if (!issue[key]) err(`${ictx}: ${key} is missing`);
+      // The extra question stands between the printed ones, under the same key.
+      const extras = ['boss', 'good', 'bad'].map(k => ({ q: issue[k]?.question, a: issue[k]?.answer, k }));
+      for (const extra of extras) uniqueBy([...(issue.turns ?? []), extra], t => t.q, `${ictx} turns with ${extra.k}`, 'Frage');
+      for (const turn of [...(issue.turns ?? []), ...extras]) {
+        if (!turn.a) err(`${ictx} "${turn.q}": the answer is missing`);
+        // q is plain text, a goes through {@html}. Markup in the question would
+        // be readable on screen instead of rendered.
+        if (turn.q && /<[a-z][^>]*>/i.test(turn.q))
+          err(`${ictx} "${turn.q}": markup in the question - it is printed as text`);
+      }
+      // The extra question is inserted before the last pair, so there has to be
+      // one to insert it before.
+      if ((issue.turns?.length ?? 0) < 2)
+        err(`${ictx}: fewer than two pairs - the follow-up question would have no room`);
     }
-    // The extra question is inserted before the last pair, so there has to be
-    // one to insert it before.
-    if ((page.turns?.length ?? 0) < 2)
-      err(`${ctx}: fewer than two pairs - the follow-up question would have no room`);
 
   } else if (page.kind === 'deals') {
     uniqueBy(page.deals, d => d.customer, `${ctx} deals`, 'Kunde');

@@ -205,6 +205,8 @@ export const de = {
     'set.narration.kind.emergencies.desc': 'Die Uhr läuft erst, wenn er fertig gelesen hat.',
     'set.narration.kind.favours.title': 'Gefallen und Rechnungen',
     'set.narration.kind.favours.desc': 'Wenn dir jemand hilft und wenn dir jemand was heimzahlt.',
+    'set.narration.kind.talk.title': 'Entwicklungsgespräch',
+    'set.narration.kind.talk.desc': 'Was Dr. Wichtig dich fragt und wie er dich am Ende beurteilt.',
     'set.narration.kind.mails.title': 'Mails',
     'set.narration.kind.mails.desc': 'Was aus deiner Antwort folgt, nicht die Mail selbst.',
     'set.narration.kind.excuses.title': 'Ausreden',

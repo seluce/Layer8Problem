@@ -550,7 +550,7 @@ export function clampNarrationRate(v) {
  */
 export const DEFAULT_NARRATION_KINDS = Object.freeze({
     events: true, emergencies: true, mails: true, excuses: true, endings: true, morning: true,
-    valves: true, halgerd: true, favours: true
+    valves: true, halgerd: true, favours: true, talk: true
 });
 
 /** A stored kinds object made safe: unknown keys dropped, missing ones filled. */
