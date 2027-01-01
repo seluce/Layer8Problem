@@ -1,4 +1,5 @@
 import { onFresh } from '../core/fresh.js';
+import { hooks } from '../core/hooks.js';
 import { env } from './state.js';
 import { WW } from './world.js';
 import { PLACES, X_RIGHT } from './places.js';
@@ -98,7 +99,7 @@ export function layEarly() {
   if (!snowLies()) return;
   const { parking: his, parkingCeo: boss } = PLACES;
   // out of his place in a bend, and along the front
-  for (let x = LEFT(boss) + 57; x < X_RIGHT; x += 3) { const k = Math.max(0, Math.min(1, (x - boss.x - 40) / 42)); wheelsInSnow(x, x + 3, Math.round(boss.y + (VAN.y - boss.y) * k * k * (3 - 2 * k))); }
+  if (!hooks.boxParks?.()) for (let x = LEFT(boss) + 57; x < X_RIGHT; x += 3) { const k = Math.max(0, Math.min(1, (x - boss.x - 40) / 42)); wheelsInSnow(x, x + 3, Math.round(boss.y + (VAN.y - boss.y) * k * k * (3 - 2 * k))); }
   if (COMING.way === 'parked') wheelsInSnow(LEFT(his) + 57, X_RIGHT, his.y);
   const h = k => weatherHash(`early:${DAY}:${k}`), walk = (floor, x0, x1, at, step, shoe) => { const dir = Math.sign(x1 - x0); for (let x = x0, i = 0; (x1 - x) * dir > 0; x += step * dir, i++) printInSnow(floor, { x, y: at(x) - (i & 1 ? 2 : 0), dir, shoe }); };
   walk('eg', 930, 540, x => 148 + Math.round(Math.sin(x / 70 + h('egon') % 6) * 2), 8, 'boot');

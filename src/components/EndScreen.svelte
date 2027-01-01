@@ -278,6 +278,14 @@
         .next [data-modal-continue], .end-px .next [data-modal-continue] { padding: 0.5rem 1.5rem 0.625rem; font-size: 1.125rem; }
     }
 
+    /* An achievement earned at closing time lay over the page being read. Where
+       the two stand side by side it hangs on the card, above its buttons. */
+    @media (min-width: 1144px) {
+        :global(body):has(.end:not(.away)) :global(#achievement-container) { --card: max(1.5rem, 50vw - 44rem); top: auto; right: auto; bottom: calc(max(1.5rem, 50dvh - 25rem) + var(--foot, 1rem)); left: calc(var(--card) + 20.625rem - 170px); }
+        :global(body):has(.paper > footer) :global(#achievement-container) { --foot: 4.5rem; }
+        :global(body):has(.end.alone) :global(#achievement-container) { --card: calc(50vw - 20.625rem); }
+    }
+
     /* On a phone, and wherever the two do not fit side by side (the card's 41.25rem
        and 26 for the page with its markers), the page lies under the card, the window scrolls, and the way
        on stays at its foot. */

@@ -92,6 +92,19 @@ export const THEME_THINGS = {
     const { y, opens = Infinity, hops, inside } = th, open = since(th) >= opens, up = hops && t * 0.8 % 1 < 0.3 ? Math.round(Math.abs(Math.sin(t * 24)) * 2) : 0;
     carton(x, y - up, { ...th, open });
     if (open && inside && PICS[inside]) sheet(PICS[inside], x + Math.round(((th.w ?? 24) - PICS[inside][0].length) / 2), y - (th.h ?? 18) + 1 - up);
+    // a parking ticket; a note, and nobody admits to it
+    if (th.fined) { lrect(x + 13, y - 19 - up, 8, 9, INK); lrect(x + 14, y - 18 - up, 6, 7, '#ffffff'); lrect(x + 14, y - 18 - up, 6, 2, '#c0392b'); lrect(x + 15, y - 14 - up, 4, 1, '#8a929c'); }
+    if (th.noted) { lrect(x + 2, y - 16 - up, 8, 7, '#ffe14a'); lrect(x + 3, y - 14 - up, 5, 1, '#8a6d12'); lrect(x + 3, y - 12 - up, 3, 1, '#8a6d12'); }
+  },
+  // a piece of the red carpet, hardly a step long
+  shortcarpet(th, x) {
+    const { y } = th; lrect(x + 1, y, 26, 8, '#6e141c'); lrect(x, y + 1, 28, 6, '#6e141c'); lrect(x + 1, y + 1, 26, 6, '#b3202c'); lrect(x + 1, y + 1, 26, 1, '#cf3a44');
+    for (const e of [x + 3, x + 24]) lrect(e, y + 1, 1, 6, '#e0b040');
+  },
+  // folders lying on each other in `piles` of so many, no two edges in line
+  folderpile(th, x0) {
+    const { y, piles } = th;
+    for (const [j, n] of piles.entries()) for (let i = 0; i < n; i++) { const x = x0 + j * 12, k = i * 3 + x, dx = [0, 1, 0, 2, 1, 0, 1][k % 7], yy = y - (i + 1) * 4; lrect(x + dx, yy, 10, 5, INK); lrect(x + dx + 1, yy + 1, 8, 3, ['#3f6fb0', '#c0392b', '#4f8a5a', '#d9a23a', '#6b5a8a'][k % 5]); lrect(x + dx + 2, yy + 1, 2, 3, '#f4f4ef'); }
   },
   // straw, a bulb, 37.5 degrees; `hatched`: something in it says so
   warmbox(th, x, t) {

@@ -52,13 +52,13 @@ function sheetOf(floor) {
 }
 const onSheet = (ctx, y0) => (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x - X_LEFT, y - y0, w, h); };
 
-/** Where the two cars stand it is dry: the boss's all day, Müller's when he
- *  came before the snow. */
+/** Where the two cars stand it is dry: the boss's all day, unless a carton has
+ *  his place (sim/theme-left.js), Müller's when he came before the snow. */
 const dry = (x, y, left, foot, s) => x > left + 2 + n1(y, s, 2) * 3 && x < left + 68 - n1(y, s + 2, 2) * 3 && y > foot - 10 && y < foot + 0.5;
-function wornAt(x, y) {
+export function wornAt(x, y, boxed) {
   if (onPath(x, Math.round(y - (n1(x, 3, 9) - 0.5) * 3))) return 1.6;
   const { parking: his, parkingCeo: boss } = PLACES;
-  if (dry(x, y, boss.x - 35, boss.y, 4) || (SNOW.kind === 'first' && !carAway() && dry(x, y, his.x - 35, his.y, 8))) return 1.3;
+  if ((!boxed && dry(x, y, boss.x - 35, boss.y, 4)) || (SNOW.kind === 'first' && !carAway() && dry(x, y, his.x - 35, his.y, 8))) return 1.3;
   return trodAt('eg', x, y);
 }
 function paintGround(s, floor, look, seed, worn) {
@@ -86,7 +86,9 @@ const PAINT = {
     cap(put, HOIST.x0 - 4, HOIST.x1 + 4, HOIST.top - 6 - FLOOR_Y.roof, look.cap, 71);
   },
   eg(s, put, look) {
-    paintGround(s, 'eg', look, 22, wornAt);
+    // asked once and not for every pixel: it goes through all that decisions have left
+    const boxed = !!hooks.boxParks?.();
+    paintGround(s, 'eg', look, 22, (x, y) => wornAt(x, y, boxed));
     // open at the back and at the side, and blown in: on the wall between the
     // pillars and at its foot
     for (const [a, b, k] of [[520, 596, 81], [608, 756, 82], [768, 866, 83], [868, X_RIGHT, 84]]) cap(put, a, b, 104, look.cap, k);
@@ -111,7 +113,7 @@ function tintOutside(s, floor, ph) {
   ctx.globalCompositeOperation = 'source-over';
 }
 function layBase(s, floor, look) {
-  const f = printsOf(floor), ph = phase(env.time), key = `${look.d}|${ph}|${floor === 'eg' ? `${SNOW.path}|${carAway()}` : ''}|${f.worn ? paintedMinute() : ''}`;
+  const f = printsOf(floor), ph = phase(env.time), key = `${look.d}|${ph}|${floor === 'eg' ? `${SNOW.path}|${carAway()}|${!!hooks.boxParks?.()}` : ''}|${f.worn ? paintedMinute() : ''}`;
   if (s.key === key) return;
   s.key = key;
   s.ctx.clearRect(0, 0, s.canvas.width, s.canvas.height);
@@ -249,10 +251,10 @@ function wobble() {
 }
 /** The sun on it: a point here and there, for a moment. */
 function glitter(floor, t) {
-  const [x0, x1] = GROUND[floor];
+  const [x0, x1] = GROUND[floor], boxed = !!hooks.boxParks?.();
   for (let i = 0; i < 16; i++) {
     const n = Math.floor(t * 0.7 + i * 0.37), a = (t * 0.7 + i * 0.37) % 1, x = x0 + 4 + Math.floor(h1(n, i + 60) * (x1 - x0 - 8)), y = GROUND_Y[0] + 3 + Math.floor(h1(n, i + 90) * 56);
-    if (a > 0.45 || (floor === 'eg' && wornAt(x, y) > 0.3)) continue;
+    if (a > 0.45 || (floor === 'eg' && wornAt(x, y, boxed) > 0.3)) continue;
     lrect(x, y, 1, 1, '#ffffff');
     if (a > 0.12 && a < 0.32) { lrect(x - 1, y, 3, 1, 'rgba(255,255,255,0.75)'); lrect(x, y - 1, 1, 3, 'rgba(255,255,255,0.75)'); }
   }

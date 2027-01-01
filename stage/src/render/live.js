@@ -118,6 +118,8 @@ export function line(x0, y0, x1, y1, col) {
   for (let i = 0; i <= n; i++) lx.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), 1, 1);
 }
 export const AFTER_HOURS = 1020;
+/** The IT floor's row of lamps, as the other floors have theirs (art/floors.js). */
+export const IT_LAMPS = [[150, 'kitchen'], [412, 'corridor'], [602, 'it'], [772, 'it']];
 export function lampOn(room) {
   if (hooks.stormLampsOut?.('og2', room)) return false;
   if (W.power > 0) return false;
@@ -321,7 +323,7 @@ export const itGuests = () => [...housePeople().filter(p => p.extra && p.visible
 export function drawLive(t) {
   lx.drawImage(bg, 0, 0);
   hooks.stormSky?.(lx, -X_LEFT, 18 - Y_TOP, WW, ST, 0, 18);
-  for (const [x, room] of [[124, 'kitchen'], [386, 'corridor'], [576, 'it'], [746, 'it']]) rect(x, 47, 52, 2, lampOn(room) ? '#fffbe6' : '#7d848f');
+  for (const [i, [x, room]] of IT_LAMPS.entries()) rect(x - 26, 47, 52, 2, lampOn(room) && !hooks.lampSaved?.('og2', i) ? '#fffbe6' : '#7d848f');
   if (env.deco) for (let x = 6, i = 0; x < WW; x += 12, i++) rect(x, 46 + Math.round(Math.sin(x / 9) * 1.2 + 1), 1, 1, ['#ff5a4a', '#f2c230', '#5dff8a', '#5aa9ff'][(i + Math.floor(t * 1.5)) % 4]);
   rect(39, 79, 60, 1, W.lights.kitchen ? '#fff1c2' : '#9aa1a8'); rect(151, 79, 60, 1, W.lights.kitchen ? '#fff1c2' : '#9aa1a8');
   const m = dialTime() % 60, h = (dialTime() / 60) % 12, am = m / 60 * Math.PI * 2 - Math.PI / 2, ah = h / 12 * Math.PI * 2 - Math.PI / 2;
@@ -474,7 +476,7 @@ export function lightsNow(t) {
   // after a strike of lightning nothing in the kitchen has power, and the
   // windows' daylight is render/storm.js's: this wide it lit the floor above
   const out = room => !!hooks.stormLampsOut?.('og2', room);
-  for (const [room, x] of [['kitchen', 150], ['corridor', 412], ['it', 602], ['it', 772]]) if (lampOn(room)) L.push({ x, y: 54, r: 150, cut: 0.9, glow: 0.07, c: '255,244,214' });
+  for (const [i, [x, room]] of IT_LAMPS.entries()) if (lampOn(room) && !hooks.lampSaved?.('og2', i)) L.push({ x, y: 54, r: 150, cut: 0.9, glow: 0.07, c: '255,244,214' });
   if (W.lights.kitchen && W.power <= 0 && !out('kitchen')) L.push({ x: 70, y: 84, r: 56, cut: 0.72, glow: 0.1, c: '255,232,170' }, { x: 180, y: 84, r: 50, cut: 0.72, glow: 0.1, c: '255,232,170' });
   if (W.power <= 0) {
     for (const d of DESKS) if (phoneLamp(d, t)) L.push({ x: d.x + PHONE_AT[0] + 4, y: d.y + PHONE_AT[1], r: 9, cut: 0.3, glow: 0.55, c: '255,70,60' });

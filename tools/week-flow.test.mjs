@@ -11001,6 +11001,12 @@ console.log('The pixel stage:');
         const lost = engine.filmReelOf((await weekOver('rage', { day: 3 })).end);
         assert.deepEqual([lost.days.length, lost.week.lost, lost.week.cast, lost.week.pages], [3, true, [], 1]);
         assert.deepEqual(lost.days[2].values.tickets, 3, 'the day it broke off on has no numbers');
+        // the week's theme, which the state has no more by then: what stood in
+        // the house that week stands there in the film, its gala included
+        const theme = { id: 'move', nth: 1, from: 0, career: 11, seed: 5, opened: 0, told: 0 }, { stagedTheme } = await import('../src/engine/themes.js'), as = stagedTheme({ active: true, theme });
+        assert.ok(as.id === 'move' && as.cast.length >= 4, 'the theme tried here is none');
+        for (const [how, n] of [['won', 5], ['gala', 6]]) { const { end: over } = await weekOver(how, { change: () => { state.week.theme = { ...theme }; } }); assert.deepEqual(engine.filmReelOf(over).days.map(d => d.start.theme), Array(n).fill(as), `${how}: the film of a theme week has an ordinary house`); }
+        assert.ok(days.every(d => d.start.theme === null), 'an ordinary week has a theme in its film');
         fresh();
     });
 
@@ -11753,6 +11759,12 @@ console.log('The pixel stage:');
         const own = [...end.matchAll(/class="([a-z][\w -]*)"|class=\{\['([a-z][\w-]*)'/g)].flatMap(m => (m[1] ?? m[2]).split(' '));
         assert.ok(own.length > 10, 'the end screen has hardly a class left, so this looks past it');
         assert.deepEqual(own.filter(c => dressed.has(c)), [], 'a class of the end screen is dressed as something else');
+        // an achievement hangs on the card where page and card stand side by
+        // side, and from the same width on as they do
+        const side = end.match(/@media \(min-width: (\d+)px\) \{\s*:global\(body\):has\(\.end:not\(\.away\)\) :global\(#achievement-container\) \{([^}]*)\}/);
+        assert.ok(side, 'an achievement lies over the page somebody is reading');
+        assert.ok(end.includes(`@media (max-width: ${side[1] - 1}px)`), 'card and page part at another width');
+        for (const edge of ['top: auto', 'right: auto', 'left: ', 'bottom: ']) assert.ok(side[2].includes(edge), `${edge} is missing: the pixel look hangs them at the top right`);
     });
 
     await ok('The mail in the pixel look: the same marks, and the right faces', () => {
@@ -11765,7 +11777,11 @@ console.log('The pixel stage:');
         assert.doesNotMatch(open, /data-continue/);
         assert.match(open, /<button/);
         // whose face goes with which address: by ids that are in the data
-        const faces = Object.fromEntries([...part.match(/const FACES = \{([^}]+)\}/)[1].matchAll(/(\w+): '(\w+)'/g)].map(m => [m[1], m[2]]));
+        // worked out once, and both looks of the letter show it
+        const letter = srcOf('src/components/EmailView.svelte');
+        for (const [name, src] of [['classic', letter], ['pixel', part]]) assert.match(src, /\{#if face\}<img src="assets\/img\/chars\/\{face\}\.webp"[^>]*>\{:else\}\{initial\}\{\/if\}/, `no face in the ${name} letter`);
+        assert.match(letter, /<StageMail [^>]*\{face\}/, 'the pixel look is not handed the face');
+        const faces = Object.fromEntries([...letter.match(/const FACES = \{([^}]+)\}/)[1].matchAll(/(\w+): '(\w+)'/g)].map(m => [m[1], m[2]]));
         const senders = new Set(DB.emails.map(e => e.senderId));
         assert.deepEqual(Object.keys(faces).filter(id => !senders.has(id)), [], 'no mail comes from these');
         // the stage sends the same colleague to the keyboard
@@ -12187,6 +12203,21 @@ console.log('The room sound while looking around:');
         assert.match(src('engine/engine_events.js'), /markDayStarted\(\);\s+this\.noteSeen\?\.\('watch'\)/);
         for (const f of ['components/EventView.svelte', 'components/stage/StageEvent.svelte']) assert.match(src(f), /\{#if showExcuse\}(<div class="[^"]+">)?<FirstNote which="excuse"/, `${f}: the note hangs without its button`);
         assert.doesNotMatch(src('components/FirstNote.svelte').replace(/<!--[\s\S]*?-->/, ''), /data-option/);
+    });
+
+    await ok('In a low window the classic card takes the width, and its type keeps its size', () => {
+        // the last answer lay under the edge in 198 of 252 scenes at 1280 x 720
+        const src = readFileSync(new URL('../src/components/EventView.svelte', import.meta.url), 'utf-8'), [markup, style] = src.split('<style>');
+        const low = style.match(/@media \(min-width: 1024px\) and \(max-height: 900px\) \{([\s\S]*)\n    \}/)?.[1];
+        assert.ok(low, 'the card knows no low window');
+        // every part it names is there; the type of the text and of the answers is not touched
+        for (const [, name] of low.matchAll(/^ {8}\.([\w-]+)/gm)) assert.match(markup, new RegExp(`class=(?:"|\\{\\[')[^"']*\\b${name}\\b`), `.${name} is nowhere on the card`);
+        assert.deepEqual([...low.matchAll(/^ {8}(.+?) \{[^}]*font-size/gm)].map(m => m[1]), ['.head h2'], 'the low window makes the type smaller');
+        assert.match(low, /\.event \{ max-width: 62rem;/);
+        // the pixel look has a card of its own: what reaches out of this one leaves it alone
+        assert.deepEqual([...low.matchAll(/:global\(([^)]*\)?[^)]*)\)/g)].map(m => m[1]), ['body:not(.stage-live) #terminal']);
+        const note = readFileSync(new URL('../src/components/FirstNote.svelte', import.meta.url), 'utf-8');
+        assert.match(note, /@media \(min-width: 1024px\) and \(max-height: 1000px\) \{\s+\.first-note\.excuse:not\(\.px\) \{ flex: 1 1 [\d.]+rem; max-width: 22\.5rem;/, 'the note beside the excuse hangs over the edge of a low window again');
     });
 
     await ok('Three cards of three sorts, and the same three until he takes one', () => {

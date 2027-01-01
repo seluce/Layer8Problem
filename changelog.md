@@ -4,7 +4,7 @@ Theme weeks:
 * Every second week in the week mode is about something. Somebody from headquarters is in the building and nobody knows who. Two auditors look into every drawer. The house moves, and every box belongs to somebody. Or there is saving to be done.
 * Each theme has its own rule, a new case every day on the phone, and a folder in the header that fills up over the week. What you do is in the house the same day, and on Friday it is settled.
 * When a theme comes round again, it brings other cases.
-* In the pixel look, some of what a week leaves in the house answers when you click it while looking around.
+* In the pixel look the house does what the week's paper says: box 17 turns up somewhere else every day, and where there is saving to be done, every other lamp stays off. Some of it answers when you click it while looking around.
 
 The development talk:
 * Every few weeks Dr. Wichtig asks you in. On his desk lie three articles from the company portal about things you really did, and next to them what your diary says.
@@ -23,6 +23,8 @@ The company portal:
 At the desk, in the classic look:
 * The phone has a lock screen: how long until closing time, how far you have walked, the last message.
 * The menu bar is tidier. Everything has its place, and on a phone it takes two rows instead of four.
+* On a laptop a scene and its answers now fit on the screen, with hardly any scrolling.
+* A mail from a colleague carries their photograph.
 * The evenings of a week are told in five times as many ways.
 
 Achievements:

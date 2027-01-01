@@ -1011,7 +1011,6 @@ export const de = {
     'talk.desk.next':              'Zum nächsten Gespräch werden Sie gebeten.',
     'folder.title':                'Wochenmappe',
     'folder.news':                 'Noch nicht angesehen',
-    'folder.waits':                'Das Thema der Woche wartet',
     'folder.sheet':                'Hausmitteilung',
     'folder.sheets':               'Hausmitteilungen',
     'folder.read':                 'Lesen',

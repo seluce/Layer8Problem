@@ -12,15 +12,7 @@
     import { t } from '../../i18n/i18n.svelte.js';
     import ResultPills from '../ResultPills.svelte';
 
-    let { mail, paragraphs, timestamp, initial, cc, options, outcome, sent, choose, focusOnShow } = $props();
-
-    // Who of the senders has a face in the house, by the id in the data. The
-    // private address is the same person; whoever is not here has an initial.
-    const FACES = {
-        boss: 'wichtig', chantal_marketing: 'chantal', chantal_private: 'chantal', kevin_apprentice: 'kevin', kevin_private: 'kevin',
-        egon_caretaker: 'egon', elster_accounts: 'elster', markus_head_of_sales: 'markus', gabi_reception: 'gabi', your_own_thoughts: 'mueller'
-    };
-    const face = $derived(FACES[mail.senderId] ?? null);
+    let { mail, paragraphs, timestamp, initial, face, cc, options, outcome, sent, choose, focusOnShow } = $props();
 </script>
 
 <div class="px-box px-mail animate-pop-in">

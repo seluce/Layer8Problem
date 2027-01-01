@@ -7,6 +7,7 @@ import { MOTIFS } from './motifs.js';
 import { dayName } from './engine_week.js';
 import { MUSIC_DIR, MUSIC_FILES } from './music_files.js';
 import { answerInfo, poolOf, stageRun } from './engine_stage.js';
+import { stagedTheme } from './themes.js';
 
 /**
  * The day in a film (8.1): what the player did, seen once more from outside.
@@ -26,7 +27,7 @@ import { answerInfo, poolOf, stageRun } from './engine_stage.js';
  * before the first picture (finishGame, finishWeek, finishParty), so a page
  * closed in the middle of the film has lost nothing. A week is over by then:
  * what the film needs of it comes with the end the window shows (`of`: isWin,
- * cause, weekDay, balance), and without one the film is the day's.
+ * cause, weekDay, balance, theme), and without one the film is the day's.
  *
  * On its own it runs after a day that was survived and after every week, in
  * the pixel look, unless the switch is off, the system asks for less motion or
@@ -189,12 +190,14 @@ export const film = {
         const today = this.stageDayOf();
         if (!of?.isWeek) return { days: [{ start: { ...today, answers: [], storyFlags: {}, seen: [] }, scenes: this.filmScenes() }] };
         const s = this.state, given = Object.entries(s.answers ?? {}), { rows = [] } = of.balance ?? {};
+        // the house of a theme week, which the state has forgotten by now
+        const theme = stagedTheme({ active: true, theme: of.theme ?? null });
         const days = this.filmWeek(of).map((all, n) => {
             const day = n + 1, before = given.filter(([, [on]]) => on < day), row = rows.find(r => r.win && r.day === n);
             return {
                 scenes: all.filter(x => x.open.pool !== 'party'),
                 start: {
-                    ...today, dayIndex: day, run: `week${s.archive?.stats?.weeksStarted ?? 0}`,
+                    ...today, dayIndex: day, run: `week${s.archive?.stats?.weeksStarted ?? 0}`, theme,
                     career: { ...today.career, day: today.career.day - of.weekDay + day },
                     answers: before.map(([id, [on, k]]) => ({ id, k, ago: day - on })), seen: before.map(([id]) => id),
                     storyFlags: Object.fromEntries(Object.entries(s.storyFlags ?? {}).filter(([, on]) => on < day)),

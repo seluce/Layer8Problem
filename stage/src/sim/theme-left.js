@@ -123,6 +123,42 @@ export const THEME_LEFT = {
 const PILE = [[772, 131, '16'], [798, 131, '14'], [785, 113, '15'], [824, 133, '8'], [811, 113, '4']];
 export const pileOf = done => PILE.slice(0, Math.max(0, PILE.length - 1 - done)).map(([x, y, label], i) => left(null, 'movebox', 'og2', x, y, 24, { label, depth: 129 + i * 0.1, stands: y > 120 }));
 
+// ---------- what the company's own sheet says stands there ----------
+// Nobody's answer: the sheet of the morning says it (src/data/de/data_weeks.js),
+// so a sheet rewritten there wants this read again. Which of the two tellings
+// the week has comes with the theme. What of a decision stands on the same spot
+// is named in `yields` (tools/bench/theme.test.mjs paints them all); anything
+// else may stand before it or behind.
+/** Carton 17 goes round the house by itself, a place a day (`seventeen`), and
+ *  on Friday stands outside the IT until Müller has said what becomes of it. */
+const seventeen = (floor, x, y, o = {}) => left(null, 'movebox', floor, x, y, 24, { label: '17', depth: y - 1, stands: true, yields: [], ...o });
+export const SEVENTEEN = [
+  [seventeen('og2', 440, 140, { yields: ['coolerOpen'] }), seventeen('og3', 446, 142), seventeen('eg', 104, 141), seventeen('roof', 500, 142), seventeen('og2', 498, 143, { yields: ['tippedBin'] })],
+  // damp in the cellar, at the meeting, on the boss's own place with a ticket, and with a note on it
+  [seventeen('eg', 486, 146, { yields: ['milkPallets', 'siteHeater'] }), seventeen('ug', 430, 142, { wet: true, yields: ['raccoonColony'] }), seventeen('og1', 614, 146, { yields: ['koiBarrel'] }), seventeen('eg', 676, 152, { fined: true }), seventeen('og2', 498, 143, { noted: true, yields: ['tippedBin'] })]
+];
+/** One red carpet cut up for four doors, from Wednesday on. */
+export const CARPETS = [['eg', 263, 120], ['eg', 488, 140, 'milkPallets'], ['eg', 866, 138, 'suvBlocked'], ['roof', 459, 121]].map(([floor, x, y, ...yields]) => left(null, 'shortcarpet', floor, x, y, 28, { depth: 2, yields }));
+/** The forty folders, against the meeting room's wall from Tuesday on: one
+ *  thing, or a barrel in front of them took two piles of the three away. */
+export const FORTY = [left(null, 'folderpile', 'og1', 603, 123, 36, { piles: [13, 14, 13], depth: 105, yields: [] })];
+const announced = () => {
+  if (THEME.id === 'move') return DAY === 4 && answeredAt(THEME.telling ? 'end_2' : 'end_1') ? [] : [SEVENTEEN[THEME.telling][DAY]];
+  if (THEME.id === 'visit') return !THEME.telling && DAY >= 2 ? CARPETS : [];
+  if (THEME.id === 'audit') return !THEME.telling && DAY >= 1 ? FORTY : [];
+  return [];
+};
+/** Whether carton 17 stands where the boss's car does; he has parked elsewhere
+ *  (render/marks.js). Not while it gives way: then the car is there as ever. */
+export const boxParks = () => THEME.id === 'move' && THEME.telling === 1 && DAY === 3 && themeShown(SEVENTEEN[1][3]);
+/** In the week of cuts every second lamp is off, all day and in every row of
+ *  the house. Which one a row begins with: Egon's in the corridor and the one
+ *  over Müller burn, so does the boss's, and the one in sales that never goes
+ *  out (render/house.js). Out of turn burns the one in the accounts: in the
+ *  evening Frau Elster looks twice whether it is off (sim/evening.js). */
+export const LAMPS_FROM = { og5: 1, og4: 1, og3: 1, og2: 0, og1: 0, eg: 0, ug: 1 }, LAMP_KEPT = { og1: 4 };
+export const lampSaved = (floor, i) => THEME.id === 'cuts' && !(floor === 'eg' && GALA.on) && i % 2 === LAMPS_FROM[floor] && i !== LAMP_KEPT[floor];
+
 // ---------- who stands about in such a week ----------
 /** A place of somebody's: where, what they do there in turn (`does`: seconds,
  *  pose, prop, and `talk`), until when. `sit` on a chair of THEME_LEFT. */
@@ -177,6 +213,7 @@ export function themeThings() {
     if (!a || a.k !== q.by[1] || (q.day && a.ago > 0) || a.ago < (q.later ?? 0) || (q.gives && answeredAt(q.gives))) return false;
     return a.ago > 0 || ((q.from ?? 0) <= env.time && env.time < (q.until ?? Infinity));
   });
+  found.push(...announced());
   if (THEME.id === 'move' && DAY < 4) found.push(...pileOf(THEME.cast.filter(c => answeredAt(c)).length));
   return found;
 }
@@ -184,7 +221,7 @@ export function themeThings() {
 export function themeStays() {
   const c = DAY < 4 ? THEME.cast[DAY] : null;
   if (THEME.id === 'visit') {
-    if (DAY === 4) return given(themeChat('visit', 'end_1')) === null ? THEME.cast.flatMap((id, i) => waitsAs(id, i)) : [];
+    if (DAY === 4) return env.time < 990 && given(themeChat('visit', 'end_1')) === null ? THEME.cast.flatMap((id, i) => waitsAs(id, i)) : [];
     if (!c) return [];
     if (caseWaits()) return waitsAs(c, 0);
     const k = given(themeChat('visit', c));
@@ -223,6 +260,7 @@ export function themeShown(q) {
     if ((at && at.floor === q.floor && roomAt(at.floor, at.x) === roomAt(q.floor, q.x)) || (hooks.actThings?.(q.floor) ?? []).some(near) || (hooks.actExtras?.(q.floor) ?? []).some(near)) aside.rooms.add(key);
   }
   if (aside.rooms.has(key)) return false;
+  if (q.yields) return !q.yields.some(k => hooks.thingShown?.(k));
   return !hooks.markNear?.(q.floor, q.x - 8, q.x + (q.w ?? 12) + 8, q.depth < 10);
 }
 /** What of it is in the way of a walk (render/marks.js thingBlocks). */

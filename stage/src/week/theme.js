@@ -7,10 +7,10 @@ import { DAY, WRITTEN, given } from './calendar.js';
 // it by id, from the game's src/engine/themes.js; the recorded days and the
 // demo weeks have none. What becomes of a case is in the week's answers
 // (calendar.js GIVEN), as with every other scene.
-export const THEME = { id: null, cast: [], guest: null, audit: [] };
+export const THEME = { id: null, telling: 0, cast: [], guest: null, audit: [] };
 /** The week's theme, or none. `audit`: where they look on which day. */
 export function setTheme(t = null) {
-  Object.assign(THEME, { id: t?.id ?? null, cast: [...(t?.cast ?? [])], guest: t?.guest ?? null, audit: [...(t?.audit ?? [])] });
+  Object.assign(THEME, { id: t?.id ?? null, telling: t?.telling ?? 0, cast: [...(t?.cast ?? [])], guest: t?.guest ?? null, audit: [...(t?.audit ?? [])] });
   WRITTEN.n++;
 }
 /** The chat of a case: visit, 'thermos' -> 'sq_visit_thermos'. */

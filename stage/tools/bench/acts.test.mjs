@@ -48,6 +48,7 @@ const { COMES, comers } = await import('../../src/staging/comes.js');
 const { STAGING, stagingFor } = await import('../../src/staging/index.js');
 const { SITE_THINGS } = await import('../../src/art/site.js');
 const { EFFECTS } = await import('../../src/art/effects.js');
+const themeLeft = await import('../../src/sim/theme-left.js');
 const { SLIDE_NAMES } = await import('../../src/art/slides.js');
 const { INKS, PICS } = await import('../../src/art/pics.js');
 const { PAL } = await import('../../src/art/sprites.js');
@@ -125,7 +126,8 @@ check('every extra has a figure, every person is one of the house, every thing a
   assert.deepEqual(bad, []);
 });
 check('every painter is used, and no name stands twice', () => {
-  const used = new Set(parts.flatMap(([, , p]) => (p.things || []).map(th => th.k)));
+  // a theme week puts things down that no script knows: the short carpets, the forty folders
+  const { CARPETS, FORTY } = themeLeft, used = new Set([...parts.flatMap(([, , p]) => p.things || []), ...CARPETS, ...FORTY].map(th => th.k));
   assert.deepEqual([...Object.keys(SITE_THINGS), ...Object.keys(EFFECTS)].filter((k, i, all) => !used.has(k) || all.indexOf(k) !== i), []);
 });
 check('every slide and every small picture a script names is drawn, and none is left over', () => {

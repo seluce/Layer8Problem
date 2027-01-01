@@ -195,13 +195,14 @@ const RUNTIME_PATTERNS = [
             .match(/const PEOPLE = \[([^\]]+)\]/)?.[1].match(/\w+/g) ?? [],
         buildPath: (v) => `assets/img/chars/${v}.webp`,
     },
-    {
-        where: 'src/components/stage/StageMail.svelte',
+    // the sender's face, worked out once for both looks of the letter
+    ...['EmailView', 'stage/StageMail'].map(f => ({
+        where: `src/components/${f}.svelte`,
         what: 'assets/img/chars/{face}.webp',
-        candidates: () => [...(source('src/components/stage/StageMail.svelte')
+        candidates: () => [...(source('src/components/EmailView.svelte')
             .match(/const FACES = \{([^}]+)\}/)?.[1] ?? '').matchAll(/: '(\w+)'/g)].map(m => m[1]),
         buildPath: (v) => `assets/img/chars/${v}.webp`,
-    },
+    })),
     // The picture beside a scene's text (engine/motifs.js): a drawing of its
     // own, a station of the gala, or a colleague's portrait. The portrait's
     // path is in data_chars; what is built is the look for it.

@@ -25,7 +25,6 @@
     import { t } from '../../i18n/i18n.svelte.js';
     import { portalNews } from '../../engine/portal.js';
     import { boardNews } from '../../engine/board.js';
-    import { waitingChat } from '../../engine/themes.js';
     import FirstNote from '../FirstNote.svelte';
 
     let { keyLabel } = $props();
@@ -35,16 +34,14 @@
                           && game.terminal.mode === 'idle' && !game.stageWatching);
 
     // i18n-uses: action.coffee, action.sidequest, action.server, action.calls
-    // i18n-uses: nav.board, nav.intranet, board.news, intranet.news, folder.waits, fm.ready, fm.asked, fm.onAir
+    // i18n-uses: nav.board, nav.intranet, board.news, intranet.news, fm.ready, fm.asked, fm.onAir
     const FM_TAG = { ready: 'fm.ready', asked: 'fm.asked', onair: 'fm.onAir' };
     const things = $derived.by(() => {
         const key = (bind) => game.showHotkeys ? keyLabel(bind) : '';
         const doors = game.isPartyMode || lesson ? [] : game.archive.doors ?? [];
         return [
             { id: 'btn-coffee',    at: 'coffee',    label: 'action.coffee',    key: key('actCoffee'), press: () => engine.trigger('coffee') },
-            { id: 'btn-sidequest', at: 'sidequest', label: 'action.sidequest', key: key('actQuest'),  press: () => engine.trigger('sidequest'),
-              // the day's first errand is what a theme week is about (8.3)
-              news: waitingChat(game) && 'folder.waits' },
+            { id: 'btn-sidequest', at: 'sidequest', label: 'action.sidequest', key: key('actQuest'),  press: () => engine.trigger('sidequest') },
             { id: 'btn-server',    at: 'server',    label: 'action.server',    key: key('actServer'), press: () => engine.trigger('server') },
             { id: 'btn-calls',     at: 'calls',     label: 'action.calls',     key: key('actCall'),   press: () => engine.trigger('calls'),
               urgent: game.tickets >= TICKET_WARNING, open: game.tickets >= TICKET_WARNING },

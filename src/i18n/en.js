@@ -998,7 +998,6 @@ export const en = {
     'talk.desk.next':              'You will be asked in for the next talk.',
     'folder.title':                'Folder of the week',
     'folder.news':                 'Not looked at yet',
-    'folder.waits':                'This week\'s theme is waiting',
     'folder.sheet':                'Staff notice',
     'folder.sheets':               'Staff notices',
     'folder.read':                 'Read',

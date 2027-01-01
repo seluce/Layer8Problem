@@ -219,6 +219,11 @@ check('every figure, weekday and room has its words', () => {
     ...Object.values(ROOMS).flat().map(r => `room.${Array.isArray(r) ? r[0] : r}`), ...FLOORS.flatMap(f => [`floor.${f}`, `where.${f}`]),
     ...COFFEE_STATES.map(s => `poke.coffee_${s}`), ...MONTHS];
   assert.deepEqual(want.filter(k => de[k] === undefined), []);
+  // two buttons side by side with one name: the roof had it, and the third floor
+  for (const [l, words] of Object.entries({ de, en })) for (const [f, rooms] of Object.entries(ROOMS)) {
+    const names = rooms.map(r => words[`room.${Array.isArray(r) ? r[0] : r}`]);
+    assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), [], `${l} ${f}`);
+  }
 });
 
 check('every state the code gives the coffee machine is a known one', () => {

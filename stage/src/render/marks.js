@@ -88,8 +88,9 @@ hooks.gonePieces = gonePieces;
  *  its place (render/coming.js, the game's only): not there, unless a scene
  *  plays at it or an answer left something on it. */
 const carGone = () => !!hooks.carNotThere?.() && !playedOn('muellerCar') && !shownThings().some(m => THINGS[m.thing].spots?.includes('car'));
-/** The boss's, once he has driven to the golf club (sim/golfclub.js). */
-const bossCarGone = () => !!hooks.golfCarOut?.() && !playedOn('bossCar');
+/** The boss's, once he has driven to the golf club (sim/golfclub.js), or when
+ *  a carton has his place (sim/theme-left.js). */
+const bossCarGone = () => (!!hooks.golfCarOut?.() || !!hooks.boxParks?.()) && !playedOn('bossCar');
 /** Another car stands in his place, or his own on the one beside it. */
 hooks.carTaken = () => shownThings().some(m => THINGS[m.thing].replaces === 'muellerCar');
 /** A car on place 2, or the boss's across both: no room for a snowman. */

@@ -27,4 +27,9 @@
     .first-note.px { box-shadow: 4px 4px 0 rgb(0 0 0 / 0.35); }
     .first-note.watch { rotate: -1.2deg; }
     .first-note:hover { background: #fff7a8; }
+    /* beside the excuse, where the window is not a tall one: wide instead of
+       tall, or its last line lay under the terminal's edge */
+    @media (min-width: 1024px) and (max-height: 1000px) {
+        .first-note.excuse:not(.px) { flex: 1 1 14.5rem; max-width: 22.5rem; padding: 0.25rem 0.75rem 0.375rem; line-height: 1.25rem; rotate: 0.6deg; }
+    }
 </style>

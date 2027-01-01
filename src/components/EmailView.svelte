@@ -28,6 +28,14 @@
 
     const initial = $derived((mail.sender ?? '?').charAt(0).toUpperCase());
 
+    // Who of the senders has a face in the house, by the id in the data. The
+    // private address is the same person; whoever is not here has an initial.
+    const FACES = {
+        boss: 'wichtig', chantal_marketing: 'chantal', chantal_private: 'chantal', kevin_apprentice: 'kevin', kevin_private: 'kevin',
+        egon_caretaker: 'egon', elster_accounts: 'elster', markus_head_of_sales: 'markus', gabi_reception: 'gabi', your_own_thoughts: 'mueller'
+    };
+    const face = $derived(FACES[mail.senderId] ?? null);
+
     // Who gets dragged into the thread. Pure flavour, keyed off mail.senderId.
     //
     // This used to match the sender PROSE (/buchhaltung|elster/, /sicherheit/),
@@ -120,7 +128,7 @@
   would run behind a hidden overlay and be half gone by the time it appears.
 -->
 {#if state.isEmailOpen && state.stageLive}
-<StageMail {mail} {paragraphs} {timestamp} {initial} {cc} {options} {outcome} {sent} {choose} {focusOnShow} />
+<StageMail {mail} {paragraphs} {timestamp} {initial} {face} {cc} {options} {outcome} {sent} {choose} {focusOnShow} />
 {:else if state.isEmailOpen}
 <!-- Capped at the screen: the outcome makes the window taller than the
      replies did, and the overlay does not scroll. The letter's body is the
@@ -148,8 +156,8 @@
     </div>
 
     <div class="p-4 border-b border-slate-700 flex gap-3 items-start shrink-0">
-        <div class="w-10 h-10 shrink-0 rounded-full bg-blue-900/50 border border-blue-700 flex items-center justify-center text-blue-300 font-bold text-lg">
-            {initial}
+        <div class="w-12 h-12 shrink-0 rounded-full overflow-hidden bg-blue-900/50 border border-blue-700 flex items-center justify-center text-blue-300 font-bold text-lg">
+            {#if face}<img src="assets/img/chars/{face}.webp" alt="" class="w-full h-full object-cover select-none">{:else}{initial}{/if}
         </div>
         <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline gap-2">

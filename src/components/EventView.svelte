@@ -182,9 +182,9 @@
      what can be pressed and why not is decided above, once for both. -->
 <StageEvent {ev} {style} {paragraphs} {portrait} {name} {motif} {initials} {options} {showExcuse} {canRead} />
 {:else}
-<div class="w-full max-w-2xl text-left fade-in {style.bg} border {style.border} p-4 md:p-6 rounded-xl shadow-2xl mx-auto my-auto shrink-0">
+<div class="event w-full max-w-2xl text-left fade-in {style.bg} border {style.border} p-4 md:p-6 rounded-xl shadow-2xl mx-auto my-auto shrink-0">
 
-    <div class="flex items-center gap-3 mb-4 md:mb-6 border-b border-slate-600 pb-3 md:pb-4">
+    <div class="head flex items-center gap-3 mb-4 md:mb-6 border-b border-slate-600 pb-3 md:pb-4">
         <!-- Every header type carries a drawn icon now; the emoji in the table
              above is only the fallback for a missing file. The four action
              pools share theirs with the button bar, so an action looks the
@@ -216,7 +216,7 @@
     </div>
 
     {#if ev.type === 'boss'}
-        <div class="w-full h-4 bg-red-950/50 rounded-full mb-6 border border-red-500/30 overflow-hidden relative">
+        <div class="fuse w-full h-4 bg-red-950/50 rounded-full mb-6 border border-red-500/30 overflow-hidden relative">
             <!-- Width comes from state so the timer never has to find this element.
                  The engine ticks every 50 ms; the width transition (75 ms, a
                  shade longer to absorb timer jitter) lets the browser interpolate
@@ -228,7 +228,7 @@
         </div>
     {/if}
 
-    <div class="flex gap-4 md:gap-6 items-center mb-8">
+    <div class="scene flex gap-4 md:gap-6 items-center mb-8">
         <!-- min-w-0 is load-bearing. A flex child keeps min-width:auto, so it
              refuses to shrink below its longest unbreakable word - and
              overflow-wrap:break-word does not lower that minimum, it only
@@ -237,13 +237,13 @@
              this box to 887px inside a 275px parent on a phone. body carries
              overflow-hidden, so nothing scrolled: half the sentence was
              simply gone, at 0 errors and 0 warnings. -->
-        <div class="flex-1 min-w-0 bg-black/40 p-5 rounded-lg border-l-4 {style.border} shadow-inner">
+        <div class="words flex-1 min-w-0 bg-black/40 p-5 rounded-lg border-l-4 {style.border} shadow-inner">
             <p class="italic text-slate-300 text-lg leading-relaxed font-serif break-words hyphens-auto">{#each paragraphs as line, i}{#if i > 0}<br>{/if}{line}{/each}</p>
             {#if ev.cause}<p class="mt-3 text-sm text-slate-300">{ev.cause}</p>{/if}
         </div>
 
         {#if portrait}
-            <div class="hidden sm:flex shrink-0 w-28 h-28 md:w-32 md:h-32 bg-slate-900 border border-slate-600 rounded-xl shadow-lg overflow-hidden items-center justify-center">
+            <div class="look hidden sm:flex shrink-0 w-28 h-28 md:w-32 md:h-32 bg-slate-900 border border-slate-600 rounded-xl shadow-lg overflow-hidden items-center justify-center">
                 {#if portrait.img}
                     <img src={portrait.img} class="w-full h-full object-cover" alt={portrait.name}>
                 {:else}
@@ -251,19 +251,19 @@
                 {/if}
             </div>
         {:else if ev.charName}
-            <div class="hidden sm:flex shrink-0 w-28 h-28 md:w-32 md:h-32 bg-slate-900 border border-slate-600 rounded-xl shadow-lg flex-col items-center justify-center gap-1.5 px-1">
-                <div class="w-14 h-14 rounded-full bg-slate-700 border border-slate-500 flex items-center justify-center text-xl font-black text-slate-200">{initials}</div>
+            <div class="look hidden sm:flex shrink-0 w-28 h-28 md:w-32 md:h-32 bg-slate-900 border border-slate-600 rounded-xl shadow-lg flex-col items-center justify-center gap-1.5 px-1">
+                <div class="initials shrink-0 w-14 h-14 rounded-full bg-slate-700 border border-slate-500 flex items-center justify-center text-xl font-black text-slate-200">{initials}</div>
                 <span class="text-[0.625rem] text-slate-400 font-mono text-center leading-tight">{ev.charName}</span>
             </div>
         {:else if motif}
-            <div class="hidden sm:flex shrink-0 w-28 h-28 md:w-32 md:h-32 bg-slate-800 border border-slate-600 rounded-xl shadow-lg items-center justify-center">
+            <div class="look hidden sm:flex shrink-0 w-28 h-28 md:w-32 md:h-32 bg-slate-800 border border-slate-600 rounded-xl shadow-lg items-center justify-center">
                 <img src={motif} alt="" class="w-20 h-20 md:w-24 md:h-24 select-none"
                      onerror={(e) => e.currentTarget.parentElement.remove()}>
             </div>
         {/if}
     </div>
 
-    <div class="space-y-2.5">
+    <div class="answers space-y-2.5">
         {#each options as o (o.index)}
             <!-- data-option is what the number keys look for (src/engine.js).
                  Without it they took every button in the terminal, and with two
@@ -319,7 +319,7 @@
         {/each}
 
         {#if showExcuse || canRead}
-            <div class="mt-5 w-full flex flex-wrap justify-end items-start gap-2 border-t border-slate-800 pt-4">
+            <div class="tools mt-5 w-full flex flex-wrap justify-end items-start gap-2 border-t border-slate-800 pt-4">
                 <!-- Left of the button, and under it on a phone, where the row is full. -->
                 {#if showExcuse}<FirstNote which="excuse" class="order-last sm:order-first" />{/if}
                 {#if showExcuse}
@@ -334,3 +334,29 @@
     </div>
 </div>
 {/if}
+
+<style>
+    /* A low window, such as a laptop's with the browser round it: in three out of
+       four scenes the last answer lay under the edge. The card gives up air and
+       takes the terminal's width instead; the type keeps its size. The terminal
+       gives up some of its own, for the outcomes as well. */
+    @media (min-width: 1024px) and (max-height: 900px) {
+        .event { max-width: 62rem; padding: 0.75rem 1.125rem 0.875rem; }
+        .head { margin-bottom: 0.75rem; padding-bottom: 0.5rem; }
+        .head > img { width: 1.75rem; height: 1.75rem; }
+        .head > div { flex-flow: row wrap; align-items: baseline; column-gap: 0.75rem; }
+        .head h2 { font-size: 1.25rem; line-height: 1.3; }
+        .fuse { height: 0.625rem; margin-bottom: 0.75rem; }
+        .scene { gap: 1rem; margin-bottom: 0.75rem; }
+        .words { padding: 0.625rem 1.125rem; }
+        .words > p:first-child { line-height: 1.5; }
+        .look { width: 6rem; height: 6rem; }
+        .look > img:not([class*="w-full"]) { width: 4.5rem; height: 4.5rem; }
+        .initials { width: 2.5rem; height: 2.5rem; }
+        .answers > :not(:last-child) { margin-bottom: 0.375rem; }
+        .answers > button { padding: 0.125rem 0.625rem; }
+        .tools { margin-top: 0.625rem; padding-top: 0.5rem; }
+        .tools > button { padding-block: 0.375rem; }
+        :global(body:not(.stage-live) #terminal) { padding: 1.625rem 1rem 0.75rem; }
+    }
+</style>

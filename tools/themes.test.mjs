@@ -43,6 +43,7 @@ const engine = {
     showOverlay: t => open.add(idOf(t)), hideOverlay: t => open.delete(idOf(t)), isOverlayOpen: t => open.has(idOf(t)),
     showModal: ui.showModal, dismissModal: ui.dismissModal, windowOverTerminal: ui.windowOverTerminal, closeDayWindows() {},
     showEnd: ui.showEnd, inTheHouse: pool => pool, playBootSequence: cb => cb(), generateDiaryEntry: () => null,
+    phoneLayout: () => false,               // asked on a timer of the chat, which a busy machine lets run out
 };
 for (const name of ['renderHeader', 'updateUI', 'disableButtons', 'setTerminalIdle', 'setTerminalMorning', 'showFloatingText', 'reportImpact', 'animateItemToBackpack',
     'playMusic', 'stopMusic', 'duckMusic', 'playAudio', 'updatePresence', 'closeSettings', 'updatePhoneVisibility', 'checkForNews', 'renderTerminal', 'setTerminalEvent', 'setTerminalResult',
@@ -191,9 +192,9 @@ await ok('The first errand of a day is what the week is about, the second is not
     assert.equal(themed.length, 39);
     assert.ok(themed.every(ev => !engine.storyGateOpen(ev)), 'a case is drawn like any errand');
     state.isPartyMode = true; state.answers = {};
-    assert.equal(T.waitingChat(state), null, 'the mark stands at the gala');
+    assert.equal(T.waitingChat(state), null, 'it waits at the gala');
     state.isPartyMode = false; state.week.active = false;
-    assert.equal(T.waitingChat(state), null, 'the mark stands in the day mode');
+    assert.equal(T.waitingChat(state), null, 'it waits in the day mode');
 });
 
 await ok('Friday asks after the four who came, whoever is right gets the right end, and the folder opens on it', async () => {
@@ -343,6 +344,15 @@ await ok('The end of the week carries its theme to the time card, lost on a Wedn
     assert.match(srcOf('src/engine/engine_events.js'), /theme = this\.state\.week\.theme;[\s\S]{0,400}?this\.endWeek\(\)/, 'the gala reads the theme behind endWeek(), which has emptied it');
 });
 
+await ok('The house is told which telling it is, so that it shows what this week\'s sheets say', () => {
+    for (const id of T.THEME_IDS) {
+        const told = [...Array(16).keys()].map(nth => [T.stagedTheme({ active: true, theme: { id, nth, from: 0, career: 11, seed: 5 } }).telling, T.tellingOf({ id, nth })]);
+        assert.ok(told.every(([a, b]) => a === b) && new Set(told.map(t => t[0])).size === 2, `${id}: ${told.map(t => t.join('/'))}`);
+    }
+    assert.equal(T.stagedTheme({ active: false, theme: { id: 'move', nth: 0 } }), null);
+    weekOf('move', { nth: 4 }); assert.equal(engine.stageDayOf().theme.telling, 1);
+});
+
 await ok('The theme lies in the week\'s save, and the folder in the windows that stop a mail', () => {
     weekOf('audit', { nth: 6, opened: 3 });
     engine.saveWeek();
@@ -352,7 +362,15 @@ await ok('The theme lies in the week\'s save, and the folder in the windows that
     assert.deepEqual({ ...state.week.theme }, theme);
     assert.match(srcOf('src/engine/engine_ui.js'), /const WINDOWS_OVER_TERMINAL = \[[^\]]*'folder-modal'/, 'a mail drops onto the folder');
     assert.match(srcOf('src/engine.js'), /isVisible\('folder-modal'\)\) \{ engine\.closeFolder\(\)/);
-    for (const f of ['ActionBar', 'stage/StageSigns']) assert.match(srcOf(`src/components/${f}.svelte`), /waitingChat\(/, `${f} does not say that something waits`);
+});
+
+await ok('Nothing on the four actions says which of them is the week\'s', () => {
+    // a yellow mark hung on the errand in a theme week: the operator has the
+    // choice left to the player (01.01.2027). The folder may say it, the bar not.
+    for (const f of ['ActionBar', 'stage/StageSigns', 'Terminal', 'LockScreen']) assert.doesNotMatch(srcOf(`src/components/${f}.svelte`), /waitingChat|engine\/themes|week\.theme/, `${f} knows of the theme`);
+    const actions = srcOf('src/components/stage/StageSigns.svelte').match(/id: 'btn-[\s\S]*?\},?\n/g);
+    assert.equal(actions.length, 4);
+    assert.deepEqual(actions.filter(a => /\bnews:/.test(a)), [], 'an action carries a mark');
 });
 
 console.log(`\n${passed} checks passed.`);

@@ -234,5 +234,5 @@ export const stagedTheme = (week) => {
     const theme = week?.active ? week.theme : null;
     if (!theme) return null;
     const visit = theme.id === 'visit', audit = theme.id === 'audit';
-    return { id: theme.id, cast: castOf(theme), guest: visit ? guestOf(theme) : null, audit: audit ? [1, 2, 3, 4].map((day) => searchedOn(theme, day)) : [] };
+    return { id: theme.id, telling: tellingOf(theme), cast: castOf(theme), guest: visit ? guestOf(theme) : null, audit: audit ? [1, 2, 3, 4].map((day) => searchedOn(theme, day)) : [] };
 };

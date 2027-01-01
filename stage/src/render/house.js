@@ -83,7 +83,7 @@ export function liftSign() {
 }
 export function drawFloorLive(f, t) {
   const storey = STOREYS[f], [left, right] = RACK_LAMPS[racksShow()] ?? [['#5dff8a', '#1f5a32'], ['#f2a23a', '#5a3a10']];
-  for (const [x, room] of storey.lamps) lrect(x - 26, 47, 52, 2, houseLampOn(f, room) && !tubeDark(f, x, t) ? '#fffbe6' : '#7d848f');
+  for (const [i, [x, room]] of storey.lamps.entries()) lrect(x - 26, 47, 52, 2, houseLampOn(f, room) && !tubeDark(f, x, t) && !hooks.lampSaved?.(f, i) ? '#fffbe6' : '#7d848f');
   // what is left of the row when somebody has taken racks away (render/marks.js)
   const racks = f === 'ug' ? racksThere() : [];
   for (const x of racks) for (let y = 73; y < 116; y += 6) {
@@ -343,7 +343,7 @@ export function houseLights(v, t = 0) {
     for (const l of hooks.pokeLights?.(f, t) ?? []) lamps.push({ ...l, y: worldY(f, l.y) });
     // the IT floor's own lamps are render/live.js lightsNow()
     if (f === 'og2') continue;
-    for (const [x, room] of STOREYS[f].lamps) if (houseLampOn(f, room) && !tubeDark(f, x, t)) lamps.push({ x, y: worldY(f, 54), r: 150, cut: 0.9, glow: 0.07, c: '255,244,214' });
+    for (const [i, [x, room]] of STOREYS[f].lamps.entries()) if (houseLampOn(f, room) && !tubeDark(f, x, t) && !hooks.lampSaved?.(f, i)) lamps.push({ x, y: worldY(f, 54), r: 150, cut: 0.9, glow: 0.07, c: '255,244,214' });
     if (f === 'eg' && GALA.on) for (const l of galaLights(t)) lamps.push({ ...l, y: worldY(f, l.y) });
     if (f === 'ug' && RACK_GLOW[racksShow()] !== null) for (const x of racksThere()) lamps.push({ x: x + 13, y: worldY(f, 92), r: 24, cut: 0.45, glow: 0.12, c: RACK_GLOW[racksShow()] ?? '93,255,138' });
     if (f === 'og1' && t >= ROOM_114.dark) lamps.push({ x: ROOM_114.x + 13, y: worldY(f, 110), r: 26, cut: 0.6, glow: 0.2, c: '255,226,150' });

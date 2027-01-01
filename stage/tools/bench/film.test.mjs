@@ -32,6 +32,7 @@ const { marksOn } = await import('../../src/traces/marks.js');
 const { STANDING, reactState } = await import('../../src/sim/reactions.js');
 const { CH, W, vals } = await import('../../src/sim/state.js');
 const { HOUSE } = await import('../../src/sim/offstage.js');
+const { THEME_PEOPLE } = await import('../../src/sim/theme-left.js');
 const { GALA, GALA_SPOTS, startGala } = await import('../../src/sim/gala.js');
 const { WAYS, blocksOn, inBlock } = await import('../../src/sim/ways.js');
 
@@ -326,6 +327,17 @@ check('The cast stands apart from the house, each once, and the house gets every
   // on an ordinary evening their places are free floor
   gameStage.startDay(START);
   for (const [id, [floor, x, y]] of Object.entries(CAST_AT)) assert.ok(!blocksOn(floor).some(b => inBlock(b, x, y)), `${id} stands in the furniture`);
+});
+
+check('The visitors of a theme week are not in a picture they have left hours ago', () => {
+  // Friday's moment is from before their chat, and a still steps nobody: they stood behind Gabi
+  const theme = { id: 'visit', telling: 0, cast: ['thermos', 'ladder', 'rule', 'cuff'], guest: 'rule', audit: [] }, w = week();
+  for (const d of w.days) d.start.theme = theme;
+  w.days[4].scenes = [scene('boss_flood', 'bossfights', 1, 560, 'bad'), scene('sq_visit_end_1', 'sidequests', 0, 700)];
+  const there = { scene: 0, cast: 0, n: 0 };
+  play(w, { each: f => { if (f.dark) return; const n = Object.keys(THEME_PEOPLE).length; if (f.shot === 'cast') { there.n++; there.cast += n; } else if (f.day === 4 && f.minute < 700) there.scene = Math.max(there.scene, n); } });
+  assert.ok(there.scene === 4 && there.n > 100, `${JSON.stringify(there)}: nobody waited there on that Friday`);
+  assert.equal(there.cast, 0, 'they wait there still');
 });
 
 check('A lost week halts at its last answer, and he has gone', () => {

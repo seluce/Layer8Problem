@@ -34,7 +34,7 @@ import { deskItems, deskOwn } from './render/desk.js';
 import { beginHubert, hubertStill, stepHubert, tickHubert } from './sim/hubert.js';
 import { PLANE, beginPlane, planeStill, stepPlane, tickPlane } from './sim/paperplane.js';
 import { beginDuck } from './sim/duck.js';
-import { resetThemePeople, themeBlocks, tickTheme } from './sim/theme-left.js';
+import { boxParks, lampSaved, resetThemePeople, themeBlocks, tickTheme } from './sim/theme-left.js';
 import { themeItems } from './render/theme-left.js';
 import { EVENING, EVENING_FROM, beginEvening, eveningDaytime, eveningHolds, eveningLamp, eveningLater, resetEvening, stepEvening, torchOf } from './sim/evening.js';
 import { eveningGlow } from './render/evening.js';
@@ -191,7 +191,7 @@ export function mountStage(canvas) {
   Object.assign(hooks, { eveningLamp, eveningGlow, stormCut, stormDark, stormGlow, stormKey, stormLampsOut, stormLight, stormSky, mastItems,
     // a scene's text is the newer one: its clock runs
     clockLost: () => !SCENE.id && clockLost() });
-  Object.assign(hooks, { themeItems, themeBlocks, atDesk, topicOver: drawTopicOver, actItems, actLights, actCast, actDark, actExtras, actPlays, actReplaces, actScripted, actSeats, actThings, goingItems, trackItems, golfItems, golfCarOut, filmPicture, filmStill, comingItems, carNotThere, snowGround, snowItems, snowOpen, snowAtIT, snowCar, snowRide, snowCap, snowBlocks: f => (manShown() ? snowBlocks(f) : []), leafGround, leafItems, leafHair, leafStands, catInLeaves, fanItems, deskItems, deskOwn, findItems: (f, t) => [...findItems(f, t), ...coldItems(f, t), ...flyItems(f, t)], coldFace, findBlocks, hubert, planeOnCar, kept: what => stageKeeper?.(what), favourItems, lasting, bossOut, chairTaken, pokeItems, pokeLights, itemItems, itemCam: stageItemCam, itemSound: name => stageSounder?.(name), drunkX: staggerX, drunkChar: hiccup, drunkPicture: (ox, o, t) => stageCalm?.matches || swayPicture(ox, o, t), sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain(), sceneHome: () => director.on && director.at && { floor: SCENE.floor ?? 'og2', x: director.at[0], z: director.at[2] } });
+  Object.assign(hooks, { themeItems, themeBlocks, boxParks, lampSaved, atDesk, topicOver: drawTopicOver, actItems, actLights, actCast, actDark, actExtras, actPlays, actReplaces, actScripted, actSeats, actThings, goingItems, trackItems, golfItems, golfCarOut, filmPicture, filmStill, comingItems, carNotThere, snowGround, snowItems, snowOpen, snowAtIT, snowCar, snowRide, snowCap, snowBlocks: f => (manShown() ? snowBlocks(f) : []), leafGround, leafItems, leafHair, leafStands, catInLeaves, fanItems, deskItems, deskOwn, findItems: (f, t) => [...findItems(f, t), ...coldItems(f, t), ...flyItems(f, t)], coldFace, findBlocks, hubert, planeOnCar, kept: what => stageKeeper?.(what), favourItems, lasting, bossOut, chairTaken, pokeItems, pokeLights, itemItems, itemCam: stageItemCam, itemSound: name => stageSounder?.(name), drunkX: staggerX, drunkChar: hiccup, drunkPicture: (ox, o, t) => stageCalm?.matches || swayPicture(ox, o, t), sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain(), sceneHome: () => director.on && director.at && { floor: SCENE.floor ?? 'og2', x: director.at[0], z: director.at[2] } });
   frame.on = true;
   attach(canvas);
   stageCanvas = canvas;
@@ -249,6 +249,8 @@ function stageFrameOf(now) {
   const own = dt * filmPace();
   if (own) stepFrame(own);
   if (own && !stageLeap) { tickGoings(own); tickNoticing(own); tickLives(own); tickTheme(own); pileCups(); }
+  // a day's last minutes pass between two of its pictures, and a still steps nobody
+  else if (FILM.on) tickTheme(0);
   filmHides();
   stageStorm(dt);
   stageLeaves(dt);
