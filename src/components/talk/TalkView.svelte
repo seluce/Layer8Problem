@@ -211,7 +211,10 @@
         aside li:not(.on) { display: none; }
         .speech::before { left: 2.25rem; top: -0.75rem; border: 0.4375rem solid transparent; border-bottom-color: #fff; border-top-width: 0; border-bottom-width: 0.8125rem; }
         .papers { grid-template-columns: minmax(0, 1fr); }
-        .answer { flex-wrap: wrap; }
+        /* What he says over the whole line, what it gives under it. */
+        .answer { flex-wrap: wrap; row-gap: 0.25rem; }
+        .said { flex-basis: calc(100% - 2.625rem); }
+        .answer :global(.values) { margin-left: 2.625rem; }
         .go { align-self: stretch; }
     }
 </style>

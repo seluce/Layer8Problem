@@ -329,6 +329,17 @@ await ok('The end of the week carries its theme to the time card, lost on a Wedn
         const last = F.closingOf(ended.theme, day, {});
         assert.ok([last.head, last.why, ...last.lines].every(l => renderRecipe(l)?.length > 3), JSON.stringify(last));
     }
+    // the time card lists every case of the days there were, each with how it ended; the folder has them beside the letter
+    for (const id of ['audit', 'move', 'cuts']) for (let day = 1; day <= 5; day++) for (const given of [true, false]) {
+        weekOf(id); const { theme } = state.week;
+        const answers = given ? Object.fromEntries(T.castOf(theme).slice(0, day).map((name, i) => [T.caseChat(id, name), [i + 1, Object.keys(T.THEMES.cuts.cases[name] ?? { roof: 0 })[0], 480]])) : {};
+        const rows = F.casesOf(theme, day, answers, true).filter(r => r.come);
+        assert.equal(rows.length, Math.min(day, T.CASES), `${id}, day ${day}`);
+        assert.ok(rows.every(r => r.pic && renderRecipe(r.name)?.length > 2 && (r.stamp ? renderRecipe(r.stamp) : r.amount != null || renderRecipe(r.answer))), `${id}, day ${day}: a case without its end`);
+    }
+    assert.match(srcOf('src/components/EndScreen.svelte'), /<ClosingSheet [^>]*\bcases \/>/, 'the last sheet stands on the time card with nothing under it');
+    assert.doesNotMatch(srcOf('src/components/theme/FolderView.svelte'), /<ClosingSheet [^>]*\bcases\b/, 'the folder lists its cases twice');
+    for (const f of ['FolderView', 'ClosingSheet']) assert.match(srcOf(`src/components/theme/${f}.svelte`), /<CaseLine \{row\} \/>/, `${f} draws a case of its own`);
     assert.match(srcOf('src/engine/engine_events.js'), /theme = this\.state\.week\.theme;[\s\S]{0,400}?this\.endWeek\(\)/, 'the gala reads the theme behind endWeek(), which has emptied it');
 });
 

@@ -2377,7 +2377,7 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
         for (let day = 1; day <= 5; day++) {
           ask(sheetOf(theme, day, answers), `the sheet of day ${day}`);
           ask(newsOfDay(theme, day), `the news of day ${day}`);
-          ask(casesOf(theme, day, answers, day === 5), 'the folder'); ask(knownOf(theme, day), 'the folder');
+          ask(casesOf(theme, day, answers), 'the folder'); ask(casesOf(theme, day, answers, true), 'the time card'); ask(knownOf(theme, day), 'the folder');
           ask(closingOf(theme, day, answers), 'the last sheet');
         }
         const friday = THEMES[id].ends[nth % THEMES[id].ends.length];

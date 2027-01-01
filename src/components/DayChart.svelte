@@ -132,7 +132,7 @@
     }
 </script>
 
-<h3>{t('end.toggle.chart')}{of}</h3>
+<h3>{t('end.curve')}{of}</h3>
 {#if points.length > 1}
     <div class={['lanes', { px: game.stageLive }]} style="--n: {lanes.length}">
         <!-- A finger drags the line sideways and still scrolls the page up and

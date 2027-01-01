@@ -2199,8 +2199,8 @@ export const ui = {
                 // the -1. weekDayName() is the helper for exactly that, but it
                 // reads state.week - which is cleared by the time we are here.
                 curveLabel: isWeek
-                    ? `${t('end.toggle.chart')} · ${dayName((m.weekDay ?? 1) - 1)}`
-                    : t('end.toggle.chart'),
+                    ? `${t('end.curve')} · ${dayName((m.weekDay ?? 1) - 1)}`
+                    : t('end.curve'),
                 points: this.state.statHistory ?? [],
                 stats: [
                     { label: t('stat.lazy'),        value: `${Math.round(figures.fl)}%`, colour: '#34d399' },

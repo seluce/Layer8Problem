@@ -1126,4 +1126,32 @@ await ok("The notebook's page markers fit a phone in both languages, and give no
     }
 });
 
+await ok("The end screen's markers fit its page, all five of them, in both languages", async () => {
+    // After a gala in a theme week there are five, and a flex item with
+    // min-width 0 is cut off without a word: 'Wochenmappe' and 'Tagesverlauf'
+    // lost their last letters in every window up to 1400px. Measured in the
+    // pixel font, 27 letters are what the narrowest column takes.
+    const { readFileSync } = await import('node:fs');
+    const { fileURLToPath } = await import('node:url');
+    const root = fileURLToPath(new URL('..', import.meta.url));
+    const end = readFileSync(root + 'src/components/EndScreen.svelte', 'utf8');
+    const LETTERS = 27, CARD = 41.25 * 16, PAGE = 26 * 16;
+    for (const lang of ['de', 'en']) {
+        const dict = readFileSync(root + `src/i18n/${lang}.js`, 'utf8');
+        const labels = ['party', 'theme', 'diary', 'chart', 'log'].map(id => dict.match(new RegExp(`'end\\.toggle\\.${id}':\\s*'([^']+)'`))[1]);
+        assert.ok(labels.join('').length <= LETTERS, `${lang}: the markers ${labels.join(' ')} have more than ${LETTERS} letters between them`);
+    }
+    // the card cannot give way, so below this width the page goes under it
+    const stacked = Number(end.match(/@media \(max-width: (\d+)px\) \{\s*\.end, \.alone/)[1]), low = Number(end.match(/@media \(min-width: (\d+)px\) and \(max-height/)[1]);
+    assert.ok(stacked + 1 >= CARD + 20 + PAGE + 48, `side by side from ${stacked + 1}px on, and the page is narrower than ${PAGE}px there`);
+    assert.equal(low, stacked + 1, 'the rules of a low window and those of a narrow one meet nowhere');
+    assert.match(end, /\.leaves \{[^}]*container-type: inline-size/);
+    assert.match(end, /@container \(max-width: \d+rem\) \{ \.end \.flags/);
+    // the curve keeps its whole name where there is room: over it, and on the shared card
+    for (const file of ['src/components/DayChart.svelte', 'src/engine/engine_ui.js']) {
+        const src = readFileSync(root + file, 'utf8');
+        assert.ok(src.includes("t('end.curve')") && !src.includes("t('end.toggle.chart')"), `${file} has the marker's short name for a heading`);
+    }
+});
+
 console.log(`\n${passed} checks passed.`);

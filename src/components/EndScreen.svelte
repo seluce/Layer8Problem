@@ -161,7 +161,7 @@
             </div>
             <div class={['page', { ruled: tab === 'diary' }]}>
                 {#if tab === 'party'}<PartyReport report={modal.party} />
-                {:else if tab === 'theme'}<ClosingSheet theme={modal.theme} day={modal.weekDay} />
+                {:else if tab === 'theme'}<ClosingSheet theme={modal.theme} day={modal.weekDay} cases />
                 {:else if tab === 'diary'}<DiaryEntry diary={modal.diary} more={pages > 1 ? leaf : null} />
                 {:else if tab === 'chart'}<DayChart {of} />
                 {:else}<DayLog {of} />{/if}
@@ -229,13 +229,15 @@
     .end-classic .go { border-radius: 4px; }
 
     /* the page beside it, with its markers standing out at the top */
-    .leaves { grid-area: leaves; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+    .leaves { grid-area: leaves; container-type: inline-size; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
     .flags { flex: none; display: flex; align-items: flex-end; gap: 0.5625rem; height: 2.75rem; padding: 0 1.5rem; }
     .flag { min-width: 0; height: 2.25rem; padding: 0 1rem; color: #2b2430; font-weight: 700; font-size: 0.8125rem; line-height: 1.1; filter: brightness(0.82); }
     .flag.on { height: 2.75rem; filter: none; }
     .flag:hover { filter: none; }
     .end-px .flag { font-size: 1.0625rem; box-shadow: 0 0 0 3px var(--ink); }
     .end-classic .flag { border-radius: 4px 4px 0 0; }
+    /* Five of them after a gala in a theme week: closer in a narrow column, never cut off. */
+    @container (max-width: 34rem) { .end .flags { gap: 0.3125rem; padding: 0 0.5rem; } .end .flag { padding: 0 0.4375rem; } .end-px .flag { font-size: 0.9375rem; } }
     .flag.party { background: #f9a8d4; }
     .flag.diary { background: #5eead4; }
     .flag.theme { background: #93c5fd; }
@@ -262,7 +264,7 @@
     .next [data-modal-continue]:focus-visible { outline: 3px solid #ffd166; outline-offset: 5px; }
 
     /* a low window: closer lines before anybody has to scroll */
-    @media (min-width: 1025px) and (max-height: 820px) {
+    @media (min-width: 1144px) and (max-height: 820px) {
         .end { gap: 0.75rem 1.25rem; }
         .paper { padding: 0.875rem 0 0.75rem; font-size: 0.875rem; line-height: 1.3; }
         header { padding-bottom: 0.4375rem; }
@@ -276,9 +278,10 @@
         .next [data-modal-continue], .end-px .next [data-modal-continue] { padding: 0.5rem 1.5rem 0.625rem; font-size: 1.125rem; }
     }
 
-    /* On a phone the page lies under the card, the window scrolls, and the way
+    /* On a phone, and wherever the two do not fit side by side (the card's 41.25rem
+       and 26 for the page with its markers), the page lies under the card, the window scrolls, and the way
        on stays at its foot. */
-    @media (max-width: 1024px) {
+    @media (max-width: 1143px) {
         .end, .alone { display: flex; flex-direction: column; gap: 1rem; width: min(41.25rem, 100%); height: calc(100dvh - 1.5rem); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
         .card, .leaves { flex: none; }
         .paper { height: auto; padding: 1.125rem 0 1rem; clip-path: polygon(1.25rem 0, 100% 0, 100% 100%, 0 100%, 0 1.25rem); }
@@ -294,6 +297,7 @@
         .page { flex: none; min-height: 20rem; padding: 1rem; overflow: visible; }
         .ruled { padding-left: 2.25rem; background: linear-gradient(to right, transparent 1.5rem, #eda6a0 1.5rem calc(1.5rem + 1px), transparent calc(1.5rem + 1px)) #fbf7ee; }
         .next { position: sticky; bottom: 0; z-index: 2; margin-top: auto; }
-        .next button { width: 100%; }
+        .next [data-modal-continue] { flex: 1; }
+        .next .go { align-self: stretch; margin: 0 0 4px 3px; }
     }
 </style>
