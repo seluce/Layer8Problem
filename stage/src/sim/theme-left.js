@@ -142,9 +142,12 @@ export const CARPETS = [['eg', 263, 120], ['eg', 488, 140, 'milkPallets'], ['eg'
 /** The forty folders, against the meeting room's wall from Tuesday on: one
  *  thing, or a barrel in front of them took two piles of the three away. */
 export const FORTY = [left(null, 'folderpile', 'og1', 603, 123, 36, { piles: [13, 14, 13], depth: 105, yields: [] })];
+/** His speech is finished, says the sheet of the second Friday: the lectern stands
+ *  in the foyer from the morning on, and after the speech it still does. */
+export const LECTERN = [left(null, 'rostrum', 'eg', 432, 150, 17, { depth: 149, stands: true, yields: [] })];
 const announced = () => {
   if (THEME.id === 'move') return DAY === 4 && answeredAt(THEME.telling ? 'end_2' : 'end_1') ? [] : [SEVENTEEN[THEME.telling][DAY]];
-  if (THEME.id === 'visit') return !THEME.telling && DAY >= 2 ? CARPETS : [];
+  if (THEME.id === 'visit') return THEME.telling ? (DAY === 4 ? LECTERN : []) : DAY >= 2 ? CARPETS : [];
   if (THEME.id === 'audit') return !THEME.telling && DAY >= 1 ? FORTY : [];
   return [];
 };
@@ -221,7 +224,7 @@ export function themeThings() {
 export function themeStays() {
   const c = DAY < 4 ? THEME.cast[DAY] : null;
   if (THEME.id === 'visit') {
-    if (DAY === 4) return env.time < 990 && given(themeChat('visit', 'end_1')) === null ? THEME.cast.flatMap((id, i) => waitsAs(id, i)) : [];
+    if (DAY === 4) return env.time < 990 && given(themeChat('visit', THEME.telling ? 'end_2' : 'end_1')) === null ? THEME.cast.flatMap((id, i) => waitsAs(id, i)) : [];
     if (!c) return [];
     if (caseWaits()) return waitsAs(c, 0);
     const k = given(themeChat('visit', c));

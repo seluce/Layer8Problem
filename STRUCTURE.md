@@ -767,7 +767,8 @@ lay on top when the folder was last open, so each new one brings the yellow mark
 
 **A case is a chat** (`sq_visit_*`, `sq_audit_*`, `sq_move_*`, `sq_cuts_*` in
 `data_sidequests.js`, marked with `theme`), so nothing of it needs a recording. The
-first errand of the day is the case. The sheets, the news and the closing lines are the
+first errand of the day is the case, on Friday one of the theme's two closing chats (`ends`),
+so that it comes round with another ending. The sheets, the news and the closing lines are the
 pool `data_weeks.js`; the portal and the board each have lines of their own for a
 theme. `week.theme` lies in the week's save, `archive.themes` says how far the career
 has got, and the end of the week carries the theme to the end screen.

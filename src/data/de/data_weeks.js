@@ -218,7 +218,10 @@ export const weeks = {
             others: "Und die anderen?",
             booked: "Die Zentrale hatte sich für {day} angemeldet. Sie ist unterwegs umgekehrt und lässt grüßen.",
             early: "Die Woche war vorbei, bevor der Chef fragen konnte. Die Zentrale hat trotzdem geschrieben.",
-            unasked: "Der Chef stand am Freitag mit Blumen im Foyer. Es kam niemand, um ihm zu sagen, wem sie gehören."
+            unasked: [
+                "Der Chef stand am Freitag mit Blumen im Foyer. Es kam niemand, um ihm zu sagen, wem sie gehören.",
+                "Der Chef stand am Freitag am Pult, und es kam niemand, um ihm zu sagen, wen er begrüßt. Er hat 'NAME EINSETZEN' vorgelesen. Alle vier haben genickt."
+            ]
         },
         news: [
             [

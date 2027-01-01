@@ -125,6 +125,7 @@ export const IN_HAND = {
   // the theme weeks: the folding rule half open, knitting on two needles, the
   // case and the chain to the wrist, Arnold's shaker, a tally of strokes, the
   // alarm clock, the fish on his board, a carton with the number 17
+  signaldisc(hx, hy) { put(hx, hy - 4, 2, 9, INK); put(hx - 2, hy - 13, 7, 9, INK); put(hx - 3, hy - 12, 9, 7, INK); put(hx - 1, hy - 12, 5, 7, '#f4f4ef'); put(hx - 2, hy - 11, 7, 5, '#f4f4ef'); put(hx - 1, hy - 11, 5, 5, '#d9302a'); put(hx, hy - 10, 3, 3, '#f4f4ef'); },
   foldingrule(hx, hy) { for (const [dx, dy] of [[0, 0], [2, -3], [4, -6], [6, -3], [8, 0], [10, -3], [12, -6]]) { put(hx + dx - 1, hy + dy - 1, 3, 5, INK); put(hx + dx, hy + dy, 1, 3, '#f2c230'); } },
   notebook(hx, hy) { put(hx, hy - 6, 7, 8, INK); put(hx + 1, hy - 5, 5, 6, '#f4f4ef'); put(hx + 1, hy - 5, 1, 6, '#c0392b'); for (const d of [4, 2]) put(hx + 3, hy - d, 3, 1, '#8a8f99'); },
   knitting(hx, hy) { put(hx - 1, hy - 5, 1, 7, '#c9cfd6'); put(hx + 6, hy - 5, 1, 7, '#c9cfd6'); put(hx, hy - 2, 6, 3, INK); for (let i = 0; i < 4; i++) { put(hx, hy + 1 + i * 2, 5, 2, i % 2 ? '#2f5fa8' : '#5aa9ff'); } },

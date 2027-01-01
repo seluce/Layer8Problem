@@ -209,10 +209,10 @@ const GUEST = {
  *  more spot for a guest the picture has to do without the week for. */
 const SPOT = [[342, 146, 1], [374, 139, 1], [476, 139, -1], [508, 146, -1]], SPARE = [444, 147, -1];
 const four = () => (THEME.id === 'visit' && THEME.cast.length === 4 ? THEME.cast : ['thermos', 'knitting', 'ladder', 'cuff']);
-const spotOf = c => SPOT[four().indexOf(c)] ?? SPARE;
-const standing = (c, hidden = false) => { const [x, y, dir] = spotOf(c); return { look: GUEST[c][0], floor: 'eg', x, y, dir, ...(hidden ? { hidden } : {}) }; };
+const spotOf = (c, spare = SPARE) => SPOT[four().indexOf(c)] ?? spare;
+const standing = (c, hidden = false, spare = SPARE) => { const [x, y, dir] = spotOf(c, spare); return { look: GUEST[c][0], floor: 'eg', x, y, dir, ...(hidden ? { hidden } : {}) }; };
 /** The one with an interpreter has him at his shoulder, a step further back. */
-const beside = () => { const [x, y, dir] = spotOf('interpreter'); return { look: 'interpreter', floor: 'eg', x: x - dir * 10, y: y - 9, dir }; };
+const beside = (spare = SPARE) => { const [x, y, dir] = spotOf('interpreter', spare); return { look: 'interpreter', floor: 'eg', x: x - dir * 10, y: y - 9, dir }; };
 /** Who steps forward when it was the wrong one. */
 const reallyIt = x => (THEME.guest && THEME.guest !== x && four().includes(THEME.guest) ? THEME.guest : four().find(c => c !== x));
 
@@ -261,5 +261,75 @@ ACTS.sq_visit_end_1 = {
   line: { floor: 'eg', x: 426, y: 142, w: 196, people: 6 },
   get play() { return once('play', () => worded({ e: { m: READS, gabi: 'look .1.6 ~shrug .1.4 again', wichtig: 'l look/flowers .0.8 sweat .0.4 r look/flowers .1 chat/phone .1 again', ...Object.fromEntries(four().map(c => [c, GUEST[c][1]])), ...(four().includes('interpreter') ? { d: 'look .2 ~shrug say:0.6 .1.4 again' } : {}) } }).e.play); },
   after: Object.defineProperties({}, Object.fromEntries(Object.keys(TAKES).map(name => [name, { enumerable: true, get: () => once(name, () => worded({ e: given(name) }).e) }])))
+};
+
+// ---------- Friday of the second telling: a speech, and a gap in it ----------
+// The same four, and he stands behind the lectern the sheet of the morning has
+// put there (sim/theme-left.js LECTERN). Nobody gets flowers: whom he welcomes
+// does with a speech what they have done with everything else.
+const SPEAKS = [440, 146], APART = [404, 147, 1];
+const lectern = (o = {}) => thing('rostrum', 'eg', 432, 150, { depth: 149, ...o });
+/** He spreads his arms, and reads on from the page. */
+const HAILS = 'cheer say:1.3 .1.5 look/papers say:1.2 .1.4', HEARS = 'look .1.4 nod .1.4';
+/** On foot to a spot from wherever they stand; from the right round the lectern. */
+const way = ([x, y, dir], [tx, ty], via = 420) => (dir < 0 ? `@${via},153 @${tx},${ty}` : `@${tx},${ty}`);
+const long = ([x, y, dir], [tx, ty], via = 420) => (dir < 0 ? Math.hypot(x - via, y - 153) + Math.hypot(via - tx, 153 - ty) : Math.hypot(x - tx, y - ty));
+const LIFT = [352, 130];
+/** So long a wait, and never none. */
+const rest = secs => `.${Math.max(0.3, secs).toFixed(1)}`;
+/** What comes of it: `x` who was welcomed, `boss`, `d` the interpreter, `hq` who
+ *  it was instead, `things` beside the lectern. Each is asked with the spot. */
+const SPEECH = {
+  // a guard's signal, and the train has the line to itself
+  thermos_right: ([x, , dir]) => ({ x: `raise/signaldisc ! .2 idle/- *32 @${SPEAKS[0] + dir * 36},153 .0.3 look/watch .1 nod`, boss: 'say:0.8 .0.8 ! idle/- *18 @440,142 look .4.4 @440,146 ? .0.6 look/papers' }),
+  thermos_wrong: () => ({ x: 'say:0.8 ? .2 look/watch .1.2 look', boss: 'look ? .1 look/papers ... .1.6 look/papers say:0.6', hq: '.6 raise ! say:0.6 .1.2 idle/-' }),
+  hotel_right: at => ({ x: `raise say:0.8 .1.3 idle/- *28 ${way(at, LIFT)} r look ${rest(5.6 - long(at, LIFT) / 28)} write/paper .1 cross/-`, boss: `look ! .1.2 carry/tray ${rest(0.4 + long(at, LIFT) / 56)} *28 @372,136 l reach/tray nod .1.4 idle/- heart nod` }),
+  hotel_wrong: () => ({ x: 'say:0.9 ? .1.8 cross .1.4 look', boss: 'look ? .0.8 look/papers ... .1.4 ! say:1.6 .1.8', hq: '.6.6 nod say:0.8 .1.2 wave' }),
+  clipboard_right: () => ({ x: 'write/clipboard .1.4 look/clipboard say:1.5 .1.8 say:1.5 .1.8 look/clipboard say:1 .1.2 idle/clipboard', boss: 'idle/- look .1.8 ! .1.6 look ... .1.6 ~shrug say:0.6 ? .1.4 scratch' }),
+  clipboard_wrong: () => ({ x: 'raise say:0.4 ? .1.1 write/clipboard .1.1 raise/- say:0.4 ? .1.1 write/clipboard', boss: 'look .1 look/papers sweat say:0.6 .1.1 look ! .1 look/papers sweat .1' }),
+  // two chairs where there is room for them, a finger under the line, and the
+  // last page for a blanket
+  knitting_right: at => {
+    const right = at[0] === 476, [hers, his] = right ? [477, 459] : [386, 405], near = right ? 6 / 30 : long(at, [hers, 147]) / 30, [she, he] = right ? 'lr' : 'rl';
+    return { x: `wave say:0.5 .1 idle/- *30 ${right ? `@${hers},147` : way(at, [hers, 147])} ${she} sit tinker/knitting .${(1.6 + Math.max(0, 3 - near)).toFixed(1)} nod/knitting .1.8 sleep/- zzz .3 zzz`,
+      boss: `! ${rest(near)} *24 @${his},147 ${he} sit look/papers say:1.5 .1.8 say:1.5 .1.8 look ... .1.2 look/papers say:0.9 .1.2 stand reach/papers .0.8 idle/- nod heart`,
+      things: [seat(hers, 147, 'eg', { late: 3.4 }), seat(his, 147, 'eg', { late: 3.6 })] };
+  },
+  knitting_wrong: () => ({ x: '~point say:0.7 .1.4 cross .1.8 ~point say:0.6 .1.4 cross', boss: 'look ! .0.8 cheer/- say:1 .1.3 look/papers sweat .1 look ! .0.8 cheer/- say:1 .1.3 look/papers', hq: at => `.6.2 look/watch .1 idle/- *30 ${way(at, LIFT)} hide` }),
+  // from up there he can read along
+  ladder_right: at => { const walk = long(at, [410, 147]) / 30; return { x: `carry/ladder *30 ${way(at, [410, 147])} r push/- .0.5 idle/- up:18 look .1.4 ~point say:0.7 .1.8 nod`, boss: `say:1.2 .1.4 l look ${rest(walk - 1)} ? .2 look/papers .1.2 push/paper .0.6 idle/- .0.6 look/papers say:1`, things: [pic('ladder', 'eg', 396, 146, { big: true, depth: 145, late: 2.8 + walk })] }; },
+  ladder_wrong: ([x, y]) => ({ x: 'say:0.6 ? .1.6 push/- .0.5 up:20 raise/towel .1.2 cheer/towel .0.8 raise/towel .1.2 cheer/towel .0.8 raise/towel', boss: 'raise/- say:1.2 .1.8 look/papers say:1.2 .1.4 look ?', things: [pic('ladder', 'eg', x - 14, y - 1, { big: true, depth: y - 2, late: 4.8 })], hq: '.6.8 look ... .1 look/watch .1 cross' }),
+  interpreter_right: () => ({ x: 'look .3.8 nod say:0.5 .1.4 look', boss: 'cheer/- say:1.6 .1.8 look/papers say:1.6 .1.8 idle/- look .1.6 ? .2 ...', d: 'look .2.4 say:0.5 .2.6 ~point say:1.3 .1.5 cheer say:1.3 .1.5 ~shrug say:1.3 .1.5 raise say:1.3' }),
+  // a step aside, and not through the glass beside the door
+  interpreter_wrong: ([x, y, dir]) => { const [his, its] = x > 500 ? ['506,134', '490,130'] : [`${x - dir * 14},${y - 2}`, `${x - dir * 26},${y - 9}`]; return { x: `look .2.8 nod .0.4 *22 @${his} ${dir > 0 ? 'r' : 'l'} look`, boss: 'cheer/- say:1.4 .1.6 look/papers say:1.4 .1.8 look ?', d: `say:0.4 .1 cross .1.4 look ! .0.5 ~point say:0.6 .1 *22 @${its} ${dir > 0 ? 'r' : 'l'} look` }; },
+  rule_right: () => ({ x: 'raise/foldingrule .1.6 show/foldingrule .1.4 reach/foldingrule .1.2 push/- .0.6 cross', boss: 'say:1.4 .1.6 look ! .1.4 look/papers ... .1.4 idle/- say:0.5 .1 nod' }),
+  rule_wrong: at => { const side = at[2] > 0 ? [418, 151] : [463, 151]; return { x: `*28 @${side} ${at[2] > 0 ? 'r' : 'l'} reach/foldingrule .1.4 look/foldingrule .0.8 ~point say:0.7 .1.6 nod`, boss: 'look ? .3.4 look/papers .0.8 bent .1.4 stand idle/- cheer say:1.2 .1.4', things: [lectern({ wedged: 8 })], hq: '.8.8 look ? .1 ~shrug' }; },
+  // the case lies on the page, and gets all fourteen of them
+  cuff_right: at => { const side = at[2] > 0 ? [424, 151] : [457, 151], walk = Math.hypot(at[0] - side[0], at[1] - side[1]) / 28; return { x: `idle/cuffcase *28 @${side} ${at[2] > 0 ? 'r' : 'l'} reach/cuffcase .0.5 idle/- look .3.6 ! .0.8 ~point say:0.7 .1.2 nod`, boss: `idle/- look ${rest(0.4 + walk)} *20 @${SPEAKS[0] + at[2] * 14},146 ${at[2] > 0 ? 'l' : 'r'} look .0.6 say:1.6 .1.8 nod say:1.4 .1.8 look ! .1 nod heart`, things: [pic('cuffcase', 'eg', 435, 129, { depth: 149.5, late: 3.4 + walk })] }; },
+  cuff_wrong: () => ({ x: 'look/cuffcase .1 ~shrug .1.4 idle/cuffcase sweat .1 look/cuffcase', boss: 'idle/- look .0.8 wash/hanky heart .2 idle/- ... .1.6 look ! .1', hq: '.7.2 raise say:0.9 .1.2 idle/-' })
+};
+function greeted(name) {
+  const [c, how] = name.split('_'), at = spotOf(c, APART), t = SPEECH[name](at), part = { line: null, shots: ['eg:430,110,1.55+0.6-15'], m: SENT, gabi: 'look .2.8 clap .1.2 idle look .2 ...' };
+  const own = t.things ?? [];
+  part.things = own.some(th => th.k === 'rostrum') ? own : [lectern(), ...own];
+  part[c] = `${HEARS} ${t.x}`;
+  part.wichtig = `.0.4 ${at[0] < SPEAKS[0] ? 'l' : 'r'} ${HAILS} ${t.boss}`;
+  if (!four().includes(c)) part.extras = { [c]: standing(c, false, APART), ...(c === 'interpreter' ? { d: beside(APART) } : {}) };
+  if (c === 'interpreter') part.d = `.2.4 ${t.d}`;
+  if (how === 'wrong') {
+    const hq = reallyIt(c), its = spotOf(hq), [hx, , hdir] = its, turn = hx < SPEAKS[0] ? 'l' : 'r';
+    part[hq] = typeof t.hq === 'function' ? `look ${t.hq(its)}` : `look ${t.hq ?? '.6 cross .0.8 say:0.6'} .0.4 *20 >${hdir * 8},3 say:0.8 .1.4 nod`;
+    part.wichtig += ` ${turn} look ! .1 sweat`;
+  }
+  return part;
+}
+ACTS.sq_visit_end_2 = {
+  get extras() { return { ...Object.fromEntries(four().map(c => [c, standing(c)])), ...(four().includes('interpreter') ? { d: beside() } : {}) }; },
+  people: { gabi: { floor: 'eg', x: 420, y: 124, dir: 1, sit: true }, wichtig: { floor: 'eg', x: SPEAKS[0], y: SPEAKS[1], dir: -1, pose: 'look', prop: 'papers' } },
+  things: [lectern()],
+  line: { floor: 'eg', x: 426, y: 142, w: 196, people: 6 },
+  // every one of them nods to him, and that is the trouble
+  get play() { return once('speech', () => worded({ e: { m: READS, gabi: 'look .1.6 clap .0.8 idle look ? .1.4 again', wichtig: 'l look/papers .1 look ? .1 r look ... .1 look/papers sweat .0.8 chat/phone .1.2 again', ...Object.fromEntries(four().map(c => [c, `nod .0.9 ${GUEST[c][1]}`])), ...(four().includes('interpreter') ? { d: 'nod .1 look .2 say:0.6 .1.4 again' } : {}) } }).e.play); },
+  after: Object.defineProperties({}, Object.fromEntries(Object.keys(SPEECH).map(name => [name, { enumerable: true, get: () => once(`speech/${name}`, () => worded({ e: greeted(name) }).e) }])))
 };
 export const ACTS_VISIT = ACTS;

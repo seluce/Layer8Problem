@@ -23,7 +23,7 @@ import { inOrder, pickOf, shuffled } from './turn.js';
  */
 export const THEMES = {
     visit: {
-        ends: ['sq_visit_end_1'], answers: ['gold', 'blue', 'yellow'],
+        ends: ['sq_visit_end_1', 'sq_visit_end_2'], answers: ['gold', 'blue', 'yellow'],
         // What Gabi sees at reception, and what headquarters lets slip:
         // [tea or coffee, wheels or none, writes along or not]. Eight people,
         // eight combinations, so three hints always name one of the four.

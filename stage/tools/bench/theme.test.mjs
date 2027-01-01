@@ -160,13 +160,21 @@ check('on Friday it waits where its chat has it, and is gone from there with the
 });
 check('the carpet and the forty folders come with their sheet, in the one telling that has them', () => {
   const on = (id, telling) => [1, 2, 3, 4, 5].map(d => told(id, telling, d).length);
-  assert.deepEqual([on('visit', 0), on('visit', 1), on('audit', 0), on('audit', 1), on('cuts', 0), on('cuts', 1)], [[0, 0, 4, 4, 4], [0, 0, 0, 0, 0], [0, 1, 1, 1, 1], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]);
+  assert.deepEqual([on('visit', 0), on('visit', 1), on('audit', 0), on('audit', 1), on('cuts', 0), on('cuts', 1)], [[0, 0, 4, 4, 4], [0, 0, 0, 0, 1], [0, 1, 1, 1, 1], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]);
   for (const [l, four, forty] of [['de', /vor allen vier Eing.ngen.*kurz/, /40 Ordner geliefert/], ['en', /all four entrances.*short/, /delivered 40 folders/]]) { assert.match(sheets[l].visit.days[0][2].text, four); assert.match(sheets[l].audit.days[0][1].text, forty); }
   assert.equal(L.CARPETS.length, 4); assert.equal(L.FORTY.flatMap(q => q.piles).reduce((n, k) => n + k, 0), 40); assert.deepEqual([roomsOf(L.FORTY), new Set(L.CARPETS.map(q => `${q.floor}${q.x}`)).size], [['og1.meeting'], 4]);
   // hardly a step long, and flat: everything stands on it
   assert.ok(L.CARPETS.every(q => q.w < 30 && q.depth < 10 && !q.stands));
 });
-const SAID = [...L.SEVENTEEN.flat(), ...L.CARPETS, ...L.FORTY];
+check('the lectern stands in the foyer all of the second Friday, where the speech is given', () => {
+  for (const [l, re] of [['de', /hat die Rede fertig.*Name einzusetzen/], ['en', /finished the speech.*name still has to go in/]]) assert.match(sheets[l].visit.days[1][4].text, re);
+  const [q] = told('visit', 1, 5), own = STAGE_ACTS[themeChat('visit', 'end_2')], at = th => [th.k, th.floor, th.x, th.y, th.depth]; assert.deepEqual(roomsOf([q]), ['eg.reception']);
+  const bad = [];
+  for (const [name, things] of [['the opening', own.things], ...Object.entries(own.after).map(([k, p]) => [k, p.things])]) if (things.filter(th => th.k === q.k).length !== 1 || String(at(things.find(th => th.k === q.k))) !== String(at(q))) bad.push(name);
+  assert.deepEqual(bad, [], 'it jumps, or is gone');
+  for (const k of Object.keys(chats.de.get(themeChat('visit', 'end_2')).results)) assert.equal(told('visit', 1, 5, [['end_2', k]]).length, 1, `${k}: carried off after the speech`);
+});
+const SAID = [...L.SEVENTEEN.flat(), ...L.CARPETS, ...L.FORTY, ...L.LECTERN];
 check('each of it has a painter, stays inside its room and where it is drawn', () => {
   const bad = [];
   for (const q of SAID) {
@@ -193,7 +201,9 @@ check('it leaves everybody\'s place, the week\'s own things and the snow\'s alon
 check('where a decision has put something on the very spot it makes way, and only there', () => {
   // every thing a decision can leave, painted: what meets one of these by more than an edge is
   // named in its `yields`, or stands before it or behind, which is no harm
-  const BESIDE = { 'movebox og2 440': ['donerRags'], 'movebox og1 614': [], 'movebox eg 104': ['gateOpen', 'gateNoted', 'gateTaped'], 'movebox eg 676': ['foodTruck'], 'movebox ug 430': ['deliveryTowers'], 'folderpile og1 603': ['koiBarrel', 'idleBeamer', 'waspCircles'] };
+  const BESIDE = { 'movebox og2 440': ['donerRags'], 'movebox og1 614': [], 'movebox eg 104': ['gateOpen', 'gateNoted', 'gateTaped'], 'movebox eg 676': ['foodTruck'], 'movebox ug 430': ['deliveryTowers'], 'folderpile og1 603': ['koiBarrel', 'idleBeamer', 'waspCircles'],
+    // (a note on the counter, and whoever speaks stands before it)
+    'rostrum eg 432': ['fakeNote'] };
   const met = SAID.map(q => { const name = `${q.k} ${q.floor} ${q.x}`, own = px(() => asScript(q.k, q, q.x, 3)), by = new Set(); for (const o of FORMS) if (o.floor === q.floor) { let n = 0; for (const k of own) if (o.px.has(k)) n++; if (n > 20) by.add(o.thing ?? o.name); } return [name, q, [...by].sort()]; });
   assert.ok(FORMS.length > 200, `${FORMS.length}`);
   assert.deepEqual(met.flatMap(([name, q, by]) => by.filter(k => !q.yields.includes(k) && !BESIDE[name]?.includes(k)).map(k => `${name}: ${k}`)), [], 'two things on one spot');
@@ -320,7 +330,8 @@ check('a stay belongs to an answer the chat has', () => {
 check('the visitor waits in the foyer until the badge is given, and is gone from there after it', () => {
   const cast = ['thermos', 'ladder', 'rule', 'cuff'], who = (day, list, t = 540) => { start(day, week('visit', cast), answered('visit', list)); env.time = t; return L.themeStays().map(q => `${q.who}@${q.floor}`); };
   assert.deepEqual(who(1, []), ['trainspotter@eg']); assert.deepEqual(who(1, [['thermos', 'blue']]), ['trainspotter@og1']); assert.deepEqual(who(1, [['thermos', 'blue']], 940), []);
-  assert.deepEqual(who(5, [['thermos', 'blue', 4]]).length, 4); assert.deepEqual(who(5, [['end_1', 'thermos_right']]), []); assert.deepEqual([who(5, [], 985).length, who(5, [], 990).length], [4, 0], 'whoever was never asked in stands there all evening');
+  assert.deepEqual(who(5, [['thermos', 'blue', 4]]).length, 4); assert.deepEqual(who(5, [['end_1', 'thermos_right']]), []);
+  const second = list => { start(5, week('visit', cast, { telling: 1 }), answered('visit', list)); env.time = 540; return L.themeStays().length; }; assert.deepEqual([second([]), second([['end_2', 'rule_wrong']]), second([['end_1', 'rule_wrong']])], [4, 0, 4], 'the four of the second telling wait for its own question'); assert.deepEqual([who(5, [], 985).length, who(5, [], 990).length], [4, 0], 'whoever was never asked in stands there all evening');
 });
 check('the two look nowhere before the thing is hidden, then at today\'s place, and over what is there they stop', () => {
   const cast = ['hens', 'pool', 'beach', 'gnomes'], at = list => { start(1, week('audit', cast), answered('audit', list)); return L.themeStays(); };

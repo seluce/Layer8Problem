@@ -340,6 +340,7 @@ export const STAGE_SIDEQUESTS = {
   sq_visit_rule: { at: 'muellerSeat', cast: [], far: { gabi: [null, 'chat'] }, medium: 'chat' },
   sq_visit_cuff: { at: 'muellerSeat', cast: [], far: { gabi: [null, 'chat'] }, medium: 'chat' },
   sq_visit_end_1: { at: 'muellerSeat', cast: [], far: { wichtig: ['receptionDesk', 'carry'] }, medium: 'chat' },
+  sq_visit_end_2: { at: 'muellerSeat', cast: [], far: { wichtig: ['receptionDesk', 'look'] }, medium: 'chat' },
   sq_audit_hens: { at: 'muellerSeat', cast: [], far: { egon: [null, 'chat'] }, medium: 'chat' },
   sq_audit_beach: { at: 'muellerSeat', cast: [], far: { chantal: [null, 'chat'] }, medium: 'chat' },
   sq_audit_powder: { at: 'muellerSeat', cast: [], far: { markus: [null, 'chat'] }, medium: 'chat' },

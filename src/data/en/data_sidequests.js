@@ -11624,6 +11624,117 @@ export const sidequests = [
         }
     },
     {
+        id: "sq_visit_end_2",
+        char: "Dr. Wichtig",
+        kind: "phone",
+        theme: "visit",
+        appName: "GlobalChat",
+        title: "Dr Wichtig",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "MILLER. I am at the lectern. The speech is PERFECT." },
+                    { text: "First sentence: 'A warm welcome to INSERT NAME.'" },
+                    { me: "Then insert one." },
+                    { text: "At the summer party I READ IT OUT like that. There are four guests in front of me, and every one of them is nodding at me. Who do I welcome?" }
+                ],
+                opts: [
+                    { t: "The gentleman with the thermos flask", next: "thermos_right" },
+                    { t: "The lady with the wheeled suitcase", next: "hotel_right" },
+                    { t: "The young man with the clipboard", next: "clipboard_right" },
+                    { t: "The old lady with the knitting", next: "knitting_right" },
+                    { t: "The man with the ladder", next: "ladder_right" },
+                    { t: "The gentleman with the interpreter", next: "interpreter_right" },
+                    { t: "The woman with the folding rule", next: "rule_right" },
+                    { t: "The gentleman with the suitcase", next: "cuff_right" }
+                ]
+            }
+        },
+        results: {
+            thermos_right: {
+                txt: "'A warm welcome,' says Dr Wichtig. On page three the gentleman holds up a signalling disc. Dr Wichtig breaks off in the middle of a word, takes one step back and waits until the gentleman has gone through.",
+                d: ["The signalling disc", "I guessed the gentleman with the thermos flask, and he was headquarters. He wanted three pages of the speech. The other eleven are delayed."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            thermos_wrong: {
+                txt: "The gentleman with the thermos flask listens to the welcome and asks which platform that was for. Dr Wichtig looks it up in the manuscript. 'Mine,' calls somebody from further back.",
+                d: ["Which platform", "I had the gentleman with the thermos flask welcomed. He took the speech for an announcement and only understood the beginning. He had that in common with all of us."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            hotel_right: {
+                txt: "The lady listens for two pages, then raises her hand and orders the rest to her room. Dr Wichtig carries the manuscript after her on a tray. She signs for it.",
+                d: ["The rest to her room", "The lady with the wheeled suitcase was headquarters, guessed right. She had the speech brought to her. She has kept the tray, and the boss does not dare to knock about it."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            hotel_wrong: {
+                txt: "The lady says thank you for the welcome and asks whether breakfast is included. Dr Wichtig leafs through. There really is a buffet on page nine, and while he is reading it out, somebody else introduces themselves behind him.",
+                d: ["Page nine", "Guessed wrong. The lady with the wheeled suitcase wanted to know whether breakfast was included. There was one in the speech. Now we have to lay it on, for forty people."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            clipboard_right: {
+                txt: "The young man takes the speech down, word for word, and then reads it out to Dr Wichtig. Dr Wichtig is hearing it for the first time. At page six he asks who writes this sort of thing.",
+                d: ["Who writes this", "The one with the clipboard was headquarters, and I was right. He read the boss his own speech. The boss found it too long and would like a word with the author."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            clipboard_wrong: {
+                txt: "After every paragraph the young man puts up his hand and asks: 'Meaning what?' Dr Wichtig gets as far as page two. Then somebody further back answers for him, in a single sentence, and introduces themselves afterwards.",
+                d: ["Meaning what?", "Guessed the young man with the clipboard, and it was not him. After every paragraph he wanted to know what it meant. After the fourth time the boss was taking notes as well."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            knitting_right: {
+                txt: "The old lady sends for two chairs. Dr Wichtig reads the speech to her, quietly, with a finger under the line. By page five she is asleep. He reads it to the end and covers her up with the manuscript.",
+                d: ["A finger under the line", "The old lady was headquarters, I knew it. She heard the speech in her sleep. When she woke up she said 'very nice', and the boss has talked of nothing else since."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            knitting_wrong: {
+                txt: "The old lady listens until Dr Wichtig draws breath. Then she tells him to stand up straight and stop mumbling. He starts again from the top. At the third attempt the real headquarters goes to get itself a coffee.",
+                d: ["No mumbling", "I took the old lady for headquarters. She made the boss start twice more because of his pronunciation. The third time he really was better. By then headquarters was in the kitchen."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            ladder_right: {
+                txt: "The man puts his ladder next to the lectern, climbs three rungs and looks into Dr Wichtig's manuscript from above. 'You can leave out page four,' he says. Dr Wichtig leaves it out. It is the one with the figures.",
+                d: ["Page four", "The man with the ladder was headquarters, and I was right. He shortened the speech from above. Ms Elster picked up the page with the figures and says they were wrong anyway."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            ladder_wrong: {
+                txt: "The man with the ladder says thank you and asks what he is to clean. Dr Wichtig has just got to 'a brilliant future' and points upwards. The man climbs up and polishes the lamp. In its light you can clearly see who is standing beside it, waiting to hear their own name.",
+                d: ["A brilliant future", "Guessed the man with the ladder, wrong. He heard 'a brilliant future' and started polishing. The lamp in the foyer is so bright now that you can see into the corners. Gabi has switched it off again."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            interpreter_right: {
+                txt: "Dr Wichtig speaks for forty minutes. 'He is pleased,' translates the interpreter. 'So am I,' says the gentleman. The interpreter spends a quarter of an hour translating that, with gestures.",
+                d: ["He is pleased", "The gentleman with the interpreter was headquarters, guessed right. In translation fourteen pages of speech came to three words. I have asked the interpreter what he charges for our quarterly meetings."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            interpreter_wrong: {
+                txt: "The interpreter shortens every sentence as he translates. He is on page two already while Dr Wichtig is still on the opening words. 'They do not mean us,' he tells the gentleman, and both of them step aside. Behind them stands headquarters.",
+                d: ["Not us", "Guessed wrong. The interpreter was the first to notice and pulled the gentleman aside. He says it is quite clear from the speech. I have read it. Nothing is clear from the speech."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            rule_right: {
+                txt: "She holds up her folding rule at full length and folds in one section after every page. After page ten it is shut. Dr Wichtig looks at the rule, then at the four pages that are left, and says: 'In short.'",
+                d: ["In short", "The woman with the folding rule was headquarters, I knew it. She accepted the speech by length, two metres and no more. I would like a folding rule like that for Mondays."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            rule_wrong: {
+                txt: "She listens politely and measures the lectern while she is at it. 'It wobbles,' she says, 'four millimetres short on the left.' Dr Wichtig pushes page one underneath. After that it stands straight, and headquarters is welcomed without a form of address.",
+                d: ["Four millimetres", "It was not the woman with the folding rule. But the lectern stands straight now, on the first page of the speech. Headquarters asked whether anything was still to come that had to do with it."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            cuff_right: {
+                txt: "The gentleman puts the suitcase on the lectern so that it can hear better. Dr Wichtig gives the whole speech down to it. At the end a sound comes out of the suitcase. 'That is good,' says the gentleman. 'Normally it says nothing.'",
+                d: ["Normally it says nothing", "It was the gentleman with the suitcase, guessed right. For fourteen pages the boss welcomed a suitcase. He says he has rarely felt so understood."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            cuff_wrong: {
+                txt: "The gentleman wants to applaud and cannot. He has only one hand free, the suitcase hangs on the other. Dr Wichtig takes the silence for emotion and leaves a long pause. Into the pause somebody says: 'Hello, I am from headquarters.'",
+                d: ["Deeply moved", "Guessed the gentleman with the suitcase. He could not applaud, and the boss thought he was moved. It was the longest pause anybody has ever heard in a speech in this building. I have asked for the recording."],
+                m: 10, l: 5, a: -10, b: 10
+            }
+        }
+    },
+    {
         id: "sq_audit_hens",
         char: "Egon",
         kind: "phone",

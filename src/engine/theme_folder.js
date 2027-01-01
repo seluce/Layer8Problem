@@ -82,7 +82,7 @@ export const topSheet = (theme, day, answers) => (day === 5 && settled(theme, an
  */
 export function closingOf(theme, day, answers) {
     const { id } = theme, early = day < 5, end = (key, v) => at([id, 'end', key], v);
-    const why = early ? end('early') : settled(theme, answers) ? null : end('unasked');
+    const why = early ? end('early') : settled(theme, answers) ? null : id === 'visit' ? at([id, 'end', 'unasked', tellingOf(theme)]) : end('unasked');
     if (id === 'visit') {
         const guest = guestOf(theme), cast = castOf(theme), booked = cast.indexOf(guest) + 1;
         const others = cast.filter((name, i) => name !== guest && i < day)

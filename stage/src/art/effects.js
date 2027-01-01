@@ -448,6 +448,13 @@ export const EFFECTS = {
     const { y } = th; lrect(x + 1, y - 22, 14, 22, INK); lrect(x + 2, y - 21, 12, 20, '#8a5a34'); lrect(x + 2, y - 21, 2, 20, '#a87345'); lrect(x - 1, y - 27, 18, 6, INK); lrect(x, y - 26, 16, 3, '#b98a5c'); lrect(x + 3, y - 28, 9, 2, '#f4f4ef');
     lrect(x + 13, y - 34, 1, 7, INK); lrect(x + 11, y - 36, 3, 3, INK); lrect(x + 15, y - 13, 5, 5, INK); lrect(x + 16, y - 12, 3, 3, '#2f6fb0'); lrect(x + 20, y - 11, 2, 1, INK); lrect(x + 21, y - 10, 1, 10, INK);
   },
+  // the low one in the foyer, so that whoever speaks can be seen over it; from
+  // `wedged` seconds on a page lies under its left foot (sq_visit_end_2)
+  rostrum(th, x, t, age) {
+    const { y } = th; lrect(x + 1, y - 16, 14, 16, INK); lrect(x + 2, y - 15, 12, 14, '#8a5a34'); lrect(x + 2, y - 15, 2, 14, '#a87345'); lrect(x - 1, y - 21, 18, 6, INK); lrect(x, y - 20, 16, 3, '#b98a5c'); lrect(x + 3, y - 22, 9, 2, '#f4f4ef');
+    lrect(x + 15, y - 27, 1, 6, INK); lrect(x + 14, y - 29, 3, 3, INK);
+    if (age >= th.wedged) lrect(x - 3, y - 1, 8, 1, '#f4f4ef');
+  },
   // what is thrown onto the big screen of the training room, inside its frame
   // (boss_vga_fail): the address, the same gone purple, black, or in turns
   beamed(th, x, t, age) {

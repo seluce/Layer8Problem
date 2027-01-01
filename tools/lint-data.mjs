@@ -2335,6 +2335,7 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
       if (whose && !answers.includes(whose)) err(`${ctx}: the box is ${whose}'s, and no answer says so`);
       if (answers.length < 3) err(`${ctx}: ${answers.length} answers - a case has three`);
     }
+    if (theme.ends.length !== 2) err(`[themes/${id}]: ${theme.ends.length} Friday chats - one for either telling, or a theme comes round with the same one`);
     for (const chat of theme.ends) { known.add(chat); if (!chats.has(chat)) err(`[themes/${id}]: Friday's chat "${chat}" is missing`); }
   }
   for (const [chat, ev] of chats) {
@@ -2344,7 +2345,12 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
     for (const k of ['reqStory', 'due', 'reqStoryAge', 'reqWeekDayMin', 'hours', 'blockStory']) if (ev[k] !== undefined) err(`${ctx}: \`${k}\` has no effect, the day hands the case out itself`);
     // No answer better than another on every axis. Friday's question about the
     // visitor is left out: there one answer is right, and he has to know which.
-    if (THEMES.visit.ends.includes(chat)) continue;
+    if (THEMES.visit.ends.includes(chat)) {
+      const want = Object.keys(THEMES.visit.cases).flatMap(c => [`${c}_right`, `${c}_wrong`]).sort().join(), have = Object.keys(ev.results ?? {}).sort().join(), asked = Object.values(ev.nodes ?? {}).flatMap(n => n.opts ?? []).map(o => o.next).sort().join();
+      if (have !== want) err(`${ctx}: a right and a wrong end for each of the eight guests - it has ${have}`);
+      if (asked !== Object.keys(THEMES.visit.cases).map(c => `${c}_right`).sort().join()) err(`${ctx}: it asks after ${asked}`);
+      continue;
+    }
     const list = Object.entries(ev.results ?? {});
     for (const [name, o] of list) {
       const by = list.find(([other, p]) => other !== name && axes(p).every((v, i) => v <= axes(o)[i]) && axes(p).some((v, i) => v < axes(o)[i]));
@@ -2385,7 +2391,7 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
       }
       // the four who came are the four asked after, and one of them is right
       if (id === 'visit') {
-        const ev = chats.get(THEMES.visit.ends[0]), offered = Object.values(ev?.nodes ?? {}).flatMap(n => n.opts ?? []).filter(o => o.next in ev.results && offeredIn(theme, ev, o)), right = offered.filter(o => outcomeOf(theme, ev, o.next).endsWith('_right'));
+        const ev = chats.get(THEMES.visit.ends[nth % THEMES.visit.ends.length]), offered = Object.values(ev?.nodes ?? {}).flatMap(n => n.opts ?? []).filter(o => o.next in ev.results && offeredIn(theme, ev, o)), right = offered.filter(o => outcomeOf(theme, ev, o.next).endsWith('_right'));
         if (offered.length !== CASES || right.length !== 1 || right[0].next !== `${guestOf(theme)}_right`) err(`[sidequests/${ev?.id}]: ${offered.length} of the week's four are offered, ${right.length} of them right`);
       }
     }

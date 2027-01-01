@@ -11576,6 +11576,117 @@ export const sidequests = [
         }
     },
     {
+        id: "sq_visit_end_2",
+        char: "Dr. Wichtig",
+        kind: "phone",
+        theme: "visit",
+        appName: "GlobalChat",
+        title: "Dr. Wichtig",
+        startNode: "root",
+        nodes: {
+            root: {
+                msgs: [
+                    { text: "MÜLLER. Ich stehe am Pult. Die Rede ist PERFEKT." },
+                    { text: "Erster Satz: 'Herzlich willkommen, NAME EINSETZEN.'" },
+                    { me: "Dann setzen Sie einen ein." },
+                    { text: "Beim Sommerfest habe ich es so VORGELESEN. Vor mir stehen vier Gäste, und jeder nickt mir zu. Wen begrüße ich?" }
+                ],
+                opts: [
+                    { t: "Den Herrn mit der Thermoskanne", next: "thermos_right" },
+                    { t: "Die Dame mit dem Rollkoffer", next: "hotel_right" },
+                    { t: "Den jungen Mann mit dem Klemmbrett", next: "clipboard_right" },
+                    { t: "Die alte Dame mit dem Strickzeug", next: "knitting_right" },
+                    { t: "Den Mann mit der Leiter", next: "ladder_right" },
+                    { t: "Den Herrn mit dem Dolmetscher", next: "interpreter_right" },
+                    { t: "Die Frau mit dem Zollstock", next: "rule_right" },
+                    { t: "Den Herrn mit dem Koffer", next: "cuff_right" }
+                ]
+            }
+        },
+        results: {
+            thermos_right: {
+                txt: "'Herzlich willkommen', sagt Dr. Wichtig. Auf Seite drei hebt der Herr eine Kelle. Dr. Wichtig bricht mitten im Wort ab, tritt einen Schritt zurück und wartet, bis der Herr vorbei ist.",
+                d: ["Die Kelle", "Ich habe auf den Herrn mit der Thermoskanne getippt, und er war die Zentrale. Von der Rede wollte er drei Seiten. Die übrigen elf haben Verspätung."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            thermos_wrong: {
+                txt: "Der Herr mit der Thermoskanne hört sich die Begrüßung an und fragt, für welches Gleis das war. Dr. Wichtig sieht im Manuskript nach. 'Für meins', ruft jemand von weiter hinten.",
+                d: ["Für welches Gleis", "Ich habe den Herrn mit der Thermoskanne begrüßen lassen. Er hat die Rede für eine Durchsage gehalten und nur den Anfang verstanden. Das hatte er mit uns allen gemeinsam."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            hotel_right: {
+                txt: "Die Dame hört zwei Seiten lang zu, dann hebt sie die Hand und bestellt den Rest aufs Zimmer. Dr. Wichtig trägt ihr das Manuskript auf einem Tablett hinterher. Sie unterschreibt ihm den Empfang.",
+                d: ["Den Rest aufs Zimmer", "Die Dame mit dem Rollkoffer war die Zentrale, richtig geraten. Die Rede hat sie sich bringen lassen. Das Tablett hat sie behalten, und der Chef traut sich nicht, deswegen zu klopfen."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            hotel_wrong: {
+                txt: "Die Dame dankt für die Begrüßung und fragt, ob das Frühstück inbegriffen ist. Dr. Wichtig blättert. Auf Seite neun kommt tatsächlich ein Buffet vor, und während er es vorliest, stellt sich hinter ihm jemand anderes vor.",
+                d: ["Seite neun", "Falsch getippt. Die Dame mit dem Rollkoffer wollte wissen, ob Frühstück dabei ist. In der Rede stand eins. Wir müssen es jetzt ausrichten, für vierzig Personen."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            clipboard_right: {
+                txt: "Der junge Mann schreibt die Rede mit, Wort für Wort, und liest sie Dr. Wichtig danach vor. Dr. Wichtig hört sie zum ersten Mal. Bei Seite sechs fragt er, wer so etwas schreibt.",
+                d: ["Wer so etwas schreibt", "Der mit dem Klemmbrett war die Zentrale, und ich lag richtig. Er hat dem Chef die eigene Rede vorgelesen. Der Chef fand sie zu lang und möchte mit dem Verfasser sprechen."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            clipboard_wrong: {
+                txt: "Nach jedem Absatz hebt der junge Mann die Hand und fragt: 'Und das heißt?' Dr. Wichtig kommt bis Seite zwei. Dann antwortet jemand von weiter hinten für ihn, in einem einzigen Satz, und stellt sich danach vor.",
+                d: ["Und das heißt?", "Auf den jungen Mann mit dem Klemmbrett getippt, und er war es nicht. Er wollte nach jedem Absatz wissen, was er bedeutet. Nach dem vierten Mal hat sich auch der Chef Notizen gemacht."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            knitting_right: {
+                txt: "Die alte Dame lässt zwei Stühle holen. Dr. Wichtig liest ihr die Rede vor, leise, mit dem Finger an der Zeile. Bei Seite fünf ist sie eingeschlafen. Er liest zu Ende und deckt sie mit dem Manuskript zu.",
+                d: ["Mit dem Finger an der Zeile", "Die alte Dame war die Zentrale, das habe ich gewusst. Sie hat die Rede im Schlaf gehört. Beim Aufwachen hat sie 'sehr schön' gesagt, und der Chef erzählt seitdem von nichts anderem."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            knitting_wrong: {
+                txt: "Die alte Dame hört zu, bis Dr. Wichtig Luft holt. Dann sagt sie, er solle gerade stehen und nicht so nuscheln. Er fängt von vorn an. Beim dritten Anlauf geht die echte Zentrale sich einen Kaffee holen.",
+                d: ["Nicht nuscheln", "Ich habe die alte Dame für die Zentrale gehalten. Sie hat den Chef wegen der Aussprache noch zweimal anfangen lassen. Beim dritten Mal war er wirklich besser. Die Zentrale stand da schon in der Teeküche."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            ladder_right: {
+                txt: "Der Mann stellt seine Leiter neben das Pult, steigt drei Sprossen hoch und sieht Dr. Wichtig von oben ins Manuskript. 'Seite vier können Sie weglassen', sagt er. Dr. Wichtig lässt sie weg. Es ist die mit den Zahlen.",
+                d: ["Seite vier", "Der Mann mit der Leiter war die Zentrale, und ich hatte recht. Er hat die Rede von oben gekürzt. Frau Elster hat die Seite mit den Zahlen aufgehoben und sagt, gestimmt hätten sie sowieso nicht."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            ladder_wrong: {
+                txt: "Der Mann mit der Leiter bedankt sich und fragt, was er putzen soll. Dr. Wichtig ist gerade bei 'glänzende Zukunft' und zeigt nach oben. Der Mann steigt hinauf und poliert die Lampe. In ihrem Licht sieht man gut, wer daneben steht und auf den eigenen Namen wartet.",
+                d: ["Glänzende Zukunft", "Auf den Mann mit der Leiter getippt, falsch. Er hat 'glänzende Zukunft' gehört und angefangen zu putzen. Die Lampe im Foyer ist jetzt so hell, dass man die Ecken sieht. Gabi hat sie wieder ausgemacht."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            interpreter_right: {
+                txt: "Dr. Wichtig redet vierzig Minuten. 'Er freut sich', übersetzt der Dolmetscher. 'Ich mich auch', sagt der Herr. Das übersetzt der Dolmetscher eine Viertelstunde lang, mit Handbewegungen.",
+                d: ["Er freut sich", "Der Herr mit dem Dolmetscher war die Zentrale, richtig geraten. Von vierzehn Seiten Rede blieben in der Übersetzung drei Wörter. Ich habe den Dolmetscher gefragt, was er für unsere Quartalsgespräche nimmt."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            interpreter_wrong: {
+                txt: "Der Dolmetscher kürzt jeden Satz beim Übersetzen. So ist er schon auf Seite zwei, als Dr. Wichtig noch bei der Anrede steht. 'Wir sind nicht gemeint', sagt er zu dem Herrn, und beide treten einen Schritt zur Seite. Dahinter steht die Zentrale.",
+                d: ["Nicht gemeint", "Falsch getippt. Der Dolmetscher hat es als Erster gemerkt und den Herrn zur Seite gezogen. Er sagt, das gehe aus der Rede klar hervor. Ich habe sie gelesen. Aus der Rede geht nichts hervor."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            rule_right: {
+                txt: "Sie hält den ausgeklappten Zollstock hoch und klappt nach jeder Seite ein Glied ein. Nach Seite zehn ist er zu. Dr. Wichtig sieht auf den Zollstock, dann auf die vier Seiten, die noch fehlen, und sagt: 'Kurzum.'",
+                d: ["Kurzum", "Die Frau mit dem Zollstock war die Zentrale, ich habe es gewusst. Sie hat die Rede nach Länge abgenommen, zwei Meter und nicht mehr. Ich hätte gern so einen Zollstock für montags."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            rule_wrong: {
+                txt: "Sie hört höflich zu und misst nebenbei das Pult. 'Das wackelt', sagt sie, 'links fehlen vier Millimeter.' Dr. Wichtig schiebt Seite eins darunter. Danach steht es gerade, und die Zentrale wird ohne Anrede begrüßt.",
+                d: ["Vier Millimeter", "Die Frau mit dem Zollstock war es nicht. Dafür steht das Pult jetzt gerade, auf der ersten Seite der Rede. Die Zentrale hat gefragt, ob noch etwas kommt, das mit ihr zu tun hat."],
+                m: 10, l: 5, a: -10, b: 10
+            },
+            cuff_right: {
+                txt: "Der Herr stellt den Koffer aufs Pult, damit er besser hört. Dr. Wichtig hält die ganze Rede zu ihm hinunter. Am Ende kommt aus dem Koffer ein Geräusch. 'Das ist gut', sagt der Herr. 'Sonst sagt er nichts.'",
+                d: ["Sonst sagt er nichts", "Der Herr mit dem Koffer war es, richtig getippt. Der Chef hat vierzehn Seiten lang einen Koffer begrüßt. Er sagt, er habe sich selten so verstanden gefühlt."],
+                m: 10, l: 0, a: -5, b: -15
+            },
+            cuff_wrong: {
+                txt: "Der Herr will klatschen und kann nicht. Er hat nur eine Hand frei, an der anderen hängt der Koffer. Dr. Wichtig hält die Stille für Ergriffenheit und macht eine lange Pause. In die Pause hinein sagt jemand: 'Guten Tag, ich komme von der Zentrale.'",
+                d: ["Ergriffenheit", "Auf den Herrn mit dem Koffer getippt. Er konnte nicht klatschen, und der Chef dachte, er sei gerührt. Es war die längste Pause, die man in diesem Haus je in einer Rede gehört hat. Ich habe um die Aufnahme gebeten."],
+                m: 10, l: 5, a: -10, b: 10
+            }
+        }
+    },
+    {
         id: "sq_audit_hens",
         char: "Egon",
         kind: "phone",

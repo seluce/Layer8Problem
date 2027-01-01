@@ -221,7 +221,10 @@ export const weeks = {
             others: "And the others?",
             booked: "Headquarters had booked for {day}. It turned back on the way and sends its regards.",
             early: "The week was over before the boss could ask. Headquarters wrote all the same.",
-            unasked: "On Friday the boss stood in the foyer with flowers. Nobody came to tell him who they were for."
+            unasked: [
+                "On Friday the boss stood in the foyer with flowers. Nobody came to tell him who they were for.",
+                "On Friday the boss stood at the lectern, and nobody came to tell him who he was welcoming. He read out 'INSERT NAME'. All four of them nodded."
+            ]
         },
         news: [
             [

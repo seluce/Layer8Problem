@@ -189,7 +189,7 @@ await ok('The first errand of a day is what the week is about, the second is not
     await errand(0);
     assert.notEqual(state.currentPhoneEvent?.id ?? '', chat);
     const themed = DB.sidequests.filter(ev => ev.theme);
-    assert.equal(themed.length, 39);
+    assert.equal(themed.length, 40, 'eight cases and two Fridays for each of the four');
     assert.ok(themed.every(ev => !engine.storyGateOpen(ev)), 'a case is drawn like any errand');
     state.isPartyMode = true; state.answers = {};
     assert.equal(T.waitingChat(state), null, 'it waits at the gala');
@@ -198,12 +198,15 @@ await ok('The first errand of a day is what the week is about, the second is not
 });
 
 await ok('Friday asks after the four who came, whoever is right gets the right end, and the folder opens on it', async () => {
-    weekOf('visit');
-    const theme = state.week.theme, cast = T.castOf(theme), guest = T.guestOf(theme);
-    for (const pick of [guest, cast.find(n => n !== guest)]) {
-        weekOf('visit'); state.week.dayIndex = 5;
+    for (const telling of [0, 1]) for (const right of [true, false]) {
+        // four theme weeks on it is the same one in its other telling
+        weekOf('visit', { nth: telling * T.THEME_IDS.length });
+        const theme = state.week.theme, cast = T.castOf(theme), guest = T.guestOf(theme), pick = right ? guest : cast.find(n => n !== guest);
+        state.week.dayIndex = 5;
+        const why = F.closingOf(theme, 5, {}).why.ref.path.reduce((o, k) => o?.[k], DB.weeks);
+        assert.match(why ?? '', telling ? /NAME EINSETZEN|INSERT NAME/ : /Blumen|flowers/, 'whom nobody told stood there with the other Friday in his hands');
         await engine.handleSideQuest(); engine.openPhone(); engine.hurryPhone();
-        assert.equal(state.currentPhoneEvent.id, 'sq_visit_end_1');
+        assert.equal(state.currentPhoneEvent.id, `sq_visit_end_${telling + 1}`);
         assert.deepEqual(state.phone.options.map(o => o.next).sort(), cast.map(n => `${n}_right`).sort());
         const o = state.phone.options.find(x => x.next === `${pick}_right`);
         // `at` is the answer's place in the tree: the diary and the stage read it
