@@ -379,6 +379,7 @@ export function factsOf(state, endReason) {
         // grown past its start - nightly +1, morning mood - although a lie
         // had actually been told that day.
         excusesUsed: state.excusesUsed ?? 0,
+        lazy: Math.round(state.fl ?? 0), radar: Math.round(state.cr ?? 0), aggro: Math.round(state.al ?? 0),
         items: (state.inventory ?? []).length,
         found: (state.inventory ?? []).filter(i => !(state.dawnItems ?? []).includes(i.id)).length,
         endHour: Math.floor((state.time ?? 8 * 60) / 60),

@@ -27,7 +27,7 @@
 import { existsSync, readFileSync, readdirSync } from 'fs';
 import { DB, ensure, loadCore, POOL_NAMES } from '../src/data.js';
 import { NAME_OF, PEOPLE } from '../src/engine/favours.js';
-import { GOALS, LEANS, NAMED, STANCES } from '../src/engine/talk.js';
+import { AIMS, GOALS, LEANS, NAMED, STANCES } from '../src/engine/talk.js';
 import { EXCUSES, KINDS, BELIEFS } from '../src/engine/excuses.js';
 import { ASKED_TOO, HR_FILES, NEWS, PARTS, SAGAS, VOTE_GIVES, PAGE_PICS } from '../src/engine/portal.js';
 import * as BOARD from '../src/engine/board.js';
@@ -2419,18 +2419,23 @@ const WRITERS = ['egon', 'elster', 'chef', 'kevin', 'chantal', 'markus', 'gabi',
     if (who && !(NAMES[who] ?? new RegExp(`\\b${who}`, 'i')).test(one.other ?? '')) err(`[talk] cases/${id}/other: the button says ${who}, the remark does not`);
   }
   same(Object.keys(talk.goals), Object.keys(GOALS), 'goals');
+  same(AIMS.flat(), Object.keys(GOALS), 'the three rows of targets (talk.js AIMS)'); for (const row of AIMS) if (row.length !== AIMS[0].length) err(`[talk] AIMS: a row of ${row.length} beside one of ${AIMS[0].length} - one of each lies on the desk`);
   for (const [id, goal] of Object.entries(talk.goals)) {
     for (const k of ['name', 'why', 'done', 'missed']) full(goal[k], `goals/${id}/${k}`);
     for (const k of ['done', 'missed']) if (([...(goal[k] ?? '').matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join()) !== 'd,n') err(`[talk] goals/${id}/${k}: says {n} and {d} once each, how much it was and over how many days`);
   }
   const keys = [...STANCES.flatMap(stance => [`${stance}3`, `${stance}2`]), 'mixed'], people = Object.keys(NAME_OF);
-  same(Object.keys(talk.verdicts), keys, 'verdicts'); for (const k of keys) list(talk.verdicts[k], 3, `verdicts/${k}`);
+  same(Object.keys(talk.verdicts), keys, 'verdicts'); for (const k of keys) list(talk.verdicts[k], talk.verdicts.mixed.length, `verdicts/${k}`);
   same(Object.keys(talk.titles), LEANS, 'titles'); for (const k of LEANS) list(talk.titles[k], talk.titles.mixed.length, `titles/${k}`);
-  for (const k of ['back', 'praise']) { same(Object.keys(talk[k]), people, k); for (const id of people) list(talk[k][id], 2, `${k}/${id}`); }
+  for (const k of ['back', 'praise']) { same(Object.keys(talk[k]), people, k); for (const id of people) list(talk[k][id], talk.praise.kevin.length, `${k}/${id}`); }
   full(talk.first, 'first');
   for (const k of ['open', 'aims', 'after', 'pay']) list(talk[k], talk[k]?.length, k);
-  same(Object.keys(talk.evening?.[0]?.results ?? {}), keys.flatMap(k => [0, 1, 2].map(i => `${k}_${i}`)), 'the evening of a talk');
+  same(Object.keys(talk.evening?.[0]?.results ?? {}), keys.flatMap(k => (talk.verdicts[k] ?? []).map((_, i) => `${k}_${i}`)), 'the evening of a talk');
   for (const [k, r] of Object.entries(talk.evening?.[0]?.results ?? {})) list(r.d, 2, `evening/${k}/d`);
+  // a line that stands there twice comes round sooner than its list is long
+  const said = new Map();
+  for (const [k, lines] of ['back', 'praise', 'verdicts'].flatMap(p => Object.entries(talk[p]).map(([id, l]) => [`${p}/${id}`, l])).concat([['evening', Object.values(talk.evening?.[0]?.results ?? {}).flatMap(r => r.d)]]))
+    for (const text of lines) { if (said.has(text)) err(`[talk] ${k}: stands in ${said.get(text)} as well - ${text}`); said.set(text, k); }
   info(`development talk: ${Object.keys(talk.cases).length} articles, ${Object.keys(talk.goals).length} targets, ${LEANS.length * talk.titles.mixed.length} positions`);
 }
 

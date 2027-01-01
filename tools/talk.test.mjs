@@ -32,6 +32,7 @@ const { ui } = await import('../src/engine/engine_ui.js');
 const { renderRecipe } = await import('../src/engine/recipe.js');
 const { talkPieces } = await import('./voice-text.mjs');
 const { useLanguage } = await import('../src/i18n/i18n.svelte.js');
+const { [LANG]: STRINGS } = await import(`../src/i18n/${LANG}.js`);
 await useLanguage(LANG);
 const srcOf = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf-8');
 
@@ -124,7 +125,30 @@ await ok('Thirty talks: no article, no opening, no verdict and no target comes b
     cases.forEach((ids, n) => ids.forEach(id => { assert.ok(!at.has(id) || n - at.get(id) > 3, `${id} after ${n - at.get(id)} talks`); at.set(id, n); }));
     for (const [list, drawn] of Object.entries(lists)) for (let i = 1; i < drawn.length; i++) assert.notEqual(drawn[i], drawn[i - 1], `${list}: the same twice running`);
     assert.equal(new Set(lists.open.slice(0, DB.talk.open.length - 1)).size, DB.talk.open.length - 1);
-    for (let n = 2; n < 30; n += 3) assert.equal(new Set(offers.slice(n - 2, n + 1).flat()).size, 9, 'nine targets, three talks');
+    // the targets: one of each row, all twelve before one comes back, never soon, and never in the same company
+    for (let n = 4; n < 30; n += 4) assert.equal(new Set(offers.slice(n - 4, n).flat()).size, Object.keys(T.GOALS).length, 'not every target in four talks');
+    offers.forEach((three, n) => {
+        assert.deepEqual(T.AIMS.map(row => three.filter(id => row.includes(id)).length), [1, 1, 1], `talk ${n}: ${three} are of a kind`);
+        for (const id of three) assert.ok(!offers.slice(Math.max(0, n - 2), n).flat().includes(id), `talk ${n}: ${id} again already`);
+    });
+    assert.equal(new Set(offers.map(three => [...three].sort().join())).size, 30, 'the same three targets twice');
+    assert.ok(new Set(offers.map(three => T.AIMS.findIndex(row => row.includes(three[0])))).size === 3, 'the same kind always lies on top');
+});
+
+await ok('Whoever always answers alike, and is liked best by the same man, hears nothing twice in five talks', async () => {
+    for (const stance of T.STANCES) {
+        career(4); nextArticle = 0; const verdicts = [], words = [];
+        for (let n = 0; n < 5; n++) {
+            state.reputation = { [NAME_OF.egon]: 40 };
+            if (stance === 'other' && n) state.archive.talks = { ...state.archive.talks, named: ['egon'] };
+            const { closing, word } = await hold([stance, stance, stance]);
+            assert.equal(closing.key, `${stance}3`); verdicts.push(closing.verdict);
+            if (n) { assert.equal(word.who, 'egon'); words.push(`${word.list}/${word.i}`); }
+            state.archive.diary = [...state.archive.diary, ...evenings(8)].slice(-120);
+            state.pendingEnd = null; state.modal = { open: false }; Object.assign(state, { al: 0, cr: 0, time: 850, isEmailOpen: false });
+        }
+        assert.deepEqual([new Set(verdicts).size, new Set(words).size], [5, 4], stance);
+    }
 });
 
 await ok('Where the portal has little to say, what was talked about longest ago comes back first', async () => {
@@ -240,6 +264,13 @@ await ok('A target is judged by the evenings since, after three of them, and met
         ['excuses', { excusesUsed: 1 }, { excusesUsed: 2 }], ['tickets', { tickets: 5 }, { tickets: 6 }], ['mails', { mailsIgnored: 0 }, { mailsIgnored: 1 }], ['finds', { found: 1 }, { found: 0 }]]) {
         assert.deepEqual([at(goal, 4, day(good)).met, at(goal, 4, day(bad)).met], [true, false], goal);
     }
+    // the bars of the evening: two by their average, his temper by how many evenings were quiet
+    assert.deepEqual([45, 46].map(lazy => at('lazy', 4, day({ lazy })).met), [true, false]);
+    assert.deepEqual([35, 36].map(radar => at('radar', 4, day({ radar })).met), [true, false]);
+    assert.deepEqual([50, 51].map(aggro => at('calm', 4, day({ aggro })).met), [true, false]);
+    const half = at('calm', 2, day({ aggro: 90 })); state.archive.diary.push(...evenings(2, day({ aggro: 20 }))); assert.deepEqual([half.met, engine.talkGoal().met, engine.talkGoal().n], [false, true, 2]);
+    assert.deepEqual(Object.keys(T.GOALS).filter(id => !(`talk.desk.${at(id, 3, day({})).of}` in STRINGS)), [], 'the portal has no sentence for it');
+    assert.deepEqual(['lazy', 'radar', 'tickets', 'calm'].map(id => at(id, 3, day({})).of), ['bar', 'bar', 'mean', 'sum']);
     assert.deepEqual([at('stays', 4, day({})).met, at('stays', 4, day({}), 'RAGE').met], [true, false]);
     const row = at('tickets', 3, day({ tickets: 4 })); assert.deepEqual([row.n, row.d], [4, 3]);
     const sum = at('coffee', 3, day({ coffee: 2 })); assert.deepEqual([sum.n, sum.d, sum.a], [6, 3, 2]);
@@ -251,12 +282,22 @@ await ok('A target is judged by the evenings since, after three of them, and met
 await ok('An evening writes down its articles and its figures, and the talk itself is on its page', async () => {
     career(5); await hold(['house', 'house', 'house']);
     const [ev, key] = ['boss_fire', 0]; state.answers[ev] = [0, key, 600];
+    Object.assign(state, { fl: 44.6, cr: 12.2, al: 71 });
     const { page: written } = buildDiary(state, 'WIN');
     assert.deepEqual(written.s, articlesOn(state.answers, 0)); assert.ok(written.s.some(([, id]) => id === ev));
+    assert.deepEqual(['lazy', 'radar', 'aggro'].map(name => written.f[T.FIGURES.indexOf(name)]), [45, 12, 71], 'the bars as they stand in the evening');
+    // a written page counts by place, so what is new goes on the end
+    assert.equal(T.FIGURES.join(), 'coffee,server,calls,quests,excusesUsed,tickets,mailsIgnored,found,lazy,radar,aggro');
     assert.equal(written.f.length, T.FIGURES.length); assert.ok(written.f.every(Number.isFinite), written.f.join());
     assert.equal(articlesOn(state.answers, 2).length, 0, 'the articles of another day');
     const told = momentsOf(state).find(m => m.id === 'talk_day'); assert.ok(told, 'the talk is not in the book');
     assert.ok(written.p.some(line => line[0] === 'talk_day'), 'the talk is not on the page of its own evening');
+});
+
+await ok('However it ends, the stage has an ending for it, and the book an evening', async () => {
+    const { ACTS_TALK } = await import('../stage/src/staging/acts-talk.js');
+    const ends = Object.entries(DB.talk.verdicts).flatMap(([key, lines]) => lines.map((_, i) => `${key}_${i}`)).sort();
+    assert.deepEqual(Object.keys(ACTS_TALK.talk_day.after).sort(), ends); assert.deepEqual(Object.keys(DB.talk.evening[0].results).sort(), ends);
 });
 
 await ok('Nothing broken comes out of a save, and of two careers the one with more talks stays', () => {

@@ -1006,6 +1006,7 @@ export const de = {
     'talk.desk.on':                'Derzeit im Plan.',
     'talk.desk.off':               'Derzeit nicht im Plan.',
     'talk.desk.mean':              'Bisher {n} am Tag, gemessen über {d} Tage.',
+    'talk.desk.bar':              'Bisher abends {n} Prozent, gemessen über {d} Tage.',
     'talk.desk.sum':               'Bisher {n}, gemessen über {d} Tage.',
     'talk.desk.none':              'Gemessen wird ab heute Abend.',
     'talk.desk.next':              'Zum nächsten Gespräch werden Sie gebeten.',

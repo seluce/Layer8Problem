@@ -20,8 +20,9 @@
     const goal   = $derived.by(() => {
         const stand = engine.talkGoal();
         if (!stand) return null;
-        const mean = stand.of === 'mean', v = (mean ? stand.a : stand.n).toLocaleString(language(), { maximumFractionDigits: 1 });
-        return { ...stand, name: tree().talk?.goals[stand.id].name, said: tf(mean ? 'talk.desk.mean' : 'talk.desk.sum', { n: v, d: stand.d }) };
+        const v = (stand.of === 'sum' ? stand.n : stand.a).toLocaleString(language(), { maximumFractionDigits: 1 });
+        // i18n-uses: talk.desk.mean, talk.desk.sum, talk.desk.bar
+        return { ...stand, name: tree().talk?.goals[stand.id].name, said: tf(`talk.desk.${stand.of}`, { n: v, d: stand.d }) };
     });
     const shut   = $derived(!serves ? words?.locked : !takes ? words?.full : null);
 </script>

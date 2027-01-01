@@ -50,7 +50,7 @@ export const TALK_MINUTES = 25, TALK_FROM = 14 * 60, TALK_UNTIL = 16 * 60;
 const PAUSE = 8, BEFORE_FIRST = 4;
 /** In a week without a theme, from Tuesday on; Friday has its meeting. */
 const WEEK_DAYS = [2, 3, 4];
-export const CASES_A_TALK = 3, AIMS_A_TALK = 3;
+export const CASES_A_TALK = 3;
 
 const whole = (v) => (Number.isFinite(v) && v >= 0 ? v : 0);
 /**
@@ -118,12 +118,13 @@ export function talkDue({ archive, week, isPartyMode, turn }) {
 // --- the target ---
 
 /** What a page's `f` holds, in this order: today's figures out of factsOf(). */
-export const FIGURES = ['coffee', 'server', 'calls', 'quests', 'excusesUsed', 'tickets', 'mailsIgnored', 'found'];
+export const FIGURES = ['coffee', 'server', 'calls', 'quests', 'excusesUsed', 'tickets', 'mailsIgnored', 'found', 'lazy', 'radar', 'aggro'];
 const sumOf = (what) => (pages) => pages.reduce((sum, page) => sum + (page.f[FIGURES.indexOf(what)] ?? 0), 0);
 const ONE_PLACE = (v) => Math.round(v * 10) / 10;
 /**
  * Per target: `count` what is counted over the days, `most` or `least` how much of it a day may have
- * (a day has some seven coffees, five visits to the servers, twelve calls and five errands); `mean` puts the average into the boss's sentence, `whole` the sum into the portal's. */
+ * (a day has some seven coffees, five visits to the servers, twelve calls and five errands); `mean` puts the average into the boss's sentence, `whole` the sum into the portal's,
+ * and `bar` says that it is the average of one of his bars, as they stand in the evening. */
 export const GOALS = {
     coffee:  { count: sumOf('coffee'), most: 6 },
     server:  { count: sumOf('server'), least: 6 },
@@ -134,7 +135,28 @@ export const GOALS = {
     stays:   { count: (pages) => pages.filter(page => page.e === 'WIN' || page.e === 'PARTY').length, least: 0.8, whole: true },
     mails:   { count: sumOf('mailsIgnored'), most: 1 / 3, whole: true },
     finds:   { count: sumOf('found'), least: 1 },
+    // One for each of his bars. Over every difficulty, and whether he thinks or
+    // not, about half the careers meet each: measured in the day mode and in the week.
+    lazy:    { count: sumOf('lazy'), most: 45, mean: true, bar: true },
+    radar:   { count: sumOf('radar'), most: 35, mean: true, bar: true },
+    calm:    { count: (pages) => pages.filter(page => (page.f[FIGURES.indexOf('aggro')] ?? 0) <= 50).length, least: 0.5, whole: true },
 };
+/**
+ * The targets in three rows: what he does, what he takes or leaves, and how he
+ * is. One of each lies on the desk, or a talk would offer three of a kind.
+ */
+export const AIMS = [['server', 'calls', 'walks', 'tickets'], ['coffee', 'excuses', 'mails', 'finds'], ['stays', 'lazy', 'radar', 'calm']];
+/**
+ * The targets after `n` talks. All twelve have been on the desk before one
+ * comes back, never within two talks of its last time, and then in other
+ * company: every round the second row moves on by one, and the third every
+ * other round. So no three come together twice in 32 talks.
+ */
+export function offersOf(n, seed) {
+    const size = AIMS[0].length, round = Math.floor(n / size), ahead = [0, round, Math.floor(round / 2)];
+    const three = AIMS.map((row, i) => row[shuffled(size, `${seed}/talk/aims/${i}`)[(n + ahead[i]) % size]]);
+    return shuffled(three.length, `${seed}/talk/desk/${n}`).map(i => three[i]);
+}
 /** Fewer days than this say nothing about anybody. */
 const DAYS_TO_JUDGE = 3;
 /** Met, the boss is pleased with himself; missed, he has seen it coming. */
@@ -142,15 +164,15 @@ export const MET = { b: -5 }, MISSED = { b: 8 };
 
 /**
  * How the target of the last talk stands, or null while there is none: `n`
- * over `d` days, `a` a day, `of` which of the two the portal shows, and whether
- * that is enough to judge anybody by.
+ * over `d` days, `a` a day, `of` what the portal shows of it (the sum, the mean or
+ * the mean of a bar), and whether that is enough to judge anybody by.
  */
 export function goalStand({ archive }) {
     const talks = mergeTalks(archive.talks), goal = GOALS[talks.goal];
     const pages = goal ? pagesSince(archive.diary, talks).filter(page => Array.isArray(page.f)) : [];
     if (!goal) return null;
     const n = goal.count(pages), d = pages.length, a = d ? n / d : 0;
-    return { id: talks.goal, d, a, of: goal.whole ? 'sum' : 'mean', n: goal.mean ? ONE_PLACE(a) : n, met: goal.most !== undefined ? a <= goal.most : a >= goal.least, judged: d >= DAYS_TO_JUDGE };
+    return { id: talks.goal, d, a, of: goal.bar ? 'bar' : goal.whole ? 'sum' : 'mean', n: goal.mean ? ONE_PLACE(a) : n, met: goal.most !== undefined ? a <= goal.most : a >= goal.least, judged: d >= DAYS_TO_JUDGE };
 }
 
 // --- one talk ---
@@ -174,16 +196,15 @@ function wordOf(talks, reputation, nameOf, seed) {
 export function talkOf(state, counts, nameOf) {
     const { archive } = state, talks = mergeTalks(archive.talks), seed = archive.turn?.seed ?? 0;
     const word = wordOf(talks, state.reputation, nameOf, seed), stand = goalStand(state);
-    const goals = Object.keys(GOALS), at = talks.said.goals ?? 0;
     return {
         nth: talks.n + 1, step: 0, answers: [], goal: null,
         // the very first one says so, the others take turns
         open: talks.n ? 1 + nextOf(talks, seed, 'open', counts.open - 1) : 0,
         aims: nextOf(talks, seed, 'aims', counts.aims),
-        word: word.who ? { ...word, i: nextOf(talks, seed, `${word.list}/${word.who}`, 2) } : word,
+        word: word.who ? { ...word, i: nextOf(talks, seed, `${word.list}/${word.who}`, counts.words) } : word,
         stand: stand?.judged ? stand : null,
         cases: casesOf(pagesSince(archive.diary, talks), talks, seed),
-        offers: inOrder({ seed }, 'talk/goals', goals.length, at, AIMS_A_TALK).map(i => goals[i]),
+        offers: offersOf(talks.n, seed),
     };
 }
 
@@ -225,7 +246,6 @@ export function signed(saved, talk, closing, at, day = 0) {
     if (talks.n) drawn('open');
     if (word.who) drawn(`${word.list}/${word.who}`);
     for (const list of ['aims', closing.key, `title/${closing.lean}`, 'pay', 'after']) drawn(list);
-    drawn('goals', AIMS_A_TALK);
     const now = talk.cases.map(one => one.id);
     return {
         n: talks.n + 1, at, said, goal: talk.goal, title: [closing.lean, closing.title],

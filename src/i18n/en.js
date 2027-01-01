@@ -993,6 +993,7 @@ export const en = {
     'talk.desk.on':                'On target at present.',
     'talk.desk.off':               'Not on target at present.',
     'talk.desk.mean':              'So far {n} a day, measured over {d} days.',
+    'talk.desk.bar':              'So far {n} per cent in the evening, measured over {d} days.',
     'talk.desk.sum':               'So far {n}, measured over {d} days.',
     'talk.desk.none':              'Measuring starts this evening.',
     'talk.desk.next':              'You will be asked in for the next talk.',

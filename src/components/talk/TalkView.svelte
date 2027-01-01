@@ -16,7 +16,7 @@
     import { renderRecipe } from '../../engine/recipe.js';
     import { talkLines } from '../../engine/spoken.js';
     import { STANCES } from '../../engine/talk.js';
-    import { t, tf, tree } from '../../i18n/i18n.svelte.js';
+    import { language, t, tf, tree } from '../../i18n/i18n.svelte.js';
     import ItemValues from '../ItemValues.svelte';
     import AppraisalForm from './AppraisalForm.svelte';
 
@@ -79,7 +79,7 @@
                         <h3>{t('talk.lastGoal')}</h3>
                         <span class={['stamp', { good: talk.stand.met }]}>{t(talk.stand.met ? 'talk.met' : 'talk.missed')}</span>
                         <p class="strong">{goal.name}</p>
-                        <p>{goal[talk.stand.met ? 'done' : 'missed'].replace('{n}', talk.stand.n).replace('{d}', talk.stand.d)}</p>
+                        <p>{goal[talk.stand.met ? 'done' : 'missed'].replace('{n}', talk.stand.n.toLocaleString(language())).replace('{d}', talk.stand.d)}</p>
                     </div>
                 {/if}
                 <div class="slip heard">

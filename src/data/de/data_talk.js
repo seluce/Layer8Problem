@@ -705,61 +705,89 @@ export const talk = {
     back: {
         kevin: [
             "Kevin war auch schon hier. Auf die Frage nach seinen Schwächen hat er Ihren Namen gesagt. Dann hat er gefragt, ob das zählt.",
-            "Kevin hatte eine Liste dabei: 'Dinge, die in Wahrheit Müller war'. Zwei Seiten. Eine davon mit Zeichnungen."
+            "Kevin hatte eine Liste dabei: 'Dinge, die in Wahrheit Müller war'. Zwei Seiten. Eine davon mit Zeichnungen.",
+            "Kevin hat zu seinem Gespräch seine Mutter mitgebracht. Sie hat sehr gute Fragen gestellt. Ich habe jetzt auch ein Ziel.",
+            "Kevin redet nicht mehr mit Ihnen. Er hat mich gebeten, Ihnen das auszurichten. Und ob Sie ihm nachher mit dem Drucker helfen."
         ],
         chantal: [
             "Chantal hat Ihr letztes Gespräch nachgestellt, als Kurzvideo. Sie spielt Sie. Sie hat sich dafür ein Hemd gekauft.",
-            "Chantal sagt, von Ihnen gingen schlechte Schwingungen aus. Ich habe seitdem den Stuhl weiter weggestellt."
+            "Chantal sagt, von Ihnen gingen schlechte Schwingungen aus. Ich habe seitdem den Stuhl weiter weggestellt.",
+            "Chantal hat Sie aus einem Foto geschnitten. Ihre Hand liegt noch auf Egons Schulter.",
+            "Chantal plant eine Kampagne für mehr Vertrauen unter Kollegen. Auf dem Entwurf tragen Sie einen schwarzen Balken über den Augen."
         ],
         egon: [
             "Egon hat in seinem Gespräch einen einzigen Satz gesagt: 'Der Müller.' Auf Nachfrage hat er ihn wiederholt.",
-            "Egon war an Ihrem Heizkörper. Er sagt, der sei ab sofort kaputt. Er wusste auch schon, wie lange."
+            "Egon war an Ihrem Heizkörper. Er sagt, der sei ab sofort kaputt. Er wusste auch schon, wie lange.",
+            "Egon hat mir den Schlüssel zu Ihrem Büro gezeigt. Er wollte nichts damit. Ich sollte nur wissen, dass er ihn hat.",
+            "Egon hat in seinem Gespräch acht Minuten lang geschwiegen. Ich habe noch nie so viel über Sie erfahren."
         ],
         gabi: [
             "Gabi hat mir erzählt, was Sie in der Teeküche gesagt haben, als Sie dachten, sie sei schon weg. Gabi ist nie weg.",
-            "Gabi stellt seit Ihrem letzten Gespräch jedes Umfrageinstitut zu Ihnen durch. Sie führt das unter 'Service'."
+            "Gabi stellt seit Ihrem letzten Gespräch jedes Umfrageinstitut zu Ihnen durch. Sie führt das unter 'Service'.",
+            "Gabi buchstabiert Ihren Namen am Telefon jetzt anders. Ihre Pakete gehen seitdem an einen Herrn Mühlner in Bremen. Er hat sich bedankt.",
+            "Gabi sagt, sie sei Ihnen nicht böse. Sie hat es viermal gesagt und wurde dabei immer leiser."
         ],
         markus: [
             "Markus hat Sie einem Kunden als Zugabe angeboten. Der Kunde überlegt noch.",
-            "Markus sagt, er habe Ihretwegen einen Abschluss verloren. Er hat mir die Stelle gezeigt, an der er gestanden hat."
+            "Markus sagt, er habe Ihretwegen einen Abschluss verloren. Er hat mir die Stelle gezeigt, an der er gestanden hat.",
+            "Markus hatte für sein Gespräch eine Präsentation dabei. Vierzehn Folien. Auf dreizehn sind Sie das Problem, auf der letzten ist er die Lösung.",
+            "Markus verlangt von Ihnen eine Entschuldigung. Ersatzweise nimmt er Ihren Bürostuhl. Ich glaube, es ging von Anfang an um den Stuhl."
         ],
         elster: [
             "Frau Elster hat eine alte Reisekostenabrechnung von Ihnen noch einmal geprüft. Es ging um ein Brötchen. Es geht jetzt wieder darum.",
-            "Frau Elster hat über Sie nichts gesagt. Sie hat einen Ordner auf den Tisch gelegt und ist gegangen."
+            "Frau Elster hat über Sie nichts gesagt. Sie hat einen Ordner auf den Tisch gelegt und ist gegangen.",
+            "Frau Elster hat mir Ihren Urlaubsantrag gezeigt. Er liegt noch bei ihr. Ich sollte sehen, wie gut er dort liegt.",
+            "Frau Elster hat ausgerechnet, was Sie das Unternehmen pro Satz kosten. Ich bitte Sie heute um kurze Antworten."
         ],
         wichtig: [
             "Sie haben beim letzten Mal gesagt, das sei ich gewesen. Ich habe darüber nachgedacht. Es steht jetzt in meinem Lebenslauf.",
-            "Meine Mutter hat gefragt, wie der Herr heißt, der mir die Wahrheit sagt. Sie möchte Sie zum Essen einladen. Mich nicht."
+            "Meine Mutter hat gefragt, wie der Herr heißt, der mir die Wahrheit sagt. Sie möchte Sie zum Essen einladen. Mich nicht.",
+            "Sie haben mich beim letzten Mal beschuldigt. Ich habe mich daraufhin selbst zum Gespräch gebeten. Es lief gut. Ich habe mich befördert.",
+            "Neulich haben Sie gesagt, das sei ich gewesen. Ich habe den Stuhl ausgetauscht, auf dem ich dabei saß. Seitdem ist Ruhe."
         ]
     },
     praise: {
         kevin: [
             "Kevin hat gesagt, er habe alles von Ihnen gelernt. Ich habe mir daraufhin den Serverraum angesehen.",
-            "Kevin hat Sie als sein Vorbild angegeben, vor einem Kater aus dem Internet. Es war knapp."
+            "Kevin hat Sie als sein Vorbild angegeben, vor einem Kater aus dem Internet. Es war knapp.",
+            "Kevin hat ein Bild von Ihnen mitgebracht, selbst gemalt. Sie tragen darauf einen Umhang. Ich stehe im Hintergrund und bin sehr klein.",
+            "Kevin möchte einmal werden wie Sie. Ich habe ihm geraten, in Ruhe darüber nachzudenken. Er hat genickt und weitergegessen."
         ],
         chantal: [
             "Chantal hat Sie 'authentisch' genannt. Ich wusste nicht, dass wir das hier dürfen.",
-            "Chantal möchte Sie auf dem nächsten Plakat haben. Diesmal mit geschlossenem Mund."
+            "Chantal möchte Sie auf dem nächsten Plakat haben. Diesmal mit geschlossenem Mund.",
+            "Chantal hat Ihnen fünf von fünf Sternen gegeben. Ich habe gefragt, was ich bekomme. Sie musste dann dringend weg.",
+            "Chantal sagt, bei Ihnen wisse man, woran man ist. Ich habe gefragt, woran. Sie sagte, das sei nur so ein Gefühl."
         ],
         egon: [
             "Egon hat genickt, als Ihr Name fiel. Er hat danach noch einmal genickt. Ich habe das protokolliert.",
-            "Egon sagt, Sie können bleiben. Ich hatte ihn gar nicht gefragt."
+            "Egon sagt, Sie können bleiben. Ich hatte ihn gar nicht gefragt.",
+            "Egon leiht Ihnen den guten Schraubenzieher. Ich wusste nicht, dass es einen guten gibt. Mir hat er das nie gesagt.",
+            "Ich habe Egon nach Ihnen gefragt. Er hat die Mütze abgenommen, überlegt und sie wieder aufgesetzt. Ich habe 'sehr gut' eingetragen."
         ],
         gabi: [
             "Gabi hat über Sie nur Gutes erzählt. Vierzig Minuten lang. Es war auch viel Gutes über andere dabei, das ich nicht wissen wollte.",
-            "Gabi sagt, Sie grüßen. Das stand bei keinem der anderen in der Akte."
+            "Gabi sagt, Sie grüßen. Das stand bei keinem der anderen in der Akte.",
+            "Gabi stellt Anrufe erst zu Ihnen durch, wenn Sie aufgegessen haben. Mich hat sie diese Woche zweimal in die Suppe verbunden.",
+            "Gabi hat Ihren Geburtstag im Kalender, mit einem Herz. Meiner steht auch darin, unter 'Lieferungen'."
         ],
         markus: [
             "Markus würde Sie jederzeit weiterverkaufen. Das ist aus seinem Mund das Höchste.",
-            "Markus sagt, mit Ihnen könne man arbeiten. Er hat dabei auf die Uhr gesehen, aber es war eine teure Uhr."
+            "Markus sagt, mit Ihnen könne man arbeiten. Er hat dabei auf die Uhr gesehen, aber es war eine teure Uhr.",
+            "Markus gibt Ihnen Mitarbeiterrabatt. Ich habe gefragt, warum ich keinen bekomme. Er sagt, ich hätte nie gehandelt.",
+            "Markus hat Sie vor einem Kunden 'mein Freund' genannt. Die Rechnung dafür ging an mich."
         ],
         elster: [
             "Frau Elster hat an Ihrer letzten Abrechnung nichts gefunden. Sie hat zweimal gesucht. Ihr war nicht wohl dabei.",
-            "Frau Elster hat gesagt: 'Der Herr Müller ist in Ordnung.' Sie hat mir auch gesagt, in welchem."
+            "Frau Elster hat gesagt: 'Der Herr Müller ist in Ordnung.' Sie hat mir auch gesagt, in welchem.",
+            "Frau Elster hat Ihnen einen Kugelschreiber gegeben, ohne Formular. Ich habe ihr einen Arzt angeboten.",
+            "Frau Elster hat Ihren Namen gesagt und dabei nicht geseufzt. Bei mir seufzt sie schon, wenn ich anklopfe."
         ],
         wichtig: [
             "Niemand hat etwas über Sie gesagt. Ich schon. Ich habe Sie in einer Rede erwähnt. Es war die Rede über Ausgaben.",
-            "Ich habe über Sie nachgedacht, unter der Dusche. Bitte messen Sie dem nichts bei."
+            "Ich habe über Sie nachgedacht, unter der Dusche. Bitte messen Sie dem nichts bei.",
+            "Ich habe herumgefragt, wer etwas Gutes über Sie weiß. Zum Schluss habe ich mich selbst gefragt. Ich brauche noch etwas Zeit.",
+            "Ich habe Ihren Namen in mein Telefon eingetragen. Bisher hießen Sie dort 'Mann mit Kabel'."
         ]
     },
     goals: {
@@ -816,43 +844,75 @@ export const talk = {
             why: "Sie finden ständig etwas. Ich suche seit März meinen Füller.",
             done: "{n} Gegenstände in {d} Tagen. Der Füller war nicht dabei. Suchen Sie bitte weiter, unauffällig.",
             missed: "{n} Gegenstände in {d} Tagen. Den Füller habe ich inzwischen selbst gefunden. Er war in meiner Hand."
+        },
+        lazy: {
+            name: "Einsatz: abends im Schnitt höchstens 45 Prozent Faulheit",
+            why: "Null Prozent wären unnatürlich. Ich selbst liege bei vierundvierzig, das ist ärztlich bestätigt.",
+            done: "Im Schnitt {n} Prozent, über {d} Tage. Damit sind Sie fleißiger als ich. Das bleibt unter uns und in der Akte.",
+            missed: "Im Schnitt {n} Prozent, über {d} Tage. Der Bewegungsmelder in Ihrem Büro hat uns als Störung gemeldet, dass er nichts zu tun hat."
+        },
+        radar: {
+            name: "Abstand: abends im Schnitt höchstens 35 Prozent Chef-Radar",
+            why: "Ich denke abends zu oft an Sie. Das muss aufhören, und zwar bei Ihnen.",
+            done: "Im Schnitt {n} Prozent, über {d} Tage. Ich musste heute früh nachsehen, wer Sie sind.",
+            missed: "Im Schnitt {n} Prozent, über {d} Tage. Ich habe sogar von Ihnen geträumt. Sie hatten gekündigt. Dann kam der Wecker."
+        },
+        calm: {
+            name: "Gelassenheit: an jedem zweiten Abend höchstens 50 Prozent Aggro",
+            why: "Mein Berater zählt mit, wie oft Ihre Tür knallt. Er hat mich um einen zweiten Stift gebeten.",
+            done: "Ruhig geblieben an {n} von {d} Abenden. Zwei Kollegen haben gefragt, ob Sie krank sind.",
+            missed: "Ruhig geblieben an {n} von {d} Abenden. An den übrigen ist hier oben mein Porträt von der Wand gefallen."
         }
     },
     verdicts: {
         own3: [
             "Herr Müller sagt stets, was war. Er hat damit zur Klärung vieler Fragen beigetragen, die wir nicht gestellt hatten.",
             "Herr Müller verfügt über ein ausgezeichnetes Gedächtnis. Im Umgang damit zeigte er keine Rücksicht.",
-            "Herr Müller hat drei Artikel richtiggestellt. Die Pressestelle bittet darum, ihn künftig vor Erscheinen zu fragen. Wir haben die Bitte abgelehnt."
+            "Herr Müller hat drei Artikel richtiggestellt. Die Pressestelle bittet darum, ihn künftig vor Erscheinen zu fragen. Wir haben die Bitte abgelehnt.",
+            "Herr Müller hat dreimal widersprochen, ohne die Stimme zu heben. Das wurde als bedrohlich empfunden. Empfunden hat es Dr. Wichtig.",
+            "Auf die Angaben von Herrn Müller ist Verlass. Das Haus prüft, ob es sich das leisten kann."
         ],
         own2: [
             "Herr Müller war im Wesentlichen ehrlich. An der anderen Stelle war das Gespräch am angenehmsten.",
             "Herr Müller hat sich bemüht, uns die Wahrheit schonend beizubringen. Es ist ihm zweimal nicht gelungen.",
-            "Herr Müller unterscheidet sicher zwischen dem, was war, und dem, was im Portal steht. In einem Fall hat er sich von uns überzeugen lassen."
+            "Herr Müller unterscheidet sicher zwischen dem, was war, und dem, was im Portal steht. In einem Fall hat er sich von uns überzeugen lassen.",
+            "Herr Müller hat zwei Angaben des Portals berichtigt. Das Portal wurde dazu befragt und bleibt bei seiner Darstellung.",
+            "Herr Müller kann auch anders als ehrlich. In zwei von drei Fällen hat er darauf verzichtet."
         ],
         house3: [
             "Herr Müller hat alle Fassungen des Hauses bestätigt. Er war dabei so überzeugend, dass wir sie jetzt selbst glauben.",
             "Herr Müller und das Unternehmen sind in allen Punkten einer Meinung. Es ist die des Unternehmens. Sie steht ihm.",
-            "Herr Müller hat das Gespräch bereichert, indem er es nicht verlängert hat."
+            "Herr Müller hat das Gespräch bereichert, indem er es nicht verlängert hat.",
+            "Herr Müller hat allen drei Punkten zugestimmt, dem ersten noch im Stehen.",
+            "Die Angaben von Herrn Müller decken sich Wort für Wort mit dem Portal, einschließlich des Tippfehlers. Den hatten wir bisher übersehen."
         ],
         house2: [
             "Herr Müller hat sich den Gegebenheiten weitgehend angepasst. Einmal hat er sich erinnert. Das führen wir als Restrisiko.",
             "Herr Müller ist beweglich. Seine Erinnerung ist es zu zwei Dritteln auch.",
-            "Herr Müller trägt die Linie des Hauses mit und stolpert nur an einer Stelle darüber."
+            "Herr Müller trägt die Linie des Hauses mit und stolpert nur an einer Stelle darüber.",
+            "Herr Müller hat zwei Artikel bestätigt und zu einem geseufzt. Der Seufzer wurde zu den Akten genommen.",
+            "Herr Müller steht hinter dem Unternehmen. Der Abstand wurde gemessen und ist zulässig."
         ],
         other3: [
             "Herr Müller war an keinem der Vorfälle beteiligt. Er war nur bei allen dabei.",
             "Herr Müller kennt seine Kollegen genau und spricht offen über sie. Sie grüßen ihn auf eigenen Wunsch nicht mehr.",
-            "Herr Müller hat uns drei Namen genannt. Wir haben sie notiert und eingeladen. Es wird eng im Vorzimmer."
+            "Herr Müller hat uns drei Namen genannt. Wir haben sie notiert und eingeladen. Es wird eng im Vorzimmer.",
+            "Herr Müller denkt bei jeder Frage zuerst an andere. Die anderen wurden schriftlich benachrichtigt.",
+            "Nach eigener Darstellung war Herr Müller in der fraglichen Zeit gar nicht im Haus. Die Stempeluhr sieht das anders. Sie wird überprüft."
         ],
         other2: [
             "Herr Müller hat einen ausgeprägten Blick für Zuständigkeiten. Seine eigene hat er einmal gefunden.",
             "Herr Müller gibt vieles an das Team weiter. Das Team hat darum gebeten, weniger zu bekommen.",
-            "Herr Müller arbeitet gern im Team, vor allem, wenn etwas schiefgeht."
+            "Herr Müller arbeitet gern im Team, vor allem, wenn etwas schiefgeht.",
+            "Herr Müller lobt niemanden, aber er vergisst auch keinen.",
+            "Zu zwei Vorfällen fiel Herrn Müller sofort ein Name ein. Er hat ihn jeweils unaufgefordert buchstabiert."
         ],
         mixed: [
             "Herr Müller hat auf drei Fragen drei Arten von Antworten gegeben. Wir haben damit ein vollständiges Bild und wissen nicht, von wem.",
             "Herr Müller ist vielseitig. Je nach Frage sitzt ein anderer vor einem. Mit dem zweiten würden wir gern weiterarbeiten.",
-            "Herr Müller lässt sich nicht einordnen. Wir haben es mit drei Ordnern versucht. Er liegt jetzt oben auf dem Schrank."
+            "Herr Müller lässt sich nicht einordnen. Wir haben es mit drei Ordnern versucht. Er liegt jetzt oben auf dem Schrank.",
+            "Herr Müller hat die Wahrheit gesagt, das Haus bestätigt und jemanden belastet. Mehr sieht der Bogen nicht vor.",
+            "Aus den Antworten von Herrn Müller hat der Berater ein Diagramm gemacht. Es ist ein Kreis geworden."
         ]
     },
     titles: {
@@ -924,6 +984,18 @@ export const talk = {
                         "Dr. Wichtig wollte wissen, wie es zu den drei Artikeln kam, und ich habe es ihm erzählt, der Reihe nach. Er sagte: 'So genau wollte ich es nicht wissen' und schrieb es genau so auf."
                     ]
                 },
+                own3_3: {
+                    d: [
+                        "Leise widersprochen",
+                        "Entwicklungsgespräch. Ich habe zu allen drei Artikeln gesagt, wie es war, in normaler Lautstärke. Dr. Wichtig ist jedes Mal ein Stück mit dem Stuhl zurückgerollt. Beim letzten musste ich rufen."
+                    ]
+                },
+                own3_4: {
+                    d: [
+                        "Mein Anteil",
+                        "Dr. Wichtig hat mich zu drei Artikeln befragt, und ich habe nichts beschönigt, auch nicht, was davon an mir lag. Ab da hat er mitgeschrieben."
+                    ]
+                },
                 own2_0: {
                     d: [
                         "Fast ehrlich",
@@ -940,6 +1012,18 @@ export const talk = {
                     d: [
                         "Zwei von drei",
                         "Entwicklungsgespräch. Bei zwei Artikeln habe ich widersprochen, beim übrigen war ich müde. Er hat sich nur den übrigen angestrichen und 'Potenzial' danebengeschrieben."
+                    ]
+                },
+                own2_3: {
+                    d: [
+                        "Die kürzere Fassung",
+                        "Im Entwicklungsgespräch habe ich zwei Artikel aus dem Portal richtiggestellt. Er hat meine Fassung neben die gedruckte gelegt und die Zeilen gezählt. Genommen wird die kürzere."
+                    ]
+                },
+                own2_4: {
+                    d: [
+                        "Zweimal Nein",
+                        "Entwicklungsgespräch bei Dr. Wichtig, drei Artikel. Zweimal habe ich Nein gesagt und erklärt, warum. Einmal hatte ich Hunger und habe abgekürzt."
                     ]
                 },
                 house3_0: {
@@ -960,6 +1044,18 @@ export const talk = {
                         "Entwicklungsgespräch bei Dr. Wichtig. Ich habe dreimal genickt. Beim dritten Mal war noch gar keine Frage gestellt. Er hat es trotzdem gelten lassen."
                     ]
                 },
+                house3_3: {
+                    d: [
+                        "Noch warm",
+                        "Für das Entwicklungsgespräch hatte ich mir drei Antworten zurechtgelegt. Gebraucht habe ich eine, dreimal. Als ich ging, war der Stuhl noch warm von dem vor mir."
+                    ]
+                },
+                house3_4: {
+                    d: [
+                        "Schönes Bild",
+                        "Entwicklungsgespräch. Drei Artikel, dreimal 'stimmt'. Dr. Wichtig wollte wissen, ob mir beim Lesen gar nichts aufgefallen ist. Ich habe gesagt, das Bild sei schön."
+                    ]
+                },
                 house2_0: {
                     d: [
                         "Nach Aktenlage",
@@ -976,6 +1072,18 @@ export const talk = {
                     d: [
                         "Zwei Häkchen",
                         "Beim Entwicklungsgespräch habe ich zwei Artikel abgehakt, als wären sie wahr. Beim letzten konnte ich nicht. Das Häkchen sieht jetzt aus wie ein Fragezeichen, und so hat er es auch vorgelesen."
+                    ]
+                },
+                house2_3: {
+                    d: [
+                        "Ausgeatmet",
+                        "Entwicklungsgespräch. Zweimal habe ich dem Portal recht gegeben. Bei einem Artikel habe ich erst einmal lange ausgeatmet. 'Wie schreibt man das?', hat Dr. Wichtig gefragt."
+                    ]
+                },
+                house2_4: {
+                    d: [
+                        "Ein Blatt mehr",
+                        "Beim Entwicklungsgespräch gewesen. Zwei der drei Artikel habe ich so stehen lassen, sie tun ja keinem mehr weh. Für den anderen musste er ein Blatt nachlegen."
                     ]
                 },
                 other3_0: {
@@ -996,6 +1104,18 @@ export const talk = {
                         "Dr. Wichtig hat gefragt, und ich habe dreimal jemand anderen genannt. Er sagte, das sei die kürzeste Beurteilung seit Jahren. Auf meinem Bogen stehen jetzt drei Namen, und meiner steht nur oben."
                     ]
                 },
+                other3_3: {
+                    d: [
+                        "Immer die anderen",
+                        "Dr. Wichtig hat dreimal gefragt, wer das war, und ich wusste es dreimal. Ich habe dabei auf meine Schuhe gesehen. Sie müssten mal wieder geputzt werden."
+                    ]
+                },
+                other3_4: {
+                    d: [
+                        "Unterwegs",
+                        "Im Entwicklungsgespräch ging es um drei Vorfälle, und für jeden hatte ich jemanden. Als er fragte, wo ich denn gewesen sei, habe ich 'unterwegs' gesagt. Er hat 'Dienstreise' notiert."
+                    ]
+                },
                 other2_0: {
                     d: [
                         "Weitergeleitet",
@@ -1014,6 +1134,18 @@ export const talk = {
                         "Entwicklungsgespräch. Wegen meiner Antworten müssen jetzt zwei andere hin. Ich habe ihnen gesagt, es dauert nicht lange und die Kekse sind für den Vorstand."
                     ]
                 },
+                other2_3: {
+                    d: [
+                        "Zwei Nettigkeiten",
+                        "Entwicklungsgespräch. Zwei Namen habe ich gesagt und beide Male sofort etwas Nettes hinterhergeschoben. Auf dem Bogen stehen nur die Namen."
+                    ]
+                },
+                other2_4: {
+                    d: [
+                        "Diktat",
+                        "Dr. Wichtig hat mich im Entwicklungsgespräch gebeten, langsamer zu sprechen, er komme nicht mit. Ich war gerade beim zweiten Namen. Also habe ich ihn noch einmal gesagt, deutlich."
+                    ]
+                },
                 mixed_0: {
                     d: [
                         "Von jedem etwas",
@@ -1030,6 +1162,18 @@ export const talk = {
                     d: [
                         "Ausgewogen",
                         "Dr. Wichtig hat meinen Bogen zweimal gelesen und gefragt, ob mir jemand geholfen habe. Drei Antworten, und keine passte zur anderen. Er will ihn als Muster verwenden."
+                    ]
+                },
+                mixed_3: {
+                    d: [
+                        "Ein Kreuz in jeder Spalte",
+                        "Entwicklungsgespräch. Auf meinem Bogen hat jetzt jede Spalte ein Kreuz. Dr. Wichtig hat ihn schräg gegen das Licht gehalten und gesagt, das sehe aus wie ein Sternbild."
+                    ]
+                },
+                mixed_4: {
+                    d: [
+                        "Mit Pfeilen",
+                        "Dr. Wichtig hat meine drei Antworten nebeneinandergelegt und mit Pfeilen verbunden. Ich sollte ihm sagen, wo man anfängt. Wir haben das Blatt dann gedreht."
                     ]
                 }
             }

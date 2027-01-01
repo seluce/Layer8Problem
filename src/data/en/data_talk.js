@@ -705,61 +705,89 @@ export const talk = {
     back: {
         kevin: [
             "Kevin has been here too. Asked about his weaknesses, he said your name. Then he asked whether that counts.",
-            "Kevin brought a list: 'Things that were really Miller'. Two pages. One of them with drawings."
+            "Kevin brought a list: 'Things that were really Miller'. Two pages. One of them with drawings.",
+            "Kevin brought his mother to his talk. She asked some very good questions. I now have a target as well.",
+            "Kevin is no longer speaking to you. He asked me to pass that on. And whether you could help him with the printer later."
         ],
         chantal: [
             "Chantal has re-enacted your last talk as a short video. She plays you. She bought a shirt specially.",
-            "Chantal says you give off bad vibes. I have moved the chair further away since."
+            "Chantal says you give off bad vibes. I have moved the chair further away since.",
+            "Chantal has cut you out of a photo. Your hand is still on Egon's shoulder.",
+            "Chantal is planning a campaign for more trust among colleagues. On the draft you have a black bar across your eyes."
         ],
         egon: [
             "Egon said one single sentence in his talk: 'That Miller.' When asked, he repeated it.",
-            "Egon has been at your radiator. He says it is broken as of now. He also knew for how long."
+            "Egon has been at your radiator. He says it is broken as of now. He also knew for how long.",
+            "Egon showed me the key to your office. He did not want anything. I was merely to know that he has it.",
+            "Egon said nothing in his talk for eight minutes. I have never learned so much about you."
         ],
         gabi: [
             "Gabi told me what you said in the kitchen when you thought she had gone. Gabi is never gone.",
-            "Since your last talk Gabi has been putting every polling company through to you. She lists it under 'service'."
+            "Since your last talk Gabi has been putting every polling company through to you. She lists it under 'service'.",
+            "Gabi now spells your name differently on the phone. Your parcels have been going to a Mr Milner in Bremen ever since. He has written to thank us.",
+            "Gabi says she is not cross with you. She said it four times, more quietly each time."
         ],
         markus: [
             "Markus has offered you to a customer as a free extra. The customer is still thinking about it.",
-            "Markus says he lost a deal because of you. He showed me the spot where he was standing."
+            "Markus says he lost a deal because of you. He showed me the spot where he was standing.",
+            "Markus brought a presentation to his talk. Fourteen slides. On thirteen of them you are the problem, on the last one he is the solution.",
+            "Markus demands an apology from you. Failing that, he will take your office chair. I believe it was about the chair all along."
         ],
         elster: [
             "Ms Elster has re-examined an old expense claim of yours. It was about a bread roll. It is about it again now.",
-            "Ms Elster said nothing about you. She put a folder on the desk and left."
+            "Ms Elster said nothing about you. She put a folder on the desk and left.",
+            "Ms Elster showed me your leave request. It is still with her. I was to see how well it lies there.",
+            "Ms Elster has worked out what you cost the company per sentence. I would ask you for short answers today."
         ],
         wichtig: [
             "Last time you said it was me. I have thought about it. It is in my CV now.",
-            "My mother asked the name of the gentleman who tells me the truth. She would like to invite you to dinner. Not me."
+            "My mother asked the name of the gentleman who tells me the truth. She would like to invite you to dinner. Not me.",
+            "Last time you put the blame on me. I then asked myself in for a talk. It went well. I have promoted myself.",
+            "The other day you said it was me. I have replaced the chair I was sitting in at the time. It has been quiet since."
         ]
     },
     praise: {
         kevin: [
             "Kevin said he learned everything from you. I then went and had a look at the server room.",
-            "Kevin named you as his role model, ahead of a cat from the internet. It was close."
+            "Kevin named you as his role model, ahead of a cat from the internet. It was close.",
+            "Kevin brought a picture of you, he had painted it himself. You are wearing a cape. I am in the background and very small.",
+            "Kevin wants to be like you one day. I advised him to think it over carefully. He nodded and went on eating."
         ],
         chantal: [
             "Chantal called you 'authentic'. I did not know we were allowed to be.",
-            "Chantal wants you on the next poster. With your mouth closed this time."
+            "Chantal wants you on the next poster. With your mouth closed this time.",
+            "Chantal gave you five stars out of five. I asked what I would get. She then had to leave urgently.",
+            "Chantal says one knows where one stands with you. I asked where. She said it was just a feeling."
         ],
         egon: [
             "Egon nodded when your name came up. Then he nodded again. I had it minuted.",
-            "Egon says you can stay. I had not asked him."
+            "Egon says you can stay. I had not asked him.",
+            "Egon lends you the good screwdriver. I did not know there was a good one. He never told me.",
+            "I asked Egon about you. He took off his cap, thought about it and put it back on. I entered 'very good'."
         ],
         gabi: [
             "Gabi had only good things to say about you. For forty minutes. There were also many good things about others that I did not want to know.",
-            "Gabi says you say good morning. None of the others had that in their file."
+            "Gabi says you say good morning. None of the others had that in their file.",
+            "Gabi only puts calls through to you once you have finished eating. This week she has twice connected me to my soup.",
+            "Gabi has your birthday in her calendar, with a heart. Mine is in there too, under 'Deliveries'."
         ],
         markus: [
             "Markus would sell you on at any time. Coming from him that is the highest praise.",
-            "Markus says one can work with you. He looked at his watch as he said it, but it was an expensive watch."
+            "Markus says one can work with you. He looked at his watch as he said it, but it was an expensive watch.",
+            "Markus gives you the staff discount. I asked why I do not get one. He says I never haggled.",
+            "Markus called you 'my friend' in front of a customer. The invoice for that came to me."
         ],
         elster: [
             "Ms Elster found nothing wrong with your last claim. She looked twice. It made her uneasy.",
-            "Ms Elster said: 'Mr Miller is in good order.' She also told me on which shelf."
+            "Ms Elster said: 'Mr Miller is in good order.' She also told me on which shelf.",
+            "Ms Elster gave you a ballpoint pen without a form. I offered her a doctor.",
+            "Ms Elster said your name and did not sigh. With me she starts sighing when I knock."
         ],
         wichtig: [
             "Nobody said anything about you. I did. I mentioned you in a speech. It was the speech about expenses.",
-            "I thought about you, in the shower. Please do not read anything into that."
+            "I thought about you, in the shower. Please do not read anything into that.",
+            "I asked around for somebody who has something good to say about you. In the end I asked myself. I need a little more time.",
+            "I have put your name into my phone. Until now you were in there as 'man with cable'."
         ]
     },
     goals: {
@@ -816,43 +844,75 @@ export const talk = {
             why: "You are always finding things. I have been looking for my fountain pen since March.",
             done: "{n} items in {d} days. The pen was not among them. Please go on looking, discreetly.",
             missed: "{n} items in {d} days. I have since found the pen myself. It was in my hand."
+        },
+        lazy: {
+            name: "Commitment: 45 per cent laziness in the evening on average, at most",
+            why: "Nought per cent would be unnatural. I am at forty-four myself, a doctor has confirmed it.",
+            done: "{n} per cent on average, over {d} days. That makes you harder-working than me. It stays between us and the file.",
+            missed: "{n} per cent on average, over {d} days. The motion sensor in your office has reported a fault: it has nothing to do."
+        },
+        radar: {
+            name: "Distance: 35 per cent Boss Radar in the evening on average, at most",
+            why: "I think of you too often in the evening. That has to stop, and it has to start with you.",
+            done: "{n} per cent on average, over {d} days. This morning I had to look up who you are.",
+            missed: "{n} per cent on average, over {d} days. I have even dreamed about you. You had handed in your notice. Then the alarm went off."
+        },
+        calm: {
+            name: "Composure: 50 per cent Aggro at most, every other evening",
+            why: "My consultant is counting how often your door slams. He has asked me for a second pen.",
+            done: "Stayed calm on {n} of {d} evenings. Two colleagues have asked whether you are ill.",
+            missed: "Stayed calm on {n} of {d} evenings. On the others my portrait fell off the wall up here."
         }
     },
     verdicts: {
         own3: [
             "Mr Miller always says what happened. In doing so he has helped to settle many questions that we had not asked.",
             "Mr Miller has an excellent memory. He has shown no consideration in using it.",
-            "Mr Miller corrected three articles. The press office asks that he be consulted before publication in future. We have refused the request."
+            "Mr Miller corrected three articles. The press office asks that he be consulted before publication in future. We have refused the request.",
+            "Mr Miller contradicted us three times without raising his voice. This was felt to be threatening. It was Dr Wichtig who felt it.",
+            "Mr Miller's statements can be relied upon. The company is examining whether it can afford that."
         ],
         own2: [
             "Mr Miller was honest in the main. The other part was the most pleasant of the talk.",
             "Mr Miller made an effort to break the truth to us gently. Twice he did not succeed.",
-            "Mr Miller distinguishes reliably between what happened and what is on the portal. In one case he let us persuade him."
+            "Mr Miller distinguishes reliably between what happened and what is on the portal. In one case he let us persuade him.",
+            "Mr Miller corrected two statements made by the portal. The portal was asked about this and stands by its account.",
+            "Mr Miller is capable of being other than honest. In two cases out of three he chose not to be."
         ],
         house3: [
             "Mr Miller has confirmed every version the company gave. He was so convincing that we now believe them ourselves.",
             "Mr Miller and the company are of one mind on every point. The mind is the company's. It suits him.",
-            "Mr Miller enriched the talk by not prolonging it."
+            "Mr Miller enriched the talk by not prolonging it.",
+            "Mr Miller agreed to all three points, to the first while he was still standing.",
+            "Mr Miller's statements match the portal word for word, including the typing error. We had overlooked that until now."
         ],
         house2: [
             "Mr Miller has largely adapted to circumstances. Once he remembered something. We are carrying that as a residual risk.",
             "Mr Miller is flexible. Two thirds of his memory is as well.",
-            "Mr Miller toes the company line and trips over it in only one place."
+            "Mr Miller toes the company line and trips over it in only one place.",
+            "Mr Miller confirmed two articles and sighed at one. The sigh has been placed on file.",
+            "Mr Miller stands behind the company. The distance has been measured and is permissible."
         ],
         other3: [
             "Mr Miller was not involved in any of the incidents. He was merely present at all of them.",
             "Mr Miller knows his colleagues well and speaks openly about them. At their own request they no longer greet him.",
-            "Mr Miller gave us three names. We have noted and invited them. It is getting crowded in the front office."
+            "Mr Miller gave us three names. We have noted and invited them. It is getting crowded in the front office.",
+            "With every question Mr Miller thinks of others first. The others have been notified in writing.",
+            "By his own account Mr Miller was not in the building at all during the period in question. The time clock sees it differently. It is being checked."
         ],
         other2: [
             "Mr Miller has a keen eye for responsibilities. Once he found his own.",
             "Mr Miller passes a great deal on to the team. The team has asked to be given less.",
-            "Mr Miller likes to work in a team, particularly when something goes wrong."
+            "Mr Miller likes to work in a team, particularly when something goes wrong.",
+            "Mr Miller praises nobody, but he does not forget anybody either.",
+            "For two of the incidents a name occurred to Mr Miller at once. He spelled it each time without being asked."
         ],
         mixed: [
             "Mr Miller gave three kinds of answers to three questions. We now have a complete picture and do not know of whom.",
             "Mr Miller is versatile. Depending on the question, somebody else is sitting there. We should like to go on working with the second one.",
-            "Mr Miller cannot be classified. We tried three folders. He is now on top of the cabinet."
+            "Mr Miller cannot be classified. We tried three folders. He is now on top of the cabinet.",
+            "Mr Miller told the truth, confirmed the company and incriminated somebody. The form does not provide for anything else.",
+            "The consultant made a chart out of Mr Miller's answers. It turned out to be a circle."
         ]
     },
     titles: {
@@ -924,6 +984,18 @@ export const talk = {
                         "Dr Wichtig wanted to know how the three articles came about, and I told him, one after the other. He said: 'I did not want to know in that much detail', and wrote down precisely that."
                     ]
                 },
+                own3_3: {
+                    d: [
+                        "Contradicted, quietly",
+                        "Development talk. I said how it was with all three articles, at a normal volume. Each time Dr Wichtig rolled back a little in his chair. For the last one I had to shout."
+                    ]
+                },
+                own3_4: {
+                    d: [
+                        "My share",
+                        "Dr Wichtig questioned me about three articles, and I did not gloss over anything, not even the part that was down to me. That was when he started taking notes."
+                    ]
+                },
                 own2_0: {
                     d: [
                         "Almost honest",
@@ -940,6 +1012,18 @@ export const talk = {
                     d: [
                         "Two out of three",
                         "Development talk. I contradicted two of the articles, for the remaining one I was too tired. That is the only one he marked, and he wrote 'potential' beside it."
+                    ]
+                },
+                own2_3: {
+                    d: [
+                        "The shorter version",
+                        "In the development talk I corrected two articles from the portal. He put my version next to the printed one and counted the lines. They are going with the shorter one."
+                    ]
+                },
+                own2_4: {
+                    d: [
+                        "No, twice",
+                        "Development talk with Dr Wichtig, three articles. Twice I said no and explained why. Once I was hungry and took a short cut."
                     ]
                 },
                 house3_0: {
@@ -960,6 +1044,18 @@ export const talk = {
                         "Development talk with Dr Wichtig. I nodded three times. The third time he had not asked anything yet. He let it count all the same."
                     ]
                 },
+                house3_3: {
+                    d: [
+                        "Still warm",
+                        "I had prepared three answers for the development talk. I needed one, three times. When I left, the chair was still warm from the man before me."
+                    ]
+                },
+                house3_4: {
+                    d: [
+                        "Nice picture",
+                        "Development talk. Three articles, 'correct' three times. Dr Wichtig wanted to know whether I had noticed anything at all while reading. I said it was a nice picture."
+                    ]
+                },
                 house2_0: {
                     d: [
                         "As per the file",
@@ -976,6 +1072,18 @@ export const talk = {
                     d: [
                         "Two ticks",
                         "At the development talk I ticked off two articles as though they were true. One I could not. The tick now looks like a question mark, and that is how he read it out, too."
+                    ]
+                },
+                house2_3: {
+                    d: [
+                        "Breathed out",
+                        "Development talk. Twice I said the portal was right. At one article I first breathed out for a long time. 'How do you spell that?' asked Dr Wichtig."
+                    ]
+                },
+                house2_4: {
+                    d: [
+                        "One more sheet",
+                        "Went to the development talk. Two of the three articles I left as they were, they no longer hurt anybody. For the other one he had to fetch another sheet."
                     ]
                 },
                 other3_0: {
@@ -996,6 +1104,18 @@ export const talk = {
                         "Dr Wichtig asked, and three times I named somebody else. He said it was the shortest appraisal in years. There are now three names on my form, and mine is only at the top."
                     ]
                 },
+                other3_3: {
+                    d: [
+                        "Always the others",
+                        "Three times Dr Wichtig asked who that had been, and three times I knew. I looked at my shoes while I said it. They could do with a polish."
+                    ]
+                },
+                other3_4: {
+                    d: [
+                        "Out and about",
+                        "The development talk was about three incidents, and I had somebody for each of them. When he asked where I had been, I said 'out and about'. He noted down 'business trip'."
+                    ]
+                },
                 other2_0: {
                     d: [
                         "Forwarded",
@@ -1014,6 +1134,18 @@ export const talk = {
                         "Development talk. Because of my answers two others have to go now. I told them it does not take long and the biscuits are for the board."
                     ]
                 },
+                other2_3: {
+                    d: [
+                        "Two kind words",
+                        "Development talk. I said two names, and both times I quickly added something nice. Only the names are on the form."
+                    ]
+                },
+                other2_4: {
+                    d: [
+                        "Dictation",
+                        "In the development talk Dr Wichtig asked me to speak more slowly, he could not keep up. I was just on the second name. So I said it again, clearly."
+                    ]
+                },
                 mixed_0: {
                     d: [
                         "A bit of everything",
@@ -1030,6 +1162,18 @@ export const talk = {
                     d: [
                         "Balanced",
                         "Dr Wichtig read my form twice and asked whether somebody had helped me. Three answers, and none of them matched the others. He wants to use it as a model."
+                    ]
+                },
+                mixed_3: {
+                    d: [
+                        "A cross in every column",
+                        "Development talk. Every column on my form now has a cross in it. Dr Wichtig held it up to the light at an angle and said it looked like a constellation."
+                    ]
+                },
+                mixed_4: {
+                    d: [
+                        "With arrows",
+                        "Dr Wichtig laid my three answers side by side and joined them up with arrows. I was supposed to tell him where to begin. Then we turned the sheet round."
                     ]
                 }
             }

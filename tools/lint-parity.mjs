@@ -45,7 +45,9 @@ const LAZY = POOL_NAMES;
 const ID_KEYS = new Set([
     'id', 'next', 'reqStory', 'req', 'rem', 'loot', 'char', 'onChar', 'kind',
     'seen', 'flag', 'startNode', 'startNodeGala', 'img', 'nextEmail', 'cat',
-    'effect', 'fn', 'loc', 'checkPool', 'type', 'tone', 'icon', 'pic', 'senderId'
+    'effect', 'fn', 'loc', 'checkPool', 'type', 'tone', 'icon', 'pic', 'senderId',
+    // under which answer a note stands in the margin (data_margins.js)
+    'on'
 ]);
 
 const wanted = process.argv.slice(2).filter(a => !a.startsWith('-'));
@@ -137,7 +139,8 @@ function compare(a, b, path) {
 
     if (typeof a === 'string') {
         const key = path.slice(path.lastIndexOf('.') + 1).replace(/\[\d+\]$/, '');
-        if (ID_KEYS.has(key)) {
+        // whose hand wrote a note in the margin; in the credits `who` is prose
+        if (ID_KEYS.has(key) || (key === 'who' && path.startsWith('margins.'))) {
             if (a !== b) err(`${path}: id "${a}" against "${b}" - ids stay the same`);
             return;
         }

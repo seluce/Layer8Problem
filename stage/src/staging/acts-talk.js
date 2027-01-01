@@ -6,7 +6,7 @@ import { worded } from './words.js';
 // well. A window with the form lies over most of it, so the opening is quiet,
 // and what is seen is how it ends - by how he answered on the whole. The scene
 // lies in no pool, like the favours, and its results are named by the verdict
-// and which of its three wordings it was ('own3_0' ... 'mixed_2').
+// and which of its five wordings it was ('own3_0' ... 'mixed_4').
 
 export const STAGE_TALK = { talk_day: { at: 'ceoSeat', cast: ['wichtig'], medium: null } };
 
@@ -24,7 +24,7 @@ const ENDS = {
   mixed: { m: `${UP} reach/paper .0.5 look/paper .1.2 scratch/paper .0.8 l *28 @566,142 look/paper ? .1.2 idle/paper`, wichtig: 'look/paper .1 ? .1 look/paper .0.8 scratch/paper .0.8 write/pen .0.8 nod .0.6 look/paper ... .1.4 ~shrug' }
 };
 const after = Object.fromEntries(['own3', 'own2', 'house3', 'house2', 'other3', 'other2', 'mixed'].flatMap(key =>
-  [0, 1, 2].map(i => [`${key}_${i}`, { things: [CHAIR], ...ENDS[key.replace(/\d$/, '')] }])));
+  [0, 1, 2, 3, 4].map(i => [`${key}_${i}`, { things: [CHAIR], ...ENDS[key.replace(/\d$/, '')] }])));
 
 export const ACTS_TALK = worded({
   talk_day: {

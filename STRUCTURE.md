@@ -777,7 +777,7 @@ has got, and the end of the week carries the theme to the end screen.
 Every eight evenings or so Dr. Wichtig asks Müller in and goes through three of the
 portal's articles with him. `src/engine/talk.js` is the rules without a word of
 text: when it is due, which articles lie on the desk, what the three stances bring,
-the nine targets and how one is judged. `engine_talk.js` is the window and the booking,
+the twelve targets and how one is judged. `engine_talk.js` is the window and the booking,
 `components/talk/` the desk and the form 12/B, `data_talk.js` the words. What Dr. Wichtig
 says is read aloud sheet by sheet: `talkLines()` in `spoken.js` says which lines, for the
 window, the engine and the recording alike.

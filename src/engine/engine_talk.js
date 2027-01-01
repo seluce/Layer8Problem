@@ -6,7 +6,7 @@ import { STANCES, TALK_FROM, TALK_MINUTES, TALK_UNTIL, closingOf, givesFor, goal
 /** How long the lists of the prose are (data_talk.js). */
 const countsOf = (words) => ({
     open: words.open.length, aims: words.aims.length, after: words.after.length, pay: words.pay.length,
-    verdicts: words.verdicts.mixed.length, titles: words.titles.mixed.length
+    words: words.praise.kevin.length, verdicts: words.verdicts.mixed.length, titles: words.titles.mixed.length
 });
 
 /**
