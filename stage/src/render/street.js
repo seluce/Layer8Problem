@@ -104,7 +104,7 @@ export const busAt = (x, dir, turn, opens) => bus({ x, y: STREET.lanes[1].y, dir
 // somebody on a bike: the house's own figures, three of them who are not of the house
 const RIDER = { pose: 'idle', prop: null, path: [], walkT: 0, blink: 0, red: 0, bob: 0, lift: 0, sit: true, visible: true, emote: null, talk: 0, jump: 0 };
 export const RIDERS = ['rider1', 'rider2', 'rider3'];
-function dressRiders() {
+export function dressRiders() {
   if (PAL.rider1) return;
   look('rider1', { hair: 'markus', torso: 'mueller', pal: { ...PAL.mueller, H: '#5a3a24', h: '#3e271b', J: '#e0453a', j: '#b8362d', W: '#f4f4ef', T: '#e0453a', P: '#2f3540', p: '#22272f', arm: '#e0453a', armF: '#b8362d' } });
   look('rider2', { hair: 'chantal', back: 'chantal', torso: 'gabi', pal: { ...PAL.gabi, H: '#c98a3a', h: '#a06a28', Q: '#c98a3a', q: '#a06a28', D: '#2f9e5b', d: '#247a46', T: '#f4f4ef', Y: '#f4f4ef', P: '#2f3b55', p: '#232c40', arm: '#2f9e5b', armF: '#247a46' } });

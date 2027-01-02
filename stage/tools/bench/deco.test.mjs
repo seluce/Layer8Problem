@@ -43,6 +43,10 @@ const { MARK_LINES, MARK_SCENES, MARK_DAYS } = await import('../../src/traces/li
 const { anchorOf } = await import('../../src/traces/marks.js');
 const { THINGS } = await import('../../src/art/things.js');
 
+// what hangs in the game alone hangs here too, or nobody would hold it clear
+const { LIVED } = await import('../../src/art/lived.js');
+LIVED.on = true;
+
 let failures = 0;
 const check = (name, f) => { try { f(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '\n       ', e.message.split('\n').slice(0, process.env.LONG ? 30 : 6).join('\n        ')); } };
 const pixels = rects => { const px = new Set(); for (const r of rects) for (let x = Math.floor(r.x); x < r.x + r.w; x++) for (let y = Math.floor(r.y); y < r.y + r.h; y++) px.add(`${x}:${y}`); return px; };
@@ -64,6 +68,9 @@ check('the house paints them, after the floor and its lamps', () => {
   const src = fs.readFileSync(new URL('../../src/art/building.js', import.meta.url), 'utf8');
   assert.match(src, /STOREYS\[f\]\.paint\(ph\);[^\n]*lampHousing\(x - 32\); paintDeco\(f\);/);
   for (const f of Object.keys(DECO)) assert.equal(record(() => paintDeco(f)).length, PIECES.filter(p => p.floor === f).reduce((n, p) => n + p.rects.length, 0), f);
+});
+check('and the recorded pages have only what they were recorded with', () => {
+  LIVED.on = false; try { assert.deepEqual(Object.keys(DECO).filter(f => record(() => paintDeco(f)).length).sort(), ['og1', 'og4', 'og5', 'ug']); assert.equal(record(() => paintDeco('og1')).length, PIECES.filter(p => ['meetingClock', 'dealBell'].includes(p.name)).reduce((n, p) => n + p.rects.length, 0)); } finally { LIVED.on = true; }
 });
 // a piece that reached below 100 would stand on the floor for the walks
 // (tools/make-blocks.mjs LOW), and under the lamps' strip it is ceiling

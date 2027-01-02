@@ -1,6 +1,8 @@
 import { INK } from './sprites.js';
 import { R, box } from './rooms.js';
 import { wallClock } from './furniture.js';
+import { LIVED } from './lived.js';
+import { bossPicture, catPicture, heartPicture, photoString, postcards } from './own.js';
 
 // What hangs on a wall for the room's sake and nothing else: the meeting
 // room's clock, the bell the sales team rings for a deal, Torben's hoop,
@@ -48,11 +50,13 @@ export function golfCase(x, y) {
   R(x + 11, y + 18, 8, 2, '#c9a227');
 }
 
-/** By floor: [name, draw]. */
+/** By floor: [name, draw], and `true` for what hangs in the game alone: the
+ *  recorded pages keep the walls they were recorded with. */
 export const DECO = {
-  og1: [['meetingClock', () => wallClock('og1')], ['dealBell', () => dealBell(842, 60)]],
-  og4: [['hoop', () => hoop(866, 54)]],
-  og5: [['golfCase', () => golfCase(736, 62)]],
+  og1: [['meetingClock', () => wallClock('og1')], ['dealBell', () => dealBell(842, 60)], ['photoString', () => photoString(54, 70), true]],
+  og3: [['postcards', () => postcards(114, 72), true], ['catPicture', () => catPicture(199, 74), true]],
+  og4: [['hoop', () => hoop(866, 54)], ['heartPicture', () => heartPicture(92, 79), true]],
+  og5: [['golfCase', () => golfCase(736, 62)], ['bossPicture', () => bossPicture(160, 60), true]],
   ug: [['dartboard', () => dartboard(166, 60)]]
 };
-export function paintDeco(f) { for (const [, draw] of DECO[f] || []) draw(); }
+export function paintDeco(f) { for (const [, draw, game] of DECO[f] || []) if (!game || LIVED.on) draw(); }

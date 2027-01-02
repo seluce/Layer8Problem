@@ -483,5 +483,5 @@ export const marks_draw = {
   },
   // what a played scene puts on somebody (sim/acts.js, `wear`) goes over what the day has them in
   // and what an item of the backpack leaves on him for a while (sim/items.js): over the day's, under the scene's
-  deco(c, x, Y, U, hl, ht, t) { const on = c.donned || c.itemWear || c.wear; const worn = !!(on && WEARS[on]); if (worn) WEARS[on](hl, ht, x, U, t, c); hooks.coldFace?.(c, hl, ht, x, U, worn); hooks.leafHair?.(c, hl, ht); },
+  deco(c, x, Y, U, hl, ht, t) { const on = c.donned || c.itemWear || c.wear; const worn = !!(on && WEARS[on]); if (worn) WEARS[on](hl, ht, x, U, t, c); hooks.winterWear?.(c, hl, ht, x, U); hooks.coldFace?.(c, hl, ht, x, U, worn); hooks.leafHair?.(c, hl, ht); },
 };

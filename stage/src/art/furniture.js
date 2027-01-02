@@ -6,6 +6,8 @@ import { INK, PLANT, PLANT_PAL, lx } from './sprites.js';
 import { HANDSET, chair, onCall } from './figures.js';
 import { BAYER, FONT, G, R, ROOF_SNOW, WIDE, box, bx, cityOf, clouds, drawWindow, grid0, signWidth, skyOf, text3 } from './rooms.js';
 import { EYE_LINE, town } from './town.js';
+import { drawOwn } from './own.js';
+import { itemShade } from './shade.js';
 import { CUPS, LIVED, freshCoffee, lunchHot, steamOff } from './lived.js';
 import { snowLevel } from '../sim/snow.js';
 import { treeLook } from '../sim/season.js';
@@ -470,7 +472,7 @@ export const ITEM_DRAW = {
     const { x, y } = it, top = it.top || '#b08a5e';
     if (it.riser) {
       const T = sitStandDesk(x, Math.floor(y), 0);
-      deskScreen(x, T, it.screen); if (it.prog) paintScreen?.(it, x + 14, T - 18, people); lrect(x + 8, T - 1, 9, 1, '#d6dadd'); deskPhone(x, Math.floor(y), handsetLifted(x, people));
+      deskScreen(x, T, it.screen); if (it.prog) paintScreen?.(it, x + 14, T - 18, people); lrect(x + 8, T - 1, 9, 1, '#d6dadd'); deskPhone(x, Math.floor(y), handsetLifted(x, people)); drawOwn(it, T, people);
       return;
     }
     lrect(x + 5, y - 15, 38, 4, INK); lrect(x + 6, y - 14, 36, 2, top); lrect(x + 6, y - 12, 36, 1, '#8a6a46');
@@ -481,6 +483,7 @@ export const ITEM_DRAW = {
     if (it.mug) { lrect(x + 34, y - 21, 6, 6, INK); lrect(x + 35, y - 20, 4, 4, it.mug); }
     // and steams while whoever sits here has a fresh coffee in it (art/lived.js)
     if (it.mug && LIVED.on && people?.some(q => q.sit && Math.abs(q.x - x) < 6) && freshCoffee(it.prog ?? x)) steamOff(x + 36, y - 21, clock + x);
+    drawOwn(it, Math.floor(y) - 15, people);
   },
   chair(it) { chair(it.x, it.y, it.dir || 1); },
   bossdesk(it) {
@@ -562,7 +565,7 @@ export function addItems(draw, depth) {
 // art/screens.js, which is told here because it stands above this module)
 let paintScreen = null;
 export const tellScreens = f => { paintScreen = f; };
-export function drawItem(it, people) { ITEM_DRAW[it.k]?.(it, people); }
+export function drawItem(it, people) { if (LIVED.on) itemShade(it); ITEM_DRAW[it.k]?.(it, people); }
 // ---------- the canteen's door to the courtyard (sq_drafty_door) ----------
 // A sliding glass door in the canteen's back wall, right of the window: an
 // aluminium frame down to the floor, two panes meeting in the middle, the

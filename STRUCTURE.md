@@ -1471,7 +1471,14 @@ there is not drawn until they are a few steps away.
 
 **Floors that shine** (`stage/src/render/gloss.js`): the wall and whoever stands
 on a polished floor, upside down and faint, and a bloom around what is bright.
-In the game only, like everything behind a flag in `mountStage()`.
+A reflection fades downwards. In the game only, like everything behind a flag in
+`mountStage()`.
+
+**Sun, shadows, desks and winter clothes** (8.3, the game only): `render/sun.js`
+lets the sun in through every window, `art/shade.js` puts a shadow under the
+furniture, `art/own.js` something of their own on the colleagues' desks, and
+`render/winter.js` a scarf and a cap on whoever goes out in winter. Benches:
+`light`, `own`, `winter`.
 
 `STAGE_RELEASED` in the bridge decides the default for a player who never
 touched the switch.

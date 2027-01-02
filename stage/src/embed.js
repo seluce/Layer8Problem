@@ -24,6 +24,7 @@ import { WC } from './art/rooms.js';
 import { WEATHER, beginWeather, isWinter } from './sim/weather.js';
 import { beginStorm, clockLost, endFlash, stepStorm, stormMoves, tickStorm } from './sim/storm.js';
 import { dogHides, endShelter, resetShelter, startled, tickShelter } from './sim/shelter.js';
+import { drawSun } from './render/sun.js';
 import { mastItems, stormCut, stormDark, stormGlow, stormKey, stormLampsOut, stormLight, stormSky } from './render/storm.js';
 import { SNOW, beginSnow, snowBlocks, snowFalls, stepSnow } from './sim/snow.js';
 import { layEarly, stepPrints } from './sim/snowprints.js';
@@ -41,6 +42,7 @@ import { eveningGlow } from './render/evening.js';
 import { findBlocks, findItems, hubert, planeOnCar } from './render/finds.js';
 import { blessCold, coldStill, isSick, sickNow, tickCold } from './sim/cold.js';
 import { coldFace, coldItems } from './render/cold.js';
+import { coatOf, hairUnder, winterWear } from './render/winter.js';
 import { FLY, flySeen, flyStill, tickFly } from './sim/fly.js';
 import { flyItems } from './render/fly.js';
 import { fanItems, leafGround, leafHair, leafItems, leafStands } from './render/season.js';
@@ -188,10 +190,10 @@ export function mountStage(canvas) {
   throughTheGate();
   KNOWN.all = false;
   dressActs();
-  Object.assign(hooks, { eveningLamp, eveningGlow, stormCut, stormDark, stormGlow, stormKey, stormLampsOut, stormLight, stormSky, mastItems,
+  Object.assign(hooks, { sunLight: drawSun, eveningLamp, eveningGlow, stormCut, stormDark, stormGlow, stormKey, stormLampsOut, stormLight, stormSky, mastItems,
     // a scene's text is the newer one: its clock runs
     clockLost: () => !SCENE.id && clockLost() });
-  Object.assign(hooks, { themeItems, themeBlocks, boxParks, lampSaved, atDesk, topicOver: drawTopicOver, actItems, actLights, actCast, actDark, actExtras, actPlays, actReplaces, actScripted, actSeats, actThings, goingItems, trackItems, golfItems, golfCarOut, filmPicture, filmStill, comingItems, carNotThere, snowGround, snowItems, snowOpen, snowAtIT, snowCar, snowRide, snowCap, snowBlocks: f => (manShown() ? snowBlocks(f) : []), leafGround, leafItems, leafHair, leafStands, catInLeaves, fanItems, deskItems, deskOwn, findItems: (f, t) => [...findItems(f, t), ...coldItems(f, t), ...flyItems(f, t)], coldFace, findBlocks, hubert, planeOnCar, kept: what => stageKeeper?.(what), favourItems, lasting, bossOut, chairTaken, pokeItems, pokeLights, itemItems, itemCam: stageItemCam, itemSound: name => stageSounder?.(name), drunkX: staggerX, drunkChar: hiccup, drunkPicture: (ox, o, t) => stageCalm?.matches || swayPicture(ox, o, t), sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain(), sceneHome: () => director.on && director.at && { floor: SCENE.floor ?? 'og2', x: director.at[0], z: director.at[2] } });
+  Object.assign(hooks, { themeItems, themeBlocks, boxParks, lampSaved, atDesk, topicOver: drawTopicOver, actItems, actLights, actCast, actDark, actExtras, actPlays, actReplaces, actScripted, actSeats, actThings, goingItems, trackItems, golfItems, golfCarOut, filmPicture, filmStill, comingItems, carNotThere, snowGround, snowItems, snowOpen, snowAtIT, snowCar, snowRide, snowCap, snowBlocks: f => (manShown() ? snowBlocks(f) : []), leafGround, leafItems, leafHair, leafStands, catInLeaves, fanItems, deskItems, deskOwn, findItems: (f, t) => [...findItems(f, t), ...coldItems(f, t), ...flyItems(f, t)], coldFace, findBlocks, hubert, planeOnCar, winterWear, hairUnder, coatOf, kept: what => stageKeeper?.(what), favourItems, lasting, bossOut, chairTaken, pokeItems, pokeLights, itemItems, itemCam: stageItemCam, itemSound: name => stageSounder?.(name), drunkX: staggerX, drunkChar: hiccup, drunkPicture: (ox, o, t) => stageCalm?.matches || swayPicture(ox, o, t), sceneView: (...a) => director.view(...a), sceneShot: (...a) => director.shot(...a), sceneAgain: () => director.sceneAgain(), sceneHome: () => director.on && director.at && { floor: SCENE.floor ?? 'og2', x: director.at[0], z: director.at[2] } });
   frame.on = true;
   attach(canvas);
   stageCanvas = canvas;

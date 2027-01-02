@@ -921,7 +921,7 @@ export function drawChar(c, t) {
   // whatever their day has them do on the spot the scene has taken; afterwards
   // they walk over to where they are, a step for every pixel they come nearer
   if (c.onlooks || c.strolls) { const on = putStride({ ...c, onlooks: 0, strolls: 0, self: c, dir: c.onlooks || c.strolls, pose: 'idle', path: c.onlooks ? [] : [c] }, 400 - Math.abs(c.ax)); drawChar(on, t); c.head = on.head; return; }
-  const pal = hooks.dressedIn?.(c) ?? PAL[c.id], treads = c.pose === 'tread' && !c.sit && !c.path.length, moving = c.path.length > 0 || treads;
+  const pal = hooks.dressedIn?.(c) ?? hooks.coatOf?.(c) ?? PAL[c.id], treads = c.pose === 'tread' && !c.sit && !c.path.length, moving = c.path.length > 0 || treads;
   // drunk, Müller leans off his feet (render/drunk.js, set by the game alone)
   const x = Math.round(c.x + (c.ax || 0) + (hooks.drunkX?.(c, t) ?? 0)), y = Math.round(depthOf(c));
   const frame = treads ? Math.floor(t * 11) % WALK.length : stepsStiff(c) ? stiffFrame(c) : walkFrame(c);
@@ -984,7 +984,7 @@ export function drawChar(c, t) {
   const bow = c.gait === 'bent' && !c.sit && !low ? BOW : null, down = c.pose === 'sleep' ? 4 : bow ? bow.down : 0, fwd = c.pose === 'sleep' ? 2 : bow ? bow.fwd : 0;
   const hl = lx - 7 + fwd + (laid ? 6 : 0) + (move?.head?.[0] ?? 0), ht = (laid ? ly - 25 + laid.head : U - 33) + down + (move?.head?.[1] ?? 0) + (c.pose === 'nod' && !move && Math.sin(t * DANCE_BEAT) > 0 ? 1 : 0);
   grid(HEAD, pal, hl, ht, tint);
-  const h = HAIR[c.id];
+  const h = hooks.hairUnder ? hooks.hairUnder(c) : HAIR[c.id];
   if (h) grid(h.g, pal, hl + h.ox, ht + (h.oy || 0));
   if (c.id === 'elster') { put(hl + 2, ht - 2, 5, 4, INK); put(hl + 3, ht - 1, 3, 2, pal.H); put(hl + 7, ht + 5, 6, 1, '#4a2f22'); put(hl + 7, ht + 6, 3, 2, '#e3f1fb'); put(hl + 10, ht + 6, 3, 2, '#e3f1fb'); put(hl + 7, ht + 8, 2, 1, '#4a2f22'); put(hl + 11, ht + 8, 2, 1, '#4a2f22'); put(hl + 8, ht + 6, 1, 2, INK); put(hl + 11, ht + 6, 1, 2, INK); }
   if (c.id === 'egon') { put(hl + 7, ht + 5, 2, 1, INK); put(hl + 10, ht + 5, 3, 1, INK); }

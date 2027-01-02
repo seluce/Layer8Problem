@@ -35,6 +35,7 @@ import { DAY } from '../week/calendar.js';
 import { LEAN } from '../lives/egon.js';
 import { drawSet, setLights, so } from './sets.js';
 import { bloom, glossFloor, onFeet } from './gloss.js';
+import { itemShade } from '../art/shade.js';
 import { LIVED, SILL_PIGEON, coolerGulp, freshCoffee, pigeonLook, pigeonStares, steamOff } from '../art/lived.js';
 import { drawPigeonFront } from './moments.js';
 
@@ -255,6 +256,7 @@ function kevinFan(x, y, t) {
 }
 export function drawDesk(d, t) {
   const x = d.x, y = d.y;
+  if (LIVED.on) itemShade({ k: 'desk', x, y });
   rect(x + 5, y - 15, 38, 4, INK); rect(x + 6, y - 14, 36, 2, '#b08a5e'); rect(x + 6, y - 12, 36, 1, '#8a6a46');
   rect(x + 7, y - 11, 3, 11, INK); rect(x + 8, y - 11, 1, 10, '#6b5038'); rect(x + 38, y - 11, 3, 11, INK); rect(x + 39, y - 11, 1, 10, '#6b5038');
   // his monitor may have been taken away for the day (render/marks.js PIECES)
@@ -384,7 +386,7 @@ export function drawLive(t) {
   // the chair turns with whoever sits in it
   // (Müller's may be another one today, drawn as a trace: render/marks.js PIECES)
   const chairGone = hooks.gonePieces?.().has('muellerChair');
-  for (const d of DESKS) { if (!(d.owner === 'mueller' && chairGone) && !ACT.things.some(th => th.under === d.owner)) items.push([d.y - 0.5, () => chair(d.x, d.y, chars.find(c => c.visible && c.sit && Math.abs(c.x - d.x) < 4)?.dir ?? 1)]); items.push([d.y + 0.5, () => drawDesk(d, t)]); }
+  for (const d of DESKS) { if (!(d.owner === 'mueller' && chairGone) && !ACT.things.some(th => th.under === d.owner)) items.push([d.y - 0.5, () => { const dir = chars.find(c => c.visible && c.sit && Math.abs(c.x - d.x) < 4)?.dir ?? 1; if (LIVED.on) itemShade({ k: 'chair', x: d.x, y: d.y, dir }); chair(d.x, d.y, dir); }]); items.push([d.y + 0.5, () => drawDesk(d, t)]); }
   // a trace may draw the table in its own state and take this one out (render/marks.js)
   items.push(Object.assign([KTABLE.y + 0.5, () => drawItem(KTABLE)], { piece: 'ktable' }));
   // Gabi's cake, on whatever table stands there today (render/marks.js)
@@ -594,7 +596,8 @@ function picture(t) {
     const r = lightRect(l, X, Y, Rr, v);
     if (r) { ox.fillStyle = g; ox.fillRect(...r); }
   }
-  for (const q of shafts()) {
+  // (in the game every window lets its own in, the house's other nine too: render/sun.js)
+  if (hooks.sunLight) { if (!v.set) hooks.sunLight(ox, v, toOut, floorsIn(v), env.time, t); } else for (const q of shafts()) {
     const [ax, ay] = toOut(239 + q.dx, 88, v), [bx2, by2] = toOut(190 + q.dx, 186, v);
     const g = ox.createLinearGradient(ax, ay, bx2, by2);
     g.addColorStop(0, `rgba(${q.col},${q.a})`); g.addColorStop(1, `rgba(${q.col},0.02)`);

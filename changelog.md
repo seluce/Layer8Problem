@@ -6,6 +6,12 @@ Theme weeks:
 * When a theme comes round again, it brings other cases.
 * In the pixel look the house does what the week's paper says: box 17 turns up somewhere else every day, and where there is saving to be done, every other lamp stays off. Some of it answers when you click it while looking around.
 
+The house, in the pixel look:
+* The sun comes in through every window and moves across the floor over the day.
+* The colleagues have things of their own on their desks. Ms Gräte has a goldfish, Mr Petzold a metronome.
+* In winter everybody wraps up before they go outside. Jörg keeps his sandals on.
+* Furniture casts a shadow, and shiny floors no longer show floating heads.
+
 The development talk:
 * Every few weeks Dr. Wichtig asks you in. On his desk lie three articles from the company portal about things you really did, and next to them what your diary says.
 * Stand by it, confirm the company's version, or name a colleague. They hear about it.

@@ -1,5 +1,5 @@
 import { drawnRooms } from '../sim/places.js';
-import { lx } from '../art/sprites.js';
+import { drawInto, lx } from '../art/sprites.js';
 import { depthOf, drawChar } from '../art/figures.js';
 
 // Light on the picture: a floor that shines gives back the wall and whoever
@@ -39,6 +39,33 @@ function stripOf(key, a, w, t, dx, dy) {
   return q.c;
 }
 
+// Whoever stands there is given back from the soles up, and less the further
+// down the floor it lies. Up to 8.2 a figure was turned over as strong at the
+// hair as at the shoes, and since a head is the largest and lightest of it,
+// pale heads hung in the kitchen's tiles (01.01.2027). Everybody is painted
+// once, as before, side by side into a strip of cells, the strip is faded in
+// one go, and each cell is put down under its owner.
+export const CELL = { w: 64, h: 28 }, FADES = [[0, 1], [0.25, 0.82], [0.5, 0.5], [0.75, 0.18], [1, 0]];
+const MIRROR = { c: null, x: null, goes: null, for: 0 };
+function mirrored(people, t) {
+  const m = MIRROR, wide = CELL.w * people.length;
+  if (!m.c) { m.c = document.createElement('canvas'); m.x = m.c.getContext('2d'); }
+  if (m.for < wide) {
+    // (a canvas made wider is empty, and its gradient is a new one's)
+    m.for = m.c.width = wide; m.c.height = CELL.h; m.goes = m.x.createLinearGradient(0, 0, 0, CELL.h);
+    for (const [k, left] of FADES) m.goes.addColorStop(k, `rgba(0,0,0,${1 - left})`);
+  } else m.x.clearRect(0, 0, wide, CELL.h);
+  const was = lx; drawInto(m.x);
+  try {
+    people.forEach((p, i) => {
+      m.x.save(); m.x.beginPath(); m.x.rect(i * CELL.w, 0, CELL.w, CELL.h); m.x.clip();
+      m.x.translate(i * CELL.w + CELL.w / 2 - Math.round(p.x), Math.round(depthOf(p)) + 1); m.x.scale(1, -1); drawChar(p, t); m.x.restore();
+    });
+  } finally { drawInto(was); }
+  m.x.save(); m.x.globalCompositeOperation = 'destination-out'; m.x.fillStyle = m.goes; m.x.fillRect(0, 0, wide, CELL.h); m.x.restore();
+  return m.c;
+}
+
 /** The floor `f` as it has been painted so far, wall and furniture's backs,
  *  turned over onto its shining rooms, and `people` who stand there. `dx`,
  *  `dy`: where the floor's own numbers begin on the canvas. */
@@ -50,11 +77,11 @@ export function glossFloor(f, people, t, dx = 0, dy = 0) {
     const strip = stripOf(`${f} ${room}`, a, w, t, dx, dy);
     lx.save(); lx.beginPath(); lx.rect(a, WALL_FOOT, w, FLOOR_DEEP); lx.clip();
     lx.globalAlpha = GLOSS.floor; lx.drawImage(strip, 0, 0, w, DEEP, a, WALL_FOOT, w, DEEP);
-    lx.globalAlpha = GLOSS.floor * 1.1;
-    for (const p of people) {
-      if (p.x < a - 12 || p.x > b + 12) continue;
-      const y = Math.round(depthOf(p)) + 1;
-      lx.save(); lx.translate(0, 2 * y); lx.scale(1, -1); drawChar(p, t); lx.restore();
+    const there = people.filter(p => p.visible && p.x >= a - 12 && p.x <= b + 12);
+    if (there.length) {
+      const feet = mirrored(there, t);
+      lx.globalAlpha = GLOSS.floor * 1.5;
+      there.forEach((p, k) => lx.drawImage(feet, k * CELL.w, 0, CELL.w, CELL.h, Math.round(p.x) - CELL.w / 2, Math.round(depthOf(p)) + 1, CELL.w, CELL.h));
     }
     lx.restore();
   }
